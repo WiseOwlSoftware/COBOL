@@ -573,15 +573,14 @@ public sealed class DataItem
     }
 
     /// <summary>The identity of ONE OCCURRENCE of this item, for a COBOL-2002 clause operand written with integer-literal
-    /// subscripts (<c>RELATIVE KEY IS RK(2)</c>, §2002:5.1.3; kb/Work PB5602): the record and the item's name, the occurrence the
-    /// subscripts select, and that occurrence's storage, so two occurrences of one external table are two items. No subscripts
+    /// subscripts (<c>RELATIVE KEY IS RK(2)</c>, §2002:5.1.3; kb/Work PB5602): the record and that occurrence's storage (the
+    /// offset the subscripts select, so two occurrences of one external table are two items; no occurrence is a part of its own, kb/Work PB6860). No subscripts
     /// is the item's own identity (<see cref="ExternalItemIdentity()"/>).</summary>
     public ExternalDataItemIdentity? ExternalItemIdentity(IReadOnlyList<int> occurrence)
     {
         var storage = ExternalStorageRecord;
         if (storage is null) return null;   // not an external data item
         return new ExternalDataItemIdentity(storage.ExternalStorageName(),
-            string.Join(",", occurrence.Select(o => o.ToString(System.Globalization.CultureInfo.InvariantCulture))),
             RecordLayout.OffsetOf(this, occurrence), ByteWidth);
     }
 
