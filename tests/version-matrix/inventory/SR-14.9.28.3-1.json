@@ -5,5 +5,7 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
  "test-ref": "conformance:cases/14.9.28-PERFORM/l1_perform_test_before_default",
  "editions": "85,2002,2014,2023",
- "notes": "Omitted WITH TEST equals explicit TEST BEFORE and differs from TEST AFTER on all three carriers, on a condition already true at entry (14.9.28.4 GR10); counts 0/0/1."
+ "notes": "Omitted WITH TEST equals explicit TEST BEFORE and differs from TEST AFTER on all three carriers, on a condition already true at entry (14.9.28.4 GR10); counts 0/0/1.",
+ "restricts": "no",
+ "identified-as": "syntax-rule"
 }

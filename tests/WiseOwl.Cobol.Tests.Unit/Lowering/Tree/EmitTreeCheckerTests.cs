@@ -65,10 +65,10 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Wrap(b => b.Block(b.LocalDecl(b.NewLocal("m", new ModuleType("Nowhere"))))), "declares no type 'Nowhere'");
     }
 
-    /// <summary>A type the module's text declares (<see cref="EmitModule.TextTypes"/>: an object class, kb/Work PB6912) resolves, and is a reference a null test may test
-    /// (B9); the same tree without it is refused on both counts.</summary>
+    /// <summary>An object type the module does not declare (<see cref="EmitModule.OoTypes"/>: an object class written as text or imported, kb/Work PB6912, PB6927)
+    /// resolves, and is a reference a null test may test (B9); the same tree without it is refused on both counts.</summary>
     [Fact]
-    public void AModuleTypeTheTextDeclares_Resolves_AndIsAReference()
+    public void AnObjectTypeTheModuleDoesNotDeclare_Resolves_AndIsAReference()
     {
         var module = Wrap(b =>
         {
@@ -78,7 +78,7 @@ public sealed class EmitTreeCheckerTests
         var refused = Findings(module);
         Assert.Contains(refused, f => f.Message.Contains("declares no type 'Account'", StringComparison.Ordinal));
         Assert.Contains(refused, f => f.Message.Contains("B9:", StringComparison.Ordinal));
-        Assert.Empty(Findings(module with { TextTypes = ["Account"] }));
+        Assert.Empty(Findings(module with { OoTypes = ["Account"] }));
     }
 
     [Fact]

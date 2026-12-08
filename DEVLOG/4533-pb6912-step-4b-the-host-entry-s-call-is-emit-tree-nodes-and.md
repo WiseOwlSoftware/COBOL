@@ -1,4 +1,4 @@
-## PB6912 step 4b: the host entry's Call is emit-tree nodes, and P2 is complete
+## Entry 4533 — 2026-12-08 13:18 PST — PB6912 step 4b: the host entry's Call is emit-tree nodes, and P2 is complete
 
 **The mechanism.** `HostEntryEmitter.CallBuilder` builds `Call` as a `MethodDecl`.
 - **Parameters.** By `ref` for BY REFERENCE. `Nullable<T>` or a nullable reference for OPTIONAL. Each carries its repository
@@ -23,9 +23,12 @@
   `ManagedPointer<string>.Cell(…)` typed as `ManagedPointer`1`, and the checker refused its initializer. It now writes the
   instance over the definition's parameters.
 - An object-reference formal names its class as a `ModuleType`. The OO emitter still writes that class as text, so the checker
-  refused it in 13 suite cases (for example 2002/g2exi04). `EmitModule.TextTypes` now names the classes, interfaces and
+  refused it in 13 suite cases (for example 2002/g2exi04). `EmitModule.OoTypes` now names the classes, interfaces and
   skeletons that the text declares. The checker resolves those names, and B9 treats them as references. Test:
-  `EmitTreeCheckerTests.AModuleTypeTheTextDeclares_Resolves_AndIsAReference`.
+  `EmitTreeCheckerTests.AnObjectTypeTheModuleDoesNotDeclare_Resolves_AndIsAReference`.
+- The branch's gate found a sibling case: a formal whose class another assembly declares (REPO-11,
+  `ExternalRepositoryResolutionTests.AnEntryNamingAClassNoEntryPublishes_IsRepo11`, kb/Work PB6927). `OoTypes` therefore
+  holds the compilation's imported classes and interfaces too, which reserve no name in the module.
 
 **The conversion oracle.** Run against base 4b2b290138, `--conversion --families ProgramShell,Repository,GroupRecords,ParametersAndLinkage`.
 - 9532 of 24444 cases moved their tree or their C# text, and 8 changed their IL.
@@ -54,3 +57,4 @@
 
 **Stop rule.** This step's `git diff -w` of `src` is 335 added and 202 deleted lines. PB6838 P2 is complete: the program shell,
 the registrar, the USE tiers and the host entry class are all nodes.
+

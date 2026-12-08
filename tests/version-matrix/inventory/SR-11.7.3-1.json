@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#Screen",
  "test-ref": "conformance:cases/11.7-METHOD-ID/pb303_as_method_id_literal",
  "editions": "2002,2014,2023",
- "notes": "The METHOD-ID arm of the shared AS-literal screen. 11.7.2 prints [AS literal-1] on the method-name-1 arm only, so a GET/SET PROPERTY method never reaches it (11.7.4 GR1 a makes that name implementor-defined). kb/Work PB303."
+ "notes": "The METHOD-ID arm of the shared AS-literal screen. 11.7.2 prints [AS literal-1] on the method-name-1 arm only, so a GET/SET PROPERTY method never reaches it (11.7.4 GR1 a makes that name implementor-defined). kb/Work PB303.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

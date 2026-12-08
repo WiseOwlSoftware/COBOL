@@ -529,6 +529,9 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             Imported = new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, module.ClrName, hit.Origin.AssemblyName),
             ExternalizedName = hit.Record.ExternalizedName,
             IsFinal = facts.Final,
+            // Set with the symbol, before any record is decoded: a decoded reference to this class is typed by its class
+            // interface when it is carried (RepositoryCodec.Names reads it), whichever record names it first (kb/Work PB6804).
+            IsCarried = facts.Carried,
             Record = hit.Record,
         };
         return new ImportedClass(symbol, () => Complete(symbol, hit, Table));
@@ -687,7 +690,6 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         foreach (var identity in facts.Superclasses)
             if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
             else Unanswered($"{what} a superclass", isInterface: false, identity);
-        symbol.IsCarried = facts.Carried;
         // The superclass the imported class's type derives from, so its copies are where its module emitted them (kb/Work PB5580).
         // The reader refused a record whose emitted base is none of its superclasses; one that resolved to nothing is reported above.
         // A resolved superclass keeps its own spelling of its externalized name (a class of this group as written), so the two are
