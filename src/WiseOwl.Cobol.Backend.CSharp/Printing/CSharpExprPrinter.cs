@@ -52,7 +52,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     private static bool IsAtom(EmitExpr expression, string text) => expression switch
     {
         Constant c => !IsNegativeNumber(c.Value),
-        DefaultValue or Load or Call or New or NewArray or ArrayInit or ObjectInit => true,
+        DefaultValue or Load or Call or New or NewArray or ArrayInit or ObjectInit or ArrayLength => true,
         UnconvertedExpr => IsPrimaryText(text),
         _ => false,
     };
@@ -254,7 +254,19 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitExprVisitor<string>.Visit(Logical n) => $"{Operand(n.Left)} {(n.Op == LogicalOp.AndAlso ? "&&" : "||")} {Operand(n.Right)}";
 
-    string IEmitExprVisitor<string>.Visit(Conditional n) => $"{Operand(n.Condition)} ? {Operand(n.WhenTrue)} : {Operand(n.WhenFalse)}";
+    string IEmitExprVisitor<string>.Visit(Conditional n) => $"{Operand(n.Condition)} ? {Arm(n.WhenTrue)} : {Arm(n.WhenFalse)}";
+
+    /// <summary><c>a.Length</c> of an array (kb/Work PB6912).</summary>
+    string IEmitExprVisitor<string>.Visit(ArrayLength n) => $"{Operand(n.Array)}.Length";
+
+    /// <summary><c>a ?? b</c> (kb/Work PB6912).</summary>
+    string IEmitExprVisitor<string>.Visit(Coalesce n) => $"{Operand(n.Left)} ?? {Arm(n.Right)}";
+
+    /// <summary>An arm of a conditional or the right of <c>??</c>: an operand, or a throw expression unparenthesized (C# refuses <c>(throw e)</c>, CS8115).</summary>
+    private string Arm(EmitExpr arm) => arm is ThrowExpr ? Print(arm) : Operand(arm);
+
+    /// <summary><c>throw e</c> as an expression (kb/Work PB6912): the checker admits it only where C# does.</summary>
+    string IEmitExprVisitor<string>.Visit(ThrowExpr n) => $"throw {Operand(n.Exception)}";
 
     string IEmitExprVisitor<string>.Visit(IsNull n) => $"{Operand(n.Operand)} is {(n.Negated ? "not " : "")}null";
 

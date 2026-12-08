@@ -57,6 +57,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private Flow _flow = new();
     private StatementSpan? _span;
     private EmitFamily _family;
+    private EmitExpr? _throwSite;                                       // the throw expression that stands where C# admits one (a conditional's arm, the right of ??)
     private EmitExpr? _target;                                          // the value now checked at a typed target, the one place an implicit conversion may stand (B2)
 
     public EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method)
@@ -196,6 +197,21 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var exit = _flow.Copy();
         BlockBody(n.Body);
         _flow = exit;
+        return default;
+    }
+
+    /// <summary>A <c>for</c> (kb/Work PB6912): its variable is in scope in the condition, the step and the body only; what the body or the step assigns may not have run when the
+    /// loop exits, which happens only where the condition fails.</summary>
+    Unit IEmitStmtVisitor<Unit>.Visit(For n)
+    {
+        _localScopes.Add([]);
+        Statement(n.Init);
+        Boolean(n, Value(n.Condition), "a for's condition");
+        var exit = _flow.Copy();
+        BlockBody(n.Body);
+        Value(n.Step);
+        _flow = exit;
+        _localScopes.RemoveAt(_localScopes.Count - 1);
         return default;
     }
 
@@ -798,12 +814,50 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         Boolean(n, Value(n.Condition), "a conditional's condition");
         var entry = _flow.Copy();
-        var whenTrue = Value(n.WhenTrue);
+        var whenTrue = Operand(n.WhenTrue, throwAllowed: true);
         var afterTrue = _flow;
         _flow = entry;
-        Same(n, Value(n.WhenFalse), whenTrue, "the false arm of a conditional");
+        Same(n, Operand(n.WhenFalse, throwAllowed: true), whenTrue, "the false arm of a conditional");
         _flow = Flow.Join(afterTrue, _flow);
         return whenTrue;
+    }
+
+    /// <summary><c>a ?? b</c> (kb/Work PB6912): the left is a value of a reference type (as B9 holds a null test's operand: C# would lift a value type's <c>??</c> through
+    /// <c>Nullable&lt;T&gt;</c>, which the node does not state), and the right, which may not run, is of its type or a throw expression.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(Coalesce n)
+    {
+        var left = Value(n.Left);
+        if (left is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, left) || EmitTypeText.Is(left, Primitive.Void) || n.Left is Constant { Value: null })
+            Report(n, $"the left of ?? is a value of type {T(left)}, which is no reference");
+        var entry = _flow.Copy();
+        Same(n, Operand(n.Right, throwAllowed: true), left, "the right of ??");
+        _flow = entry;                                  // the right operand may not run: its assignments do not count
+        return left;
+    }
+
+    /// <summary>The length of a one-dimensional array (kb/Work PB6912): its operand is an array.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(ArrayLength n)
+    {
+        var array = Value(n.Array);
+        if (array is not ArrayType) Report(n, $"the length of a value of type {T(array)}, which is no array");
+        return n.Type;
+    }
+
+    /// <summary>A throw expression stands only as an arm of a conditional or the right of <c>??</c> (C# CS8115), which <see cref="Operand"/> marks.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(ThrowExpr n)
+    {
+        if (!ReferenceEquals(n, _throwSite)) Report(n, "a throw expression stands where C# admits none (only as an arm of a conditional or the right of ??)");
+        _throwSite = null;
+        Value(n.Exception);
+        _flow = new Flow { Dead = true };
+        return n.Type;
+    }
+
+    /// <summary>An operand of a conditional's arm or of <c>??</c>'s right: where a <see cref="ThrowExpr"/> may stand.</summary>
+    private EmitType Operand(EmitExpr operand, bool throwAllowed)
+    {
+        if (throwAllowed && operand is ThrowExpr) _throwSite = operand;
+        return Value(operand);
     }
 
     /// <summary>⛔ A SWITCH EXPRESSION (kb/Work PB6882): its subject is an integer, every arm's pattern tests constants of the subject's own type (a relational pattern by an ordering operator only), and every arm's value is
