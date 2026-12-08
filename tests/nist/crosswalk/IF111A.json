@@ -9,16 +9,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-02",
@@ -27,16 +25,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-03",
@@ -45,16 +41,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-04",
@@ -63,16 +57,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-05",
@@ -81,16 +73,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-06",
@@ -99,16 +89,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-07",
@@ -117,16 +105,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-08",
@@ -135,16 +121,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-09",
@@ -153,16 +137,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-10",
@@ -171,16 +153,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-11",
@@ -189,16 +169,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-12",
@@ -207,16 +185,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-13",
@@ -225,16 +201,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-14",
@@ -243,16 +217,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-15",
@@ -261,16 +233,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-16",
@@ -279,16 +249,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-17",
@@ -297,16 +265,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-18",
@@ -315,16 +281,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-19",
@@ -333,16 +297,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-20",
@@ -351,16 +313,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-21",
@@ -369,16 +329,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTEGER-22",
@@ -387,16 +345,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-DATEOFINT-23",
@@ -405,16 +361,14 @@
    ],
    "feature": "INTEGER Function",
    "ansi": "See ref. A-44 2.15",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.15.1-p1",
     "1989-FMT-A.2.15.2",
     "1989-AR-A.2.15.3-1",
     "1989-RV-A.2.15.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER, whose rules are the rows of A.2.15 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }
