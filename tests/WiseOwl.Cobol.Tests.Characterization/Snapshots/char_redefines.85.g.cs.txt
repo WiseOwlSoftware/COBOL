@@ -94,9 +94,7 @@ internal sealed class _PRG_CHAR_REDEFINES : ICobolProgram
         return __pc;
     }
 }
-
-/// <summary>PROGRAM-ID CHAR-REDEFINES (ISO §2023:14.2.3 13), DESIGN-external-repository §4.3): activates the program through the run unit's activation boundary (§2023:14.9.4.4 3)) as a CALL statement naming it does, landing each argument exactly or refusing it.</summary>
-[global::WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute(global::WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Program, "CHAR-REDEFINES", "CHAR-REDEFINES", EntryConvention = "COBOL", CurrencySymbol = new char[] { '\u0024' }, CurrencyText = new string[] { "$" }, CurrencyClass = new global::WiseOwl.Cobol.Runtime.Repository.RepositoryLiteralClass[] { global::WiseOwl.Cobol.Runtime.Repository.RepositoryLiteralClass.Alphanumeric })]
+[global::WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute(global::WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Program, "CHAR-REDEFINES", "CHAR-REDEFINES", EntryConvention = "COBOL", CurrencySymbol = new char[] { '$' }, CurrencyText = new string[] { "$" }, CurrencyClass = new global::WiseOwl.Cobol.Runtime.Repository.RepositoryLiteralClass[] { global::WiseOwl.Cobol.Runtime.Repository.RepositoryLiteralClass.Alphanumeric })]
 public static class CHAR_REDEFINES
 {
     public static void Call()
@@ -104,8 +102,10 @@ public static class CHAR_REDEFINES
         __CobolModule.EnsureRegistered();   // this assembly's programs, once per run unit (DESIGN-external-repository §11.2)
         ProgramRegistry.CallProgram("CHAR-REDEFINES", null, global::System.Array.Empty<CobolArg>(), null, siteArgMismatchChecking: true);
     }
-    /// <summary>CANCEL CHAR-REDEFINES (ISO §2023:14.9.5) in the current run unit.</summary>
-    public static void Cancel() => ProgramRegistry.Cancel("CHAR-REDEFINES", null, refusesEveryActiveProgram: true);
+    public static void Cancel()
+    {
+        ProgramRegistry.Cancel("CHAR-REDEFINES", null, true);
+    }
 }
 public static class __CobolModule
 {

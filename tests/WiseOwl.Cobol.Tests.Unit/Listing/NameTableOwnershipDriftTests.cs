@@ -66,7 +66,7 @@ public sealed class NameTableOwnershipDriftTests
     /// <c>ProcedureTableBuilder</c> that the extracts made internal so their old owner can call them; their strings word the
     /// diagnostic (the phrase, the format clause, the declarative section), as <c>ResolveProcedureOperand</c>'s do.)</summary>
     private const int StringMembersCeiling = 129;
-    private const int ComparisonsCeiling = 92;
+    private const int ComparisonsCeiling = 93;   // PB6912: CarrierTypes.Of maps the universal object reference to the runtime root, the twin of OoEmitter.OoReturnClrType's comparison
 
     /// <summary>Where every run writes its findings, one per line.</summary>
     private static readonly string MeasuredFile = Path.Combine(AppContext.BaseDirectory, "name-table-ownership.measured.txt");
