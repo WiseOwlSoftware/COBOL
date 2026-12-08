@@ -2,7 +2,8 @@
 """The preflight command's verdict on planted hosts (kb/Work PB6889): a declared class that fails is RED and named, all
 passing is GREEN, an empty declaration and a declared class that ran no case fail loudly, a failed build is RED, and the host
 environment is the gate's own, so a WISEOWL_COBOL_UPDATE_* switch in the caller's environment can never make it GREEN. The
-hosts are planted runners that write a trx, so no dotnet runs."""
+hosts are planted runners that write a trx, so no dotnet runs. A compiler change also runs the Conformance classes outside the
+two suite theories, read from the listing after the build (kb/Work PB6936)."""
 import os
 import sys
 
@@ -34,8 +35,9 @@ def _runner(cases, rc=0, seen=None):
     return run
 
 
-def _go(declared, runner, build=lambda: True):
-    return pf.preflight(declared, scratch_dir("preflight-"), runner, build)
+def _go(declared, runner, build=lambda: True, after_build=None, said=None):
+    return pf.preflight(declared, scratch_dir("preflight-"), runner, build, after_build,
+                        said.append if said is not None else lambda line: None)
 
 
 def case_00_a_failing_declared_class_is_red_and_named(expect):
@@ -132,6 +134,73 @@ def case_08_the_governing_classes_join_the_declared_ones_once(expect):
     got = pf.merged(DECLARED, {"Unit": ("N.PinTests", "N.RatchetDriftTests"), "RepoDrift": ("R.ShapeDriftTests",)})
     expect("a declared class is not doubled and a new assembly joins",
            got == {"Unit": ("N.PinTests", "N.RatchetDriftTests", "N.SnapshotTests"), "RepoDrift": ("R.ShapeDriftTests",)}, got)
+
+
+def case_09_a_compiler_path_is_the_program_differentials_class(expect):
+    """kb/Work PB6936: the trigger is the Conformance target's program differential, never a hand list: the compiler
+    triggers, the runtime, a test and a script do not."""
+    import buildgraph
+    target = buildgraph.load_targets().by_assembly()[pf.COMPILE_ASSEMBLY]
+    paths = ["src/WiseOwl.Cobol.Lowering/Tree/X.cs", "src/WiseOwl.Cobol.Frontend/Y.cs", "src/WiseOwl.Cobol.Runtime/Z.cs",
+             "tests/WiseOwl.Cobol.Tests.Conformance/T.cs", "scripts/preflight.py", "kb/Work/PB6936.md"]
+    expect.equal("the compiler's paths, and only those", pf.compiler_paths(paths, target),
+                 ["src/WiseOwl.Cobol.Lowering/Tree/X.cs", "src/WiseOwl.Cobol.Frontend/Y.cs"])
+
+
+def case_10_the_compile_through_classes_are_the_listing_less_the_suite_theories(expect):
+    c = "WiseOwl.Cobol.Tests.Conformance."
+    listed = [c + 'ConformanceSuiteTests_P0.SuiteTest_IsNoWorseThanItsVerdictAllows(edition: "2023", id: "a")',
+              c + 'ConformanceSuiteTests_P31.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic(id: "b", edition: "85")',
+              c + 'ConformanceSuiteTests_P1.SuiteTest_IsNoWorseThanItsVerdictAllows(edition: "2023", id: "' + "x" * 20 + "···",
+              c + "ExternalRepositoryResolutionTests.AnEntryNamingAClassNoEntryPublishes_IsRepo11",
+              c + 'NistDifferentialTests_P0.NistProgram_MatchesGolden(program: "NC101A")',
+              c + 'VersionMatrixTests_P3.Row(id: "' + "y" * 30 + "···",
+              c + "ConformanceSuiteTests.Partitions_AreTheFloor"]
+    expect.equal("every class but the suite's partitions, a truncated row's class too", pf.compile_through(listed),
+                 (c + "ConformanceSuiteTests", c + "ExternalRepositoryResolutionTests", c + "NistDifferentialTests_P0",
+                  c + "VersionMatrixTests_P3"))
+    try:
+        pf.compile_through(listed + [c + "ConformanceSuiteTests_P0.AnotherFact"])
+        expect("a partition class with another case fails loudly", False, "no error")
+    except pf.PopulationError as e:
+        expect("a partition class with another case fails loudly, naming it", "ConformanceSuiteTests_P0" in str(e), str(e))
+    try:
+        pf.compile_through(listed[:3])
+        expect("a listing of only the suite theories fails loudly", False, "no error")
+    except pf.PopulationError as e:
+        expect("a listing of only the suite theories fails loudly", "names no class" in str(e), str(e))
+
+
+def case_11_the_listed_classes_run_after_the_build_and_a_red_one_is_named(expect):
+    """kb/Work PB6936's proof in miniature: the compile-through class REPO-11's case lives in runs beside the declared
+    ones and its red is named; a failed listing is RED; a failed build lists nothing."""
+    repo11 = "C.ExternalRepositoryResolutionTests"
+    declared = {"Unit": ("N.SnapshotTests",), "Conformance": ("C.ArchOracleDriftTests",)}
+    handed = {}
+
+    def runner(asm, env, results):
+        handed[asm] = open(env["WISEOWL_COBOL_GATE_ONLY"], encoding="utf-8").read()
+        cases = {"N.SnapshotTests.A": "Passed"} if asm == "Unit" else {
+            "C.ArchOracleDriftTests.A": "Passed", repo11 + ".AnEntryNamingAClassNoEntryPublishes_IsRepo11": "Failed"}
+        _write(results / f"preflight-{asm}.trx", cases)
+        return 0 if asm == "Unit" else 1
+
+    said = []
+    rc, line = _go(declared, runner, after_build=lambda: {"Conformance": ("C.ArchOracleDriftTests", repo11)}, said=said)
+    expect("RED naming the compile-through class", rc == 1 and f"red: {repo11} -" in line, line)
+    expect.equal("the Conformance host is handed the declared class and the listed one, once each",
+                 handed.get("Conformance", "").splitlines(), ["C.ArchOracleDriftTests.···", f"{repo11}.···"])
+    expect("the listing and each host's wall time are said",
+           any("compile-through" in s and "Conformance 2" in s for s in said)
+           and any(s.startswith("preflight: Conformance: 2 class(es), host ") for s in said), said)
+
+    def broken():
+        raise pf.PopulationError("`--list-tests` failed")
+    rc, line = _go(declared, _runner({}), after_build=broken)
+    expect("a listing that fails is RED, never GREEN", rc == 1 and "could not be listed" in line, line)
+    listed = []
+    rc, line = _go(declared, _runner({}), build=lambda: False, after_build=lambda: listed.append(1) or {})
+    expect("a failed build lists nothing", rc == 1 and not listed, line)
 
 
 if __name__ == "__main__":
