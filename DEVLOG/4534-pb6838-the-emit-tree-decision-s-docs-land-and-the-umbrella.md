@@ -1,4 +1,4 @@
-## PB6838: the emit-tree decision's docs land, and the umbrella stops being planned as one group
+## Entry 4534 — 2026-12-08 13:21 PST — PB6838: the emit-tree decision's docs land, and the umbrella stops being planned as one group
 
 **Why this group existed.** Wave 20262391 dispatched PB6838, the umbrella decision of the emit-tree migration (one emit
 tree, two printers; about 50 packages), as a single fix-lane group. Re-probe on bd0cfe9bd7: `work.py next` listed it 35th
@@ -28,3 +28,4 @@ amended (PB6848, PB6855). Landed here, docs only:
 PB6838: 1 open member(s)` and no longer plans it. PB6838 is `half` (its docs landed; it lands with the plan's close-out),
 `closes_rows: []` with its reason unchanged; addendum `kb/Work/PB6838/2026-12-08-docs-landed-umbrella-held.md`. No code,
 golden, inventory row or diagnostic code changed; COBOL9218-COBOL9220 are returned unused.
+
