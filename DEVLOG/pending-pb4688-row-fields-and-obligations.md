@@ -27,3 +27,10 @@ flagged, 185 neither.
 
 **Tests.** `generate.py --check` GREEN; `generate.py --self-test`, `inventory_view.py --self-test`, the obligations, completeness
 and row_fields self-tests PASS; RepoDrift `SpecTraceabilityInventory|InventoryEditionsSentence|DerivedVerdict`: 62 passed.
+
+**Branch review round 1 (train-20261208T164656Z).** R1-1: the view refuses a new SR, FMT or DOC rule until its row fields are
+decided, but `record_verdicts.validate` refused the cure, a record of the row fields alone on a row with no verdict (the
+witness-only rule). It now takes such a record (`is_row_fields_only`), checks it by `Schema.row_field_errors`, and the row
+stays a GAP; the row_fields self-test's case 05 plants the new rule. R1-2: the refuter, the 65 non-Syntax-rules SR decisions
+and the AR exception-condition obligation were deferred in prose only; decision PB6924 records the deferral and open note
+PB6925 carries the work.
