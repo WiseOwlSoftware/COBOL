@@ -175,7 +175,14 @@ public sealed class EmitBuilder
     /// <summary>An <c>int</c> switch.</summary>
     public Switch Switch(EmitExpr value, ImmutableArray<SwitchSection> sections, Block? otherwise = null) => new(value, sections, otherwise) { Origin = Current };
     /// <summary>A section of a string switch.</summary>
-    public StringSwitchSection StringSection(ImmutableArray<string> values, Block body) => new(values, body) { Origin = Current };
+    public StringSwitchSection StringSection(ImmutableArray<SwitchCase> cases, Block body) => new(cases, body) { Origin = Current };
+    /// <summary>A section of a string switch reached by constant values.</summary>
+    public StringSwitchSection StringSection(ImmutableArray<string> values, Block body) =>
+        StringSection([.. values.Select(v => (SwitchCase)Case(v))], body);
+    /// <summary><c>case "value":</c>.</summary>
+    public ConstantCase Case(string value) => new(Constant(new PrimitiveType(Primitive.String), value)) { Origin = Current };
+    /// <summary><c>case var _ when guard:</c>.</summary>
+    public GuardCase GuardCase(EmitExpr guard) => new(guard) { Origin = Current };
     /// <summary>A string switch.</summary>
     public StringSwitch StringSwitch(EmitExpr value, ImmutableArray<StringSwitchSection> sections, Block? otherwise = null) => new(value, sections, otherwise) { Origin = Current };
     /// <summary>A label.</summary>

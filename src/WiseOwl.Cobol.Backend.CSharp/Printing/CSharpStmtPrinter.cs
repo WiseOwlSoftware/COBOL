@@ -121,18 +121,46 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// <summary>Whether C# can reach the end of <paramref name="statement"/> (ECMA-334 clause 13.2, end points and reachability), as far as a switch section asks: a jump, a return, a
     /// throw and a rethrow end nowhere; a block ends where its last statement does (a label is reachable by its gotos); an if with an else ends where either branch does. A run of
     /// statements an unconverted emitter wrote (<see cref="UnconvertedStatements"/>) that ends a section writes its own exit, as that text always did (a paragraph body that ends by
-    /// GO TO, STOP RUN or GOBACK); an empty run is no statement. Any other statement is taken to complete, which only ever adds a <c>break;</c> C# reports as unreachable.</summary>
+    /// GO TO, STOP RUN or GOBACK); an empty run is no statement. A try ends where its body or a catch ends, and only if its finally does. Any other statement is taken to complete, which only ever adds a <c>break;</c> C# reports as unreachable.</summary>
     private static bool Completes(EmitStmt statement) => statement switch
     {
         Goto or Return or Throw or Rethrow => false,
         Block b => b.Statements.LastOrDefault(s => s is not UnconvertedStatements { Recording.IsEmpty: true }) is not { } last || Completes(last),
         StatementScope s => Completes(s.Body),
         If { Else: { } otherwise } i => Completes(i.Then) || Completes(otherwise),
+        // a try ends where its body or a catch does, and only if its finally does (ECMA-334 clause 13.11; kb/Work PB6908: a USE case's selection scope, `try { return …; } finally { … }`)
+        Try t => (Completes(t.Body) || t.Catches.Any(c => Completes(c.Body))) && (t.Finally is null || Completes(t.Finally)),
         UnconvertedStatements text => text.Recording.IsEmpty,
         _ => true,
     };
 
-    bool IEmitStmtVisitor<bool>.Visit(StringSwitch n) => throw Unbuilt(n);
+    /// <summary><c>switch (value) { case "F": { … } case var _ when guard: { … } … }</c> (kb/Work PB6908, the USE file-name tier): each section prints its labels in order, a constant
+    /// as <c>case "F":</c> and a guard as <c>case var _ when guard:</c>, then its body as an <c>int</c> switch's section does.</summary>
+    bool IEmitStmtVisitor<bool>.Visit(StringSwitch n)
+    {
+        writer.Line($"switch ({expressions.Print(n.Value)})");
+        writer.Line("{");
+        writer.Indent();
+        foreach (var section in n.Sections)
+        {
+            foreach (var label in section.Cases)
+                writer.Line(label switch
+                {
+                    ConstantCase c => $"case {expressions.Print(c.Value)}:",
+                    GuardCase g => $"case var _ when {expressions.Print(g.Guard)}:",
+                    _ => throw new NotSupportedException($"the C# printer has no arm for the case label {label.GetType().Name}"),
+                });
+            Section(section.Body);
+        }
+        if (n.Default is { } otherwise)
+        {
+            writer.Line("default:");
+            Section(otherwise);
+        }
+        writer.Outdent();
+        writer.Line("}");
+        return true;
+    }
 
     /// <summary><c>name: ;</c>, the label of an empty statement (kb/Work PB6906: the dispatcher's transfer label and a paragraph's sentence boundaries).</summary>
     bool IEmitStmtVisitor<bool>.Visit(Label n) { Simple(n); return true; }

@@ -139,6 +139,11 @@ public sealed class EmitDeclarationRulesTests
         { "B6f", "a try with neither a catch nor a finally" },
         { "B7", "a switch section has no case value" },
         { "B7b", "case 1 appears in two sections of a switch" },
+        { "B7c", "a switch section has no case value" },
+        { "B7d", "case \"F\" appears in two sections of a string switch" },
+        { "B7e", "a case guard is int, not a bool" },
+        { "B7f", "a case guard is a constant" },
+        { "B7g", "a string switch's case is int, not a string" },
         { "B8", "two labels of this body are named 'next'" },
         { "B8b", "the label name 'a b' is no C# identifier" },
     };
@@ -240,6 +245,13 @@ public sealed class EmitDeclarationRulesTests
         // B7 (kb/Work PB6906): every switch section is reached by a case value of its own, and no value names two sections (CS0152)
         "B7" => Wrap(b => b.Block(b.Switch(b.Constant(Int, 1), [b.Section([], b.Block())]))),
         "B7b" => Wrap(b => b.Block(b.Switch(b.Constant(Int, 1), [b.Section([1], b.Block()), b.Section([2, 1], b.Block())]))),
+        // B7 over a string switch (kb/Work PB6908, the USE file-name tier): a section has a label (CS1513), a constant case is a string (CS0029) named once (CS0152), and a guard
+        // is a bool (CS0029) and no constant (`when true` takes every later case: CS8120)
+        "B7c" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection(ImmutableArray<SwitchCase>.Empty, b.Block())]))),
+        "B7d" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection(["F"], b.Block()), b.StringSection(["G", "F"], b.Block())]))),
+        "B7e" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(b.Binary(BinaryOp.Add, b.Constant(Int, 1), b.Constant(Int, 2)))], b.Block())]))),
+        "B7f" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(b.Constant(Bool, true))], b.Block()), b.StringSection(["F"], b.Block())]))),
+        "B7g" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.Stamp(new ConstantCase(b.Constant(Int, 1)))], b.Block())]))),
         // B8 (kb/Work PB6906): the C# printer writes a label by its name: two labels of one body are two names (CS0140 in one block, CS0158 nested), each an identifier
         "B8" => Wrap(b => b.Block(b.Label(b.NewLabel("next")), b.Block(b.Label(b.NewLabel("next"))))),
         "B8b" => Wrap(b => b.Block(b.Label(b.NewLabel("a b")))),
@@ -291,6 +303,11 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D12g", "CS1751")]
     [InlineData("B7", "CS1513")]
     [InlineData("B7b", "CS0152")]
+    [InlineData("B7c", "CS1513")]
+    [InlineData("B7d", "CS0152")]
+    [InlineData("B7e", "CS0029")]
+    [InlineData("B7f", "CS8120")]
+    [InlineData("B7g", "CS0029")]
     [InlineData("B8", "CS0158")]
     [InlineData("B8b", "CS1002")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
