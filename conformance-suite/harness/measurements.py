@@ -161,19 +161,33 @@ def load(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
 
 
 def check_tree(root: Path, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
-    """Every problem of every measurement under `root`, as `(relative path, message)`: its shape and a test no
-    population of its edition holds (`populations`: edition -> the ids of that edition's population)."""
+    """Every problem of every measurement under `root`, as `(relative path, message)`: its shape and an edition with no
+    population (`populations`: edition -> the ids of that edition's population). A test no population holds any more is
+    `stale_records`."""
     out: list[tuple[str, str]] = []
     for path in sorted((root / DIRECTORY).glob("*.json")):
         raw, problems = load(path)
         rel = f"{DIRECTORY}/{path.name}"
         out += [(rel, p.removeprefix(f"{path.name}: ")) for p in problems]
-        for edition, body in ((raw or {}).get("editions") or {}).items():
+        for edition in ((raw or {}).get("editions") or {}):
             if edition not in populations:
                 out.append((rel, f"edition {edition!r} has no population"))
-                continue
-            out += [(rel, f"{edition} {t}: no test of the {edition} population has this id")
-                    for t in sorted(set(body["verdicts"]) - populations[edition])]
+    return out
+
+
+def stale_records(root: Path, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
+    """Every measured test no population of its edition holds any more, as `(relative path, message)`: an out-of-date
+    record, which `record` drops at the next measurement, reported without stopping the generator from writing the suites a
+    run needs (`config.stale_records`, kb/Work PB6900)."""
+    out: list[tuple[str, str]] = []
+    for path in sorted((root / DIRECTORY).glob("*.json")):
+        raw, problems = load(path)
+        if problems:
+            continue
+        for edition, body in ((raw or {}).get("editions") or {}).items():
+            if edition in populations:
+                out += [(f"{DIRECTORY}/{path.name}", f"{edition} {t}: no test of the {edition} population has this id")
+                        for t in sorted(set(body["verdicts"]) - populations[edition])]
     return out
 
 
@@ -274,8 +288,8 @@ def main(argv: list[str]) -> int:
     sys.path.insert(0, str(SUITE.parent / "scripts" / "spec"))
     import generate as g
     inputs, problems = g.repository_inputs()
-    rc, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
-    if rc != 0:
+    _, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
+    if reader.refusals:   # a stale record (reader.stale) is what this recording brings up to date
         print(f"{VERDICT}ERROR — generate.py refuses the tree ===")
         return 2
     held = populations(reader.cases, inputs.schema)
