@@ -211,8 +211,8 @@ public sealed partial class FileControlBinder
                 {
                     using var rsv = Edition.At(res);
                     reserveAt = res;
-                    file.ReserveAreas = _host.Constants.IntegerOperandValue(res.integerOperand(), $"file '{name}' RESERVE clause")
-                        ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    file.ReserveAreas = _host.IntegerOperands.IntegerOperandValue(res.integerOperand(), $"file '{name}' RESERVE clause")
+                        ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     if (file.ReserveAreas > WiseOwl.Cobol.Runtime.IO.HostFile.MaxInputOutputAreas)
                     {
                         Edition.Error(DiagnosticCatalog.ReserveAreasBeyondLimit,
@@ -220,7 +220,7 @@ public sealed partial class FileControlBinder
                             + $"{WiseOwl.Cobol.Runtime.IO.HostFile.MaxInputOutputAreas} input-output areas ("
                             + Edition.Edition.CiteRule("§1985:VII.2.9.3 GR1, which makes the number of input-output areas allocated equal to integer-1",
                                 "§2023:4.2.15") + ")");
-                        file.ReserveAreas = ConstantEntryBinder.RecoveredIntegerOperand;
+                        file.ReserveAreas = IntegerOperandConstants.RecoveredIntegerOperand;
                     }
                 }
                 // RECORD DELIMITER clause (§1985:VII.2.8, §2023:12.4.5.11; kb/Work PB292, PB5844). The operand is STANDARD-1

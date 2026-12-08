@@ -768,8 +768,7 @@ internal sealed class ReportWriterEmitter(
                 {
                     string indexKey = $"{num.FieldNum(place).Expr}.ToString(global::System.Globalization.CultureInfo.InvariantCulture)";
                     string indexValue = "long.Parse(__v, global::System.Globalization.CultureInfo.InvariantCulture)";
-                    string indexStore = place.Item.StoreAsImage ? RuntimeApi.NumFormatImage(indexValue, place.Item.ProfileName) : indexValue;
-                    w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {indexKey}, __v => {{ {PlaceRenderer.Write(place, indexStore)} }});"
+                    w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {indexKey}, __v => {{ {PlaceRenderer.WriteCarrier(place, indexValue)} }});"
                         + "   // index data item CONTROL (§1985:XIII.3.7.4 GR3b)");
                     continue;
                 }
@@ -787,9 +786,8 @@ internal sealed class ReportWriterEmitter(
                 {
                     string carrier = NumericRenderer.FloatCarrierRead(place, SendingRef.SameUsageMove);
                     string restored = RuntimeApi.ReportFloatControlValue("__v", fpic.IsSingle);
-                    string store = place.Item.StoreAsImage ? NumericRenderer.ImageOfCarrier(restored, place.Item) : restored;
                     w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {RuntimeApi.ReportFloatControlKey(carrier)}, "
-                        + $"__v => {{ {PlaceRenderer.Write(place, store)} }}, {RuntimeApi.ReportFloatControlEqual});"
+                        + $"__v => {{ {PlaceRenderer.WriteCarrier(place, restored)} }}, {RuntimeApi.ReportFloatControlEqual});"
                         + "   // floating-point CONTROL (§2023:13.18.16.4 GR3/GR4)");
                     continue;
                 }
