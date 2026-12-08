@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// Where each atom of a §2023:8.5.1.12 layout lies in a <see cref="CobolVarGroup"/> carrier, and the correspondence of two
 /// compatible layouts (kb/Work PB6531: the geometry the conversion, <see cref="VarGroupConversion"/>, and the comparison,
-/// <see cref="VarGroupComparison"/>, both read). A component's ordinal in <see cref="CobolVarGroup.Dynamic"/>, every other
+/// <see cref="VarGroupComparison"/>, both read). A component's ordinal in <see cref="CobolVarGroup.Components"/>, every other
 /// atom's character offset in <see cref="CobolVarGroup.Fixed"/> (components contribute nothing to the fixed run). The
 /// dependency runs one way: conversion and comparison read this, this reads <see cref="GroupCompatibility"/>, which reads
 /// <see cref="GroupAtom"/>.
@@ -104,7 +104,7 @@ internal sealed class VarGroupGeometry
               : v.ElementsAt(Ordinal[i]) is not null && !IsNested(_atoms[i])
                   ? NotImplemented.Value<string>("a table of variable-length elements inside a variable-length group "
                       + "whose layout cannot be stated (a USAGE BIT leaf; ISO §2023:14.6.9.3; kb/Work PB2496)")
-              : v.Dynamic[Ordinal[i]]
+              : v.Components[Ordinal[i]].Content
             : FixedSlice(v, i, i + 1);
 
     /// <summary>Table atom <paramref name="i"/>'s occurrences, each a carrier in the shape of the table's element

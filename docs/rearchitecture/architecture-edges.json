@@ -361,6 +361,10 @@
       "frontend.common"
     ],
     [
+      "backend.csharp",
+      "editions"
+    ],
+    [
       "compiler.pipeline",
       "compiler.validation"
     ],

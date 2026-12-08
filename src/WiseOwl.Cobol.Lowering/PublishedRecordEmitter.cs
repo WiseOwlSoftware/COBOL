@@ -362,7 +362,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     private void EmitVar(DataItem group, string name, List<Member> members, List<(DataItem Item, int At)> components,
         bool scopeRoot, int width, CodeWriter w)
     {
-        using (w.Block("internal readonly void __PutDyn(string[] __d, CobolVarGroup[]?[]? __e, int __dyn, string __parameter, string __path)"))
+        using (w.Block("internal readonly void __PutDyn(VarComponent[] __d, int __dyn, string __parameter, string __path)"))
             foreach (var m in members.Where(m => m.Holds)) EmitPutDyn(m, w);
         using (w.Block($"internal static bool __TryGetDyn(CobolVarGroup __v, StorageCell? __c, int __dyn, string __name, ref global::System.FormatException? __bad, ref {name} __r)"))
         {
@@ -374,19 +374,15 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
         int n = components.Count;
         var at = components.Select(c => c.At).ToList();
         var tables = components.Select(c => c.Item.IsDynamicTable ? c.Item.ByteWidth : 0).ToList();
-        bool nested = components.Any(c => c.Item.IsDynamicTable && ComponentsOf(c.Item).Count > 0);
         w.Line("/// <summary>The record as the CALL lane's variable-length carrier: every member landed exactly, or refused "
             + "with <see cref=\"global::System.ArgumentException\"/> naming it.</summary>");
         using (w.Block("internal readonly CobolVarGroup __Var(string __parameter, string __path = \"\")"))
         {
             // The components no member presents (FILLER) keep what the write-back read, as the image's positions do.
-            w.Line("string[] __d;");
-            w.Line($"if (__var?.Dynamic is {{ Length: {n} }} __wd) __d = (string[])__wd.Clone();");
-            w.Line($"else {{ __d = new string[{n}]; global::System.Array.Fill(__d, \"\"); }}");
-            w.Line($"var __e = __var?.Elements is {{ Length: {n} }} __we ? (CobolVarGroup[]?[])__we.Clone() : {(nested ? $"new CobolVarGroup[]?[{n}]" : "null")};");
+            w.Line($"var __d = {RuntimeApi.VarGroupValueComponents("__var", n)};");
             w.Line($"string __run = {RuntimeApi.VarGroupRunOf("__Land(__parameter, __path)", at, tables)};");
-            w.Line("__PutDyn(__d, __e, 0, __parameter, __path);");
-            w.Line("return new CobolVarGroup(__run, __d, __e);");
+            w.Line("__PutDyn(__d, 0, __parameter, __path);");
+            w.Line("return new CobolVarGroup(__run, __d);");
         }
         w.Line("/// <summary>The record a carrier holds, every numeric member decoded by the class test NUMERIC; false, with the "
             + "first refusal in __bad, when one fails it. <c>__c</c> is the cell the carrier was read from when the record "
@@ -425,8 +421,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
                 {
                     w.Line("var __o = new CobolVarGroup[__a.Length];");
                     w.Line($"for (int __i = 0; __i < __a.Length; __i++) __o[__i] = __a[__i].__Var(__parameter, {each} + \".\");");
-                    w.Line($"__e![{at}] = __o;");
-                    w.Line($"__d[{at}] = \"\";");
+                    w.Line($"__d[{at}] = {RuntimeApi.VarComponentOf("\"\"", "__o", "null")};");
                     return;
                 }
                 int elementWidth = m.Item.ByteWidth;
@@ -445,8 +440,8 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
         // A group, or a fixed table of groups, that holds components: each record's own, at its ordinals (one
         // occurrence's components times the occurrence number past the first).
         w.Line(m.Occurs == 0
-            ? $"{m.Name}.__PutDyn(__d, __e, {at}, __parameter, {path} + \".\");"
-            : $"for (int __i = 0; __i < {m.Name}.Length; __i++) {m.Name}[__i].__PutDyn(__d, __e, {at} + __i * "
+            ? $"{m.Name}.__PutDyn(__d, {at}, __parameter, {path} + \".\");"
+            : $"for (int __i = 0; __i < {m.Name}.Length; __i++) {m.Name}[__i].__PutDyn(__d, {at} + __i * "
                 + $"{CellComponents.PerOccurrence(m.Item)}, __parameter, {each} + \".\");");
     }
 

@@ -363,28 +363,23 @@ public sealed class StorageCell
         // The occurrences beyond the OCCURS DEPENDING count carry no components (kb/Work PB244): the table is the
         // group's trailing storage, so they are its last ones - the carrier a declared group builds
         // (CobolTable.ConcatVarImages) holds the first `count` occurrences' only.
-        var dyn = new string[dynFixedAt.Length - tail.CutComponents(count)];
-        CobolVarGroup[]?[]? nested = null;
-        Func<int, CobolVarGroup>?[]? created = null;
-        for (int k = 0; k < dyn.Length; k++)
+        var components = new VarComponent[dynFixedAt.Length - tail.CutComponents(count)];
+        for (int k = 0; k < components.Length; k++)
         {
             // A table of variable-length ELEMENTS is a nested component (kb/Work PB2496): its occurrences' carriers.
-            if (elems?[k] is { } shape)
-            {
-                (nested ??= new CobolVarGroup[]?[dyn.Length])[k] = ElementCarriersAt(dynBase + k, dynTable[k], shape, byReference);
-                dyn[k] = "";
-            }
-            else dyn[k] = ComponentAt(dynBase + k, dynTable[k]);
+            components[k] = elems?[k] is { } shape
+                ? new VarComponent("", ElementCarriersAt(dynBase + k, dynTable[k], shape, byReference))
+                : ComponentAt(dynBase + k, dynTable[k]);
             // Storage states the element each INITIALIZED table creates (kb/Work PB2690): what a BY REFERENCE view shows
             // past the capacity, and what a store there creates (VarGroupConversion.Reshape / Overlay; ISO §2023:8.5.1.9.5). A table
             // without the phrase states none (CobolDynTable.CreatedAs), and then nothing is allocated for it.
             if (byReference && dynTable[k] > 0
                 && DynTableAt(dynBase + k, 0, dynTable[k])
                     .CreatedAs(elems?[k] is { } es ? ElementCarrier(es, byReference: true) : FixedElementCarrier) is { } creation)
-                (created ??= new Func<int, CobolVarGroup>?[dyn.Length])[k] = creation;
+                components[k] = components[k] with { Created = creation };
         }
         string run = RunOf(fixedAt, width, dynFixedAt, dynTable);
-        return new CobolVarGroup(tail.Present ? run[..^tail.CutAt(count)] : run, dyn, nested, created);
+        return new CobolVarGroup(tail.Present ? run[..^tail.CutAt(count)] : run, components);
     }
 
     /// <summary>An element cell of a table whose elements are variable-length groups of <paramref name="shape"/> as its

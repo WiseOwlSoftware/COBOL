@@ -902,19 +902,16 @@ CobolVarGroup.Concat	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVa
 CobolVarGroup.Dyn	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::Dyn(i4)string
 CobolVarGroup.ElementCarriersAt	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::ElementCarriersAt(i4)[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup[]
 CobolVarGroup.Empty	field static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::Empty:[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup
-CobolVarGroup.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::.ctor(string,string[],[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup[][],[System.Runtime]System.Func`2<i4,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup>[])void
+CobolVarGroup.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::.ctor(string,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarComponent[])void
 CobolVarGroup.Occurrences	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::Occurrences(string,i4)string[]
 CobolVarGroup.ReceivedDyn	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::ReceivedDyn(i4,i4,bool,bool)string
 CobolVarGroup.Slice	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::Slice(i4,i4,i4,i4)[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup
 CobolVarGroup.StoreGroupTableComponent	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::StoreGroupTableComponent`1(i4,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<!!0>,[System.Runtime]System.Func`3<!!0,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup,!!0>)void
 CobolVarGroup.StoreTableComponent	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::StoreTableComponent`1(i4,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<!!0>,i4,i4,[System.Runtime]System.Func`3<!!0,string,!!0>)void
-CobolVarGroup.get_CreatedList	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::get_CreatedList()[System.Runtime]System.Func`2<i4,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup>[]
-CobolVarGroup.get_Dynamic	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::get_Dynamic()string[]
-CobolVarGroup.get_ElementList	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::get_ElementList()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup[][]
-CobolVarGroup.get_Elements	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::get_Elements()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup[][]
+CobolVarGroup.ValueComponents	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::ValueComponents([WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup,i4)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarComponent[]
+CobolVarGroup.get_Components	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::get_Components()~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarComponent[]
 CobolVarGroup.get_Fixed	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::get_Fixed()string
-CobolVarGroup.set_Dynamic	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::set_Dynamic(string[])void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
-CobolVarGroup.set_Elements	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::set_Elements([WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup[][])void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
+CobolVarGroup.set_Components	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::set_Components(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarComponent[])void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 CobolVarGroup.set_Fixed	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup::set_Fixed(string)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 CobolWide.Add	static ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolWide::Add(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolWide,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolWide)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolWide
 CobolWide.Compare	static ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolWide::Compare(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolWide,i4,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolWide,i4)i4
@@ -1730,6 +1727,7 @@ Types.UInt128	~[System.Runtime]System.UInt128
 Types.UniversalGroupCarrier	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.UniversalGroupCarrier
 Types.Unsafe	[System.Runtime]System.Runtime.CompilerServices.Unsafe
 Types.UseSelection	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.UseSelection
+Types.VarComponent	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarComponent
 Types.VarGroupComparison	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupComparison
 Types.VarGroupConversion	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupConversion
 Types.VarGroupRunCodec	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupRunCodec
@@ -1749,6 +1747,8 @@ Unsafe.AreSame	static [System.Runtime]System.Runtime.CompilerServices.Unsafe::Ar
 Unsafe.As	static [System.Runtime]System.Runtime.CompilerServices.Unsafe::As`2(!!0&)!!1&
 Unsafe.AsRef	static [System.Runtime]System.Runtime.CompilerServices.Unsafe::AsRef`1(!!0&)!!0&
 UseSelection.End	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.UseSelection::End()void
+VarComponent.New	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarComponent::.ctor(string,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup[],[System.Runtime]System.Func`2<i4,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup>)void
+VarComponent.op_Implicit	static ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarComponent::op_Implicit(string)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarComponent
 VarGroupComparison.Compare	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupComparison::Compare([WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[],[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[],[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolCollation)i4
 VarGroupConversion.FromImage	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupConversion::FromImage(string,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[],[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[])[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup
 VarGroupConversion.OverlaidImage	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupConversion::OverlaidImage(string,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[],[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[])string

@@ -316,12 +316,7 @@ WiseOwl.Cobol.Runtime.VarGroupConversion
 WiseOwl.Cobol.Runtime.VarGroupRunCodec
 WiseOwl.Cobol.Runtime.CobolVarGroup.<Clone>$() -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 WiseOwl.Cobol.Runtime.CobolVarGroup.Dyn(int i) -> string!
-WiseOwl.Cobol.Runtime.CobolVarGroup.Dynamic.get -> string![]!
-WiseOwl.Cobol.Runtime.CobolVarGroup.Dynamic.init -> void
 WiseOwl.Cobol.Runtime.CobolVarGroup.ElementCarriersAt(int i) -> WiseOwl.Cobol.Runtime.CobolVarGroup![]!
-WiseOwl.Cobol.Runtime.CobolVarGroup.ElementList.get -> WiseOwl.Cobol.Runtime.CobolVarGroup![]?[]!
-WiseOwl.Cobol.Runtime.CobolVarGroup.Elements.get -> WiseOwl.Cobol.Runtime.CobolVarGroup![]?[]?
-WiseOwl.Cobol.Runtime.CobolVarGroup.Elements.init -> void
 WiseOwl.Cobol.Runtime.CobolVarGroup.ElementsAt(int i) -> WiseOwl.Cobol.Runtime.CobolVarGroup![]?
 WiseOwl.Cobol.Runtime.CobolVarGroup.Equals(WiseOwl.Cobol.Runtime.CobolVarGroup? other) -> bool
 WiseOwl.Cobol.Runtime.CobolVarGroup.Fixed.get -> string!

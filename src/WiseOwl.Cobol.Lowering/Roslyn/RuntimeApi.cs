@@ -2690,13 +2690,22 @@ internal static class RuntimeApi
     /// variable-length member precedes (kb/Work PB1025).</summary>
     public static string ContiguousLayoutOf(string record) => $"{record}.{ContiguousLayoutProperty}";
 
-    /// <summary>A carrier's <c>Elements</c> as a list of one entry per component (null for a plain one) — what a group
-    /// splices in for a nested variable-length group's carrier (kb/Work PB2496): <c>CobolVarGroup.ElementList</c>.</summary>
-    public static string VarGroupElementList(string carrier) => $"{carrier}.{nameof(CobolVarGroup.ElementList)}";
+    /// <summary>A carrier's components (<c>CobolVarGroup.Components</c>, kb/Work PB6534) — what a group splices in place when
+    /// it flattens a nested variable-length group's carrier into its own, every fact of each component with it (its content,
+    /// its occurrence carriers, kb/Work PB2496, and its element creation, kb/Work PB2690).</summary>
+    public static string VarGroupComponents(string carrier) => $"{carrier}.{nameof(CobolVarGroup.Components)}";
 
-    /// <summary>A carrier's <c>Created</c> as one entry per component — what an enclosing group splices beside
-    /// <see cref="VarGroupElementList"/> when it flattens a nested carrier into its own (kb/Work PB2690).</summary>
-    public static string VarGroupCreatedList(string carrier) => $"{carrier}.{nameof(CobolVarGroup.CreatedList)}";
+    /// <summary>One component of a carrier the composer states whole (kb/Work PB6534): <paramref name="content"/>, the
+    /// occurrence carriers <paramref name="elements"/> of a nested one (or <c>null</c>) and the element creation
+    /// <paramref name="created"/> of a table of storage (or <c>null</c>) — <c>new VarComponent(…)</c>. A plain component with
+    /// neither is written as its content alone, which converts (<c>VarComponent</c>'s implicit conversion).</summary>
+    public static string VarComponentOf(string content, string elements, string created) =>
+        $"new {nameof(VarComponent)}({content}, {elements}, {created})";
+
+    /// <summary>The components a published record's <c>__Var</c> lands its members into: <paramref name="count"/> of them,
+    /// the write-back's own when it carried that many — <c>CobolVarGroup.ValueComponents</c> (kb/Work PB6534).</summary>
+    public static string VarGroupValueComponents(string written, int count) =>
+        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.ValueComponents)}({written}, {count})";
 
     /// <summary>The empty carrier value (an unbound formal's seed).</summary>
     public static string VarGroupEmpty => $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Empty)}";
