@@ -1802,7 +1802,10 @@ family of (3) (`DateTimeIntrinsicBinder`, `NumericIntrinsicBinder`, `TextIntrins
 row plus one family-binder arm. The row carries no runtime member name: the function's name is the key the carrier rules and
 the backend's arms read, and the Roslyn backend names each body it emits through a `nameof`-anchored `RuntimeApi` constant
 (`IntrinsicBody`, `DateBody`, `LocaleBody`, `EcBody`: the intrinsic entries of the catalogue (9) names; kb/Work PB2627). *Seams:* `IntrinsicSig` (the catalog row) and `IIntrinsicFamilyBinder.Bind(IntrinsicSig,
-arguments) → BoundIntrinsicCall`. *Steps:* PB2300, PB2376–PB2381.
+arguments) → BoundIntrinsicCall`, where a family binder READS its phrases and operands and the one dispatcher tail applies
+the row arity, the §2023:15.3 class screen and the §15.x.1 result type and builds the node (kb/Work PB6380: today
+`IntrinsicBinder.PhraseCall` and `RowArityRefused`), so the split moves no copy of the tail into six types. *Steps:* PB2300,
+PB2376–PB2381.
 
 **(6) `WiseOwl.Cobol.Validation.VersionConformancePass`** — R0-0006 (the bound arm and the word checks) with its nested
 `ParseArm` (R0-0009, the widest fan-out in the census).
