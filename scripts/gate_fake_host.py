@@ -104,6 +104,8 @@ class FakeHost(Host):
         self.listing_handed: dict[str, dict[str, str]] = {}   # what each listing was handed (`listing`, kb/Work PB5231)
         self.planted_peak: int | None = 7 << 30   # the slot-held tree's peak commit the host reports (kb/Work PB5697)
         self.growth: list[tuple[str, float, int]] = []   # the growth samples taken: (run name, tests_s, Conformance cases)
+        #: the differential samples taken (kb/Work PB6938): (run name, harness key, a set stood, carried, carriable)
+        self.carried: list[tuple[str, str, bool, int, int]] = []
         #: THE PROGRAM DIFFERENTIAL'S PLANTED WORLD (kb/Work PB4333), when the arm plants `differential`: the suite's
         #: manifest, the measured tree's entries (path -> blob) and the capture's rows (oracle id -> three digests); the
         #: Conformance population is then the suite's display names (`DIFFERENTIAL_POPULATION`).
@@ -181,6 +183,9 @@ class FakeHost(Host):
         if "growth-unwritable" in self.plant:
             raise OSError("planted: the growth directory is read-only")
         self.growth.append((run.name, tests_s, conformance))
+
+    def record_differential(self, run, harness, stands, carried, digested):
+        self.carried.append((run.name, harness, stands, carried, digested))
 
     def toolchain(self) -> HostTools:
         """The planted host's tools: toolchain.env's, unless the arm plants `toolchain` (a JDK of another version) or

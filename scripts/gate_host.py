@@ -227,6 +227,12 @@ class Host:
         PB4333): the run's verdict.json goes with its worktree, so a week of them is never on disk at once."""
         gate_growth.record(gate_growth.growth_dir(self.repo), run, self.repo.name, tests_s, conformance)
 
+    def record_differential(self, run: Path, harness: str, stands: bool, carried: int, digested: int) -> None:
+        """Keep what this gate's program differential carried where the growth report reads its carried fraction
+        (scripts/gate_growth.py, kb/Work PB6938)."""
+        gate_growth.record_differential(gate_growth.growth_dir(self.repo), run, self.repo.name, harness, stands, carried,
+                                        digested)
+
     def default_base(self) -> str:
         return self.git("merge-base", "HEAD", "origin/main")
 
