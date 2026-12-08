@@ -1091,6 +1091,14 @@ every `unenumerated` site and every `rows` unit with a row that no cleared test,
 of 6,931 at landing). The coverage points are PB6050's: a `rows` unit is subsumed at row level only until `coverage.py`
 exists.
 
+**Stage 4, first tranche: the IF module** (kb/Work PB4696). The 732 open units of IF101A to IF142A, the Intrinsic Function programs, are adjudicated to
+`rows`: a unit's own test applies one or two functions (`FUNCTION ACOS(1.0)`, `FUNCTION CHAR(FUNCTION ORD(x))`), each function is the one section of the
+1989 amendment headed `THE <NAME> FUNCTION` (A.2.5 to A.2.46), and the unit maps to every row of those sections (the function's general rule, format,
+argument rules and returned-value rules): the overclaim side, since a unit is subsumed only when each of its rows is credited. NIST's own reference
+was wrong in 3 programs (COS cites ATAN's 2.8, SUM cites SQRT's 2.40, RANGE cites 2.65), so the function the source applies
+decides, never the reference. The refuter is a second reading by a different extraction (the block from the previous unit's `PAR-NAME` move to its own,
+the headings read line by line, the rows from the catalog's locators): 732 checked, 0 refuted. IF units owed fell from 732 to 0 open.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
