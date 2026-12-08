@@ -57,12 +57,12 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// (FUNCTION E ** argument-1) over it, so the function and its hand-written EAE agree by construction
     /// (§2023:15.4.1 r1).</summary>
     [GeneratedCodeCallable]
-    public static readonly CobolDec E = new(Int128.Parse("2718281828459045235360287471352662"), -33);
+    public static readonly CobolDec E = new(Int128.Parse("2718281828459045235360287471352662", System.Globalization.CultureInfo.InvariantCulture), -33);
 
     /// <summary>FUNCTION PI under a standard arithmetic mode — the EXACT §2023:15.73.3 RV3 value
     /// (3.141592653589793238462643383279503; kb/Work R18 — the E sibling, same rule shape).</summary>
     [GeneratedCodeCallable]
-    public static readonly CobolDec Pi = new(Int128.Parse("3141592653589793238462643383279503"), -33);
+    public static readonly CobolDec Pi = new(Int128.Parse("3141592653589793238462643383279503", System.Globalization.CultureInfo.InvariantCulture), -33);
 
     /// <summary>⛔ THE ONE LIFT OF A FLOATING-POINT DATA ITEM'S VALUE INTO THE SDIDI (kb/Work PB1606) — the ISO §2023:8.8.1.5.1
     /// implementor-defined conversion of a float-short / float-long / float-extended item, defined here as the
@@ -554,18 +554,20 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     // when the development changes. It used to be re-developed on EVERY exponentiation: three BigInteger square
     // roots and ~20 series terms per call, and PowCore calls it once for the ln half and once for the exp half
     // of the same expression, so a single `**` paid for six roots where three are owed (kb/Work PB268).
-    private static readonly Lazy<CobolDec> Ln10Nearest =
-        new(() => LnReduced(Ten, CobolRounding.NearestAwayFromZero));
-    private static readonly Lazy<CobolDec> Ln10NearestEven = new(() => LnReduced(Ten, CobolRounding.NearestEven));
-    private static readonly Lazy<CobolDec> Ln10Truncation = new(() => LnReduced(Ten, CobolRounding.Truncation));
+    // One holder class per mode: the type initializer runs on first use, once, thread-safely, and no delegate exists
+    // for the [CorrectlyRounded] walk to reject (kb/Work PB6898 decision 5: a delegate is a finding, and a
+    // Lazy field would put one in this type's own initializer).
+    private static class Ln10NearestHolder { internal static readonly CobolDec Value = LnReduced(Ten, CobolRounding.NearestAwayFromZero); }
+    private static class Ln10NearestEvenHolder { internal static readonly CobolDec Value = LnReduced(Ten, CobolRounding.NearestEven); }
+    private static class Ln10TruncationHolder { internal static readonly CobolDec Value = LnReduced(Ten, CobolRounding.Truncation); }
 
-    /// <summary>ln 10 under <paramref name="mode"/>. <see cref="Lazy{T}"/> because the PROHIBITED entry must
+    /// <summary>ln 10 under <paramref name="mode"/>. a holder class per mode, initialized on first use, because the PROHIBITED entry must
     /// THROW rather than hold a value, so no eager table can exist.</summary>
     private static CobolDec Ln10(CobolRounding mode) => mode switch
     {
-        CobolRounding.NearestAwayFromZero => Ln10Nearest.Value,      // the §2023:11.9.11 r3a default
-        CobolRounding.NearestEven => Ln10NearestEven.Value,
-        CobolRounding.Truncation => Ln10Truncation.Value,
+        CobolRounding.NearestAwayFromZero => Ln10NearestHolder.Value,      // the §2023:11.9.11 r3a default
+        CobolRounding.NearestEven => Ln10NearestEvenHolder.Value,
+        CobolRounding.Truncation => Ln10TruncationHolder.Value,
         // ⛔ PROHIBITED IS NEVER CACHED, AND MUST NOT BE. ln 10 has no exact SDIDI form, so §2023:11.9.11.2 GR3d
         // requires this development to RAISE EC-SIZE-TRUNCATION every time it is asked for — the raise IS the
         // observable, and a cached value would answer where the rule requires an exception.

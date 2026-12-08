@@ -139,7 +139,16 @@ internal readonly struct CobolBig
     // ── powers of ten and digit counts ──────────────────────────────────────────────────────────────────────
 
     /// <summary>10^<paramref name="n"/> for 0 ≤ n &lt; 128, from an immutable table: the scales that recur inside one expression.</summary>
-    private static readonly BigInteger[] SmallPowers = Enumerable.Range(0, 128).Select(i => BigInteger.Pow(10, i)).ToArray();
+    private static readonly BigInteger[] SmallPowers = PowersOfTen(128);
+
+    /// <summary>10^0 through 10^(count-1) by repeated multiplication: a loop, not LINQ and a lambda, so the type initializer holds no delegate (kb/Work PB6898 decision 5).</summary>
+    private static BigInteger[] PowersOfTen(int count)
+    {
+        var powers = new BigInteger[count];
+        powers[0] = BigInteger.One;
+        for (int i = 1; i < count; i++) powers[i] = powers[i - 1] * 10;
+        return powers;
+    }
 
     /// <summary>10^<paramref name="n"/>: the table for a small power, else formed.</summary>
     internal static BigInteger Pow10(int n) => n < SmallPowers.Length ? SmallPowers[n] : BigInteger.Pow(10, n);
