@@ -364,7 +364,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
     /// group, proceeds from left to right as described under 8.8.4.2.7, Comparison of alphanumeric operands",
     /// with corresponding tables compared by §2023:14.6.9.3 and dynamic-length items at their current length. Each operand
     /// is its ONE §2023:8.5.1.12 carrier in its own shape (<see cref="PlaceRenderer.VarGroupOperand"/> — the MOVE's GR9
-    /// reader), and <c>CobolVarGroup.Compare</c> walks the PAIR's correspondence over the two shapes (kb/Work PB2496: a
+    /// reader), and <c>VarGroupComparison.Compare</c> walks the PAIR's correspondence over the two shapes (kb/Work PB2496: a
     /// fixed table opposite a dynamic-capacity one, a table of variable-length elements compared element by element),
     /// under the alphanumeric program collating sequence §2023:8.8.4.2.7 names. A USAGE BIT member is laid by §2023:8.5.1.6.3's
     /// bit runs in both shapes (kb/Work PB2691), so a group holding one is compared by the same walk.</summary>

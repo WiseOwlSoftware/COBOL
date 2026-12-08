@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>ISO §2023:8.5.1.12.2: "Two tables correspond if at least one of them is a dynamic-capacity table and they
 /// occupy the same relative byte positions within their groups." The spans a fixed group lifts out are therefore
 /// a fact about the PAIR (<see cref="GroupCompatibility.Walk"/> over the two shapes, converted by
-/// <see cref="CobolVarGroup.Reshape"/>), never "every table of the fixed group" —
+/// <see cref="VarGroupConversion.Reshape"/>), never "every table of the fixed group" —
 /// which moved the wrong table the moment a fixed table stood opposite plain bytes. Across a CALL each side is
 /// compiled apart, so each side's atoms travel (<see cref="CobolArg.Atoms"/>) and the pair is decided where
 /// both are in hand: the formal's adapter, or the RETURNING delivery, which now receives the receiver as a
@@ -35,7 +35,7 @@ public sealed class BoundaryGroupCorrespondenceTests
     public void AFixedTableAtTheDynamicTablesPosition_Corresponds_AtItsFixedWidth()
     {
         Assert.Null(GroupCompatibility.Walk(FixedSGAtoms, VarLGAtoms));
-        var v = CobolVarGroup.FromImage("CDTTTEF", FixedSGAtoms, VarLGAtoms);
+        var v = VarGroupConversion.FromImage("CDTTTEF", FixedSGAtoms, VarLGAtoms);
         Assert.Equal("CDEF", v.Fixed);
         Assert.Equal(["TTT"], v.Dynamic);
     }
@@ -47,7 +47,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         // corresponds. "Every table of the fixed group" lifted LA too and moved it into the dynamic table.
         GroupAtom[] lead = [new(GroupAtomKind.Table, 2, 2, 1, 1), new(GroupAtomKind.Table, 3, 3, 1, 1), Fx(2)];
         Assert.Null(GroupCompatibility.Walk(lead, VarLGAtoms));
-        var v = CobolVarGroup.FromImage("AABBBCD", lead, VarLGAtoms);
+        var v = VarGroupConversion.FromImage("AABBBCD", lead, VarLGAtoms);
         Assert.Equal("AACD", v.Fixed);
         Assert.Equal(["BBB"], v.Dynamic);
     }
@@ -73,7 +73,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         // no component, so the receiver's §2023:14.6.9.4 space fill applies at an unaffected capacity.
         GroupAtom[] shorter = [Fx(2)];
         Assert.Null(GroupCompatibility.Walk(shorter, [Fx(2), new(GroupAtomKind.DynamicTable, 1, 1, 1, 1)]));
-        var v = CobolVarGroup.FromImage("AB", shorter, [Fx(2), new(GroupAtomKind.DynamicTable, 1, 1, 1, 1)]);
+        var v = VarGroupConversion.FromImage("AB", shorter, [Fx(2), new(GroupAtomKind.DynamicTable, 1, 1, 1, 1)]);
         Assert.Equal("AB", v.Fixed);
         Assert.Empty(v.Dynamic);
         Assert.False(v.HasDyn(0));
@@ -97,7 +97,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Null(GroupCompatibility.Walk(FixedOfElements, VarOfElements));
         // "h" · element 1 "a" + "bc" · element 2 "d" + "ef": each occurrence becomes a carrier of its own, the fixed
         // IF table crossing at its two occurrences (§2023:8.5.1.12.3 sentence 3), reshaped by §2023:14.6.9.2's element move.
-        var v = CobolVarGroup.FromImage("habcdef", FixedOfElements, VarOfElements);
+        var v = VarGroupConversion.FromImage("habcdef", FixedOfElements, VarOfElements);
         Assert.Equal("h", v.Fixed);
         var elements = v.ElementCarriersAt(0);
         Assert.Equal(2, elements.Length);
@@ -108,7 +108,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         // And back, fitted to the fixed extent (§2023:14.6.9.2): the third element is not moved, and the second element's one
         // IT occurrence leaves the fixed table's second occurrence space filled.
         var grown = new CobolVarGroup("h", [""], [[new("a", ["bc"]), new("d", ["e"]), new("g", ["hi"])]]);
-        Assert.Equal("habcde ", CobolVarGroup.ToImage(grown, VarOfElements, FixedOfElements, 7));
+        Assert.Equal("habcde ", VarGroupConversion.ToImage(grown, VarOfElements, FixedOfElements, 7));
     }
 
     [Fact]
@@ -117,12 +117,12 @@ public sealed class BoundaryGroupCorrespondenceTests
         // kb/Work PB2690: the compiler states each distinct array once, and the runtime memoizes the correspondence of two
         // array REFERENCES. The second conversion of the same pair takes the cached plan; a copy of the same atoms is another
         // key and is worked out afresh — both must give the one answer the standard gives.
-        string first = CobolVarGroup.ToImage(CobolVarGroup.FromImage("habcdef", FixedOfElements, VarOfElements),
+        string first = VarGroupConversion.ToImage(VarGroupConversion.FromImage("habcdef", FixedOfElements, VarOfElements),
             VarOfElements, FixedOfElements, 7);
-        string again = CobolVarGroup.ToImage(CobolVarGroup.FromImage("habcdef", FixedOfElements, VarOfElements),
+        string again = VarGroupConversion.ToImage(VarGroupConversion.FromImage("habcdef", FixedOfElements, VarOfElements),
             VarOfElements, FixedOfElements, 7);
         GroupAtom[] copyOfFixed = [.. FixedOfElements], copyOfVar = [.. VarOfElements];
-        string copies = CobolVarGroup.ToImage(CobolVarGroup.FromImage("habcdef", copyOfFixed, copyOfVar), copyOfVar, copyOfFixed, 7);
+        string copies = VarGroupConversion.ToImage(VarGroupConversion.FromImage("habcdef", copyOfFixed, copyOfVar), copyOfVar, copyOfFixed, 7);
         Assert.Equal("habcdef", first);
         Assert.Equal(first, again);
         Assert.Equal(first, copies);

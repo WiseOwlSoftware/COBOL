@@ -1410,9 +1410,9 @@ group is its record image with no components — with its §2023:8.5.1.12 atoms,
 by the walk that decided it compatible (`GroupCompatibility.Walk`, which compares two corresponding tables' elements
 at the byte lengths it MEASURES for the pair, so an element holding a dynamic-capacity table opposite one holding a
 fixed table counts that table at the fixed one's length, §2023:8.5.1.12.3 sentence 3 — kb/Work PB2689): the MOVE reshapes the sender's carrier into the
-receiver's (`CobolVarGroup.Reshape`, `PlaceRenderer.VarGroupInShape` — kb/Work PB2496: handing it over ordinally put
+receiver's (`VarGroupConversion.Reshape`, `PlaceRenderer.VarGroupInShape` — kb/Work PB2496: handing it over ordinally put
 a dynamic table's occurrences into the receiver's dynamic-length item when the shapes differed), and
-`CobolVarGroup.Compare` walks the corresponding pairs — fixed material and component pairs in order, each a §2023:8.8.4.2.7
+`VarGroupComparison.Compare` walks the corresponding pairs — fixed material and component pairs in order, each a §2023:8.8.4.2.7
 comparison with space extension (a dynamic-length item at its current length, a table element-wise with the larger
 table's remainder against spaces, §2023:14.6.9.3), the material after the last pair as it lies in the contiguous images.
 A USAGE BIT member takes its place in both shapes by the §2023:8.5.1.6.3 bit runs (`BitLayout.RunsOf`): a run that is not

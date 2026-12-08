@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
 /// ⛔ THE ONE PLACE A §2023:8.5.1.12 ATOM ARRAY IS WRITTEN INTO EMITTED C# (kb/Work PB2690). Every shape a statement or an
-/// activation boundary hands the runtime — <c>CobolVarGroup.Reshape</c> / <c>Overlay</c> / <c>Compare</c>, the
+/// activation boundary hands the runtime — <c>VarGroupConversion.Reshape</c> / <c>Overlay</c> / <c>Compare</c>, the
 /// fixed ⇄ variable-length conversions, <c>CobolArg.Atoms</c>, a formal's adapter — is a <see cref="GroupAtom"/> array
 /// that the compiler knows in full, so the module states each DISTINCT array ONCE as a <c>static readonly</c> field of
 /// <c>__GroupAtoms</c> and every use names the field. Written inline, a literal allocated its array and one record per

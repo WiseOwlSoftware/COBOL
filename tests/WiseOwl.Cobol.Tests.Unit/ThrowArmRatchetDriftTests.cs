@@ -36,6 +36,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/DataBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/EcRaiseSite.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/EditionContext.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/FactSetKind.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs"] = 13,
         ["WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs"] = 2,

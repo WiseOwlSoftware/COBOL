@@ -1492,14 +1492,14 @@ static WiseOwl.Cobol.Runtime.CobolTiming.Interval(System.Int128 unscaled, int sc
 static WiseOwl.Cobol.Runtime.CobolTiming.Interval(System.UInt128 unscaled, int scale) -> long
 static WiseOwl.Cobol.Runtime.CobolTiming.Interval(WiseOwl.Cobol.Runtime.CobolDec seconds) -> long
 static WiseOwl.Cobol.Runtime.CobolTiming.Interval(double seconds) -> long
-static WiseOwl.Cobol.Runtime.CobolVarGroup.FromImage(string! image, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, WiseOwl.Cobol.Runtime.GroupAtom![]! to) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+static WiseOwl.Cobol.Runtime.VarGroupConversion.FromImage(string! image, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, WiseOwl.Cobol.Runtime.GroupAtom![]! to) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 static WiseOwl.Cobol.Runtime.CobolVarGroup.OfImage(string! image) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
-static WiseOwl.Cobol.Runtime.CobolVarGroup.OverlaidImage(string! current, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, WiseOwl.Cobol.Runtime.CobolVarGroup! view, WiseOwl.Cobol.Runtime.GroupAtom![]! viewShape) -> string!
-static WiseOwl.Cobol.Runtime.CobolVarGroup.Overlay(WiseOwl.Cobol.Runtime.CobolVarGroup! current, WiseOwl.Cobol.Runtime.CobolVarGroup! view, WiseOwl.Cobol.Runtime.GroupAtom![]! currentShape, WiseOwl.Cobol.Runtime.GroupAtom![]! viewShape, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
-static WiseOwl.Cobol.Runtime.CobolVarGroup.OverlayImage(WiseOwl.Cobol.Runtime.CobolVarGroup! current, WiseOwl.Cobol.Runtime.GroupAtom![]! currentShape, string! image, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
-static WiseOwl.Cobol.Runtime.CobolVarGroup.RunOf(string! window, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable) -> string!
-static WiseOwl.Cobol.Runtime.CobolVarGroup.ToImage(WiseOwl.Cobol.Runtime.CobolVarGroup! v, WiseOwl.Cobol.Runtime.GroupAtom![]! from, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, int width) -> string!
-static WiseOwl.Cobol.Runtime.CobolVarGroup.WindowOf(string! run, string! window, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable) -> string!
+static WiseOwl.Cobol.Runtime.VarGroupConversion.OverlaidImage(string! current, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, WiseOwl.Cobol.Runtime.CobolVarGroup! view, WiseOwl.Cobol.Runtime.GroupAtom![]! viewShape) -> string!
+static WiseOwl.Cobol.Runtime.VarGroupConversion.Overlay(WiseOwl.Cobol.Runtime.CobolVarGroup! current, WiseOwl.Cobol.Runtime.CobolVarGroup! view, WiseOwl.Cobol.Runtime.GroupAtom![]! currentShape, WiseOwl.Cobol.Runtime.GroupAtom![]! viewShape, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+static WiseOwl.Cobol.Runtime.VarGroupConversion.OverlayImage(WiseOwl.Cobol.Runtime.CobolVarGroup! current, WiseOwl.Cobol.Runtime.GroupAtom![]! currentShape, string! image, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+static WiseOwl.Cobol.Runtime.VarGroupRunCodec.RunOf(string! window, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable) -> string!
+static WiseOwl.Cobol.Runtime.VarGroupConversion.ToImage(WiseOwl.Cobol.Runtime.CobolVarGroup! v, WiseOwl.Cobol.Runtime.GroupAtom![]! from, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, int width) -> string!
+static WiseOwl.Cobol.Runtime.VarGroupRunCodec.WindowOf(string! run, string! window, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable) -> string!
 static WiseOwl.Cobol.Runtime.CobolWide.DivTruncated(WiseOwl.Cobol.Runtime.CobolWide a, int aScale, WiseOwl.Cobol.Runtime.CobolWide b, int bScale, int resultScale) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.CobolWide.FromUnsigned(System.UInt128 value) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.Collation.CollationEngine.OrderingAtLevel(WiseOwl.Cobol.Runtime.Collation.CollationTable! table, int level) -> WiseOwl.Cobol.Runtime.Collation.Collator!

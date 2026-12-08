@@ -376,7 +376,7 @@ public sealed class StorageCell
             }
             else dyn[k] = ComponentAt(dynBase + k, dynTable[k]);
             // Storage states the element each INITIALIZED table creates (kb/Work PB2690): what a BY REFERENCE view shows
-            // past the capacity, and what a store there creates (CobolVarGroup.Reshape / Overlay; ISO §2023:8.5.1.9.5). A table
+            // past the capacity, and what a store there creates (VarGroupConversion.Reshape / Overlay; ISO §2023:8.5.1.9.5). A table
             // without the phrase states none (CobolDynTable.CreatedAs), and then nothing is allocated for it.
             if (byReference && dynTable[k] > 0
                 && DynTableAt(dynBase + k, 0, dynTable[k])
@@ -526,16 +526,16 @@ public sealed class StorageCell
     }
 
     /// <summary>The group's FIXED RUN: its <paramref name="width"/>-position window with each table's reservation
-    /// cut out (<see cref="CobolVarGroup.RunOf"/>, the one fixed-run rule).</summary>
+    /// cut out (<see cref="VarGroupRunCodec.RunOf"/>, the one fixed-run rule).</summary>
     private string RunOf(int fixedAt, int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable) =>
-        CobolVarGroup.RunOf(FixedRun(fixedAt, width), dynFixedAt, dynTable);
+        VarGroupRunCodec.RunOf(FixedRun(fixedAt, width), dynFixedAt, dynTable);
 
     /// <summary>Store <paramref name="run"/> as the group's FIXED RUN — the receiving twin of <see cref="RunOf"/>
-    /// (<see cref="CobolVarGroup.WindowOf"/>): padded or truncated to the run's width and laid around the tables'
+    /// (<see cref="VarGroupRunCodec.WindowOf"/>): padded or truncated to the run's width and laid around the tables'
     /// reservations, which keep their placeholder positions.</summary>
     private void StoreRun(int fixedAt, int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable, string run) =>
         Ref = CobolString.WindowInto(Ref, fixedAt + 1, width,
-            CobolVarGroup.WindowOf(run, FixedRun(fixedAt, width), dynFixedAt, dynTable));
+            VarGroupRunCodec.WindowOf(run, FixedRun(fixedAt, width), dynFixedAt, dynTable));
 
     private string FixedRun(int fixedAt, int fixedWidth) =>
         CobolString.Store(fixedAt >= Ref.Length ? "" : Ref.Substring(fixedAt, Math.Min(fixedWidth, Ref.Length - fixedAt)),

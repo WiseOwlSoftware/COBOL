@@ -22,7 +22,7 @@
   seen; and (ii) a store past the capacity is the callee's RECEIVING REFERENCE, recorded where it is made: the formal's
   fresh area records the window of every store through a view of it (`StorageCell.Received`, emitted after each store
   through a LINKAGE or BASED view), from the moment the area is filled (`ManagedPointer.Watch`), and the store back
-  (`ManagedPointer.OverStorage` → `CobolVarGroup.Overlay`) raises the capacity to the highest occurrence the callee
+  (`ManagedPointer.OverStorage` → `VarGroupConversion.Overlay`) raises the capacity to the highest occurrence the callee
   referenced as a receiving item, whatever it stored there: the INITIALIZED default, SPACES, the element's VALUE. A callee
   that only reads such an occurrence creates nothing (§2023:8.5.1.9.3 acts on a receiving reference only). A store that reaches
   the area only through a further activation's boundary copy of the whole group (the copy covers every occurrence, so it
@@ -37,7 +37,7 @@
   table at its creation, with the formal's element stored over it, whichever of the pair's outer tables is the variable
   one), including a fixed table nested in an occurrence of the formal's OWN dynamic-capacity table, whose stores are
   recorded by their subscript path, and across an INVOKE, the universal lane included
-  (`CobolVarGroup.Reshape` / `Overlay`'s `OverlaidTable` / `GrownCount` / `OverlaidOccurrences`, shared by the CALL and
+  (`VarGroupConversion.Reshape` / `Overlay`'s `OverlaidTable` / `GrownCount` / `OverlaidOccurrences`, shared by the CALL and
   INVOKE boundaries). A fixed-length ARGUMENT cannot grow (it has no more occurrences). The ISO text decides the arm that
   matters, so no vendor behavior was consulted (CLAUDE.md rule 1). Witnesses:
   `conformance:cases/_unassigned/pb2690_fixed_table_formal_grows_dynamic_argument_call`,
