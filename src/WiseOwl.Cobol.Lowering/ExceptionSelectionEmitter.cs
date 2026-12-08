@@ -27,38 +27,42 @@ internal static class ExceptionSelectionEmitter
     /// <summary>The C# test that selects <paramref name="s"/>: GR3 a) a bare file-name selects any EC-I-O condition of that
     /// file; c) and e) a level-3 name selects that name; d) and f) a level-2 name selects every level-3 name under it (the
     /// catalog's longest-family-prefix predicate, so the open EC-USER-* names select correctly); g) EC-ALL selects every
-    /// condition; c) and d) also require the paired file.</summary>
-    public static string Test(BoundExceptionSelector s) => s.Tier switch
-    {
-        ExceptionSelectionTier.FileName => $"{RuntimeApi.Access.ExceptionCatalogIsIoName}(__ec) && __f == {FileKeyExpr(s.File!)}",
-        ExceptionSelectionTier.FileLevel3 => $"__f == {FileKeyExpr(s.File!)} && __ec == {CsLiteral(s.Ec!)}",
-        ExceptionSelectionTier.FileLevel2 => $"__f == {FileKeyExpr(s.File!)} && {RuntimeApi.Access.ExceptionCatalogUnderLevel2}(__ec, {CsLiteral(s.Ec!)})",
-        ExceptionSelectionTier.Level3 => $"__ec == {CsLiteral(s.Ec!)}",
-        ExceptionSelectionTier.Level2 => $"{RuntimeApi.Access.ExceptionCatalogUnderLevel2}(__ec, {CsLiteral(s.Ec!)})",
-        ExceptionSelectionTier.EcAll => "true",
-        _ => throw new InvalidOperationException($"a {s.Tier} selector has no exception-name test (§2023:14.9.49.4 GR3)"),
-    };
+    /// condition; c) and d) also require the paired file. The text form, for the PERFORM WHEN matcher (ControlFlowEmitter) until it converts.</summary>
+    public static string Test(BoundExceptionSelector s) => Select(s,
+        (left, right) => $"{left} && {right}",
+        () => $"{RuntimeApi.Access.ExceptionCatalogIsIoName}(__ec)",
+        () => $"__f == {FileKeyExpr(s.File!)}",
+        () => $"__ec == {CsLiteral(s.Ec!)}",
+        () => $"{RuntimeApi.Access.ExceptionCatalogUnderLevel2}(__ec, {CsLiteral(s.Ec!)})",
+        () => "true");
 
-    /// <summary>The node twin of <see cref="Test(BoundExceptionSelector)"/> (kb/Work PB6908, <c>__EcDispatch</c>), over the hook's <paramref name="ec"/> and <paramref name="file"/>
-    /// operands; <paramref name="self"/> is the unit type an object file's key is read through. The text form stays for the PERFORM WHEN matcher (ControlFlowEmitter) until
-    /// it converts.</summary>
+    /// <summary>The node form of <see cref="Test(BoundExceptionSelector)"/> (kb/Work PB6908, <c>__EcDispatch</c>), over the hook's <paramref name="ec"/> and <paramref name="file"/>
+    /// operands; <paramref name="self"/> is the unit type an object file's key is read through.</summary>
     public static EmitExpr Test(EmitBuilder b, BoundExceptionSelector s, Func<EmitExpr> ec, Func<EmitExpr> file, ModuleType? self)
     {
         var str = new PrimitiveType(Primitive.String);
-        EmitExpr Name() => b.Constant(str, s.Ec!);
-        EmitExpr OfFile() => UseTierEmitter.Equal(b, file(), UseTierEmitter.FileKey(b, s.File!, self));
-        EmitExpr UnderLevel2() => b.Call(RuntimeRefs.ExceptionCatalog.UnderLevel2, null, ec(), Name());
-        return s.Tier switch
-        {
-            ExceptionSelectionTier.FileName => b.Logical(LogicalOp.AndAlso, b.Call(RuntimeRefs.ExceptionCatalog.IsIoName, null, ec()), OfFile()),
-            ExceptionSelectionTier.FileLevel3 => b.Logical(LogicalOp.AndAlso, OfFile(), UseTierEmitter.Equal(b, ec(), Name())),
-            ExceptionSelectionTier.FileLevel2 => b.Logical(LogicalOp.AndAlso, OfFile(), UnderLevel2()),
-            ExceptionSelectionTier.Level3 => UseTierEmitter.Equal(b, ec(), Name()),
-            ExceptionSelectionTier.Level2 => UnderLevel2(),
-            ExceptionSelectionTier.EcAll => b.Constant(new PrimitiveType(Primitive.Boolean), true),
-            _ => throw new InvalidOperationException($"a {s.Tier} selector has no exception-name test (§2023:14.9.49.4 GR3)"),
-        };
+        return Select(s,
+            (left, right) => b.Logical(LogicalOp.AndAlso, left, right),
+            () => b.Call(RuntimeRefs.ExceptionCatalog.IsIoName, null, ec()),
+            () => UseTierEmitter.Equal(b, file(), UseTierEmitter.FileKey(b, s.File!, self)),
+            () => UseTierEmitter.Equal(b, ec(), b.Constant(str, s.Ec!)),
+            () => b.Call(RuntimeRefs.ExceptionCatalog.UnderLevel2, null, ec(), b.Constant(str, s.Ec!)),
+            () => b.Constant(new PrimitiveType(Primitive.Boolean), true));
     }
+
+    /// <summary>The ONE tier rule both forms render (kb/Work PB6908): which of the GR3 tests a tier conjoins, in which order. A switch over the
+    /// <see cref="ExceptionSelectionTier"/> enum, a partial function on purpose: GR3 b)'s <see cref="ExceptionSelectionTier.OpenMode"/> has no
+    /// exception-name test (it is <see cref="OpenModeTest"/>, an I-O hook switch), and an enum's unnamed values no switch can exclude.</summary>
+    private static T Select<T>(BoundExceptionSelector s, Func<T, T, T> and, Func<T> isIoName, Func<T> ofFile, Func<T> isName, Func<T> underLevel2, Func<T> always) => s.Tier switch
+    {
+        ExceptionSelectionTier.FileName => and(isIoName(), ofFile()),
+        ExceptionSelectionTier.FileLevel3 => and(ofFile(), isName()),
+        ExceptionSelectionTier.FileLevel2 => and(ofFile(), underLevel2()),
+        ExceptionSelectionTier.Level3 => isName(),
+        ExceptionSelectionTier.Level2 => underLevel2(),
+        ExceptionSelectionTier.EcAll => always(),
+        _ => throw new InvalidOperationException($"a {s.Tier} selector has no exception-name test (§2023:14.9.49.4 GR3)"),
+    };
 
     /// <summary>The C# expression of the ONE open mode the GR3 b) tier selects on for the file key <c>__f</c>, given the
     /// <c>FileOpenMode</c> ordinals <paramref name="declaredModes"/> (a bit mask) the selector has a procedure or WHEN phrase
