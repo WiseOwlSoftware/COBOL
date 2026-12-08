@@ -179,7 +179,7 @@ public abstract class CobolObject
         throw new CobolImplementorFatalException(detail);
     }
 
-    // ── Per-object instance-file connectors (M2-OO-1i, ISO §2023:9.1.4) ──────────────────────────────────────────
+    // ── Per-object instance-file connectors (M2-OO-1i, ISO §2023:9.3.1) ──────────────────────────────────────────
     // An OBJECT- or FACTORY-paragraph (non-EXTERNAL) file connector belongs to its object (an instance, or a factory object, §2023:9.3.9): it is minted per object
     // (CobolFile.MintInstanceKey), registered in the emitted ctor, tracked here, and implicitly CLOSED when the
     // object is deleted (§2023:9.1.4 — the runtime executes an implicit CLOSE "for file connectors in an object when

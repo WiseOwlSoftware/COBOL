@@ -33,10 +33,10 @@ internal static class EmitDeclarationChecker
         new("D9", "a record struct contains itself through its instance fields, directly or as a generic argument", "CS0523", "II.10.7 (a value type's layout is finite)"),
         new("D10", "a declared type (field, parameter, property, method return) holds void (other than a method's return), a by-ref, a generic parameter, a static class, or a generic instance whose definition is no runtime type of its argument count", "CS0670, CS1547, CS0721, CS0722, CS0723, CS0305", "II.23.2.4, II.23.2.10, II.23.2.12 (no void field or parameter; a GENERICINST names its arity)"),
         new("D11", "a value type (a primitive other than string and object, a module record struct, or a runtime value type) carries a nullability annotation, as a declaration's annotation or as a type argument annotated possibly null (NullableType)", "(T? of a value type is Nullable<T>, another type)", "(NullableAttribute applies to references)"),
-        new("D12", "two parameters share a name; a default value's type is not the parameter's; a parameter with no default follows one with a default (a parameter array excepted); a parameter array is not the last parameter, is no one-dimensional array, has a default, or is a lambda's", "CS0100, CS1750, CS1737, CS0231, CS0225, CS1751", "II.22.33 (Param sequence), II.22.9 (the default's type is the parameter's), II.21 (ParamArrayAttribute marks the last parameter)"),
+        new("D12", "two parameters share a name; a default value's type is not the parameter's; a parameter with no default follows one with a default (a parameter array excepted); a parameter array is not the last parameter, is no one-dimensional array, has a default, or is a lambda's; a by-reference parameter is in or out (the node set declares ref only), has a default, is a parameter array, or is a lambda's", "CS0100, CS1750, CS1737, CS0231, CS0225, CS1751, CS1741, CS1611", "II.22.33 (Param sequence), II.22.9 (the default's type is the parameter's), II.21 (ParamArrayAttribute marks the last parameter), II.23.2.10 (a BYREF Param)"),
         new("D13", "a constant is not a non-null bool, char, integer up to 64 bits, float, double or string", "CS0283, CS0133", "II.22.9 (a Constant is a primitive, a string or a null class)"),
         new("D14", "a field, property, method return or parameter type names a module type less accessible than the member", "CS0050, CS0051, CS0052, CS0053", "(C# only)"),
-        new("D15", "an attribute's constructor is no runtime type's, its positional arguments differ in count or type from the constructor's parameters, or an argument is no attribute argument type (bool, char, an integer up to 64 bits, float, double, string, a runtime enum)", "CS1729, CS1503, CS0182", "II.23.3 (the custom attribute blob's FixedArgs follow the constructor's signature)"),
+        new("D15", "an attribute's constructor is no runtime type's, its positional arguments differ in count or type from the constructor's parameters, an argument is no constant of an attribute argument type (bool, char, an integer up to 64 bits, float, double, string, a runtime enum) nor a one-dimensional array of such constants, or an attribute stands on a lambda's parameter", "CS1729, CS1503, CS0182", "II.23.3 (the custom attribute blob's FixedArgs follow the constructor's signature; an argument is an elem or an SZARRAY of elems)"),
         new("D16", "an explicit implementation names an interface that neither the type lists nor a listed interface inherits, or a member that interface does not declare with that name and signature, is static or has an access of its own, or repeats another's", "CS0540, CS0539, CS0106, CS0111", "II.22.27 (a MethodImpl names a method of an interface the type implements; the body is private virtual final)"),
         new("D17", "a listed interface (or one it inherits) declares an abstract member the type implements neither explicitly nor by a public instance member of the same name and signature, or declares a setter a get-only property cannot implement", "CS0535, CS0737, CS0738", "II.12.2 (a class implements every virtual abstract member of every interface it names)"),
         new("D18", "a field's initializer is not of the field's type, or names this, a parameter or a local (an initializer runs before any instance member exists), or is an instance field's in a record struct (the node set declares no constructor to run it)", "CS0029, CS0236, CS0103, CS8983", "II.10.5.3 (a type initializer or an instance constructor runs the initializers)"),
@@ -103,11 +103,14 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
+        ["MethodDecl.ReturnAttributes"] = "D15",
         ["ParameterDecl.Name"] = "D3 D12",
         ["ParameterDecl.Type"] = "D10 D12 D14 B4",
         ["ParameterDecl.Nullability"] = "D11",
         ["ParameterDecl.DefaultValue"] = "D12",
         ["ParameterDecl.IsParams"] = "D12",
+        ["ParameterDecl.RefKind"] = "D7 D12 D16 B1",
+        ["ParameterDecl.Attributes"] = "D15",
         ["PropertyDecl.Name"] = "D3 D6 B1",
         ["PropertyDecl.Type"] = "D10 D14 B1 B2",
         ["PropertyDecl.Nullability"] = "D11",
@@ -153,12 +156,15 @@ internal static class EmitDeclarationChecker
     internal static MethodDecl AsMethod(ConstructorDecl ctor) =>
         new(ConstructorDecl.MetadataName, ctor.Parameters, new PrimitiveType(Primitive.Void), Nullability.Oblivious, false, ctor.Visibility, ctor.Body, []) { Origin = ctor.Origin };
 
-    /// <summary>A method's overload identity: name and parameter types (every parameter is by value).</summary>
+    /// <summary>A method's overload identity: name and parameter types, a by-reference parameter's as its <see cref="ParameterDecl.SignatureType"/> (C# overloads <c>M(long)</c> and
+    /// <c>M(ref long)</c>, and the metadata signatures differ).</summary>
     internal static string Signature(string name, IEnumerable<EmitType> parameterTypes) => $"{name}({string.Join(", ", parameterTypes.Select(EmitTypeText.Format))})";
 
     /// <summary>D3, D10, D11 and D12 over one parameter list (a method's or a lambda's): each name, type and annotation, distinct names, default types, defaults
-    /// trailing. A method's parameter types are also held to its accessibility (D14, <see cref="TypeRules"/>).</summary>
-    internal static void Parameters(IReadOnlyDictionary<string, TypeDecl> types, ImmutableArray<ParameterDecl> parameters, List<EmitTreeFinding> findings, string where)
+    /// trailing, and a by-reference parameter's form; D15 over each parameter's attributes. A method's parameter types are also held to its accessibility (D14,
+    /// <see cref="TypeRules"/>). A lambda's list (<paramref name="ofLambda"/>) takes no by-reference parameter and no attribute: a lambda's parameters are its delegate's
+    /// (B4), and the node set anchors no attribute on the method a printer makes of it.</summary>
+    internal static void Parameters(IReadOnlyDictionary<string, TypeDecl> types, ImmutableArray<ParameterDecl> parameters, List<EmitTreeFinding> findings, string where, bool ofLambda = false)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
         bool defaulted = false;
@@ -186,12 +192,24 @@ internal static class EmitDeclarationChecker
                 if (p.Type is not ArrayType) findings.Add(new(p.Origin, null, where, $"D12: the parameter array '{p.Name}' {EmitTypeText.Format(p.Type)} is no one-dimensional array"));
                 if (p.DefaultValue is not null) findings.Add(new(p.Origin, null, where, $"D12: the parameter array '{p.Name}' has a default"));
             }
+            // a by-reference parameter (kb/Work PB6912): ref only (an out parameter would need its definite assignment on every return, which the checker does not
+            // hold, CS0177; an in parameter no family declares), with no default (CS1741) and no parameter array (CS1611), and never a lambda's (its delegate's Invoke states it)
+            if (p.RefKind != EmitRefKind.None)
+            {
+                if (p.RefKind != EmitRefKind.Ref) findings.Add(new(p.Origin, null, where, $"D12: the parameter '{p.Name}' is {p.RefKind.ToString().ToLowerInvariant()}, and the node set declares a by-reference parameter as ref only"));   // not a COBOL word: a C# parameter modifier (EmitRefKind) in a checker message
+                if (p.DefaultValue is not null) findings.Add(new(p.Origin, null, where, $"D12: the by-reference parameter '{p.Name}' has a default"));
+                if (p.IsParams) findings.Add(new(p.Origin, null, where, $"D12: the by-reference parameter '{p.Name}' is a parameter array"));
+                if (ofLambda) findings.Add(new(p.Origin, null, where, $"D12: the lambda's parameter '{p.Name}' is by reference"));
+            }
+            if (ofLambda && !p.Attributes.IsDefaultOrEmpty) findings.Add(new(p.Origin, null, where, $"D15: the lambda's parameter '{p.Name}' carries an attribute"));
+            else Attributes(p.Attributes, findings, where + "(" + p.Name + ")");
         }
     }
 
     /// <summary>D15 over one attribute list.</summary>
     private static void Attributes(ImmutableArray<AttributeUse> attributes, List<EmitTreeFinding> findings, string where)
     {
+        if (attributes.IsDefault) return;
         foreach (var a in attributes)
         {
             void Report(string message) => findings.Add(new(a.Origin, null, where, "D15: " + message));
@@ -201,13 +219,42 @@ internal static class EmitDeclarationChecker
                 Report($"the attribute {attribute} takes {a.Ctor.ParameterTypes.Length} positional argument(s), {a.PositionalArgs.Length} given");
             else
                 for (int i = 0; i < a.PositionalArgs.Length; i++)
-                    if (!EmitTypeText.Same(a.PositionalArgs[i].ConstantType, a.Ctor.ParameterTypes[i]))
-                        Report($"positional argument {i} of {attribute} is {EmitTypeText.Format(a.PositionalArgs[i].ConstantType)}, the parameter {EmitTypeText.Format(a.Ctor.ParameterTypes[i])}");
+                    if (AttributeArgumentType(a.PositionalArgs[i]) is { } type && !EmitTypeText.Same(type, a.Ctor.ParameterTypes[i]))
+                        Report($"positional argument {i} of {attribute} is {EmitTypeText.Format(type)}, the parameter {EmitTypeText.Format(a.Ctor.ParameterTypes[i])}");
+            // an argument is an elem or an SZARRAY of elems (ECMA-335 II.23.3; kb/Work PB6912: the repository's description arrays)
             foreach (var arg in a.PositionalArgs.Concat(a.NamedArgs.Select(n => n.Value)))
-                if (!IsAttributeArgumentType(arg.ConstantType)) Report($"an argument of {EmitTypeText.Format(arg.ConstantType)} is no attribute argument type");
+                switch (arg)
+                {
+                    case Constant c when !IsAttributeArgumentType(c.ConstantType):
+                        Report($"an argument of {EmitTypeText.Format(c.ConstantType)} is no attribute argument type");
+                        break;
+                    case ArrayInit array when !IsAttributeArgumentType(array.Element):
+                        Report($"an array argument of {EmitTypeText.Format(array.Element)} elements is no attribute argument type");
+                        break;
+                    case ArrayInit array when array.Elements.Any(e => e is not Constant):
+                        Report("an element of an array argument is no constant");
+                        break;
+                    case ArrayInit array when array.Elements.OfType<Constant>().FirstOrDefault(c => !EmitTypeText.Same(c.ConstantType, array.Element)) is { } stray:
+                        Report($"an element of an array argument of {EmitTypeText.Format(array.Element)} elements is {EmitTypeText.Format(stray.ConstantType)}");
+                        break;
+                    case Constant or ArrayInit:
+                        break;
+                    default:
+                        Report($"an argument is a {arg.GetType().Name}, neither a constant nor a one-dimensional array of constants");
+                        break;
+                }
             foreach (var named in a.NamedArgs) Name(named, named.Name, findings, where);
         }
     }
+
+    /// <summary>The type an attribute argument states: a constant's type, or the one-dimensional array of an array argument's elements; null for any other expression,
+    /// which <see cref="Attributes"/> reports.</summary>
+    private static EmitType? AttributeArgumentType(EmitExpr argument) => argument switch
+    {
+        Constant c => c.ConstantType,
+        ArrayInit array => new ArrayType(array.Element),
+        _ => null,
+    };
 
     private static bool IsAttributeArgumentType(EmitType type) => type is RuntimeType || (type is PrimitiveType p && IsConstantPrimitive(p.Kind));
 
@@ -333,6 +380,7 @@ internal static class EmitDeclarationChecker
                 foreach (var p in m.Parameters) Accessible(p, At(m.Name), p.Type, $"parameter '{p.Name}'", m.Visibility);
                 Parameters(types, m.Parameters, findings, At(m.Name));
                 Attributes(m.Attributes, findings, At(m.Name));
+                Attributes(m.ReturnAttributes, findings, At(m.Name) + "(return)");
             }
             foreach (var p in type.Properties) Declared(p, At(p.Name), p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
             Constructors();
@@ -347,8 +395,8 @@ internal static class EmitDeclarationChecker
                 string where = At(ConstructorDecl.MetadataName);
                 if (type.Kind != TypeDeclKind.SealedClass)
                     Report(c, where, $"D19: a constructor stands in a {(type.Kind == TypeDeclKind.StaticClass ? "static class" : "record struct")}, which the node set gives none");
-                string signature = Signature(ConstructorDecl.MetadataName, c.Parameters.Select(p => p.Type));
-                if (!signatures.Add(signature)) Report(c, where, $"D19: two constructors of the type take ({string.Join(", ", c.Parameters.Select(p => EmitTypeText.Format(p.Type)))})");
+                string signature = Signature(ConstructorDecl.MetadataName, c.Parameters.Select(p => p.SignatureType));
+                if (!signatures.Add(signature)) Report(c, where, $"D19: two constructors of the type take ({string.Join(", ", c.Parameters.Select(p => EmitTypeText.Format(p.SignatureType)))})");
                 foreach (var p in c.Parameters) Accessible(p, where, p.Type, $"parameter '{p.Name}'", c.Visibility);
                 Parameters(types, c.Parameters, findings, where);
             }
@@ -403,13 +451,13 @@ internal static class EmitDeclarationChecker
                     Report(node, where, $"D16: {key} declares no {(isProperty ? "property" : "method")} {name}({Parameters(parameters)}) of {RuntimeInterfaceMembers.Shape(result)}");
             }
             foreach (var m in type.Methods.Where(m => m.ExplicitInterface is not null))
-                Explicit(m, m.ExplicitInterface!, m.Name, false, [.. m.Parameters.Select(p => p.Type)], m.Return, m.IsStatic, m.Visibility);
+                Explicit(m, m.ExplicitInterface!, m.Name, false, [.. m.Parameters.Select(p => p.SignatureType)], m.Return, m.IsStatic, m.Visibility);
             foreach (var p in type.Properties.Where(p => p.ExplicitInterface is not null))
                 Explicit(p, p.ExplicitInterface!, p.Name, true, [], p.Type, p.IsStatic, p.Visibility);
 
             // what implements an interface member in the type ITSELF: an explicit implementation of it, or a public instance member of its name and signature (a non-public
             // one implements nothing, CS0737); a class's own implementation is the most specific one, before any default body an interface gives
-            bool Fits(MethodDecl m, InterfaceMember member) => m.Name == member.Name && m.Parameters.Select(x => RuntimeInterfaceMembers.Shape(x.Type)).SequenceEqual(member.Parameters) && RuntimeInterfaceMembers.Shape(m.Return) == member.Type;
+            bool Fits(MethodDecl m, InterfaceMember member) => m.Name == member.Name && m.Parameters.Select(x => RuntimeInterfaceMembers.Shape(x.SignatureType)).SequenceEqual(member.Parameters) && RuntimeInterfaceMembers.Shape(m.Return) == member.Type;
             bool FitsProperty(PropertyDecl p, InterfaceMember member) => p.Name == member.Name && RuntimeInterfaceMembers.Shape(p.Type) == member.Type;
             bool Explicitly(string key, InterfaceMember member) => member.IsProperty
                 ? type.Properties.Any(p => p.ExplicitInterface is { } e && RuntimeInterfaceMembers.Key(e.Type) == key && FitsProperty(p, member))
@@ -489,7 +537,7 @@ internal static class EmitDeclarationChecker
                 if (m.Name == type.Name) Report(m, At(m.Name), $"D6: method '{m.Name}' has its type's own name");
                 if (names.TryGetValue(m.Name, out var kind)) Report(m, At(m.Name), $"D6: method '{m.Name}' shares its name with a {kind} of the type");
                 if (getters.Contains(m.Name)) Report(m, At(m.Name), $"D6: method '{m.Name}' has the name of a property's getter");
-                string signature = Signature(m.Name, m.Parameters.Select(p => p.Type));
+                string signature = Signature(m.Name, m.Parameters.Select(p => p.SignatureType));
                 if (!signatures.Add(signature)) Report(m, At(m.Name), $"D7: two methods of the type have the signature {signature}");
             }
         }

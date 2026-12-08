@@ -7,7 +7,9 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE ONE C# SPELLING OF A REPOSITORY ATTRIBUTE (DESIGN-external-repository §6.2, §17.4; kb/Work PB2100, PB6834): each
+/// ⛔ THE C# TEXT SPELLING OF A REPOSITORY ATTRIBUTE (DESIGN-external-repository §6.2, §17.4; kb/Work PB2100, PB6834), for the
+/// callers outside a lowering; inside one <see cref="RepositoryAttributeNodes"/> builds the same application as emit-tree nodes, and
+/// RepositoryAttributeNodesTests holds the two equal token for token (kb/Work PB6912): each
 /// member is the attribute text the Roslyn back end compiles for the <see cref="AttributeApplication"/>s the compiler's
 /// <see cref="RepositoryAttributes"/> decides. What is written, what is a presence marker and what is left to its default
 /// are that class's, once for every back end; this one only places an application in C# syntax (an attribute list, an

@@ -21,7 +21,7 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void Init() => _reg.Reset();
 
-    /// <summary>Mint a UNIQUE per-object connector key for an instance file (M2-OO-1i, ISO §2023:9.1.4).</summary>
+    /// <summary>Mint a UNIQUE per-object connector key for an instance file (M2-OO-1i; one connector per object, ISO §2023:9.3.1).</summary>
     [GeneratedCodeCallable]
     public static string MintInstanceKey(string baseKey) => _reg.MintInstanceKey(baseKey);
 
