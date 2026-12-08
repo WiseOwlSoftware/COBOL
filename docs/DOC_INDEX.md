@@ -12,7 +12,7 @@
 > docs, the CIL-emitter/binder decomposition docs, the byte-engine plans/audits, and the extracted spec excerpts) were
 > **removed** as obsolete + misleading. Backend = **C# source via Roslyn (primary)**
 > behind the backend-neutral `CodeGenBackend` over ONE bound tree (three back ends, each its own assembly: C# in
-> `WiseOwl.Cobol.Backend.CSharp`, built, and two CIL writers, System.Reflection.Metadata and Mono.Cecil, over one CIL lowering, all built; no lowered IR shared with the C# back end); numerics are native scaled
+> `WiseOwl.Cobol.Backend.CSharp`, built, and two CIL writers, System.Reflection.Metadata and Mono.Cecil, over one CIL lowering, all built; one structured emit tree every back end prints, no branch-level IR shared with the C# back end, kb/Work PB6838); numerics are native scaled
 > `long`/`Int128` (+ IEEE `float`/`double` for COMP-1/2; no `decimal`/`BigInteger`); the legacy engine is deleted from `main`
 > (PHASE 15 Cut 2; archived, see `docs/rearchitecture/LEGACY-ARCHIVE.md`). The ISO spec is **`specs/ISO_COBOL_2023.md`**, tracked in this repo (authoritative — the
 > extracted excerpts were removed as redundant).

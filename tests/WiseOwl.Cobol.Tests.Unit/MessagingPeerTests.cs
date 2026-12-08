@@ -253,6 +253,39 @@ public sealed class MessagingPeerTests : IDisposable
         Assert.Throws<ObjectDisposedException>(() => server.Receive(default, 1, MessageWait.Poll));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EndNeverThrows_AFaultInAStepIsReportedAndTheNextStepStillRuns(bool socketsEnd)
+    {
+        // kb/Work PB6887: End runs last in the run unit's end, so an exception out of it would turn the run unit's status into the CLR's abort (134 on Linux) and skip
+        // the transport's close. A deadline timer whose Dispose throws stands for any step's fault. The statement that armed it cancels it first and has a caller, so
+        // the exception leaves the RECEIVE and the timer stays armed; End's cancel then meets it again, before the transport's close, the step that must still run.
+        // A socket's end (ObjectDisposedException) is quiet; any other exception (InvalidCastException) is named.
+        Exception thrown = socketsEnd ? new ObjectDisposedException("timer") : new InvalidCastException("a fault that is no socket's end");
+        var time = new ManualTime { DisposeThrows = thrown };
+        var server = Peer("ENDFAULT", time);
+        var faults = new List<(string Where, Exception Fault)>();
+        server.Fault = (where, fault) => faults.Add((where, fault));
+        string runId = server.RunId!;
+        var waiting = OnThread(() => server.Receive(default, 100, new MessageWait(MessageWaitKind.Seconds, 5)));
+        Assert.True(time.Armed.Wait(Guard), "the deadline was never armed");
+        time.Advance();
+        Assert.Same(thrown, Assert.ThrowsAny<Exception>(() => Result(waiting)));      // the statement's own cancel: its caller sees it
+        server.End(abnormal: false);                                                  // throws nothing
+        Assert.False(File.Exists(SocketFile("s", "ENDFAULT", runId)));                // the transport's close, the step after the fault, ran
+        if (socketsEnd)
+        {
+            Assert.Empty(faults);
+        }
+        else
+        {
+            var (where, fault) = Assert.Single(faults);
+            Assert.Equal("the run unit's messaging end (cancelling the deadlines)", where);
+            Assert.IsType<InvalidCastException>(fault);
+        }
+    }
+
     [Fact]
     public void APeerThatNeverMessagedStartsNothingAndEndsQuietly()
     {
@@ -407,17 +440,21 @@ public sealed class MessagingPeerTests : IDisposable
             _state = state;
             Due = dueTime;
             Armed.Set();
-            return new Handle();
+            return new Handle(DisposeThrows);
         }
+
+        /// <summary>What the timer's Dispose throws, or null: a step of <see cref="MessagingPeer.End"/> that faults (kb/Work PB6887).</summary>
+        internal Exception? DisposeThrows { get; init; }
 
         internal void Advance() => _callback!(_state);
 
-        private sealed class Handle : ITimer
+        private sealed class Handle(Exception? disposeThrows) : ITimer
         {
             public bool Change(TimeSpan dueTime, TimeSpan period) => true;
 
             public void Dispose()
             {
+                if (disposeThrows is not null) throw disposeThrows;
             }
 
             public ValueTask DisposeAsync() => ValueTask.CompletedTask;

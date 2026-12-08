@@ -13,10 +13,11 @@ bound-tree/IR design**. Sibling design docs own the data model (`DataItem`/`PicI
 the emitter decomposition, the editions framework, and the driver/pipeline shell; this doc cites them where
 they meet the binder and declares the dependencies explicitly at the end.
 
-SSOT alignment: `docs/DESIGN.md` §1.1 (no shared lowered IR), §2 (bind-once bound tree), §16 (build
-order), §18 (settled decisions). This design **keeps** the owner-locked §1.1/§18.23 "no shared lowered IR"
-decision and works within it — see §3.3 for the precise distinction between the *rejected* CIL-shaped branch IR
-and the *adopted* semantic-normalization-on-the-bound-tree.
+SSOT alignment: `docs/DESIGN.md` §1.1 (no shared branch-level IR; one shared emit tree), §2 (bind-once bound tree), §16 (build
+order), §18 (settled decisions). This design **keeps** the §1.1/§18.23 rejection of a shared CIL-shaped branch IR and
+works within it — see §3.3 for the precise distinction between the *rejected* branch IR, the *adopted*
+semantic-normalization-on-the-bound-tree, and the structured **emit tree** below the bound tree (kb/Work PB6838,
+`DESIGN-emit-tree.md`), which reversed the 2026-06-08 rule "the bound tree is the single model every back end consumes".
 
 > **The binder is edition-agnostic (save the documented exception ledger, DESIGN-version-conformance-pipeline §1.1).** Version conformance is one mechanism, and this doc's binder contract reflects it
 > in three ways: (1) the binder makes ZERO `ConstructRegistry.Check` calls — edition gating is a single
@@ -101,7 +102,7 @@ data model, and the emitter — the definition of the fragility the rearchitectu
 ## 2. Target design — overview
 
 Four structural moves, each attacking one problem class, all preserving the HARD INVARIANTS (typed-native only,
-spec-first, one canonical mechanism, no shared lowered IR):
+spec-first, one canonical mechanism, no shared branch-level IR):
 
 1. **A real `Binder` phase** with an explicit, **manifest-driven pass pipeline** (`BindPipeline`) whose passes
    declare `Requires`/`Produces` capability tokens; the DAG is validated at startup and a completion-phase gate
@@ -267,20 +268,27 @@ never receives the builder — it receives `BoundCompilation`, whose collections
 interfaces. This closes every open write channel in §1.2 by construction. In particular the emitter's
 `MarkStoreAsImage` write-back is DELETED (see §3.4).
 
-### 3.3 The bound tree & the IR decision (§18.23 upheld)
+### 3.3 The bound tree & the IR decision (§18.23)
 
-**Decision: KEEP §1.1/§18.23 — there is NO shared lowered branch IR.** The bound tree remains the single
-backend-neutral SSOT; the Roslyn backend preserves structure, and the future CIL backend does its own
-branch-level lowering privately. This is owner-locked; we do not relitigate it.
+**Decision: KEEP §1.1/§18.23 — there is NO shared branch-level IR.** The bound tree remains the single
+backend-neutral model of the COBOL program; the C# printer preserves structure, and the IL printer lowers structured
+control to branches privately. **Amended 2026-12-06 (owner's quality note, kb/Work PB6838):** the bound tree is no
+longer "the single model every back end consumes". `WiseOwl.Cobol.Lowering` lowers it once into a structured,
+back-end-neutral **emit tree** (`DESIGN-emit-tree.md`), every code-generation decision is made there, and each back
+end prints that tree. The emit tree is structured, not CIL-shaped, so the rejection below stands.
 
-**But** we draw a sharp line the current code blurs, between two things that both got loosely called "the bound
-tree":
+**And** we draw a sharp line the current code blurs, between things that all got loosely called "the bound
+tree" or "the IR":
 
 - **Lowered IR (REJECTED, unchanged):** CIL-shaped basic blocks / branch instructions. Would destroy the readable
   C# output. Not introduced.
 - **Semantic normalization ON the bound tree (ADOPTED):** the bound node carries the fully-resolved *semantic
   classification* of the operation, so no consumer re-derives it. This is not a new IR layer — it is completing
   the bind-once contract that §2/`BoundTree.cs:16` already promises but the emitter violates (§1.5).
+- **The emit tree BELOW the bound tree (ADOPTED 2026-12-06, kb/Work PB6838):** the .NET program the lowering
+  decides (typed expressions, exact runtime members, explicit conversions, places, structured control, exception
+  regions, closure environments, metadata declarations), printed as C# by one printer and as IL by another. It holds
+  the code-generation decisions, never COBOL semantics: those stay on the bound tree, as the bullet above says.
 
 Concretely, three classifications move from emit-time re-derivation onto the bound node:
 
