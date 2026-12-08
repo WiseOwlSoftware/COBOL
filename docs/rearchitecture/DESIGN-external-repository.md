@@ -1260,7 +1260,10 @@ needs no record and is unaffected (`RegisterModule` compares the runtime major a
 **Version 2 → 3 (kb/Work PB5580).** A class's unit records every superclass in INHERITS order (`Superclasses`, which
 replaced the one `BaseIdentity`) and whether a class of its compilation carries it as a copy (`Carried`), so an
 importer sees a multi-superclass class's whole lineage and types a reference to a carried class by its class
-interfaces. A version-2 module is any other version, as above.
+interfaces. That typing is a fact of the class, not of a description: the importer sets the imported class's `IsCarried`
+when it makes the symbol, and `RepositoryCodec.Names` hands it to the decoder with the class's name
+(`IdentityName.Carried`), so every decoded reference to the class, in any record, takes the interface type its binder
+gives it (kb/Work PB6804). A version-2 module is any other version, as above.
 **Version 3 → 4 (kb/Work PB5580, the SUPER contract).** A class's unit records the superclass its type derives from when
 that is not the first (`EmittedBase`, an externalized name the reader requires to be one of `Superclasses`), so an
 importer knows which classes of an imported class's lineage its module emitted as copies inside that class's type, and

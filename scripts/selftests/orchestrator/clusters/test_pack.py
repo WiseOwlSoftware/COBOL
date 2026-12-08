@@ -81,6 +81,20 @@ def case_035_a_union_running_work_holds_is_never_packed_beside_a_free_one(expect
     expect.equal("with nothing held all three pack", _ids(cl.pack_by_cost(cs, 8, 12)), [["PB1", "PB2", "PB3"]])
 
 
+def case_036_a_held_member_unit_is_never_split_into_a_bin_beside_a_free_one(expect):
+    """kb/Work PB6915: the oversize split (step 1) binned member units first-fit with no hold check, so one note held on
+    another account's member parked every free note binned beside it, and wave 20262384 planned no group at all."""
+    f = "src/X.cs"
+    cs = [_c("PB1 PB2 PB3", [f], members={f: ["T.Held"]}, area=""), _c("PB4", [f], members={f: ["T.B"]}, area=""),
+          _c("PB5 PB6", [f], members={f: ["T.C"]}, area="")]
+    held = lambda claim: "T.Held" in claim.members.get(f, ())   # running work holds T.Held
+    groups = lambda **kw: sorted(sorted(g) for g in _ids(cl.pack_by_cost(cs, 4, 12, **kw)))
+    expect.equal("the held unit is its own group; the free unit that first-fit would bin beside it joins the free one",
+                 groups(held=held), [["PB1", "PB2", "PB3"], ["PB4", "PB5", "PB6"]])
+    expect.equal("with nothing held the split stays first-fit, largest first", groups(),
+                 [["PB1", "PB2", "PB3", "PB4"], ["PB5", "PB6"]])
+
+
 def case_040_the_area_of_a_group_is_the_one_most_of_its_notes_name(expect):
     c = {"notes": [{"id": "1", "area": "x"}, {"id": "2", "area": "y"}, {"id": "3", "area": "y"}]}
     expect.equal("the most common wins, the first on a tie, none when no note names one",
