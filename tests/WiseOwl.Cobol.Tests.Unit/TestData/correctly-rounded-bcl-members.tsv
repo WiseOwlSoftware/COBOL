@@ -184,3 +184,5 @@ System.Int128::System.Int128 get_MaxValue()	integer constant: exact, no floating
 System.Int128::System.Int128 get_MinValue()	integer constant: exact, no floating-point library behind it
 System.Runtime.CompilerServices.RuntimeHelpers::Void InitializeArray(System.Array, System.RuntimeFieldHandle)	copies the constant bytes of a static array initializer: a data copy, computes none
 System.Math::Double ScaleB(Double, Int32)	scaling a binary64 by a power of two (IEC 60559 5.3.3 scaleB): exact unless the result leaves the finite range, and the bodies scale 1.0 by a constant
+System.Int128::Void .ctor(UInt64, UInt64)	builds an integer from its two 64-bit halves: exact, no floating-point library behind it
+System.UInt128::System.UInt128 get_MaxValue()	integer constant: exact, no floating-point library behind it
