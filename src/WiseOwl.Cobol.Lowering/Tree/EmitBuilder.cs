@@ -64,8 +64,8 @@ public sealed class EmitBuilder
 
     /// <summary>A local as a place.</summary>
     public LocalPlace LocalAt(Local local) => new(local) { Origin = Current };
-    /// <summary>A parameter as a place.</summary>
-    public ParamPlace ParamAt(int index, EmitType type) => new(index, type) { Origin = Current };
+    /// <summary>A parameter as a place: its index and its declared name.</summary>
+    public ParamPlace ParamAt(int index, string name, EmitType type) => new(index, name, type) { Origin = Current };
     /// <summary><c>this</c> as a place.</summary>
     public ThisPlace ThisAt(EmitType self) => new(self) { Origin = Current };
     /// <summary>A field as a place; <paramref name="instance"/> is null for a static field.</summary>
