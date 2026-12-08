@@ -59,12 +59,12 @@ internal static class OccurrenceRunEmit
     {
         using var family = b.Family(EmitFamily.Tables);
         var parameter = Parameter(b, $"__o{depth}");
-        var arms = Arms(b, runs, elementAt);
+        var arms = Arms(b, parameter, runs, elementAt);
         EmitExpr body = arms.Count switch
         {
             0 => b.Default(elementType),
             1 => arms[0].Expr,
-            _ => b.SwitchExpr(Occurrence(b),
+            _ => b.SwitchExpr(Occurrence(b, parameter),
                 [.. arms.Take(arms.Count - 1).Select(a => b.SwitchArm(b.RelationalPattern(BinaryOp.LessOrEqual, b.Constant(IntType, a.Last)), a.Expr))], arms[^1].Expr),
         };
         var fill = new MethodInstance(RuntimeRefs.CobolTable.Fill, [elementType]);
@@ -79,10 +79,10 @@ internal static class OccurrenceRunEmit
         using var family = b.Family(EmitFamily.Tables);
         var parameter = Parameter(b, "__i");
         string beyondKey = EmitTreeDump.Dump(beyond);
-        var arms = Arms(b, runs, elementAt).Where(a => !(a.Uniform && a.Key == beyondKey)).ToList();
+        var arms = Arms(b, parameter, runs, elementAt).Where(a => !(a.Uniform && a.Key == beyondKey)).ToList();
         EmitExpr body = arms.Count == 0
             ? beyond
-            : b.SwitchExpr(Occurrence(b),
+            : b.SwitchExpr(Occurrence(b, parameter),
                 [.. arms.Select(a => b.SwitchArm(b.AndPattern(b.RelationalPattern(BinaryOp.GreaterOrEqual, b.Constant(IntType, a.First)),
                     b.RelationalPattern(BinaryOp.LessOrEqual, b.Constant(IntType, a.Last))), a.Expr))],
                 beyond);
@@ -109,8 +109,8 @@ internal static class OccurrenceRunEmit
     /// <summary>The parameter of a lambda over an occurrence number: <c>int name</c>.</summary>
     public static ParameterDecl Parameter(EmitBuilder b, string name) => b.Stamp(new ParameterDecl(name, IntType, Nullability.Oblivious, null));
 
-    /// <summary>The occurrence number: the first parameter of the lambda being built.</summary>
-    private static Load Occurrence(EmitBuilder b) => b.Load(b.ParamAt(0, IntType));
+    /// <summary>The occurrence number: <paramref name="parameter"/>, the first parameter of the lambda being built.</summary>
+    private static Load Occurrence(EmitBuilder b, ParameterDecl parameter) => b.Load(b.ParamAt(0, parameter.Name, parameter.Type));
 
     /// <summary>The lambda <c>(parameters) =&gt; body</c> of <paramref name="delegateType"/>, which captures nothing: a field initializer has no <c>this</c> to capture, so it is static.</summary>
     public static Lambda Lambda(EmitBuilder b, EmitType delegateType, ImmutableArray<ParameterDecl> parameters, EmitExpr body) =>
@@ -120,7 +120,7 @@ internal static class OccurrenceRunEmit
 
     /// <summary>One expression per (merged) run: its one element, or — for a periodic run — a switch on the
     /// occurrence's phase within the run.</summary>
-    private static List<Arm> Arms(EmitBuilder b, IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt)
+    private static List<Arm> Arms(EmitBuilder b, ParameterDecl parameter, IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt)
     {
         var arms = new List<Arm>();
         foreach (var run in Merged(runs, elementAt))
@@ -128,7 +128,7 @@ internal static class OccurrenceRunEmit
             int p = run.Nodes.Count;
             EmitExpr expr = p == 1
                 ? run.Nodes[0]
-                : b.SwitchExpr(b.Binary(BinaryOp.Remainder, b.Binary(BinaryOp.Subtract, Occurrence(b), b.Constant(IntType, run.First)), b.Constant(IntType, p)),
+                : b.SwitchExpr(b.Binary(BinaryOp.Remainder, b.Binary(BinaryOp.Subtract, Occurrence(b, parameter), b.Constant(IntType, run.First)), b.Constant(IntType, p)),
                     [.. run.Nodes.Take(p - 1).Select((t, i) => b.SwitchArm(b.ConstantPattern(b.Constant(IntType, i)), t))], run.Nodes[^1]);
             arms.Add(new Arm(run.First, run.Last, p == 1, run.Keys[0], expr));
         }
