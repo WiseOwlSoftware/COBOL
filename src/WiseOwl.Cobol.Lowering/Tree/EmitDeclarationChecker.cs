@@ -10,7 +10,7 @@ internal sealed record EmitDeclarationRule(string Id, string Refuses, string CSh
 
 /// <summary>
 /// ⛔ THE DECLARATION HALF OF <see cref="EmitTreeChecker"/> (kb/Work PB6848, the narrowing decision of review round 5; DESIGN-emit-tree.md §6). The declaration node
-/// set is narrowed to what the pilot's families declare (sealed and static classes, record structs, constants, fields, by-value methods, get-only properties, nested
+/// set is narrowed to what the pilot's families declare (sealed and static classes, record structs, constants, fields, constructors of a sealed class, by-value methods, get-only properties, nested
 /// types, runtime interfaces, attributes), so most of what C# or the CLI forbids of a declaration cannot be stated at all; <see cref="Rules"/> holds the rest, one row
 /// each, and <see cref="PropertyRules"/> names, for EVERY property of every declaration node, the rules that check it or why none is needed. A drift test
 /// (<c>EmitDeclarationRulesTests.EveryDeclarationProperty_HasARuleRowOrANoRuleRow</c>) reflects over the nodes and fails on a property with neither, so a property
@@ -40,7 +40,8 @@ internal static class EmitDeclarationChecker
         new("D16", "an explicit implementation names an interface that neither the type lists nor a listed interface inherits, or a member that interface does not declare with that name and signature, is static or has an access of its own, or repeats another's", "CS0540, CS0539, CS0106, CS0111", "II.22.27 (a MethodImpl names a method of an interface the type implements; the body is private virtual final)"),
         new("D17", "a listed interface (or one it inherits) declares an abstract member the type implements neither explicitly nor by a public instance member of the same name and signature, or declares a setter a get-only property cannot implement", "CS0535, CS0737, CS0738", "II.12.2 (a class implements every virtual abstract member of every interface it names)"),
         new("D18", "a field's initializer is not of the field's type, or names this, a parameter or a local (an initializer runs before any instance member exists), or is an instance field's in a record struct (the node set declares no constructor to run it)", "CS0029, CS0236, CS0103, CS8983", "II.10.5.3 (a type initializer or an instance constructor runs the initializers)"),
-        new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a parameterless constructor of a type that is no static class), reads a constant through a field reference, or stores to a readonly field or takes its address by ref or out", "CS0117, CS1061, CS0191, CS0198, CS0712", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
+        new("D19", "a constructor stands in a static class or a record struct (the node set gives one to a sealed class only), or two constructors of a type take the same parameter types", "CS0710, CS0111", "II.10.5.1 (an instance constructor), II.22.26 (no duplicate MethodDef by owner, name and signature)"),
+        new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a constructor by its parameter types: a declared one, or the parameterless one of a sealed class or record struct that declares none, and none of a static class), reads a constant through a field reference, or stores to a readonly field outside a constructor of its type through this, or takes its address by ref or out", "CS0117, CS1061, CS1729, CS0191, CS0198, CS0712", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
         new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload), or names an explicit operator (op_Explicit), which C# applies only to a cast", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
         new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
         new("B4", "a lambda's delegate type is no runtime delegate, its parameters are not the delegate's Invoke parameters, or its returned value is not of the delegate's return type (a lambda of a void delegate returns a value, one of another returns none), by the runtime's metadata", "CS1593, CS1661, CS1662, CS8030, CS0029", "II.14.6 (a delegate's Invoke states the signature of the method it binds)"),
@@ -85,6 +86,9 @@ internal static class EmitDeclarationChecker
         ["CtorRef.IsParams"] = "B3",
         ["FieldDecl.Visibility"] = "D14",
         ["FieldDecl.Attributes"] = "D15",
+        ["ConstructorDecl.Parameters"] = "D10 D12 D14 D19 B1",
+        ["ConstructorDecl.Visibility"] = "D14",
+        ["ConstructorDecl.Body"] = "none: checked as the body of an instance method of no return (EmitBodyChecker), the one body that may store its type's readonly instance fields through this (B1)",
         ["MethodDecl.Name"] = "D3 D6 D7 B1",
         ["MethodDecl.Parameters"] = "D7 D12 B1",
         ["MethodDecl.Return"] = "D10 D14 B1 B2",
@@ -138,6 +142,10 @@ internal static class EmitDeclarationChecker
     /// <summary>The getter of <paramref name="property"/> as the method it is: <c>get_Name</c>, no parameters, the property's type, staticness and visibility.</summary>
     internal static MethodDecl Getter(PropertyDecl property) =>
         new(property.GetterName, [], property.Type, property.Nullability, property.IsStatic, property.Visibility, property.Getter, []) { Origin = property.Origin };
+
+    /// <summary>A constructor as the method it is to a body: <c>.ctor</c>, its parameters, no return, an instance method of the constructor's visibility.</summary>
+    internal static MethodDecl AsMethod(ConstructorDecl ctor) =>
+        new(ConstructorDecl.MetadataName, ctor.Parameters, new PrimitiveType(Primitive.Void), Nullability.Oblivious, false, ctor.Visibility, ctor.Body, []) { Origin = ctor.Origin };
 
     /// <summary>A method's overload identity: name and parameter types (every parameter is by value).</summary>
     internal static string Signature(string name, IEnumerable<EmitType> parameterTypes) => $"{name}({string.Join(", ", parameterTypes.Select(EmitTypeText.Format))})";
@@ -311,6 +319,23 @@ internal static class EmitDeclarationChecker
                 Attributes(m.Attributes, findings, At(m.Name));
             }
             foreach (var p in type.Properties) Declared(p, At(p.Name), p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
+            Constructors();
+        }
+
+        /// <summary>D19 and, over each constructor's parameters, D10 to D12 and D14 (kb/Work PB6902).</summary>
+        private void Constructors()
+        {
+            var signatures = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var c in type.Constructors)
+            {
+                string where = At(ConstructorDecl.MetadataName);
+                if (type.Kind != TypeDeclKind.SealedClass)
+                    Report(c, where, $"D19: a constructor stands in a {(type.Kind == TypeDeclKind.StaticClass ? "static class" : "record struct")}, which the node set gives none");
+                string signature = Signature(ConstructorDecl.MetadataName, c.Parameters.Select(p => p.Type));
+                if (!signatures.Add(signature)) Report(c, where, $"D19: two constructors of the type take ({string.Join(", ", c.Parameters.Select(p => EmitTypeText.Format(p.Type)))})");
+                foreach (var p in c.Parameters) Accessible(p, where, p.Type, $"parameter '{p.Name}'", c.Visibility);
+                Parameters(types, c.Parameters, findings, where);
+            }
         }
 
         // D4: the interface list.
