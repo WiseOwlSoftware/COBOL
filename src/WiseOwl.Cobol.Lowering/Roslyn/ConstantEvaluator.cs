@@ -152,6 +152,13 @@ internal static class ConstantEvaluator
 
     /// <summary>Can reflection pass this member's arguments? A generic, by-reference or ref-struct parameter cannot be boxed; a body that names a
     /// locale takes the host's collation and culture data, which are the machine that runs the program's, never the machine that compiled it.</summary>
+    /// <summary>Every method the evaluator can call that returns a binary64 value: the ones that need the <see cref="CorrectlyRoundedAttribute"/> mark to fold. The drift test
+    /// <c>CorrectlyRoundedDriftTests</c> reads their IL to hold the mark to the property it states.</summary>
+    internal static IEnumerable<MethodInfo> Binary64Bodies() => Scope.Values.Distinct()
+        .Where(t => t.Assembly == typeof(CorrectlyRoundedAttribute).Assembly)
+        .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+        .Where(m => IsCallable(m) && m.ReturnType == typeof(double));
+
     private static bool IsCallable(MethodBase m) =>
         !m.IsGenericMethodDefinition
         && !m.Name.Contains("Locale", StringComparison.Ordinal)

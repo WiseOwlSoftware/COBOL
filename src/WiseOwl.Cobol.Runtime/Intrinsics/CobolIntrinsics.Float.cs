@@ -59,7 +59,7 @@ public static partial class CobolIntrinsics
             : DomainViolation(domain, function, rule);
 
     /// <inheritdoc cref="DomainScaled"/>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double DomainDec(CobolDec value, ArgumentDomain domain, string function, string rule) =>
         AdmitsDec(value, domain) ? value.ToDouble() : DomainViolation(domain, function, rule);
 
@@ -493,19 +493,19 @@ public static partial class CobolIntrinsics
     /// <summary>PRESENT-VALUE's discount base <c>1 + argument-1</c> formed on the rate's EXACT carrier (an SDIDI, or
     /// a scaled operand lifted exactly by <c>CobolDec.From</c>) and only then narrowed (kb/Work PB1000).
     /// <c>null</c> = rejected by the ONE screen (<see cref="DomainDecAdmitted"/>) — the carrier's NaN.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double PresentValueBase(CobolDec? rate) =>
         rate is not { } r ? double.NaN : CobolDec.Add(OneDec, r, CobolRounding.NearestEven).ToDouble();
 
     /// <summary>The discount base of a FLOATING rate: the operand IS its binary64, so <c>1 + rate</c> is its own
     /// value (exact by Sterbenz's lemma for every rate in [−1, −½], where the cancellation lives).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double PresentValueBase(double rate) => 1 + rate;
 
     // ── Statistics over doubles (ISO §2023:15.86 / §2023:15.98) ─────────────────────────────────────────────────────────
 
     /// <summary>VARIANCE (§2023:15.98.4): the mean of the squared deviations from the arguments' arithmetic mean.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double Variance(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument (kb/Work PB257)
@@ -532,7 +532,7 @@ public static partial class CobolIntrinsics
     /// bodies composed — <see cref="Sqrt"/>, not a bare <c>Math.Sqrt</c>, so §2023:15.84.3 AR2's domain guard and
     /// §2023:15.84.4 RV4's absolute value are inherited from the ONE SQRT body rather than re-decided (kb/Work
     /// PB246/PB257).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double StandardDeviation(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "STANDARD-DEVIATION");
@@ -556,7 +556,7 @@ public static partial class CobolIntrinsics
     // whose EAE is evaluated in binary64 (CONFORMANCE.md DOC-A.1-92b, the exact family's determination for the same case).
 
     /// <summary>§2023:15.98 VARIANCE of an all-exact argument list: §2023:15.98.4's EAE on the exact values, then narrowed.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double Variance(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument (kb/Work PB257)
@@ -566,7 +566,7 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.86 STANDARD-DEVIATION of an all-exact argument list: §2023:15.86.4 RV1's
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c> on the exact values (<see cref="StdDevExact"/>), then
     /// narrowed.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double StandardDeviation(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         RequireArguments(xs.Length, "STANDARD-DEVIATION");
@@ -593,7 +593,7 @@ public static partial class CobolIntrinsics
     /// static here let a second run unit in one process continue the first's seeded sequence (kb/Work PB307).
     /// The spec form (one current sequence that seeded calls restart and argument-less calls
     /// continue) is implemented here per the scout brief §4.1; it also satisfies the 0 ≤ r &lt; 1 NIST range checks.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double Random() => RunUnit.Current.Random.Next();
 
     /// <summary>RANDOM (seed) (§2023:15.75.3 rules 2/3): starts a NEW sequence from the seed and returns its first
@@ -621,7 +621,7 @@ public static partial class CobolIntrinsics
     /// with a wide margin — and folds every wider seed onto that window, which r3 permits: the subset yielding
     /// DISTINCT sequences need only include the floor, not exhaust the domain.</para>
     /// </remarks>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double Random(Int128 seed)
     {
         if (seed < 0)

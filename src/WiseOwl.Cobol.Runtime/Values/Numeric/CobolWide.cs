@@ -452,6 +452,6 @@ public readonly struct CobolWide
 
     /// <summary>This value, at <paramref name="scale"/>, as binary64 (through the round-to-odd SDIDI, as every exact
     /// value reaches the float lane).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public double ToDouble(int scale) => ToDec(scale).ToDouble();
 }

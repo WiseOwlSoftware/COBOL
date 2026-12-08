@@ -139,7 +139,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>The check of an undecided binary64 integer argument (see <see cref="CheckedIntegerArgumentScaled"/>).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double CheckedIntegerArgumentReal(double v, string function, int argument)
     {
         if (CobolNum.HasFraction(v))

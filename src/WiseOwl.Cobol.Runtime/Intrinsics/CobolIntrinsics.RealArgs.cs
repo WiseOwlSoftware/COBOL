@@ -120,7 +120,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.88 SUM.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double SumReal(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "SUM");
@@ -130,7 +130,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.76 RANGE — MAX minus MIN.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double RangeReal(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "RANGE");
@@ -139,7 +139,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>§2023:15.61 MEDIAN — the middle value of the sorted arguments; the mean of the two middle values when
     /// the count is even (§2023:15.61.4).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double MedianReal(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "MEDIAN");
@@ -150,7 +150,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.62 MIDRANGE — the mean of the greatest and least arguments.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double MidrangeReal(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "MIDRANGE");
@@ -158,7 +158,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.60 MEAN — the arithmetic mean of the arguments.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double MeanReal(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "MEAN");
@@ -170,7 +170,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>§2023:15.71 ORD-MAX — the 1-based ORDINAL POSITION of the greatest argument, leftmost on a tie
     /// (§2023:15.71.4 RV3). Returns a position, never a value, so the count — not the arguments — bounds the result.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double OrdMaxReal(params ReadOnlySpan<double> xs) => ExtremeIndex(new ValueOrder<double>(xs), true, "ORD-MAX") + 1;
 
     /// <summary>
@@ -189,13 +189,13 @@ public static partial class CobolIntrinsics
     /// the LEAP-SECOND state reaches here for the same reason it reaches them: §2023:7.3.17.4 GR4/GR5 is what sets
     /// the bound.</para>
     /// </remarks>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double CombinedDatetimeReal(double integerDate, double seconds, bool leapSecond = false) =>
         CobolDate.CombinedDatetimeOutOfRangeReal(integerDate, seconds, leapSecond)
             ? 0
             : integerDate + (seconds / 100000.0);
 
     /// <summary>§2023:15.72 ORD-MIN — the 1-based ordinal position of the least argument, leftmost on a tie.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double OrdMinReal(params ReadOnlySpan<double> xs) => ExtremeIndex(new ValueOrder<double>(xs), false, "ORD-MIN") + 1;
 }
