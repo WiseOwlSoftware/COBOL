@@ -81,6 +81,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     private void Method(MethodDecl m)
     {
         Attributes(m.Attributes);
+        Attributes(m.ReturnAttributes, "return: ");
         string parameters = string.Join(", ", m.Parameters.Select(Parameter));
         string result = TypeText(m.Return, m.ReturnNullability);
         writer.Line(m.ExplicitInterface is { } via
@@ -95,16 +96,22 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         CSharpStmtPrinter.Print(c.Body, writer, expressions);
     }
 
+    /// <summary>A parameter: its attributes (<c>[A]</c> before it, kb/Work PB6912), <c>params</c> or <c>ref</c>, its type and name, and its default.</summary>
     private string Parameter(ParameterDecl p) =>
-        (p.IsParams ? "params " : "") + $"{TypeText(p.Type, p.Nullability)} {p.Name}" + (p.DefaultValue is { } d ? " = " + expressions.Print(d) : "");
+        string.Concat(p.Attributes.Select(a => Attribute(a))) + (p.Attributes.IsEmpty ? "" : " ")
+        + (p.IsParams ? "params " : "") + (p.RefKind == EmitRefKind.Ref ? "ref " : "") + $"{TypeText(p.Type, p.Nullability)} {p.Name}" + (p.DefaultValue is { } d ? " = " + expressions.Print(d) : "");
 
-    private void Attributes(ImmutableArray<AttributeUse> attributes)
+    /// <summary>Each attribute on its own line, with its target (<c>return: </c>) when it is no declaration's own.</summary>
+    private void Attributes(ImmutableArray<AttributeUse> attributes, string target = "")
     {
-        foreach (var a in attributes)
-        {
-            var args = a.PositionalArgs.Select(expressions.Print).Concat(a.NamedArgs.Select(n => $"{n.Name} = {expressions.Print(n.Value)}")).ToList();
-            writer.Line($"[{CSharpTypeText.Of(a.Ctor.DeclaringType)}{(args.Count == 0 ? "" : "(" + string.Join(", ", args) + ")")}]");
-        }
+        foreach (var a in attributes) writer.Line(Attribute(a, target));
+    }
+
+    /// <summary><c>[target Type(positional, Name = value)]</c>: each argument a constant or a one-dimensional array of them, as <see cref="CSharpExprPrinter"/> prints it.</summary>
+    private string Attribute(AttributeUse a, string target = "")
+    {
+        var args = a.PositionalArgs.Select(expressions.Print).Concat(a.NamedArgs.Select(n => $"{n.Name} = {expressions.Print(n.Value)}")).ToList();
+        return $"[{target}{CSharpTypeText.Of(a.Ctor.DeclaringType)}{(args.Count == 0 ? "" : "(" + string.Join(", ", args) + ")")}]";
     }
 
     private static string TypeText(EmitType type, Nullability nullability) => CSharpTypeText.Of(type) + (nullability == Nullability.Nullable ? "?" : "");
