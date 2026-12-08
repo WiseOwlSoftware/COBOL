@@ -1,0 +1,3 @@
+## PB4684: S8, the free-to-fixed converter, is complete as a tool
+
+Re-probe on this tree: `python scripts/self_tests.py --only conformance-suite/harness/selftests/reformat/test_reformat.py` GREEN. `reformat.py --dry-run` over all 4,812 case files headed `source-format: free` converts 4,246 and refuses 566 (532 `>>` directives; the rest undecided-line, past-margin-r, continuation, tab, comment-entry, library-text, unreadable), each naming its line; nothing written. The design's S8 bullet now states this measurement and that the converter's run over the mixed folders belongs to `group.py` (S5b, PB4685, blocked on PB4683), so no case is rewritten ahead of the grouping. PB4684 flips to landed; it closes no row (`closes_rows_reason` already written). No code changed.
