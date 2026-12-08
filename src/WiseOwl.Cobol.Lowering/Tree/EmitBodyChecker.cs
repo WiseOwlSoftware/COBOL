@@ -785,6 +785,22 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
+    /// <summary>B5 (kb/Work PB6902): a method group is a static method whose parameters and return are its delegate's Invoke signature, by the runtime's metadata; a module
+    /// method is held to its declaration (B1).</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(MethodGroup n)
+    {
+        ModuleMethod(n, n.Method);
+        if (!n.Method.IsStatic) Report(n, $"B5: the method group {n.Method.Name} is an instance method (the node binds a static method)");
+        if (n.Method.GenericArity != 0) Report(n, $"B5: the method group {n.Method.Name} is generic");
+        var signature = RuntimeInterfaceMembers.DelegateSignature(n.DelegateType);
+        if (signature is null) Report(n, $"B5: the method group's delegate type {T(n.DelegateType)} is no runtime delegate");
+        else if (!n.Method.ParameterTypes.Select(RuntimeInterfaceMembers.Shape).SequenceEqual(signature.Value.Parameters)
+            || RuntimeInterfaceMembers.Shape(n.Method.ReturnType) != signature.Value.Return)
+            Report(n, $"B5: the method {EmitDeclarationChecker.Signature(n.Method.Name, n.Method.ParameterTypes)}:{T(n.Method.ReturnType)} does not fit its delegate's "
+                + $"({string.Join(", ", signature.Value.Parameters)}):{signature.Value.Return}");
+        return n.Type;
+    }
+
     EmitType IEmitExprVisitor<EmitType>.Visit(UnconvertedExpr n) => n.Type;
 
     // ── rules ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

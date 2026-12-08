@@ -135,6 +135,8 @@ public sealed class EmitBuilder
     /// <summary>A lambda.</summary>
     public Lambda Lambda(int? environment, ImmutableArray<ParameterDecl> parameters, Block body, EmitType delegateType, bool isStatic) =>
         new(environment, parameters, body, delegateType, isStatic) { Origin = Current };
+    /// <summary>A static method as a delegate (<see cref="Tree.MethodGroup"/>).</summary>
+    public MethodGroup MethodGroup(MethodRef method, EmitType delegateType) => new(method, delegateType) { Origin = Current };
     /// <summary>Text an unconverted emitter wrote as an expression (the hatch). Made by the recorder, never by a converted member.</summary>
     public UnconvertedExpr UnconvertedExpr(ImmutableArray<RecordedOperation> recording, string site, EmitType declaredType) => new(recording, site, declaredType) { Origin = Current };
 
