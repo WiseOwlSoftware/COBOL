@@ -6,7 +6,8 @@
 
 `conformance-suite/measurements/<compiler>.json` holds, per edition, the verdict of every test that edition's catalog
 rows name and the test accepts there (the POPULATION, `population()`), recorded from `run.py --compiler <c>` results
-(`results.json`), and for every FAIL and NO VERDICT its BUCKET and CAUSE:
+(`results.json`: a whole run is the usual input, `select` takes the population's results out of it), and for every FAIL
+and NO VERDICT its BUCKET and CAUSE:
 
     verdicts   test id -> PASS | FAIL | NOT APPLICABLE | NO VERDICT   (run.py's vocabulary, config.VERDICTS)
     failures   test id -> {bucket, cause[, citation]}
@@ -205,20 +206,28 @@ def unmet(root: Path, compiler: str, edition: str, population_ids: set[str]) -> 
 
 # ── recording ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def record(root: Path, compiler: str, edition: str, version: str, results_files: list[Path],
-           population_ids: set[str], in_suite: set[str]) -> tuple[dict[str, Any], int]:
-    """Write the measurement of `edition` from run.py's results files (a later file's result replaces an earlier one's
-    for a test; a test no file holds keeps its recorded verdict while it is in the population), and the verdicts of the
-    `in_suite` tests into the compiler's baseline; return the edition's record and the number of baseline verdicts
-    written. Refuses a result for a test outside the population."""
+def select(results_files: list[Path], edition: str,
+           population_ids: set[str]) -> tuple[dict[str, dict[str, Any]], int]:
+    """The results of `edition`'s POPULATION in run.py's results files (a later file's result replaces an earlier one's for
+    a test), and how many other results of that edition (a suite test no catalog row names) the files held. A run of the
+    whole suite is the usual input: the population is what `population()` says it is, the one reading `suite_status`
+    counts against, never a cut the caller makes first (kb/Work PB6903)."""
     merged: dict[str, dict[str, Any]] = {}
     for f in results_files:
         for r in json.loads(f.read_text(encoding="utf-8"))["tests"]:
             if r["edition"] == edition:
                 merged[r["id"]] = r
-    stray = sorted(set(merged) - population_ids)
-    if stray:
-        raise ValueError(f"results for tests outside the {edition} population: {', '.join(stray[:5])}")
+    chosen = {t: r for t, r in merged.items() if t in population_ids}
+    return chosen, len(merged) - len(chosen)
+
+
+def record(root: Path, compiler: str, edition: str, version: str, results_files: list[Path],
+           population_ids: set[str], in_suite: set[str]) -> tuple[dict[str, Any], int, int]:
+    """Write the measurement of `edition` from the population's results in run.py's results files (`select`; a test no
+    file holds keeps its recorded verdict while it is in the population), and the verdicts of the `in_suite` tests into the
+    compiler's baseline; return the edition's record, the number of baseline verdicts written and the number of results
+    outside the population that were set aside."""
+    merged, aside = select(results_files, edition, population_ids)
     path = path_of(root, compiler)
     previous, problems = load(path)
     if problems:
@@ -250,7 +259,7 @@ def record(root: Path, compiler: str, edition: str, version: str, results_files:
     cleared = {t: v for t, v in body["verdicts"].items() if t in in_suite}
     verdicts.setdefault(edition, {}).update(cleared)
     config.write_baseline(base_path, compiler, verdicts)
-    return body, len(cleared)
+    return body, len(cleared), aside
 
 
 def _dump(content: dict[str, Any]) -> str:
@@ -281,7 +290,9 @@ def main(argv: list[str]) -> int:
     rec.add_argument("--compiler", required=True)
     rec.add_argument("--edition", required=True)
     rec.add_argument("--version", required=True, help="the compiler's version line, as `cobc --version` prints it")
-    rec.add_argument("results", nargs="+", type=Path, help="run.py's results.json, a later file replacing an earlier one")
+    rec.add_argument("results", nargs="+", type=Path,
+                     help="run.py's results.json, a later file replacing an earlier one; a whole run is fine, the "
+                          "edition's population is selected from it")
     args = ap.parse_args(argv)
     if args.command != "record":
         ap.error("a command (record)")
@@ -298,11 +309,11 @@ def main(argv: list[str]) -> int:
         return 2
     ids = held[args.edition]
     cleared = {c.test_id for c in reader.cases if c.in_suite and args.edition in c.accept}
-    body, written = record(SUITE, args.compiler, args.edition, args.version, args.results, ids, cleared)
+    body, written, aside = record(SUITE, args.compiler, args.edition, args.version, args.results, ids, cleared)
     by = {v: sum(x == v for x in body["verdicts"].values()) for v in config.VERDICTS}
     print(f"{VERDICT}RECORDED — {args.compiler} at {args.edition}: {len(body['verdicts'])} of {len(ids)} tests "
           f"({' · '.join(f'{v} {n}' for v, n in by.items())}), {len(body['failures'])} bucketed, "
-          f"{written} cleared verdict(s) in the baseline ===")
+          f"{written} cleared verdict(s) in the baseline; {aside} result(s) of tests outside the population set aside ===")
     return 0
 
 
