@@ -97,9 +97,20 @@ public sealed class RuntimeRefsPrinterTests
     {
         var b = Builder(out var family);
         using var scope = family;
-        var made = b.New(RuntimeRefs.CobolSizeError.New, b.Constant(Str, "detail"), b.Constant(Str, "EC-SIZE-TRUNCATION"));
-        Assert.Equal("new CobolSizeError(\"detail\", \"EC-SIZE-TRUNCATION\")", Print(made));
-        Assert.Contains(Print(made), RuntimeApi.SizeRaisingImage("t", "i", "detail"));
+        var made = b.New(RuntimeRefs.CobolDecWithPrecision.New, Name(b, "v", RuntimeRefs.Types.CobolDec), b.Constant(Int, 2));
+        Assert.Equal(RuntimeApi.DecWithKnownPrecision("v", 2), Print(made));
+    }
+
+    /// <summary>A size error is raised through its named factory (kb/Work PB6557: the constructor is private): the call
+    /// <c>RuntimeApi.SizeRaisingImage</c> throws.</summary>
+    [Fact]
+    public void ASizeErrorFactory_PrintsAsTheThrowRuntimeApiWrote()
+    {
+        var b = Builder(out var family);
+        using var scope = family;
+        var raised = b.Call(RuntimeRefs.CobolSizeError.Truncation, null, b.Constant(Str, "detail"));
+        Assert.Equal("CobolSizeError.Truncation(\"detail\")", Print(raised));
+        Assert.Contains($"throw {Print(raised)}", RuntimeApi.SizeRaisingImage("t", "i", "detail"));
     }
 
     [Fact]

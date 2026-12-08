@@ -54,6 +54,22 @@ public sealed class LiveProcessTests
         ok.ExpectExit();
     }
 
+    [Fact]
+    public void ACleanExitFailsOnAnyStderrEvenWhenTheCodeIsZero()
+    {
+        // kb/Work PB6921: the runtime reports a messaging fault it survives on stderr and still exits 0, so the clean-exit assertion is what turns such a report into a red
+        // that carries it. GIT_TRACE=2 has git write its trace to stderr and exit 0.
+        var psi = new ProcessStartInfo("git");
+        psi.ArgumentList.Add("--version");
+        psi.Environment["GIT_TRACE"] = "2";
+        using var traced = LiveProcess.Start(psi);
+        var failure = Assert.ThrowsAny<Exception>(() => traced.ExpectCleanExit());
+        Assert.Contains("exited 0 but wrote to stderr", failure.Message);
+        Assert.Contains("trace:", failure.Message);                          // the stderr itself is in the message
+        using var ok = StartRuntimeLister();
+        ok.ExpectCleanExit();
+    }
+
     /// <summary>A planted start: what its attempt reports, and whether the policy disposed (killed) it.</summary>
     private sealed class PlantedStart(LiveProcess.FirstLine first) : IDisposable
     {

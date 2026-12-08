@@ -366,10 +366,10 @@ public sealed class EmitDeclarationRulesTests
         // B9 (kb/Work PB6908): a null test's operand is a reference (CS0037: an int is never null, nor a record struct), and a value: not the null literal (CS8117), no
         // lambda or method group (CS0837; review R1-4)
         // B10 (kb/Work PB6912): a span of constants holds constants of its element type (CS0029: a string in a ReadOnlySpan<int>)
-        "B10" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.CobolVarGroup.RunOf, null, b.Constant(Str, ""), b.SpanInit(Int, b.Constant(Str, "a")), b.SpanInit(Int))))),
+        "B10" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.VarGroupRunCodec.RunOf, null, b.Constant(Str, ""), b.SpanInit(Int, b.Constant(Str, "a")), b.SpanInit(Int))))),
         // B10's other two parts (review round 1 of step 4a, R1-2): C# admits both, so they are the node set's contract that a span is constant integral data, held by the checker alone
-        "B10b" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.CobolVarGroup.RunOf, null, b.Constant(Str, ""), b.SpanInit(Str, b.Constant(Str, "a")), b.SpanInit(Int))))),
-        "B10c" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.CobolVarGroup.RunOf, null, b.Constant(Str, ""), b.SpanInit(Int, b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false)))), b.SpanInit(Int)))),
+        "B10b" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.VarGroupRunCodec.RunOf, null, b.Constant(Str, ""), b.SpanInit(Str, b.Constant(Str, "a")), b.SpanInit(Int))))),
+        "B10c" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.VarGroupRunCodec.RunOf, null, b.Constant(Str, ""), b.SpanInit(Int, b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false)))), b.SpanInit(Int)))),
             fields: b => [FieldOf(b, "count", Int)]),
         "B9" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Int, 1)))), ret: Bool),
         "B9b" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Str, null)))), ret: Bool),

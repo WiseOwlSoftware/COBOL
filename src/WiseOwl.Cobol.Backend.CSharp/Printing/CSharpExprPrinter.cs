@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// <para>A node kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm, so a family that starts building one fails its
 /// own test at once, never prints something else.</para>
 /// </summary>
-internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
+internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespace = null) : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
 {
     private PatternPrinter? _patterns;
     private MemberInitPrinter? _memberInits;
@@ -111,10 +111,18 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitPlaceVisitor<string>.Visit(FieldPlace n) => n.Instance switch
     {
         null when n.Field.DeclaringType is ModuleType m && m.QualifiedName == selfType => n.Field.Name,
-        null => $"{CSharpTypeText.Of(n.Field.DeclaringType)}.{n.Field.Name}",
+        null => $"{StaticQualifier(n.Field.DeclaringType)}.{n.Field.Name}",
         Load { Place: ThisPlace } => n.Field.Name,
         var instance => $"{Receiver(instance)}.{n.Field.Name}",
     };
+
+    /// <summary>The type a static member is reached through. A type nested in another module type (<c>Host.Record</c>) is rooted at the module's namespace
+    /// (<c>global::Cobol.S.Host.Record</c>): an expression's first name finds a MEMBER of the enclosing type before a type, so a record member spelled like the host
+    /// class would capture <c>Host</c> and the call would not bind (kb/Work PB6919). A type in a type context (a declaration, <c>new</c>, a cast) finds only types and stays as written.</summary>
+    private string StaticQualifier(EmitType declaring) =>
+        moduleNamespace is not null && declaring is ModuleType { QualifiedName: var name } && name.Contains('.', StringComparison.Ordinal)
+            ? $"global::{moduleNamespace}.{name}"
+            : CSharpTypeText.Of(declaring);
 
     /// <summary>The receiver of a member access: a struct's address (<see cref="AddressOf"/>, which the IL printer takes as <c>ldflda</c>) is the struct's place, since C# reaches a member of a
     /// struct place by name; any other receiver is an operand.</summary>
@@ -150,7 +158,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitExprVisitor<string>.Visit(Call n)
     {
         var method = n.Target.Definition;
-        string callee = n.Receiver is { } receiver ? Receiver(receiver) : CSharpTypeText.Of(method.DeclaringType);
+        string callee = n.Receiver is { } receiver ? Receiver(receiver) : StaticQualifier(method.DeclaringType);
         switch (method.Role)
         {
             case MethodRole.Getter:
@@ -303,7 +311,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902).</summary>
     string IEmitExprVisitor<string>.Visit(MethodGroup n) =>
-        n.Method.DeclaringType is ModuleType m && m.QualifiedName == selfType ? n.Method.Name : $"{CSharpTypeText.Of(n.Method.DeclaringType)}.{n.Method.Name}";
+        n.Method.DeclaringType is ModuleType m && m.QualifiedName == selfType ? n.Method.Name : $"{StaticQualifier(n.Method.DeclaringType)}.{n.Method.Name}";
 
     /// <summary><c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>.</summary>
     string IEmitExprVisitor<string>.Visit(SwitchExpr n) =>

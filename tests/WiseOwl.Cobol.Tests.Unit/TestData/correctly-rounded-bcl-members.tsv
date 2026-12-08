@@ -32,6 +32,7 @@ System.Int128::Int32 CompareTo(System.Int128)	integer, big-integer or bit arithm
 System.Int128::Int32 op_Explicit(System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Int128::Int32 Sign(System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Int128::Int64 op_Explicit(System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.Int128::UInt64 op_Explicit(System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Int128::System.Int128 Abs(System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Int128::System.Int128 get_Zero()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Int128::System.Int128 op_Addition(System.Int128, System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
@@ -168,6 +169,7 @@ System.UInt128::System.ValueTuple`2[System.UInt128,System.UInt128] DivRem(System
 System.UInt128::UInt64 op_Explicit(System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.ValueTuple`2::Void .ctor(T1, T2)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.ValueTuple`3::Void .ctor(T1, T2, T3)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
+System.ValueTuple`4::Void .ctor(T1, T2, T3, T4)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Array::Void Sort[Double](Double[])	a sort of doubles by their own total order (CompareTo): it reorders values and computes none, and takes no delegate
 System.Int128::System.Int128 Clamp(System.Int128, System.Int128, System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::Boolean get_IsEven()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it

@@ -127,9 +127,12 @@ them onto the tree; from the pilot on (kb/Work PB6838), an IL printer prints the
 **`CodeGenBackend`** abstract class (`src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`). The compiler references no back
 end and no Roslyn, Cecil or writer package. The host composes the one a compilation uses and passes it in:
 `CompilerDriver.Compile(Options, CodeGenBackend)`, with `WiseOwl.Cobol.Cli.Backends.Create(BackendId)` the host's one factory
-(a direct `switch`, no reflection). `BackendId` is `CSharp`, `CilSrm`, `CilCecil`, and the command line selects one with
-`--backend csharp|srm|cecil` (default `csharp`). Each back end is a DLL of its own, separate from the compiler and from the others:
-- **RoslynBackend (built, primary; `WiseOwl.Cobol.Backend.CSharp`, over the emitters of `WiseOwl.Cobol.Lowering`, kb/Work PB6839):** maps the bound tree's COBOL structure ~1:1 to idiomatic, readable **C# source**
+(a direct `switch`, no reflection). `BackendId` is `Auto`, `CSharp`, `CilSrm`, `CilCecil`, and the command line selects one with
+`--backend auto|csharp|srm|cecil`, else the variable `WISEOWL_COBOL_BACKEND`, else `auto` (`BackendSelection`; kb/Work PB6855). `auto`
+(`AutoBackend`, `WiseOwl.Cobol.Lowering`) prints IL with Cecil for a program whose every emit-tree node belongs to a `Lowered` family and C#
+otherwise; while no family is `Lowered` it is `csharp` exactly and loads no CIL assembly (`DESIGN-backend-abstraction.md` §3.6). Each back end
+is a DLL of its own, separate from the compiler and from the others:
+- **RoslynBackend (built, primary; `WiseOwl.Cobol.Backend.CSharp`, over the emitters of `WiseOwl.Cobol.Lowering`, kb/Work PB6839):** lowers the bound tree once (`Lowerer.Lower`), prints the emit tree as idiomatic, readable **C# source** (`CSharpPrinter`), the bound tree's COBOL structure mapped ~1:1
   (`IF`→`if/else`, `EVALUATE`→if-chain, inline `PERFORM`→loops, the PC-dispatcher→`while(true)switch`), then compiles
   it with Roslyn. This is the "best native .NET implementation" output and the v1 deliverable.
 - **The CIL back ends (built; each refuses by name the construct families it does not lower yet, CIL0001, exit 69):** emit **typed-native CIL** directly — for callers who want no C#-compile step / no
@@ -148,8 +151,9 @@ lowering, so the back ends cannot disagree about one. During the migration the e
 recording of their writer (`UnconvertedStatements`), which only the C# printer prints, and family by family it becomes nodes. *(Rejected: a direct
 parse-tree walk — resolving only unqualified refs, conditions falling back to `"false"`, scale/category re-derived per call-site; a shared branch
 IR — it would re-impose the CIL-shaped lowering on the C# path and destroy its readable output; and a second emitter per back end — two copies of
-every decision, which is the divergence the emit tree removes.)* Bonus: the differential harness (§2) can cross-check the back ends against each
-other, not just against the committed goldens.
+every decision, which is the divergence the emit tree removes.)* What that costs: because both printers print one tree, the C#-against-IL
+differential checks the printers, not the semantics (a wrong decision in the lowering is printed identically by both); the suites, the NIST
+goldens, the spec adjudications and the GnuCOBOL differential fuzzer check the semantics (kb/Work PB6838, "What is lost").
 
 ### 1.2 The four OWNER-LOCKED invariants (design *within* these; never relitigate)
 
@@ -1926,7 +1930,7 @@ src/WiseOwl.Cobol.Frontend/
   Parsing/         CobolParserCoreBase.cs, CobolErrorListener.cs, CobolErrorStrategy.cs, ZeroTokenRewriter.cs
   Preprocessor/    LogicalLineConverter.cs, FixedFormConverter.cs, FreeFormConverter.cs, LogicalLineBuilder.cs,
                    ConditionalCompilationProcessor.cs, CopyProcessor.cs, NistPreprocessor.cs
-  Diagnostics/     Diagnostic.cs, DiagnosticBag.cs, DiagnosticDescriptors.cs, DiagnosticSeverity.cs, CompileOutputLine.cs
+  Diagnostics/     Diagnostic.cs, DiagnosticBag.cs, DiagnosticDescriptors.cs, CompileOutputLine.cs
   Common/          SourceLocation.cs, SourceLineMap.cs, TextSpan.cs, CobolLiteral.cs, NumericLiteral.cs, CobolWordRule.cs,
                    CompilerDirectiveWords.cs
   ANTLR4/          antlr-4.13.2-complete.jar
@@ -2324,10 +2328,14 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     `long` (invariant #2).
 22. **Doc reconciliation.** `ARCHITECTURE.md` §3's `decimal` rows are corrected to native
     `long`/`Int128`-unscaled in the same change set that lands this document (no second SSOT).
-23. **Three back ends, each its own assembly (owner-confirmed 2026-06-08; assemblies owner 2026-12-05, kb/Work PB6832).**
-    Codegen is behind a `CodeGenBackend` abstract class over the backend-neutral bound tree. The compiler references no
-    back end; the host composes one (`Backends.Create(BackendId)`) and passes it to `CompilerDriver.Compile`.
-    `WiseOwl.Cobol.Backend.CSharp` (idiomatic C# source compiled by Roslyn, the v1 deliverable) is built;
+23. **Three back ends, each its own assembly, printing one emit tree (owner-confirmed 2026-06-08; assemblies owner 2026-12-05,
+    kb/Work PB6832; the emit tree owner 2026-12-06, kb/Work PB6838).** Codegen is behind a `CodeGenBackend` abstract class.
+    The compiler references no back end; the host composes one (`Backends.Create(BackendId)`, default `auto`) and passes it
+    to `CompilerDriver.Compile`. `WiseOwl.Cobol.Lowering` lowers the bound tree once into the back-end-neutral emit tree
+    (`docs/rearchitecture/DESIGN-emit-tree.md`), where every code-generation decision is made; each back end is a printer
+    of that tree. `WiseOwl.Cobol.Backend.CSharp` (idiomatic C# source compiled by Roslyn, the v1 deliverable) is built;
     `WiseOwl.Cobol.Backend.Cil.Srm` and `WiseOwl.Cobol.Backend.Cil.Cecil` (typed-native CIL written with
-    System.Reflection.Metadata and Mono.Cecil, over the shared lowering `WiseOwl.Cobol.Backend.Cil`) are built. The structure→branch lowering is shared by the two CIL writers only; there is no lowered IR shared
-    with the C# back end (§1.1). The back ends can cross-check each other in the differential harness.
+    System.Reflection.Metadata and Mono.Cecil, over the shared `WiseOwl.Cobol.Backend.Cil`) are built, and until the IL
+    printer (PB6838 P3) they still lower the bound tree themselves. The structure→branch lowering is the IL printer's,
+    shared by the two CIL writers only; there is no shared branch-level IR (§1.1). The printers cross-check each other
+    in the differential harness; the semantics are checked by the suites, NIST and the spec.

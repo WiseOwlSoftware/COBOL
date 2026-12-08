@@ -365,7 +365,7 @@ public sealed class DeclinedFacilityDriftTests
                      DiagnosticCatalog.ValidateDataDivisionClauseUnsupported,
                  })
         {
-            Assert.Equal(Editions.EditionSeverity.Error, d.Severity);
+            Assert.Equal(Editions.Diagnostics.DiagnosticSeverity.Error, d.Severity);
             Assert.Equal(DiagnosticCatalog.DeclinedOptionalElement, d.ResolvedSuppressKey);
         }
     }

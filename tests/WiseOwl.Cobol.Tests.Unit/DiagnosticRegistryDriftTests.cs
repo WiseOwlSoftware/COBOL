@@ -122,7 +122,7 @@ public sealed class DiagnosticRegistryDriftTests
             "COBOL1607", "COBOL1608", "COBOL1610", "COBOL1611", "COBOL1612", "COBOL1613", "COBOL1614",
             "COBOL1615", "COBOL1616", "COBOL1617",
         ];
-        var known = DiagnosticCatalog.All.Where(d => d.Severity == WiseOwl.Cobol.Editions.EditionSeverity.Error)
+        var known = DiagnosticCatalog.All.Where(d => d.Severity == WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity.Error)
             .Select(d => d.Code).ToHashSet(StringComparer.Ordinal);
         Assert.All(emitted, code => Assert.True(known.Contains(code), $"{code} has no error-severity descriptor"));
     }

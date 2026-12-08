@@ -341,12 +341,12 @@ public sealed class CobolDynTable<T>
     /// <paramref name="carrierOf"/> makes of it, when §2023:8.5.1.9.5 DEFINES that element (the table writes INITIALIZED, whose
     /// recipe is the seed <see cref="RefReceiving"/> grows with), else null: "Otherwise, the content of any unreferenced
     /// locations in the new table element and the content of the other new occurrences are undefined". It is what a
-    /// variable-length group carrier of this table's storage states as its creation (<see cref="CobolVarGroup.Created"/>,
+    /// variable-length group carrier of this table's storage states as its creation (<see cref="VarComponent.Created"/>,
     /// kb/Work PB2690), so a BY REFERENCE formal whose FIXED table reaches past the current capacity sees and creates the
     /// occurrences this table would. ⛔ Null without the phrase is not an economy: the formal then sees those occurrences
     /// as the MOVE's space fill, and the write-back recognises a store there by any image but spaces, so a store of the
     /// element's VALUE (a numeric zero) still raises the capacity to its subscript, which a view of the initial state
-    /// could not tell from no store at all (<c>CobolVarGroup.OverlaidTable</c>'s determination; kb/Work PB2690 review
+    /// could not tell from no store at all (<c>VarGroupConversion.OverlaidTable</c>'s determination; kb/Work PB2690 review
     /// finding R1-1). A table whose elements are variable-length groups maps each to its own carrier.</summary>
     [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, CobolVarGroup> carrierOf) =>
