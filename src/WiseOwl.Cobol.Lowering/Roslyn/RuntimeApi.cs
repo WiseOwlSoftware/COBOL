@@ -166,18 +166,18 @@ internal static class RuntimeApi
     /// <summary>The device text of a returned value carried as a scaled integer - <c>CobolNum.DeviceFunctionText(unscaled, scale, commaMode)</c>:
     /// the temporary's description derived from the value (GnuCOBOL 3.2.0's <c>cob_alloc_field</c>).</summary>
     public static string FunctionDeviceTextScaled(string unscaled, int scale, bool commaMode) =>
-        $"{nameof(CobolNum)}.{nameof(CobolNum.DeviceFunctionText)}({unscaled}, {scale}, {(commaMode ? "true" : "false")})";
+        ConstantFold.Call($"{nameof(CobolNum)}.{nameof(CobolNum.DeviceFunctionText)}({unscaled}, {scale}, {(commaMode ? "true" : "false")})");
 
     /// <summary>The same for an SDIDI returned value - <c>CobolNum.DeviceFunctionText(value, commaMode)</c>.</summary>
     public static string FunctionDeviceTextDec(string value, bool commaMode) =>
-        $"{nameof(CobolNum)}.{nameof(CobolNum.DeviceFunctionText)}({value}, {(commaMode ? "true" : "false")})";
+        ConstantFold.Call($"{nameof(CobolNum)}.{nameof(CobolNum.DeviceFunctionText)}({value}, {(commaMode ? "true" : "false")})");
 
     /// <summary>The element type of a selecting function's argument array (<c>FunctionValueField</c>).</summary>
     public const string FunctionFieldType = nameof(FunctionValueField);
 
     /// <summary>The characters DISPLAY writes for a <c>FunctionValueField</c> expression.</summary>
     public static string FunctionFieldText(string field, bool commaMode) =>
-        $"({field}).{nameof(FunctionValueField.DeviceText)}({(commaMode ? "true" : "false")})";
+        ConstantFold.Call($"({field}).{nameof(FunctionValueField.DeviceText)}({(commaMode ? "true" : "false")})");
 
     /// <summary>An argument that is a data item: the temporary copies the item's description, and has the item's length in
     /// <paramref name="positions"/> (FUNCTION LENGTH) and <paramref name="bytes"/> (FUNCTION BYTE-LENGTH).</summary>
@@ -212,7 +212,7 @@ internal static class RuntimeApi
     /// <summary>The length of a <c>FunctionValueField</c> expression - what FUNCTION LENGTH (positions, §2023:15.50.4) or, with
     /// <paramref name="bytes"/>, FUNCTION BYTE-LENGTH (§2023:15.14.4 RV1) of a numeric or integer function call answers (kb/Work PB3951).</summary>
     public static string FunctionFieldLength(string field, bool bytes) =>
-        $"({field}).{(bytes ? nameof(FunctionValueField.ByteLength) : nameof(FunctionValueField.Length))}";
+        ConstantFold.Call($"({field}).{(bytes ? nameof(FunctionValueField.ByteLength) : nameof(FunctionValueField.Length))}");
 
     /// <summary>ABS: the argument's description holding the magnitude.</summary>
     public static string FunctionFieldAbs(string field) => $"({field}).{nameof(FunctionValueField.Abs)}()";
@@ -3570,7 +3570,7 @@ internal static class RuntimeApi
     /// <summary>A <c>CobolIntrinsics</c> call. <paramref name="method"/> is an <see cref="IntrinsicBody"/> constant (kb/Work PB2627), so a
     /// renamed member and the TYPE both break the build here.</summary>
     public static string Intrinsic(string method, string args) =>
-        $"{nameof(CobolIntrinsics)}.{method}({args})";
+        ConstantFold.Call($"{nameof(CobolIntrinsics)}.{method}({args})");
 
     /// <summary>A <c>CobolLocale</c> call (the §2023:15.51–§2023:15.54 LOCALE functions; kb/Work PB64 T4 — same catalog-name discipline).</summary>
     public static string LocaleFn(string method, string args) =>
@@ -3578,7 +3578,7 @@ internal static class RuntimeApi
 
     /// <summary>A <c>CobolDate</c> call (the §15 date/time family — same catalog-name discipline).</summary>
     public static string DateFn(string method, string args) =>
-        $"{nameof(CobolDate)}.{method}({args})";
+        ConstantFold.Call($"{nameof(CobolDate)}.{method}({args})");
 
     /// <summary>The membership-preserving landing of a FLOAT or SDIDI seconds argument into the formatted-time
     /// family's (unscaled, scale) pair — <c>CobolDate.SecondsOfReal</c> / <c>SecondsOfDec</c> (kb/Work PB1379): both
