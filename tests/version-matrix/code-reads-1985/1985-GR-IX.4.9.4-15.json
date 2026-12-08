@@ -83,5 +83,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-010/wu.cob at --std 85: RANDOM access in I-O mode (the reader probed random only in OUTPUT): WRITE K090, K010, K005 in descending order after earlier K050 -> 'W6 00', 'W7 00', 'W8 00', random READ K005 -> K005B3fiv; no '21' sequence check. Reader's sequential contrast (21) and EXTEND-on-dynamic refusal (COBOL2372) stand. cite.py: 'OK §1985:IX.4.9.4 GR15 (4.9.4 General Rules) the text is in GR15' [in any program-specified order].",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  }
+ ]
 }

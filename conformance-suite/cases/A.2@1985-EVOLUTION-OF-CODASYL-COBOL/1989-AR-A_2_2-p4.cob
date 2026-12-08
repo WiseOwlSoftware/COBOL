@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.2-p4, 1989-AR-A.2.2-p5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.2 p4; §1989:A.2.2 p5 (THE EVOLUTION OF CODASYL
       *> COBOL). An output test: the program must translate and run at
@@ -32,6 +31,7 @@
        01  V.
            05  E  PIC 9 OCCURS 1 TO 5 TIMES DEPENDING ON N.
        01  R   PIC S9(4).
+       01  R-E PIC +9999.
        PROCEDURE DIVISION.
        P.
            MOVE "1928" TO G1.
@@ -41,22 +41,40 @@
            MOVE "12399" TO V.
            MOVE 3 TO N.
            COMPUTE R = FUNCTION MAX (T OF G1 (ALL)).
-           IF R = 9 DISPLAY "OK  QUALIFIED ALL" ELSE DISPLAY "BAD " R.
+           IF R = 9 DISPLAY "OK  QUALIFIED ALL" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
            COMPUTE R = FUNCTION SUM (T IN G1 (ALL)).
-           IF R = 20 DISPLAY "OK  SUM ALL" ELSE DISPLAY "BAD " R.
+           IF R = 20 DISPLAY "OK  SUM ALL" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
            COMPUTE R = FUNCTION ORD-MAX (C (ALL, ALL)).
-           IF R = 4 DISPLAY "OK  ORDER MAX" ELSE DISPLAY "BAD " R.
+           IF R = 4 DISPLAY "OK  ORDER MAX" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
            COMPUTE R = FUNCTION ORD-MIN (C (ALL, ALL)).
-           IF R = 3 DISPLAY "OK  ORDER MIN" ELSE DISPLAY "BAD " R.
+           IF R = 3 DISPLAY "OK  ORDER MIN" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
            COMPUTE R = FUNCTION SUM (C (ALL, 2)).
-           IF R = 4 DISPLAY "OK  ALL ROW COL 2" ELSE DISPLAY "BAD " R.
+           IF R = 4 DISPLAY "OK  ALL ROW COL 2" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
            COMPUTE R = FUNCTION SUM (C (2, ALL)).
-           IF R = 9 DISPLAY "OK  ROW 2 ALL" ELSE DISPLAY "BAD " R.
+           IF R = 9 DISPLAY "OK  ROW 2 ALL" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
            COMPUTE R = FUNCTION SUM (E (ALL)).
-           IF R = 6 DISPLAY "OK  ODO RANGE" ELSE DISPLAY "BAD " R.
+           IF R = 6 DISPLAY "OK  ODO RANGE" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
            MOVE 5 TO N.
            COMPUTE R = FUNCTION SUM (E (ALL)).
-           IF R = 24 DISPLAY "OK  ODO RANGE 5" ELSE DISPLAY "BAD " R.
+           IF R = 24 DISPLAY "OK  ODO RANGE 5" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
            COMPUTE R = FUNCTION MAX (T OF G1 (ALL), T OF G2 (2), 0).
-           IF R = 9 DISPLAY "OK  ALL AMONG ARGS" ELSE DISPLAY "BAD " R.
+           IF R = 9 DISPLAY "OK  ALL AMONG ARGS" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
            STOP RUN.

@@ -144,5 +144,12 @@
   "evidence": "Read the default block of BindReportDescriptionClauses: Heading 1; FirstDetail = Heading; LastDetail = Footing or the limit; Footing = LastDetail or the limit. LastControlHeading reduces to LastDetail at 85 because 85 refuses that phrase. Read ScreenReportPageIntegers, which checks written integers only. Under 1985 SR3-SR7 and the defaults, a default can break the order only through a zero integer, and COBOL2386 refuses zero at 85: x04 PAGE LIMIT 0 and x05 FIRST DETAIL 0 are both refused. x08_cf_ld_only (only LAST DETAIL 7; CF LINE 8): COBOL2199 below the lower limit 7, because FOOTING defaults from LAST DETAIL (GR2e). x14_limits_are_line_ok (HEADING 2, FIRST DETAIL omitted): PH PLUS 1 is refused because FIRST DETAIL defaults to HEADING (GR2b), which leaves the PH region 2..1 empty. x15_limits_are_line_ok (the 1985-only 'PAGE LIMITS ARE 12 LINE', HEADING 2 FIRST DETAIL 4 FOOTING 9, LAST DETAIL omitted): PH on 2, DE on 4..9 (LAST DETAIL defaults to 9, GR2d), PF on 10, and page 2 the same. x11 (2002's 'LIMITS ARE 20 LINE 80 COLUMNS') is refused COBOL0900. Runs are under E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-a/runs/. OK  §1985:XIII.3.8.4 GR2  the text is in GR2 ['If the LAST DETAIL and the FOOTING phrases are both omitted, the value of integer-1 is given to both integer-4 and integer-5']",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "8bb725a1b1777f7c0585870b4d4f76f22be553880e031619efc7bdbc79f36074"
+  }
+ ]
 }

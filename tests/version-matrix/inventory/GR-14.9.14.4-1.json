@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.14.4-1",
  "rule-digest": "41ad90faaa49",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit; src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs",
  "test-ref": "conformance:cases/14.9.14-EXIT/l1_exit_format1_common_endpoint",
  "editions": "85,2002,2014,2023",
- "notes": "Bare EXIT as a pure procedure-name anchor: PERFORM P1 THRU P-EXIT reached by fall-through and by GO TO, with no line and no flow change of its own."
+ "notes": "Bare EXIT as a pure procedure-name anchor: PERFORM P1 THRU P-EXIT reached by fall-through and by GO TO, with no line and no flow change of its own. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

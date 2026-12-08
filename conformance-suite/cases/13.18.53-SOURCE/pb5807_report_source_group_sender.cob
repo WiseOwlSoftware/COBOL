@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.53.3-2, GR-13.18.53.4-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5807 - a report SOURCE clause whose identifier-1 is a GROUP item.  Identifier-1 "specifies the sending data
       *> item of the implicit MOVE statement" (§1985:XIII.3.18.3 SR2; §2023:13.18.53.4 GR1), and a move whose sender is a group

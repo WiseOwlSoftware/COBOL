@@ -2,65 +2,112 @@
  "rule-id": "1985-SR-XI.3.2.3-2",
  "rule-digest": "2ae774534402",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-164",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-c",
   "sources": {
-   "reader": "6d8a53cec0accaefe2bb291e691ac63c7183c9fe3c9773a098fc5de8702ddabb",
-   "refuter": "416d110d13e37c263a308110960fcca2febb2009618d9486ee0ec1fba4bb829e"
+   "reader": "420529bb0230bbd07a8a75f512a49d774cfd9133941c79ebb8b8b833264c61d0",
+   "refuter": "80b209ba9cffabb1a1d7c9102903af3aaa4ebb26e293679fc5ea1631e78af7ca"
   },
   "imported": {
-   "reader": "1c4554f1e01b5291203ad62f0e5b88f29c5b279bddab120fd9faac41e2bef491",
-   "refuter": "88b7dbb48dde6201cb9e1dc025bb2349061810455514a93c184ac83d53122537"
+   "reader": "977cf9353860ef953a0aa6629a70342deb617349c164c06b96bdda2129ab5714",
+   "refuter": "ab766a785a55e70efad561da10f9ba3b154e14a854674c02e6c17ead43d46fda"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XI.3.2.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the SD entry must accept file-name-1 followed by none, either or both of the 1985 format's clauses (RECORD clause in its three forms, DATA RECORDS) in any order; the format's brackets admit each once.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClauses; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClause; src/WiseOwl.Cobol.Frontend/Cst/ClauseCardinality.cs#ByClauseContext; src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ByContext; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#VisitUnrecognizedClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitDataRecordsClause",
+  "requirement": "After file-name-1 an SD entry may carry none, one or both of the 1985 clauses (the RECORD clause in any of its three formats, DATA RECORDS) in either order, each at most once. No other clause (BLOCK, LABEL, VALUE OF, GLOBAL, the BYTES spelling) is admitted.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClauses; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClause; src/WiseOwl.Cobol.Frontend/Cst/ClauseCardinality.cs#ByClauseContext; src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ByContext; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitDataRecordsClause",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitDataRecordsClause",
-    "switches": "DATA RECORDS (Constructs.DataRecordsRemoved2002): accepted at 85, COBOL0873 at 2002+",
+    "switches": "DATA RECORDS: the COBOL0903 obsolete warning at 85, a removal refusal from 2002 (Constructs.DataRecordsRemoved2002)",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordClause",
+    "switches": "the RECORD clause BYTES spelling is refused below 2023 (COBOL0900)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Cst/GeneralFormat.cs#CitationIn",
+    "switches": "cites §1985:XI.3.2.2 at 85 and §2023:13.4.6.2 later, in COBOL1970 and COBOL2423",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Cst/ClauseCardinality.cs#At",
+    "switches": "picks an earlier edition's figure. The SD row has no Earlier figure, so 85 reads the same figure (each element once, order free)",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep CobolVersion|Edition|Std in Cst/ClauseCardinality.cs and Cst/ClosedFormats.cs: no edition reference; the SD row of ClauseCardinalities.ByClauseContext has Sequence null (order free) and no Earlier figure, so the order/once-only screen is the same arm at every edition.",
-  "behaviour-differs-by-edition": "yes: DATA RECORDS is a clause of the 1985 SD format and is accepted at 85, refused (COBOL0873) at 2023; the order-free rule is the same at every edition",
-  "witnesses-cover": "part: g85_bf07_11 covers no clause and DATA RECORD before RECORD CONTAINS; not RECORD before DATA, DATA RECORDS with VARYING, nor the refusal of a repeat or a non-SD clause",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: DATA RECORDS is accepted with the obsolete-element warning COBOL0903 at 85 and refused from 2002, and the BYTES spelling is refused below 2023. Order freedom and the at-most-once limit are the same at every edition",
+  "witnesses-cover": "part: g85_bf07_11 exercises no clauses, DATA RECORD before RECORD CONTAINS, VARYING, and CONTAINS n TO m. RECORD before DATA RECORDS, the repeat refusal and the closed-list refusals are not exercised by it",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-164/src/sd1.cob",
-    "printed": "A=C2 A=B1 A=A3 B=M LEN=1 B=Z LEN=2 C=D C=Q (exit 0)",
-    "expected": "RECORD-then-DATA, DATA RECORDS-then-RECORD VARYING DEPENDING ON, and no clause all accepted; sorts run"
+    "class": "a,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/sd_ok.cob",
+    "printed": "EXIT 0: A=C4/B2/ and B=MBBZAA; COBOL0903 obsolete warning on each DATA RECORDS (RECORD VARYING ... DEPENDING ON then DATA RECORDS; RECORD CONTAINS then DATA RECORD)",
+    "expected": "accepted in either order; DATA RECORDS is an obsolete element (§1985:XI.3.2.4 GR1)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-164/src/sd2.cob",
-    "printed": "COBOL1970: 'BLOCK' is not a clause of the sort-merge file description entry",
-    "expected": "BLOCK CONTAINS is not in the 1985 SD format: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/sd_dup.cob",
+    "printed": "COBOL2423 the clause 'RECORD CONTAINS 4 CHARACTERS' is written 2 times; §1985:XI.3.2.2's general format admits it at most once",
+    "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-164/src/sd3.cob",
-    "printed": "COBOL2423: the clause 'RECORD CONTAINS 2 CHARACTERS' is written 2 times",
-    "expected": "a bracket without ellipsis admits the RECORD clause once"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/sd_dupdata.cob",
+    "printed": "COBOL2423 the clause 'DATA RECORD IS S1-REC' is written 2 times",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/sd_block.cob",
+    "printed": "COBOL1970 'BLOCK' is not a clause of the sort-merge file description entry for 'S1' — the §1985:XI.3.2.2 general format ... is a closed list",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/sd_label.cob",
+    "printed": "COBOL1970 'LABEL' is not a clause of the sort-merge file description entry",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/sd_valueof.cob",
+    "printed": "COBOL1970 'VALUE' ... 'FILE-ID' ...",
+    "expected": "refused"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-164/src/sd1.cob",
-    "printed": "--std 2023: COBOL0873 at both DATA RECORDS clauses",
-    "expected": "edition arm: DATA RECORDS legal at 85 only"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/sd_global.cob",
+    "printed": "COBOL1970 'IS' is not a clause of the sort-merge file description entry",
+    "expected": "refused (no GLOBAL on SD in 1985)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/sd_bytes.cob",
+    "printed": "COBOL0900 the RECORD clause BYTES phrase requires COBOL-2023 (targeting COBOL-85)",
+    "expected": "refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XI.3.2.3 SR2",
     "check": "OK  §1985:XI.3.2.3 SR2  (3.2.3 Syntax Rules)  the text is in SR2"
+   },
+   {
+    "cite": "§1985:XI.3.2.4 GR1",
+    "check": "OK  §1985:XI.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:XI.3.2.1",
+    "check": "OK  §1985:XI.3.2.1  (3.2.1 Function)  the text is in the clause; it lies in p1"
    }
   ],
-  "notes": "The grammar parses sortMergeDescriptionClause+ and the closed-format/cardinality screen (Sequence null) imposes no order, only once-only. Diagnostics at --std 85 name the 2023 clause (ISO §2023:13.4.6.2) rather than the 1985 figure; cosmetic, the verdict is unaffected.",
+  "notes": "sortMergeDescriptionClause+ admits recordClause and dataRecordsClause in any order. The SD rows of ClauseCardinalities (order free, each clause once) and ClosedFormats refuse repeats and any other word, citing the 1985 format. The COBOL0903 warning on DATA RECORDS flags the 1985 obsolete element and does not refuse the source.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -73,8 +120,8 @@
  "refuter": {
   "rule-id": "1985-SR-XI.3.2.3-2",
   "refutation": "UPHELD",
-  "classes": "a,b,c",
-  "evidence": "Probes at --std 85 (run_probe.py, runs under refute-1985-164/runs): rsd1.cob (DATA RECORDS before RECORD CONTAINS 1 TO 2 CHARACTERS, the third RECORD form the reader did not probe; RECORD VARYING DEPENDING ON with no IS/IN SIZE/FROM/TO, then DATA RECORD with no IS; RECORD IS VARYING IN SIZE TO 2 CHARACTERS then DATA RECORD IS) exit 0, sorts ordered A=A A=B B=M8 B=Z9 C=QQ C=DD. rsd2.cob LABEL RECORDS in an SD (not in the 1985 SD format) refused COBOL1970. rsd3.cob DATA RECORD written twice around a RECORD clause refused COBOL2423. The grammar CobolData.g4#sortMergeDescriptionClause admits recordClause | dataRecordsClause, sortMergeDescriptionClauses is clause+ with the cardinality row Sequence none (order free, each once); the only edition arm on the path is the DATA RECORDS removal gate, which accepts at 85. cite.py: OK  §1985:XI.3.2.3 SR2  (3.2.3 Syntax Rules)  the text is in SR2.",
+  "classes": "a,b,c,e",
+  "evidence": "Probes at --std 85: sd_sep.cob ran a SORT, printing 'AAAA / BBBB', with 'SD S1, DATA RECORDS ARE S1-REC S1-ALT; RECORD 4.' (DATA RECORDS first, comma and semicolon separators, CONTAINS and CHARACTERS omitted), 'RECORD IS VARYING.', 'RECORD VARYING FROM 2 TO 8.' and 'RECORD CONTAINS 2 TO 5 DATA RECORD S4-REC.'; the only diagnostic was the COBOL0903 obsolete warning on DATA RECORDS (§1985:XI.3.2.4 GR1). The list is closed at 85: sd_xGLOB.cob GLOBAL, sd_xEXTE.cob EXTERNAL, sd_xCODE.cob CODE-SET, sd_xLINA.cob LINAGE and sd_xRECO.cob RECORDING MODE were each refused COBOL1970 citing §1985:XI.3.2.2. cite.py: OK §1985:XI.3.2.3 SR2 (the text is in SR2).",
   "edition-sites-missed": [],
   "corrected": ""
  }

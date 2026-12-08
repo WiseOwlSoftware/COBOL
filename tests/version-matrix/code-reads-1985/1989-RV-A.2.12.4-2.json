@@ -91,5 +91,12 @@
   "evidence": "Read CobolDate.DateOfInteger/DayOfInteger and the edition arm (IntrinsicBinder.BindFunctionResult reads DialectBehavior.IntegerDateFormBounded, inactive at 85 -> IntrinsicRenderer passes unbounded: true); the reader recorded it. Attack 1: the arithmetic over the whole 1601..9999 range, not just the reader's hand-picked boundaries. Probe refute-1985-r75-i/src/doi2.cob with expected output generated from Python's proleptic Gregorian calendar (datetime.date.fromordinal(date(1600,12,31).toordinal()+n)): 28 boundary counts (1, 365/366, 4-, 100- and 400-year edges, 2000-02-29, 3067671) + 20 seeded random counts, COMP argument, at --std 85 (runs/doi2-002): EXPECT: MATCH. Attack 2: year past 9999 - RV2's YYYY could be read as four digits; but §1989:A.2.16.3 AR1 defines the YYYYMMDD form as the calculation (YYYY * 10,000) + (MM * 100) + DD with YYYY only 'greater than 1600', so 3067672 -> 100000101, 3652425 -> 116001231, 3652426 -> 116010101, 14609701 -> 416010101 (all printed, matching the 146,097-day cycle) are that form. Class f: COMPUTE K = FUNCTION DATE-OF-INTEGER(K) with K=145791 printed +020000229; nested FUNCTION INTEGER-OF-DATE(19991231)+1 printed 20000101; expression -1 * -146097 + 2 ** 3 printed 20010108 (Python agrees). cite.py: OK §1989:A.2.12.4 RV2; OK §1989:A.2.12.3 AR1; OK §1989:A.2.16.3 AR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "dce5f726096cea810ec9af37793df76d7708ddb8de74ed257f7ce99f6bfe597c"
+  }
+ ]
 }

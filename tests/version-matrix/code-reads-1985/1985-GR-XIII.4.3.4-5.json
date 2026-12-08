@@ -86,5 +86,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-g/src/q8chord.cob (q8chord-001): groups declared out of order (CH minor, DE, CH major, PH, CH FINAL, RH) with CONTROLS FINAL WS-M WS-N -> RH, PH, CHF, CHM, CHN, DE 1: the order follows the rule and the CONTROL clause, not the declaration order; a later break prints only CHN. q5rh: RH on a page by itself, then PH on page 2 before the first detail. cite.py --check \"§1985:XIII.4.3.4 GR5\" \"ALL control heading report groups are processed from major to minor\" -> OK §1985:XIII.4.3.4 GR5 the text is in its rule",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  }
+ ]
 }

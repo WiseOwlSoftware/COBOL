@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -331,7 +332,7 @@ public sealed class WrittenKindRefusalTests
             string src = Path.Combine(dir, "pb3428u.cob");
             File.WriteAllText(src, Head + Config + $"       OBJECT-COMPUTER. XYZ MEMORY SIZE 12 {unit}.\n" + Proc);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(85), Path.Combine(dir, "pb3428u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
+                src, EditionInfo.Of(85), Path.Combine(dir, "pb3428u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             Assert.True(r.Success, $"MEMORY SIZE 12 {unit} is the '85 clause; got:\n{string.Join("\n", r.Errors)}");
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -365,7 +366,7 @@ public sealed class WrittenKindRefusalTests
             string src = Path.Combine(dir, "pb3428u.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "pb3428u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "pb3428u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             return r.Success ? [] : r.Errors;
         }
         finally { ScratchDirectory.Remove(dir); }

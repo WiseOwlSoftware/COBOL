@@ -76,5 +76,17 @@
   "evidence": "(1) t1zero.cob (refute-1985-034/t1zero-001): SORT WITH DUPLICATES on a SIGN LEADING SEPARATE key with -0/+0 ties. USING F2 F1 ASCENDING printed -1F1-1 +0F2-1 -0F2-2 -0F1-2 +0F1-3 +1F2-3. USING F1 F2 DESCENDING printed +1F2-3 -0F1-2 +0F1-3 +0F2-1 -0F2-2 -1F1-1. Both are file order then access order, with the zeros tied algebraically. (2) t2pcs.cob (t2pcs-001): ties made only by the PROGRAM COLLATING SEQUENCE (A ALSO a, no phrase). DESCENDING USING F1 F2 printed bF1-3 BF2-3 aF1-1 AF1-2 AF2-1 aF2-2: MATCH. cite.py: 'OK  §1985:XI.4.4.4 GR3  (4.4.4 General Rules)  the text is in GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitSort",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSort",
+   "digest": "35d86b54bfe17ad8a0bc2e88c2b96073148f66ab564027fd71bf4c842bd476d6"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitInputFile",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile",
+   "digest": "9a64767d5fe432709b8c6476cd3f60990bf786fe5844d0fdae43d4fbc77b3617"
+  }
+ ]
 }

@@ -4,7 +4,6 @@
       *>    1985-FMT-VI.5.6.2, 1985-SR-VI.5.6.3-2, 1985-GR-VI.5.6.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.32.2 / §2023:13.18.32.3 SR2 / §2023:13.18.32.4 GR3 — every
       *>   spelling

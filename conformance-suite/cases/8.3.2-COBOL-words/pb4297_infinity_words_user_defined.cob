@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.1-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4297 - 8.3.2.1 1): "Reserved words shall not be
       *>   used as user-defined words or system-names." NEGATIVE-INFINITY

@@ -49,7 +49,7 @@ ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.3-[0-9]+)$")
 WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "variables",
                             "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
-                            "crash-exit-codes", "environment", "assign", "hook"})
+                            "crash-exit-codes", "environment", "assign", "hook", "compile-server"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "implementor-defined",
                             "extra-reserved-words"})
 BASELINE_FIELDS = frozenset({"$comment", "compiler", "verdicts"})
@@ -83,9 +83,26 @@ class Adapter:
     assign_environment: dict[str, str]
     hook: ModuleType | None
     path: Path
+    #: the warm compile worker (§5), or None: one process that serves many compiles (see `CompileServer`).
+    compile_server: "CompileServer | None" = None
 
     def placeholders(self) -> frozenset[str]:
         return BUILTIN_PLACEHOLDERS | frozenset(self.variables)
+
+
+@dataclass(frozen=True)
+class CompileServer:
+    """A warm compile worker (kb/Work PB6808; DESIGN-conformance-suite.md §5): a process that reads one request per line
+    on standard input and answers one per line on standard output, so a run pays a compiler's start-up cost once per
+    worker instead of once per program. Protocol: a request is a JSON object `{"args": [...], "cwd": "...", "env":
+    {...}}`, the argument list a cold start of the same operation would get after its program name, the directory it
+    would run in and its whole environment; the answer is `{"exit": N, "stdout": "<base64>", "stderr": "<base64>"}`,
+    what that cold process would have exited with and written."""
+
+    #: the worker's argv template; its first word is the compiler's command, shared with every served operation.
+    command: tuple[str, ...]
+    #: the operations (of `compile` and `flag`) sent to the worker; `run` never is: a program runs as its own process.
+    operations: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -111,7 +128,8 @@ class Profile:
 @dataclass(frozen=True)
 class Step:
     """What one process did: its exit code (None when it did not finish or did not start) and its output. A hook's
-    operation returns one."""
+    operation returns one, or None to decline that one operation, which the adapter's own command then performs (run.py
+    `operation`; an operation the adapter has no command for cannot be declined)."""
 
     returncode: int | None
     stdout: bytes = b""
@@ -121,6 +139,9 @@ class Step:
     overflowed: bool = False
     #: why it could not start, when it could not.
     error: str | None = None
+    #: how a compile worker ended before it answered (its exit status), when it did: the compile crashed it (run.py:
+    #: NO VERDICT, as a crash of a cold process).
+    died: str | None = None
 
     def text(self) -> str:
         return (self.stdout + b"\n" + self.stderr).decode("utf-8", errors="replace")
@@ -236,6 +257,7 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
                     problems.append(f"{name}: {op} uses {{{p}}}, which is neither a harness placeholder "
                                     f"({', '.join(sorted(BUILTIN_PLACEHOLDERS))}) nor one of its variables")
         commands[op] = tuple(template)
+    server = _load_compile_server(name, raw.get("compile-server"), commands, allowed, problems)
     diagnostic = re.compile(r"(?!)")
     pattern = raw.get("diagnostic")
     try:
@@ -268,7 +290,30 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
     return Adapter(compiler=raw["compiler"], profile=raw["profile"], editions=dict(eds), source_formats=dict(formats),
                    variables=dict(variables), source_extension=extension, name_limit=limit, commands=commands,
                    diagnostic=diagnostic, crash_exit_codes=frozenset(crash), environment=dict(environment),
-                   assign_environment=assign_env, hook=hook, path=path), []
+                   assign_environment=assign_env, hook=hook, path=path, compile_server=server), []
+
+
+def _load_compile_server(name: str, raw: Any, commands: dict[str, tuple[str, ...] | None], allowed: frozenset[str],
+                         problems: list[str]) -> CompileServer | None:
+    """The adapter's `compile-server`, or None when it names none; each problem is appended to `problems`."""
+    if raw is None:
+        return None
+    command, operations = (raw.get("command"), raw.get("operations")) if isinstance(raw, dict) else (None, None)
+    if (not isinstance(raw, dict) or set(raw) - {"command", "operations"} or not _template(command) or not command
+            or not isinstance(operations, list) or not operations or len(set(operations)) != len(operations)
+            or not all(op in ("compile", "flag") for op in operations)):
+        problems.append(f"{name}: compile-server is {{\"command\": [argv template], \"operations\": [compile and/or flag]}}")
+        return None
+    for arg in command:
+        for p in PLACEHOLDER.findall(arg):
+            if p not in allowed:
+                problems.append(f"{name}: compile-server uses {{{p}}}, which is neither a harness placeholder nor one of its variables")
+    for op in operations:
+        template = commands.get(op)
+        if template is None or template[0] != command[0]:
+            problems.append(f"{name}: compile-server serves {op}, whose command must start with the server's own "
+                            f"{command[0]!r} (the worker is that compiler, warm)")
+    return CompileServer(tuple(command), tuple(operations))
 
 
 def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: frozenset[str] | None = None,
@@ -378,12 +423,28 @@ def write_baseline(path: Path, compiler: str, verdicts: dict[str, dict[str, str]
     path.write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
+def stale_records(root: Path, suites: dict[str, set[str]]) -> list[tuple[str, str]]:
+    """Every baseline entry naming a test its edition's suite no longer holds (a test withdrawn or renamed), as `(relative
+    path, message)`. Such an entry says nothing wrong about the tests: only the record is out of date, and `run.py
+    --record-baseline` is what brings it up to date, so the generator reports it without refusing to write the suites that
+    run needs (kb/Work PB6900)."""
+    out: list[tuple[str, str]] = []
+    for path in sorted((root / "baselines").glob("*.json")):
+        verdicts, _ = load_baseline(path)
+        for edition, tests in (verdicts or {}).items():
+            if edition in suites:
+                out += [(f"baselines/{path.name}", f"{edition} {t}: no test of the {edition} suite has this id")
+                        for t in sorted(set(tests) - suites[edition])]
+    return out
+
+
 def check_tree(root: Path, editions: list[str], requirable: frozenset[str],
                implementor_defined: dict[int, tuple[str, ...]],
                suites: dict[str, set[str]]) -> list[tuple[str, str]]:
     """Every problem of every adapter, profile and baseline under `root`, as `(relative path, message)`: the shape
     of each, an adapter naming no profile or mapping an edition its profile supports to nothing, and a baseline of no
-    adapter or naming a test the edition's suite does not hold (`suites`: edition -> its test ids)."""
+    adapter (a baseline naming a test its edition's suite no longer holds is `stale_records`, not a problem of the tree:
+    the recorder removes it). `suites`: edition -> its test ids."""
     out: list[tuple[str, str]] = []
     profiles: dict[str, Profile] = {}
     for path in sorted((root / "profiles").glob("*.json")):
@@ -412,11 +473,8 @@ def check_tree(root: Path, editions: list[str], requirable: frozenset[str],
         out += [(rel, p) for p in problems]
         if path.stem not in adapters:
             out.append((rel, f"a baseline of {path.stem!r}, which has no adapter"))
-        for edition, tests in (verdicts or {}).items():
+        for edition in (verdicts or {}):
             if edition not in suites:
                 out.append((rel, f"edition {edition!r} is no suite"))
-                continue
-            out += [(rel, f"{edition} {t}: no test of the {edition} suite has this id")
-                    for t in sorted(set(tests) - suites[edition])]
     # The loaders name the file in each problem (a run reports them alone); here the path already does.
     return [(rel, message.removeprefix(f"{Path(rel).name}: ")) for rel, message in out]

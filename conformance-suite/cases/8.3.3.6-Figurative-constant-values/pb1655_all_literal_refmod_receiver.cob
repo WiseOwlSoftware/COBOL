@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.3.6.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1655 - MOVE ALL literal-1 TO a reference-modified receiver.
       *> ISO 8.3.3.6.4 GR2: the string of characters of a figurative
@@ -28,6 +27,7 @@
        66 RALL RENAMES G1 THRU G3.
        01 NUM6 PIC 9(6) VALUE 111111.
        01 P PIC 9 VALUE 3.
+       01  NUM6-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> A one-character literal fills every position of the slice.
@@ -48,5 +48,6 @@
            DISPLAY "G2=[" G "]".
       *> A slice of a numeric DISPLAY item is alphanumeric (8.4.3.3.4 GR6).
            MOVE ALL "12" TO NUM6(2:3).
-           DISPLAY "N1=[" NUM6 "]".
+           MOVE NUM6 TO NUM6-E
+           DISPLAY "N1=[" NUM6-E "]".
            STOP RUN.

@@ -49,6 +49,8 @@ its whole context uncached after every one.
    for EVERY § you write into code, a golden or the report, the notes' own included; a citation you did not --check is not a citation.
 5. FIX at the ONE place the rule belongs: `docs/DESIGN.md` §0.5 names the subsystem deep-dive; implement FROM it, correct it in the same change when it is wrong,
    and cite the §/GR in the code. A deferral, a GAP or rejecting legal source is debt only a recorded decision note takes (CLAUDE.md rule 3).
+   THE EMIT IDIOM (kb/Work PB6857, `docs/rearchitecture/DESIGN-emit-tree.md` section 9): a fix in an emitter of a CONVERTED or Lowered family (the files `src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt` lists) is written with `EmitBuilder`, never a `CodeWriter`/`CSharpRecorder` call;
+   analyzer WOCA0006 fails the build on one. A fix in an Unconverted family is written as today, and the ratchet allows the edit but not a new member.
    SIBLING SWEEP (CLAUDE.md rule 4): every bug is a pattern; say which ARM of the dispatch you fixed, sweep for the other with a grep you paste, and fix every sibling the same way.
    FIX WHAT YOU FIND (I9, owner 2026-09-30): an issue in a file you have already read and understood is fixed in this change with its golden and sweep, unless it needs a redesign
    beyond your slice or would blow your turn budget; only then file a kb/Work note (id from the orchestrator's allocation) with its repro path and its
@@ -66,7 +68,10 @@ its whole context uncached after every one.
 8. TARGETED TESTS AND CHEAP AUDITS, NOT THE GATE (kb/Work PB6357): you do NOT run the whole-population gate; the train does, once, for N READY branches. Run (output redirected to a log in your scratch
    directory, the counts read): `dotnet test --filter` over the tests that cover what you changed (MANDATORY-PRACTICES P12's filter rules), including each golden and negative you ADDED (quote its `UnitTestResult`
    from the run's `Conformance.trx`: `generate.py --check` proves a test well-formed, not that it ran, I7); `python scripts/self_tests.py --only <the self-test of a script you changed>`;
-   `python scripts/semgrep/verify.py`, which must not increase any rule's count; and LAST, on your committed head, `python scripts/gate.py --audits-only`, the gate's own audit set (gate_audits.AUDITS: work.py check,
+   `python scripts/semgrep/verify.py`, which must not increase any rule's count; `python scripts/preflight.py` (kb/Work PB6889: it builds, then runs exactly the classes `scripts/build_targets.json` declares as the gate's PREFLIGHT, the derived and pinned files, in the gate's own host environment;
+   4 of 6 branches went READY and the gate went RED on one in seconds: a new architecture edge, an emitted-C# snapshot). A re-record is the ONE rule of DESIGN-test-build-ci.md §3.3 (its table names every switch and class):
+   legitimate when your change INTENDS the output change, so say so in the report and name each re-recorded file in the DEVLOG; for a behaviour-neutral conversion only after the oracle or a test proved the IL identical;
+   and LAST, on your committed head with nothing uncommitted, `python scripts/preflight.py` (it must print `=== PREFLIGHT: GREEN`) and `python scripts/gate.py --audits-only` (any edit after either voids it), the gate's own audit set (gate_audits.AUDITS: work.py check,
    check_practices, the citations, line endings, retired names, build targets and every other audit the gate runs before any test, the script self-tests among them when you touched a script), which must print
    `=== GATE AUDITS: GREEN` before you report READY (kb/Work PB6401: six train gates went RED on audits a member could have seen in seconds; the train now drops a member whose path an audit names).
    Linux is the merge group's (CI), never yours, unless your spec names a LINUX GATE paragraph.

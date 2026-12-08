@@ -3,7 +3,6 @@
       *> rules: [FMT-8.4.2.2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4238. ISO 14.4.1: "It consists of a paragraph-name (that may be
       *> qualified) or a section-name" (cite.py --check 14.4.1 -> OK): the QUALIFIED

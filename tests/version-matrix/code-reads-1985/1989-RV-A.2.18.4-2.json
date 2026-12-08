@@ -91,5 +91,22 @@
   "evidence": "i6edge.cob at --std 85: INTEGER-PART of SBN*-100 (binary, =1) -> 1, 0 - T18 (+1E-18) -> 0, 7/2 -> 3, 2 ** 0.5 -> 1, 4 ** 0.5 -> 2, COS(0) -> 1, S9PP*-1 (=100) -> 100, SIN(pi18)*-1 (+1.5e-18) -> 0; i5flt.cob: INTEGER-PART(SIN(0)+999999999999999999) = 999999999999999999 and INTEGER-PART(COS(0)*1234567890123456.7) = 1234567890123456 at 85 and 2023. cite.py: OK §1989:A.2.18.4 RV2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AnyRealArgument",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AnyRealArgument",
+   "digest": "b1958d0255ef79006e44de9f50ce2795b6e3009ae23e0c17ae796140cdf5049b"
+  }
+ ]
 }

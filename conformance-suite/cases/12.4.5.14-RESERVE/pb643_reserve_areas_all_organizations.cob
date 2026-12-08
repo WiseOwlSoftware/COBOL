@@ -4,7 +4,6 @@
       *>    1985-GR-IX.2.3.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB643 - RESERVE integer-1 AREAS on every organization:
       *> the areas are allocated (sequential: the connector's reader and
@@ -25,11 +24,11 @@
       *> (docs/CONFORMANCE.md DOC-A.1-164):
       *>   SEQ (RESERVE 3 AREAS = 12,288 bytes): 300 records of 50
       *>     bytes (15,000 bytes) overflow the areas once before the
-      *>     CLOSE; read back -> 300 records, first 001, last 300.
+      *>     CLOSE; read back -> 300 records, first 1, last 300.
       *>   REL (RESERVE 2 AREAS): relative records 1 through 9; a
-      *>     random READ of key 7 -> 007.
+      *>     random READ of key 7 -> 7.
       *>   IDX (RESERVE 1 AREA): keys K01 through K09; a random READ
-      *>     of K04 -> 004.
+      *>     of K04 -> 4.
       *>   RPT, a report file (RESERVE 2 AREAS): 300 GENERATEs of a
       *>     one-line detail "ABC"; read back one byte at a time by
       *>     a second SELECT (CHK-F) -> 300 "A" bytes.
@@ -85,6 +84,11 @@
        01 N        PIC 9(3).
        01 FIRST-NO PIC 9(3).
        01 LAST-NO  PIC 9(3).
+       01  N-E PIC ZZ9.
+       01  FIRST-NO-E PIC ZZ9.
+       01  LAST-NO-E PIC ZZ9.
+       01  REL-NO-E PIC ZZ9.
+       01  IDX-NO-E PIC ZZ9.
        REPORT SECTION.
        RD R-P.
        01 DET TYPE DE.
@@ -112,7 +116,10 @@
                END-IF
            END-PERFORM
            CLOSE SEQ-F
-           DISPLAY "SEQ " N " FIRST " FIRST-NO " LAST " LAST-NO
+           MOVE N TO N-E
+           MOVE FIRST-NO TO FIRST-NO-E
+           MOVE LAST-NO TO LAST-NO-E
+           DISPLAY "SEQ " N-E " FIRST " FIRST-NO-E " LAST " LAST-NO-E
            OPEN OUTPUT REL-F
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 9
                MOVE I TO REL-KEY
@@ -124,7 +131,8 @@
            OPEN INPUT REL-F
            MOVE 7 TO REL-KEY
            READ REL-F INVALID KEY CONTINUE END-READ
-           DISPLAY "REL " R-ST " " REL-NO
+           MOVE REL-NO TO REL-NO-E
+           DISPLAY "REL " R-ST " " REL-NO-E
            CLOSE REL-F
            OPEN OUTPUT IDX-F
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 9
@@ -137,7 +145,8 @@
            OPEN INPUT IDX-F
            MOVE "K04" TO IDX-KEY
            READ IDX-F INVALID KEY CONTINUE END-READ
-           DISPLAY "IDX " X-ST " " IDX-NO
+           MOVE IDX-NO TO IDX-NO-E
+           DISPLAY "IDX " X-ST " " IDX-NO-E
            CLOSE IDX-F
            OPEN OUTPUT RPT-F
            INITIATE R-P
@@ -155,5 +164,6 @@
                END-IF
            END-PERFORM
            CLOSE CHK-F
-           DISPLAY "RPT " N
+           MOVE N TO N-E
+           DISPLAY "RPT " N-E
            STOP RUN.

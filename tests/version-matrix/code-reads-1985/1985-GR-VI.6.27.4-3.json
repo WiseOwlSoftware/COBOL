@@ -65,5 +65,12 @@
   "evidence": "g3.cob at --std 85: a function-identifier as identifier-4, as identifier-5 and as identifier-6 is refused (COBOL5506), as §1985:IV.4.3.8.3.3 SR3a requires; alphanumeric-edited and numeric-edited INTO refused (COBOL1626); r1 F DELIMITER IN X(1) takes ','; r1 H DELIMITER IN at end of sender is spaces; r2 F group and alphabetic receivers stored by MOVE. cite.py: OK §1985:VI.6.27.4 GR3, OK §1985:IV.4.3.8.3.3 SR3a.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  }
+ ]
 }

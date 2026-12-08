@@ -15,6 +15,9 @@
       *> GR12, DUPLICATES IN ORDER for the same record order, GR3) does the same. docs/conformance/3/
       *> D-SORT-IMPLICIT-TRANSFERS.md (e). A MERGE terminated at the failed write (the 2002 rule) prints CLOSE 00 and
       *> one record; a MERGE that stopped writing but closed prints CLOSE 42 and one record.
+      *> Not a portable test (kb/Work PB6880): the program's own CLOSE of the closed F3 ends '42', a critical status
+      *> (§1985:IX.1.3.4), and the program goes on; what a run unit does next is the implementor's (§1985:C.2 item 43).
+      *> The failed WRITE itself ('21') is not critical, so its sibling pb6755-merge-giving-failed-write-use-85 stays portable.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6755A.
        ENVIRONMENT DIVISION.

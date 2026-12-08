@@ -37,8 +37,8 @@ public sealed class SignBesideBlankWhenZero85Tests
         Assert.True(pic.PictureIsSignedNumeric);
         Assert.Equal(mask, pic.EditMask);
         Assert.Equal(6, pic.Length);
-        Assert.Null(DataBinder.SignClauseElementaryDefect(pic, "S9(5)", "data description entry", ed.Edition, reportGroup: false));
-        Assert.Null(DataBinder.SignClauseElementaryDefect(pic, "S9(5)", "report group description entry", ed.Edition, reportGroup: true));
+        Assert.Null(ClauseSubjectRules.SignClauseElementaryDefect(pic, "S9(5)", "data description entry", ed.Edition, reportGroup: false));
+        Assert.Null(ClauseSubjectRules.SignClauseElementaryDefect(pic, "S9(5)", "report group description entry", ed.Edition, reportGroup: true));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class SignBesideBlankWhenZero85Tests
         Assert.False(ed.HasErrors);
         Assert.True(pic.PictureIsSignedNumeric);
         Assert.Equal(3, pic.Length);
-        Assert.Null(DataBinder.SignClauseElementaryDefect(pic, "S9(3)", "data description entry", ed.Edition, reportGroup: false));
+        Assert.Null(ClauseSubjectRules.SignClauseElementaryDefect(pic, "S9(3)", "data description entry", ed.Edition, reportGroup: false));
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class SignBesideBlankWhenZero85Tests
         Assert.False(pic.BlankWhenZeroSigned);
         Assert.False(pic.PictureIsSignedNumeric);
         Assert.Equal(5, pic.Length);
-        Assert.NotNull(DataBinder.SignClauseElementaryDefect(pic, "9(5)", "data description entry", ed.Edition, reportGroup: false));
+        Assert.NotNull(ClauseSubjectRules.SignClauseElementaryDefect(pic, "9(5)", "data description entry", ed.Edition, reportGroup: false));
     }
 
     [Theory]

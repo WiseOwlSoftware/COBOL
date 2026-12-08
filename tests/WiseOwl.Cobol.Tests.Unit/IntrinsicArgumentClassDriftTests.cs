@@ -105,7 +105,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     public void EveryVerifiedRule_CitesItsClause()
     {
         string rules = RulesSource();
-        int at = rules.IndexOf("Verified =", StringComparison.Ordinal);
+        int at = rules.IndexOf("Verified =", rules.IndexOf("private static class Tables", StringComparison.Ordinal), StringComparison.Ordinal);
         Assert.True(at > 0, "IntrinsicArgumentRules.Verified is gone");
         string table = rules[at..rules.IndexOf("};", at, StringComparison.Ordinal)];
 
@@ -213,7 +213,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     public void EveryCrossArgumentRule_CitesItsClause()
     {
         string rules = RulesSource();
-        int at = rules.IndexOf("Verified =", StringComparison.Ordinal);
+        int at = rules.IndexOf("Verified =", rules.IndexOf("private static class Tables", StringComparison.Ordinal), StringComparison.Ordinal);
         string table = rules[at..rules.IndexOf("};", at, StringComparison.Ordinal)];
         var withCross = Regex.Matches(table, @"CrossArgRule\.(?<r>\w+)");
         Assert.True(withCross.Count >= 4,
@@ -388,7 +388,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// §2023:15.3 type-6 screen sees for <c>FUNCTION CHAR(WS-F)</c>.</summary>
     private static BoundFieldOperand ItemOperand(Usage usage, PicInfo pic) =>
         new(new MemberPlace(
-            new AccessPath([new RootFieldSegment("WS_" + usage)]),
+            new AccessPath([TestSegments.RootField("WS_" + usage, new StorageType.Scalar(Carrier.Int64))]),
             new DataItem { Level = 1, CobolName = "WS-" + usage, ClrName = "WS_" + usage, Pic = pic }));
 
     /// <summary>Every <see cref="Usage"/> whose synthesized profile is a FLOATING-POINT item (§2023:14.6.8.3 plus the

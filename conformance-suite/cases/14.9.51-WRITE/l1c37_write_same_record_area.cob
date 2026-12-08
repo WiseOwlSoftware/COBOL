@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-4, GR-14.9.51.4-9]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.51.4 GR4 + GR9 — after WRITE the record stays
       *>   available through a SAME RECORD AREA peer, and the FROM

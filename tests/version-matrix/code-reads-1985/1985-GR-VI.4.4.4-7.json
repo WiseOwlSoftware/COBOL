@@ -76,5 +76,42 @@
   "evidence": "r7a-002 under ALPHABET REV IS \"Z\" THRU \"A\": SEARCH ALL over a REDEFINES table ZRMDA with ASCENDING KEY finds D and R (a native binary search on that order would miss), serial SEARCH WHEN ENT < \"R\" stops at Z, PERFORM UNTIL ENT(i) > \"N\" stops at 3 (M), numeric-edited '  5' vs alphanumeric '  A' gives NE<AN NO, symbolic-character 2 IN REV equals 'Y', 'A' > ALL \"B\" YES. All match the program collating sequence. cite.py: OK  §1985:VI.4.4.4 GR7  (4.4.4 General Rules)  the text is in GR7",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderRelationalCore",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderRelationalCore",
+   "digest": "17d1ff0468c91ffef5eea0120ba1ad143b4e040fe7db40cb27d57f20aa4de227"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderCondition88",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderCondition88",
+   "digest": "f33ceae62c288cecfa53dc56803144b038a8c821342ec1a1a049fee634f59982"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderMembershipTest",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderMembershipTest",
+   "digest": "b4a4b0f24195d2af0f7033a618f357f77b63297604473c5458eaf18e96241175"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#ComparisonText",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ComparisonText",
+   "digest": "778dae8b929c9ea636dce5908f26f900e448e7800682bb5786c92d72f638024f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#CollateArgFor",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#CollateArgFor",
+   "digest": "24a633691d60434e195cb6af4a7e2c6299466672061b803907edfd85e7f23373"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "48cf95d037e0bab4cca8be2d8b59ec9431997301a76e9640424d3e0ea44a52b1"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "digest": "b2f9c1da92042e7113de0394a538a917619f3a1298cba356ab906399e218c19e"
+  }
+ ]
 }

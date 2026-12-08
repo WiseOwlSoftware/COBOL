@@ -3,7 +3,6 @@
       *> rules: [GR-14.2.3-2, GR-14.2.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.2.3 GR2/GR5 — CALL USING arguments bind to the USING
       *> formal parameters by position, not by name.

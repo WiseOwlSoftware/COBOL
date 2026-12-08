@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.30.4-14]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5238 - a READ of a record that lies inside the file's minimum and maximum record size is a plain successful
       *> READ, 00, whatever the sizes of the record DESCRIPTIONS the reading program has: the record length conflict, I-O status

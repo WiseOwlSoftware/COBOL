@@ -7,11 +7,14 @@ namespace WiseOwl.Cobol.Runtime;
 /// conditions emit <c>ExternalSwitches.Get</c> and SET Format 3 emits <c>ExternalSwitches.Set</c>; kept
 /// name-stable pre-G8). Forwards to <c>RunUnit.Current.Switches</c>.
 /// </summary>
+[GeneratedCodeCallable]
 public static class ExternalSwitches
 {
     /// <inheritdoc cref="SwitchStore.Get"/>
+    [GeneratedCodeCallable]
     public static bool Get(string implementorName) => RunUnit.Current.Switches.Get(implementorName);
 
     /// <inheritdoc cref="SwitchStore.Set"/>
+    [GeneratedCodeCallable]
     public static void Set(string implementorName, bool isOn) => RunUnit.Current.Switches.Set(implementorName, isOn);
 }

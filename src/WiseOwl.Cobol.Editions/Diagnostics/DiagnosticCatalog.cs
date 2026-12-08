@@ -4118,7 +4118,10 @@ public static class DiagnosticCatalog
         + "not apply; §2023:8.4.2.2.3 SR1 then requires \"a sequence of qualifiers that precludes any ambiguity of "
         + "reference\". Write the qualifier (paragraph-name IN section-name — §2023:8.4.2.2.2 format 4), or rename "
         + "one of the duplicated procedures. Duplicated SECTION-names cannot be qualified at all, since a "
-        + "section-name takes no qualifier, so those shall be renamed. Reported at every statement whose "
+        + "section-name takes no qualifier, so those shall be renamed. A paragraph reference that wrote its "
+        + "section-name still matches paragraphs of two or more sections of that name is reported as a nonunique "
+        + "PARAGRAPH reference (no qualifier separates them); a paragraph in only one of several same-named "
+        + "sections is identified (kb/Work PB6498). Reported at every statement whose "
         + "general format prints procedure-name — PERFORM (both operands of a THRU range), GO TO in both "
         + "formats, ALTER, RESUME AT and the SORT/MERGE INPUT and OUTPUT PROCEDURE phrases — from the ONE "
         + "resolution step, ProcedureTableBuilder.ResolveProcedureOperand.",
@@ -8592,18 +8595,11 @@ public static class DiagnosticCatalog
         + "the subclass's lineage inspects them.",
         "§2002:9.3.9 / §2023:11.3.2", No1985Rule: No1985Oo);
 
-    /// <summary>COBOL8991 — a shape of multiple class inheritance this implementation does not build (kb/Work PB5580, decision
-    /// 2026-12-03 and its 2026-12-05 addendum): a SUPER whose selected method (§2023:8.4.3.8.4 GR3 / GR4) the emitted derivation
-    /// does not reach below the calling definition runs that method's body directly, as a SUPER TARGET its defining type renders
-    /// (<c>OoClassSymbol.SuperTargets</c>); a method of the standard class BASE or of an imported class has no body this
-    /// compilation renders, so such a SUPER is refused. <c>OoConformance.ResolveSuperSelections</c> asks it.</summary>
-    public static readonly DiagnosticDescriptor SuperThroughCopyUnsupported = new(
-        "COBOL8991", "super-through-copy-unsupported", EditionSeverity.Error,
-        "A class that inherits from more than one class carries some superclasses as copies; a SUPER whose selected method "
-        + "that derivation does not reach runs the method's body directly, which a method of the standard class BASE or of an "
-        + "imported class does not have in this compilation. An unqualified SUPER whose selected method the class, as the runtime "
-        + "class, changes would need a SUPER that dispatches on the runtime class, which is not built.",
-        "§2023:8.4.3.8.4 GR3 / GR4", No1985Rule: No1985Oo);
+    // ⛔ COBOL8991 ("super-through-copy-unsupported") is RETIRED — NEVER REALLOCATE IT. It refused a SUPER of a class with several
+    //    superclasses whose selected method the derivation did not reach and whose body this compilation did not render (the
+    //    standard class BASE, an imported class), and an unqualified SUPER whose answer the runtime class changed. The SUPER
+    //    contract builds both (kb/Work PB5580): every published class and BASE render each method's non-virtual SUPER target, and
+    //    an unqualified SUPER dispatches on the runtime class through its containing class's SUPER entry (docs/OO_DESIGN.md).
 
     /// <summary>COBOL8990 — an unqualified SUPER in a method of a class whose INHERITS clause names more than one class
     /// (§2023:8.4.3.8.3 SR5; §2002:8.4.2.8.2 SR5: "If the INHERITS clause of the containing class definition specifies more

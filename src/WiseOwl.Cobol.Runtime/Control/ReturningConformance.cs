@@ -12,6 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// PB165). The SET and MOVE validities it shares with the match (<see cref="ActivationMatch.ReturningMatches"/>) and the
 /// argument conformance (<see cref="ArgumentConformance"/>) are <see cref="ActivationClauses"/>'s.
 /// </summary>
+[GeneratedCodeCallable]
 public static class ReturningConformance
 {
     /// <summary>ISO §2023:14.8.3 for the RETURNING items of a CALL whose activated program is located by name at run time (kb/Work
@@ -48,6 +49,7 @@ public static class ReturningConformance
     /// <summary>ISO §2023:14.8.3 for the returning item of a method §2023:9.3.6 has BOUND (§2023:14.9.23.4 GR7c):
     /// <paramref name="sending"/> is the method's returning item, <paramref name="receiving"/> the invocation's. Null when
     /// the pair conforms, else the reason.</summary>
+    [GeneratedCodeCallable]
     public static string? ReturningViolation(ActivationDescription receiving, ActivationDescription sending,
         ConformanceClauses? clauses = null)
     {

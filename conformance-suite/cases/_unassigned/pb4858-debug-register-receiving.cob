@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4858, review round 2 R2-3. X3.23-1985 USE FOR
       *> DEBUGGING general rule 11 says how the facility updates the

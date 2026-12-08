@@ -78,5 +78,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-d/src/relw2.cob at --std 85 (runs/relw2-002) I1: random-access relative file RECORD VARYING 2 TO 8 DEPENDING ON VL, OPEN I-O: WRITE key 5 length 3 -> 00, VK 0005 VL 03 kept; WRITE key 3 length 8 -> 00; random READ 5 -> [ABC] VL 03, READ 3 -> [IJKLMNOP] VL 08 (the record area's content at its DEPENDING ON length was inserted at the program's key); WRITE key 5 again -> 22 IK, area and VL unchanged. W3 (dynamic READ NEXT over the file after inserts at 2/4/6 random and 7..9 extend) returns each record at its number. Class c: WRITE FILE / FROM literal refused at 85. cite.py: OK §1985:VIII.4.9.4 GR13 'The value of the relative key data item must be initialized by the program'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "366833909c9fa7f04e0942ce56b5b4991da1ceeab91eaba4a413ed4ca9901a29"
+  }
+ ]
 }

@@ -98,7 +98,7 @@ internal static class LevelNumberRules
 
     /// <summary>The §2023:13.18.33.3 table. §2023:13.18.33.3 SR3 ("A level-number in the range of 1 through 9 may be
     /// specified as 01 through 09") needs no row: it is a SPELLING permission, honoured by the VALUE screen, and the
-    /// two-digit bound on the spelling (§2023:8.3.2.2.13) is <see cref="LevelNumberPass.VisitLevelNumber"/>'s length test.</summary>
+    /// two-digit bound on the spelling (§2023:8.3.2.2.13) is <see cref="LevelNumberPass.OnLevelNumber"/>'s length test.</summary>
     private static readonly Dictionary<LevelNumberArm, Arm> Table = new()
     {
         [LevelNumberArm.FileRecord] = new("ISO §2023:13.18.33.3 SR2",
@@ -296,18 +296,21 @@ internal static class LevelNumberRules
 /// (§1985:VI.5.3.2 and VI.5.3.3 SR1 at COBOL-85, §2023:13.16 and §2023:13.18.33.4 from 2002; kb/Work PB4950), which is why the pass is
 /// handed the <see cref="EditionInfo"/>.</para>
 /// </summary>
-internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition) : CursorFollowingVisitor(sink)
+internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition) : IRuleWalkParticipant
 {
+    private IDiagnosticSink Sink { get; } = sink;
+
     /// <summary>ISO §2023:8.3.2.2.13 — "A level-number, expressed as a one-digit or two-digit number".</summary>
     private const int MaxLevelNumberDigits = 2;
 
-    /// <summary>Screen every level-number in the group's raw parse tree.</summary>
-    internal static void Run(CobolParserCore.CompilationUnitContext tree, WiseOwl.Cobol.Compiler.Binding.EditionContext edition) =>
-        new LevelNumberPass(edition, edition.Edition).VisitPositioned(tree);
+    /// <summary>The screen of every level-number in the group's raw parse tree, for the fused pre-bind walk (kb/Work PB6816).</summary>
+    internal static LevelNumberPass For(WiseOwl.Cobol.Compiler.Binding.EditionContext edition) => new(edition, edition.Edition);
+
+    public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.On<CobolParserCore.LevelNumberContext>(OnLevelNumber);
 
     /// <summary>ISO §2023:13.18.33.3 SR2 / SR4 / SR5 / SR6 (the section axis) and, for a data description entry,
     /// §2023:13.18.33.4 GR2b/GR2c + §2023:13.16.3 SR1/SR2 (the format axis).</summary>
-    public override object? VisitLevelNumber(CobolParserCore.LevelNumberContext ctx)
+    private bool OnLevelNumber(CobolParserCore.LevelNumberContext ctx)
     {
         if (LevelNumberRules.Classify(ctx) is { } armKind)
         {
@@ -335,7 +338,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
             else if (ctx.Parent is CobolParserCore.DataDescriptionEntryContext entry)
                 CheckEntryFormat(ctx, entry, text, level);
         }
-        return base.VisitChildren(ctx);
+        return true;
     }
 
     /// <summary>The data description entry is the only one of the four arms §2023:13.16.3 and §2023:13.18.33.4 GR2 speak

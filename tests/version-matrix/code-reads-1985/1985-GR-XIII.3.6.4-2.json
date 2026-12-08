@@ -111,5 +111,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportSection: DialectBehavior.ReportPageWidth leaves a 1985 report with no page width (PageWidth null), so only the record cuts the line; it does not change the code arithmetic"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "8bb725a1b1777f7c0585870b4d4f76f22be553880e031619efc7bdbc79f36074"
+  }
+ ]
 }

@@ -83,5 +83,12 @@
   "evidence": "ReportWriterBinder.cs#BindGenerate refuses the report-name form without a CONTROL clause (§1985:XIII.4.3.3 SR2a, a refusal the reader did not try): gnc.cob GENERATE R1 of a report with no CONTROL clause -> COBOL0899 '...requires a CONTROL clause (§1985:XIII.4.3.3 SR2)'. A sole detail with no data-name is passed to GenerateSummary as null, which fires only the terms without UPON: the same subtotalling 11a gives, since no UPON can name an unnamed detail. The reader's sum1 R10/R11 and sumrefG cover the one-detail, no-detail and two-detail arms. cite.py: OK §1985:XIII.3.20.4 GR11; OK §1985:XIII.4.3.3 SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  }
+ ]
 }

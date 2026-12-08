@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VIII.1.3.1-p1, 1985-GR-VIII.1.3.1-p2, 1985-GR-VIII.1.3.3-p1, 1985-GR-VIII.1.3.4-p1, 1985-GR-VIII.1.3.4-p2, 1985-GR-VIII.1.3.4-p5, 1985-GR-VIII.1.3.5-3, 1985-GR-VIII.1.3.5-p1, 1985-GR-VIII.1.3.5-p3, 1985-GR-VIII.1.3.6-p1, 1985-GR-VIII.2.4.1-p1, 1985-GR-VIII.1.2-p1, 1985-GR-VIII.1.2-p2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VIII.1.3.1 p1; §1985:VIII.1.3.1 p2; §1985:VIII.1.3.3 p1;
       *> §1985:VIII.1.3.4 p1; §1985:VIII.1.3.4 p2; §1985:VIII.1.3.4 p5;

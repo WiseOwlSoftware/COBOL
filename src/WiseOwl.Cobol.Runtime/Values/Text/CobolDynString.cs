@@ -21,6 +21,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// and a request between <see cref="int.MaxValue"/> and 2³² threw a raw <c>ArgumentOutOfRangeException</c> out of
 /// generated code (kb/Work PB463).</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolDynString
 {
     /// <summary>THE IMPLEMENTOR MAXIMUM number of characters a dynamic-length elementary item can contain —
@@ -59,6 +60,7 @@ public static class CobolDynString
     /// zero-length sender yields length 0. <paramref name="maxSize"/> is the item's §2023:8.5.1.10.1 MAXIMUM SIZE from
     /// <see cref="MaxSizeOf"/> — always a real bound in <c>[0, MaxLength]</c>, never a sentinel.
     /// </summary>
+    [GeneratedCodeCallable]
     public static string Store(string? value, int maxSize)
     {
         value ??= "";
@@ -80,6 +82,7 @@ public static class CobolDynString
     /// (<see cref="Store"/>), which is why only a read through a description that does not own the storage — a
     /// LINKAGE formal, a member of a shared cell-backed area — renders through here.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static string Agree(string? value, int maxSize)
     {
         value ??= "";
@@ -121,6 +124,7 @@ public static class CobolDynString
     /// <c>ExceptionEngine</c> per (ambient flag, exception-name) pair, and a site outside that pair also sits outside
     /// the §2023:14.6.13.1.4 #3 selection the pair now runs (kb/Work PB367b).</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static string SetSize(string? current, double newLen, int maxSize)
     {
         // A NaN is not a number, so it "does not evaluate to a nonnegative number" — GR37's leg — yet it fails BOTH
@@ -138,6 +142,7 @@ public static class CobolDynString
     /// decimal (§2023:8.8.1.5 SDIDI): the sign is the significand's and the whole part is the saturating truncation
     /// <see cref="CobolNum.PositionOf(CobolDec)"/> reads, so 10^40 is above every maximum size and not the zero its
     /// 38 low-order digits make.</summary>
+    [GeneratedCodeCallable]
     public static string SetSize(string? current, CobolDec newLen, int maxSize)
     {
         long whole = CobolNum.PositionOf(newLen);
@@ -150,6 +155,7 @@ public static class CobolDynString
     /// <summary>The <see cref="SetSize(string?, double, int)"/> twin for an amount held as a scaled integer (a
     /// fixed-point item or expression: <paramref name="unscaled"/> × 10^-<paramref name="scale"/>). The sign and the
     /// fraction are the exact value's, never a binary64 image's.</summary>
+    [GeneratedCodeCallable]
     public static string SetSize(string? current, Int128 unscaled, int scale, int maxSize)
     {
         long whole = CobolNum.PositionOf(unscaled, scale);
@@ -161,6 +167,7 @@ public static class CobolDynString
     /// <summary>The <see cref="SetSize(string?, Int128, int, int)"/> twin for an UNSIGNED-WIDE amount (a 16-byte
     /// unsigned COMP-5 item's [0, 2^128) range): never negative, and every value past the <see cref="long"/> range is
     /// above every maximum size, where an <see cref="Int128"/> cast of a value at or above 2^127 would go negative.</summary>
+    [GeneratedCodeCallable]
     public static string SetSize(string? current, UInt128 unscaled, int scale, int maxSize)
     {
         long whole = CobolNum.PositionOf(unscaled, scale);

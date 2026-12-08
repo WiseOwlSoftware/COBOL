@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.28.3-11, 1985-SR-VI.6.21.3-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.28.3 SR11, whole: "When procedure-name-1 and procedure-name-2 are both specified and either
       *> is the name of a procedure in the declaratives portion of the procedure division, both shall be
@@ -43,6 +42,7 @@
        01 F1-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01 N PIC 9(3) VALUE 0.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-SEC SECTION.
@@ -57,13 +57,16 @@
        MAIN-SEC SECTION.
        MAIN-P.
            PERFORM D-P1 THRU D-P3
-           DISPLAY "L1=" N
+           MOVE N TO N-E
+           DISPLAY "L1=" N-E
            MOVE 0 TO N
            PERFORM D-SEC
-           DISPLAY "L2=" N
+           MOVE N TO N-E
+           DISPLAY "L2=" N-E
            MOVE 0 TO N
            PERFORM MAIN-A THRU MAIN-B
-           DISPLAY "L3=" N
+           MOVE N TO N-E
+           DISPLAY "L3=" N-E
            STOP RUN.
        MAIN-A.
            ADD 5 TO N.

@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -64,7 +65,7 @@ public sealed class CheckOnlyCompileTests
         try
         {
             string src = WriteTemp(dir, "CHKOK", GoodProgram);
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, string.Join("\n", r.Errors));
             // No runnable assembly and no generated C# were written (the backend + file writes are skipped).
             Assert.Empty(Directory.GetFiles(dir, "*.dll"));
@@ -83,9 +84,9 @@ public sealed class CheckOnlyCompileTests
         try
         {
             string src = WriteTemp(dir, "CHK23", EditionGated2023);
-            var check = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+            var check = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             var full = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), OutputPath: Path.Combine(dir, "full.dll"), SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(edition), OutputPath: Path.Combine(dir, "full.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.Equal(expectSuccess, check.Success);
             // The edition-gating verdict is identical whether or not the backend runs.
             Assert.Equal(full.Success, check.Success);
@@ -104,7 +105,7 @@ public sealed class CheckOnlyCompileTests
         try
         {
             string src = WriteTemp(dir, "CHK23", EditionGated2023);
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(85), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(85), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.Equal(CompilerDriver.Outcome.BindError, r.Status);
             // The DELETE FILE introduction gate reports through the edition band (COBOL09xx).
             Assert.Contains(r.Errors, e => e.Contains("COBOL09"));
@@ -139,7 +140,7 @@ public sealed class CheckOnlyCompileTests
         try
         {
             string src = WriteTemp(dir, "CHKLOUD", BindsCleanEmitsLoud);
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, string.Join("\n", r.Errors));
             // No emit artifacts: the CheckOnly path returns before EmitBound (GeneratedCsPath stays null and no
             // .g.cs/.dll is written) — the observable "EmitBound is not invoked" contract.

@@ -2,67 +2,44 @@
  "rule-id": "1985-GR-IV.4.2.2.2.3-L2.2",
  "rule-digest": "0775a17e5cfe",
  "read": {
-  "pin": "1712645b4772cda5433a5a24f9b7d597298915e6",
-  "slice": "1985-229",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-d",
   "sources": {
-   "reader": "f5081c2e6e45c84bcdd5c0f7a240f2fb217fe751699cc6f6751d3f1db55eeeaf",
-   "refuter": "d4cc1110df77fe77780a50cdb915af235d4469c622c06c4ebe041d9c013c1ef3"
+   "reader": "0c2947fc8a271650d7425633533e320d6f523a440e360c001258dd15a7b1b3b8",
+   "refuter": "a2c5a6d74f77b1099785c3e4c9c4fc6537071a7ddcb64a67037957ebb6339295"
   },
   "imported": {
-   "reader": "7185d2a74462ee89a9ea49bf166b16d328a11ae6684a11a29d2849a3f12c8899",
-   "refuter": "97d304a031746a5b1567dcef53acb9fc20a9b50dfaf7bcd6f6c7f313681da3dc"
+   "reader": "eaf02572ca99fe0a05254511a2f1adfb1a353d5cce4b0331669b231f6486de23",
+   "refuter": "f440ba4f21900fd2639654a2f456df74edba4cfb56f56d67923c4e1c4c4acdc1"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.2.2.2.3-L2.2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a figurative constant other than ALL literal (ZERO/ZEROS/ZEROES, SPACE/SPACES, HIGH-VALUE(S), LOW-VALUE(S), QUOTE(S), a symbolic-character, each with or without the redundant word ALL) that is not associated with a data item, as in DISPLAY, STOP literal, STRING (sending operand or delimiter) and UNSTRING (delimiter), must stand for exactly one character.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#SymbolicOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindStop; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindStopWord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#ScreenStopLiteral; src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
+  "requirement": "A figurative constant other than an ALL literal (ZERO, SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, a symbolic-character, each with or without ALL) used where it is not associated with a data item (DISPLAY operand, STOP literal, STRING sending operand or delimiter, UNSTRING delimiter) is one character long.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#SymbolicOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindStop; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#ScreenStopLiteral; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#ScreenStopLiteral",
-    "switches": "ConstructRegistry.IsAvailable(StopLiteralRemoved2002): the STOP literal SR1/SR3 screens run only where STOP literal exists (1985); later editions refuse the statement (COBOL0902 from VersionConformancePass)",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindStopWord",
-    "switches": "ConstructRegistry.IsAvailable(StopLiteralRemoved2002): a STOP word naming no symbolic-character is refused by name (COBOL7558) at 1985 only",
+    "switches": "ConstructRegistry StopLiteralRemoved2002: STOP literal is accepted (obsolete warning COBOL0903) at 85 and refused from 2002; the SR1 refusal of STOP ALL literal",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep for CobolVersion/Edition/IsAtLeast/DialectBehavior in OperandText.cs and FigurativeConstants.cs: none; the DISPLAY/STRING/UNSTRING one-character rendering (OperandText.AsString's BoundFigurative arm: new string(fill, 1)) is edition-blind; only the STOP path consults the edition, through the StopLiteralRemoved2002 construct row.",
-  "behaviour-differs-by-edition": "yes: the STOP literal statement exists only at 1985 (removed by 2002), so the STOP arm of the rule is 1985's alone; the DISPLAY/STRING/UNSTRING one-character length is the same at every edition",
-  "witnesses-cover": "part: g85_bf02_01 covers DISPLAY ZERO/SPACE/QUOTES, STRING SPACES/ZEROS as senders and UNSTRING DELIMITED BY SPACES; pb5809 covers STOP symbolic-character. Not exercised there: HIGH-VALUE/LOW-VALUE, the redundant ALL before a non-literal figurative, a symbolic-character in DISPLAY/STRING, STRING delimiters, UNSTRING delimiters other than SPACE, STOP with a keyword figurative",
+  "edition-search": "grep Edition|Construct in ControlFlowBinder (STOP only), OperandText.AsString, ExpressionBinder.FigurativeOperand and StringUnstringBinder: the one-character rendering (new string(fill, 1)) is edition-invariant; the edition decides only whether the STOP literal form exists",
+  "behaviour-differs-by-edition": "yes: the STOP literal context exists only at 85 (refused from 2002); the one-character length is the same wherever the context exists",
+  "witnesses-cover": "part: the witnesses cover DISPLAY, STRING and UNSTRING of ZERO/SPACE and STOP of a symbolic character; the probe adds QUOTE, LOW-VALUE, ALL ZEROES, a symbolic character in STRING, STOP of SPACE, QUOTE and ZERO, UNSTRING DELIMITED BY SPACE and ALL SPACES",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/fig1.cob",
-    "printed": "D1 [ ][0][\"][*][*][0]  (DISPLAY ALL SPACES, ALL ZEROS, ALL QUOTE, symbolic STAR, ALL STAR, ZEROES)",
-    "expected": "one character each (GRL2.2; DISPLAY GR3 'only a single occurrence of the figurative constant is displayed'); ALL redundant before a non-literal figurative (exception 3)"
+    "class": "c,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/l22b.cob",
+    "printed": "stdout 1[0][0][\"][ ][*][0] / 2[0\" *<NUL>x******] / 3[ab'cd'e|****] / 4[AB ][   ][C-D] / 5[AB ][C-D][C-D] / S1 / S2; stderr one line each: ' ', '\"', '0', '*'",
+    "expected": "every figurative one character in DISPLAY, STRING (LOW-VALUE one NUL), STOP; DELIMITED BY SPACE splits on each single space (empty middle field); ALL SPACES treats the run as one delimiter"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/fig1.cob",
-    "printed": "S1 P=06 (STRING HIGH-VALUE LOW-VALUE SPACES STAR QUOTES from pointer 1); S2 P=04 (\"<\" HIGH-VALUES \">\"); S3 [AB|A|A......] P=07 (DELIMITED BY SPACE / ZERO / QUOTE)",
-    "expected": "five one-character senders advance the pointer by 5; each figurative delimiter is one character"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/fig1.cob",
-    "printed": "U1 [A  ][B  ][   ][C  ] 04 (\"A0B00C D\" DELIMITED BY ZERO OR SPACE); U2 [AB ][CD ][   ] 02 (DELIMITED BY ALL SPACE); U3 [A  ][B  ][C  ] 03 (DELIMITED BY QUOTES)",
-    "expected": "each figurative delimiter is one character, so 00 delimits an empty field; with the UNSTRING ALL phrase contiguous spaces are one delimiter"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/fig1.cob",
-    "printed": "STOP SPACE / STOP QUOTE / STOP ZERO wrote ' ', '\"', '0' to stderr and execution continued (T2, T3, T4 displayed)",
-    "expected": "STOP literal (1985 only) communicates the one-character figurative and continues (GRL2.2, VI.6.24.4 GR4)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/fig1.cob",
-    "printed": "first run: COBOL1757 on STRING ALL SPACES / ALL QUOTES / ALL HIGH-VALUES as sending operands",
-    "expected": "§1985:VI.6.25.3 SR1 forbids a figurative that begins with ALL in STRING (refusal correct; message cites §2023:14.9.43.3 SR2 at --std 85)"
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/l22.cob",
+    "printed": "COBOL6817: STOP ALL \"ab\": the literal breaks §1985:VI.6.24.3 SR1",
+    "expected": "refused"
    }
   ],
   "citations": [
@@ -71,19 +48,11 @@
     "check": "OK  §1985:IV.4.2.2.2.3 GRL2.2  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.2"
    },
    {
-    "cite": "§1985:VI.6.10.4 GR3",
-    "check": "OK  §1985:VI.6.10.4 GR3  (6.10.4 General Rules)  the text is in GR3"
-   },
-   {
-    "cite": "§1985:VI.6.25.3 SR1",
-    "check": "OK  §1985:VI.6.25.3 SR1  (║6.25.3 Syntax Rules║)  the text is in SR1"
-   },
-   {
     "cite": "§1985:VI.6.24.3 SR1",
     "check": "OK  §1985:VI.6.24.3 SR1  (6.24.3 Syntax Rules)  the text is in SR1"
    }
   ],
-  "notes": "Every keyword figurative binds to a BoundFigurative (the word ALL dropped), a symbolic-character to a one-character BoundAllLiteral, and OperandText.AsString renders a BoundFigurative in a string position as new string(fill, 1); STOP folds the figurative to its one character (ConcatFolder.FigurativeChar) or the symbolic value. All four statements named by the rule were probed and give one character. Side observation: the STRING ALL-figurative refusal at --std 85 cites §2023:14.9.43.3 SR2 rather than §1985:VI.6.25.3 SR1 (diagnostic citation only).",
+  "notes": "OperandText.AsString renders a bare figurative as new string(fill, 1) through the program collating sequence, and a symbolic character binds as a one-character ALL literal rendered once; ALL before a figurative word does not change its one-character length here. STOP literal is an 85-only context and is handled.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -97,8 +66,15 @@
   "rule-id": "1985-GR-IV.4.2.2.2.3-L2.2",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "fg2.cob under PROGRAM COLLATING SEQUENCE IS REV (ALPHABET REV IS \"Z\" THRU \"A\"). STRING HIGH-VALUES LOW-VALUES ZERO advances the pointer by 3 (H1 P=04; od -c shows one U+FFFF, then 'Z' as the lowest character of the program sequence, then '0'). DISPLAY HIGH-VALUE / LOW-VALUE shows one character each. UNSTRING DELIMITED BY symbolic STAR gives [AB][CD][  ][EF] T=4, and with ALL STAR [AB][CD][EF] T=3. STRING 'ABC' DELIMITED BY LOW-VALUE and 'XAY' DELIMITED BY HIGH-VALUE gives P=07. STRING SPACE DELIMITED BY SPACE / ZERO DELIMITED BY QUOTE / STAR gives [0*] P=03. STOP HIGH-VALUE and STOP STAR each write one character and continue. STRING ALL ZERO was refused COBOL1757, matching the 1985 STRING SR1 bar on ALL. All of this agrees with the one-character rule. cite.py: OK §1985:IV.4.2.2.2.3 GRL2.2.",
+  "evidence": "src/la.cob (runs/la-001, la-002): UNSTRING DELIMITED BY ZERO -> [AB][ ][CD] (empty field between two zeros, one-character delimiter); DELIMITED BY ALL ZEROES -> DELIMITER IN '0' (one character), COUNT 2; STRING with QUOTE and a symbolic character, and DELIMITED BY QUOTE -> 'AB\"CD*EXY'; STRING ZERO HIGH-VALUE STAR -> pointer 4 (three one-character strings); DISPLAY ZERO SPACE QUOTE STAR ALL STAR UPON a CONSOLE mnemonic -> '0 \"**'. Class c refusal: STRING sending ALL \"Q\" / ALL STAR refused COBOL1757 (§1985:VI.6.25.3 SR1). OK  §1985:IV.4.2.2.2.3 GRL2.2; OK  §1985:VI.6.27.4 GR8; OK  §1985:VI.6.25.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsString",
+   "digest": "9357086557b02bead8bc3e70fe9ab04b1e0730f482f66a6119658bfc78787eae"
+  }
+ ]
 }

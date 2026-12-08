@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB653 at COBOL-85 -- A NESTED FLOAT OPERAND IS NOT A TRANSFER, SO IT IS NOT QUANTIZED.
       *> PB647 made the float->fixed landing's SCALE and MODE one decision and gave a NESTED operand the

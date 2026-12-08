@@ -76,5 +76,22 @@
   "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/src/SRTOUTER.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/runs/SRTOUTER-001, EXPECT MATCH): PERFORM DO-SORT THRU IN-END where DO-SORT holds a SORT whose INPUT PROCEDURE IN-P THRU IN-END ends at the same paragraph as the outer PERFORM: IN-END 1, then the sort's return mechanism fires (SORTED 7CCC/5AAA/2BBB, AFTER SORT 01); after the SORT, fall-through into IN-P/IN-END with the sort ended runs to the outer PERFORM's return (FALL INTO IN-P, IN-END 2, MAIN AFTER PERFORM 01), no second sort return. cite.py --check: OK §1985:XI.4.4.4 GR8 (the text is in GR8).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitSort",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSort",
+   "digest": "eedc7c0fa052ccc97053d4e6f3dd7da14ed2ce628bba41c254aee8f834ee8f4d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#EmitProcedureRange",
+   "to": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#EmitProcedureRange",
+   "digest": "7c723a311888682eb565f1b378f268e9a69639aef60e0115bf863f6985bebd87"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#DispatchCall",
+   "to": "src/WiseOwl.Cobol.Lowering/EmitterState.cs#DispatchCall",
+   "digest": "5f9927e0485519fbd367474b96d53c683ad9ce4b3c5f192822ce1f228f639a58"
+  }
+ ]
 }

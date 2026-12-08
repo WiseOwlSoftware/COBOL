@@ -145,7 +145,7 @@ public sealed class UserWordDeclarationDriftTests
     [Fact]
     public void TheCensus_IsAskedOnlyByTheOneDeclarationFunnel()
     {
-        var callers = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var callers = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Select(f => (File: f, Text: File.ReadAllText(f)))
             .Where(s => Regex.IsMatch(s.Text, @"(?<!void )CheckOneTypePerWord\("))
@@ -292,7 +292,8 @@ public sealed class UserWordDeclarationDriftTests
 
     private static int LineOf(string text, int index) => text[..index].Count(c => c == '\n') + 1;
 
-    private static List<(string Name, string Text)> CompilerSources() => CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler"));
+    private static List<(string Name, string Text)> CompilerSources() =>
+        [.. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler")), .. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Lowering"))];
 
     private static List<(string Name, string Text)> CompilerSources(string root) =>
         [.. Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
@@ -341,7 +342,7 @@ public sealed class UserWordDeclarationDriftTests
     {
         string enumFile = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "UserWordKind.cs"));
         var used = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var cs in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (var cs in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (Path.GetFullPath(cs) == enumFile || cs.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             foreach (Match m in Regex.Matches(File.ReadAllText(cs), @"\bUserWordKind\.(\w+)"))

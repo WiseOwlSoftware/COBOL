@@ -70,5 +70,17 @@
   "evidence": "r3gr5.cob (refute-1985-124/r3gr5-002, --std 85): an EXTERNAL VARYING file whose record has OCCURS 1 TO 5 DEPENDING ON F-N (a field of the record), READ F INTO T(F-N): inside NOT AT END the INTO target T(3) is [3ABC  ] (the subscript taken from the record just read) and a called program describing the same EXTERNAL connector sees [3ABC]; with no NOT AT END the statement after the READ sees F-N 3 and the record, and the called program sees it; a SAME RECORD AREA peer P shows Q's record [QQQQQQ] inside NOT AT END and after the READ; a NOT AT END PERFORM sees the second record 5 [5VWXYZ]. The record is available before imperative-statement-2 and before the following statement on every path tried. cite.py: OK  §1985:VII.4.4.4 GR5 (4.4.4 General Rules) the text is in GR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "digest": "8eefa8a06ae3f587d1d330c5bebd3abedacee2e0a1ab801ac802e9dcdffb8a9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore",
+   "digest": "2f7640007d7902554f09e8f5937dad6c36ab79251b1b59e0321f9de8898a4cc5"
+  }
+ ]
 }

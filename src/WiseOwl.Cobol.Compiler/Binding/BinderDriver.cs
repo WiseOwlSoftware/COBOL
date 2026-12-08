@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using CompilePhase = WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase;
+using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -78,19 +80,29 @@ internal sealed class BinderDriver
         // first means the user sees the level-number error instead of that cascade, and no bind-time failure on the
         // malformed structure can preempt it. The three sibling passes further down run POST-bind only because they
         // consume the bound model; this one has no such reason to wait. kb/Work PB485.
-        global::WiseOwl.Cobol.Compiler.Validation.LevelNumberPass.Run(tree, edition);
+        // ⛔ ONE FUSED WALK for the four raw-tree screens (LevelNumberPass, AreaPlacementPass, IntegerOperandPass, ProcedureFormatPass;
+        // kb/Work PB6816): they are independent of one another and of the binder, so the tree is walked once, each screen reporting into a
+        // lane of its own, and the lanes are replayed below in the order the four separate walks reported in (FusedRuleWalk).
+        var level = global::WiseOwl.Cobol.Compiler.Validation.LevelNumberPass.For(edition);
+        var area = global::WiseOwl.Cobol.Compiler.Validation.AreaPlacementPass.For(edition);
+        var integer = global::WiseOwl.Cobol.Compiler.Validation.IntegerOperandPass.For(edition);
+        var procedureFormat = global::WiseOwl.Cobol.Compiler.Validation.ProcedureFormatPass.For(edition);
+        var preBind = FusedRuleWalk.Run(edition, [tree],
+            area is null ? [level, integer, procedureFormat] : [level, area, integer, procedureFormat]);
+        int lane = 0;
+        edition.Replay(preBind[lane++]);   // LevelNumberPass
         // COBOL-85's areas A and B (kb/Work PB3147): where each token begins its fixed-form line, against the item it
         // heads. Pre-bind for the level-number screen's reason — a pure syntax rule over the raw tree — and silent from
         // COBOL-2002 on, which has no areas (ISO §2023:6.3.1).
-        global::WiseOwl.Cobol.Compiler.Validation.AreaPlacementPass.Run(tree, edition);
+        if (area is not null) edition.Replay(preBind[lane++]);   // AreaPlacementPass
         // ISO §2023:5.5 SR1 — every integer-n is NONZERO unless an associated rule says otherwise (kb/Work PB859). Pre-bind
         // for the level-number screen's reason: a pure syntax rule over the raw tree, and a zero OCCURS bound left to
         // the binder used to reach Roslyn as CS0029 in generated C#.
-        global::WiseOwl.Cobol.Compiler.Validation.IntegerOperandPass.Run(tree, edition);
+        edition.Replay(preBind[lane++]);   // IntegerOperandPass
         // The procedure division's general-format screens the superset grammar leaves to a named refusal (kb/Work
         // PB351, PB1146): a conditional statement as an imperative-statement operand (§2023:14.5.1) and a body mixing
         // §2023:14.2.1 Format 1 and Format 2 (§2023:14.4.1). Pre-bind for the same reason: pure syntax over the raw tree.
-        global::WiseOwl.Cobol.Compiler.Validation.ProcedureFormatPass.Run(tree, edition, edition.Edition);
+        edition.Replay(preBind[lane++]);   // ProcedureFormatPass
         // ISO §2023:10.7.3 — every end marker against the definition it ends, and SR1's presence rule (kb/Work PB988).
         // Pre-bind for the same reason: a pure syntax rule over the raw tree, asked once of EVERY definition the
         // source states (parameterized skeletons included) before the OO table renames anything.
@@ -152,7 +164,13 @@ internal sealed class BinderDriver
         foreach (var cls in table.ParameterizedClasses) oo.BindParameterized(cls);
         // OVERRIDE / FINAL over COMPLETE rosters — a PROPERTY clause's accessors exist only once its class's data has
         // bound (ISO §2023:13.18.42.4 GR1/GR2; kb/Work PB1274), and every signature comparison below reads the marking.
-        OverrideResolver.ResolveOverrides(table, sources, edition);
+        // The checks over the group's class and interface DEFINITIONS are entered only when it has some: each is a loop over those
+        // rosters, and entering one costs the JIT of its whole body (kb/Work PB6817). Each step is gated on the rosters it READS:
+        // ResolveOverrides marks the class rosters and then names every method slot, an interface prototype's included
+        // (NameMethodSlots, CS0542), so an interface-only group enters it too.
+        bool hasClassDefinitions = table.ClassDefinitions.Any();
+        bool hasInterfaceDefinitions = table.InterfaceDefinitions.Any();
+        if (hasClassDefinitions || hasInterfaceDefinitions) OverrideResolver.ResolveOverrides(table, sources, edition);
         // The checking slices of every class half and every method (kb/Work PB2296; CheckingFold), folded once every method
         // symbol exists and before any body binds: §2023:14.9.23.4 GR7c's METHOD-side half at the method's PROCEDURE
         // DIVISION HEADER (TurnState.EnabledAtHeader; kb/Work PB1381), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and
@@ -212,14 +230,14 @@ internal sealed class BinderDriver
         // §2023:11.6.3 SR5's presented prototype is a RESOLUTION fact (kb/Work PB6252): the IMPLEMENTS check, the class bodies'
         // INVOKE binding and StorageFormPass below read it, so it resolves here, after the pointer types exist and before them all
         // (InheritedPrototypeOrderDriftTests pins this order); the validation after it only reports what it could not choose.
-        table.ResolveInheritedPrototypes();
-        OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5 — an inheriting interface conforms to all it inherits (kb/Work PB1502)
-        OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2 — after all formals resolve (slice 3a)
-        OoConformance.ValidateMultipleInheritance(table, sources, edition);   // §2023:11.3.3 SR6, §2002:11.2.2 SR7 (kb/Work PB5580)
-        OoConformance.ValidatePropertyAccessorPairs(table, sources, edition);   // §2023:8.4.3.9.3 SR7 — get RETURNING = set USING, over the formals just resolved
-        var ooAdapters = OoConformance.ValidateImplements(table, sources, edition);   // §2023:9.3.11 via §2023:9.3.8.2.3 (D-I1 — the binder is the authority; returns the covariant adapters)
+        if (hasInterfaceDefinitions) table.ResolveInheritedPrototypes();
+        if (hasInterfaceDefinitions) OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5 — an inheriting interface conforms to all it inherits (kb/Work PB1502)
+        if (hasClassDefinitions) OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2 — after all formals resolve (slice 3a)
+        if (hasClassDefinitions) OoConformance.ValidateMultipleInheritance(table, sources, edition);   // §2023:11.3.3 SR6, §2002:11.2.2 SR7 (kb/Work PB5580)
+        if (hasClassDefinitions) OoConformance.ValidatePropertyAccessorPairs(table, sources, edition);   // §2023:8.4.3.9.3 SR7 — get RETURNING = set USING, over the formals just resolved
+        var ooAdapters = hasClassDefinitions ? OoConformance.ValidateImplements(table, sources, edition) : [];   // §2023:9.3.11 via §2023:9.3.8.2.3 (D-I1 — the binder is the authority; returns the covariant adapters)
         foreach (var cls in classes) oo.BindClassBody(cls, units);
-        OoConformance.ResolveSuperSelections(table, sources, edition);   // every SUPER reaches its method: a base call or a SUPER target (kb/Work PB5580)
+        if (table.Classes.Any()) table.ResolveSuperCalls();   // every SUPER reaches its method, an unqualified one the runtime class's (kb/Work PB5580)
         // The method BODIES of a parameterized definition nothing expands bind as themselves too, after every emitted
         // class's (kb/Work PB2937; OO deep-dive D12 determination 6): every rule of their text is asked, and a statement
         // that selects a method through a parameter-name is each expansion's (BoundDeferredToExpansion). Nothing emits
@@ -235,7 +253,10 @@ internal sealed class BinderDriver
         foreach (var pass in BindPipeline.GroupTail())
         {
             RequireAll(ctx, pass);      // watermark gate: the prerequisite RAN on every binder (P6 Step 6)
-            pass.Run(ctx);
+            // kb/Work PB6810: the one span of a group pass; the edition gate is the Validate phase, the rest Bind.
+            using (PhaseTimings.Begin(pass.Produces == PassPhase.EditionConformanceChecked ? CompilePhase.Validate : CompilePhase.Bind))
+            using (PhaseTimings.BeginPass(pass.Name))
+                pass.Run(ctx);
             foreach (var d in ctx.AllBinders()) d.State.MarkProduced(pass.Produces);
         }
 
@@ -251,7 +272,15 @@ internal sealed class BinderDriver
         // so neither existing pass's charter covers it. It walks the RAW parse tree once, never once per binding
         // site; the rule itself is the shared frontend ArithmeticFormationRules, which the compile-time
         // expression evaluator invokes on its own trees. kb/Work PB158.
-        global::WiseOwl.Cobol.Compiler.Validation.ExpressionFormationPass.Run(ctx, edition, edition.Edition);
+        // ⛔ ONE FUSED WALK of every text for the three post-bind raw-tree screens (this one, DeclinedFacilityPass and ClosedFormatPass;
+        // kb/Work PB6816), each reporting into a lane of its own: the screens between them (the literal and word-character token screens)
+        // keep their positions, and each lane is replayed at its screen's original place below.
+        var formation = global::WiseOwl.Cobol.Compiler.Validation.ExpressionFormationPass.For(edition);
+        var declinedScreen = global::WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass.For(edition);
+        var closedScreen = global::WiseOwl.Cobol.Compiler.Validation.ClosedFormatPass.For(edition);
+        var postBind = FusedRuleWalk.Run(edition, ctx.Texts,
+            declinedScreen is null ? [formation, closedScreen] : [formation, declinedScreen, closedScreen]);
+        edition.Replay(postBind[0]);   // ExpressionFormationPass
 
         // The literal-syntax pass (ISO §2023:8.3.3.2.3 SR1/SR6, §2023:8.3.3.4.3 SR1, §2023:8.3.3.5.3 SR1/SR5) — a sibling on the
         // same footing: the length and hexadecimal-grouping rules are properties of the literal TOKEN, whatever
@@ -278,7 +307,7 @@ internal sealed class BinderDriver
         // DATA DIVISION clauses of the A.4.14 VALIDATE facility that no stage builds yet, by name (COBOL1708; kb/Work PB5577); the
         // statement itself binds (ValidateBinder), and a declined module's EXCEPTION-NAMES are refused in the one written-name
         // funnel (EcNameResolution; EC-SCREEN). A no-op below COBOL-2002.
-        global::WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass.Run(ctx, edition);
+        if (declinedScreen is not null) edition.Replay(postBind[1]);   // DeclinedFacilityPass
 
         // The closed-general-format pass (ISO §2023:4.2.2) — a FOURTH sibling on the same footing, and the one that
         // ends the grammar's last total sink. `genericClause : IDENTIFIER (IDENTIFIER|literal)*` was reached from
@@ -288,7 +317,7 @@ internal sealed class BinderDriver
         // refuses each instance by name, naming the format and its § from ClosedFormats.ByContext (COBOL1941
         // for §2023:13.16.2, 1970 for the clause-list formats, 1971 for the paragraph-list ones). Runs at EVERY
         // edition — unlike the declined pass there is no edition below which the sink cannot fire. kb/Work PB829.
-        global::WiseOwl.Cobol.Compiler.Validation.ClosedFormatPass.Run(ctx, edition);
+        edition.Replay(postBind[^1]);   // ClosedFormatPass
 
         // The data binding is done (DESIGN-architecture-review §8.3 (1), step 11; kb/Work PB2361): the group tail has run, so the
         // procedure binders' two late doors (a compiler temporary's root, a function result temporary's cell) are shut and every
@@ -474,13 +503,13 @@ internal sealed class BinderDriver
         using var attributePosition = edition.At(pid);   // the PROGRAM-ID paragraph, for the repeat / 0886 / 0887 messages
         var initialAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().INITIAL_() is not null).ToArray(),
-            group, "the INITIAL attribute", "11.10.2", clause1985: "X.3.1.2");
+            group, "the INITIAL attribute", "11.10.2", clause1985: "X.3.1.2", construct: null);
         var commonAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().COMMON() is not null).ToArray(),
-            group, "the COMMON attribute", "11.10.2", clause1985: "X.3.1.2");
+            group, "the COMMON attribute", "11.10.2", clause1985: "X.3.1.2", construct: null);
         var recursiveAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().RECURSIVE() is not null).ToArray(),
-            group, "the RECURSIVE attribute", "11.10.2");
+            group, "the RECURSIVE attribute", "11.10.2", clause1985: null, ConstructRegistry.Row(Constructs.ProgramIdRecursive2002));
         bool initial = initialAttr is not null, common = commonAttr is not null, recursive = recursiveAttr is not null;
 
         // §2023:11.10.3 SR5 / SR6 — the CONTAINER chain ("directly or indirectly contains this program"). SR5 reads the
@@ -1181,7 +1210,7 @@ internal sealed class BinderDriver
     /// emitter, P6 Step 5 — a Bind-phase FileModel mutation.)</summary>
     private static void QualifyClassFiles(OoClassUnit cls)
     {
-        // OBJECT (instance) files: one connector per object (§2023:9.1.4). A non-EXTERNAL file keeps a class-qualified
+        // OBJECT (instance) files: one connector per object (§2023:9.3.1). A non-EXTERNAL file keeps a class-qualified
         // BASE key (the seed MintInstanceKey suffixes with a per-object #N) and a minted-key FIELD; an EXTERNAL
         // instance file keys by its run-unit external name like any describer (§2023:13.18.22.4 GR4a — inc 5).
         foreach (var f in cls.Data.Files.Declared)

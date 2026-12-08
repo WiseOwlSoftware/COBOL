@@ -1,12 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using static WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter;
+using static WiseOwl.Cobol.Lowering.Verbs.SortEmitter;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -16,6 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// file ran the declarative again for every record's WRITE against the unopened file and the SORT "completed". These
 /// tests pin (1) every cell of the table to the rule that decides it and (2) that no as-if statement in the emitter
 /// reaches the USE hook except through the disposition, so a new as-if statement cannot skip it.</summary>
+[Trait("Sweep", "tree")]
 public sealed class SortTransferRuleDriftTests
 {
     /// <summary>Each cell, as four letters (C continue · T terminate · B bypass): (fatal, USE completed) · (fatal,
@@ -107,7 +107,7 @@ public sealed class SortTransferRuleDriftTests
     [Fact]
     public void SortEmitter_ReachesTheUseHookOnlyThroughTheDisposition()
     {
-        string path = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SortEmitter.cs");
+        string path = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SortEmitter.cs");
         Assert.True(File.Exists(path), $"SortEmitter moved: {path}");
         var code = File.ReadAllLines(path).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)
             && !l.TrimStart().StartsWith("///", StringComparison.Ordinal));
@@ -124,7 +124,7 @@ public sealed class SortTransferRuleDriftTests
     [Fact]
     public void UncoveredFatalTermination_HasOneRenderer_AndTheDispositionAsksIt()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         var renderers = new List<string>();
         foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))
         {
@@ -136,7 +136,7 @@ public sealed class SortTransferRuleDriftTests
         Assert.True(renderers.Count == 1 && renderers[0].StartsWith(Path.Combine("Verbs", "SequentialIoEmitter.cs"), StringComparison.Ordinal),
             "TerminateOnUncoveredFatalStatus must be rendered only by SequentialIoEmitter.EmitUncoveredFatalTermination:\n" + string.Join("\n", renderers));
 
-        string sort = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SortEmitter.cs");
+        string sort = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SortEmitter.cs");
         var code = File.ReadAllLines(sort).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)).ToArray();
         Assert.Equal(1, code.Count(l => l.Contains("seqIo.EmitUncoveredFatalTermination(", StringComparison.Ordinal)));
     }
@@ -146,7 +146,7 @@ public sealed class SortTransferRuleDriftTests
     [Fact]
     public void FatalIoStatus_IsRenderedOnlyByIoStatusClass()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         var offenders = new List<string>();
         var direct = new Regex(@"IsFatalIoStatus\(", RegexOptions.Compiled);
         foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))

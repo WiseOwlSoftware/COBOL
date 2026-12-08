@@ -26,6 +26,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>It is the generated code's ABI, called by host entries compiled into other assemblies, and carries no contract
 /// for a hand-written caller: a .NET host calls the generated entry, never this class.</para>
 /// </summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class HostLanding
 {
@@ -34,10 +35,12 @@ public static class HostLanding
     /// <summary>Land an integer host value into a fixed-point numeric formal of description <paramref name="formal"/>;
     /// returns the formal's unscaled value, which fits the formal's carrier because the landing is exact.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit or the sign.</exception>
+    [GeneratedCodeCallable]
     public static Int128 Land(long value, in NumProfile formal, string parameter, string? member) =>
         LandUnscaled(value, 0, formal, parameter, member);
 
     /// <inheritdoc cref="Land(long, in NumProfile, string, string?)"/>
+    [GeneratedCodeCallable]
     public static Int128 Land(Int128 value, in NumProfile formal, string parameter, string? member) =>
         LandUnscaled(value, 0, formal, parameter, member);
 
@@ -46,6 +49,7 @@ public static class HostLanding
     /// For a 16-byte container the result is the container's BITS, which the emitted <c>unchecked((UInt128))</c> store
     /// reinterprets exactly (<see cref="CobolNum.StoreU"/>).</summary>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit.</exception>
+    [GeneratedCodeCallable]
     public static Int128 Land(UInt128 value, in NumProfile formal, string parameter, string? member) =>
         CobolNum.TryStoreU(value, 0, formal, CobolRounding.Prohibited, out Int128 stored)
             ? stored
@@ -56,6 +60,7 @@ public static class HostLanding
     /// into <paramref name="formal"/>. The decimal's own scale is the sending operand's, so <c>1.50m</c> and <c>1.5m</c>
     /// land alike; a value with more nonzero fraction digits than the formal's scale is refused.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit or the sign.</exception>
+    [GeneratedCodeCallable]
     public static Int128 Land(decimal value, in NumProfile formal, string parameter, string? member)
     {
         Span<int> bits = stackalloc int[4];
@@ -68,6 +73,7 @@ public static class HostLanding
     /// <summary>Land a <see cref="CobolDec"/> host value — the host type of a fixed-point item whose storage holds more
     /// digits than <see cref="decimal"/> carries — into <paramref name="formal"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit or the sign.</exception>
+    [GeneratedCodeCallable]
     public static Int128 Land(CobolDec value, in NumProfile formal, string parameter, string? member)
     {
         if (value.Sig < 0 && !formal.Signed)
@@ -105,6 +111,7 @@ public static class HostLanding
     /// entry's, decided before any landing).</exception>
     /// <exception cref="ArgumentOutOfRangeException">The MOVE would truncate the string, or a boolean position would not
     /// hold its character.</exception>
+    [GeneratedCodeCallable]
     public static string LandText(string? value, int positions, bool justified, bool boolean, string parameter,
         string? member)
     {
@@ -124,6 +131,7 @@ public static class HostLanding
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The string is longer than the item's maximum, or a boolean position
     /// would not hold its character.</exception>
+    [GeneratedCodeCallable]
     public static string LandVariable(string? value, int maximum, bool boolean, string parameter, string? member)
     {
         string text = Present(value, parameter, member);
@@ -159,6 +167,7 @@ public static class HostLanding
     /// activated element "operates as if the formal parameter occupies the same storage area as the argument"). One
     /// storage cannot be two different descriptions, so such a variable is refused before anything is activated.</summary>
     /// <exception cref="ArgumentException"><paramref name="sameVariable"/>: the two parameters refer to one variable.</exception>
+    [GeneratedCodeCallable]
     public static void RequireDistinct(bool sameVariable, string first, string second)
     {
         if (sameVariable)
@@ -173,6 +182,7 @@ public static class HostLanding
     /// <see cref="CobolDynTable{T}.MaxOccurrences"/>); returns the array.</summary>
     /// <exception cref="ArgumentNullException">The array is null.</exception>
     /// <exception cref="ArgumentException">The array's length lies outside the table's capacities.</exception>
+    [GeneratedCodeCallable]
     public static T[] RequireCapacity<T>(T[]? array, int minimum, string parameter, string member)
     {
         if (array is null)
@@ -190,6 +200,7 @@ public static class HostLanding
     /// <exception cref="ArgumentNullException">The array is null.</exception>
     /// <exception cref="ArgumentException">The array's length is not <paramref name="occurrences"/>, or
     /// <paramref name="occurrences"/> lies outside the table's bounds.</exception>
+    [GeneratedCodeCallable]
     public static T[] RequireOccurrences<T>(T[]? array, long occurrences, int minimum, int maximum, string parameter,
         string member)
     {
@@ -212,6 +223,7 @@ public static class HostLanding
     /// many entries (<see cref="RequireOccurrences{T}"/>).</summary>
     /// <exception cref="ArgumentException">The DEPENDING item's content is not a valid representation of its description
     /// (it is no member the host lands: FILLER, or a REDEFINES view), or its value lies outside the table's bounds.</exception>
+    [GeneratedCodeCallable]
     public static int LandedOccurrences(string image, in NumProfile depending, int minimum, int maximum, string parameter,
         string member, string dependingName)
     {
@@ -226,6 +238,7 @@ public static class HostLanding
     /// (<see cref="TryDecode"/>) and within the table's bounds. Otherwise the record holds no table a .NET array can
     /// present — a reference to it in COBOL would set EC-BOUND-ODO — so the method returns false, the first such
     /// refusal is kept in <paramref name="failure"/>, and the record is not decoded.</summary>
+    [GeneratedCodeCallable]
     public static bool TryOccurrences(string image, in NumProfile depending, int minimum, int maximum, string member,
         string dependingName, ref FormatException? failure, out int occurrences)
     {
@@ -254,6 +267,7 @@ public static class HostLanding
     /// drop content, so it is refused.</summary>
     /// <exception cref="ArgumentNullException"><paramref name="image"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="image"/> is not <paramref name="width"/> characters.</exception>
+    [GeneratedCodeCallable]
     public static string RequireImage(string? image, int width, string parameter)
     {
         if (image is null)
@@ -270,6 +284,7 @@ public static class HostLanding
     /// <paramref name="scale"/> (≤ 0 — trailing P positions multiply it).</summary>
     /// <exception cref="OverflowException">The value has more than 38 digits, which no description whose host type is an
     /// integer can hold (a generated entry never passes one).</exception>
+    [GeneratedCodeCallable]
     public static Int128 Integer(Int128 unscaled, int scale) =>
         scale >= 0 ? unscaled : checked(unscaled * Pow10.AsWide(-scale));
 
@@ -278,6 +293,7 @@ public static class HostLanding
     /// <exception cref="OverflowException">The value is outside <see cref="decimal"/>'s 96-bit significand or 28-digit
     /// scale, which no description whose host type is <see cref="decimal"/> can hold (a generated entry never passes
     /// one); never a silently truncated significand.</exception>
+    [GeneratedCodeCallable]
     public static decimal Decimal(Int128 unscaled, int scale)
     {
         Int128 magnitude = Int128.Abs(unscaled);
@@ -289,6 +305,7 @@ public static class HostLanding
 
     /// <summary>The host <see cref="CobolDec"/> of a fixed-point item whose storage holds more digits than
     /// <see cref="decimal"/> carries: <paramref name="unscaled"/> × 10^−<paramref name="scale"/>, exactly.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec Dec(Int128 unscaled, int scale) => CobolDec.From(unscaled, scale);
 
     /// <summary>The host <see cref="CobolDec"/> of an UNSIGNED 16-byte binary item with a scale — the one storage no
@@ -297,6 +314,7 @@ public static class HostLanding
     /// the stated ISO §2023:14.2.3 GR13 restriction for .NET (DESIGN-external-repository §4.3): it is refused like content
     /// that is not numeric — false, the host variable unchanged, and the first refusal kept in
     /// <paramref name="failure"/> for the entry to throw after every other write-back.</summary>
+    [GeneratedCodeCallable]
     public static bool TryDec(UInt128 unscaled, int scale, string name, ref FormatException? failure, out CobolDec value)
     {
         if (unscaled <= (UInt128)Int128.MaxValue)
@@ -319,6 +337,7 @@ public static class HostLanding
     /// false, the host variable is left unchanged, and the FIRST such refusal is kept in <paramref name="failure"/> as the
     /// <see cref="FormatException"/> naming <paramref name="name"/> and quoting the characters, which the entry throws
     /// after every other write-back (and never in place of an exception already propagating from the boundary).</summary>
+    [GeneratedCodeCallable]
     public static bool TryDecode(string? image, in NumProfile item, string name, ref FormatException? failure,
         out Int128 unscaled)
     {

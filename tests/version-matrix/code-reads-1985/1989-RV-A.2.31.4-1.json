@@ -88,5 +88,17 @@
   "evidence": "q2ord.cob at --std 85 (runs/q2ord-001), the 1985 numeric-literal alphabet form ALPHABET AL IS 67 THRU 69 \"A\" ALSO 91 \"z\" (native ordinals): B=1 D=3 A=4 Z=4 (ALSO 91 = 'Z') z=5, group G1 'D'=3, ORD(CHAR(1))=1, ORD(CHAR(5))=5, ORD(CHAR(100))=100, space=38 and '0'=54 (unlisted characters after the 5 listed positions in native order). q3ordstd.cob ALPHABET AL IS STANDARD-1: A=66 SP=33 LOW-VALUE=1 ORD(CHAR(66))=66. Every value is the ordinal in the program collating sequence. cite.py: 'OK  §1989:A.2.31.4 RV1  (2.31.4 Returned Values)  the text is in RV1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#Collate",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#Collate",
+   "digest": "07da5745ac08513244833b1b5acd04dc190bae4933d83ac3522f980657e22cae"
+  }
+ ]
 }

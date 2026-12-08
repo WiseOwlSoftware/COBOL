@@ -4,7 +4,6 @@
       *>    1985-SR-VIII.4.8.3-3, 1985-SR-XIII.4.8.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.49.3 SR8 - "The same file-name shall not appear in more than one USE AFTER
       *> EXCEPTION statement within the same procedure division." ONE statement is not more than
@@ -71,13 +70,15 @@
        01 ST1  PIC XX VALUE "??".
        01 ST2  PIC XX VALUE "??".
        01 HITS PIC 9  VALUE 0.
+       01  HITS-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        IO-SECT SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F1 F1 F2.
        IO-PARA.
            ADD 1 TO HITS
-           DISPLAY "DECL " HITS " ST1=" ST1 " ST2=" ST2.
+           MOVE HITS TO HITS-E
+           DISPLAY "DECL " HITS-E " ST1=" ST1 " ST2=" ST2.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        MAIN.
@@ -101,5 +102,6 @@
            READ F2
            DISPLAY "AFTER-F2 ST2=" ST2
            CLOSE F2
-           DISPLAY "HITS=" HITS
+           MOVE HITS TO HITS-E
+           DISPLAY "HITS=" HITS-E
            STOP RUN.

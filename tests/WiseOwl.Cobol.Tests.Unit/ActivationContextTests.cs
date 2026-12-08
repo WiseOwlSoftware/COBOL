@@ -83,7 +83,7 @@ public sealed class ActivationContextTests
     {
         string src = TestRepo.Src();
         var found = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (string project in new[] { "WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Compiler" })
+        foreach (string project in new[] { "WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp" })
             foreach (string file in Directory.EnumerateFiles(Path.Combine(src, project), "*.cs", SearchOption.AllDirectories))
             {
                 string rel = Path.GetRelativePath(src, file);

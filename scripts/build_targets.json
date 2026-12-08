@@ -13,6 +13,7 @@
       ".gitattributes": "the checkout's bytes of every file a test reads",
       "toolchain.env": "the tool versions (also the toolchain facet)",
       "WiseOwl.Cobol.sln": "the solution the gate builds",
+      "WiseOwl.Cobol.Gate.slnf": "the solution filter the gate builds (kb/Work PB6824: the solution less the Benchmarks project)",
       "tests/Directory.Build.props": "the test-tree props: links tests/_shared/**/*.cs and the weights into every test project",
       "tests/_shared/": "linked into every test project (TestRepo, SuiteManifest, the gate framework, the weights)",
       "scripts/gen-vault-reference.ps1": "the Cli project's Exec step",
@@ -21,6 +22,7 @@
       "tools/rr/": "scripts/gen-grammar-diagrams.ps1 (the Cli project's Exec step)"
     },
     "judged": {
+      "tests/_shared/ChildSlotPool.cs|return !string.IsNullOrWhiteSpace(named) ? named : Path.Combine(GitCommonDirectory(TestRepo.Root), \"cobol-gate-slots\", \"child-slots\");": "the host-wide child budget's slot directory: GitCommonDirectory reads .git (a directory, or the gitdir and commondir files git keeps) to name `<git common dir>/cobol-gate-slots/child-slots`, outside the working tree; it opens no tracked file (kb/Work PB6807)",
       "tests/_shared/TrackedTree.cs|new ProcessStartInfo(\"git\", \"ls-files -z\") { WorkingDirectory = TestRepo.Root });": "`git ls-files` at the root reads the index, never a file: the names it returns reach a caller only through TrackedTree.Files(scope), and the audit records every Under prefix of every declared TreeScope as a read of its directory in the declaring source (a prefix without `/` at the top is a bare root there, refused in a narrow target); TrackedTreeScopeDriftTests holds every TrackedTree.Files call to a declared scope",
       "tests/_shared/PythonInstrument.cs|var psi = new ProcessStartInfo(Interpreter.Value) { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of every Python script a test runs through PythonInstrument.Run (the repository root), never a read: each caller names its own script, and that script is the caller's own read, judged at its call: SuiteManifest's generate.py at the conformance-suite hand-off site (unit, conformance), ConformanceSuiteRunnerDriftTests' harness/run.py (declared by conformance), and RepoDrift's six (every population input); what a script reads is the dynamic proof's to see",
       "tests/_shared/Gate/GateLegAudit.cs|var offenders = RootCarrying(cases.Select(c => (c.DisplayName, (object[]?)c.TestMethodArguments)), HostRoot);": "arm (5): the root AS TEXT, matched against discovered case names (RootCarrying compares strings, opens nothing)",
@@ -37,6 +39,17 @@
     "about": "THE GATE'S PREFLIGHT (kb/Work PB5872; scripts/gate_legs.py `Legs.preflight`; DESIGN-test-build-ci.md section 3.14.15): the test classes, declared per test target as its `preflight` (class -> why), whose red means a DERIVED OR PINNED FILE IS STALE (a snapshot, a pin, a measured file the code must equal) and which run in seconds. In a code-lane gate they run after the build and before the whole population, one host per assembly; a red one ends the gate RED at once, its verdict line saying PREFLIGHT and naming the case, and the whole population does not run. On a green preflight the population runs as before, less the cases the preflight ran: no case runs twice (the population check reads both trx files, and a case in both is RAN TWICE). The BUILD TARGETS audit (`python scripts/buildgraph.py check`, `preflight_findings`) holds the declaration to the budget below: every declared class is declared in its project's sources and MEASURED in the committed weights file (each class's median merge-group seconds), no class weighs more than `class_weight_s`, and the classes weigh no more than `total_weight_s` together, so a class that takes minutes cannot be declared.",
     "measurement": "Chosen 2026-11-16 from this host's gate records (every worktree's TestResults/build-local/*/verdict.json and the trx beside it: 166 records, 53 full-lane RED, 28 with an audit red, 26 with a test red), ranked by how often a class was a run's ONLY red class and by its own seconds there. Admitted (only-red runs / runs red at all, median local seconds): Characterization whole (EmittedCSharpSnapshotTests 2/2, 6.6 s; DiagnosticSnapshotTests, GateLegDriftTests, RuntimeApiGuardTests and SmokeTests 0/0, 3.7 s together: the 37-case target, which then starts no population host); Unit Architecture.BinderMemberReadersDriftTests 2/5, 2.1 s, RuntimeAbiPinDriftTests 1/2, 0.4 s, DocumentedFactsDriftTests 0/5, 0.1 s; RepoDrift ArchitectureEdgesDriftTests 1/3, 11.1 s, Architecture.BackendContractDriftTests 1/1, 1.1 s; Conformance ArchOracleDriftTests 2/3, 0.8 s. Left out: SpecTraceabilityInventoryDriftTests (1/3, 36.2 s; weight 16.9, over the class budget); ConformanceSuiteTests_P14, SortMergeDifferentialTests and BothRunnersVerdictDriftTests_P3 (a behaviour red, 19 to 570 s); the source-shape drift tests red once beside others (RecordAreaUse, CobolSpace, StageOwnedDirectiveOperand, LiteralAliasResolution, BoundDeferral: no derived file); DialectBehaviorRegistryDriftTests (never red).",
     "budget": {"weights": "tests/_shared/test-weights.json", "class_weight_s": 10.0, "total_weight_s": 16.0}
+  },
+  "printer_lanes": {
+    "about": "THE PRINTER LANES (kb/Work PB6855; plan r2 section 5 F6; scripts/printer_lanes.py, read by the gate, `Host.printer_lanes`; DESIGN-test-build-ci.md section 3.14.17). One lowering, two printers: a fix in a converted family is made in the lowering, so a one-sided fix can only be a printer fix, and the gate runs each printer when its own code changes. A lane is triggered by a changed path under one of its `paths` (plain prefixes), and an `admitted` lane also by a change of the families at or above its floor (emitFamilyStatuses at the change's base against the measured tree's, so the change that flips a status meets the lane itself), and runs its `backend`: `admitted` selects the programs of the population that printer may take under its `admission` policy (explicit: every family Converted or above; auto: Lowered), `population` is the gate's own hosts. While no family is at a lane's floor it selects 0 programs, a static fact of the family table (tests/doc-facts/compiler-facts.json emitFamilyStatuses), and the verdict line says so (`cecil lane: 0 admitted ...`). Once a family reaches the floor the per-program run is needed, and until PB6838 P3 builds it (the IL printer over the emit tree) the lane is RED, never silently empty (kb/Work PB6855 decision).",
+    "lanes": [
+      {"name": "cecil", "paths": ["src/WiseOwl.Cobol.Backend.Cil"], "backend": "cecil", "selection": "admitted", "admission": "explicit",
+       "about": "A diff under Backend.Cil* (the CIL lowering, the Cecil and SRM writers): the population under explicit cecil for every admitted program (Converted and Lowered families)."},
+      {"name": "csharp", "paths": ["src/WiseOwl.Cobol.Backend.CSharp/"], "backend": "csharp", "selection": "admitted", "admission": "auto",
+       "about": "A diff under Backend.CSharp: the programs auto prints by IL (every family Lowered), the only ones the gate's auto hosts do not already print by C#, under csharp."},
+      {"name": "auto", "paths": ["src/WiseOwl.Cobol.Lowering/"], "backend": "auto", "selection": "population",
+       "about": "A diff under Lowering: the population under auto, which the gate's hosts run (CompiledProgramCache.DefaultBackend). The .g.cs, emit-tree and IL hashes of every compile are in the PB2116 oracle (PB6856: TreeHash, RoslynIlHash)."}
+    ]
   },
   "targets": {
     "conformance-suite": {
@@ -120,6 +133,11 @@
         "tests/version-matrix/constructs/": "the construct catalogue (VersionBehaviorMatrixTests, VersionMatrixTests: TestRepo.ConstructRows)",
         "scripts/standard_streams.py": "imported by harness/run.py",
         "scripts/live_tools.py": "imported by scripts/standard_streams.py",
+        "scripts/gate_slot.py": "imported by harness/run.py (ChildSlots, the host-wide child budget its every process draws from, kb/Work PB6807) and run by ChildSlotCrossLanguageTests (`child-run`)",
+        "scripts/host_resources.py": "imported by scripts/gate_slot.py",
+        "scripts/process_job.py": "imported by scripts/gate_slot.py",
+        "scripts/sharedfile.py": "imported by scripts/gate_slot.py",
+        "scripts/detached.py": "imported by scripts/gate_slot.py",
         "scripts/guard*.sh": "CorpusManifestTests lists and reads them",
         "tests/doc-facts/": "DocFacts (tests/_shared), used by DynamicLengthTests and StopGobackExitCodeTests (found by the BUILD TARGETS audit)"
       },
@@ -136,6 +154,7 @@
           ".gitattributes": ["everything", "the bytes of every file a test reads"],
           "toolchain.env": ["everything", "the tool versions (also the toolchain facet)"],
           "WiseOwl.Cobol.sln": ["everything", "the solution the gate builds"],
+          "WiseOwl.Cobol.Gate.slnf": ["everything", "the solution filter the gate builds"],
           "tests/Directory.Build.props": ["everything", "the test-tree props"],
           "tests/_shared/": ["everything", "the shared harness: SuiteManifest, TestRepo, ScratchDirectory, the process observer"],
           "scripts/gen-vault-reference.ps1": ["everything", "the Cli project's Exec step (a build input)"],
@@ -153,6 +172,11 @@
           "tests/version-matrix/constructs/": ["everything", "the construct catalogue: no matrix case is carried yet"],
           "scripts/standard_streams.py": ["everything", "imported by harness/run.py"],
           "scripts/live_tools.py": ["everything", "imported by scripts/standard_streams.py"],
+          "scripts/gate_slot.py": ["everything", "imported by harness/run.py (ChildSlots, the host-wide child budget its every process draws from, kb/Work PB6807) and run by ChildSlotCrossLanguageTests (`child-run`)"],
+          "scripts/host_resources.py": ["everything", "imported by scripts/gate_slot.py"],
+          "scripts/process_job.py": ["everything", "imported by scripts/gate_slot.py"],
+          "scripts/sharedfile.py": ["everything", "imported by scripts/gate_slot.py"],
+          "scripts/detached.py": ["everything", "imported by scripts/gate_slot.py"],
           "scripts/guard*.sh": ["everything", "CorpusManifestTests reads them"],
           "tests/doc-facts/": ["everything", "DocFacts"]
         },
@@ -170,6 +194,12 @@
         "conformance-suite/harness/cobol_source.py": "imported by generate.py alone"
       },
       "judged": {
+        "tests/WiseOwl.Cobol.Tests.Conformance/CompiledProgramCache.cs|.Append(typeof(Backends).Assembly.Location)   // the host that composes the back end (kb/Work PB6855, F8): its own bits, never its references, which name every back end": "the cobol command's own assembly, keyed as a compiler input of the cache (src/, which @build covers): a build output, no repository file",
+        "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|var psi = new ProcessStartInfo(\"python\") { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of the python child (the repository root), never a read: the script it runs, scripts/gate_slot.py, is spelled through TestRepo.At beside it and declared above",
+        "tests/WiseOwl.Cobol.Tests.Conformance/RotatingRealRuns.cs|var psi = new ProcessStartInfo(\"git\") { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of `git rev-parse HEAD^{tree}`, which names the tree's hash from .git's metadata, never a tracked file; the hash seeds the rotating sample of real command runs, a function of the tree and nothing else (kb/Work PB6829)",
+        "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|var psi = new ProcessStartInfo(\"git\") { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of `git rev-parse --git-common-dir`, which reads .git's metadata, never a tracked file",
+        "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|string expected = Path.GetFullPath(said, TestRepo.Root);": "the root as the base of git's relative answer, a path computed and compared, never opened",
+        "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|Assert.Equal(expected, ChildSlotPool.GitCommonDirectory(TestRepo.Root), StringComparer.OrdinalIgnoreCase);": "ChildSlotPool.GitCommonDirectory reads .git (a directory or the gitdir/commondir files git keeps), never a tracked file",
         "tests/WiseOwl.Cobol.Tests.Conformance/CorpusManifestTests.cs|scripts/": "TestRepo.Scripts(script) over the literal arrays of guard scripts it names (guard-fast.sh, guard-run-group.sh, guard-nist-audit.sh): each matches scripts/guard*.sh",
         "tests/WiseOwl.Cobol.Tests.Conformance/ArchOracle.cs|foreach (var (root, token) in new[] { (scratch, \"<scratch>\"), (TestRepo.Root, \"<repo>\") })": "ArchOracle.Portable: the root AS TEXT, replaced by `<repo>` in captured diagnostics and emitted C#; nothing is read through it",
         "tests/WiseOwl.Cobol.Tests.Conformance/ArchOracleDriftTests.cs|string[] machineSpecific = [TestRepo.Root, Path.GetTempPath()];": "the root AS TEXT: the drift test asserts no observation contains it; nothing is read through it",
@@ -219,10 +249,13 @@
         "conformance-suite/harness/": "the generator and its modules: conformance-suite's program, reached only through it (SuiteManifest takes its output from the gate in WISEOWL_COBOL_GATE_SUITE and runs it only when no gate did); no Unit test runs harness/run.py"
       },
       "judged": {
+        "tests/WiseOwl.Cobol.Tests.Unit/Backend/Cil/CilSurfaceTests.cs|IReadOnlyList<string> surface = CilSurface.Of(typeof(ILVerify.IResolver).Assembly.Location);": "the Microsoft.ILVerification assembly the test host has loaded (a NuGet package output, no repository file): the one public interface at hand that no witness image of the CIL back ends declares",
+        "tests/WiseOwl.Cobol.Tests.Unit/Backend/BackendLoadingDriftTests.cs|string root = Path.GetDirectoryName(typeof(Backends).Assembly.Location)!;": "the directory the test host's product assemblies were built into (src/, which @build covers): the test loads them into an isolated context to list what a compile loads; no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/GateLegDriftTests.cs|\"host\" => GateLegAudit.HostRoot,": "arm (5)'s witness on this host: the root AS TEXT, planted into display names the audit must flag; nothing is read through it",
-        "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|var walk = TypeReferenceWalk.Read([Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Compiler.dll\")],": "the compiler assembly this test host was built with (src/, which @build covers), beside the host",
+        "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|var walk = TypeReferenceWalk.Read([Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Compiler.dll\"), Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Lowering.dll\"),": "the compiler, lowering and C# back-end assemblies this test host was built with (src/, which @build covers), beside the host",
+        "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Backend.CSharp.dll\")],": "the C# back-end assembly this test host was built with (src/, which @build covers), beside the host",
         "tests/WiseOwl.Cobol.Tests.Unit/Listing/BackendDiagnosticPlacementTests.cs|[MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
-        "tests/WiseOwl.Cobol.Tests.Unit/Listing/CodeWriterTests.cs|[Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
+        "tests/WiseOwl.Cobol.Tests.Unit/Listing/CSharpDirectiveWriterTests.cs|[Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/Listing/IlDisassemblerTests.cs|var pe = new PEReader(File.OpenRead(typeof(IlDisassemblerTests).Assembly.Location));": "the test assembly itself, whose metadata names the method token the test decodes: a build output, no repository file",
         "tests/WiseOwl.Cobol.Tests.Unit/Listing/ListingJsonSchemaDriftTests.cs|string path = Path.ChangeExtension(typeof(ListingDocument).Assembly.Location, \".xml\");": "the XML documentation file the Listing project builds beside its assembly (src/, which @build covers), copied beside the test host: a build output, no repository file",
         "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|string written = Path.Combine(AppContext.BaseDirectory, \"binder-member-readers.measured.json\");": "WRITES the measured readers into the test host's build output for a person to diff; nothing is read",

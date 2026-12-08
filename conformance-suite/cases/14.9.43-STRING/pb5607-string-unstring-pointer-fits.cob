@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.43.3-7, SR-14.9.48.3-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.43.3 SR7 and 14.9.48.3 SR6: identifier-4 / identifier-7
       *> shall be "of sufficient size to contain a value equal to 1 plus
@@ -21,10 +20,14 @@
        01 SRC PIC X(8) VALUE "AB,CD   ".
        01 R1 PIC X(3).
        01 Q PIC 9 VALUE 1.
+       01  P-E PIC X.
+       01  Q-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            STRING "ABC" DELIMITED BY SIZE INTO R WITH POINTER P.
-           DISPLAY "[" R "] P=" P.
+           MOVE P TO P-E
+           DISPLAY "[" R "] P=" P-E.
            UNSTRING SRC DELIMITED BY "," INTO R1 WITH POINTER Q.
-           DISPLAY "[" R1 "] Q=" Q.
+           MOVE Q TO Q-E
+           DISPLAY "[" R1 "] Q=" Q-E.
            STOP RUN.

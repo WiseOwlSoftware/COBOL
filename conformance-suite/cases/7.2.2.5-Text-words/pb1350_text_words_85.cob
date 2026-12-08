@@ -7,7 +7,6 @@
       *> accept: [85]
       *> files: [pb1350cb.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1350 / PB1351 / PB1354 - COPY REPLACING and REPLACE
       *> match over ISO 7.2.2.5 TEXT-WORDS, compared per 7.2.4.4 8) c)

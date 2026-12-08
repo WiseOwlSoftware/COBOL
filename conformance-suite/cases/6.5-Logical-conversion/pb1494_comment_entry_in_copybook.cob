@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [PB1494CE.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1494 - the converse: a copybook of COBOL-85 comment-entry
       *> paragraphs copied INTO the IDENTIFICATION DIVISION (the COPY
