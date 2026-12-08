@@ -5,5 +5,7 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindFileSection",
  "test-ref": "conformance:cases/13.4.5-File-description/l1_fd_clauses_any_order",
  "editions": "85,2002,2014,2023",
- "notes": "§13.4.5.3 2) (ALL FORMATS): sequential, relative and report FDs with clauses reversed; GLOBAL (nested WRITE), LINAGE (LC=0003), CODE-SET/RECORD/BLOCK (read-back), relative RECORD/BLOCK/GLOBAL (Q1=QRST), report REPORT/GLOBAL (RPT-DONE) all take effect"
+ "notes": "§13.4.5.3 2) (ALL FORMATS): sequential, relative and report FDs with clauses reversed; GLOBAL (nested WRITE), LINAGE (LC=0003), CODE-SET/RECORD/BLOCK (read-back), relative RECORD/BLOCK/GLOBAL (Q1=QRST), report REPORT/GLOBAL (RPT-DONE) all take effect",
+ "restricts": "no",
+ "identified-as": "syntax-rule"
 }

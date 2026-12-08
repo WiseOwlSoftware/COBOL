@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgument",
  "test-ref": "conformance:cases/15.8-ACOS/general_format_intrinsics_batch1",
  "editions": "85,2002,2014,2023",
- "notes": "Verdict unchanged; supplies the missing spec-derived test. cos(0)=1 per 15.20.4 r1, pinned by an inclusive range for the same 15.4.1 approximation reason as ACOS."
+ "notes": "Verdict unchanged; supplies the missing spec-derived test. cos(0)=1 per 15.20.4 r1, pinned by an inclusive range for the same 15.4.1 approximation reason as ACOS.",
+ "restricts": "yes",
+ "restricts-by": "general format",
+ "identified-as": "general-format"
 }

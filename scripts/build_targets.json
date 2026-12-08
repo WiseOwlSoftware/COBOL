@@ -93,6 +93,7 @@
         "conformance-suite/harness/generate.py|Reader._check_run_files|(folder / case.output_file[1]).is_file()": "a test's declared output file's expected content (`output-file`), in its clause folder under conformance-suite/",
         "conformance-suite/harness/generate.py|load_sidecars|directory.is_dir()": "DIAGNOSTICS_DIR and OPTIONS_DIR: conformance-suite/wiseowl/diagnostics and conformance-suite/wiseowl/options",
         "conformance-suite/harness/generate.py|load_sidecars|f.is_file()": "each entry the traced listing of those two directories returned",
+        "conformance-suite/harness/completeness.py|load_measured|path.is_file()": "generate.py passes SUITE / MEASURED_SCOPE: conformance-suite/measured-scope.json",
         "conformance-suite/harness/generate.py|load_implementor_defined|path.is_file()": "IMPLEMENTOR_DEFINED_PATH: conformance-suite/implementor-defined.json",
         "conformance-suite/harness/generate.py|removed_corpus_files|old.is_dir()": "tests/conformance/ (REMOVED_CORPUS under root.parent, the repository), declared above",
         "conformance-suite/harness/generate.py|removed_corpus_files|f.is_file()": "each path the traced walk of tests/conformance/ returned",

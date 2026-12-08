@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsic",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb847-function-pointer-no-parentheses; conformance:cases/8.4.3.2-Function-identifier/pb847_function_pointer_call",
  "editions": "2014,2023",
- "notes": "kb/Work PB847: `FUNCTION fp` with no argument-list parentheses is COBOL2234, decided from the parse before any bind; the keyword-omitted bare `fp` is the reference to the pointer itself. (Residual, filed as a lead: the keyword-omitted EMPTY list `fp ()` is a parse error - subscriptPart requires a token - so a zero-argument pointer call must be written `FUNCTION fp ()`.)"
+ "notes": "kb/Work PB847: `FUNCTION fp` with no argument-list parentheses is COBOL2234, decided from the parse before any bind; the keyword-omitted bare `fp` is the reference to the pointer itself. (Residual, filed as a lead: the keyword-omitted EMPTY list `fp ()` is a parse error - subscriptPart requires a token - so a zero-argument pointer call must be written `FUNCTION fp ()`.)",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }
