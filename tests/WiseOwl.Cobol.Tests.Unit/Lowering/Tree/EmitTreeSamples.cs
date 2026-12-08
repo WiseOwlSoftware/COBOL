@@ -30,26 +30,38 @@ internal static class EmitTreeSamples
 
     public static Constant K(EmitBuilder b, int value) => b.Constant(Int, value);
 
-    /// <summary>Every recorded operation of a lowered module, in the order the C# printer writes them: each unit's recording, then the class-body doors
-    /// (<see cref="UnconvertedMembers"/>) of the types the unit prints, member by member and into their nested types (kb/Work PB6902); with the type whose code each stands in.</summary>
+    /// <summary>Every recorded operation of a lowered module, in the order the C# printer writes them: each unit's recording, then the runs of text in the types the unit
+    /// prints, member by member and into their nested types (a class-body door, <see cref="UnconvertedMembers"/>, kb/Work PB6902; a run of statements inside a declared
+    /// member's body, such as a paragraph's in its dispatcher section, kb/Work PB6906); each operation followed by the runs inside the node it records; with the type
+    /// whose code each stands in.</summary>
     public static IEnumerable<(RecordedOperation Op, string? SelfType)> RecordedInOrder(EmitModule module)
     {
         var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
         foreach (var unit in module.Units)
         {
-            foreach (var op in ((UnconvertedStatements)unit.Body).Recording) yield return (op, unit.SelfType);
+            foreach (var op in Expanded(((UnconvertedStatements)unit.Body).Recording)) yield return (op, unit.SelfType);
             if (unit.Types.IsDefaultOrEmpty) continue;
             foreach (string name in unit.Types)
-                foreach (var op in DoorsOf(types[name])) yield return (op, name);
+                foreach (var op in RunsIn(types[name])) yield return (op, name);
         }
-
-        static IEnumerable<RecordedOperation> DoorsOf(TypeDecl type) => type.Members.SelectMany(m => m switch
-        {
-            UnconvertedMembers door => door.Recording.AsEnumerable(),
-            TypeDecl nested => DoorsOf(nested),
-            _ => [],
-        });
     }
+
+    /// <summary>The operations of <paramref name="recording"/>, each followed by the runs of text inside the node it records.</summary>
+    private static IEnumerable<RecordedOperation> Expanded(IEnumerable<RecordedOperation> recording) =>
+        recording.SelectMany(op => new[] { op }.Concat(op.Node is { } node ? RunsIn(node) : []));
+
+    /// <summary>The operations of every run of text in <paramref name="node"/>, in the order of its positional state (the printer's order).</summary>
+    private static IEnumerable<RecordedOperation> RunsIn(object? node) => node switch
+    {
+        UnconvertedMembers door => Expanded(door.Recording),
+        UnconvertedStatements run => Expanded(run.Recording),
+        UnconvertedExpr => [],
+        EmitNode n => n.GetType().GetConstructors().MaxBy(c => c.GetParameters().Length)!.GetParameters()   // its stored state: a record's positional properties
+            .SelectMany(p => RunsIn(n.GetType().GetProperty(p.Name!)!.GetValue(n))),
+        string => [],
+        System.Collections.IEnumerable items => items.Cast<object?>().SelectMany(RunsIn),
+        _ => [],
+    };
 
     /// <summary>A type declaration, empty lists by default.</summary>
     public static TypeDecl TypeOf(EmitBuilder b, string name, TypeDeclKind kind = TypeDeclKind.SealedClass, Visibility visibility = Visibility.Public,

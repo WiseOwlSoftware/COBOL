@@ -96,7 +96,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     }
 
     private string Parameter(ParameterDecl p) =>
-        $"{TypeText(p.Type, p.Nullability)} {p.Name}" + (p.DefaultValue is { } d ? " = " + expressions.Print(d) : "");
+        (p.IsParams ? "params " : "") + $"{TypeText(p.Type, p.Nullability)} {p.Name}" + (p.DefaultValue is { } d ? " = " + expressions.Print(d) : "");
 
     private void Attributes(ImmutableArray<AttributeUse> attributes)
     {

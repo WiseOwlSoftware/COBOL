@@ -48,6 +48,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly List<HashSet<int>> _localScopes = [];              // the locals each open block declares, outermost first (a local ends with its block)
     private readonly HashSet<int> _labelsSeen = [];                     // every label whose position has been passed
     private readonly HashSet<int> _labelsDeclared = [];                 // every label of the body (duplicates)
+    private readonly HashSet<string> _labelNames = new(StringComparer.Ordinal);   // every label name of the body (B8: C# names a label, so two of one name are one)
     private readonly Dictionary<int, Flow> _forward = [];               // the flow into a label from the gotos that precede it
     private readonly List<HashSet<int>> _blockLabels = [];              // the labels of each enclosing block, outermost first
     private readonly Dictionary<int, DisplayClassDecl> _environments;   // the closure environments in scope (shared with the lambdas inside)
@@ -122,6 +123,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             if (statement is Label label)
             {
                 if (!_labelsDeclared.Add(label.Target.Id)) Report(label, $"label '{label.Target.Name}' is declared twice in this body");
+                // B8 (kb/Work PB6906): the C# printer writes a label by its name, so the name is an identifier and no other label of the body has it (CS0140 in one block, CS0158 nested)
+                else if (!_labelNames.Add(label.Target.Name)) Report(label, $"B8: two labels of this body are named '{label.Target.Name}'");
+                if (!EmitDeclarationChecker.IsIdentifier(label.Target.Name)) Report(label, $"B8: the label name '{label.Target.Name}' is no C# identifier");
                 here.Add(label.Target.Id);
             }
         _blockLabels.Add(here);
@@ -188,10 +192,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(Switch n)
     {
         Same(n, Value(n.Value), new PrimitiveType(Primitive.Int32), "a switch's value");
+        // B7 (kb/Work PB6906): every section is reached by a case value of its own (C# prints a section by its labels), and no value names two sections (CS0152)
         var seen = new HashSet<int>();
         foreach (var section in n.Sections)
-            foreach (int value in section.Values)
-                if (!seen.Add(value)) Report(section, $"case {value} appears in two sections of a switch");
+        {
+            if (section.Values.IsDefaultOrEmpty) Report(section, "B7: a switch section has no case value");
+            foreach (int value in section.Values.IsDefault ? [] : section.Values)
+                if (!seen.Add(value)) Report(section, $"B7: case {value} appears in two sections of a switch");
+        }
         Sections(n.Sections.Select(s => s.Body), n.Default);
         return default;
     }
@@ -688,7 +696,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         EmitType fallback = n.Op.IsComparison() ? new PrimitiveType(Primitive.Boolean) : left;
         if (left is not PrimitiveType l || right is not PrimitiveType r || !IsOperand(l.Kind) || !IsOperand(r.Kind))
         {
-            if (!(n.Op is BinaryOp.Equal or BinaryOp.NotEqual && EmitTypeText.Same(left, right) && IsReferenceComparison(left)))
+            if (!(n.Op is BinaryOp.Equal or BinaryOp.NotEqual && EmitTypeText.Same(left, right) && (IsReferenceComparison(left) || IsRuntimeEnum(left))))
                 Report(n, $"{n.Op} of {T(left)} and {T(right)}: an operator works on primitives only, and == and != of anything else only on a class compared for identity "
                     + "(object, an array, an interface, a module class with no equality operator); a struct, a record, a delegate, a generic parameter, a runtime type, and "
                     + "Int128, UInt128, decimal and string compare by a call of their operator or Equals method");
@@ -794,6 +802,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.EnvironmentId is { } id && !_environments.ContainsKey(id)) Report(n, $"closure environment {id} is not in scope");
         if (n.IsStatic && n.EnvironmentId is not null) Report(n, "a static lambda captures an environment");
         EmitDeclarationChecker.Parameters(_types, n.Parameters, _findings, _where + " (lambda)");
+        // D12 (kb/Work PB6906): a parameter array is a method's; a lambda's parameters are its delegate's Invoke parameters, which state none
+        foreach (var p in n.Parameters.Where(p => p.IsParams)) Report(n, $"D12: the lambda's parameter '{p.Name}' is a parameter array");
         // B4 (PB6882 review R1-3): the lambda is the delegate's Invoke, so its parameters and its returned value are held to the signature the runtime's metadata states
         var signature = RuntimeInterfaceMembers.DelegateSignature(n.DelegateType);
         if (signature is null) Report(n, $"B4: the lambda's delegate type {T(n.DelegateType)} is no runtime delegate");
@@ -921,10 +931,15 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     /// operators are methods), not string or object.</summary>
     private static bool IsOperand(Primitive p) => p == Primitive.Boolean || EmitOperators.Promoted(p) is not null;
 
+    /// <summary>A runtime enum, by the runtime's metadata: its <c>==</c> and <c>!=</c> compare the underlying integers in C# (ECMA-334 clause 12.12.6, the enumeration comparison
+    /// operators) and are <c>ceq</c> of them in the CLI (ECMA-335 III.1.5: an enum is its underlying type on the stack), so the two back ends agree (kb/Work PB6906: the debug
+    /// runner's <c>__dbgCause == DebugCause.StartProgram</c>).</summary>
+    private static bool IsRuntimeEnum(EmitType type) => type is RuntimeType r && RuntimeInterfaceMembers.IsEnum(r.Type);
+
     /// <summary>An identity comparison: <c>==</c> or <c>!=</c> of two references of one type, which C# binds to reference equality and the CLI executes as <c>ceq</c>
     /// on two object references (ECMA-335 III.1.5, Table 4: <c>ceq</c> takes <c>O</c>, never a value type). Only these qualify: <c>object</c>, an array, and a module
     /// sealed class declaring no <c>op_Equality</c> or <c>op_Inequality</c> (it has no base class whose operator C# could bind, ECMA-334 clause 12.4.6).
-    /// Everything else is refused: a record struct (C# binds its synthesized <c>op_Equality</c>; <c>ceq</c> has no value-type form), a generic parameter (CS0019 unconstrained), a by-ref, a generic instance or a runtime type (whose kind and operators the tree
+    /// Everything else is refused: a record struct (C# binds its synthesized <c>op_Equality</c>; <c>ceq</c> has no value-type form), a generic parameter (CS0019 unconstrained), a by-ref, a generic instance or a runtime type other than an enum (whose kind and operators the tree
     /// does not state), and <c>string</c>, <c>Int128</c>, <c>UInt128</c> and <c>decimal</c>, whose equality is a call. Such an equality is an explicit <see cref="Call"/>.</summary>
     private bool IsReferenceComparison(EmitType type) => type switch
     {
