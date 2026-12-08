@@ -1,4 +1,4 @@
-## PB6912 step 3: review R1-1, the fresh-area factory as a node, and the published record's node set
+## Entry 4517 — 2026-12-08 06:16 PST — PB6912 step 3: review R1-1, the fresh-area factory as a node, and the published record's node set
 
 kb/Work PB6912 (PB6838 P2's last step) continues after #2533. This branch fixes review round 1's open lead, converts the
 fresh-area factory (step 3b), and adds the node set the published record struct needs (step 3a's first half). It SPLITs
@@ -35,3 +35,4 @@ Linkage): 32561 of 32562 passed before the re-pin, the one red the boundary hash
 32571 passed, and Characterization 39 of 39.
 
 **Stop rule.** `git diff -w` of `src` against cc1d3484ed: 389 added, 44 deleted, 433 lines. Add this to C.
+
