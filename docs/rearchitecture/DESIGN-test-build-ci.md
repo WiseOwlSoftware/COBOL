@@ -2838,14 +2838,33 @@ run? I would think not." Of the 300 landings of 2026-10-16..23, 137 changed only
 still paid a full local gate. And the regex was not a classification: `docs/` and `kb/Work/` are test INPUTS, so CI skipped the
 very tests that read them (kb/Work PB3603).
 
-**The classification — ONE module, `scripts/lane_classification.py`** (the static reads are `scripts/source_reads.py`, the watch `scripts/inert_watch.py`, the commands `scripts/inert_lane.py`; kb/Work PB5398)**.** A path is INERT when it lies under an `INERT` entry and under no
-`READ` entry; each entry names who reads it (an audit, a person; a READ entry names the tests that read it). A change is in the
-inert lane when its changed paths (`git diff --name-only --no-renames`, so a code file renamed into an inert directory shows
+**The classification — ONE module, `scripts/lane_classification.py`** (the static reads are `scripts/source_reads.py`, the watch `scripts/inert_watch.py`, the commands `scripts/inert_lane.py`; kb/Work PB5398)**.** A path is INERT when NO TEST OF EITHER KIND reads it: it lies under an
+`INERT` entry and under no `READ` entry (no compiler test or build reads it, which the watch below proves), and it is not
+TOOLING (no script self-test reads it: a tooling tree, a script suffix or a `TOOLING_READS` entry, which the proof of the
+tooling flag below holds complete); each entry names who reads it (an audit, a person; a READ entry names the tests that read
+it). A change is in the inert lane when its changed paths (`git diff --name-only --no-renames`, so a code file renamed into an inert directory shows
 its old name too) are non-empty and all inert. The INERT entries are `DEVLOG/`, `kb/` (the knowledge base, THE work register
 `kb/Work/` among it), `docs/` and **every `*.md`** (`MARKDOWN_ENTRY`, a pattern over a file name at any depth: a note, a design,
 a brief, a skill, a README), and the READ entries under them are the ISO text (`specs/ISO_COBOL_2023.md`) and the data files a compiler
 test reads under `docs/` (the rule catalog, the architecture edges, the census records). NOT inert: the `tools/claude-skills`
-pin, which the self-tests initialize, and any file under `src/`, `tests/` or `conformance-suite/` that is not Markdown.
+pin, which the self-tests initialize, any file under `src/`, `tests/` or `conformance-suite/` that is not Markdown, and every
+path under an INERT entry that a script self-test reads: a skill's `SKILL.md`, an agent definition, a loop unit's or a triage
+brief (they lie in a tooling tree), a script file anywhere, and the `docs/` data with a `TOOLING_READS` entry (the conformance
+pages, this document, which `ci_bounds.py` cites, the fleet-optimization evidence, the reconciliation and lineage records,
+`FUZZ-LEDGER.md`). Each of those is a TOOLING-LANE path: the watch still proves no compiler test opens it, so a change to it
+needs no build, and the self-tests that read it run.
+
+**Why "either kind" (kb/Work PB6899).** The watch covers the compiler's `dotnet test` runs and nothing else; the script
+self-tests run outside it (CI's `audits` job, the gate's `SELF-TESTS` audit). Until PB6899 a path under an INERT entry was
+inert whoever else read it, and the proof of the flag excused every INERT path, so "no test reads it" meant "no compiler
+test". Branch `pb6885-lean-default` changed `.claude/skills/workstream/SKILL.md` (a Markdown file) and notes; the gate said
+`GREEN — INERT LANE`, ran no self-test, and merge group 47944097130 was RED on
+`scripts/selftests/orchestrator/plan_wave/test_planner.py`, whose overlay cases read that file and hold it under
+`check_practices.SKILL_MAX_BYTES`. Measured from the PASS store when it was fixed (the newest pass of every self-test that is not a population
+reader): 38 tooling-tree Markdown files (the agent definitions, the skills, the loop units' and the triage briefs, the
+pull-request template), 1,102 `docs/` paths and `FUZZ-LEDGER.md` were read by a self-test and classed inert, beside 7,992
+corpus notes; and the 1985, 2002 and 2014 texts, READ entries, were read by the spec self-tests with no `TOOLING_READS` entry,
+so a change to one did not set `reads_tooling`.
 
 **No compiler test opens a Markdown file (owner 2026-11-02, kb/Work PB4453: "There is no compelling reason a compiler change
 needs to read an markdown note").** Until then `docs/` and the Markdown files were code: `SortRuntimeDocShapeDriftTests` read every
@@ -2908,7 +2927,7 @@ things, and `classify` prints both. `reads_tooling=true|false`: it touches a pat
 (`Classification.is_tooling`): a path under `scripts/`, `.github/`, `tools/`, `.claude/`, or `.gitattributes` /
 `toolchain.env`, ending `.py`, `.ps1` or `.sh` anywhere, or under a `TOOLING_READS` entry (a path outside the scripts that a
 script self-test reads as data, each entry naming its readers: `tests/_shared/TestRepo.cs`, the grammar,
-`.agent-fleet.json`, `tests/version-matrix/`, ...; the Markdown is inert, kb/Work PB4453; the three docs a self-test reads as data, CONFORMANCE.md §5 (differential_fuzz.py), the section `ci_bounds.py` cites and the fleet-optimization evidence (landing_measure.py, fuzz_triage.py), are the accepted residue (b) of `inert_lane.py`: a docs-only edit to one is first seen by CI's Linux audits job). CI's
+`.agent-fleet.json`, `tests/version-matrix/`, the `docs/` data and the three older editions' texts, ...). CI's
 `windows-self-tests` job runs only then (`needs.changes.outputs.reads_tooling == 'true'`), so the Windows-only self-tests
 (`test_orchestrate_*.ps1`, `test_autostart.ps1`, ...) still run on every change that can turn one red, and the Linux
 self-tests of the `audits` job run in every merge group. `tooling=true|false`: it touches a SCRIPT
@@ -2924,31 +2943,36 @@ store's recorded inputs (§3.14.10): `tests/_shared/TestRepo.cs` is an input of 
 of `grammar_source.py`'s. `scripts/self_tests.py` therefore applies `Classification.unclassified_reads` to what every
 self-test it RUNS observably read (its trace, not a guess): a self-test that passes but read a tracked path that is not
 tooling, under no `TOOLING_READS` entry and under no INERT entry is RED, naming the path, until the path gets an entry naming
-its reader; `inert_lane.py check` holds every entry to a tracked path. The accepted residue, named (owner 2026-10-31, PB4323: a
+its reader; `inert_lane.py check` holds every entry to a tracked path. An INERT path is judged like any other (kb/Work
+PB6899): the next document a self-test starts reading is RED in the first run that reads it, and its entry takes it out of
+the inert lane, so the classification follows what the self-tests read with no list kept by hand. The accepted residue, named (owner 2026-10-31, PB4323: a
 merge-group red may be one of five first-run classes): a DECLARED POPULATION reader (`# SELF-TEST-POPULATION: tree — <why>` in
 the self-test's first lines) is not judged, since no set of paths bounds it, and the declaration is held to the trace (review
 round 2, R2-1): a self-test that declares it and ran no git command over the whole repository is RED, and one that ran such a
-command without declaring it is judged like any other; the `DEVLOG/` and `kb/` corpora, which every landing grows and
-`devlog.py check` and `work.py check` govern in every lane; and a directory listing, which changes when a file is added and
+command without declaring it is judged like any other (so a document only a population reader reads is first seen by
+CI's `audits` job); the `DEVLOG/` and `kb/` corpora (`CORPORA`, the one exemption the proof makes, held by `inert_lane.py
+check` under an INERT entry), which every landing grows and `devlog.py check`, `work.py check` and `rendered_views.py
+--check` govern in every lane, so a notes-only landing stays the inert lane; and a directory listing, which changes when a file is added and
 not when a listed file is edited.
 
 **The script self-tests run on Linux in the inert lane too: in CI (kb/Work PB3646, PB4327).** CI's `audits` job runs
-`self_tests.py` on Linux in every merge group, and those self-tests are audits that read the inert paths by design (the
-register, the DEVLOG, the skills submodule), so the inert watch cannot vouch for them and a `kb/` or `DEVLOG/` change can turn
-them red on Linux. The Windows gate's inert lane ends after its audits and takes no slot, and the merge group is the first
+`self_tests.py` on Linux in every merge group. Of the inert paths, only the corpora (the register, the DEVLOG) and the
+Markdown a population reader walks may be read by one, so a `kb/` or `DEVLOG/` change can still turn one red on Linux. The Windows gate's inert lane ends after its audits and takes no slot, and the merge group is the first
 Linux run of a notes-only change. the cases of `scripts/selftests/inert_lane/test_wiring.py` hold the CI job and the local lane's lack of
 a Linux step.
 
 **The tooling lane (kb/Work PB4395; PIPELINE-REVIEW §13, owner 2026-11-01 "Build the approved lane").** A change whose every
 non-inert path lies in a tooling tree (`TOOLING_UNDER`: `scripts/`, `.github/`, `tools/`, `.claude/`) and under no
-`CODE_READS` entry is the TOOLING LANE (`lane=tooling`): the gate joins the audits, the script self-tests among them, and ends,
+`CODE_READS` entry, or is tooling under an INERT entry and under no READ entry (kb/Work PB6899: the watch proves no compiler
+test reads it, so a `CODE_READS` directory around it, `.github/` around the pull-request template, does not make it code), is the TOOLING LANE (`lane=tooling`): the gate joins the audits, the script self-tests among them, and ends,
 with no corpus fetch, slot, build or test host (`gate.py` `_tooling`), and its record says `lane: tooling`. `CODE_READS` is
 the tooling the compiler's build or tests read, each entry naming its readers: the scripts a csproj `Exec` runs, the generators
 and extractors whose output a C# test checks (`gen-reserved-words.ps1`, `gen-constructs.ps1`, `scripts/spec/`, ...),
 `filter_population.py` (its self-test reads the built assemblies, `SELF-TEST-NEEDS: build`), `.gitattributes` and
 `toolchain.env`. A change to one is the code lane with the self-tests beside it. A script file outside the tooling trees
-(`conformance-suite/harness/*.py`, a `.sh` under `tests/`) and a `TOOLING_READS` entry lie in trees the compiler reads, so they
-are never the tooling lane. The proof is the watch below, which also watches every tooling-lane path, and its static twin, the
+(`conformance-suite/harness/*.py`, a `.sh` under `tests/`) and a `TOOLING_READS` entry outside the INERT entries lie in trees the
+compiler reads, so they are never the tooling lane; a `CODE_READS` entry under an INERT entry contradicts the watch and is an
+`INERT LANE` finding. The proof is the watch below, which also watches every tooling-lane path, and its static twin, the
 `INERT LANE` audit (`inert_lane.py check`, in every gate's audits and CI's `audits` job): every csproj `Exec` of a script,
 every build-needing self-test's script, every script or directory a compiler test names through `TestRepo.<dir>(...)` with
 literal arguments (or runs by a computed name under a literal directory, `[InlineData("r2_cost.py")]`), every pattern a
@@ -2997,7 +3021,8 @@ the self-test runner in every gate that touches tooling and in CI (the inotify a
 
 **What the lane covers.** A notes landing changes `DEVLOG/` and `kb/Work/` (107 of the 137 landings above changed only those),
 so it is the inert lane: the audits and nothing else. Since kb/Work PB4453 so is a change to `docs/` or to any Markdown file (a
-skill, a brief, a README, a design, the user manual): their readers became audits (§3.18, "No compiler test opens a Markdown
+README, a design, the user manual) that no script self-test reads (kb/Work PB6899: a skill, a brief or the `docs/` data a
+self-test reads is the tooling lane): their readers became audits (§3.18, "No compiler test opens a Markdown
 file"). An INERT entry is added only with a GREEN Linux watch run: `bash scripts/linux-gate.sh --nice`, its `inert-watch` leg.
 
 ### 3.20 THE WARM COMPILE WORKER — a harness that compiles many programs sends them to one warm process (`cobol serve`; kb/Work PB6808; owner 2026-12-05)
