@@ -34,3 +34,18 @@ COBOL8989, debt recorded by `PB5580/2026-12-05-decision-copy-of-no-source-class.
 **Tests.** Conformance `DisplayName~pb6804|pb5580|ExternalRepositoryClassImport|StandardClassBase|OoSpine`: Passed 144, Failed 0
 (both new tests Passed in its Conformance.trx); Conformance `FullyQualifiedName~Oo|pb5580|...`: Passed 438; Unit
 `MethodAbiPair|InheritanceClosure|Oo|MethodRoster`: Passed 3568; `ReturnCovariance` Unit 5 and the pb1499 goldens 4 passed.
+
+**The train gate's two reds, fixed at their root (wave 20262387 group A).** Train 20261208T143603Z went RED on this branch with two
+Unit failures, both reproduced on the cherry-picked tree at 4949ed55e0. (1) `NameTableOwnershipDriftTests` named a STALE entry of
+`tests/WiseOwl.Cobol.Tests.Unit/Listing/name-comparisons.json`: the `OoReturnClrType` comparison with `UniversalClrName` that the
+fix above deleted; the entry is deleted (the file only shrinks). (2) `RepositoryRoundTripCorpusTests` failed on the new golden:
+P68C's FACTORYOBJECT returning item bound as `__FACTORYIF_P68C?` (P68C is carried, so its reference is its factory interface)
+and decoded from its record as `__FACTORY_P68C?`. Whether a class is carried is a fact of the class table, like its CLR name,
+so the record's description cannot state it and the decoder dropped it. `RepositoryCodec.Names` now hands it to the decoder
+with the name (`IdentityName.Carried`), which is what both production decoders pass (`MetadataRepositoryProvider.Decode`,
+`RepositoryCheck`); an imported class's `IsCarried` is set when its symbol is made, not in `Complete`, so a record decoded first
+that names it already sees the fact; and the corpus round trip decodes in the publishing group's own scope
+(`RepositoryCodecTests.DecodeInOwnScope`, the names `RepositoryCheck` uses). The sibling sweep of every `ObjectRefDescriptor`
+construction that resolves a class found one more site without the fact, the SELF/SUPER view in `OoBinder`, now given it.
+Unit `Repository|NameTable|Oo|MethodAbiPair|InheritanceClosure|MethodRoster|ReturnCovariance|HostEntry|ExternalRepository`: Passed
+3769, Failed 0; Conformance `pb6804|pb5580|ExternalRepository|StandardClassBase|OoSpine|Oo|oo_|pb1499`: Passed 547, Failed 0.
