@@ -84,7 +84,7 @@ internal sealed class _PRG_CHAR_OCCURS : ICobolProgram
                         _IX_1 = __set0;
                     }
 #line (14, 12) - (14, 31) 21 "char_occurs.cob"
-                    global::System.Console.WriteLine(CobolNum.DisplayDecimal(CobolTable.At(WS_TBL.WS_ELEM, _IX_1), _P_1, false));
+                    global::System.Console.WriteLine(CobolNum.DisplayDecimal((Int128)(CobolTable.At(WS_TBL.WS_ELEM, (Occurrence)(_IX_1))), _P_1, false));
 #line (15, 12) - (18, 21) 21 "char_occurs.cob"
                     if (_IX_1 > 5L)
 #line hidden
