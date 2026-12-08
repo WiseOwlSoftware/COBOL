@@ -34,8 +34,9 @@ sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 import inventory_schema  # noqa: E402
+import spec_headings  # noqa: E402  (the one general-format heading pattern)
+import spec_pdf  # noqa: E402  (the one locator of a transcription)
 
-SPEC = REPO / "specs" / "ISO_COBOL_2023.md"
 IMPLEMENTOR_DEFINED = REPO / "conformance-suite" / "implementor-defined.json"
 
 #: The forms that restrict, in order; the first that matches in a rule's text is cited. A rule that carries none `restricts: no`.
@@ -55,7 +56,6 @@ RESTRICTING: tuple[re.Pattern[str], ...] = tuple(re.compile(p, re.IGNORECASE) fo
 
 
 SYNTAX_RULES = re.compile(r"Syntax rules?")
-GENERAL_FORMAT = re.compile(r"General (?:formats?|forms?)\.?")
 
 
 def restricting_words(text: str) -> str:
@@ -70,7 +70,7 @@ def restricting_words(text: str) -> str:
 def headings() -> dict[str, str]:
     """The spec text's subclause number to its heading."""
     found: dict[str, str] = {}
-    for line in SPEC.read_text(encoding="utf-8").splitlines():
+    for line in spec_pdf.markdown().read_text(encoding="utf-8").splitlines():
         if m := re.match(r"#+\s+((?:\d+|[A-Z])(?:\.\d+)*)\s+(.*)", line):
             found[m.group(1)] = m.group(2).strip()
     return found
@@ -86,7 +86,7 @@ def identity(rule: dict, heads: dict[str, str], restricts: bool) -> str:
         # conformance rules of parameters). It is a rule of syntax when it constrains what a program may contain, which a
         # processor can check without running it (`restricts`); a rule that only describes, permits or equates is `other`.
         return "syntax-rule" if restricts else "other"
-    return "general-format" if GENERAL_FORMAT.fullmatch(heading) else "other"
+    return "general-format" if spec_headings.GENERAL_FORMAT_TITLE.fullmatch(heading) else "other"
 
 
 def enumerated() -> dict[str, str]:
