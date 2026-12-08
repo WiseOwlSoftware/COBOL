@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.Loader;
 using WiseOwl.Cobol.Backend.Cil.Cecil;
 using WiseOwl.Cobol.Backend.Cil.Model;
@@ -125,6 +127,26 @@ public sealed class CilWriterDifferentialTests
                 checkedBodies++;
             }
         Assert.True(checkedBodies > 0, $"{fixture} has no body to check");
+    }
+
+    /// <summary>The PDB holds one MethodDebugInformation row per MethodDef of the assembly, whether or not any method has a sequence
+    /// point (Portable PDB format, MethodDebugInformation table: "the table has exactly the same number of rows as the MethodDef
+    /// table"), so a reader reads every method's points. A module with no point anywhere is the case (PB6875): Mono.Cecil wrote no
+    /// row for it and System.Reflection.Metadata threw "Read out of bounds" in GetSequencePoints.</summary>
+    [Theory]
+    [MemberData(nameof(FixturesByWriter))]
+    public void ThePdb_HasOneMethodDebugInformationRowPerMethod_AndEveryMethodsPointsRead(string fixture, string writer)
+    {
+        Emitted written = Emitted.Write(Writers.Of(writer), IlFixtures.Named(fixture).Build());
+        using var pe = new System.Reflection.PortableExecutable.PEReader(System.Collections.Immutable.ImmutableArray.Create(written.Pe));
+        MetadataReader image = pe.GetMetadataReader();
+        using MetadataReaderProvider provider =
+            MetadataReaderProvider.FromPortablePdbImage(System.Collections.Immutable.ImmutableArray.Create(written.Pdb));
+        MetadataReader debug = provider.GetMetadataReader();
+        Assert.Equal(image.MethodDefinitions.Count,
+            debug.GetTableRowCount(TableIndex.MethodDebugInformation));
+        foreach (MethodDefinitionHandle handle in image.MethodDefinitions)
+            _ = debug.GetMethodDebugInformation(handle.ToDebugInformationHandle()).GetSequencePoints().ToArray();
     }
 
     /// <summary>The sorted tables the writers fill (MethodImpl by Class, ECMA-335 II.22.27; CustomAttribute by Parent,
