@@ -1091,6 +1091,14 @@ every `unenumerated` site and every `rows` unit with a row that no cleared test,
 of 6,931 at landing). The coverage points are PB6050's: a `rows` unit is subsumed at row level only until `coverage.py`
 exists.
 
+**Stage 4, first tranche: the IF module** (kb/Work PB4696). The 732 open units of IF101A to IF142A, the Intrinsic Function programs, are adjudicated to
+`rows`: a unit's own test applies one or two functions (`FUNCTION ACOS(1.0)`, `FUNCTION CHAR(FUNCTION ORD(x))`), each function is the one section of the
+1989 amendment headed `THE <NAME> FUNCTION` (A.2.5 to A.2.46), and the unit maps to every row of those sections (the function's general rule, format,
+argument rules and returned-value rules): the overclaim side, since a unit is subsumed only when each of its rows is credited. NIST's own reference
+was wrong in 3 programs (COS cites ATAN's 2.8, SUM cites SQRT's 2.40, RANGE cites 2.65), so the function the source applies
+decides, never the reference. The refuter is a second reading by a different extraction (the block from the previous unit's `PAR-NAME` move to its own,
+the headings read line by line, the rows from the catalog's locators): 732 checked, 0 refuted. IF units owed fell from 732 to 0 open.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
@@ -1293,7 +1301,11 @@ below that revision 4 did not name are revision 3's, planned with the editions a
   locators; `@<edition>` ids and folders; `{from: <edition>}`.
 - **S8 — the free-to-fixed converter (§6).** (PB4684) `reformat.py`, ahead of S5b, which uses it. The converter exists
   (§3.6, kb/Work PB5754: built for the free-form cases 1985 rows name, its cases under `harness/selftests/reformat/`);
-  S8's remainder is its run over the mixed folders for S5b.
+  S8 is complete as a tool: `--dry-run` over the 4,812 case files headed `source-format: free` converts 4,246 and refuses 566
+  (532 of them a `>>` directive, the rest undecided lines, past-margin-r, continuation, tab, comment-entry, library-text and
+  unreadable), each refusal naming its line (kb/Work PB4684, 2026-12-08). Its run over the mixed folders is `group.py`'s step
+  (§6 step 2, S5b), where a refused test stays free in its folder's free-form file; it is not run alone, so no case
+  is rewritten ahead of the grouping.
 - **S5b — the case file (§3-§5, §6 step 2; decision 17).** (PB4685) `casefile.py`: blocks, solo programs, per-profile grouped
   programs and their driver (`generate.py --profile`), sectioned outputs, `main` and what runs alone, the case-file
   refusals; the three-step run and INTERFERENCE in both runners, one xUnit result per test; the adapters' entry

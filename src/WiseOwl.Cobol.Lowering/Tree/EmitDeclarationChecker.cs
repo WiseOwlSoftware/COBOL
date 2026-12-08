@@ -27,7 +27,7 @@ internal static class EmitDeclarationChecker
         new("D3", "a declared name is no C# identifier (a letter or _ then letters, digits or _, and no keyword)", "CS1001, CS1041", "(C# only: metadata takes any name)"),
         new("D4", "an interface is a generic runtime type (named without its arguments) or listed twice, or a static class lists one", "CS0305, CS0528, CS0714", "II.22.23 (no duplicate InterfaceImpl)"),
         new("D5", "a static class declares an instance field, method or property", "CS0708", "(C# only: metadata has no static class)"),
-        new("D6", "two members (a constant, field, property, nested type, or a method name against any other) share a name; a member has its type's name; a method is named get_P for a property P", "CS0102, CS0542, CS0082", "(C# only)"),
+        new("D6", "two members (a constant, field, property, nested type, or a method name against any other) share a name; a member has its type's name; a method is named get_P for a property P, or get_P or set_P for an auto-implemented property P", "CS0102, CS0542, CS0082", "(C# only)"),
         new("D7", "two methods share a signature (name and parameter types)", "CS0111", "II.22.26 (no duplicate MethodDef by owner, name and signature)"),
         new("D8", "a record struct declares a member its compiler synthesizes (Equals, GetHashCode, ToString, PrintMembers, op_Equality, op_Inequality)", "CS0111", "(C# only: the printer synthesizes them)"),
         new("D9", "a record struct contains itself through its instance fields, directly or as a generic argument", "CS0523", "II.10.7 (a value type's layout is finite)"),
@@ -40,8 +40,9 @@ internal static class EmitDeclarationChecker
         new("D16", "an explicit implementation names an interface that neither the type lists nor a listed interface inherits, or a member that interface does not declare with that name and signature, is static or has an access of its own, or repeats another's", "CS0540, CS0539, CS0106, CS0111", "II.22.27 (a MethodImpl names a method of an interface the type implements; the body is private virtual final)"),
         new("D17", "a listed interface (or one it inherits) declares an abstract member the type implements neither explicitly nor by a public instance member of the same name and signature, or declares a setter a get-only property cannot implement", "CS0535, CS0737, CS0738", "II.12.2 (a class implements every virtual abstract member of every interface it names)"),
         new("D18", "a field's initializer is not of the field's type, or names this, a parameter or a local (an initializer runs before any instance member exists), or is an instance field's in a record struct (the node set declares no constructor to run it)", "CS0029, CS0236, CS0103, CS8983", "II.10.5.3 (a type initializer or an instance constructor runs the initializers)"),
-        new("D19", "a constructor stands in a static class or a record struct (the node set gives one to a sealed class only), or two constructors of a type take the same parameter types", "CS0710, CS0111", "II.10.5.1 (an instance constructor), II.22.26 (no duplicate MethodDef by owner, name and signature)"),
-        new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a constructor by its parameter types: a declared one, or the parameterless one of a sealed class or record struct that declares none, and none of a static class), reads a constant through a field reference, or stores to a readonly field outside a constructor of its type through this, or takes its address by ref or out", "CS0117, CS1061, CS1729, CS0191, CS0198, CS0712", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
+        new("D19", "a constructor stands in a static class, or in a record struct other than as its one public constructor of no parameters, or two constructors of a type take the same parameter types", "CS0710, CS8958, CS0111", "II.10.5.1 (an instance constructor), II.22.26 (no duplicate MethodDef by owner, name and signature)"),
+        new("D20", "a readonly method is static or a member of a type that is no record struct, or its body stores to an instance field of its type through this, calls the setter of one of its type's auto-implemented properties through this, or calls an instance method of its type through this that is not readonly", "CS8657, CS0106, CS1604, CS1605, CS8656", "II.13.1 (a value type's instance method receives this as a managed pointer: a readonly one writes nothing through it)"),
+        new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a constructor by its parameter types: a declared one, or the parameterless one of a sealed class or record struct that declares none, and none of a static class), reads a constant through a field reference, or stores to a readonly field outside a constructor of its type through this, or takes its address by ref or out", "CS0117, CS1061, CS1729, CS0191, CS0198, CS0712, CS0266", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
         new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload), or names an explicit operator (op_Explicit), which C# applies only to a cast", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
         new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
         new("B4", "a lambda's delegate type is no runtime delegate, its parameters are not the delegate's Invoke parameters, or its returned value is not of the delegate's return type (a lambda of a void delegate returns a value, one of another returns none), by the runtime's metadata", "CS1593, CS1661, CS1662, CS8030, CS0029", "II.14.6 (a delegate's Invoke states the signature of the method it binds)"),
@@ -92,7 +93,7 @@ internal static class EmitDeclarationChecker
         ["FieldDecl.Visibility"] = "D14",
         ["FieldDecl.Attributes"] = "D15",
         ["ConstructorDecl.Parameters"] = "D10 D12 D14 D19 B1",
-        ["ConstructorDecl.Visibility"] = "D14",
+        ["ConstructorDecl.Visibility"] = "D14 D19",
         ["ConstructorDecl.Body"] = "none: checked as the body of an instance method of no return (EmitBodyChecker), the one body that may store its type's readonly instance fields through this (B1)",
         ["MethodDecl.Name"] = "D3 D6 D7 B1",
         ["MethodDecl.Parameters"] = "D7 D12 B1",
@@ -100,10 +101,11 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 D20",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["MethodDecl.ReturnAttributes"] = "D15",
+        ["MethodDecl.IsReadOnly"] = "D20",
         ["ParameterDecl.Name"] = "D3 D12",
         ["ParameterDecl.Type"] = "D10 D12 D14 B4",
         ["ParameterDecl.Nullability"] = "D11",
@@ -111,6 +113,11 @@ internal static class EmitDeclarationChecker
         ["ParameterDecl.IsParams"] = "D12",
         ["ParameterDecl.RefKind"] = "D7 D12 D16 B1",
         ["ParameterDecl.Attributes"] = "D15",
+        ["AutoPropertyDecl.Name"] = "D3 D6 D8 B1",
+        ["AutoPropertyDecl.Type"] = "D9 D10 D14 B1",
+        ["AutoPropertyDecl.Nullability"] = "D11",
+        ["AutoPropertyDecl.IsStatic"] = "D5 D9 B1",
+        ["AutoPropertyDecl.Visibility"] = "D14",
         ["PropertyDecl.Name"] = "D3 D6 B1",
         ["PropertyDecl.Type"] = "D10 D14 B1 B2",
         ["PropertyDecl.Nullability"] = "D11",
@@ -152,6 +159,15 @@ internal static class EmitDeclarationChecker
     internal static MethodDecl Getter(PropertyDecl property) =>
         new(property.GetterName, [], property.Type, property.Nullability, property.IsStatic, property.Visibility, property.Getter, []) { Origin = property.Origin };
 
+    /// <summary>The two accessors of an auto-implemented property as the methods they are to a body (kb/Work PB6912): <c>get_Name()</c> returning its type and
+    /// <c>set_Name(T value)</c> returning nothing, with its staticness and visibility. Their bodies are the printer's (C# makes them), so they carry none.</summary>
+    internal static IEnumerable<MethodDecl> Accessors(AutoPropertyDecl property)
+    {
+        yield return new(property.GetterName, [], property.Type, property.Nullability, property.IsStatic, property.Visibility, new Block([]), []) { Origin = property.Origin };
+        yield return new(property.SetterName, [new ParameterDecl("value", property.Type, property.Nullability, null) { Origin = property.Origin }], new PrimitiveType(Primitive.Void),
+            Nullability.Oblivious, property.IsStatic, property.Visibility, new Block([]), []) { Origin = property.Origin };
+    }
+
     /// <summary>A constructor as the method it is to a body: <c>.ctor</c>, its parameters, no return, an instance method of the constructor's visibility.</summary>
     internal static MethodDecl AsMethod(ConstructorDecl ctor) =>
         new(ConstructorDecl.MetadataName, ctor.Parameters, new PrimitiveType(Primitive.Void), Nullability.Oblivious, false, ctor.Visibility, ctor.Body, []) { Origin = ctor.Origin };
@@ -192,11 +208,11 @@ internal static class EmitDeclarationChecker
                 if (p.Type is not ArrayType) findings.Add(new(p.Origin, null, where, $"D12: the parameter array '{p.Name}' {EmitTypeText.Format(p.Type)} is no one-dimensional array"));
                 if (p.DefaultValue is not null) findings.Add(new(p.Origin, null, where, $"D12: the parameter array '{p.Name}' has a default"));
             }
-            // a by-reference parameter (kb/Work PB6912): ref only (an out parameter would need its definite assignment on every return, which the checker does not
-            // hold, CS0177; an in parameter no family declares), with no default (CS1741) and no parameter array (CS1611), and never a lambda's (its delegate's Invoke states it)
+            // a by-reference parameter (kb/Work PB6912): ref, or out (whose definite assignment the body checker holds at every return, CS0177, and before every read,
+            // CS0269; an in parameter no family declares), with no default (CS1741) and no parameter array (CS1611), and never a lambda's (its delegate's Invoke states it)
             if (p.RefKind != EmitRefKind.None)
             {
-                if (p.RefKind != EmitRefKind.Ref) findings.Add(new(p.Origin, null, where, $"D12: the parameter '{p.Name}' is {p.RefKind.ToString().ToLowerInvariant()}, and the node set declares a by-reference parameter as ref only"));   // not a COBOL word: a C# parameter modifier (EmitRefKind) in a checker message
+                if (p.RefKind is not (EmitRefKind.Ref or EmitRefKind.Out)) findings.Add(new(p.Origin, null, where, $"D12: the parameter '{p.Name}' is {p.RefKind.ToString().ToLowerInvariant()}, and the node set declares a by-reference parameter as ref or out only"));   // not a COBOL word: a C# parameter modifier (EmitRefKind) in a checker message
                 if (p.DefaultValue is not null) findings.Add(new(p.Origin, null, where, $"D12: the by-reference parameter '{p.Name}' has a default"));
                 if (p.IsParams) findings.Add(new(p.Origin, null, where, $"D12: the by-reference parameter '{p.Name}' is a parameter array"));
                 if (ofLambda) findings.Add(new(p.Origin, null, where, $"D12: the lambda's parameter '{p.Name}' is by reference"));
@@ -383,22 +399,37 @@ internal static class EmitDeclarationChecker
                 Attributes(m.ReturnAttributes, findings, At(m.Name) + "(return)");
             }
             foreach (var p in type.Properties) Declared(p, At(p.Name), p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
+            foreach (var p in type.AutoProperties) Declared(p, At(p.Name), p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
+            ReadOnlyMembers();
             Constructors();
         }
 
-        /// <summary>D19 and, over each constructor's parameters, D10 to D12 and D14 (kb/Work PB6902).</summary>
+        /// <summary>D19 and, over each constructor's parameters, D10 to D12 and D14 (kb/Work PB6902). A record struct may declare one constructor, public and of no parameters
+        /// (kb/Work PB6912: C# 10's explicit parameterless struct constructor, which must be public, CS8958); the node set gives a struct no other.</summary>
         private void Constructors()
         {
             var signatures = new HashSet<string>(StringComparer.Ordinal);
             foreach (var c in type.Constructors)
             {
                 string where = At(ConstructorDecl.MetadataName);
-                if (type.Kind != TypeDeclKind.SealedClass)
-                    Report(c, where, $"D19: a constructor stands in a {(type.Kind == TypeDeclKind.StaticClass ? "static class" : "record struct")}, which the node set gives none");
+                if (type.Kind == TypeDeclKind.StaticClass) Report(c, where, "D19: a constructor stands in a static class, which the node set gives none");
+                else if (type.Kind == TypeDeclKind.RecordStruct && (!c.Parameters.IsEmpty || c.Visibility != Visibility.Public))
+                    Report(c, where, $"D19: a record struct's constructor is {c.Visibility.ToString().ToLowerInvariant()} of {c.Parameters.Length} parameter(s): the node set gives a record struct only a public one of none");
                 string signature = Signature(ConstructorDecl.MetadataName, c.Parameters.Select(p => p.SignatureType));
                 if (!signatures.Add(signature)) Report(c, where, $"D19: two constructors of the type take ({string.Join(", ", c.Parameters.Select(p => EmitTypeText.Format(p.SignatureType)))})");
                 foreach (var p in c.Parameters) Accessible(p, where, p.Type, $"parameter '{p.Name}'", c.Visibility);
                 Parameters(types, c.Parameters, findings, where);
+            }
+        }
+
+        /// <summary>D20 (kb/Work PB6912), the declaration half: a readonly method is an instance method (CS8657) of a record struct (CS0106). What its body may write through
+        /// <c>this</c> is <see cref="EmitBodyChecker"/>'s half.</summary>
+        private void ReadOnlyMembers()
+        {
+            foreach (var m in type.Methods.Where(m => m.IsReadOnly))
+            {
+                if (m.IsStatic) Report(m, At(m.Name), $"D20: the static method '{m.Name}' is readonly");
+                if (type.Kind != TypeDeclKind.RecordStruct) Report(m, At(m.Name), $"D20: the readonly method '{m.Name}' is a member of a type that is no record struct");
             }
         }
 
@@ -510,6 +541,7 @@ internal static class EmitDeclarationChecker
             foreach (var f in type.Fields.Where(f => !f.IsStatic)) Report(f, At(f.Name), $"D5: instance field '{f.Name}' in a static class");
             foreach (var m in type.Methods.Where(m => !m.IsStatic)) Report(m, At(m.Name), $"D5: instance method '{m.Name}' in a static class");
             foreach (var p in type.Properties.Where(p => !p.IsStatic)) Report(p, At(p.Name), $"D5: instance property '{p.Name}' in a static class");
+            foreach (var p in type.AutoProperties.Where(p => !p.IsStatic)) Report(p, At(p.Name), $"D5: instance property '{p.Name}' in a static class");
         }
 
         // D3, D6, D7: names and signatures.
@@ -527,8 +559,10 @@ internal static class EmitDeclarationChecker
             foreach (var p in type.Properties)
                 if (p.ExplicitInterface is null) Member(p, p.Name, "property");
                 else Name(p, p.Name, findings, At(p.Name));     // an explicit implementation lives in its interface's name space (D16 holds it to the interface)
+            foreach (var p in type.AutoProperties) Member(p, p.Name, "property");
             foreach (var n in type.Nested) Member(n, n.Name, "nested type");
-            var getters = type.Properties.Where(p => p.ExplicitInterface is null).Select(p => p.GetterName).ToHashSet(StringComparer.Ordinal);
+            var getters = type.Properties.Where(p => p.ExplicitInterface is null).Select(p => p.GetterName)
+                .Concat(type.AutoProperties.SelectMany(p => new[] { p.GetterName, p.SetterName })).ToHashSet(StringComparer.Ordinal);
             var signatures = new HashSet<string>(StringComparer.Ordinal);
             foreach (var m in type.Methods)
             {
@@ -536,8 +570,9 @@ internal static class EmitDeclarationChecker
                 if (m.ExplicitInterface is not null) continue;                              // D16: the interface's name space, not the type's
                 if (m.Name == type.Name) Report(m, At(m.Name), $"D6: method '{m.Name}' has its type's own name");
                 if (names.TryGetValue(m.Name, out var kind)) Report(m, At(m.Name), $"D6: method '{m.Name}' shares its name with a {kind} of the type");
-                if (getters.Contains(m.Name)) Report(m, At(m.Name), $"D6: method '{m.Name}' has the name of a property's getter");
-                string signature = Signature(m.Name, m.Parameters.Select(p => p.SignatureType));
+                if (getters.Contains(m.Name)) Report(m, At(m.Name), $"D6: method '{m.Name}' has the name of a property's accessor");
+                // C# overloads by ref-ness but never by ref against out (CS0663): the overload identity reads an out parameter as ref
+                string signature = Signature(m.Name, m.Parameters.Select(p => p.RefKind == EmitRefKind.Out ? new ByRefType(p.Type, EmitRefKind.Ref) : p.SignatureType));
                 if (!signatures.Add(signature)) Report(m, At(m.Name), $"D7: two methods of the type have the signature {signature}");
             }
         }
@@ -547,7 +582,8 @@ internal static class EmitDeclarationChecker
         {
             if (type.Kind != TypeDeclKind.RecordStruct) return;
             var declared = type.Constants.Select(c => ((EmitNode)c, c.Name)).Concat(type.Fields.Select(f => ((EmitNode)f, f.Name)))
-                .Concat(type.Methods.Select(m => ((EmitNode)m, m.Name))).Concat(type.Properties.Select(p => ((EmitNode)p, p.Name))).Concat(type.Nested.Select(n => ((EmitNode)n, n.Name)));
+                .Concat(type.Methods.Select(m => ((EmitNode)m, m.Name))).Concat(type.Properties.Select(p => ((EmitNode)p, p.Name)))
+                .Concat(type.AutoProperties.Select(p => ((EmitNode)p, p.Name))).Concat(type.Nested.Select(n => ((EmitNode)n, n.Name)));
             foreach (var (node, name) in declared)
                 if (RecordSynthesized.Contains(name)) Report(node, At(name), $"D8: a record struct declares '{name}', a member its compiler synthesizes");
         }
@@ -564,7 +600,9 @@ internal static class EmitDeclarationChecker
                 GenericInstance g => g.Args.Any(Holds),
                 _ => false,
             };
-            bool Contains(TypeDecl s, string name) => visiting.Add(name) && s.Fields.Where(f => !f.IsStatic).Any(f => Holds(f.Type));
+            // an instance auto-implemented property is an instance field of the layout: its backing field (kb/Work PB6912)
+            bool Contains(TypeDecl s, string name) => visiting.Add(name)
+                && s.Fields.Where(f => !f.IsStatic).Select(f => f.Type).Concat(s.AutoProperties.Where(p => !p.IsStatic).Select(p => p.Type)).Any(Holds);
             if (Contains(type, qualified)) Report(type, qualified, "D9: the record struct contains itself through its instance fields (an infinite layout)");
         }
 
