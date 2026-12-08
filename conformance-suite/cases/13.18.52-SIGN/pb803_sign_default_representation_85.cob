@@ -6,7 +6,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the expected output reads a
+      *> kb/Work PB6904: NOT PORTABLE. The expected output reads a
       *> signed item whose SIGN clause is absent or not SEPARATE: "the
       *> implementor will define the position and representation of the
       *> operational sign" (§1985:VI.5.12.4 GR4), so what a DISPLAY, a

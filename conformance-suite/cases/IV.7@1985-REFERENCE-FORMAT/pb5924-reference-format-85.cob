@@ -5,7 +5,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the test DISPLAYs a numeric item
+      *> kb/Work PB6904: NOT PORTABLE. The test DISPLAYs a numeric item
       *> as it is, and "Any conversion of data required between
       *> literal-1 or the data item referenced by identifier-1 and the
       *> hardware device is defined by the implementor"

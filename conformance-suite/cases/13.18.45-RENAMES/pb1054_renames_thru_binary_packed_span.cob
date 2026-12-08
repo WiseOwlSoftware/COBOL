@@ -5,7 +5,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the expected output reads an
+      *> kb/Work PB6904: NOT PORTABLE. The expected output reads an
       *> item whose representation the implementor specifies: "Each
       *> implementor specifies the precise effect of the USAGE IS
       *> COMPUTATIONAL clause upon the alignment and representation"

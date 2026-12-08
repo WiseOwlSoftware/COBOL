@@ -5,7 +5,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the test DISPLAYs UPON a
+      *> kb/Work PB6904: NOT PORTABLE. The test DISPLAYs UPON a
       *> mnemonic-name, a hardware device the implementor defines ("The
       *> implementor will define, for each hardware device, the size of
       *> a data transfer", §1985:VI.6.10.4 GR2), not the standard

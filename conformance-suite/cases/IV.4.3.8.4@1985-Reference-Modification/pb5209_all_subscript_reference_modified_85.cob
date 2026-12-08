@@ -6,7 +6,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the program reads a place in the
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
       *> collating sequence (FUNCTION MAX/MIN) and fixes none: without
       *> a PROGRAM COLLATING SEQUENCE clause "the program collating
       *> sequence is the native collating sequence" (§1985:VI.4.4.4

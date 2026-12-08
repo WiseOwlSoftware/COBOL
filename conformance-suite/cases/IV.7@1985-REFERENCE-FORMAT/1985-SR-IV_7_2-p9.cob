@@ -5,7 +5,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the test puts program text past
+      *> kb/Work PB6904: NOT PORTABLE. The test puts program text past
       *> column 72, and "Area B occupies a finite number of character
       *> positions specified by the implementor" (§1985:IV.7.2), so
       *> where margin R lies is the implementor's. No portable program

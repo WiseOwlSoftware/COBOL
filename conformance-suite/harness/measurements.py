@@ -75,7 +75,9 @@ def populations(cases: Iterable[Any], schema: Any) -> dict[str, set[str]]:
 
 # ── the bucket ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-_DIAGNOSTIC = re.compile(r"^(?:\S+?:\d+: )?(?:(?:error|warning): )?")
+# The location is everything before the first `:<line>: `: cobc 3.2.0 prints a garbled source name for an unclosed
+# pseudo-text at end of file (bytes that include whitespace such as U+001F, run to run), and a bucket must not hold them.
+_DIAGNOSTIC = re.compile(r"^(?:[^:]*:\d+: )?(?:(?:error|warning): )?")
 _NOISE = re.compile(r"_FORTIFY_SOURCE|<command-line>|In file included|in paragraph|note: ")
 
 

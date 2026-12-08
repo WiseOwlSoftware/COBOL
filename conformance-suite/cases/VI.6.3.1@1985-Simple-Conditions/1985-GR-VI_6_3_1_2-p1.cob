@@ -3,16 +3,16 @@
       *> rules: [1985-GR-VI.6.3.1.2-p1, 1985-GR-VI.6.3.1.2-p4, 1985-GR-VI.6.3.1.2-p5, 1985-SR-VI.6.3.1.2-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the expected output reads a
-      *> signed item whose SIGN clause is absent or not SEPARATE: "the
-      *> implementor will define the position and representation of the
-      *> operational sign" (§1985:VI.5.12.4 GR4), so what a DISPLAY, a
-      *> REDEFINES view or a byte copy shows of it is the
-      *> implementor's. No portable program observes the expected
-      *> lines, so the test stays out of the portable suite and WiseOwl
-      *> alone runs it.
+      *> kb/Work PB6904: portable. Leg C6 copied the character bytes of the
+      *> signed item S3 (-123) into the unsigned U3 through two alphanumeric
+      *> REDEFINES and tested U3 NUMERIC. What those bytes hold for the
+      *> sign is the implementor's: "the implementor defines what
+      *> constitutes valid sign(s) for data items not described with the
+      *> SIGN IS SEPARATE clause" (§1985:VI.6.3.1.2 p5), so no portable
+      *> program observes C6 and the leg, with S3X and U3X, is removed. C5
+      *> stays: S3 is written only by the MOVE and tested NUMERIC, whose
+      *> result is T for a valid sign the MOVE put there.
       *> §1985:VI.6.3.1.2 p1; §1985:VI.6.3.1.2 p4; §1985:VI.6.3.1.2 p5;
       *> §1985:VI.6.3.1.2 p3 (Simple Conditions). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -32,9 +32,7 @@
        WORKING-STORAGE SECTION.
        01  X4       PIC X(4).
        01  U3       PIC 9(3).
-       01  U3X REDEFINES U3 PIC X(3).
        01  S3       PIC S9(3).
-       01  S3X REDEFINES S3 PIC X(3).
        01  SS       PIC S9(3) SIGN LEADING SEPARATE.
        01  SSX REDEFINES SS PIC X(4).
        01  ST       PIC S9(3) SIGN TRAILING SEPARATE.
@@ -54,8 +52,6 @@
            IF U3 IS NUMERIC DISPLAY "C4 T" ELSE DISPLAY "C4 F".
            MOVE -123 TO S3.
            IF S3 IS NUMERIC DISPLAY "C5 T" ELSE DISPLAY "C5 F".
-           MOVE S3X TO U3X.
-           IF U3 IS NUMERIC DISPLAY "C6 T" ELSE DISPLAY "C6 F".
            MOVE "+123" TO SSX.
            IF SS IS NUMERIC DISPLAY "C7 T" ELSE DISPLAY "C7 F".
            MOVE "-123" TO SSX.

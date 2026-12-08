@@ -32,6 +32,11 @@ def case_01_each_failure_kind_has_its_bucket(expect):
                "<command-line>: note: this is the location | t.cob:7: error: 'FOO' redefined 3 times")
     expect.equal("a driver note is not the first diagnostic; names and numbers are normalised",
                  T.bucket_of(_res("a", "FAIL", fortify)), "compile: 'N' redefined # times")
+    garbled = ("it did not translate (exit 1): 2H\x1fÿþ_:26: error: syntax error, unexpected end of file, "
+               "expecting == or Word or Literal")
+    expect.equal("a garbled source name (cobc 3.2.0, unclosed pseudo-text) is no part of the bucket, so a re-record "
+                 "keeps the adjudication", T.bucket_of(_res("a", "FAIL", garbled)),
+                 "compile: syntax error, unexpected end of file, expecting == or Word or Literal")
     expect.equal("an output difference is bucketed by clause folder",
                  T.bucket_of(_res("a", "FAIL", "the output differs from x at line 2", "IX.4.5@1985-READ")),
                  "output: IX.4.5@1985-READ")

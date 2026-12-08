@@ -5,7 +5,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the test declares USAGE COMP-3,
+      *> kb/Work PB6904: NOT PORTABLE. The test declares USAGE COMP-3,
       *> which the 1985 USAGE format does not list (BINARY,
       *> COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL:
       *> §1985:VI.5.14.2), so no 1985 program reads it. No portable

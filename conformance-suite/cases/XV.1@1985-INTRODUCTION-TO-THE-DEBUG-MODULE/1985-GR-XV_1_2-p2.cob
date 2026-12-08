@@ -5,7 +5,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the expected lines hold only
+      *> kb/Work PB6904: NOT PORTABLE. The expected lines hold only
       *> where the object time switch is on, and that switch "cannot be
       *> addressed in the program; it is controlled outside the COBOL
       *> environment" (§1985:XV.1.3.4). the test DISPLAYs a numeric

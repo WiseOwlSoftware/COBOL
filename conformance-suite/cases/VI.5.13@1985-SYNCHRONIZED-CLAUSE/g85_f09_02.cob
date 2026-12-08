@@ -6,7 +6,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the test shows storage laid out
+      *> kb/Work PB6904: NOT PORTABLE. The test shows storage laid out
       *> by SYNCHRONIZED, whose alignment and slack bytes the
       *> implementor specifies (§1985:VI.5.13.4 GR2: "The specific
       *> positioning is, however, determined by the implementor"). No

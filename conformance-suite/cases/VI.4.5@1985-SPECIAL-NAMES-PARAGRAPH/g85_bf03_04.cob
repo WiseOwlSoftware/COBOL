@@ -5,7 +5,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. the test DISPLAYs a
+      *> kb/Work PB6904: NOT PORTABLE. The test DISPLAYs a
       *> symbolic-character, which "represents the character whose
       *> ordinal position in the native character set is specified by
       *> integer-1" (§1985:VI.4.5.4 GR8), so the character shown is the
