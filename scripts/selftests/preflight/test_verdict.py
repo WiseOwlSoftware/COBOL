@@ -155,10 +155,16 @@ def case_10_the_compile_through_classes_are_the_listing_less_the_suite_theories(
               c + "ExternalRepositoryResolutionTests.AnEntryNamingAClassNoEntryPublishes_IsRepo11",
               c + 'NistDifferentialTests_P0.NistProgram_MatchesGolden(program: "NC101A")',
               c + 'VersionMatrixTests_P3.Row(id: "' + "y" * 30 + "···",
-              c + "ConformanceSuiteTests.Partitions_AreTheFloor"]
-    expect.equal("every class but the suite's partitions, a truncated row's class too", pf.compile_through(listed),
-                 (c + "ConformanceSuiteTests", c + "ExternalRepositoryResolutionTests", c + "NistDifferentialTests_P0",
-                  c + "VersionMatrixTests_P3"))
+              c + "ConformanceSuiteTests.Partitions_AreTheFloor",
+              c + "BothRunnersVerdictDriftTests_P0.EveryTest_GetsTheSameVerdictFromBothRunners",
+              c + "BothRunnersVerdictDriftTests_P7.EveryTest_GetsTheSameVerdictFromBothRunners",
+              c + "ConformanceSuiteRunnerDriftTests.BothRunners_RunExactlyTheSameTests"]
+    run, left = pf.compile_through(listed)
+    expect.equal("every class but the suite's partitions and the suite judgement's, a truncated row's class too", run,
+                 (c + "ConformanceSuiteRunnerDriftTests", c + "ConformanceSuiteTests", c + "ExternalRepositoryResolutionTests",
+                  c + "NistDifferentialTests_P0", c + "VersionMatrixTests_P3"))
+    expect("the suite judgement's partitions are left once, by name and why",
+           len(left) == 1 and left[0].startswith("BothRunnersVerdictDriftTests (") and "JudgedSuite" in left[0], left)
     try:
         pf.compile_through(listed + [c + "ConformanceSuiteTests_P0.AnotherFact"])
         expect("a partition class with another case fails loudly", False, "no error")

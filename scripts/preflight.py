@@ -151,11 +151,23 @@ def listed_class(name: str) -> str:
     return name.split("(", 1)[0].removesuffix(TRUNCATION).rsplit(".", 1)[0]
 
 
-def compile_through(listed: Iterable[str]) -> tuple[str, ...]:
-    """THE COMPILE-THROUGH CLASSES (module doc): every class of the Conformance listing `listed` but the suite's partition
-    classes, whose every case is one of the two carried theories. A class holding a carried theory's case AND another case
-    cannot be selected by class (the retry names whole classes), so it raises PopulationError naming it, never a silent
-    skip of the other case; so does a listing with no other class."""
+#: Compile-through classes whose cases are the IN-PROCESS JUDGEMENT OF THE WHOLE SUITE (`JudgedSuite`: a compile and a run
+#: of every suite test, each partition its share), the work the two carried theories do, so the oracle's digests cover them
+#: as they cover the theories. Each with why; a partition `<name>_P<n>` is its class's.
+SUITE_JUDGEMENT = {
+    "WiseOwl.Cobol.Tests.Conformance.BothRunnersVerdictDriftTests":
+        "judges every suite test in process to compare run.py's replay with it (JudgedSuite, the suite theories' own work): "
+        "8,208 of 21,102 s of class time on PB6912 step 4b's run, its partitions the run's longest cases (kb/Work PB6936)",
+}
+PARTITION = re.compile(r"_P\d+$")
+
+
+def compile_through(listed: Iterable[str]) -> tuple[tuple[str, ...], list[str]]:
+    """THE COMPILE-THROUGH CLASSES (module doc): (every class of the Conformance listing `listed` but the suite's partition
+    classes, whose every case is one of the two carried theories, and the SUITE_JUDGEMENT classes; those left, once each
+    as 'Class (why)'). A class holding a carried theory's case AND another case cannot be selected by class (the retry
+    names whole classes), so it raises PopulationError naming it, never a silent skip of the other case; so does a listing
+    with no other class."""
     theory: set[str] = set()
     other: set[str] = set()
     for name in listed:
@@ -163,14 +175,21 @@ def compile_through(listed: Iterable[str]) -> tuple[str, ...]:
     if mixed := sorted(theory & other):
         raise PopulationError(f"class(es) {', '.join(mixed)} hold a carried suite theory and another case: the "
                               "compile-through selection names whole classes (scripts/preflight.py compile_through)")
-    if not other:
+    judged = {c for c in other if PARTITION.sub("", c) in SUITE_JUDGEMENT}
+    if not other - judged:
         raise PopulationError(f"the {COMPILE_ASSEMBLY} listing names no class outside the suite theories")
-    return tuple(sorted(other))
+    left = sorted({f"{(c := PARTITION.sub('', j)).rsplit('.', 1)[-1]} ({SUITE_JUDGEMENT[c]})" for j in judged})
+    return tuple(sorted(other - judged)), left
 
 
-def compile_lister(asm: str = COMPILE_ASSEMBLY) -> Callable[[], dict[str, tuple[str, ...]]]:
-    """After the build: `asm`'s compile-through classes, from the gate's own listing of its built assembly."""
-    return lambda: {asm: compile_through(Host().listing(asm, lambda **kw: kw)[0])}
+def compile_lister(say: Callable[[str], None], asm: str = COMPILE_ASSEMBLY) -> Callable[[], dict[str, tuple[str, ...]]]:
+    """After the build: `asm`'s compile-through classes, from the gate's own listing of its built assembly; the classes it
+    leaves to the gate are said by name."""
+    def listed() -> dict[str, tuple[str, ...]]:
+        classes, left = compile_through(Host().listing(asm, lambda **kw: kw)[0])
+        say("preflight: compile-through classes left to the gate: " + ("; ".join(left) or "none"))
+        return {asm: classes}
+    return listed
 
 
 def merged(declared: dict[str, tuple[str, ...]], extra: dict[str, tuple[str, ...]]) -> dict[str, tuple[str, ...]]:
@@ -260,7 +279,7 @@ def main(argv: list[str]) -> int:
     print(f"preflight: {len(compiler)} compiler file(s) changed"
           + (f" ({compiler[0]}{' ...' if len(compiler) > 1 else ''}): the {COMPILE_ASSEMBLY} classes outside the two "
              "suite theories run (kb/Work PB6936)" if compiler else ": no compile-through class runs"))
-    rc, line = preflight(merged(declared, extra), results, after_build=compile_lister() if compiler else None)
+    rc, line = preflight(merged(declared, extra), results, after_build=compile_lister(print) if compiler else None)
     print(line)
     return rc
 
