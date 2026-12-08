@@ -25,6 +25,7 @@ class Case:
     flag: object = None
     in_suite: bool = False
     tree: str = "cases"
+    observes_at: object = None
 
 
 def _kind_of(refs, tests, diagnostics=None, edition="2023"):
@@ -69,6 +70,17 @@ def case_03_the_measured_scope_is_read_and_its_rows_checked(expect):
     path.write_text(json.dumps({"measured": [{"rows": []}]}), encoding="utf-8", newline="\n")
     expect("an entry with no slice is refused", len(T.load_measured(path, set())[1]) == 1)
     expect.equal("no file, no scope", T.load_measured(d / "none.json", set()), ({}, []))
+
+
+def case_04_an_exception_obligation_is_met_by_an_accepted_test_that_observes_one(expect):
+    """kb/Work PB6925: an AR row that sets an exception condition owes a test observing it (`obligations.owed`)."""
+    owes = ("accepted", "exception")
+    observing, plain = Case("o", ("R",), ("2023",), observes_at=("t.cob", 9)), Case("p", ("R",), ("2023",))
+    expect.equal("an accepted test that observes an exception condition", T.exception_of(owes, [plain, observing], "2023"),
+                 "observed")
+    expect.equal("an accepted test that observes none", T.exception_of(owes, [plain], "2023"), "unobserved")
+    expect.equal("an observing test of another edition", T.exception_of(owes, [observing], "2014"), "unobserved")
+    expect.equal("a row that owes no such test", T.exception_of(("accepted",), [observing], "2023"), None)
 
 
 if __name__ == "__main__":

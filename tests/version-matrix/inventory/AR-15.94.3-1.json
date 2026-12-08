@@ -5,5 +5,7 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindNumvalCFamily",
  "test-ref": "conformance:cases/15.68.3-Argument-rules/pb64t6_numvalc_locale",
  "editions": "2002,2014,2023",
- "notes": "The ONE bespoke bind serves both functions; the r5 LOCALE arm imported whole at T6. || editions corrected from '85,2002,2014,2023' to 2002,2014,2023 (kb/Work PB3173, S0b; DESIGN-conformance-suite.md §6 step 0): the TEST-NUMVAL-C function exists from 2002 (IntrinsicCatalog.cs, the COBOL1502 edition window)."
+ "notes": "The ONE bespoke bind serves both functions; the r5 LOCALE arm imported whole at T6. || editions corrected from '85,2002,2014,2023' to 2002,2014,2023 (kb/Work PB3173, S0b; DESIGN-conformance-suite.md §6 step 0): the TEST-NUMVAL-C function exists from 2002 (IntrinsicCatalog.cs, the COBOL1502 edition window).",
+ "sets-exception": "yes",
+ "sets-exception-by": "the same as those specified in 15.68"
 }
