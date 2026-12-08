@@ -35,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parents[1] / "scripts"))  # scripts/, for standard_streams
 import obligations  # noqa: E402  (this directory's: the held editions' row obligations and witnesses)
+from standard_streams import ensure_utf8  # noqa: E402
 
 #: The witness kinds of an edition counted on the newest rows, in the order a row is counted under the first that holds (§4.1).
 WITNESS_KINDS = ("documented-non-support", "suite", "determination", "derivation", "wiseowl-only", "none")
@@ -201,8 +202,6 @@ def print_report(report: dict[str, dict[str, Any]]) -> None:
 
 def main() -> int:
     import generate as g
-    from standard_streams import ensure_utf8
-    ensure_utf8()
     inputs, problems = g.repository_inputs()
     _, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
     if reader.refusals:
@@ -213,4 +212,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())
