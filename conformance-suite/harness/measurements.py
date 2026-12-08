@@ -48,9 +48,10 @@ CAUSES = (UNCLASSIFIED, "gnucobol-nonconformance", "non-portable-test", "wiseowl
 FIELDS = frozenset({"$comment", "compiler", "version", "editions"})
 EDITION_FIELDS = frozenset({"verdicts", "failures"})
 FAILURE_FIELDS = frozenset({"bucket", "cause", "citation"})
-#: A citation of the held 85 edition's text: the 1985 standard or its 1989 amendment (the intrinsic function module, whose
-#: rows are rows of the 85 catalog), checked with `python scripts/spec/cite.py --edition 1985 --check` before it is recorded.
-CITATION = re.compile(r"^§(?:1985|1989):\S")
+#: edition spelling -> the citation of that edition's own text a `gnucobol-nonconformance` carries (each edition stands on
+#: its own text): at 85 the 1985 standard or its 1989 amendment (the intrinsic function module, whose rows are rows of the 85
+#: catalog), at 2002 `§2002:`; checked with `python scripts/spec/cite.py --edition <year> --check` before it is recorded.
+CITATIONS = {"85": re.compile(r"^§(?:1985|1989):\S"), "2002": re.compile(r"^§2002:\S")}
 
 
 def path_of(root: Path, compiler: str) -> Path:
@@ -156,8 +157,9 @@ def load(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
                 problems.append(f"{path.name}: {edition} {t}: cause {f['cause']!r} is not one of {', '.join(CAUSES)}")
             elif (f["cause"] == "gnucobol-nonconformance") != ("citation" in f):
                 problems.append(f"{path.name}: {edition} {t}: a citation goes with the cause gnucobol-nonconformance, and only with it")
-            elif "citation" in f and not CITATION.match(f["citation"]):
-                problems.append(f"{path.name}: {edition} {t}: the citation names no clause of the held 85 text (§1985:... or §1989:...)")
+            elif "citation" in f and not (edition in CITATIONS and CITATIONS[edition].match(f["citation"])):
+                problems.append(f"{path.name}: {edition} {t}: the citation names no clause of the {edition} text "
+                                f"({'§1985:... or §1989:...' if edition == '85' else f'§{edition}:...'})")
     return (None if problems else raw), problems
 
 

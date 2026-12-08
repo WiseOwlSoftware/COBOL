@@ -2650,14 +2650,14 @@
         "set-pointer-by-standard-sdidi-amount": "FAIL"
       },
       "failures": {
-        "g2002-pic-float-edited-bounds-accepted": {"bucket": "output: 13.16.38@2002-PICTURE-CLAUSE", "cause": "unclassified"},
-        "g2sum07_sum_repository_intrinsic_unprefixed": {"bucket": "compile: syntax error, unexpected +, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#", "cause": "unclassified"},
-        "pb5575-std-arith-argument-rules": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "unclassified"},
-        "pb5718_numval_family_31_digits_standard": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "unclassified"},
-        "pb5719_numval_f_three_exponent_digits": {"bucket": "compile: USE AFTER EXCEPTION CONDITION is not implemented [-Wpending]", "cause": "unclassified"},
-        "set-index-by-standard-sdidi-amount": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "unclassified"},
-        "set-index-outside-table-checked": {"bucket": "compile: USE AFTER EXCEPTION CONDITION is not implemented [-Wpending]", "cause": "unclassified"},
-        "set-pointer-by-standard-sdidi-amount": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "unclassified"}
+        "g2002-pic-float-edited-bounds-accepted": {"bucket": "output: 13.16.38@2002-PICTURE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.38.3 GR13"},
+        "g2sum07_sum_repository_intrinsic_unprefixed": {"bucket": "compile: syntax error, unexpected +, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.52.2 SR1"},
+        "pb5575-std-arith-argument-rules": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.4.2 GR2"},
+        "pb5718_numval_family_31_digits_standard": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.4.2 GR2"},
+        "pb5719_numval_f_three_exponent_digits": {"bucket": "compile: USE AFTER EXCEPTION CONDITION is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.45 Format 3"},
+        "set-index-by-standard-sdidi-amount": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.4.2 GR2"},
+        "set-index-outside-table-checked": {"bucket": "compile: USE AFTER EXCEPTION CONDITION is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.45 Format 3"},
+        "set-pointer-by-standard-sdidi-amount": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.4.2 GR2"}
       }
     }
   }

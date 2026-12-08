@@ -132,6 +132,18 @@ def case_06_a_malformed_measurement_is_refused(expect):
     ok["editions"]["85"]["failures"]["b"].update(citation="§1989:A.2.9.1")
     (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
     expect("so is one of the 1989 amendment, part of the 85 edition's text", not T.load(planted / "stub.json")[1])
+    # Each edition's failure cites that edition's own text (kb/Work PB6903: the 2002 measurement had no citation to give).
+    ok["editions"]["2002"] = json.loads(json.dumps(ok["editions"]["85"]))
+    ok["editions"]["2002"]["failures"]["b"].update(citation="§2002:11.8.4.2 GR2")
+    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
+    expect("a 2002 failure cites the 2002 text", not T.load(planted / "stub.json")[1], str(T.load(planted / "stub.json")[1]))
+    ok["editions"]["2002"]["failures"]["b"].update(citation="§1985:II.1")
+    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
+    expect("a 2002 failure citing the 1985 text is refused", bool(T.load(planted / "stub.json")[1]))
+    ok["editions"]["2002"]["failures"]["b"].update(citation="§2002:11.8.4.2 GR2")
+    ok["editions"]["85"]["failures"]["b"].update(citation="§2002:11.8.4.2 GR2")
+    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
+    expect("and an 85 failure citing the 2002 text is refused", bool(T.load(planted / "stub.json")[1]))
 
 
 def case_07_the_population_is_the_tests_naming_a_row_of_the_editions_catalog(expect):

@@ -36,8 +36,16 @@
       *>          WRITE statement is unsuccessful, the invalid key
       *>          condition exists, and the I-O status for the write
       *>          file connector is set to '24'" (and GR33 c)): the
-      *>          INVALID KEY branch runs (§2002:14.8.47.3 GR25a
-      *>          carries the same sentence).
+      *>          INVALID KEY branch runs. At 85 the rule is
+      *>          §1985:VIII.1.3.4, I-O Status = 24: "a sequential WRITE
+      *>          statement is attempted for a relative file and the number
+      *>          of significant digits in the relative record number is
+      *>          larger than the size of the relative key data item
+      *>          described for the file"; at 2002 §2002:14.8.47.3 GR25a
+      *>          (cite.py --check) carries the GR29 a) sentence.
+      *>          GnuCOBOL 3.2.0 answers '00' VALID here (measured under
+      *>          -std=cobol85 and -std=cobol2002), a departure from both
+      *>          texts (kb/Work PB6903).
       *>  READ4/5 - GR15's "does not take place": the tenth record was
       *>          not released: RS holds nine records and then the
       *>          at-end '10'.
