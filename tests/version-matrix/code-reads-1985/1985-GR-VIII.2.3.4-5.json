@@ -96,6 +96,11 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#IntegerOperandValue",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs#IntegerOperandValue",
+   "digest": "3e3214dd39ef33647ab6a9c8b61b9be6f13dc50c145b43efac42e11181f1341a"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitAreaRegistrations",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitAreaRegistrations",
    "digest": "f76b6232a8839de8b98ba2e393f7b93d957f52780341c71fddd41640324c6747"

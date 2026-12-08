@@ -199,7 +199,7 @@ public sealed class CollationTailoringTests
     {
         var rules = TailoringRules.Parse(new StringReader("@locale en-US\n"), "en-US.tailor");
         Assert.Same(CollationTable.Root, rules.Apply(CollationTable.Root));
-        Assert.Same(CollationTable.Root, LocaleCollationResolver.TableForLocale("en-US"));
+        Assert.Same(CollationTable.Root, LocaleCollationResolver.ResolveLocale("en-US").Table);
         Assert.Same(CollationEngine.Root, LocaleCollationResolver.ForLocale("fr-FR"));
     }
 
