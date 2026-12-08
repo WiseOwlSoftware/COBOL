@@ -9,9 +9,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -19,8 +18,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-02",
@@ -29,9 +27,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -39,8 +36,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-03",
@@ -49,9 +45,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -59,8 +54,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-04",
@@ -69,9 +63,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -79,8 +72,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-05",
@@ -89,9 +81,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -99,8 +90,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-06",
@@ -109,9 +99,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -119,8 +108,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-07",
@@ -129,9 +117,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -139,8 +126,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-08",
@@ -149,9 +135,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -159,8 +144,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-09",
@@ -169,9 +153,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -179,8 +162,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-10",
@@ -189,9 +171,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -199,8 +180,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-11",
@@ -209,9 +189,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -219,8 +198,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-12",
@@ -229,9 +207,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -239,8 +216,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-13",
@@ -249,9 +225,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -259,8 +234,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-14",
@@ -269,9 +243,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -279,8 +252,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-15",
@@ -289,9 +261,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -299,8 +270,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-16",
@@ -309,9 +279,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -319,8 +288,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-17",
@@ -329,9 +297,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -339,8 +306,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-18",
@@ -349,9 +315,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -359,8 +324,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-19",
@@ -369,9 +333,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -379,8 +342,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-20",
@@ -389,9 +351,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -399,8 +360,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-21",
@@ -409,9 +369,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -419,8 +378,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-22",
@@ -429,9 +387,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -439,8 +396,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTPART-23",
@@ -449,9 +405,8 @@
    ],
    "feature": "INTEGER-PART Function",
    "ansi": "See ref. A-47 2.18",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.18.1-p1",
     "1989-FMT-A.2.18.2",
     "1989-AR-A.2.18.3-1",
@@ -459,8 +414,7 @@
     "1989-RV-A.2.18.4-2",
     "1989-RV-A.2.18.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-PART, whose rules are the rows of A.2.18 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }
