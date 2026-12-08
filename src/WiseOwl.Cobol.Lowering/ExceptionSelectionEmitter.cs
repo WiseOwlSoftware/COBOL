@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -37,6 +38,27 @@ internal static class ExceptionSelectionEmitter
         ExceptionSelectionTier.EcAll => "true",
         _ => throw new InvalidOperationException($"a {s.Tier} selector has no exception-name test (§2023:14.9.49.4 GR3)"),
     };
+
+    /// <summary>The node twin of <see cref="Test(BoundExceptionSelector)"/> (kb/Work PB6908, <c>__EcDispatch</c>), over the hook's <paramref name="ec"/> and <paramref name="file"/>
+    /// operands; <paramref name="self"/> is the unit type an object file's key is read through. The text form stays for the PERFORM WHEN matcher (ControlFlowEmitter) until
+    /// it converts.</summary>
+    public static EmitExpr Test(EmitBuilder b, BoundExceptionSelector s, Func<EmitExpr> ec, Func<EmitExpr> file, ModuleType? self)
+    {
+        var str = new PrimitiveType(Primitive.String);
+        EmitExpr Name() => b.Constant(str, s.Ec!);
+        EmitExpr OfFile() => UseTierEmitter.Equal(b, file(), UseTierEmitter.FileKey(b, s.File!, self));
+        EmitExpr UnderLevel2() => b.Call(RuntimeRefs.ExceptionCatalog.UnderLevel2, null, ec(), Name());
+        return s.Tier switch
+        {
+            ExceptionSelectionTier.FileName => b.Logical(LogicalOp.AndAlso, b.Call(RuntimeRefs.ExceptionCatalog.IsIoName, null, ec()), OfFile()),
+            ExceptionSelectionTier.FileLevel3 => b.Logical(LogicalOp.AndAlso, OfFile(), UseTierEmitter.Equal(b, ec(), Name())),
+            ExceptionSelectionTier.FileLevel2 => b.Logical(LogicalOp.AndAlso, OfFile(), UnderLevel2()),
+            ExceptionSelectionTier.Level3 => UseTierEmitter.Equal(b, ec(), Name()),
+            ExceptionSelectionTier.Level2 => UnderLevel2(),
+            ExceptionSelectionTier.EcAll => b.Constant(new PrimitiveType(Primitive.Boolean), true),
+            _ => throw new InvalidOperationException($"a {s.Tier} selector has no exception-name test (§2023:14.9.49.4 GR3)"),
+        };
+    }
 
     /// <summary>The C# expression of the ONE open mode the GR3 b) tier selects on for the file key <c>__f</c>, given the
     /// <c>FileOpenMode</c> ordinals <paramref name="declaredModes"/> (a bit mask) the selector has a procedure or WHEN phrase

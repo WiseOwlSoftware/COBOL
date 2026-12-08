@@ -579,15 +579,18 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 Nullability.Oblivious, false, Visibility.Private, body, [])));
         }
         // The exception-statements family's selectors (EcEmitter), text: a run of members of a program class, or local functions in a method's text.
+        // __EcDispatch and __IoCheckEc of a program class are node members (kb/Work PB6908), each standing between the runs of text where it was written.
         var selectors = members is null ? null : w.OpenMembers();
-        if (decls.Any(d => d.EcEntries is not null)) ec.EmitDispatchSelector(decls, w, asLocal);
-        if (decls.Any(d => d.Eo is not null)) ec.EmitObjDispatchSelector(decls, w, asLocal);   // F4 (EC-OO)
-        if (hasIoChecked && ec.EmitIoCheckEc(decls, w, asLocal) is { } ioCheckEc)   // a node member of a program class (kb/Work PB6908), between the runs of text
+        void Member(MethodDecl? node)
         {
+            if (node is null) return;
             AddRun(members!, selectors!.Close());
-            members!.Add(ioCheckEc);
+            members!.Add(node);
             selectors = w.OpenMembers();
         }
+        if (decls.Any(d => d.EcEntries is not null)) Member(ec.EmitDispatchSelector(decls, w, asLocal));
+        if (decls.Any(d => d.Eo is not null)) ec.EmitObjDispatchSelector(decls, w, asLocal);   // F4 (EC-OO)
+        if (hasIoChecked) Member(ec.EmitIoCheckEc(decls, w, asLocal));
         if (ecState.UnitHasF3Perform) ec.EmitPerformInterceptor(w, asLocal);   // __EcPerform + __RunF3 (§2023:14.9.28 F3 interceptor)
         if (selectors is not null) AddRun(members!, selectors.Close());
         if (!dispatchState.UseDecls) return members?.ToImmutable() ?? [];   // an EC-only program (no F1/F2 declaratives) needs no plain __IoCheck hooks
