@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#LengthClauseCoPermitted",
  "test-ref": "conformance:cases/13.16-Data-description/pb487-aligned-co-clause-rules; unit:DataClauseKindDriftTests.PermittedSets_MatchTheRuleSentences",
  "editions": "2014,2023",
- "notes": "SR18 states the SAME permitted list as SR17, and keeping them as two hand-maintained chains is how they drifted apart (SR18 had fifteen flags to SR17's ten, both still short of ALIGNED, GROUP-USAGE, SELECT WHEN and the validation clauses). ONE constant now serves both rules. The written set also retired the hasGlobal / hasProperty locals, which existed only because GLOBAL and PROPERTY bind post-build and so escaped an allowlist keyed on decode flags. kb/Work PB487."
+ "notes": "SR18 states the SAME permitted list as SR17, and keeping them as two hand-maintained chains is how they drifted apart (SR18 had fifteen flags to SR17's ten, both still short of ALIGNED, GROUP-USAGE, SELECT WHEN and the validation clauses). ONE constant now serves both rules. The written set also retired the hasGlobal / hasProperty locals, which existed only because GLOBAL and PROPERTY bind post-build and so escaped an allowlist keyed on decode flags. kb/Work PB487.",
+ "restricts": "yes",
+ "restricts-by": "only",
+ "identified-as": "syntax-rule"
 }
