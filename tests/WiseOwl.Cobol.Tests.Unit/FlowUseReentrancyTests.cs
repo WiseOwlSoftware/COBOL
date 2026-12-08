@@ -142,7 +142,7 @@ public sealed class FlowUseReentrancyTests : WiseOwlCobolTestBase
         Assert.Equal(["F3-HANDLER", "D1-ENTER", "FLOW-USE EC-FLOW-USE", "D1-EXIT", "AFTER"],
             stdout.Split("\r\n").Select(l => l.TrimEnd()).ToArray());
         // Two declaratives (D1, DFU) + one handler slot ⇒ the guard carries the id test, naming the boundary.
-        Assert.Contains("if (__id < 2) ExceptionState.FlowUseError(", Generated(src, 2023), StringComparison.Ordinal);
+        Assert.Matches(@"if \(__id < 2\)\s*\{\s*global::WiseOwl\.Cobol\.Runtime\.Exceptions\.ExceptionState\.FlowUseError\(", Generated(src, 2023));   // nodes (kb/Work PB6906)
     }
 
     /// <summary>§2023:14.9.49.4 GR4 b — the declarative is reached by the OUTWARD walk into a containing program's

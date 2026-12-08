@@ -133,7 +133,10 @@ internal static class RuntimeRefsRenderer
     /// <summary>The reference type and its construction text for <paramref name="member"/>; throws when its signature states a shape the tree has no type for.</summary>
     private static (string Kind, string Value) Describe(RuntimeMembersGenerator.Member member, Registry registry)
     {
-        string declaring = registry.NameOf(CatalogSignature.Definition(member.Declaring));
+        // a member of a type the tree states as a primitive (string's indexer, int's ToString; kb/Work PB6906) is declared by that primitive, the one spelling of its type
+        string declaring = Primitive(member.Declaring) is { } primitive
+            ? $"new {TreeAlias}.PrimitiveType({TreeAlias}.Primitive.{primitive})"
+            : registry.NameOf(CatalogSignature.Definition(member.Declaring));
         if (member.Field is { } field)
             return ("FieldRef", $"new({declaring}, {RuntimeMembersGenerator.Literal(field.Name)}, {TypeExpression(field.Type, registry)}, {Bool(field.IsStatic)})");
         IMethodSymbol method = member.Method!;

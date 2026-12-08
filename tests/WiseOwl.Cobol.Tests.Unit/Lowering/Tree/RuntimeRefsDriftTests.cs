@@ -84,7 +84,7 @@ public sealed class RuntimeRefsDriftTests
         foreach ((string name, EmitValue reference) in References)
         {
             EmitType declaring = reference switch { MethodRef m => m.DeclaringType, CtorRef c => c.DeclaringType, FieldRef f => f.DeclaringType, PropertyRef p => p.DeclaringType, _ => throw new InvalidOperationException(name) };
-            Assert.True(known.Contains(EmitTypeText.Format(declaring)), $"{name} declares a type absent from RuntimeRefs.AllTypes");
+            Assert.True(declaring is PrimitiveType || known.Contains(EmitTypeText.Format(declaring)), $"{name} declares a type absent from RuntimeRefs.AllTypes");
         }
     }
 
@@ -164,7 +164,7 @@ public sealed class RuntimeRefsDriftTests
     private static bool IsRuntimeMember(EmitValue reference)
     {
         EmitType declaring = reference switch { MethodRef m => m.DeclaringType, CtorRef c => c.DeclaringType, FieldRef f => f.DeclaringType, PropertyRef p => p.DeclaringType, _ => throw new InvalidOperationException() };
-        return ((RuntimeType)(declaring is GenericInstance g ? g.Definition : declaring)).Type.Assembly == RuntimeAssemblyName;
+        return DeclaringTypeRef(declaring).Assembly == RuntimeAssemblyName;
     }
 
     // ── reading a reference against reflection ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -172,7 +172,7 @@ public sealed class RuntimeRefsDriftTests
     private static string TypeOf(EmitValue reference)
     {
         EmitType declaring = reference switch { MethodRef m => m.DeclaringType, CtorRef c => c.DeclaringType, FieldRef f => f.DeclaringType, PropertyRef p => p.DeclaringType, _ => throw new InvalidOperationException() };
-        TypeRef type = ((RuntimeType)declaring).Type;
+        TypeRef type = DeclaringTypeRef(declaring);
         return type.Namespace + "." + type.Name;
     }
 
@@ -190,10 +190,20 @@ public sealed class RuntimeRefsDriftTests
     /// <c>System.Runtime</c> type forwards to it; kb/Work PB6892, PB6893).</summary>
     private static Type DeclaringOf(EmitType declaring)
     {
-        TypeRef type = ((RuntimeType)(declaring is GenericInstance g ? g.Definition : declaring)).Type;
+        TypeRef type = DeclaringTypeRef(declaring);
         string fullName = (type.Namespace.Length == 0 ? "" : type.Namespace + ".") + type.Name;
         return type.Assembly == RuntimeAssemblyName ? Runtime.GetType(fullName, throwOnError: true)! : Type.GetType($"{fullName}, {type.Assembly}", throwOnError: true)!;
     }
+
+    /// <summary>The type a reference's declaring type names: a runtime or base-library type as it is stated, a generic instance by its definition, and a primitive (a
+    /// member of <c>string</c> or <c>int</c>, which the tree states as the primitive, kb/Work PB6906) as the core library's type of that name.</summary>
+    private static TypeRef DeclaringTypeRef(EmitType declaring) => declaring switch
+    {
+        RuntimeType r => r.Type,
+        GenericInstance { Definition: RuntimeType d } => d.Type,
+        PrimitiveType p => new TypeRef("System.Runtime", "System", p.Kind.ToString(), 0),
+        _ => throw new InvalidOperationException($"a reference declared by {EmitTypeText.Format(declaring)}"),
+    };
 
     private static void Check(EmitValue reference, List<string> findings, string name)
     {
