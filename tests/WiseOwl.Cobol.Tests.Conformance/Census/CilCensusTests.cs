@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance.Census;
@@ -45,6 +46,24 @@ public sealed class CilCensusTests
         """);
 
     private static JsonObject Census(ArchOracle.OracleCase c, CensusOptions options) => CilCensus.Observe(c, options);
+
+    /// <summary>kb/Work PB6953: a compile the driver called a success that wrote no image is no writer <c>Success</c>. A check-only compile (the continuity sweep's) names no output and is
+    /// <c>CheckOnly</c>; one that names an output and wrote none is <c>NoImage</c>; neither has an image, and a failed compile keeps the driver's own outcome.</summary>
+    [Fact]
+    public void ACompileThatWroteNoImage_IsNoWriterSuccess()
+    {
+        string dir = ScratchDirectory.Create("census-noimage-");
+        try
+        {
+            static CompilerDriver.Result Reported(CompilerDriver.Outcome outcome, string dll) => new(outcome, dll, null, [], []) { Diagnostics = [] };
+            WriterImage checkOnly = WriterImage.Capture("csharp", dir, Reported(CompilerDriver.Outcome.Success, ""), run: false);
+            WriterImage missing = WriterImage.Capture("csharp", dir, Reported(CompilerDriver.Outcome.Success, Path.Combine(dir, "absent.dll")), run: false);
+            WriterImage failed = WriterImage.Capture("csharp", dir, Reported(CompilerDriver.Outcome.BindError, ""), run: false);
+            Assert.Equal((WriterImage.CheckOnly, WriterImage.NoImage, "BindError"), (checkOnly.Status, missing.Status, failed.Status));
+            Assert.All(new[] { checkOnly, missing, failed }, image => Assert.False(image.HasImage));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 
     /// <summary>The tree columns are read from the lowered tree: the families that built it, its raw-text nodes and the admission verdicts, which obey the policies' order (a program auto takes,
     /// explicit takes) and agree with <see cref="Admission.Decide"/> read directly.</summary>
