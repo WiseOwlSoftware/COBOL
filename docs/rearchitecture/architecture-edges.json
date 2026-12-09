@@ -502,6 +502,10 @@
       "frontend.diagnostics"
     ],
     [
+      "compiler.backend",
+      "frontend.common"
+    ],
+    [
       "backend.csharp",
       "compiler.backend"
     ],
@@ -2210,98 +2214,45 @@
       "from": "WiseOwl.Cobol.Lowering",
       "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs",
       "uses": 2,
-      "walkUses": 2,
+      "walkUses": 0,
       "removedBy": [
         "PB2406"
       ],
       "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; EcBinder.ExternalNames to the model, IntrinsicBinder.CompileClock read at bind time)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Lowering.EcEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.EcBinder",
-          "removedBy": [
-            "PB2406"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Lowering.ProgramEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.IntrinsicBinder",
-          "removedBy": [
-            "PB2406"
-          ]
-        }
-      ]
+      "pairs": []
     },
     {
       "from": "WiseOwl.Cobol.Lowering.Roslyn",
       "to": "WiseOwl.Cobol.Compiler.Binding.Procedure",
       "uses": 2,
-      "walkUses": 2,
+      "walkUses": 0,
       "removedBy": [
         "PB2406"
       ],
       "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; EcBinder.ExternalNames to the model, IntrinsicBinder.CompileClock read at bind time)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Lowering.Roslyn.PlaceRenderer",
-          "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.PlaceCursor",
-          "removedBy": [
-            "PB2406"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Lowering.Roslyn.PlaceRenderer",
-          "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.ViewCursor",
-          "removedBy": [
-            "PB2406"
-          ]
-        }
-      ]
+      "pairs": []
     },
     {
       "from": "WiseOwl.Cobol.Lowering",
       "to": "WiseOwl.Cobol.Frontend.Pipeline",
       "uses": 2,
-      "walkUses": 2,
+      "walkUses": 0,
       "removedBy": [
         "PB2407"
       ],
       "plan": "PB2407 (move: CompilationInputs with the InputProbe and EnvironmentRead it names, Pipeline/CompilationInputs.cs, to frontend.common)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Lowering.Lowerer",
-          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Lowering.ProgramEmitter",
-          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        }
-      ]
+      "pairs": []
     },
     {
       "from": "WiseOwl.Cobol.Backend.CSharp",
       "to": "WiseOwl.Cobol.Frontend.Pipeline",
       "uses": 1,
-      "walkUses": 1,
+      "walkUses": 0,
       "removedBy": [
         "PB2407"
       ],
       "plan": "PB2407 (move: CompilationInputs with the InputProbe and EnvironmentRead it names, Pipeline/CompilationInputs.cs, to frontend.common)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Backend.CSharp.RoslynBackend",
-          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        }
-      ]
+      "pairs": []
     },
     {
       "from": "WiseOwl.Cobol.Lowering.Emit",
@@ -2487,46 +2438,23 @@
       "from": "WiseOwl.Cobol.Frontend.Preprocessor",
       "to": "WiseOwl.Cobol.Frontend.Pipeline",
       "uses": 3,
-      "walkUses": 2,
+      "walkUses": 0,
       "removedBy": [
         "PB2407"
       ],
       "plan": "PB2407 (the same move)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Frontend.Preprocessor.ConditionalCompilationProcessor",
-          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Frontend.Preprocessor.CopyProcessor",
-          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        }
-      ]
+      "pairs": []
     },
     {
       "from": "WiseOwl.Cobol.Compiler.Backend",
       "to": "WiseOwl.Cobol.Frontend.Pipeline",
       "uses": 1,
-      "walkUses": 1,
+      "walkUses": 0,
       "removedBy": [
         "PB2407"
       ],
       "plan": "PB2407 (move: CompilationInputs to frontend.common). PB6832 (the back-end split) moved BackendOptions from the emitter into the compiler's contract (Backend/BackendOptions.cs), re-keying its CompilationInputs read from the C# back end's row to this one",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Compiler.Backend.BackendOptions",
-          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        }
-      ]
+      "pairs": []
     },
     {
       "from": "WiseOwl.Cobol.Backend.Cil.Lowering",

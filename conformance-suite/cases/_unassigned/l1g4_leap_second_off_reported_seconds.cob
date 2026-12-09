@@ -12,7 +12,7 @@
       *>   LeapSecondReportedSecondsPinTests (run time, clock at
       *>   2016-12-31T23:59:59.9999999+00:00) and the Unit facts
       *>   WhenCompiledStampTests.WhenCompiled_LeapSecond* (compile
-      *>   time, IntrinsicBinder.CompileClock at the same instant).
+      *>   time, CompilationInputs.CompileClock at the same instant).
       *> GR1: "If the LEAP-SECOND directive is not specified, a LEAP-SECOND
       *>   directive with the OFF phrase is implied before the first
       *>   compilation unit in the compilation group."

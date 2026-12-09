@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The exception-condition families an ACTIVATION raises, as model facts both the binder's raise declarations
 /// (<c>EcBinder</c>) and the emitter's activating-element gates (<c>EcEmitter.ActivatingHalfGates</c>) read, so code

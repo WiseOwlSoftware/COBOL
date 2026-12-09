@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Frontend;
-using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -45,7 +45,7 @@ public sealed class CompilationInputsSharedReadTests : IDisposable
         if (OperatingSystem.IsWindows()) Assert.Throws<IOException>(() => File.ReadAllBytes(path));   // a read-only share is refused
 
         var inputs = new CompilationInputs();
-        Assert.Equal(Text, inputs.ReadSourceText(path, null));
+        Assert.Equal(Text, inputs.ReadSourceText(path).Text);
         Assert.Equal([Path.GetFullPath(path)], inputs.FilesRead);
     }
 
@@ -58,6 +58,6 @@ public sealed class CompilationInputsSharedReadTests : IDisposable
             FileOptions.DeleteOnClose);
         if (OperatingSystem.IsWindows()) Assert.Throws<IOException>(() => File.ReadAllBytes(path));
 
-        Assert.Equal(Text, new CompilationInputs().ReadSourceText(path, null));
+        Assert.Equal(Text, new CompilationInputs().ReadSourceText(path).Text);
     }
 }
