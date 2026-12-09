@@ -6,10 +6,10 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>A COPY statement's text-name or library-name as a user-defined word of the program unit it stands in: the word, its type
-/// and the RESULTANT line the diagnostic about it is positioned at (kb/Work PB5482).</summary>
+/// and the RESULTANT line the diagnostic about it is positioned at.</summary>
 internal readonly record struct CopyWord(string Word, UserWordKind Kind, int Line);
 
-/// <summary>⛔ THE ONE PLACE A COPY STATEMENT'S NAMES ARE ASSIGNED TO A SOURCE PROGRAM (kb/Work PB5482). §1985:IV.4.2.2.1.1: "Within a
+/// <summary>⛔ THE ONE PLACE A COPY STATEMENT'S NAMES ARE ASSIGNED TO A SOURCE PROGRAM. §1985:IV.4.2.2.1.1: "Within a
 /// given source program, but excluding any contained program, the user-defined words are grouped into the following disjoint
 /// sets" — text-names and library-names among them — so a COPY statement's names are words of the program the statement stands
 /// in, and a contained program's are its own. The preprocessor resolves the statement and gives each name with the physical line

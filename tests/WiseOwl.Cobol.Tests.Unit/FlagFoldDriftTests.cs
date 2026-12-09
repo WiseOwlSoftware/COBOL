@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHETHER A FLAG OPTION IS ON, AND THE WARNING IT THEN DRAWS, ARE EACH WRITTEN ONCE (kb/Work PB2737). Two stages flag
+/// ⛔ WHETHER A FLAG OPTION IS ON, AND THE WARNING IT THEN DRAWS, ARE EACH WRITTEN ONCE. Two stages flag
 /// constructs: the compiler's <c>FlagConformancePass</c> (a construct of the parse tree) and the conditional-compilation stage
 /// (the frontend-inline FLAG-14 options b and c, whose constructs never reach the tree). Each used to keep its own ON/OFF fold
 /// (a <c>FlagScanState</c> dictionary beside <see cref="FlagState"/>) and spell its own warning, so a change to the GR5

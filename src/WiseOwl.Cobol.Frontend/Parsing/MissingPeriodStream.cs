@@ -127,11 +127,11 @@ internal static class MissingPeriodStream
     private static IToken Period(IToken opening)
         => new CommonToken(opening) { Type = CobolLexer.DOT, Text = ".", StartIndex = opening.StartIndex, StopIndex = opening.StartIndex - 1 };
 
-    /// <summary>⛔ THE ONE REPORT OF EACH MISSING PERIOD (kb/Work PB6011, PB6018): at the opening that follows each virtual period
+    /// <summary>⛔ THE ONE REPORT OF EACH MISSING PERIOD: at the opening that follows each virtual period
     /// of <paramref name="stream"/>, COBOL0307 "missing token before" the opening (the period IS the missing token, so the
     /// report says so rather than "cannot parse construct"), built by the one message construction every syntax error uses
     /// (<see cref="ParseErrorDiagnoses.BuildMessage"/>).
-    /// <para>⛔ A FOREIGN RUN THE VIRTUAL PERIOD ENDS IS REFUSED BY NAME FIRST, in a report of its own (kb/Work PB4301, PB6811).
+    /// <para>⛔ A FOREIGN RUN THE VIRTUAL PERIOD ENDS IS REFUSED BY NAME FIRST, in a report of its own.
     /// With the period carried by the stream the entry before it parses whole, its run in the error production
     /// (<c>01 W-X PIC X FOO</c> then <c>05 W-Y</c> in area A), yet the missing period is a syntax error, so
     /// <c>ClosedFormatPass</c>, which only a unit that parsed reaches, never names it. The run is no clause whichever way the

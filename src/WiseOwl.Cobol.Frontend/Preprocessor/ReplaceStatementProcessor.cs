@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>The REPLACE statement (§2023:7.2.4), step 3 of text manipulation (§2023:7.2.1): its statements found and
 /// parsed in the COPY-expanded text, the states of §2023:7.2.4.4 GR4-GR7, the scope each edition gives them, and the
-/// line map of the text it makes (DESIGN-architecture-review §8.3, R0-0029).</summary>
+/// line map of the text it makes (DESIGN-architecture-review §8.3).</summary>
 internal static class ReplaceStatementProcessor
 {
     /// <summary>
@@ -21,9 +21,9 @@ internal static class ReplaceStatementProcessor
     /// or in library text that a character-string or a separator, other than the closing delimiter of a literal, may
     /// appear"; kb/Work PB1358 — never only as the first word of a line), parsed in its §2023:7.2.4.2 general format
     /// (format 1 <c>REPLACE [ALSO] operands… .</c>, format 2 <c>REPLACE [LAST] OFF .</c>), and fed to the
-    /// <see cref="ReplaceStates"/> machine of §2023:7.2.4.4 GR4–GR7 (kb/Work PB1357). The text between two REPLACE statements
+    /// <see cref="ReplaceStates"/> machine of §2023:7.2.4.4 GR4–GR7. The text between two REPLACE statements
     /// is replaced by the operands of the statement ACTIVE there (GR8 "begins with the text immediately following the
-    /// REPLACE statement"). MAPPED (kb/Work PB82): a REPLACE statement's own text vanishes from the resultant text, the
+    /// REPLACE statement"). MAPPED: a REPLACE statement's own text vanishes from the resultant text, the
     /// kept text keeps its origins, and a replacement's lines take the origin of the line its match started on.
     /// <para>A non-pseudo-text operand (kb/Work R39) draws COBOL1641: REPLACE's operands were never literals in any
     /// ISO edition (§2023:7.2.4.2; §2023:7.2.4.3 SR7). <paramref name="edition"/> gates the ALSO and LAST phrases at their introducing edition (constructs row
@@ -42,7 +42,7 @@ internal static class ReplaceStatementProcessor
         var states = new ReplaceStates();
         int pos = 0;
 
-        // The scope of a REPLACE statement (kb/Work PB5277): the edition's own end — the separately compiled program
+        // The scope of a REPLACE statement: the edition's own end — the separately compiled program
         // (§1985:XII.3.4 GR3) before 2002, the compilation group (§2002:7.1.3.3 GR5; §2023:7.2.4.4 GR5) from it. The ends are
         // offsets in the text, so the text between two REPLACE statements is applied in the pieces each scope leaves.
         int[] scopeEnds = edition.ReplaceScopeEndsWithSeparatelyCompiledProgram ? SeparatelyCompiledProgramEnds(text, edition) : [];
@@ -80,7 +80,7 @@ internal static class ReplaceStatementProcessor
             ApplyActive(pos, replaceIdx);
 
             // The statement is parsed over text-words (§2023:7.2.4.2 general format) through its separator period — a
-            // period INSIDE pseudo-text is a text-word of the operand, never the statement's end (kb/Work PB1354).
+            // period INSIDE pseudo-text is a text-word of the operand, never the statement's end.
             var statement = new StatementCursor(mapped, replaceIdx + "REPLACE".Length, diagnostics, "REPLACE",
                 edition.Cite("§1985:XII.3.2", "§2023:7.2.4.2"), formats, edition);
             // §2023:7.2.4.3 SR2: "A REPLACE statement shall be preceded by a space except when it is the first statement in
@@ -212,7 +212,7 @@ internal static class ReplaceStatementProcessor
 
     /// <summary>Whether the REPLACE keyword at <paramref name="replaceIdx"/> of the COPY-expanded text is the first text of
     /// that text or follows a separator period (§1985:XII.3.3 SR1). The question is asked of the RESULTANT text's
-    /// text-words, whatever file each came from (kb/Work PB5422): a COPY statement and its separator period are not part of
+    /// text-words, whatever file each came from: a COPY statement and its separator period are not part of
     /// it, so a REPLACE that begins library text follows what preceded the COPY statement (<c>DISPLAY "X" COPY LIBR.</c>
     /// puts it after <c>"X"</c>), and a comment, a comment-entry carrier or a debugging line's carrier is a space to the
     /// scan (<see cref="TextWordScanner.TryNext"/>), never the text before it. <paramref name="from"/> is where the text
@@ -228,7 +228,7 @@ internal static class ReplaceStatementProcessor
     }
 
     /// <summary>The offsets just past each <c>END PROGRAM name.</c> header that ends a SEPARATELY COMPILED program — one
-    /// not contained in another (kb/Work PB5277) — read as text-words, so pseudo-text and literals are never
+    /// not contained in another — read as text-words, so pseudo-text and literals are never
     /// mistaken for a header. A program begins at its PROGRAM-ID paragraph and the header closes the innermost one open.</summary>
     private static int[] SeparatelyCompiledProgramEnds(string text, EditionInfo edition)
     {
@@ -261,7 +261,7 @@ internal static class ReplaceStatementProcessor
     private static Action<int>? Shifted(Action<int>? matched, int from) => matched is null ? null : at => matched(from + at);
 
     /// <summary>Where each line of <paramref name="text"/> lands in the text <see cref="ApplyReplaceStatements"/>
-    /// makes of it: element <c>i</c> is the 0-based RESULTANT line holding input line <c>i</c> (kb/Work PB1066). A
+    /// makes of it: element <c>i</c> is the 0-based RESULTANT line holding input line <c>i</c>. A
     /// kept line maps to itself shifted by the lines REPLACE removed above it; a line REPLACE removed (a REPLACE
     /// statement's own) or joined into a replacement maps to the resultant line where that text now starts — the
     /// replacement's first line, which takes the origin of the line its match started on. The identity when the

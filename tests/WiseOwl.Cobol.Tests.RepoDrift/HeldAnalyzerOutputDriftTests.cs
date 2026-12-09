@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A LONG-LIVED PROCESS THAT LOADED A SOURCE GENERATOR MUST NOT BLOCK THE NEXT BUILD (kb/Work PB3674): the C#
+/// ⛔ A LONG-LIVED PROCESS THAT LOADED A SOURCE GENERATOR MUST NOT BLOCK THE NEXT BUILD: the C#
 /// language server of a session (csharp-ls, the LSP tool of MANDATORY-PRACTICES P13) loads each Roslyn component's
 /// assembly from its <c>bin\</c> and holds it for the life of the session, long after the agent that used it has
 /// returned, and Windows refuses to overwrite a loaded image. Every project that sets <c>IsRoslynComponent</c> therefore

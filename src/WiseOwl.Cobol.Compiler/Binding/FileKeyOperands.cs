@@ -65,7 +65,7 @@ internal static class FileKeyOperands
                 yield return new FileKeyOperand(role, "file control entry", null, null, file.EntryAt, edition);
                 break;
             case FileKeyRole.ClauseBeyondAssign:
-                // One per clause the entry writes besides SELECT and ASSIGN, as written and where (kb/Work PB5071): the
+                // One per clause the entry writes besides SELECT and ASSIGN, as written and where: the
                 // name is the clause's own text, and there is no item.
                 foreach (var (written, at) in file.BeyondAssign)
                     yield return new FileKeyOperand(role, "file control entry", written, null, at, edition);

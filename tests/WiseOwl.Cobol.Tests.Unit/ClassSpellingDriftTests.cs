@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A DIAGNOSTIC NAMES AN ISO §2023:8.5.2.1 CLASS THROUGH THE ONE SPELLING, NEVER ITS OWN (kb/Work PB1400). The class
+/// ⛔ A DIAGNOSTIC NAMES AN ISO §2023:8.5.2.1 CLASS THROUGH THE ONE SPELLING, NEVER ITS OWN. The class
 /// lattice (<c>CobolClass</c>) carries two REFINED members a CATEGORY-worded rule needs — numeric-edited of usage display
 /// and of usage national — and <c>IntrinsicArgumentRules.Name</c> spells them as the class Table 2 gives them
 /// ("alphanumeric (numeric-edited)"). The messages that spelled the enum themselves with
@@ -112,7 +112,7 @@ public sealed class ClassSpellingDriftTests
         RegexOptions.CultureInvariant);
 
     /// <summary>⛔ A DIAGNOSTIC NAMES AN ISO §2023:8.5.2.1 TABLE 2 CATEGORY THROUGH <c>ItemCategory.CategoryName</c>, NEVER
-    /// THE <c>PicCategory</c> MEMBER'S NAME (kb/Work PB3229). The member names are coarser than Table 2 and are not its
+    /// THE <c>PicCategory</c> MEMBER'S NAME. The member names are coarser than Table 2 and are not its
     /// words: a SIGN clause on a PIC ZZ9 entry said "this entry is of category numericedited", a data-pointer was
     /// "pointer", and the CA1308 code fix (ToUpperInvariant) would only have shouted the same wrong word.</summary>
     [Fact]

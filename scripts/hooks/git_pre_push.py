@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The push-time licence-stamp scan (kb/Work PB6136): no commit a push would publish adds a per-copy licence stamp.
+"""The push-time licence-stamp scan: no commit a push would publish adds a per-copy licence stamp.
 
 WHY. The bought PDFs stamp every page with the purchaser's name and the download date, and the repository is public.
 `scripts/spec/verify_publishable.py` `check_tree` holds the TREE to its `tree_shapes()`, but only inside the gate, and a
@@ -47,7 +47,7 @@ GIT_LIMIT_S = 300
 
 class GitDidNotAnswer(Exception):
     """git did not finish within GIT_LIMIT_S, or could not be started: no answer at all, which the scan never reads as a
-    "no". As a None it was read as one (kb/Work PB6780): a timed-out `rev-parse --verify` dropped a source as naming no
+    "no". As a None it was read as one: a timed-out `rev-parse --verify` dropped a source as naming no
     commit, and a timed-out `cat-file -t` read a stamped tag as no tag, so the push passed unscanned."""
 
 

@@ -103,7 +103,7 @@ internal sealed class WriterImage
         };
     }
 
-    /// <summary>The census outcome of a compile the driver called a success that wrote no image (kb/Work PB6953): <see cref="CheckOnly"/> when the driver was asked only for the verdict (it names no
+    /// <summary>The census outcome of a compile the driver called a success that wrote no image: <see cref="CheckOnly"/> when the driver was asked only for the verdict (it names no
     /// output file), <see cref="NoImage"/> when it named an output and wrote none (a driver defect). Null when the compile failed or wrote its image: the driver's own outcome stands. Neither is a writer's
     /// <c>Success</c>, which is an image the promotion bar can compare.</summary>
     private static string? NoImageStatus(CompilerDriver.Result r) =>

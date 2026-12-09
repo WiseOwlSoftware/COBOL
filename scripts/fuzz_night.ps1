@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
   Run the overnight differential fuzz, giving the GPU to a game while one is played and taking it back afterwards, with
-  no program lost (kb/Work PB3561).
+  no program lost.
 
 .DESCRIPTION
   Starts scripts/differential_fuzz.py with --out <run directory> and then polls the Windows "GPU Engine" performance

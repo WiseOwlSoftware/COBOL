@@ -5,7 +5,7 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime.Globalization;
 
 /// <summary>
-/// A BCP 47 locale tag in its ONE canonical form (kb/Work PB2763): the spelling every locale cache of the runtime is
+/// A BCP 47 locale tag in its ONE canonical form: the spelling every locale cache of the runtime is
 /// keyed by and every locale consumer compares. The rules are written here and nowhere else:
 /// <list type="bullet">
 /// <item>surrounding white space is ignored, and <c>_</c> is accepted for <c>-</c> (the CLDR file spelling

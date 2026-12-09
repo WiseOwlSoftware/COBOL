@@ -20,7 +20,7 @@ internal sealed class OpenModeMachine
     /// <summary>True while the connector is in an open mode (ISO §2023:9.1.4): set by a success-family OPEN, cleared by ANY
     /// completed CLOSE (§2023:14.9.6.4 GR8; an unsuccessful close does not keep the open mode either, docs/CONFORMANCE.md
     /// DOC-A.1-105). A FAILED OPEN never sets it.
-    /// ⛔ ONE bit with ONE job (kb/Work PB140): the file position indicator's "optional file not present" state is the
+    /// ⛔ ONE bit with ONE job: the file position indicator's "optional file not present" state is the
     /// connector's <c>OptionalAbsent</c> and is NOT part of openness.</summary>
     public bool IsOpen { get; private set; }
 
@@ -70,7 +70,7 @@ internal sealed class OpenModeMachine
     /// <summary>The mode the file IS open in, as an ordinal for USE-declarative mode scoping, −1 when it is not open: the second
     /// view of the open-mode tier. A file "open in the output mode" (§1985:XIII.4.8.4 GR5b, §2023:14.9.49.4 GR6c) is in the
     /// mode of the USE ON OUTPUT procedure even while an OPEN attempts another mode and fails '41' (§2023:14.9.27.4 GR2), so the
-    /// tier consults this view when the attempted mode (<see cref="OpenModeView"/>) selects no declarative (kb/Work PB5825).</summary>
+    /// tier consults this view when the attempted mode (<see cref="OpenModeView"/>) selects no declarative.</summary>
     public int OpenedModeView => IsOpen ? (int)Mode : -1;
 
     /// <summary>The mode a USE open-mode switch selects on: the mode the file IS open in (<see cref="OpenedModeView"/>) when the
@@ -78,7 +78,7 @@ internal sealed class OpenModeMachine
     /// <paramref name="declaredModes"/> is a bit mask of the mode ordinals the unit has a procedure for. The two differ only for an
     /// OPEN that fails '41' on a file open in another mode, which meets both sentences of §1985:XIII.4.8.4 GR5b and GR5c ("for any
     /// file open in the output mode or in the process of being opened in the output mode"; §2023:14.9.49.4 GR6 the same). When
-    /// only one of the two modes has a procedure it runs (kb/Work PB5825). When both have one the text names no order, and
+    /// only one of the two modes has a procedure it runs. When both have one the text names no order, and
     /// CLAUDE.md rule 1's order gives GnuCOBOL's: the procedure of the mode the file is open in (its <c>cob_open</c> answers 41
     /// before it records the attempted mode the error handler selects on; kb/Work PB5878, docs/conformance/3/D-USE-OPEN-MODE-BOTH.md).</summary>
     public int UseModeView(int declaredModes)
@@ -107,7 +107,7 @@ internal sealed class OpenModeMachine
     /// in the input or I-O mode" (§2023:14.9.30.4 GR2, §2023:14.9.41.4 GR1).</item>
     /// <item>'48', item 8: a WRITE "referencing a file connector that is not open in the correct open mode": a) the extend or
     /// output mode under the sequential access mode, b) the I-O or output mode under the dynamic or random access mode. The
-    /// ACCESS MODE alone selects the arm (kb/Work PB325): a random- or dynamic-access connector open in the extend mode is
+    /// ACCESS MODE alone selects the arm: a random- or dynamic-access connector open in the extend mode is
     /// illegal source (§2023:14.9.27.3 SR2) but a reachable runtime state, and Table 20 leaves its WRITE cell blank.</item>
     /// <item>'49', item 9: "The execution of a DELETE RECORD or REWRITE statement is attempted referencing a file connector that
     /// is not open in the I-O mode" (§2023:14.9.35.4 GR3, §2023:14.9.10.4 GR1).</item>

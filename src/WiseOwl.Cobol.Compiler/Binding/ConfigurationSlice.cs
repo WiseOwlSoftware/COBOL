@@ -28,7 +28,7 @@ public sealed class ConfigurationSlice
     /// <summary>The unit's OPTIONS model (ISO §2023:11.9): its own OPTIONS paragraph over <see cref="InheritedOptions"/> (§2023:11.9.4
     /// GR1), bound once in <c>DataBinder.BindDeclarations</c>; the all-defaults model until then and when there is none. A
     /// method's own OPTIONS model governs that method only, through <c>OoDataBinder.EntryOptions</c> while its data entries
-    /// are described (kb/Work PB4464), <see cref="ProcedureBindState.Options"/> while its statements bind and
+    /// are described, <see cref="ProcedureBindState.Options"/> while its statements bind and
     /// <c>EmitContext.Options</c> while its LOCAL-STORAGE initializers are emitted.</summary>
     public OptionsModel Options { get; internal set; } = OptionsModel.Default;
 
@@ -111,7 +111,7 @@ public sealed class ConfigurationSlice
     internal HashSet<string> ExplicitCurrencyStrings { get; } = new(StringComparer.Ordinal);
 
     /// <summary>The PICTURE SYMBOL literals (literal-8) this unit's own CURRENCY SIGN clauses wrote, for §2002:12.2.6.2 SR22's "No two
-    /// occurrences of literal-8 may be the same value" (kb/Work PB5707). Not inherited: SR22 counts occurrences in one source unit's
+    /// occurrences of literal-8 may be the same value". Not inherited: SR22 counts occurrences in one source unit's
     /// SPECIAL-NAMES paragraph, and a contained unit restating its container's clause is not a second occurrence there.</summary>
     internal HashSet<char> PictureSymbolLiterals { get; } = new();
 

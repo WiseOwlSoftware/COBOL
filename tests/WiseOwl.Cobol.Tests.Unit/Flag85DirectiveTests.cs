@@ -195,7 +195,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("CORRESPONDING", "ADD CORRESPONDING R1 (I) TO R2 (2).", "ADD CORRESPONDING R1 (1) TO R2 (2).")]
     [InlineData("CORRESPONDING", "SUBTRACT CORR R1 (I) FROM R2 (2).", "SUBTRACT CORR R1 (1) FROM R2 (2).")]
     [InlineData("CORRESPONDING", "MOVE CORRESPONDING R1 (I) TO R2 (2).", "MOVE CORRESPONDING R1 (3) TO R2 (2).")]
-    [InlineData("CORRESPONDING", "MOVE CORRESPONDING R1 (I) TO R2 (2).", "MOVE CORRESPONDING R1 (K2) TO R2 (2).")]   // §2002:13.9.2 SR2: a constant-name is a constant (kb/Work PB5745)
+    [InlineData("CORRESPONDING", "MOVE CORRESPONDING R1 (I) TO R2 (2).", "MOVE CORRESPONDING R1 (K2) TO R2 (2).")]   // §2002:13.9.2 SR2: a constant-name is a constant
     [InlineData("CORRESPONDING", "ADD CORRESPONDING R1 (K2) TO R2 (I).", "ADD CORRESPONDING R1 (K2) TO R2 (K2).")]
     [InlineData("DE-EDITING", "MOVE ED TO N.", "MOVE N TO ED.")]
     [InlineData("DIVIDE", "DIVIDE S BY 3 GIVING US REMAINDER N.", "DIVIDE US BY 3 GIVING S REMAINDER N.")]
@@ -282,7 +282,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("COMPUTE N = B1 + 1.")]
     [InlineData("COMPUTE N = F1 * 2.")]
     [InlineData("IF N > B1 + 2 DISPLAY \"X\" END-IF.")]
-    [InlineData("IF B1 = 1 DISPLAY \"X\" END-IF.")]                          // a compared sole operand: §2002:8.8.1.3.1, the NOTE of its first rule (kb/Work PB5744)
+    [InlineData("IF B1 = 1 DISPLAY \"X\" END-IF.")]                          // a compared sole operand: §2002:8.8.1.3.1, the NOTE of its first rule
     [InlineData("IF 1 = F1 DISPLAY \"X\" END-IF.")]
     [InlineData("EVALUATE B1 WHEN 1 DISPLAY \"X\" END-EVALUATE.")]
     [InlineData("IF FUNCTION ABS(F1) > 0 DISPLAY \"X\" END-IF.")]            // a numeric function with a native argument

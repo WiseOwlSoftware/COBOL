@@ -63,7 +63,7 @@ public sealed class HiddenConditionNameTests
         EditionHarness.AssertNoDiagnostic(errors, "is a condition-name");
     }
 
-    /// <summary>⛔ A BARE OPERAND ADMITS A DATA ITEM (kb/Work PB4433). IF and EVALUATE take <c>RELF (1)</c> as the contained
+    /// <summary>⛔ A BARE OPERAND ADMITS A DATA ITEM. IF and EVALUATE take <c>RELF (1)</c> as the contained
     /// program's own scalar data item (§2023:8.4.6.2.1 GR3a), so the verdict is the subscript's §2023:8.4.2.3.3 SR2 (COBOL2096), the
     /// one the same reference draws when no level-88 of the spelling exists; the condition-only wording ("this position
     /// requires a condition-name") is for the positions that admit only a condition-name, and EVALUATE no longer adds a

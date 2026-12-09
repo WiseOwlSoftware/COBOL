@@ -87,7 +87,7 @@ public sealed class HtmlListingRendererTests
         {
             var row = ById(page, HtmlListingRenderer.LineId(line.Number));
             Assert.Equal(line.Replacement == ListingReplacement.DateCompiled ? line.Replaced : line.Text, Span(row, "tx"));
-            // The file line is printed only where it differs from the listing number (kb/Work PB5950).
+            // The file line is printed only where it differs from the listing number.
             Assert.Equal(line.FileLine == line.Number ? "" : line.FileLine.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 Span(row, "fl"));
             Assert.Equal(line.PageBreakBefore, HasClass(row, "pb"));
@@ -199,7 +199,7 @@ public sealed class HtmlListingRendererTests
         }
         Assert.Equal(document.ObjectCode.Ranges[0].Instructions!.Select(x => x.OpCode),
             objectCode[0].Descendants("tr").Where(tr => !HasClass(tr, "rg")).Select(tr => tr.Elements("td").ElementAt(1).Value));
-        // The method's exception-handling lines among the instructions (kb/Work PB5951), as ILDASM prints them (ECMA-335 II.19), in the
+        // The method's exception-handling lines among the instructions, as ILDASM prints them (ECMA-335 II.19), in the
         // order the stretch holds them: each before the first instruction at or after its offset (the fixture's marks, by hand: two
         // .try at 0, the catch's end of try and handler at 6, the handler's and the filter clause's try end and its filter at 11), the
         // ones past the last instruction after it; each row indented by its depth (two columns a level, none at depth 0), an

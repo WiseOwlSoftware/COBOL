@@ -7,9 +7,9 @@ using Xunit.Abstractions;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// CCVS-85's CM module against the communication facility (kb/Work PB4677). The programs read their symbolic names from the X-cards NistPreprocessor maps, and tests/nist/data/mcs.json
+/// CCVS-85's CM module against the communication facility. The programs read their symbolic names from the X-cards NistPreprocessor maps, and tests/nist/data/mcs.json
 /// defines those names to the MCS. Every program compiles at COBOL-85. CM102M, CM103M, CM105M and CM201M run: CCVS's own checks are the oracle, so a program reporting a failure, or none of its
-/// tests, is a failure here. CM102M waits 90 s on its own clock, which its budget states (kb/Work PB5154). CM101M, CM104M and CM202M measure wall-clock delays of 15 and 30 seconds and wait on an operator's terminal, so they are compiled only: the report's records of
+/// tests, is a failure here. CM102M waits 90 s on its own clock, which its budget states. CM101M, CM104M and CM202M measure wall-clock delays of 15 and 30 seconds and wait on an operator's terminal, so they are compiled only: the report's records of
 /// CM101M's and CM104M's status legs are ones these goldens witness (conformance-suite/wiseowl/cases/_unassigned/pb4677_mcs_*). CM303M and CM401M test the federal flagging layer, which is outside
 /// the ISO suite (PB4614 decision 11), and compile clean.
 /// </summary>
@@ -54,10 +54,10 @@ public sealed class CommunicationCcvsTests(ITestOutputHelper output)
     {
         // CM102M's own clock (DELAY-FOR-30-SECS, an ACCEPT FROM TIME loop): MSG-BEFORE-DELAY-AND-DISABLE falls into one
         // delay and DELAY-DISABLE-DELAY-AND-STOP performs it twice, so the run waits 90 s whatever the host does, and its
-        // budget states that wait on top of the unit (kb/Work PB5154).
+        // budget states that wait on top of the unit.
         string dir = Run("CM102M", budget: ObservationBudget.OneProcessWaiting(TimeSpan.FromSeconds(3 * 30),
             "CM102M, which waits three 30-second delays on its own clock"));
-        // ⛔ THE RUN VOLUME'S BARRIER TIMES ON EVERY RUN, NOT ONLY ON A TIMEOUT (kb/Work PB5147): CM102M's work beside its 90 s wait is 544 durable device
+        // ⛔ THE RUN VOLUME'S BARRIER TIMES ON EVERY RUN, NOT ONLY ON A TIMEOUT: CM102M's work beside its 90 s wait is 544 durable device
         // writes (one per SEND). Each SEND flushed its device until PB5147, and on GitHub's Windows runners that work varied from 3 s to 31 s in runs that passed
         // (and 88 s in the two that timed out) while Linux's stayed under 1 s; the device's barrier is now a write-through write. This line puts the volume's
         // flush time and its write-through append time beside the test's duration in every run's results, so a runner's barrier cost is read, not guessed.

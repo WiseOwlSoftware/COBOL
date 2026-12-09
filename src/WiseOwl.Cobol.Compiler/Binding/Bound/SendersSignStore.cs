@@ -108,7 +108,7 @@ internal static class SendersSignStore
     }
 
     /// <summary>The decimal exponent of each non-zero digit of a fixed-point literal (<c>-100</c> → 2; <c>-0.4</c> → -1), read
-    /// from the one numeric-literal split (kb/Work PB6459).</summary>
+    /// from the one numeric-literal split.</summary>
     private static IEnumerable<int> NonZeroDigitExponents(WiseOwl.Cobol.Frontend.Common.NumericLiteralParts literal)
     {
         int integerDigits = literal.Digits.Length - literal.Scale;

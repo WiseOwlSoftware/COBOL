@@ -250,7 +250,7 @@ public sealed class PermanentErrorOutranksRecordLockTests
     /// byte, then the record's byte (<c>PhysicalFileTable.AnotherRunUnitHoldsLocks</c>, <c>HolderOf</c>; kb/Work PB2660) —
     /// and a statement the permanent error has settled owes it none (§2023:9.1.13.1; DOC-A.1-105: it <i>"does not touch the
     /// physical file"</i>). The record lock governance used to ask the presence byte before the REWRITE or DELETE replayed
-    /// the condition (kb/Work PB3416). A host that counts <c>HeldByAnother</c> shows it: a healthy statement asks (the
+    /// the condition. A host that counts <c>HeldByAnother</c> shows it: a healthy statement asks (the
     /// control), the same statement under the condition asks nothing and answers the status that began it, for every
     /// governed READ, REWRITE and DELETE on every organization.</summary>
     [Theory]

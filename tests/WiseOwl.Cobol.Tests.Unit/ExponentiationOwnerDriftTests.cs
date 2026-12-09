@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE OPERATOR <c>**</c> HAS ONE OWNER IN THE VALUE LIBRARY, AND §2023:8.8.1.2 RULE 6 IS SCREENED IN ONE PLACE (kb/Work PB2628).
+/// ⛔ THE OPERATOR <c>**</c> HAS ONE OWNER IN THE VALUE LIBRARY, AND §2023:8.8.1.2 RULE 6 IS SCREENED IN ONE PLACE.
 /// The binary64 power was <c>CobolIntrinsics.PowNativeReal</c> although no intrinsic function is involved, and the rule-6 screen was
 /// written twice (<c>CobolIntrinsics.CheckPowRule6</c> and inline in <c>CobolDec.Pow</c>), so <c>0 ** 0</c> raised
 /// EC-SIZE-EXPONENTIATION with two texts depending on whether an ARITHMETIC clause was present. This class refuses a second raise of

@@ -9,13 +9,13 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>The reader of REPLACING operands, the one parser of the operand pairs of a COPY REPLACING phrase
 /// (§2023:7.2.3.2) and of a format-1 REPLACE statement (§2023:7.2.4.2), with the screen of their syntax rules
-/// (§2023:7.2.3.3, §2023:7.2.4.3) and the edition gates of their forms (DESIGN-architecture-review §8.3, R0-0029). What
+/// (§2023:7.2.3.3, §2023:7.2.4.3) and the edition gates of their forms (DESIGN-architecture-review §8.3). What
 /// it reads is a list of <see cref="Replacement"/>, which <see cref="ReplacingMatcher"/> applies.</summary>
 internal static class ReplacingOperandReader
 {
     /// <summary>The syntax rules on the CONTENT of REPLACING operands. They are written word for word twice — §2023:7.2.3.3
     /// (COPY) and §2023:7.2.4.3 (REPLACE), numbered differently — and checked by ONE screen,
-    /// <see cref="ScreenOperandPair"/> (kb/Work PB1353); a row holds one statement's rule numbers.</summary>
+    /// <see cref="ScreenOperandPair"/>; a row holds one statement's rule numbers.</summary>
     internal sealed record OperandRules(string Statement, string Clause, int PseudoText1, int PartialWord1,
         int PartialWord2, int Literal, int Length, int DirectiveLines, ResultRule Result, string LengthQuote,
         string Length2002, string LengthQuote2002, string PseudoText1Rule1985);
@@ -35,7 +35,7 @@ internal static class ReplacingOperandReader
         "§1985:XII.3.3 SR3");
 
     /// <summary>Where a REPLACING phrase reports: its statement's operand rules and the statement's diagnostics, at
-    /// SOURCE origins (kb/Work PB82). One instance per statement, so the edition gate of the LEADING / TRAILING phrases
+    /// SOURCE origins. One instance per statement, so the edition gate of the LEADING / TRAILING phrases
     /// reports once per statement. <paramref name="edition"/> is the edition the operands are judged at: the limit of a
     /// text-word (<see cref="EditionInfo.MaxTextWordLength"/>), what a text-word is made of
     /// (<see cref="EditionInfo.TextWordsAreCobolCharacters"/>) and the identifier operand's subscript rule.</summary>
@@ -60,7 +60,7 @@ internal static class ReplacingOperandReader
                 Constructs.ReplacingPartialWord2002, $"{Rules.Statement} REPLACING {phrase.Value.ToUpperInvariant()}");
         }
 
-        /// <summary>COBOL7006 — a word that may not be word-1 or word-2 of a COPY REPLACING phrase (kb/Work PB5085). Each
+        /// <summary>COBOL7006 — a word that may not be word-1 or word-2 of a COPY REPLACING phrase. Each
         /// edition that has the word operand forms bars a set: §1985:XII.2.3 SR6 "Word-1 or word-2 may be any single COBOL
         /// word except 'COPY'"; §2002:7.1.2.2 SR10 adds the compiler directive indicator <c>&gt;&gt;</c>, the floating debug
         /// indicator <c>&gt;&gt;D</c> and the comment indicator; §2014:7.2.2.2 SR10 drops the debug indicator. 2023 removed
@@ -126,7 +126,7 @@ internal static class ReplacingOperandReader
         }
 
         /// <summary>⛔ THE CHARACTER SCREEN OF A REPLACING OPERAND, asked of EVERY operand of COPY REPLACING and of REPLACE by
-        /// <see cref="ScreenOperandPair"/> — the one place an operand's characters are judged (kb/Work PB5608), so no operand
+        /// <see cref="ScreenOperandPair"/> — the one place an operand's characters are judged, so no operand
         /// form carries a character another form refuses. What each form is made of decides the rule:
         /// <list type="bullet">
         /// <item><c>==pseudo-text==</c> (and partial-word) holds TEXT-WORDS: <see cref="TextWordCharacters"/>.</item>
@@ -160,7 +160,7 @@ internal static class ReplacingOperandReader
 
         /// <summary>COBOL2572 — a text-word made of a character outside the COBOL character repertoire, below COBOL-2014: a
         /// text-word is "any other sequence of contiguous COBOL characters bounded by separators" (§2002:7.1.1.4 GR3; §1985:III.2 GRL4.3),
-        /// so such characters form no text-word and no operand holds one (kb/Work PB5608). From 2014 a text-word is a sequence of
+        /// so such characters form no text-word and no operand holds one. From 2014 a text-word is a sequence of
         /// characters "from the compile-time coded character set" (§2014:7.2.1.4 item 3), which the screen does not judge.</summary>
         private void TextWordCharacters(in TextWord word)
         {
@@ -204,8 +204,8 @@ internal static class ReplacingOperandReader
             + "delimiter shall be immediately followed by one of the separators space, comma, semicolon, or period\"";
     }
 
-    /// <summary>Screen one operand pair against its statement's content rules (kb/Work PB1353). The characters of EVERY
-    /// operand, whatever its form, are asked of <see cref="OperandScreen.Characters"/> (kb/Work PB5608); the other content
+    /// <summary>Screen one operand pair against its statement's content rules. The characters of EVERY
+    /// operand, whatever its form, are asked of <see cref="OperandScreen.Characters"/>; the other content
     /// rules address <c>==pseudo-text==</c> alone, for the COPY forms that are not pseudo-text (identifier, literal, word —
     /// COBOL-85 through 2014) are single operands those rules do not address.</summary>
     private static void ScreenOperandPair(OperandScreen screen, in Operand from, in Operand to, ReplaceKind kind)
@@ -327,7 +327,7 @@ internal static class ReplacingOperandReader
     private static Operand? ReadOperand(StatementCursor c, OperandScreen screen, Action<int>? nonPseudoText,
         Action<int>? nestedCopy)
     {
-        // An operand is read by its POSITION (kb/Work PB5418): the general format alternates operand, the keyword BY,
+        // An operand is read by its POSITION: the general format alternates operand, the keyword BY,
         // operand, so a word BY where an operand stands is that operand — §1985:XII.2.3 SR6: word-1 or word-2 "may be any
         // single COBOL word except" COPY, and BY is a COBOL word.
         bool more = c.TryPeek(out var w);
@@ -376,7 +376,7 @@ internal static class ReplacingOperandReader
             return null;
         }
 
-        // identifier-1/2 or word-1/2, read in the identifier's general format (kb/Work PB5469): a data-name with its OF/IN
+        // identifier-1/2 or word-1/2, read in the identifier's general format: a data-name with its OF/IN
         // qualifiers, then "a syntactically correct combination of qualifiers, subscripts, or reference modifiers"
         // (§1985:IV.4.3.8.5.1, the identifier's format 2), e.g. TBL OF GRP (2) (1:1) — or a function-identifier
         // (its format 1, Amendment 1), FUNCTION function-name with its argument list and a reference modifier

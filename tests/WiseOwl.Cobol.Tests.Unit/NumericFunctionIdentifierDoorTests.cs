@@ -118,7 +118,7 @@ public sealed class NumericFunctionIdentifierDoorTests
 
     /// <summary>A statement that gives a numeric function its OWN refusal at every edition draws the placement verdict too, at 85, and
     /// the two arrive in one order: the placement verdict (the cause: the function is written where an identifier stands) first,
-    /// the statement's rule after it (kb/Work PB5632). STRING draws only its own (COBOL1626) there.</summary>
+    /// the statement's rule after it. STRING draws only its own (COBOL1626) there.</summary>
     [Theory]
     [InlineData("INSPECT FUNCTION LENGTH (W) TALLYING C FOR ALL \"A\".", "COBOL1626")]
     [InlineData("CANCEL FUNCTION LENGTH (W).", "COBOL1696")]

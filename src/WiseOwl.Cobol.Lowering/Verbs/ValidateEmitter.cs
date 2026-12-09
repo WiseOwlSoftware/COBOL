@@ -87,7 +87,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             ec.EmitConditionRaise(FormatEc, "VALIDATE: an element is invalid on format (ISO §2023:14.9.50.4 GR6e)");
     }
 
-    /// <summary>One stage over the steps, through the generated exhaustive step visitor (kb/Work PB6233): a new kind of step is a compile error here,
+    /// <summary>One stage over the steps, through the generated exhaustive step visitor: a new kind of step is a compile error here,
     /// never a step whose test is left out. A loop renders once for every stage, over the count stage one fixed when <paramref name="counts"/> holds it.</summary>
     private void Walk(IReadOnlyList<ValidateStep> steps, IValidateElementStage stage, Dictionary<ValidateLoop, string> counts)
     {

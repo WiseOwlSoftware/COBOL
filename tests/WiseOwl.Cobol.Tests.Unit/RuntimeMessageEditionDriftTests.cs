@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A RUN-TIME MESSAGE OF A COBOL-85 RUN CITES THE 1985 TEXT (kb/Work PB6023).
+/// ⛔ A RUN-TIME MESSAGE OF A COBOL-85 RUN CITES THE 1985 TEXT.
 ///
 /// <para><b>The rule.</b> A breach the run time reports at COBOL-85 (an intrinsic argument outside its rule, a reference
 /// modification out of range) names the rule of ANSI X3.23-1985 or of its 1989 intrinsic-function amendment that was broken
@@ -50,7 +50,7 @@ public sealed class RuntimeMessageEditionDriftTests
         Assert.DoesNotContain("EC-BOUND-REF-MOD", x.Message);
         var later = new ExceptionEngine(new ModuleStack());
         Assert.Equal("ISO §2023:15.84.3 AR2", later.EditionRule("§1989:A.2.40.3 AR2", "ISO §2023:15.84.3 AR2"));
-        // Checking off: the stop names the condition in its text only, and raises none (kb/Work PB6298).
+        // Checking off: the stop names the condition in its text only, and raises none.
         Assert.Contains("EC-BOUND-REF-MOD", Assert.Throws<CobolImplementorFatalException>(() => later.RefModViolation("x")).Message);
         later.BoundRefModChecking = true;
         Assert.Equal("EC-BOUND-REF-MOD", Assert.Throws<CobolFatalException>(() => later.RefModViolation("x")).EcName);

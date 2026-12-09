@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE REPORT SECTION'S BINDER IS A DRIVER OVER ITS PARTS, AND IT ONLY SHRINKS (kb/Work PB6669; DESIGN-architecture-review.md
-/// §8.3 (12)). <c>ReportSectionBinder</c> was carved whole out of <c>DataBinder</c> (PB2357), one 5,000-line type; the design
+/// §8.3 (12)). <c>ReportSectionBinder</c> was carved whole out of <c>DataBinder</c>, one 5,000-line type; the design
 /// takes it apart in thirteen steps into the folder <c>Binding/ReportSection/</c>, namespace
 /// <c>WiseOwl.Cobol.Compiler.Binding.ReportSection</c>. These pin the unit: every type of the namespace is in a file of its own
 /// name in that folder, the geometry is static and pure over the model (it names no edition context: a caller passes the

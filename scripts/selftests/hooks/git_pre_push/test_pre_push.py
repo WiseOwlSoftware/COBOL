@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The push-time licence-stamp scan (kb/Work PB6136), on planted pushes over scratch repositories: a stamp on an added
+"""The push-time licence-stamp scan, on planted pushes over scratch repositories: a stamp on an added
 line, and in a commit message, refused, naming the file, line and commit and never the matched text; the clean
 neighbour, a deletion and a stamp already on the remote passed; a ref selector scanned; a source git would read as an
 option refused; and the tracked `.githooks/pre-push` wrapper stopping a real `git push` while letting a clean one

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE EXTENT OF N OCCURRENCES OF A BIT TABLE IS ONE RULE IN ONE PLACE, AND ITS LAST OCCURRENCE CARRIES NO TRAILING
-/// FILLER (kb/Work PB3156). §2023:13.18.1.4 GR2 puts every occurrence of an ALIGNED table at the first bit of a byte, so the
+/// FILLER. §2023:13.18.1.4 GR2 puts every occurrence of an ALIGNED table at the first bit of a byte, so the
 /// occurrences sit one STRIDE apart; §2023:8.5.1.6.3 generates implicit filler only "as needed to advance alignment to a
 /// required natural boundary for the next item", and the last occurrence has no next one, so the table's extent is
 /// <c>stride × (n − 1) + width</c> for n ≥ 1 and nothing for none. That is <c>BitLayout.TableBits</c>; it had been spelled

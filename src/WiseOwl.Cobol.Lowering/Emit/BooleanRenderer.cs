@@ -25,7 +25,7 @@ internal static class BooleanRenderer
     /// <summary>Render a boolean expression whose value is taken at ISO §2023:14.9.8.4 GR3's width — "the number of
     /// boolean positions in the largest boolean item referenced in the expression" — for every site that states
     /// it: COMPUTE Format 2, and the BY CONTENT boolean-expression argument of CALL and INVOKE (§2023:8.8.2 GR10's
-    /// same width). ⛔ THE WIDTH IS A RUN-TIME QUANTITY, so it is carried at run time (kb/Work PB589): each ITEM
+    /// same width). ⛔ THE WIDTH IS A RUN-TIME QUANTITY, so it is carried at run time: each ITEM
     /// leaf is wrapped <c>CobolBool.Item</c> (its own positions), each literal <c>CobolBool.Literal</c> (none),
     /// the operators' <c>CobolBoolSized</c> overloads keep the max, and <c>CobolBool.ToItemWidth</c> applies it
     /// once at the root. The bind-time width it replaces read a ref-mod length only when it was an integer
@@ -47,7 +47,7 @@ internal static class BooleanRenderer
 
         public string Visit(BoundBoolLiteral n) => Lit(EmitText.CsLiteral(n.Bits));
         // ⛔ THE BOOLEAN SENDING-READ CHOKEPOINT — the third of §2023:14.6.13.2's three, beside the fixed-point one in
-        // NumericRenderer.FieldNumCore and the float one beside it (kb/Work PB230). A category-boolean item IS a
+        // NumericRenderer.FieldNumCore and the float one beside it. A category-boolean item IS a
         // '0'/'1' string (D-B1 — USAGE BIT takes the same character storage, §2023:13.18.40.4 GR14's representation
         // license), and a REDEFINES window over it can therefore deposit a character that is not a boolean value:
         // `MOVE "1Q01" TO <X(4) window>` then `COMPUTE R = B` propagated the Q straight into the boolean RESULT.
@@ -63,7 +63,7 @@ internal static class BooleanRenderer
         // intrinsic's text.
         // It is an ITEM for GR3: a function-identifier "references a temporary data item" (§2023:8.4.3.2.4 GR1), and
         // BOOLEAN-OF-INTEGER "returns a boolean item" argument-2 positions long (§2023:15.13).
-        public string Visit(BoundBoolCall n) => Item(OperandText.AsString(new BoundComputedOperand(n.Call), num, sending: sending));   // the boolean function's '0'/'1' image (kb/Work PB68)
+        public string Visit(BoundBoolCall n) => Item(OperandText.AsString(new BoundComputedOperand(n.Call), num, sending: sending));   // the boolean function's '0'/'1' image
         public string Visit(BoundBoolAll n) => Lit(EmitText.CsLiteral(n.Bits));     // materialized at the combine site (…All forms)
         public string Visit(BoundBoolNot n) => RenderNot(n.Operand);
         public string Visit(BoundBoolBinary n) => RenderBinary(n);

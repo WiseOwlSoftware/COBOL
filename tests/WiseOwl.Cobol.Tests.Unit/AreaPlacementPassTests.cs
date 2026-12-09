@@ -220,7 +220,7 @@ public sealed class AreaPlacementPassTests
             "ARCONT.cpy(2,8): error COBOL3735",
             ("ARCONT.cpy", Source(L("    DISPLAY \"" + FirstPartOfContinuedLiteral), C("\"JK\"."), C("        "))));
 
-    /// <summary>⛔ THE PARSE KNOWS AREA A (kb/Work PB6011). "Each Data Division entry begins with a level indicator or a
+    /// <summary>⛔ THE PARSE KNOWS AREA A. "Each Data Division entry begins with a level indicator or a
     /// level-number ... The last clause is always terminated by a separator period" (§1985:IV.7.4), and an entry continued
     /// on a later line goes on in area B (§1985:IV.7.3.3), so an integer that begins its line in area A is the next entry's
     /// level-number. A literal list (VALUE, a condition-name's VALUE THRU) whose period is forgotten before it used to read
@@ -279,7 +279,7 @@ public sealed class AreaPlacementPassTests
             e => Assert.Contains("(7,8): error COBOL0307: missing token before '01'. A period may be missing", e));
     }
 
-    /// <summary>⛔ THE PROCEDURE DIVISION'S TWIN (kb/Work PB6018). "The paragraph header or paragraph-name starts in area A"
+    /// <summary>⛔ THE PROCEDURE DIVISION'S TWIN. "The paragraph header or paragraph-name starts in area A"
     /// (§1985:IV.7.3.3), "the section header must start in area A" (§1985:IV.7.3.2), and a sentence is continued "by starting
     /// subsequent line(s) in area B" (§1985:IV.7.2.2), so a word or integer that begins its line in area A and writes a header
     /// (the period or SECTION follows it) is the next paragraph's or section's name, never one more operand of the sentence
@@ -322,7 +322,7 @@ public sealed class AreaPlacementPassTests
         else Assert.True(Check(2002, source).Success, string.Join("\n", Check(2002, source).Errors));
     }
 
-    /// <summary>The other side of the procedure-division rule (kb/Work PB6018): an operand continued on the next line in AREA
+    /// <summary>The other side of the procedure-division rule: an operand continued on the next line in AREA
     /// B is part of the sentence (§1985:IV.7.2.2), a header after a period begins in area A, and both stand at --std 85.</summary>
     [Fact]
     public void AnOperandContinuedInAreaB_AndAHeaderAfterThePeriod_Stand_At85()
@@ -348,7 +348,7 @@ public sealed class AreaPlacementPassTests
     }
 
     /// <summary>The other side of the same rule: a literal list continued on a later line in AREA B is one entry
-    /// (§1985:IV.7.3.3), and the next entry's level-number after the period begins in area A as it must (kb/Work PB6011).</summary>
+    /// (§1985:IV.7.3.3), and the next entry's level-number after the period begins in area A as it must.</summary>
     [Fact]
     public void ALiteralListContinuedInAreaB_IsOneEntry_At85()
     {

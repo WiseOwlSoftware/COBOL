@@ -17,7 +17,7 @@ KEPT row needs a verdict adjudicated on the code at its own `--std`. The reads a
 `BRIEF-coderead.md` and `BRIEF-coderead-refuter.md`): `<slice>.json` = `{edition, records[]}` from the reader and
 `<slice>-refute.json` = `{cases[]}` from the refuter, who attacks every CONFORMS. A read compares a rule with the compiler,
 not two texts, so it has no place in a lineage read record (`lineage_reads.py`, SAME / DIFFERENT / DOUBTFUL), and a KEPT row
-holds no verdict of its own (`lineage.next_errors`). It is kept HERE, beside the row, until the switch (kb/Work PB5682)
+holds no verdict of its own (`lineage.next_errors`). It is kept HERE, beside the row, until the switch
 folds it in: `tests/version-matrix/code-reads-<year>/<rule-id>.json`, one file per rule, written only by this module
 (`inventory_store.write_store`, the one writer of a one-file-per-rule store). No row's state changes here.
 
@@ -44,7 +44,7 @@ THE OUTCOME OF A RECORD is ONE function, `code_read_store.outcome` (confirmed, c
 the audit, the view and the planner all ask; the store's reader and writer live beside it, in the half the inventory view
 imports (`code_read_store.py`, whose docstring says why the code reads are two files).
 
-A READ IS EVIDENCE AT ITS PIN (kb/Work PB5863). The import resolves every `code-location` entry in the tree of the commit
+A READ IS EVIDENCE AT ITS PIN. The import resolves every `code-location` entry in the tree of the commit
 the code was read at (`code_location.PinnedTree`, by the rule the gate holds the inventory's rows to: `code_location` is its
 Python twin, kept one rule by a parity fixture and a whole-tree comparison in the C# gate) and refuses a slice with an
 entry that does not resolve there, naming the rule, the entry and the pin. That is the only time a read's locations are
@@ -88,7 +88,7 @@ RE-SITE lines and by `resite`. `--check` and the landing verify every stored re-
 the pin (`resite_record_problems`: its shape, its entries, the member's digest at the pin); once landed, its `to` is an ordinary
 location, owed a re-read when it stops resolving and kept while it resolves (kb/Work PB6614 review R1-1).
 
-THE LANDING, NOT THE AUDIT, REFUSES A MOVE OF A READ'S CODE OR A CHANGE OF ITS RULE TEXT (kb/Work PB6056, PB6090). The audit holds one tree, so a read owed a re-read
+THE LANDING, NOT THE AUDIT, REFUSES A MOVE OF A READ'S CODE OR A CHANGE OF ITS RULE TEXT. The audit holds one tree, so a read owed a re-read
 is information to it; `edition_status.py` counts the same row, so a landing that moves a member a read names re-opens the edition with
 every check green. `moved_by` (the change from a base to a head: the entries that resolve in the base and not in the head) is the
 predicate, and `code_read_landing.py` the landing check that asks it (the merged head's own copy, run by `enqueue.py checks`), for every
@@ -378,7 +378,7 @@ def reader_problems(case: Any, ctx: Context) -> list[str]:
         out += citation_problems(case.get("citations"), rule, ctx.ed.year,
                                  [e.year for e in ctx.schema.all_editions if e.held])
     if verdict in ctx.schema.verdicts and verdict not in ctx.schema.resolving:   # a resolving verdict (CONFORMS, a documented
-        # decline) and an UNDECIDED reader owe no defect (kb/Work PB5865)
+        # decline) and an UNDECIDED reader owe no defect
         out += [e for k in NONCONFORMING_TEXT if (e := _text(case, k, True))]
         if (case.get("cause") or "").strip() not in CAUSES:
             out.append(f"a {verdict} read names its `cause`, one of {CAUSES}, not {case.get('cause')!r}")
@@ -396,7 +396,7 @@ def refuter_problems(case: Any) -> list[str]:
     if case.get("refutation") not in REFUTATIONS:
         out.append(f"`refutation` {case.get('refutation')!r} is not one of {REFUTATIONS}")
     elif case["refutation"] == OVERTURNED and (e := _text(case, "corrected", True)):   # a DOUBTFUL says why, never an
-        out.append(f"an {OVERTURNED} says the right verdict: {e}")                    # invented verdict (kb/Work PB5865)
+        out.append(f"an {OVERTURNED} says the right verdict: {e}")                    # invented verdict
     missed = case.get("edition-sites-missed")
     if not isinstance(missed, list) or not all(isinstance(s, str) and s.strip() for s in missed):
         out.append(f"`edition-sites-missed` must be a list of non-empty strings, not {missed!r}")
@@ -427,7 +427,7 @@ def work_problem(work: Any, root: pathlib.Path) -> str | None:
 def note_status(work: str, text: str | None) -> str | None:
     """The `status` of the kb/Work note `work` whose file holds `text` (None: no such file), read by THE REGISTER'S reader
     of a note (`work.read_note`), so a note at a pin goes through the one parser a note in the tree does. A file that is
-    no readable note refuses loudly: it is never read as a note that is not landed (kb/Work PB3654)."""
+    no readable note refuses loudly: it is never read as a note that is not landed."""
     if text is None:
         return None
     note, why = register.read_note(f"{work}.md", text)
@@ -494,7 +494,7 @@ def fixed_since(record: dict[str, Any], ctx: Context) -> bool:
 def landed_at_pin_problem(work: str, pin: str, root: pathlib.Path) -> str | None:
     """Why `work` cannot be the mechanism of a contradiction read at `pin`, or None. A note already `landed` at the read
     describes a defect that was fixed when the code was read: the contradiction is no defect of that note, and `fixed_since`
-    could never see it fixed 'since' (kb/Work PB5854)."""
+    could never see it fixed 'since'."""
     if landed_at_pin(work, pin, root):
         return (f"`work` {work} was already `{LANDED}` at the read's pin {pin[:10]}: a contradiction read after the fix is "
                 "no defect of that note; file a NEW kb/Work note for it")
@@ -676,7 +676,7 @@ def _import_reads(ctx: Context, reads: pathlib.Path, existing: dict[str, dict[st
             if bad := remark_problems + reader_problems(case, ctx):
                 errs += [f"{label}: {e}" for e in bad]
                 continue
-            if bad := location_problems(case, at_pin, ctx):   # evidence at its pin (kb/Work PB5863)
+            if bad := location_problems(case, at_pin, ctx):   # evidence at its pin
                 errs += [f"{label}: {e}" for e in bad]
                 continue
             if rid in readers or rid in where:
@@ -766,7 +766,7 @@ def adjudicate(ctx: Context, directory: pathlib.Path, rid: str, verdict: str, re
 def withdraw(ctx: Context, directory: pathlib.Path, rid: str, reason: str) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """The store without `rid`'s record, and the record removed. For a read that is defective AS A READ (a location that
     never resolved at its own pin, `verify-pins`), never for one someone disagrees with (`adjudicate`) and never for one whose
-    code has moved since (`moved_since`: owed a re-read, kb/Work PB5863); the row is owed a read again (kb/Work PB5842)."""
+    code has moved since (`moved_since`: owed a re-read, kb/Work PB5863); the row is owed a read again."""
     if not reason.strip():
         raise SystemExit(f"{TOOL}: withdraw {rid}: --reason is empty")
     records, record = _one(ctx, directory, rid)
@@ -774,7 +774,7 @@ def withdraw(ctx: Context, directory: pathlib.Path, rid: str, reason: str) -> tu
     return records, record
 
 
-# -- the re-site: a pure move keeps its read (kb/Work PB6614) ---------------------------------------------------------------
+# -- the re-site: a pure move keeps its read ---------------------------------------------------------------
 
 #: The keys of one `resited` item: the entry as the reader named it, where the member is sited now, and the digest of the
 #: member's text (`code_location.CSharpSymbols.member_digest`), which is the same at the read's pin and at the new site.
@@ -802,7 +802,7 @@ def pin_digest(entry: str, at_pin: code_location.Tree) -> tuple[str | None, str 
                       "document's anchor are re-read)")
     if at_pin.text(path) is None:
         return None, f"{entry}: no such file in {at_pin.label}"
-    if suffix == ".g4":   # a grammar rule's text is its tokens from its name to its `;` (kb/Work PB6683)
+    if suffix == ".g4":   # a grammar rule's text is its tokens from its name to its `;`
         count = sum(r.name == symbol for r in at_pin.grammar_rules(path))
         if count != 1:
             return None, (f"{entry}: {at_pin.label} declares the rule '{symbol}' {'nowhere (it is only mentioned)' if not count else f'{count} times'} "
@@ -1311,7 +1311,7 @@ class ReRead:
 def pin_reads(records: Iterable[dict[str, Any]], ctx: Context) -> list[tuple[str, str]]:
     """Every `(pin, path)` the re-read predicates read at the records' own pins: the file of each entry of the read's
     `code-location`, as the reader named it and as it is sited now (`moved_since`), and the note it names (`fixed_since`).
-    `PinnedTrees.read_ahead` reads them in one batch (kb/Work PB6776)."""
+    `PinnedTrees.read_ahead` reads them in one batch."""
     out = []
     for record in records:
         pin = record["read"]["pin"]
@@ -1324,7 +1324,7 @@ def pin_reads(records: Iterable[dict[str, Any]], ctx: Context) -> list[tuple[str
 
 def reread(ctx: Context, records: dict[str, dict[str, Any]], witnessed: bool = False) -> list[ReRead]:
     """The rows owed a RE-READ, in the catalog's order: each a DECIDED record (confirmed or contradicted: an undecided or
-    stale one is in `owed` already) that is `fixed_since` its read (kb/Work PB5854) or `moved_since` it (kb/Work PB5863).
+    stale one is in `owed` already) that is `fixed_since` its read or `moved_since` it.
     `witnessed` keeps those that carry a test-ref of their own, as `owed` does. The record stays in the store, counted by
     its outcome, until the re-read replaces it (`import --replace`)."""
     tree = code_location.working_tree(ctx.root)
@@ -1354,7 +1354,7 @@ def reread_text(r: ReRead) -> str:
 
 
 def verify_pins(ctx: Context, records: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
-    """Every record whose `code-location` does not resolve in the tree of its OWN pin, with why (kb/Work PB5863): the import
+    """Every record whose `code-location` does not resolve in the tree of its OWN pin, with why: the import
     refuses such a read now; this lists the ones imported before it did, for the dispatching session to judge. A pin that
     is no commit of the repository is named as such (a shallow checkout lacks old commits: this is a hand verb, never part
     of `--check`)."""

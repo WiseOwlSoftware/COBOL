@@ -21,12 +21,12 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBinder host
     /// both "<i>placed in the conditional variable according to the rules for the VALUE clause</i>", both with
     /// the same group-length and zero-length provisos — so the binder resolves the operands once and carries
     /// WHICH literal as a flag; the emitter has one store path. The FALSE arm used to return
-    /// <c>BoundUnsupported</c> because <c>Condition88</c> had no literal-4 to store (kb/Work PB555); now that it
+    /// <c>BoundUnsupported</c> because <c>Condition88</c> had no literal-4 to store; now that it
     /// does, the only thing left to check is §2023:14.9.39.3 SR7 — the phrase has to be there.</para></summary>
     internal BoundStatement BindSetCondition(Core.SetBooleanStatementContext b)
     {
         var sets = new List<(Place, Condition88, bool)>();
-        // ⛔ ONE LOOP OVER THE PRINTED GROUPS (kb/Work PB450). §2023:14.9.39.2 Format 4 wraps the whole
+        // ⛔ ONE LOOP OVER THE PRINTED GROUPS. §2023:14.9.39.2 Format 4 wraps the whole
         // `{ condition-name-1 } … TO { TRUE | FALSE }` unit in an outer brace with a trailing `…`, so a
         // statement may write several groups and they need not agree on TRUE/FALSE; the grammar's
         // `setConditionPhrase` IS that unit, so the grouping is READ rather than re-derived from token
@@ -37,7 +37,7 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBinder host
             bool toTrue = phrase.TRUE_() is not null;
             foreach (var dref in phrase.dataReference())
             {
-                // ⛔ SR6 IS DECIDED HERE, SO IT IS REPORTED HERE (kb/Work PB390). "Condition-name-1 shall be
+                // ⛔ SR6 IS DECIDED HERE, SO IT IS REPORTED HERE. "Condition-name-1 shall be
                 // associated with a conditional variable" (ISO §2023:14.9.39.3 SR6) — and the operand that
                 // DISCRIMINATES the rule is a SPECIAL-NAMES switch-status condition-name (§2023:8.4.4.1's second
                 // kind), which the old message denied was a condition-name at all while staging the verdict to
@@ -53,14 +53,14 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBinder host
                 }
                 // The reference's subscripts identify the CONDITIONAL VARIABLE's occurrence (§2023:8.4.2.3 Format 2).
                 if (ctx.Refs.ResolveForItem(dref, cond.Parent) is var parentAnswer && parentAnswer.Place is not { } parent)
-                    return parentAnswer.Refusal(ctx.Edition);   // the resolver's answer (kb/Work PB1030)
+                    return parentAnswer.Refusal(ctx.Edition);   // the resolver's answer
                 // §2023:14.9.39.3 SR7 — "If the FALSE phrase is specified, the FALSE phrase shall be specified in the
                 // VALUE clause of the data description entry for condition-name-1." The TRUE arm needs no twin
                 // screen: §2023:13.18.63.3 SR24 already makes a VALUE clause mandatory on a level-88 entry, so
                 // `cond.Values` is never empty where a condition-name exists.
                 if (!toTrue && cond.FalseValue is null)
                 {
-                    // ⛔ BELOW COBOL-2002 THE EDITION GATE IS THE ONE REFUSAL (kb/Work PB6356). SET condition-name TO FALSE, and the WHEN SET
+                    // ⛔ BELOW COBOL-2002 THE EDITION GATE IS THE ONE REFUSAL. SET condition-name TO FALSE, and the WHEN SET
                     // TO FALSE phrase SR7 asks for, are 2002 constructs (the `set-condition-false-2002` row, which VersionConformancePass
                     // checks on every FALSE phrase). Where that gate refuses the statement as an error, SR7's screen stands down: a second
                     // refusal for the same construct, from a rule that edition does not have, is noise beside it, and the gate's error already
@@ -81,7 +81,7 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBinder host
 
     /// <summary>Does the operand's word name a paragraph or a section? Asked of the procedure table without recording a use, for the
     /// refusal of an operand that is no condition-name: a procedure-name is a resource of the wrong category, not a name that identifies
-    /// none (kb/Work PB6355).</summary>
+    /// none.</summary>
     private bool NamesProcedure(Core.DataReferenceContext dref) =>
         ctx.Table.Identified(dref, ctx.CurrentSection, report: false) is { Procedure: not null } or { Ambiguity: not null };
 }

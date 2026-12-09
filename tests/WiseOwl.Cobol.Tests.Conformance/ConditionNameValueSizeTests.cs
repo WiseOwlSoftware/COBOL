@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// arms rejected legal source.</para>
 ///
 /// <para>⛔ THIS CLASS HOLDS BOTH ARMS OF THE DISPATCH IN ONE PLACE — the withheld size for a condition-name
-/// subject AND the size that must STILL be measured for an elementary and a group subject (kb/Work PB206). A fix
+/// subject AND the size that must STILL be measured for an elementary and a group subject. A fix
 /// that over-withheld would pass the first half and fail the second, which is the [[two_arm_dispatch]] proof this
 /// file exists to keep standing. The runtime BEHAVIOUR the standard defines for an oversize condition-name literal
 /// (permanently false; <c>SET … TO TRUE</c> truncates to the right) is pinned by the corpus goldens
@@ -53,7 +53,7 @@ public sealed class ConditionNameValueSizeTests
         Assert.Equal("N", stdout.Trim());
     }
 
-    /// <summary>⛔ THE 1985 ARM (kb/Work PB5190). §1985:VI.5.15.3 SR3 — "Nonnumeric literals in a VALUE clause of an item
+    /// <summary>⛔ THE 1985 ARM. §1985:VI.5.15.3 SR3 — "Nonnumeric literals in a VALUE clause of an item
     /// must not exceed the size indicated by the PICTURE clause" — says "an item", and a condition-name has its
     /// conditional variable's PICTURE (§1985:VI.5.15.5 GR1), so the literal "cd" and the range "aa" THRU "zz" under
     /// <c>PIC X</c> are each refused (COBOL1740), where one that fits, and ALL "ABC" (a figurative, truncated by
@@ -125,7 +125,7 @@ public sealed class ConditionNameValueSizeTests
         EditionHarness.AssertNoDiagnostic(errors, "COBOL1740");
     }
 
-    /// <summary>⛔ THE OTHER ARM (kb/Work PB206). The SIZE sentences still bind the two subjects they DO name — an
+    /// <summary>⛔ THE OTHER ARM. The SIZE sentences still bind the two subjects they DO name — an
     /// elementary item ("the size indicated by an explicit PICTURE clause", sentence 2) and a group item ("the size
     /// of the group item", sentence 3) — at every edition. Withholding the size from a condition-name must not
     /// withhold it from these; the corpus negatives <c>pb206-value-oversize-elementary</c> and

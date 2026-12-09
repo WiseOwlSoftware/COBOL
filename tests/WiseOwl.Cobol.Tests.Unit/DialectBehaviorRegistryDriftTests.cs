@@ -48,7 +48,7 @@ public sealed class DialectBehaviorRegistryDriftTests
     }
 
     /// <summary>The registry's id and VCR row of every behavior are what the facts file holds, which the audit holds the
-    /// VCR's <c>&lt;!-- behavior:id --&gt;</c> anchors to (kb/Work PB4453).</summary>
+    /// VCR's <c>&lt;!-- behavior:id --&gt;</c> anchors to.</summary>
     [Fact]
     public void EveryBehavior_IsAnchoredOnItsVersionChangeReferenceRow()
     {

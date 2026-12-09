@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
   Seed (or repair) a named Claude account's config dir from the default account's, so a second account's session has the
-  same settings, plugins, skills, project memory and feature flags (kb/Work PB2480).
+  same settings, plugins, skills, project memory and feature flags.
 .DESCRIPTION
   What the dir must carry is DATA, in scripts/orchestrator/model_rules.json `accounts.seed`; this script asks
   scripts/orchestrator/account.py for the concrete plan (--seed-plan) and carries it out, then verifies it with the same
@@ -23,7 +23,7 @@
   bridge it serves is the named pipe \\.\pipe\claude-mcp-browser-bridge-<Windows user name>: keyed by the WINDOWS USER,
   not by the Claude account or config dir. So one pairing serves a session of either account once its .claude.json has
   the flags above. What the browser shows is the claude.ai account the BROWSER is signed into, which may be the other
-  account. No unit reads the quota through the browser (kb/Work PB4749): the meter is the status line's cached
+  account. No unit reads the quota through the browser: the meter is the status line's cached
   rate_limits, read by budget.py.
 
 .EXAMPLE

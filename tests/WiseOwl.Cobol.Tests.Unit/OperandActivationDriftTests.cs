@@ -40,7 +40,7 @@ public sealed class OperandActivationDriftTests
         return m.Groups["b"].Value;
     }
 
-    /// <summary>ONE landing decides for every operand-evaluation step (kb/Work PB1432). The fact that a step
+    /// <summary>ONE landing decides for every operand-evaluation step. The fact that a step
     /// evaluates an OPERAND lives on the bound node (<c>BoundStatement.OperandEvaluation</c>, stamped at the two
     /// drain sites), the statement emitter opens the scope around such a step, and <c>DispatchState.ResumeTransfer</c>
     /// unwinds inside it — so no raise site chooses its own landing. Before PB1432 the choice was a per-emitter
@@ -133,7 +133,7 @@ public sealed class OperandActivationDriftTests
         // object's USE AFTER EXCEPTION OBJECT declarative's RESUME) and the NAMED arm's (`__r`, rendered through
         // EcEmitter.EmitSelection since kb/Work PB1549). The item-4 conversion of an object no declarative took is no
         // selection of its own any more: it re-stages the NAMED EC-OO-EXCEPTION, which the named arm raises under the
-        // ACTIVATOR's checking (kb/Work PB1121) — so 2 × 1 `__r` and 2 × 1 `__or`.
+        // ACTIVATOR's checking — so 2 × 1 `__r` and 2 × 1 `__or`.
         Assert.Equal(2, Regex.Matches(cs, @"catch \(RaiseResumeSignal __as\d+\)").Count);
         Assert.Equal(2, Regex.Matches(cs, @"DispatchResult\.SuppressesFatal\(__r\d+\)\) throw new RaiseResumeSignal\(__r\d+\);").Count);
         Assert.Equal(2, Regex.Matches(cs, @"DispatchResult\.SuppressesFatal\(__or\d+\)\) throw new RaiseResumeSignal\(__or\d+\);").Count);

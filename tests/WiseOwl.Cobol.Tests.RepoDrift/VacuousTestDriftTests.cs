@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A TEST THAT CANNOT FAIL IS NOT A TEST, AND A SECTION WITH NO TEST IN IT IS NOT COVERAGE (kb/Work PB387).
+/// ⛔ A TEST THAT CANNOT FAIL IS NOT A TEST, AND A SECTION WITH NO TEST IN IT IS NOT COVERAGE.
 ///
 /// <para><b>What happened.</b> The legacy unit project carried 45 <c>[Fact]</c> methods named
 /// <c>Rejects_&lt;construct&gt;</c> across 15 files, every body <c>{ }</c>. xUnit ran and reported all 45 as PASSING in
@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class VacuousTestDriftTests
 {
-    /// <summary>The gated test assemblies' C# sources, COMMITTED (kb/Work PB3814): never a walk of the directories
+    /// <summary>The gated test assemblies' C# sources, COMMITTED: never a walk of the directories
     /// from the file system, which enters every running test host's <c>bin/</c> and <c>obj/</c>.</summary>
     private static readonly TreeScope TestAssemblySources = new(
         Under: ["tests/WiseOwl.Cobol.Tests.Unit/", "tests/WiseOwl.Cobol.Tests.RepoDrift/", "tests/WiseOwl.Cobol.Tests.Conformance/", "tests/WiseOwl.Cobol.Tests.Characterization/"],

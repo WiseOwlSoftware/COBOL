@@ -180,7 +180,7 @@ internal sealed class SequentialJournal
     {
         string directory = DirectoryOf(hostPath);
         int id = DrawId(medium, directory);
-        // The publication's result says WHY no holder came back (kb/Work PB3675, PB3749): a host that takes no lock here, or twelve tries
+        // The publication's result says WHY no holder came back: a host that takes no lock here, or twelve tries
         // all lost to another run unit. SidecarLockFiles.Publish counts three ways to lose a try: the unit removed the lock directory,
         // reaped the pending holder file, or held it as it was locked or renamed. Either way the transaction cannot begin and the
         // statement answers '30' with the file unaffected (§2023:14.9.27.4 GR25), but the refusal names the cause that happened.

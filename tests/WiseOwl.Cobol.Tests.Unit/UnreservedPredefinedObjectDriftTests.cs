@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY READER OF THE SELF / SUPER KEYWORD ASKS WHETHER THE EDITION RESERVES IT (kb/Work PB4153; PB655, PB1673).
+/// ⛔ EVERY READER OF THE SELF / SUPER KEYWORD ASKS WHETHER THE EDITION RESERVES IT.
 /// §2023:8.9 reserves SELF and SUPER from COBOL 2002 on. At COBOL-85 a token of either that no entry declared names nothing,
 /// and the verdict is the §2023:8.4.2.1 undefined reference (COBOL1639) — never a rule of the 2002 predefined object
 /// references (§2023:14.9.39.3 SR8 / SR9, §2023:8.4.3.8.3 SR1 / SR3), which describe a facility the edition does not have.

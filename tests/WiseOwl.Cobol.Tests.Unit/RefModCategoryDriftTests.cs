@@ -117,7 +117,7 @@ public sealed class RefModCategoryDriftTests
     /// <summary>⛔ AN OPERAND RULE THAT NAMES CLASS NUMERIC ASKS THE OPERAND AS REFERENCED, NEVER THE BASE ITEM'S PICTURE (kb/Work PB5859,
     /// PB5734). A reference-modified numeric item is class and category alphanumeric (§2023:8.4.3.3.4 GR6; §1985:IV.4.3.8.4.4 GR5),
     /// so <c>place.Item.Pic is { Category: PicCategory.Numeric }</c> over a PLACE is the base item's answer and sees through the slice:
-    /// STRING / UNSTRING (PB5734) and then INSPECT TALLYING (PB5859) took <c>N (1:2)</c> as a numeric counter and the generated C# did
+    /// STRING / UNSTRING and then INSPECT TALLYING took <c>N (1:2)</c> as a numeric counter and the generated C# did
     /// not compile. The verbs and the statement validation ask <c>ItemCategory.IsElementaryNumericReference</c> /
     /// <c>IntrinsicResultType.IsIntegerOperand</c> (both over the place); this scan keeps the raw form out of them.</summary>
     [Fact]

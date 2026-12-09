@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <para>Made by the one capture of a data-name-n operand (<c>DataBinder.ClauseDataName</c>, <c>ClauseDataNameSubscripted</c>)
 /// and by a published entry's decoding. An operand that capture REFUSED keeps its whole written text as <see cref="Name"/> with
 /// no qualifier: a text no data-name can spell (it holds a space or a parenthesis), registered so its resolution stays silent
-/// (kb/Work PB481).</para>
+///.</para>
 /// </summary>
 public readonly record struct WrittenDataName(string Name, IReadOnlyList<string> Qualifiers)
 {

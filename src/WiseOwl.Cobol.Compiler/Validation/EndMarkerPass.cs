@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ THE ONE SCREEN OF ISO §2023:10.7.3 — every end marker of every source unit, asked once, over the raw parse tree
-/// (kb/Work PB988). The general format (§2023:10.7.2) prints nine alternatives; the syntax rules pair each with the ID
+///. The general format (§2023:10.7.2) prints nine alternatives; the syntax rules pair each with the ID
 /// paragraph of the definition it ends:
 /// <list type="bullet">
 /// <item>SR1 — "An end marker shall be present in every source unit that contains, is contained in, or precedes
@@ -88,7 +88,7 @@ internal static class EndMarkerPass
             Report(pid, "SR1", unit.Nested.Length > 0 ? "§1985:X.2.5.4 GR1" : "§1985:VI.2.3.3 GR2",
                 $"PROGRAM-ID '{name}' {(unit.Nested.Length > 0 ? "contains" : "precedes")} another source unit, so "
                 + $"its end marker END PROGRAM {name} shall be present — " + edition.Edition.Cite(
-                    // At COBOL-85 the reason is the rule cited, worded as 1985 words it (kb/Work PB6030): two rules, where 2023 has one.
+                    // At COBOL-85 the reason is the rule cited, worded as 1985 words it: two rules, where 2023 has one.
                     unit.Nested.Length > 0
                         ? "the end program header must be present in every program which either contains or is contained within another program"
                         : "all separately compiled source programs in a sequence of programs must be terminated by an end program header "

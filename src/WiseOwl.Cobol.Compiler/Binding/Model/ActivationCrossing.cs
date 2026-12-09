@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE FOUR CROSSING FORMS of one operand's storage at an activation boundary (kb/Work PB663), and
+/// <summary>⛔ THE FOUR CROSSING FORMS of one operand's storage at an activation boundary, and
 /// the ONE vocabulary both sides of it speak: the ACTIVATING element builds its argument carrier in this shape
 /// (<c>CallEmitter.RefCarrier</c>) and the ACTIVATED element declares and adopts its formal's carrier in
 /// the same one (<c>ProgramEmitter</c>'s formal loop). They used to be two independent formulations of one
@@ -37,7 +37,7 @@ internal enum CallCrossing
 }
 
 /// <summary>The storage an item crosses an activation boundary FROM — the input <see cref="ActivationCrossing.Of(DataItem, CrossingStorage)"/>
-/// reads beside the description (kb/Work PB6288).</summary>
+/// reads beside the description.</summary>
 internal enum CrossingStorage
 {
     /// <summary>The item's own storage in its program: a native numeric is its native cell, a variable-length group whose
@@ -65,7 +65,7 @@ public static class ActivationCrossing
     /// (<see cref="DataItem.IsStringCarrier"/>, kb/Work PB3255) — and a group adds its image crossing.</summary>
     public static bool StringCarried(DataItem item) => item.IsGroup || item.IsStringCarrier;
 
-    /// <summary>⛔ THE LEAF-VECTOR CROSSING FORM (kb/Work PB1116): a strongly-typed group with NO boundary character
+    /// <summary>⛔ THE LEAF-VECTOR CROSSING FORM: a strongly-typed group with NO boundary character
     /// image — §2023:13.18.60.3 confines a subordinate object reference to a strong type declaration, so this is every
     /// strong group holding an object-reference (or class-pointer) leaf. It crosses an activation boundary as the
     /// <c>object?[]</c> of its record struct's physical fields, made by the sender's <c>AsLeaves</c> and stored by the
@@ -75,7 +75,7 @@ public static class ActivationCrossing
     /// structs are distinct (every TYPE clone has its own, and two equivalent type declarations in two source elements
     /// are two types) — a field-wise copy through a neutral vector is the one carrier that works between any two of
     /// them. An object reference is copied as a reference.
-    /// <para>⛔ A VARIABLE-LENGTH STRONG GROUP IS IN WHEN IT HAS NO OTHER FORM (kb/Work PB3139). One whose current extent
+    /// <para>⛔ A VARIABLE-LENGTH STRONG GROUP IS IN WHEN IT HAS NO OTHER FORM. One whose current extent
     /// composes crosses on its §2023:8.5.1.12 carrier (<see cref="DataItem.BoundaryImageCapable"/> excludes it here); one that
     /// holds a reference leaf has no such carrier — a pointer or object reference is no member of
     /// <c>DataItem.CurrentExtentComposes</c>'s law — and nothing in §2023:8.5.1.12.1 bars a strong group from being
@@ -87,7 +87,7 @@ public static class ActivationCrossing
     public static bool LeafCarried(DataItem item) =>
         item.IsGroup && !item.BoundaryImageCapable && StrongTypeModel.IsStrongGroup(item);
 
-    /// <summary>⛔ THE ONE CLASSIFIER OF AN ITEM'S CROSSING FORM (kb/Work PB663, PB6288), for every side of every boundary: a
+    /// <summary>⛔ THE ONE CLASSIFIER OF AN ITEM'S CROSSING FORM, for every side of every boundary: a
     /// CALL or INVOKE argument (<see cref="Of(Place)"/>), a carrier-resident LINKAGE formal (its own storage, which has no
     /// <see cref="Place"/>) and a host entry's detached storage (<see cref="CrossingStorage.HostImage"/>). Managed first, as a
     /// pointer item is neither a group nor a character shape; VarGroup before Text because <see cref="StringCarried"/> is
@@ -105,7 +105,7 @@ public static class ActivationCrossing
     };
 
     /// <summary>The crossing form of an operand PLACE: its item's (<see cref="Of(DataItem, CrossingStorage)"/>) unless the
-    /// place is a view or a slice. The test is asked of the place's CODING, never of its shape (kb/Work PB1632): a cell-backed
+    /// place is a view or a slice. The test is asked of the place's CODING, never of its shape: a cell-backed
     /// area (BASED, EXTERNAL, or one whose ADDRESS OF is taken) renders every member as a <see cref="RedefViewPlace"/>, and a
     /// managed member's view (<see cref="SlotWindow"/>) or a variable-length group's (<see cref="VarGroupWindow"/>; kb/Work
     /// PB1026) IS that item's storage, so it crosses as the item does. Any other view is its backing's characters. A
@@ -114,7 +114,7 @@ public static class ActivationCrossing
     /// character-class and display/national numeric operands, so a nonconforming shape keeps the character arm's loud.
     /// <para>The variable-length arm is deliberately NARROWER than "is a variable-length group": it demands
     /// <see cref="DataItem.CurrentExtentImageCapable"/>, so a shape outside that gate (an OCCURS DEPENDING member, an
-    /// in-element runtime length) takes the ordinary arms and still stages the documented Tier-C loud (kb/Work PB204).</para></summary>
+    /// in-element runtime length) takes the ordinary arms and still stages the documented Tier-C loud.</para></summary>
     internal static CallCrossing Of(Place p) => p switch
     {
         RedefViewPlace { Coding: SlotWindow } => SlotWindow.CarriedBySlot(p.Item) ? CallCrossing.Managed : CallCrossing.Text,

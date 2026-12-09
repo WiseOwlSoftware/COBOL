@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// is prohibited — NEWLY removed by 2023 (Annex E.2 item 1 bullet 1: permitted through ISO 2014 → COBOL0902,
 /// error strict / warning permissive, silent below 2023) for every member of the list EXCEPT SPACE, which was
 /// already prohibited (ISO/IEC 1989:2002 clause 14.8.24.2 SR5: "The figurative constant SPACE shall not be moved to a
-/// numeric or numeric-edited item"; VCR row 7.41) and is refused COBOL0819 at every edition (kb/Work PB3605). Value semantics: §2023:8.3.3.6.4 GR2 (character-by-character
+/// numeric or numeric-edited item"; VCR row 7.41) and is refused COBOL0819 at every edition. Value semantics: §2023:8.3.3.6.4 GR2 (character-by-character
 /// repetition to the associated size) + §2023:14.9.25.4 GR6d.3.b (a figurative sending operand takes the RECEIVER's
 /// digit count, fraction digits included). Pre-removal semantics of the prohibited shapes are a provisional
 /// adjudication (ratified owner decision 1): the fill characters become the receiver's character
@@ -78,7 +78,7 @@ public sealed class MoveEditionDifferentialTests
     [Fact]
     // §1985:IV.4.2.2.2.3 repeats the figurative to "the number of character positions in the associated data item" (PIC 9V9:
     // two) and §1985:VI.6.19.4 GR4 moves an alphanumeric sender "as if ... described as an unsigned numeric integer", aligned
-    // by decimal point: ALL "5" → 55 → PIC 9V9 holds 5.0, as MOVE "55" does (kb/Work PB5176).
+    // by decimal point: ALL "5" → 55 → PIC 9V9 holds 5.0, as MOVE "55" does.
     public void AllDigitToNonInteger_IsAnIntegerAt85_Gr4()
         => AssertSpec(Program("MVEDA2", "01 W-FRAC PIC 9V9.",
             "    MOVE ALL \"5\" TO W-FRAC.\n    DISPLAY \"R[\" W-FRAC \"]\"."), "R[5.0]");
@@ -287,7 +287,7 @@ public sealed class MoveEditionDifferentialTests
     [InlineData(85)]
     [InlineData(2023)]
     // §2023:14.9.20.3 SR4 makes INITIALIZE REPLACING's implicit MOVE ask the whole MOVE question, so the SPACE arm reaches
-    // it through the same chain: REPLACING NUMERIC DATA BY SPACE is refused at every edition too (kb/Work PB3605).
+    // it through the same chain: REPLACING NUMERIC DATA BY SPACE is refused at every edition too.
     public void InitializeReplacingNumericBySpace_Refused_AtEveryEdition_Sr5(int edition)
     {
         var source = Program("MVEDS2", "01 W-G.\n   05 W-N PIC 9(3).", "    INITIALIZE W-G REPLACING NUMERIC DATA BY SPACE.");

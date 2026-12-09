@@ -48,7 +48,7 @@ internal static class EmitTreeSamples
         var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
         foreach (var unit in module.Units)
         {
-            // a unit that recorded nothing is the empty block (kb/Work PB6939)
+            // a unit that recorded nothing is the empty block
             foreach (var op in unit.Body is UnconvertedStatements recorded ? Expanded(recorded.Recording) : RunsIn(unit.Body)) yield return (op, unit.SelfType);
             if (unit.Types.IsDefaultOrEmpty) continue;
             foreach (string name in unit.Types)

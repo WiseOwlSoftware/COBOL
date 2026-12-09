@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ MAX / MIN AND ORD-MAX / ORD-MIN NAME THE SAME ARGUMENT ON EVERY CARRIER (kb/Work PB2635): §2023:15.59.4 RV1/RV2 select
+/// ⛔ MAX / MIN AND ORD-MAX / ORD-MIN NAME THE SAME ARGUMENT ON EVERY CARRIER: §2023:15.59.4 RV1/RV2 select
 /// "the content of the argument-1 having the greatest value", the leftmost on a tie, and §2023:15.71.4 is the ordinal of
 /// that argument. One kernel (<c>CobolIntrinsics.ExtremeIndex</c>) owns the rule; these rows pin each carrier's entry
 /// points to it, ties included, and the binary64 lane with a NaN argument, where <c>Enumerable.Max</c> / <c>Min</c> (which
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class SelectionRuleCarrierAgreementTests
 {
     /// <summary>Every argument at one scale: the selection and the ordinal the renderer's arms emit (<c>MaxAt</c>, <c>OrdMaxAt</c>), and
-    /// the aligned <c>MAX - MIN</c> that RANGE is (§2023:15.76.4 RV1), the one entry point of the aligned extremes (kb/Work PB2627).</summary>
+    /// the aligned <c>MAX - MIN</c> that RANGE is (§2023:15.76.4 RV1), the one entry point of the aligned extremes.</summary>
     [Fact]
     public void TheCommonScaleList_TheLeftmostExtreme_AndItsOrdinal()
     {

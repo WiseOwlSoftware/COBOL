@@ -31,14 +31,14 @@ public enum ConstructAvailability
 /// <param name="Citation">The ISO rule (and the VCR row that records the edition change) the row rests on, and nothing
 /// else: the text is copied into the user-visible edition-gate diagnostic, so it names no code member, grammar rule,
 /// wave or implementation status. <c>scripts/spec/audit_code_citations.py</c> (CONSTRUCT-CODE) refuses one that does
-/// (kb/Work PB4467).</param>
+///.</param>
 public sealed record ConstructDialectStatus(
     string Id, string Display, int IntroducedIn, int? RemovedIn, int? ObsoleteIn,
     string DiagnosticCode, string Citation)
 {
     /// <summary>
     /// The ISO §2023:7.3 compiler-directive WORDS this row gates — empty for every non-directive row, and the
-    /// reason the preprocessor needs no hand-kept directive list (kb/Work PB725). One row per §2023:7.3.x clause;
+    /// reason the preprocessor needs no hand-kept directive list. One row per §2023:7.3.x clause;
     /// a clause whose construct spans several words (§2023:7.3.16's IF/ELSE/END-IF, §2023:7.3.13's
     /// EVALUATE/WHEN/END-EVALUATE) carries them all, because a bare <c>&gt;&gt;ELSE</c> is not a directive of
     /// its own. <see cref="WiseOwl.Cobol.Editions.CompilerDirectiveCatalog"/> inverts this into the word → row map
@@ -58,7 +58,7 @@ public sealed record ConstructDialectStatus(
 
     /// <summary>
     /// The OPERAND syntax of the §2023:7.3 directive this row gates — the column beside <see cref="DirectiveWords"/>
-    /// that says which words may FOLLOW the directive word (kb/Work PB794), rendered from the row's
+    /// that says which words may FOLLOW the directive word, rendered from the row's
     /// <c>directiveOperand</c> object. Null on every non-directive row, and on no directive row:
     /// <c>CompilerDirectiveOperandDriftTests</c> asserts the partition is total, because the state this note
     /// closed was exactly the absence of a third option — a directive whose operand nobody checked and nothing
@@ -67,13 +67,13 @@ public sealed record ConstructDialectStatus(
     public DirectiveOperandSyntax? DirectiveOperand { get; init; }
 
     /// <summary>The §2023:7.3 directive's PLACEMENT rule, when its syntax rules say where it may not (or may only) be
-    /// written (kb/Work PB1377, PB1378, PB1065) — rendered from the row's <c>directivePlacement</c> object. Null on
+    /// written — rendered from the row's <c>directivePlacement</c> object. Null on
     /// every row whose directive may be written anywhere §2023:7.3.3 SR8 allows. A <c>&gt;&gt;PUSH</c> or
     /// <c>&gt;&gt;POP</c> naming the directive inherits the rule (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2).</summary>
     public DirectivePlacement? Placement { get; init; }
 
     /// <summary>The row's edition window (<see cref="IntroducedIn"/>, <see cref="RemovedIn"/>, <see cref="ObsoleteIn"/>): its
     /// availability at an edition and the verdict its gate reports are the window's, the same for every catalog that carries
-    /// one (kb/Work PB2620).</summary>
+    /// one.</summary>
     public EditionWindow Window => new(IntroducedIn, RemovedIn, ObsoleteIn);
 }

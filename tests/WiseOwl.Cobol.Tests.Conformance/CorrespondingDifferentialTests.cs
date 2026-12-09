@@ -210,7 +210,7 @@ public sealed class CorrespondingDifferentialTests
     // ── Item identification — the group operands' subscripts included — happens ONCE at statement START, never
     //    per implied statement (§2023:14.7.6: "Any item identification … is done at the start of the execution of the
     //    statement"); that is the exception §2023:14.9.25.4 GR11 makes to GR1's "separate MOVE statements", which 1985
-    //    lacks, so the 85 arm re-identifies per pair (kb/Work PB5185). Pair 1 overwrites the subscript item of the
+    //    lacks, so the 85 arm re-identifies per pair. Pair 1 overwrites the subscript item of the
     //    SOURCE group; pair 2 reads the row identified before any pair ran (2023) or the row the stored subscript now
     //    names (85). ─────────────────────────────────────────────────────────────────────────────────────────────
     [Fact]

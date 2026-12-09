@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// A data-pointer VALUE: a byte(character)-granular window position inside one <see cref="StorageCell"/>
 /// (ISO §2023:8.5.2.6 — a data pointer identifies a storage address; §2023:14.9.39 Format 10 moves it by bytes).
 /// Structural equality via <see cref="ManagedPointer.SameTarget"/>: same cell, same offset. The pointer also records the
-/// cell's <see cref="StorageCell.Generation"/> at the moment it was taken (kb/Work PB1216): once that life of the
+/// cell's <see cref="StorageCell.Generation"/> at the moment it was taken: once that life of the
 /// storage has ended — FREE, the end of the activation that owned it, a CANCEL — the address is no longer a valid
 /// address of storage (§2023:13.18.5.4 GR4), which <c>CobolPtr.Deref</c> tests.
 /// </summary>
@@ -35,7 +35,7 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     /// a null dereference.</summary>
     public bool OmittedArgument { get; init; }
 
-    /// <summary>⛔ THE COMPONENT ORDINAL THE ADDRESSED AREA BEGINS AT (kb/Work PB2094). A variable-length group's
+    /// <summary>⛔ THE COMPONENT ORDINAL THE ADDRESSED AREA BEGINS AT. A variable-length group's
     /// dynamic-length items and dynamic-capacity tables have no character positions in <see cref="StorageCell.Ref"/>:
     /// they ride the cell's slots, numbered in storage order across the WHOLE cell (ISO §2023:8.5.1.10.3: "Dynamic-length
     /// elementary items may be physically located in memory within the record they are subordinate to, or they may be
@@ -47,7 +47,7 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     [GeneratedCodeCallable]
     public int DynBase { get; init; }
 
-    /// <summary>The §2023:8.5.1.12 atoms of the variable-length group whose storage this area is (kb/Work PB2094), or null for
+    /// <summary>The §2023:8.5.1.12 atoms of the variable-length group whose storage this area is, or null for
     /// any other area. A description of another shape cannot be laid over the area — its components would name other
     /// slots — so <see cref="CobolArgAdapt.Area(CellPointer?, bool, int, GroupAtom[]?, Func{StorageCell}?)"/> lays a
     /// formal over it only when the formal describes that storage or a prefix of it (<see cref="GroupCompatibility.LaysOver"/>).</summary>

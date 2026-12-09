@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// so it settles through a handle of its own, opened for the purpose and closed with the settle — the keyed counterpart of
 /// <see cref="SequentialJournal.AuxiliaryData"/> (2.2.2.7), which a sequential reader's OPEN already used. WHEN the connector
 /// settles — at its OPEN (<c>KeyedConnector.SettleDeadOwnersOfTheOpen</c>) and at a statement's entry (<c>KeyedConnector.Enter</c>)
-/// — is the connector's; this type is the settle itself (kb/Work PB6431).
+/// — is the connector's; this type is the settle itself.
 /// </summary>
 internal static class DeadOwnerSettle
 {

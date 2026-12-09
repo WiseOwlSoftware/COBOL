@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""text_layer.py - the TEXT-LAYER backend of transcribe_pdf.py (kb/Work PB4813): one PDF page's own text layer to Markdown.
+"""text_layer.py - the TEXT-LAYER backend of transcribe_pdf.py: one PDF page's own text layer to Markdown.
 
 transcribe_pdf.py is THE converter; this module is its third backend, beside the Message Batches API and the local model,
 for an edition whose PDF carries a true text layer (2002). No model reads the page: the words, their fonts and their
@@ -44,7 +44,7 @@ from typing import Any, Callable, Iterable
 
 import figure_geometry  # noqa: E402  (`strokes`: THE reader of a page's vector drawing)
 from figure_extract import GLYPH_PIECES  # THE Symbol font's delimiter pieces: a row carrying one is a figure's, never prose
-from spec_headings import GENERAL_FORMAT_TITLE  # THE general-format heading (kb/Work PB284)
+from spec_headings import GENERAL_FORMAT_TITLE  # THE general-format heading
 
 #: The printed ligatures the text layer carries as one glyph (2002: "identiﬁer"), and their letters.
 LIGATURES = {"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl"}
@@ -294,7 +294,7 @@ def two_columns(spans: list[Span], width: float) -> bool:
     between them. A span is a word here (`read_layout`), so a single-column page leaves no span crossing the middle
     whenever a word gap falls there: the old test (no span crossing the middle) split 26 single-column 2002 pages, the
     contents and the program-prototype formats of folio 170 among them, whose clear gap at the middle is a word gap of
-    1.7 to 2.5 pt (kb/Work PB4813); the index's gutter is 14 to 111 pt."""
+    1.7 to 2.5 pt; the index's gutter is 14 to 111 pt."""
     mid = width / 2
     left = [s for s in spans if (s.x0 + s.x1) / 2 < mid]
     right = [s for s in spans if (s.x0 + s.x1) / 2 >= mid]

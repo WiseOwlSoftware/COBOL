@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// and not the ones before. §2023:7.3.17.4 GR1 — absent, OFF is implied. The word ON is optional in the printed format
 /// (only OFF is underlined — the figure note at §2023:7.3.17.2), so a bare <c>&gt;&gt;LEAP-SECOND</c> selects ON.</para>
 /// <para><b>§2023:7.3.17.3 SR1 (the directive shall not be specified within a compilation unit) is judged by the ONE
-/// placement pass</b> — the row's <c>directivePlacement</c> data, <c>DirectivePlacementPass</c> (kb/Work PB1378) —
+/// placement pass</b> — the row's <c>directivePlacement</c> data, <c>DirectivePlacementPass</c> —
 /// not here: this stage holds no compilation-unit-boundary model. It used to latch "inside a unit" at the first
 /// unit's first line and never clear it, which rejected the legal between-units directive and gave the whole group
 /// one bool.</para>

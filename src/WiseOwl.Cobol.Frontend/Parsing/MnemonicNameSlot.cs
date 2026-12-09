@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ A MNEMONIC-NAME OPERAND IS A WORD — THE ONE STATEMENT OF THAT RULE'S DIAGNOSTIC (kb/Work PB2499).
+/// ⛔ A MNEMONIC-NAME OPERAND IS A WORD — THE ONE STATEMENT OF THAT RULE'S DIAGNOSTIC.
 ///
 /// <para>Four procedure statements print a mnemonic-name-1 operand: ACCEPT Format 1 (<c>FROM mnemonic-name-1</c>,
 /// ISO §2023:14.9.1.2), DISPLAY Format 1 (<c>UPON mnemonic-name-1</c>, §2023:14.9.11.2), SET Format 3

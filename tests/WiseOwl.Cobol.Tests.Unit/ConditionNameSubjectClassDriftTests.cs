@@ -37,7 +37,7 @@ public sealed class ConditionNameSubjectClassDriftTests
     /// alphanumeric alphabet in which 'A' and 'B' share one position (ALSO) and a national alphabet in which they
     /// do not. A test that renders the wrong sequence therefore renders a DIFFERENT argument, not merely a
     /// different name for the same order. The OBJECT-COMPUTER paragraph precedes SPECIAL-NAMES, the §2023:12.3.2 printed
-    /// sequence (kb/Work PB1508).</summary>
+    /// sequence.</summary>
     private const string Alphabets = """
                OBJECT-COMPUTER. DRIFT-COMPUTER
                    PROGRAM COLLATING SEQUENCE IS AN-EQ NAT-D.

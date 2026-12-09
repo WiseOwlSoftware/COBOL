@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A TOKEN SCREEN'S CODE TRAVELS AS DATA (kb/Work PB6254). The screens yield <see cref="ScreenViolation"/> and the
+/// ⛔ A TOKEN SCREEN'S CODE TRAVELS AS DATA. The screens yield <see cref="ScreenViolation"/> and the
 /// listener reports it through <see cref="CobolErrorListener.Report(ScreenViolation)"/>. The <c>[COBOLxxxx]</c> message
 /// prefix exists only because <c>CobolErrorStrategy</c> reaches a listener through ANTLR's string message; no other
 /// front-end file writes one, and nothing forges a syntax error by calling <c>SyntaxError</c> itself.
@@ -22,7 +22,7 @@ public sealed class ScreenReportingDriftTests
                         && !f.Contains($"{Path.DirectorySeparatorChar}Generated{Path.DirectorySeparatorChar}"))
             .Select(f => (Path.GetFileName(f), File.ReadAllText(f)));
 
-    /// <summary>⛔ NO FRONT-END SOURCE SPELLS A DIAGNOSTIC CODE INTO A MESSAGE as a <c>[code]</c> prefix (kb/Work PB6461): the
+    /// <summary>⛔ NO FRONT-END SOURCE SPELLS A DIAGNOSTIC CODE INTO A MESSAGE as a <c>[code]</c> prefix: the
     /// error strategy hands its code typed (<see cref="ParseError"/>, <see cref="CobolParserCoreBase.NotifyParseError"/>),
     /// and no listener parses one back out of a message.</summary>
     [Fact]

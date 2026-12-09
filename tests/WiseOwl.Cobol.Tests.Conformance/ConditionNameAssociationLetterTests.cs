@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ ISO §2023:13.16.3 SR24 — WHICH LETTER the refusal quotes (kb/Work PB947). Every lettered exclusion produces the same
+/// ⛔ ISO §2023:13.16.3 SR24 — WHICH LETTER the refusal quotes. Every lettered exclusion produces the same
 /// code, COBOL1976, and only the quoted sentence tells them apart, so a corpus <c>.err</c> naming the code cannot
 /// see the defect this pins: a VARIABLE-LENGTH group (letter h) was refused under letter c) — "an alphanumeric group
 /// containing items with a usage other than display" — because c)'s subject was asked as "a group with no

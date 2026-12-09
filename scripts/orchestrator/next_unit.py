@@ -11,9 +11,9 @@ Prints JSON {unit, reason}. The order (docs/rearchitecture/DESIGN-orchestrator-l
      campaign rule does not re-decide it either; a `campaign` steer runs the first --cluster lead.
   1. the handoff carries owner_question            -> owner-question
   2. the handoff names next_unit                    -> that unit; a wave-type unit (`wave` or `campaign`) names only a WAVE, and with --cluster the campaign rule below decides
-     its lane (kb/Work PB2522). A handoff's `enqueue` is honored only while rule 5 finds agent work: the landing and
+     its lane. A handoff's `enqueue` is honored only while rule 5 finds agent work: the landing and
      review lanes own the rest (waiting for a merge is no unit's work), so otherwise it falls through to rules 3 to 6
-     and the reason says so (kb/Work PB4180)
+     and the reason says so
   3. the repository is dirty or has unpushed commits -> resume
   4. the last unit failed or ended split, or a branch classified UNLANDED got a commit after the last unit
      started (an agent of a unit that died)          -> resume
@@ -80,7 +80,7 @@ def fresh_unlanded(repo: pathlib.Path, since: dt.datetime) -> list[str]:
     if not fresh:
         return []
     # the repository it listed, never prune_worktrees' default (kb/Work PB2590: a supervisor under test reads a scratch
-    # one); ONE graph for every fresh branch, never a merge-base per branch (kb/Work PB3582)
+    # one); ONE graph for every fresh branch, never a merge-base per branch
     names, graph = prune_worktrees.main_names(repo), prune_worktrees.branch_graph(fresh, repo)
     return [b for b in fresh if prune_worktrees.classify(b, names, graph, repo)[0] == "UNLANDED"]
 
@@ -187,7 +187,7 @@ def lane_why(lead: str, lane: dict) -> str:
         f"{n['id']} waits on {', '.join(n['waiting_on'])}" for n in lane["notes"][:4]) + ")"
 
 
-#: THE OPERATOR'S CAMPAIGN-ONLY STEER (kb/Work PB6570): while `<coord>/campaign-only.json` exists, every wave-type choice
+#: THE OPERATOR'S CAMPAIGN-ONLY STEER: while `<coord>/campaign-only.json` exists, every wave-type choice
 #: is the campaign's, never the fix lane's: no fix-lane wave runs between campaign waves, and a campaign with no ready
 #: note IDLES (the landing and review lanes still tick) instead of starting other work. An owner priority order freezes
 #: all other work; the alternation gave the campaign every other wave. `steer.ps1 -CampaignOnly <reason>` writes it and
@@ -213,9 +213,9 @@ def campaign_only(cdir: pathlib.Path) -> dict | None:
 def campaign_choice(lanes: dict[str, dict], history: list[dict], named_reason: str | None,
                     only: dict | None = None) -> dict[str, str]:
     """The campaign rule: the lane a wave-type unit runs. `named_reason` is the handoff's reason when the last handoff
-    named the wave, else None; the alternation is the supervisor's rule, not the model's (kb/Work PB2522), so the
+    named the wave, else None; the alternation is the supervisor's rule, not the model's, so the
     handoff's reason is kept in the log and decides nothing. With the operator's campaign-only steer (`only`), no
-    fix-lane wave runs: campaign waves follow one another, and with no ready lead the loop idles (kb/Work PB6570)."""
+    fix-lane wave runs: campaign waves follow one another, and with no ready lead the loop idles."""
     named = "" if named_reason is None else f"named by the last handoff: {named_reason}; "
     states = [lane["state"] for lane in lanes.values()]
     ready = [lead for lead, lane in lanes.items() if lane["state"] == "ready"]
@@ -244,7 +244,7 @@ def base_choice(h: dict, cdir: pathlib.Path, repo: pathlib.Path, last_failed: bo
                 last_started: dt.datetime | None) -> dict[str, str]:
     """Rules 2 to 6: the unit, before the campaign rule decides the lane of a wave-type one.
 
-    A handoff's `enqueue` is a REQUEST, not an order (kb/Work PB4180): `enqueue` is the one unit whose work the lanes
+    A handoff's `enqueue` is a REQUEST, not an order: `enqueue` is the one unit whose work the lanes
     own (the landing lane lands and the review lane reviews, beside whatever unit runs), so rule 2 honors the name only
     while `enqueue_work` (rule 5's one reader) finds work no lane owns. Otherwise the choice falls through to rules 3
     to 6 and says so: a handoff that names `enqueue` to wait for a merge no longer chains one enqueue unit after

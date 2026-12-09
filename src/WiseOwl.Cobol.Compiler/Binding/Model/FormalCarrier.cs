@@ -16,11 +16,11 @@ public closed record FormalCarrier
     private FormalCarrier() { }
 
     /// <summary>The root of every access path through the carrier, carrying the formal's *-ARG-OMITTED
-    /// <paramref name="guard"/> (kb/Work PB971); the next step is the storage the carrier designates,
+    /// <paramref name="guard"/>; the next step is the storage the carrier designates,
     /// <see cref="CarrierValueSegment"/>. <paramref name="pointer"/> is the carrier's own type, a <see cref="StorageType.CarrierPointer"/> (kb/Work PB6869).</summary>
     public abstract RootSegment Root(OmittedFormalGuard? guard, DataItem item);
 
-    /// <summary>⛔ THE ONE NAME OF A FORMAL'S CARRIER AND AREA POINTER (kb/Work PB3213): Uid-keyed, never positional (kb/Work
+    /// <summary>⛔ THE ONE NAME OF A FORMAL'S CARRIER AND AREA POINTER: Uid-keyed, never positional (kb/Work
     /// PB1009), for the program arm's carrier member (<c>LinkageFormal.CarrierField</c>) and the method arm's area pointer
     /// (<c>OoFormal.AreaPointerClrName</c>) alike.</summary>
     public static string AreaPointerName(DataItem item) => $"__lnk{item.Uid}";

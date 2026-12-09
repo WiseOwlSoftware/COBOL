@@ -30,7 +30,7 @@ internal static class BindPipeline
         // ── The per-unit resolution passes, in the EXACT pre-P5 BindResolve order (DataBinder.cs). ──
         new SynthesizeImpliedPicturesPass(),
         new ExpandTypesPass(),
-        // The implicitly shared record areas (FD, SD, SAME RECORD AREA, CD) are linked over the COMPOSED records (kb/Work PB5761).
+        // The implicitly shared record areas (FD, SD, SAME RECORD AREA, CD) are linked over the COMPOSED records.
         new LinkImplicitRecordAreasPass(),
         new CheckGlobalNameUniquenessPass(),
         new CheckConstantRecordSubtreesPass(),
@@ -46,7 +46,7 @@ internal static class BindPipeline
         // off the link (kb/Work PB5932 review R1-2). The clause's entry rules, SR8's size screen among them, stay in
         // ResolveRedefines, after the size limit.
         new LinkRedefinitionsPass(),
-        // The limit on the size of one data item (kb/Work PB5695), once every size is final and before any later pass reads one.
+        // The limit on the size of one data item, once every size is final and before any later pass reads one.
         new CheckStorageLimitsPass(),
         new CheckCodeSetRecordItemsPass(),
         new ResolveRedefinesPass(),
@@ -105,7 +105,7 @@ internal static class BindPipeline
                     FactSetKind.NumericStores]),
         },
         // Every Place the backend asks of an ITEM (not of a written reference) is built here, once, in the model layer
-        // (kb/Work PB2375): the storage-form pass settled the early-image facts the builder reads.
+        //: the storage-form pass settled the early-image facts the builder reads.
         new("PlaceTablePass", PassPhase.StorageComputed, PassPhase.PlacesBuilt, PassFacility.Always, PlaceTablePass.Run),
         // THE edition gate (P3's two-arm pass, now the NAMED terminal pass — P6 Step 4): the parse-tree arm fires
         // every syntactic introduction/removal/phrase gate on RECOGNITION; the bound-tree arm fires the
@@ -117,7 +117,7 @@ internal static class BindPipeline
             ctx => WiseOwl.Cobol.Compiler.Validation.VersionConformancePass.Run(ctx, ctx.Session.Edition.Edition, ctx.Session.Edition)),
     };
 
-    /// <summary>⛔ THE DESCRIPTION-COMPLETION PASSES, IN THE PIPELINE'S ORDER (kb/Work PB6447): every pass of <see cref="Build"/> that
+    /// <summary>⛔ THE DESCRIPTION-COMPLETION PASSES, IN THE PIPELINE'S ORDER: every pass of <see cref="Build"/> that
     /// declares it completes an entry's description (<see cref="IDescriptionCompletion"/>), read out of the one list, so a
     /// constant's length phrase completes its operand ahead through the same passes in the same order as the pipeline will
     /// (<c>DescriptionDemand.CompleteDescriptionAhead</c>). Validated at startup (<see cref="ValidateDescriptionCompletion"/>).</summary>
@@ -180,7 +180,7 @@ internal static class BindPipeline
         }
     }
 
-    /// <summary>Assert one pass's declared <see cref="PassViews"/> against <see cref="FactSetContract"/> (kb/Work PB2352): a
+    /// <summary>Assert one pass's declared <see cref="PassViews"/> against <see cref="FactSetContract"/>: a
     /// pass appends to a fact set only in a phase that set admits (the pass's phase is its <see cref="IPassInfo.Produces"/>),
     /// and reads it whole only in a phase after the last that appends. A mid-bind read (<see cref="PassViews.ReadsEarly"/>)
     /// is legal wherever the pass says it reads. The declaration is checked against what the pass does by

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>Where the library text a COPY statement names is, and its text (§2023:7.2.3.4 GR1–GR3; the DOC-A.1-40
 /// determination in docs/CONFORMANCE.md §7): the library places, the text-name's suffixes and case probing, the
-/// OF / IN library, and the read. The seam <see cref="CopyProcessor"/> asks (DESIGN-architecture-review §8.3, R0-0029);
+/// OF / IN library, and the read. The seam <see cref="CopyProcessor"/> asks (DESIGN-architecture-review §8.3);
 /// it knows nothing of the COPY statement's syntax or its REPLACING phrase.
 /// <para>Every probe and read goes through the compilation's ambient-input gateway <paramref name="inputs"/> (kb/Work
 /// PB985), so the record names each library text the group incorporated AND each candidate that was not there.</para></summary>
@@ -46,7 +46,7 @@ internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, Compilat
     /// that name still takes the suffixes. The returned path names the file as its directory entry spells it
     /// (<see cref="CompilationInputs.LocateFile"/>), not as it was probed: on a case-insensitive file system the
     /// probe <c>BOOK.CPY</c> finds <c>book.cpy</c>, and every consumer — the already-included set, the source origin,
-    /// the diagnostics — must see <c>book.cpy</c> (kb/Work PB1680). Null when the library holds no such text.</summary>
+    /// the diagnostics — must see <c>book.cpy</c>. Null when the library holds no such text.</summary>
     private string? LocateInLibrary(string library, string textName)
     {
         string spelled = Path.Combine(library, textName);   // an absolute name stays as written

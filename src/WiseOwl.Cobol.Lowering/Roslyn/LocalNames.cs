@@ -19,7 +19,7 @@ internal sealed record CSharpLocal(string Name) : MethodLocal
 /// identity into a C# identifier, so the declaration and every read of one local spell it alike. Every name is in the
 /// <c>__</c> space no COBOL word can reach (§2023:8.3.2.1: a hyphen or underscore is never the first character of a
 /// user-defined word), and each role has its own stem, so no two of the binder's locals in a unit share a name. A method's
-/// data roots and their Tier-B backings are the exception (kb/Work PB4416): each is spelled by the allocated CLR name of its
+/// data roots and their Tier-B backings are the exception: each is spelled by the allocated CLR name of its
 /// storage (<see cref="DataItem.ClrName"/>, <see cref="RedefinesClass.BackingClrName"/>), unique in the class by allocation
 /// (DESIGN-backend-abstraction §1.1) and declared by no member, because the class suppresses a method root's field.
 /// </summary>
@@ -47,7 +47,7 @@ internal static class LocalNames
         StatementLocalRole.HeldTableAllIndices => "__hold",
         StatementLocalRole.WholeTableIndices => "__whole",
         StatementLocalRole.ReportVaryingCounter => "__kv",
-        // Not the program arm's `__lnk` member stem: that carrier is a class member the binder names (kb/Work PB4380).
+        // Not the program arm's `__lnk` member stem: that carrier is a class member the binder names.
         StatementLocalRole.MethodFormalCarrier => "__mlnk",
         _ => throw new System.InvalidOperationException($"LocalNames has no stem for {role}"),
     };

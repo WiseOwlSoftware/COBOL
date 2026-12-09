@@ -267,7 +267,7 @@ public sealed class HoldingsKeyOrderTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>§2023:9.1.16 (kb/Work PB3485): the record lock a READ WITH LOCK takes is the record's, not its key image's. B,
+    /// <summary>§2023:9.1.16: the record lock a READ WITH LOCK takes is the record's, not its key image's. B,
     /// another run unit, READs "abcd" WITH LOCK; A's READ WITH LOCK, REWRITE and DELETE by the images "ABCD" and "aBcD" find
     /// it locked ('51'); B's own REWRITE by another image succeeds, and the lock goes with its COMMIT-less UNLOCK.</summary>
     [Fact]

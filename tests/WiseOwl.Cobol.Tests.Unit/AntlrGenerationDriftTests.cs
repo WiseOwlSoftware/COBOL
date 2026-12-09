@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE GENERATED PARSER IS A FUNCTION OF ITS INPUTS, DECIDED IN ONE PLACE (kb/Work PB2719, PB2730). The csproj's
+/// ⛔ THE GENERATED PARSER IS A FUNCTION OF ITS INPUTS, DECIDED IN ONE PLACE. The csproj's
 /// <c>EnsureGeneratedFiles</c> target is the ONE up-to-date decision for <c>Generated/</c>: its Inputs name every
 /// generation input (every <c>Grammar/**/*.g4</c> through an item, the generator script, the vendored jar, and a stamp
 /// carrying the <c>-package</c> namespace and the jar path), and it runs the ONE generator directly with every
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// stamp carries the namespace and the jar, and the Exec passes each value from the csproj; (3) the generator is the
 /// only script in the project, so no second up-to-date decision can return; (4) the target runs before
 /// <c>BeforeCompile</c>, so the generated files are in <c>@(Compile)</c> before the SDK hashes it and a second build of
-/// a fresh tree is a no-op (kb/Work PB3529).
+/// a fresh tree is a no-op.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class AntlrGenerationDriftTests
@@ -60,7 +60,7 @@ public sealed class AntlrGenerationDriftTests
     public void TheGenerator_HasNoSelfInvocationGuard()
     {
         // A dot-sourced script sees $MyInvocation.MyCommand.Path equal to $PSCommandPath, so a "called directly" guard
-        // is true for its caller too (kb/Work PB2730): the generator is a script, run once by the target, never a
+        // is true for its caller too: the generator is a script, run once by the target, never a
         // function library with an entry point.
         string script = GeneratorText(Project());
         Assert.DoesNotContain("$MyInvocation", script, StringComparison.Ordinal);
@@ -108,7 +108,7 @@ public sealed class AntlrGenerationDriftTests
         // into CoreCompileInputs.cache), then CoreCompile. A target that adds Generated/*.cs to Compile "before
         // CoreCompile" adds them after the hash, so a fresh checkout's first build records a cache without them and
         // the second build of the same tree recompiles the frontend and everything above it: on the Linux gate the
-        // guard leg's CLI build replaced the `cobol` apphost while the conformance leg ran it (kb/Work PB3529).
+        // guard leg's CLI build replaced the `cobol` apphost while the conformance leg ran it.
         var target = Target(Project(), "EnsureGeneratedFiles");
         Assert.Equal("BeforeCompile", (string?)target.Attribute("BeforeTargets"));
         Assert.Null(target.Attribute("AfterTargets"));

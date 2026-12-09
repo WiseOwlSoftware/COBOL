@@ -92,7 +92,7 @@ public sealed class TypeSameAsCompositionTests : WiseOwlCobolTestBase
         Assert.Contains("COBOL1625: data item 'M'", detail, StringComparison.Ordinal);
     }
 
-    /// <summary>⚠ DETERMINATION (kb/Work PB1300): over a VALUE-IMPLIED template picture, §2023:13.18.63.3 SR4's size
+    /// <summary>⚠ DETERMINATION: over a VALUE-IMPLIED template picture, §2023:13.18.63.3 SR4's size
     /// sentence ("the size indicated by an explicit PICTURE clause") does not apply, so the subject's longer
     /// literal is not a syntax error and the item keeps the template's implied X(2). The shorter-literal twin
     /// shows the implied picture is the template's, not one implied from the subject's own literal.</summary>

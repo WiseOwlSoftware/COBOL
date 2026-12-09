@@ -80,7 +80,7 @@ internal sealed class SocketTransport : IPeerTransport
     internal Action<PeerEndpoint>? BetweenListenAndRename { get; set; }
 
     /// <summary>The accept every listener's thread blocks on (the listener's close ends it); a test replaces it to fail an accept the way the OS does, or to deliver a socket after the
-    /// transport has ended (kb/Work PB4920). The loop waits for the task's result, so the default is the synchronous accept, which needs no pool thread to complete (kb/Work PB6789).</summary>
+    /// transport has ended. The loop waits for the task's result, so the default is the synchronous accept, which needs no pool thread to complete.</summary>
     internal Func<Socket, CancellationToken, ValueTask<Socket>> AcceptSocketAsync { get; set; } = static (socket, _) => ValueTask.FromResult(socket.Accept());
 
     /// <summary>Where this transport's threads report an exception that is not a socket's end (<see cref="MessagingThreads"/>' fault rule, kb/Work PB6921): the process's
@@ -189,7 +189,7 @@ internal sealed class SocketTransport : IPeerTransport
     }
 
     /// <summary>The kill: every socket is dropped as the OS drops a killed process's, nothing is unpublished, and the transport takes no further call.
-    /// The listeners go first, so no accept starts a link after the links are dropped (kb/Work PB4920).</summary>
+    /// The listeners go first, so no accept starts a link after the links are dropped.</summary>
     internal void Abort()
     {
         if (_dead) return;
@@ -201,7 +201,7 @@ internal sealed class SocketTransport : IPeerTransport
     }
 
     /// <summary>Normal end: listeners unpublished and their files deleted, then links closed. The listeners go first, so no accept starts a link after the links
-    /// are closed (kb/Work PB4920). Nothing is left under the socket directory but other run units' files.</summary>
+    /// are closed. Nothing is left under the socket directory but other run units' files.</summary>
     public void Dispose()
     {
         if (_dead) return;
@@ -284,10 +284,10 @@ internal sealed class SocketTransport : IPeerTransport
         }
     }
 
-    /// <summary>Connects without holding the thread for the listener's whole wait and without a pool thread (kb/Work PB6789, PB6798): the socket is non-blocking, an answer that
+    /// <summary>Connects without holding the thread for the listener's whole wait and without a pool thread: the socket is non-blocking, an answer that
     /// the connect is unfinished is polled in <see cref="ConnectSlice"/>s, and the transport's end (<see cref="Abort"/>, <see cref="Dispose"/>) is seen between slices. A full
     /// backlog answers <see cref="SocketError.WouldBlock"/> (Linux) or <see cref="SocketError.NoBufferSpaceAvailable"/> (Windows), and a Windows connect answers WouldBlock even with
-    /// room (kb/Work PB4739), so a poll that reports writable decides only after a zero-byte send finds the socket connected; the connect is issued again otherwise. A writable
+    /// room, so a poll that reports writable decides only after a zero-byte send finds the socket connected; the connect is issued again otherwise. A writable
     /// answer on a socket the send finds unconnected says nothing (Linux reports POLLOUT|POLLHUP at once on an AF_UNIX socket whose connect was refused for room), so the rest
     /// of the slice is waited out before the connect is issued again: every attempt costs at least one slice, never a busy spin (kb/Work PB6798 review R1-1).
     /// Throws <see cref="TimeoutException"/> when <paramref name="bound"/> passes.</summary>
@@ -385,8 +385,8 @@ internal sealed class SocketTransport : IPeerTransport
 
     /// <summary>The one accept loop, on its listener's own thread. It ends only when its listener is closed (<see cref="Listener.Stop"/> cancelled: Unpublish, Dispose or Abort, whatever exception the
     /// close surfaces as). Any other accept failure (resource exhaustion, a handshake the OS aborted) leaves a listener that is still published, so the loop waits
-    /// <see cref="AcceptRetryDelay"/> and accepts again, rather than leave a requestor connecting to a socket nothing accepts from (kb/Work PB4920). A socket
-    /// accepted once the listener is closed is closed at once, and one the loop cannot adopt is closed and the loop goes on (kb/Work PB6134). Every exception is caught,
+    /// <see cref="AcceptRetryDelay"/> and accepts again, rather than leave a requestor connecting to a socket nothing accepts from. A socket
+    /// accepted once the listener is closed is closed at once, and one the loop cannot adopt is closed and the loop goes on. Every exception is caught,
     /// and one that is not a socket's end is reported as well (<see cref="MessagingThreads"/>' fault rule).</summary>
     private void AcceptLoop(Listener listener, Action<Socket> onAccepted)
     {
@@ -401,7 +401,7 @@ internal sealed class SocketTransport : IPeerTransport
             catch (Exception e)
             {
                 // Every fault, not a named few: this loop runs on a thread of its own, and an exception it does not catch aborts the whole process (the CLR's unhandled-exception
-                // abort, 134 on Linux, kb/Work PB6887) however far the run unit has got. Only the listener's close ends it; a fault that is no socket's end is named (kb/Work PB6921).
+                // abort, 134 on Linux, kb/Work PB6887) however far the run unit has got. Only the listener's close ends it; a fault that is no socket's end is named.
                 if (stop.IsCancellationRequested) return;
                 MessagingThreads.Sort(e, $"messaging accept {listener.Path}", Fault);
                 if (stop.WaitHandle.WaitOne(AcceptRetryDelay)) return;
@@ -419,7 +419,7 @@ internal sealed class SocketTransport : IPeerTransport
             catch (Exception e)
             {
                 // A connection that cannot be adopted (a stream over a socket that is no longer connected is an IOException) is dropped alone. Leaving the loop here would leave
-                // a published listener nothing accepts from: the OS still queues each later connect in the backlog, so its requestor would wait for a Hello for good (kb/Work PB6134).
+                // a published listener nothing accepts from: the OS still queues each later connect in the backlog, so its requestor would wait for a Hello for good.
                 MessagingThreads.Sort(e, $"messaging adoption {listener.Path}", Fault);
                 accepted.Dispose();
             }
@@ -429,7 +429,7 @@ internal sealed class SocketTransport : IPeerTransport
     private void ReadRing(Socket accepted, string spelling, CancellationToken stopped)
     {
         // The stream is adopted inside the try, so a socket nothing can adopt (a stream over a socket that is not connected is an IOException) is a dropped
-        // connection, not an unobserved fault that leaves the socket open (kb/Work PB6218); the socket is closed on every path. The listener's close closes it too, so a
+        // connection, not an unobserved fault that leaves the socket open; the socket is closed on every path. The listener's close closes it too, so a
         // ring read that is stalled ends with the transport instead of at its timeout.
         try
         {
@@ -440,8 +440,8 @@ internal sealed class SocketTransport : IPeerTransport
         }
         catch (Exception e)
         {
-            // a connection that does not ring is dropped, whatever the fault: this thread has no caller to catch it (kb/Work PB6887) (a read that outlives RingTimeout is an IOException);
-            // a fault that is no socket's end is named as well (kb/Work PB6921)
+            // a connection that does not ring is dropped, whatever the fault: this thread has no caller to catch it (a read that outlives RingTimeout is an IOException);
+            // a fault that is no socket's end is named as well
             MessagingThreads.Sort(e, $"messaging bell p/{spelling}", Fault);
         }
         finally

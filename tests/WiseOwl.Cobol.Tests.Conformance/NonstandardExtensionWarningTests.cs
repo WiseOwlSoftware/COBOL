@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ISO/IEC 1989:2023 §2023:4.2.10's warning mechanism, end to end (kb/Work PB1525): "An implementation shall provide a
+/// ISO/IEC 1989:2023 §2023:4.2.10's warning mechanism, end to end: "An implementation shall provide a
 /// warning mechanism that optionally may be invoked by the user at compile time to indicate use of a nonstandard
 /// extension in a compilation group. This warning mechanism shall flag only extensions that are syntactically
 /// distinguishable." Each leg below can fail on its own: the flag ON names the extension (COBOL2894) at every
@@ -91,7 +91,7 @@ public sealed class NonstandardExtensionWarningTests
         Assert.DoesNotContain(Warnings(standard, edition, flag: true), w => w.Contains(Code));
     }
 
-    /// <summary>⛔ THE WARNING CITES THE STANDARD OF THE EDITION IN FORCE (kb/Work PB5993): the warning mechanism of COBOL-85 is
+    /// <summary>⛔ THE WARNING CITES THE STANDARD OF THE EDITION IN FORCE: the warning mechanism of COBOL-85 is
     /// §1985:I.1.5.2.5.2's, and the standard that does not define the extension is ANSI X3.23-1985; from COBOL-2002 on it is
     /// ISO/IEC 1989 and §2023:4.2.10. Asked of the one seam every extension passes (<c>EditionContext.Extension</c>).</summary>
     [Theory]

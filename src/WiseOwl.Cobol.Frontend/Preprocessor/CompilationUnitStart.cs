@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// and <c>DirectiveSiteProcessor.JudgeFirstUnitPlacement</c> judges against.
 /// <para>ISO §2023:11.2.1 prints the division header in BRACKETS — <c>[ IDENTIFICATION DIVISION. ]</c> — so a unit's
 /// identification division may begin on its PROGRAM-ID, FUNCTION-ID, CLASS-ID or INTERFACE-ID paragraph with no
-/// header line at all (kb/Work PB829). The stages each carried a private copy of this test, and they had
+/// header line at all. The stages each carried a private copy of this test, and they had
 /// drifted: the COBOL-WORDS copy knew only the header, so a directive AFTER a header-less <c>PROGRAM-ID.</c> line
 /// was accepted in silence. FACTORY, OBJECT and METHOD-ID are absent on purpose: they open units NESTED in a class
 /// definition, which the CLASS-ID line has already started.</para>
@@ -26,7 +26,7 @@ internal static class CompilationUnitStart
     {
         var first = NextWord(trimmed, 0, out int after);
         if (first.IsEmpty) return false;
-        if (CobolKeywords.Same(first, "IDENTIFICATION") || CobolKeywords.Same(first, "ID"))   // keywords: the basic letters alone (kb/Work PB4240)
+        if (CobolKeywords.Same(first, "IDENTIFICATION") || CobolKeywords.Same(first, "ID"))   // keywords: the basic letters alone
             return CobolKeywords.Same(NextWord(trimmed, after, out _), "DIVISION");   // any run of separator spaces between the words (§2023:8.3.2.1; kb/Work PB6439)
         foreach (string name in UnitParagraphNames)
             if (CobolKeywords.Same(first, name)) return true;   // a whole word, never a prefix: PROGRAM-IDX is a user's name
@@ -69,7 +69,7 @@ internal static class CompilationUnitStart
         return int.MaxValue;
     }
 
-    /// <summary>The same question asked of the line AS THE GROUP'S OWN DIRECTIVES READ IT (kb/Work PB1373): after
+    /// <summary>The same question asked of the line AS THE GROUP'S OWN DIRECTIVES READ IT: after
     /// <c>&gt;&gt;COBOL-WORDS EQUATE "IDENTIFICATION" WITH "IDENT"</c> (or SUBSTITUTE), <c>IDENT DIVISION.</c> IS the
     /// identification division header — §2023:7.3.10.4 GR2 lets the equated word be "used in any syntax requiring the use of"
     /// the reserved word — so the first two words of the line are read through the <paramref name="words"/> synonyms

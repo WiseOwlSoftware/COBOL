@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The re-key of stored unit dispositions (kb/Work PB6830): a unit whose key moved is found by its clause and label with
+"""The re-key of stored unit dispositions: a unit whose key moved is found by its clause and label with
 its old (norm-only) key, its new key and its order among the clause's units of that key; a unit whose key did not move
 is not listed."""
 import sys

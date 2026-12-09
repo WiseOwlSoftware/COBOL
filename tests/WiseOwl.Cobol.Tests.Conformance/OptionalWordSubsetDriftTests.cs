@@ -98,7 +98,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     // ── USE Format 1 at COBOL-85: PROCEDURE is written ────────────────────────────────────────────────────────
     // ISO/IEC 1989:2002 Annex F.2 item 141: "USE statement syntax. The word PROCEDURE, previously required, is
     // optional." So the format printed above, PROCEDURE plain, is the 2002 format (row use-format-1 compiles at 2002),
-    // and at COBOL-85 PROCEDURE is a required word (kb/Work PB4305). AFTER is one too: §1985:VII.4.6.2 underlines it,
+    // and at COBOL-85 PROCEDURE is a required word. AFTER is one too: §1985:VII.4.6.2 underlines it,
     // and the 2002 format is the first to print it plain (kb/Work PB4919, use-without-after-2002). This row therefore
     // sweeps STANDARD and ON with AFTER and PROCEDURE always written. Allocated in textual order before Formats, which
     // reads it.
@@ -201,7 +201,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
                STOP RUN.
     """;
 
-    // ── SPECIAL-NAMES §2023:12.3.7.2, the COBOL-85 clauses (kb/Work PB695) ────────────────────────────────────────
+    // ── SPECIAL-NAMES §2023:12.3.7.2, the COBOL-85 clauses ────────────────────────────────────────
     // Printed folio 290 rules ALPHANUMERIC CLASS COMMA CRT CURRENCY CURSOR DECIMAL-POINT IN LOCALE NATIONAL OFF
     // ON ORDER PICTURE SPECIAL-NAMES. STATUS SYMBOL TABLE THROUGH THRU; folios 291/292 add ALPHABET, NATIVE,
     // STANDARD-1/2, UCS-4, UTF-8/16 and SYMBOLIC. IS is in none of them, and neither is the CHARACTERS of
@@ -703,7 +703,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     // MEASURED on the printed page (PDF pages 774 and 775 — Format 1 and Format 2 print the same line): of the
     // four words only DUPLICATES carries an underline rule, so WITH, IN and ORDER are all optional (§2023:5.2.3) and
     // all eight subsets are conforming spellings of the SAME phrase.
-    // ⛔ WRITTEN TWICE, AT 85 AND AT 2023, AND THE SECOND ROW IS THE REGRESSION (kb/Work PB704). §2023:8.9 reserves
+    // ⛔ WRITTEN TWICE, AT 85 AND AT 2023, AND THE SECOND ROW IS THE REGRESSION. §2023:8.9 reserves
     // ORDER from 2002, and while the word rode `cobolWord` the §2023:8.9 funnel — which screens every IDENTIFIER
     // occurrence POSITION-BLIND — read the format's own word as a user-defined one: the four spellings that
     // WRITE ORDER were COBOL0901 at 2002/2014/2023 and clean at 85. A single-edition row would have passed
@@ -766,7 +766,7 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
                       .Replace("opwt.tmp", "opwu.tmp", StringComparison.Ordinal);
 
     // ── USAGE §2023:13.18.60.2, the three pointer usages: POINTER [ TO type-name-1 ], FUNCTION-POINTER TO
-    // function-prototype-name-1, PROGRAM-POINTER [ TO program-prototype-name-1 ] (kb/Work PB848). RENDERED — PDF
+    // function-prototype-name-1, PROGRAM-POINTER [ TO program-prototype-name-1 ]. RENDERED — PDF
     // p533 / folio 503: the underline rule sits under POINTER / FUNCTION-POINTER / PROGRAM-POINTER, never under TO.
     // ⛔ TO IS REQUIRED-INSIDE-AN-OPTIONAL-GROUP in the grammar's old `(TO cobolWord)?`, the shape
     // audit_grammar_optional_words.py reports only since kb/Work PB715 and in no gate (it reads the private PDF),

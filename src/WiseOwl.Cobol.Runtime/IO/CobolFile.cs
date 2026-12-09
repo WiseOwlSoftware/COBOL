@@ -34,7 +34,7 @@ public static class CobolFile
         => _reg.Register(cobolName, assignTarget, recordWidth, lineSequential, optional, varyMin, varyMax, selectName, edition, recordMax, printFile);
 
     /// <summary>Register a SELECTed REPORT FILE — a file with no record description (§2023:13.4.5.3 SR8), whose width is
-    /// the widest report line; see <see cref="FileRegistry.RegisterReport"/> (kb/Work PB677).</summary>
+    /// the widest report line; see <see cref="FileRegistry.RegisterReport"/>.</summary>
     [GeneratedCodeCallable]
     public static void RegisterReport(string cobolName, string assignTarget, int lineWidth, bool optional,
         string? selectName = null, int edition = 2023)
@@ -63,7 +63,7 @@ public static class CobolFile
     /// <summary>Register one ALTERNATE RECORD KEY (§2023:12.4.5.6) by its byte windows (<see cref="KeySegment"/> — one per
     /// data-name-2 of the SOURCE phrase, §2023:12.4.5.6.4 GR2), in declaration order, with its optional §2023:12.4.5.7
     /// collating-weight table (null = native ordinal) and §2023:12.4.5.6.4 GR6 SUPPRESS WHEN value. A window that
-    /// follows a variable-length member carries its record type's layout (kb/Work PB1025).</summary>
+    /// follows a variable-length member carries its record type's layout.</summary>
     [GeneratedCodeCallable]
     public static void AddAlternateKey(string name, KeySegment[] key, bool duplicates, CobolCollation? collation = null,
         string? suppress = null)
@@ -97,7 +97,7 @@ public static class CobolFile
     /// than splitting into mode-specific entries because neither phrase's effect depends on WHICH admitted mode
     /// was written, and it takes the phrase as ONE enum rather than a bool per phrase for the reason
     /// <see cref="OpenTapePhrase"/> states: a per-phrase parameter is what let REVERSED stay unread for a year
-    /// after NO REWIND got one (kb/Work PB317, kb/Work PB668). The medium determination itself belongs to
+    /// after NO REWIND got one. The medium determination itself belongs to
     /// <see cref="PhysicalFileCategory"/>, not to this facade.</summary>
     [GeneratedCodeCallable]
     public static void OpenTape(string name, FileOpenMode mode, OpenTapePhrase tape, string assign,
@@ -110,8 +110,8 @@ public static class CobolFile
 
     /// <summary>The guard of a program's IMPLICIT CLOSE (CANCEL §2023:14.9.5.4 GR9 / §1985:X.5.3.4 GR10, and the INITIAL
     /// program's return, §2023:14.9.18.4 GR2 / §1985:X.5.4.4 GR3): the implicit CLOSE is executed only for a connector
-    /// "that is open", so a closed one is skipped, never stamped '42' (kb/Work PB154), and so is a name the registry does
-    /// not hold. The CLOSE itself is the explicit CLOSE's own emitted sequence (kb/Work PB5847).</summary>
+    /// "that is open", so a closed one is skipped, never stamped '42', and so is a name the registry does
+    /// not hold. The CLOSE itself is the explicit CLOSE's own emitted sequence.</summary>
     [GeneratedCodeCallable]
     public static bool IsOpen(string name) => _reg.IsOpen(name);
 
@@ -138,7 +138,7 @@ public static class CobolFile
     // ⛔ AND EVERY WRITE ENTRY CARRIES THE EXECUTING ELEMENT'S LINAGE PAGE, for the same reason and with the same
     // no-default discipline: §2023:13.18.34.4 GR6b 2 and 3 read the operand values DURING a WRITE statement — the
     // ADVANCING PAGE one and the one that causes a page overflow — so the values belong to the element executing
-    // that WRITE. `null` says the FD referenced by this statement has no LINAGE clause at all (kb/Work PB673).
+    // that WRITE. `null` says the FD referenced by this statement has no LINAGE clause at all.
 
     /// <summary>Plain <c>WRITE record</c> (ISO §2023:14.9.51); <paramref name="length"/> is the varying-record length
     /// (ISO §2023:13.18.43.4 GR13a), -1 = the record's own size.</summary>
@@ -156,14 +156,14 @@ public static class CobolFile
 
     /// <summary>Does the print device of the connector of <paramref name="name"/> stand on a line that was
     /// presented and not yet travelled past? The report writer's page-empty state is only "the device is at page
-    /// line 1" while this is false (kb/Work PB1667).</summary>
+    /// line 1" while this is false.</summary>
     internal static bool DeviceOnOpenLine(string name) => _reg.DeviceOnOpenLine(name);
 
     // ⛔ No ungoverned READ / REWRITE / BEFORE-AND-AFTER-WRITE entry exists on this facade any more, and none may
-    // come back (kb/Work PB683): the emitted code reaches those verbs ONLY through ReadShared / RewriteShared /
+    // come back: the emitted code reaches those verbs ONLY through ReadShared / RewriteShared /
     // WriteShared, which decide record-lock governance where the OPEN statement's own SHARING phrase is visible
     // (§2023:9.1.15) and govern EVERY connector — a miss on the posture map is §2023:12.4.5.9.4 GR1b 2.'s implementor
-    // default, not an ungoverned path (kb/Work PB669). The physical bodies live on the connectors, reached from
+    // default, not an ungoverned path. The physical bodies live on the connectors, reached from
     // those governed entries. `Write` and `WriteAdvancing`
     // survive as the physical layer the runtime's own report writer and the unit tests drive directly.
 
@@ -239,7 +239,7 @@ public static class CobolFile
         string status = _reg.Status(name);
         string detail = $"I-O status {status} on {_reg.SelectNameOf(name)} ({statement}); the file has no FILE STATUS clause and no USE procedure applies ({_reg.UncoveredFatalStatusRule(name)})";
         // COBOL-85 has no exception conditions, so the report names none: its I-O status paragraph leaves the action to the
-        // implementor (§1985:VII.1.3.5 p3, VIII.1.3.4 p3, IX.1.3.4 p3), and the run unit ends on the status and file alone (kb/Work PB6783).
+        // implementor (§1985:VII.1.3.5 p3, VIII.1.3.4 p3, IX.1.3.4 p3), and the run unit ends on the status and file alone.
         if (Exceptions.ExceptionState.IsCobol85) throw new Exceptions.CobolImplementorFatalException(detail);
         throw new Exceptions.CobolFatalException(_reg.IoConditionName(name) ?? "EC-I-O", detail) { Dispatched = true };
     }
@@ -284,7 +284,7 @@ public static class CobolFile
     public static string StartRelative(string name, string op, long rrn) => _reg.StartRelative(name, op, rrn);
 
     /// <summary>START on an indexed file (§2023:14.9.41.4 GR13–GR17); <paramref name="keyedRecordImage"/> is the RECORD
-    /// AREA, which GR17 a) makes the source of the search key (kb/Work PB355).</summary>
+    /// AREA, which GR17 a) makes the source of the search key.</summary>
     [GeneratedCodeCallable]
     public static string StartIndexed(string name, int keyIndex, string op, string keyedRecordImage, StartKeyLength length,
         RecordExtents? areaExtents = null)
@@ -319,7 +319,7 @@ public static class CobolFile
     public static void RegisterReserve(string name, int areas) => _reg.RegisterReserve(name, areas);
 
     /// <summary>Register the file's RERUN clause of the integer-1 RECORDS form, X3.23-1985 §1985:VII.2.12.4 GR2 d — see
-    /// <see cref="FileRegistry.RegisterRerunRecords"/> (kb/Work PB5198).</summary>
+    /// <see cref="FileRegistry.RegisterRerunRecords"/>.</summary>
     [GeneratedCodeCallable]
     public static void RegisterRerunRecords(string name, long every, string device, string file) =>
         _reg.RegisterRerunRecords(name, every, device, file);
@@ -424,9 +424,9 @@ public static class CobolFile
     /// <summary>⛔ THE ONE WRITE ENTRY THE EMITTER RENDERS, every organization and every print-control shape
     /// (§2023:14.9.51.4 GR10/GR11). <paramref name="advance"/> carries the statement's ADVANCING phrases as DATA —
     /// see <see cref="WriteAdvanceKind"/> for why a WRITE's presentation shape may not pick its own entry
-    /// (kb/Work PB683). <paramref name="nationalRecord"/> is the category of the record the statement sends
+    ///. <paramref name="nationalRecord"/> is the category of the record the statement sends
     /// (§2023:14.9.51.4 GR21 / GR22: record-name-1 "implicitly or explicitly as national"), which only a LINE SEQUENTIAL
-    /// file's rules key on (kb/Work PB1191). <paramref name="namedEntry"/> is the record description entry record-name-1 names, for a file
+    /// file's rules key on. <paramref name="namedEntry"/> is the record description entry record-name-1 names, for a file
     /// whose records are translated by entry (<see cref="RecordFormat.BySelectWhen"/>: the statement selects the entry by its SELECT WHEN clauses).</summary>
     [GeneratedCodeCallable]
     public static string WriteShared(string name, string image, int length, FileRecordLock phrase,
@@ -473,14 +473,14 @@ public static class CobolFile
     /// <summary>Resolve an ASSIGN target to a host file path: a target that already looks like a path (has a
     /// directory separator or an extension) is used verbatim; otherwise it becomes <c>&lt;lowercased&gt;.txt</c> in the
     /// current directory — the convention the NIST and differential corpora rely on to find the same file.
-    /// <para>⛔ THE RESULT IS ABSOLUTE (kb/Work PB2748), made so against the current directory at the moment of the
+    /// <para>⛔ THE RESULT IS ABSOLUTE, made so against the current directory at the moment of the
     /// association (§2023:12.4.5.3 GR3: the OPEN, SORT or MERGE that establishes it), which is the directory the host
     /// would have resolved the relative spelling against anyway. The host path is the physical file's IDENTITY to
     /// the run unit — Table 19's arbitration state and the keyed record stores are keyed on it, compared under the
     /// host's case rule (<see cref="HostFile.PhysicalFileComparer"/>) — so <c>data.dat</c>, <c>./data.dat</c> and the
     /// full path must be one key. (A symbolic or hard link is still a second spelling: the identity is the path,
     /// docs/CONFORMANCE.md DOC-A.1-71.)</para>
-    /// <para>⛔ IT IS TOTAL (kb/Work PB2848): it runs where no OPEN's I-O-status catch exists — at registration, and in
+    /// <para>⛔ IT IS TOTAL: it runs where no OPEN's I-O-status catch exists — at registration, and in
     /// <see cref="FileConnector.AssociationFailure"/> before the OPEN body — and the content of a data-name-1
     /// (§2023:12.4.5.3 GR3b)) is an arbitrary string, so a spelling the host cannot make absolute (a path longer than the
     /// host allows, a NUL) must not escape as a .NET exception. Such a spelling names no physical file the host can

@@ -33,7 +33,7 @@ def case_000_conflict_brief_git_s_dry_run_names_the_file_both(expect):
     global brief_reports, cbr, fixture_git, root
     root = fixtures.world()
 
-    # 17. THE CONFLICT BRIEF (kb/Work PB3640): main and the branch both edit scripts/x.py since their merge base;
+    # 17. THE CONFLICT BRIEF: main and the branch both edit scripts/x.py since their merge base;
     #     main also adds a file the branch never touches. The brief names the conflicted file, main's commit on it
     #     (and not the other file), the notes on both sides with their status and newest report.
     import git_merge  # noqa: PLC0415

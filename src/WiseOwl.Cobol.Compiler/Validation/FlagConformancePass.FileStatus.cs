@@ -31,13 +31,13 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// </list>
 /// A range (<c>WHEN "00" THRU "09"</c>, an 88 with a THRU) is deliberately NOT a test FOR '04': whether it contains the
 /// value depends on the collating sequence it is ordered in, and it names no status.
-/// <para>⛔ A REFERENCE IS RESOLVED, NEVER MATCHED BY SPELLING (kb/Work PB3288). "A data item specified in a FILE STATUS
+/// <para>⛔ A REFERENCE IS RESOLVED, NEVER MATCHED BY SPELLING. "A data item specified in a FILE STATUS
 /// clause" is a data item, not a word: the operand is the data item or the level-88 condition-name the binder resolved
 /// it to in its own name scope (qualifiers honoured; <see cref="ResolvedOperands"/>, kb/Work PB6388), and is the
 /// reference exactly when that item IS (reference identity) some visible file's FILE STATUS item, or the
 /// condition-name's conditional variable is. A same-named item of another program, or of another group, is not.</para>
 /// <para>The value tested for is the operand literal's VALUE, decoded once by <see cref="CobolLiteral.Decode"/>
-/// (kb/Work PB3234): <c>"0'4"</c> is three characters, <c>X"3034"</c> is <c>04</c>.</para>
+///: <c>"0'4"</c> is three characters, <c>X"3034"</c> is <c>04</c>.</para>
 /// </summary>
 internal sealed partial class FlagConformancePass
 {

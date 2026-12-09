@@ -50,7 +50,7 @@ public enum DeclinedAnnex
 /// <c>COBOL1533</c> strong-type rules) — the code is what the user sees, <see cref="Id"/> is the identity.</param>
 /// <param name="Id">The STABLE, unique kebab-case slug — survives code renumbering; the addressable identity used
 /// by <c>--suppress</c>, the version matrix, and snapshot review.</param>
-/// <param name="Severity">The ONE <see cref="DiagnosticSeverity"/> every stage's diagnostic record carries (kb/Work PB6421);
+/// <param name="Severity">The ONE <see cref="DiagnosticSeverity"/> every stage's diagnostic record carries;
 /// every catalogued diagnostic is <see cref="DiagnosticSeverity.Error"/> or <see cref="DiagnosticSeverity.Warning"/>.</param>
 /// <param name="Title">A short human summary of what the diagnostic reports — the <c>docs/DIAGNOSTICS.md</c> row
 /// text and the eventual <c>--explain</c> text. NOT the runtime message: the emitted message is composed at the
@@ -65,7 +65,7 @@ public enum DeclinedAnnex
 /// <param name="PermissiveInert">The declined element is accepted under <c>--permissive</c> (a warning, not the
 /// refusal): a clause binds to a no-op, a declined module's exception-name resolves and is raised only by a RAISE
 /// statement — read by the one refuse rule <c>EditionContext.Refuses</c>, never tested at an emit site.</param>
-/// <param name="Annex">For a DECLINED-FACILITY diagnostic, which annex lists the element (kb/Work PB709). See
+/// <param name="Annex">For a DECLINED-FACILITY diagnostic, which annex lists the element. See
 /// <see cref="DeclinedAnnex"/>: it is what <see cref="PostureClause"/> derives the licensing § from, so the clause
 /// cannot be written by hand at one site and contradicted at the next. <see cref="DeclinedAnnex.None"/> for every
 /// diagnostic that is not a decline.</param>
@@ -76,10 +76,10 @@ public enum DeclinedAnnex
 /// <c>EditionCitationNet</c> asks of every refusal it compiles at 85.</param>
 /// <param name="Title1985">For a diagnostic whose <see cref="Title"/> IS its message (a decline composed by
 /// <c>EditionContext.Declined</c>), the message at <c>--std 85</c>, citing the 1985 ground where <see cref="Title"/> cites
-/// a later edition's (kb/Work PB4950, PB5875). <see langword="null"/> when <see cref="Title"/> serves every edition.
+/// a later edition's (kb/Work PB4950). <see langword="null"/> when <see cref="Title"/> serves every edition.
 /// <c>EditionInfo.Cite</c> chooses between them, the one choice of a citation by edition.</param>
 /// <param name="Rule1985">The 1985 rule this diagnostic enforces at <c>--std 85</c>, in the edition form (<c>§1985:VI.5.3.4 GR1</c>),
-/// where <see cref="IsoSection"/> names a later edition's (kb/Work PB5993). The message's site writes the same rule as the 1985
+/// where <see cref="IsoSection"/> names a later edition's. The message's site writes the same rule as the 1985
 /// arm of <c>EditionInfo.Cite</c>, and the conformance suite's <c>EditionCitationNet</c> holds the message to it.
 /// At most one of <see cref="Rule1985"/> and <see cref="No1985Rule"/> is set, and a descriptor whose <see cref="IsoSection"/> cites
 /// only a later edition carries one of them (<c>EditionCitationCatalogDriftTests</c>).</param>
@@ -102,7 +102,7 @@ public sealed record DiagnosticDescriptor(
     public string ResolvedSuppressKey => SuppressKey ?? Code;
 
     /// <summary>The ISO clause that licenses this decline — DERIVED from <see cref="Annex"/> and never written by
-    /// hand, which is the whole point of carrying the annex as data (kb/Work PB709). §2023:4.2.6 for a processor-dependent
+    /// hand, which is the whole point of carrying the annex as data. §2023:4.2.6 for a processor-dependent
     /// element (Annex A.3), §2023:4.2.7 for an optional one (Annex A.4), both where the facility is listed in both.
     /// <see langword="null"/> for a diagnostic that is not a decline.</summary>
     public string? PostureClause => Annex switch

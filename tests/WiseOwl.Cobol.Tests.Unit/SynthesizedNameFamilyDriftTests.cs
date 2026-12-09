@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A SYNTHESIZED C# NAME THAT EMBEDS A USER-DEFINED WORD COMES FROM A TAGGED FAMILY IN
-/// <see cref="NamingConvention"/>, AND NO EMITTER-FIXED <c>__X</c> NAME ENTERS A FAMILY (kb/Work PB973).
+/// <see cref="NamingConvention"/>, AND NO EMITTER-FIXED <c>__X</c> NAME ENTERS A FAMILY.
 /// The emitter declares its own members in the <c>__</c> space (<c>__N</c> the paragraph count, <c>__pc</c>,
 /// <c>__V</c>, <c>__NEW</c>, …). A method formal's parameter was once <c>"__" + WORD</c> — an EMPTY tag — so a
 /// LINKAGE formal named N became <c>__N</c> and shadowed the paragraph-count constant (Roslyn CS1628 on a legal

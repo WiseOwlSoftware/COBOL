@@ -39,7 +39,7 @@ Check 'the watchdog says so' ($r.out -match 'hung at start') $true
 # beside it (train 1037t, 2026-10-08), and passed alone. The kill itself is the `killed` check above.
 Check 'the supervisor did not wait out the 600 s the unit would have slept' ($r.units[0].duration_s -lt 600) $true
 
-# 4k'. THE WATCHDOG NEVER WAITS ON A CHECKPOINT (kb/Work PB2590). The first checkpoint write takes 40 s (fake-python.ps1:
+# 4k'. THE WATCHDOG NEVER WAITS ON A CHECKPOINT. The first checkpoint write takes 40 s (fake-python.ps1:
 # the worktree probe on a loaded host) and the unit, hung at start, is gone after 20 s. A supervisor whose event loop
 # waited on the write would find the unit exited and kill nothing: gate 20261011T041736Z-d08bb8 went red that way, its
 # silent unit outsleeping 600 s behind a checkpoint of the machine's real worktrees. A slower host can only make the

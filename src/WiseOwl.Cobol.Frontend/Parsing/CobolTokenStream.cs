@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ THE ONE PREPARATION OF A TOKEN STREAM AND ITS PARSER (kb/Work PB2735). Every reading of COBOL source text — the
+/// ⭐ THE ONE PREPARATION OF A TOKEN STREAM AND ITS PARSER. Every reading of COBOL source text — the
 /// whole group's parse (<c>Frontend.LexAndParseOnce</c>), its reading of the debugging lines as source
 /// (<c>Frontend.ReportDebuggingLinesBreakingTheProgramAsSource</c>), the fragment re-parse
 /// (<see cref="FragmentParse.Parse"/>), a recorded skeleton's re-parse (<see cref="FragmentParse.ParseUnit"/>) and the
@@ -18,9 +18,9 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <item><b>Lex</b> (<see cref="Lexer"/>): the lexer is primed with the compile's word decisions at the edition
 /// (<see cref="TokenRetypes.PrimeLexer"/>: the <c>&gt;&gt;COBOL-WORDS</c> plan, the reserved words that are no subscript
 /// trigger, the Annex C spelling) BEFORE any tokenization, then the reading's own lexer setup (a fragment's region prime),
-/// and it reports only to the reading's error listener — never to ANTLR's console listener (kb/Work PB4233).</item>
+/// and it reports only to the reading's error listener — never to ANTLR's console listener.</item>
 /// <item><b>The debugging lines</b>, FIRST of the rewriters (<see cref="DebuggingLineRewriter"/>: every later reader must
-/// see only the lines that are source); the step may ask for the text to be lexed again (kb/Work PB1913).</item>
+/// see only the lines that are source); the step may ask for the text to be lexed again.</item>
 /// <item><b>ZERO beside an arithmetic operator</b> (<see cref="ZeroTokenRewriter"/>), when the reading asks.</item>
 /// <item><b>The §2023:8.9 reservation gate's retype</b> (<see cref="TokenRetypes.Rewrite"/> for a stream of the whole source
 /// text, <see cref="TokenRetypes.RewriteSlice"/> for a fragment of it).</item>
@@ -39,8 +39,8 @@ public static class CobolTokenStream
     public delegate string? DebuggingLineStep(CommonTokenStream tokens, string text);
 
     /// <summary>The step of a slice of text the whole parse already read: a debugging line that is source had its carrier
-    /// blanked before the main lex (kb/Work PB1913), so a carrier left in the slice is a COMMENT line, hidden exactly as the
-    /// main lexer's region skip hid it (kb/Work PB1705).</summary>
+    /// blanked before the main lex, so a carrier left in the slice is a COMMENT line, hidden exactly as the
+    /// main lexer's region skip hid it.</summary>
     public static readonly DebuggingLineStep HideDebuggingLines = (tokens, _) =>
     {
         DebuggingLineRewriter.HideAll(tokens);
@@ -79,7 +79,7 @@ public static class CobolTokenStream
     /// <summary>The filled, normalized token stream of <paramref name="text"/> (the class summary's steps, in their order),
     /// and the text it was lexed from — <paramref name="text"/> itself, or the text the debugging-line step blanked.</summary>
     /// <param name="errors">The lexer error listener of each lex: called once per lex, so a reading that lexes again keeps
-    /// the LAST lexer's errors, which alone describe the text the parse reads (kb/Work PB4233).</param>
+    /// the LAST lexer's errors, which alone describe the text the parse reads.</param>
     public static (CommonTokenStream Tokens, string Text) Prepare(string text, EditionInfo edition, TokenRetypes retypes,
         Func<IAntlrErrorListener<int>> errors, DebuggingLineStep debuggingLines, bool rewriteZero, Retype retype,
         Action<CobolLexer>? setup = null)
@@ -99,7 +99,7 @@ public static class CobolTokenStream
     }
 
     /// <summary>The parser of <paramref name="tokens"/>: handed the edition (both axes) and the words map its text
-    /// predicates resolve §2023:8.9/§2023:8.10 words through (kb/Work PB250, PB693), reporting to <paramref name="errors"/>
+    /// predicates resolve §2023:8.9/§2023:8.10 words through, reporting to <paramref name="errors"/>
     /// alone — none until the reading attaches its own, never ANTLR's console listener.</summary>
     public static CobolParserCore Parser(ITokenStream tokens, EditionInfo edition, CobolWordsMap words,
         IAntlrErrorListener<IToken>? errors = null)
@@ -111,7 +111,7 @@ public static class CobolTokenStream
         return parser;
     }
 
-    /// <summary>⭐ THE ONE WHOLE-GROUP PARSE PASS (kb/Work PB6253): one parse of the whole stream from token 0, the pass every
+    /// <summary>⭐ THE ONE WHOLE-GROUP PARSE PASS: one parse of the whole stream from token 0, the pass every
     /// round of the §2023:8.9 gate loop runs (<see cref="ReservationGateRewriter.ParseToFixpoint"/>, its only caller), so the
     /// group's own parse, its copies (an EXEC's classification, a debugging-line direction) and a recorded skeleton's re-parse
     /// (<see cref="FragmentParse.ParseUnit"/>) recover from an error the same way and feed the gate the same offenders. When the
@@ -127,7 +127,7 @@ public static class CobolTokenStream
         tokens.Seek(0);
         parser.Reset();
         parser.RemoveErrorListeners();
-        // ⛔ THE SLL PASS IS SPECULATIVE AND MUST NOT DIAGNOSE (kb/Work PB396). SLL is an APPROXIMATION of LL:
+        // ⛔ THE SLL PASS IS SPECULATIVE AND MUST NOT DIAGNOSE. SLL is an APPROXIMATION of LL:
         // it can fail on input full LL prediction accepts, and when it fails the LL pass below re-derives every
         // diagnostic from token 0 — so a listener attached across both passes reported each real syntax error
         // TWICE (once with ANTLR's own wording from BailErrorStrategy's inherited ReportError, once with
@@ -156,7 +156,7 @@ public static class CobolTokenStream
         }
     }
 
-    /// <summary>The re-lex loop (kb/Work PB1669): a '(' after a reserved word opens a subscript only if the program declares the
+    /// <summary>The re-lex loop: a '(' after a reserved word opens a subscript only if the program declares the
     /// word, a finding of the PARSE, so <paramref name="attempt"/> lexes and parses with <paramref name="retypes"/>, and an
     /// attempt whose declarations prime the lexer differently (<see cref="TokenRetypes.LexesDifferentlyFrom"/>) is run again
     /// with them. Each attempt declares at least one more word of a finite set, so the loop ends; nearly every text is

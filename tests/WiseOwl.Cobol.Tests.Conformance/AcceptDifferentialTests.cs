@@ -80,7 +80,7 @@ public sealed class AcceptDifferentialTests
     // §2023:14.9.1.4 GR1: "Any conversion of data required between the device and the data item referenced by identifier-1
     // is defined by the implementor" — CONFORMANCE.md item 1: the device delivers characters of the UTF-16 repertoire
     // and an alphanumeric receiver stores them as-is, one per character position. A redirected standard input is
-    // decoded as UTF-8 (kb/Work PB3193): the bytes C3 A9 are ONE character, é (U+00E9), whose ordinal position in the
+    // decoded as UTF-8: the bytes C3 A9 are ONE character, é (U+00E9), whose ordinal position in the
     // native sequence (code-unit order, item 188) is 0xE9 + 1 = 234; Z is 0x5A + 1 = 91 and € (U+20AC) is 8365. Under
     // the Windows console's OEM code page the same bytes were the two characters ├⌐ (ORD 9501 and 8977).
     [Fact]
@@ -174,7 +174,7 @@ public sealed class AcceptDifferentialTests
             expected: "0043",
             stdin: "0042\n");
 
-    // §2023:14.9.1.4 GR1 + GR3/GR4 (kb/Work PB3513): the conversion the device and a numeric item need is the implementor's, and ours
+    // §2023:14.9.1.4 GR1 + GR3/GR4: the conversion the device and a numeric item need is the implementor's, and ours
     // is the INVERSE of DISPLAY's decimal form (DOC-A.1-1, DOC-A.1-56): GR4b hands each DISPLAY receiver its own size in
     // leftmost characters, which are read as a signed decimal number, so DISPLAY's "00012.50" reads back as 12.50 into PIC
     // 9(5)V99; the seven characters of "-00012.50" end after the point, so PIC S9(5)V99 holds -12.00, and the three of
@@ -531,7 +531,7 @@ public sealed class AcceptDifferentialTests
     // same value (DOC-A.1-1 is defined as DOC-A.1-56's inverse). 1.0E-5 displays "1E-05"; fed back, it compares
     // equal to the original. The original is set by a MOVE — the ONE correctly rounded (nearest) conversion of
     // §2023:14.6.8.3 (DOC-A.1-81) — because a COMPUTE without ROUNDED is §2023:14.7.4.3 GR2's TRUNCATION, which stores the
-    // binary64 just BELOW 1.0E-5 (kb/Work PB1196), a different value from the one ACCEPT's conversion reads.
+    // binary64 just BELOW 1.0E-5, a different value from the one ACCEPT's conversion reads.
     [Fact]
     public void Device_FloatReceiver_RoundTripsItsOwnDisplayImage()
         => AssertOutputs(
@@ -652,7 +652,7 @@ public sealed class AcceptDifferentialTests
     // §2023:14.9.1.4 GR6 + §2023:14.6.8.5: a NATIONAL receiver takes the temporal digit image exactly like
     // alphanumeric on the character substrate — left-justified, space-filled (TIME's 8-digit image into
     // N(10)). NATIONAL is 2002+. The old emitter had no national arm and staged a loud reject of the
-    // SR3-legal receiver (kb/Work PB139).
+    // SR3-legal receiver.
     [Fact]
     public void Time_NationalReceiver_StoresDigitImage()
         => AssertOutputs(
@@ -666,7 +666,7 @@ public sealed class AcceptDifferentialTests
 
     // §2023:14.9.1.4 GR6 via §2023:14.9.25.4 GR6c / §2023:13.18.32: a JUSTIFIED receiver right-justifies the temporal
     // image — left space-fill when larger, LEFT truncation when smaller (DAY's image "26161" keeps its
-    // low-order characters "161" in X(3)). The old emitter ignored JUSTIFIED (kb/Work PB139).
+    // low-order characters "161" in X(3)). The old emitter ignored JUSTIFIED.
     [Fact]
     public void Day_JustifiedReceiver_RightJustifiesAndLeftTruncates()
         => AssertOutputs(

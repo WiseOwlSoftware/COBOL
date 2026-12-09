@@ -2,7 +2,7 @@
 # SELF-TEST-PLATFORM: windows — the orchestrator loop is Windows-hosted: these cases drive Windows Terminal (a fake wt.exe), Win32_Process, USERPROFILE and directory junctions
 # Self-test for orchestrate.ps1 (campaign), driven by a fake -ClaudeExe (testdata/fake-claude.ps1); no Pester, no real
 # session. Proves: the campaign lane (-Cluster); one campaign rule decides every wave-type choice, a handoff's `wave`
-# included, several leads take turns and a starved lead is reported and logged (kb/Work PB2522); an enqueue unit starts
+# included, several leads take turns and a starved lead is reported and logged; an enqueue unit starts
 # for agent work (a branch waiting for review, a stopped landing) or a handoff naming `enqueue`, and finished branches
 # alone start one only while the landing lane has no current survey (the lane lands them, kb/Work PB3103);
 # open-watchers.ps1.
@@ -28,7 +28,7 @@ function New-FxNote([string]$id, [string]$status, [string]$cluster, [string]$blo
 New-FxNote 'PB901' 'open' 'CAMP' ''
 New-FxNote 'PB902' 'open' 'CAMP' 'PB901'
 New-FxNote 'PB903' 'landed' 'DONE' ''
-# A reading belongs to an account (kb/Work PB2478): the fresh one is THIS process's account's, as account.py resolves it.
+# A reading belongs to an account: the fresh one is THIS process's account's, as account.py resolves it.
 $Me = (& python (Join-Path $Here 'account.py') --field name)
 $fresh = { param($c) Set-Content -Path (Join-Path $c 'readings.json') -Encoding utf8 -Value (ConvertTo-Json -Compress @(@{
     noted_at = (Get-Date).ToUniversalTime().ToString('o'); account = $Me; weekly_pct = 1; session_pct = 1; session_reset = (Get-Date).AddHours(4).ToUniversalTime().ToString('o') })) }
@@ -59,7 +59,7 @@ New-FxNote 'PB904' 'open' 'HELD' 'PB901'
 $c5 = Next-Unit $nc @('--cluster', 'HELD', '--work', $fxWork) | ConvertFrom-Json
 Check 'a cluster with no ready note waits and runs the fix lane' "$($c5.unit) $($c5.campaign)" 'wave waiting'
 
-# 8c. THE ALTERNATION IS THE SUPERVISOR'S, NOT THE MODEL'S (kb/Work PB2522): a handoff that names a generic `wave` decided
+# 8c. THE ALTERNATION IS THE SUPERVISOR'S, NOT THE MODEL'S: a handoff that names a generic `wave` decided
 # the unit FIRST, so the campaign rule was unreachable while handoffs named a unit (PB2151 sat ready 05:40-14:31 PDT on
 # 2026-10-07). A handoff's `wave` now yields `campaign` when the lane says so; `enqueue`, `resume` and an owner question
 # still outrank it.
@@ -142,7 +142,7 @@ Check 'a cluster that waited through one wave only is not starved' @($s2.starved
 Set-Content -Path (Join-Path $sv 'units.jsonl') -Encoding utf8 -Value '{"unit":"wave"}', '{"unit":"wave"}', '{"unit":"wave"}'
 Check 'unrecorded lines are not counted as waiting' @((Next-Unit $sv @('--handoff', $hs, '--cluster', 'CAMP', '--work', $fxWork) | ConvertFrom-Json).starved | Where-Object { $_ }).Count 0
 
-# 8f. THE ENQUEUE UNIT IS FOR AGENT WORK; THE LANDING LANE LANDS (kb/Work PB3103; PB3023, PB3024). The supervisor's
+# 8f. THE ENQUEUE UNIT IS FOR AGENT WORK; THE LANDING LANE LANDS (kb/Work PB3023). The supervisor's
 # landing lane (land_lane.py) lands every branch WAITING TO LAND beside whatever unit runs, so finished branches alone
 # start no enqueue unit while the lane has a current survey; review, a stopped landing or an ENQUEUED one to collect
 # does, and so do finished branches while the lane has no survey (it is not ticking: the enqueue unit ticks it).
@@ -210,7 +210,7 @@ Check 'two leads: its plan_wave call carries that lead' ($inv -match 'STOP-loop'
 Check 'the choice''s per-cluster state is recorded in units.jsonl' "$($r.units[-1].campaigns.CAMP) $($r.units[-1].campaigns.CAMP2)" 'ready ready'
 $r = Run-Orch 'camponeleft' 'good' (@('-DryRun', '-Cluster', 'DONE,CAMP') + $camp) $fresh
 Check 'two leads, one landed: its lane ends and the other goes on' (($r.out -match 'campaign DONE: every note is landed or retired; the campaign lane ends \(campaigns CAMP go on\)') -and ($r.out -match "would run unit 'campaign' .*\n.*with --cluster CAMP>")) $true
-# a ready note that waited through more than one wave-type unit is announced by the supervisor (kb/Work PB2522)
+# a ready note that waited through more than one wave-type unit is announced by the supervisor
 $r = Run-Orch 'campstarved' 'good' (@('-DryRun', '-Cluster', 'CAMP') + $camp) {
     param($c) & $fresh $c
     $t = (Get-Date).ToUniversalTime()

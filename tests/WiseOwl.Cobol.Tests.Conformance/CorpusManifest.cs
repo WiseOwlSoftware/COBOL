@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 public sealed record CorpusRow(string Name, string Suite, string Status, string[] ChainPreds, bool HasGolden, string Note)
 {
     /// <summary>The TERMINATES marker's grammar, written down ONCE for C#. <c>scripts/guard-population.sh</c>'s
-    /// <c>GUARD_TERMINATES_MARKER</c> is the same grammar for the shell guards (kb/Work PB1955), and
+    /// <c>GUARD_TERMINATES_MARKER</c> is the same grammar for the shell guards, and
     /// <c>CorpusManifestTests.TerminatesMarker_IsOneGrammarForBothReaders</c> holds the two equal.</summary>
     public const string TerminatesMarkerPattern = @"^TERMINATES (EC-[A-Z0-9-]+)";
 
@@ -42,7 +42,7 @@ public sealed record CorpusRow(string Name, string Suite, string Status, string[
         new(BehaviorMarkerPattern, System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>The <see cref="DialectBehaviors"/> ids whose per-edition behaviour changes this program's output after
-    /// COBOL-85 (kb/Work PB5101): the row's golden is then per edition (<see cref="CorpusManifest.GoldenPath"/>). Empty
+    /// COBOL-85: the row's golden is then per edition (<see cref="CorpusManifest.GoldenPath"/>). Empty
     /// for every other row.</summary>
     public IReadOnlyList<string> Behaviors =>
         BehaviorMarker.Match(Note) is { Success: true } m ? m.Groups[1].Value.Split(',') : [];
@@ -100,7 +100,7 @@ public static class CorpusManifest
     internal static int GoldenRunEdition { get; } =
         int.TryParse(Environment.GetEnvironmentVariable("WISEOWL_COBOL_NIST_STD"), out int v) ? v : 85;
 
-    /// <summary>THE ONE READING OF A TERMINATES ROW'S ABNORMAL-END REPORT (kb/Work PB6783, PB6787): the run unit must end naming the
+    /// <summary>THE ONE READING OF A TERMINATES ROW'S ABNORMAL-END REPORT: the run unit must end naming the
     /// declared exception-name from COBOL-2002 on, and at COBOL-85 (<see cref="GoldenRunEdition"/>), which has no exception
     /// conditions, on the fatal I-O status alone (§1985:VII.1.3.5 p3: "the implementor determines what action is taken") with
     /// no <c>EC-</c> name in the report. The 85 status must be of the declared condition's class
@@ -129,7 +129,7 @@ public static class CorpusManifest
     /// §1985:VIII.1.3.4 p3, §1985:IX.1.3.4 p3).</summary>
     internal const string Cobol85CriticalStatusClasses = "349";
 
-    /// <summary>⛔ THE ONE RULE FROM A TERMINATES ROW'S DECLARED CONDITION TO THE COBOL-85 I-O STATUS CLASS THAT PINS IT (kb/Work PB6787).
+    /// <summary>⛔ THE ONE RULE FROM A TERMINATES ROW'S DECLARED CONDITION TO THE COBOL-85 I-O STATUS CLASS THAT PINS IT.
     /// The row declares an exception-name, the run's ending from COBOL-2002 on; COBOL-85 has none, and its report names the
     /// status alone. The condition's class is the first status digit that §2023:9.1.13.1 corresponds to it ("The exception
     /// condition depends on the first character of the I-O status value"; <see cref="ExceptionCatalog.IoEcOfStatus"/>, the
@@ -165,7 +165,7 @@ public static class CorpusManifest
     /// is the report of a program whose output a <see cref="DialectBehaviors"/> row changes at edition E.</summary>
     internal static string EditionGoldenRoot { get; } = Path.Combine(Root, "valid-editions");
 
-    /// <summary>⛔ THE ONE SELECTION OF A NIST REPORT GOLDEN (kb/Work PB5101). A COBOL-85 program's report is the same
+    /// <summary>⛔ THE ONE SELECTION OF A NIST REPORT GOLDEN. A COBOL-85 program's report is the same
     /// at every edition unless a gated behaviour change reaches it; such a row declares the change
     /// (<see cref="CorpusRow.Behaviors"/>), and at <paramref name="edition"/> its golden is the one of the greatest
     /// declared <see cref="DialectBehaviors.Row.ChangedIn"/> not above it, else <c>valid/</c>. So the INV-1-strong

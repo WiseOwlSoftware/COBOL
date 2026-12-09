@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE ONE RULE FOR "WHICH DIVISION IS THIS TEXT IN" in the §2023:6.5 logical conversion (kb/Work PB1494, PB2739, PB4241): the
+/// ⛔ THE ONE RULE FOR "WHICH DIVISION IS THIS TEXT IN" in the §2023:6.5 logical conversion: the
 /// comment-entry paragraphs (COBOL-85's AUTHOR … SECURITY, and the older REMARKS) exist only in the IDENTIFICATION DIVISION, so
 /// the converter must know whether it stands in one — otherwise a PROCEDURE DIVISION paragraph named REMARKS is read as a
 /// comment-entry and its lines are lost.

@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The standard-decimal OPERAND lift of a fixed-point value wider than the SDIDI's 34 digits (kb/Work PB2918):
+/// The standard-decimal OPERAND lift of a fixed-point value wider than the SDIDI's 34 digits:
 /// ISO §2023:8.8.1.5.2 GR1 — "If the operand value cannot be expressed exactly in an SDIDI, the value is rounded
 /// according to the rules in 11.9.11, INTERMEDIATE ROUNDING clause" (cite.py --check, OK 8.8.1.5.2 1)). A 16-byte
 /// binary container owns 39 digits, so <c>Int128.MinValue</c> (−2^127) and the whole unsigned range [0, 2^128) arrive
@@ -105,7 +105,7 @@ public sealed class CobolDecWideLiftTests
         Assert.Equal(Int128.MinValue, min.ToUnscaledChecked(0, CobolRounding.Truncation));
     }
 
-    // ── The UNSIGNED 16-byte landing (kb/Work PB2966) ─────────────────────────────────────────────────────────────
+    // ── The UNSIGNED 16-byte landing ─────────────────────────────────────────────────────────────
     // An unsigned PIC 9(19) COMP-5 item owns [0, 2^128) (DOC-A.1-208, kb/Work R10), so a
     // standard-decimal result in [2^127, 2^128) is not "further from zero than permitted for the associated resultant
     // data item" (§2023:14.7.5 case 3, cite.py --check OK 14.7.5 3)). The Int128 landing could not carry it.

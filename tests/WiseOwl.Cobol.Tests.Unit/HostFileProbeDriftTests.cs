@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </para>
 /// <para>⛔ NEITHER IS HYPOTHETICAL, AND NEITHER IS A ONE-OFF. The DELETE FILE presence arm was fixed in
 /// kb/Work PB140 with a comment naming the exact mechanism; the OPEN arm of the same sweep was never done and
-/// kept answering '35'/'05' in THREE connectors for another five months (kb/Work PB323). PB328 is the same
+/// kept answering '35'/'05' in THREE connectors for another five months. PB328 is the same
 /// shape one question over: the sequential arm answered '37' for a read-only file and the two keyed arms
 /// answered '00' (the repo's most reproducible defect shape — a dispatch with two arms, only one of them
 /// fixed). A hand-written probe is cheap to add and invisible in review, so the guard is structural: there is
@@ -88,7 +88,7 @@ public sealed class HostFileProbeDriftTests
         Assert.Contains("FilePresence.Unauthorized", text, StringComparison.Ordinal);
     }
 
-    // ── The write-capability question: asked in the OPEN contract, never in an organization arm (PB328) ──────
+    // ── The write-capability question: asked in the OPEN contract, never in an organization arm ──────
 
     /// <summary>The file that owns the OPEN contract — the ONE caller §2023:14.9.27.4 GR16's question is allowed to
     /// have.</summary>

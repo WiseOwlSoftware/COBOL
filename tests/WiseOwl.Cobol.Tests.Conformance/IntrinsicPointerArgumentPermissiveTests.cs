@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// An intrinsic argument of class POINTER under <c>--permissive</c> (kb/Work PB2079). The migration mode's coercion
+/// An intrinsic argument of class POINTER under <c>--permissive</c>. The migration mode's coercion
 /// extension decodes the CHARACTERS of an argument of the wrong class; an item of class pointer holds a reference
 /// (ISO §2023:8.5.2.1 Table 2), so there is nothing to coerce and every argument-rule violation it draws stays an ERROR
 /// whose text does not offer <c>--permissive</c> (<c>IntrinsicBinder.ReportClass</c>, over the class screen and

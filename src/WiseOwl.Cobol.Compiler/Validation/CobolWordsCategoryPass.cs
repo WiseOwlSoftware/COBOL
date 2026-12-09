@@ -27,7 +27,7 @@ internal static class CobolWordsCategoryPass
         if (map.IsEmpty) return;
         foreach (var op in map.Ops)
         {
-            using var _ = sink.At(op.At);   // the directive's own line and column (kb/Work PB1925)
+            using var _ = sink.At(op.At);   // the directive's own line and column
             // The existing word is a KEYWORD, written in basic letters: one written with an extended letter (DİSPLAY,
             // U+0130) is no reserved word, and the fold never makes it one (§2023:8.1.3.2 3) a), 4) b); kb/Work PB4240, PB4420).
             if (op.Existing is { } e && !IsReservedContextOrIntrinsic(e))
@@ -40,7 +40,7 @@ internal static class CobolWordsCategoryPass
 
     /// <summary>SR4's sentence for <paramref name="word"/>, which names the cause: a word this implementation reserves for a
     /// nonstandard extension (§2023:4.2.10 GR3, docs/CONFORMANCE.md D-RW1) is reserved though no list of the standard holds it, and
-    /// the user who wrote it as a new word must be told which reservation refuses it (kb/Work PB4239).</summary>
+    /// the user who wrote it as a new word must be told which reservation refuses it.</summary>
     private static string NewWordRefusal(string word) =>
         !IsOnTheStandardsLists(word) && NonstandardExtensionRegister.ReservesWord(word)
             ? $"the new word '{word}' is a word this implementation reserves for a nonstandard extension "
@@ -48,7 +48,7 @@ internal static class CobolWordsCategoryPass
             : $"the new word '{word}' is a reserved / context-sensitive / "
               + "intrinsic-function word and cannot be a user-defined word (ISO §2023:7.3.10.3 SR4)";
 
-    /// <summary>⛔ THE POPULATION SR3 AND SR4 SPEAK OF, in one place (kb/Work PB1373, PB4239): "a reserved word, a
+    /// <summary>⛔ THE POPULATION SR3 AND SR4 SPEAK OF, in one place: "a reserved word, a
     /// context-sensitive word, or an intrinsic function name" — §2023:8.9, §2023:8.10 and §2023:8.11 as the COBOL-2023 text lists them,
     /// because the directive is a COBOL-2023 introduction (<see cref="CobolWordsMap.DirectiveEdition"/>) and no other
     /// edition ever asks — AND the reserved words this implementation adds as nonstandard extensions (§2023:4.2.10 GR3), the

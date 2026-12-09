@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>
-/// The compile-time NUMERIC VALUE CARRIER (kb/Work PB1592): every numeric compile-time value — a numeric literal, a
+/// The compile-time NUMERIC VALUE CARRIER: every numeric compile-time value — a numeric literal, a
 /// compilation-variable or constant-name value, an intermediate or final result of a §2023:7.3.6 compile-time arithmetic
 /// expression — is a <see cref="CobolDec"/>, an exact significand × 10^exponent with the SDIDI's 34-digit precision
 /// and decimal128 range (ISO §2023:8.8.1.5.2). The carrier is NOT an arithmetic mode: it holds every valid fixed-point

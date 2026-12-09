@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The one C# modifier vocabulary of the repository's tools (kb/Work PB6170): its positions agree with C#, its alternation
+"""The one C# modifier vocabulary of the repository's tools: its positions agree with C#, its alternation
 reads each word whole, THE NET finds a hand-spelled list, and no live tool on the real tree spells its own."""
 import re
 import sys

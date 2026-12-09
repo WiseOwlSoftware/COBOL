@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// per-pc by <c>StatementBinder.BindClassBody</c> through <see cref="ProcedureBindState.ActiveMethodScope"/>.</summary>
 public sealed class OoMethodDataScope
 {
-    /// <summary>The method's own TYPE DECLARATIONS, in source order (kb/Work PB3192). A type-name declared in a method definition
+    /// <summary>The method's own TYPE DECLARATIONS, in source order. A type-name declared in a method definition
     /// is a LOCAL name: §2023:8.4.6.2.2 makes global only a type-name "described with a GLOBAL clause" or "declared in a source
     /// element for an object definition", and §2023:13.18.27.3 SR4 bars GLOBAL in a method. So it is invisible to its object and
     /// to its sibling methods (§2023:8.4.6.2.1 "A local name may be referenced only in the source element in which it is

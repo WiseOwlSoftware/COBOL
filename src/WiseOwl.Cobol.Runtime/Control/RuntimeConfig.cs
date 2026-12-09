@@ -44,7 +44,7 @@ public sealed record ConfigEntry(string Name, string Subsystem, string Purpose, 
 }
 
 /// <summary>
-/// The REGISTRY of every environment variable the WiseOwl COBOL runtime reads (kb/Work PB108) — a diagnostic
+/// The REGISTRY of every environment variable the WiseOwl COBOL runtime reads — a diagnostic
 /// enumeration, NOT a configuration system: it introduces no knob, loads nothing, overrides nothing, and mutates no
 /// runtime state. Each subsystem keeps reading its own variable through its own constant, exactly as before; this
 /// class lists those constants in ONE place so that "which environment variables does a WiseOwl COBOL program honor"

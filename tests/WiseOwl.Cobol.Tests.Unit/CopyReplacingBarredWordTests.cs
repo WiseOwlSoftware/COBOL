@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// COBOL7006 (kb/Work PB5085): the words that may not be word-1 or word-2 of a COPY REPLACING phrase —
+/// COBOL7006: the words that may not be word-1 or word-2 of a COPY REPLACING phrase —
 /// §1985:XII.2.3 SR6 (COPY), §2002:7.1.2.2 SR10 (COPY, the compiler directive indicator, the floating debug indicator,
 /// the comment indicator) and §2014:7.2.2.2 SR10 (the same without the debug indicator) — at every edition that carries
 /// the word operand forms, including 2023 under <c>--permissive</c>, which still accepts the removed form.

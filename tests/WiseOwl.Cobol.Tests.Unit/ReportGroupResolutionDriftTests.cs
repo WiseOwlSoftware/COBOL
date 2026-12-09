@@ -90,7 +90,7 @@ public sealed class ReportGroupResolutionDriftTests
                 + "three consumers)");
         }
         // The DATA-division site: the SUM clause's UPON data-name-2 (ISO §2023:13.18.54.3 SR7), resolved in ResolveReports once
-        // every report group is described (kb/Work PB482), somewhere in the report section's binder (kb/Work PB6669).
+        // every report group is described, somewhere in the report section's binder.
         Assert.True(TestRepo.ReportSectionText().Contains("ReportGroupResolution.Resolve(", StringComparison.Ordinal),
             "the report section's binder no longer binds SUM ... UPON's report-group reference through ReportGroupResolution.Resolve "
             + "(kb/Work PB482)");

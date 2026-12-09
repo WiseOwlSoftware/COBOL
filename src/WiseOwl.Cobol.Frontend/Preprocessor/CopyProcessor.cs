@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// the text before lexing (<see cref="ExpandCopiesOneLevel"/>, the COPY half of the §2023:7.2.1 text-manipulation driver).
 /// Where library text is and its read are <see cref="CopyTextLocator"/>'s; a REPLACING phrase's operands are read by
 /// <see cref="ReplacingOperandReader"/> and applied by <see cref="ReplacingMatcher"/>, the same two a REPLACE statement
-/// (<see cref="ReplaceStatementProcessor"/>) uses (DESIGN-architecture-review §8.3, R0-0029).
+/// (<see cref="ReplaceStatementProcessor"/>) uses (DESIGN-architecture-review §8.3).
 /// </summary>
 public sealed class CopyProcessor(
     IEnumerable<string>? searchPaths = null,
@@ -25,10 +25,10 @@ public sealed class CopyProcessor(
     int dialectLevel = 85,
     bool permissive = false,
     CompilationInputs? inputs = null,
-    bool ccvsIndicators = false,   // the --nist column-7 conventions for library text too (kb/Work PB1494)
-    ImplicitFormatOps? implicitFormatOps = null,   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in library text (kb/Work PB1066)
-    ReferenceFormatDiagnostics? referenceFormatGates = null,   // the compilation's ONE reference-format diagnostics, shared with the main source (kb/Work PB1640); none builds the processor's own (PB6440)
-    CommentEntryPins? commentEntryPins = null,   // the comment-entry candidates a previous run of the text stages proved to be program text (kb/Work PB4281)
+    bool ccvsIndicators = false,   // the --nist column-7 conventions for library text too
+    ImplicitFormatOps? implicitFormatOps = null,   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in library text
+    ReferenceFormatDiagnostics? referenceFormatGates = null,   // the compilation's ONE reference-format diagnostics, shared with the main source; none builds the processor's own
+    CommentEntryPins? commentEntryPins = null,   // the comment-entry candidates a previous run of the text stages proved to be program text
     TextStageTrace? trace = null)   // the run's trace for the source listing, or none (DESIGN-listing.md section 4.4)
 {
     /// <summary>The trace this run's COPY statements are recorded into (DESIGN-listing.md section 4.4):
@@ -36,7 +36,7 @@ public sealed class CopyProcessor(
     public TextStageTrace Trace { get; } = trace ?? TextStageTrace.None;
 
     /// <summary>Where each COPY statement's library text is, probed and read through the compilation's ambient-input
-    /// gateway (kb/Work PB985); a caller that passes no <see cref="CompilationInputs"/> (a unit test) gets a private one.</summary>
+    /// gateway; a caller that passes no <see cref="CompilationInputs"/> (a unit test) gets a private one.</summary>
     private readonly CopyTextLocator _locator = new(searchPaths, inputs ?? new CompilationInputs());
 
     // One report per compilation for the VCR-row-4 gate (COPY REPLACING non-pseudo-text, W3 — DEVLOG 598).
@@ -55,7 +55,7 @@ public sealed class CopyProcessor(
             || ConstructRegistry.VerdictAt(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyReplacingNonPseudoTextRemoved2023)
                 is not { } verdict) return;
         _nonPseudoTextFlagged = true;
-        var loc = mapped.LocateAt(pos);   // the SOURCE position (kb/Work PB82, PB1801)
+        var loc = mapped.LocateAt(pos);   // the SOURCE position
         int line = loc.Line + 1;
         _diagnostics.Report(verdict, "a non-pseudo-text COPY REPLACING operand (identifier/literal/word) was removed in "
             + "COBOL-2023 (Annex E.2 item 1 bullet 4) — use ==pseudo-text==; first use at line " + line, loc, default);
@@ -68,13 +68,13 @@ public sealed class CopyProcessor(
     // absent, nothing is reported.
     private readonly DiagnosticBag? _diagnostics = diagnostics;
 
-    /// <summary>The reference-format diagnostics library text is converted with (kb/Work PB1640): the compilation's one
+    /// <summary>The reference-format diagnostics library text is converted with: the compilation's one
     /// instance when the caller passes it, else this processor's own, built from ITS edition — so library text is always
-    /// read under the edition the processor claims, never under a conversion without one (kb/Work PB6440).</summary>
+    /// read under the edition the processor claims, never under a conversion without one.</summary>
     private readonly ReferenceFormatDiagnostics _referenceFormatGates =
         referenceFormatGates ?? new ReferenceFormatDiagnostics(dialectLevel, permissive, diagnostics ?? new DiagnosticBag());
 
-    /// <summary>The reference format each text was read in, by file (kb/Work PB1067): the compilation group's, which
+    /// <summary>The reference format each text was read in, by file: the compilation group's, which
     /// the caller registers after normalizing it, and each library text's, registered as it is normalized — so a
     /// COPY statement's format is known wherever it is written.</summary>
     private readonly Dictionary<string, ReferenceFormatMap> _referenceFormats = new(StringComparer.Ordinal);
@@ -102,7 +102,7 @@ public sealed class CopyProcessor(
     /// the order the statements were met (kb/Work PB5482; <see cref="CopyNameUse"/>).</summary>
     public IReadOnlyList<CopyNameUse> CopyNames => _copyNames;
 
-    /// <summary>Report at a SOURCE origin (kb/Work PB82) — the file and physical line the text at a position came
+    /// <summary>Report at a SOURCE origin — the file and physical line the text at a position came
     /// from, never an ordinal of the text being processed.</summary>
     private void Report(DiagnosticDescriptor descriptor, SourceLocation at, params object[] args)
         => _diagnostics?.Report(descriptor, at, TextSpan.Empty, args);
@@ -132,7 +132,7 @@ public sealed class CopyProcessor(
         bool? standsInIdentificationDivision, out int afterCopy)
     {
         string text = mapped.Text;
-        var at = mapped.LocateAt(copyIdx);   // the COPY statement's SOURCE position (kb/Work PB82, PB1801)
+        var at = mapped.LocateAt(copyIdx);   // the COPY statement's SOURCE position
 
         // §2023:7.2.3.3 SR2: "A COPY statement shall be preceded by a space except when it is the first statement in a
         // compilation group" — a COPY word directly after a parenthesis, a colon, a literal's closing delimiter or a
@@ -155,7 +155,7 @@ public sealed class CopyProcessor(
         // does not include a REPLACING phrase" — so a COPY met INSIDE library text shall not have one (kb/Work PB1356;
         // GR10, the outer-REPLACING arm of the same rule, is checked below once the library text is read).
         // Not at COBOL-85, where no COPY statement may stand in library text at all (§1985:XII.2.4 GR12): the outer statement's
-        // edition gate (CopyNestedLibraryText2002, below) is that refusal, and a second one would cite a 2023 rule (kb/Work PB6028).
+        // edition gate (CopyNestedLibraryText2002, below) is that refusal, and a second one would cite a 2023 rule.
         if (inLibraryText && statement.ReplacingSpecified && EditionInfo.Of(dialectLevel, permissive).Has(2002))
             _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
                 $"COPY {libraryName} REPLACING is written inside library text — ISO §2023:7.2.3.4 GR12: \"If the REPLACING "
@@ -170,7 +170,7 @@ public sealed class CopyProcessor(
             // §2023:7.2.3.4 GR1 "Text-name-1 or literal-1 identifies the library text to be processed by the COPY
             // statement" and GR2 "Library-name-1 names a resource that shall be available to the compiler and shall
             // provide access to the library text": text that cannot be located is an error at every edition and on
-            // every path — never a silently omitted COPY (kb/Work PB1355).
+            // every path — never a silently omitted COPY.
             string named = statement.LibraryName is { } lib ? $"{libraryName} OF {lib}" : libraryName;
             Report(DiagnosticDescriptors.CBL3620, at, named, string.Join("; ", _locator.LibraryPlaces()));
             return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{named} — library text not found", null, TextName: libraryName, LibraryName: statement.LibraryName, Suppress: statement.Suppress);
@@ -220,7 +220,7 @@ public sealed class CopyProcessor(
         // report — the diagnostic is the verdict; the splice keeps the downstream parse coherent.
         bool libraryHoldsCopy = FindStatementKeyword(normalized, 0, "COPY", edition) >= 0;
         // Before 2002 the combination is not the only violation: §1985:XII.2.4 GR12 forbids ANY COPY statement in the
-        // text a COPY statement produces, so the edition's own introduction gate speaks for both arms (kb/Work PB5126),
+        // text a COPY statement produces, so the edition's own introduction gate speaks for both arms,
         // at the OUTER statement the library text belongs to. The text it judges IS the produced text in the one respect a
         // replacing action could change: the REPLACING phrase can neither write nor remove a COPY word (ForbiddenIn;
         // COPY is no text-word to match), but it can make a word the head of a comment-entry paragraph, whose COPY is part
@@ -260,7 +260,7 @@ public sealed class CopyProcessor(
 
     /// <summary>The first library other than the default one that a COPY statement of this compilation group named and a
     /// library place holds (null while there is none), and the unqualified COPY statements met before it — each with the
-    /// text-name it gives — which §1985:XII.2.3 SR1 refuses once it is known (kb/Work PB5473).</summary>
+    /// text-name it gives — which §1985:XII.2.3 SR1 refuses once it is known.</summary>
     private string? _namedLibrary;
     private readonly List<(SourceLocation At, string TextName)> _unqualifiedCopies = [];
 
@@ -310,7 +310,7 @@ public sealed class CopyProcessor(
     /// pseudo-text or a literal no longer ends it. A word out of that order is COBOL2449; SUPPRESS has no effect on
     /// the resultant text (GR4 governs only the listing: the library text is not listed, DESIGN-listing.md section 4.5). kb/Work PB1354. The literal forms
     /// of the two names and the SUPPRESS phrase are COBOL-2002 introductions COBOL-85's COPY did not have, gated by
-    /// <see cref="GateCopyPhrase"/> (kb/Work PB1601).</summary>
+    /// <see cref="GateCopyPhrase"/>.</summary>
     private CopyStatement ParseCopyStatement(MappedText mapped, int copyIdx)
     {
         var edition = EditionInfo.Of(dialectLevel, permissive);
@@ -363,7 +363,7 @@ public sealed class CopyProcessor(
     /// text-name-1 / library-name-1 (<see cref="Constructs.CopyLiteralName2002"/>) and the SUPPRESS phrase
     /// (<see cref="Constructs.CopySuppress2002"/>). The one place the statement's phrases are edition-gated (the REPLACING
     /// phrase's own gates are <see cref="ReplacingOperandReader.OperandScreen.PartialWord"/> and <see cref="OnNonPseudoTextOperand"/>), reporting
-    /// at the phrase's SOURCE position (kb/Work PB1601).</summary>
+    /// at the phrase's SOURCE position.</summary>
     private void GateCopyPhrase(MappedText mapped, int at, string construct, string what)
     {
         if (_diagnostics is null) return;
@@ -371,7 +371,7 @@ public sealed class CopyProcessor(
             construct, what);
     }
 
-    /// <summary>⛔ TEXT-NAME-1 AND LIBRARY-NAME-1 ARE COBOL WORDS (kb/Work PB4279): each is a system-name (§2023:8.3.2.3.1 lists
+    /// <summary>⛔ TEXT-NAME-1 AND LIBRARY-NAME-1 ARE COBOL WORDS: each is a system-name (§2023:8.3.2.3.1 lists
     /// text-name and library-name) and §2023:8.3.2.1 makes a system-name a COBOL word, so its characters and its length obey
     /// §2023:8.3.2.1 as every other word's do. The lexer never reads the COPY statement, so the token walk that asks the rule
     /// of every other word (<see cref="Parsing.WordCharacterScreen"/>) cannot see these two; they are asked of the SAME
@@ -510,18 +510,18 @@ public sealed class CopyProcessor(
     /// spliced between two framing newlines. This is the COPY half of the interleaved text-manipulation driver
     /// (ISO §2023:7.2.1) — the CC half drives, calling this only on emitting-branch text so an omitted-branch COPY is
     /// never expanded (design SSOT <c>DESIGN-cc-in-copy.md</c>).
-    /// <para>MAPPED (kb/Work PB82): the text before a COPY keeps its origins, the
+    /// <para>MAPPED: the text before a COPY keeps its origins, the
     /// incorporated copybook's lines carry the copybook's, and the framing newlines belong to the COPY statement's
     /// own line — so a diagnostic or EXCEPTION-LOCATION inside copied text names the copybook file and line, and
     /// one after the COPY names the main source's own line, not the resultant ordinal.</para>
     /// <para><paramref name="expandCopybook"/> receives the copybook, its depth, and the 0-based line piece of the
     /// RETURNED text at which the copybook's expansion begins — the one fact the merged driver needs to place a
-    /// directive met inside the copybook in the resultant line frame (kb/Work PB1066), and the
+    /// directive met inside the copybook in the resultant line frame, and the
     /// <see cref="DivisionCursor"/> of the library text, which starts in the division the COPY statement stands in and
     /// is read to the end of that text before this method takes up the text after the COPY.</para>
     /// <para><paramref name="division"/> is the cursor of the TEXT these blocks belong to — the merged driver hands this
     /// method one block per directive boundary, and the division a COPY statement stands in is a fact of the text read up
-    /// to it, not of the block (kb/Work PB2739). It is read through the end of <paramref name="mapped"/>.</para></summary>
+    /// to it, not of the block. It is read through the end of <paramref name="mapped"/>.</para></summary>
     internal MappedText ExpandCopiesOneLevel(MappedText mapped, HashSet<string> alreadyIncluded, int depth,
         DivisionCursor division, Func<MappedText, int, int, DivisionCursor, MappedText> expandCopybook)
     {
@@ -532,7 +532,7 @@ public sealed class CopyProcessor(
             return mapped;
         }
         // A block of ONE EMPTY LINE (a blank line between two directives) holds no COPY statement, and the writer below,
-        // handed no content, would name its only piece by no file at all (kb/Work PB4412): hand the piece back as it stands.
+        // handed no content, would name its only piece by no file at all: hand the piece back as it stands.
         if (text.Length == 0) return mapped;
 
         var w = new OriginWriter();
@@ -573,7 +573,7 @@ public sealed class CopyProcessor(
                 division.Adopt(library);                                    // and the text goes on where the library text left it
                 // §1985:XII.2.4 GR9: "each text word introduced appears on a debugging line if the COPY statement begins on
                 // a debugging line" — the library text is written as debugging lines, so DebuggingLineRewriter's one decision
-                // (kb/Work PB1705) sees it on a debugging line (kb/Work PB5214).
+                // sees it on a debugging line.
                 if (TextCarrier.DebugLine.HoldsLineAt(text, copyIdx)) AppendAsDebuggingLines(w, processed, copyLine);
                 else w.AppendMapped(processed);
                 w.NewLine(copyLine);
@@ -632,14 +632,14 @@ public sealed class CopyProcessor(
     {
         // Library text is read by the same §2023:6.5 walker WITH the compilation's reference-format diagnostics (§2023:6.5: the rules
         // of logical conversion apply to lines "of source text and library text"), sited at the copybook's own file and
-        // line, so a rule broken in a copybook is reported as it is in the main source (kb/Work PB1640).
+        // line, so a rule broken in a copybook is reported as it is in the main source.
         var mapped = LogicalLineConverter.NormalizeToFreeFormMapped(text, _referenceFormatGates,
             copybookPath, copyFixed, out var formats, ccvsIndicators,
             implicitOps: implicitFormatOps?.For(copybookPath),   // GR14's implicit ops written IN this library text
             startsInIdentificationDivision: inIdentificationDivision,
-            pins: commentEntryPins,   // a candidate of this library text a previous run proved to be program text (kb/Work PB4281)
-            inclusion: ++_inclusions,   // … in THIS inclusion of it (kb/Work PB4487)
-            recordsDiscarded: Trace.Records,   // the comments and comment-entries it discards, for the listing (kb/Work PB5949)
+            pins: commentEntryPins,   // a candidate of this library text a previous run proved to be program text
+            inclusion: ++_inclusions,   // … in THIS inclusion of it
+            recordsDiscarded: Trace.Records,   // the comments and comment-entries it discards, for the listing
             paragraphWordAsReplaced: paragraphWordAsReplaced);
         _referenceFormats[copybookPath] = formats;
         return mapped;

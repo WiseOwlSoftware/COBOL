@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// So two pointers restricted to two prototypes of one signature, or alike under two type-names, are admitted by the
 /// first and refused by the second — the standard's split, as an object reference of a subclass is. The pair-mode
 /// identity of §2023:9.3.8.2.3 rules 3 and 6 (<see cref="ActivationSignature.SignatureDifference"/>) is a second identity rule:
-/// it asks the TO phrase's name too (kb/Work PB4442).
+/// it asks the TO phrase's name too.
 /// </summary>
 public sealed class PointerRestrictionRelationsTests
 {
@@ -209,7 +209,7 @@ public sealed class PointerRestrictionRelationsTests
         Assert.NotNull(ActivationSignature.SignatureDifference(program, function));
     }
 
-    /// <summary>⛔ THE DESCRIPTION OF A RESTRICTED POINTER IS ITS TO PHRASE, FOR EVERY ASKER (kb/Work PB4442, PB4491). §2023:9.3.8.2.3
+    /// <summary>⛔ THE DESCRIPTION OF A RESTRICTED POINTER IS ITS TO PHRASE, FOR EVERY ASKER. §2023:9.3.8.2.3
     /// rules 3 and 6 — an override, an IMPLEMENTS pair, an interface pair, a property accessor pair — and §2023:13.7.3 SR2 /
     /// §2023:10.6.2 SR2 — a prototype and its definition — ask "the same ... USAGE clauses" of the formals, so two
     /// program-pointers restricted to two prototypes of ONE signature are two descriptions, as the same pair is as members of

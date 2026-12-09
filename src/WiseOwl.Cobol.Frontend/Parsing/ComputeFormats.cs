@@ -37,7 +37,7 @@ public static class ComputeFormats
 
     /// <summary>Whether the edition prints COMPUTE Format 2 (boolean-compute): COBOL-2002 introduced boolean data and
     /// expressions (§2002:14.8.7 p1: the COMPUTE statement assigns the value of "an arithmetic or boolean expression"; §2002:14.8.7.1 Format 2), so below it a boolean-expression alternative is never Format 2
-    /// (kb/Work PB6851, PB6858).</summary>
+    ///.</summary>
     [EditionDerived]
     public static bool PrintsBooleanFormat(EditionInfo edition) => edition.Has(2002);
 
@@ -61,7 +61,7 @@ public static class ComputeFormats
     /// right side consists of alone, within any enclosing parentheses, or null for any other right side. Below COBOL-2002,
     /// where the boolean alternative is no Format 2, the binder reads it as the arithmetic operand it was written as (kb/Work
     /// PB6851): `("5")` is "an arithmetic expression enclosed in parentheses" (§1985:VI.6.2.1 p1), and breaks
-    /// §1985:VI.6.2.1's operand rule exactly as `"5"` does (kb/Work PB6868).</summary>
+    /// §1985:VI.6.2.1's operand rule exactly as `"5"` does.</summary>
     public static CobolParserCore.NonNumericLiteralContext? SoleNonNumericLiteral(CobolParserCore.BooleanExpressionContext? b) =>
         SoleValueOperand(b)?.nonNumericLiteral();
 

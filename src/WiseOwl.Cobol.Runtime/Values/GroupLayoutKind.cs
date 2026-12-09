@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The kind of one triple of a group's §2023:8.5.1.12 LAYOUT (kb/Work PB965, PB6531): a FLAT sequence of
+/// The kind of one triple of a group's §2023:8.5.1.12 LAYOUT: a FLAT sequence of
 /// <c>(kind, chars, elementChars)</c> triples in CHARACTER positions, left to right, that <see cref="GroupCompatibility.Layout"/>
 /// derives from the group's atoms (REDEFINES subtrees dropped, scalar subordinate groups flattened, a table kept whole,
 /// consecutive fixed material merged). It answers the STORAGE question (<see cref="GroupCompatibility.LaysOver"/>: can

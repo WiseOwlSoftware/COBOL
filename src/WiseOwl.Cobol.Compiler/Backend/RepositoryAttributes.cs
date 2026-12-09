@@ -378,7 +378,7 @@ internal static class RepositoryAttributes
     /// <summary>One attribute as values: its type, its constructor arguments, then its <paramref name="named"/> arguments in the
     /// order written. Each constructor argument (<paramref name="positional"/>) is named by the property its parameter initializes
     /// and placed by <see cref="SchemaConstructor.Arguments"/>, which refuses a value of another type, a missing or a doubled
-    /// one (kb/Work PB6295): the constructor states the positional half of the schema once.</summary>
+    /// one: the constructor states the positional half of the schema once.</summary>
     private static AttributeApplication Application(Type attribute, Arguments named, params (string Property, object Value)[] positional) =>
         new(attribute, SchemaConstructor.Of(attribute).Arguments(positional), named.Written);
 

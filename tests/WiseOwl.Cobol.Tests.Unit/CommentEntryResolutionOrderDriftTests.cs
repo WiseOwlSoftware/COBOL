@@ -37,7 +37,7 @@ public sealed class CommentEntryResolutionOrderDriftTests
             + $"CobolWordsDirectiveProcessor.Process ({words}) -> CommentEntryResolver.Resolve ({resolve}) -> the end of Preprocess "
             + $"({endOfPreprocess}), which hands the text the parse reads. A comment-entry candidate is decided on the finished text "
             + "and the group's word map (docs/CONFORMANCE.md D-CE2, kb/Work PB4281).");
-        Assert.Contains("var finalLines = DirectiveLines.Read(resolved.Text.Text);", src);   // the text the parse reads is the resolver's (kb/Work PB6438)
+        Assert.Contains("var finalLines = DirectiveLines.Read(resolved.Text.Text);", src);   // the text the parse reads is the resolver's
         Assert.Equal(src.IndexOf("CommentEntryResolver.Resolve(", StringComparison.Ordinal),
             src.LastIndexOf("CommentEntryResolver.Resolve(", StringComparison.Ordinal));   // once
         Assert.Matches(@"CommentEntryResolver\.Resolve\([^;]*\bcobolWordsMap\b", src);   // through the map the COBOL-WORDS stage built

@@ -26,7 +26,7 @@ public enum ProgramNameArm
 /// compiler's literal-target scope (<c>BinderDriver.ProgramVisibleFrom</c>, which the listing's CALL graph reads) and the AS NESTED
 /// callee table (<c>BinderDriver.NestedCallablesOf</c>, §2023:14.9.4.3 SR15, arms 1 and 3). Each used to write the arms itself; only
 /// the COMMON exception was shared (PB1460, after the bind-time and run-time copies had drifted), so an arm reordered or dropped in one
-/// copy would have listed an edge the run time refuses with every listing test green (PB5965). The containment tree is a parameter:
+/// copy would have listed an edge the run time refuses with every listing test green. The containment tree is a parameter:
 /// each side has its own.</para>
 /// </summary>
 public static class ProgramNameScope

@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Editions;
 
-/// <summary>The statement forms an edition's text can name as INPUT-OUTPUT STATEMENTS (kb/Work PB6032): one member per form a
+/// <summary>The statement forms an edition's text can name as INPUT-OUTPUT STATEMENTS: one member per form a
 /// definition lists, so each edition's set is a value of this type (<see cref="InputOutputStatementSet"/>). A form is the verb, or
 /// the verb with the phrase the 1985 definition qualifies it by; the compiler sorts a statement into its form in one place
 /// (<c>WiseOwl.Cobol.Compiler.Binding.InputOutputStatementForms</c>).</summary>
@@ -35,7 +35,7 @@ public enum IoStatementForms
     Write = 1 << 15,
 }
 
-/// <summary>⛔ THE ONE HOME OF "WHICH STATEMENTS ARE INPUT-OUTPUT STATEMENTS" AT EACH EDITION (kb/Work PB6032), as data: one value
+/// <summary>⛔ THE ONE HOME OF "WHICH STATEMENTS ARE INPUT-OUTPUT STATEMENTS" AT EACH EDITION, as data: one value
 /// per edition, each derived from that edition's own text, so a rule that names the term asks <see cref="Of"/> and never spells a
 /// list of its own. <c>InputOutputStatementSetTests</c> re-reads each sentence below from the transcriptions on every run.
 /// <list type="bullet">

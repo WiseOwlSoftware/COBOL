@@ -111,7 +111,7 @@ public sealed class FunctionTextImageTests
         Assert.Equal("-1.5", CobolNum.FormatFunctionText(-15, 1));
     }
 
-    /// <summary>The magnitude is the UNSIGNED one (kb/Work PB2641): negating <c>Int128.MinValue</c> leaves it negative,
+    /// <summary>The magnitude is the UNSIGNED one: negating <c>Int128.MinValue</c> leaves it negative,
     /// which printed "--170141183460469231731687303715884105728".</summary>
     [Fact]
     public void TheSignedMinimum_PrintsOneMinusSign()

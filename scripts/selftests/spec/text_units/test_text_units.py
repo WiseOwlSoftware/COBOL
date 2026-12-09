@@ -46,7 +46,7 @@ ROWS = {"GR-9.9.4-1": "The lock is held until the file is closed.",
 RECORDS = "planted/refutations.jsonl"
 
 
-#: The planted pages a folio pointer may name, each with the titles it prints (kb/Work PB5998).
+#: The planted pages a folio pointer may name, each with the titles it prints.
 PAGES = {"p.VI-11": ("The OBJECT-COMPUTER Paragraph",), "p.VI-13": ("The SPECIAL-NAMES Paragraph",),
          "p.VII-21": ("File Section",), "p.III-1": ("glossary",),
          "p.IV-25": ("Explicit and Implicit Transfers of Control",)}
@@ -403,7 +403,7 @@ def case_12_a_1985_folio_pointer_is_a_cross_reference(expect):
     expect("a title the page does not print resolves to nothing",
            any("resolves to no clause" in f for f in refused("See page VI-13, The OCCURS Clause.")))
     expect("a folio with no title resolves to nothing", any("resolves to no clause" in f for f in refused("See page VI-13.")))
-    # The 1985 text's other phrasings of a pointer (kb/Work PB5452), each resolving on its page.
+    # The 1985 text's other phrasings of a pointer, each resolving on its page.
     expect.equal("'<subject> is located on page <folio>.' names the page by its subject (a stray second stop too)",
                  refused("Information concerning the File Section is located on page VII-21.."), [])
     expect.equal("a part named by where it begins", refused(

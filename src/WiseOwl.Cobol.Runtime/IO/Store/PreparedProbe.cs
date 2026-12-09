@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>A search's probe in the form its <see cref="IKeyOrder"/> compares it in, built once per search by
-/// <see cref="IKeyOrder.Prepare"/> (kb/Work PB6552).</summary>
+/// <see cref="IKeyOrder.Prepare"/>.</summary>
 internal abstract class PreparedProbe
 {
     /// <summary>A stored key against the probe: negative, zero or positive, exactly the order's
