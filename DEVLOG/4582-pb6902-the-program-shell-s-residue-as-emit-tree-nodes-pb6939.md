@@ -1,4 +1,4 @@
-## PB6902: the program shell's residue as emit-tree nodes (PB6939 prerequisite package 2)
+## Entry 4582 — 2026-12-09 11:33 PST — PB6902: the program shell's residue as emit-tree nodes (PB6939 prerequisite package 2)
 
 Wave 20262408 group A, on base e6e62ffe48. PB6939's addendum `2026-12-08-prerequisites-filed.md` gives PB6902 package (2):
 convert the shell's residue, or move it by shape to the families that own it. Package (1), moving the hatch's door out of the
@@ -43,3 +43,4 @@ as written. `CSharpExprPrinter.InterfaceSpecifier` now writes the simple name wh
 - the registrar's `AsText` (PB6882 decision 8).
 
 No conformance row moves (`closes_rows: []`, its reason unchanged).
+
