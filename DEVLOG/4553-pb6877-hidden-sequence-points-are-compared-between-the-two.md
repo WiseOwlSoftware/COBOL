@@ -1,4 +1,4 @@
-## PB6877: hidden sequence points are compared between the two IL writers; PB6939's wiring reported back on item 1
+## Entry 4553 — 2026-12-08 22:53 PST — PB6877: hidden sequence points are compared between the two IL writers; PB6939's wiring reported back on item 1
 
 **PB6877 (decided and landed).** Plan r2's section 4.5 item 5 asked for equal hidden sequence points against the Roslyn image,
 which cannot hold: Roslyn marks every branch target its C# lowering makes (13 in the census's three-statement program, where the
@@ -19,3 +19,4 @@ nist-continuity compiles as cecil "Success" with no image and no tree, a lead in
 Account 1's printer-size decision is copied to `kb/Work/PB6939/2026-12-08-printer-size-decision.md`.
 
 Tests: `CilCensusTests` 6 of 6 passed; `scripts/selftests/arch/cil_census/test_cil_census.py` GREEN.
+
