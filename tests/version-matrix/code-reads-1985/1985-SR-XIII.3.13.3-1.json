@@ -126,5 +126,12 @@
   "evidence": "Probes at --std 85: ga1 a three-level detail group (01 TYPE DETAIL, 02 LINE PLUS 1 entries, 03 format 3 items) with GROUP alone (INDICATE omitted) and GROUP INDICATE accepted; report 11 1 / VAL 1 / '   2' / '     2' / 22 3 / VAL 3, the indicated items shown first and after the CY break. Refusals: gb1 GROUP INDICATE on a format 2 LINE entry and gb2 on the format 1 01 entry (COBOL2247, the second citing §1985:XIII.3.9.3 SR3, SR4a), gb3 COLUMN + PIC + GROUP INDICATE with no SOURCE/VALUE (COBOL2247, 1985 Table 1). Later-edition forms on the entry: gc3 COLUMN PLUS 2 (COBOL0900 requires COBOL-2002) and gc4 PRESENT WHEN (COBOL0900 plus COBOL1559) are refused. In 1985 a format 1 entry is never elementary (§1985:XIII.3.9.3 SR4), so there is no 01-level printable item to test. cite.py: OK §1985:XIII.3.13.3 SR1 [must only be specified in a detail report group entry that defines a printable item]; OK §1985:XIII.3.9.3 SR4d.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#WrittenGroupKind",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#WrittenGroupKind",
+   "digest": "ea26fb939c77c8a98830ac0c174428ce8625dd0bac36066e2427a31e1abea719"
+  }
+ ]
 }

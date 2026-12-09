@@ -33,6 +33,14 @@ internal static class RecordStructMembers
     /// national … described with PICTURE N(m)" (§2023:13.18.29.4 GR2b).</summary>
     public const string AsNatName = "AsNat";
 
+    /// <summary>The name of a bit group's <c>public void FromBits(string)</c>: its subordinates taken from m boolean positions, the store of the group as the elementary item
+    /// of §2023:13.18.29.4 GR1b.</summary>
+    public const string FromBitsName = "FromBits";
+
+    /// <summary>The name of a national group's <c>public void FromNat(string)</c>: its subordinates taken from m national character positions, the store of the group as the
+    /// elementary item of §2023:13.18.29.4 GR2b.</summary>
+    public const string FromNatName = "FromNat";
+
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Void = new(Primitive.Void);
     private static readonly ArrayType Leaves = new(new PrimitiveType(Primitive.Object));
@@ -51,6 +59,12 @@ internal static class RecordStructMembers
 
     /// <summary><c>AsNat()</c> of the national group's record struct <paramref name="structType"/>.</summary>
     public static MethodRef AsNat(ModuleType structType) => new(structType, AsNatName, [], Text, false, 0);
+
+    /// <summary><c>FromBits(string)</c> of the bit group's record struct <paramref name="structType"/>.</summary>
+    public static MethodRef FromBits(ModuleType structType) => new(structType, FromBitsName, [Text], Void, false, 0);
+
+    /// <summary><c>FromNat(string)</c> of the national group's record struct <paramref name="structType"/>.</summary>
+    public static MethodRef FromNat(ModuleType structType) => new(structType, FromNatName, [Text], Void, false, 0);
 
     /// <summary><c>WithLeaves(object?[])</c> of the record struct <paramref name="structType"/>, which returns the struct.</summary>
     public static MethodRef WithLeaves(ModuleType structType) => new(structType, WithLeavesName, [Leaves], structType, false, 0);

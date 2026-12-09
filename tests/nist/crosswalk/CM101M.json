@@ -9,9 +9,24 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 363); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "REC-STATUS-TEST-02",
@@ -20,9 +35,24 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 384); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ACCPT-STATUS-TEST-01",
@@ -31,9 +61,18 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.1.2",
+    "1985-GR-XIV.3.1.4-1",
+    "1985-GR-XIV.3.1.4-2",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes ACCEPT CM-INQUE-1 MESSAGE COUNT: format, GR1-2 (line 401); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ACCPT-STATUS-TEST-02",
@@ -42,9 +81,18 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.1.2",
+    "1985-GR-XIV.3.1.4-1",
+    "1985-GR-XIV.3.1.4-2",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes ACCEPT CM-INQUE-1 MESSAGE COUNT: format, GR1-2 (line 421); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ENABL-STATUS-TEST-01",
@@ -53,9 +101,19 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-2",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE INPUT CM-INQUE-1: format, GR1, GR2 (INPUT), GR6 (WITH KEY) (line 437); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ENABL-STATUS-TEST-02",
@@ -64,9 +122,19 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-2",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE INPUT CM-INQUE-1: format, GR1, GR2 (INPUT), GR6 (WITH KEY) (line 458); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ENABL-STATUS-TEST-03",
@@ -75,9 +143,19 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-2",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE INPUT CM-INQUE-1: format, GR1, GR2 (INPUT), GR6 (WITH KEY) (line 478); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ENABL-STATUS-TEST-04",
@@ -86,9 +164,19 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-2",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE INPUT CM-INQUE-1: format, GR1, GR2 (INPUT), GR6 (WITH KEY) (line 494); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "DISAB-STATUS-TEST-01",
@@ -97,9 +185,20 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.2.2",
+    "1985-GR-XIV.3.2.4-1",
+    "1985-GR-XIV.3.2.4-2",
+    "1985-GR-XIV.3.2.4-3",
+    "1985-GR-XIV.3.2.4-7",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes DISABLE INPUT CM-INQUE-1: format, GR1-2, GR3 (INPUT), GR7 (WITH KEY) (line 509); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "DISAB-STATUS-TEST-02",
@@ -108,9 +207,20 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.2.2",
+    "1985-GR-XIV.3.2.4-1",
+    "1985-GR-XIV.3.2.4-2",
+    "1985-GR-XIV.3.2.4-3",
+    "1985-GR-XIV.3.2.4-7",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes DISABLE INPUT CM-INQUE-1: format, GR1-2, GR3 (INPUT), GR7 (WITH KEY) (line 530); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "DISAB-STATUS-TEST-03",
@@ -119,9 +229,20 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.2.2",
+    "1985-GR-XIV.3.2.4-1",
+    "1985-GR-XIV.3.2.4-2",
+    "1985-GR-XIV.3.2.4-3",
+    "1985-GR-XIV.3.2.4-7",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes DISABLE INPUT CM-INQUE-1: format, GR1-2, GR3 (INPUT), GR7 (WITH KEY) (line 550); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "RENAB-STATUS-TEST-01",
@@ -130,9 +251,19 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-2",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE INPUT CM-INQUE-1: format, GR1, GR2 (INPUT), GR6 (WITH KEY) (line 570); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   }
  ]
 }
