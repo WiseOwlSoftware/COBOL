@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -419,7 +420,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// subordinates. Null when the circumstance cannot arise.</summary>
     private static BoundCondition? DefaultApplies(Place place, DataItem item, BoundCondition? format, bool none)
     {
-        BoundCondition AllSpaces() => new BoundRelational(new BoundFieldOperand(place), "==", new BoundFigurative('S'));
+        BoundCondition AllSpaces() => new BoundRelational(new BoundFieldOperand(place), RelationalOperator.Equal, new BoundFigurative('S'));
         if (item.IsGroup)
         {
             if (item.GroupUsage is GroupUsage.Bit) return null;
@@ -434,7 +435,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             (null, null) => null,
             ({ } i, null) => i,
             (null, { } sp) => sp,
-            ({ } i, { } sp) => new BoundLogical("||", [i, sp]),
+            ({ } i, { } sp) => new BoundLogical(LogicalOperator.Or, [i, sp]),
         };
     }
 

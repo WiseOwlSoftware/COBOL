@@ -16,8 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// definition order (GR8).</summary>
 public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : BoundStatement, IBoundImplicitOperands
 {
-    /// <summary>identifier-1 as the statement WROTE it — for a whole dynamic-capacity table, the whole table in every current occurrence
-    /// (<c>PlaceBuilder.WholeTable</c>, kb/Work PB4855) — or null for the compiler's own ALLOCATE lowering. The one operand INITIALIZE
+    /// <summary>identifier-1 as the statement WROTE it, or null for the compiler's own ALLOCATE lowering. The one operand INITIALIZE
     /// explicitly references (X3.23-1985 USE FOR DEBUGGING general rule 5: "explicitly references"; rule 9: a group reference does not
     /// reference its subordinates); the elementary stores of <see cref="Actions"/> are what the statement MEANS.</summary>
     public Place? Written { get; init; }

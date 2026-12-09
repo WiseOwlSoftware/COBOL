@@ -132,5 +132,17 @@
   "evidence": "Read §1985:XIII.3.15.3 SR8, XIII.3.11.3 SR1 and XIII.3.9.3 SR3/SR4 (format 1 has no COLUMN; format 3 entries are elementary, levels 02-49), and ReportSectionBinder#ScreenReportEntryClausePresence/#SubordinateToLineClause/#IsReportGroupEntry. Attacked the 'elementary &&' guard: a COLUMN entry that the code sees as a group (03 COLUMN 1 PIC X VALUE 'A' over 05 LINE PLUS 1 ..., refute-1985-09/c1/grp_pic_col.cob; 03 COLUMN 1 with no PIC, grp_col_nopic.cob) is refused (COBOL2247, SR11 group-entry screen), so no printable item escapes. 01 TYPE DE COLUMN 1 PIC X (o1_col.cob) refused by the SR9 screen and the 85 format-1 screen; 01 with LINE+COLUMN (o1_line_col.cob) refused by the 85 format screen; a SOURCE printable sibling of a LINE group (src_col.cob) refused. cite.py: OK §1985:XIII.3.15.3 SR8; OK §1985:XIII.3.11.3 SR1; OK §1985:XIII.3.9.3 SR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#SubordinateToLineClause",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#SubordinateToLineClause",
+   "digest": "0f4aa47d0ed8ae071a8f4f5825e3b42d630dfcc59246fc7c93cb081ece4f4384"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#IsReportGroupEntry",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#IsReportGroupEntry",
+   "digest": "b9d562a970847cacf30844b7c935647be39f070d5dfd546ca2c7992016376ab8"
+  }
+ ]
 }

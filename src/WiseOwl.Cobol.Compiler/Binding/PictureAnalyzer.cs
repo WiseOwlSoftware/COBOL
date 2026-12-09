@@ -1261,7 +1261,7 @@ public static class PictureAnalyzer
             // USAGE NATIONAL / BIT — LIVE (Phase 4a track (a)): only the introduction gate remains (0900
             // below 2002; the registry rows are silent at 2002+), the POINTER/BINARY-CHAR pattern. Picture
             // conformance (SR5/SR12/SR13/SR20) is Analyze's job; a picture-LESS elementary entry is caught at
-            // the group-fixup pass (DataBinder.UsageInheritanceWalk — a group header legally sheds the usage to
+            // the group-fixup pass (DescriptionInheritance.UsageInheritanceWalk — a group header legally sheds the usage to
             // its subordinates per §2023:13.18.60.4 GR1).
             case "NATIONAL":
                 return Usage.National;

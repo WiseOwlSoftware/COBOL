@@ -65,5 +65,12 @@
   "evidence": "The abbreviations also carry every other rule of the full phrase: E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-076/r2a_ph_no_page.cob (TYPE IS PH in an RD with no PAGE clause) and E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-076/r2b_pageheading_no_page.cob (TYPE PAGE HEADING, same RD) both EXIT 65 with the same COBOL0899 'TYPE PageHeading requires a PAGE clause'; E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-076/r2c_pf_no_page.cob (PF) EXIT 65 COBOL0899 PageFooting plus COBOL2199. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-076/r3d_final_all_legal.cob mixes CONTROL HEADING FINAL, TYPE IS CH WS-J, CONTROL FOOTING WS-J and CF FINAL in one RD -> EXIT 0. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-076/r4b_two_rds_each_once.cob mixes RH/PH/PF/RF with REPORT HEADING/PAGE HEADING/PAGE FOOTING/REPORT FOOTING and DE with DETAIL -> EXIT 0. cite.py: OK  §1985:XIII.3.20.3 SR1 ... [RECONSTRUCTED: kb/Work PB4952]; the pairs are also printed in the TYPE format of §1985:XIII.3.9.2 Format 1, so the reading does not rest on the reconstruction alone.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupKindOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#GroupKindOf",
+   "digest": "7e370688bd3df299a82491c1e876597009cae8f890d04fd88283dd0e36d1bbfb"
+  }
+ ]
 }

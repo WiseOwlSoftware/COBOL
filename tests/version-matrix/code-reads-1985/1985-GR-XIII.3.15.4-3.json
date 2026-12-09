@@ -121,5 +121,12 @@
   "evidence": "z7_leadzero.cob: LINE 0005 (four characters, one significant digit, legal by SR1) compiles at 85 and prints on P1 L5 and P2 L5. The second GENERATE of that detail finds its LINE 5 not above LINE-COUNTER 6 (set by NEXT GROUP 0006), takes the 3a page advance and still prints on integer-1. PF LINE 0009 prints at L9 on both pages. z8 with RF LINE 1 ON NEXT PAGE and HEADING 2 -> COBOL2199 'lies above the upper limit 2', so an absolute line outside the footing's region is refused. ReportLinePlacement.cs#FirstLine and #SubsequentLine return integer-1 for every absolute line at every edition. cite: OK  §1985:XIII.3.15.4 GR3  (3.15.4 General Rules)  the text is in GR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
+   "digest": "706efc78c5f818bfa78187094dd1a40060687dd92d00270d3aaa0f5270cfe579"
+  }
+ ]
 }

@@ -27,16 +27,25 @@ public static class SoleOperand
 {
     /// <summary>The sole unparenthesized <c>primaryExpression</c> of <paramref name="expr"/>, or
     /// <see langword="null"/> when the expression is compound, signed, or parenthesized (or absent).</summary>
-    public static Core.PrimaryExpressionContext? Primary(Core.ArithmeticExpressionContext? expr)
+    public static Core.PrimaryExpressionContext? Primary(Core.ArithmeticExpressionContext? expr) =>
+        Unary(expr)?.primaryExpression();
+
+    /// <summary>The sole <c>unaryExpression</c> of <paramref name="expr"/>, or <see langword="null"/> when the expression has an
+    /// operator at the additive, multiplicative or power tier (or is absent). It is the same sole-child descent
+    /// <see cref="Primary"/> makes, stopped one tier higher so a sign is still visible: a signed operand
+    /// (<c>unaryExpression : addOp unaryExpression</c>) answers its unary node here and no primary there. The
+    /// questions that read a sign — <see cref="NumericLiteral(Core.ArithmeticExpressionContext?)"/> and the COBOL-85
+    /// signed-integer readers (kb/Work PB6673) — ask it, so no caller walks the tiers itself.</summary>
+    public static Core.UnaryExpressionContext? Unary(Core.ArithmeticExpressionContext? expr)
     {
         IParseTree? n = expr;
         if (n is null) return null;
-        while (n is not Core.PrimaryExpressionContext)
+        while (n is not Core.UnaryExpressionContext)
         {
             if (n.ChildCount != 1) return null;
             n = n.GetChild(0);
         }
-        return (Core.PrimaryExpressionContext)n;
+        return (Core.UnaryExpressionContext)n;
     }
 
     /// <summary>The expression INSIDE the enclosing parentheses of <paramref name="expr"/> — through any number of
@@ -97,19 +106,7 @@ public static class SoleOperand
     /// <c>-5</c> a single literal here are ONE test: <c>-5</c> is a literal, <c>- 5</c> (separated) is a unary
     /// operator applied to one, and <c>- -5</c> is a unary operator applied to the literal <c>-5</c> — an
     /// expression under all three clauses, since it does not CONSIST OF a single literal.</para></summary>
-    public static string? NumericLiteral(Core.ArithmeticExpressionContext? expr)
-    {
-        IParseTree? n = expr;
-        if (n is null) return null;
-        // The sole-child spine down to the unary tier — the same descent Primary makes, stopped one tier
-        // higher so the sign is still visible.
-        while (n is not Core.UnaryExpressionContext)
-        {
-            if (n.ChildCount != 1) return null;
-            n = n.GetChild(0);
-        }
-        return NumericLiteral((Core.UnaryExpressionContext)n);
-    }
+    public static string? NumericLiteral(Core.ArithmeticExpressionContext? expr) => NumericLiteral(Unary(expr));
 
     /// <summary>The same question asked of a unary-tier operand directly — the VALUE clause's
     /// <c>valueClauseOperand : unaryExpression</c> slot, whose every format writes <i>literal-n</i> (§2023:13.18.63.2), so

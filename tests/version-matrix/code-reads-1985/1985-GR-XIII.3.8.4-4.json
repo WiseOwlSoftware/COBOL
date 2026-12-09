@@ -116,5 +116,12 @@
   "evidence": "Attacked the five tables the pointer names with forms the reader did not run, at --std 85: E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-b/src/b1.cob body groups: a saved next group integer followed by a relative detail (3.10.8 GR3b second branch with GR4b first paragraph) prints DB1 on page 2 line 11 = LC 10 + 1, not 10 + 3; a NEXT PAGE detail and an absolute detail after a saved integer >= their LINE take the second page advance (page 2 PH only, then page 3 line 6 and line 8); a relative detail after a PH with LC < FIRST DETAIL prints on FIRST DETAIL 5 (GR4b third paragraph). q1.cob report footing: no PF, RF LINE PLUS 2 gives 15 + 2 = 17 (3.10.10 GR3b otherwise arm); PF suppressed by SUPPRESS PRINTING gives RF 17 (LC stays 5, §1985:XIII.4.6.4 GR3d); RF LINE 5 NEXT PAGE alone on page 2 after the PF on page 1 (GR3c); PF NEXT GROUP 20 then RF PLUS 1 on 21 (3.10.9 GR5a, 3.10.10 GR3b). All match. cite.py: OK §1985:XIII.3.8.4 GR4; OK §1985:XIII.3.10.8 GR4; OK §1985:XIII.3.10.10 GR3; OK §1985:XIII.4.6.4 GR3. g1.cob (RH LINE 2 NEXT GROUP 5, PH LINE 3) compiles and prints the PH on line 3, above Table 2's upper limit 6; kb/Work PB5896 already rules that (retired: an upper-limit violation is undefined per §1985:I.1.6, no diagnostic owed), so it is not counted against the pointer.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
+   "digest": "706efc78c5f818bfa78187094dd1a40060687dd92d00270d3aaa0f5270cfe579"
+  }
+ ]
 }
