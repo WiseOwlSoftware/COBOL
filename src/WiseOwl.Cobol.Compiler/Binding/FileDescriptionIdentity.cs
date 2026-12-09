@@ -71,7 +71,7 @@ internal static class FileDescriptionIdentity
         if (f.RecordClause is { } record) return byDescriptions ? null : new FdClauseValue(RecordValue(record), RecordWritten(record), record.At);
         var written = f.WrittenRecords.ToList();
         if (!byDescriptions || written.Count == 0) return null;
-        int lo = written.Min(FileModel.MinRecordSize), hi = written.Max(FileModel.MaxRecordSize);
+        int lo = written.Min(RecordLayout.MinRecordSize), hi = written.Max(RecordLayout.MaxRecordSize);
         string shown = lo == hi ? $"{hi} character positions" : $"{lo} to {hi} character positions";
         return new FdClauseValue(RecordValue(new RecordClauseFacts(lo == hi ? RecordClauseFormat.Fixed : RecordClauseFormat.FixedOrVariable, lo, hi, f.RecordClauseAt)),
             "record descriptions of " + shown, f.EntryAt);
