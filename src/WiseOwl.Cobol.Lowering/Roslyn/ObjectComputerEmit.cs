@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Globalization;
+using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
@@ -26,7 +27,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 internal static class ObjectComputerEmit
 {
     /// <summary>⛔ THE ONE SPELLING of the type's ALPHANUMERIC program collating carrier field (ISO §2023:12.3.6; kb/Work PB3215):
-    /// <see cref="EmitMembers"/> declares it and every renderer that passes the program collating sequence names it through this
+    /// <see cref="Members"/> declares it and every renderer that passes the program collating sequence names it through this
     /// constant, so the declaration and its readers cannot drift apart (a rename of one alone was a CS0103 in every program with a
     /// non-native PROGRAM COLLATING SEQUENCE).</summary>
     public const string ProgramCollation = "__COLLATE";
@@ -34,34 +35,49 @@ internal static class ObjectComputerEmit
     /// <summary>The NATIONAL twin of <see cref="ProgramCollation"/> (ISO §2023:12.3.6.4 GR9/GR11).</summary>
     public const string NationalProgramCollation = "__COLLATE_NAT";
 
-    /// <summary>The per-type members: the collating carriers and, for a program type, the <c>__CLASSIFY</c> field.</summary>
-    public static void EmitMembers(DataBindResult data, CodeWriter w, bool classificationField)
+    /// <summary>The per-type members: the collating carriers and, for a program type, the <c>__CLASSIFY</c> field, as member nodes in declaration order (kb/Work
+    /// PB6902: the program class's and the OO emitter's text both take them where they stand). Stamped with the program shell, which owns this renderer.</summary>
+    public static ImmutableArray<EmitMember> Members(EmitBuilder b, DataBindResult data, bool classificationField)
     {
+        using var shell = b.Family(EmitFamily.ProgramShell);
+        var members = ImmutableArray.CreateBuilder<EmitMember>();
         if (data.Configuration.Collating is { } collate)
             // The NON-native alphanumeric program collating sequence (ISO §2023:12.3.6) as the type's ONE CobolCollation
             // carrier (kb/Work PB101): an AlphanumericCollation for a literal phrase (positions + the §2023:15.15.4 RV2
             // representative array + NextFree + the GR8/GR9 extremes — PB59) or a LocaleCollation for the LOCALE
             // phrase; every comparison consumer, MAX/MIN, CHAR/ORD take the object.
-            w.Line($"private static readonly CobolCollation {ProgramCollation} = {CollationEmit.New(collate)};");
+            members.Add(Carrier(b, ProgramCollation, CollationEmit.Node(b, collate.Table, collate.Locale, collate.IsNational), null));
         if (classificationField && data.Configuration.Classification is not null)
             // The OBJECT-COMPUTER CHARACTER CLASSIFICATION in effect for this runtime module (ISO §2023:12.3.6.4 GR5–GR8;
             // kb/Work PB64 T5): resolved at EVERY activation (GR8; §2023:14.6.6 GR2), in __Activate's prologue, so the word
             // LOCALE binds the locale current when the program is entered. Read by UPPER-CASE / LOWER-CASE without a
             // LOCALE phrase and by the ALPHABETIC class tests.
-            w.Line($"private CharacterClassification __CLASSIFY = {RuntimeApi.Access.CharacterClassificationNone};   // CHARACTER CLASSIFICATION (ISO §2023:12.3.6) — resolved at activation");
+            members.Add(b.Stamp(new FieldDecl("__CLASSIFY", RuntimeRefs.Types.CharacterClassification, Nullability.Oblivious, false, false, Visibility.Private, [],
+                b.Load(b.FieldAt(null, RuntimeRefs.CharacterClassification.None)))) with { Comments = [Note(b, "CHARACTER CLASSIFICATION (ISO §2023:12.3.6) — resolved at activation")] });
         if (data.Configuration.NationalCollating is { } nat)
             // The NON-native NATIONAL program collating sequence (ISO §2023:12.3.6.4 GR9/GR11): a SPARSE NationalCollation
             // for an ALPHABET … FOR NATIONAL literal phrase (the runtime computes every unspecified character's
             // §2023:12.3.7.4 GR7 1.3 position arithmetically) or a LocaleCollation.
-            w.Line($"private static readonly CobolCollation {NationalProgramCollation} = {CollationEmit.New(nat)};");
+            members.Add(Carrier(b, NationalProgramCollation, CollationEmit.Node(b, nat.Table, nat.Locale, nat.IsNational), null));
         // The collating sequences NAMED by a THROUGH range's `IN alphabet-name-1` phrase (ISO §2023:14.7.8 GR2 —
         // EVALUATE's range-expression and the VALUE clause's condition-name list). One carrier per named alphabet
         // per type, so the range test itself is a field read rather than a per-evaluation table allocation; the
         // registry already collapsed an alphabet that IS the program collating sequence onto __COLLATE.
         foreach (var c in data.RangeCollations.Where(c => c.Declare))
-            w.Line($"private static readonly CobolCollation {RangeCollationField(c.Id)} = {CollationEmit.New(c.Table, c.Locale, c.National)};"
-                + $"   // ALPHABET {c.Id.Name} — a THROUGH range's IN phrase (ISO §2023:14.7.8 GR2)");
+            members.Add(Carrier(b, RangeCollationField(c.Id)!, CollationEmit.Node(b, c.Table, c.Locale, c.National),
+                $"ALPHABET {c.Id.Name} — a THROUGH range's IN phrase (ISO §2023:14.7.8 GR2)"));
+        return members.ToImmutable();
     }
+
+    /// <summary>A type's <c>private static readonly CobolCollation</c> carrier field, initialized with the carrier <paramref name="carrier"/> constructs.</summary>
+    private static EmitMember Carrier(EmitBuilder b, string name, EmitExpr carrier, string? note)
+    {
+        var field = b.Stamp(new FieldDecl(name, RuntimeRefs.Types.CobolCollation, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [],
+            b.Convert(carrier, RuntimeRefs.Types.CobolCollation, ConversionKind.Reference, isImplicit: true)));
+        return note is null ? field : field with { Comments = [Note(b, note)] };
+    }
+
+    private static Comment Note(EmitBuilder b, string text) => b.Stamp(new Comment(text, CommentPlacement.EndOfLine));
 
     /// <summary>⛔ THE ONE SPELLING of a THROUGH range carrier's field in the type of the unit that made it (ISO §2023:14.7.8 GR2):
     /// that unit's <c>__COLLATE</c> / <c>__COLLATE_NAT</c> when the alphabet IS its program collating sequence, a field of its own named by
@@ -98,7 +114,7 @@ internal static class ObjectComputerEmit
         return b.Commented(b.Do(b.Store(field, resolve)), "CHARACTER CLASSIFICATION (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2)");
     }
 
-    /// <summary>The type's classification field (<see cref="EmitMembers"/> declares it; a method declares a local of the same name, <see cref="ClassificationLocal"/>).</summary>
+    /// <summary>The type's classification field (<see cref="Members"/> declares it; a method declares a local of the same name, <see cref="ClassificationLocal"/>).</summary>
     private const string ClassificationField = "__CLASSIFY";
 
     /// <summary>The method-body local — a method is re-entered on the same object, so its classification is an
