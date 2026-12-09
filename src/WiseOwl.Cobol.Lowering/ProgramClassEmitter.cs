@@ -174,7 +174,7 @@ internal sealed class ProgramClassEmitter
             if (f.IsArea)
             {
                 if (f.Item.OmittedGuard is { } aog)
-                    w.Member(FormalPresence(b, aog.Presence, b.Load(AreaCarrier(b, data, self, f))));
+                    w.Member(FormalPresence(b, aog.PresenceName, b.Load(AreaCarrier(b, data, self, f))));
                 continue;
             }
             // The UNBOUND seed (ISO §2023:13.7.4 GR3 and GR5 — a linkage item referenced outside an activation that
@@ -206,7 +206,7 @@ internal sealed class ProgramClassEmitter
             // The presence member every guarded reference to this formal reads (kb/Work PB971): Uid-keyed, so
             // a contained program's GLOBAL bridge of it (BinderDriver) cannot collide with its own formals.
             if (f.Item.OmittedGuard is { } og)
-                w.Member(FormalPresence(b, og.Presence, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, cell, false))),
+                w.Member(FormalPresence(b, og.PresenceName, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, cell, false))),
                     RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference)));
         }
 

@@ -860,7 +860,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   ⛔ **THE RAISE IS THE REFERENCE'S, KEYED TO THE OWNING ELEMENT'S KIND (kb/Work PB971).** §2023:14.9.4.4 GR12
   (program), §2023:8.4.3.2.4 GR8 (function) and §2023:14.9.23.4 GR10 (method) are one rule written three times, so it lives
   in one place per half. BIND: `EcBinder.MarkFormals` gives every formal's root `DataItem` an
-  `OmittedFormalGuard` (presence expression · `ActivatedElementKind` · name) — only when the compilation group can
+  `OmittedFormalGuard` (the formal's `OmittedProbe` · `ActivatedElementKind` · name) — only when the compilation group can
   enable the kind's name at all, so a unit with no such >>TURN renders byte-identically — and every access-path
   builder roots through `PlaceBuilder.AddRoot` (the guard rides the root segment), so EVERY rendered reference (any verb, any operand,
   a subordinate, a REDEFINES view, a subscript or ref-mod position, a GLOBAL formal from a contained program) wraps
@@ -870,8 +870,8 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   (`Program`/`Function`/`OoArgOmittedError`); the omitted CALL carrier raises NOTHING any more. Before PB971 the
   name was queried only around a CALL (as if the activator raised it), so no referencing statement ever enabled
   it; the carrier's read raised the PROGRAM name in a function; and a group formal's boundary copy and a method's
-  copy-in local were never checked. The presence member of a program/function formal is `__omit{Uid}`
-  (`ProgramEmitter`), bridged under the same name into a contained program for a GLOBAL formal (`CallBridge`
+  copy-in local were never checked. The presence member of a program/function formal is `__lnk{Uid}Omitted`
+  (`OmittedProbe.Carrier.PresenceMember`, named from its Uid-keyed carrier; declared by `ProgramClassEmitter`), bridged under the same name into a contained program for a GLOBAL formal (`CallBridge`
   kind "presence"); a method's is its `__omittedN` parameter. Pinned by `OmittedFormalGuardDriftTests`.
   GR12's exemption — *“except as an argument”* — and §2023:8.8.4.8.4 GR1c's TRANSITIVE omission are ONE emitted
   fact: `CallEmitter.WholeFormal` recognizes an argument that IS a whole formal parameter **by identity against
