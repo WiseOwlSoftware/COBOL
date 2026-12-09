@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -283,6 +284,156 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.True(exit == 0, stderr);
             Assert.Equal(string.Join(Environment.NewLine, "A AAAA", "WHO P5580A", "B DDDD", "WHO P5580D", "A ----", "WHO P5580D"),
                 stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
+    /// <summary>The library of <see cref="AClassDerivedFromAnAncestor_IsImportedWhereItsModuleEmittedItsCopies"/>: P5582C INHERITS FROM
+    /// P5582A P5582B, whose lineage P5582C P5582A P5582Z P5582B BASE no superclass's lineage holds in that order with BASE, so it
+    /// derives from BASE and copies the other three (kb/Work PB5580).</summary>
+    private const string AncestorDerivedLibrary = """
+        CLASS-ID. P5582Z.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 ZV PIC X(4) VALUE "----".
+        PROCEDURE DIVISION.
+        METHOD-ID. SETZ.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 P PIC X(4).
+        PROCEDURE DIVISION USING P.
+            MOVE P TO ZV.
+        END METHOD SETZ.
+        METHOD-ID. SHOWZ.
+        PROCEDURE DIVISION.
+            DISPLAY "Z " ZV.
+            INVOKE SELF "WHO".
+        END METHOD SHOWZ.
+        METHOD-ID. WHO.
+        PROCEDURE DIVISION.
+            DISPLAY "WHO P5582Z".
+        END METHOD WHO.
+        END OBJECT.
+        END CLASS P5582Z.
+        CLASS-ID. P5582A INHERITS FROM P5582Z.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS P5582Z.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. WHO OVERRIDE.
+        PROCEDURE DIVISION.
+            DISPLAY "WHO P5582A".
+        END METHOD WHO.
+        END OBJECT.
+        END CLASS P5582A.
+        CLASS-ID. P5582B INHERITS FROM P5582Z BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS P5582Z
+            CLASS BASE.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. WHO OVERRIDE.
+        PROCEDURE DIVISION.
+            DISPLAY "WHO P5582B".
+        END METHOD WHO.
+        END OBJECT.
+        END CLASS P5582B.
+        CLASS-ID. P5582C INHERITS FROM P5582A P5582B.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS P5582A
+            CLASS P5582B.
+        END CLASS P5582C.
+        """;
+
+    [Fact]   // kb/Work PB5580: a class that derives from an ANCESTOR, not a superclass (BASE here), records it as its emitted base, and an
+             // importer finds it on the imported lineage, so a subclass of another group derives from the imported class's type and a
+             // SUPER there reaches a method of one of its copies. P5582D's WHO says its name, then P5582C OF SUPER "WHO" runs P5582A's
+             // body (§2023:8.4.3.8.4 GR4; P5582C's lineage inspects P5582A first), which the library rendered in a copy; SHOWZ, a
+             // P5582Z method, binds SELF "WHO" on the runtime class (§2002:9.3.5), so P5582D's WHO again.
+    public void AClassDerivedFromAnAncestor_IsImportedWhereItsModuleEmittedItsCopies()
+    {
+        WithDirectory("class-ancestor", dir =>
+        {
+            var lib = Compile(dir, "P5582LIB", AncestorDerivedLibrary);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P5582M", """
+                CLASS-ID. P5582D INHERITS FROM P5582C.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5582C.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. WHO OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5582D".
+                    INVOKE P5582C OF SUPER "WHO".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5582D.
+                PROGRAM-ID. P5582M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5582Z
+                    CLASS P5582C
+                    CLASS P5582D.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 C USAGE OBJECT REFERENCE P5582C.
+                01 D USAGE OBJECT REFERENCE P5582D.
+                01 Z USAGE OBJECT REFERENCE P5582Z.
+                PROCEDURE DIVISION.
+                    INVOKE P5582C "NEW" RETURNING C.
+                    INVOKE C "SETZ" USING "CCCC".
+                    SET Z TO C.
+                    INVOKE Z "SHOWZ".
+                    INVOKE P5582D "NEW" RETURNING D.
+                    INVOKE D "SETZ" USING "DDDD".
+                    SET Z TO D.
+                    INVOKE Z "SHOWZ".
+                    STOP RUN.
+                END PROGRAM P5582M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5582M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "Z CCCC", "WHO P5582A", "Z DDDD", "WHO P5582D", "WHO P5582A"),
+                stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
+    [Fact]   // kb/Work PB5580 (decision 2026-12-05-decision-copy-of-no-source-class.md): the shape the copy model does not build. P5583C
+             // INHERITS FROM two imported classes on two lineages; no class of its lineage holds both, so one would have to be copied,
+             // and an imported class's record carries no method bodies: refused COBOL8989 at the INHERITS clause.
+    public void TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable()
+    {
+        WithDirectory("class-two-imports", dir =>
+        {
+            var lib = Compile(dir, "P5583LIB", """
+                CLASS-ID. P5583A.
+                END CLASS P5583A.
+                CLASS-ID. P5583B.
+                END CLASS P5583B.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P5583M", """
+                CLASS-ID. P5583C INHERITS FROM P5583A P5583B.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5583A
+                    CLASS P5583B.
+                END CLASS P5583C.
+                """);
+            Assert.False(r.Success);
+            Assert.Contains(DiagnosticCatalog.InheritedCopyUnavailable.Code, Codes(r), StringComparison.Ordinal);
         });
     }
 
