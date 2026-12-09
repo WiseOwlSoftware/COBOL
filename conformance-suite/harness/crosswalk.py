@@ -30,7 +30,7 @@ begin or continue a word of the cited section's subject. A unit is
                  (a format-keyed name `MPY-TEST-F1-n` adds the statement's FMT row)
     open         anything else, `resolution` `ambiguous` (candidate rows from the literal reference or from the one section
                  whose subject names the unit) or `unmapped` (none); Stage 4 (PB4696) adjudicates it with a refuter
-    excluded     with a reason, a FIPS flag
+    excluded     with a reason (`EXCLUSIONS`): a FIPS flag, CCVS's own machinery, a test NIST ships deleted
 
 A flag unit maps through Appendix C.1: the catalog marks each obsolete row `obsolete: C.1(n)`, and the flagged statement
 names the element n. An element with one row maps to it; one with several is `ambiguous`.
@@ -66,7 +66,9 @@ EDITION = "85"
 BASIS = "mechanical"
 #: the reasons a unit may be excluded (design 6.3); a reason this table lacks is refused
 EXCLUSIONS = {"fips-pub-21-1": "FIPS PUB 21-1 subset flagging (decision 11): a US federal layer with no ISO text",
-              "ccvs-scaffolding": "CCVS's own machinery"}
+              "ccvs-scaffolding": "CCVS's own machinery",
+              "nist-deleted": "a test NIST ships deleted: its golden reports it TEST DELETED, or control never reaches it, "
+                              "so it checks no statement"}
 #: the rows a `rows` unit is subsumed by: a cleared test, a determination, or a standing derivation settles the row
 MET = frozenset({"suite", "determination", "derivation"})
 DISPOSITIONS = ("rows", "open", "excluded")
