@@ -49,7 +49,7 @@ internal sealed partial class EcBinder
         if (formals.Count == 0 || !turn.AnyEnabledFor(ExceptionNameRule.OmittedArgumentConditionName(kind, editionYear))) return;
         var raised = ExceptionNameRule.OmittedArgumentRaisedKind(kind, editionYear);
         foreach (var f in formals)
-            f.Item.OmittedGuard = new OmittedFormalGuard(OmittedFormalGuard.PresenceMember(f.Item), raised,
+            f.Item.OmittedGuard = new OmittedFormalGuard(f.Probe, raised,
                 f.Item.CobolName ?? "", PassesCarrier: f.CarrierResident);
     }
 
@@ -63,7 +63,7 @@ internal sealed partial class EcBinder
             if (m.Binding is { } b)
                 foreach (var f in b.Formals)
                     // A resident formal's root is its carrier (kb/Work PB2087, PB4320), passed through the guard.
-                    f.Item.OmittedGuard = new OmittedFormalGuard(f.OmittedFlag, raised,
+                    f.Item.OmittedGuard = new OmittedFormalGuard(f.Probe, raised,
                         f.Item.CobolName ?? "", PassesCarrier: f.CarrierResident);
     }
 }
