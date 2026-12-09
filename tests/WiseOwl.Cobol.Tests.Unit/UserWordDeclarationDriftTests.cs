@@ -248,7 +248,7 @@ public sealed class UserWordDeclarationDriftTests
     /// COBOL2692. So every member under <c>Binding/Procedure</c> that resolves a configuration-section name
     /// (<c>SymbolTable.Identify</c> of a configuration-section class with <c>report: true</c>, or the mnemonic registry's
     /// <c>TryUse</c>) and handles a data reference
-    /// (a <c>DataReferenceContext</c>, <c>dataReference()</c> or <c>SoleDataRef…</c>) asks
+    /// (a <c>DataReferenceContext</c>, <c>dataReference()</c> or <c>SoleOperand.DataRef</c>) asks
     /// <c>DescribesOwnItem</c>. A member whose word arrives as a dedicated name token (ACCEPT FROM, the class
     /// condition's class-name, SET Format 3) handles no data reference, so the rule does not reach it.</summary>
     [Fact]
@@ -258,7 +258,7 @@ public sealed class UserWordDeclarationDriftTests
         string classes = string.Join("|", ConfigurationNameClasses(CompilerSources()));
         var lookup = new Regex($@"\bMnemonics\.TryUse\(|Identify\([^;]*?NameClasses\.(?:{classes}), report: true");
         var member = new Regex(@"^    (?:public|private|internal|protected)\b", RegexOptions.Multiline);
-        var dataReference = new Regex(@"DataReferenceContext\b|\.dataReference\(\)|\bSoleDataRef\w*\(");
+        var dataReference = new Regex(@"DataReferenceContext\b|\.dataReference\(\)|\bSoleOperand\.DataRef\(");
         int lookups = 0;
         var missing = new List<string>();
         foreach (var (name, text) in sources)

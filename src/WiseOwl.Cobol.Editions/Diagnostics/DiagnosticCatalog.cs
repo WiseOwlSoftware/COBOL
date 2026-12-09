@@ -8581,18 +8581,18 @@ public static class DiagnosticCatalog
     //    (kb/Work PB5580; the copy model, docs/OO_DESIGN.md "multiple inheritance").
 
     /// <summary>COBOL8989 — a shape of multiple class inheritance this implementation does not build (kb/Work PB5580, decision
-    /// 2026-12-03 and its 2026-12-05 addendum): a class of several superclasses derives from one of them and carries every other
-    /// class of its lineage as a COPY made from that class's bound source (§2002:9.3.9 NOTE: "as if their source code had a copy
-    /// of the superclass definitions"), so the superclass it derives from must hold every class the compilation has no source
-    /// for (the standard class BASE, implemented by the runtime, ISO §2023:16.1; a class imported from the external repository)
-    /// in the order the subclass's lineage inspects them. Refused when no superclass does: chiefly two imported classes on two
-    /// lineages, or BASE reached only through a superclass whose own lineage orders a shared class differently.</summary>
+    /// 2026-12-03 and its 2026-12-05 addendum): a class of several superclasses derives from one class of its lineage and carries
+    /// every other class of its lineage as a COPY made from that class's bound source (§2002:9.3.9 NOTE: "as if their source code
+    /// had a copy of the superclass definitions"), so the class it derives from must hold every class the compilation has no
+    /// source for (the standard class BASE, implemented by the runtime, ISO §2023:16.1; a class imported from the external
+    /// repository) in the order the subclass's lineage inspects them. Refused when no class of the lineage does, which takes an
+    /// imported class (BASE alone always serves as the class derived from): chiefly two imported classes on two lineages.</summary>
     public static readonly DiagnosticDescriptor InheritedCopyUnavailable = new(
         "COBOL8989", "inherited-copy-unavailable", DiagnosticSeverity.Error,
-        "A class that inherits from more than one class derives from one superclass and carries every other class of its "
-        + "lineage as a copy made from that class's source; the standard class BASE and a class imported from the external "
-        + "repository have no source in the compilation, so one superclass's lineage must hold every such class, in the order "
-        + "the subclass's lineage inspects them.",
+        "A class that inherits from more than one class derives from one class of its lineage and carries every other class of "
+        + "its lineage as a copy made from that class's source; the standard class BASE and a class imported from the external "
+        + "repository have no source in the compilation, so the lineage of one class of the lineage must hold every such class, "
+        + "in the order the subclass's lineage inspects them.",
         "§2002:9.3.9 / §2023:11.3.2", No1985Rule: No1985Oo);
 
     // ⛔ COBOL8991 ("super-through-copy-unsupported") is RETIRED — NEVER REALLOCATE IT. It refused a SUPER of a class with several

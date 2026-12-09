@@ -30,8 +30,10 @@ public sealed class TwoArmCiteRatchetDriftTests
     /// PB6712: ConditionBinder's class-name arm of a misplaced class word now names §2002:8.8.4.1.3 and §2014:8.8.4.1.3. Lowered to 683
     /// when PB6219's edition-pinned sweep (DeclarationFact, IntrinsicBinder) turned five two-arm calls into pinned ones. Lowered to
     /// 681 by kb/Work PB6851: StringUnstringBinder's two chain calls of STRING's integer rule became one call naming
-    /// §2002:14.8.39.2 SR7 and §2014:14.9.39.2 SR8, the source of the rule number the message's words print as well.</summary>
-    private const int Baseline = 681;
+    /// §2002:14.8.39.2 SR7 and §2014:14.9.39.2 SR8, the source of the rule number the message's words print as well. Lowered to
+    /// 680 by kb/Work PB6423: VersionConformancePass's reserved-word report cited §2023:8.9 (the list) through its own two-arm
+    /// call, and now prints EditionInfo.ReservedWordProhibitionRule, the one citation of §2023:8.3.2.1 SR1 at every edition.</summary>
+    private const int Baseline = 680;
 
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)

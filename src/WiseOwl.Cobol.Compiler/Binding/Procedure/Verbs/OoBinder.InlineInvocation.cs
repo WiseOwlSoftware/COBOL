@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -66,7 +67,7 @@ internal readonly record struct InvocationArg(
         // §2023:14.9.4.4 GR8's INVOKE twin) happens HERE, once, for every consumer of the argument (the typed path and the
         // universal path alike), and it is what `Ref` has always meant.
         // A BY REFERENCE receivingIdentifier that is no data reference never gets here: OoBindInvoke refuses it first.
-        var reference = a.receivingIdentifier()?.dataReference() ?? (keywordLess ? ConditionBinder.SoleDataReference(arith) : null);
+        var reference = a.receivingIdentifier()?.dataReference() ?? (keywordLess ? SoleOperand.DataRef(arith) : null);
         // SELF is identifier-5 under BY CONTENT, BY VALUE or no phrase (kb/Work PB1137), and it arrives as the sole
         // primary of the expression arm (the identifier tier, kb/Work PB1425) — recovered here, once, like `Ref`.
         bool self = IsSoleSelf(arith);
@@ -80,7 +81,7 @@ internal readonly record struct InvocationArg(
     /// <summary>The argument is SELF and nothing else (§2023:8.4.3.8). SUPER is not: §2023:8.4.3.8.3 SR3 refuses it as an
     /// argument, and that refusal is the OO identifier door's (<c>OoBinder.OoBindOoIdentifier</c>).</summary>
     private static bool IsSoleSelf(Core.ArithmeticExpressionContext? arith) =>
-        ConditionBinder.SolePredefinedObject(arith)?.SELF() is not null;
+        SoleOperand.PredefinedObject(arith)?.SELF() is not null;
 
     /// <summary>The inline form's <c>argument</c> reading (§2023:8.4.3.4.2). No passing phrase exists in that
     /// general format, so the mode is §2023:14.9.23.4 GR6's default — exactly what a bare INVOKE argument takes.
