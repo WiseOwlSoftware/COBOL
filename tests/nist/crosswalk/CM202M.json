@@ -9,9 +9,20 @@
    ],
    "feature": "RCV MSG/SHORT AREA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-12"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 285); CM-INQUE-1 end-key read back: GR-XIV.2.2.4-12; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "RECEIVE-TEST-01-CONT",
@@ -20,9 +31,20 @@
    ],
    "feature": "RCV MSG/SHORT AREA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-12"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 285); CM-INQUE-1 end-key read back: GR-XIV.2.2.4-12; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "RECEIVE-TEST-02",
@@ -31,9 +53,20 @@
    ],
    "feature": "RCV SEG/SHORT AREA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-9",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-12"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR9 (SEGMENT), GR10 (line 317); CM-INQUE-1 end-key read back: GR-XIV.2.2.4-12; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "RECEIVE-TEST-02-CONT",
@@ -42,9 +75,20 @@
    ],
    "feature": "RCV SEG/SHORT AREA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-9",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-12"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR9 (SEGMENT), GR10 (line 317); CM-INQUE-1 end-key read back: GR-XIV.2.2.4-12; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "RECEIVE-TEST-03",
@@ -53,9 +97,20 @@
    ],
    "feature": "RCV SEG REPEATEDLY",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-9",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-12"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR9 (SEGMENT), GR10 (line 342); CM-INQUE-1 end-key read back: GR-XIV.2.2.4-12; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "RECEIVE-TEST-03-CONT",
@@ -64,9 +119,20 @@
    ],
    "feature": "RCV SEG REPEATEDLY",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-9",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-12"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR9 (SEGMENT), GR10 (line 342); CM-INQUE-1 end-key read back: GR-XIV.2.2.4-12; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ENABL-STATUS-TEST-01",
@@ -75,9 +141,17 @@
    ],
    "feature": "ENABLE TERMINAL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-3",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE INPUT TERMINAL CM-INQUE-1: format, GR1, GR3 (INPUT TERMINAL), GR6 (WITH KEY) (line 354); CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ENABL-STATUS-TEST-02",
@@ -86,9 +160,17 @@
    ],
    "feature": "ENABLE TERMINAL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-3",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE INPUT TERMINAL CM-INQUE-1: format, GR1, GR3 (INPUT TERMINAL), GR6 (WITH KEY) (line 369); CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "DISAB-STATUS-TEST-01",
@@ -97,9 +179,18 @@
    ],
    "feature": "DISABLE TERMINAL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.2.2",
+    "1985-GR-XIV.3.2.4-1",
+    "1985-GR-XIV.3.2.4-2",
+    "1985-GR-XIV.3.2.4-4",
+    "1985-GR-XIV.3.2.4-7",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes DISABLE INPUT TERMINAL CM-INQUE-1: format, GR1-2, GR4 (INPUT TERMINAL), GR7 (WITH KEY) (line 388); CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "DISAB-STATUS-TEST-02",
@@ -108,9 +199,18 @@
    ],
    "feature": "DISABLE TERMINAL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.2.2",
+    "1985-GR-XIV.3.2.4-1",
+    "1985-GR-XIV.3.2.4-2",
+    "1985-GR-XIV.3.2.4-4",
+    "1985-GR-XIV.3.2.4-7",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes DISABLE INPUT TERMINAL CM-INQUE-1: format, GR1-2, GR4 (INPUT TERMINAL), GR7 (WITH KEY) (line 403); CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "SEND-STATUS-TEST-01",
@@ -119,9 +219,23 @@
    ],
    "feature": "DESTINATION COUNT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.6.2",
+    "1985-GR-XIV.3.6.4-3",
+    "1985-GR-XIV.3.6.4-4",
+    "1985-GR-XIV.3.6.4-6",
+    "1985-GR-XIV.3.6.4-8",
+    "1985-GR-XIV.3.6.4-10",
+    "1985-GR-XIV.3.6.4-11",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-19",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8, GR10-11 (WITH EMI) (line 420); CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 text-length set for the statement: GR-XIV.2.2.4-19; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "SEND-STATUS-TEST-02",
@@ -130,9 +244,21 @@
    ],
    "feature": "PARTIAL SEGMENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.6.2",
+    "1985-GR-XIV.3.6.4-3",
+    "1985-GR-XIV.3.6.4-4",
+    "1985-GR-XIV.3.6.4-6",
+    "1985-GR-XIV.3.6.4-8",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-19",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8 (line 437); CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 text-length set for the statement: GR-XIV.2.2.4-19; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "SEND-STATUS-TEST-03",
@@ -141,9 +267,20 @@
    ],
    "feature": "PARTIAL SEGMENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.6.2",
+    "1985-GR-XIV.3.6.4-3",
+    "1985-GR-XIV.3.6.4-4",
+    "1985-GR-XIV.3.6.4-6",
+    "1985-GR-XIV.3.6.4-8",
+    "1985-GR-XIV.3.6.4-9",
+    "1985-GR-XIV.2.2.4-19",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1"
+   ],
+   "basis": "adjudicated: the unit's test executes SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8, GR9 (WITH identifier-2) (line 455); CM-OUTQUE-1 text-length set for the statement: GR-XIV.2.2.4-19; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "SEND-STATUS-TEST-04",
@@ -152,9 +289,25 @@
    ],
    "feature": "PARTIAL SEGMENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.6.2",
+    "1985-GR-XIV.3.6.4-3",
+    "1985-GR-XIV.3.6.4-4",
+    "1985-GR-XIV.3.6.4-6",
+    "1985-GR-XIV.3.6.4-8",
+    "1985-GR-XIV.3.6.4-10",
+    "1985-GR-XIV.3.6.4-11",
+    "1985-GR-XIV.2.2.4-19",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8, GR10-11 (WITH EMI) (line 471); CM-OUTQUE-1 text-length set for the statement: GR-XIV.2.2.4-19; CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   }
  ]
 }

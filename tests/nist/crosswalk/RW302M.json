@@ -10,18 +10,15 @@
    "flag": "OBSOLETE",
    "statement": "I-O-CONTROL MULTIPLE FILE TAPE CONTAINS TFIL",
    "element": "C.1(6)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "candidates": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.2.10.1-p1",
     "1985-GR-VII.2.10.4-1",
     "1985-GR-VII.2.11.1-p1",
     "1985-FMT-VII.2.11.2",
-    "1985-GR-VII.2.11.3-1",
-    "1985-SR-XIII.2.4.3-2",
-    "1985-GR-XIII.2.4.4-1"
+    "1985-GR-VII.2.11.3-1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the flagged entry (I-O-CONTROL MULTIPLE FILE TAPE CONTAINS TFIL) describes TFIL, a file of ORGANIZATION SEQUENTIAL, so of Appendix C.1 element 6's candidate rows it uses those of chapter VII, the sequential I-O module's (PB4696)"
   },
   {
    "unit": "OBSOLETE@35",
@@ -31,20 +28,17 @@
    "flag": "OBSOLETE",
    "statement": "FILE SECTION FD TFIL LABEL RECORDS STANDARD",
    "element": "C.1(7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "candidates": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.3.2.4-2",
     "1985-GR-VII.3.6.1-p1",
     "1985-FMT-VII.3.6.2",
     "1985-GR-VII.3.6.3-1",
     "1985-GR-VII.3.6.3-2",
     "1985-GR-VII.3.6.3-3",
-    "1985-GR-VII.3.6.3-4",
-    "1985-GR-VIII.3.2.4-4",
-    "1985-GR-IX.3.2.4-4"
+    "1985-GR-VII.3.6.3-4"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the flagged entry (FILE SECTION FD TFIL LABEL RECORDS STANDARD) describes TFIL, a file of ORGANIZATION SEQUENTIAL, so of Appendix C.1 element 7's candidate rows it uses those of chapter VII, the sequential I-O module's (PB4696)"
   },
   {
    "unit": "OBSOLETE@40",
@@ -54,20 +48,17 @@
    "flag": "OBSOLETE",
    "statement": "VALUE OF XXXXX074 IS XXXXX075",
    "element": "C.1(8)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "candidates": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.3.2.4-2",
     "1985-GR-VII.3.9.1-p1",
     "1985-FMT-VII.3.9.2",
     "1985-SR-VII.3.9.3-1",
     "1985-SR-VII.3.9.3-2",
     "1985-GR-VII.3.9.4-1",
-    "1985-GR-VII.3.9.4-2",
-    "1985-GR-VIII.3.2.4-6",
-    "1985-GR-IX.3.2.4-6"
+    "1985-GR-VII.3.9.4-2"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the flagged entry (VALUE OF XXXXX074 IS XXXXX075) describes TFIL, a file of ORGANIZATION SEQUENTIAL, so of Appendix C.1 element 8's candidate rows it uses those of chapter VII, the sequential I-O module's (PB4696)"
   }
  ]
 }

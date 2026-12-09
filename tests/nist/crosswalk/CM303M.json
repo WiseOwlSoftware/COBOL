@@ -10,14 +10,13 @@
    "flag": "OBSOLETE",
    "statement": "CM303M-DISABLE DISABLE INPUT COMMNAME WITH KEY CNAME1",
    "element": "C.1(11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "candidates": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-XIV.3.2.1-p1",
     "1985-SR-XIV.3.2.3-4",
     "1985-GR-XIV.3.2.4-7"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the flagged statement (CM303M-DISABLE DISABLE INPUT COMMNAME WITH KEY CNAME1) uses the WITH KEY phrase, Appendix C.1 element 11, and every candidate row is that phrase's (the function paragraph naming it obsolete, its syntax rule and its general rule) (PB4696)"
   },
   {
    "unit": "OBSOLETE@33",
@@ -27,14 +26,13 @@
    "flag": "OBSOLETE",
    "statement": "CM303M-ENABLE ENABLE INPUT COMMNAME WITH KEY CNAME1",
    "element": "C.1(12)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "candidates": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-XIV.3.3.1-p1",
     "1985-SR-XIV.3.3.3-4",
     "1985-GR-XIV.3.3.4-6"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the flagged statement (CM303M-ENABLE ENABLE INPUT COMMNAME WITH KEY CNAME1) uses the WITH KEY phrase, Appendix C.1 element 12, and every candidate row is that phrase's (the function paragraph naming it obsolete, its syntax rule and its general rule) (PB4696)"
   }
  ]
 }
