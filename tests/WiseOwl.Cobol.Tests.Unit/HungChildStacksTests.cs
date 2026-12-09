@@ -63,6 +63,9 @@ public sealed class HungChildStacksTests(HungChildStacksTests.BlockedChild child
         public void Dispose() => ScratchDirectory.Remove(_root);
     }
 
+    /// <summary>The unit this test chooses: short, so the child costs one budget; the assertion is on the detail, never the time.</summary>
+    private const int UnitMs = 3_000;
+
     private ProcessStartInfo Start(string lockName)
     {
         var psi = new ProcessStartInfo("dotnet");
@@ -125,7 +128,7 @@ public sealed class HungChildStacksTests(HungChildStacksTests.BlockedChild child
     {
         string lockName = "wiseowl-pb6964-" + Guid.NewGuid().ToString("N");
         using var held = new Mutex(true, lockName);
-        var budget = ObservationBudget.For(3_000, children: 0, parallel: 1, "a blocked child");
+        var budget = ObservationBudget.For(UnitMs, children: 0, parallel: 1, "a blocked child");
 
         var obs = ProcessObserver.Observe(Start(lockName), null, budget);
 
