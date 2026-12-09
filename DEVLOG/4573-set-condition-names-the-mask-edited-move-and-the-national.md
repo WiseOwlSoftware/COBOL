@@ -1,4 +1,4 @@
-## SET condition-names, the mask-edited MOVE and the national MOVE as emit-tree nodes, and a bit or national group's value store (PB6874, PB6886, PB6894)
+## Entry 4573 — 2026-12-09 07:09 PST — SET condition-names, the mask-edited MOVE and the national MOVE as emit-tree nodes, and a bit or national group's value store (PB6874, PB6886, PB6894)
 
 Wave 20262418 group A took three more shapes off the text path of the MOVE and SET families. Each is behaviour-neutral: the Roslyn IL and the diagnostics of every
 oracle program are unchanged.
@@ -42,3 +42,4 @@ declared default, not written a second time. Performance: no new allocation on a
 
 **Notes.** PB6874, PB6886 and PB6894 each gain a Landing section with these sites, and each stays open for its remaining shapes. PB6892 and PB6895 are unchanged. The
 landing closes no inventory row (a behaviour-neutral conversion).
+
