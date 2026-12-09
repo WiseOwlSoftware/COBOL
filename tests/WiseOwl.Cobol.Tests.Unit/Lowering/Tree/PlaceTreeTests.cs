@@ -76,6 +76,17 @@ public sealed class PlaceTreeTests
         Assert.Throws<InvalidOperationException>(() => CarrierTypes.Of(default));
     }
 
+    /// <summary>⛔ A REFERENCE TO THE STANDARD CLASS BASE IS THE RUNTIME'S TYPE, NEVER A TYPE OF THE MODULE (§2023:16.1; kb/Work PB6947): the module declares no BASE, so an IL printer could not
+    /// resolve a <see cref="ModuleType"/> of that name. A group's own class that shadows the name stays a module type, and so does every other class.</summary>
+    [Fact]
+    public void AReferenceToTheStandardClassBase_IsTheRuntimesType()
+    {
+        Assert.Same(RuntimeRefs.Types.BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE", standard: true))));
+        Assert.Same(RuntimeRefs.Types.__FACTORY_BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("__FACTORY_BASE", standard: true))));
+        Assert.Equal(new ModuleType("BASE"), CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE"))));   // the group's own BASE shadows the standard one
+        Assert.Throws<InvalidOperationException>(() => CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("ACCOUNT", standard: true))));
+    }
+
     [Fact]
     public void AStorageType_IsTheTypeOfTheFieldTheDataDivisionDeclares()
     {

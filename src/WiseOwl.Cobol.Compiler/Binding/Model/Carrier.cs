@@ -45,13 +45,18 @@ public enum CarrierKind
 /// names none, and <see cref="Carrier.ObjectReference"/> refuses it.</summary>
 public readonly record struct ClassRef
 {
-    public ClassRef(string typeName)
+    public ClassRef(string typeName, bool standard = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(typeName);
-        TypeName = typeName;
+        (TypeName, Standard) = (typeName, standard);
     }
 
     public string TypeName { get; }
+
+    /// <summary>The class is the standard class BASE (§2023:16.1; <c>OoSymbolOrigin.Standard</c>), whose type the RUNTIME declares (kb/Work PB6947), so a tree type names it by the
+    /// runtime's type and never as a type of the module. A group's own class that shadows the name is not standard. It rides beside <see cref="TypeName"/> and is no part of
+    /// <see cref="Carrier.KeyText"/>, which is a wire contract.</summary>
+    public bool Standard { get; }
 }
 
 /// <summary>⛔ THE TYPE AN ELEMENTARY ITEM'S VALUE IS HELD IN, AS A FACT (kb/Work PB6849, plan finding F7). The binder decides it
