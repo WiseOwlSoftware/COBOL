@@ -1,4 +1,4 @@
-## PB4696: the NIST-85 crosswalk adjudicates the Relative I-O module's 165 units
+## Entry 4588 — 2026-12-09 13:16 PST — PB4696: the NIST-85 crosswalk adjudicates the Relative I-O module's 165 units
 
 Stage 4 of the NIST-85 crosswalk (DESIGN-conformance-suite.md section 6.3), ninth step: the 165 open units of RL101A to
 RL302M are adjudicated, 163 to `rows` and 2 `excluded` (`ccvs-scaffolding`).
@@ -39,3 +39,4 @@ reads a parent clause's own text and the text sits in the subclause. Both were n
 
 PB4683, PB4685, PB4686, PB4687, PB4689, PB4690, PB4691, PB4692 and PB4697 were not started. Each waits on PB4696,
 directly or through `blocked_by`.
+
