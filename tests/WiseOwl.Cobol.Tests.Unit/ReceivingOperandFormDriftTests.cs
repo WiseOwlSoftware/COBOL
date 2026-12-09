@@ -65,7 +65,7 @@ public sealed class ReceivingOperandFormDriftTests
         }
     }
 
-    /// <summary>Every row's message closes each parenthesis it opens, at every edition (kb/Work PB6678): the LINAGE-COUNTER row
+    /// <summary>Every row's message closes each parenthesis it opens, at every edition: the LINAGE-COUNTER row
     /// carried its closing parenthesis inside the 1985 arm of a two-arm citation, so at 2023 the message ended "(ISO
     /// §2023:13.18.34.4 GR7b", unclosed; at 85 it balanced only because the 1985 arm's own text held the parenthesis.</summary>
     [Theory]
@@ -273,7 +273,7 @@ public sealed class ReceivingOperandFormDriftTests
     /// <summary>The selector's own witness (feedback_measure_the_selectors_complement): every receiving shape the grammar
     /// spelled over a bare data reference before kb/Work PB1551 — the review found the first cut of the scan blind to TO,
     /// ACCEPT, SET CONTENT/SIZE OF, INITIALIZE's list, the arithmetic resultant, INSPECT's counter and BY REFERENCE, and
-    /// round 2 found it blind to every alternative of a group but the last (R2-1) — is flagged, and the converted shapes
+    /// round 2 found it blind to every alternative of a group but the last — is flagged, and the converted shapes
     /// are not.</summary>
     [Theory]
     [InlineData("moveReceivingPhrase", "TO dataReferenceList")]

@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ ONE STATEMENT'S HOLD ON A KEYED STORE that another run unit may write (kb/Work PB2660) — returned by
+/// <summary>⛔ ONE STATEMENT'S HOLD ON A KEYED STORE that another run unit may write — returned by
 /// <see cref="FileConnector.BeginStatement"/> and inert (<c>default</c>) for every connector that cannot meet such a
 /// writer. <c>FileRegistry</c> opens one around each governed record statement (<c>using</c>), and its disposal ends the
 /// statement; a RETRY wait lets the mutex go through <see cref="FileConnector.WaitOutsideStatement"/>. It carries no

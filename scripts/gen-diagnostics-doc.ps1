@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 try {
-    # ⛔ THE FILTER MUST NAME A REAL TEST BEFORE ITS EXIT CODE MEANS ANYTHING (kb/Work PB751). The whole
+    # ⛔ THE FILTER MUST NAME A REAL TEST BEFORE ITS EXIT CODE MEANS ANYTHING. The whole
     # regeneration is one env var plus this ONE test, so the filter is the whole selection — and vstest answers a
     # filter that matches nothing with a PASSING run of zero tests. Rename the test (or partition its class, as
     # A13 did to NistDifferentialTests) and the selection goes dead, `dotnet test` exits 0, the throw below never
@@ -26,7 +26,7 @@ try {
     # writer of a view (rule (e): an unstamped docs/DIAGNOSTICS.md is a hand edit to it, wave 20262031 review R1-2).
     $raw = Join-Path ([System.IO.Path]::GetTempPath()) ("wiseowl-diagnostics-" + [guid]::NewGuid().ToString('N') + '.md')
     $env:WISEOWL_COBOL_WRITE_DIAGNOSTICS_DOC = $raw
-    # SCRUBBED (kb/Work PB1718): a stray leg handshake or VSTest* property would narrow even this one-test run.
+    # SCRUBBED: a stray leg handshake or VSTest* property would narrow even this one-test run.
     python scripts/test_population.py scrubbed dotnet test tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj -c Debug --filter $filter
     if ($LASTEXITCODE -ne 0) { throw "regeneration test failed (exit $LASTEXITCODE)" }
     if (-not (Test-Path -LiteralPath $raw)) { throw "the regeneration test passed but wrote no render to $raw — NOTHING WAS REGENERATED" }

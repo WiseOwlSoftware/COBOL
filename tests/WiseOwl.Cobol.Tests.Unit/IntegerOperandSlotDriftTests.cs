@@ -109,11 +109,11 @@ public sealed class IntegerOperandSlotDriftTests
         {
             Assert.False(string.IsNullOrWhiteSpace(slot.Basis));
             if (slot.Kind == IntegerSlotKind.ZeroPermitted)
-                Assert.True(slot.Basis.StartsWith("ISO §", StringComparison.Ordinal) || slot.Basis.StartsWith("ISO/IEC 1989:2002 ", StringComparison.Ordinal), slot.Basis);   // the facility 2014 deleted cites its own text (kb/Work PB4677)
+                Assert.True(slot.Basis.StartsWith("ISO §", StringComparison.Ordinal) || slot.Basis.StartsWith("ISO/IEC 1989:2002 ", StringComparison.Ordinal), slot.Basis);   // the facility 2014 deleted cites its own text
         }
     }
 
-    /// <summary>The host-limit screen's exemption set (kb/Work PB1058) names grammar rules that are classified here
+    /// <summary>The host-limit screen's exemption set names grammar rules that are classified here
     /// too — a rule dropped from the grammar cannot linger in the exemption and silently exempt nothing.</summary>
     [Fact]
     public void EveryFullValueSlot_IsAClassifiedRule()
@@ -125,7 +125,7 @@ public sealed class IntegerOperandSlotDriftTests
             + string.Join(", ", stale));
     }
 
-    /// <summary>⛔ The ONE binder reader never throws (kb/Work PB1058): a value past the host limit — up to the
+    /// <summary>⛔ The ONE binder reader never throws: a value past the host limit — up to the
     /// 31-digit literal maximum, §2023:8.3.3.3.2 — reads as the limit, which the pre-bind screen has already reported.
     /// <c>int.Parse</c> at this position took the compiler down with an unhandled <c>OverflowException</c>.</summary>
     [Theory]

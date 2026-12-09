@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The heading levels of the 1985 transcription, derived from the printed Table of Contents (kb/Work PB6057).
+"""The heading levels of the 1985 transcription, derived from the printed Table of Contents.
 
 THE RULE (owner 2026-11-22: "Shouldn't the PDF Table of Contents provide the correct heading structure?"). The printed
 contents (PDF pages 9-15) list every Section, chapter (`6.`) and clause (`6.18 The INSPECT Statement ... VI-94`) with its
@@ -218,7 +218,7 @@ FORMAT_TITLE = re.compile(r"^\s*(?:#+\s+)?(?:║|\*\*|<u>)*GENERAL FORMAT FOR\b"
 FORMAT_TITLE_FORM = re.compile(r"^## <u>GENERAL FORMAT FOR [^<*║]+</u>$")
 #: A line that is a summary-of-elements table title (pages 31 to 83), whatever markup it carries.
 SUMMARY_TITLE = re.compile(r"^\s*(?:#+\s+)?(?:║|\*\*|<u>)*SUMMARY OF ELEMENTS IN\b")
-#: THE form a summary-of-elements table title takes (kb/Work PB6051): the page prints it as the table's own title, repeated
+#: THE form a summary-of-elements table title takes: the page prints it as the table's own title, repeated
 #: on every page of the table and never a node of the document's tree, so it is one underlined line and no heading.
 SUMMARY_TITLE_FORM = re.compile(r"^<u>SUMMARY OF ELEMENTS IN [^<*║#]+</u>$")
 #: A line that is a summary-of-differences table title (Section XVII, pages 725 to 748), whatever markup it carries.
@@ -357,7 +357,7 @@ def check_box_markup(lines: list[str], first: int, last: int) -> list[str]:
 
 
 def check(text: str) -> list[str]:
-    """The audit (kb/Work PB6057): every numbered heading of the standard at its number's depth plus one, no numbered title
+    """The audit: every numbered heading of the standard at its number's depth plus one, no numbered title
     line left as plain text, no running header promoted to a heading, each Section heading once and on its first page,
     every contents entry a heading of its level, on the page its folio names, every general-format page title
     in its one form (`check_format_titles`), and the level-2 box marking agreeing with its neighbours (`check_box_markup`)."""

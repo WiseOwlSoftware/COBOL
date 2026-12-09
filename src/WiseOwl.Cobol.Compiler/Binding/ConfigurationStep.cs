@@ -121,7 +121,7 @@ internal static class ConfigurationStep
         into.DebuggingModeDeclared = from.DebuggingModeDeclared;
         // REPOSITORY (§2023:12.3.8). The containee's OWN specifier wins on a name clash — TryAdd, the sibling posture, and the one
         // §2023:12.3.8.3 SR15 shape that matters here (the containee may re-specify a name the container also declares).
-        // §2023:12.3.8.2's program-specifiers reach contained units on the same rule (kb/Work PB237): §2023:12.3.8.4 GR10 scopes
+        // §2023:12.3.8.2's program-specifiers reach contained units on the same rule: §2023:12.3.8.4 GR10 scopes
         // program-prototype-name-1 "throughout the scope of the containing environment division". They, and the user-defined-function
         // specifiers, are the symbol table's, inherited beside this call (SymbolTable.InheritConfigurationNames; DESIGN-listing.md
         // section 6.7.1, step 6b slices 6 and 7).

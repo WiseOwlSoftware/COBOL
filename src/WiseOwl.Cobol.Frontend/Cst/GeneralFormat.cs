@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Cst;
 
 /// <summary>
-/// ⛔ ONE GENERAL FORMAT OF THE STANDARD AS A DIAGNOSTIC NAMES IT (kb/Work PB6452): its ISO/IEC 1989:2023 subclause, the
+/// ⛔ ONE GENERAL FORMAT OF THE STANDARD AS A DIAGNOSTIC NAMES IT: its ISO/IEC 1989:2023 subclause, the
 /// subclauses of ANSI X3.23-1985 that print the same format, the construct it describes and what its list is a list of.
 /// The three tables that screen a closed format each read one part of what the format prints:
 /// <see cref="ClauseCardinalities.ByClauseContext"/> how often and in what order its elements are written,

@@ -165,7 +165,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// <summary>The SUPPRESS statement (ISO §2023:14.9.45) of the USE BEFORE REPORTING procedure for the group whose
     /// <see cref="ReportGroup.Index"/> is <paramref name="groupIndex"/> — the group "named in the USE procedure
     /// within which the SUPPRESS statement appears" (GR1), fixed at bind from the statement's lexical declarative.
-    /// <para>⛔ KEYED BY THE GROUP, AND HONOURED ONLY DURING THAT GROUP'S OWN HOOK (kb/Work PB1186). GR1 inhibits
+    /// <para>⛔ KEYED BY THE GROUP, AND HONOURED ONLY DURING THAT GROUP'S OWN HOOK. GR1 inhibits
     /// "only" that group and GR2 limits the effect to "the current instance of the report group", so a SUPPRESS
     /// takes effect exactly when the named group is the one about to be produced — i.e. while
     /// <see cref="RunBeforeReporting"/> runs ITS declarative. Reached any other way — a PERFORM of the declarative
@@ -432,7 +432,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// OCCURS … DEPENDING. §2023:13.18.41.4 GR2b omits the ENTIRE group only when "the entry is a level-01 entry"
     /// whose condition is false; an absent LINE entry is "as though the entry were omitted", which leaves a
     /// present 01-level entry alone — the very shape §2023:13.18.54.4 GR2 still treats as a control footing that is
-    /// processed (kb/Work PB1272). A counter whose own entry is absent — which includes every counter of an absent
+    /// processed. A counter whose own entry is absent — which includes every counter of an absent
     /// 01-level entry, since its chain carries the 01 condition — is not reset (§2023:13.18.41.4 GR3g). No line
     /// prints, so nothing moves LINE-COUNTER or PAGE-COUNTER and no NEXT GROUP applies (§2023:8.4.3.15.4 GR5 — a dummy
     /// report group);</item>
@@ -445,14 +445,14 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// <para><paramref name="print"/> false is the third case: the sole detail of a GENERATE report-name (summary
     /// reporting, <see cref="CobolReport.GenerateSummary"/>) is PROCESSED but never printed (§2023:14.9.16.4 GR2; §1985:XIII.3.20.4
     /// GR11 b) runs its USE procedure, GR11 d) stops there), so it takes this prologue and its end, never the
-    /// presentation (kb/Work PB5337).</para></summary>
+    /// presentation.</para></summary>
     private bool BeginGroup(ReportGroup group, out int first, bool reprint = false, bool print = true)
     {
         // ⛔ THE GROUP'S OWN SUM ADDITIONS PRECEDE ITS USE PROCEDURE. §1985:XIII.3.20.4 GR10a to GR10c orders a control
         // footing's processing: a) crossfoot, b) roll forward, c) "the USE procedure is executed"; §2023:14.9.49.4 GR9b
         // invokes the declarative "After incrementing sum counters defined in the report group". A USE procedure that
         // reads (or SUPPRESSes on) its group's crossfooted or rolled totals therefore sees them current, never the
-        // previous instance's (kb/Work PB5127).
+        // previous instance's.
         // §2023:13.18.54.4 GR7a and GR7b — a rolled total is added when the group is PROCESSED, before any of its lines is
         // printed, whether or not anything prints (a SUPPRESSed group and a dummy group are still processed, and
         // SUPPRESS inhibits only printing, page advance, NEXT GROUP and LINE-COUNTER changes — see SuppressPrinting).
@@ -641,7 +641,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// asked with the final LINE-COUNTER of the group GR5 places this one after when that group is on the page: the
     /// report heading before a page heading (GR5b2), the page footing before a report footing (GR5b5), an earlier body
     /// group before a body group (GR5b3), and every earlier group of a report not divided into pages (GR5c). All four
-    /// presentation methods ask it (kb/Work PB1247); a body group's §2023:13.18.37.4 GR4a save-location placement stays
+    /// presentation methods ask it; a body group's §2023:13.18.37.4 GR4a save-location placement stays
     /// its caller's.</summary>
     private long FirstLineTarget(ReportGroup group, ReportGroupLine l)
     {
@@ -669,7 +669,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// overprints, one above it prints on the next physical line, and the device (<see cref="PageAdvance.Print"/>) records the line it
     /// really occupies. The engine used to force a one-line advance for BOTH cases and record the TARGET as the
     /// physical line, so a LINE PLUS 0 printed one line low and every later line of the page drifted with it.</para>
-    /// <para>⛔ A LINE PAST THE PAGE LIMIT (kb/Work PB1188). §2023:13.18.35.4 GR2: "A report group shall never be split
+    /// <para>⛔ A LINE PAST THE PAGE LIMIT. §2023:13.18.35.4 GR2: "A report group shall never be split
     /// between two pages. If this rule is violated the EC-REPORT-PAGE-LIMIT exception condition is set to exist and
     /// the results are undefined." A line of a paged report placed below the page's last line is exactly that
     /// split. When the condition is RAISED, §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume at the next unit "whichever
@@ -680,7 +680,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// <returns>False when the rest of the group is abandoned (a raised EC-REPORT-PAGE-LIMIT).</returns>
     internal bool PresentLine(long target, ReportGroupLine line)
     {
-        // ⛔ NO CLAMP TO LINE 1 (kb/Work PB5853). The rules compute the line, and 0 is one of them: in a report not
+        // ⛔ NO CLAMP TO LINE 1. The rules compute the line, and 0 is one of them: in a report not
         // divided into pages INITIATE leaves LINE-COUNTER 0 and a first LINE PLUS 0 adds zero to it — "The sum of the
         // content of LINE-COUNTER and the integer of the first LINE NUMBER clause defines the line number on which the
         // first print line is presented" (§1985:XIII.3.10.8 GR4d; §2023:13.18.35.4 GR5c, the same arithmetic) — and the

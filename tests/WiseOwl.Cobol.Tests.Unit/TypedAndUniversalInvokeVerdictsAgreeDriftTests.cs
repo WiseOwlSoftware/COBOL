@@ -137,7 +137,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         Assert.True(matched > 15, $"only {matched} matching pairs — the population no longer reaches a match");
     }
 
-    /// <summary>⛔ AT COBOL-2002 THE TWO LANES AGREE TOO, ON §2002:14.7 CONFORMANCE ALONE (kb/Work PB5686): §2002:9.3.5 binds a method
+    /// <summary>⛔ AT COBOL-2002 THE TWO LANES AGREE TOO, ON §2002:14.7 CONFORMANCE ALONE: §2002:9.3.5 binds a method
     /// by its name, so neither lane asks a MATCH — the typed binder's verdict is <see cref="ArgumentConformance.NameBoundParameterViolation"/>,
     /// the relation the universal switch's by-name arm asks at run time, over the pairs the 2023 fact above enumerates.</summary>
     [Fact]

@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE TABLE 19 RUN-UNIT FILE LOCK A CLOSE UNDER COMMIT CONTROL KEPT, AND THE ONE PROTOCOL OVER IT (kb/Work PB6529).
+/// ⛔ THE TABLE 19 RUN-UNIT FILE LOCK A CLOSE UNDER COMMIT CONTROL KEPT, AND THE ONE PROTOCOL OVER IT.
 /// §2023:14.9.7.4 GR4 — <i>"For files specified in active APPLY COMMIT clauses that have been closed and not reopened prior to
 /// the COMMIT statement, the file locks are released"</i> — so until that COMMIT (or the ROLLBACK, or the run unit's end) the
 /// lock stands with the closed connector's kept state. Every organization that keeps state at its CLOSE holds its lock here

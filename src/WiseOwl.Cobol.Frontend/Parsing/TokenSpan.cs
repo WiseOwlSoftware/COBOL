@@ -5,7 +5,7 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ THE ONE READER OF THE TOKEN STREAM'S DEFAULT CHANNEL AND OF A SENTENCE'S EXTENT (kb/Work PB6241). The parser reads
+/// ⭐ THE ONE READER OF THE TOKEN STREAM'S DEFAULT CHANNEL AND OF A SENTENCE'S EXTENT. The parser reads
 /// only the default channel, so a token's neighbour, as the grammar sees it, is the next default-channel token; and a
 /// sentence, as the grammar reads it, is the default-channel tokens from its first token through its separator period, the
 /// <c>DOT</c> token the <c>sentence</c> rule ends at (<see cref="EndsSentence"/>). Every speculative re-read of a sentence

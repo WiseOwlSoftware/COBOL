@@ -368,7 +368,7 @@ public sealed class EmitDeclarationRulesTests
         "B7k" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, null), [b.StringSection(["F"], b.Block())]))),
         // B9 (kb/Work PB6908): a null test's operand is a reference (CS0037: an int is never null, nor a record struct), and a value: not the null literal (CS8117), no
         // lambda or method group (CS0837; review R1-4)
-        // B11 (kb/Work PB6914): C# admits as a statement, and as a for's step, only an assignment, a call, an increment or decrement, an await or an object creation (CS0201)
+        // B11: C# admits as a statement, and as a for's step, only an assignment, a call, an increment or decrement, an await or an object creation (CS0201)
         "B11" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false))))), fields: b => [FieldOf(b, "count", Int)]),
         "B11b" => Wrap(b =>
         {
@@ -544,7 +544,7 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D14")]
     public void TheRoundFiveProbeCasesStillStatable_AreRefused(string rule) => Assert.NotEmpty(EmitTreeChecker.Check(Planted(rule)));
 
-    /// <summary>D3 is the C# identifier grammar, Unicode included (kb/Work PB6939): a COBOL word of extended letters keeps a Roman numeral (Nl) and a decomposed accent (Mn),
+    /// <summary>D3 is the C# identifier grammar, Unicode included: a COBOL word of extended letters keeps a Roman numeral (Nl) and a decomposed accent (Mn),
     /// which C# accepts; a punctuation character, a leading digit or a keyword is no identifier.</summary>
     [Theory]
     [InlineData("CAFÉ", true)]

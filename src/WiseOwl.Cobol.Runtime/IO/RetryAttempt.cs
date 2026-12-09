@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>One attempt at an input-output operation under the RETRY discipline (ISO §2023:14.7.9.3): the I-O status the
 /// attempt produced and, when that status is a conflict, whether the holder of the locked resource is OUTSIDE the
 /// executing run unit.
-/// <para>⛔ THE HOLDER DECIDES WHETHER WAITING CAN HELP (kb/Work PB1163). §2023:14.7.9.3 GR3 — <i>"If the FOREVER phrase is
+/// <para>⛔ THE HOLDER DECIDES WHETHER WAITING CAN HELP. §2023:14.7.9.3 GR3 — <i>"If the FOREVER phrase is
 /// specified, the mass storage control system shall attempt to gain access to a locked resource until the
 /// input-output operation has been completed"</i> — is kept by polling only when something can release the
 /// resource while this statement waits. A file connector of the EXECUTING run unit cannot: the run unit is

@@ -7,11 +7,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A COBOL TEXT GETS ITS LEXER, ITS NORMALIZED TOKEN STREAM AND ITS PARSER FROM ONE PLACE (kb/Work PB2735):
+/// ⛔ A COBOL TEXT GETS ITS LEXER, ITS NORMALIZED TOKEN STREAM AND ITS PARSER FROM ONE PLACE:
 /// <c>src/WiseOwl.Cobol.Frontend/Parsing/CobolTokenStream.cs</c>. The steps between lexing and parsing (the lexer's priming,
 /// the debugging lines first, ZERO beside an operator, the §2023:8.9 retype) are order-dependent, and when the whole group's
 /// parse and the fragment parsers each wrote them, the copies drifted: two of the fragment copies omitted the ZERO rewrite,
-/// a run-time abort and a silent wrong answer (PB50, PB54), and the keyword probe ran an unprimed lexer with a third error
+/// a run-time abort and a silent wrong answer, and the keyword probe ran an unprimed lexer with a third error
 /// listener. So no other product source constructs a <c>CobolLexer</c> or a <c>CobolParserCore</c>: a new reading of source
 /// text calls the one preparation, and the next post-lex step added there reaches every reading.
 /// </summary>

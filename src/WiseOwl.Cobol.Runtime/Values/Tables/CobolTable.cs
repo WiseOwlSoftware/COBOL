@@ -25,7 +25,7 @@ public static class CobolTable
     }
 
     /// <summary>The §2023:8.5.1.12 carrier of the first <paramref name="count"/> occurrences of an OCCURS DEPENDING
-    /// <paramref name="table"/> whose elements are variable-length groups (kb/Work PB244): each occurrence's own
+    /// <paramref name="table"/> whose elements are variable-length groups: each occurrence's own
     /// carrier, concatenated in occurrence order (<see cref="CobolVarGroup.Concat"/>) - the flattening a fixed-OCCURS
     /// table of such elements gets, at the table's CURRENT count (§2023:13.18.38.4 GR8; the MAXIMUM at an activation
     /// boundary, which passes it). A count outside the table is clamped; the caller has already applied the
@@ -40,7 +40,7 @@ public static class CobolTable
 
     /// <summary>
     /// The table element at a 1-based <paramref name="occurrence"/> number, as a writable reference. The parameter is
-    /// an <see cref="Occurrence"/> (kb/Work PB2695) so a subscript that left <c>long</c>'s range reaches the
+    /// an <see cref="Occurrence"/> so a subscript that left <c>long</c>'s range reaches the
     /// diagnostic with its exact value; a native <c>long</c> or <c>int</c> converts implicitly, and a conversion to
     /// <c>long</c> exists too, so the table accessors have exactly ONE overload per job (a <c>long</c> overload beside
     /// this one would make every <c>int</c> argument ambiguous).
@@ -74,7 +74,7 @@ public static class CobolTable
     /// the highest permissible occurrence number of the table kind asking.</summary>
     internal static bool Permissible(long position, long highest) => position >= 1 && position <= highest;
 
-    /// <summary>⛔ THE ONE §2023:8.4.2.3.4 GR2 RAISE (kb/Work PB2648): sets EC-BOUND-SUBSCRIPT with the one detail text,
+    /// <summary>⛔ THE ONE §2023:8.4.2.3.4 GR2 RAISE: sets EC-BOUND-SUBSCRIPT with the one detail text,
     /// which names the subscript's value as the program holds it (<see cref="Occurrence.ToString"/>, even past
     /// <c>long</c>) and the range it left. Raised BEFORE any continuation, so a CHECKING-ON reference reports the
     /// condition; with checking off it returns and the caller continues with its own table kind's continuation (the
@@ -134,7 +134,7 @@ public static class CobolTable
     }
 
     /// <summary>⛔ THE SUBSCRIPT OF A TABLE REFERENCE THAT LOCATES ITS ELEMENT BY ARITHMETIC, not through <see cref="At{T}(T[], Occurrence)"/>
-    /// — a Tier-B view's window over its class's one backing (kb/Work PB5762): the §2023:8.4.2.3.4 GR2 range test
+    /// — a Tier-B view's window over its class's one backing: the §2023:8.4.2.3.4 GR2 range test
     /// (<see cref="Permissible"/> / <see cref="SubscriptOutOfRange"/>, the same ONE test and raise) against
     /// <paramref name="highest"/>, the table's highest permissible occurrence number. Returns the subscript's value; with
     /// checking off the reference continues, as every out-of-range reference does.</summary>
@@ -156,7 +156,7 @@ public static class CobolTable
     }
 
     /// <summary>The out-of-range reference's scratch cell (checking off: the reference reads the empty value and a
-    /// store into it is discarded). <b>One per THREAD</b> (kb/Work PB1069): it is returned by <c>ref</c>, so a
+    /// store into it is discarded). <b>One per THREAD</b>: it is returned by <c>ref</c>, so a
     /// process-wide cell let two run units on two threads that both took an out-of-range subscript write one
     /// location between the reset above and the caller's use. A run unit executes on one thread at a time and the
     /// cell is overwritten before every use, so a per-thread cell carries nothing between run units.</summary>
@@ -221,7 +221,7 @@ public static class CobolTable
     /// rounding §2023:15.50.4 RV9 requires of every other bit width. With <paramref name="positionsPerChar"/> = 1 it is
     /// the identity, so the character channel has ONE arm, never a units branch.
     /// <para>⛔ The LAST occurrence's <paramref name="trailingUnits"/> are given back BEFORE the ceiling, exactly as the
-    /// position channel gives them back (kb/Work PB3167): a bit table whose occurrences stride whole bytes can begin in
+    /// position channel gives them back: a bit table whose occurrences stride whole bytes can begin in
     /// the middle of a byte, and then its stride-counted end lies in a later byte than its real end does —
     /// <c>05 BA PIC 1(2). 05 SUB GROUP-USAGE BIT OCCURS 1 TO 3 DEPENDING ON N. 10 SA PIC 1. 10 TA PIC 1(5) ALIGNED.</c>
     /// at N = 2 ends at bit 29 (4 characters), its stride count at bit 34 (5).</para></summary>
@@ -251,7 +251,7 @@ public static class CobolTable
     /// <para><paramref name="lead"/>, when given, renders the FIRST element enumerated in place of
     /// <paramref name="element"/>: the table(ALL) is then the function's leading argument, and its first implicit
     /// element is argument-1 (the enumeration order above), which a body such as PRESENT-VALUE screens against its
-    /// argument-1 value domain on the element's EXACT carrier (kb/Work PB1000) before it joins the binary64 list.
+    /// argument-1 value domain on the element's EXACT carrier before it joins the binary64 list.
     /// Which element is first is known only here — an inner ALL level may range over nothing for the first outer
     /// occurrence — so the choice is made by the walk, not by the caller's subscripts.</para>
     /// </summary>
@@ -305,7 +305,7 @@ public static class CobolTable
         if (count != 0) return;
         string why = "a table(ALL) intrinsic argument ranged over no occurrences — the ALL subscript shall result in at least one argument ("
             + ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3") + ")";
-        throw ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable), else a stop that raises none (PB6298)
+        throw ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable), else a stop that raises none
     }
 
     /// <summary>⛔ A FIXED TABLE'S INITIAL ELEMENTS, built at run time: <paramref name="element"/> composes occurrence
@@ -361,7 +361,7 @@ public static class CobolTable
     /// numeric key whose content is not valid set the fatal EC-DATA-INCOMPATIBLE. Wrapped, that fatal never
     /// matched the emitted statement guard's <c>catch (CobolFatalException)</c>, so a program with a USE
     /// declarative for the condition died with an unhandled .NET exception instead of running its declarative.
-    /// MEASURED, not deduced (kb/Work PB230): a group MOVE plants "AB1" in a key, and the run unit aborted with
+    /// MEASURED, not deduced: a group MOVE plants "AB1" in a key, and the run unit aborted with
     /// <c>System.InvalidOperationException: Failed to compare two elements in the array</c>.</para>
     /// <para>So the wrapper is undone here, at the ONE place a COBOL comparer is handed to the framework, and the
     /// original is re-thrown with its stack intact (<see cref="ExceptionDispatchInfo"/>, never a bare

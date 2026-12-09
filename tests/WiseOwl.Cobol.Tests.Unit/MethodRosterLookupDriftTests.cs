@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A METHOD NAME IS LOOKED UP ON A RECEIVER'S ROSTER IN ONE PLACE, <c>MethodRoster.Find</c> (kb/Work PB4893). The choice between a
+/// ⛔ A METHOD NAME IS LOOKED UP ON A RECEIVER'S ROSTER IN ONE PLACE, <c>MethodRoster.Find</c>. The choice between a
 /// class's factory and instance interface (§2023:9.3.6; §2023:14.9.23.3 SR4) and the search of an interface's prototype closure were
 /// written at seven sites, and the interface copy in <c>OoBinder.OoBindInstanceInvoke</c> compared method-name-1 where every other
 /// compared the externalized name (§2023:14.9.23.4 GR2a; §2023:11.7.4 GR1b), so <c>INVOKE I "Y"</c> of a prototype
@@ -33,7 +33,7 @@ public sealed class MethodRosterLookupDriftTests
     private static readonly Regex PrototypeSearch = new(@"[Pp]rototypes(?:\([^()]*\))?\s*\.\s*(?:FirstOrDefault|First|SingleOrDefault|Single)\(",
         RegexOptions.Compiled);
 
-    /// <summary>Any use of a class's one-half lookup outside the roster (kb/Work PB6240): a call, or the method passed as a delegate
+    /// <summary>Any use of a class's one-half lookup outside the roster: a call, or the method passed as a delegate
     /// or method group (<c>Check(cls, cls.Methods, cls.FindMethod)</c>, <c>n => sym.Base!.FindFactoryMethod(n)</c>), which the
     /// conditional pattern above cannot see. Comment lines are skipped: a cref names the member without selecting a method.</summary>
     private static readonly Regex HalfLookup = new(@"\.Find(?:Factory)?Method\b", RegexOptions.Compiled);

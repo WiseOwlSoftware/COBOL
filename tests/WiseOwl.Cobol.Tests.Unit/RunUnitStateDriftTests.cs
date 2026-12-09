@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ RUN-UNIT STATE LIVES ON <see cref="RunUnit"/>, NEVER IN A PROCESS-GLOBAL MUTABLE STATIC (kb/Work PB307).
+/// ⛔ RUN-UNIT STATE LIVES ON <see cref="RunUnit"/>, NEVER IN A PROCESS-GLOBAL MUTABLE STATIC.
 /// </summary>
 /// <remarks>
 /// <para><see cref="RunUnit"/> is "the single owner of all run-unit-lifetime state (ISO §2023:14.6.1)", replacing five
@@ -92,7 +92,7 @@ public sealed class RunUnitStateDriftTests
             _ = ru.FactoryObject<ProbeFactory>();         // §2023:9.3.14.2 — created in THIS run unit
             second = RunUnit.Begin();                     // the emitted driver's ProgramRegistry.Reset()
             Assert.Same(second, RunUnit.Current);
-            Assert.Equal(hostExitCode, Environment.ExitCode);   // a run unit's status is its own: the HOST's exit code is untouched (kb/Work PB3163)
+            Assert.Equal(hostExitCode, Environment.ExitCode);   // a run unit's status is its own: the HOST's exit code is untouched
         });
 
         // A host-configuration member's storage is its auto-property's backing field, or, for a member computed on first
@@ -223,7 +223,7 @@ public sealed class RunUnitStateDriftTests
     }
 
     /// <summary>Every <c>static readonly</c> MUTABLE COLLECTION in <c>WiseOwl.Cobol.Runtime</c>, with the reason it is
-    /// PROCESS state (kb/Work PB1570). <see cref="NoWritableStatic_OutsideTheDocumentedProcessStores"/> cannot see
+    /// PROCESS state. <see cref="NoWritableStatic_OutsideTheDocumentedProcessStores"/> cannot see
     /// these — the field is read-only, its CONTENTS are not — and that blind spot hid <c>CobolSort</c>'s sort-file
     /// store (a <c>static readonly Dictionary</c> of every executing SORT/MERGE statement, shared by every run unit
     /// in the process) until two run units sorted at once. A new entry is a claim that what the collection holds

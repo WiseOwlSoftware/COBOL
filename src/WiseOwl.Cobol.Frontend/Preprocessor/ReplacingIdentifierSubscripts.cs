@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE SUBSCRIPT RESTRICTION OF A COPY REPLACING IDENTIFIER OPERAND (kb/Work PB5700): §2002:7.1.2.2 SR9 and §2014:7.2.2.2 SR9 —
+/// ⛔ THE SUBSCRIPT RESTRICTION OF A COPY REPLACING IDENTIFIER OPERAND: §2002:7.1.2.2 SR9 and §2014:7.2.2.2 SR9 —
 /// "If subscripting is specified, it shall not include any arithmetic expressions as subscripts with the exception of a single
 /// literal or identifier, or an identifier plus or minus an integer." The screen reads the text-words of one text-1 or text-2
 /// operand (<see cref="CopyProcessor"/>'s identifier arm) and finds the first subscript group that holds an arithmetic expression

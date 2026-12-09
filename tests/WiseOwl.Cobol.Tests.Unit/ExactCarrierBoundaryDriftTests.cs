@@ -72,7 +72,7 @@ public sealed class ExactCarrierBoundaryDriftTests
             .Where(m => m.GetParameters().Any(p => p.ParameterType == typeof(Int128)
                                                 || p.ParameterType == typeof(ReadOnlySpan<Int128>)))];
 
-    /// <summary>The date intrinsics' <see cref="Int128"/> entries (kb/Work PB6560). Each takes a date, a scale, a
+    /// <summary>The date intrinsics' <see cref="Int128"/> entries. Each takes a date, a scale, a
     /// format or a flag beside its carrier value, so <see cref="ExactCarrierEntries"/>' filter does not match them; but
     /// they return the SAME D1 carrier, and a product formed inside one is the same §2023:14.7.5 GR5 hazard:
     /// COMBINED-DATETIME multiplied the integer date by 10^(scale + 5) raw and wrapped modulo 2^128 through an
@@ -106,7 +106,7 @@ public sealed class ExactCarrierBoundaryDriftTests
             CannotLeaveTheCarrier);
     }
 
-    /// <summary>The same completeness half over <see cref="CobolDate"/> (kb/Work PB6560): the exact-carrier filter
+    /// <summary>The same completeness half over <see cref="CobolDate"/>: the exact-carrier filter
     /// reflects over <see cref="CobolIntrinsics"/> alone, and COMBINED-DATETIME's unchecked product sat in that
     /// blind spot.</summary>
     [Fact]
@@ -164,16 +164,16 @@ public sealed class ExactCarrierBoundaryDriftTests
         "SUM" => CobolIntrinsics.SumScaled(Max / 2, Max / 2, Max / 2),
         // A positive maximum less a negative minimum — the difference is up to twice the larger operand.
         "RANGE" => CobolIntrinsics.RangeScaled(Max, Int128.MinValue + 1),
-        // The ×10 / ×5 that keeps the halving exact spends a decimal digit of headroom (PB32).
+        // The ×10 / ×5 that keeps the halving exact spends a decimal digit of headroom.
         "MEDIAN-ODD" => CobolIntrinsics.MedianScaled(Max / 2),
         "MEDIAN-EVEN" => CobolIntrinsics.MedianScaled(Max / 2, Max / 2),
         "MIDRANGE" => CobolIntrinsics.MidrangeScaled(Max / 2, Max / 2),
         // b × FUNCTION INTEGER(a/b) reaches |a| + |b| once the floor adjustment fires on opposite signs.
         "MOD" => CobolIntrinsics.ModScaled(Max, -(Max - 1)),
-        // -Int128.MinValue wraps to itself: the magnitude 2^127 is the one value past the carrier (kb/Work PB2698).
+        // -Int128.MinValue wraps to itself: the magnitude 2^127 is the one value past the carrier.
         "ABS" => CobolIntrinsics.AbsScaled(Int128.MinValue),
         // §2023:15.17.4 RV1 at seconds scale 27 is read at scale 32: the last integer date (3,067,671, §2023:15.5.2)
-        // × 10^32 is 3.07e38, past the carrier's 1.7e38 — the product the exact lane formed raw (kb/Work PB6560).
+        // × 10^32 is 3.07e38, past the carrier's 1.7e38 — the product the exact lane formed raw.
         "COMBINED-DATETIME" => CobolDate.CombinedDatetime(3067671, 0, 27),
         // Scale 34 + 5 is past the 10^38 power table; the date is at least 1, so the value is past the carrier too.
         "COMBINED-DATETIME-SCALE" => CobolDate.CombinedDatetime(1, 5, 34),
@@ -227,7 +227,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     }
 
     /// <summary>The switch's arms, each as its LABELS and the code that follows them — the ONE reader of this
-    /// switch's shape, so the two guards below cannot disagree about what an arm is (kb/Work PB620).</summary>
+    /// switch's shape, so the two guards below cannot disagree about what an arm is.</summary>
     /// <remarks>⛔ <c>case "MOD":</c> sits ALONE above <c>case "RemScaled":</c> and their shared body — a
     /// chunk with no body of its own. Reading each chunk independently silently dropped MOD, which is the very
     /// arm invariant 2 exists to catch; the ≥ floors below are what surfaced it. Stacked labels are carried
@@ -258,7 +258,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     /// read from the switch itself.</summary>
     /// <remarks>AlignedArgs takes the LIST to one common scale; <c>NumericRenderer.Align(x, s)</c>
     /// is the pairwise form MOD/REM use. <c>RawArgPairs</c> is deliberately NOT here — it rescales each argument
-    /// to its OWN scale (an identity), which is why MAX/MIN/ORD-MAX/ORD-MIN are pure selection (PB65).</remarks>
+    /// to its OWN scale (an identity), which is why MAX/MIN/ORD-MAX/ORD-MIN are pure selection.</remarks>
     private static HashSet<string> CrossAligningArmsInTheSwitch() =>
         new(ArmsOf(ExactSwitchBody())
                 .Where(a => Regex.IsMatch(a.Body, @"\bAlignedArgs\(")
@@ -268,7 +268,7 @@ public sealed class ExactCarrierBoundaryDriftTests
 
     /// <summary>⛔ THE PB62/PB252 GUARD. Every arm that cross-aligns is the runtime body of a function in
     /// <c>CrossAligningFunctions</c>, and every function in that set still has such an arm. The set is keyed on the
-    /// function (kb/Work PB4370) and the switch on the Roslyn renderer's runtime body, so the two meet through the
+    /// function and the switch on the Roslyn renderer's runtime body, so the two meet through the
     /// catalog row (<see cref="IntrinsicCarrierRuleKeyDriftTests.KeyOf"/>). Adding an aligning arm without
     /// routing it fails here rather than eight months later on a user's program.</summary>
     [Fact]
@@ -402,7 +402,7 @@ public sealed class ExactCarrierBoundaryDriftTests
 
     // ── 4. A unary arm decides whether its argument is an operand of an equivalent arithmetic expression ────
     //
-    // ⛔ THE FOURTH INVARIANT (kb/Work PB2965). Invariant 3 asks whether an arm HAS a Dec body; this asks when a
+    // ⛔ THE FOURTH INVARIANT. Invariant 3 asks whether an arm HAS a Dec body; this asks when a
     // fixed-point-only call may NOT use the exact Int128 body under STANDARD-DECIMAL. A function with an equivalent
     // arithmetic expression (§2023:15.4.1 r1) equals that expression evaluated in the SDIDI, whose operands are lifted
     // with the ROUNDING §2023:8.8.1.5.2 GR1 prescribes — so for an argument the lift would round (a 16-byte binary

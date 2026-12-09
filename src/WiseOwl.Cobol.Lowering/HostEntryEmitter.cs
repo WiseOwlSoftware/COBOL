@@ -167,7 +167,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         var decl = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var (field, init) in profiles)
             decl.Add(b.Stamp(new FieldDecl(field, RuntimeRefs.Types.NumProfile, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], init)));
-        // the description's fresh cell (kb/Work PB3273)
+        // the description's fresh cell
         foreach (var (field, factory) in seeds)
             decl.Add(b.Stamp(new FieldDecl(field, CellFactoryType, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], factory)));
         decl.AddRange(recordTypes);
@@ -181,7 +181,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             Parameters = [.. call.Parameters.Select((p, i) => p with { Attributes = [.. RepositoryAttributes.FormalAttributes(record.Formals[i]).Select(a => RepositoryAttributeNodes.Node(b, a))] })],
             ReturnAttributes = record.Returning is { } returningRecord ? [.. RepositoryAttributes.ReturningAttributes(returningRecord).Select(a => RepositoryAttributeNodes.Node(b, a))] : [],
         });
-        // A host's CANCEL is no COBOL statement of any edition, so it obeys the current GR5 (kb/Work PB5241): CANCEL the unit (ISO §2023:14.9.5) in the
+        // A host's CANCEL is no COBOL statement of any edition, so it obeys the current GR5: CANCEL the unit (ISO §2023:14.9.5) in the
         // current run unit.
         if (!unit.IsFunction)
             decl.Add(b.Stamp(new MethodDecl("Cancel", [], Void, Nullability.Oblivious, IsStatic: true, Visibility.Public, b.Block(b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null,
@@ -366,9 +366,9 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             {
                 EmitExpr receiver = f.Optional ? Value() : b.AddressOf(Param(f));
                 return f.IsArea
-                    // A record holding references: the CALL lane's cell area (kb/Work PB2087), its image and its slots — and,
+                    // A record holding references: the CALL lane's cell area, its image and its slots — and,
                     // when it also holds variable-length components, those in the cell's component slots, the cell the
-                    // description's own fresh cell (kb/Work PB3273).
+                    // description's own fresh cell.
                     ? b.Call(r.Area(f.Seed is not null), receiver, [S(f.Name), .. Seed(f)])
                     : PublishedRecordEmitter.HoldsComponents(d)
                     // A variable-length record: the CALL lane's variable-length carrier of its description (ISO §2023:8.5.1.12).
@@ -398,7 +398,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             };
         }
 
-        /// <summary>The description's fresh-cell factory a record holding references and variable-length components builds its area from (kb/Work PB3273).</summary>
+        /// <summary>The description's fresh-cell factory a record holding references and variable-length components builds its area from.</summary>
         private IEnumerable<EmitExpr> Seed(Item f) =>
             f.Seed is null ? [] : [b.Load(b.FieldAt(null, new FieldRef(classType, f.Seed, CellFactoryType, true)))];
 

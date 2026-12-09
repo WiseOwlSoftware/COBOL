@@ -4,7 +4,7 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE ONE PLACE A METHOD NAME IS LOOKED UP ON A RECEIVER'S ROSTER (kb/Work PB4893). A receiver of a known
+/// <summary>⛔ THE ONE PLACE A METHOD NAME IS LOOKED UP ON A RECEIVER'S ROSTER. A receiver of a known
 /// description selects ONE roster (§2023:14.9.23.3 SR4): a class's FACTORY interface or its INSTANCE interface, both searched
 /// over the inheritance chain (§2023:9.3.6), or an interface's prototype closure (SR4 e)). The roster is keyed by the
 /// EXTERNALIZED name (§2023:14.9.23.4 GR2a → §2023:8.3.2.2; §2023:11.7.4 GR1b: "literal-1, if specified, is the name of

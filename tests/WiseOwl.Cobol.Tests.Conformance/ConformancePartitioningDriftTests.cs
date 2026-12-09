@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ NO SERIAL COLLECTION OF THE CONFORMANCE LEG MAY GROW BACK INTO ITS WALL (kb/Work PB2527, PB4146): the conformance
+/// ⛔ NO SERIAL COLLECTION OF THE CONFORMANCE LEG MAY GROW BACK INTO ITS WALL: the conformance
 /// suite's runner (<see cref="ConformanceSuiteTestsBase{TSlot}"/>) keeps at least its measured 24 partitions, the
 /// runner-drift comparison (<see cref="BothRunnersVerdictDriftTestsBase{TSlot}"/>) at least its measured 16 (kb/Work
 /// PB6581), and the optional-word subset sweep at least its measured 8, and the sweep's row is one spelling, never a whole format. No
@@ -28,14 +28,14 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </remarks>
 public sealed class ConformancePartitioningDriftTests
 {
-    /// <summary>The conformance suite's measured floor (kb/Work PB2527): fewer partitions made each a serial pole of
+    /// <summary>The conformance suite's measured floor: fewer partitions made each a serial pole of
     /// the Conformance leg.</summary>
     private const int SuiteFloor = 24;
 
-    /// <summary>The optional-word sweep's measured floor (kb/Work PB2527).</summary>
+    /// <summary>The optional-word sweep's measured floor.</summary>
     private const int OptionalWordFloor = 8;
 
-    /// <summary>The runner-drift comparison's measured floor (kb/Work PB6581): merge-group run 46596561547 measured the
+    /// <summary>The runner-drift comparison's measured floor: merge-group run 46596561547 measured the
     /// family at 33 % of a CI shard's work on both OSes (Linux 3,685 of 11,115 s, Windows 5,619 of 17,113 s) and 44 % of
     /// the Conformance leg, so P ≥ T × share gives 32 × 0.44 = 15 on the gate host and 8 shards × 4 processors × 0.33
     /// = 11 on CI; at 8 each partition was its shard's Conformance wall.</summary>

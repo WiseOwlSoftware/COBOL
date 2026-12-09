@@ -198,7 +198,7 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
     public void StoreContents(string image) => DebugContents = Fit(image, ContentsWidth, right: false);
 
     /// <summary>A program store into the whole DEBUG-ITEM group (a group MOVE, §2023:14.9.25.4 GR4): the group image is distributed over
-    /// every entry of the implicit description at its offset, the FILLER entries included (kb/Work PB4903).</summary>
+    /// every entry of the implicit description at its offset, the FILLER entries included.</summary>
     [GeneratedCodeCallable]
     public void StoreImage(string image)
     {

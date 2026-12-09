@@ -159,7 +159,7 @@ public sealed class ElementReturnProtocolDriftTests
                 string t = line.TrimStart();
                 if (t.StartsWith("//", StringComparison.Ordinal)) continue;
                 if (throwSite.IsMatch(line) && !allowedThrow.Contains(name)) bad.Add($"{name}: {t}");
-                // The value is spelled through its RuntimeApi.Access anchor (kb/Work PB6373), declared once in RuntimeApi.cs.
+                // The value is spelled through its RuntimeApi.Access anchor, declared once in RuntimeApi.cs.
                 if ((line.Contains("ElementReturn.Returned", StringComparison.Ordinal) && name != "RuntimeApi.cs"
                         || line.Contains("Access.ElementReturnReturned", StringComparison.Ordinal))
                     && name != "EmitterState.cs") bad.Add($"{name}: {t}");

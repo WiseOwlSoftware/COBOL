@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_leg_report.py — THE ONE RULE for what a gate prints from a `dotnet test` leg (kb/Work PB1573).
+"""test_leg_report.py — THE ONE RULE for what a gate prints from a `dotnet test` leg.
 
     python scripts/test_leg_report.py --name unit --log <file> --rc <exit code>   # print the report, gate on it
     python scripts/test_leg_report.py --self-test                                 # prove a failure's text arrives
@@ -204,7 +204,7 @@ def self_test() -> int:
     return 0 if not failures else 1
 
 
-#: The retired keyword filter: a line with a verdict word and an error word, in either order (kb/Work PB1573).
+#: The retired keyword filter: a line with a verdict word and an error word, in either order.
 KEYWORD_FILTER = re.compile(r"(Passed!|Failed!).*(error|\[FAIL\])|(error|\[FAIL\]).*(Passed!|Failed!)")
 
 

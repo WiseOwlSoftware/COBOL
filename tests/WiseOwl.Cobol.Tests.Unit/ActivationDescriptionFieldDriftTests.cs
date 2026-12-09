@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ActivationDescriptionFieldDriftTests
 {
-    /// <summary>The files of the relations over a pair of descriptions (kb/Work PB6606): the match, the pair-mode
+    /// <summary>The files of the relations over a pair of descriptions: the match, the pair-mode
     /// identity, the argument and the returning conformance, and the helpers more than one of them reads.</summary>
     internal static readonly string[] ActivationRelationFiles =
         ["ActivationMatch.cs", "ActivationSignature.cs", "ArgumentConformance.cs", "ReturningConformance.cs", "ActivationClauses.cs"];

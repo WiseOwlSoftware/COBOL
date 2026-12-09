@@ -8,8 +8,8 @@ import json
 from gate_slot import QueueAbandoned, Slot
 from pathlib import Path
 from test_population import GATED_ASSEMBLIES, PopulationError, synthetic_listing, synthetic_trx
-import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
-import lane_classification  # noqa: E402  — THE classification of a change no test reads (kb/Work PB2878)
+import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
+import lane_classification  # noqa: E402  — THE classification of a change no test reads
 import printer_lanes  # noqa: E402  — the printer lanes the fake host plants (kb/Work PB6855)
 import sys
 import threading
@@ -21,7 +21,7 @@ from gate_watchdog import Window
 from host_resources import GENUINE_TEXT, OBSERVED
 
 
-#: THE PLANTED HUNG HOST (kb/Work PB6487): a process that blocks for ever and uses no CPU, the shape of PB6486's Unit host.
+#: THE PLANTED HUNG HOST: a process that blocks for ever and uses no CPU, the shape of PB6486's Unit host.
 HANG_FOREVER = (sys.executable, "-c", "import threading; threading.Event().wait()")
 
 #: The stacks the planted hung host's sample answers: the shape `dotnet-stack report` printed for a .NET process with a
@@ -68,7 +68,7 @@ class FakeHost(Host):
         planted graph over a REAL scratch repository (kb/Work PB5231): the generated targets really run, traced, and the
         keys are the real ones (`Host.generate`, `Host.target_keys`); `trees` then names that repository's real trees.
         Without them the graph is the real targets file, nothing is generated and the keys are planted. `preflight`: the
-        planted preflight (kb/Work PB5872), each assembly's declared classes; by default the planted Characterization
+        planted preflight, each assembly's declared classes; by default the planted Characterization
         whole, as the real targets file declares it (`PREFLIGHT`)."""
         super().__init__(root)
         self.planted_graph = graph
@@ -85,13 +85,13 @@ class FakeHost(Host):
         self.committed_tree = self.trees[0]  # HEAD's tree: a gate of a clean working tree measures it
         self.slots_taken = 0
         self.audited = self.built = self.toolchain_checked = False
-        self.tooling_seen: bool | None = None   # what `audits` was told about the change (kb/Work PB4326)
-        self.change_seen: tuple[str, str] | None = None   # the (base, measured tree) `audits` was handed (PB5225)
+        self.tooling_seen: bool | None = None   # what `audits` was told about the change
+        self.change_seen: tuple[str, str] | None = None   # the (base, measured tree) `audits` was handed (kb/Work PB5225)
         #: Set when the gate stops the hosts for a RED audit; and when a test host starts (the "audit-late" arm's order).
         self.stopped_by_audit, self.host_started = threading.Event(), threading.Event()
         #: Set when every planted test host has returned: the "audit-after-hosts" arm's audit turns RED only then.
         self.hosts_done, self._hosts_returned, self._population_returned = threading.Event(), 0, 0
-        #: Set by the "slow-host" arm's console once the gate has written a heartbeat line (kb/Work PB5097): its planted
+        #: Set by the "slow-host" arm's console once the gate has written a heartbeat line: its planted
         #: hosts stay in their test phase until then.
         self.beat_seen = threading.Event()
         self.reflog: list[tuple[str, int]] = [("head-1", 0)]   # `head_reflog`: (commit, Unix time HEAD moved to it)
@@ -102,11 +102,11 @@ class FakeHost(Host):
         self.events: list[str] = []
         self.envs: dict[str, dict[str, str]] = {}
         self.listing_handed: dict[str, dict[str, str]] = {}   # what each listing was handed (`listing`, kb/Work PB5231)
-        self.planted_peak: int | None = 7 << 30   # the slot-held tree's peak commit the host reports (kb/Work PB5697)
+        self.planted_peak: int | None = 7 << 30   # the slot-held tree's peak commit the host reports
         self.growth: list[tuple[str, float, int]] = []   # the growth samples taken: (run name, tests_s, Conformance cases)
-        #: the differential samples taken (kb/Work PB6938): (run name, harness key, a set stood, carried, carriable)
+        #: the differential samples taken: (run name, harness key, a set stood, carried, carriable)
         self.carried: list[tuple[str, str, bool, int, int]] = []
-        #: THE PROGRAM DIFFERENTIAL'S PLANTED WORLD (kb/Work PB4333), when the arm plants `differential`: the suite's
+        #: THE PROGRAM DIFFERENTIAL'S PLANTED WORLD, when the arm plants `differential`: the suite's
         #: manifest, the measured tree's entries (path -> blob) and the capture's rows (oracle id -> three digests); the
         #: Conformance population is then the suite's display names (`DIFFERENTIAL_POPULATION`).
         self.suite_manifest: dict = {}
@@ -170,7 +170,7 @@ class FakeHost(Host):
         return out
 
     #: The planted preflight by default: the planted Characterization whole (its one class), as the real targets file
-    #: declares the real one (kb/Work PB5872).
+    #: declares the real one.
     PREFLIGHT = {"Characterization": ("N.Char",)}
 
     def preflight(self) -> dict[str, tuple[str, ...]]:
@@ -285,7 +285,7 @@ class FakeHost(Host):
         if "audit-slot" in self.plant:   # red only once the gate is queued for the slot: it must withdraw and build nothing
             self.slot_taken.wait(60)
             return ["RENDERED VIEWS RED"]
-        if "audit-after-hosts" in self.plant:   # a self-test that hangs past the last host (kb/Work PB5205): no host to stop
+        if "audit-after-hosts" in self.plant:   # a self-test that hangs past the last host: no host to stop
             self.hosts_done.wait(60)
             return ["SELF-TESTS HANG"]
         return ["RENDERED VIEWS RED"] if "audit" in self.plant else []
@@ -327,7 +327,7 @@ class FakeHost(Host):
     def run_host(self, asm, run, env, spawn, name, say) -> int:
         self.envs[name] = dict(env)
         self.hosts_run.append(name)
-        if f"hang-{name}" in self.plant:   # a host that blocks for ever, judged by the REAL watchdog (kb/Work PB6487)
+        if f"hang-{name}" in self.plant:   # a host that blocks for ever, judged by the REAL watchdog
             try:
                 return self.watched(list(HANG_FOREVER), asm, run, env, spawn, name, say)
             finally:
@@ -373,7 +373,7 @@ class FakeHost(Host):
         return self.planted_peak
 
     def _exhaustion(self, asm: str) -> dict[str, str]:
-        """The failed cases a host-resource arm plants (kb/Work PB5697), by name: their texts as run 000004-20261115T203340Z
+        """The failed cases a host-resource arm plants, by name: their texts as run 000004-20261115T203340Z
         recorded them (host_resources.OBSERVED)."""
         conf, unit = self.POPULATION["Conformance"], self.POPULATION["Unit"]
         for tag in OBSERVED:

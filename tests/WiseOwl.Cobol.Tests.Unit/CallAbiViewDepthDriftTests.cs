@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A FORMAL PASSED ON BY REFERENCE IS ONE VIEW DEEP HOWEVER MANY ACTIVATIONS PASS IT ON (kb/Work PB4768).
+/// ⛔ A FORMAL PASSED ON BY REFERENCE IS ONE VIEW DEEP HOWEVER MANY ACTIVATIONS PASS IT ON.
 /// ISO §2023:14.2.3 GR8 — "the activated runtime element operates as if the formal parameter occupies the same storage
 /// area as the argument" — makes every formal of a chain of activations the SAME storage. A view built over the
 /// previous activation's view is a chain of one closure per activation: each access costs the chain's depth and a

@@ -16,7 +16,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// (<see cref="EcEmitter.EmitDispatchSelector"/>) and the Format-3 PERFORM's WHEN matcher (<c>ControlFlowEmitter</c>), because
 /// §2023:14.9.28.4 GR17 makes the WHEN match the USE rule: "The rules for determining a match are specified in General rules 3a
 /// to 3g of the USE statement". Each used to write the tier tests itself, the second "mirroring" the first by a comment, and
-/// the two already disagreed on a name the catalog does not resolve (kb/Work PB2723). The TIER is the bound operand's
+/// the two already disagreed on a name the catalog does not resolve. The TIER is the bound operand's
 /// (<see cref="BoundExceptionSelector.Tier"/>, decided at bind from the catalog level); this type renders it. The Format-1
 /// file-name and open-mode tiers of a USE declarative are the I-O hook's switch (<see cref="UseTierEmitter"/>), which runs
 /// only for an I-O condition and so needs no exception-name test; its open-mode switch selects on

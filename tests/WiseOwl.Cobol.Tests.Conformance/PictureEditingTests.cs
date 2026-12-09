@@ -72,7 +72,7 @@ public sealed class PictureEditingTests
         Assert.Contains("[ 056.78 ]", stdout);    // positive: L→space, F→space (SR12c)
     }
 
-    // ── The VARIABLE-WIDTH render — Annex D.24's own examples (kb/Work PB491) ──
+    // ── The VARIABLE-WIDTH render — Annex D.24's own examples ──
     // Both shapes below used to be staged loud with COBOL0899 and PINNED THERE BY TWO GREEN TESTS, which
     // reads as a decision rather than a defect ([[green_test_can_hold_a_gap_open]]). They are legal COBOL-2023
     // the standard demonstrates itself, so the tests now measure the IMAGE the standard states.

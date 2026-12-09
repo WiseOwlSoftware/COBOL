@@ -113,7 +113,7 @@ public sealed class DisplayDirectiveTests
         => Assert.Equal(["3 wd 1100"], Std(" >>DEFINE N AS 3\n >>DEFINE W AS \"wd\"\n >>DEFINE B AS B\"1100\"\n >>DISPLAY N W B\n"));
 
     [Fact] // §2023:7.3.11.4 GR2: after DEFINE … OFF the name "shall not be used except in a defined condition" — the DISPLAY
-           // operand is a use (kb/Work PB1368)
+           // operand is a use
     public void ANameAfterDefineOff_IsNotAnOperand()
     {
         var (output, bag) = Run(" >>DEFINE X AS 1\n >>DEFINE X OFF\n >>DISPLAY X\n");

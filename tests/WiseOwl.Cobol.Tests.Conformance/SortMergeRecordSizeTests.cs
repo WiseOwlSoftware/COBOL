@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The record-size syntax rules between a sort-merge file and the files of a SORT or MERGE statement's USING and
-/// GIVING phrases (kb/Work PB995): ISO §2023:14.9.40.3 SR5 and SR11, §2023:14.9.24.3 SR3 and SR12. One program per leg, ONE
+/// GIVING phrases: ISO §2023:14.9.40.3 SR5 and SR11, §2023:14.9.24.3 SR3 and SR12. One program per leg, ONE
 /// statement in it, so each leg proves one rule arm drew exactly one refusal, and its legal twin drew none.
 ///
 /// <para>⛔ WHY FACTS AND NOT ONLY CORPUS ENTRIES: the negative corpus matches its <c>.err</c> as a substring of the

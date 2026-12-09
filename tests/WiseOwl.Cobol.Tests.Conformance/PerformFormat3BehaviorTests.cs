@@ -126,7 +126,7 @@ public sealed class PerformFormat3BehaviorTests
 
     // ⛔ GR18 prints two consecutive sentences naming DIFFERENT destinations after imperative-statement-3 ("to the end of
     // the PERFORM statement" / "as indicated in General rule 14.9.29 [sic]"); docs/CONFORMANCE.md §3 pins the second,
-    // read as General rule 20, because GR20 names "General rules 17, 18, and 19" (kb/Work PB438). The tests below pin
+    // read as General rule 20, because GR20 names "General rules 17, 18, and 19". The tests below pin
     // that destination WITHOUT a RESUME in the handler: a RESUME NEXT STATEMENT inside the WHEN OTHER prints the same
     // output under either reading, so a test that writes one is evidence about neither.
 

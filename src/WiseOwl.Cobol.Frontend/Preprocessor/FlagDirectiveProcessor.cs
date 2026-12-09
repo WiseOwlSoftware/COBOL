@@ -34,7 +34,7 @@ public static class FlagDirectiveProcessor
     {
         if (!lines.Any) return DirectiveTimeline<FlagEvent>.Empty;
         var events = new DirectiveEventLog<FlagEvent>();
-        // The ONE compiler-directive line parse (kb/Work PB794), done once by DirectiveLines: the indicator's optional
+        // The ONE compiler-directive line parse, done once by DirectiveLines: the indicator's optional
         // space (§2023:7.3.3 SR5) and the trailing inline comment (SR3/SR4) are its rules, not this stage's — `>>FLAG-14
         // ALL ON *> why` used to be rejected as a malformed option list.
         foreach (var line in lines.All)
@@ -43,7 +43,7 @@ public static class FlagDirectiveProcessor
 
             string operand = line.Parsed.Operand;
             int at = line.Column;
-            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
+            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive
 
             // The directive-WORD edition gate already fired at the ONE directive-recognition point
             // (CompilerDirectiveCatalog, from the flag-14-directive-2023 and flag-02-directive-2014 rows'

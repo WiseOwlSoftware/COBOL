@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ AN EDITION GATE KEYED ON A BOUND NODE'S SHAPE IS SILENTLY UN-GATED ON EVERY PATH THAT BAILS OUT BEFORE THE
-/// NODE IS BUILT (kb/Work PB353). <c>VersionConformancePass</c> is TWO arms — a parse-tree arm that fires on the
+/// NODE IS BUILT. <c>VersionConformancePass</c> is TWO arms — a parse-tree arm that fires on the
 /// construct's RECOGNITION and a bound-tree arm that fires on a RESOLVED fact — and the arm a gate lives in is
 /// the whole question: a recognition gate cannot be dropped by any binder, while a bound-arm gate is dropped by
 /// every <c>BoundUnsupported</c> / <c>BoundNop</c> return that precedes its node. Five gates were on the wrong
@@ -173,7 +173,7 @@ public sealed class EditionGateArmDriftTests
         return (src[..start] + src[end..] + PictureShapeGate() + ProcedureRangeGates(), src[start..end]);
     }
 
-    /// <summary>The procedure-region rules the bound arm asks, extracted whole from the pass (kb/Work PB6391): every gate
+    /// <summary>The procedure-region rules the bound arm asks, extracted whole from the pass: every gate
     /// they Check reads the RESOLVED procedure ranges of the program's SORT and MERGE statements, so the file is bound arm.</summary>
     private static string ProcedureRangeGates() =>
         File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Compiler", "Validation", "ProcedureRangeRules.cs")));

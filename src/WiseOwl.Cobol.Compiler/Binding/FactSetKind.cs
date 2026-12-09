@@ -49,11 +49,11 @@ public static class FactSetContract
         FactSetKind.CharacterChannelItems => [PassPhase.UsageCollected],
         FactSetKind.ActivationSites => [PassPhase.ProcedureBound],
         FactSetKind.NumericStores => [PassPhase.UsageCollected],
-        // The THROUGH range carriers (kb/Work PB3214): a level-88 VALUE THROUGH ... IN alphabet-name-1 makes one in the ENTRY
+        // The THROUGH range carriers: a level-88 VALUE THROUGH ... IN alphabet-name-1 makes one in the ENTRY
         // WALK, before the first resolve pass (PassPhase.None: no pass runs there, so the walk declares no view), and an
         // EVALUATE WHEN range in procedure binding; code generation reads the set whole, after binding.
         FactSetKind.RangeCollations => [PassPhase.None, PassPhase.ProcedureBound],
-        // What each procedure-division operand resolved to and each source element's procedure state (kb/Work PB6388): recorded
+        // What each procedure-division operand resolved to and each source element's procedure state: recorded
         // at the procedure binder's identification steps, read whole by the post-bind flag pass.
         FactSetKind.ResolvedOperands => [PassPhase.ProcedureBound],
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a fact set kind has no contract row"),

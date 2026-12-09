@@ -158,7 +158,7 @@ public sealed class RepositoryVocabularyDriftTests
         @"(\bcase\s+(?<e>" + string.Join("|", TranslatedEnums) + @")\.\w+)|((?<e>" + string.Join("|", TranslatedEnums) + @")\.\w+\s*=>)",
         RegexOptions.Compiled);
 
-    /// <summary>⛔ No compiler source but <see cref="RepositoryVocabulary"/> switches on a persisted member (kb/Work PB6675): an
+    /// <summary>⛔ No compiler source but <see cref="RepositoryVocabulary"/> switches on a persisted member: an
     /// importer that writes its own copy of a pair, with a lenient discard arm, maps a member the pair round-trips to another
     /// fact, and the round-trip tests above guard code that import does not run. The importer asks the pair.</summary>
     [Fact]

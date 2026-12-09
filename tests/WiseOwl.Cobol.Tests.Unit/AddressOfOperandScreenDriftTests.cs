@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY <c>ADDRESS OF identifier-1</c> OPERAND PASSES THROUGH THE ONE §2023:8.4.3.11.3 SCREEN (kb/Work PB1407, PB1062).
+/// ⛔ EVERY <c>ADDRESS OF identifier-1</c> OPERAND PASSES THROUGH THE ONE §2023:8.4.3.11.3 SCREEN.
 /// The operand rules of a data-address-identifier (an object reference, a leaf of a strongly-typed group, a CONSTANT
 /// RECORD item, a bit item's alignment, a dynamic-capacity shape, object data) are asked by
 /// <c>AddressOfOperandScreen.Admit</c>, which <c>PtrBinder.PtrBindAddressOf</c> calls for EVERY surface that takes the

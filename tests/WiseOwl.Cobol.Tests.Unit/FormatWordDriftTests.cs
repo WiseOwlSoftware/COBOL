@@ -15,7 +15,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT GUARD FOR <c>formatWord</c> (kb/Work PB764) — "a keyword slot may not borrow <c>cobolWord</c>",
+/// ⛔ THE DRIFT GUARD FOR <c>formatWord</c> — "a keyword slot may not borrow <c>cobolWord</c>",
 /// measured instead of remembered.
 ///
 /// <para>ISO §2023:5.2.2 / §2023:5.2.3: a keyword or optional word standing where its general format prints it is a USE of

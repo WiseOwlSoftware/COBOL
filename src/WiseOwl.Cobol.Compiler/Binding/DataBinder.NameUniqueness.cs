@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ THE NAME-UNIQUENESS RULES OF A DECLARATION, asked once the unit's own data division has bound and every name
-/// of the unit is declared (kb/Work PB5073). A name resolver asks uniqueness of a REFERENCE (§2023:8.4.2.2.3 SR1,
+/// of the unit is declared. A name resolver asks uniqueness of a REFERENCE (§2023:8.4.2.2.3 SR1,
 /// COBOL1639); these rules are about the DECLARATIONS, so an unreferenced duplicate is refused too.</summary>
 public sealed partial class DataBinder
 {

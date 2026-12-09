@@ -46,7 +46,7 @@ internal static class IntrinsicCarrierRules
         Sum,
     }
 
-    /// <summary>⛔ EVERY FUNCTION WITH A WIDE ROW IN THE BACKEND'S CARRIER-BODY TABLE, AND THE RULE ITS WORK BOUND FOLLOWS (kb/Work PB6749);
+    /// <summary>⛔ EVERY FUNCTION WITH A WIDE ROW IN THE BACKEND'S CARRIER-BODY TABLE, AND THE RULE ITS WORK BOUND FOLLOWS;
     /// <c>FunctionValueLaneDriftTests</c> holds the keys to the rows with a wide body.</summary>
     internal static readonly FrozenDictionary<string, WideWorkRule> WideWorkRules = new Dictionary<string, WideWorkRule>(StringComparer.Ordinal)
     {
@@ -106,7 +106,7 @@ internal static class IntrinsicCarrierRules
     /// <para>MAX / MIN / ORD-MAX / ORD-MIN are deliberately ABSENT: <c>IntrinsicRenderer.RawArgPairs</c> aligns each argument
     /// to its OWN scale (an identity rescale), because §2023:15.59.4 / §2023:15.63.4 / §2023:15.71.4 / §2023:15.72.4 return the
     /// CONTENT or the ORDINAL of an argument — pure selection, no cross-argument arithmetic, no common scale to
-    /// escape (kb/Work PB65).</para>
+    /// escape.</para>
     /// </remarks>
     internal static readonly FrozenSet<string> CrossAligningFunctions = new[]
     {
@@ -116,7 +116,7 @@ internal static class IntrinsicCarrierRules
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>
-    /// ⛔ THE FUNCTIONS WHOSE STANDARD INTERMEDIATE ARGUMENT KEEPS ALL 32 DIGITS UNDER ARITHMETIC IS STANDARD (kb/Work PB5575). Every other
+    /// ⛔ THE FUNCTIONS WHOSE STANDARD INTERMEDIATE ARGUMENT KEEPS ALL 32 DIGITS UNDER ARITHMETIC IS STANDARD. Every other
     /// numeric argument that is a standard intermediate data item is "rounded to 31 digits" when it "is the argument of a function and
     /// there is no equivalent arithmetic expression defined for the rules of the function, unless otherwise specified in the rules for
     /// a function or unless situation 1, above, applies" (§2002:8.8.1.3.1.3 situation 2; §2014:8.8.1.3.1.3.1 the same). Asked by
@@ -153,7 +153,7 @@ internal static class IntrinsicCarrierRules
 
     /// <summary>
     /// ⛔ THE FUNCTIONS WHOSE RETURNED VALUE IS THE SDIDI QUOTIENT OF THEIR EQUIVALENT ARITHMETIC EXPRESSION IN EVERY ARITHMETIC
-    /// MODE, CHANNEL AND RECEIVER (kb/Work PB3860). Asked by <c>IntrinsicRenderer.RenderNum</c> (native, for an argument list with
+    /// MODE, CHANNEL AND RECEIVER. Asked by <c>IntrinsicRenderer.RenderNum</c> (native, for an argument list with
     /// no binary64 operand), by <c>IntrinsicRenderer.RenderDec</c> and by <c>FunctionValueLane</c>.
     /// </summary>
     /// <remarks>
@@ -179,7 +179,7 @@ internal static class IntrinsicCarrierRules
 
     /// <summary>
     /// ⛔ THE FUNCTIONS WHOSE RETURNED VALUE IS THE EXACT PARSE OF THEIR STRING ARGUMENT IN EVERY ARITHMETIC MODE AND IN
-    /// EVERY CHANNEL, so no working scale and no receiver shape may touch it (kb/Work PB251, PB3839). Asked by
+    /// EVERY CHANNEL, so no working scale and no receiver shape may touch it. Asked by
     /// <c>IntrinsicRenderer.RenderNum</c> BEFORE the arithmetic-mode dispatch, and by <c>FunctionValueLane</c>.
     /// </summary>
     /// <remarks>
@@ -206,7 +206,7 @@ internal static class IntrinsicCarrierRules
     internal static bool ReturnsExactParse(string functionName) => ExactParseFunctions.Contains(functionName);
 
     /// <summary>
-    /// ⛔ IS A FUNCTION'S BINARY64 RETURNED VALUE AN ENGINE APPROXIMATION, OR A FLOAT ITEM'S CONTENT (kb/Work PB4622)? Asked
+    /// ⛔ IS A FUNCTION'S BINARY64 RETURNED VALUE AN ENGINE APPROXIMATION, OR A FLOAT ITEM'S CONTENT? Asked
     /// by <c>FunctionValueLane.Of</c> (bind time) and <c>IntrinsicRenderer.RenderFloat</c> (the renderer) alike, so the two
     /// cannot disagree. It is an APPROXIMATION exactly when the function is in the §2023:15.4.1 floating-math family
     /// (<paramref name="floatFamily"/>: SIN, SQRT, EXP, LOG, ...: no finite decimal spells its value, the implementor's
@@ -247,7 +247,7 @@ internal static class IntrinsicCarrierRules
         anyBinary64 && (!allBinary64 || (!meanOfMiddlePair && anyFloatItem && anyApproximation));
 
     /// <summary>Is the value of the call of <paramref name="functionName"/> over <paramref name="arguments"/> the arithmetic MEAN of the two middle arguments and not a selected argument
-    /// (kb/Work PB4753, PB4791)? True for MEDIAN over an even count of arguments (§2023:15.61.4 RV2). A table(ALL) argument stands for as many
+    ///? True for MEDIAN over an even count of arguments (§2023:15.61.4 RV2). A table(ALL) argument stands for as many
     /// arguments as its ranges hold (<see cref="TableAllPlace.StaticCount"/>, the product of a fixed OCCURS's counts), so a list of
     /// fixed tables has a bind-time count and a bind-time parity. A table(ALL) over an OCCURS DEPENDING or dynamic-capacity range has a
     /// RUN-TIME count (<see cref="MedianParityIsRunTime"/>): the parity is not a bind-time fact, so this answers false and the list is
@@ -263,7 +263,7 @@ internal static class IntrinsicCarrierRules
         return count % 2 == 0;
     }
 
-    /// <summary>Is the count of arguments of a MEDIAN a RUN-TIME fact (kb/Work PB4827)? True when an argument is a table(ALL) with no
+    /// <summary>Is the count of arguments of a MEDIAN a RUN-TIME fact? True when an argument is a table(ALL) with no
     /// bind-time element count (<see cref="TableAllPlace.StaticCount"/> null: an OCCURS DEPENDING or dynamic-capacity range), whose
     /// number of elements is "as if each table element associated with that subscript position were specified" (§2023:15.3 AR14) at the
     /// time of the call. Whether the value is a selection (§2023:15.61.4 RV1) or the mean of the middle pair (§2023:15.61.4 RV2) is then decided
@@ -295,7 +295,7 @@ internal static class IntrinsicCarrierRules
     /// compare on the SDIDI and return "the ordinal number that corresponds to the position of the argument-1 having the
     /// greatest [least] value" (§2023:15.71.4 RV1 / §2023:15.72.4 RV1). That value is an ordinary scaled integer, so a function above
     /// one reads it as an exact operand (an intake carrier on <see cref="NumericLane.Scaled"/>). <c>FunctionValueLaneDriftTests</c> holds this set to
-    /// the carrier-body table's native SDIDI bodies returned as an exact scale-0 value (kb/Work PB6267).</summary>
+    /// the carrier-body table's native SDIDI bodies returned as an exact scale-0 value.</summary>
     internal static readonly FrozenSet<string> NativeSdidiBodiesWithExactResult = new[]
     {
         "SIGN", "ORD-MAX", "ORD-MIN",
@@ -305,13 +305,13 @@ internal static class IntrinsicCarrierRules
     /// (<c>NumX.Exact</c>) that its consumer reads as the SDIDI image it lowers to (<c>NumericRenderer.LowerWide</c>): SUM, RANGE, MEAN and
     /// MIDRANGE, which return an exact value so that a binary64 argument a nested selection handed them can make the value a binary64's
     /// content (<c>CobolIntrinsics.TryBinary64Body</c>, kb/Work PB4923), VARIANCE, STANDARD-DEVIATION, ANNUITY and PRESENT-VALUE, which do the same
-    /// for the same reason (kb/Work PB4979), and MAX / MIN / MEDIAN, which return "the content of the argument"
-    /// selected (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.61.1) as the exact value it is, whole (kb/Work PB4730), and MOD and REM, whose value is
-    /// below the divisor's magnitude, which may pass 34 digits (kb/Work PB6766). They are predicted
+    /// for the same reason, and MAX / MIN / MEDIAN, which return "the content of the argument"
+    /// selected (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.61.1) as the exact value it is, whole, and MOD and REM, whose value is
+    /// below the divisor's magnitude, which may pass 34 digits. They are predicted
     /// as the SDIDI (<see cref="NumericLane.Sdidi"/>) because that is how the function above one receives them: ANNUITY (MEDIAN (T (ALL)) 3)
     /// computes on the SDIDI and returns its exact value, and a prediction of <see cref="NumericLane.Scaled"/> sent the same call to a
     /// COMP-2 intermediate in a multi-receiver MOVE (kb/Work PB4980; §2023:15.4.1: "the returned value is the same for all instances of
-    /// a given function"). <c>FunctionValueLaneDriftTests</c> holds this set to the carrier-body table's native SDIDI bodies returned whole (kb/Work PB6267).</summary>
+    /// a given function"). <c>FunctionValueLaneDriftTests</c> holds this set to the carrier-body table's native SDIDI bodies returned whole.</summary>
     internal static readonly FrozenSet<string> NativeSdidiBodiesWithWholeResult = new[]
     {
         "SUM", "RANGE", "MEAN", "MIDRANGE", "MAX", "MIN", "MEDIAN",
@@ -326,7 +326,7 @@ internal static class IntrinsicCarrierRules
     /// an even count the arithmetic mean of the two middle values, which is not a selection). Every comparison is made
     /// "according to the rules for simple conditions" (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.71.4 RV2 / §2023:15.72.4 RV2 / §2023:15.61.4 RV3).
     /// The one statement of the set <see cref="SelectionNeedsExactLane"/> is asked for, read by <c>IntrinsicRenderer.RenderNum</c>'s selection
-    /// arm and by <c>FunctionValueLane.Of</c> alike (kb/Work PB6311), so the two cannot name different selections.</summary>
+    /// arm and by <c>FunctionValueLane.Of</c> alike, so the two cannot name different selections.</summary>
     internal static readonly FrozenSet<string> SelectionFunctions = new[]
     {
         "MAX", "MIN", "ORD-MAX", "ORD-MIN", "MEDIAN",
@@ -343,10 +343,10 @@ internal static class IntrinsicCarrierRules
     /// <remarks>
     /// <list type="bullet">
     ///   <item><c>Sqrt</c> — §2023:15.84.4 RV2 fixes the 34-digit correctly-rounded root; without this the early-out
-    ///         returned null for a plain-operand call and SQRT fell to binary64 (kb/Work PB116). The arm's own
+    ///         returned null for a plain-operand call and SQRT fell to binary64. The arm's own
     ///         <c>when num.StandardDecimal</c> guard keeps a NATIVE call on the float lane.</item>
     ///   <item><c>Factorial</c> — §2023:15.36.4 RV1c on the SDIDI, where 34! is exact against the native lane's
-    ///         documented 33 cap (kb/Work PB125); same <c>when</c> guard, same reason.</item>
+    ///         documented 33 cap; same <c>when</c> guard, same reason.</item>
     ///   <item><c>Annuity</c> / <c>PresentValue</c> / <c>Variance</c> / <c>StandardDeviation</c> — the four
     ///         INEXACT-EAE functions: their equivalent arithmetic expressions DIVIDE, so even an all-fixed-point
     ///         argument list must evaluate in SDIDI form. This is what removed their COBOL0899 stage.</item>
@@ -394,7 +394,7 @@ internal static class IntrinsicCarrierRules
     internal readonly record struct AlignedOperand(int Digits, int Scale, bool TableAll, bool RunTimeScaled = false)
     {
         /// <summary>Is the operand's digit bound unknown (<c>NumX.Digits</c> 0)? It is then bounded by its 16-byte carrier's
-        /// <see cref="PicInfo.CarrierDigitBound"/> digits, as <see cref="NumericLanes.DigitBound"/> bounds it (kb/Work PB4752).</summary>
+        /// <see cref="PicInfo.CarrierDigitBound"/> digits, as <see cref="NumericLanes.DigitBound"/> bounds it.</summary>
         internal bool Unbounded => Digits == 0;
     }
 
@@ -403,7 +403,7 @@ internal static class IntrinsicCarrierRules
     /// (<paramref name="operands"/>: <c>null</c> for an SDIDI or binary64 operand, which takes another lane and for which nothing is
     /// provable) and either one argument's aligned bound alone, or the sum of the magnitudes the function adds, each bounded by its
     /// aligned digits, exceeds <see cref="Int128.MaxValue"/>; or when an argument has no bound of its own
-    /// (<see cref="AlignedOperand.Unbounded"/>) and the alignment shifts any argument (kb/Work PB4792). THE ONE READER of the question: <c>IntrinsicRenderer.RenderNum</c> asks it of the
+    /// (<see cref="AlignedOperand.Unbounded"/>) and the alignment shifts any argument. THE ONE READER of the question: <c>IntrinsicRenderer.RenderNum</c> asks it of the
     /// RAW operands it is about to render, and <c>FunctionValueLane</c>'s prediction asks it of the same facts read from the bound tree, so
     /// the carrier a nested SUM / RANGE / MEDIAN / MIDRANGE answers on is predicted by the rule that picks it.</summary>
     /// <remarks>

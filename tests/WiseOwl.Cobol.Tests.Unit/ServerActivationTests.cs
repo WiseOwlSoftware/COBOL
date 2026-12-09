@@ -100,7 +100,7 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
     /// <summary>The <c>hang</c> server the kill test launched, while the test has not seen it end: <see cref="Dispose"/> ends it if the activation under test failed to.</summary>
     private ProcessIdentity? _hung;
 
-    /// <summary>⛔ A PROCESS NAMED BY ITS ID AND ITS START TIME (kb/Work PB6802): a process id alone names whatever process holds it now, and both Windows and Linux reuse ids,
+    /// <summary>⛔ A PROCESS NAMED BY ITS ID AND ITS START TIME: a process id alone names whatever process holds it now, and both Windows and Linux reuse ids,
     /// so a test that kills by an id it read earlier kills another session's process (with its whole tree) once its own has ended. The start time is read by this test host while
     /// the process is known to run, and compared by this same host (on Linux <see cref="Process.StartTime"/> is derived per host from its boot time), so it is equal exactly when
     /// the id still names that process.</summary>
@@ -282,7 +282,7 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
         Assert.True(_hung is not null, "the command's identity was not read (the kill came before it ran, or it had already ended): the test did not reach the wait it pins");
         using (var launched = _hung.Value.OpenIfRunning())
             Assert.True(launched is null || launched.WaitForExit(Guard), $"the launched command (process {_hung.Value.Id}) outlived the requestor's kill");
-        _hung = null;                                                   // seen ended: Dispose has nothing of the test's to kill (PB6802)
+        _hung = null;                                                   // seen ended: Dispose has nothing of the test's to kill
     }
 
     /// <summary>The hang server's process id once its file holds one (written whole by a rename, read while that rename may hold it), else null.</summary>

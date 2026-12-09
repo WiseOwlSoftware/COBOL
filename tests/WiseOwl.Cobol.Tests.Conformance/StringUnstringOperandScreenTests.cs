@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE STRING / UNSTRING OPERAND SCREENS, ONE ROW PER FORM AND PER EDITION (kb/Work PB1181, PB1182, PB1527). The
+/// ⛔ THE STRING / UNSTRING OPERAND SCREENS, ONE ROW PER FORM AND PER EDITION. The
 /// rules are edition-invariant (the verbs' syntax rules are the COBOL-85 ones), so a form is refused at every edition
 /// that can WRITE it; <c>fromEdition</c> is the first edition that can (a CONSTANT entry and a bit group are 2002
 /// constructs, a boolean literal likewise).
@@ -85,7 +85,7 @@ public sealed class StringUnstringOperandScreenTests
     /// described as an integer without the symbol 'P' in its picture character-string." Only SR7's identifier-4 had
     /// ever been asked: `STRING N1 …` over <c>PIC 9V9</c> sent "12". A V alone is a non-integer, P either side is the
     /// symbol the rule bars; identifier-1 and identifier-2 are separate positions. Each edition cites its own number for the
-    /// rule: §1985:VI.6.25.3 SR6, §2002:14.8.39.2 SR7, §2014:14.9.39.2 SR8 (kb/Work PB6851, PB6488).</summary>
+    /// rule: §1985:VI.6.25.3 SR6, §2002:14.8.39.2 SR7, §2014:14.9.39.2 SR8.</summary>
     [Theory]
     [InlineData("S8A", "STRING N1 DELIMITED BY SIZE INTO OUT1.", "STRING sending operand 'N1'")]
     [InlineData("S8B", "STRING N2 DELIMITED BY SIZE INTO OUT1.", "symbol P")]

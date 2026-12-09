@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A TOKEN THE MISSING ELEMENT WOULD LET FOLLOW IS NOT DELETED (kb/Work PB4133). ANTLR's single-token deletion drops
+/// ⛔ A TOKEN THE MISSING ELEMENT WOULD LET FOLLOW IS NOT DELETED. ANTLR's single-token deletion drops
 /// the token at a required element when the token after it is what the rule expects, so a statement written where a
 /// condition, a selection object or a key is required read as a stray word: <c>IF DISPLAY "X" END-IF</c> lost the
 /// DISPLAY, took <c>"X"</c> for the condition and drew, after the true COBOL0001, a false COBOL2072 for the empty block
@@ -49,7 +49,7 @@ public sealed class ParseRecoveryDeletionTests
     }
 
     /// <summary>⛔ THE VERB OF A COMPLETE NEXT STATEMENT, WHERE THE OPEN STATEMENT STILL REQUIRES MORE THAN ONE ELEMENT
-    /// (kb/Work PB4286). ISO §2023:14.9.31.2 prints <c>GIVING identifier-1 data-name-2</c>, so after a bare GIVING the next
+    ///. ISO §2023:14.9.31.2 prints <c>GIVING identifier-1 data-name-2</c>, so after a bare GIVING the next
     /// statement's verb is not in the follow of identifier-1 alone, and the deletion dropped it because the operand after
     /// it fits identifier-1: <c>DISPLAY W-B.</c> lost its verb and the period drew a second COBOL0001 where data-name-2
     /// was due. The same for the missing data-name-1 before GIVING and the SEARCH ALL table before its required WHEN. The
@@ -70,7 +70,7 @@ public sealed class ParseRecoveryDeletionTests
     }
 
     /// <summary>The statement after the incomplete one is read as written, not consumed by the recovery: its own fault is
-    /// a second fault, reported at its own token (kb/Work PB4286).</summary>
+    /// a second fault, reported at its own token.</summary>
     [Fact]
     public void TheNextStatementAfterAnIncompleteRECEIVE_IsReadAsWritten()
     {

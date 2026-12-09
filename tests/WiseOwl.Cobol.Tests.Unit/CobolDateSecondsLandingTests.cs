@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE STANDARD-NUMERIC-TIME-FORM FLOOR IS ENFORCED ON EVERY CARRIER (kb/Work PB1379).
+/// ⛔ THE STANDARD-NUMERIC-TIME-FORM FLOOR IS ENFORCED ON EVERY CARRIER.
 /// <para>§2023:7.3.17.4 GR4/GR5: a standard numeric time form value "shall be greater than or equal to zero and less than
 /// 86,401 / 86,400". The formatted-time family screens the LANDED (unscaled, scale) pair, and the float and SDIDI
 /// landings used to truncate toward zero first — a COMP-2 <c>−1.0E−10</c> became 0 and was formatted as midnight.
@@ -39,7 +39,7 @@ public sealed class CobolDateSecondsLandingTests
         Assert.Equal(Int128.MaxValue, CobolDate.SecondsOfReal(double.PositiveInfinity));
     }
 
-    /// <summary>The binary64 screen is the SDIDI's (kb/Work PB3019): a magnitude of 10^19 or more is out of the form by
+    /// <summary>The binary64 screen is the SDIDI's: a magnitude of 10^19 or more is out of the form by
     /// sign and never a size error, although the intermediate landing every OTHER consumer takes raises past the
     /// carrier; the largest magnitude below the bound still lands exactly at scale 9.</summary>
     [Fact]

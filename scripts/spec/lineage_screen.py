@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """THE LINEAGE SCREEN: which candidate pairs of an older edition are FLAGGED, because their identical words are known to
-govern something else in the older edition (kb/Work PB5589, PB5584).
+govern something else in the older edition.
 
     python scripts/selftests/spec/lineage_screen/test_screen.py   # its cases (the case layout, kb/Work PB5428)
     python scripts/spec/lineage_screen.py --write [YEAR]       # docs/rearchitecture/spec-lineage-screen-<year>.json
@@ -22,7 +22,7 @@ without stating. A flag is a question the read must answer: a change record for 
 decision answers each flag by the trigger's name for the flag's detail, with why the older rule still states that
 requirement (`next.answers`, `answer_problems`), which the writers refuse otherwise, record by record (`unanswered`:
 audit_batch.py change-batch and record_verdicts.py). A STORED record a flag later asks a new question is owed a re-read
-(`owed_records`), printed by `--check`, never red (kb/Work PB5597).
+(`owed_records`), printed by `--check`, never red.
 
 THE TRIGGERS ARE DATA: one table per older edition (`scripts/spec/data/lineage-screen-triggers-<year>.json`, `triggers`), each
 row naming its `mechanism` (one of `MECHANISMS`, the only code), its parameters, its `source` and the `reason` its flag
@@ -662,7 +662,7 @@ def screen_document(s: Screen) -> dict[str, Any]:
         "measured": {rid: measured[rid] for rid in sorted(measured)}}
 
 
-#: THE REGRESSION FIXTURE (kb/Work PB5589): samples of pairs read blind and whole, each labelled SAME, DIFFERENT or
+#: THE REGRESSION FIXTURE: samples of pairs read blind and whole, each labelled SAME, DIFFERENT or
 #: DOUBTFUL by the read that decided it, each sample with its EXPECTATION. `caught`: every DIFFERENT pair must stay flagged
 #: (the screen's triggers were built from them). `known-misses`: a later sample's DIFFERENT and DOUBTFUL pairs, which the
 #: screen was not built to catch: `--check` reports how many are flagged, a measure that grows when a trigger row is added,

@@ -51,7 +51,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 audit() {
     # ⛔ WHICH `divergent` ROWS ARE WHICH KIND IS ASKED OF THE ONE SHELL READER (scripts/guard-population.sh), the
-    # same answer the two runners act on — never re-derived here (kb/Work PB898, PB1955).
+    # same answer the two runners act on — never re-derived here.
     local term
     term="$(guard_terminating "$CORPUS")" || return 2
     awk -v corpus="$CORPUS" -v validdir="$ROOT/tests/nist/valid" -v pop="$2" -v term="$term" '

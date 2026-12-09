@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the DELIMITER GEOMETRY of a SCANNED general format (the 1985 PDF) from its pixels (kb/Work PB4817).
+"""Measure the DELIMITER GEOMETRY of a SCANNED general format (the 1985 PDF) from its pixels.
 
 WHY THIS EXISTS. `figure_geometry.py` and `figure_extract.py` read a general format's underlines, brackets and
 choice-indicator bars from the PDF's VECTOR drawings. The 1985 PDF is a scan: a page has no vector drawing and about
@@ -13,7 +13,7 @@ WHAT IT RETURNS. A `RasterPage` that `classify_page(rp)` and `extract(rp, band)`
 `figure_geometry.classify_page(page)` and `figure_extract.extract(page, band)` return, in PDF points, so
 `render_figure.py` and the audits take them as their `classify_page` / `extract` arguments unchanged (they are passed
 as callables). `figure_extract.page_extractor` and `figure_geometry.page_classifier` dispatch an edition to this module
-by `spec_pdf.geometry` (PB4815, PB4849); it is the raster arm and never a second pipeline.
+by `spec_pdf.geometry`; it is the raster arm and never a second pipeline.
 
     stem   {"x", "y0", "y1", "h", "kind": "bracket"|"bar", "side": "L"|"R"|None}   (as figure_geometry)
            side "L" is an opening delimiter ('[' whose feet turn right)
@@ -45,9 +45,9 @@ HOW IT MEASURES (each step is a function below; every constant carries the PDF p
      uphill) and words by position (`find_words`: an i's dot joins its letter, an ellipsis's dots stay one word, a typed
      one-line delimiter is a word of its own). Their TEXT is never read from the image and never from the PDF's OCR
      layer (which has errors: the permission sentence reads "OI" for "or"); the caller passes the converted figure's
-     words (PB4816) and `align` pairs them with the boxes by ONE assignment over the figure (the converted rows are not
+     words and `align` pairs them with the boxes by ONE assignment over the figure (the converted rows are not
      the printed lines: a brace's alternatives are printed half a line from the words beside them). The OCR words are
-     a POSITION hint only (`text_layer_hints`), and `locate` uses them to place each figure on its page (PB4849). A word
+     a POSITION hint only (`text_layer_hints`), and `locate` uses them to place each figure on its page. A word
      no box pairs with, a box no word pairs with, a pair too unlike, and a line paired out of order are each a
      DISAGREEMENT in `RasterPage.disagreements`, and the word keeps text None: the tool never picks silently. Each box
      lists the words it encloses.
@@ -56,8 +56,8 @@ WHAT IT WAS CALIBRATED ON. Fifteen general-format regions of the 1985 scan (PDF 
 444, 493, 568, 602, 684, 693, and Amendment 1's 841, 844 and 845: the Environment, Nucleus, Sequential, Relative,
 Indexed, Sort-Merge, Report Writer and Communication modules, Debug, and both faces of the amendment), each counted BY
 EYE against the rendered page: brackets by side, braces by side, boxes and (on three pages) underlines; with them, the
-boxed first paragraphs of pages 389 and 684, whose boxes wrap a line (PB4898), and page 222's underline fused to a
-descender (PB4849). The crops, with the stamp margins excluded, and the counts are in `figure_raster_pages/`
+boxed first paragraphs of pages 389 and 684, whose boxes wrap a line, and page 222's underline fused to a
+descender. The crops, with the stamp margins excluded, and the counts are in `figure_raster_pages/`
 (`calibration.json`); `test_figure_raster.py` measures every crop and asserts the counts. PB4848's and PB4897's notes
 in kb/Work list the measured values and what is not yet right (on page 602 the eye counts 41 underlines and the
 measurer 42, the extra one the fused foot serifs of "am" in "data-name-3", so that page asserts no underline count).
@@ -100,12 +100,12 @@ STEM_FRACTION = 0.75           # a stem shorter than this share of its component
 BRACE_MAX_W = 12.0             # a brace is narrower than this, in points
 BRACE_SHOULDER = 0.15          # the shoulders of a brace's point lie this share of its height above and below it (page 196)
 BRACE_MID = (0.4, 0.6)         # the point lies in this band of the brace's height
-STACK_JOINT_H = 3.0           # the fused feet of two brackets stood one on another are at most this thick: 2.0 to 2.3 on PDF pages 841 and 844 (kb/Work PB4897); a glyph fused to a stem is 5 or more
+STACK_JOINT_H = 3.0           # the fused feet of two brackets stood one on another are at most this thick: 2.0 to 2.3 on PDF pages 841 and 844; a glyph fused to a stem is 5 or more
 BRACKET_STRAIGHT = 1.1         # a bracket's stem is straight (or leaning evenly) to within this many points: 72 pt bracket on page 684 wanders 0.82, the 22 pt braces of 196 and 217 more than 1.7
 BRACE_HOOK = 0.15              # the hooked ends bend this far from the halves, away from the point (a sign test: 0.15 read pages 217 and 844 best of 0.5, 0.3, 0.15)
 BRACE_HOOK_ROWS = 0.08         # ... judged over this share of the height at each end
 BRACE_SYMMETRY = 1.6           # the top and bottom halves of a brace mirror within this many points (median): 0.5 at 22 pt, 1.3 at the 57 pt braces of page 217
-BRACE_JOINT = 0.6             # two braces joined hook to hook bend their centre line toward the hooks this far or more at the joint: 1.1 on PDF page 841; a single brace's middle 0.3 at most (kb/Work PB4897)
+BRACE_JOINT = 0.6             # two braces joined hook to hook bend their centre line toward the hooks this far or more at the joint: 1.1 on PDF page 841; a single brace's middle 0.3 at most
 BRACE_GLYPH_H = 10.2           # a brace's last enclosed row begins this far above its bottom: median of 120 braces on PDF pages 196, 217, 252, 389, 396, 426 (p10 7.2, p90 11.9; kb/Work PB4848)
 BRACE_GLYPHS = {"L": ("ì", "í", "î"), "R": ("ü", "ý", "þ")}   # figure_extract.GLYPH_PIECES: top, point, bottom
 BRACE_POINT = 1.0              # the middle departs this far from the shoulders: 2.5 at 22 pt (page 196), 1.0 to 1.8 at 26 pt and 33 pt (page 844, 196); a parenthesis stays under 0.5
@@ -117,7 +117,7 @@ FUSED_MIN_RUN = 9.0            # an underline fused to its word's glyphs is a ru
 RULE_MEAN_THICK = 1.5          # a printed underline is a thin ragged bar: its ink is at most this thick on average (area / width)
 RULE_MIN_THICK = 0.35          # ... and at least this thick: a rule measures 0.5 to 1.1 pt (page 196); a sliver flaking off a rule's
                                # edge measures 0.2 pt, and on page 905 one 2.7 pt long passed the 2.5 pt width floor the vector arm needs
-                               # (figure_extract.MIN_RULE_W), was read as an underline and garbled `WHEN-COMPILED` (kb/Work PB5332)
+                               # (figure_extract.MIN_RULE_W), was read as an underline and garbled `WHEN-COMPILED`
 HYPHEN_MAX_W = 6.0             # a hyphen is a bar no wider than this (page 196: 4.5 to 5.0), standing between letters at mid height
 HYPHEN_GAP = 1.5               # ... with a glyph this close beside it
 BOX_MIN_W, BOX_MIN_H = 20.0, 9.0   # a box is at least this wide and tall, in points (page 389's smallest: 48 x 12.8)
@@ -376,7 +376,7 @@ def find_stems(ink: np.ndarray, labels: np.ndarray, comps: list, scale: float) -
         x0, x1 = int(c.min()), int(c.max()) + 1
         # The component is the one that holds most of the stroke's pixels. Its middle pixel is no witness: two brackets
         # stood one on another meet there, and on PDF page 844 that pixel is paper between their joined feet, which
-        # dropped the stem and left its ink to be read as a brace (kb/Work PB4897).
+        # dropped the stem and left its ink to be read as a brace.
         held = labels[y0:y1, x0:x1]
         held = held[held > 0]
         if held.size == 0:
@@ -427,7 +427,7 @@ def _is_foot(stem: _Stem, r: int, direction: int, others: list, ink: np.ndarray,
 
 
 def split_stacked_stems(stems: list, ink: np.ndarray, scale: float) -> list:
-    """Cut a stem that is two or more BRACKETS stood one on another, joined foot to foot (kb/Work PB4897). In a format
+    """Cut a stem that is two or more BRACKETS stood one on another, joined foot to foot. In a format
     whose alternatives each carry an optional phrase (PDF pages 841 and 844, the subscript format: `data-name-2
     [{+|-} integer-2]` over `index-name-1 [{+|-} integer-3]`), the brackets of consecutive lines touch: the bottom foot
     of the upper bracket and the top foot of the lower one fuse into a band, at most STACK_JOINT_H thick, that turns the
@@ -472,7 +472,7 @@ def _classify_curly(box: tuple, ink: np.ndarray, scale: float):
     its foot only). The two halves MIRROR each other (BRACE_SYMMETRY). They are NOT straight: a printed brace taller
     than two lines bows in a smooth S (page 196: 0.9 to 1.5 pt of wander in the quarter bands). A tall brace is
     overstruck from stacked glyphs with a gap between them (page 217): rows with no ink take the edge interpolated
-    across the gap (kb/Work PB4848)."""
+    across the gap."""
     x0, y0, x1, y1 = box
     edges = _edges(box, ink, scale)
     if edges is None:
@@ -691,7 +691,7 @@ def find_boxes(ink: np.ndarray, labels: np.ndarray, comps: list, scale: float):
 
 
 def _faces(mine: np.ndarray, scale: float) -> list:
-    """One window per RECTANGLE of each FACE a component's rules enclose that is a box's size (kb/Work PB4898), as
+    """One window per RECTANGLE of each FACE a component's rules enclose that is a box's size, as
     (y0, y1, x0, x1, seam, beyond): the window's rows and columns in `mine`; the SEAM, a rule drawn where the printer drew
     none, across the columns this rectangle shares with the face's next rectangle above or below; and BEYOND, the ink
     past the seam (the next line's glyphs) that `_box` must not see; so `_box` judges each rectangle as the box it is,
@@ -785,7 +785,7 @@ def _box(mine: np.ndarray, scale: float):
     # The rules found may enclose far less than the window: one side of a drawn diagram's frame read as "two sides"
     # 1.4 pt apart (PDF page 353), an underline fused to its word's descender as "a top and a bottom" 1.3 pt apart
     # (page 222; its crop is a calibration case), and the false box's "rules" were erased. A box is the rectangle its
-    # rules enclose, so that rectangle must itself be a box's size (kb/Work PB4849).
+    # rules enclose, so that rectangle must itself be a box's size.
     if (c1 - c0) < BOX_MIN_W * scale or (r1 - r0) < BOX_MIN_H * scale:
         return None
     box = band[:, c0:c1]
@@ -794,7 +794,7 @@ def _box(mine: np.ndarray, scale: float):
 
 
 def split_fused_rules(ink: np.ndarray, comps: list, scale: float):
-    """Find the underlines FUSED to their word's glyphs (kb/Work PB4848): where the underline touches a letter (a
+    """Find the underlines FUSED to their word's glyphs: where the underline touches a letter (a
     descender: g, p, q, y; or a line that drifted) the word and its rule are ONE component, which `find_rules` cannot
     take for a bar. A fused rule is a band of rows, at most MAX_RULE_H thick, whose longest horizontal run is longer
     than any one glyph's stroke (FUSED_MIN_RUN). The band is erased and the ink relabelled so each letter is its own
@@ -1044,7 +1044,7 @@ SEPARATOR_GLYPHS = frozenset(".,;:")
 
 def _trim_separators(state, chars, text: str, rules):
     """`state` (True, False or `underline_runs`' runs) with the separators at either end of the word taken off when the
-    rule does not SPAN the separator's glyph (kb/Work PB4849). The 1985 standard is typewritten: an underline is struck
+    rule does not SPAN the separator's glyph. The 1985 standard is typewritten: an underline is struck
     as underscores, one per character cell, so an underlined separator has the rule running wholly under it, and a rule
     that stops at its foot or short of it underlines the letters only. On PDF page 182 the rule under `DECLARATIVES.`
     stops 3.6 pt short of the period; on page 380 the rule under `I-O-CONTROL.` overruns the L's foot 1.3 pt into the
@@ -1105,7 +1105,7 @@ class _Frame:
     def __init__(self, flat: list, tops: list, toks: list, nrow: int):
         self.flat, self.tops, self.toks, self.nrow = flat, tops, toks, nrow
         # The extents are the WORDS': a speck on a line of its own above a one-line format (PDF page 321, 4 pt above
-        # `GO TO [procedure-name-1]`) stretched the figure's height over it and priced every pair 2.0 more (PB4849).
+        # `GO TO [procedure-name-1]`) stretched the figure's height over it and priced every pair 2.0 more.
         real = [k for k, (_, _, b) in enumerate(flat) if not _is_speck(b)] or list(range(len(flat)))
         self.ymin = min(tops[k] for k in real)        # a box's height is its LINE's (`_line_top`): an ellipsis's ink
         self.yspan = max(max(tops[k] for k in real) - self.ymin, 1.0)  # starts 4.5 pt below its line's: no row of its own
@@ -1151,7 +1151,7 @@ class _Frame:
                 v += PAIR_W_HINT / 2                  # the OCR layer drops punctuation and ellipses: no evidence either way
             elif word in DELIMS:
                 # Only a delimiter of the other side is evidence against: the OCR reads a typed `}` as `1` too (PDF
-                # page 182), which says nothing of its side, as a dropped one says nothing (kb/Work PB4849).
+                # page 182), which says nothing of its side, as a dropped one says nothing.
                 v += (0.0 if any(DELIM_SIDE[word] & set(h) for h in said)
                       else PAIR_W_HINT if any(DELIMS & set(h) for h in said) else PAIR_W_HINT / 2)
             else:
@@ -1438,7 +1438,7 @@ def _spaces(hints: list, y1: float, a: int, b: int, scale: float) -> list:
 
 def underlined_hints(ink: np.ndarray, hints: list, scale: float) -> list:
     """The OCR words (`text_layer_hints`, in the deskewed frame of `ink`, the UNCLOSED deskewed ink) that carry an
-    underline beneath them (kb/Work PB5041). `find_rules` reads the monospaced general-format band and takes a serif
+    underline beneath them. `find_rules` reads the monospaced general-format band and takes a serif
     chain of Times text for a rule; a word of running text is judged instead by the rows below its baseline: a printed
     rule inks nearly the whole width of the word for `TEXT_RULE_ROWS` rows, where the feet of the letters reach 0.94 at
     most and a word that is not underlined has ink below its baseline only in its descenders. A short word (one

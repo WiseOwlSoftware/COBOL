@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN REPORT-GROUP REFERENCE (kb/Work PB365). THREE sites name a
+/// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN REPORT-GROUP REFERENCE. THREE sites name a
 /// report group by name — <c>GENERATE data-name-1</c> (ISO §2023:14.9.16.3 SR1), <c>USE BEFORE REPORTING
 /// identifier-1</c> (§2023:14.9.49.3 SR9) and, since kb/Work PB482, the SUM clause's <c>UPON data-name-2</c>
 /// (§2023:13.18.54.3 SR7: "Data-name-2 shall be the name of a detail. It may be qualified only by a report-name" —
@@ -41,7 +41,7 @@ using Core = CobolParserCore;
 /// data items of the spelling — and supplies the words, so the citation and the <c>--permissive</c> disposition (a warning and the
 /// first group, <c>Found</c>) are the ones every other name class gets. On Ambiguous NO candidate is returned (<c>report</c> and
 /// <c>group</c> are null): the diagnostic has already fired, and a caller can only stop, never go on with a first candidate by
-/// omission (kb/Work PB5542).</para>
+/// omission.</para>
 /// </summary>
 internal static class ReportGroupResolution
 {
@@ -99,11 +99,11 @@ internal static class ReportGroupResolution
     /// ones inherited from containers: candidates from more than one source element are narrowed to the NEAREST one before
     /// ambiguity is asked (§2023:8.4.6.2.1 GR3 — <see cref="ReportScope.NearestInScope"/>). <see cref="NameReach.Own"/> for the
     /// data-division site, whose reports are all the unit's own. The reach selects the reports only: at both, a data item of the
-    /// head's spelling counts against an unqualified reference (kb/Work PB5775).</param>
+    /// head's spelling counts against an unqualified reference.</param>
     /// <param name="preferred">The report whose name the hint's example qualifier should use when it is one of the
     /// candidates, else the first candidate's. The SUM clause's UPON operand passes the control footing's own report: below
     /// COBOL-2002 data-name-1 must be a detail "described in the same report as the control footing report group"
-    /// (§1985:XIII.3.19.3 SR2), so the qualifier that resolves the ambiguity is that report's (kb/Work PB5524).</param>
+    /// (§1985:XIII.3.19.3 SR2), so the qualifier that resolves the ambiguity is that report's.</param>
     public static Match Resolve(DataBinder binder, ParserRuleContext written, string where, out ReportModel? report,
         out ReportGroupModel? group, NameReach reach, ReportModel? preferred = null)
     {
@@ -114,7 +114,7 @@ internal static class ReportGroupResolution
                 is { Hits: var hits } ? hits : [];
         if (found.Count == 0) return Match.None;
         var (head, qualifier) = Words(written)!.Value;   // the table answered, so the reference has words
-        // ⛔ A DATA ITEM OF THE SAME SPELLING IS ANOTHER DECLARATION OF THE NAME (kb/Work PB5775). A report group's name and a
+        // ⛔ A DATA ITEM OF THE SAME SPELLING IS ANOTHER DECLARATION OF THE NAME. A report group's name and a
         // Working-Storage item's live in one namespace of user-defined names: "For each nonunique user-defined name that is explicitly
         // referenced, uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference"
         // (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1), and a data item has no qualifier that tells it from the report group, so an

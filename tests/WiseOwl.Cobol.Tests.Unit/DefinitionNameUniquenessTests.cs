@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ ONE NAME, ONE DEFINITION — AND THE COMPLEMENT, WHICH IS WHERE THE DAMAGE FROM OVER-CHECKING WOULD BE
-/// (kb/Work PB660).
+///.
 /// </summary>
 /// <remarks>
 /// <para>

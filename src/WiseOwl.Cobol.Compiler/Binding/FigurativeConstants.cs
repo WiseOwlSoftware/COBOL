@@ -28,7 +28,7 @@ internal static class FigurativeConstants
     /// literal, which every caller stores or compares verbatim. <paramref name="BeginsWithAll"/> is whether the
     /// operand was WRITTEN with the word ALL — always true for Format 6, and for Formats 1–5 the optional word
     /// the fill semantics ignore but a rule may not: §2023:8.3.3.6.3 SR1a admits ZERO in a numeric-restricted
-    /// position only "without the ALL phrase" (kb/Work PB1415), so the strip must never lose it.</summary>
+    /// position only "without the ALL phrase", so the strip must never lose it.</summary>
     public readonly record struct FigurativeOperand(char? Kind, string? AllLiteral, bool BeginsWithAll = false);
 
     /// <summary>⛔ THE ONE READER of a VALUE-clause / level-88 VALUE operand's figurative form (ISO §2023:8.3.3.6.2;
@@ -80,7 +80,7 @@ internal static class FigurativeConstants
     /// NATIONAL</c> literal phrase, §2023:12.3.7.4 GR8/GR9) takes THAT sequence's extremes; otherwise the NATIVE
     /// sequence's extremes, U+FFFF / U+0000 for both classes (<see cref="WiseOwl.Cobol.Runtime.NativeCollatingSequence"/>,
     /// owner decision kb/Work R52).
-    /// <para>⛔ <paramref name="cat"/> IS A CHARACTER CONTEXT, NOT A PICTURE CATEGORY (kb/Work PB442): a caller
+    /// <para>⛔ <paramref name="cat"/> IS A CHARACTER CONTEXT, NOT A PICTURE CATEGORY: a caller
     /// anchored on a data item passes <c>IntrinsicArgumentRules.CharacterContext</c> of the item's Table 2 class, so
     /// a numeric-edited USAGE NATIONAL item (category numeric-edited, class national) is National here, as
     /// §2023:14.9.25.4 Table 17 and §2023:8.3.3.6.4 GR1 require.</para>

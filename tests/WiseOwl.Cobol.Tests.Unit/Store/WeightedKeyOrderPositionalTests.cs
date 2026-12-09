@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
-/// ⛔ A POSITIONAL WEIGHTED KEY ORDER IS THE DECODED ORDER, COMPUTED WITH NO STRING PER COMPARISON (kb/Work PB6552).
+/// ⛔ A POSITIONAL WEIGHTED KEY ORDER IS THE DECODED ORDER, COMPUTED WITH NO STRING PER COMPARISON.
 /// <see cref="WeightedKeyOrder"/> compares a key under native ordinal or a standard comparison through one byte-weight
 /// table. Its answer must be the one its rule states: the channel bytes decoded (<see cref="FileCharacterSet.FromChannel"/>)
 /// and then compared ordinally, or by the sequence's <see cref="CobolCollation.Compare"/>, which pads the shorter operand

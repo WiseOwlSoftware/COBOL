@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""THE EDITIONS A NOTE BLOCKS: the register's `editions:` field, its check, its seed and its recorded narrowing
-(kb/Work PB5995).
+"""THE EDITIONS A NOTE BLOCKS: the register's `editions:` field, its check, its seed and its recorded narrowing.
+
 
     python scripts/spec/work.py backfill-editions [--write]          # seed the field on every non-terminal note lacking it
     python scripts/spec/work.py set-editions --from <file.json> [--write]   # a recorded judgment: the field and its reason

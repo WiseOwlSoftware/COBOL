@@ -52,7 +52,7 @@ public sealed record CacheConfig(
 
     /// <summary>The configuration the environment asks for (see <see cref="SizeVariable"/>, <see cref="EvictionVariable"/>),
     /// over <see cref="Default"/>. ⛔ A variable SET to a value outside its vocabulary throws a <see cref="FormatException"/>
-    /// naming the variable, its value and what it accepts (kb/Work PB5918): it is an input the runtime cannot resolve, and
+    /// naming the variable, its value and what it accepts: it is an input the runtime cannot resolve, and
     /// keeping the default for it ran the program under a cache nobody asked for, with no message. Its one caller, the
     /// run-unit start-up hook <c>CollationRuntime.Initialize</c>, stops the run with that message: this layer names no
     /// run-unit type (DESIGN-architecture-review §8.1), so the stop is the hook's.</summary>

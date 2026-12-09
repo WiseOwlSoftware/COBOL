@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// a base link (<see cref="OoClassSymbol.Base"/>), which is how its methods join a subclass's factory and instance
 /// interfaces (§2023:9.3.9: "The subclass has all the methods defined for the inherited class definition"). A class
 /// that does not inherit BASE has no New at all, which is what makes <c>INVOKE root-class "NEW"</c> the §2023:14.9.23.3
-/// SR3 violation it is (kb/Work PB1548).</para>
+/// SR3 violation it is.</para>
 /// </summary>
 public static class OoStandardClasses
 {

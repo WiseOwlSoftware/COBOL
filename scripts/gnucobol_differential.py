@@ -135,7 +135,7 @@ def evidence_control(exe: str) -> list[str]:
 def run_case(args):
     exe, group, workroot = args
     gid = group['id']
-    # ⛔ THE POPULATION PREDICATE IS NOT SPELLED HERE (PB209). It used to be — "has a COBOL member AND a
+    # ⛔ THE POPULATION PREDICATE IS NOT SPELLED HERE. It used to be — "has a COBOL member AND a
     # compile check", re-derived inline — while every reachability sweep spelled "the corpus" as a `*.cob`
     # glob that found TWO files. One definition now, in gnucobol_extract, shared with corpus_sweep.py.
     sel = gx.primary_source(group)
@@ -278,7 +278,7 @@ def in_scope(case_id: str, only: str) -> bool:
 
 
 def select_cases(src: str, only: str) -> tuple[list[dict], str]:
-    """THE POPULATION THIS RUN IS ENTITLED TO JUDGE (kb/Work PB5673): the cases of the wrappers `only` selects, and the
+    """THE POPULATION THIS RUN IS ENTITLED TO JUDGE: the cases of the wrappers `only` selects, and the
     error that refuses a selection which selects no case ('' when it selects some). An empty selection is never a
     green run: it would print `0 PER-CASE FLIP(S)`, the line the battery reads as the leg's pass, having compared nothing."""
     groups = gx.differential_cases(src, only)
@@ -297,7 +297,7 @@ def diff_baseline(base: dict[str, tuple[str, str]], results: list[dict], path: s
 
     Under `--only` the run judges only the wrappers it selected, so the manifest it compares with is those wrappers'
     rows alone (`in_scope`): the other rows were not run, and reporting them REMOVED said the corpus had changed when
-    the run had been filtered (kb/Work PB5673). The heading says the run is filtered.
+    the run had been filtered. The heading says the run is filtered.
     """
     if only:
         base = {i: v for i, v in base.items() if in_scope(i, only)}
@@ -353,7 +353,7 @@ def main() -> int:
               file=sys.stderr)
         return 2
     # THE population, from the ONE definition — pre-filtered, so `len(payload)` IS `cases run` and the
-    # progress counter below stops counting groups it will silently drop (PB209).
+    # progress counter below stops counting groups it will silently drop.
     groups, refusal = select_cases(a.src, a.only)
     if refusal:
         print(refusal, file=sys.stderr)

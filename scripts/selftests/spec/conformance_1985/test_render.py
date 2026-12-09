@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The COBOL-85 conformance statement's computed part (kb/Work PB4997): it renders from this repository's 1985 rows with no
+"""The COBOL-85 conformance statement's computed part: it renders from this repository's 1985 rows with no
 finding, its module table covers every module the standard names and every rule once, and each way section 9.1 can part
 from the rows (a rule the claim does not support with no row, a row of a supported rule, a row whose citation is not its
 rule's) is a finding naming the rule; a rule is outside the claim by its own DOCUMENTED-NON-SUPPORT verdict or through a

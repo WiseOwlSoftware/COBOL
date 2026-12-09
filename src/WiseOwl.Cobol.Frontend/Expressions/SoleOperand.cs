@@ -23,7 +23,7 @@ using Core = CobolParserCore;
 /// it belongs and both layers can read it. The fifth copy was <c>IntrinsicBinder.SoleDataReference</c>, an
 /// independently-written tier-by-tier list-pattern version that agreed with the others by coincidence rather
 /// than by construction; the sixth was this file's former twin inside the compile-time evaluator.</para>
-/// <para>⛔ AND EVERY CALLER READS IT HERE, UNDER ITS OWN NAME (kb/Work PB6331). A seventh copy survived in
+/// <para>⛔ AND EVERY CALLER READS IT HERE, UNDER ITS OWN NAME. A seventh copy survived in
 /// <c>SearchAllFormat2Rules</c> (the same tier-by-tier list walk, deciding SEARCH ALL Format 2's data-name positions),
 /// and four forwarders (<c>ConditionBinder.SoleDataRef</c> / <c>SoleDataReference</c> / <c>SolePrimary</c>,
 /// <c>IntrinsicBinder.SoleDataReference</c>, the evaluator's <c>SoleDataRef</c>) gave one question five names. The sole
@@ -42,7 +42,7 @@ public static class SoleOperand
     /// <see cref="Primary"/> makes, stopped one tier higher so a sign is still visible: a signed operand
     /// (<c>unaryExpression : addOp unaryExpression</c>) answers its unary node here and no primary there. The
     /// questions that read a sign — <see cref="NumericLiteral(Core.ArithmeticExpressionContext?)"/> and the COBOL-85
-    /// signed-integer readers (kb/Work PB6673) — ask it, so no caller walks the tiers itself.</summary>
+    /// signed-integer readers — ask it, so no caller walks the tiers itself.</summary>
     public static Core.UnaryExpressionContext? Unary(Core.ArithmeticExpressionContext? expr)
     {
         IParseTree? n = expr;
@@ -60,7 +60,7 @@ public static class SoleOperand
     /// one reading of a parenthesized operand for a caller whose rule says the parentheses change nothing:
     /// §2023:8.8.4.2.1 — "The inclusion in parentheses of simple conditions does not change the simple condition truth
     /// value" — makes <c>(X1)</c>, <c>(S1-OFF)</c> and <c>(BW)</c> the simple conditions <c>X1</c>, <c>S1-OFF</c> and
-    /// <c>BW</c> (kb/Work PB1464). <see cref="Primary"/> is deliberately the OPPOSITE reading (§2023:8.8.4.7.3 SR2's "not
+    /// <c>BW</c>. <see cref="Primary"/> is deliberately the OPPOSITE reading (§2023:8.8.4.7.3 SR2's "not
     /// enclosed in parentheses"), so the two are separate members and a caller names the rule it asks.</summary>
     public static Core.ArithmeticExpressionContext? Unparenthesized(Core.ArithmeticExpressionContext? expr)
     {
@@ -78,7 +78,7 @@ public static class SoleOperand
     /// <summary>The sole <c>functionCall</c> primary of <paramref name="expr"/> (no operators, signs or parentheses around
     /// it), or null — the function-identifier twin of <see cref="DataRef"/>. A function-identifier IS an identifier
     /// referencing a temporary data item whose category is the function's type (§2023:15.2), so a position that admits an
-    /// identifier reads a sole one here before the expression spine (kb/Work PB68, PB172).</summary>
+    /// identifier reads a sole one here before the expression spine.</summary>
     public static Core.FunctionCallContext? FunctionCall(Core.ArithmeticExpressionContext? expr) =>
         Primary(expr)?.functionCall();
 
@@ -88,7 +88,7 @@ public static class SoleOperand
     /// instead of the meaning applies an expression rule to an identifier. Every consumer binds the answer through the ONE
     /// door, <c>OoBinder.OoBindOoIdentifier</c>; a consumer whose rule treats SELF by name (SET Format 5, the INVOKE
     /// argument) asks <see cref="PredefinedObject"/> first. It only RECOGNIZES the shape: the edition question of the SELF
-    /// and SUPER words (kb/Work PB4153) is its consumers'.</summary>
+    /// and SUPER words is its consumers'.</summary>
     public static Antlr4.Runtime.ParserRuleContext? OoIdentifier(Core.ArithmeticExpressionContext? expr) =>
         Primary(expr) is { } p
             ? (Antlr4.Runtime.ParserRuleContext?)p.inlineMethodInvocation()
@@ -103,7 +103,7 @@ public static class SoleOperand
     /// <summary>The raw text of an arithmetic expression that CONSISTS OF a sole numeric literal — sign included — else
     /// null, with the figurative ZERO in an arithmetic context answering that literal's <c>"0"</c> (§2023:8.3.3.6.4 GR1).
     /// The literal half is <see cref="NumericLiteral(Core.ArithmeticExpressionContext?)"/>, deliberately NOT
-    /// <see cref="Primary"/> (kb/Work PB400): "consists of a single literal" puts an adjacent sign INSIDE the literal
+    /// <see cref="Primary"/>: "consists of a single literal" puts an adjacent sign INSIDE the literal
     /// (§2023:8.3.3.3.2 SR2), where the single-data-item question makes it compound. ZERO has no sign to carry, so its
     /// half is the primary descent. The EVALUATE operand kind (§2023:14.9.13.4 GR1), the relation operand and the activation
     /// argument (§2023:14.9.4.4 GR8) ask it.</summary>
@@ -134,7 +134,7 @@ public static class SoleOperand
     /// function-identifier, which is why only the LITERAL member of the family diverges.) Routing this question
     /// through <see cref="Primary"/> is what classified <c>EVALUATE -5</c> as an arithmetic expression —
     /// accepting non-conforming source on one side of Table 15 and crashing conforming source on the other
-    /// (kb/Work PB400).</para>
+    ///.</para>
     ///
     /// <para><b>Three clauses ask it, in three subsystems, in the same words.</b> §2023:7.3.11.4 GR5 — "If the operand
     /// of the DEFINE directive consists of a single numeric literal, that operand is treated as a literal, not as

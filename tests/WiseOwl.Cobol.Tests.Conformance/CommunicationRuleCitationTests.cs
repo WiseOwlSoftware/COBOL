@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A COMMUNICATION STATEMENT'S DIAGNOSTIC QUOTES THE RULE OF THE EDITION THE PROGRAM TARGETS (kb/Work PB5343). X3.23-1985's §1985:XIV.3 and ISO/IEC
+/// ⛔ A COMMUNICATION STATEMENT'S DIAGNOSTIC QUOTES THE RULE OF THE EDITION THE PROGRAM TARGETS. X3.23-1985's §1985:XIV.3 and ISO/IEC
 /// 1989:2002's Annex A.2 state the same syntax rules under different numbers and words: 2002 inserted SEND's SR2 ("Identifier-1 shall reference a data item of
 /// class alphanumeric"), so SEND's 85 SR2 to SR6 are its SR3 to SR7, and 85 writes "must" where 2002 writes "shall". The COBOL6170 and COBOL6171 messages
 /// quoted 2002's A.2 rules at <c>--std 85</c>, naming an edition the user did not select. One program breaks each rule once; at 85 every message cites

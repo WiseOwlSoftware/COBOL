@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// ⛔ The UNDO and HOLDINGS trees are ordered by <see cref="HoldingsKeyOrder"/>, the FILE'S OWN key orders (§2023:12.4.5.12.4
 /// GR1: <i>"The equality or inequality is based on the collating sequence used for the file according to the rules for a
 /// relation condition"</i>): two key images the file's collating sequence makes equal are ONE identity, whatever their
-/// bytes, so a holding taken under one spelling is found, and kept, under the other (kb/Work PB3485). The TRANSACTIONS
+/// bytes, so a holding taken under one spelling is found, and kept, under the other. The TRANSACTIONS
 /// tree is keyed by transaction id and is ordered by the bytes, which are numbers.</summary>
 internal static class TransactionKeys
 {

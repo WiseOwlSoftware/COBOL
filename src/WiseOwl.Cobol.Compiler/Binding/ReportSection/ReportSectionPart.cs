@@ -22,7 +22,7 @@ internal abstract class ReportSectionPart(DataBinder host, ReportScope scope)
     private protected string Since2002 => Edition.Edition.Cite("; the clause requires COBOL-2002 (targeting COBOL-85)", "");
 
     /// <summary>⛔ THE COBOL-85 DIGIT LIMIT OF THE REPORT SECTION'S VERTICAL INTEGERS, ASKED BY EVERY CLAUSE THAT HAS IT
-    /// (kb/Work PB5252): "must not exceed three significant digits in length" — the PAGE clause's integer-1
+    ///: "must not exceed three significant digits in length" — the PAGE clause's integer-1
     /// (§1985:XIII.3.8.3 SR2), the LINE NUMBER clause's integer-1 and integer-2 (§1985:XIII.3.15.3 SR1) and the NEXT GROUP
     /// clause's (§1985:XIII.3.16.3 SR2). A leading zero is not a significant digit, so the value is what is bounded: 999.
     /// COBOL-2002 replaced the digit count with the page limit, or 9999 (<see cref="ReportModel.VerticalLimit"/>), so the

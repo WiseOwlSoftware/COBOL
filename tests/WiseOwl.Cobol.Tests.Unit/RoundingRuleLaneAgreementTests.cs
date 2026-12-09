@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY ROUNDING LANE TAKES THE SAME NEIGHBOUR (kb/Work PB2644): the §2023:14.7.4.3 GR3 to GR10 mode table is written
+/// ⛔ EVERY ROUNDING LANE TAKES THE SAME NEIGHBOUR: the §2023:14.7.4.3 GR3 to GR10 mode table is written
 /// once, in <c>RoundingRule</c>, and the lanes differ only in how they measure the dropped part. This pins the agreement
 /// the old copies had lost: the fixed-point divide kernel (<see cref="CobolNum.RoundDiv{T}"/>, a remainder against its
 /// divisor), the standard-decimal digit walk (<c>CobolDec.Round34Wide</c>, reached by <see cref="CobolDec.FromParsed"/>

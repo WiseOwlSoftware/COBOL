@@ -44,22 +44,22 @@ public sealed partial class SpecialNamesBinder
         Edition = edition;
     }
 
-    // ⛔ NO SWITCH-MNEMONIC MAP LIVES HERE (kb/Work PB454). A switch's mnemonic-name is read, like every other
+    // ⛔ NO SWITCH-MNEMONIC MAP LIVES HERE. A switch's mnemonic-name is read, like every other
     // SPECIAL-NAMES mnemonic, from the ONE per-unit registry `Procedure.MnemonicRegistry` (BinderContext.Mnemonics),
     // whose value is the ImplementorName ROW, so SET Format 3 (§2023:14.9.39.3 SR5) asks the row's KIND. This file used
     // to keep a second, switch-only map built by a second walk of the same entries — the walk in which an Option-2
     // entry (status phrases, no mnemonic) entered the switch-NAME itself as a mnemonic.
 
     /// <summary>Is <paramref name="name"/> an alphabet-name of EITHER class (ISO §2023:12.3.7 ALPHABET clause)? The
-    /// question a trailing <c>IN word</c> after a THROUGH range's identifier asks (kb/Work PB843): §2023:8.3.2.2 makes an
+    /// question a trailing <c>IN word</c> after a THROUGH range's identifier asks: §2023:8.3.2.2 makes an
     /// alphabet-name a different type of user-defined word from every name a qualifier can be, so a declared
     /// alphabet-name there is §2023:14.9.13.2's <c>IN alphabet-name-1</c> phrase and never a qualifier. A predicate, so
     /// it records no §2023:8.3.2.2 use: the caller that takes the word as an alphabet-name resolves it through
-    /// <see cref="UseAlphabetName"/> (kb/Work PB3153).</summary>
+    /// <see cref="UseAlphabetName"/>.</summary>
     public bool IsAlphabetName(string name) => _host.Symbols.Configuration.IsAlphabetName(name);
 
     /// <summary>Take the written word <paramref name="word"/> as a REFERENCE to an alphabet-name of either class, recording the
-    /// §2023:8.3.2.2 use (kb/Work PB3153) — the site that names an alphabet whose definition a later screen or resolver reads (a
+    /// §2023:8.3.2.2 use — the site that names an alphabet whose definition a later screen or resolver reads (a
     /// COLLATING SEQUENCE phrase). False when no alphabet is named so.</summary>
     internal bool UseAlphabetName(Antlr4.Runtime.ParserRuleContext word) =>
         _host.Symbols.Identify(word, NameClasses.Alphabet, report: true) is not null
@@ -67,7 +67,7 @@ public sealed partial class SpecialNamesBinder
 
     /// <summary>Is <paramref name="name"/> one of the class condition's user-defined-word alternatives — a
     /// class-name-1 or an alphabet-name-1 (ISO §2023:8.8.4.4.2)? The symbol test that separates a bare EVALUATE object
-    /// naming a class from identifier-2 (kb/Work PB843).</summary>
+    /// naming a class from identifier-2.</summary>
     public bool IsClassConditionWord(string name) =>
         _host.Symbols.DeclaresConfigurationName(NameClasses.ClassName, name) || IsAlphabetName(name);
 
@@ -97,9 +97,9 @@ public sealed partial class SpecialNamesBinder
                     + $"DECIMAL-POINT IS COMMA ({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a; §2023:8.3.3.3.2 admits only '.' as the decimal point", "§2002:12.2.6.3 GR14a; §2002:8.3.1.2.2.1 admits only '.' as the decimal point", "§2014:12.3.6.3 GR14a; §2014:8.3.1.2.2.1 admits only '.' as the decimal point")})");
                 break;
         }
-        // §2023:8.3.3.3.3 SR2/SR3/SR4 (kb/Work PB99) — the floating-point literal's FORM, checked HERE because both the
+        // §2023:8.3.3.3.3 SR2/SR3/SR4 — the floating-point literal's FORM, checked HERE because both the
         // expression funnel (ExpressionBinder.CheckLiteral) and the VALUE / level-88 funnel normalize through this method.
-        // The digit limits are the edition's (kb/Work PB5613, PB6039): §2002:8.3.1.2.2.2, items 2-3 say 31 and three, §2014:8.3.1.2.2.2
+        // The digit limits are the edition's: §2002:8.3.1.2.2.2, items 2-3 say 31 and three, §2014:8.3.1.2.2.2
         // rules 2-3 and §2023:8.3.3.3.3 SR2/SR3 say 36 and four; each message cites its own edition's rule.
         bool wideLimits = DialectBehaviors.IsActive(DialectBehavior.FloatingLiteralWideLimits, Edition.Edition.Year);
         if (Frontend.Common.NumericLiteral.IsFloatingPointForm(norm)
@@ -152,7 +152,7 @@ public sealed partial class SpecialNamesBinder
             // DECIMAL-POINT IS COMMA" would be false about the cause. Under UNDEFINE the clause is not available in the
             // group whatever word follows IS (GR3); under SUBSTITUTE literal-5 "shall be used in any syntax where" COMMA "is
             // documented as required" (GR4), so the clause is available and written with literal-5. The sentence is the ONE
-            // WithdrawnWordNote builds for a withdrawn word (kb/Work PB4573, PB6422).
+            // WithdrawnWordNote builds for a withdrawn word.
             Edition.Error(DiagnosticCatalog.DecimalPointFormInvalid, $"DECIMAL-POINT IS {written}: "
                 + WithdrawnWordNote.OfSyntax(withdrawn, "the DECIMAL-POINT IS COMMA clause", "COMMA"));
         else
@@ -177,7 +177,7 @@ public sealed partial class SpecialNamesBinder
             // OBJECT-COMPUTER … PROGRAM COLLATING SEQUENCE (ISO §2023:12.3.6 — the 85 single-name IS form, the 2002
             // two-name IS form, and the 2002 FOR ALPHANUMERIC/FOR NATIONAL forms; resolved AFTER the walk). The
             // paragraph's clauses are a list since kb/Work PB78 (either clause, either order, with or without a
-            // computer-name). ⛔ HOW OFTEN AND IN WHAT ORDER IS NOT ASKED HERE (kb/Work PB3133): the `ClauseCardinalities`
+            // computer-name). ⛔ HOW OFTEN AND IN WHAT ORDER IS NOT ASKED HERE: the `ClauseCardinalities`
             // OBJECT-COMPUTER row, read by `ClosedFormatPass`, counts every clause. From 2002 the figure's choice
             // indicators (§2023:5.2.6.4, each alternative at most once, any order) report a repeat as COBOL2104 through
             // `ChoiceIndicators.AtMostOnce`; the COBOL-85 figure's three separate brackets report a repeat as
@@ -198,12 +198,12 @@ public sealed partial class SpecialNamesBinder
             if (para.specialNamesParagraph() is not { } sn) continue;
             // The paragraph's symbolic-character NAMES, read syntactically before any clause binds: the clauses are
             // order-free, so an ALPHABET clause may precede the SYMBOLIC CHARACTERS clause that declares a name it
-            // writes — and §2023:12.3.7.3 SR11 must still recognize it (kb/Work PB226).
+            // writes — and §2023:12.3.7.3 SR11 must still recognize it.
             _host.Symbols.Configuration.DeclareSymbolicCharactersAhead(sn.specialNameEntry()
                 .Select(e => e.symbolicCharactersClause()).OfType<Core.SymbolicCharactersClauseContext>()
                 .SelectMany(sc => sc.symbolicCharacterEntry()).SelectMany(e => e.cobolWord())
                 .Select(w => w.GetText()));
-            // ⛔ DEPENDENCY ORDER, NEVER SOURCE ORDER (kb/Work PB1558). A clause that REFERENCES a name another clause
+            // ⛔ DEPENDENCY ORDER, NEVER SOURCE ORDER. A clause that REFERENCES a name another clause
             // of this paragraph DECLARES binds after every declaring clause, whatever the source order:
             //   1. the walk below — the clauses that reference no paragraph name (LOCALE declares locale-names,
             //      ORDER TABLE ordering-names, the dynamic-length-structure clause its names, …);
@@ -228,13 +228,13 @@ public sealed partial class SpecialNamesBinder
                 if (entry.orderTableClause() is { } ot) { OrderTableBind(ot); continue; }
                 if (entry.dynamicLengthStructureClause() is { } dls) { DynamicLengthStructureBind(dls); continue; }
                 if (entry.alphabetClause() is { } alpha) { alphabetClauses.Add(alpha); continue; }
-                // CLASS and SYMBOLIC CHARACTERS bind AFTER the walk (kb/Work PB110): their IN alphabet-name may be
+                // CLASS and SYMBOLIC CHARACTERS bind AFTER the walk: their IN alphabet-name may be
                 // declared by a LATER ALPHABET clause of the same paragraph (the clauses are order-free — the
                 // ResolveProgramCollating shape).
                 if (entry.classDefinitionClause() is { } cd) { classClauses.Add(cd); continue; }
                 if (entry.symbolicCharactersClause() is { } sc) { symbolicClauses.Add(sc); continue; }
                 if (entry.decimalPointClause() is { } dp) { SwitchBindDecimalPoint(dp); continue; }
-                // CURRENCY SIGN binds after SYMBOLIC CHARACTERS (kb/Work PB1628): literal-7 may be a concatenation
+                // CURRENCY SIGN binds after SYMBOLIC CHARACTERS: literal-7 may be a concatenation
                 // expression (§2023:8.8.3.3 GR3 makes it "equivalent to a literal"; §2023:12.3.7.3 SR18 bars only a figurative
                 // constant AS literal-7, and SR11's symbolic-character bar does not name literal-7/8), and a
                 // symbolic-character operand's VALUE is declared by that clause, wherever it stands in the source.
@@ -259,9 +259,9 @@ public sealed partial class SpecialNamesBinder
         // unreferenced COLLATING-SEQ-2). A native-order alphabet leaves the sequence null (the fast path).
         if (pcsClause is not null) ResolveProgramCollating(pcsClause);
         if (ccClause is not null) ResolveClassification(ccClause);
-        foreach (var cd in classClauses) SwitchBindClass(cd);           // after the alphabets exist (PB110)
+        foreach (var cd in classClauses) SwitchBindClass(cd);           // after the alphabets exist
         foreach (var sc in symbolicClauses) SwitchBindSymbolic(sc);
-        foreach (var cur in currencyClauses)                             // after the symbolic characters (PB1628)
+        foreach (var cur in currencyClauses)                             // after the symbolic characters
         {
             using var _ = Edition.At(cur);
             SwitchBindCurrency(cur);
@@ -280,7 +280,7 @@ public sealed partial class SpecialNamesBinder
     private void BindImplementorNameEntry(Core.ImplementorSwitchEntryContext sw)
     {
         var e = ImplementorNameEntry.Read(sw);
-        using (Edition.At(sw))   // §2023:8.3.2.2 — the entry's user-defined words, through the one funnel (kb/Work PB1083)
+        using (Edition.At(sw))   // §2023:8.3.2.2 — the entry's user-defined words, through the one funnel
         {
             if (e.Mnemonic is { } mnemonic) _host.Words.DeclareUserWord(mnemonic, UserWordKind.MnemonicName);
             // A switch's condition-name is referenced unqualified only (§2023:12.3.7.4 GR2), so a second declaration of one is
@@ -324,7 +324,7 @@ public sealed partial class SpecialNamesBinder
             f => f.NATIONAL() is not null, f => f.cobolWord(), pcs.cobolWord(),
             "PROGRAM COLLATING SEQUENCE", "12.3.6.2", ConstructRegistry.Row(Constructs.ProgramCollatingNational2002));
 
-        // ⛔ BOTH SLOTS ASK THE ONE CLASS TEST, CollatingAlphabetFault (kb/Work PB1082): name-1 used to answer only a
+        // ⛔ BOTH SLOTS ASK THE ONE CLASS TEST, CollatingAlphabetFault: name-1 used to answer only a
         // FOR NATIONAL alphabet and leave every other word inert at every edition — an undeclared word, a data-name, a
         // class-name — so the program silently ran on the native order, while name-2's slot refused the same shapes.
         if (alnumWord is not null)
@@ -357,7 +357,7 @@ public sealed partial class SpecialNamesBinder
     {
         if (dls.cobolWord() is not { } nameCtx || dls.dynamicLengthLayout() is not { } layout) return;   // a parse error already
         string name = nameCtx.GetText();
-        using (Edition.At(nameCtx)) _host.Words.DeclareUserWord(name, UserWordKind.DynamicLengthStructureName);   // §2023:8.3.2.2 (kb/Work PB1083)
+        using (Edition.At(nameCtx)) _host.Words.DeclareUserWord(name, UserWordKind.DynamicLengthStructureName);   // §2023:8.3.2.2
         string where = $"DYNAMIC LENGTH STRUCTURE {name}";
         DynamicLengthStructure declared;
         if (layout.cobolWord() is { } physical)
@@ -421,7 +421,7 @@ public sealed partial class SpecialNamesBinder
         // mistook for a user-defined word.
         if (ot.cobolWord() is not { } name1 || ot.specialNamesLiteral() is not { } operand9) return;   // a malformed shape already drew a parse error
         string name = name1.GetText();
-        _host.Words.DeclareUserWord(name, UserWordKind.OrderingName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+        _host.Words.DeclareUserWord(name, UserWordKind.OrderingName);   // §2023:8.3.2.2 — the one declaration funnel
         // literal-9, or a constant-name standing for it (§2023:13.10.3 SR2; kb/Work PB1942).
         Antlr4.Runtime.Tree.IParseTree written9 = (Antlr4.Runtime.Tree.IParseTree?)operand9.literal() ?? operand9.cobolWord();
         string raw = operand9.literal() is { } lit ? ConcatFolder.Spelling(lit) : WrittenSource.Of(operand9);
@@ -442,7 +442,7 @@ public sealed partial class SpecialNamesBinder
         _host.Symbols.Configuration.DeclareOrderingName(name1.Start, text);
         // GR17's implementor half, checked against the ONE resolver the runtime uses (§2023:15.85.4 RV2 owns the outcome).
         // A site collation file that cannot be used is that resolver's typed failure, named here with its file, never
-        // a crash of the compile (kb/Work PB2773).
+        // a crash of the compile.
         if (LocaleCollationResolver.TryGetOrderingTable(text, out _)) return;
         string? failure = LocaleCollationResolver.ResolveLocale(text).Failure?.Message;
         Edition.Warning(DiagnosticCatalog.OrderTableUnresolved, $"ORDER TABLE {name} IS {raw}: "

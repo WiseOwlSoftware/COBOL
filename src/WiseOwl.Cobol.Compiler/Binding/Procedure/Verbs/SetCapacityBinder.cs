@@ -19,7 +19,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
     /// Reached only when <see cref="SetFormatSelection"/> has already selected Format 14 from the whole receiving
     /// list, so the only receiver rules left are SR29 and the format's CARDINALITY: <c>SET data-name-2</c> is printed
     /// WITHOUT an ellipsis, so the register is the sole receiver. ⛔ BOTH ARE ASKED OF THE WHOLE LIST BEFORE ANY
-    /// RECEIVER IS READ (kb/Work PB3225): the selection picks this format as the nearest row for a list holding a
+    /// RECEIVER IS READ: the selection picks this format as the nearest row for a list holding a
     /// register in ANY position, so a leading non-register used to be read as "the register could not be
     /// addressed" — a not-implemented warning and a run-unit abort for source the standard refuses — while the
     /// same operands in the other order drew the cardinality error. The verdict is the list's, never its order's.
@@ -32,7 +32,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
         IReadOnlyList<Core.DataReferenceContext> targets, IReadOnlyList<SetOperandKind> kinds,
         Core.ArithmeticExpressionContext amount, SetCapacityKind kind)
     {
-        // §2023:14.9.39.3 SR29 and the format's one-operand brace, over the whole list (kb/Work PB3225) — before any
+        // §2023:14.9.39.3 SR29 and the format's one-operand brace, over the whole list — before any
         // receiver is read, as BindSetSize does for Format 16.
         if (targets.Count != 1)
         {
@@ -88,7 +88,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
         return new BoundSetCapacity(place.Table, host.Expr.BindIndexWindowExpr(amount), kind);
     }
 
-    /// <summary>⛔ BOTH ARMS OF FORMAT 16 ARE ONE BIND (kb/Work PB458). <c>[ SIZE OF ]</c> is a bracket, so
+    /// <summary>⛔ BOTH ARMS OF FORMAT 16 ARE ONE BIND. <c>[ SIZE OF ]</c> is a bracket, so
     /// <c>SET SIZE OF D TO n</c> and <c>SET D TO n</c> are the SAME format with the same rules — and the
     /// SIZE-OF-absent arm used to be a separate peek that refused to resolve anything carrying a
     /// <c>dataReferenceSuffix</c>. That test was aimed at subscripts, but a suffix ALSO carries QUALIFICATION,
@@ -123,7 +123,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
                                        bool explicitSizeOf)
     {
         if (host.Expr.ResolveReceiving(dref) is not { } p)
-            return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral (kb/Work PB236, PB881)
+            return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         if (!p.Item.IsDynamicLength)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetSizeTargetNotDynamicLength,
@@ -133,7 +133,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
         // §2023:14.9.39.3 SR34 over the LITERAL alternative — "Integer-2 shall be non-negative, and shall be equal to
         // or less than the maximum size of data-name-3, as specified in 8.5.1.10" — the maximum §2023:8.5.1.10.1
         // defines and DataItem.DynMaxSize carries. §2023:14.9.39.4 GR37/GR38's EC-STORAGE-NOT-AVAIL and clamp are the
-        // rules for arithmetic-expression-5 and stay exactly where they are (kb/Work PB458).
+        // rules for arithmetic-expression-5 and stay exactly where they are.
         if (SetLiteralAmount.Of(amount) is { } integer2)
         {
             var bound = new SetAmountBound(0, p.Item.DynMaxSize, "non-negative",

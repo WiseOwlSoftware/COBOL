@@ -94,7 +94,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
     /// 2002 FALSE phrase) fail loud by NAME until their subsystem lands.</summary>
     public BoundStatement BindSet(Core.SetStatementContext set)
     {
-        // ⛔ A RECEIVING OPERAND WRITTEN IN AN IDENTIFIER FORMAT THAT IS NEVER ONE (kb/Work PB1551): SELF, SUPER, NULL, an
+        // ⛔ A RECEIVING OPERAND WRITTEN IN AN IDENTIFIER FORMAT THAT IS NEVER ONE: SELF, SUPER, NULL, an
         // object-view, a function- or program-address-identifier. Every SET receiving list parses them (the grammar's
         // `setReceivingIdentifier`, and setToStatement's `setToReceiver`) so each is refused by its OWN rule at the
         // receiving chokepoint — once, here, before a format is selected from a list that holds a non-reference.
@@ -122,7 +122,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         if (set.setToStatement() is { } st)
         {
             var sender = st.setToSender();
-            // ⛔ FORMAT 7 BY ITS SPELLING (kb/Work PB4231). An `ADDRESS OF data-name-1` receiver or a data-address-
+            // ⛔ FORMAT 7 BY ITS SPELLING. An `ADDRESS OF data-name-1` receiver or a data-address-
             // identifier sender is printed by Format 7 alone, so such a statement goes to Format 7's own binder before
             // any receiver is resolved, and no other format ever meets the phrase. Its arithmetic-arm sender is read by
             // the ONE classifier, as every other SET … TO sender is. Every other shape is selected from the receiving
@@ -139,13 +139,13 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         if (set.setIndexStatement() is { } ud) return Index.BindSetUpDown(ud);
         if (set.setBooleanStatement() is { } b) return Condition.BindSetCondition(b);
         if (set.setSwitchStatement() is { } sw) return host.Alter.SwitchBindSet(sw);   // Format 3 — external switches (ISO §2023:14.9.39)
-        if (set.setFunctionAddressStatement() is { } sfa) return Address.BindSetFunctionAddress(sfa);   // F8 + §2023:8.4.3.12 sender (kb/Work PB452)
-        if (set.setProgramAddressStatement() is { } spa) return Address.BindSetProgramAddress(spa);     // F9 + §2023:8.4.3.13 sender (kb/Work PB549)
+        if (set.setFunctionAddressStatement() is { } sfa) return Address.BindSetFunctionAddress(sfa);   // F8 + §2023:8.4.3.12 sender
+        if (set.setProgramAddressStatement() is { } spa) return Address.BindSetProgramAddress(spa);     // F9 + §2023:8.4.3.13 sender
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"SET '{WrittenSource.Of(set)}': the statement matches no SET format (ISO §2023:14.9.39.2)");
     }
 
     /// <summary><c>SET receivers… TO NULL</c> — the predefinedNull arm of <c>setToSender</c>, which no other arm
-    /// derives (kb/Work PB4231). NULL is the sender of Formats 5, 7, 8, 9 and 17 at once, so the format is SELECTED from
+    /// derives. NULL is the sender of Formats 5, 7, 8, 9 and 17 at once, so the format is SELECTED from
     /// the whole receiving list (§2023:14.9.39.2; kb/Work PB449) and the chosen format's own syntax rule then refuses any
     /// operand it does not admit — SR17 (Format 7), SR20 (Format 8), SR21 (Format 9), SR8 (Format 5). This used to
     /// sniff <c>dataReference(0)</c> alone, which made <c>SET P1 X TO NULL</c> and <c>SET X P1 TO NULL</c> two different
@@ -188,7 +188,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
     private BoundStatement BindSetTo(Core.DataReferenceContext[] recvs, Core.ArithmeticExpressionContext amount)
     {
         var kinds = _fmt.KindsOf(recvs);
-        // As written: GetText() prints a bare ZERO as its rewritten ZERO_ARITH token "0" (kb/Work PB4209, PB3961).
+        // As written: GetText() prints a bare ZERO as its rewritten ZERO_ARITH token "0".
         string senderText = WrittenSource.Of(amount);
         // ⛔ THE FORMATS THAT TAKE THE AMOUNT AS AN EXPRESSION OF THEIR OWN are decided from the receiving list alone,
         // BEFORE the sender is classified: classifying binds a sole function-identifier (and registers its

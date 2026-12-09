@@ -4,7 +4,7 @@ using Antlr4.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE ONE SPELLING OF A STATEMENT'S NAME FROM ITS RULE (kb/Work PB6453): <c>ifStatement</c> → IF,
+/// <summary>⛔ THE ONE SPELLING OF A STATEMENT'S NAME FROM ITS RULE: <c>ifStatement</c> → IF,
 /// <c>goToStatement</c> → GO TO. The parse-error diagnoses name statements by it, and so does the re-simulation walk that
 /// finds the statement an empty block belongs to (<see cref="ResimulationWalk.EmptyBlockOwner"/>).</summary>
 internal static class StatementNames

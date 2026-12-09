@@ -46,7 +46,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
     private ProcedureDefinitions<ParagraphDefinition>? ParagraphsIn(SectionInfo section) => _sectionParagraphs.GetValueOrDefault(section);
 
     /// <summary>Declares the paragraph-name <paramref name="name"/> at <paramref name="pc"/>: in its method's scope when it is in a
-    /// method body (else the program's), and in its section's own map when it is in one. A repeated spelling is kept (kb/Work PB466).
+    /// method body (else the program's), and in its section's own map when it is in one. A repeated spelling is kept.
     /// Each declaration is an entry of its own, at the header's word (<paramref name="header"/>).</summary>
     internal void DeclareParagraph(string name, Core.ProcedureNameContext header, int pc, SectionInfo? section, OoMethodScope? method)
     {
@@ -75,7 +75,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
 
     /// <summary>The procedure-name <paramref name="written"/> denotes from <paramref name="site"/>: a <see cref="ParagraphDefinition"/>
     /// or a <see cref="SectionInfo"/>, the <see cref="ProcedureCandidates"/> when it denotes several, or null when it denotes none.
-    /// ⛔ THE ONE §2023:8.4.2.2 procedure-name resolution, one body for every scope (kb/Work PB390, PB466): an explicit
+    /// ⛔ THE ONE §2023:8.4.2.2 procedure-name resolution, one body for every scope: an explicit
     /// <c>IN/OF section-name</c> qualifier resolves against the paragraphs of EVERY section carrying that name (§2023:8.4.2.2.2 format 4;
     /// §1985:IV.4.3.8.1 SRL2.1 tests the whole reference, "a sequence of qualifiers which precludes any ambiguity of reference", so a
     /// duplicated section-name qualifies a paragraph that lies in one of them: kb/Work PB6498). Unqualified: first a
@@ -112,7 +112,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
     /// <summary>The paragraph <c>name IN q</c> denotes (§2023:8.4.2.2.2 format 4): the paragraphs named <paramref name="name"/> in every
     /// section named <paramref name="q"/>. Exactly one is that paragraph; none is null; several are ambiguous, which no qualifier
     /// separates, since a paragraph-name takes only its section-name and every candidate carries it. Several in ONE section is
-    /// §2023:8.4.2.2.3 SR7's duplicate; several across sections is a nonunique paragraph reference (kb/Work PB6498).</summary>
+    /// §2023:8.4.2.2.3 SR7's duplicate; several across sections is a nonunique paragraph reference.</summary>
     private ProcedureIdentification? QualifiedParagraph(ProcedureScope scope, CobolName q, CobolName name, string head)
     {
         var sections = scope.Sections.Definitions(q);

@@ -1,7 +1,7 @@
 #Requires -Version 7.0
 # SELF-TEST-PLATFORM: windows — the orchestrator loop is Windows-hosted: these cases drive Windows Terminal (a fake wt.exe), Win32_Process, USERPROFILE and directory junctions
 # Self-test for orchestrate.ps1 (steer), driven by a fake -ClaudeExe (testdata/fake-claude.ps1); no Pester, no real
-# session. Proves: the operator steers the next unit through steer.ps1 only (kb/Work PB2596): the steer is validated,
+# session. Proves: the operator steers the next unit through steer.ps1 only: the steer is validated,
 # outranks every handoff (a synthesized one included), is consumed by the unit it chose, and -Unit goes through it.
 # One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
 # kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_steer.ps1, or every
@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
 . (Join-Path $Here 'testdata/orchestrate_test_lib.ps1')
 
-# 10. OPERATOR STEERING (kb/Work PB2596): steer.ps1 is the one path. Its handoff is validated, wins over a synthesized one
+# 10. OPERATOR STEERING: steer.ps1 is the one path. Its handoff is validated, wins over a synthesized one
 # (the 2026-10-07 23:53 restart ran `resume` from a dead meter unit's synthesized handoff), survives a unit that ends while
 # it is pending, is consumed by the unit it chose (which reads it as its previous handoff), and -Unit goes through it.
 $StopPs = Join-Path $Here 'stop.ps1'
@@ -50,7 +50,7 @@ Check 'and the loop falls back to the last handoff' ($r.out -match "would run un
 $r = Run-Orch 'unitdry' 'good' @('-DryRun', '-Unit', 'enqueue')
 Check '-Unit is a steer through steer.ps1' ($r.out -match "would run unit 'enqueue' \(the operator: named by orchestrate.ps1 -Unit at start\)") $true
 # A dry run's steer lives under ITS OWN coordination directory (scratch/dryrun-<pid>), so this checks that directory
-# only: never the machine-wide TEMP, where any other dry run on the host, or one killed earlier, was counted (kb/Work PB2922).
+# only: never the machine-wide TEMP, where any other dry run on the host, or one killed earlier, was counted.
 $dryRuns = { param($c) @(Get-ChildItem (Join-Path $c 'scratch') -Directory -Filter 'dryrun-*').Count }
 Check 'a dry run leaves no steer behind' "$(Test-Path (Join-Path $r.coord 'handoff.operator.json')) $(& $dryRuns $r.coord)" 'False 0'
 # The killed dry run (PB2922's second arm): a process-tree kill skips the supervisor's `finally`, so its directory stays.

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// value: for class numeric the LITERAL AS WRITTEN — literal-1 with its own sign and decimal separator
 /// (§2023:13.10.4 GR1, "as if literal-1 … were written where constant-name-1 is written"), or the GR3 integer
 /// literal of an expression / LENGTH OF form; for the string classes the DECODED character value.
-/// <para>⛔ A NUMERIC <paramref name="Text"/> IS SOURCE TEXT, NEVER A NORMALIZED VALUE (kb/Work PB1230). A
+/// <para>⛔ A NUMERIC <paramref name="Text"/> IS SOURCE TEXT, NEVER A NORMALIZED VALUE. A
 /// consumer that re-binds it takes it through its literal chokepoint in the active DECIMAL-POINT mode, exactly
 /// as the written literal would go — which is why <c>AS 1,5</c> under DECIMAL-POINT IS COMMA substitutes
 /// cleanly and <c>AS +5</c> displays '+5'. It used to hold the evaluator's normalized text ('1.5', '5'), and

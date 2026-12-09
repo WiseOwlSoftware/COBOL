@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// PB4120).
 ///
 /// <para>
-/// ⛔ ONE GROUPING PAREN IS NOT AN ARITHMETIC CONTEXT; A PAIR AROUND THE ZERO ALONE IS (kb/Work PB2734). A plain
+/// ⛔ ONE GROUPING PAREN IS NOT AN ARITHMETIC CONTEXT; A PAIR AROUND THE ZERO ALONE IS. A plain
 /// <c>LPAREN</c>/<c>RPAREN</c> (GROUPING-PAREN-ONLY: the FNARG_ and REF_ twins below never enclose a condition)
 /// also groups a CONDITION (§2023:8.8.4.9: a complex condition's truth value is the same
 /// "whether parenthesized or not"), and adjacency cannot tell that '(' from an arithmetic one. The paren arms used
@@ -60,7 +60,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// exactly as before. The two token types are what separates the two meanings; nothing here needs to.
 /// </para>
 /// <para>
-/// The REFERENCE parens <c>REF_LPAREN</c>/<c>REF_RPAREN</c> (kb/Work PB2113) are absent for the same reason: the '('
+/// The REFERENCE parens <c>REF_LPAREN</c>/<c>REF_RPAREN</c> are absent for the same reason: the '('
 /// after a name may open a keyword-omitted function's ARGUMENT list (§2023:8.4.3.2.3 SR2), where <c>LOWER-CASE(ZERO)</c>
 /// must keep the figurative exactly as the FUNCTION form does — and in a subscript, a sole ZERO keeps it too, while
 /// <c>T(ZERO + 1)</c> is rewritten by its operator like any arithmetic operand.
@@ -70,7 +70,7 @@ public static class ZeroTokenRewriter
 {
     /// <summary>
     /// Token types that indicate ZERO is inside an expression when they precede it: the arithmetic operators and the
-    /// ref-mod COLON. A grouping paren is NOT one by itself (kb/Work PB2734): see <see cref="IsParenthesizedAlone"/>.
+    /// ref-mod COLON. A grouping paren is NOT one by itself: see <see cref="IsParenthesizedAlone"/>.
     /// </summary>
     private static readonly HashSet<int> PrecedingArithmeticContext = new()
     {
@@ -88,7 +88,7 @@ public static class ZeroTokenRewriter
 
     /// <summary>
     /// Token types that indicate ZERO is inside an expression when they follow it: the arithmetic operators and the
-    /// ref-mod COLON. A grouping paren is NOT one by itself (kb/Work PB2734): see <see cref="IsParenthesizedAlone"/>.
+    /// ref-mod COLON. A grouping paren is NOT one by itself: see <see cref="IsParenthesizedAlone"/>.
     /// </summary>
     private static readonly HashSet<int> FollowingArithmeticContext = new()
     {
@@ -148,7 +148,7 @@ public static class ZeroTokenRewriter
         // the left, a written ALL is the figurative constant's own optional word (§2023:8.3.3.6.2 Format 1, `[ALL]
         // ZERO`), never its context, so the context is the token before it: `1 + ALL ZERO`, `- ALL ZERO` and
         // `(ALL ZERO)` are arithmetic exactly as `1 + ZERO` is, and the parser's `ALL? ZERO_ARITH` arm carries
-        // the ALL to the binder's edition gate (kb/Work PB3846). On the right the ZERO is the word's last token.
+        // the ALL to the binder's edition gate. On the right the ZERO is the word's last token.
         int next = AdjacentIndex(tokens, index, forward: true);
         int nextType = TypeAt(tokens, next);
         int prev = AdjacentIndex(tokens, index, forward: false);
@@ -161,7 +161,7 @@ public static class ZeroTokenRewriter
 
     /// <summary>
     /// The token at <paramref name="index"/> is a <c>+</c> or <c>-</c> that is the sign of the numeric literal touching
-    /// its right, not an arithmetic operator (kb/Work PB3962). §2023:8.7.1 makes the binary operators characters "that shall
+    /// its right, not an arithmetic operator. §2023:8.7.1 makes the binary operators characters "that shall
     /// be preceded by a space and followed by a space", so a sign with no space before the digits of the next literal
     /// is no binary operator, and §2023:8.3.3.3.2 SR2 makes it the literal's own: "If a sign is used, it shall appear as the
     /// leftmost character of the literal". The figurative ZERO before it is therefore not an operand of that sign:
@@ -170,7 +170,7 @@ public static class ZeroTokenRewriter
     /// '0' "depending on context"). It is still the operand of an operator written with its space (<c>ZERO - 1</c>,
     /// whose digits are not touched) and of any operator on its LEFT. Where the grammar puts an arithmetic expression
     /// (<c>COMPUTE X = ZERO -1</c>) this operand-list reading fails to parse, and <see cref="ZeroSignReading"/> takes
-    /// the sign for the operator §2023:8.7.1 then refuses, as it refuses <c>Y -1</c> (kb/Work PB3981). The test reads the token positions, the character
+    /// the sign for the operator §2023:8.7.1 then refuses, as it refuses <c>Y -1</c>. The test reads the token positions, the character
     /// facts the lexer's default mode does not keep (outside a list region it lexes the sign and the digits as two
     /// tokens, <c>SignedLiteralCanStart</c>); the touching digits are an integer, a decimal, a floating-point literal or
     /// the integer part of a DECIMAL-POINT IS COMMA one (<c>-1,5</c>, <c>-,5</c>).

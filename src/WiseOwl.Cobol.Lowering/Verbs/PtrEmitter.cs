@@ -42,7 +42,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         if (a.RefMod is { } rm)
         {
             // The size the position is tested against is identifier-1's CURRENT one (§2023:8.4.3.3.4 GR5): for an
-            // occurs-depending group that is the run-time extent a read of the reference measures (kb/Work PB1969).
+            // occurs-depending group that is the run-time extent a read of the reference measures.
             string size = rm.CurrentExtent is { } odo ? PlaceRenderer.CurrentPositionsExpr(odo)
                 : rm.Positions is { } n ? n.ToString()
                 : RuntimeApi.UnknownRefModSize;
@@ -63,14 +63,14 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         // Every other cell-backed class — ADDRESS-OF-forced or EXTERNAL — addresses the cell member the class
         // NAMES (RedefinesClass.BackingCellClrName): the unit's own per-instance cell, the EXTERNAL cell property
         // over ExternalStore (whose one seed composer the property already calls), or — in a contained program —
-        // the ref-bridge to the container's cell (kb/Work PB1009). This used to look the class up in THIS unit's
+        // the ref-bridge to the container's cell. This used to look the class up in THIS unit's
         // tables, which a contained program's ADDRESS OF a GLOBAL name could never satisfy.
         if (cls.IsCellBacked)
             return $"{RuntimeApi.Access.ManagedPointerAt}({cls.BackingCellClrName}, {offsetText})";
         return LoudValue("ManagedPointer", $"ADDRESS OF '{item.CobolName}' — unrecognized cell backing");
     }
 
-    /// <summary>⛔ THE ONE C# EXPRESSION FOR A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER VALUE (kb/Work PB1021): the
+    /// <summary>⛔ THE ONE C# EXPRESSION FOR A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER VALUE: the
     /// program named by literal-1 / program-prototype-name-1's externalized name, or by the run-time CONTENT of
     /// identifier-1 (§2023:8.4.3.13.4 GR1a), located through the run-unit program table. GR4's miss is EC-PROGRAM-NOT-
     /// FOUND with the predefined NULL as the value; <paramref name="callArgument"/> selects the CALL argument's
@@ -130,7 +130,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// <c>CobolDec</c> so the test runs on its own exponent, and every other amount arrives as its EXACT scaled <c>Int128</c> with its scale. The former third lane rendered
     /// <c>long __ptrBy = (long)(…)</c>, which WRAPPED the magnitude GR20 rejects — measured,
     /// <c>SET P UP BY 18446744073709551618</c> displaced by 2 and <c>SET P UP BY 1844674407370955162.0</c>
-    /// raised GR19's condition for an amount that IS an integer (kb/Work PB465).</para></summary>
+    /// raised GR19's condition for an amount that IS an integer.</para></summary>
     public void EmitSetPointerUpDown(BoundSetPointerUpDown s)
     {
         if (SetNodes.TryPointerUpDown(ctx, s, out var nodes))
@@ -139,7 +139,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
             return;
         }
         var w = ctx.Writer;
-        // The amount lands through the ONE landing (kb/Work PB84): `SET P UP BY A ** 2` — an SDIDI intermediate
+        // The amount lands through the ONE landing: `SET P UP BY A ** 2` — an SDIDI intermediate
         // under native arithmetic since PB69, and every STANDARD-DECIMAL expression — was `(long)(CobolDec)`.
         NumX x = num.LandedAmount(num.Render(s.Amount, ReceiverContext.None));
         string tmp = SetEmitter.PointerAmountName(ctx.Names.NextPtr());
@@ -193,7 +193,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
                 return;
             }
             // GR9: every pointer member of the record starts null, and a null pointer's storage image is the zero
-            // address (DOC-A.1-216), so those runs are seeded with it instead of the fill (kb/Work PB1071).
+            // address (DOC-A.1-216), so those runs are seeded with it instead of the fill.
             w.Line($"{addr} = {RuntimeApi.PtrAllocate($"(global::System.Int128){cls.Width}", fill, na, [.. SlotWindow.TokenImageOffsetsOf(based)])};   // ALLOCATE based-item (ISO §2023:14.9.3.4 GR3/GR4b/GR9)");
             if (s.Returning is { } ret2)
                 w.Line(PlaceRenderer.Write(ret2, addr) + "   // GR4a — the RETURNING pointer also receives the address");
@@ -206,7 +206,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         // NumericRenderer.AlignRoundedUp — the one place that rule is written — and not a second local ceiling.
         // The SDIDI lane (every arithmetic expression under a standard mode) stays inside CobolPtr.AllocateDec for the same
         // reason: the value keeps its own exponent so a fraction 1E-20 above an integer still rounds up, and a request past
-        // Int128 is GR5's storage-not-available, never EC-SIZE-OVERFLOW (kb/Work PB5619).
+        // Int128 is GR5's storage-not-available, never EC-SIZE-OVERFLOW.
         // The NATIVE-FLOAT lane stays inside CobolPtr.AllocateReal, which fuses the same ceiling with GR2's
         // ≤ 0 ⇒ NULL and the storage-not-available outcomes only ALLOCATE defines (the old `(long)(double)`
         // truncated 2.5 → 2, a silently undersized cell). Either way the size travels as the FULL Int128 — the
@@ -243,7 +243,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// <para>⛔ This USED to be the decode itself — two private methods, invisible to every other consumer, whose
     /// <c>raw[0]</c> fall-through silently accepted a fill literal §2023:11.9.10.3 SR1 forbids and took its first
     /// character, and whose private §2023:11.9.10.4 GR5 map spelled HIGH-VALUES as U+FFFF where the rest of the
-    /// compiler then said U+00FF (kb/Work PB152). literal-1's byte is now decoded ONCE at bind time, where SR1 gets
+    /// compiler then said U+00FF. literal-1's byte is now decoded ONCE at bind time, where SR1 gets
     /// its diagnostic, and the figurative arms resolve through the compiler's single definition — all three
     /// initial-state arms reading one fact through <see cref="InitialStateBackground"/>.</para></summary>
     private string OptionsFillCharLiteral() => _background.AllocateFillLiteral();
@@ -282,8 +282,8 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
             {
                 // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14).
                 // Fatal (Table 13): unresumed, the run unit terminates abnormally (§2023:14.6.13.1.3 5)/7)) — the same
-                // outcome the CALL arm (ProgramRegistry.EntryOfOperand's throw) reaches (kb/Work PB1549).
-                // The miss's message is the one the CALL-argument and operand arms give, reason included (PB2847).
+                // outcome the CALL arm (ProgramRegistry.EntryOfOperand's throw) reaches.
+                // The miss's message is the one the CALL-argument and operand arms give, reason included.
                 ec.EmitConditionRaise("EC-PROGRAM-NOT-FOUND", "§2023:8.4.3.13.4 GR4 — set to exist",
                     $"{RuntimeApi.Access.ProgramRegistryAddressNotLocated}({nm}, function: false)");
             }

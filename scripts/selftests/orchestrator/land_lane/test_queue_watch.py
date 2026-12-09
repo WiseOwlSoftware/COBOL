@@ -67,7 +67,7 @@ def case_000_queue_watch_under_a_stop_it_reads_but_acts_on_no(expect):
     global acts, c14, f14, facts, green_gate, n_of, pr, queue_facts, red_gate, root, running_gate, stuck_gate, t, watch
     root = fixtures.world()
 
-    # 14. THE QUEUE WATCH (kb/Work PB3527): each pull request the lane queued, followed into the merge queue from a
+    # 14. THE QUEUE WATCH: each pull request the lane queued, followed into the merge queue from a
     #     stubbed reader of GitHub's facts, on a planted clock; PR #385's shape is a ci-gate check-run in progress
     #     whose job completed at 18:46:46Z.
     import queue_facts  # noqa: PLC0415

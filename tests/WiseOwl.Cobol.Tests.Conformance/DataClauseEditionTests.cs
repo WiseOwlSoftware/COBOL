@@ -101,7 +101,7 @@ public sealed class DataClauseEditionTests
     /// though <c>RegisterTypeDecl</c> discards the item (unnamed → COBOL1529, never added to <c>TypeDecls</c>). A
     /// bound-arm gate saw nothing to fire (Defect 1).
     /// <para>Spelled with FILLER: at COBOL-85 §2023:8.9 does not reserve TYPEDEF, so the nameless spelling
-    /// <c>01 TYPEDEF PIC X.</c> is a legal data item NAMED TYPEDEF there (kb/Work PB655) — no TYPEDEF clause at all.</para></summary>
+    /// <c>01 TYPEDEF PIC X.</c> is a legal data item NAMED TYPEDEF there — no TYPEDEF clause at all.</para></summary>
     [Fact]
     public void FillerTypedef_At85_StillGatesOnce()
         => Assert.Equal(1, Count0900(Prog("01 FILLER TYPEDEF PIC X."), 85, "the TYPEDEF clause"));

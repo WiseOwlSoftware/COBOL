@@ -397,7 +397,7 @@ public sealed class InterProgramFileDifferentialTests
     /// EC-FUNCTION-NOT-FOUND (Fatal) from 2014, NOT the CALL's EC-PROGRAM-NOT-FOUND: the run unit terminates loudly with the
     /// function-specific condition name (the prototype supplied a signature but no activation target exists).
     /// §2002:8.4.2.2.3 GR5 states the same miss as EC-PROGRAM-NOT-FOUND, since the 2002 text has no EC-FUNCTION-NOT-FOUND
-    /// (kb/Work PB6107).</summary>
+    ///.</summary>
     [Theory]
     [InlineData(2002, "EC-PROGRAM-NOT-FOUND")]
     [InlineData(2014, "EC-FUNCTION-NOT-FOUND")]

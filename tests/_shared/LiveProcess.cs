@@ -27,7 +27,7 @@ internal sealed class LiveProcess : IDisposable
 
     /// <summary>The stderr pump (<see cref="StreamPump"/>). A wait for the program's end also waits for it, as
     /// <c>Process.WaitForExit()</c> waited for the event reader it replaces, so <see cref="Stderr"/> after a wait holds
-    /// everything the program wrote (kb/Work PB6706).</summary>
+    /// everything the program wrote.</summary>
     private Task _stderrPump = Task.CompletedTask;
 
     private readonly HostCpuTimes? _hostAtStart = HostLoad.Sample();
@@ -135,7 +135,7 @@ internal sealed class LiveProcess : IDisposable
         psi.StandardErrorEncoding = new UTF8Encoding(false);
         psi.StandardInputEncoding = new UTF8Encoding(false);
         // Dispose's kill runs in this host; a host that dies first must not leave the child running, so the child is born
-        // in the host's kill-on-close job: binding it after the start loses a race to the child (kb/Work PB5057, PB6117).
+        // in the host's kill-on-close job: binding it after the start loses a race to the child.
         HostBoundChildren.BindHost();
         var process = Process.Start(psi)
                       ?? throw new HarnessNonObservationException($"Process.Start returned null for '{psi.FileName} {psi.Arguments}'");
@@ -227,7 +227,7 @@ internal sealed class LiveProcess : IDisposable
         return _process.ExitCode;
     }
 
-    /// <summary>Wait as <see cref="WaitForExit"/> does and assert the exit code. A different code fails with the program's stderr in the message (kb/Work PB6887): an exit
+    /// <summary>Wait as <see cref="WaitForExit"/> does and assert the exit code. A different code fails with the program's stderr in the message: an exit
     /// assertion over the bare code loses the <c>Unhandled exception</c> text the CLR wrote before it aborted the process (134 on Linux), and an intermittent abort at exit
     /// would then never name its exception.</summary>
     public void ExpectExit(int expected = 0)
@@ -236,7 +236,7 @@ internal sealed class LiveProcess : IDisposable
         Xunit.Assert.True(code == expected, $"'{_command}' exited with {code}, expected {expected}; stderr:{Environment.NewLine}{Stderr}");
     }
 
-    /// <summary>Wait as <see cref="WaitForExit"/> does and assert a clean end: exit 0 with nothing on stderr, and the stderr in the message when either fails (kb/Work PB6921).
+    /// <summary>Wait as <see cref="WaitForExit"/> does and assert a clean end: exit 0 with nothing on stderr, and the stderr in the message when either fails.
     /// The runtime survives a fault it can name without aborting (a messaging thread's or the messaging end's report, <c>MessagingThreads</c>), so the exit code alone would
     /// pass a run that reported one; a test whose program prints nothing to stderr asserts the end this way, and a recurrence of such a fault fails it with its stack.</summary>
     public void ExpectCleanExit()

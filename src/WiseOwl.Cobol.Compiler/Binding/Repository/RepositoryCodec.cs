@@ -405,7 +405,7 @@ internal static class RepositoryCodec
                 var spec = table.OccursSpec!;
                 // The object is the entry at its recorded position (a word alone is no identity: ISO §2023:8.4.2.2.3 SR1 qualifies
                 // a non-unique one), and its word is that entry's name. The binder records the link only when §2023:13.18.38.3
-                // SR17 / SR2 / SR20 admit it (kb/Work PB3510): a record naming any other object is malformed, never a cycle
+                // SR17 / SR2 / SR20 admit it: a record naming any other object is malformed, never a cycle
                 // for a consumer to follow.
                 var dep = At(entries, entry, $"'{table.CobolName}' DEPENDING ON entry");
                 if (dep.CobolName is not { } word || !CobolNames.Same(word, spec.DependingOperand!.Value.Name))

@@ -52,7 +52,7 @@ RESOURCES = {
 }
 #: How a verdict line spells each resource (`Judgement.named`), one word per row of RESOURCES.
 RESOURCE_WORDS = {"commit": "commit limit", "memory": "memory", "cpu": "processor time"}
-#: The KIND of running out each resource is (kb/Work PB6643): a secondary symptom is evidence only beside a primary of its
+#: The KIND of running out each resource is: a secondary symptom is evidence only beside a primary of its
 #: own kind. The commit limit and memory are one kind (an empty output follows either); saturated processors make no
 #: process die before it writes, so a CPU-starved run says nothing about an empty output.
 RESOURCE_KIND = {"commit": "memory", "memory": "memory", "cpu": "cpu"}
@@ -76,7 +76,7 @@ def _sig(tag: str, resource: str, primary: bool, pattern: str, what: str) -> Sig
     return Signature(tag, resource, primary, re.compile(pattern, re.IGNORECASE | re.MULTILINE), what)
 
 
-#: ⛔ THE ONE TABLE of host-resource signatures (kb/Work PB5697). Each PRIMARY row is a Win32 error code, its HRESULT
+#: ⛔ THE ONE TABLE of host-resource signatures. Each PRIMARY row is a Win32 error code, its HRESULT
 #: (0x8007xxxx) or the system's own message text for it, exactly as a .NET process or the dotnet host prints it; each
 #: SECONDARY row a symptom observed in the same runs. A row is added only from a run that showed it: a guess from
 #: "empty output" alone would turn a real wrong answer into an unjudged case, so a secondary row never decides alone.
@@ -186,7 +186,7 @@ class Judgement:
 
 
 def judge(hosts: Iterable[HostEvidence]) -> Judgement:
-    """THE ONE JUDGEMENT of a run's failures against the host (kb/Work PB5697). A run is EXHAUSTED when any failed case or
+    """THE ONE JUDGEMENT of a run's failures against the host. A run is EXHAUSTED when any failed case or
     any red host's log shows a PRIMARY signature. Then a failed case showing a primary signature, or a secondary symptom
     of a resource some primary showed, is UNJUDGED (the host's, not the test's), and every other failed case is GENUINE; a red host whose red no case
     explains and whose log shows a primary signature is the host's whole. In a run with no primary signature every failed
@@ -426,7 +426,7 @@ def admit_now(labels: dict[int, str], reading: Callable[[], Commit | None] = rea
 
 # ── the evidence of each row ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-#: The failure texts of run 000004-20261115T203340Z (kb/Work PB5697), as its trx recorded them, one per signature row.
+#: The failure texts of run 000004-20261115T203340Z, as its trx recorded them, one per signature row.
 OBSERVED = {
     "pagefile-quota": "System.IO.IOException : Insufficient quota to complete the requested service. : "
                       "'E:\\Temp\\wiseowl-cobol-tests\\497224-22c513cfab4e\\refuse16bd865dfb74'.",

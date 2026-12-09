@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// ⛔ THE TREE'S SHAPE AND ITS PAGE I/O ARE THE ONES docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4 AND 2.2.1.11
-/// STATE, MEASURED IN PAGES, NEVER IN TIME (kb/Work PB3332): a sequential load fills its pages and has the depth the
+/// STATE, MEASURED IN PAGES, NEVER IN TIME: a sequential load fills its pages and has the depth the
 /// fan-out arithmetic predicts; a READ by key reads exactly the depth cold and a scan reads each page once; a statement
 /// of one change writes exactly the depth (one path copy, R1) and reuses the pages the statement before it released
 /// (R2); a page served at an older version under a stamped pointer is refused as torn at the read (R3); the FREE tree

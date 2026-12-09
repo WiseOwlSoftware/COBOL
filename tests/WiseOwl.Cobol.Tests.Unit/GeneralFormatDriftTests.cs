@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 /// <summary>
-/// ⛔ A GENERAL FORMAT IS NAMED AND CITED ONE WAY BY EVERY TABLE THAT SCREENS IT (kb/Work PB6452).
+/// ⛔ A GENERAL FORMAT IS NAMED AND CITED ONE WAY BY EVERY TABLE THAT SCREENS IT.
 /// <see cref="ClauseCardinalities.ByClauseContext"/>, <see cref="ClosedFormats.ByContext"/> and
 /// <see cref="ParagraphPeriods.ByContext"/> each reference a <see cref="GeneralFormat"/> rather than carry their own copy of its
 /// subclauses and subject; until PB6452 the copies disagreed (a repeated file description clause at <c>--std 85</c> cited

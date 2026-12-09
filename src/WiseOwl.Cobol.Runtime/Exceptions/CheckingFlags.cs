@@ -82,7 +82,7 @@ public struct CheckingFlags
     /// <see cref="RangePtr"/>.</summary>
     public bool SizeAddress;
 
-    /// <summary>EC-SIZE-OVERFLOW as the PRESENTING statement enables it (kb/Work PB4031, PB4092): set by a GENERATE or
+    /// <summary>EC-SIZE-OVERFLOW as the PRESENTING statement enables it: set by a GENERATE or
     /// TERMINATE whose line enables EC-SIZE-OVERFLOW, and read by the report compose that statement runs, which is
     /// compiled once, outside every statement, and so cannot carry the statement's state in its code. Under it the
     /// compose's numeric renders — a printable item's implicit COMPUTE (§2023:13.18.53.4 GR2), a PRESENT WHEN condition, a
@@ -92,11 +92,11 @@ public struct CheckingFlags
     /// <c>ExceptionEngine.SizeChecksEnabled</c> is its one reader (through <c>RuntimeApi.SizeChecksEnabled</c>).</summary>
     public bool SizeOverflow;
 
-    /// <summary>EC-SIZE-UNDERFLOW as the PRESENTING statement enables it (kb/Work PB4092): <see cref="SizeOverflow"/>'s
+    /// <summary>EC-SIZE-UNDERFLOW as the PRESENTING statement enables it: <see cref="SizeOverflow"/>'s
     /// twin for a nonzero binary64 result nearer to zero than the intermediate allows (§2023:14.7.5 no-phrase rule 3).</summary>
     public bool SizeUnderflow;
 
-    /// <summary>EC-SIZE-TRUNCATION as the PRESENTING statement enables it (kb/Work PB4031): set by a GENERATE or TERMINATE
+    /// <summary>EC-SIZE-TRUNCATION as the PRESENTING statement enables it: set by a GENERATE or TERMINATE
     /// whose line enables EC-SIZE-TRUNCATION, and read by the report compose that statement
     /// runs: a printable item's implicit COMPUTE then takes the RAISING final transfer (§2023:14.7.5 no-phrase rules 4 and 5).
     /// Every other EC-SIZE-TRUNCATION store is compiled inside its own statement and selects its kernel at compile time,
@@ -157,7 +157,7 @@ public struct CheckingFlags
     public bool OoMethod;
 
     /// <summary>EC-EXTERNAL-FORMAT-CONFLICT — the ACTIVATING element's half of §2023:14.8.4.1's "enabled in both the
-    /// activating and activated runtime elements" for §2023:14.8.4.3 (kb/Work PB1138). Set around a CALL, an INVOKE or a
+    /// activating and activated runtime elements" for §2023:14.8.4.3. Set around a CALL, an INVOKE or a
     /// statement carrying an activation by the emitted statement guard; read by the activation boundary
     /// (<c>ProgramTable.CallProgram</c>, <c>ExternalStore.DescribeAtMethodActivation</c>) before the activated
     /// element's checking scope opens. The activated element's half is its compile-time before-Environment-division mask.</summary>

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ A NUMERIC CARRIER VALUE IS STORED IN ITS RECEIVER'S STORAGE FORM BY ONE FUNCTION (kb/Work PB3236). Whether a
+/// <summary>⛔ A NUMERIC CARRIER VALUE IS STORED IN ITS RECEIVER'S STORAGE FORM BY ONE FUNCTION. Whether a
 /// receiver holds its storage image (an image-stored leaf, an identity-coded window, a numeric item viewed as its bytes) is
 /// <c>PlaceRenderer.HoldsNumericImage</c>, the store of a native carrier into a place is <c>PlaceRenderer.WriteCarrier</c>, the
 /// same answer for an item rather than a place is <c>NumericRenderer.StorageFormOf</c>, and the float-or-fixed encoder choice

@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The editing sign follows the value the receiver ENDS UP HOLDING, never the sending value (kb/Work PB3664).
+/// The editing sign follows the value the receiver ENDS UP HOLDING, never the sending value.
 /// ISO §2023:13.18.40.5 GR5: "Table 8, Results of fixed insertion editing, shows the character(s) produced by an editing
 /// sign control symbol, depending on the value of the data item" — its first column is "Positive or zero value".
 /// §2023:14.9.25.4 GR6 sends a numeric-edited receiver to §2023:14.6.8.2 GR5 ("further alignment, zero fill or truncation, and
@@ -42,7 +42,7 @@ public sealed class CobolEditStoredSignTests
 
     // ISO §2023:13.18.40.5 7) b) and 6) b): "the value of the data to be stored" is zero when the digits the picture HOLDS
     // are all zero, so a value whose high-order digits truncate to zero is all asterisks (the point kept) or all
-    // spaces (kb/Work PB4515). A stored nonzero value keeps rule 7 a)'s suppression to the left of the point.
+    // spaces. A stored nonzero value keeps rule 7 a)'s suppression to the left of the point.
     [Theory]
     [InlineData("***.**", 1000, 0, "***.**")]
     [InlineData("ZZZ.ZZ", 1000, 0, "      ")]
@@ -57,7 +57,7 @@ public sealed class CobolEditStoredSignTests
 
     // ISO §2023:14.9.25.4 GR6d 1: de-editing "establishes the operand's numeric value, which may be signed" — the sign a
     // floating string landed (Table 9: '-' for a negative value of either string, '+' only for a positive or zero '+' string), read
-    // at the position, for either symbol (kb/Work PB4514).
+    // at the position, for either symbol.
     [Theory]
     [InlineData("++++9.99", "-1234.50", -123450)]
     [InlineData("++++9.99", "+1234.50", 123450)]
@@ -98,7 +98,7 @@ public sealed class CobolEditStoredSignTests
 
     // §2023:13.18.40.5 GR6 makes only the simple insertion symbols embedded in a floating string, or immediately right
     // of it, part of the string; a character-1 LEFT of the string, or past a digit position after it, always shows
-    // its literal and is never a landing position (PB4621), so a '-' literal there is not the item's sign.
+    // its literal and is never a landing position, so a '-' literal there is not the item's sign.
     [Theory]
     [InlineData("T--9", 55)]
     [InlineData("T--9", -55)]
@@ -141,7 +141,7 @@ public sealed class CobolEditStoredSignTests
     // §2023:13.18.40.5 GR6: the extended editing sign control symbols are floating insertion symbols too, and the
     // simple insertion symbol embedded in their string is part of it, so rule 6 a) can land the sign (Table 9)
     // on it: PIC LLTLL9 EDITING L FOR NEGATIVE IS "-" EDITING T IS ":" holding -555 is "  -555" (PB4703 R1-1).
-    // The de-edit reads it back, as it reads a floating '+' or '-' string's landed sign (PB4514).
+    // The de-edit reads it back, as it reads a floating '+' or '-' string's landed sign.
     [Theory]
     [InlineData("-", "+", ":", 555, "  +555")]
     [InlineData("-", "+", ":", -555, "  -555")]
@@ -176,7 +176,7 @@ public sealed class CobolEditStoredSignTests
 
     // SR12c: a BLANK landing wider than one position (the default for the unspecified side of "((") is a run of
     // spaces that no single position can claim; the suppressed positions before a landing are one space each, so
-    // the whole run is read as the string's suppressed prefix (PB4703).
+    // the whole run is read as the string's suppressed prefix.
     [Theory]
     [InlineData("LLTLL9", 555, "    555")]
     [InlineData("LLTLL9", -555, "  ((555")]
@@ -198,7 +198,7 @@ public sealed class CobolEditStoredSignTests
 
     // §2023:13.18.40.5 GR6a) lands the floating currency symbol's STRING (GR14 'cs': the first occurrence adds the
     // currency string's length to the size) on a simple insertion symbol embedded in its string just as on a
-    // currency position: the string is written whole there, and de-edited back (PB4703).
+    // currency position: the string is written whole there, and de-edited back.
     [Theory]
     [InlineData("$$B$$9", 555, "  USD555")]
     [InlineData("$$B$$9", 1555, "USD1 555")]
@@ -213,7 +213,7 @@ public sealed class CobolEditStoredSignTests
 
     // SR12c: with only POSITIVE specified the negative text is spaces. A blank is no evidence at a position of the
     // floating string (its suppressed positions are spaces too), so the item is negative exactly when the positive
-    // text never landed; reading the blank at a suppressed position made every positive value negative (PB4703).
+    // text never landed; reading the blank at a suppressed position made every positive value negative.
     [Theory]
     [InlineData("LLL9", 5, "  +5")]
     [InlineData("LLL9", -5, "   5")]
@@ -266,7 +266,7 @@ public sealed class CobolEditStoredSignTests
 
     // A BLANK landing wider than one position, with suppressed Z positions after the floating string (§2023:13.18.40.3
     // SR12 b admits Z beside a FOR character-1): the run of spaces holds the whole string, the landing at its last
-    // position, and the Z positions after it, so the widths must be summed past the string (PB4755).
+    // position, and the Z positions after it, so the widths must be summed past the string.
     [Theory]
     [InlineData("LLLZZ9", 5, "      5")]
     [InlineData("LLLZZ9", -5, "  ((  5")]

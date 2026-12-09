@@ -30,7 +30,7 @@ internal enum OwnerLiveness
 /// <para>It also carries what the run unit knows about the CROSS-RUN-UNIT MUTEX of its physical file (kb/Work PB2660;
 /// ISO §2023:9.1.15, <i>"Multiple paths of access may exist in the same runtime element, contained elements, separate runtime
 /// elements within the same run unit, or runtime elements in different run units"</i>): whether a statement of this run
-/// unit is already inside it and through which endpoint it is held (<see cref="Statement"/>, kb/Work PB6431). Within the run unit the store IS the truth (kb/Work PB143); across run units the file is,
+/// unit is already inside it and through which endpoint it is held (<see cref="Statement"/>, kb/Work PB6431). Within the run unit the store IS the truth; across run units the file is,
 /// and the store follows it through page 2 (2.2.1.7).</para></summary>
 internal closed class KeyedStore
 {
@@ -42,7 +42,7 @@ internal closed class KeyedStore
     protected KeyedStore() => _medium = PageMediumObserver.Observe(_handles);
 
     /// <summary>The run unit's statements inside the store's cross-run-unit mutex and the endpoint the mutex is held through,
-    /// shared by every connector of the run unit on the physical file (kb/Work PB2660, PB6431).</summary>
+    /// shared by every connector of the run unit on the physical file.</summary>
     internal StoreStatementMutex Statement { get; } = new();
 
     /// <summary>The paged store, or null while the file holds no store: an absent OPTIONAL file opened INPUT, or a present
@@ -60,7 +60,7 @@ internal closed class KeyedStore
     }
 
     /// <summary>The OPEN's adoption rule (2.2.1.6 R6), run by the caller under the store mutex. A live store is the truth
-    /// for every connector of the run unit (kb/Work PB143) and is not re-read — unless this connector's handle is writable
+    /// for every connector of the run unit and is not re-read — unless this connector's handle is writable
     /// and the store was opened through no writable handle, or its writable handles all detached and the reader's
     /// re-adoption was refused (<see cref="_fenceOwed"/>): then the store is opened again through it, which FENCES as
     /// every writable OPEN does. A file of no bytes holds no store yet: a writable connector creates the empty one (three
@@ -435,7 +435,7 @@ internal closed class KeyedStore
     }
 
     /// <summary>Whether page 2 names a transaction of ANOTHER run unit whose owner is dead — a rollback §2023:9.1.18.5 owes the file
-    /// (kb/Work PB4097) — asked through a READ-ONLY handle too: nothing is written, so a reader that finds one settles it
+    /// — asked through a READ-ONLY handle too: nothing is written, so a reader that finds one settles it
     /// through a handle of its own for the purpose (<c>KeyedConnector.SettleDeadOwnersBeside</c>) before it reads on. The caller
     /// holds the store mutex and has entered. Nothing to read while page 2's transactions root is empty, which is every file no
     /// transaction stands in.</summary>
@@ -606,10 +606,10 @@ internal closed class KeyedStore
 /// (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1, kb/Work PB3333): ONE B+ tree keyed by the relative record
 /// number — 8 bytes big-endian, so the ordinal byte order IS numeric order (2.2.1.4, <i>"A RELATIVE record is one
 /// entry"</i>) — whose value is the record's frame (<see cref="RecordFraming.EncodeFrame"/>, the one codec).
-/// <para>The sparse key space costs nothing (kb/Work PB1192): an empty slot is no entry, and a record at a key in the
+/// <para>The sparse key space costs nothing: an empty slot is no entry, and a record at a key in the
 /// billions is one leaf. Every positional question — the first record at or after a position, the last before it, the
 /// highest record number — is a SEEK on the tree, O(log n) pages, where the map it replaced walked every key from the
-/// lowest (kb/Work PB2755).</para></summary>
+/// lowest.</para></summary>
 internal sealed class RelativeStore : KeyedStore
 {
     // ── Reads ───────────────────────────────────────────────────────────────────────────────────────────────────

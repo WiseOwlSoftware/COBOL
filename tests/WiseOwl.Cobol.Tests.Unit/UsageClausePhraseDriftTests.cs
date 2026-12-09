@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// narrows. The narrowing was once three hand-written arms in <c>DataBinder.BindEntry</c>, and the fourth was
 /// never written: <c>PIC 9(2) USAGE COMP UNSIGNED</c>, <c>USAGE DISPLAY SIGNED</c> and <c>PIC S9(3) PACKED-DECIMAL
 /// UNSIGNED</c> compiled clean, the word ignored (kb/Work PB3517, found by the differential fuzz). Earlier, five of
-/// the figure's optional tails had been dropped from the grammar silently (kb/Work PB174). Each failure was a phrase
+/// the figure's optional tails had been dropped from the grammar silently. Each failure was a phrase
 /// or a usage added without anyone asking what the printed line says.</para>
 ///
 /// <para><b>What makes it a drift test.</b> Five checks, each against an inventory the test reads rather than one
@@ -78,7 +78,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         ["BINARY"] = [],
         ["PACKED_DECIMAL"] = [UsagePhrase.NoSign],
         ["INDEX"] = [],
-        // USAGE MESSAGE-TAG (kb/Work PB487): the printed line is the bare word; the usage binds since kb/Work PB4740.
+        // USAGE MESSAGE-TAG: the printed line is the bare word; the usage binds since kb/Work PB4740.
         ["MESSAGE_TAG"] = [],
         ["NATIONAL"] = [],
         ["BIT"] = [],

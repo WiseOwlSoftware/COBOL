@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>⚖ Conformance statement, verbatim (owner decision Q4): "Implements collation behavior consistent with
 /// ISO/IEC 14651 through derived tables and CLDR/UCA data."</para>
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them
 public sealed class StandardCompareTests
 {
     private const string Default = LocaleCollationResolver.DefaultOrderingTableName;   // "ISO 14651_2020_TABLE1"
@@ -376,7 +376,7 @@ public sealed class StandardCompareTests
     }
 
     /// <summary>§2023:15.85.3 AR4 — "Neither argument-1 nor argument-2 shall be a zero-length literal" — reached
-    /// through the ONE ordinal schema every other zero-length clause rides (kb/Work PB35), not a hand-written
+    /// through the ONE ordinal schema every other zero-length clause rides, not a hand-written
     /// arm; and r1/r2's class screen rejects a numeric operand.</summary>
     [Theory]
     [InlineData("FUNCTION STANDARD-COMPARE(\"\" \"b\")", "COBOL1627")]

@@ -1,4 +1,4 @@
-"""csharp_modifiers.py — THE C# MODIFIER VOCABULARY OF THE REPOSITORY'S TOOLS, BY POSITION (kb/Work PB6170).
+"""csharp_modifiers.py — THE C# MODIFIER VOCABULARY OF THE REPOSITORY'S TOOLS, BY POSITION.
 
     import csharp_modifiers as cs                         # scripts/ is on every tool's module path
     cs.TYPE, cs.MEMBER, cs.DECLARATION, cs.LOCAL_FUNCTION, cs.ACCESS, cs.ABSTRACT   # frozensets of words

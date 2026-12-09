@@ -105,7 +105,7 @@ internal static class ObjectCodeMapReader
     /// <summary>The instructions of <paramref name="decoded"/> (a body's, in offset order) from <paramref name="start"/> up to
     /// <paramref name="end"/>; <paramref name="next"/>, where the previous stretch's search stopped, moves past them. The stretches of a
     /// method come in offset order, so the body is walked once, and each stretch is a slice of the body's one array: the instructions are
-    /// made once and never copied (kb/Work PB5941).</summary>
+    /// made once and never copied.</summary>
     private static ArraySegment<ListingInstruction> Stretch(ListingInstruction[] decoded, ref int next, int start, int end)
     {
         while (next < decoded.Length && decoded[next].Offset < start) next++;

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 /// second, so a SEND whose Hello waits for a pool thread to accept it waits for as many injections as threads were blocked ahead of it. Nor may their IO be the pool's:
 /// the runtime completes an asynchronous socket operation on a pool thread (on Windows the IO poller queues each completion there). So these threads are dedicated,
 /// they block in the socket's synchronous calls, and they are background threads that never hold a process open.
-/// <para><b>⛔ THE ONE FAULT RULE OF THESE THREADS (kb/Work PB6887, PB6921).</b> A transport thread has no caller, and an exception that leaves it is the CLR's
+/// <para><b>⛔ THE ONE FAULT RULE OF THESE THREADS.</b> A transport thread has no caller, and an exception that leaves it is the CLR's
 /// unhandled-exception abort of the whole process (134 on Linux) however far the run unit has got. So each body catches every exception at the step that can throw it, and
 /// it sorts what it caught through <see cref="Sort"/>, the rule's one home: the ways a socket's life ends are its normal end and stay quiet; anything else is a fault of this implementation,
 /// and the body hands it to its transport's fault report (<see cref="ReportFault"/> unless a test replaces it) and recovers as it would from an end. <see cref="Start"/>
@@ -34,7 +34,7 @@ internal static class MessagingThreads
 
     /// <summary>⛔ THE FAULT RULE'S ONE HOME: what a transport thread's step, or a step of the run unit's messaging end, caught. A socket's end (<see cref="IsStreamEnd"/>)
     /// stays quiet; anything else goes to <paramref name="fault"/> with <paramref name="where"/>, the thread or step that caught it. Every catch-all of the messaging
-    /// runtime calls this, so no site can drop the filter (kb/Work PB6887, PB6921).</summary>
+    /// runtime calls this, so no site can drop the filter.</summary>
     internal static void Sort(Exception caught, string where, Action<string, Exception> fault)
     {
         if (!IsStreamEnd(caught)) fault(where, caught);
