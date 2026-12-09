@@ -2584,7 +2584,7 @@ parameter that `UnitEmitters` builds before its consumer, and the graph's one cy
 `IStatementSink` (`EmitStatement`, `EmitStatementList`, `EmitProcedureRange`), which `StatementEmitter` implements. `StatementEmitter`
 is built first over the composition root and reads its own collaborators from it when it emits, so every other collaborator takes the
 sink at construction. `KeyedIoEmitter` takes `SequentialIoEmitter` at construction, and the file registration sweep
-(`SequentialIoEmitter.EmitFileRegistration`), which reaches the keyed registrations, takes `KeyedIoEmitter` as an argument of
+(`FileRegistrationEmitter.EmitFileRegistration`), which reaches the keyed registrations, takes `KeyedIoEmitter` as an argument of
 the call, so neither holds a back-reference to the other. An extraction below (PB2330's `MembershipRenderer` and `ClassConditionRenderer`, the
 verb emitters') takes its siblings the same way. `EmitterWiringDriftTests` refuses a settable `= null!` reference, or any settable
 collaborator, under `CodeGen`.
