@@ -1,4 +1,4 @@
-## PB4685: S5b waits on Stage 4, the edge the suite85 replan dropped
+## Entry 4551 — 2026-12-08 22:16 PST — PB4685: S5b waits on Stage 4, the edge the suite85 replan dropped
 
 PB4685 (conformance suite slice S5b: case files, `casefile.py`, `group.py` and the whole-tree migration) was dispatched
 as unblocked four times and never started. The design orders it last: section 8's Stage 5 "case files ... over the 85 folders"
@@ -14,3 +14,4 @@ The change: PB4685's `blocked_by` gains PB4696 (the edge PB4683 carries for the 
 says so, and the addendum `kb/Work/PB4685/2026-12-08-stage-5-waits-on-stage-4.md` records the evidence and one open
 ordering question for the planner: the register runs S5b before the authoring lane (PB4697 -> PB4686 -> PB4685), section 8
 runs authoring (Stage 3) first. No code, test or inventory row changed.
+
