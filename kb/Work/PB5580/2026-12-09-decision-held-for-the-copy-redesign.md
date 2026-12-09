@@ -36,3 +36,6 @@ built scope has already landed, and `closes_rows` is unchanged.
 class: relocatable bodies or a carried bound unit; repository schema 5". Row 2002-GR-11.2.3-2 moves to that note's
 `inventory_rows`, and PB5580 then goes to `landed` with its `closes_rows` as they stand. An implementer has no id of its own to
 allocate, so this file records the hold and the release condition, and the wave's report carries the request.
+
+**Released the same day** (addendum `2026-12-09-addendum-row-moved-to-pb6969.md`): the design note is PB6969, it owns row
+2002-GR-11.2.3-2, and PB5580 is `landed`.
