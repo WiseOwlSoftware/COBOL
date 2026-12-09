@@ -10,6 +10,8 @@
     <PackageVersion Include="Mono.Cecil" Version="0.11.6" />
     <!-- The IL verifier, a second authority over the images both CIL writers produce (kb/Work PB6846; the tests' IlVerifier). -->
     <PackageVersion Include="Microsoft.ILVerification" Version="11.0.0" />
+    <!-- The test harness reads a hung child's managed thread stacks before it kills it (tests/_shared/HungChildStacks.cs, kb/Work PB6964). -->
+    <PackageVersion Include="Microsoft.Diagnostics.Runtime" Version="4.2.751201" />
     <!-- WiseOwl COBOL (greenfield) backend: Roslyn for runtime C# code generation + compilation -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <!-- CLI argument parsing: Microsoft's first-party parser (the one the dotnet CLI uses) — correct
