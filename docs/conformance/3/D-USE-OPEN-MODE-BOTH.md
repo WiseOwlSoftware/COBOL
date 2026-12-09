@@ -9,7 +9,7 @@
   OUTPUT | I-O | EXTEND phrases of an exception-checking PERFORM, whose match is the USE rule (`§2023:14.9.28.4 GR17`: "The
   rules for determining a match are specified in General rules 3a to 3g of the USE statement"): where a phrase names each
   of the two modes, the phrase of the mode the file is open in runs, whatever order they are written in (kb/Work PB2723).
-  Implemented by `FileConnector.UseModeView`, which both selectors call through `ExceptionSelectionEmitter.OpenModeSelected`.
+  Implemented by `OpenModeMachine.UseModeView`, which both selectors call through `ExceptionSelectionEmitter.OpenModeSelected`.
   Witnesses: `conformance:cases/14.9.49-USE/pb5878_use_both_modes_open_mode_runs` (85, 2014, 2023) and
   `conformance:cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/pb5878-report-file-both-modes-85`
   and, for the WHEN phrases, `conformance:cases/14.9.28-PERFORM/pb2723_when_exception_both_modes_open_mode_runs` (2023).
