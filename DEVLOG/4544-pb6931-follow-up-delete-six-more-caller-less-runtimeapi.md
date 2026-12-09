@@ -1,4 +1,4 @@
-## PB6931 follow-up: delete six more caller-less RuntimeApi string builders
+## Entry 4544 — 2026-12-08 17:59 PST — PB6931 follow-up: delete six more caller-less RuntimeApi string builders
 
 PB6931 had already landed on the base (04b9411063 deleted `VarGroupRunOf`, `VarGroupWindowOf` and `VarGroupFixed`; PB6928 deleted
 `Access.HostLandingRequireCapacity`). The note asked for one more check: delete `VarGroupValueComponents` if it was still uncalled
@@ -13,3 +13,4 @@ All six are deleted. The addendum is `kb/Work/PB6931/2026-12-08-six-more-caller-
 
 This deletes dead code only. Generated output does not change, and no golden, inventory row or diagnostic code is touched.
 `dotnet build WiseOwl.Cobol.sln -c Debug` reports 0 warnings and 0 errors.
+
