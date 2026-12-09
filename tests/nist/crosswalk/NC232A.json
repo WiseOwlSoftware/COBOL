@@ -20,9 +20,8 @@
    ],
    "feature": "SEARCH VARYING LEV 1",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -40,8 +39,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "TH1-TEST-F1-3",
@@ -50,9 +48,8 @@
    ],
    "feature": "SEARCH VARYING LEV 1",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -70,8 +67,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "TH1-TEST-F1-4",
@@ -80,9 +76,8 @@
    ],
    "feature": "SEARCH VARYING LEV 1",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -100,8 +95,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "TH2-TEST-F1-1",
@@ -110,9 +104,8 @@
    ],
    "feature": "SEARCH VARYING LEV 2",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -130,8 +123,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "TH2-TEST-F1-2",
@@ -140,9 +132,8 @@
    ],
    "feature": "SEARCH VARYING LEV 2",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -160,8 +151,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "TH2-TEST-F1-3",
@@ -170,9 +160,8 @@
    ],
    "feature": "SEARCH VARYING LEV 2",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -190,8 +179,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "TH2-TEST-F1-4",
@@ -200,9 +188,8 @@
    ],
    "feature": "SEARCH VARYING LEV 2",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -220,8 +207,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "TH3-TEST-F1-1",
@@ -230,9 +216,8 @@
    ],
    "feature": "SEARCH VARYING LEV 3",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -250,8 +235,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "TH3-TEST-F1-2",
@@ -260,9 +244,8 @@
    ],
    "feature": "SEARCH VARYING LEV 3",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -280,8 +263,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "TH3-TEST-F1-3",
@@ -290,9 +272,8 @@
    ],
    "feature": "SEARCH VARYING LEV 3",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -310,8 +291,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "TH3-TEST-F1-4",
@@ -320,9 +300,8 @@
    ],
    "feature": "SEARCH VARYING LEV 3",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -340,8 +319,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-1",
@@ -350,9 +328,8 @@
    ],
    "feature": "MULTIPLE SEARCH STMT",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -370,8 +347,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-2",
@@ -380,9 +356,8 @@
    ],
    "feature": "MULTIPLE SEARCH STMT",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -400,8 +375,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SPC-TEST-F1-1",
@@ -410,9 +384,8 @@
    ],
    "feature": "SEARCH WITH HI INDEX",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -430,8 +403,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SPC-TEST-F1-2",
@@ -440,9 +412,8 @@
    ],
    "feature": "SEARCH WITH HI INDEX",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -460,8 +431,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SPC-TEST-F1-3",
@@ -470,9 +440,8 @@
    ],
    "feature": "SEARCH WITH HI INDEX",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -490,8 +459,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   }
  ]
 }

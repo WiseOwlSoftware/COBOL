@@ -199,9 +199,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -213,20 +212,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-2",
@@ -236,9 +222,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -250,20 +235,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-3",
@@ -273,9 +245,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -287,20 +258,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-4",
@@ -310,9 +268,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -324,20 +281,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-5",
@@ -347,9 +291,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -361,20 +304,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-6",
@@ -384,9 +314,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -398,20 +327,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-7",
@@ -422,9 +338,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -436,20 +351,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-8",
@@ -459,9 +361,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -473,20 +374,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-9",
@@ -496,9 +384,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -510,20 +397,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-10",
@@ -533,9 +407,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -547,20 +420,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-11",
@@ -570,9 +430,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -584,20 +443,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-12",
@@ -607,9 +453,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -621,20 +466,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-13",
@@ -644,9 +476,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -658,20 +489,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-14 GR3",
@@ -680,9 +498,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -694,20 +511,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "DISP-TEST-GF-14",
@@ -716,9 +520,8 @@
    ],
    "feature": "DISPLAY",
    "ansi": "V1-78 6.10.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.10.4-1",
     "1985-GR-VI.6.10.4-2",
     "1985-GR-VI.6.10.4-3",
@@ -730,20 +533,7 @@
     "1985-GR-VI.6.10.4-9",
     "1985-GR-VI.6.10.4-10"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.10.4-1",
-    "1985-GR-VI.6.10.4-2",
-    "1985-GR-VI.6.10.4-3",
-    "1985-GR-VI.6.10.4-4",
-    "1985-GR-VI.6.10.4-5",
-    "1985-GR-VI.6.10.4-6",
-    "1985-GR-VI.6.10.4-7",
-    "1985-GR-VI.6.10.4-8",
-    "1985-GR-VI.6.10.4-9",
-    "1985-GR-VI.6.10.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the display statement and its own test applies it; NIST's reference, in the held numbering (VI.6.10.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   }
  ]
 }

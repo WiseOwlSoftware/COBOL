@@ -143,9 +143,8 @@
    ],
    "feature": "REP CHARS BY SPACE",
    "ansi": "VI-95 6.17.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.18.4-1",
     "1985-GR-VI.6.18.4-2",
     "1985-GR-VI.6.18.4-3",
@@ -166,29 +165,7 @@
     "1985-GR-VI.6.18.4-18",
     "1985-GR-VI.6.18.4-19"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.18.4-1",
-    "1985-GR-VI.6.18.4-2",
-    "1985-GR-VI.6.18.4-3",
-    "1985-GR-VI.6.18.4-4",
-    "1985-GR-VI.6.18.4-5",
-    "1985-GR-VI.6.18.4-6",
-    "1985-GR-VI.6.18.4-7",
-    "1985-GR-VI.6.18.4-8",
-    "1985-GR-VI.6.18.4-9",
-    "1985-GR-VI.6.18.4-10",
-    "1985-GR-VI.6.18.4-11",
-    "1985-GR-VI.6.18.4-12",
-    "1985-GR-VI.6.18.4-13",
-    "1985-GR-VI.6.18.4-14",
-    "1985-GR-VI.6.18.4-15",
-    "1985-GR-VI.6.18.4-16",
-    "1985-GR-VI.6.18.4-17",
-    "1985-GR-VI.6.18.4-18",
-    "1985-GR-VI.6.18.4-19"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the inspect statement and its own test applies it; NIST's reference, in the held numbering (VI.6.18.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "INSP-TEST-F2-2",
@@ -270,9 +247,8 @@
    ],
    "feature": "TALLY-REPLACE CHARS",
    "ansi": "VI-95 6.17.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.18.4-1",
     "1985-GR-VI.6.18.4-2",
     "1985-GR-VI.6.18.4-3",
@@ -293,29 +269,7 @@
     "1985-GR-VI.6.18.4-18",
     "1985-GR-VI.6.18.4-19"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.18.4-1",
-    "1985-GR-VI.6.18.4-2",
-    "1985-GR-VI.6.18.4-3",
-    "1985-GR-VI.6.18.4-4",
-    "1985-GR-VI.6.18.4-5",
-    "1985-GR-VI.6.18.4-6",
-    "1985-GR-VI.6.18.4-7",
-    "1985-GR-VI.6.18.4-8",
-    "1985-GR-VI.6.18.4-9",
-    "1985-GR-VI.6.18.4-10",
-    "1985-GR-VI.6.18.4-11",
-    "1985-GR-VI.6.18.4-12",
-    "1985-GR-VI.6.18.4-13",
-    "1985-GR-VI.6.18.4-14",
-    "1985-GR-VI.6.18.4-15",
-    "1985-GR-VI.6.18.4-16",
-    "1985-GR-VI.6.18.4-17",
-    "1985-GR-VI.6.18.4-18",
-    "1985-GR-VI.6.18.4-19"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the inspect statement and its own test applies it; NIST's reference, in the held numbering (VI.6.18.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "INSP-TEST-F3-2",
@@ -324,9 +278,8 @@
    ],
    "feature": "LIT BY BEFORE INIT",
    "ansi": "VI-95 6.17.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.18.4-1",
     "1985-GR-VI.6.18.4-2",
     "1985-GR-VI.6.18.4-3",
@@ -347,29 +300,7 @@
     "1985-GR-VI.6.18.4-18",
     "1985-GR-VI.6.18.4-19"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.18.4-1",
-    "1985-GR-VI.6.18.4-2",
-    "1985-GR-VI.6.18.4-3",
-    "1985-GR-VI.6.18.4-4",
-    "1985-GR-VI.6.18.4-5",
-    "1985-GR-VI.6.18.4-6",
-    "1985-GR-VI.6.18.4-7",
-    "1985-GR-VI.6.18.4-8",
-    "1985-GR-VI.6.18.4-9",
-    "1985-GR-VI.6.18.4-10",
-    "1985-GR-VI.6.18.4-11",
-    "1985-GR-VI.6.18.4-12",
-    "1985-GR-VI.6.18.4-13",
-    "1985-GR-VI.6.18.4-14",
-    "1985-GR-VI.6.18.4-15",
-    "1985-GR-VI.6.18.4-16",
-    "1985-GR-VI.6.18.4-17",
-    "1985-GR-VI.6.18.4-18",
-    "1985-GR-VI.6.18.4-19"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the inspect statement and its own test applies it; NIST's reference, in the held numbering (VI.6.18.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "INSP-TEST-F3-3",
@@ -378,9 +309,8 @@
    ],
    "feature": "REPL FIRST AFTER",
    "ansi": "VI-95 6.17.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.18.4-1",
     "1985-GR-VI.6.18.4-2",
     "1985-GR-VI.6.18.4-3",
@@ -401,29 +331,7 @@
     "1985-GR-VI.6.18.4-18",
     "1985-GR-VI.6.18.4-19"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.18.4-1",
-    "1985-GR-VI.6.18.4-2",
-    "1985-GR-VI.6.18.4-3",
-    "1985-GR-VI.6.18.4-4",
-    "1985-GR-VI.6.18.4-5",
-    "1985-GR-VI.6.18.4-6",
-    "1985-GR-VI.6.18.4-7",
-    "1985-GR-VI.6.18.4-8",
-    "1985-GR-VI.6.18.4-9",
-    "1985-GR-VI.6.18.4-10",
-    "1985-GR-VI.6.18.4-11",
-    "1985-GR-VI.6.18.4-12",
-    "1985-GR-VI.6.18.4-13",
-    "1985-GR-VI.6.18.4-14",
-    "1985-GR-VI.6.18.4-15",
-    "1985-GR-VI.6.18.4-16",
-    "1985-GR-VI.6.18.4-17",
-    "1985-GR-VI.6.18.4-18",
-    "1985-GR-VI.6.18.4-19"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the inspect statement and its own test applies it; NIST's reference, in the held numbering (VI.6.18.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "INSP-TEST-F3-4",
@@ -432,9 +340,8 @@
    ],
    "feature": "FOR LEADING",
    "ansi": "VI-95 6.17.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.18.4-1",
     "1985-GR-VI.6.18.4-2",
     "1985-GR-VI.6.18.4-3",
@@ -455,29 +362,7 @@
     "1985-GR-VI.6.18.4-18",
     "1985-GR-VI.6.18.4-19"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.18.4-1",
-    "1985-GR-VI.6.18.4-2",
-    "1985-GR-VI.6.18.4-3",
-    "1985-GR-VI.6.18.4-4",
-    "1985-GR-VI.6.18.4-5",
-    "1985-GR-VI.6.18.4-6",
-    "1985-GR-VI.6.18.4-7",
-    "1985-GR-VI.6.18.4-8",
-    "1985-GR-VI.6.18.4-9",
-    "1985-GR-VI.6.18.4-10",
-    "1985-GR-VI.6.18.4-11",
-    "1985-GR-VI.6.18.4-12",
-    "1985-GR-VI.6.18.4-13",
-    "1985-GR-VI.6.18.4-14",
-    "1985-GR-VI.6.18.4-15",
-    "1985-GR-VI.6.18.4-16",
-    "1985-GR-VI.6.18.4-17",
-    "1985-GR-VI.6.18.4-18",
-    "1985-GR-VI.6.18.4-19"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the inspect statement and its own test applies it; NIST's reference, in the held numbering (VI.6.18.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "INSP-TEST-F3-5",
@@ -486,9 +371,8 @@
    ],
    "feature": "LIT BY AFTER INIT",
    "ansi": "VI-95 6.17.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.18.4-1",
     "1985-GR-VI.6.18.4-2",
     "1985-GR-VI.6.18.4-3",
@@ -509,29 +393,7 @@
     "1985-GR-VI.6.18.4-18",
     "1985-GR-VI.6.18.4-19"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.18.4-1",
-    "1985-GR-VI.6.18.4-2",
-    "1985-GR-VI.6.18.4-3",
-    "1985-GR-VI.6.18.4-4",
-    "1985-GR-VI.6.18.4-5",
-    "1985-GR-VI.6.18.4-6",
-    "1985-GR-VI.6.18.4-7",
-    "1985-GR-VI.6.18.4-8",
-    "1985-GR-VI.6.18.4-9",
-    "1985-GR-VI.6.18.4-10",
-    "1985-GR-VI.6.18.4-11",
-    "1985-GR-VI.6.18.4-12",
-    "1985-GR-VI.6.18.4-13",
-    "1985-GR-VI.6.18.4-14",
-    "1985-GR-VI.6.18.4-15",
-    "1985-GR-VI.6.18.4-16",
-    "1985-GR-VI.6.18.4-17",
-    "1985-GR-VI.6.18.4-18",
-    "1985-GR-VI.6.18.4-19"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the inspect statement and its own test applies it; NIST's reference, in the held numbering (VI.6.18.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "INSP-TEST-F3-6",
@@ -540,9 +402,8 @@
    ],
    "feature": "CHAR AFTER ALL BEF",
    "ansi": "VI-95 6.17.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.18.4-1",
     "1985-GR-VI.6.18.4-2",
     "1985-GR-VI.6.18.4-3",
@@ -563,29 +424,7 @@
     "1985-GR-VI.6.18.4-18",
     "1985-GR-VI.6.18.4-19"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.18.4-1",
-    "1985-GR-VI.6.18.4-2",
-    "1985-GR-VI.6.18.4-3",
-    "1985-GR-VI.6.18.4-4",
-    "1985-GR-VI.6.18.4-5",
-    "1985-GR-VI.6.18.4-6",
-    "1985-GR-VI.6.18.4-7",
-    "1985-GR-VI.6.18.4-8",
-    "1985-GR-VI.6.18.4-9",
-    "1985-GR-VI.6.18.4-10",
-    "1985-GR-VI.6.18.4-11",
-    "1985-GR-VI.6.18.4-12",
-    "1985-GR-VI.6.18.4-13",
-    "1985-GR-VI.6.18.4-14",
-    "1985-GR-VI.6.18.4-15",
-    "1985-GR-VI.6.18.4-16",
-    "1985-GR-VI.6.18.4-17",
-    "1985-GR-VI.6.18.4-18",
-    "1985-GR-VI.6.18.4-19"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the inspect statement and its own test applies it; NIST's reference, in the held numbering (VI.6.18.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "INSP-TEST-F3-7",
@@ -594,9 +433,8 @@
    ],
    "feature": "TALLY SERIES",
    "ansi": "VI-95 6.17.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.18.4-1",
     "1985-GR-VI.6.18.4-2",
     "1985-GR-VI.6.18.4-3",
@@ -617,29 +455,7 @@
     "1985-GR-VI.6.18.4-18",
     "1985-GR-VI.6.18.4-19"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.18.4-1",
-    "1985-GR-VI.6.18.4-2",
-    "1985-GR-VI.6.18.4-3",
-    "1985-GR-VI.6.18.4-4",
-    "1985-GR-VI.6.18.4-5",
-    "1985-GR-VI.6.18.4-6",
-    "1985-GR-VI.6.18.4-7",
-    "1985-GR-VI.6.18.4-8",
-    "1985-GR-VI.6.18.4-9",
-    "1985-GR-VI.6.18.4-10",
-    "1985-GR-VI.6.18.4-11",
-    "1985-GR-VI.6.18.4-12",
-    "1985-GR-VI.6.18.4-13",
-    "1985-GR-VI.6.18.4-14",
-    "1985-GR-VI.6.18.4-15",
-    "1985-GR-VI.6.18.4-16",
-    "1985-GR-VI.6.18.4-17",
-    "1985-GR-VI.6.18.4-18",
-    "1985-GR-VI.6.18.4-19"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the inspect statement and its own test applies it; NIST's reference, in the held numbering (VI.6.18.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "INSP-TEST-F3-8",
@@ -648,9 +464,8 @@
    ],
    "feature": "REPLACE SERIES",
    "ansi": "VI-95 6.17.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.18.4-1",
     "1985-GR-VI.6.18.4-2",
     "1985-GR-VI.6.18.4-3",
@@ -671,29 +486,7 @@
     "1985-GR-VI.6.18.4-18",
     "1985-GR-VI.6.18.4-19"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.6.18.4-1",
-    "1985-GR-VI.6.18.4-2",
-    "1985-GR-VI.6.18.4-3",
-    "1985-GR-VI.6.18.4-4",
-    "1985-GR-VI.6.18.4-5",
-    "1985-GR-VI.6.18.4-6",
-    "1985-GR-VI.6.18.4-7",
-    "1985-GR-VI.6.18.4-8",
-    "1985-GR-VI.6.18.4-9",
-    "1985-GR-VI.6.18.4-10",
-    "1985-GR-VI.6.18.4-11",
-    "1985-GR-VI.6.18.4-12",
-    "1985-GR-VI.6.18.4-13",
-    "1985-GR-VI.6.18.4-14",
-    "1985-GR-VI.6.18.4-15",
-    "1985-GR-VI.6.18.4-16",
-    "1985-GR-VI.6.18.4-17",
-    "1985-GR-VI.6.18.4-18",
-    "1985-GR-VI.6.18.4-19"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the inspect statement and its own test applies it; NIST's reference, in the held numbering (VI.6.18.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   }
  ]
 }
