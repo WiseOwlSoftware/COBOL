@@ -71,8 +71,8 @@ public sealed class EmittedGlobalNameDriftTests
     public void EveryQualifiedNameTheCompilerWrites_IsGlobalRooted()
     {
         var strings = CompilerStrings().ToList();
-        // The scan reads the strings it guards: the using directives the module header writes.
-        Assert.Contains(strings, s => s.Text.Contains("using global::WiseOwl.Cobol.Runtime;", StringComparison.Ordinal));
+        // The scan reads the strings it guards: the using directive the C# printer writes for each of the module's imports (kb/Work PB6939).
+        Assert.Contains(strings, s => s.Rel == "CSharpPrinter.cs" && s.Text == "global::");
         var unrooted = strings
             .Where(s => UnrootedQualifiedName.IsMatch(s.Text))
             .Where(s => !NotEmittedCSharp.Any(n => n.File == s.Rel && s.Text.Contains(n.Fragment, StringComparison.Ordinal)))
