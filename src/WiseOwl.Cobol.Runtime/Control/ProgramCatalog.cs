@@ -93,13 +93,19 @@ internal sealed class ProgramCatalog(RunUnit owner)
         staged.Add(node);
     }
 
+    /// <summary>The rule a module that cannot be registered cites, in the edition of the element whose CALL probed for it (kb/Work
+    /// PB6712): a sibling module is registered on the first CALL that names one of its programs, inside that CALL's activating
+    /// element, so a COBOL-85 caller is answered by §1985:X.5.2.4 GR3 ("the program specified by the CALL statement cannot be made
+    /// available for execution at that time") and every later one by the CALL rule that sets EC-PROGRAM-NOT-FOUND.</summary>
+    private string NotLocatedRule => owner.Exceptions.EditionRule("§1985:X.5.2.4 GR3", "ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND");
+
     /// <inheritdoc cref="ProgramTable.RegisterModule"/>
     public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register)
     {
         if (_modules.Contains(registrar)) return;
         if (RuntimeAbi.Skew(runtimeVersion, callAbi) is { } skew)
-            throw new CobolCallException($"module {registrar} cannot run in this run unit: {skew} "
-                + "(ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND)", "EC-PROGRAM-NOT-FOUND");
+            throw new CobolCallException($"module {registrar} cannot run in this run unit: {skew} ({NotLocatedRule})",
+                "EC-PROGRAM-NOT-FOUND");
         if (_staging is { } busy)
             throw new InvalidOperationException(
                 $"module {registrar} registered while module {busy.Module} is registering: a registrar registers only its own units");
@@ -113,7 +119,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         {
             throw new CobolCallException(
                 $"module {registrar} cannot run in this run unit: its registrar failed with {CodeLoadFaults.FaultText(e)}, so none of its "
-                + "programs is registered (ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND)", "EC-PROGRAM-NOT-FOUND");
+                + $"programs is registered ({NotLocatedRule})", "EC-PROGRAM-NOT-FOUND");
         }
     }
 
@@ -146,7 +152,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
                     $"module {registrar} cannot run in this run unit: its {(n.IsFunction ? "function" : "program")} "
                     + $"'{n.CallName}' is already registered, as a {(existing.IsFunction ? "function" : "program")}, by "
                     + $"module {existing.Module}, and an externalized name identifies one instance in a run unit "
-                    + "(ISO §2023:8.3.2.2 GRL2.2; §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND)",
+                    + $"({owner.Exceptions.EditionRule("§1985:X.1.3.8.1; §1985:X.5.2.4 GR3", "ISO §2023:8.3.2.2 GRL2.2; §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND")})",
                     "EC-PROGRAM-NOT-FOUND");
             if (!names.Add(n.CallName))
                 throw new InvalidOperationException(
