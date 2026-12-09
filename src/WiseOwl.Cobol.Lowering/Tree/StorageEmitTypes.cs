@@ -26,7 +26,13 @@ internal static class CarrierTypes
         CarrierKind.Decimal => new PrimitiveType(Primitive.Decimal),
         CarrierKind.String => new PrimitiveType(Primitive.String),
         // the universal object reference is the runtime root every class derives from (D-U1), never a type of the module
-        CarrierKind.ObjectReference => carrier.Class.TypeName == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject : new ModuleType(carrier.Class.TypeName),
+        // the standard class BASE and its factory are the runtime's types too (§2023:16.1; kb/Work PB6947), a group's own class of that name a module type
+        CarrierKind.ObjectReference => carrier.Class.Standard switch
+        {
+            StandardClass.Base => RuntimeRefs.Types.BASE,
+            StandardClass.BaseFactory => RuntimeRefs.Types.__FACTORY_BASE,
+            _ => carrier.Class.TypeName == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject : new ModuleType(carrier.Class.TypeName),
+        },
         CarrierKind.Pointer => RuntimeRefs.Types.ManagedPointer,
         CarrierKind.ProgramPointer => RuntimeRefs.Types.ProgramPointer,
         CarrierKind.FunctionPointer => RuntimeRefs.Types.FunctionPointer,

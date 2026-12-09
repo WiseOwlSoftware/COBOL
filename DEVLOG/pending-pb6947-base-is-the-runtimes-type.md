@@ -1,0 +1,7 @@
+## PB6947: a reference to the standard class BASE is the runtime's type in the emit tree
+
+`CarrierTypes.Of` typed `OBJECT REFERENCE BASE` as `ModuleType("BASE")`, a type the module never declares; `EmitModule.OoTypes` listed BASE and `__FACTORY_BASE` to keep the checker quiet, and an IL printer could not have resolved either. Re-probe on this build: a STRONG typedef record with `OBJECT REFERENCE BASE` and `FACTORY OF BASE` fields compiled and ran (the latent defect: no IL printer reads OO types yet).
+
+Fix at the one place: `ClassRef` gained `Standard` (set by `OoDataBinder` from `OoSymbolOrigin.Standard`, carried on `ObjectRefDescriptor`, outside `Carrier.KeyText`, the wire contract). `CarrierTypes.Of` returns `RuntimeRefs.Types.BASE` / `__FACTORY_BASE` for a standard class, and a `ModuleType` for a group's own class that shadows the name. BASE and its factory left `OoTypes`, so the checker now refuses a `ModuleType` naming them. Sibling sweep: the one `ClassRef` construction site is `PicInfo`; the other reference arms (universal, group, imported) are unchanged. The imported-class half stays open in PB6947 (needs a tree type naming the assembly, with the first converted OO family).
+
+Golden: none (compiler-internal, no conformance row); unit test `PlaceTreeTests.AReferenceToTheStandardClassBase_IsTheRuntimesType`. Targeted: Unit filter (PlaceTree, OoClassReferenceClrNames, EmitTree, HostEntry, Carrier, Admission, StorageEmit, RuntimeRefs) 786 passed; Conformance (ExternalRepositoryClassImport, OoSpine, ByteWindowResidue) 126 passed.
