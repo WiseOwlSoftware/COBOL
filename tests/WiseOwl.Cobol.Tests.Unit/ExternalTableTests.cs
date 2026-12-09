@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The run-unit EXTERNAL file-connector conformance check (ISO §2023:14.8.4.2, <see cref="ExternalTable"/> DataMismatch,
 /// §24 review V45-sentinel). Conjunct 1 — the FILE STATUS / RELATIVE KEY / LINAGE data items of an external file
-/// connector SHALL BE external data items — is the descriptor's own <see cref="ExternalDescriptor.NonExternalItem"/> field,
+/// connector SHALL BE external data items — is the descriptor's own <see cref="ExternalFileDescriptor.NonExternalItem"/> field,
 /// set by the codegen when a present item is not external. Two non-external describers used to compare EQUAL
 /// (<c>"!" == "!"</c>) and silently pass; either describer's mark is a violation regardless of equality. Conjunct 2 (same
 /// corresponding item) is the equality of the reference texts, which no reader splits or searches (kb/Work PB5888 review R2-1:
@@ -19,8 +19,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public class ExternalTableTests
 {
-    private static ExternalDescriptor File(string? fs = null, string? rk = null, string? ln = null, bool nonExternal = false) =>
-        new("file", FileStatusRef: fs, RelativeKeyRef: rk, LinageRef: ln, NonExternalItem: nonExternal);
+    private static ExternalFileDescriptor File(string? fs = null, string? rk = null, string? ln = null, bool nonExternal = false) =>
+        new(FileStatusRef: fs, RelativeKeyRef: rk, LinageRef: ln, NonExternalItem: nonExternal);
 
     [Fact]   // V45-sentinel: BOTH describers name a non-external FILE STATUS item — the both-non-external false negative.
     public void BothNonExternalFileStatus_RaisesDataMismatch()
@@ -73,18 +73,18 @@ public class ExternalTableTests
     public void FixedRecordsOfDifferentSize_RaiseFormatConflict_VariableLengthRecordsDoNot()   // record) defines none and agrees.
     {
         var t = new ExternalTable();
-        t.Describe("A", "R", new ExternalDescriptor("record", ByteCount: 4), ExternalChecks.FormatConflict);
+        t.Describe("A", "R", new ExternalRecordDescriptor(ByteCount: 4), ExternalChecks.FormatConflict);
         var ex = Assert.Throws<CobolCallException>(() =>
-            t.Describe("B", "R", new ExternalDescriptor("record", ByteCount: 5), ExternalChecks.FormatConflict));
+            t.Describe("B", "R", new ExternalRecordDescriptor(ByteCount: 5), ExternalChecks.FormatConflict));
         Assert.Equal("EC-EXTERNAL-FORMAT-CONFLICT", ex.EcName);
 
         var v = new ExternalTable();
-        v.Describe("A", "R", new ExternalDescriptor("record", ByteCount: null), ExternalChecks.FormatConflict);
-        v.Describe("B", "R", new ExternalDescriptor("record", ByteCount: null), ExternalChecks.FormatConflict);   // no throw
-        v.Describe("C", "R", new ExternalDescriptor("record", ByteCount: 9), ExternalChecks.FormatConflict);      // no throw
+        v.Describe("A", "R", new ExternalRecordDescriptor(ByteCount: null), ExternalChecks.FormatConflict);
+        v.Describe("B", "R", new ExternalRecordDescriptor(ByteCount: null), ExternalChecks.FormatConflict);   // no throw
+        v.Describe("C", "R", new ExternalRecordDescriptor(ByteCount: 9), ExternalChecks.FormatConflict);      // no throw
         var vv = new ExternalTable();
-        vv.Describe("A", "R", new ExternalDescriptor("record", ByteCount: null, ConstantRecord: true), ExternalChecks.FormatConflict);
+        vv.Describe("A", "R", new ExternalRecordDescriptor(ByteCount: null, ConstantRecord: true), ExternalChecks.FormatConflict);
         Assert.Throws<CobolCallException>(() =>   // the identity facts are still compared
-            vv.Describe("B", "R", new ExternalDescriptor("record", ByteCount: null), ExternalChecks.FormatConflict));
+            vv.Describe("B", "R", new ExternalRecordDescriptor(ByteCount: null), ExternalChecks.FormatConflict));
     }
 }
