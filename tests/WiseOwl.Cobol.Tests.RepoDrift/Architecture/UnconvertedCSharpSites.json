@@ -42,7 +42,6 @@
     "WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.EmitEntryWrapper(IReadOnlyList<BoundUnit>, BoundUnit, CodeWriter, bool, ModuleNamespace, CallEmitter)",
     "WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.EmitProgramClass(BoundUnit, CodeWriter)",
     "WiseOwl.Cobol.Lowering/ProgramEmitter.cs#ProgramEmitter.Emit(BoundCompilation, string)",
-    "WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#ObjectComputerEmit.EmitMembers(DataBindResult, CodeWriter, bool)",
     "WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#PlaceIdentification.Hoister(EmitContext)",
     "WiseOwl.Cobol.Lowering/StatementEmitter.cs#StatementEmitter.Emit(string, bool)",
     "WiseOwl.Cobol.Lowering/StatementEmitter.cs#StatementEmitter.EmitProcedureRange(PcRange, string, string)",
