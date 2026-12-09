@@ -75,7 +75,7 @@ internal static class ExternalRecordDescriptionRules
     /// VALUE clause specification (§2002:13.16.20.3 GR4). The size of a variable-length record is not its description's
     /// (<see cref="ExternalRecordDescription.DefinesItsSize"/>, a null <see cref="ExternalRecordDescriptor.ByteCount"/>), so the
     /// rule does not compare it: a description of its dynamic-capacity table that disagrees is EC-DATA-INCOMPATIBLE at run time
-    /// (§2014:14.6.12.2 rule 6, the suite's pb1042_dyn_table_agreement).</summary>
+    /// (§2014:14.6.12.2 item 6, the suite's pb1042_dyn_table_agreement).</summary>
     private static string? Difference(CallExternalBacking first, CallExternalBacking backing, EditionContext edition)
     {
         ExternalRecordDescriptor a = ExternalRecordDescription.Of(first), b = ExternalRecordDescription.Of(backing);
