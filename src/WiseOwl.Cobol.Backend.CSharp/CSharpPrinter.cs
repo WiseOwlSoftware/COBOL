@@ -26,10 +26,12 @@ internal static class CSharpPrinter
         var writer = new CSharpDirectiveWriter();
         string moduleNamespace = CsNames.CSharpNamespace(CsNames.ModuleNamespaceOf(module.Declaration.Name));
         var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+        // the namespaces the file's using directives import (an aliased import names one type, not its namespace)
+        var imported = module.Declaration.Imports.Where(i => i.Alias is null).Select(i => i.Namespace).ToHashSet(StringComparer.Ordinal);
         if (module.Declaration.Namespace is { } declared) Header(module.Declaration, declared, writer, documentRoot);
         foreach (var unit in module.Units)
         {
-            var expressions = new CSharpExprPrinter(unit.SelfType, moduleNamespace);
+            var expressions = new CSharpExprPrinter(unit.SelfType, moduleNamespace, imported);
             // a unit's body is its recording or its statements as nodes: no unit holds any yet but the empty block of a unit that recorded nothing (CodeWriter.ToModule)
             if (unit.Body is UnconvertedStatements recorded) Replay(recorded.Recording, writer, expressions);
             else foreach (var statement in ((Block)unit.Body).Statements) CSharpStmtPrinter.Print(statement, writer, expressions);
@@ -37,7 +39,7 @@ internal static class CSharpPrinter
             if (!unit.Types.IsDefaultOrEmpty)
                 foreach (string name in unit.Types)
                     CSharpDeclPrinter.Print(types.TryGetValue(name, out var type) ? type : throw new InvalidOperationException($"unit '{unit.Name}' prints the type '{name}', which the module declares no top-level type of"),
-                        writer, new CSharpExprPrinter(name, moduleNamespace));
+                        writer, new CSharpExprPrinter(name, moduleNamespace, imported));
         }
         return writer.ToString();
     }
