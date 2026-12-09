@@ -2214,7 +2214,7 @@
       "removedBy": [
         "PB2406"
       ],
-      "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; EcBinder.ExternalNames to the model, IntrinsicBinder.CompileClock read at bind time)",
+      "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; StatementRaiseDeclarations.ExternalNames to the model, IntrinsicBinder.CompileClock read at bind time)",
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Lowering.EcEmitter",
@@ -2240,7 +2240,7 @@
       "removedBy": [
         "PB2406"
       ],
-      "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; EcBinder.ExternalNames to the model, IntrinsicBinder.CompileClock read at bind time)",
+      "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; StatementRaiseDeclarations.ExternalNames to the model, IntrinsicBinder.CompileClock read at bind time)",
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Lowering.Roslyn.PlaceRenderer",

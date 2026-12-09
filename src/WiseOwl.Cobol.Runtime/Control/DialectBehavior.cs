@@ -591,7 +591,7 @@ public enum DialectBehavior
     /// program as the function format, method format, or program format EXIT statement respectively, the EC-FLOW-GLOBAL-EXIT exception
     /// condition is set to exist" (a GOBACK in a function or method operates as that EXIT, §2002:14.8.17.3 GR3 and GR4). §2023:14.9.14.4
     /// states no such rule — GR3 imports only GOBACK's GR3 and GR4, not GR6 — so from 2023 the condition is never set
-    /// (docs/conformance/3/D-GLOBAL-EXIT.md). Both editions are QUOTED. The consumer is <c>EcBinder.NodeKindRaises</c>, which
+    /// (docs/conformance/3/D-GLOBAL-EXIT.md). Both editions are QUOTED. The consumer is <c>StatementRaiseDeclarations.NodeKindRaises</c>, which
     /// declares the raise only while this behaviour is inactive, so <c>CallEmitter.EmitExitProgram</c> and <c>EmitGoback</c>
     /// write the check only at 2002 and 2014 (kb/Work PB5715; VCR row 7.118).</summary>
     FlowGlobalExitIsNeverSet = 62,
@@ -730,7 +730,7 @@ public enum DialectBehavior
     /// of the superclasses of that class is specified in the RAISING phrase" (§2002:14.8.13.2 SR5c; GOBACK operates as the EXIT
     /// statement, §2002:14.8.17.3 GR1, GR3, GR4), and §2002:14.5.12.1.4 turns the FACTORY disagreement into EC-OO-EXCEPTION at run
     /// time, so below 2014 the statement is accepted and binds as that named raise (kb/Work PB5716). The consumer is
-    /// <c>EcBinder.RaisingObjectMismatch</c>.</summary>
+    /// <c>RaisingBinder.RaisingObjectMismatch</c>.</summary>
     ActiveClassRaisingAgreesOnFactory = 79,
     /// <summary>ISO/IEC 1989:2014 §2014:14.9.35.3 GR2a.1 and GR4a — SET of an index-name to an occurrence number, or UP / DOWN BY,
     /// outside the table. From 2014 the only range is the implementor index range of §2014:13.18.38.3 GR2 (EC-RANGE-INDEX), and
