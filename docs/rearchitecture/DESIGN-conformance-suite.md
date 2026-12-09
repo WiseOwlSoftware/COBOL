@@ -1117,10 +1117,15 @@ its test cites that §'s row and derives its expected section from it.
 shows what 2023 removed, such as ALTER at 92 sites (`nist85_probe_2023.json`).
 
 **The mechanical map** (`harness/crosswalk.py`, landed at Stage 0, kb/Work PB6049; `tests/nist/crosswalk/<program>.json`,
-`--build` writes it, `--check` audits it). The unit is a distinct `MOVE "<name>" TO PAR-NAME` literal of a program, blanks
-trimmed (6,884 units in 389 programs, fewer than §2's 6,929, which counted spacing variants of one name apart), and each
-expected flag of the 31 flagging programs (40 OBSOLETE, 177 NON-CONFORMING STANDARD): 7,101 units. A PAR-NAME move that
-names no literal (a table-driven name: 7 sites in DB105A, NC107A, NC210A, OBIC1A, OBIC3A) is listed `unenumerated` and counted
+`--build` writes it, `--check` audits it). The program is the file's own: a NIST file may be a sequence of separately
+compiled programs, each but the last ended by the end program header naming it (§1985:VI.2.3.3 GR2), and in 38 files (a
+chain, ST101A.cob holding ST101A, ST102A and ST103A; a caller, IC101A.cob holding the IC102A it calls) every later program
+is also a corpus file of its own, so `crosswalk.own_program` reads a file's first program with only the later programs the
+corpus holds no file of (IC222A's IC222A-1, in 7 files), and a program one contains is part of it (IC228A's IC228A-1).
+Reading a chain file whole listed each follower's units twice and joined a name both programs use into one unit. The unit is a distinct `MOVE "<name>" TO PAR-NAME` literal of a program, blanks
+trimmed (6,679 units in 386 programs, fewer than §2's 6,929, which counted spacing variants of one name apart), and each
+expected flag of the 31 flagging programs (40 OBSOLETE, 177 NON-CONFORMING STANDARD): 6,896 units. A PAR-NAME move that
+names no literal (a table-driven name: 6 sites in DB105A, NC107A, NC210A, OBIC3A) is listed `unenumerated` and counted
 owed. The `ANSI-REFERENCE` in effect at a unit is the last one its program moved before the unit, read as page and section
 tokens (`VI-106 6.19.4 GR1`; `V1`, `1V` are typing for `VI`, `IV`; `GR1-5`, `GR1,2`, `GR 5 & 5B`, `SR5&6`, `(5)`, `(3,4)`,
 `6.15.3/4`) and resolved by the cited
@@ -1280,6 +1285,23 @@ golden and reachability reading agreeing on all ten. NC174A's SWH-TEST-7 is not:
 in the indicator area), so an X-card selection, not the shipped source, decides whether it runs; nor are a deleted sub-test
 of a unit that otherwise runs (SQ106A, IC227A). Mapped 2,516 to 2,512, ambiguous 2,387 to 2,383, unmapped 1,993 to 1,991,
 excluded 205 to 215; the NIST term 5,518 of 6,903 to 5,512 of 6,893.
+
+**Stage 4, eighth step: each file's own program** (kb/Work PB4696). The reader read a chain file whole, so the 38 files
+whose later programs are corpus files of their own listed those programs' units a second time and joined a paragraph name
+both programs use (ST101A's SORT-TEST-1 with ST103A's) into one unit with both programs' lines; the Sort-Merge and Source
+Text Manipulation tranches had adjudicated such units to both programs' statements. `crosswalk.own_program` now reads each
+file's own program (the mechanical map above). Of the 89 adjudicated entries this moved, 74 were the follower's units in its
+leader's file and are gone: 72 repeat the follower's own adjudicated entry with the same rows, and two (RL109A REL-TEST-003,
+RL208A REL-TEST-014) were held to the leader's ANSI-REFERENCE, which the follower's text never moves, so their own files'
+units stay open. The 15 joined units keep the leader's line and lose the clauses naming the follower's statements, with
+the rows only those clauses gave: ST101A's ten and ST119A's BAD-FILE lose the follower's USING and GIVING rules
+(§1985:XI.4.4.4 GR9, GR12), SM103A's COPY-TEST-1 and 2 the COPY-on-comment-lines row of SM104A's tests, SM201A's
+COPY-TEST-11 the REPLACING GR4 of SM202A's, and SM101A's COPY-TEST-8 only the clauses. A follower's basis that named its
+predecessor's GIVING sort by a line of the leader's file (48 entries of six followers: `at line 646 of ST101A`) names the
+statement's own program and line (`at line 70 of ST102A`). Units 7,101 to 6,896; mapped 2,512 to
+2,408, ambiguous 2,383 to 2,354, unmapped 1,991 to 1,919, excluded 215, unenumerated sites 7 to 6; the NIST term 5,512 of
+6,893 to 5,381 of 6,687 (`suite_status.py --edition 85`: `NIST 5381`). `--build` keeps 1,517 adjudicated entries verbatim, 0
+conflicts; `--check` GREEN.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band

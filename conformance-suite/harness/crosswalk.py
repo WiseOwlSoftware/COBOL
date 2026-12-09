@@ -11,7 +11,9 @@ THE UNIT is NIST's own test (section 6.3): one paragraph-name test (a distinct `
 program, blanks trimmed) and one expected flag (a `Message expected for above statement:` comment) of the flagging
 programs. A paragraph move the tool cannot read as a literal (a table-driven name) is listed `unenumerated` and owed,
 never dropped. The 17 FIPS programs (the ones whose flags expect NON-CONFORMING STANDARD, decision 11) hold only flags,
-every one `excluded` with the reason `fips-pub-21-1`.
+every one `excluded` with the reason `fips-pub-21-1`. A program is its file's own source program: a later separately
+compiled program of the file that is a corpus program of its own (a chain's ST102A in ST101A.cob) is read in its own file
+alone (`own_program`).
 
 THE MAP is mechanical and says so (`basis: "mechanical"`): NIST's references seed it and never decide it (section 6.3).
 An entry whose basis is `adjudicated: <reason>` is an ADJUDICATION (Stage 4, PB4696; any other basis is refused): `--build` merges by unit name and keeps it verbatim,
@@ -120,8 +122,46 @@ class Program:
     unenumerated: list[tuple[int, str]] = field(default_factory=list)
 
 
-def parse_program(name: str, text: str) -> Program:
-    lines = source_lines(text)
+_PROGRAM_ID = re.compile(r"\bPROGRAM-ID\s*\.\s*(?P<name>[A-Z0-9][A-Z0-9-]*)", re.I)
+
+
+def separate_programs(lines: list[SourceLine]) -> list[tuple[str | None, int, int]]:
+    """The separately compiled programs of a file as (program-name, first line, last line). A file is a sequence of them,
+    each but the last ended by the end program header naming it (§1985:VI.2.3.3 GR2), the last by the end of the file
+    (§1985:VI.2.3.3 GR1c); a program one contains lies before its container's header and is part of it. A file naming no
+    program is one entry named None."""
+    code = [ln for ln in lines if not ln.comment]
+    out: list[tuple[str | None, int, int]] = []
+    first, at = 1, 0
+    while at < len(code):
+        named = _PROGRAM_ID.search("\n".join(ln.area for ln in code[at:]))
+        if not named:
+            break
+        end = re.compile(rf"\bEND\s+PROGRAM\s+{re.escape(named.group('name'))}\s*\.", re.I)
+        close = next((i for i in range(at, len(code)) if end.search(code[i].area)), len(code) - 1)
+        out.append((named.group("name").upper(), first, code[close].number))
+        first, at = code[close].number + 1, close + 1
+    if not out:
+        return [(None, 1, lines[-1].number if lines else 0)]
+    name, start, _ = out[-1]
+    out[-1] = (name, start, lines[-1].number)    # the lines after the last header (blank, comment) are the last program's
+    return out
+
+
+def own_program(lines: list[SourceLine], corpus: frozenset[str]) -> list[SourceLine]:
+    """The lines of the file's own source program. A NIST file of a chain (ST101A.cob holds ST101A, ST102A and ST103A;
+    IC101A.cob holds IC101A and the IC102A it calls) is a sequence of separately compiled programs (`separate_programs`),
+    and a later one that is a program of the corpus (`corpus`: the names of the corpus's programs, its files' stems) is
+    that file's, so its units and flags are read there alone. The file's own lines are its first program's, with each
+    later program the corpus holds no file of (IC222A's IC222A-1, a program IC222A calls)."""
+    programs = separate_programs(lines)
+    kept = [(start, end) for i, (name, start, end) in enumerate(programs) if i == 0 or name not in corpus]
+    return [ln for ln in lines if any(start <= ln.number <= end for start, end in kept)]
+
+
+def parse_program(name: str, text: str, corpus: frozenset[str]) -> Program:
+    """The units and flags of the program `name`, whose file's text is `text`, in the corpus of the programs `corpus`."""
+    lines = own_program(source_lines(text), corpus)
     code = [ln for ln in lines if not ln.comment]
     body = "\n".join(ln.area for ln in code)
     starts, pos = [], 0
@@ -466,8 +506,8 @@ def map_flag(catalog: Catalog, line: int, kind: str, statement: str, fips: bool)
     return unit
 
 
-def build_program(catalog: Catalog, name: str, text: str) -> dict[str, Any]:
-    prog = parse_program(name, text)
+def build_program(catalog: Catalog, name: str, text: str, corpus: frozenset[str]) -> dict[str, Any]:
+    prog = parse_program(name, text, corpus)
     fips = any(kind == "NON-CONFORMING" for _, kind, _ in prog.flags)
     out: dict[str, Any] = {"program": name, "edition": EDITION}
     units = [map_unit(catalog, n, *rest) for n, rest in prog.units.items()]
@@ -553,7 +593,8 @@ def read_programs(directory: Path = PROGRAMS) -> dict[str, str]:
 
 
 def build_all(catalog: Catalog, programs: dict[str, str]) -> dict[str, dict[str, Any]]:
-    return {n: build_program(catalog, n, t) for n, t in programs.items()}
+    corpus = frozenset(n.upper() for n in programs)
+    return {n: build_program(catalog, n, t, corpus) for n, t in programs.items()}
 
 
 def read_file(path: Path) -> dict[str, Any] | None:
