@@ -1236,7 +1236,7 @@ two obligations. An IL copy of the imported module's method bodies retargeted on
 back end cannot express, and one the carried definition makes unnecessary.
 
 **For the review.** (a) Whether `CompileState` is complete for a class as it is for a skeleton (a class definition may hold its own
-ENVIRONMENT DIVISION; the §6.1 drift test keeps the state exhaustive for skeletons only). (b) EXTERNAL and GLOBAL items inside a copied
+ENVIRONMENT DIVISION; the DESIGN-external-repository §6.1 drift test keeps the state exhaustive for skeletons only). (b) EXTERNAL and GLOBAL items inside a copied
 class, which re-bind by name in the importer's run unit. (c) A copied class's own SUPER entries and targets (`SuperEntries`,
 `SuperTargets`), re-derived from the copy unit, against the names the imported module already published. (d) Whether the interface typing
 of every published class is needed at schema 5 or only for a class a module marks copyable. The build follows the review, as slices: the
