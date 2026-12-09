@@ -9,9 +9,8 @@
    ],
    "feature": "READ RANDOM",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -30,27 +29,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-TEST-004",
@@ -105,9 +84,8 @@
    ],
    "feature": "READ RANDOM",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -126,27 +104,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-TEST-006",
@@ -187,9 +145,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -208,27 +165,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-INIT-006 REWRITE",
@@ -283,9 +220,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -304,27 +240,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-TEST-007",
@@ -365,9 +281,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -386,27 +301,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-INIT-007 REWRITE",
@@ -461,9 +356,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -482,27 +376,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-TEST-008",
@@ -543,9 +417,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -564,27 +437,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-INIT-008 REWRITE",
@@ -639,9 +492,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -660,27 +512,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-TEST-009",
@@ -720,9 +552,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -741,27 +572,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-TEST-009-1",
@@ -801,9 +612,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -822,27 +632,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-TEST-009-2",
@@ -944,9 +734,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -965,27 +754,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-TEST-010-1",
@@ -1118,9 +887,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -1139,27 +907,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-TEST-011-1",
@@ -1323,9 +1071,8 @@
    ],
    "feature": "VAR. SIZE REC UPDATE",
    "ansi": "VIII-26 4.5.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
     "1985-GR-VIII.4.5.4-3",
@@ -1344,27 +1091,7 @@
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VIII.4.5.4-1",
-    "1985-GR-VIII.4.5.4-2",
-    "1985-GR-VIII.4.5.4-3",
-    "1985-GR-VIII.4.5.4-4",
-    "1985-GR-VIII.4.5.4-5",
-    "1985-GR-VIII.4.5.4-6",
-    "1985-GR-VIII.4.5.4-7",
-    "1985-GR-VIII.4.5.4-8",
-    "1985-GR-VIII.4.5.4-9",
-    "1985-GR-VIII.4.5.4-10",
-    "1985-GR-VIII.4.5.4-11",
-    "1985-GR-VIII.4.5.4-12",
-    "1985-GR-VIII.4.5.4-13",
-    "1985-GR-VIII.4.5.4-14",
-    "1985-GR-VIII.4.5.4-15",
-    "1985-GR-VIII.4.5.4-16",
-    "1985-GR-VIII.4.5.4-17"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VIII.4.5.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "REL-TEST-012-1",
