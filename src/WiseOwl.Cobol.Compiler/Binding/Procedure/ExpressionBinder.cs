@@ -917,12 +917,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <see cref="ReceivingFormBar"/> (the reference's FORM, asked before resolution) and
     /// <see cref="ReceivingPlaceBar"/> (the resolved PLACE), which this chokepoint REPORTS and
     /// <see cref="PermitsReceiving"/> only ASKS — so the two can never disagree about which items are
-    /// receivable.</para>
-    /// <para><paramref name="admitsWholeDynamicTable"/>: the position admits a whole dynamic-capacity table written with no
-    /// subscript (INITIALIZE's identifier-1, §2023:14.9.20.4 GR10), which resolves to the whole table
-    /// (<c>ReferenceResolver.ResolveAdmittingWholeDynamicTable</c>) and meets the same form and place bars as every other
-    /// receiver (kb/Work PB6229).</para></summary>
-    public Place? ResolveReceiving(Core.DataReferenceContext dref, bool admitsWholeDynamicTable = false)
+    /// receivable.</para></summary>
+    public Place? ResolveReceiving(Core.DataReferenceContext dref)
     {
         // ⛔ EVERY REFUSAL BELOW STANDS AT THE RECEIVER (kb/Work PB4406, the post-resolution half of PB4383): the form
         // and place bars and the deferred-shape error are raised here, after ResolveImpl's own scope has closed, so a
@@ -938,7 +934,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // replaced (COBOL0899 "not yet implemented", the compiler conceding the construct was legal) could
         // not be repaired verb by verb. The report is resolved by the SAME method the sending side uses.
         if (dref.PAGE_COUNTER() is not null) return host.Rw.CounterPlace(dref);
-        var answer = admitsWholeDynamicTable ? ctx.Refs.ResolveAdmittingWholeDynamicTable(dref) : ctx.Refs.Resolve(dref);
+        var answer = ctx.Refs.Resolve(dref);
         var place = answer.Place;
         // ⛔ THE ONE RECEIVING CHOKEPOINT NEVER DROPS A RECEIVER SILENTLY (kb/Work PB70): `MOVE "Z" TO OK1 TB(2:1) OK2`
         // used to move into OK1 and OK2 and skip TB without a word — the resolver's unsupported-shape null fell
@@ -1584,7 +1580,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// arithmetic positions (SET amounts, VARYING FROM/BY, subscripts) AND relation / EVALUATE comparands, where a
     /// SOLE alphanumeric identifier is a legal §2023:8.8.4.2.1 operand (`IF FUNCTION LOWER-CASE(X) = Y`). The boundary
     /// is SOLE-vs-COMPOUND, not statement-vs-statement, so the comparand binders short-circuit the sole forms
-    /// before the spine — <c>ConditionBinder.SoleFunctionCall</c> / <c>SoleInlineInvocation</c> in
+    /// before the spine — <c>SoleOperand.FunctionCall</c> / <c>SoleOperand.OoIdentifier</c> in
     /// <c>ConditionBinder.ComparisonOperandOf</c>, which EVALUATE's operands also bind through — and this screen keys on the RULE
     /// (<c>Rules().NumericClassScreen</c>). ⛔ THE VERDICT READS THE CLASS, NOT ResultCategory (PB124 wave 5b):
     /// the storage model folds §2023:15.2 GR6's INDEX functions into category numeric.

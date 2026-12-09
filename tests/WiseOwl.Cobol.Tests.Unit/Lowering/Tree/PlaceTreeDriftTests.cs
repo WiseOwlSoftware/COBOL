@@ -58,6 +58,9 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
 
     private static readonly ModuleType Self = new("PlaceTreeWitness");
 
+    /// <summary>The census's name for a bit or national group's place, whose store is its value's (<c>FromBits</c> / <c>FromNat</c>, kb/Work PB6874): the witness set must hold one.</summary>
+    private const string GroupValueStore = "BitOrNationalGroupValueStore";
+
     /// <summary>One place of the census and the verdict on it.</summary>
     private sealed record Compared(string Program, string Item, string Kind, string Text, string Tree, bool Exact);
 
@@ -88,7 +91,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         Assert.True(census.Mismatches.Count == 0, census.Mismatches.Count + " places print differently:\n" + string.Join("\n", census.Mismatches.Take(20)));
         Assert.True(census.TypesChecked >= 1000, $"only {census.TypesChecked} places had their segment types checked");
         Assert.True(census.Compared >= 3000, $"only {census.Compared} places compared; the witness set stopped witnessing");
-        foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment), "GuardedCarrierRoot" })
+        foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment), "GuardedCarrierRoot", GroupValueStore })
             Assert.True(census.SegmentKinds.Contains(kind), $"no place of the witness set has a {kind}");
     }
 
@@ -164,7 +167,9 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         {
             readNode = tree.Read(place);
             readTree = printer.Print(readNode);
-            var rhsLocal = b.NewLocal("RHS", StorageTypes.Of(StorageType.OfElement(item)));
+            // A bit or national group receives its value, boolean or national positions (§2023:13.18.29.4 GR1b, GR2b), through FromBits / FromNat: not its record struct.
+            EmitType rhsType = item.IsAsIfElementary ? new PrimitiveType(Primitive.String) : StorageTypes.Of(StorageType.OfElement(item));
+            var rhsLocal = b.NewLocal("RHS", rhsType);
             writeNode = tree.Write(place, b.Load(b.LocalAt(rhsLocal)));
             writeTree = CSharpStmtPrinter.OneLine(writeNode, printer);
             // R5-2 (kb/Work PB6869 round 5): the emit-tree checker, B2 included, holds the trees a family records: the read as a local's initializer, the write after the local it stores.
@@ -173,7 +178,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         }
         catch (NotSupportedException e)
         {
-            // Only the named refusals: a guarded root, a foreign dynamic length, a bit or national group, a local no family declared, a position of no stated type.
+            // Only the named refusals: a guarded root, a foreign dynamic length, a local no family declared, a position of no stated type.
             census.Declined[e.Message[..Math.Min(80, e.Message.Length)]] = census.Declined.GetValueOrDefault(e.Message[..Math.Min(80, e.Message.Length)]) + 1;
             return;
         }
@@ -182,6 +187,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
             census.SegmentKinds.Add(segment.GetType().Name);
             if (segment is RootSegment { Guard: { } guard }) census.SegmentKinds.Add(guard.PassesCarrier ? "GuardedCarrierRoot" : "GuardedStorageRoot");
         }
+        if (item.IsAsIfElementary) census.SegmentKinds.Add(GroupValueStore);
         CheckTypes(census, program, item, path);
         foreach (var (text, built, node, what) in new (string, string, EmitNode, string)[] { (readText, readTree, readNode, "read"), (writeText, writeTree, writeNode, "write") })
         {

@@ -68,14 +68,17 @@ internal static class CheckingFold
     /// "before the Environment division": the <see cref="Runtime.ExternalChecks"/> bits of the EC-EXTERNAL conditions the
     /// group's TurnState has enabled at <paramref name="divLine"/>, the element's first division header after its
     /// identification. A program unit and a method both take it, so the two cannot answer the rule differently.</summary>
-    private static int ExternalMaskAt(TurnState turn, int divLine) =>
-        (turn.Enabled("EC-EXTERNAL-FORMAT-CONFLICT", null, divLine) ? (int)Runtime.Exceptions.ExternalChecks.FormatConflict : 0)
-        | (turn.Enabled("EC-EXTERNAL-DATA-MISMATCH", null, divLine) ? (int)Runtime.Exceptions.ExternalChecks.DataMismatch : 0)
-        | (turn.Enabled("EC-EXTERNAL-FILE-MISMATCH", null, divLine) ? (int)Runtime.Exceptions.ExternalChecks.FileMismatch : 0);
+    private static int ExternalMaskAt(TurnState turn, int divLine)
+    {
+        int mask = 0;
+        foreach (var (name, check) in ExternalConditions.All)
+            if (turn.Enabled(name, null, divLine)) mask |= (int)check;
+        return mask;
+    }
 
     /// <summary>Any EC-EXTERNAL enabling event anywhere in the group (the zero-scaffolding gate of <see
     /// cref="UnitChecking.ExternalDescribe"/>).</summary>
-    private static bool ExternalDescribe(TurnState turn) => Procedure.Verbs.EcBinder.ExternalNames.Any(turn.AnyEnabledFor);
+    private static bool ExternalDescribe(TurnState turn) => ExternalConditions.Names.Any(turn.AnyEnabledFor);
 
     /// <summary>Any EC-BOUND-ODO enabling event anywhere in the group (§2023:13.18.38.4 GR7; kb/Work PB1268).</summary>
     private static bool OdoReferenceChecking(TurnState turn) => turn.AnyEnabledFor("EC-BOUND-ODO");

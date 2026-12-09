@@ -91,5 +91,27 @@
   "evidence": "Read ReportSectionBinder.cs#GroupLimits, #RelativeGroupLowerLimit, #Cobol85FinalLineCounter and #MinimumLastLine, and ReportGroupPresentation.cs#FirstLineTarget. Probes (run_probe --std 85): src/z6_rfpast_pfplus.cob (PF LINE 9 NEXT GROUP PLUS 1, RF LINE PLUS 1 + LINE PLUS 2, PAGE LIMIT 12) -> COBOL2199 'reach line 13, placed after the page footing's final LINE-COUNTER setting 10, past the page limit 12 (§1985:XIII.3.10.10 GR2 ...)'. The reader did not try the page footing's relative NEXT GROUP form, and it is screened too. src/z1_rf0_afterpf.cob and z2_rf0_nopf.cob (RF first line LINE PLUS 0, with and without a page footing) -> COBOL2199 refused. src/z7_leadzero.cob (LINE 0005, NEXT GROUP 0006, PF LINE 0009, RF LINE PLUS 001, each within three significant digits) compiles and runs, with the RF on line 10 <= 12. cite: OK  §1985:XIII.3.10.10 GR2  (3.10.10 Report Footing Presentation Rules)  the text is in GR2; OK  §1985:XIII.3.15.3 SR1  (3.15.3 Syntax Rules)  the text is in SR1; OK  §1985:XIII.3.10.10 GR1  (3.10.10 Report Footing Presentation Rules)  the text is in GR1. I found no 1985 form in which a footing line escapes the compile-time screen: 1985 has no PRESENT WHEN, the page footing's description fixes its final LINE-COUNTER, and a SUPPRESSed or nonprintable page footing places the footing from FOOTING, which is lower than the screened bound.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
+   "digest": "706efc78c5f818bfa78187094dd1a40060687dd92d00270d3aaa0f5270cfe579"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeGroupLowerLimit",
+   "digest": "07dc49ed4761d281f32bc45b18ebc35df91f9072c2ea7a61e7facda1dd891fad"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#Cobol85FinalLineCounter",
+   "digest": "0f30ce65e611971b4560210d3d6cfebbead618629589cdc7d920f2fe3c8f2148"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+   "digest": "04cbd699b131828bcf0f481b51bc45a512a099d0ee076e24e4f7387bfddebf33"
+  }
+ ]
 }

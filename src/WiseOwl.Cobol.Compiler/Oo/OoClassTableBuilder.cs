@@ -407,13 +407,13 @@ internal static class OoClassTableBuilder
                 if (!ReferenceEquals(derived, sym.Base)) sym.DeriveFrom(derived);
                 continue;
             }
-            // A copy is made from the superclass's bound source: the standard class BASE and an imported class have none here, and
-            // no superclass's lineage holds every such class of this one's in the order this one's lineage inspects them.
+            // A copy is made from the class's bound source: the standard class BASE and an imported class have none here, and no
+            // class of this one's lineage holds every such class of it in its own lineage, in the order this one's lineage inspects them.
             var uncopyable = sym.Lineage().Skip(1).Where(c => c.Origin is not OoSymbolOrigin.Source).Select(c => $"'{c.Name}'");
             using var atClause = edition.At(sources.Of(sym).classIdParagraph().className(1));
             edition.Error(DiagnosticCatalog.InheritedCopyUnavailable,
                 $"class '{sym.Name}' inherits {string.Join(", ", uncopyable)}, whose definitions this compilation does not hold (the "
-                + "standard class BASE, or a class imported from the external repository), and no one superclass's lineage holds "
+                + "standard class BASE, or a class imported from the external repository), and no one class of its lineage inherits "
                 + "them all in the order this class's lineage inspects them, so one would have to be copied into the subclass "
                 + $"({edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")}; kb/Work PB5580)");
         }
@@ -543,18 +543,23 @@ internal static class OoClassTableBuilder
                 + "than once in an INHERITS clause (ISO §2023:11.3.3 SR7)");
         }
     }
-    /// <summary>⛔ THE SUPERCLASS A CLASS OF SEVERAL DERIVES ITS EMITTED HALVES FROM (kb/Work PB5580; docs/OO_DESIGN.md, "multiple
-    /// inheritance"). Every class of the lineage off that superclass's lineage is re-emitted from its own source as a copy stacked
-    /// above it (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass definitions"), so the choice is the FIRST
-    /// superclass, in the order written, whose lineage (a) holds every class this compilation cannot copy (the standard class BASE,
-    /// which the runtime implements, and a class imported from the external repository, whose record carries no method bodies),
-    /// and (b) appears in <paramref name="sym"/>'s lineage in its own order, so C# dispatch below the copies inspects its classes
-    /// in the order method resolution does (§2002:9.3.5 GRL2.2). The first superclass always meets (b); null when none meets
-    /// both (COBOL8989).</summary>
+    /// <summary>⛔ THE CLASS A CLASS OF SEVERAL SUPERCLASSES DERIVES ITS EMITTED HALVES FROM (kb/Work PB5580; docs/OO_DESIGN.md,
+    /// "multiple inheritance"). Every class of the lineage off that class's lineage is re-emitted from its own source as a copy
+    /// stacked above it (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass definitions"), so the choice is
+    /// the first class of <paramref name="sym"/>'s lineage, the superclasses in the order written before every other ancestor in
+    /// lineage order, whose lineage (a) holds every class this compilation cannot copy (the standard class BASE, which the
+    /// runtime implements, and a class imported from the external repository, whose record carries no method bodies), and (b)
+    /// appears in <paramref name="sym"/>'s lineage in its own order, so C# dispatch below the copies inspects its classes in the
+    /// order method resolution does (§2002:9.3.5 GRL2.2). The first superclass always meets (b), and an ancestor serves when no
+    /// superclass does: P58UC INHERITS FROM P58UA P58UB, whose lineage is P58UC P58UA P58UZ P58UB BASE, derives from BASE and
+    /// copies the other three, since P58UA's lineage lacks BASE and P58UB's (P58UB P58UZ BASE) orders P58UZ after P58UB. Null
+    /// only when no class's lineage holds every no-source class of the lineage, chiefly two imported classes on two lineages
+    /// (COBOL8989).</summary>
     private static OoClassSymbol? ChooseEmittedBase(OoClassSymbol sym)
     {
         var lineage = sym.Lineage().ToList();
-        foreach (var candidate in sym.Superclasses)
+        var candidates = sym.Superclasses.Concat(lineage.Skip(1).Where(c => !sym.Superclasses.Contains(c, ReferenceEqualityComparer.Instance)));
+        foreach (var candidate in candidates)
         {
             var derived = candidate.Lineage().ToList();
             var held = new HashSet<OoClassSymbol>(derived, ReferenceEqualityComparer.Instance);
