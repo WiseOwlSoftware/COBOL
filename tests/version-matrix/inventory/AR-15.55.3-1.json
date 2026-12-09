@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#DeliberatelyUnscreened; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.55.3-Argument-rules/l1-log-class-numeric",
  "editions": "85,2002,2014,2023",
- "notes": "15.55.3 r1 'shall be of class numeric' -- the REJECTING branch: PIC X(3) (class alphanumeric) and PIC ZZ9.99 (numeric-edited, class alphanumeric by 8.5.2.1 Table 2) both draw COBOL1627 at 85/2002/2014/2023; the accepting side stays pinned by pb19."
+ "notes": "15.55.3 r1 'shall be of class numeric' -- the REJECTING branch: PIC X(3) (class alphanumeric) and PIC ZZ9.99 (numeric-edited, class alphanumeric by 8.5.2.1 Table 2) both draw COBOL1627 at 85/2002/2014/2023; the accepting side stays pinned by pb19.",
+ "sets-exception": "no"
 }
