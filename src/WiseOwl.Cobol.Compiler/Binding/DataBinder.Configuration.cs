@@ -33,7 +33,7 @@ public sealed partial class DataBinder
     /// One per binder, made with it.</summary>
     public FileControlBinder FileControl => field ??= new(this, Edition);
 
-    // ── The §2023:12.3.8.2 program-specifier (kb/Work PB237) ──────────────────────────────────────────────────────
+    // ── The §2023:12.3.8.2 program-specifier ──────────────────────────────────────────────────────
     /// <summary>Bind ONE <c>PROGRAM program-prototype-name-1 [AS literal-3]</c> entry of the REPOSITORY paragraph
     /// (ISO §2023:12.3.8.2's program-specifier, PDF page 334). Two declaration rules apply and both are checked here:
     /// §2023:12.3.8.3 syntax rule 2 (literal-3's class), and syntax rule 1 — "If any … program-prototype-name-1 … is
@@ -49,7 +49,7 @@ public sealed partial class DataBinder
     {
         // A rejected literal-3 registers NO prototype (the PB237 posture — a CALL through it then draws the
         // undeclared-prototype diagnostic rather than silently activating the declared word), but the word IS declared by
-        // the paragraph: it is remembered apart, so that diagnostic never calls it undeclared (kb/Work PB4708).
+        // the paragraph: it is remembered apart, so that diagnostic never calls it undeclared.
         if (BindSpecifierExternalizedName(re, "PROGRAM", name, "literal-3") is { } externalized)
             Symbols.Prototypes.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re));
         else
@@ -66,11 +66,11 @@ public sealed partial class DataBinder
     /// the literal was rejected (and reported).
     /// <para>§2023:12.3.8.3 SR2: "Literal-1, literal-2, literal-3, literal-4, and literal-5 shall be alphanumeric literals
     /// or national literals and shall be neither figurative constants nor zero-length literals" — the SAME sentence
-    /// the identification paragraphs restate, so the ONE <c>ExternalizedName.Screen</c> (kb/Work PB303). SR1 is asked
-    /// of the WHOLE specification by <see cref="RepeatedRepositorySpecification"/> (kb/Work PB1017).</para></summary>
+    /// the identification paragraphs restate, so the ONE <c>ExternalizedName.Screen</c>. SR1 is asked
+    /// of the WHOLE specification by <see cref="RepeatedRepositorySpecification"/>.</para></summary>
     private string? BindSpecifierExternalizedName(Core.RepositoryEntryContext re, string kind, string name, string tag)
     {
-        using var _ = Edition.At(re);   // the sink stamps every report below with THIS entry's position (PB82)
+        using var _ = Edition.At(re);   // the sink stamps every report below with THIS entry's position
         string externalized = name;
         if (re.externalizedNamePhrase() is { } asPhrase)
         {
@@ -84,7 +84,7 @@ public sealed partial class DataBinder
         return RepeatedRepositorySpecification(name, spec, externalized) ?? externalized;
     }
 
-    /// <summary>⛔ THE ONE REPORTER OF THE §2023:12.3.8.3 SR1 DIFFERENCE (kb/Work PB1017): the table compares the whole specification
+    /// <summary>⛔ THE ONE REPORTER OF THE §2023:12.3.8.3 SR1 DIFFERENCE: the table compares the whole specification
     /// with the name's first (<see cref="PrototypeNames.RepeatOfRepositorySpecification"/>), and this reports a difference. Returns the
     /// FIRST specification's externalized name when <paramref name="name"/> repeats; null when the name is new.</summary>
     private string? RepeatedRepositorySpecification(string name, RepositorySpecification specification, string externalized)
@@ -108,17 +108,17 @@ public sealed partial class DataBinder
         : $"EXPANDS {ep.expandsTarget().GetText().ToUpperInvariant()} USING "
           + string.Join(" ", ep.expandsActual().Select(a => a.GetText().ToUpperInvariant()));
 
-    /// <summary>The literal environment of a position OUTSIDE the SPECIAL-NAMES paragraph (kb/Work PB1406).</summary>
+    /// <summary>The literal environment of a position OUTSIDE the SPECIAL-NAMES paragraph.</summary>
     internal LiteralEnvironment LiteralEnv => LiteralEnvironment.Program(this);
 
-    /// <summary>⛔ THE CONSTANT A BARE REFERENCE NAMES WHERE THE FORMAT ADMITS A DATA-NAME TOO (kb/Work PB5301): an operand
+    /// <summary>⛔ THE CONSTANT A BARE REFERENCE NAMES WHERE THE FORMAT ADMITS A DATA-NAME TOO: an operand
     /// position that takes "identifier or literal", which a constant-name may stand in (§2023:13.10.3 SR2). A constant-name and a
     /// data-name may have one spelling in a source element — "the same name may be used as any of the following types of
     /// user-defined words: constant-name, data-name, property-name, record-key-name, record-name" (§2023:8.3.2.2 exception 3;
     /// §2002:8.3.1.1.1) — and the name is then not unique: §2023:8.4.2.2.1 SR1 lets it be written unqualified only when "No other
     /// name has the identical spelling", a constant-name takes no qualifier, and §2023:8.4.2.2.3 SR1 refuses the reference
     /// that does not uniquely identify its item. So the constant is ONE CANDIDATE AMONG THE DATA ITEMS OF ITS SPELLING, counted
-    /// with them as <c>CounterResolver</c> counts a sum counter (kb/Work PB3232): COBOL1639 at the reference, once per node,
+    /// with them as <c>CounterResolver</c> counts a sum counter: COBOL1639 at the reference, once per node,
     /// and under <c>--permissive</c> a warning and the constant (the reading this lookup always took). A program that never
     /// references the name stays legal. The data items are the ones the active scope sees (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>,
     /// the set every ordinary lookup reads), so a position that cannot be reached by an identifier asks <see cref="ConstantEntryBinder.ConstantOf"/>
@@ -158,7 +158,7 @@ public sealed partial class DataBinder
     /// however many binders resolve the node.</summary>
     private readonly HashSet<Core.DataReferenceContext> _sharedSpellingReported = [];
 
-    /// <summary>⛔ THE ONE CONSTANT-NAME READING OF A WORD AT A SPECIAL-NAMES LITERAL POSITION (kb/Work PB1942): literal-1
+    /// <summary>⛔ THE ONE CONSTANT-NAME READING OF A WORD AT A SPECIAL-NAMES LITERAL POSITION: literal-1
     /// … literal-9 of §2023:12.3.7.2. ISO §2023:13.10.3 SR2 — "Except in a compiler directive, constant-name-1 may be used anywhere
     /// that a format specifies a literal of the class and category of constant-name-1" — and §2023:13.10.4 GR1 — "the
     /// effect of specifying constant-name-1 in other than this entry is as if literal-1 … were written where

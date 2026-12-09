@@ -96,7 +96,7 @@ internal static class RoundingRule
 
     /// <summary>The decision for a NONZERO remainder <paramref name="absRem"/> of a division by the positive
     /// <paramref name="divisor"/>, over any integer carrier. The half-way test compares the remainder with its COMPLEMENT
-    /// <c>divisor − |rem|</c>, never <c>2·|rem|</c> with the divisor (kb/Work PB2640): <c>|rem| &lt; divisor</c>, so the
+    /// <c>divisor − |rem|</c>, never <c>2·|rem|</c> with the divisor: <c>|rem| &lt; divisor</c>, so the
     /// complement cannot overflow on any carrier, where doubling the remainder wrapped NEGATIVE on <see cref="Int128"/>
     /// once the divisor passed 2^126.</summary>
     internal static bool Bumps<T>(CobolRounding mode, bool negative, bool truncatedIsOdd, T absRem, T divisor)

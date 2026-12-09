@@ -51,7 +51,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     /// original definition among the same-named entries that precede it in <see cref="RedefinitionScopeOf"/> (the placement, never a
     /// qualifier: "Data-name-2 shall not be qualified", SR6). A template's own level-01 entry has no siblings to redefine.
     /// <para>Every clone is linked in its own scope (its target feeds the layout); only a WRITTEN entry (no clone) is reported, so a
-    /// type is diagnosed once, at its declaration (kb/Work PB2518).</para></summary>
+    /// type is diagnosed once, at its declaration.</para></summary>
     public void Run(DataBinder binder)
     {
         foreach (var item in binder.CompositionForest())

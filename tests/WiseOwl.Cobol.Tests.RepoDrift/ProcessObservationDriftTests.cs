@@ -38,7 +38,7 @@ public sealed class ProcessObservationDriftTests
         "ProcessObserver.cs", "ProcessObservationDriftTests.cs",
     ];
 
-    /// <summary>The test sources this sweep reads: the COMMITTED C# under <c>tests/</c> (kb/Work PB3814), never a walk
+    /// <summary>The test sources this sweep reads: the COMMITTED C# under <c>tests/</c>, never a walk
     /// of the directory from the file system, which enters every running test host's <c>bin/</c> and <c>obj/</c>.</summary>
     private static readonly TreeScope TestSourceScope = new(Under: ["tests/"], Kinds: [".cs"]);
 

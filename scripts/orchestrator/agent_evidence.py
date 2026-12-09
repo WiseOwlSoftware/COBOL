@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""agent_evidence.py — THE reader of a dispatched group's START EVIDENCE: the transcript of the agent working it (kb/Work PB6495).
+"""agent_evidence.py — THE reader of a dispatched group's START EVIDENCE: the transcript of the agent working it.
 
 WHY. The dispatch ledger records a group when its wave is planned, not when an agent takes it. On 2026-11-29 the agents
 of wave 20262203 (groups A-F) died at their first model calls ("API Error: Connection refused"), their worktrees were

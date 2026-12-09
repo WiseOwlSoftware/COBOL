@@ -92,7 +92,7 @@ def _budget_s() -> float:
     return min(ceiling, budget) if budget > 0 else 0.0   # NaN compares false: it is 0, which refuses
 
 
-#: The seconds this hook may spend reading git for a push's rules (2b, 2c), counted from its start (kb/Work PB6780).
+#: The seconds this hook may spend reading git for a push's rules (2b, 2c), counted from its start.
 #: Claude Code kills the hook at its settings.json timeout (30 s), and a killed hook is not a refusal: the command runs.
 #: 15 s leaves the rest of the 30 s for the interpreter's start, which `_START` does not see, on a host at 100 % CPU.
 #: So no git read has a limit of its own, which used to turn a slow git into a "no" (10 s per read: a push from a clone of
@@ -242,7 +242,7 @@ def _selftest_stall() -> None:
 def _git_out(cwd: pathlib.Path, *args: str, config: tuple[str, ...] = ()) -> list[str] | None:
     """The lines git prints for `git -C cwd [-c k=v ...] args`; None when git answers with a failure or prints nothing.
     A git that cannot be started refuses the command, and one that does not answer within GUARD_BUDGET_S is refused by
-    the watchdog: neither is ever read as an answer (kb/Work PB6780)."""
+    the watchdog: neither is ever read as an answer."""
     import subprocess  # only a unit's push reaches git: importing it for every tool call cost ~11 ms
     _start_watchdog()
     _selftest_stall()
@@ -364,7 +364,7 @@ def _pushes_elsewhere(call) -> bool:
 
 
 def _fail_closed(rules) -> None:
-    """Run a push's rules (2b, 2c); any exception in them refuses the command (kb/Work PB6780). A crashed hook is not a
+    """Run a push's rules (2b, 2c); any exception in them refuses the command. A crashed hook is not a
     refusal (Claude Code runs the command), so an ImportError in the scan's modules, an OSError starting a process or
     an undecodable line must never let a push through unchecked. The other rules keep the module's policy: anything
     unparseable passes."""
@@ -392,7 +392,7 @@ def _unit_push_rule() -> None:
 
 if os.environ.get("COBOL_COORD_DIR"):
     _fail_closed(_unit_push_rule)
-# 2c. a push to THIS repository that would publish a per-copy licence stamp (kb/Work PB6136). The repository is public,
+# 2c. a push to THIS repository that would publish a per-copy licence stamp. The repository is public,
 # and the gate's tree check (verify_publishable.check_tree) runs after a checkpoint push, not before it: on 2026-11-23 a
 # branch pushed tesseract OCR text carrying a purchaser's name and download date, the gate went RED on it, the branch was
 # force-pushed clean, and GitHub still serves the commit by its SHA (the first incident, PB4814, took a history rewrite
@@ -453,7 +453,7 @@ def _tracking_remote(args: tuple[str, ...]) -> str | None:
 #: and has no option that writes a file or sets a variable (kb/Work PB6785 review R1-2: `uniq a .git/config`, `sort -o`
 #: and `printf -vHOME` write, so a list of "readers" is not a list of programs that cannot write). No git call is here:
 #: `git -c core.fsmonitor=<cmd> status` runs a command, `git fetch . +wip:topic` moves a branch and `git log --output=f`
-#: writes a file (R1-3), so a push follows no git call on its line.
+#: writes a file, so a push follows no git call on its line.
 _PRINTS_ONLY = frozenset({"echo", "ls", "dir", "pwd", "true", "write-output", "write-host", "get-location", "gl",
                           "get-childitem", "gci"})
 #: An output discarded (`2>&1`, `>/dev/null`, `*> $null`, `> nul`): no file is written. The target is the WHOLE word
@@ -507,7 +507,7 @@ def _stamp_push_rule(_k: int, call) -> None:
     _push_follows_a_writer(_k)
     _here = _push_destinations(call)
     if _here is None:
-        # Unknown is not "elsewhere" (kb/Work PB6780): a push redirected by `--git-dir`, `GIT_DIR` or a URL rewrite, or one
+        # Unknown is not "elsewhere": a push redirected by `--git-dir`, `GIT_DIR` or a URL rewrite, or one
         # whose git fails, may publish to this repository from any directory, and git's own pre-push hook does not run
         # for a `--git-dir` push from outside it. A directory that does not exist YET is refused too: the hook reads the
         # disk before any step of the line runs, so `git clone <this> d && cd d && git commit … && git push` (or a `cd ~/x`

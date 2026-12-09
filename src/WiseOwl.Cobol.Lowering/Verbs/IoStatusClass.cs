@@ -64,7 +64,7 @@ internal static class IoStatusClass
 
     /// <summary>Successful completion with a status that is NOT <c>'00'</c> — §2023:9.1.13.1: <i>"The exception-name for
     /// successful completion with an I-O status value that is not '00' is EC-I-O-WARNING"</i>. The one test that
-    /// decides whether a successful as-if READ or WRITE of a SORT/MERGE transfer owes its EC hook (kb/Work PB749).</summary>
+    /// decides whether a successful as-if READ or WRITE of a SORT/MERGE transfer owes its EC hook.</summary>
     public static string Warning(string status) => $"({status}[0] == '0' && {status} != \"00\")";
 
     /// <summary>Any unsuccessful completion — every class but <c>'0x'</c> (the ON EXCEPTION arm).</summary>
@@ -80,7 +80,7 @@ internal static class IoStatusClass
     /// §2023:14.9.51.4 GR20 (sequential organization: "the I-O status value of the write file connector is set to '34'") and
     /// the '24' of §2023:14.9.51.4 GR33b) (relative or indexed organization: "the I-O status associated with the write file
     /// connector is set to '24'"). The one condition SORT GR15 / MERGE GR12's implicit WRITE loop terminates on
-    /// (kb/Work PB837). Whole-value, not a class test: '2x' and '3x' each hold values that are not this.</summary>
+    ///. Whole-value, not a class test: '2x' and '3x' each hold values that are not this.</summary>
     public static string WriteBoundary(string status) => $"({status} == \"24\" || {status} == \"34\")";
 
     /// <summary>A FATAL exception condition — §2023:9.1.13.1: "Certain classes of I-O status values indicate fatal
@@ -88,6 +88,6 @@ internal static class IoStatusClass
     /// 9 that the implementor defines as fatal." The class lives in the RUNTIME (<c>ExceptionCatalog
     /// .IsFatalIoStatus</c>, which the generated <c>__IoCheckEc</c> already asks), so this renders a call to it
     /// rather than a second copy of the digit set. §2023:9.1.13.1 makes fatality a property of the STATUS VALUE, not of
-    /// exception checking — the SORT/MERGE implicit-transfer dispositions ask it with checking off (kb/Work PB993).</summary>
+    /// exception checking — the SORT/MERGE implicit-transfer dispositions ask it with checking off.</summary>
     public static string Fatal(string status) => $"global::WiseOwl.Cobol.Runtime.Exceptions.{RuntimeApi.Access.ExceptionCatalogIsFatalIoStatus}({status})";
 }

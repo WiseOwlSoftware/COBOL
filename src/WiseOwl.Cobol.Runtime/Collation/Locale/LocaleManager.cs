@@ -51,11 +51,11 @@ public static class LocaleManager
     /// <summary>What a locale is, WITHOUT selecting it: the engine's resolution of the name's L1-normalized tag.</summary>
     /// <exception cref="CultureNotFoundException">The locale has no CLDR collation data of its own, no tailoring, and is
     /// not a culture .NET recognizes.</exception>
-    /// <exception cref="LocaleCollationException">The locale's site collation data cannot be used (kb/Work PB2773).</exception>
+    /// <exception cref="LocaleCollationException">The locale's site collation data cannot be used.</exception>
     public static ResolvedLocaleCollation GetLocale(string? localeName)
     {
         var resolved = LocaleCollationResolver.ResolveLocale(LocaleIdentification.Normalize(localeName));
-        // Site data that cannot be used is its own failure, named by its file (kb/Work PB2773), not "no data".
+        // Site data that cannot be used is its own failure, named by its file, not "no data".
         if (resolved.Failure is { } failure) throw failure;
         if (!resolved.IsAvailable)
             throw new CultureNotFoundException(nameof(localeName), resolved.Tag,

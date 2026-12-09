@@ -45,13 +45,13 @@ CASES = [
     ("git rm -r /elsewhere/src/X", str(WT), False),                                  # a POSIX-absolute path outside
     ("cd /elsewhere && git rm -r src/X", str(WT), False),                            # cd to a POSIX-absolute path outside
     ("cd .. && git rm -r src/X", str(WT), False),                                    # cd out of the worktree
-    # every location change the shared parser reads (kb/Work PB2599), and only joined by `&&`
+    # every location change the shared parser reads, and only joined by `&&`
     (f"pushd {WT.as_posix()} && git rm -r src/X", MAIN, True),
     (f'cd "{WT.as_posix()}" && git rm -r src/X', MAIN, True),                         # quoted
     (f"cd {WT.as_posix()}; git rm -r src/X", MAIN, False),                            # `;`: a failed cd removes in main
     (f"ls && cd {WT.as_posix()} && git rm -r src/X", MAIN, False),                    # more than the one prefix
     (f"(cd {WT.as_posix()} && git rm -r src/X)", MAIN, False),                        # a subshell is never covered
-    (f"echo y | ( cd {WT.as_posix()} && git rm -r src/X )", MAIN, False),             # nor one reading a pipe (R3-1)
+    (f"echo y | ( cd {WT.as_posix()} && git rm -r src/X )", MAIN, False),             # nor one reading a pipe
     (f"bash -c 'git rm -r src/X'", str(WT), False),                                  # nor a -c payload
     ("cd $WT && git rm -r src/X", MAIN, False),                                      # a target the line does not determine
     ("git rm -r", str(WT), False),                                                   # no path

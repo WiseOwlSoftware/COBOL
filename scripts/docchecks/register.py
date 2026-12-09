@@ -1,5 +1,5 @@
 """docchecks/register.py — docs/CONFORMANCE.md's registers (§2 Annex A.3, §5 Annex A.4, §7 Annex A.1, §8 derivations),
-the README that summarizes them, and the conformance suite's profile (kb/Work PB4453).
+the README that summarizes them, and the conformance suite's profile.
 
 Four Unit tests and one Conformance test read these registers as Markdown (AnnexA3RegisterDriftTests,
 ReadmeDeclinedSummaryDriftTests, ConformanceSuiteProfileDriftTests, DeclinedFacilityAnnexDriftTests, and the
@@ -36,7 +36,7 @@ A3_ITEMS = range(1, 47)
 #: The characters of a §7 determination the extract keeps. The C# selector (`DerivedVerdictDriftTests`, `said.StartsWith(p)`)
 #: reads this lead while the Python engine (`inventory_schema.DerivedSelector`) reads the whole determination, so a schema
 #: `determination-prefix` longer than the lead would leave the C# half testing nothing, with no failure:
-#: `lead_covers_schema_prefixes` fails the audit instead (kb/Work PB4475). The test files' own `StartsWith` literals bind the
+#: `lead_covers_schema_prefixes` fails the audit instead. The test files' own `StartsWith` literals bind the
 #: same way and fail in their own test.
 LEAD_LENGTH = 64
 
@@ -71,7 +71,7 @@ def build_extract(conformance: Conformance, derivation_heading: str) -> dict:
     """The register rows as data: §2, §5, §7 (the A.1 determinations), the keys of sections 3 and 3.1 (the
     determinations) and §8 (the signed derivations), and the
     diagnostic codes §2 and §5 name. The rows stand in natural key order whatever order the document holds them in, so
-    the extract is order-stable (kb/Work PB5429): the document's own order is `conformance_source.check`'s to hold."""
+    the extract is order-stable: the document's own order is `conformance_source.check`'s to hold."""
     return {
         "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by "
                    "the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 "

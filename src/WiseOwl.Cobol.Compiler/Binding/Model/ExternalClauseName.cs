@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ ISO §2023:13.18.22.4 GR5, THE ONE PLACE ITS TWO SENTENCES ARE APPLIED (kb/Work PB511, PB2724): "Literal-1, if
+/// <summary>⛔ ISO §2023:13.18.22.4 GR5, THE ONE PLACE ITS TWO SENTENCES ARE APPLIED: "Literal-1, if
 /// specified, is the name of the file connector or record that is externalized to the operating environment. If literal-1 is
 /// not specified, the externalized name of the file connector or record is the name specified in the file description entry
 /// or the data-name format of the entry-name clause, respectively." Both hosts of the one EXTERNAL clause ask it: the file

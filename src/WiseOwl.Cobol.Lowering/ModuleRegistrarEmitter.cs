@@ -124,7 +124,7 @@ internal static class ModuleRegistrarEmitter
         bool describe = u.Data.UnitChecking.ArgMismatchChecking;
         EmitExpr? retItem = u.Data.Linkage.Returning is { } ri && u.Places.Of(ri) is { } retPlace
             ? Call(call).RegisteredReturning(b, retPlace, describe ? u.ReturningDescription : null) : null;
-        // Each FORMAL's registered description (kb/Work PB165), for §2023:14.8.2's argument comparison at a dynamic
+        // Each FORMAL's registered description, for §2023:14.8.2's argument comparison at a dynamic
         // CALL — the whole description only by a unit that checks EC-PROGRAM-ARG-MISMATCH itself (GR3d's activated
         // half) — and each NUMERIC formal's carrier and each non-numeric ELEMENTARY formal's record builder from every
         // unit, for §2023:14.2.3 GR9's second regime and GR10 at a CALL whose activating element did not know it (kb/Work
@@ -156,7 +156,7 @@ internal static class ModuleRegistrarEmitter
         // A RECURSIVE unit with static WS storage OR unit-scoped file connectors registers its
         // __ResetStatics — the runtime's §2023:14.6.2.3.2 initial-state hook (run-unit start / CANCEL /
         // INITIAL-container cascade). ⛔ THE ONE condition is DataBindResult.EmitsStaticReset, shared
-        // with RecordStructEmitter's emission so the pair cannot diverge (kb/Work PB168).
+        // with RecordStructEmitter's emission so the pair cannot diverge.
         EmitExpr reset = u.Data.EmitsStaticReset
             ? b.MethodGroup(new MethodRef(self, "__ResetStatics", [], Void, true, 0), RuntimeRefs.Types.Action)
             : b.Constant(RuntimeRefs.Types.Action, null);

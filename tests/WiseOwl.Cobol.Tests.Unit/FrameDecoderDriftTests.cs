@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A FRAMED RECORD IS DECODED IN ONE PLACE — RecordFraming.ReadFrame — SO EVERY READER OF A RECORD VARYING SEQUENTIAL
-/// FILE OR A KEYED STORE AGREES ON WHICH RECORDS THE FILE HOLDS (kb/Work PB2754).
+/// FILE OR A KEYED STORE AGREES ON WHICH RECORDS THE FILE HOLDS.
 /// <para><b>The derivation.</b> The frame is the §2023:9.1.7.2 information "the implementor may add to the record on the
 /// physical storage medium (such as record length headers)", so what a damaged frame means is the implementor's to
 /// decide — but it is decided ONCE. The frame grammar (the length word, the gap tag, bit 31's extent flag, the extent
@@ -39,7 +39,7 @@ public sealed class FrameDecoderDriftTests
     /// <c>next</c> and checksum, a POINTER's page number, and a B+ tree LEAF entry's value length and overflow reference's
     /// total length. The sequential transaction journal's (2.2.2.4; kb/Work PB3340): its record header's format word and
     /// checksum, and each unit's checksum. They are other FORMATS' fixed fields, not a frame word: a frame the paged store
-    /// carries in a leaf value is decoded by <c>RecordFraming.ReadFrame</c> like every other (kb/Work PB3333), and the journal
+    /// carries in a leaf value is decoded by <c>RecordFraming.ReadFrame</c> like every other, and the journal
     /// carries record images as bytes, never frames. Each home must still exist, so a moved or deleted one (PB3332 deleted the
     /// interim LEDGER and FREE payloads' two) is a red here rather than a silently widened exemption.</summary>
     private static readonly HashSet<(string File, string Member)> PageLayoutHomes =

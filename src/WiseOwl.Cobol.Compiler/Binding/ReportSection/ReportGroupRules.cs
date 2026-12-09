@@ -20,7 +20,7 @@ using Core = CobolParserCore;
 /// </summary>
 internal static class ReportGroupRules
 {
-    /// <summary>The ONE reading of §1985:XIII.3.20.3 SR5's subject (kb/Work PB5079, PB5424): whether a reference to
+    /// <summary>The ONE reading of §1985:XIII.3.20.3 SR5's subject: whether a reference to
     /// <paramref name="item"/> from a report group of kind <paramref name="kind"/> of <paramref name="model"/> references control
     /// data the rule forbids, and which CONTROL operand it meets; null when the group's kind is not one the rule names (control
     /// footing, page heading, page footing, report footing) or the item meets none. The edition is the caller's question.</summary>

@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnost
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Expressions;   // ArithmeticFormationRules — the SHARED rule
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore
-using WiseOwl.Cobol.Compiler.Binding.Passes;          // GroupBindContext — the texts the pass screens (kb/Work PB4483)
+using WiseOwl.Cobol.Compiler.Binding.Passes;          // GroupBindContext — the texts the pass screens
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 
@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// exactly one verdict — <c>ConstructAvailability.Removed</c> → Warning (<c>EditionSeverityPolicy</c>), the
 /// migration mode for constructs an edition REMOVED. An invalid symbol pair was never legal at any edition, so it
 /// is not a removed construct and there is no permissive arm to write. Measured against
-/// <c>EditionSeverityPolicy.For</c> before choosing this shape (kb/Work PB158); the contrary assumption would have
+/// <c>EditionSeverityPolicy.For</c> before choosing this shape; the contrary assumption would have
 /// produced a dialect flag nothing could ever set.</para>
 ///
 /// <para>The RULE itself lives in the frontend (<see cref="ArithmeticFormationRules"/>) because the compile-time
@@ -92,7 +92,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
         return true;
     }
 
-    /// <summary>The IDENTIFIER's formation order (kb/Work PB1455, PB1426): every qualifier precedes the subscripts —
+    /// <summary>The IDENTIFIER's formation order: every qualifier precedes the subscripts —
     /// §2023:8.4.2.3.2 Format 1 `qualified-data-name-1 [ ( subscript … ) ]` (Format 2 the condition-name twin) — and a
     /// reference modifier follows the whole identifier (§2023:8.4.3.1.2 Format 3 `identifier-1 reference-modifier-1`). The
     /// grammar's <c>dataReferenceSuffix*</c> loop and <c>qualification</c>'s own <c>(subscriptPart | refModPart)*</c>
@@ -125,7 +125,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     /// <summary>The first qualifier written after a subscript or reference modifier of the same reference, or null.
     /// A qualification's OWN suffix tail counts: in `E OF T (1) OF G` the `(1)` hangs off `OF T`. A non-word property
     /// object (`P (2) OF SELF`, §2023:8.4.3.1.2 Format 7) is an `OF` too: what precedes it is the property-name, which takes
-    /// neither a subscript nor a reference modifier there (kb/Work PB1425).</summary>
+    /// neither a subscript nor a reference modifier there.</summary>
     private static Antlr4.Runtime.ParserRuleContext? QualifierAfterSuffix(CobolParserCore.DataReferenceContext ctx)
     {
         bool suffixSeen = false;

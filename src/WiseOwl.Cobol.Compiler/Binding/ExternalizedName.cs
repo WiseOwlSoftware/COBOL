@@ -36,7 +36,7 @@ using Core = CobolParserCore;
 /// (the id paragraphs, screened before any table exists, pass <see cref="LiteralEnvironment.Unscoped"/>;
 /// kb/Work PB1406).</para>
 ///
-/// <para>The operand may be a CONSTANT-NAME (kb/Work PB2588): §2023:13.10.3 SR2 — "constant-name-1 may be used anywhere
+/// <para>The operand may be a CONSTANT-NAME: §2023:13.10.3 SR2 — "constant-name-1 may be used anywhere
 /// that a format specifies a literal of the class and category of constant-name-1" — and §2023:13.10.4 GR1 — "as if
 /// literal-1 or the text represented by compilation-variable-name-1 were written where constant-name-1 is written".
 /// The caller hands the screen the constant reading of its own phase (<see cref="ConstantReading"/>: the data bind's
@@ -53,7 +53,7 @@ internal static class ExternalizedName
     /// <summary>The value an AS phrase gives, WITHOUT diagnosing — for a reader that must know the externalized name
     /// but is not the phrase's screen (RepositoryScope, kb/Work PB974). Null for any operand <see cref="Screen"/>
     /// would reject, so both agree on which names exist. <paramref name="dialectLevel"/> is the edition's year, whose
-    /// spelling the name is formed in (kb/Work PB2840), as the screen forms it.</summary>
+    /// spelling the name is formed in, as the screen forms it.</summary>
     public static string? Peek(Core.ExternalizedNamePhraseContext phrase, Func<Core.CobolWordContext, ConstantReading> constants,
         int dialectLevel) =>
         Screen(phrase, constants, new EditionContext(dialectLevel), DiagnosticCatalog.ExternalizedNameLiteral, "", "", "",
@@ -143,7 +143,7 @@ internal static class ExternalizedName
             reject($"{tag} shall not be a figurative constant ({rule})");
             return null;
         }
-        // The predefined NULL is an identifier, not a literal (kb/Work PB1427) — the ONE §2023:8.4.3.10.3 SR1 refusal, not
+        // The predefined NULL is an identifier, not a literal — the ONE §2023:8.4.3.10.3 SR1 refusal, not
         // the boolean-literal verdict the last arm below would have given it.
         if (nn.predefinedNull() is not null)
         {
@@ -179,7 +179,7 @@ internal static class ExternalizedName
     /// (<see cref="WiseOwl.Cobol.Runtime.ExternalizedNames.FormInEdition"/>, DOC-A.1-68): leading and trailing spaces are not
     /// part of the name. The run-time CALL / CANCEL / program-address / INVOKE side forms its target through the
     /// same function, which is why <c>PROGRAM-ID. S AS "trail  "</c> is now reached by <c>CALL "trail"</c> and by
-    /// <c>CALL "trail  "</c> alike (kb/Work PB1539). Removing the spaces is reported as a WARNING (COBOL2642),
+    /// <c>CALL "trail  "</c> alike. Removing the spaces is reported as a WARNING (COBOL2642),
     /// because the name the program is known by is not the literal as written. A literal of spaces ONLY forms the
     /// zero-length name, which nothing can name; where the clause itself refuses a zero-length literal
     /// (<paramref name="zeroLengthRefused"/> — every clause but §2023:11.3.3's CLASS-ID) the formation rule refuses it
@@ -187,7 +187,7 @@ internal static class ExternalizedName
     private static string? Form(string written, EditionContext edition, string where, string tag,
         bool zeroLengthRefused)
     {
-        // The edition's spelling too (kb/Work PB2840): the name registered is the one a CALL literal of the same
+        // The edition's spelling too: the name registered is the one a CALL literal of the same
         // edition forms, so the two meet whichever Annex C the edition is under.
         string formed = WiseOwl.Cobol.Runtime.ExternalizedNames.FormInEdition(written, edition.Edition.Year);
         if (!WiseOwl.Cobol.Runtime.ExternalizedNames.HasFormationSpaces(written)) return formed;

@@ -95,7 +95,7 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
     [Fact]
     public void Backend_EmitsDeterministicPe_IdenticalSourceGivesIdenticalBytes()
     {
-        // §2023:15.99.3 RV3's object-code half (kb/Work PB120): deterministic PE — no COFF wall-clock stamp, a
+        // §2023:15.99.3 RV3's object-code half: deterministic PE — no COFF wall-clock stamp, a
         // content-derived MVID. Same source, same assembly name (the module name embeds the output FILE name,
         // so the two outputs must share it), different directories → byte-identical assemblies. Pre-fix the
         // random MVID made these differ on every emit.

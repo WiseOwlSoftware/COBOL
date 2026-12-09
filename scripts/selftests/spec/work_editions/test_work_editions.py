@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The `editions:` field of the work register (kb/Work PB5995): a non-terminal note must declare it, its value is a list
+"""The `editions:` field of the work register: a non-terminal note must declare it, its value is a list
 of the mission's editions, an open note that cites an edition's text must declare it unless a recorded judgment says
 why; the seed is the text match united with the citations; the line is written directly after `tags:` (a wrapped list
 too) and replaced in place; the backfill writes only notes that lack it and is re-runnable; set-editions writes the

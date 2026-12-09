@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// so a new golden, a new partitioned population or a non-portable capture cannot escape the oracle a restructuring
 /// wave compares against.
 /// </summary>
-/// <remarks>The drift is pinned on the ENUMERATOR, never on a recorded capture: nothing is committed (kb/Work PB3107).
+/// <remarks>The drift is pinned on the ENUMERATOR, never on a recorded capture: nothing is committed.
 /// A capture is a pure function of its commit, so <c>scripts/arch/compare_oracle.py</c> compares a change with the
 /// capture of its own base commit, made on demand; a committed baseline could describe only the tree it was recorded
 /// on, never the tree GitHub's merge queue builds a pull request into.</remarks>
@@ -219,7 +219,7 @@ public sealed class ArchOracleDriftTests
         }
     }
 
-    /// <summary>AN OBSERVATION IS THE SAME COLD OR WARM (kb/Work PB5862): the oracle observes a compile through the same
+    /// <summary>AN OBSERVATION IS THE SAME COLD OR WARM: the oracle observes a compile through the same
     /// path a case does (staged by <see cref="CompiledProgramCache.StageSource"/>, compiled by
     /// <see cref="CompiledProgramCache.Compile"/>), twice, of a program no store has seen. With the store on (every local
     /// gate), the first compile used to MISS and record a read of its staged source under the store (so `ambient`), and

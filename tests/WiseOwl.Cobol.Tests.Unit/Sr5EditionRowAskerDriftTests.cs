@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ §2023:14.9.25.3 SR5's EDITION ROWS ARE ONE BODY, ASKED OF EVERY ASKER OF THE MOVE RULES (kb/Work PB879, PB3755).
+/// ⛔ §2023:14.9.25.3 SR5's EDITION ROWS ARE ONE BODY, ASKED OF EVERY ASKER OF THE MOVE RULES.
 /// HIGH-VALUE, LOW-VALUE, QUOTE and a non-digit ALL literal into a numeric or numeric-edited item were valid through 2014
 /// and are removed at 2023 (the rows <c>move-alphanumeric-figurative-removed-2023</c>, <c>move-quote-numeric-obsolete-2014</c>
 /// and <c>move-all-digit-integer-obsolete-2023</c>), and the rows are asked wherever "the same as for a MOVE statement" is

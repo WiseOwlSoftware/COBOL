@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// Int128 lane, its 256-bit wide form at a compile-time scale, and the run-time-scaled exact form), <see cref="Sdidi"/> rounds each result to the SDIDI's 34 significant digits (§2023:8.8.1.5.2;
 /// under native arithmetic DOC-A.1-82's published lane determination), and <see cref="Binary64"/> is IEEE binary64 (numeric design
 /// D16). <see cref="Approximation"/> is a binary64 an engine produced (a function's returned value, a non-integer power): beside
-/// operands that are not floating-point items it enters the SDIDI (kb/Work PB1641).</summary>
+/// operands that are not floating-point items it enters the SDIDI.</summary>
 internal enum NumericLane { Scaled, Wide, Exact, Sdidi, Binary64, Approximation }
 
 /// <summary>⛔ THE ONE RULE OF WHICH LANE AN OPERATION TAKES (kb/Work PB5891 review R1-3: the screen and the code generator ask one
@@ -27,7 +27,7 @@ internal static partial class NumericLanes
     /// (<paramref name="decimalEngine"/>: STANDARD or STANDARD-DECIMAL, every operation on the SDIDI, §2023:8.8.1.5) or native.
     /// Native, in <c>CombineCore</c>'s order: an engine approximation beside no float item or float receiver is lifted to the SDIDI;
     /// a binary64 operand or a float receiver takes the operation onto binary64 (D16); otherwise a wide or exact operand keeps it
-    /// exact (kb/Work PB1900, PB4575); otherwise an SDIDI operand takes it onto the SDIDI (kb/Work PB69); otherwise it is the
+    /// exact; otherwise an SDIDI operand takes it onto the SDIDI; otherwise it is the
     /// Int128 lane.</summary>
     internal static NumericLane Combine(NumericLane left, NumericLane right, bool floatReceiver, bool decimalEngine)
     {
@@ -46,7 +46,7 @@ internal static partial class NumericLanes
 
     /// <summary>The lane of a power (<c>NumericRenderer.Power</c> dispatches on it and the bound lane walk's <c>PowerLane</c> reads it,
     /// kb/Work PB6307): the SDIDI under a decimal engine (§2023:8.8.1.5.4); natively an exponent that is an integer BY VALUE
-    /// (<see cref="IsIntegerByValue"/>) over a base that is no binary64 is the EXACT power (kb/Work PB2617, PB4575), whose compile-time
+    /// (<see cref="IsIntegerByValue"/>) over a base that is no binary64 is the EXACT power, whose compile-time
     /// form for a literal exponent is <see cref="LiteralPower"/>'s; every other power is the engine's binary64, a float item's content
     /// when an operand is one. <paramref name="exponentIsIntegerByValue"/> is <see cref="IsIntegerByValue"/>'s answer for the exponent's
     /// carrier.</summary>
@@ -116,7 +116,7 @@ internal static partial class NumericLanes
 
     private static NumericLane Lifted(NumericLane lane) => lane == NumericLane.Approximation ? NumericLane.Sdidi : lane;
 
-    // ── THE EXACT-LANE DIGIT LAW (kb/Work PB6307) ────────────────────────────────────────────────────────────────────────
+    // ── THE EXACT-LANE DIGIT LAW ────────────────────────────────────────────────────────────────────────
     // Which exact carrier an operation over two exact operands takes (the Int128 lane, its 256-bit wide form, or the run-time-scaled
     // exact form), and the scale, digit bound and precision of the result, written ONCE. The bound lane walk (LaneOf) reads it over the
     // facts of bound nodes; the code generator (NumericRenderer.CombineAdditive, Multiply, Divide, Power) reads it over the facts of the
@@ -136,7 +136,7 @@ internal static partial class NumericLanes
 
     /// <summary>The <see cref="ExactFacts.Precision"/> an exact operation on <paramref name="a"/> and <paramref name="b"/> carries: null
     /// (its scale IS its precision) while neither operand carries guard digits, else <paramref name="value"/>, the operation's rule over
-    /// the operands' <see cref="ExactFacts.FractionPrecision"/> (kb/Work PB3538).</summary>
+    /// the operands' <see cref="ExactFacts.FractionPrecision"/>.</summary>
     private static int? Carried(ExactFacts a, ExactFacts b, int value) => a.Precision is null && b.Precision is null ? null : value;
 
     /// <summary>⛔ A SUM OR DIFFERENCE OF TWO EXACT OPERANDS (<c>NumericRenderer.CombineAdditive</c>; kb/Work PB1900, PB3538, PB4729,
@@ -164,7 +164,7 @@ internal static partial class NumericLanes
         return new(NumericLane.Scaled, s, digits > PicInfo.ScaledCarrierDigits ? 0 : digits, precision);
     }
 
-    /// <summary>⛔ DOES ALIGNING EXACT OPERANDS TO THEIR COMMON SCALE LEAVE THE Int128 LANE (kb/Work PB4752, PB4792)? Only when the
+    /// <summary>⛔ DOES ALIGNING EXACT OPERANDS TO THEIR COMMON SCALE LEAVE THE Int128 LANE? Only when the
     /// alignment SHIFTS an operand (<paramref name="shifted"/>; with no shift it is the identity) and the widest aligned operand
     /// (<paramref name="alignedBound"/>: an operand's <see cref="DigitBound"/> plus the scale gap it is shifted by) passes the lane's 38
     /// digits. An operand of no stated bound is counted at its 39-digit carrier, so any shift beside one leaves the lane. The ONE
@@ -215,7 +215,7 @@ internal static partial class NumericLanes
     }
 }
 
-/// <summary>⛔ THE FACTS OF AN EXACT-LANE VALUE THE DIGIT LAW READS AND ANSWERS (kb/Work PB6307): its carrier
+/// <summary>⛔ THE FACTS OF AN EXACT-LANE VALUE THE DIGIT LAW READS AND ANSWERS: its carrier
 /// (<see cref="NumericLane.Scaled"/>, <see cref="NumericLane.Wide"/>, or <see cref="NumericLane.Exact"/> for the run-time-scaled form,
 /// whose scale and bound only the run time knows), its scale, its digit bound as stated (0 = none, <see cref="NumericLanes.DigitBound"/>
 /// reads the carrier's), and its fraction precision (null = its scale; <c>NumX.Precision</c>).</summary>

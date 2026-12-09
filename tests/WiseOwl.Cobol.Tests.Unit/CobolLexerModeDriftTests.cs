@@ -92,7 +92,7 @@ public sealed class CobolLexerModeDriftTests
         Assert.Contains("REF_RPAREN", names);
     }
 
-    /// <summary>ISO §2023:8.3.5 1)/2) INSIDE a reference paren (kb/Work PB2113): the space and the comma-plus-space separate
+    /// <summary>ISO §2023:8.3.5 1)/2) INSIDE a reference paren: the space and the comma-plus-space separate
     /// subscripts, so the lexer keeps the §2023:8.3.5 SR2 separator as FNARG_SEPARATOR and retypes a sign that follows a
     /// separator and touches its digits as the literal's own sign (§2023:8.3.3.3.2) — `T (I -1)` is two subscripts — while
     /// a space-surrounded sign stays the operator (§2023:8.7.1) — `T (I - 1)` is one. Outside every list region nothing
@@ -113,7 +113,7 @@ public sealed class CobolLexerModeDriftTests
         if (expected is "MINUS" or "PLUS") Assert.DoesNotContain(names, n => n.StartsWith("SIGNED_", StringComparison.Ordinal));
     }
 
-    /// <summary>⛔ A LIST SEPARATOR IS KEPT ONLY AT A BOUNDARY BETWEEN TWO ITEMS (kb/Work PB5793). §2023:8.3.5 SR2 makes the
+    /// <summary>⛔ A LIST SEPARATOR IS KEPT ONLY AT A BOUNDARY BETWEEN TWO ITEMS. §2023:8.3.5 SR2 makes the
     /// comma or semicolon followed by a space a separator "anywhere the separator space is used": after an opening
     /// parenthesis, before a closing one, around an operator, after a qualifier connective, after another separator. There
     /// it separates no items, so the lexer skips it as it skips the space; between an item that has ended and one that
@@ -178,7 +178,7 @@ public sealed class CobolLexerModeDriftTests
         Assert.Equal("IDENTIFIER", names[at - 1]);
     }
 
-    /// <summary>The DECIMAL-POINT IS COMMA fixed-point literal in a list region (kb/Work PB2506): §2023:8.3.3.3.2 SR2 puts the
+    /// <summary>The DECIMAL-POINT IS COMMA fixed-point literal in a list region: §2023:8.3.3.3.2 SR2 puts the
     /// sign inside the literal and §2023:8.3.5 SR2 makes a comma a separator only when a space follows it, so `-1,5`, `+1,5`
     /// and `-,5` are each ONE SIGNED_DECIMALLIT token — never SIGNED_INTEGERLIT(-1) plus a contiguous `,5` that the
     /// parser assembles into a second argument. Outside every list region the sign is cut off as the operator and the
@@ -210,7 +210,7 @@ public sealed class CobolLexerModeDriftTests
         Assert.Equal("LPAREN", names[close + 1]);
     }
 
-    // ── The REPORT SECTION region: a bare SUM is the SUM CLAUSE, never the function (kb/Work PB924) ─────────────
+    // ── The REPORT SECTION region: a bare SUM is the SUM CLAUSE, never the function ─────────────
 
     private const string ReportSectionHead = "DATA DIVISION. REPORT SECTION. RD R1. 01 TYPE DETAIL. 05 COLUMN 1 PIC 9999 ";
 
@@ -302,7 +302,7 @@ public sealed class CobolLexerModeDriftTests
         Assert.DoesNotContain("REF_LPAREN", names);
     }
 
-    // ── The FUNCTION argument-list parenthesis, and the figurative ZERO it used to destroy (PB48) ────────────
+    // ── The FUNCTION argument-list parenthesis, and the figurative ZERO it used to destroy ────────────
 
     /// <summary>Token names AFTER <see cref="ZeroTokenRewriter"/> — the stream the PARSER actually sees. The
     /// plain <see cref="TokenNames"/> above cannot answer a ZERO-vs-ZERO_ARITH question at all, because the

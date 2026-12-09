@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""case_collisions.py — NO TWO TRACKED PATHS DIFFER ONLY IN LETTER CASE (kb/Work PB5694).
+"""case_collisions.py — NO TWO TRACKED PATHS DIFFER ONLY IN LETTER CASE.
 
     python scripts/case_collisions.py --check        # exit 1 naming every colliding pair (the gate's audit, CI's too)
 
-⛔ WHY (kb/Work PB5694). Two landings of 2026-11-15 each created a conformance case directory for §2002:8.4.2.2 with
+⛔ WHY. Two landings of 2026-11-15 each created a conformance case directory for §2002:8.4.2.2 with
 its own casing, `8.4.2.2@2002-FUNCTION-IDENTIFIER` and `8.4.2.2@2002-Function-identifier`. Git stores both. A
 case-insensitive checkout (Windows, macOS) folds them into one directory, and a case-sensitive one (Linux, CI) keeps
 two. A test-ref, a generator path or a `Pinned by` cell spelled one way then names a different set of files on each

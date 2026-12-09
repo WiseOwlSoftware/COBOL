@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ISO §2023:13.18.13.4 GR6 b — "<i>On output, each native coded character in the record is replaced for the storage
 /// medium with its associated coded character as defined in the alphabet being used</i>" — pinned on
-/// <see cref="CodeSetConversion"/>'s two separate answers (kb/Work PB1150, PB1542): MEMBERSHIP, the one screen every
+/// <see cref="CodeSetConversion"/>'s two separate answers: MEMBERSHIP, the one screen every
 /// WRITE and REWRITE asks ('91'; '71' / '09' on a line sequential file), and the channel ENCODING, a bijection so a
 /// store that re-persists every record at CLOSE rewrites a record it never changed byte-exactly. The goldens
 /// <c>85/pb1542_code_set_unrepresentable_85</c> and <c>2023/pb1542_code_set_line_sequential</c> drive the same rules
@@ -112,7 +112,7 @@ public sealed class CodeSetConversionTests : IDisposable
 
     /// <summary>HIGH-VALUE crosses a CODE-SET medium as that coded character set's HIGHEST code unit (owner decision
     /// kb/Work R51 item 4): 0xFF for a complete single-byte code, 0x7F for ISO/IEC 646 — a member of every alphabet,
-    /// written as that unit and read back as U+FFFF (kb/Work PB1759).</summary>
+    /// written as that unit and read back as U+FFFF.</summary>
     [Fact]
     public void HighValue_IsTheCodeSetsHighestUnit()
     {

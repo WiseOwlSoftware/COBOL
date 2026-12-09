@@ -16,7 +16,7 @@ public enum CommunicationVerb
     Send,
 }
 
-/// <summary>One statement of the communication facility (kb/Work PB4677). They are one node because they are one operation: hand the MCS the CD's record area and store back
+/// <summary>One statement of the communication facility. They are one node because they are one operation: hand the MCS the CD's record area and store back
 /// what it leaves there, every one reading and writing <see cref="Area"/>, the CD's implicit description; the optional members are the operands each statement's format prints.</summary>
 public sealed record BoundCommunicationStatement(CommunicationVerb Verb, CommunicationDescription Cd, Place Area) : BoundStatement
 {

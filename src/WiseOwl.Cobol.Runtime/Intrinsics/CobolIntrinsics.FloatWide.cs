@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ILL-CONDITIONED BINARY64-FAMILY BODIES ON THE EXACT WIDE INTERMEDIATE (kb/Work PB4075): SIN, COS, TAN, LOG, LOG10,
+/// ⛔ THE ILL-CONDITIONED BINARY64-FAMILY BODIES ON THE EXACT WIDE INTERMEDIATE: SIN, COS, TAN, LOG, LOG10,
 /// ACOS and ASIN of an argument expression whose exact value passes the <see cref="Int128"/> carrier (a nested product of 39 to
 /// 77 digits, <see cref="CobolWide"/>). They are the exact-intake overloads of <c>CobolIntrinsics.Float.cs</c> (kb/Work PB999,
 /// PB1041) on the wider carrier, with the same contracts and the same domain screen.
@@ -23,7 +23,7 @@ public static partial class CobolIntrinsics
     private static readonly CobolWide MinusOneWide = CobolWide.From(-1);
 
     /// <summary>The SAME argument-1 domain screen as <see cref="DomainDecAdmitted"/> — one predicate, <see cref="Admits"/> — over
-    /// an exact wide operand (kb/Work PB4075): the admitted value itself, or <c>null</c> after the condition is raised.</summary>
+    /// an exact wide operand: the admitted value itself, or <c>null</c> after the condition is raised.</summary>
     [GeneratedCodeCallable]
     public static CobolWide? DomainWideAdmitted(CobolWide value, int scale, ArgumentDomain domain, string function, string rule)
     {

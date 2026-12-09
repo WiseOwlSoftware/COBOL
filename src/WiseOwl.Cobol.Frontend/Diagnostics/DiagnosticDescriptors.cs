@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Frontend.Diagnostics;
 
 /// <summary>
 /// A descriptor for a frontend diagnostic: its code and its message template.
-/// <para>⛔ NO SEVERITY (kb/Work PB2624). Every frontend descriptor names an ERROR, and that is decided by its emit path,
+/// <para>⛔ NO SEVERITY. Every frontend descriptor names an ERROR, and that is decided by its emit path,
 /// not declared beside it: a parser hint is the gloss <c>CobolErrorStrategy</c> puts on a syntax error, which
 /// <c>CobolErrorListener.SyntaxError</c> reports as an error whatever the hint says, and the COPY failures (CBL3620-3622)
 /// leave the library text unincluded. Seventeen hint rows once declared <c>Warning</c> and were reported as errors; a
@@ -14,7 +14,7 @@ public sealed record DiagnosticDescriptor(
     string Code,
     string MessageTemplate)
 {
-    /// <summary>⛔ THE ONE COMPOSITION of this descriptor's message (kb/Work PB2624): <see cref="MessageTemplate"/> with
+    /// <summary>⛔ THE ONE COMPOSITION of this descriptor's message: <see cref="MessageTemplate"/> with
     /// <paramref name="args"/> substituted, or the template itself when there are none. A site that reports the descriptor
     /// passes its arguments here and never types the sentence again.</summary>
     public string Format(params object?[] args)
@@ -84,7 +84,7 @@ public static class DiagnosticDescriptors
         "{0}");
 
     // ══════════════════════════════════════
-    // COBOL2072/2073: the required imperative-statement operand and the misplaced WHEN OTHER (kb/Work PB396).
+    // COBOL2072/2073: the required imperative-statement operand and the misplaced WHEN OTHER.
     // Parse-layer twins of catalogue descriptors — the CODE is single-sourced from DiagnosticCatalog so the two
     // registries cannot drift. The message is composed at the CobolErrorStrategy site (it names the enclosing
     // statement and the offending token).
@@ -95,7 +95,7 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.WhenOtherOutOfPosition.Code, "{0}");
 
     // ══════════════════════════════════════
-    // COBOL2172/2173: a written shape NO general format of its clause prints (kb/Work PB412, PB421) — the
+    // COBOL2172/2173: a written shape NO general format of its clause prints — the
     // GO TO complement (§2023:14.9.17.2) and a CORRESPONDING phrase after a MOVE sending operand (§2023:14.9.25.2).
     // Same single-sourcing as 2072/2073 above: the CODE comes from the catalogue descriptor, the message is
     // composed at the CobolErrorStrategy site from the format's own cardinalities.
@@ -106,20 +106,20 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.MoveCorrespondingPosition.Code, "{0}");
 
     // ══════════════════════════════════════
-    // COBOL2418: the parse-layer twin of the figurative-spelling keyword refusal (kb/Work PB510). Same single-sourcing as
+    // COBOL2418: the parse-layer twin of the figurative-spelling keyword refusal. Same single-sourcing as
     // 2072/2073. (The token screens, COBOL2419's PICTURE separator-period rule among them, report their catalogue
     // descriptor itself: ScreenViolation, kb/Work PB6254.)
     // ══════════════════════════════════════
     public static readonly DiagnosticDescriptor COBOL2418 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FigurativeSpellingNotTheKeyword.Code, "{0}");
 
-    // COBOL2994: an inline method invocation's empty parenthesis pair (kb/Work PB1430) — the grammar requires the
+    // COBOL2994: an inline method invocation's empty parenthesis pair — the grammar requires the
     // argument list inside the optional parentheses, and CobolErrorStrategy names the refused shape.
     public static readonly DiagnosticDescriptor COBOL2994 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.InlineInvocationEmptyArguments.Code, "{0}");
 
     // ══════════════════════════════════════
-    // COBOL2269: a statement written in a shape none of its general formats prints (kb/Work PB909) — the
+    // COBOL2269: a statement written in a shape none of its general formats prints — the
     // parse-layer twin, for the shapes the grammar now REFUSES rather than admits and hands to the binder: the
     // SEARCH phrases no SEARCH format prints (NOT AT END, a KEY phrase, a second Format-2 WHEN; kb/Work PB446).
     // Same single-sourcing as 2172/2173: ONE code, the message composed at the CobolErrorStrategy site.

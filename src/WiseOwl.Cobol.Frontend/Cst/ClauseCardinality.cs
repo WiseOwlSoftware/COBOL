@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// (<see cref="GeneralFormat"/>, kb/Work PB6452): an <see cref="Earlier"/> figure is the same format as an earlier
 /// edition printed it, so it is cited by that edition's subclause of the same format.</param>
 /// <param name="Figure">What the figure prints from the edition it was introduced in (or COBOL-2002) on.</param>
-/// <param name="Earlier">⛔ THE EDITION DECISION (kb/Work PB2532): the figure an EARLIER edition printed for the same
+/// <param name="Earlier">⛔ THE EDITION DECISION: the figure an EARLIER edition printed for the same
 /// list, where it differs from <paramref name="Figure"/> — below <see cref="EarlierFigure.Until"/> the screen reads that
 /// figure instead (<see cref="At"/>). Null when every edition the compiler targets prints this figure, or prints a subset
 /// of it whose missing elements its own edition gates refuse (the OPTIONS clauses a later edition introduced). A row needs
@@ -59,7 +59,7 @@ public sealed record ClauseList(GeneralFormat Format, ClauseFigure Figure, Earli
 /// edition's gate refuses here (the identification division's AUTHOR … SECURITY at 2002+, its OPTIONS paragraph at 85;
 /// the 2002 SPECIAL-NAMES clauses at 85). Neither counted nor ranked. Every alternative in neither set is
 /// once-only.</param>
-/// <param name="Sequence">⛔ THE ORDER DECISION, which every figure makes explicitly (kb/Work PB1508). ISO §2023:5.2.1: "The
+/// <param name="Sequence">⛔ THE ORDER DECISION, which every figure makes explicitly. ISO §2023:5.2.1: "The
 /// words, phrases, clauses, punctuation, and operands in each general format shall be written in the compilation
 /// group in the sequence given in the general format, unless otherwise specified by the rules of that format." Null
 /// when a rule of the format DOES specify otherwise — the row's comment names that syntax rule (§2023:13.16.3 SR4 for the
@@ -106,7 +106,7 @@ public sealed record ClauseFigure(IReadOnlySet<Type> Repeatable, IReadOnlySet<Ty
 public sealed record EarlierFigure(int Until, ClauseFigure Figure, EarlierFigure? Earlier = null);
 
 /// <summary>
-/// ⛔ THE ONE TABLE OF "EACH ELEMENT AT MOST ONCE" CLAUSE LISTS (kb/Work PB917) — the <see cref="ClosedFormats"/> twin
+/// ⛔ THE ONE TABLE OF "EACH ELEMENT AT MOST ONCE" CLAUSE LISTS — the <see cref="ClosedFormats"/> twin
 /// for the other half of what a closed general format says. <see cref="ClosedFormats"/> refuses a WORD the format
 /// does not print; this refuses a clause the format prints ONCE but the source writes twice
 /// (<c>01 N USAGE DISPLAY USAGE BINARY PIC 9(3).</c> compiled at every edition and the last USAGE silently won).
@@ -141,7 +141,7 @@ public static class ClauseCardinalities
             // §2023:13.16.2 Format 1 prints twenty-one separate brackets, none with an ellipsis. The validation-clauses
             // meta-term prints its own sub-figure (§2023:13.16.2, §2002:13.14.1): its clauses are elements of the entry, each in
             // its own bracket, and only INVALID WHEN and the validate-status clause carry an ellipsis (VARYING's is inside its
-            // braces). DEFAULT and DESTINATION are built (kb/Work PB5577); a second one is a bracket written twice. ORDER: free,
+            // braces). DEFAULT and DESTINATION are built; a second one is a bracket written twice. ORDER: free,
             // §2023:13.16.3 SR4 ("The remaining clauses may be written in any order").
             [typeof(Core.DataDescriptionClauseContext)] =
                 new(GeneralFormat.DataDescriptionEntry, new(
@@ -178,7 +178,7 @@ public static class ClauseCardinalities
 
             // §2023:11.9.2 (RENDERED, PDF p302 / folio 272): `OPTIONS.` then seven separate brackets and an independent
             // `[.]` — no ellipsis and no choice indicators — and §2023:11.9.3 has one syntax rule (the period), so no rule
-            // frees the ORDER: §2023:5.2.1 binds the printed sequence (kb/Work PB1508). The grammar's order-free
+            // frees the ORDER: §2023:5.2.1 binds the printed sequence. The grammar's order-free
             // `optionsClause+` is the superset this row narrows to the figure.
             [typeof(Core.OptionsClauseContext)] =
                 new(GeneralFormat.OptionsParagraph, new(None, None,
@@ -211,7 +211,7 @@ public static class ClauseCardinalities
             // 2002, and REMARKS is in no held edition; the removal gates refuse them (COBOL0902; under --permissive a warning, and
             // they are still not counted against a figure that does not print them).
             //
-            // ⛔ EARLIER: THE COBOL-85 FIGURE (kb/Work PB2532), in force below 2002: §1985:VI.3.2.1.1 (VCR row 7.10).
+            // ⛔ EARLIER: THE COBOL-85 FIGURE, in force below 2002: §1985:VI.3.2.1.1 (VCR row 7.10).
             // ANSI X3.23-1985 prints the PROGRAM-ID paragraph, then `[ AUTHOR. [ comment-entry ] … ]`, `[ INSTALLATION. … ]`,
             // `[ DATE-WRITTEN. … ]`, `[ DATE-COMPILED. … ]` and `[ SECURITY. … ]`: each paragraph in its own bracket,
             // the ellipsis on the comment-entry and never on the paragraph, so each is written at most once and in
@@ -219,7 +219,7 @@ public static class ClauseCardinalities
             // Measured against the in-repository corpora (5,958 sources): none repeats or reorders them, and the 38
             // NIST CCVS-85 programs that write them all keep this sequence. Its OPTIONS paragraph is a 2002
             // introduction, refused at 85 (COBOL0804), and REMARKS, which the 1985 figure does not print, is refused at
-            // every edition (kb/Work PB5026): neither is counted.
+            // every edition: neither is counted.
             [typeof(Core.IdentificationParagraphContext)] =
                 new(GeneralFormat.IdentificationDivision, new(None,
                     new HashSet<Type>
@@ -251,7 +251,7 @@ public static class ClauseCardinalities
             // exempted it; the table counts it, the ONE choice-indicator reader ChoiceIndicators.AtMostOnce reports it as COBOL2104 — ChoiceIndicators: true). The '85 clauses MEMORY SIZE and SEGMENT-LIMIT are not elements of this
             // figure — the removal gate (COBOL0902) refuses them at 2002+ — so they are not counted against it.
             //
-            // ⛔ EARLIER: THE COBOL-85 FIGURE (kb/Work PB3133), in force below 2002, QUOTED from the 1985 text
+            // ⛔ EARLIER: THE COBOL-85 FIGURE, in force below 2002, QUOTED from the 1985 text
             // (kb/Work PB3965; VERSION_CHANGE_REFERENCE row 7.7): §1985:VI.4.4.2 prints `OBJECT-COMPUTER. [ computer-name
             // [ MEMORY SIZE integer-1 { WORDS | CHARACTERS | MODULES } ] [ PROGRAM COLLATING SEQUENCE IS alphabet-name-1 ] . ]`
             // and the composite language skeleton of Section V adds `[ SEGMENT-LIMIT IS segment-number ]` after them —
@@ -287,7 +287,7 @@ public static class ClauseCardinalities
             // ORDER: an open decision, kb/Work PB1578 — 2002 prints the clauses in one sequence and 2014 and 2023 in
             // another (alphabetical), so this row leaves the order free until that analysis decides it.
             //
-            // ⛔ EARLIER: THE COBOL-85 FIGURE (kb/Work PB5171), in force below 2002: §1985:VI.4.5.2 prints the
+            // ⛔ EARLIER: THE COBOL-85 FIGURE, in force below 2002: §1985:VI.4.5.2 prints the
             // implementor-name entries, then the ALPHABET, SYMBOLIC CHARACTERS and CLASS clauses, each with an
             // ellipsis, then `[CURRENCY SIGN IS literal-6]` and `[DECIMAL-POINT IS COMMA]` with none: CURRENCY SIGN and
             // DECIMAL-POINT once each (§1985:IV.2.1.5 gives repetition only where an ellipsis stands), and every clause

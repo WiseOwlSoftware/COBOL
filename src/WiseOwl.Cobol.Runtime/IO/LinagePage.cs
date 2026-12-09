@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The four LINAGE clause operand VALUES as the runtime element executing a statement sees them (ISO §2023:13.18.34
 /// GR6): page size (GR2), footing start (GR3 — <see langword="null"/> = the FOOTING phrase is absent, GR1), top
 /// margin (GR4) and bottom margin (GR5).
-/// <para>⛔ THE ABSENT FOOTING PHRASE IS ABSENT IN THE MODEL, NOT ZERO (kb/Work PB525). One integer slot cannot
+/// <para>⛔ THE ABSENT FOOTING PHRASE IS ABSENT IN THE MODEL, NOT ZERO. One integer slot cannot
 /// carry both "the footing start" and "there is no FOOTING phrase": with 0 encoding the second, GR6 b) 2's
 /// value rule — <i>"The footing start shall be greater than zero and not greater than the page size"</i> — can
 /// never be applied to the first, so a specified <c>WITH FOOTING AT</c> whose data item holds 0 was

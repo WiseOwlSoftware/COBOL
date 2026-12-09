@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A MESSAGE NAMES A WRITTEN OPERAND AS THE PROGRAMMER WROTE IT (kb/Work PB5979). <c>ParserRuleContext.GetText()</c> joins a
+/// ⛔ A MESSAGE NAMES A WRITTEN OPERAND AS THE PROGRAMMER WROTE IT. <c>ParserRuleContext.GetText()</c> joins a
 /// node's tokens with no separators, so <c>X OF Q</c> printed as <c>XOFQ</c> and <c>KY OF IREC</c> as <c>KYOFIREC</c>: a name the
 /// program does not contain. A diagnostic's text takes <c>WrittenSource.Of</c>, the one reader of
 /// a node's source extent. The sweep reads the compiler's sources and refuses a <c>GetText()</c> of a multi-token parse context

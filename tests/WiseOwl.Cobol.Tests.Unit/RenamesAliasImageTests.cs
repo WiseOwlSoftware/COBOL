@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A LEVEL-66 RENAMES ... THROUGH ALIAS IS A WHOLE-GROUP OPERAND AT EVERY OPERAND POSITION (kb/Work PB3563).
+/// ⛔ A LEVEL-66 RENAMES ... THROUGH ALIAS IS A WHOLE-GROUP OPERAND AT EVERY OPERAND POSITION.
 /// ISO §2023:13.18.45.4 GR2 makes the alias "an alphanumeric group item that includes all elementary items" of its span,
 /// and §2023:14.9.25.4 GR4 makes a move that involves a group "an alphanumeric to alphanumeric elementary move, except that
 /// there is no conversion of data from one form of internal representation to another". A numeric DISPLAY leaf the

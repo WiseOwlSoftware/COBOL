@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE ONE CASE FOLD OF A COBOL WORD — ISO Annex C, the "Mapping of uppercase letters to lowercase letters in the
-/// COBOL character repertoire" (kb/Work PB1402). Every table keyed by a COBOL word, and every comparison of two
+/// COBOL character repertoire". Every table keyed by a COBOL word, and every comparison of two
 /// words, folds through here and through nothing else (<c>CobolNameFoldDriftTests</c>).
 /// <para><b>The rule.</b> §2023:8.1.3.2 GR3: "Equivalence of uppercase and lowercase basic letters is achieved by
 /// folding from uppercase to lowercase in accordance with the case mapping described in Annex C", and 4) b): "An
@@ -94,7 +94,7 @@ public static partial class CobolNames
     }
 
     /// <summary>The word's ONE upper-case spelling: its Annex C <see cref="Fold(string)"/> with the basic letters
-    /// a-z then written A-Z (kb/Work PB1965). Two spellings of one COBOL word give one string, so it is the key a
+    /// a-z then written A-Z. Two spellings of one COBOL word give one string, so it is the key a
     /// table compared by ordinal, a derived C# identifier or an externalized name the compiler forms reads (a word
     /// compared with a KEYWORD is compared on its basic letters alone, by <c>WiseOwl.Cobol.Editions.CobolKeywords</c>:
     /// §2023:8.1.3.2 GR4 folds extended letters in user-defined words only, kb/Work PB4240). It replaces the host's <c>ToUpperInvariant</c>, which is not the

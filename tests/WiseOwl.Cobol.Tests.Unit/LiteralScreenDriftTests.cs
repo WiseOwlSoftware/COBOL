@@ -8,10 +8,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A LITERAL'S OWN SYNTAX RULES ARE ASKED ONCE, OF EVERY LITERAL TOKEN, AT ONE SITE (kb/Work PB1393): the §2023:8.3.3
+/// ⛔ A LITERAL'S OWN SYNTAX RULES ARE ASKED ONCE, OF EVERY LITERAL TOKEN, AT ONE SITE: the §2023:8.3.3
 /// length rule (COBOL0814), hexadecimal grouping rule (COBOL1635) and content repertoire rule (COBOL2630,
 /// kb/Work PB1441) live in <c>LiteralScreen</c>, which walks every token of the unit's tree and of each compiler-directive
-/// fragment (kb/Work PB1616), and nowhere else; and
+/// fragment, and nowhere else; and
 /// the literal token set (<c>LiteralTokens.Types</c>, shared with the §2023:8.3.5 <c>SeparatorRule</c>) is every token the
 /// lexer defines over a literal body fragment, so a new literal token joins both rules or fails here.
 /// </summary>
@@ -48,7 +48,7 @@ public sealed class LiteralScreenDriftTests
         Assert.Equal(defined.Order(), screened.Order());
     }
 
-    /// <summary>The floating-point numeric literal's edition gate (kb/Work PB674) reads
+    /// <summary>The floating-point numeric literal's edition gate reads
     /// <c>LiteralTokens.FloatingPointTypes</c>, which must be every token the lexer defines over a <c>FLOAT*_BODY</c>
     /// fragment (the sign-adjacent <c>FN_SIGNED_*</c> twins are re-typed to these by <c>OnSignedLiteral</c>, so they
     /// are not in the set and never reach the parser). A new float token spelling joins the gate or fails here, and the
@@ -73,7 +73,7 @@ public sealed class LiteralScreenDriftTests
     /// <summary>The three rule predicates are asked only through <c>CobolLiteral.SyntaxViolation</c>, their one order;
     /// that is asked by <c>LiteralScreen</c> alone, over the unit's tree and over each compiler-directive fragment (lexed
     /// apart from the unit); a directive fragment is parsed only in the conditional-compilation stage's three funnels
-    /// (kb/Work PB1616), each of which screens it; the descriptors have ONE emit site, and no emit site spells a code as
+    ///, each of which screens it; the descriptors have ONE emit site, and no emit site spells a code as
     /// a bare string. The closing-delimiter rule (COBOL5563, kb/Work PB3245) is asked of the tokens before the parse: its
     /// one question is asked by LiteralScreen alone, and LiteralScreen's one report is called by the two lexings — the
     /// unit's (Frontend) and each directive fragment's — and by the text-manipulation stage for the literal text-words of a
@@ -100,7 +100,7 @@ public sealed class LiteralScreenDriftTests
         var sites = Directory.EnumerateFiles(TestRepo.Src(), "*.cs", SearchOption.AllDirectories)
             .Where(p => p.Contains($"{sep}WiseOwl.Cobol.") && !p.Contains($"{sep}obj{sep}") && !p.Contains($"{sep}bin{sep}")
                         // ConstructRegistry.g.cs is DATA, the rendering of the construct catalogue: the row literal-length-8191-2014
-                        // names COBOL0814 as its diagnostic, the way every row names its own (kb/Work PB1615) — it reports nothing.
+                        // names COBOL0814 as its diagnostic, the way every row names its own — it reports nothing.
                         && Path.GetFileName(p) is not ("DiagnosticCatalog.cs" or "CobolLiteral.cs" or "ConstructRegistry.g.cs"))
             .Where(p => File.ReadAllText(p).Contains(needle, StringComparison.Ordinal))
             .Select(p => Path.GetFileName(p))
@@ -115,7 +115,7 @@ public sealed class LiteralScreenDriftTests
 
     /// <summary>The file-level pin above says WHICH file parses a directive fragment; this says WHERE in it: every
     /// <c>DirectiveExpressionFragment.Parse…</c> call sits inside one of the three funnels, and each funnel screens what
-    /// it parsed. A fourth parse arm written beside an evaluator would otherwise skip the screen (kb/Work PB1616).</summary>
+    /// it parsed. A fourth parse arm written beside an evaluator would otherwise skip the screen.</summary>
     [Fact]
     public void DirectiveFragmentParse_IsCalledOnlyInsideTheThreeScreeningFunnels()
     {

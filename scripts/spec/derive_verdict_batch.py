@@ -295,7 +295,7 @@ def main() -> int:
     for name in names:
         sel = schema.derived[name]
         for rid in selected[name]:
-            row = inventory[rid]                # the view has one row per catalog rule (kb/Work PB4992)
+            row = inventory[rid]                # the view has one row per catalog rule
             if rid in seen and seen[rid] != name:
                 conflicts.append(f"{rid}: selected by BOTH {seen[rid]} and {name} — two determinations, one row")
                 continue

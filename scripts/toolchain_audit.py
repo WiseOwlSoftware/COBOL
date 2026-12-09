@@ -18,23 +18,23 @@ every SITE to that table:
   THE INSTALLERS: setup-toolchain installs, and puts first on PATH, exactly what `toolchain.py ci-installs` prints; no
     workflow, action or host setup loops over a literal list of tools; the host setups install from the manifest and
     write no version of their own.
-  THE .NET SDK (kb/Work PB3308): the pin is an exact SDK version global.json's `sdk.version` and `rollForward` accept;
+  THE .NET SDK: the pin is an exact SDK version global.json's `sdk.version` and `rollForward` accept;
     install-tool.sh lists its feeds builds.dotnet.microsoft.com first and no aka.ms link among them; every job that runs
     `dotnet` has the toolchain action before its first `dotnet` command; the action restores, installs, saves and proves
     the SDK; the `toolchain-cache` job saves it under main on both OSes; no workflow, action or setup script names
     `actions/setup-dotnet`, `dotnet-install` or an aka.ms link; setup-wsl.sh calls install-tool.sh, and the cloud setup
     carries install-tool.sh's install block byte for byte.
-  THE INTERPRETER (kb/Work PB1637, PB3197): every bash script under scripts/ that runs Python runs "$PY", resolved by
+  THE INTERPRETER: every bash script under scripts/ that runs Python runs "$PY", resolved by
     sourcing scripts/python-resolve.sh; every PowerShell twin of a bash script runs $PY, resolved by dot-sourcing
     scripts/python-resolve.ps1; the two resolvers probe the same candidates in the same order and accept exactly the
     manifest's PYTHON_VERSION; only a provisioner that installs the interpreter (`uv python install`) names one directly.
 
 Why: merge-group run 40754265548 (pull request #734) went red on a self-test that was green on every local leg: CI's
-Windows jobs ran the runner image's Python 3.12 while every local host ran 3.14 (kb/Work PB4007). From about 18:50Z on
+Windows jobs ran the runner image's Python 3.12 while every local host ran 3.14. From about 18:50Z on
 2026-10-25 every code merge group failed `Setup .NET 10`, which resolved "the newest 10.0" through the aka.ms redirect,
-while builds.dotnet.microsoft.com served the same file (kb/Work PB3308). A name on PATH is not an interpreter: the
-Windows Store alias, a python3-only Ubuntu, a python3 below the version in the cloud image (kb/Work PB1637), and the
-gate's own entry points once bypassed the resolver (kb/Work PB3197). That the manifest is at each tool's LATEST release
+while builds.dotnet.microsoft.com served the same file. A name on PATH is not an interpreter: the
+Windows Store alias, a python3-only Ubuntu, a python3 below the version in the cloud image, and the
+gate's own entry points once bypassed the resolver. That the manifest is at each tool's LATEST release
 is the nightly workflow's (`toolchain.py latest`), since a publisher's newest release is not a fact of the tree.
 
 ⛔ WHY A SCRIPT OF ITS OWN (kb/Work PB4395 item 1): these were four C# classes in the compiler's test assembly
@@ -173,7 +173,7 @@ def setup_offenders(file: str, workflow: str) -> tuple[int, list[str]]:
             continue
         after = checkout + 1
         while after < len(steps) and _is_checkout(steps[after]):
-            after += 1  # the checkout's one retry (kb/Work PB4324) is part of the checkout
+            after += 1  # the checkout's one retry is part of the checkout
         if after >= len(steps) or steps[after].value("uses") != ACTION:
             out.append(f"  {file}: job `{job.id}`'s step after its checkout is not `uses: {ACTION}`")
     return seen, out

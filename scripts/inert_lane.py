@@ -49,7 +49,7 @@ def check(classification: Classification, root: Path) -> list[str]:
     # A CODE_READS entry says a compiler test or the build reads it, and an INERT entry above it says the watch proves none
     # does: the two contradict (`in_tooling_lane` believes the INERT one), so it is a finding. A TOOLING_READS entry under an
     # INERT one is the tooling lane by design (kb/Work PB6899: a self-test reads it, no compiler test does). The Markdown
-    # inert entry stands only while no compiler test opens a Markdown file (kb/Work PB4453).
+    # inert entry stands only while no compiler test opens a Markdown file.
     bad += [f"the CODE_READS entry {e!r} lies under an INERT entry and under no READ entry, which says no compiler test or "
             "build reads it: give it a READ entry naming its reader, or remove the CODE_READS entry"
             for e in classification.code_reads if classification.unread_by_code(e)]

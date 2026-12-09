@@ -139,7 +139,7 @@ internal static class EmitDeclarationChecker
         ["NamedArg.Name"] = "D3",
         ["NamedArg.IsField"] = "none: the attribute type's fields and properties are the runtime catalogue's (PB6838 W1-9), not the tree's",
         ["NamedArg.Value"] = "D15",
-        // the trivia every member carries (kb/Work PB6939): presentation for the C# printer alone
+        // the trivia every member carries: presentation for the C# printer alone
         ["TypeDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
         ["TypeDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
         ["UnconvertedMembers.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",

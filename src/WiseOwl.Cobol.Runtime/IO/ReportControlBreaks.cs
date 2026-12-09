@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The control hierarchy of one report (ISO §2023:13.18.16 CONTROL clause): its control data items major → minor, each
 /// with its prior control (GR3), the break test (GR3), the save-current / store-prior exchange of a control break and of
 /// TERMINATE (GR4a; §2023:14.9.46.4 GR3a, GR3d), and the control values a page group sees while a break's control
-/// footings print (kb/Work PB5128). An owned collaborator of <see cref="CobolReport"/>, which runs the break's footings
+/// footings print. An owned collaborator of <see cref="CobolReport"/>, which runs the break's footings
 /// and headings (kb/Work PB2316; DESIGN-architecture-review §8.3).
 /// </summary>
 internal sealed class ReportControlBreaks(CobolReport report)
@@ -105,7 +105,7 @@ internal sealed class ReportControlBreaks(CobolReport report)
     /// control footing is printed") and TERMINATE's GR3a (§2023:14.9.46.4). It is TWO PASSES: every control's current value is
     /// saved FIRST, then every prior is stored. Two controls may "refer to the same physical data item or to overlapping
     /// data items" (§2023:13.18.16.3 SR6), so a prior stored into the shared bytes before the next control's current is read
-    /// would corrupt that control's saved value and, at the restore, the program's own item (kb/Work PB4513). Returns the
+    /// would corrupt that control's saved value and, at the restore, the program's own item. Returns the
     /// saved current values, major → minor, for the restore.</summary>
     internal string[] SaveCurrentRestorePriors()
     {

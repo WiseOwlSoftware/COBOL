@@ -80,7 +80,7 @@ public static partial class CobolEdit
 
     /// <summary>The disposition of a floating-point edited store — the caller (MOVE vs arithmetic) decides what
     /// each means (§2023:14.9.25.4 GR6 item 4 vs §2023:14.7.5 cases 3/4). <see cref="Inexact"/> is §2023:14.7.4.3 GR7's own
-    /// outcome, reported only for <see cref="CobolRounding.Prohibited"/> (kb/Work PB2638): the significand cannot
+    /// outcome, reported only for <see cref="CobolRounding.Prohibited"/>: the significand cannot
     /// be represented exactly in the mask's digits, which is a size error and not a rounding.</summary>
     public enum FloatStoreOutcome { Ok, Overflow, Underflow, Inexact }
 
@@ -89,7 +89,7 @@ public static partial class CobolEdit
     /// PINNED saturated image (all-nines significand at the maximum exponent, the value's sign; docs/CONFORMANCE.md);
     /// a value nearer to zero than the smallest nonzero the mask can hold "is treated as zero" — the rule-8 zero image,
     /// no exception. <paramref name="value"/> × 10^−<paramref name="valueScale"/> is the sending value.
-    /// <para>⛔ <paramref name="mode"/> is the LANDING's, named by the caller (kb/Work PB2638): a MOVE passes
+    /// <para>⛔ <paramref name="mode"/> is the LANDING's, named by the caller: a MOVE passes
     /// <see cref="CobolRounding.Truncation"/> (§2023:14.6.8.4 GR2 aligns and truncates), and the no-phrase
     /// ARITHMETIC store passes the receiver's own §2023:14.7.4.3 mode — ROUNDED applies to a floating-point edited
     /// resultant exactly as to any other, at the significand's digit count; a PROHIBITED value the significand cannot
@@ -130,7 +130,7 @@ public static partial class CobolEdit
     public static string FormatFloatStore(CobolDec value, string picture, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
         => FormatFloatStoreCore((BigInteger)value.Sig, value.Exp, picture, mode, blankWhenZero, commaMode, edits);
 
-    /// <summary>The store of a binary64 sender - through its EXACT value (<see cref="CobolDec.FromBinary64ToOdd"/>), the manner every float-to-fixed landing uses (kb/Work PB623): the receiver's mask rounds the value, so ROUNDED MODE IS PROHIBITED sees 0.1 as the inexact value it is (kb/Work PB1606).</summary>
+    /// <summary>The store of a binary64 sender - through its EXACT value (<see cref="CobolDec.FromBinary64ToOdd"/>), the manner every float-to-fixed landing uses: the receiver's mask rounds the value, so ROUNDED MODE IS PROHIBITED sees 0.1 as the inexact value it is.</summary>
     [GeneratedCodeCallable]
     public static string FormatFloatStore(double value, string picture, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
         => FormatFloatStore(CobolDec.FromBinary64ToOdd(value), picture, mode, blankWhenZero, commaMode, edits);
@@ -188,7 +188,7 @@ public static partial class CobolEdit
     /// count, round the dropped digits by <paramref name="mode"/> through the ONE rounding kernel
     /// (<see cref="CobolNum.RoundDiv{T}"/>), decide the outcome against the exponent's capacity, render
     /// (§2023:13.18.40.5 Table 7 + rule 8).
-    /// <para>⛔ THE ROUNDING PRECEDES THE RANGE TEST (kb/Work PB2638). §2023:14.7.5 case 3 is "after radix point
+    /// <para>⛔ THE ROUNDING PRECEDES THE RANGE TEST. §2023:14.7.5 case 3 is "after radix point
     /// alignment and any applicable rounding specifications", so a significand that rounds up past its last digit
     /// (<c>9.995</c> into <c>+9.99E+99</c> is <c>+1.00E+01</c>) is renormalized and its exponent re-checked against
     /// the mask's capacity, and a value just under the underflow bound that rounds up to the smallest
@@ -214,7 +214,7 @@ public static partial class CobolEdit
 
     /// <summary>⛔ THE ONE NORMALIZATION OF A VALUE INTO A FLOATING-POINT EDITED ITEM'S SHAPE (§2023:14.6.8.4 GR1), shared by
     /// the store (<see cref="FormatFloatCore"/>) and by <see cref="TruncateToFloatShape"/>, which asks what the item
-    /// WOULD hold for a value without writing an image (kb/Work PB2923). Rounds the dropped digits by
+    /// WOULD hold for a value without writing an image. Rounds the dropped digits by
     /// <paramref name="mode"/>, then decides the outcome against the exponent's capacity.</summary>
     private static NormalizedFloat NormalizeFloat(BigInteger sig, int exp10, in FloatMask m, CobolRounding mode)
     {
@@ -232,7 +232,7 @@ public static partial class CobolEdit
         // k < 0 drops digits: the SIGNED value goes to the kernel, because TOWARD-GREATER and TOWARD-LESSER depend
         // on the sign and the kernel takes the away-from-zero step from it (§2023:14.7.4.3 rules 3, 8 and 9).
         // §2023:14.7.4.3 GR7: PROHIBITED and a nonzero dropped tail is the Inexact OUTCOME, never a rounding — so the kernel,
-        // which raises for PROHIBITED (kb/Work PB3990), is asked for the truncation the outcome's image carries, and each
+        // which raises for PROHIBITED, is asked for the truncation the outcome's image carries, and each
         // caller acts on the outcome (the Try form answers false, the unchecked store raises).
         inexact = k < 0 && mode == CobolRounding.Prohibited && !(a % tenK).IsZero;
         var s = k >= 0 ? a * tenK
@@ -256,7 +256,7 @@ public static partial class CobolEdit
 
     /// <summary>⛔ THE VALUE A FLOATING-POINT NUMERIC-EDITED ITEM HOLDS FOR <paramref name="value"/> UNDER TRUNCATION — the
     /// shape ISO §2023:14.9.12.4 GR6c asks of the subsidiary quotient of <c>DIVIDE ... GIVING identifier-3 REMAINDER</c> when
-    /// identifier-3 is such an item (kb/Work PB2923): "derived from the quotient by truncation of digits at the least
+    /// identifier-3 is such an item: "derived from the quotient by truncation of digits at the least
     /// significant end and that has the same number of digits and the same decimal point location as the data item
     /// referenced by identifier-3". A floating-point item has no fixed decimal point location, only a significand of
     /// <c>SigDigits</c> digits normalized so that its leading digit is nonzero (§2023:14.6.8.4 GR1), so the quotient keeps its own

@@ -31,7 +31,7 @@ public sealed class CobolDecPowDevelopmentTests
     /// <summary>⛔ THE DRIFT GUARD. A binary64 transcendental anywhere in <c>CobolDec</c> is a step of the
     /// development that is not an SDIDI operation — which is exactly what r2e's two shalls forbid, and exactly
     /// what the file contained.
-    /// <para>⛔ WHAT IT PROVES, AND WHAT IT DOES NOT (kb/Work PB270). It proves ONE thing: none of the
+    /// <para>⛔ WHAT IT PROVES, AND WHAT IT DOES NOT. It proves ONE thing: none of the
     /// spellings below appears in <c>CobolDec.cs</c>'s non-comment text. It is NOT equivalent to "no binary64
     /// is reachable from <c>Pow</c>" — reachability is a property of the CALL GRAPH and no substring scan can
     /// decide it, and the comment here used to claim that equivalence outright. Two premises it does not
@@ -96,7 +96,7 @@ public sealed class CobolDecPowDevelopmentTests
             CobolDec.Pow(two, CobolDec.From(-5, 1), Mode));
     }
 
-    /// <summary>⛔ §2023:8.8.1.5.4 GR3 FOR EVERY NEGATIVE EXPONENT, NOT ONLY −½ (kb/Work PB266). r3 is not
+    /// <summary>⛔ §2023:8.8.1.5.4 GR3 FOR EVERY NEGATIVE EXPONENT, NOT ONLY −½. r3 is not
     /// implementor latitude — r2's latitude is scoped "When the value of operand-2 is greater than zero" —
     /// and it is an EQUIVALENCE, not a tolerance: "the result shall be equivalent to the evaluation of the
     /// arithmetic expression (1 / (operand-1 ** FUNCTION ABS (operand-2)))". Under §2023:8.8.1.5.2's per-operation
@@ -127,7 +127,7 @@ public sealed class CobolDecPowDevelopmentTests
             CobolDec.Pow(bb, negative, Mode));
     }
 
-    /// <summary>⛔ THE EXPONENT PAST THE LONG RANGE IS THE WRITTEN ONE (kb/Work PB267). <c>TryIntegerValue</c>
+    /// <summary>⛔ THE EXPONENT PAST THE LONG RANGE IS THE WRITTEN ONE. <c>TryIntegerValue</c>
     /// clamps its magnitude to <see cref="long.MaxValue"/> for the loop-bound test, and the past-bound escape
     /// used to rebuild the exponent from that clamp — so every exponent past 2⁶³−1 was silently replaced by
     /// 9223372036854775807 and the answer was for a different expression than the one written. Here the base
@@ -161,7 +161,7 @@ public sealed class CobolDecPowDevelopmentTests
         Assert.Equal(ec, ex.EcName);
     }
 
-    /// <summary>⛔ THE NEAR-UNIT LOGARITHM BAND (kb/Work PB269). The three-square-root argument reduction
+    /// <summary>⛔ THE NEAR-UNIT LOGARITHM BAND. The three-square-root argument reduction
     /// carries u = m^(1/8) at 34 SIGNIFICANT digits about 1, so <c>u − 1</c> ≈ δ/8 cancels away log₁₀(1/δ) of
     /// them before the series runs: measured 17.05 correct digits at the worst point of |m−1| ≤ ¼, and
     /// EXACTLY ZERO at m = 1 + 10⁻³³, where the first root rounds straight back to 1 and ln m came out 0 — so

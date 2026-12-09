@@ -56,7 +56,7 @@ public sealed class CobolDateWindowingTests
     {
         // §2023:15.23.3 AR6 words the sum on "the year at the time of execution"; §2023:15.23.1 defines that year as
         // argument-3 ("Argument-3 specifies the year at the time of execution"), so a WRITTEN argument-3 keys
-        // the window (kb/Work PB311). Clock pinned to 2026 so the two readings disagree on every probe:
+        // the window. Clock pinned to 2026 so the two readings disagree on every probe:
         // (8299, 1700) sums to 9999 — legal — where clock-year 2026 + 8299 = 10325 would be out of window;
         // (-400, 2100) sums to 1700 — legal — where 2026 - 400 = 1626 would be; (7000, 3000) sums to 10000 —
         // out of window — where 2026 + 7000 = 9026 would be legal. §2023:15.100.4: 99851003 is r2a (MOD 99 >= 85,

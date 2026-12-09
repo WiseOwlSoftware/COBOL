@@ -34,7 +34,7 @@ public sealed class StopGobackExitCodeTests
         """;
 
     /// <summary>
-    /// ⛔ A STATUS VALUE PAST THE HOST'S 32-BIT EXIT CODE IS CLAMPED, NEVER WRAPPED (kb/Work PB1178). The value
+    /// ⛔ A STATUS VALUE PAST THE HOST'S 32-BIT EXIT CODE IS CLAMPED, NEVER WRAPPED. The value
     /// used to reach <c>Environment.ExitCode</c> through a bare <c>(int)</c> of a <c>long</c> (itself a bare
     /// <c>(long)</c> of the integer landing), so <c>STOP RUN WITH ERROR STATUS 4294967296</c> (2^32) exited 0 — the
     /// operating system reported a NORMAL termination for an ERROR phrase (§2023:14.9.42.4 GR2) because the value wrapped.
@@ -88,7 +88,7 @@ public sealed class StopGobackExitCodeTests
 
     /// <summary>
     /// ⛔ <c>GOBACK RETURNING x</c> WITH NO HEADER RETURNING ITEM IS THE MAIN PROGRAM'S EXIT STATUS, AND A STATUS PHRASE
-    /// IS NEVER DROPPED (kb/Work PB4335).
+    /// IS NEVER DROPPED.
     /// <para>The accepted extension (<c>goback-returning</c>, GnuCOBOL / Micro Focus) moves the operand to the header's
     /// RETURNING item (§2023:14.9.18.4 GR2 — "If a RETURNING phrase is specified in the procedure division header …");
     /// with none, the old emit compiled clean and died at run time with NotImplementedCobolFeatureException. The
@@ -112,7 +112,7 @@ public sealed class StopGobackExitCodeTests
         Assert.Equal(expectedExit, exit);
     }
 
-    /// <summary>⛔ THE RETURNING OPERAND IS A MOVE SENDER, NOT A STATUS-PHRASE OPERAND (kb/Work PB4361). The operand of
+    /// <summary>⛔ THE RETURNING OPERAND IS A MOVE SENDER, NOT A STATUS-PHRASE OPERAND. The operand of
     /// the extension is screened as the sender of the move that §2023:14.9.18.4 GR2 would make into a header RETURNING
     /// item (§2023:14.9.25.3 SR1 admits every class but index, message-tag, object and pointer), so a scaled COMP-3 and a
     /// COMP-2 item are accepted — they were refused under §2023:14.9.18.3 SR6, a phrase the program did not write — and
@@ -170,7 +170,7 @@ public sealed class StopGobackExitCodeTests
     }
 
     /// <summary>
-    /// ⛔ THE NON-NUMERIC STATUS OPERAND — LEGAL COBOL THIS COMPILER USED TO REJECT (kb/Work PB169).
+    /// ⛔ THE NON-NUMERIC STATUS OPERAND — LEGAL COBOL THIS COMPILER USED TO REJECT.
     /// <para>§2023:14.9.42.2 writes the operand <c>{identifier-1 | literal-1}</c>, not
     /// <c>arithmetic-expression-1</c>, so §2023:8.8.1.1 never governed the position — yet both arms were bound
     /// through <c>ExpressionBinder.BindExpr</c>. Measured on 02c72682: <c>STATUS "ABEND"</c> AND
@@ -230,7 +230,7 @@ public sealed class StopGobackExitCodeTests
     public void TheManualsExitStatusExamples_AreWhatTheProgramExitsWith(string proc, string pageSpan, int expectedExit)
     {
         // The page's side (it prints each pageSpan) is scripts/docchecks/manual.py (exit_example_findings): no compiler
-        // test opens the Markdown (kb/Work PB4453). The examples are tests/doc-facts/manual-exit-examples.json.
+        // test opens the Markdown. The examples are tests/doc-facts/manual-exit-examples.json.
         Assert.NotEmpty(pageSpan);
         var (exit, stdout, _) =new WiseOwlCobolCompiler(2023).CompileAndRunExit(Prog("PB1610EXIT", proc));
         Assert.Equal("ran", stdout);
@@ -257,7 +257,7 @@ public sealed class StopGobackExitCodeTests
     }
 
     /// <summary>
-    /// ⛔ EVERY <c>literal-1</c> FORM THE GENERAL FORMAT ADMITS, RENDERED — NOT REJECTED (kb/Work PB216).
+    /// ⛔ EVERY <c>literal-1</c> FORM THE GENERAL FORMAT ADMITS, RENDERED — NOT REJECTED.
     /// <para>PB169's widening moved the STATUS literal onto the ONE §2023:8.3.3 literal→operand mapping and then
     /// screened only two of the six shapes that mapping produces. The rest reached the emitter as a
     /// <c>NotImplemented.Value&lt;long&gt;</c> — measured on this tree: <c>STATUS SPACE</c>, <c>STATUS ALL "5"</c>,
@@ -299,7 +299,7 @@ public sealed class StopGobackExitCodeTests
     }
 
     /// <summary>
-    /// ⛔ THE SR2 IDENTIFIER ALTERNATIVE, THROUGH THE ONE OPERAND-CATEGORY READER (kb/Work PB217). The screen
+    /// ⛔ THE SR2 IDENTIFIER ALTERNATIVE, THROUGH THE ONE OPERAND-CATEGORY READER. The screen
     /// opened <c>if (p is RefModPlace || p.Item.IsGroup) return false;</c> — <c>Pic</c> guarded by
     /// <c>IsGroup</c>, the exact spelling <c>DataItem.OperandPic</c>'s own doc comment forbids by name — and so
     /// rejected two shapes SR2 admits, with a diagnostic quoting the rule the operand SATISFIES.
@@ -311,7 +311,7 @@ public sealed class StopGobackExitCodeTests
     ///   <item>A GROUP-USAGE NATIONAL group: §2023:13.18.29.3 SR3 implies USAGE NATIONAL for the subject and
     ///   §2023:13.18.29.4 GR2 b makes it "treated as though it were an elementary data item of usage national … with
     ///   PICTURE N(m)".</item>
-    ///   <item>An ALPHANUMERIC group, and a slice of one (kb/Work PB411): §2023:8.5.2.1 — "An alphanumeric group item
+    ///   <item>An ALPHANUMERIC group, and a slice of one: §2023:8.5.2.1 — "An alphanumeric group item
     ///   is treated as though it had a usage of display" — so it IS a data item with usage display and SR2's
     ///   second alternative names it. The screen used to ask <c>DataItem.OperandPic</c>, which is null for such a
     ///   group, and read that null as "no usage at all"; the row asserting the rejection lived in the NEGATIVE
@@ -332,7 +332,7 @@ public sealed class StopGobackExitCodeTests
     [InlineData("STOP RUN WITH ERROR STATUS WS-NUM9(2:2).", 23)]
     [InlineData("STOP RUN WITH ERROR STATUS WS-NATGRP.", 12)]        // §2023:13.18.29.4 GR2 b
     [InlineData("GOBACK WITH ERROR STATUS WS-DISPLAY(2:2).", 7)]
-    // §2023:8.5.2.1's group arm (kb/Work PB411) — the whole group images "41", and BOTH verbs take it: §2023:14.9.42.3 SR2
+    // §2023:8.5.2.1's group arm — the whole group images "41", and BOTH verbs take it: §2023:14.9.42.3 SR2
     // and §2023:14.9.18.3 SR6 are the same rule word for word, and they shared the one screen that rejected it.
     [InlineData("STOP RUN WITH ERROR STATUS WS-ANGRP.", 41)]
     [InlineData("GOBACK WITH ERROR STATUS WS-ANGRP.", 41)]
@@ -376,7 +376,7 @@ public sealed class StopGobackExitCodeTests
     [InlineData("STOP RUN WITH ERROR STATUS 1.5.", "COBOL1704", "§2023:14.9.42.3 SR3")]
     [InlineData("STOP RUN WITH ERROR STATUS WS-IX.", "COBOL1637", "§2023:13.18.38.3 r7")]
     [InlineData("GOBACK WITH ERROR STATUS \"\".", "COBOL1704", "§2023:14.9.18.3 SR8")]
-    // ⛔ THE SCREEN IS KEYED ON THE BOUND SHAPE, NOT ON THE PARSE ARM (kb/Work PB216). §2023:13.10.4 GR1 makes a
+    // ⛔ THE SCREEN IS KEYED ON THE BOUND SHAPE, NOT ON THE PARSE ARM. §2023:13.10.4 GR1 makes a
     // constant-name's effect "as if literal-1 … were written where constant-name-1 is written", so SR3 governs a
     // constant-name status operand — which arrives on the dataReference arm and, while SR3 lived inside the
     // literal arm, skipped the rule entirely: measured, `STATUS WS-K` with `01 WS-K CONSTANT AS 1.5` compiled
@@ -387,7 +387,7 @@ public sealed class StopGobackExitCodeTests
     // there at all: §2023:8.4.3.10.3 SR1 confines it to INITIALIZE/SET, a prototype argument or a pointer-or-object-
     // reference relation condition. §2023:14.9.42.3 SR2's category test cannot even be asked — NULL references a
     // data-pointer item only through an associated data item (§2023:8.4.3.10.4 GR1), and a STATUS phrase associates
-    // none. So it draws the ONE §2023:8.4.3.10.3 SR1 code (kb/Work PB1427), not the position's own 1704.
+    // none. So it draws the ONE §2023:8.4.3.10.3 SR1 code, not the position's own 1704.
     [InlineData("STOP RUN WITH ERROR STATUS NULL.", "COBOL2576", "§2023:8.4.3.10.3 SR1")]
     // A BIT group is neither an integer data item nor a display/national one — the arm the ONE §2023:8.5.2.1 usage
     // reader keeps rejecting (usage bit) while it admits the NATIONAL and the ALPHANUMERIC group (PB217/PB411).

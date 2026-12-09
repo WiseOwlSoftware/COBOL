@@ -35,14 +35,14 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// is measurable rather than assumed — a silent retry would trade one blind spot for another.
 /// </para>
 /// <para>
-/// ⚖ ON THE BUDGET (kb/Work PB3108). An attempt is bounded by the work it was started to do, never by one fixed number:
+/// ⚖ ON THE BUDGET. An attempt is bounded by the work it was started to do, never by one fixed number:
 /// <see cref="ObservationBudget"/> gives one harness unit to a process plus one per serial round of the child processes
 /// it runs, so a script that compiles a whole suite is not killed by a budget sized for one program. A timeout reports
 /// the budget, the work it covered, the process's own processor time and the host's load across the attempt
 /// (<see cref="HostLoad"/>), so a reader can tell a starved process from a hung one.
 /// </para>
 /// <para>
-/// ⛔ A CHILD'S CLOCK STARTS WHEN IT HOLDS ITS SLOT OF THE HOST-WIDE CHILD BUDGET (kb/Work PB6807). A leaf process
+/// ⛔ A CHILD'S CLOCK STARTS WHEN IT HOLDS ITS SLOT OF THE HOST-WIDE CHILD BUDGET. A leaf process
 /// (<see cref="ObservationBudget.IsLeaf"/>) takes one slot of <see cref="ChildSlotPool.Host"/>, sized to the processors and
 /// shared by every test host, partition, run.py and gate on the machine, BEFORE it starts and before its budget's clock does,
 /// and keeps it until it has exited, so the wait for a slot is never charged to it and the sum of children never exceeds the
@@ -52,7 +52,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// budget by the wait divided by its parallelism (<see cref="WaitForExitWithCredit"/>).
 /// </para>
 /// <para>
-/// ⛔ A RETRY OF A PROGRAM THAT WRITES STARTS FROM THE FIRST ATTEMPT'S STATE, NOT FROM ITS WRECKAGE (kb/Work PB3388).
+/// ⛔ A RETRY OF A PROGRAM THAT WRITES STARTS FROM THE FIRST ATTEMPT'S STATE, NOT FROM ITS WRECKAGE.
 /// "Nothing was learned on the first attempt" holds only for a child that left nothing behind. A compiled COBOL
 /// program killed at the budget has already created, appended to and rewritten files in its run directory, and a retry
 /// over those files measures a different input: NIST IX216A's OPEN EXTEND of an absent OPTIONAL file answered 00 (file
@@ -62,7 +62,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// non-observation when it cannot.
 /// </para>
 /// <para>
-/// ⛔ A KILLED PROCESS HAS NOT NECESSARILY EXITED (kb/Work PB4388). A process killed inside a blocking system call (a
+/// ⛔ A KILLED PROCESS HAS NOT NECESSARILY EXITED. A process killed inside a blocking system call (a
 /// <c>MoveFileEx</c> on a loaded ReFS volume, kb/Work PB4387) can outlive the wait after its kill, and until it exits it
 /// holds the program's files. The wait's result is therefore read: <see cref="ProcessOutcome.SurvivedKill"/> says the
 /// process was still alive, and the retry waits for it (<see cref="ProcessObserver.SurvivorWaitMs"/>) before it restores
@@ -79,7 +79,7 @@ internal enum ProcessOutcome
     /// <summary>The process exceeded its budget, was killed, and was STILL ALIVE when the wait after the kill ended
     /// (<see cref="ProcessObserver.KillWaitMs"/>). Everything <see cref="TimedOut"/> says holds, and so does this: a
     /// process that has not exited still holds its files and its processor. <see cref="ProcessObservation.Survivor"/>
-    /// names it (kb/Work PB4388).</summary>
+    /// names it.</summary>
     SurvivedKill,
     /// <summary>The process could not be started at all. Nothing about the program under test was observed.</summary>
     LaunchFailed,
@@ -87,7 +87,7 @@ internal enum ProcessOutcome
 
 /// <summary>One completed observation of a child process — or an explicit statement that none was made.</summary>
 /// <param name="Survivor">The killed process that had not exited when the wait after its kill ended; set only for
-/// <see cref="ProcessOutcome.SurvivedKill"/> (kb/Work PB4388).</param>
+/// <see cref="ProcessOutcome.SurvivedKill"/>.</param>
 internal readonly record struct ProcessObservation(
     ProcessOutcome Outcome, int ExitCode, string Stdout, string Stderr, string Detail, SurvivingProcess? Survivor = null)
 {
@@ -95,7 +95,7 @@ internal readonly record struct ProcessObservation(
 }
 
 /// <summary>
-/// A process the observer killed that was still running when it stopped waiting for it (kb/Work PB4388). A process
+/// A process the observer killed that was still running when it stopped waiting for it. A process
 /// killed inside a blocking system call (a <c>MoveFileEx</c> on a loaded ReFS volume, kb/Work PB4387) can outlive the wait
 /// that follows its kill, and until it exits it still holds the program's files, so a retry started over them is refused
 /// for a reason that is not the program's. It is held by process id, not by <see cref="Process"/>: the observation
@@ -133,7 +133,7 @@ internal static class ProcessObserver
 {
     /// <summary>Serializes RETRIES only. The first attempt of every test still runs fully parallel, so the
     /// suite pays nothing in the normal case; a retry gets the quietest machine the run can offer. <see cref="LiveProcess.StartExpecting"/>
-    /// retries a live process's first line under the same gate (kb/Work PB6076).</summary>
+    /// retries a live process's first line under the same gate.</summary>
     internal static readonly SemaphoreSlim RetryGate = new(1, 1);
 
     private static long _attempts, _retries, _nonObservations;
@@ -141,7 +141,7 @@ internal static class ProcessObserver
     /// <summary>Attempt one observation within <paramref name="budget"/> (<see cref="ObservationBudget"/>: the work
     /// the process was started to do). Never throws for a process-level failure — it REPORTS it, and a timeout's
     /// report says how much processor time the process used and how loaded the host was across the attempt, so the
-    /// next reader can tell load from a hang (kb/Work PB3108).</summary>
+    /// next reader can tell load from a hang.</summary>
     public static ProcessObservation Observe(ProcessStartInfo psi, string? stdinText, ObservationBudget budget)
     {
         Interlocked.Increment(ref _attempts);
@@ -160,7 +160,7 @@ internal static class ProcessObserver
         // code page. BOM-less, or the first record of every run would begin with U+FEFF.
         psi.StandardInputEncoding = new UTF8Encoding(false);
 
-        // ⛔ THE HOST-WIDE CHILD BUDGET (kb/Work PB6807): a leaf holds one slot until it has exited, taken BEFORE it starts and
+        // ⛔ THE HOST-WIDE CHILD BUDGET: a leaf holds one slot until it has exited, taken BEFORE it starts and
         // before its budget's clock does. A supervisor holds none; its children's waits arrive in a ledger it is given.
         using ChildSlotHold? slot = budget.IsLeaf ? ChildSlotPool.Host.Acquire($"{CommandLine(psi)} (test host pid {Environment.ProcessId})") : null;
         string? ledgerDirectory = null;
@@ -184,7 +184,7 @@ internal static class ProcessObserver
     private static ProcessObservation ObserveHolding(ProcessStartInfo psi, string? stdinText, ObservationBudget budget, string? ledger)
     {
         // The budget kill below runs in this host; a host that dies first must not leave the child running, so the child
-        // is born in the host's kill-on-close job: binding it after the start loses a race to the child (kb/Work PB5057, PB6117).
+        // is born in the host's kill-on-close job: binding it after the start loses a race to the child.
         HostBoundChildren.BindHost();
         HostCpuTimes? hostAtStart = HostLoad.Sample();
         Process? proc;
@@ -206,7 +206,7 @@ internal static class ProcessObserver
             // Read both streams BEFORE waiting, each on a thread of its own (StreamPump): a child that fills a redirected
             // pipe blocks until it is read, and a read that waits for the thread pool waits behind the tests that block the
             // pool, so the child would hang in its write and be killed at its budget, a non-observation that is really our
-            // own deadlock (kb/Work PB6641). Each is drained into a buffer the timeout can read while the child still runs.
+            // own deadlock. Each is drained into a buffer the timeout can read while the child still runs.
             var outText = new StringBuilder();
             var errText = new StringBuilder();
             var outTask = StreamPump.Into(proc.StandardOutput, outText, "observe stdout");
@@ -228,7 +228,7 @@ internal static class ProcessObserver
                 string host = HostLoad.Describe(hostAtStart, HostLoad.Sample());
                 string flush = HostLoad.DurableFlushLine(psi.WorkingDirectory);
                 // What it had written when it ran out of time goes to the observation log, never to the caller: a hung
-                // build's last lines name the target or node it waited on (kb/Work PB6641).
+                // build's last lines name the target or node it waited on.
                 HarnessLog.Record($"KILLED-TAIL  {CommandLine(psi)} :: {KilledTail(Snapshot(outText), Snapshot(errText))}");
                 // ⛔ Where it waits, BEFORE the kill (kb/Work PB6964): the managed stacks of the child and of each process it
                 // started, in a file beside the observation log, named in the line. A kill ends the evidence.
@@ -247,7 +247,7 @@ internal static class ProcessObserver
     }
 
     /// <summary>Wait for the process within its budget, extended by the waits its children recorded for a slot of the host-wide
-    /// child budget (kb/Work PB6807): when the budget runs out, <paramref name="creditMs"/> (the ledger's waits over the
+    /// child budget: when the budget runs out, <paramref name="creditMs"/> (the ledger's waits over the
     /// supervisor's parallelism) is added to it, and the wait goes on while the allowance grows past the time spent. A leaf has
     /// no credit and keeps its budget exactly. <paramref name="allowedMs"/> is the allowance at the end, for the report. The
     /// clock and the credit are injected, so a test steps both and no wall clock decides.</summary>
@@ -277,7 +277,7 @@ internal static class ProcessObserver
 
     /// <summary>The last <see cref="TailLines"/> non-blank lines of each stream of a killed process, as one log line: lines
     /// joined by " ⏎ ", each cut at <see cref="TailLineChars"/> characters, each stream's line count stated, so a reader
-    /// of the observation log sees where the process stood when it was killed (kb/Work PB6641).</summary>
+    /// of the observation log sees where the process stood when it was killed.</summary>
     internal static string KilledTail(string stdout, string stderr)
     {
         static string Tail(string name, string text)
@@ -302,12 +302,12 @@ internal static class ProcessObserver
     internal const int KillWaitMs = 5_000;
 
     /// <summary>How long <see cref="ObserveWithRetry"/> waits for a process that survived its kill to exit before it
-    /// refuses the retry, naming the process (kb/Work PB4388).</summary>
+    /// refuses the retry, naming the process.</summary>
     internal const int SurvivorWaitMs = 60_000;
 
     /// <summary>The observation of a process that exceeded its budget and has just been killed. A kill is a request, and
     /// the process is dead only when it has exited: <paramref name="waitForExit"/> waits <see cref="KillWaitMs"/> for that,
-    /// and its result decides what the observation may say (kb/Work PB4388). A process that exited is
+    /// and its result decides what the observation may say. A process that exited is
     /// <see cref="ProcessOutcome.TimedOut"/>; one that did not is <see cref="ProcessOutcome.SurvivedKill"/>, which says so
     /// and carries the process, so the retry can wait for it before it touches the files it holds.</summary>
     /// <param name="id">The killed process's id.</param>
@@ -349,7 +349,7 @@ internal static class ProcessObserver
     /// <summary>The command line as the log and the non-observation name it: <see cref="ProcessStartInfo.Arguments"/>
     /// or, for a caller that built <see cref="ProcessStartInfo.ArgumentList"/>, that list (each argument quoted when it
     /// holds a space). Reading <c>Arguments</c> alone logged a bare <c>python</c> for every script PythonInstrument
-    /// runs, so a non-observation of run.py did not say it was run.py (kb/Work PB3108).</summary>
+    /// runs, so a non-observation of run.py did not say it was run.py.</summary>
     internal static string CommandLine(ProcessStartInfo psi)
     {
         IEnumerable<string> args = psi.ArgumentList.Count > 0
@@ -377,7 +377,7 @@ internal static class ProcessObserver
     /// The retry policy, separated from the process launch so that it is testable WITHOUT a child process and without a
     /// time limit: a test supplies <paramref name="attempt"/> as an in-process stand-in that writes into the run
     /// directory and reports <see cref="ProcessOutcome.TimedOut"/>, exactly what a killed attempt leaves behind, so no
-    /// wall clock decides which attempt the test observes (kb/Work PB3022, PB1590).
+    /// wall clock decides which attempt the test observes (kb/Work PB3022).
     /// </summary>
     /// <param name="command">The command line, for the log and the non-observation message.</param>
     /// <param name="budget">The per-attempt budget and the work it covers, reported in the message; the attempt
@@ -425,7 +425,7 @@ internal static class ProcessObserver
     }
 
     /// <summary>Wait for the process the first attempt could not kill to exit, so the retry starts once it has released
-    /// its files, or raise the non-observation naming it (kb/Work PB4388). A process still alive after
+    /// its files, or raise the non-observation naming it. A process still alive after
     /// <see cref="SurvivorWaitMs"/> is not the program's to wait for any longer, and a retry over its held files would be
     /// refused for that reason alone, reported as an unrestorable run directory.</summary>
     private static void AwaitSurvivor(string command, ProcessObservation first)

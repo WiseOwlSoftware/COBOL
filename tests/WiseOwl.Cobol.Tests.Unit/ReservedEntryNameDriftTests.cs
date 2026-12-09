@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY RESERVED WORD WRITTEN AS AN ENTRY'S NAME IS NAMED AS ONE (kb/Work PB382). ISO §2023:8.3.2.1 SR1) ("Reserved words shall not
+/// ⛔ EVERY RESERVED WORD WRITTEN AS AN ENTRY'S NAME IS NAMED AS ONE. ISO §2023:8.3.2.1 SR1) ("Reserved words shall not
 /// be used as user-defined words or system-names") and §1985:IV.4.2.2.1.3 make <c>01 CLASS PIC X.</c> one fault, the word, and the
 /// one answer is COBOL0901 naming it. The population is the generated reserved-word table, every word reserved at the edition, so
 /// a word the table gains is asked the day it is added. The entry-name slot is optional (§1985:VI.5.3.2 Format 1, §2023:13.16.3
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ReservedEntryNameDriftTests
 {
     /// <summary>The words whose use in the entry-name slot is NOT the §2023:8.9 violation, each with its reason. SECTION and
-    /// DIVISION write a header, which the slot yields to as a structure fault (kb/Work PB4706). COPY and REPLACE are
+    /// DIVISION write a header, which the slot yields to as a structure fault. COPY and REPLACE are
     /// compiler-directing statements, read by text manipulation before any entry exists (§1985:XII.2, §2023:7.2).</summary>
     private static readonly Dictionary<string, string> NotANameUse = new(StringComparer.Ordinal)
     {

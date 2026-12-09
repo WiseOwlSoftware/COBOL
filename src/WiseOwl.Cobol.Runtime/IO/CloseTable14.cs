@@ -103,7 +103,7 @@ public enum CloseSymbol
 /// ISO §2023:14.9.6.4 Table 14 — <i>"The results of executing each type of CLOSE for each category of physical file
 /// are summarized in Table 14, Relationship of categories of physical files and the format of the CLOSE
 /// statement."</i> — as a STRUCTURE the CLOSE dispatch reads, rather than as behaviour hand-copied into one
-/// method per written form (kb/Work PB235).
+/// method per written form.
 /// </summary>
 /// <remarks>
 /// ⛔ THE SWITCH IS EXHAUSTIVE ON PURPOSE. Both operands are enums with no default arm, so a new

@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE LEXER REPORTS INTO THE COMPILATION'S DIAGNOSTICS, NEVER ON THE CONSOLE (kb/Work PB4233). A lexer left with
+/// ⛔ THE LEXER REPORTS INTO THE COMPILATION'S DIAGNOSTICS, NEVER ON THE CONSOLE. A lexer left with
 /// ANTLR's default listener (<c>ConsoleErrorListener</c>) prints a recognition error to standard error, drops the text
 /// it could not match and goes on, so the compile it belongs to succeeds: <c>01 X PIC.</c> matched no PICMODE rule and
 /// compiled with the next line's <c>X(3)</c> as its picture. Every mode of <c>CobolLexer.g4</c> is total, so an error here

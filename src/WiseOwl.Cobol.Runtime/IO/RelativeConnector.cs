@@ -23,17 +23,17 @@ public sealed class RelativeConnector : KeyedConnector
 {
     private readonly int _keyDigits;   // RELATIVE KEY digit capacity (0 = no RELATIVE KEY clause)
 
-    /// <summary>The attached PER-PHYSICAL-FILE store (kb/Work PB143): every connector over one host path sees ONE
+    /// <summary>The attached PER-PHYSICAL-FILE store: every connector over one host path sees ONE
     /// tree, so a DELETE through one is a deletion for all. A placeholder until OPEN attaches (and again after CLOSE
     /// detaches). Every change goes through the store's own <c>Insert</c>/<c>Replace</c>/<c>Delete</c>, each one
-    /// statement of the page layer; there is no second way to change it (kb/Work PB739).</summary>
+    /// statement of the page layer; there is no second way to change it.</summary>
     private RelativeStore _st = new();
 
     private long _fpi;                   // file position indicator: the current slot (§2023:9.1.11); its validity is FpiValid
     /// <summary>Which arm of §2023:14.9.30.4 GR21's relative selection governs the next sequential READ: true while
     /// the file position indicator "was established by a prior successful OPEN or START statement" (rule b — the
     /// indicator is INCLUSIVE and the direction is not consulted), false once a READ established it (rule c —
-    /// exclusive, and the direction selects). ⛔ ONE FIELD ANSWERS THIS ONE QUESTION (kb/Work PB343): a second
+    /// exclusive, and the direction selects). ⛔ ONE FIELD ANSWERS THIS ONE QUESTION: a second
     /// `_positioner` char that distinguished OPEN from START lived here in lockstep with this flag and existed
     /// only to enforce the INDEXED block's after-OPEN carve-out on a relative file. Nothing in this
     /// organization's rules asks OPEN-or-START.</summary>
@@ -88,7 +88,7 @@ public sealed class RelativeConnector : KeyedConnector
 
     /// <summary>§2023:14.9.6.4 GR2d — <i>"A file with organization other than sequential, that resides on a mass
     /// storage device."</i> The category is settled by the ORGANIZATION alone, so it needs no medium
-    /// determination (kb/Work PB235).</summary>
+    /// determination.</summary>
     public override PhysicalFileCategory Category => PhysicalFileCategory.NonSequential;
 
     // ── The engine (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1) ─────────────────────────────────────
@@ -143,7 +143,7 @@ public sealed class RelativeConnector : KeyedConnector
 
     /// <inheritdoc/>
     /// <remarks>§2023:14.9.27.4 GR14 — the file position indicator is 1 on INPUT/I-O, an INCLUSIVE indicator (§2023:14.9.30.4 GR21
-    /// rule b). ⛔ NOTHING IS CAPTURED HERE FOR EXTEND (kb/Work PB739). The extend release number used to be measured
+    /// rule b). ⛔ NOTHING IS CAPTURED HERE FOR EXTEND. The extend release number used to be measured
     /// once, at the OPEN, into a private base — and §2023:14.9.51.4 GR29a says in the same breath that under sharing "the
     /// record numbers are not necessarily consecutive", which can only be true of a number taken from the file AT THE
     /// RELEASE. Two connectors extending one shared file both captured 2 and the second overwrote the first record.
@@ -167,7 +167,7 @@ public sealed class RelativeConnector : KeyedConnector
     /// <c>VisitReadDirection</c> arm of <c>VersionConformancePass</c>, COBOL0900). On THIS organization it selects a
     /// record by exactly the same §2023:14.9.30.4 GR21 rules a READ NEXT does — see
     /// <see cref="SelectSequentialSlot"/> for why the after-OPEN at-end carve-out is the INDEXED block's alone
-    /// (kb/Work PB343) and why, before 2023, a PREVIOUS after OPEN compares "less than or equal to" the indicator (kb/Work PB5742).</summary>
+    /// and why, before 2023, a PREVIOUS after OPEN compares "less than or equal to" the indicator.</summary>
     public string ReadPrevious(out string image) => ReadSequential(out image, previous: true);
 
     /// <summary>ISO §2023:14.9.30.4 GR21's "When the file is a relative file" SELECTION — rules b)/c): the file
@@ -177,12 +177,12 @@ public sealed class RelativeConnector : KeyedConnector
     /// PREVIOUS. A null <paramref name="slot"/> is rule e)'s at-end condition; with <paramref name="withValue"/> the
     /// record's frame bytes come with it, from the same walk. Each rule is ONE SEEK of the tree (O(log n) pages, kb/Work
     /// PB2755: the map it replaced walked every key from the lowest).
-    /// <para>⛔ SELECTION ONLY — IT COMMITS NOTHING (kb/Work PB338). Splitting it out of the read is what lets
+    /// <para>⛔ SELECTION ONLY — IT COMMITS NOTHING. Splitting it out of the read is what lets
     /// <see cref="PeekSequentialRecordId"/> answer GR9's "the record identified for access" BEFORE the position
     /// moves, without a second copy of these rules living in the peek.</para></summary>
     private StoreStatus SelectSequentialSlot(bool previous, bool withValue, out long? slot, out byte[]? value)
     {
-        // ⛔ FROM 2023 RULE b) IS DIRECTION-BLIND, AND IT IS THE WHOLE RULE FOR AN INCLUSIVE INDICATOR (kb/Work PB343).
+        // ⛔ FROM 2023 RULE b) IS DIRECTION-BLIND, AND IT IS THE WHOLE RULE FOR AN INCLUSIVE INDICATOR.
         // §2023:14.9.30.4 GR21, "When the file is a relative file": "b) If the file position indicator was
         // established by a prior successful OPEN or START statement, the first existing record that is selected
         // is made available, regardless of whether NEXT or PREVIOUS is specified." One seek serves both
@@ -323,7 +323,7 @@ public sealed class RelativeConnector : KeyedConnector
         // §2023:14.9.51.4 GR29a "If the access mode of the write file connector is sequential…" vs. GR29 b)
         // "If the access mode … is random or dynamic…": the ACCESS MODE alone selects the release rule
         // (the open mode only picks the STARTING RRN inside GR29 a) — 1 for output, highest+1 for extend).
-        // ⛔ The open mode is NOT a disjunct here (kb/Work PB325): a random- or dynamic-access connector open
+        // ⛔ The open mode is NOT a disjunct here: a random- or dynamic-access connector open
         // in the extend mode is illegal source (§2023:14.9.27.3 SR2) but a REACHABLE runtime state, and Table 20
         // leaves its WRITE cell blank — item 8 b) below is what it must answer, not GR29 a)'s append.
         bool sequentialRelease = Access == KeyedAccess.Sequential;
@@ -356,7 +356,7 @@ public sealed class RelativeConnector : KeyedConnector
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Write(image, length, extents),
                 requestsRecordLock: true) is { } ended)
             return ended;                                                  // '51' (RETRY: §2023:14.9.51.4 GR16), '54' / '53'
-        if (FileRemovedByRollback) return WriteCreatingTheFileAgain(() => Write(image, length, extents));   // 2.2.2.14 (R1-2)
+        if (FileRemovedByRollback) return WriteCreatingTheFileAgain(() => Write(image, length, extents));   // 2.2.2.14
         var written = _st.Insert(slot, frame, Entered, out bool inserted, TransactionFor(RelativeStore.Key(slot), beforeImage: null));
         if (RecordWriteFailed(written) is { } refused) return Status = refused;   // '24' §2023:14.9.51.4 GR33b / '30' §2023:9.1.13.6 GR1
         if (!inserted) return Status = FileStatusCode.DuplicateKey;        // '22' — the tree declined (GR33 a))
@@ -373,7 +373,7 @@ public sealed class RelativeConnector : KeyedConnector
     /// If the physical file is shared and the open mode is extend, the record numbers are not necessarily
     /// consecutive. Otherwise, they are consecutive."</i>
     /// <para>ONE expression answers all four sentences, which is why there is no captured base any more
-    /// (kb/Work PB739). The tree's LAST key is the highest RRN existing in the physical file AT THIS MOMENT,
+    ///. The tree's LAST key is the highest RRN existing in the physical file AT THIS MOMENT,
     /// so OPEN OUTPUT (which empties the store) yields 1, OPEN EXTEND yields highest+1, an unshared file
     /// yields consecutive numbers because nothing else releases between two of this connector's writes, and
     /// a SHARED file yields the non-consecutive-but-ascending sequence the rule's own last two sentences

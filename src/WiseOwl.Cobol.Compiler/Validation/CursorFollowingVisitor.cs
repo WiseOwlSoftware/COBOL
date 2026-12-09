@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// A parse-tree visitor whose <see cref="IDiagnosticSink.Cursor"/> FOLLOWS the walk (kb/Work PB82): each rule node
+/// A parse-tree visitor whose <see cref="IDiagnosticSink.Cursor"/> FOLLOWS the walk: each rule node
 /// is positioned for the duration of its own visit and the enclosing node's position is restored on exit, so a
 /// gate fired from any <c>VisitXxx</c> — before OR after it visits the children — names the construct it recognized.
 /// The ONE mechanism for the parse-tree passes (the version-conformance ParseArm, the migration-flag pass); a new

@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE EXACT WIDE INTERMEDIATE OF NATIVE ARITHMETIC (kb/Work PB1900): a signed 256-bit integer — sign and a
+/// ⛔ THE EXACT WIDE INTERMEDIATE OF NATIVE ARITHMETIC: a signed 256-bit integer — sign and a
 /// <see cref="UInt128"/> pair of magnitude — that carries an UNSCALED value whose decimal scale the compiler tracks
 /// (exactly as it tracks the scale of the <see cref="Int128"/> lane). It exists so that a native product past the
 /// <see cref="Int128"/> carrier, NESTED in a larger expression, keeps every digit until the one final transfer
@@ -82,7 +82,7 @@ public readonly struct CobolWide
         return true;
     }
 
-    /// <summary>⛔ AN SDIDI VALUE AS A WIDE VALUE AT THE SCALE IT IS WRITTEN AT, EXACTLY (kb/Work PB3953): <paramref name="value"/> =
+    /// <summary>⛔ AN SDIDI VALUE AS A WIDE VALUE AT THE SCALE IT IS WRITTEN AT, EXACTLY: <paramref name="value"/> =
     /// <c>Sig × 10^Exp</c> is the wide <paramref name="wide"/> at <paramref name="scale"/> = −Exp, or, for a positive exponent, the
     /// integer <c>Sig × 10^Exp</c> at scale 0. False when that integer is past the 256-bit range (the value is then larger in magnitude
     /// than every wide value, which is all a comparison needs to know).</summary>
@@ -164,13 +164,13 @@ public readonly struct CobolWide
     }
 
     /// <summary>⛔ THE EXACT QUOTIENT OF THIS VALUE (at <paramref name="scale"/>) BY A COUNT, ROUNDED ONCE TO THE SDIDI
-    /// (kb/Work PB4075): the single division of FUNCTION MEAN's <c>Σ / n</c> (ISO §2023:15.60.4 RV1, kb/Work PB3860) over an exact
+    ///: the single division of FUNCTION MEAN's <c>Σ / n</c> (ISO §2023:15.60.4 RV1, kb/Work PB3860) over an exact
     /// wide sum, where <see cref="ToDec"/> then <see cref="CobolDec.Div"/> would round twice —
     /// <see cref="QuotientDec(int, CobolWide, int, CobolRounding, bool)"/>.</summary>
     internal CobolDec QuotientDec(int scale, int count, CobolRounding mode) =>
         QuotientDec(scale, From(count), 0, mode, jam: false);
 
-    /// <summary>⛔ THE ONE EXACT QUOTIENT OF TWO SCALED WIDE VALUES, ROUNDED ONCE TO THE SDIDI (kb/Work PB4075, PB4111, PB4599): this
+    /// <summary>⛔ THE ONE EXACT QUOTIENT OF TWO SCALED WIDE VALUES, ROUNDED ONCE TO THE SDIDI: this
     /// value at <paramref name="scale"/> over a nonzero <paramref name="divisor"/> at <paramref name="divisorScale"/>, to 34 digits in
     /// <paramref name="mode"/> — MEAN's, VARIANCE's and PRESENT-VALUE's single division and, with <paramref name="jam"/>, a native
     /// final-transfer quotient over exact operands (<c>CobolExact.DivToOdd</c>). With <paramref name="jam"/> the 34-digit result is
@@ -401,7 +401,7 @@ public readonly struct CobolWide
         return (qHi, qLo);
     }
 
-    // ── ⛔ THE 256-BIT MAGNITUDE PRIMITIVES (kb/Work PB6555): the one home of the product, the division and the decimal-digit
+    // ── ⛔ THE 256-BIT MAGNITUDE PRIMITIVES: the one home of the product, the division and the decimal-digit
     // division of an unsigned 256-bit magnitude held as a UInt128 hi:lo pair. The decimal types read them here (CobolDec's
     // exact product and quotient, the carrier landing) and keep only their decimal rounding; until PB6555 CobolDec kept its
     // own 256 ÷ 128 division beside this type's 256 ÷ 256 one, and this type called back into CobolDec for its product.
@@ -468,7 +468,7 @@ public readonly struct CobolWide
     }
 
     /// <summary>The quotient and the remainder of a 256-bit magnitude by a divisor below 2^64 — a power of ten up to 10^19, the
-    /// one step of a decimal-digit walk (kb/Work PB6535): three native 128-by-64 divisions over the 64-bit limbs, one when
+    /// one step of a decimal-digit walk: three native 128-by-64 divisions over the 64-bit limbs, one when
     /// <paramref name="hi"/> is zero, where the walk used to take six per digit.</summary>
     internal static (UInt128 Hi, UInt128 Lo, ulong Remainder) DivRemSmall(UInt128 hi, UInt128 lo, ulong divisor)
     {
@@ -504,7 +504,7 @@ public readonly struct CobolWide
         return sa < 0 ? -magnitude : magnitude;
     }
 
-    /// <summary>⛔ THE FINAL TRANSFER (kb/Work PB1900): this value, at <paramref name="scale"/>, moved to the receiver's
+    /// <summary>⛔ THE FINAL TRANSFER: this value, at <paramref name="scale"/>, moved to the receiver's
     /// <paramref name="toScale"/> and rounded ONCE with the receiver's <paramref name="mode"/> —
     /// <see cref="CobolDec.TransferWide"/>, the kernel <see cref="CobolDec.MulAtScale"/> shares, with its two statement
     /// dispositions (<paramref name="checkedTransfer"/>: a value past the carrier is EC-SIZE-TRUNCATION and PROHIBITED

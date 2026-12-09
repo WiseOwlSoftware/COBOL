@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE EXTERNAL HALF OF THE DATA-NAME UNIQUENESS RULE, ASKED OF THE COMPILATION GROUP (kb/Work PB5427). §2023:8.4.2.1: "The
+/// ⛔ THE EXTERNAL HALF OF THE DATA-NAME UNIQUENESS RULE, ASKED OF THE COMPILATION GROUP. §2023:8.4.2.1: "The
 /// same name shall not be used both as the name of an external record and as the name of any other external data item
 /// described in the run unit." The 1985 text bounds the reach to the programs a program is nested with: "the same data-name must
 /// not be used as the name of an external record and as the name of any other external data item described in any program

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""git_batch.py — THE BATCHED GIT READS OF THE SCRIPTS: one git process for many objects (kb/Work PB3582).
+"""git_batch.py — THE BATCHED GIT READS OF THE SCRIPTS: one git process for many objects.
 
     import git_batch                                         # a script under scripts/ (sys.path holds scripts/)
     graph = git_batch.Ancestry.read(repo, tips)              # every commit beyond origin/main the tips reach
@@ -38,7 +38,7 @@ WHAT EACH READER GUARANTEES
   on_base_line one `git rev-list --first-parent <base>`, read once and held: the commits of the base's OWN line (what a
                merge-queue landing leaves: each pull request's commits sit on the merge commit's second parent, never on
                this line). A branch whose tip is on it was cut from the base, or fast-forwarded to it, and has no commit
-               of its own; a branch whose pull request merged has its tip off it (kb/Work PB3609). Read lazily, so a
+               of its own; a branch whose pull request merged has its tip off it. Read lazily, so a
                caller that never asks pays no process.
   diff_names / diff_patches
                one `git diff-tree --stdin --always -r --no-renames` over `<commit> <parent>` lines, so each pair
@@ -53,7 +53,7 @@ WHAT EACH READER GUARANTEES
                (the key `git cherry` matches on); a merge commit and an empty commit have none and are absent.
 Every reader raises GitError when git fails: an unmeasured answer is never read as an empty one.
 
-⛔ THE CALLERS ASK THROUGH IT (kb/Work PB3582): `READERS` (the survey, the landing check, the planner and the readers it
+⛔ THE CALLERS ASK THROUGH IT: `READERS` (the survey, the landing check, the planner and the readers it
 was split into) spawn no `merge-base --is-ancestor`, `rev-list --count` or `log -1` outside their self-tests;
 prune_worktrees.py's `drop_remote` (one question per branch an `--apply` deletes) is the one named exception. This
 self-test holds it (`per_object_questions`, over the real files and a planted one).

@@ -29,7 +29,7 @@ internal sealed class DataEmitter
         _ctx = ctx;
         var phys = new PhysicalModel(ctx);
         PhysicalModel.Observer.Value?.Invoke(phys);
-        // In dependency order, every dependency a constructor parameter (kb/Work PB6279): the declaration-only layout, the
+        // In dependency order, every dependency a constructor parameter: the declaration-only layout, the
         // VALUE recipe, the image initializer over it, the group-area slicer, and the field initializer above them all.
         _values = new ValueInitializer(ctx);
         _images = new ImageInitializer(ctx, _values);
@@ -53,7 +53,7 @@ internal sealed class DataEmitter
     /// activation (<c>OoEmitter</c>).</summary>
     public string NewCell(DataItem root, int width) => EmitHole.Text(_images.NewCell(root, width));
 
-    /// <summary>⛔ THE ONE STATEMENT OF WHAT AN AREA FORMAL BRINGS TO ITS AREA DECISION (kb/Work PB2094, PB2671), for the
+    /// <summary>⛔ THE ONE STATEMENT OF WHAT AN AREA FORMAL BRINGS TO ITS AREA DECISION, for the
     /// program ABI and the method ABI alike: its §2023:8.5.1.12 atoms when it is a VARIABLE-LENGTH group
     /// (<c>CobolArgAdapt.Area</c> lays it over its argument's area only when the two have the same storage; "null" for
     /// every other area formal), and the factory of the fresh cell it takes whenever it is NOT laid over an argument's
@@ -83,7 +83,7 @@ internal sealed class DataEmitter
     /// category-default record image of <paramref name="width"/> positions (<see cref="UnboundFormalRecord"/>) with every
     /// dynamic-capacity table seeded at its FROM capacity (<see cref="CellDynSeeds"/>). The activated program's area
     /// formal takes it whenever no argument's area is laid over (<see cref="AreaFormalShape"/>), and a .NET host entry
-    /// builds the area it passes from it (kb/Work PB3273), so a table the host's area holds is created, grown and
+    /// builds the area it passes from it, so a table the host's area holds is created, grown and
     /// initialized by the description exactly as the program's own is. <paramref name="firstOrdinal"/> is
     /// <see cref="CellDynSeeds"/>'s. The factory is a node, a static lambda of <c>Func&lt;StorageCell&gt;</c> (kb/Work PB6912 step 3b), so the host entry
     /// class takes it as one; a text caller takes its hole.</summary>

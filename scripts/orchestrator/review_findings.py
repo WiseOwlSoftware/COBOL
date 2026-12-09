@@ -67,7 +67,7 @@ not UTF-8, does not end with a newline, holds a line that is not a record (JSON 
 the writers share; a blank line is skipped), or holds no record: a writer killed mid-append, a record that lost its
 final newline, a hand edit. A torn file is never read for a verdict, whatever its records say: the records before a
 tear can read more permissive than the file, since a FINDINGS verdict that lost only its newline, with the next record
-glued onto its line, leaves the CLEAN round before it as the last whole verdict (R5-1). Its reading is verdict TORN,
+glued onto its line, leaves the CLEAN round before it as the last whole verdict. Its reading is verdict TORN,
 `unanswered` true, `torn` naming the file, line, byte offset and reason (`reason` and `line` apart, `line` None when
 the file could not be read), and `branches` and `heads`, every branch and head its parseable lines name (or the branch
 its name names). `last_verdict` never raises, and the CLI prints that reading and exits 0, so the wave reads UNANSWERED
@@ -79,7 +79,7 @@ file first) refuses a torn file BEFORE writing, naming `repair <file>`, so nothi
 mends: a byte-order mark is removed; a last line that is a record but lost its newline is terminated and kept;
 otherwise the torn line and every line after it are removed, bytes that are not UTF-8 shown as bytes; a file left with
 no record is deleted; a file it cannot read is refused; an intact file is left unchanged. Only the operator runs it, by
-hand; no survey or wave does. The ONE exception is the review lane (kb/Work PB3608): a reviewer it started and a kill cut
+hand; no survey or wave does. The ONE exception is the review lane: a reviewer it started and a kill cut
 off mid-append leaves a file torn at its LAST line only, and `repair_interrupted_append` mends exactly that for the
 lane's own files (a tear before more lines, a byte-order mark, an unreadable file stay the operator's). `--self-test` proves the rule by cutting a findings file at every byte offset (THE
 PROPERTY), by each discovery case at the file's first read (DISCOVERY) and by each schema mutation (SCHEMA).
@@ -316,7 +316,7 @@ def repair(path: pathlib.Path) -> list[str]:
 
 
 def repair_interrupted_append(path: pathlib.Path) -> list[str] | None:
-    """Mend a findings file whose ONLY tear is an append a kill cut short (kb/Work PB3608): the torn line is the file's
+    """Mend a findings file whose ONLY tear is an append a kill cut short: the torn line is the file's
     last, and the file is not a hand edit (no byte-order mark). Returns what `repair` printed ([] when the file is
     intact and untouched); None when the tear is anything else (a tear before more lines, a byte-order mark, a file that
     cannot be read), which stays the operator's. Only the review lane calls it, for its OWN files: a reviewer killed
@@ -489,7 +489,7 @@ def stamp(report: pathlib.Path, findings_file: pathlib.Path) -> str:
     text = report.read_text(encoding="utf-8")
     lines = with_leads(text.splitlines(), lead_lines(findings_file, verdicts[-1]))
     end = len(reports.header_lines(lines))
-    at = next((i for i in range(end) if reports.REVIEW_LINE.match(lines[i].strip())), None)   # the stamp line (PB3077)
+    at = next((i for i in range(end) if reports.REVIEW_LINE.match(lines[i].strip())), None)   # the stamp line
     if at is not None:
         lines[at] = line
     else:
@@ -604,7 +604,7 @@ def reading(data: bytes, path: pathlib.Path, s: Scan | None = None) -> dict | No
 
 
 def capped(v: dict) -> bool:
-    """Was the verdict `v` the round AFTER the last review finisher (kb/Work PB3404)? That round passes BLOCKING_AT_CAP,
+    """Was the verdict `v` the round AFTER the last review finisher? That round passes BLOCKING_AT_CAP,
     the wave's other rounds the default, so the verdict's own record of the severities it blocked on says which it was.
     ONE FINDINGS CASE, ONE OWNER: a capped verdict's findings belong to its branch's next-wave finisher (no review
     finisher followed it), while an uncapped one had a review finisher dispatched that did not answer them, so they
@@ -769,7 +769,7 @@ def self_test() -> int:
         stamp(bare, f)
         check("arm: the stamp goes under a bare status word that is not the first line",
               bare.read_text(encoding="utf-8").splitlines()[2].startswith("**Review:** CLEAN "))
-        # THE SEVERITY THRESHOLD (kb/Work PB3381). Expected results from the rule: a high blocks at every round, a
+        # THE SEVERITY THRESHOLD. Expected results from the rule: a high blocks at every round, a
         # medium blocks by default and not with --blocking critical,high, a low never blocks, every finding stays
         # recorded, and the ones that do not block are the round's leads.
         def one_round(name: str, severities: list, blocking=BLOCKING_DEFAULT) -> tuple:

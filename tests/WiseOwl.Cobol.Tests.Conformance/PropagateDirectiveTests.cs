@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// GR4). These cases pin the directive's RECOGNITION and EDITION GATE (introduction gate, provisional COBOL-2002 per
 /// the roadmap decision-1 policy — §2023:7.3.21 is live in the 2023 spec, so the 2002-vs-2014 edge cannot be pinned
 /// in-repo); the propagation itself is <c>AutomaticPropagationTests</c> and the golden
-/// <c>2002/w73d2_pb1119_propagate_on</c> (kb/Work PB1119). Below 2002 it is the registry's
+/// <c>2002/w73d2_pb1119_propagate_on</c>. Below 2002 it is the registry's
 /// COBOL0900 — the ONE introduction band every compiler directive now shares (kb/Work PB725 reconciled this
 /// stage's bespoke COBOL0883 introduction gate onto it, and kb/Work PB794 RETIRED the rest of 0883 by making
 /// §2023:7.3.21.2's { ON | OFF } the row's directiveOperand column, checked by the one COBOL1911 producer) —
@@ -41,7 +41,7 @@ public sealed class PropagateDirectiveTests
     }
 
     /// <summary>The introduction gate: >>PROPAGATE is rejected below 2002 with the registry's COBOL0900 —
-    /// the same code every other compiler directive's introduction edge uses (kb/Work PB725) — never a silent
+    /// the same code every other compiler directive's introduction edge uses — never a silent
     /// stray token that would surface as a generic parse error.</summary>
     [Fact]
     public void BelowIntroduction_Rejected0900()
@@ -67,7 +67,7 @@ public sealed class PropagateDirectiveTests
 
     /// <summary>§2023:7.3.3 SR3/SR4 — a directive "may be followed only by space characters and an optional inline
     /// comment". This stage sliced its own operand and knew nothing of that, so a conforming
-    /// <c>&gt;&gt;PROPAGATE ON *&gt; on</c> drew the malformed-operand error (kb/Work PB794).</summary>
+    /// <c>&gt;&gt;PROPAGATE ON *&gt; on</c> drew the malformed-operand error.</summary>
     [Fact]
     public void TrailingInlineComment_IsNotPartOfTheOperand()
     {

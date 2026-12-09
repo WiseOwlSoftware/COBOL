@@ -289,7 +289,7 @@ public sealed class ExternalRepositoryClassImportTests
 
     /// <summary>The library of <see cref="AClassDerivedFromAnAncestor_IsImportedWhereItsModuleEmittedItsCopies"/>: P5582C INHERITS FROM
     /// P5582A P5582B, whose lineage P5582C P5582A P5582Z P5582B BASE no superclass's lineage holds in that order with BASE, so it
-    /// derives from BASE and copies the other three (kb/Work PB5580).</summary>
+    /// derives from BASE and copies the other three.</summary>
     private const string AncestorDerivedLibrary = """
         CLASS-ID. P5582Z.
         OBJECT.

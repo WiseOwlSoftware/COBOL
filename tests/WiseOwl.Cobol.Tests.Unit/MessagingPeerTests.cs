@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Host", "ReFS")]
 public sealed class MessagingPeerTests : IDisposable
 {
-    /// <summary>Only ever the failure of a hang, and one harness unit (kb/Work PB3108): the transport's accept loops and pumps run on threads of their own, never the pool's, yet a fixed limit still measures the host
+    /// <summary>Only ever the failure of a hang, and one harness unit: the transport's accept loops and pumps run on threads of their own, never the pool's, yet a fixed limit still measures the host
     /// (gate run 000003-20261107T040901Z, on a host also running a Linux gate: 61 s and 91 s, red, for cases that take a fraction of a second, the first two of the class to use a pump).</summary>
     private static readonly TimeSpan Guard = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
 
@@ -49,7 +49,7 @@ public sealed class MessagingPeerTests : IDisposable
 
     private static StatementResult Result(Task<StatementResult> task) => task.GetAwaiter().GetResult();
 
-    /// <summary>Runs <paramref name="statement"/> under the guard and returns its result (kb/Work PB6486): every statement of this class waits on another
+    /// <summary>Runs <paramref name="statement"/> under the guard and returns its result: every statement of this class waits on another
     /// party, the transport's pumps at least, so none runs bare on the test's thread, where a regression would hang the host instead of failing one test.</summary>
     private static StatementResult Within(Func<StatementResult> statement) => Result(OnThread(statement));
 
@@ -443,7 +443,7 @@ public sealed class MessagingPeerTests : IDisposable
             return new Handle(DisposeThrows);
         }
 
-        /// <summary>What the timer's Dispose throws, or null: a step of <see cref="MessagingPeer.End"/> that faults (kb/Work PB6887).</summary>
+        /// <summary>What the timer's Dispose throws, or null: a step of <see cref="MessagingPeer.End"/> that faults.</summary>
         internal Exception? DisposeThrows { get; init; }
 
         internal void Advance() => _callback!(_state);

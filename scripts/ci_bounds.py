@@ -23,7 +23,7 @@ network call.
 
 Merge-group run 41226218068 (pull request #893, 2026-10-31) sat 45 minutes in `actions/checkout` of a job whose code was
 fine, and the queue removed the pull request. The workflow had no `timeout-minutes` at all. The reader is
-scripts/ci_workflow.py (kb/Work PB3819). Until kb/Work PB4395 these audits were a C# class of the compiler's test assembly
+scripts/ci_workflow.py. Until kb/Work PB4395 these audits were a C# class of the compiler's test assembly
 (CiBoundsDriftTests), so a workflow edit was a compiler change that only a build could check; they are the pipeline's,
 and run in the tooling lane. The self-test also holds this docstring's design pointer to the section that states the
 bounds (kb/Work PB4349: the pointer named DESIGN-test-build-ci.md §3.17, the landing pipeline, while the paragraph sat in DESIGN-test-build-ci.md §1.4).
@@ -54,7 +54,7 @@ DESIGN_DIR = "docs/rearchitecture/"
 #: The longest a job may state: the nightly differential's bound (kb/Work PB4332; its longest run was 32 minutes on
 #: 2026-11-16, kb/Work PB5841); a pull-request job is far below it.
 MAX_JOB_MINUTES = 90
-#: A job's limit must be at least HEADROOM times its longest recent run (kb/Work PB5841), over the last DURATION_RUNS runs
+#: A job's limit must be at least HEADROOM times its longest recent run, over the last DURATION_RUNS runs
 #: of its workflow.
 HEADROOM = 2
 DURATION_RUNS = 20
@@ -157,7 +157,7 @@ def untested_producer_offenders(where: str, steps: list[Step]) -> Iterator[str]:
     """Cache saves whose producer continues on error and is not tested. The producer is the nearest earlier step that
     is not itself a cache step (the one that wrote what the save stores); when it is `continue-on-error`, the save's `if`
     must require `steps.<its id>.outcome == 'success'`. A failed producer otherwise leaves a partial set that the save
-    stores under the exact key, and a run that hits an exact key never saves it again (kb/Work PB4348)."""
+    stores under the exact key, and a run that hits an exact key never saves it again."""
     for i, save in enumerate(steps):
         if not is_cache_save(save):
             continue
@@ -297,7 +297,7 @@ def check(repo: Path = REPO) -> int:
     return 1 if bad else 0
 
 
-# ── the recorded durations: each job's longest recent run against its limit (kb/Work PB5841) ──────────────────────
+# ── the recorded durations: each job's longest recent run against its limit ──────────────────────
 
 #: A job's comment `# ci_bounds: durations since YYYY-MM-DD (<why>)` drops its runs started before that day (UTC) from
 #: the duration check. Without it, a change that made the job faster keeps its old runs in the window for DURATION_RUNS

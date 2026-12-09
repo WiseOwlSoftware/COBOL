@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 internal readonly record struct ExactExtent(int IntegerDigits, int Scale);
 
 /// <summary>
-/// ⛔ <b>HOW MANY DIGITS AN ARITHMETIC EXPRESSION'S VALUE CAN HAVE, ASKED AT BIND TIME</b> (kb/Work PB3974) — the one
+/// ⛔ <b>HOW MANY DIGITS AN ARITHMETIC EXPRESSION'S VALUE CAN HAVE, ASKED AT BIND TIME</b> — the one
 /// fact the implementor's intermediate result item of an EVALUATE selection subject needs to be described FOR its
 /// value. ISO §2023:14.9.13.4 GR3c: "Any selection subject specified by arithmetic-expression-1 is assigned a numeric
 /// value according to the rules for evaluating an arithmetic expression", and the WHEN objects are compared with

@@ -192,7 +192,7 @@ public enum RepositoryAccessor
 
 /// <summary>The SYNCHRONIZED clause of a described item (ISO §2023:13.18.55.2: <c>{SYNCHRONIZED | SYNC} [LEFT | RIGHT]</c>), as
 /// persisted. The three forms are three different clauses, which §2023:8.5.3.1 compares ("the same … SYNCHRONIZED … clauses"),
-/// so the phrase is recorded, never collapsed to a flag (kb/Work PB538).</summary>
+/// so the phrase is recorded, never collapsed to a flag.</summary>
 [GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositorySynchronized

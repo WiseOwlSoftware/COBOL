@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ISO §2023:8.3.2.2 — "Within a source element, a given user-defined word may be used as only one type of user-defined
-/// word" — over the names a CONTAINING element's configuration section declares (kb/Work PB3153). §2023:8.4.6.1 lets a
+/// word" — over the names a CONTAINING element's configuration section declares. §2023:8.4.6.1 lets a
 /// contained source element reference them ("may be referenced only by statements and entries either in that source
 /// element that contains a configuration section or in any source element contained within that source element"),
 /// and lets it use identical words of its own ("each source element may use identical user-defined words to name items

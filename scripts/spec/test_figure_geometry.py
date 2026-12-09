@@ -4,7 +4,7 @@ Run: python scripts/spec/test_figure_geometry.py   (every gate and CI run it thr
 
 The rects are the vector geometry measured from the printed standard (no PDF needed here): SEND's ON EXCEPTION
 group (folio 726), where each choice bar stands 0.70 pt clear of the foot of the bracket outside it and was drawn as
-a bracket turned the wrong way (kb/Work PB3530). The genuine brackets beside those bars still read as brackets.
+a bracket turned the wrong way. The genuine brackets beside those bars still read as brackets.
 """
 import pathlib
 import sys
@@ -78,7 +78,7 @@ class StrokedPage:
 
 
 def stroked_paths() -> list[str]:
-    """`strokes` measures each item of a path, never the path's bounding box (kb/Work PB4813)."""
+    """`strokes` measures each item of a path, never the path's bounding box."""
     fails = []
     got = G.strokes(StrokedPage())
     if len(got) != 5 or abs(got[2].width - 0.405) > 1e-6 or abs(got[0].height - 0.405) > 1e-6:
@@ -92,8 +92,8 @@ def stroked_paths() -> list[str]:
 
 
 def edition_dispatch() -> list[str]:
-    """`page_classifier` and `figure_extract.page_extractor` pick the arm the edition table records (kb/Work PB4815): the
-    vector readers of a PyMuPDF page, or the raster ones of a `figure_raster.RasterPage` (PB4849). One table, one
+    """`page_classifier` and `figure_extract.page_extractor` pick the arm the edition table records: the
+    vector readers of a PyMuPDF page, or the raster ones of a `figure_raster.RasterPage`. One table, one
     dispatch: a raster stem read with words read from vectors would draw a scan's figure with no underline at all."""
     import figure_extract as X
     import figure_raster

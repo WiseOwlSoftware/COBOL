@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.IO;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>The open mode INPUT | OUTPUT | I-O | EXTEND, the one grammar rule <c>openMode</c> that three operands reference
-/// (kb/Work PB6139): the OPEN statement's mode (§2023:14.9.27.2), USE AFTER EXCEPTION ON INPUT|OUTPUT|I-O|EXTEND (Format 1,
+///: the OPEN statement's mode (§2023:14.9.27.2), USE AFTER EXCEPTION ON INPUT|OUTPUT|I-O|EXTEND (Format 1,
 /// <c>useOnTarget</c>) and PERFORM ... WHEN EXCEPTION INPUT|OUTPUT|I-O|EXTEND (Format 3, <c>performWhenModeList</c>). The
 /// keywords are read here and nowhere else; the two exception operands, the §2023:14.9.49.4 GR3b tier, carry the mode as the
 /// runtime <see cref="FileOpenMode"/> ordinal that <c>BoundDeclarative.ModeIndex</c> and <c>BoundExceptionMatch.ModeIndex</c>

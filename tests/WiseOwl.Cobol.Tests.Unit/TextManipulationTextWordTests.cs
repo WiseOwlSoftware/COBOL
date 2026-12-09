@@ -38,7 +38,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
 
     /// <summary>Source text as text manipulation reads it: after the §2023:6.5 logical conversion, which removes every comment
     /// "before the application of replacing and conditional compilation actions" (here in free form, where the floating comment
-    /// indicator is the one comment). The text-word scanner reads no comment of its own (kb/Work PB5470).</summary>
+    /// indicator is the one comment). The text-word scanner reads no comment of its own.</summary>
     private static string LogicallyConverted(string freeFormText)
         => LogicalLineConverter.NormalizeToFreeFormMapped(freeFormText, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Free).Text;
 
@@ -115,7 +115,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
         Assert.Contains("MOVE C TO D.", text);
     }
 
-    [Theory] // §2023:8.3.5 SR1 (kb/Work PB1543): only the COBOL space (with tab and line end) separates — a character that
+    [Theory] // §2023:8.3.5 SR1: only the COBOL space (with tab and line end) separates — a character that
              // merely looks like one is a text-word character, so P<it>Q is ONE word and never the two words P Q.
     [InlineData((char)0x00A0)]
     [InlineData((char)0x2003)]
@@ -281,7 +281,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
     }
 
     [Theory] // §2023:7.2.3.2 / §2023:7.2.3.4 GR4: [SUPPRESS [PRINTING]] is a COBOL-2002 introduction (kb/Work PB1601, constructs row
-             // copy-suppress-2002), asked once per phrase written; REPLACING after it is still applied (PB1354).
+             // copy-suppress-2002), asked once per phrase written; REPLACING after it is still applied.
     [InlineData("COPY bk1 SUPPRESS.", 85, 1)]
     [InlineData("COPY bk1 SUPPRESS PRINTING.", 85, 1)]
     [InlineData("COPY bk1 SUPPRESS PRINTING REPLACING ==AA-X== BY ==BB-Y==.", 85, 1)]

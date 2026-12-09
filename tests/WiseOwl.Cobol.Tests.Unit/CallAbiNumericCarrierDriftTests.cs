@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE CALLER NAMES A CARRIER TYPE FROM <c>DataItem.ElementType</c> AND THE CALLEE READS IT BY A TYPE SWITCH —
-/// SO THE TWO SETS ARE ONE SET, AND NOTHING TELLS THEM APART AT COMPILE TIME (kb/Work PB238).
+/// SO THE TWO SETS ARE ONE SET, AND NOTHING TELLS THEM APART AT COMPILE TIME.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -88,7 +88,7 @@ public sealed class CallAbiNumericCarrierDriftTests
     }
 
     /// <summary>A carrier OUTSIDE the six is a SUPPLIED argument the formal cannot read — never the §2023:14.9.4.4
-    /// GR12 omitted carrier (kb/Work PB615). §2023:14.9.4.4 GR3d makes a §2023:14.8.2 conformance violation "the program
+    /// GR12 omitted carrier. §2023:14.9.4.4 GR3d makes a §2023:14.8.2 conformance violation "the program
     /// call is not successful" with EC-PROGRAM-ARG-MISMATCH, so the adoption throws that condition, marked as
     /// raised at adoption so the activation boundary attributes it to THIS call's GR3h. The test FAILS the day a
     /// seventh carrier is added to <c>DataItem.ElementType</c> without an arm in <c>CobolArgAdapt</c> only if
@@ -105,7 +105,7 @@ public sealed class CallAbiNumericCarrierDriftTests
         Assert.True(CobolArgAdapt.NumValue<long>([new CobolArg(CobolPassMode.Value, ManagedPointer.Null, null)], 0, Formal, 2).IsNull);
     }
 
-    /// <summary>The callee's profile for a <c>PIC S9(9)V9(9)</c> formal — 18 digits, scale 9 (kb/Work PB288).</summary>
+    /// <summary>The callee's profile for a <c>PIC S9(9)V9(9)</c> formal — 18 digits, scale 9.</summary>
     private static NumProfile Wide => new()
     {
         Digits = 18,
@@ -115,7 +115,7 @@ public sealed class CallAbiNumericCarrierDriftTests
         ByteForm = NumericByteForm.Binary,
     };
 
-    /// <summary>⛔ THE TWO ARMS ARE ONE RULE (kb/Work PB288). ISO §2023:14.2.3 GR9 and GR10 describe the SAME
+    /// <summary>⛔ THE TWO ARMS ARE ONE RULE. ISO §2023:14.2.3 GR9 and GR10 describe the SAME
     /// conversion — "if the formal parameter is numeric, a COMPUTE statement without the ROUNDED phrase" into a
     /// record of the formal's description — and GR11 resolves every reference to the formal through that same
     /// description, so <see cref="CobolArgAdapt.Num"/>'s GR8 aliasing view and
@@ -156,7 +156,7 @@ public sealed class CallAbiNumericCarrierDriftTests
         Assert.Equal(expected, view);
         Assert.Equal(expected, copy);
 
-        // ⛔ AND THE ACTIVATING SIDE IS THE SAME LANDING (kb/Work PB640). ISO §2023:14.2.3 GR9/GR10 put this COMPUTE
+        // ⛔ AND THE ACTIVATING SIDE IS THE SAME LANDING. ISO §2023:14.2.3 GR9/GR10 put this COMPUTE
         // in the ACTIVATING runtime element ("allocated by the activating runtime element during the process of
         // initiating the activation"), so wherever the formal's description is knowable at the call site the
         // caller performs it -- and the callee's own landing must then be the IDENTITY over the result, or one
@@ -169,7 +169,7 @@ public sealed class CallAbiNumericCarrierDriftTests
         Assert.Equal(expected, CobolArgAdapt.Num<long>([landed with { Mode = CobolPassMode.Content }], 0, Wide, 9).Value);
     }
 
-    /// <summary>⛔ THE CHECKED LANDING RAISES WHERE THE UNCHECKED ONE KEEPS LOW-ORDER DIGITS (kb/Work PB640).
+    /// <summary>⛔ THE CHECKED LANDING RAISES WHERE THE UNCHECKED ONE KEEPS LOW-ORDER DIGITS.
     /// A crossing whose value is "further from zero than permitted for the associated resultant data item"
     /// (ISO §2023:14.7.5 case 3) sets EC-SIZE-TRUNCATION to exist when checking is enabled (§2023:14.7.5 no-phrase rule
     /// 4); with checking off the documented disposition (CONFORMANCE.md DOC-A.1-70) is the result's low-order

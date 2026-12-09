@@ -15,7 +15,7 @@ public static class CobolTiming
     /// non-blocking-forever cap.</summary>
     public const long MaxSeconds = 86_400;
 
-    // ⛔ ONE SUSPENSION RULE, ONE OVERLOAD PER CARRIER (kb/Work PB1529). The interval is the value of an
+    // ⛔ ONE SUSPENSION RULE, ONE OVERLOAD PER CARRIER. The interval is the value of an
     // arithmetic expression, and the emitter hands it over on the carrier it evaluated on: the scaled Int128, the
     // unsigned-wide UInt128, the SDIDI CobolDec or binary64 (the NumXCarrier family). Each overload takes the sign
     // (GR1 a-c) and the whole seconds (GR1's implicit COMPUTE without ROUNDED, m = 0) from the value IN ITS OWN
@@ -32,8 +32,8 @@ public static class CobolTiming
     /// implicit COMPUTE without ROUNDED). GR1a — a value below zero is forced to 0; GR1b — when
     /// <paramref name="checkLessThanZero"/> (EC-CONTINUE-LESS-THAN-ZERO checking was enabled at the statement), the
     /// nonfatal EC-CONTINUE-LESS-THAN-ZERO is set to exist and REPORTED to the site by the return value, which runs
-    /// the §2023:14.6.13.1.4 USE-declarative selection (kb/Work PB138). A value above <see cref="MaxSeconds"/> suspends
-    /// for the maximum. A NON-FINITE interval takes the rule of its kind (kb/Work PB2841): -Infinity is a value
+    /// the §2023:14.6.13.1.4 USE-declarative selection. A value above <see cref="MaxSeconds"/> suspends
+    /// for the maximum. A NON-FINITE interval takes the rule of its kind: -Infinity is a value
     /// below zero, +Infinity a value above the maximum, and a NaN, which is no number, a zero interval.
     /// </summary>
     [GeneratedCodeCallable]
@@ -58,7 +58,7 @@ public static class CobolTiming
     /// <summary>The scaled-<see cref="Int128"/> interval (a fixed-point item or expression: <paramref name="unscaled"/>
     /// × 10^-<paramref name="scale"/>). The sign is the unscaled value's, exactly, so a fraction in (-1, 0) still
     /// raises GR1b while truncating to 0 seconds, and a binary64 image that would round across an integer boundary
-    /// is never consulted (kb/Work PB138).</summary>
+    /// is never consulted.</summary>
     [GeneratedCodeCallable]
     public static bool ContinueAfter(Int128 unscaled, int scale, bool checkLessThanZero) => Continue(Interval(unscaled, scale), checkLessThanZero);
 
@@ -115,7 +115,7 @@ public static class CobolTiming
         return false;
     }
 
-    /// <summary>Test seam (kb/Work PB1590): when set, a suspension is REPORTED (its length in milliseconds) instead
+    /// <summary>Test seam: when set, a suspension is REPORTED (its length in milliseconds) instead
     /// of performed, so a test asserts WHETHER and HOW LONG the run unit would suspend without timing a real sleep
     /// with a stopwatch — a wall-clock ceiling a loaded CI runner can breach. An <see cref="System.Threading.AsyncLocal{T}"/>,
     /// so only the calling test's own flow observes.</summary>

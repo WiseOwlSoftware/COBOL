@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime.Collation.Locale;
 
 /// <summary>
-/// What a locale tag or an <c>ORDER TABLE</c> name means to the collation subsystem (kb/Work PB6425): the tag's CLDR
+/// What a locale tag or an <c>ORDER TABLE</c> name means to the collation subsystem: the tag's CLDR
 /// collation (its file along the parent chain, its <c>-u-co-</c> type and <c>-u-</c> settings — <see cref="CldrLocaleLoader"/>,
 /// <see cref="CldrTailoringBuilder"/>) over the root table, then the site's numeric <see cref="TailoringRules"/>
 /// (<c>.tailor</c>) layered on top, resolved once per canonical tag and cached; the ONE known-locale rule
@@ -34,7 +34,7 @@ public static class LocaleCollationResolver
         ["ISO14651_2002_TABLE1", "ISO14651_2010_TABLE1", DefaultOrderingTableName];
 
     /// <summary>Each locale's resolution, keyed by its canonical tag (<see cref="LocaleTag.Canonical"/>) and compared
-    /// ordinally: the one spelling of a locale is the one key (kb/Work PB2763).</summary>
+    /// ordinally: the one spelling of a locale is the one key.</summary>
     private static readonly ConcurrentDictionary<string, ResolvedLocaleCollation> s_locales = new(StringComparer.Ordinal);
 
     /// <summary>Bumped by every <see cref="ClearLocaleCache"/>: a holder of a resolution (a named <c>IS LOCALE</c>
@@ -43,10 +43,10 @@ public static class LocaleCollationResolver
 
     /// <summary>Each <c>ORDER TABLE</c> literal's resolution (<see cref="TryGetOrderingTable"/>), keyed by the literal as
     /// written: null is "not a supported ordering table". The literal is a compile-time constant, so a program resolves it
-    /// once, not once per STANDARD-COMPARE call; <see cref="ClearLocaleCache"/> forgets it with the locales (kb/Work PB2763).</summary>
+    /// once, not once per STANDARD-COMPARE call; <see cref="ClearLocaleCache"/> forgets it with the locales.</summary>
     private static readonly ConcurrentDictionary<string, CollationTable?> s_orderingTables = new(StringComparer.Ordinal);
 
-    /// <summary>The canonical forms of the <see cref="DefaultOrderingTableNames"/>, computed once (kb/Work PB2763, PB5720).</summary>
+    /// <summary>The canonical forms of the <see cref="DefaultOrderingTableNames"/>, computed once.</summary>
     private static readonly FrozenSet<string> s_defaultOrderingTableCanons =
         DefaultOrderingTableNames.Select(CanonicalOrderingTableName).ToFrozenSet(StringComparer.Ordinal);
 
@@ -79,7 +79,7 @@ public static class LocaleCollationResolver
         localeTag is not null && s_locales.TryGetValue(localeTag, out var resolved) ? resolved
             : s_locales.GetOrAdd(LocaleTag.Parse(localeTag).Canonical, static t => Resolve(t));
 
-    /// <summary>⛔ THE ONE CATCH OF THE RESOLUTION PATH (kb/Work PB2773). Every data problem below it — the CLDR loader,
+    /// <summary>⛔ THE ONE CATCH OF THE RESOLUTION PATH. Every data problem below it — the CLDR loader,
     /// the tailoring builder, the <c>.tailor</c> reader, <see cref="CollationTable.WithTailoring"/> — raises
     /// <see cref="LocaleCollationException"/>, and this records it (cached like any resolution, so a broken file is
     /// read once) instead of letting a compile, a run unit's start-up or a comparison die of it.</summary>
@@ -138,7 +138,7 @@ public static class LocaleCollationResolver
     /// a <c>-u-co-</c> type is honored), one with a site <c>.tailor</c>, or one .NET recognizes whose order is the root
     /// order. Anything else is not a supported ordering table (→ EC-ORDER-NOT-SUPPORTED at the reference, §2023:15.85.4 RV2) —
     /// and so is a locale whose site collation data cannot be used, whose reason is
-    /// <c>ResolveLocale(name).</c><see cref="ResolvedLocaleCollation.Failure"/> (kb/Work PB2773).</summary>
+    /// <c>ResolveLocale(name).</c><see cref="ResolvedLocaleCollation.Failure"/>.</summary>
     public static bool TryGetOrderingTable(string? name, out CollationTable table)
     {
         table = CollationTable.Root;
@@ -166,7 +166,7 @@ public static class LocaleCollationResolver
     /// <see cref="LocaleIdentification.IsAvailable"/> and <see cref="Locale.LocaleManager"/> share, decided once per
     /// locale by its resolution (<see cref="ResolvedLocaleCollation.IsAvailable"/>); a <c>-u-</c> extension is ignored
     /// for the test and honored by the resolution. Null/empty/"root" is known (the root order). A locale whose own site
-    /// data cannot be read is NOT known — it is not available in this operating environment (kb/Work PB2773).</summary>
+    /// data cannot be read is NOT known — it is not available in this operating environment.</summary>
     public static bool IsKnownLocale(string? localeTag) => ResolveLocale(localeTag).IsAvailable;
 
     /// <summary>One of the <see cref="DefaultOrderingTableNames"/> — case-insensitive, with every space and underscore ignored

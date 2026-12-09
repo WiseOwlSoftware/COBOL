@@ -117,7 +117,7 @@ public sealed class CompileTimeBooleanCceTests
 
     [Fact] // §2023:8.8.2 GR8 — a negative shift count is rejected. The sign is WRITTEN AGAINST the digits, so `-1` is
            // one integer literal (§2023:8.3.3.3.2); `- 1` is a unary operator, the Table 4 formation error
-           // BooleanExpressionFormationTests covers (kb/Work PB1413).
+           // BooleanExpressionFormationTests covers.
     public void Boolean_NegativeShiftCount_Rejected()
     {
         var (v, diag) = EvalOperand("B\"1100\" B-SHIFT-L -1");

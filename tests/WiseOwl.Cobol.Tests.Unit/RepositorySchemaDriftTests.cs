@@ -65,7 +65,7 @@ public sealed class RepositorySchemaDriftTests
     [Fact]
     public void EveryConstructorParameter_InitializesTheGetOnlyPropertyOfItsName()
     {
-        // The positional half of the schema is stated once, by the constructor (kb/Work PB6295): the writer and the reader name each
+        // The positional half of the schema is stated once, by the constructor: the writer and the reader name each
         // argument by the property it initializes (SchemaConstructor), so that property must exist, of the parameter's type, set by
         // the constructor alone.
         var wrong = new List<string>();
@@ -127,7 +127,7 @@ public sealed class RepositorySchemaDriftTests
     {
         // A distinct value per constructor parameter, in the constructor's order: the index must return each through the property
         // of that parameter's name, so a constructor whose arguments move is red here, not a module whose schema version reads
-        // as its call ABI (kb/Work PB6295).
+        // as its call ABI.
         var parameters = typeof(CobolRepositoryAttribute).GetConstructors().Single().GetParameters();
         object[] sentinels = [.. parameters.Select(p =>
             p.ParameterType == typeof(int) ? (object)(7001 + p.Position)

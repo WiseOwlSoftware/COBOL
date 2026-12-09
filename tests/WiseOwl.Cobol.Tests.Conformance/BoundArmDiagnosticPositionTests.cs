@@ -111,7 +111,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
 
     // Below 2023 the rule is a run-time one: a SORT "may appear anywhere in the procedure division except" the
     // declarative portion (§2014:14.9.36.2 SR1, §2002:14.8.36.2 SR1, §1985:XI.4.4.3 SR1), and the procedure's range only
-    // "must not cause the execution of" one (§1985:XI.4.4.4 GR7), so the written SORT compiles (kb/Work PB5274).
+    // "must not cause the execution of" one (§1985:XI.4.4.4 GR7), so the written SORT compiles.
     [Theory]
     [InlineData("sort-input", 85)]
     [InlineData("sort-input", 2002)]
@@ -243,7 +243,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
     }
 
     [Fact] // MOVE HIGH-VALUE TO a numeric item is a 2023 removal (§2023:14.9.25.3 SR5; Annex E.2 item 1); SPACE is no
-           // removal, it is refused at every edition (kb/Work PB3605)
+           // removal, it is refused at every edition
     public void MoveFigurativeToNumeric_At2023_NamesTheStatement()
     {
         var (ok, lines) = CompileProgram("           MOVE 1 TO N.\n           MOVE HIGH-VALUE TO N.\n",

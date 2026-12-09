@@ -221,7 +221,7 @@ public sealed class ModelAccessStructureTests
             Assert.Equal(redef.BackingLocal, seg.Local);
         }
 
-        // The AREA formal's backing is the class's member bridge over the argument's cell (kb/Work PB956), so its class
+        // The AREA formal's backing is the class's member bridge over the argument's cell, so its class
         // has no backing local and its window starts at the member.
         var area = roots.Single(r => r.CobolName == "L-F");
         Assert.True(area.Class!.IsCellBacked);

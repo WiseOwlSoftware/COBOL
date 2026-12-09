@@ -101,7 +101,7 @@ internal readonly record struct ExactRational
 /// unknown; <paramref name="Scale"/> is the item's scale, so the item's value is x × 10^(−Scale) (0 for any other atom).</summary>
 internal readonly record struct PolynomialAtom(BoundExpr Term, bool Integer, int? Digits, int Scale);
 
-/// <summary>⛔ THE VALUE OF A TYPE 6 ARGUMENT AS A POLYNOMIAL WITH RATIONAL COEFFICIENTS IN ITS ATOMS (kb/Work PB5891). Monomials are
+/// <summary>⛔ THE VALUE OF A TYPE 6 ARGUMENT AS A POLYNOMIAL WITH RATIONAL COEFFICIENTS IN ITS ATOMS. Monomials are
 /// kept in ordinal order of their key, so every walk over them, and every diagnostic it names, is deterministic. Immutable: every
 /// operation returns a new polynomial.</summary>
 internal sealed class Polynomial
@@ -214,7 +214,7 @@ internal sealed class Polynomial
         return null;
     }
 
-    /// <summary>⛔ THE ONE INTEGER-VALUED TEST (kb/Work PB5891): the least f for which 10^f × this is an integer for every integer
+    /// <summary>⛔ THE ONE INTEGER-VALUED TEST: the least f for which 10^f × this is an integer for every integer
     /// value of its atoms, or null when there is none or the cap stops the test. The polynomial is in integer atoms alone (the caller
     /// has refused a real one). Sound and exact: a polynomial of degree at most d_i in atom i is integer-valued on Z^n exactly when
     /// it is an integer on the grid {0..d1} × … × {0..dn}, because its coefficients in the binomial basis C(x1, k1) … C(xn, kn) are

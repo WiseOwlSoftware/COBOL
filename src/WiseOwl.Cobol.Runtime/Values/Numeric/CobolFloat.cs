@@ -28,7 +28,7 @@ public static class CobolFloat
     [GeneratedCodeCallable]
     public static string Display(double v) => v.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>⛔ THE ONE scaled-value→double conversion (kb/Work PB115): the CORRECTLY-ROUNDED double of the
+    /// <summary>⛔ THE ONE scaled-value→double conversion: the CORRECTLY-ROUNDED double of the
     /// algebraic value <c>unscaled × 10^(−scale)</c>. Two paths, both single-rounded: when the unscaled magnitude
     /// fits 2^53 and |scale| ≤ 22, both operands are EXACT doubles and one IEEE divide/multiply rounds once; past
     /// either bound, one decimal parse of the value's scientific text (<c>double.Parse</c> is IEEE correctly rounded
@@ -42,7 +42,7 @@ public static class CobolFloat
     public static double ScaledToDouble(Int128 unscaled, int scale)
     {
         if (scale == 0) return (double)unscaled;
-        // ⛔ The magnitude test is on the UNSIGNED magnitude (kb/Work PB2641): negating the signed value leaves
+        // ⛔ The magnitude test is on the UNSIGNED magnitude: negating the signed value leaves
         // Int128.MinValue (-2^127, a legal signed 16-byte COMP-5 value) unchanged and NEGATIVE, so it passed
         // "≤ 2^53" and (long)unscaled kept its low 64 bits — zero. CobolDec.UAbs is the MinValue-safe magnitude.
         if (CobolDec.UAbs(unscaled) <= (1UL << 53) && scale is >= -22 and <= 22)
@@ -55,7 +55,7 @@ public static class CobolFloat
         return double.Parse(ScientificText(unscaled, scale, text), NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 
-    /// <summary>⛔ THE ONE scaled-value→binary32 conversion (kb/Work PB1110): the CORRECTLY-ROUNDED binary32 of the
+    /// <summary>⛔ THE ONE scaled-value→binary32 conversion: the CORRECTLY-ROUNDED binary32 of the
     /// algebraic value <c>unscaled × 10^(−scale)</c> in ONE rounding (ISO §2023:14.6.8.3 GR2: "in a manner consistent
     /// with the specifications of ISO/IEC 60559:2020", one conversion under roundTiesToEven). Narrowing
     /// <see cref="ScaledToDouble"/> is a SECOND rounding: a value a hair above a binary32 midpoint rounds onto the
@@ -68,7 +68,7 @@ public static class CobolFloat
     public static float ScaledToSingle(Int128 unscaled, int scale)
     {
         if (unscaled == 0) return 0f;
-        if (CobolDec.UAbs(unscaled) <= (1UL << 24) && scale is >= -10 and <= 10)   // unsigned magnitude: MinValue-safe (PB2641)
+        if (CobolDec.UAbs(unscaled) <= (1UL << 24) && scale is >= -10 and <= 10)   // unsigned magnitude: MinValue-safe
         {
             float v = (float)(int)unscaled;                    // exact: |value| ≤ 2^24
             return scale > 0 ? v / ExactPow10Single(scale) : v * ExactPow10Single(-scale);
@@ -168,7 +168,7 @@ public static class CobolFloat
     }
 
     /// <summary>The checked store of a MOVE algebraic value that is a FIXED-POINT scaled sender into a SINGLE-precision
-    /// receiver, converted ONCE by <see cref="ScaledToSingle"/> (kb/Work PB1110). A scaled value is never
+    /// receiver, converted ONCE by <see cref="ScaledToSingle"/>. A scaled value is never
     /// ±Infinity, so an infinite result IS the overflow past the single-precision range (§2023:14.9.25.4 GR6d.4.a).</summary>
     [GeneratedCodeCallable]
     public static float StoreScaledSingleChecked(float converted)
@@ -221,7 +221,7 @@ public static class CobolFloat
     [GeneratedCodeCallable]
     public static double StoreChecked(CobolDec src, bool single)
     {
-        // ONE rounding into the receiver's own format (kb/Work PB1110) — a binary32 receiver never sees a binary64 detour.
+        // ONE rounding into the receiver's own format — a binary32 receiver never sees a binary64 detour.
         double r = single ? src.ToSingle() : src.ToDouble();
         if (double.IsInfinity(r))
             ExceptionState.FloatOverflowError("a MOVE algebraic value is farther from zero than the "
@@ -230,11 +230,11 @@ public static class CobolFloat
         return r;
     }
 
-    // ── THE ONE binary64 → scaled-integer landing (kb/Work PB623) ────────────────────────────────────────────
+    // ── THE ONE binary64 → scaled-integer landing ────────────────────────────────────────────
 
     /// <summary>The EXACT value of a finite binary64 at <paramref name="scale"/> fraction digits, rounded per
     /// <paramref name="mode"/>, WHEN that value fits the <see cref="Int128"/> carrier — the ONE landing every
-    /// float→fixed transfer is defined by (kb/Work PB623). ISO §2023:14.6.8.2 GR1 makes it a rule and not a
+    /// float→fixed transfer is defined by. ISO §2023:14.6.8.2 GR1 makes it a rule and not a
     /// latitude: "If the sending operand is an intermediate data item or a data item described with a standard
     /// floating-point usage, the value is treated as if it had been converted to a fixed-point value"
     /// (cite.py-verified) — THE VALUE, which for a binary64 is the exact ±man·2^exp it holds and always a
@@ -304,7 +304,7 @@ public static class CobolFloat
     /// bigger number.</summary>
     private const uint FastScaleMax = 31;
 
-    /// <summary>The CHECKED landing of a binary64 into a fixed-point receiver (kb/Work PB77): the final transfer of an
+    /// <summary>The CHECKED landing of a binary64 into a fixed-point receiver: the final transfer of an
     /// arithmetic statement under ON SIZE ERROR / EC-SIZE checking (D16). The value is rounded per
     /// <paramref name="mode"/> at <paramref name="scale"/> fraction digits as an UNSCALED <see cref="Int128"/> and
     /// then flows through the existing <c>CobolNum.TryStore</c>/<c>StoreOrRaise</c> funnel (whose rescale is
@@ -313,39 +313,39 @@ public static class CobolFloat
     /// it silently — NO SIZE ERROR / EC-SIZE is raised for a NaN source).
     /// <para>⛔ A VALUE THE <see cref="Int128"/> CARRIER CANNOT HOLD — ±Infinity included — RAISES
     /// <see cref="CobolSizeError"/> EC-SIZE-TRUNCATION (§2023:14.7.5 case 3 with no-phrase rule 4); it is NEVER a saturated
-    /// sentinel (kb/Work PB2967). The sentinel this landing used to hand the store (<c>Int128.MaxValue</c>, "so the
+    /// sentinel. The sentinel this landing used to hand the store (<c>Int128.MaxValue</c>, "so the
     /// capacity check fires") works only for a receiver whose capacity is SMALLER than the carrier. A 16-byte
     /// COMP-5 receiver's capacity IS the carrier (<c>CobolNum.InBinaryRange</c>: every <see cref="Int128"/> is in
     /// range), so the sentinel passed as a legal value: <c>COMPUTE R = FUNCTION VARIANCE(A, 1) ON SIZE ERROR</c>
     /// into <c>PIC S9(19) COMP-5</c> stored 2^127 - 1 and took NOT ON SIZE ERROR, where the same statement into a
     /// <c>PIC S9(18)</c> took ON SIZE ERROR. A sentinel is an IN-BAND signal about a value that no longer exists;
     /// the raise is the out-of-band one, and it is the twin of the SDIDI carrier's
-    /// <c>CobolDec.ToUnscaledChecked</c> (kb/Work PB74), which has always raised here. The statement's size-error
+    /// <c>CobolDec.ToUnscaledChecked</c>, which has always raised here. The statement's size-error
     /// catch already maps it to the flag with the condition's name, and the receiver is left unchanged.</para>
     /// <para>The three float→fixed landings are the SDIDI lane's three, one for one: <see cref="ToScaledUnchecked"/>
     /// (a MOVE (§2023:14.6.8.2 GR4: "truncation on either end"), the no-phrase store (§2023:14.6.13.1.3 GR8, DOC-A.1-70),
     /// INVOKE BY CONTENT — the low-order digits), this one (a final transfer that RAISES), and
     /// <see cref="ToScaledIntermediate"/> (an INTERMEDIATE consumer — <c>CobolDec.ToUnscaledIntermediate</c>'s twin).
     /// The forms differ ONLY in what they do with a value the carrier cannot hold: the VALUE itself is
-    /// <see cref="TryExactScaled"/> for all three (kb/Work PB623).</para></summary>
+    /// <see cref="TryExactScaled"/> for all three.</para></summary>
     [GeneratedCodeCallable]
     public static Int128 ToScaled(double v, int scale, CobolRounding mode)
     {
         if (double.IsNaN(v)) return Int128.Zero;
         if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
         // §2023:14.7.5 case 3 for a float→fixed FINAL TRANSFER no fixed-point receiver can hold because the carrier
-        // cannot (kb/Work PB2967): the SDIDI lane's CobolDec.ToUnscaledChecked raises the same condition for the same fact.
+        // cannot: the SDIDI lane's CobolDec.ToUnscaledChecked raises the same condition for the same fact.
         throw CobolSizeError.BeyondCarrier("a float result");
     }
 
     /// <summary>The INTERMEDIATE landing of a binary64 — for a consumer that has no store and so no capacity check of
-    /// its own to refuse a value: an alignment, an argument, a subscript, a count (kb/Work PB77, PB2967, PB3019).
+    /// its own to refuse a value: an alignment, an argument, a subscript, a count.
     /// <see cref="ToScaled"/> with the intermediate's disposition for a value the carrier cannot hold: EC-SIZE-OVERFLOW,
     /// §2023:14.7.5 case 5 (an operation on an intermediate data item whose value would be farther from zero than the
     /// intermediate allows; checked because the implementor defines the intermediate's range to be checked,
     /// DOC-A.1-179) — the twin of the SDIDI lane's <c>CobolDec.ToUnscaledIntermediate</c>, which raises the same
     /// condition for the same fact. NaN → 0.
-    /// <para>⛔ NEVER A SATURATED SENTINEL (kb/Work PB3019). This landing used to clamp ±Infinity and every magnitude
+    /// <para>⛔ NEVER A SATURATED SENTINEL. This landing used to clamp ±Infinity and every magnitude
     /// beyond the carrier to <see cref="Int128.MaxValue"/>/<see cref="Int128.MinValue"/> "so a later range test reads
     /// a huge value". A sentinel is an in-band signal about a value that no longer exists, and an intermediate that
     /// COMPARES or SELECTS among values loses their order through it: 1E300 and 1E301 both landed as
@@ -361,7 +361,7 @@ public static class CobolFloat
         throw CobolSizeError.IntermediateOverflow("a float intermediate is further from zero than the native Int128 carrier holds at this scale");
     }
 
-    /// <summary>The UNCHECKED landing of a binary64 into a fixed-point receiver (kb/Work PB77) — a MOVE (§2023:14.6.8.2
+    /// <summary>The UNCHECKED landing of a binary64 into a fixed-point receiver — a MOVE (§2023:14.6.8.2
     /// r1/r2/r4: the value converted to fixed point, aligned by decimal point, "zero fill or truncation on either
     /// end"), the no-phrase arithmetic store, INVOKE BY CONTENT. Within the Int128 carrier it is <see cref="ToScaled"/>
     /// exactly (ONE <see cref="TryExactScaled"/> call, so there is no second rounding rule to diverge); beyond it the
@@ -377,7 +377,7 @@ public static class CobolFloat
         return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderDigitsOfBinary64(v, scale, mode);
     }
 
-    // ── THE APPROXIMATION'S THREE LANDINGS (kb/Work PB4516) ────────────────────────────────────────────────
+    // ── THE APPROXIMATION'S THREE LANDINGS ────────────────────────────────────────────────
     // An engine-produced APPROXIMATION (a §2023:15.4.1 function's returned value, a non-integer native power) is not a
     // floating-point data item's content, so it lands by the value the implementor's determination gives it - its
     // SHORTEST ROUND-TRIP decimal (CobolDec.FromApproximation; docs/CONFORMANCE.md "An implementor-defined
@@ -411,7 +411,7 @@ public static class CobolFloat
         double.IsFinite(v) ? CobolDec.FromApproximation(v).ToUnscaledIntermediate(scale, mode) : ToScaledIntermediate(v, scale, mode);
 
 
-    // ── THE binary64 INTERMEDIATE'S RANGE (kb/Work PB1566, PB1581, PB1147) ───────────────────────────────────
+    // ── THE binary64 INTERMEDIATE'S RANGE ───────────────────────────────────
     // Under native arithmetic an expression with a floating-point operand — or whose resultants are all
     // floating-point — evaluates in binary64 (CONFORMANCE.md DOC-A.1-123), so binary64's range IS the intermediate
     // data item's range, and §2023:14.7.5 case 5 makes an operation leaving it the size error condition "if native
@@ -430,7 +430,7 @@ public static class CobolFloat
     /// Shared by the float-family returned values (FUNCTION EXP, the list bodies) and the checked native
     /// operations below, so an intrinsic and an operator cannot answer the same range question differently.
     /// <para><paramref name="taken"/> is the set of conditions whose checking is enabled where the operation runs
-    /// (kb/Work PB4092): a range condition NOT in it is the not-enabled disposition (§2023:14.6.13.1.1 NOTE 3; DOC-A.1-70),
+    ///: a range condition NOT in it is the not-enabled disposition (§2023:14.6.13.1.1 NOTE 3; DOC-A.1-70),
     /// the unchecked kernel's value — the IEEE result — and execution continues. The float-family returned values pass
     /// <see cref="SizeChecks.Range"/>: their range error is raised wherever checking stands, as it always was.</para></summary>
     public static double InBinary64Range(double r, bool nonzero, string what, SizeChecks taken)
@@ -490,7 +490,7 @@ public static class CobolFloat
     /// a zero divisor (either sign) is still §2023:14.7.5 case 2 and raises <see cref="CobolSizeError.ZeroDivide"/>: the
     /// condition exists whether or not checking is enabled, and CONFORMANCE.md DOC-A.1-70's disposition for it with
     /// checking off is abnormal termination, exactly as the scaled lane's <c>CobolNum.Divide</c> and the SDIDI lane's
-    /// <c>CobolDec.Div</c> (kb/Work PB1605). The bare <c>/</c> this replaced stored +Infinity, or NaN for 0/0, and
+    /// <c>CobolDec.Div</c>. The bare <c>/</c> this replaced stored +Infinity, or NaN for 0/0, and
     /// the run went on. Overflow and underflow of a nonzero divisor's quotient stay the IEEE results, as the
     /// unchecked sum, difference and product do.</summary>
     [GeneratedCodeCallable]

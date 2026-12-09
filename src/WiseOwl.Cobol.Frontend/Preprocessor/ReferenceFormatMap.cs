@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The reference format in effect at each physical line of ONE source file or library text (kb/Work PB1067) — what
+/// The reference format in effect at each physical line of ONE source file or library text — what
 /// the §2023:6.5 logical conversion decided while it read that text: the initial format, then each change a
 /// <c>&gt;&gt;SOURCE FORMAT</c> directive (§2023:7.3.24.3 GR1) or a <c>&gt;&gt;POP</c> of the format (§2023:7.3.22) makes.
 /// <para>Its asker is the COPY statement: "The default reference format of library text is the reference format that
@@ -24,11 +24,11 @@ public sealed class ReferenceFormatMap
     private readonly int[] _directiveLines;
 
     // Per 0-based physical line read in FIXED form: where its program text was cut at margin R, or null when it was not or
-    // the file uses the positions past margin R for identification tags (kb/Work PB2555).
+    // the file uses the positions past margin R for identification tags.
     private readonly MarginRCut?[] _cuts;
 
     // Per 0-based physical line: the map from an index of its expanded text to the physical column, null on a line that held
-    // no tab and no supplementary-plane character (kb/Work PB5503).
+    // no tab and no supplementary-plane character.
     private readonly ColumnMap?[] _columns;
 
     // Per 0-based physical line: what the logical conversion decided the line is (DESIGN-listing.md section 4.4.1).
@@ -62,7 +62,7 @@ public sealed class ReferenceFormatMap
         // A file in which such a word recurs past margin R uses those positions for identification (program name, card
         // number, a revision mark), whatever the tags spell; what it cuts is not its statements. A tag is counted on a line
         // WITHOUT program text too (a tagged blank line), and a file that tags only some of its lines is still a file
-        // that tags (kb/Work PB2555, PB4372).
+        // that tags.
         if (tagShaped >= MarginRCut.RecurrenceThatMakesATag)
             for (int i = 0; i < _cuts.Length; i++)
                 if (_cuts[i] is { FitsIdentificationArea: true }) _cuts[i] = null;
@@ -72,7 +72,7 @@ public sealed class ReferenceFormatMap
     /// <summary>The text of each PHYSICAL line of this file, as the line-entry stage settled it (<see cref="PhysicalLines"/>:
     /// terminators gone, tabs expanded), 0-based. The line-entry stage is the ONLY place a text becomes lines
     /// (<c>PhysicalLinesDriftTests</c>), so a later stage that must look at the physical text of a file — the front end's
-    /// search for an END-PERFORM phrase the parse could not read (kb/Work PB1066) — reads it HERE, never splits the file
+    /// search for an END-PERFORM phrase the parse could not read — reads it HERE, never splits the file
     /// again.</summary>
     public IReadOnlyList<string> PhysicalText { get; }
 
@@ -159,7 +159,7 @@ public sealed class ReferenceFormatMap
     }
 
     /// <summary>The COBOL-85 area the text at 0-based physical <paramref name="column"/> of 1-based physical
-    /// <paramref name="line"/> stands in (kb/Work PB3147, PB5313): area A (positions 8–11) or area B (position 12 to
+    /// <paramref name="line"/> stands in: area A (positions 8–11) or area B (position 12 to
     /// margin R), tabs expanded (<see cref="ProgramTextOffsetAt"/>); <see cref="FixedFormArea.None"/> when the line was
     /// read in free form (which has no areas, §2023:6.4.1) or is not a line of this text. The column is the one a source
     /// map names (<see cref="Common.SourcePoint"/>).</summary>
@@ -172,7 +172,7 @@ public sealed class ReferenceFormatMap
     /// <summary>The 0-based offset into the program-text area (position 8 is offset 0) of the character at 0-based physical
     /// <paramref name="column"/> of 1-based physical <paramref name="line"/> — the offset the character stands at once every tab
     /// is expanded (<see cref="PhysicalLines"/>), which is what area A (<see cref="FixedFormLine.IsAreaAOffset"/>) and the
-    /// room before margin R are measured in, and never the file's own column, where a tab counts one (kb/Work PB5503).
+    /// room before margin R are measured in, and never the file's own column, where a tab counts one.
     /// Negative before the program-text area. A line that is not one of this text's reads the column as it is.</summary>
     public int ProgramTextOffsetAt(int line, int column)
     {
@@ -185,7 +185,7 @@ public sealed class ReferenceFormatMap
         return position - FixedFormLine.SourceAreaStart;
     }
 
-    /// <summary>Where the program text of 1-based physical <paramref name="line"/> was cut at margin R (kb/Work PB2555), or
+    /// <summary>Where the program text of 1-based physical <paramref name="line"/> was cut at margin R, or
     /// null when it was not: the line was read in free form, it is not a line of this text, or it carries nothing past margin R
     /// that the reference format drops as program text (<see cref="MarginRCut"/>).</summary>
     public MarginRCut? CutAt(int line) => line >= 1 && line <= _cuts.Length ? _cuts[line - 1] : null;

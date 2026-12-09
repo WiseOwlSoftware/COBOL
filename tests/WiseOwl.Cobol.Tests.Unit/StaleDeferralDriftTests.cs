@@ -115,7 +115,7 @@ public sealed class StaleDeferralDriftTests
         string code = CodeOnly(File.ReadAllText(Path.Combine(CodeGenDir, "Verbs", "InitializeEmitter.cs")));
 
         Assert.Single(Regex.Matches(code, @"\bmove\.Emit\("));
-        Assert.Single(Regex.Matches(code, @"\bVisit\(InitializeStore\b"));   // the generated action visitor's arm (kb/Work PB6233)
+        Assert.Single(Regex.Matches(code, @"\bVisit\(InitializeStore\b"));   // the generated action visitor's arm
         Assert.DoesNotContain("IsFloat", code);
         Assert.DoesNotContain("Usage.", code);
 
@@ -125,7 +125,7 @@ public sealed class StaleDeferralDriftTests
         Assert.Equal("e.Feature", loud[0].Trim());
     }
 
-    /// <summary>ACCEPT FORMAT 2 HAS EXACTLY ONE STORE PATH, AND IT IS THE MOVE EMITTER (kb/Work PB887). ISO
+    /// <summary>ACCEPT FORMAT 2 HAS EXACTLY ONE STORE PATH, AND IT IS THE MOVE EMITTER. ISO
     /// §2023:14.9.1.4 GR6 transfers the temporal value "to the data item specified by identifier-2 according to the rules
     /// for the MOVE statement", so the binder binds that transfer as an implicit MOVE from the GR7–GR12 conceptual
     /// item (<c>BoundAccept.Store</c>) and <c>AcceptDisplayEmitter</c> renders it through <c>MoveEmitter</c>. The

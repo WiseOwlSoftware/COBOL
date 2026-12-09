@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ <see cref="RecordLayout.OffsetInRootWithEveryIndexOne"/> FOR A CALLER THAT ASKS IT OF MANY ITEMS (kb/Work PB6686): each
+/// <summary>⛔ <see cref="RecordLayout.OffsetInRootWithEveryIndexOne"/> FOR A CALLER THAT ASKS IT OF MANY ITEMS: each
 /// record's offsets come from ONE walk (<see cref="RecordLayout.OffsetsInRootWithEveryIndexOne"/>), kept per record, so the items of a
 /// record of n items cost one walk of n items, not n walks. The one-item answer walks its whole record each time it is asked, and the
 /// symbol table's data attributes (<c>SymbolTableFinish</c>) and a FORMAT record's plan (<c>RecordPlans</c>) asked it once per item,

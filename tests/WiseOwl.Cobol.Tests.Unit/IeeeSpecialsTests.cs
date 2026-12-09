@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>ISO §2023:14.9.39.4 GR33/GR34/GR35 — the canonical ISO/IEC 60559:2020 Clause 3 values SET Format 15
-/// stores, and the Annex A.1 item 176 NaN-payload determination that rides GR34/GR35 (kb/Work PB452).
+/// stores, and the Annex A.1 item 176 NaN-payload determination that rides GR34/GR35.
 /// <para>⛔ THESE ARE A PUBLISHED CONFORMANCE CLAIM, not an incidental encoding: A.1 item 176 says the payload
 /// "shall be documented in the implementor's user documentation", docs/CONFORMANCE.md §7 DOC-A.1-176 documents
 /// it, and this file is what makes the documented value and the emitted value the same thing. The suite DECODES
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// so a re-spelling that changed the VALUE would fail while a re-spelling that did not would pass.</para>
 /// <para>The COBOL-observable witnesses are `conformance:cases/14.9.39-SET/pb452_set_content_float` (infinite, which sign, a
 /// NaN unequal to itself) and `conformance:cases/8.8.4.4-Simple-class-condition/pb225_float_class_conditions`, whose §2023:8.8.4.4.4 GR3 j)/k)
-/// FLOAT-NOT-A-NUMBER-QUIET / -SIGNALING class conditions (kb/Work PB225) observe the quiet/signaling
+/// FLOAT-NOT-A-NUMBER-QUIET / -SIGNALING class conditions observe the quiet/signaling
 /// distinction; <c>CobolFloatClassTests</c> pins that every value this table writes classifies as what it was
 /// written as.</para>
 /// </summary>
@@ -79,7 +79,7 @@ public sealed class IeeeSpecialsTests
     public void TheStoredImage_CarriesTheDocumentedBits(int generalRule, bool single, bool negative)
     {
         var which = Of(generalRule);
-        // ⛔ THE STORED IMAGE, NOT THE EXPRESSION (kb/Work PB961). This test used to evaluate the emitted
+        // ⛔ THE STORED IMAGE, NOT THE EXPRESSION. This test used to evaluate the emitted
         // expression by hand and passed while every stored FLOAT-BINARY-32 signaling NaN was QUIET: the
         // expression was right, and the pipeline behind it — a JIT constant carried as a double, and a binary32
         // image lane that widened through double — quieted it. So it now follows the value the whole way: the

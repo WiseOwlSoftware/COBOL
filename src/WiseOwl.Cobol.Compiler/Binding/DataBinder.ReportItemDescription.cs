@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE DESCRIPTION OF A REPORT ITEM, READ FROM ITS ENTRY, NOT FROM THE REPORT WALK (kb/Work PB1941). An elementary
+/// ⛔ THE DESCRIPTION OF A REPORT ITEM, READ FROM ITS ENTRY, NOT FROM THE REPORT WALK. An elementary
 /// report item is described by the clauses §2023:13.15.4 GR2 makes "the same clauses" as a data description entry's — USAGE,
 /// PICTURE, BLANK WHEN ZERO and JUSTIFIED — with its SIGN clause, the VALUE literal §2023:13.15.3 SR14 implies a PICTURE
 /// from, and the USAGE written on an enclosing report group description entry (§2023:13.18.60.4 GR1: "If the USAGE clause
@@ -83,7 +83,7 @@ public sealed partial class DataBinder
             else if (clause.usageClause() is { } usage)
             {
                 usageText = UsageKeyword(usage);
-                // ⛔ §2023:13.18.60.3 SR7 IS ABOUT THE CLAUSE, NOT ABOUT THE PRINTABLE LEAF (kb/Work PB541): "Only the DISPLAY
+                // ⛔ §2023:13.18.60.3 SR7 IS ABOUT THE CLAUSE, NOT ABOUT THE PRINTABLE LEAF: "Only the DISPLAY
                 // or NATIONAL phrase may be specified in any USAGE clause associated with a report group item." A USAGE
                 // clause on a GROUP entry is associated with the report group items under it (GR1), so it is screened
                 // HERE, where every entry's clause passes — before this, a group entry's `USAGE COMP` was captured and
@@ -107,7 +107,7 @@ public sealed partial class DataBinder
             // Format 4 (report-section), ISO §2023:13.18.63.2 — `{literal-1}…`, an operand LIST; the same ONE literal-position
             // reader as Format 1 per operand, so a non-literal operand is reported here too (kb/Work PB732: an undefined
             // word used to be written into the report as its own spelling, exit 0) and the operands are never glued
-            // (kb/Work PB506).
+            //.
             else if (clause.valueClause() is { } value && ExtractValueOperandList(value, where) is { } raws)
                 valueRaws.AddRange(raws);
         }

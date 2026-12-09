@@ -11,12 +11,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ THE PER-OCCURS-LEVEL LAW OF A TIER-B WINDOW IS ONE STEP (kb/Work PB6314). <c>WindowScope.Cross</c> is the step: a fixed level
+/// ⛔ THE PER-OCCURS-LEVEL LAW OF A TIER-B WINDOW IS ONE STEP. <c>WindowScope.Cross</c> is the step: a fixed level
 /// adds a byte term, a bit term and, in a cell, an ordinal term; a dynamic-capacity level opens its element cell and resets them.
 /// It was written twice — <c>PlaceBuilder.WindowScopeOf</c> for a resolved reference and <c>ViewCursor.Indexed</c> for the group
 /// walk of INITIALIZE, VALIDATE, the group MOVE and the strong-group comparison — and the two had already drifted (the builder
 /// passed each term its subscript bound, the cursor none). A layout change made in one of two copies leaves the other walking the
-/// old layout, a silent wrong-offset store; the BIT unit went missing from three window builders at once that way (kb/Work PB203).
+/// old layout, a silent wrong-offset store; the BIT unit went missing from three window builders at once that way.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class WindowLevelStepDriftTests
@@ -73,7 +73,7 @@ public sealed class WindowLevelStepDriftTests
 
     /// <summary>The compiler sources that compose a Tier-B window with <c>RedefViewPlace.For</c> other than the one step's
     /// <c>WindowScope.ViewOf</c> — each with the reason it is not a second reading of the per-level law. Empty since FUNCTION
-    /// LENGTH's variable-length composer, the last exemption, walks the group cursor (kb/Work PB6723).</summary>
+    /// LENGTH's variable-length composer, the last exemption, walks the group cursor.</summary>
     private static readonly Dictionary<string, string> WindowComposers = new(StringComparer.Ordinal);
 
     /// <summary>Structure: a Tier-B window is composed through <c>WindowScope.ViewOf</c> — by the resolver's walk and by the group

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// operators), with every spelling of one relation folded to one member and a <c>NOT</c> that is part of the operator
 /// folded into the relation it makes (§2002:8.7.5.2 SR1).
 /// <para>It lives in Frontend.Common, the layer the bound tree may reference, so a bound relation carries the relation and
-/// never an operator spelling of one backend (kb/Work PB6490); the fold from the grammar is <c>RelationalOperators.Of</c>, in
+/// never an operator spelling of one backend; the fold from the grammar is <c>RelationalOperators.Of</c>, in
 /// Parsing beside the rule it reads.</para></summary>
 public enum RelationalOperator
 {

@@ -9,7 +9,7 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 import csharp_lexer  # THE one lexer of a C# source, shared with buildgraph.py (kb/Work PB5230 review R2-1)
-import selftest_layout  # this directory's: where a case file's subject is (kb/Work PB5428)
+import selftest_layout  # this directory's: where a case file's subject is
 from lane_classification import REPO, listing_glob, under
 
 #: A build step that runs a script: an MSBuild `<Exec Command="…">`, and a property it names.
@@ -384,7 +384,7 @@ def _balanced(code: str, open_at: int) -> str:
 
 
 def markdown_readers(root: Path, paths: list[str], names_allowed: dict[str, str]) -> list[str]:
-    """THE DRIFT TEST THAT NO TEST PROJECT OPENS A MARKDOWN FILE (kb/Work PB4453), static and on every host; the Linux inotify
+    """THE DRIFT TEST THAT NO TEST PROJECT OPENS A MARKDOWN FILE, static and on every host; the Linux inotify
     watch is its dynamic twin. Of every compiler test source (a `.cs` under tests/): a string literal that ends `.md` (a
     `TestRepo.At("README.md")`, a `"*.md"` listing, a `Kinds: [".md"]`) unless its file name is one a test may name
     (`names_allowed`: the ISO text, which is a READ entry, and the gitignored view a test writes); `TestRepo.Docs()` with no

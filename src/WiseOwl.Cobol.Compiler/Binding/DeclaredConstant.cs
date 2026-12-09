@@ -16,7 +16,7 @@ internal enum ConstantBindState { Declared, Evaluating, Postponed, Finished }
 /// (<see cref="ConstantEntryBinder.DeclareDataEntries"/>). <paramref name="entry"/> is the host entry (the diagnostic anchor); the
 /// level-number, the optional name and the body are the three parts both hosts spell (§2023:13.10.2; kb/Work PB1226).
 /// <paramref name="method"/> is the source element that declares it, whose table its value joins: the method whose name
-/// scope it is, or null for the binder's own element (kb/Work PB3164).</summary>
+/// scope it is, or null for the binder's own element.</summary>
 internal sealed class DeclaredConstant(
     Antlr4.Runtime.ParserRuleContext entry, Core.LevelNumberContext level, Core.DataNameContext? nameCtx,
     Core.ConstantEntryBodyContext body, OoMethodDataScope? method)

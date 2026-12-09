@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ ISO §2023:9.1.15's FILE LOCK AGAINST OTHER RUN UNITS, AS TABLE 19 ITSELF (kb/Work PB833, PB2484). <i>"The successful
+/// ⛔ ISO §2023:9.1.15's FILE LOCK AGAINST OTHER RUN UNITS, AS TABLE 19 ITSELF. <i>"The successful
 /// opening of a file establishes a file lock for the applicable sharing rules, thereby preventing other run units
 /// from opening that file with incompatible sharing rules."</i> The applicable rules are rules 1)–3), which
 /// <see cref="Table19"/> prints cell by cell, and a second run unit is bound to them exactly as a second connector
@@ -58,7 +58,7 @@ internal sealed class RunUnitFileLock : IDisposable
     /// modes are mandatory and per-access (<see cref="HostFile.ShareModesAreMandatory"/>), so the connector's own handle
     /// carries most of the table, but not all of it: a share mode cannot say that an INPUT opener owes writes
     /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>, kb/Work PB3482). A host is a fact of the process, so the
-    /// platform question is asked HERE and never at a call site (kb/Work PB795).</summary>
+    /// platform question is asked HERE and never at a call site.</summary>
     internal static IColumnLockHost HostOfThisProcess { get; } =
         OfdRegionLocks.Available ? OfdColumnLockHost.Instance
         : HostFile.ShareModesAreMandatory ? HandleColumnLockHost.Instance
