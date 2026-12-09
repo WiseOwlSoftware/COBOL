@@ -1540,14 +1540,14 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.Binding.Model.RecordLayout",
+          "from": "WiseOwl.Cobol.Compiler.Binding.Model.FileKeyMatching",
           "to": "WiseOwl.Cobol.Compiler.Binding.CobolClass",
           "removedBy": [
             "PB2399"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.Binding.Model.RecordLayout",
+          "from": "WiseOwl.Cobol.Compiler.Binding.Model.FileKeyMatching",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
           "removedBy": [
             "PB2399"

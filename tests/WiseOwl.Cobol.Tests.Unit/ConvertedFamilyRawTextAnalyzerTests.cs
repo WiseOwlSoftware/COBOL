@@ -25,6 +25,10 @@ public sealed class ConvertedFamilyRawTextAnalyzerTests
             {
                 public void Line(string text) { }
                 public static void Helper() { }
+                public void Node(object statement) { }
+                public void Member(object member) { }
+                public void Declare(object type) { }
+                public void DeclareModule(object module) { }
                 public sealed class MemberRun { public int Close() => 0; }
             }
             public sealed class CSharpRecorder { public void Line(string text) { } }
@@ -225,6 +229,28 @@ public sealed class ConvertedFamilyRawTextAnalyzerTests
             [Message("WOCA0006", "MoveEmitter.cs", 7, "MemberRun", "Close", HatchMember), Message("WOCA0006", "MoveEmitter.cs", 8, "EmitBuilder", "Text", HatchMember),
              Message("WOCA0006", "MoveEmitter.cs", 10, "UnconvertedStatements", "new", HatchMember)],
             Analyze("src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", Hatch)));
+
+    private const string NodeWriting = """
+        using WiseOwl.Cobol.Lowering;
+        class Move
+        {
+            void Emit(CodeWriter w)
+            {
+                w.Node("s");
+                w.Member("m");
+                w.Declare("t");
+                w.DeclareModule("m");
+                w.Line("text");
+            }
+        }
+        """;
+
+    /// <summary>The writer's members that take a node the builder made (<c>Node</c>, <c>Member</c>, <c>Declare</c>, <c>DeclareModule</c>) write no text, so a Converted member may call them
+    /// (kb/Work PB6957, DESIGN-emit-tree.md section 9): only <c>Line</c> is refused.</summary>
+    [Fact]
+    public void TheWritersNodeMembers_AreNotRawText() =>
+        Assert.Equal([Message("WOCA0006", "MoveEmitter.cs", 10, "CodeWriter", "Line", "Move.Emit(CodeWriter)")],
+            Analyze("src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", NodeWriting)));
 
     private const string HatchMember = "Move.Emit(CodeWriter.MemberRun, EmitBuilder)";
 

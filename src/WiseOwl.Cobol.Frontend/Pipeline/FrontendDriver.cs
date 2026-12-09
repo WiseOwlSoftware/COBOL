@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// rewrite) bit-for-bit.
 /// </para>
 /// </remarks>
-public sealed class FrontendDriver
+public sealed partial class FrontendDriver
 {
     /// <summary>Directories searched for COPY copybooks, in order.</summary>
     private readonly List<string> _copySearchPaths = [];
@@ -278,9 +278,9 @@ public sealed class FrontendDriver
 
     /// <summary>The word that closes an inline PERFORM, as a whole word of a physical line (a hyphen is a word
     /// character — <c>END-PERFORM-X</c> is another word).</summary>
-    private static readonly System.Text.RegularExpressions.Regex EndPerformWord =
-        new(@"(?<![\w-])END-PERFORM(?![\w-])", System.Text.RegularExpressions.RegexOptions.IgnoreCase
-            | System.Text.RegularExpressions.RegexOptions.CultureInvariant | System.Text.RegularExpressions.RegexOptions.Compiled);
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<![\w-])END-PERFORM(?![\w-])",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex EndPerformWord();
 
     /// <summary>The RESULTANT line of the END-PERFORM phrase that closes an exception-checking PERFORM the parse could not
     /// read it of (kb/Work PB1066) — 0 when it cannot be found. The phrase is unreadable exactly when the reference format
@@ -311,7 +311,7 @@ public sealed class FrontendDriver
         {
             string line = physical[n - 1];
             if (nested.Contains(n) || line.TrimSpacesStart().StartsWith("*>", StringComparison.Ordinal)
-                || new FixedFormLine(line).Indicator.Value is '*' or '/' || !EndPerformWord.IsMatch(line))
+                || new FixedFormLine(line).Indicator.Value is '*' or '/' || !EndPerformWord().IsMatch(line))
                 continue;
             for (int r = 0; r < origins.Length; r++)
                 if (origins[r].Origin is var o && o.File == at.File && o.Line >= n) return r + 1;

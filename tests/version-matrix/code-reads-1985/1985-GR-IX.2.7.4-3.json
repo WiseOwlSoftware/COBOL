@@ -91,6 +91,16 @@
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#RecordAreaSendImage",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#RecordAreaSendImage",
    "digest": "ce1c3944e6534a5c25100f141bf9578ffd472b4f508ae34e6186c689a53bf7e4"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem",
+   "digest": "f56e5b842296a265b679d8ab00125a7b6417f003f4c8ef0d131145d3182e2e37"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+   "digest": "b477ee5e5786465cc9a2df7012649608bcbc5eaae6aecc0ad22e7a2665f1a86c"
   }
  ]
 }

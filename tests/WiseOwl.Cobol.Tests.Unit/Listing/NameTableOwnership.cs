@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using Assembly = System.Reflection.Assembly;
+using AssemblyMetadataAttribute = System.Reflection.AssemblyMetadataAttribute;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -126,15 +128,36 @@ internal static class NameTableOwnership
 
         // The compiler's own source generator (the bound-tree visitors) runs as it does in the build, so the generated
         // members the sources call are bound too.
-        ISourceGenerator[] generators = [.. ScratchDirectory.LoadAssembly(generatorDll).GetTypes()
-            .Where(t => !t.IsAbstract && typeof(IIncrementalGenerator).IsAssignableFrom(t))
-            .Select(t => ((IIncrementalGenerator)Activator.CreateInstance(t)!).AsSourceGenerator())];
-        if (generators.Length == 0)
+        ISourceGenerator[] own = [.. IncrementalGenerators(ScratchDirectory.LoadAssembly(generatorDll))];
+        if (own.Length == 0)
             throw new InvalidOperationException($"{generatorDll} holds no incremental generator");
-        CSharpGeneratorDriver.Create(generators, additionalTexts: [.. additionalTexts.Select(t => (AdditionalText)new ManifestText(t.Path, t.Text))], parseOptions: options)
+        CSharpGeneratorDriver.Create([.. own, RegexGenerator.Value], additionalTexts: [.. additionalTexts.Select(t => (AdditionalText)new ManifestText(t.Path, t.Text))], parseOptions: options)
             .RunGeneratorsAndUpdateCompilation(compilation, out Compilation generated, out _);
         return (CSharpCompilation)generated;
     }
+
+    /// <summary>Every incremental generator <paramref name="assembly"/> declares, as a source generator a driver runs.</summary>
+    private static IEnumerable<ISourceGenerator> IncrementalGenerators(Assembly assembly) =>
+        assembly.GetTypes()
+            .Where(t => !t.IsAbstract && typeof(IIncrementalGenerator).IsAssignableFrom(t))
+            .Select(t => ((IIncrementalGenerator)Activator.CreateInstance(t)!).AsSourceGenerator());
+
+    /// <summary>The framework's <c>[GeneratedRegex]</c> generator, the Microsoft.NETCore.App targeting pack's analyzer every
+    /// build of the compiler runs (kb/Work PB6815: every regex of the product is one), so each such partial method has its
+    /// implementation part here as in the build. This test assembly's build names its path in an
+    /// <c>AssemblyMetadata("RegexSourceGenerator", path)</c> (WiseOwl.Cobol.Tests.Unit.csproj, target
+    /// <c>_CobolRegexSourceGenerator</c>). The generator is taken by its type name, never by enumerating the assembly's types:
+    /// the assembly also holds the regex code fixer, whose types need Microsoft.CodeAnalysis.Workspaces, which this host does
+    /// not load. A missing path or type fails loudly.</summary>
+    private static readonly Lazy<ISourceGenerator> RegexGenerator = new(() =>
+    {
+        string path = typeof(NameTableOwnership).Assembly.GetCustomAttributes(typeof(AssemblyMetadataAttribute), inherit: false)
+            .Cast<AssemblyMetadataAttribute>().SingleOrDefault(a => a.Key == "RegexSourceGenerator")?.Value
+            ?? throw new InvalidOperationException("the test assembly names no [GeneratedRegex] generator (WiseOwl.Cobol.Tests.Unit.csproj, "
+                + "target _CobolRegexSourceGenerator)");
+        Type generator = ScratchDirectory.LoadAssembly(path).GetType("System.Text.RegularExpressions.Generator.RegexGenerator", throwOnError: true)!;
+        return ((IIncrementalGenerator)Activator.CreateInstance(generator)!).AsSourceGenerator();
+    }, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>An additional file of a project, as the build hands it to a generator.</summary>
     private sealed class ManifestText(string path, string text) : AdditionalText

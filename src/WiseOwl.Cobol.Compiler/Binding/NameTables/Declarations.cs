@@ -172,7 +172,7 @@ internal sealed class Declarations
     /// nearest declaring source element, §2023:8.4.6.2.1 GR3), each as a fact: <see cref="DeclarationKind.ReportSumCounter"/> or
     /// <see cref="DeclarationKind.ReportEntry"/>, its depth, its data-name and its report-name. Read by the report-item refusal
     /// (<see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>, §2023:13.8.6.2.3), the ambiguity's wording
-    /// (<see cref="ReportSectionBinder.ReportEntriesInTierOf"/>) and APPLY COMMIT's operand (kb/Work PB4196).</summary>
+    /// (<see cref="SymbolTable.ReportEntriesInTier"/>) and APPLY COMMIT's operand (kb/Work PB4196).</summary>
     public List<DeclarationFact> ReportEntriesNamed(string name, IReadOnlyList<string> qualifiers) =>
         _table.Reports.EntryDeclarations(name, qualifiers);
 
