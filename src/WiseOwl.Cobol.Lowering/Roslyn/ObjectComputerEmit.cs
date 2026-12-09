@@ -3,6 +3,8 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime.Globalization;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
@@ -85,9 +87,19 @@ internal static class ObjectComputerEmit
     public static string ClassificationResolve(ClassificationSpec cls)
         => $"{RuntimeApi.Access.CharacterClassificationResolve}({Kind(cls.Alphanumeric)}, {Tag(cls.Alphanumeric)}, {Kind(cls.National)}, {Tag(cls.National)})";
 
-    /// <summary>The program prologue statement — assigns the type's <c>__CLASSIFY</c> field.</summary>
-    public static string ClassificationPrologue(ClassificationSpec cls)
-        => $"__CLASSIFY = {ClassificationResolve(cls)};   // CHARACTER CLASSIFICATION (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2)";
+    /// <summary>The program prologue statement — assigns the program class <paramref name="self"/>'s <c>__CLASSIFY</c> field the resolution of
+    /// <paramref name="cls"/> (<see cref="ClassificationResolve"/>'s call, as nodes; kb/Work PB6906).</summary>
+    public static EmitStmt ClassificationPrologue(EmitBuilder b, ModuleType self, ClassificationSpec cls)
+    {
+        var field = b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, ClassificationField, RuntimeRefs.Types.CharacterClassification, false));
+        EmitExpr Kind(LocalePhrase? p) => b.Constant(RuntimeRefs.Types.LocalePhraseKind, (int)(p?.Kind ?? LocalePhraseKind.None));
+        EmitExpr Tag(LocalePhrase? p) => b.Constant(new PrimitiveType(Primitive.String), p?.Tag);
+        var resolve = b.Call(RuntimeRefs.CharacterClassification.Resolve, null, Kind(cls.Alphanumeric), Tag(cls.Alphanumeric), Kind(cls.National), Tag(cls.National));
+        return b.Commented(b.Do(b.Store(field, resolve)), "CHARACTER CLASSIFICATION (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2)");
+    }
+
+    /// <summary>The type's classification field (<see cref="EmitMembers"/> declares it; a method declares a local of the same name, <see cref="ClassificationLocal"/>).</summary>
+    private const string ClassificationField = "__CLASSIFY";
 
     /// <summary>The method-body local — a method is re-entered on the same object, so its classification is an
     /// activation LOCAL the method's dispatch local function captures (the renderers name <c>__CLASSIFY</c> either way).</summary>

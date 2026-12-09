@@ -55,8 +55,8 @@ public static class EmitFamilies
     public static ImmutableArray<EmitFamilyRow> All { get; } =
     [
         Unit(EmitFamily.ProgramShell, "program definitions",
-            S("ProgramEmitter.cs"), S("ProgramClassEmitter.cs"), S("DispatchEmitter.cs"), S("HostEntryEmitter.cs"), S("ModuleRegistrarEmitter.cs"), S("UnitEmitters.cs"),
-            S("UseTierEmitter.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs")),
+            [S("ProgramEmitter.cs"), S("ProgramClassEmitter.cs"), .. DispatcherMembers, S("HostEntryEmitter.cs"), S("ModuleRegistrarEmitter.cs"), S("UnitEmitters.cs"),
+            S("UseTierEmitter.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs")]),
         Unit(EmitFamily.ContainedAndAttributedPrograms, "contained, COMMON, INITIAL and RECURSIVE programs"),
         Unit(EmitFamily.FunctionsAndPrototypes, "function definitions and prototypes"),
         Unit(EmitFamily.ObjectOrientedUnits, "class, interface and method definitions"),
@@ -164,6 +164,20 @@ public static class EmitFamilies
 
     /// <summary>Every family's source, as (family, source), in table order.</summary>
     public static IEnumerable<(EmitFamily Family, FamilySource Source)> Sources => All.SelectMany(static row => row.Sources.Select(source => (row.Family, source)));
+
+    /// <summary>The program shell's members of <c>DispatchEmitter.cs</c> (kb/Work PB6906 decision 9): every member but the three doors, <c>EmitDispatcher</c>,
+    /// <c>EmitDispatchMethod</c> and <c>EmitUseMachinery</c>, which open the runs of text the unconverted producers write (the paragraphs' statements, the ALTER and segment
+    /// state, the file registrations, the report engines, the activations, the exception-statements family's selectors) and an OO method's local functions (kb/Work PB6907),
+    /// and so belong to no family until those producers convert.</summary>
+    private static ImmutableArray<FamilySource> DispatcherMembers =>
+    [
+        .. new[]
+        {
+            "Dispatcher", "DispatchBody", "UseMachinery", "EmitDebugRunner", "DebugFields", "RunDebugMethod", "DispatchMethod", "BoundedDispatch", "LastElementPc", "Param",
+            "AddRun", "This", "UnitSelf", "Field", "Set", "ContainsNextSentence", "HasNextSentence", "UseProcedureExitFilter",
+            "ProgramDoors", "BodyDoors", "UseDoors", "LocalUseText",
+        }.Select(static member => S("DispatchEmitter.cs", "DispatchEmitter." + member)),
+    ];
 
     private static EmitFamilyRow Unit(EmitFamily family, string title, params ImmutableArray<FamilySource> sources) =>
         new(family, title, EmitFamilyStatus.Unconverted, [], sources);
