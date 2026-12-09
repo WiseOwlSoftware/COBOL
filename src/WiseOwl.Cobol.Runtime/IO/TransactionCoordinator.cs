@@ -96,7 +96,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     internal void Retire(string name, FileConnector? c)
     {
         if (c is KeyedConnector k) k.RetireKept();
-        else if (c is SequentialConnector { CloseKeepsLocks: true, IsOpen: false } covered) _retiredSequential.Add(covered);
+        else if (c is SequentialConnector { CloseKeepsLocks: true, Modes.IsOpen: false } covered) _retiredSequential.Add(covered);
     }
 
     /// <summary>⛔ THE ELEMENT'S NEXT ACTIVATION OPENS WHAT ITS PREVIOUS ONE'S CLOSE KEPT (review finding R1-1): the
@@ -166,7 +166,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         foreach (var (name, c) in registry.Connectors)
         {
             if (!c.CommitControlled || !OnPhysicalFile(c.HostPath, hostPath)) continue;
-            if (c.IsOpen) return name;
+            if (c.Modes.IsOpen) return name;
             any ??= name;
         }
         return any;
@@ -283,7 +283,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     private void ReleaseKeptOn(string path)
     {
         foreach (var (name, c) in registry.Connectors.ToArray())
-            if (c is KeyedConnector { IsOpen: false } k && OnPhysicalFile(k.HostPath, path)) ReleaseKeptOf(name, k);
+            if (c is KeyedConnector { Modes.IsOpen: false } k && OnPhysicalFile(k.HostPath, path)) ReleaseKeptOf(name, k);
         foreach (var retired in _retired.Where(r => OnPhysicalFile(r.Kept.HostPath, path)).ToArray())
         {
             retired.Kept.Release();
@@ -299,7 +299,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     {
         foreach (var c in registry.Connectors.Values)
         {
-            if (c is not KeyedConnector { IsOpen: true } k || !OnPhysicalFile(k.HostPath, path)) continue;
+            if (c is not KeyedConnector { Modes.IsOpen: true } k || !OnPhysicalFile(k.HostPath, path)) continue;
             k.LeaveTheRemovedFile();
             if (k.Physical is { } st) registry.Physical.ForgetFile(st, k.HostPath);
         }
@@ -312,7 +312,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         registry.Connectors.Values.OfType<SequentialConnector>().Concat(_retiredSequential)
             .Where(s => s.CommitControlled || _retiredSequential.Contains(s))
             .Where(s => s.HostPath.Length > 0 && HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(s.HostPath), hostPath))
-            .OrderBy(s => s.IsOpen ? 0 : 1);
+            .OrderBy(s => s.Modes.IsOpen ? 0 : 1);
 
     /// <summary>⛔ COMMIT one sequential file's transaction (DESIGN-runtime-library.md 2.2.2.6): the covered writers' buffers
     /// released, then the journal's three regions through the handle of the covered connector that holds the file (null when a
@@ -360,7 +360,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         {
             // A creation rolled back removed the file (START A): a connector still open on it is the path's again, so the file
             // its next WRITE creates is learned as its state's (PhysicalFileTable.ForgetFile; kb/Work PB3492's sibling sweep).
-            if (journal.Start == SequentialJournal.StartState.Absent && c.IsOpen && c.Physical is { } st) registry.Physical.ForgetFile(st, c.HostPath);
+            if (journal.Start == SequentialJournal.StartState.Absent && c.Modes.IsOpen && c.Physical is { } st) registry.Physical.ForgetFile(st, c.HostPath);
             c.AfterRollback();
         }
         return StoreStatus.Ok;

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
 using System.Collections.Immutable;
+using System.Globalization;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
@@ -24,7 +25,7 @@ internal static class EmitDeclarationChecker
     [
         new("D1", "two types of the module have one qualified name", "CS0101, CS0102", "II.22.37 (no duplicate TypeDef by name and enclosing type)"),
         new("D2", "a top-level type is private", "CS1527", "II.23.1.15 (a non-nested type is public or not public)"),
-        new("D3", "a declared name is no C# identifier (a letter or _ then letters, digits or _, and no keyword)", "CS1001, CS1041", "(C# only: metadata takes any name)"),
+        new("D3", "a declared name is no C# identifier (a Unicode letter or _ then letters, digits, connectors, combining marks or format characters, and no keyword)", "CS1001, CS1041", "(C# only: metadata takes any name)"),
         new("D4", "an interface is a generic runtime type (named without its arguments) or listed twice, or a static class lists one", "CS0305, CS0528, CS0714", "II.22.23 (no duplicate InterfaceImpl)"),
         new("D5", "a static class declares an instance field, method or property", "CS0708", "(C# only: metadata has no static class)"),
         new("D6", "two members (a constant, field, property, nested type, or a method name against any other) share a name; a member has its type's name; a method is named get_P for a property P, or get_P or set_P for an auto-implemented property P", "CS0102, CS0542, CS0082", "(C# only)"),
@@ -52,6 +53,7 @@ internal static class EmitDeclarationChecker
         new("B8", "a label's name is no C# identifier, or two labels of one body share a name", "CS1002, CS0140, CS0158", "none: IL branches to offsets, not names"),
         new("B9", "a null test's operand is of no reference type (a value type, a generic parameter, a by-ref, or a module type the module does not declare), or no value (the null literal, a lambda, a method group)", "CS0037, CS8117, CS0837", "III.3.18 (brfalse tests an object reference)"),
         new("B10", "a span of constants (a collection expression typed ReadOnlySpan<T>) holds an element that is no constant of its element type, or its element type is no primitive integral type", "CS0029", "II.16.3.2 (a field's initial data in the assembly's data section, which a span is read over: constant bytes)"),
+        new("B11", "an expression statement or a for's step is no assignment, call, increment, decrement, await or object creation (a load, a getter call, an operator, a conversion)", "CS0201", "none: IL discards or leaves a value on the stack; only the C# statement grammar refuses it"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -60,6 +62,11 @@ internal static class EmitDeclarationChecker
         ["ModuleDecl.Name"] = "none: the output assembly's name, which the driver chooses; no printer spells it in a declaration",
         ["ModuleDecl.Types"] = "D1 D2",
         ["ModuleDecl.AssemblyAttributes"] = "D15",
+        ["ModuleDecl.Namespace"] = "none: the namespace the driver derives from the assembly name (ModuleNamespace), which no node spells; every type reference names its type by the module or the runtime",
+        ["ModuleDecl.Imports"] = "none: name lookup for the C# printer's text and a PDB's import scope; a node names every type it uses exactly",
+        ["ImportDecl.Namespace"] = "none: a namespace of the runtime or the base library the C# text names types from; it declares nothing",
+        ["ImportDecl.Alias"] = "none: a C# name for one imported type, which only the C# printer's text spells",
+        ["ImportDecl.Type"] = "none: the type an alias names, of another assembly the repository references; it declares nothing",
         ["TypeDecl.Name"] = "D1 D3 D6",
         ["TypeDecl.Kind"] = "D5 D8 D9 D10",
         ["TypeDecl.Visibility"] = "D2 D14",
@@ -102,7 +109,7 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 D20",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 D20",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["MethodDecl.ReturnAttributes"] = "D15",
@@ -132,6 +139,23 @@ internal static class EmitDeclarationChecker
         ["NamedArg.Name"] = "D3",
         ["NamedArg.IsField"] = "none: the attribute type's fields and properties are the runtime catalogue's (PB6838 W1-9), not the tree's",
         ["NamedArg.Value"] = "D15",
+        // the trivia every member carries (kb/Work PB6939): presentation for the C# printer alone
+        ["TypeDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
+        ["TypeDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
+        ["UnconvertedMembers.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
+        ["UnconvertedMembers.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
+        ["ConstDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
+        ["ConstDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
+        ["FieldDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
+        ["FieldDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
+        ["MethodDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
+        ["MethodDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
+        ["ConstructorDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
+        ["ConstructorDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
+        ["PropertyDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
+        ["PropertyDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
+        ["AutoPropertyDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
+        ["AutoPropertyDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>The members a record struct's compiler synthesizes, which none of its declared members may be named.</summary>
@@ -286,8 +310,17 @@ internal static class EmitDeclarationChecker
     }
 
     /// <summary>Whether <paramref name="name"/> is a C# identifier and no keyword: D3's test, which B8 asks of a label's name.</summary>
+    /// <remarks>The C# grammar's identifier (the C# specification, Lexical structure, Identifiers): a letter character (Unicode Lu, Ll, Lt, Lm, Lo or Nl) or <c>_</c>, then letter,
+    /// decimal-digit (Nd), connecting (Pc), combining (Mn, Mc) or formatting (Cf) characters. A COBOL word of extended letters keeps its letters (a Roman numeral is Nl, a
+    /// decomposed accent Mn), as the C# text has always spelled it.</remarks>
     internal static bool IsIdentifier(string name) =>
-        name.Length > 0 && (char.IsLetter(name[0]) || name[0] == '_') && name.All(c => char.IsLetterOrDigit(c) || c == '_') && !Keywords.Contains(name);   // not a COBOL character: a C# identifier the emit tree declares
+        name.Length > 0 && (IsLetterCharacter(name[0]) || name[0] == '_') && name.All(IsPartCharacter) && !Keywords.Contains(name);
+
+    private static bool IsLetterCharacter(char c) => char.GetUnicodeCategory(c) is UnicodeCategory.UppercaseLetter or UnicodeCategory.LowercaseLetter
+        or UnicodeCategory.TitlecaseLetter or UnicodeCategory.ModifierLetter or UnicodeCategory.OtherLetter or UnicodeCategory.LetterNumber;
+
+    private static bool IsPartCharacter(char c) => IsLetterCharacter(c) || char.GetUnicodeCategory(c) is UnicodeCategory.DecimalDigitNumber
+        or UnicodeCategory.ConnectorPunctuation or UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.Format;
 
     /// <summary>⛔ D17's most-specific-implementation rule (C# CS8705; review r2 R2-2 and PB6882 review R1-6), apart from the runtime's metadata so it is testable: for each base
     /// member (<c>Base|Member(parameters)</c>) that two or more interfaces of the set give a default body, the pairs of givers neither of which inherits the other, unless

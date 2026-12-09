@@ -2,59 +2,73 @@
  "rule-id": "1985-GR-VII.3.7.4-1",
  "rule-digest": "c2839f72c106",
  "read": {
-  "pin": "d6154060822ed60ab891c9200bb97d2d2915558c",
-  "slice": "1985-03",
+  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
+  "slice": "1985-cx01",
   "sources": {
-   "reader": "9790cc467c3b586ac588730bbc505d6fcfb8b0adb29e0f59e38e179b812e39aa",
-   "refuter": "2a3fa4b37a43dcb87419e3ab5080c47f5ce8c630cb6c0d65e69e2ff546abdc45"
+   "reader": "3c14e073de6a1fd5c94d35f87b34d352b1a9b15e7dcfe4d6c5324f4ec87a6410",
+   "refuter": "524ab9d5f9bc5ae86c9d1f8d82197895a76ab96e2ca1443c1c0b2877854ab66f"
   },
   "imported": {
-   "reader": "68442e9cda5f98288357841d1ff06c2a9c3d76ff06a9a840e02bce20183ee5fa",
-   "refuter": "eece642811b7fd6a4bcadae0c7dc314e3d7e88a95300641d7fcd7123c9ddc30a"
+   "reader": "3f7453518382a083a33061661b06b390df47c260d21d9970b32cafd699211945",
+   "refuter": "0ce8a645804cb5824a8626c3bcb019b22e85d27a81df3592f933d0dedc089e5a"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.7.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, a LINAGE file's logical page is LINAGE + LINES AT TOP + LINES AT BOTTOM lines (FOOTING excluded), an absent TOP or BOTTOM phrase counts as zero, logical pages are laid contiguously on the medium, and when FOOTING is absent the only end-of-page condition is page overflow; for both the integer and the data-name operand forms.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#LinagePageExpr; src/WiseOwl.Cobol.Runtime/IO/LinagePage.cs#LinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EmitTopMarginIfPending",
-  "edition-consulted": [],
-  "edition-search": "The page-size path consults no edition. Searched: grep -rn Linage in src/WiseOwl.Cobol.Compiler filtered for edition|year|dialect|version|IsActive (hits are only Edition.Error reporting and LinageClauseRules.Operand/Footing, which choose the CITATION TEXT of a LINAGE syntax-rule refusal at --std 85, off this path); grep Edition|IsActive in SequentialConnector.cs (only SharingFacilityInEffect at OPEN). LinageArg, LinagePageExpr, BeginLinagePage, EvaluateLinage, PositionOnLogicalPage and BeginNextLogicalPage carry no edition test.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers integer TOP and BOTTOM margins being laid on the medium; not exercised: absent TOP/BOTTOM as zero, data-name operands, the no-FOOTING end-of-page rule (EOP only at overflow) and its FOOTING contrast, LINAGE IS 1",
-  "probes": [
+  "requirement": "The logical page must be top + body + bottom lines (footing not added), absent TOP/BOTTOM count as zero, and with no FOOTING phrase the only end-of-page condition is page overflow.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EmitTopMarginIfPending; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageArg; src/WiseOwl.Cobol.Runtime/IO/LinagePage.cs#LinagePage",
+  "edition-consulted": [
    {
-    "class": "d,b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r2/p2a.cob",
-    "printed": "LINAGE 4 no TOP/BOTTOM/FOOTING: F01..F03 on physical lines 2-4, F04 on line 5 (page 2 line 1), EOP only at rec 4 (overflow), NOT AT END-OF-PAGE on the others; LINAGE LB=3 TOP LT=1 BOTTOM LO=2 (data-names): G01 line 3, G02 line 4, G03 line 8, G06 line 14 (page size 6), EOP at overflow only; FOOTING AT 3 contrast: EOP at LC>=3 as well",
-    "expected": "page size = 4 + 0 + 0 and 3 + 1 + 2 = 6 (GR1); contiguous pages (GR10); no FOOTING -> end-of-page only at page overflow (GR1); plain WRITE acts as AFTER ADVANCING 1 LINE (VII.4.7.4 GR16)"
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen: before 2002 an OPEN OUTPUT whose LINAGE values break the value rules answers 90 and the file is not opened; from 2002 it is opened with the page broken",
+    "same-arm-as-latest": false
    },
    {
-    "class": "f,b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r2/p2b.cob",
-    "printed": "LINAGE 1 TOP 0 BOTTOM 0: each record on its own physical line, a page each, EOP (overflow) every write; LINAGE LB BOTTOM LO opened at 2/1 then changed to 3/0: B1 line 2, line 3 bottom margin, B2 line 4 (new page), B5 line 7",
-    "expected": "explicit zero margins equal absent ones (GR1, SR4); page 1 = 2+1 = 3 lines, page 2 = 3+0 lines with the new values applied to the next page (GR1 with GR7 b)"
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#OnIntegerLiteral",
+    "switches": "the dialect level picks the citation of the zero/sign message (IntegerOperandRules.ZeroMessage); the nonzero/zero-allowed slot table is the same",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage",
+    "switches": "LinageClauseRules CitationAt / Edition.Cite pick the citation text only",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep -n Edition|DialectBehavior|IsActive|Version over LinageControl.cs, LinagePage.cs, SequentialConnector.cs (Linage members), SequentialIoEmitter.cs#LinageArg/LinageOpExpr, FileControlBinder.FileSection.cs#BindLinageClause, FileControlBinder.Resolve.cs#ResolveLinage, IntegerOperandPass.cs, FileRegistry.cs; the runtime page model consults no edition; the grammar rule linageClause is ungated",
+  "behaviour-differs-by-edition": "yes: only a run-time value-rule violation at OPEN OUTPUT differs (1985 refuses the OPEN with 90; 2002+ opens with the page broken); the page geometry and re-evaluation are the same code",
+  "witnesses-cover": "part: no conformance-suite witness at 1985 is listed; the probes cover literal and data-name forms",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-reader/src/lin0.cob",
+    "printed": "LINAGE 3 TOP 0 BOTTOM 0 compiles; OPEN 00 LC 1; writes LC 2,3, overflow EOP at rec 3 LC 1; file = blank,REC01,REC02 | REC03,REC04,REC05 (pages contiguous, no margin lines)",
+    "expected": "TOP 0/BOTTOM 0 accepted; logical page = 3 body lines only; only page-overflow EOP (no FOOTING)"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-reader/src/lin1.cob",
+    "printed": "LINAGE 4 FOOTING 3 TOP 2 BOTTOM 3: 3 blank lines then REC01..REC03 (LC2..4, EOP at LC3 and LC4), 5 blank lines, REC04 at line 12 LC1 (EOP), REC05 LC2, REC06 LC3 EOP",
+    "expected": "9-line logical page: 2 top + 4 body + 3 bottom; footing area [3,4] inclusive; same geometry on page 2"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-reader/src/lin2.cob",
+    "printed": "data-name operands, OPEN body3 foot3 top0 bot0; mid-page change ignored on page 1; overflow WRITE re-reads (body2 foot2 top1 bot2): page 2 = blank top line, A3 LC1 EOP, B1 LC2 EOP; ADVANCING PAGE skips old bottom 2 lines then page 3 top 0",
+    "expected": "values at OPEN for page 1; values at overflow / ADVANCING PAGE for the next page"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.3.7.4 GR1",
-    "check": "OK  §1985:VII.3.7.4 GR1  (║3.7.4 General Rules║)  the text is in GR1"
+    "check": "OK  §1985:VII.3.7.4 GR1  the text is in GR1 (If the LINES AT TOP or LINES AT BOTTOM phrases are not specified, the values of these items are zero.)"
    },
    {
     "cite": "§1985:VII.3.7.4 GR10",
-    "check": "OK  §1985:VII.3.7.4 GR10  (║3.7.4 General Rules║)  the text is in GR10"
-   },
-   {
-    "cite": "§1985:VII.3.7.4 GR7b",
-    "check": "OK  §1985:VII.3.7.4 GR7b  (║3.7.4 General Rules║)  the text is in GR7b"
-   },
-   {
-    "cite": "§1985:VII.4.7.4 GR16",
-    "check": "OK  §1985:VII.4.7.4 GR16  (4.7.4 General Rules)  the text is in GR16"
+    "check": "OK  §1985:VII.3.7.4 GR10  the text is in GR10 (Each logical page is contiguous to the next with no additional spacing provided.)"
    }
   ],
-  "notes": "The page model (LinagePage with a nullable Footing and zero-default margins) and the connector's page transitions implement GR1 with no edition arm. Medium dumps of three LINAGE files at --std 85 lay the pages exactly at the GR1 sizes, and end-of-page fires only at overflow when FOOTING is absent.",
+  "notes": "LinageArg renders absent TOP/BOTTOM as 0 and absent FOOTING as null; BeginNextLogicalPage travels rest-of-body + bottom + 1 and EmitTopMarginIfPending the top, so lin1 shows a 9-line page (2+4+3) and lin0 a 3-line page; without FOOTING only the overflow EOP fires.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,21 +81,9 @@
  "refuter": {
   "rule-id": "1985-GR-VII.3.7.4-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "r2/q1.cob at --std 85: LINAGE LN OF CTL WITH FOOTING AT FT OF CTL LINES AT TOP TP OF CTL LINES AT BOTTOM BT OF CTL (qualified data-names, 4/3/1/1, page 6 lines): medium lines 1 top, A01-A03 at body 2-4, EOP from footing line 3, A04 overflows onto line 8 = next page body line 1 (bottom line 6, top line 7), LC=01; LINAGE 3 TOP 2 BOTTOM 1 with BEFORE ADVANCING 1, BEFORE ADVANCING PAGE, AFTER ADVANCING PAGE: B1-B3 lines 3-5, EOP on overflow without FOOTING, B4 line 9, B5 line 21 (pages of 6 contiguous lines, no extra spacing). Class c: OPEN EXTEND of a LINAGE file refused at every edition (StatementValidation), which 1985 SR3 also forbids. Footnote: PF is reserved at 85 (report-writer abbreviation); renamed. cite.py: 'OK §1985:VII.4.7.4 GR16g', 'OK §1985:VII.4.7.4 GR18', 'OK §1985:VII.4.3.3 SR3 ... the text is in SR3'. Grep of LINAGE members for Edition/Dialect finds only citation-text selection (LinageClauseRules.CitationAt).",
+  "classes": "a,d,f",
+  "evidence": "us1 (body 9P=20, footing BINARY 19, top PACKED 2, bottom COMP 1): page = 2+20+1, record 21 at file line 26; ft1 (6/4/1/2 literals): overflow by BEFORE 2 from LC5 travels body line 6 + bottom 2 + top 1, P2 at line 11; contiguous pages. Sum-of-phrases geometry holds for every usage tried. Probes: E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-refuter/src/*.cob, runs under E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-refuter/runs/ (--std 85, pinned d833c043c1).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageArg",
-   "digest": "4d9fca1d6f92dd4ca2b90830163146b738ed4f4e3f93e404815492541d321678"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#LinagePageExpr",
-   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs#LinagePageExpr",
-   "digest": "f1ea60e2cada99251c9d9642519e05e9fb084181a8fc6363205052c27e3993c4"
-  }
- ]
+ }
 }

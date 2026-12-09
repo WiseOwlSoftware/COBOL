@@ -2,79 +2,99 @@
  "rule-id": "1985-GR-VIII.3.2.4-5",
  "rule-digest": "542c7262bb2a",
  "read": {
-  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
-  "slice": "1985-232",
+  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
+  "slice": "1985-cx03",
   "sources": {
-   "reader": "cf8681bc145484779ce9f0982ab21570945da69ac24767a7d14fca700f8c6174",
-   "refuter": "0909c661edb5a95d13731204d31a3269aaf920b55ee57278af641637447929de"
+   "reader": "92ecf562c2af788c008ad6864ecfbf193f990061e6b566ac876a4bd907021b00",
+   "refuter": "563817448a00ccf467459d57980321f42dc25d7215683aa4a2588a1858e9640b"
   },
   "imported": {
-   "reader": "c0945a1c2b0559ecb6a230663f94c9fa487ff8c163ad73d366da2ee77e350837",
-   "refuter": "f28385c7325fb280eb420c01610cfcaeed2130e5d82e12cc03db226a64eafa2a"
+   "reader": "100f4549ead532d08b30893a773269f859cec43b217d15ac50aa1527924e28fd",
+   "refuter": "902ade990f51360662e13dc12094bda709b0b7a4d6afd415e5fb57db7bc49d22"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-VIII.3.2.4-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a relative file description entry takes the Sequential I-O RECORD clause in all three formats with the same syntax rules (VII.3.8.3 SR1-SR4) and general rules (VII.3.8.4), including the Format 2 bounds that give a WRITE outside them status 44.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordWidth; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordLengthConflicts",
+  "rule-id": "1985-GR-VIII.3.2.4-5",
+  "requirement": "A relative file's RECORD clause obeys the Sequential I-O RECORD clause (VII.3.8) in all three formats: SR1-SR4 refused at compile time, GR4-GR12 record sizes from integer-2/3, DEPENDING data-name or ODO, out-of-range output unsuccessful, data-name set by a successful READ and untouched by an unsuccessful one, format 3 implementor-defined.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Screen; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#RecordLengthConflicts",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordClause",
-    "switches": "BYTES refused below 2023",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
-    "switches": "RecordContainsRangeBindsRecordSize: Format 3 range does not bound WRITEs at 85",
-    "same-arm-as-latest": false
-   },
-   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt",
-    "switches": "rows by Since and the 1985 citation (CitationAt); SR4 names working-storage or linkage only below 2002",
-    "same-arm-as-latest": false
+    "switches": "edition.DialectLevel >= Since: which RECORD-clause syntax rows screen at the edition; the 1985 rows cite §1985:VII.3.8.3",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted",
+    "switches": "FileDescriptionFormats.FormatsIn(edition): which FD formats admit the clause",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+    "switches": "passes ctx.Data.DialectLevel to the relative connector registration (status vocabulary, IoStatus1985)",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "the clause row in FileDescriptionFormats.Rows is FileDescriptionFormat.All with no edition; BindRecordClause is organization-independent",
-  "behaviour-differs-by-edition": "yes: only as the sequential RECORD clause itself differs (Format 3 range unbounded at 85, BYTES refused, SR4's section list); the relative module adds nothing of its own",
-  "witnesses-cover": "part: Format 1 and Format 2 with DEPENDING ON on relative files; not exercised: Format 3, a WRITE outside the Format 2 bounds (44), and the SR1-SR4 refusals on a relative FD",
+  "edition-search": "grep Edition|Dialect|CobolVersion in RecordClauseRules.cs, FileControlBinder.FileSection.cs, KeyedIoEmitter.cs, RecordArea.cs, RelativeConnector.cs",
+  "behaviour-differs-by-edition": "no: only the cited clause text and FloorLengthArg (85 format 3, indexed and sort-merge only, PB6827) differ",
+  "witnesses-cover": "part: no witnesses at the edition; probes cover formats 1, 2 and 3, SR1-SR4, ODO-sized output and READ INTO",
   "probes": [
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p4_rel.cob",
-    "printed": "W12 00, W6 00, W13 44 (USE ran), W3 44 (USE ran); READ key 2 R2 00 L=06 [ABCDEF]; READ key 3 INV3 23",
-    "expected": "relative RECORD VARYING FROM 4 TO 12 DEPENDING ON L: 13 and 3 are 44 (§1985:VIII.1.3.4 GRL2.5), the 6-position record reads back with L=6"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/recvar-002",
+    "printed": "W1 FS=00 LEN=10; W2 FS=00 LEN=30; R3 FS=23 LEN=77 (unchanged); R1 LEN=10",
+    "expected": "GR10a/GR11 lengths from DEPENDING item; GR9 unsuccessful READ leaves data-name"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p4_rel.cob",
-    "printed": "relative Format 3 RECORD CONTAINS 3 TO 9: W3A 00 W3B 00, RA 00 [XYZ], RB 00 [123456789]",
-    "expected": "Format 3 accepted on a relative FD; records sized by their descriptions"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/odo-001",
+    "printed": "G1 L=19 HDR1ABCABCABCABCABC; G2 L=07 HDR2XYZ",
+    "expected": "GR10c fixed portion plus ODO occurrences; GR6/GR7 min/max from the record descriptions"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p4_sr.cob",
-    "printed": "COBOL2010 (SR1), COBOL2010 (SR2), COBOL2009 (SR3), COBOL2922 (SR4, DEPENDING ON item in the file section), each citing ANSI §1985:VII.3.8.3",
-    "expected": "each sequential syntax rule refuses on a relative FD"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/sr1-001..sr4b-001",
+    "printed": "COBOL2010 SR1; COBOL2010 SR2 low and high; COBOL2009 SR3; COBOL2922 SR4 for S99 and 99V9",
+    "expected": "each of VII.3.8.3 SR1-SR4 refused"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p2_fmt1c.cob",
-    "printed": "relative Format 1 RECORD CONTAINS 12 over PIC X(5): two 12-position records read back",
-    "expected": "Format 1 on a relative FD sizes each record"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/f3ok-001; f1ok-001",
+    "printed": "EXIT 0",
+    "expected": "legal formats 1 and 3 accepted"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/fmt3-002",
+    "printed": "format 3 file: V1 LV=30, V2 LV=05 SSSSS; READ INTO WS-INTO = 'SSSSS       '",
+    "expected": "GR13 implementor-defined (variable chosen); GR12 INTO moves the record's length"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/recvar-002",
+    "printed": "W3 len 31 FS=44, W4 len 4 FS=44, record area unchanged",
+    "expected": "GR10 last paragraph: output unsuccessful, status 44"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.3.2.4 GR5",
-    "check": "OK  §1985:VIII.3.2.4 GR5  (3.2.4 General Rules)  the text is in GR5"
+    "check": "OK  §1985:VIII.3.2.4 GR5  the text is in the rule ('The RECORD clause for the Relative I-O module is the same as the RECORD clause for the Sequential I-O module')"
    },
    {
-    "cite": "§1985:VIII.1.3.4 GRL2.5",
-    "check": "OK  §1985:VIII.1.3.4 GRL2.5  (1.3.4 I-O Status)  the text is in GRL2.5"
+    "cite": "§1985:VII.3.8.3 SR2",
+    "check": "OK  §1985:VII.3.8.3 SR2  the text is in the rule ('must not describe records which contain a lesser number of character positions')"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR10",
+    "check": "OK  §1985:VII.3.8.4 GR10  the text is in the rule ('by the content of the data item referenced by data-name-1')"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR13",
+    "check": "OK  §1985:VII.3.8.4 GR13  the text is in the rule ('It is implementor defined whether format 3 of the RECORD clause produces fixed length records or variable length records')"
    }
   ],
-  "notes": "One binder (BindRecordClause) and one rule table (RecordClauseRules) serve every organization, so the relative FD gets exactly the sequential clause. Formats 1, 2 and 3, the 44 boundary and SR1-SR4 were each probed on relative files.",
+  "notes": "The relative FD takes the one RECORD-clause path the sequential FD takes (RecordClauseRules.Screen at bind, RecordArea at run time). Every probed syntax rule is refused with a §1985 citation, and every general rule probed at run time behaves as the Sequential I-O text says. The seed paths under src/WiseOwl.Cobol.Compiler/CodeGen have moved to src/WiseOwl.Cobol.Lowering.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -87,16 +107,11 @@
  "refuter": {
   "rule-id": "1985-GR-VIII.3.2.4-5",
   "refutation": "UPHELD",
-  "classes": "a,e",
-  "evidence": "Attacked the sequential RECORD clause rules the reader did not carry onto a relative FD: GR10c (no DEPENDING ON, size from the ODO count), GR9, GR11 and GR12. Probe r4_rel.cob at --std 85 (runs/r4_rel-001), relative random: FD RECORD IS VARYING FROM 2 TO 8 with no DEPENDING ON over C PIC 9 + T OCCURS 1 TO 7 DEPENDING ON C: WRITE C=1 and C=7 -> 00, 00; read through a second FD with DEPENDING ON L: R1 L=02 [1A], READ INTO L=08 W=[7BCDEFGH    ] (GR11, GR12 a), READ INTO of the 2-position record L=02 W=[1A          ]; an INVALID KEY READ (23) leaves L=55 (GR9); WRITE with L=5 -> 00 and L unchanged; WRITE L=1 -> 44 (INVALID KEY not taken), REWRITE L=9 -> 44. The relative clause behaves as the sequential one. cite.py: 'OK  §1985:VIII.3.2.4 GR5  (3.2.4 General Rules)  the text is in GR5'; 'OK  §1985:VII.3.8.4 GR9  (3.8.4 General Rules)  the text is in GR9'; 'OK  §1985:VII.3.8.4 GR12  (3.8.4 General Rules)  the text is in GR12'.",
-  "edition-sites-missed": [],
+  "classes": "a,b,c,d,f",
+  "evidence": "runs/recfmt-002 (--std 85): VARYING DEPENDING ON LA with no FROM/TO (GR6/GR7 defaults from 01s of 5 and 30): LA=4 -> 44, LA=31 -> 44, LA=5/30 -> 00; FROM 10 only: LB=9 -> 44, 31 -> 44, 10 -> 00; I-O mode WRITE LA=31 -> 44, REWRITE LA=4 -> 44; GR9: START (23) and DELETE and WRITE leave LA=12 unchanged; GR11 READ sets LA=30. No-RECORD-clause, format 1 and format 3 files: WRITE/REWRITE of the shorter 01 -> 00. SR4: DEPENDING ON an FD item (own FD and another FD), PIC XX, group, PIC Z9 -> each COBOL2922 citing §1985:VII.3.8.3 SR4; PIC 99 COMP and an elementary 9 of a WS group accepted (runs/sr4*-001). SR3 FROM 30 TO 30 -> COBOL2009 (sr3eq-001). TO-only format 2 accepted (toonly-001). cite.py: OK §1985:VII.3.8.4 GR9; OK §1985:VII.3.8.4 GR6; OK §1985:VII.3.8.3 SR4.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus: DialectBehavior.IoStatusValuesOutside1985Lists, at --std 85 the status the program sees goes through IoStatus1985.Report (a different arm from 2023); observed values are the 1985 ones, so no effect on the verdict"
+  ],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
-  }
- ]
+ }
 }

@@ -89,6 +89,16 @@
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitReturn",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
    "digest": "32d25267b0e3e1a1e161b417db1fabb98207cfe919c6272aef78fc718e4b2d7a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#NoteRecordRead",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#NoteRecordRead",
+   "digest": "c1f499f91fe7223c2c21bcb53edaaf9423c489c7397dbfbdfa585511cd853a16"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#LastReadLength",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#LastReadLength",
+   "digest": "ead0db8b9019fbf13df24c880a2a810ecbe21d883142c525b8b133037bb68e5f"
   }
  ]
 }
