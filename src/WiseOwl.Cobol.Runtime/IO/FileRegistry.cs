@@ -607,8 +607,8 @@ public sealed class FileRegistry
         Transactions.ReleaseAllKept(ref failures);
         if (failures is [var only]) ExceptionDispatchInfo.Throw(only);
         if (failures is not null)
-            throw new AggregateException("the run unit's implicit CLOSE failed for more than one file (ISO §2023:14.6.11 2))",
-                failures);
+            throw new AggregateException("the run unit's implicit CLOSE failed for more than one file "
+                + $"({Exceptions.ExceptionState.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2")})", failures);
     }
 
     // ── Sequential-surface verbs (keyed connectors are reached via the keyed entries below) ─────────────────
