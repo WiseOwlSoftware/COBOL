@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.3.8.4-7]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VII.3.8.4 GR7 - "If integer-3 is not specified, the
       *> maximum number of character positions to be contained in any

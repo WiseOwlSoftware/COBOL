@@ -3,7 +3,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -54,6 +54,11 @@ public sealed class IntrinsicModeFlagCoverageDriftTests
             new Regex(@"DECIMAL-POINT\s+IS\s+COMMA", RegexOptions.IgnoreCase)),
         ("DigitCapFlag", "ARITHMETIC IS STANDARD[-DECIMAL]", "§2023:15.93.4 / §2023:15.94.4 / §2023:15.95.4 r1 b) 2-4",
             new Regex(@"ARITHMETIC\s+IS\s+STANDARD", RegexOptions.IgnoreCase)),
+        // kb/Work PB5719: TEST-NUMVAL-F's magnitude leg under a standard mode (§2014:15.88.3 RV1 NOTE 6). The sibling
+        // ExponentDigitsFlag is keyed on the EDITION, not on a source construct, so it is not a row here; its witness is
+        // conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/pb5719_numval_f_three_exponent_digits (accepted at 2002 alone).
+        ("CapacityExponentFlag", "ARITHMETIC IS STANDARD[-DECIMAL]", "§2014:15.88.3 RV1 NOTE 6",
+            new Regex(@"ARITHMETIC\s+IS\s+STANDARD", RegexOptions.IgnoreCase)),
         ("AnycaseFlag", "ANYCASE", "§2023:15.68.3 r4 f",
             new Regex(@"\bANYCASE\b", RegexOptions.IgnoreCase)),
     ];
@@ -77,7 +82,7 @@ public sealed class IntrinsicModeFlagCoverageDriftTests
     /// label when its name is a catalogued function, so an unrelated string literal cannot claim a flag.</summary>
     private static SortedSet<(string Fn, string Flag)> RenderedFlagPairs()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
         var functions = CatalogNames();
         string flagAlt = string.Join("|", Flags.Select(f => f.Flag));
         // ⛔ AN SDIDI BODY'S ARGUMENT LIST IS AN ARM OVER ITS INTAKE, NOT OVER ITS FUNCTION (kb/Work PB6267): the walk also reads the

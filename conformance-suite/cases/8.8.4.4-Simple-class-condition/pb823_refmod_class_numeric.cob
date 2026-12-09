@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.4.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 8.4.3.3.4 GR6 c): a reference-modified numeric item is "considered class and category
       *> alphanumeric" (national when its usage is national), so 8.8.4.4.4 GR3 n) 2. governs its NUMERIC class

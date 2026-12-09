@@ -6,7 +6,7 @@
       *>---
       *> §2002:15.21.2 AR1 - "Argument-1 shall be of class national."
       *>   A, PIC 999 USAGE NATIONAL, is class numeric in 2002
-      *>   (§2002:8.5.2.9 item 1, Table 3; kb/Work PB5625 reading B),
+      *>   (§2002:8.5.2.9 GR1, Table 3; kb/Work PB5625 reading B),
       *>   not class national,
       *>   so the reference at line 22 is refused. This refusal stands
       *>   beside the accepted case g2dof01-argument-class-national; it is

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4810. X3.23-1985 USE FOR DEBUGGING general rules 5 a, 5 b,
       *> 5 c, 5 d and 6 b (docs/CONTROL_FLOW_DESIGN.md D20), where the section

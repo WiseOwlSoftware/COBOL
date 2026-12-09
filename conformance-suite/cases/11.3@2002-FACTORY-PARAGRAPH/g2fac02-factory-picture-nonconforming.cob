@@ -6,7 +6,7 @@
       *>---
       *> §2002:11.3.2 SR2 - refused: G2F2XC's factory SPEAK takes PIC
       *> 9(8) where the G2F2XI prototype takes PIC 9(4), so the factory
-      *> interface does not conform: §2002:9.3.7.1.2 rule 3 requires
+      *> interface does not conform: §2002:9.3.7.1.2 GR3 requires
       *> 'the same ANY LENGTH, BLANK WHEN ZERO, JUSTIFIED, PICTURE,
       *> SIGN, and USAGE clauses'. SR1 holds (G2F2XI is in the
       *> REPOSITORY).

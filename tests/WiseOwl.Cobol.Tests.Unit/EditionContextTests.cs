@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -108,7 +109,7 @@ public sealed class EditionContextTests
             foreach (bool permissive in new[] { false, true })
             {
                 var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                    src, EditionInfo.Latest with { Permissive = permissive }, Path.Combine(dir, "clean.dll"), SourceFormat: TestSourceFormat.Inline));
+                    src, EditionInfo.Latest with { Permissive = permissive }, Path.Combine(dir, "clean.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
                 Assert.True(r.Success, string.Join("\n", r.Errors));
                 Assert.NotNull(r.Warnings);
                 Assert.Empty(r.Warnings);

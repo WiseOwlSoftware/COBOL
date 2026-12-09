@@ -253,7 +253,7 @@ public enum DialectBehavior
     CloseWithLockLocksFileConnector = 19,
     /// <summary>ISO/IEC 1989:2023 §2023:14.7.5 — a size error condition in a statement with no ON SIZE ERROR phrase is a fatal
     /// exception condition, "and processing proceeds as specified in 14.6.13.1.3, Fatal exception conditions"; the 2002 text
-    /// (§2002:14.6.4) words it the same. §1985:VI.6.4.2 GR3 says instead that without the phrase "the values of the affected
+    /// (§2002:14.6.4) words it the same. §1985:VI.6.4.2 p3 says instead that without the phrase "the values of the affected
     /// resultant identifiers are undefined", the others are stored, and "control is transferred to the end of the arithmetic
     /// statement"; the change record §1985:B.2.2 item 45 adds "the program will continue", a zero divisor and an exponentiation
     /// violation included (GR1, GR2). So at <c>--std 85</c> an unphrased arithmetic statement keeps the resultant it cannot form
@@ -299,7 +299,9 @@ public enum DialectBehavior
     /// the 2014 INTEGER function (§2014:15.40.3 RV1) has no equivalent expression and no exception, so its argument is rounded.
     /// §2002:15.34.3 RV1 is that exception at 2002: "When standard arithmetic is specified, argument-1 is not rounded", so at
     /// <c>--std 2002</c> FUNCTION INTEGER (1 - 1 / 10 ** 32) is 0 and from 2014 it is 1 (kb/Work PB5575; VCR row 7.81). Both editions
-    /// are QUOTED. The consumer is <c>IntrinsicRenderer</c>'s argument intake.</summary>
+    /// are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s argument intake and <c>NumericRenderer.DecArithmetic</c>, which hands the
+    /// rounding to the INTEGER that MOD's, REM's, INTEGER-PART's and FRACTION-PART's equivalent arithmetic expressions name
+    /// (<c>DecArithmetic.Integer</c>, kb/Work PB6069).</summary>
     IntegerArgumentRoundedUnderStandardArithmetic = 25,
     /// <summary>§2023:13.18.37.4 GR4a — the integer placed in the save location by an absolute NEXT GROUP lets LINE-COUNTER
     /// be set to FOOTING, "causing a page advance to take place just before any other non-dummy body group is printed for
@@ -641,7 +643,7 @@ public enum DialectBehavior
     /// operand of a constant entry's LENGTH OF / BYTE-LENGTH OF phrase. COBOL-2002's constant entry has no such rule: its SR3 says
     /// only "Data-name-1 and data-name-2 may be qualified" (§2002:13.9.2 SR3), so at <c>--std 2002</c> the subscripts are ordinary ones
     /// (§2002:8.4.1.2.2) and a data-name or an arithmetic expression may be written (kb/Work PB5709; VCR row 7.124). Both editions are
-    /// QUOTED. The consumer is <c>ConstantEntryBinder.BindConstantLength</c>.</summary>
+    /// QUOTED. The consumer is <c>ConstantLengthOperand.BindConstantLength</c>.</summary>
     ConstantLengthSubscriptsAreLiterals = 68,
     /// <summary>§2014:8.4.2.11.2 SR5 — "If identifier-1 references a strongly-typed group item, identifier-1 shall be defined with a
     /// TYPE clause referencing a type declaration described with the STRONG phrase" (§2002:8.4.2.11.2 SR4 the same), so below 2023
@@ -746,7 +748,7 @@ public enum DialectBehavior
     /// is a value COBOL-2023 adds, as are its '06' and '09' (§2023:9.1.13.2 GR5, GR7) and its '62' (§2023:9.1.13.9 GR2).
     /// §2002:9.1.12 lists none of the four, nor does §2014:9.1.12 (the same values), and gives a condition the implementor adds
     /// the form 9x: "This condition shall not duplicate any condition specified by the I-O status values 00 through 61"
-    /// (§2002:9.1.12.9 item 1, §2014:9.1.12.9 item 1). So before 2023 (and from 2002, <see cref="IoStatusValuesOutside1985Lists"/>)
+    /// (§2002:9.1.12.9 GR1, §2014:9.1.12.9 item 1). So before 2023 (and from 2002, <see cref="IoStatusValuesOutside1985Lists"/>)
     /// the program's I-O status is the runtime's condition with those four reported as COBOL-85 reports them, '71' by its
     /// documented 9x, '99', '62' by '98', '06' by the record length conflict '04' and '09' by '00' (<c>IoStatus2002.Report</c>;
     /// kb/Work PB5900; VCR row 7.137; docs/FILES_DESIGN.md D33). Both editions are QUOTED. The consumer is
@@ -787,6 +789,16 @@ public enum DialectBehavior
     /// page footing already on the page still sends it to a new one (kb/Work PB6778; VCR row 7.140). Both editions are QUOTED.
     /// The consumer is <c>ReportGroupPresentation.PresentHeadingFooting</c>.</summary>
     ReportFootingNextPageAlwaysAdvances = 84,
+    /// <summary>§2014:15.64.2 AR1 — the exponent of a NUMVAL-F argument: "n is one, two, three, or four digits representing the
+    /// exponent" (§2023:15.69.3 AR1 the same), and §2014:15.88.3 RV1 NOTE 6 gives TEST-NUMVAL-F a magnitude leg under the standard
+    /// modes: "the magnitude of the numeric value in the argument exceeds the capacity of the standard intermediate data item used
+    /// for that mode of arithmetic, the returned value is the position of the first digit of the exponent". §2002:15.56.2 AR1 says
+    /// "n is one, two, or three digits representing the exponent", and §2002:15.77.3 RV1 NOTE 2 puts the character in error "for the
+    /// exponent of an argument that is greater than 3 digits" at "the position of the 4th digit of the exponent", with no magnitude
+    /// leg. So at <c>--std 2002</c> TEST-NUMVAL-F ("1.5E+1234") is 9 and NUMVAL-F of it raises EC-ARGUMENT-FUNCTION (kb/Work PB5719;
+    /// VCR row 7.141). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
+    /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
+    NumvalFExponentRules = 85,
 }
 
 /// <summary>
@@ -900,7 +912,7 @@ public static class DialectBehaviors
             "a CLOSE WITH LOCK locks the file connector, so another file-name of the same physical file opens it, only from "
             + "COBOL-2002; COBOL-85 locks the physical file and every OPEN of it through any file-name answers 38"),
         new(DialectBehavior.UnphrasedSizeErrorIsFatal, "unphrased-size-error-is-fatal", 2002,
-            "7.71", "14.7.5", "§1985:VI.6.4.2 GR3",
+            "7.71", "14.7.5", "§1985:VI.6.4.2 p3",
             "a size error condition in an arithmetic statement with no ON SIZE ERROR phrase is a fatal exception condition "
             + "only from COBOL-2002; COBOL-85 leaves the affected resultant undefined (unchanged here), stores the others, "
             + "and the program continues"),
@@ -1177,7 +1189,7 @@ public static class DialectBehaviors
             + "implementor index range) only from COBOL-2014; COBOL-2002 makes it the EC-BOUND-SUBSCRIPT condition, the SET "
             + "unsuccessful and the index unchanged"),
         new(DialectBehavior.IoStatusValuesOutside2002List, "io-status-values-outside-2002-list", 2023,
-            "7.137", "§2023:9.1.13.10 GR1", "§2002:9.1.12.9 item 1",
+            "7.137", "§2023:9.1.13.10 GR1", "§2002:9.1.12.9 GR1",
             "the program's I-O status takes the values '06', '09', '62' and '71' (the line sequential conditions and the DELETE FILE "
             + "sharing conflict) only from COBOL-2023; at COBOL-2002 and COBOL-2014 each is reported as at COBOL-85, '71' by its "
             + "documented 9x '99', '62' by '98', '06' by '04' and '09' by '00'"),
@@ -1196,6 +1208,11 @@ public static class DialectBehaviors
             "a report footing whose first LINE clause has NEXT PAGE takes a page advance before it whatever the current page holds "
             + "only from COBOL-2002; COBOL-85 presents it on the page the report is positioned to when no other report group has "
             + "been presented on that page, so a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1"),
+        new(DialectBehavior.NumvalFExponentRules, "numval-f-exponent-rules", 2014,
+            "7.141", "§2014:15.64.2 AR1", "§2002:15.56.2 AR1",
+            "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "
+            + "exponent's first digit for a magnitude past the standard intermediate data item, only from COBOL-2014; COBOL-2002 "
+            + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg"),
     ];
 
     static DialectBehaviors()

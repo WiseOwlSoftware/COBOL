@@ -59,5 +59,12 @@
   "evidence": "Probe perfs2.cob at --std 85: two USE sections S1 (DET1) and S2 (DET2); prints START / U1 01 / PERFORM THRU / U2 02 / U2 03 / END 03: execution starts at the nondeclarative MAIN, the DET1 hook does not fall into S2, a PERFORM of S2 runs its paragraph once. perfthru.cob (PERFORM S1 THRU S2 across two declarative sections) is refused with COBOL2186 citing §1985:VI.6.21.3 SR11, a correct refusal by another rule. No observable effect of the USE sentence found. cite.py: OK §1985:XIII.4.9.3 SR5 'statement itself is never executed'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }

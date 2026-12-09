@@ -115,5 +115,17 @@
   "evidence": "Read GR11 whole and §1985:XIII.3.19.4 GR9c/GR10 (UPON subtotalling, repeated UPON data-name). Probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-g/src/q1upon2.cob (run E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-g/runs/q1upon2-001): SUM WS-V UPON DE-G DE-G plus plain SUM WS-V, GENERATE RPT with V=1, V=2, GENERATE DE-G with V=3 -> 'CFK A 12 06': the report-name form of the sole detail adds the UPON term twice per GENERATE, as GR11 'as though a GENERATE data-name statement were being executed' with GR10 requires; no DE line for the report-name GENERATEs. Probe q9blank.cob (-002): a detail that is a bare print line (LINE PLUS 2, no items) is printable (definition 'Printable Group ... at least one print line') and is presented (LC 2 -> 4, DA 2 at line 5); the FILLER/VALUE-without-COLUMN form is refused at 85 (COBOL2247, COBOL0900). Code: ReportWriter.cs#GenerateCore runs SumCounters.cs#AccumulateOnGenerate (SumTerm.Fires counts UPON repetitions) before ProcessWithoutPrinting/PresentBody. cite.py --check \"§1985:XIII.3.20.4 GR11\" \"the detail-related processing that the report writer control system executes in response to a GENERATE report-name statement is described in paragraph 11a\" -> OK §1985:XIII.3.20.4 GR11 the text is in its rule; cite.py --check \"§1985:XIII.3.19.4 GR10\" \"the incrementing occurs repeatedly, as many times as data-name appears in the UPON phrase\" -> OK §1985:XIII.3.19.4 GR10 the text is in its rule",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "digest": "21435a4f17e2932ec122e063fc9f0b23c515655f1dfa02264c1fca43d8986695"
+  }
+ ]
 }

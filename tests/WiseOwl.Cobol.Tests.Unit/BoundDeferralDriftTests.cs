@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -40,8 +41,7 @@ public sealed class BoundDeferralDriftTests
     public void NoDeferralSite_StatesAViolatedRuleAsItsReason()
     {
         var sites = new List<(string File, int Line, string Args)>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             string text = File.ReadAllText(file);
@@ -265,7 +265,7 @@ SKIPPER.
             string src = Path.Combine(dir, "pb909.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.Combine(dir, "pb909.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "pb909.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             return (r.Success, r.Errors, r.Warnings);
         }
         finally { ScratchDirectory.Remove(dir); }

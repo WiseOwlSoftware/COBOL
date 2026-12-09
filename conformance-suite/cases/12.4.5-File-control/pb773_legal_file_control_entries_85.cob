@@ -6,7 +6,6 @@
       *>    1985-GR-XIII.2.3.4-4, 1985-SR-XIII.3.2.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 12.4.5.2 SR11 / SR13 and 12.4.5.6.3 SR3 / SR4 - the LEGAL twin of the pb773-*
       *> and pb1073-* negatives, and the over-rejection guard on the rows they add (kb/Work PB773,
@@ -68,6 +67,7 @@
        01 WS-FS2 PIC XX.
        01 WS-EOF PIC 9 VALUE 0.
        01 WS-SEOF PIC X VALUE "N".
+       01  SR-K-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT SQF.
@@ -121,6 +121,8 @@
            PERFORM UNTIL WS-SEOF = "Y"
                RETURN SRT RECORD
                    AT END MOVE "Y" TO WS-SEOF
-                   NOT AT END DISPLAY "S=" SR-K " " SR-T
+                   NOT AT END
+                   MOVE SR-K TO SR-K-E
+                   DISPLAY "S=" SR-K-E " " SR-T
                END-RETURN
            END-PERFORM.

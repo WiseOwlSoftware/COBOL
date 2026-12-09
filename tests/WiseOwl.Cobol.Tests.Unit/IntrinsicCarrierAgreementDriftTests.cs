@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -442,7 +442,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
 
         var examined = new HashSet<string>(StringComparer.Ordinal);
         var offenders = IntakeWidthOffenders(
-            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs")), wide, examined);
+            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs")), wide, examined);
         // ... and the guard is worthless for an arm it never JUDGED: the four total arms must each have been examined
         // (FIND-STRING's was not, while a mid-line "true" : "false" passed for an arm head).
         foreach (string arm in new[] { "TestDateYyyymmdd", "TestDayYyyyddd", "FindString", "Random" })
@@ -497,7 +497,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     [Fact]
     public void EveryRawArgBinding_EntersTheUnsignedWideFunnel_OrTakesEveryCarrier()
     {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
         Assert.Contains("NumericRenderer.DeU(RawArg(ic, 1))", source);   // the arm this guard exists for is in the file it reads
         var offenders = UnfunnelledRawArgBindings(source);
         Assert.True(offenders.Count == 0,
@@ -553,7 +553,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     {
         var examined = new HashSet<string>(StringComparer.Ordinal);
         var offenders = SdidiIntegerOffenders(
-            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs")), examined);
+            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs")), examined);
         foreach (string arm in SdidiIntegerArms)
             Assert.True(examined.Contains(arm), $"the {arm} arm was not examined — the arm splitter lost it");
         Assert.True(offenders.Count == 0, "kb/Work PB637: " + string.Join("; ", offenders));
@@ -580,7 +580,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     [Fact]
     public void OnlyAnArgumentWhoseAnswerIsConstantPastABound_Saturates()
     {
-        string raw = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string raw = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
         // A CALL passes the bound call (`ic`); the member's own declaration does not, so it is never counted as an arm's.
         var clamping = new SortedSet<string>(
             Arms(raw).Where(a => a.Arm.Contains("IntArgWideSaturating(ic", StringComparison.Ordinal)).Select(a => a.Name),
@@ -611,31 +611,31 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     /// ⛔ THE INTEGER INTAKE IS TOTAL OVER EVERY CARRIER A NumX CAN BE (kb/Work PB638 + PB1526). The bounded and the
     /// total landing were two hand-copied dispatches; the narrow one had no unsigned-wide arm, so a COMP-5 item over
     /// a 19+-digit unsigned PICTURE at INTEGER-OF-DATE / CHAR / BASE-CONVERT reached Roslyn as a CS1503. The carrier
-    /// list is NOT kept here: <see cref="WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier"/> is the compiler's own enumeration, so a
+    /// list is NOT kept here: <see cref="WiseOwl.Cobol.Lowering.Emit.NumXCarrier"/> is the compiler's own enumeration, so a
     /// fifth carrier fails THIS test (the intake throws on a carrier it does not map) before it can reach a user.
     /// Every (carrier × width) pair must render a call onto the runtime's integrality-checked intake family.
     /// </summary>
     [Fact]
     public void EveryIntegerIntake_IsTotalOverTheNumXCarriers()
     {
-        foreach (var carrier in Enum.GetValues<WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier>())
+        foreach (var carrier in Enum.GetValues<WiseOwl.Cobol.Lowering.Emit.NumXCarrier>())
         foreach (bool wide in new[] { false, true })
         {
             var x = carrier switch
             {
-                WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.Scaled => new WiseOwl.Cobol.Compiler.CodeGen.Emit.NumX("e", 2),
-                WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Compiler.CodeGen.Emit.NumX("u", 2, U: true),
-                WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.Sdidi => new WiseOwl.Cobol.Compiler.CodeGen.Emit.NumX("d", 0, Dec: true),
-                WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.Binary64 => new WiseOwl.Cobol.Compiler.CodeGen.Emit.NumX("r", 0, Real: true),
+                WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled => new WiseOwl.Cobol.Lowering.Emit.NumX("e", 2),
+                WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Lowering.Emit.NumX("u", 2, U: true),
+                WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Sdidi => new WiseOwl.Cobol.Lowering.Emit.NumX("d", 0, Dec: true),
+                WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Binary64 => new WiseOwl.Cobol.Lowering.Emit.NumX("r", 0, Real: true),
                 _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
             };
             Assert.Equal(carrier, x.Carrier);
-            string call = WiseOwl.Cobol.Compiler.CodeGen.Emit.IntrinsicRenderer.IntegerIntake(x, wide);
+            string call = WiseOwl.Cobol.Lowering.Emit.IntrinsicRenderer.IntegerIntake(x, wide);
             Assert.StartsWith("CobolIntrinsics.IntegerArg", call);
             // A scaled operand (scale != 0) and every non-scaled carrier go through the integrality-checked family; a
             // scale-0 operand is integral by construction and is the only shape that is not routed through it.
-            Assert.Contains(carrier == WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.Scaled || carrier == WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.UnsignedWide
-                ? "Scaled" : carrier == WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.Sdidi ? "Dec" : "Real", call);
+            Assert.Contains(carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled || carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide
+                ? "Scaled" : carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Sdidi ? "Dec" : "Real", call);
         }
     }
 

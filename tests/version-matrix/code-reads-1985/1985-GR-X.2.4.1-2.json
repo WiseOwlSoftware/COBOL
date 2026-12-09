@@ -2,18 +2,67 @@
  "rule-id": "1985-GR-X.2.4.1-2",
  "rule-digest": "8c5f21f4f01e",
  "read": {
-  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
-  "slice": "1985-pe2",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-b",
   "sources": {
-   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
-   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
+   "reader": "8d84ce2d8aabd35d54dc0d6bbb38c88390ae7d1643ff3eba0978c78caba16256",
+   "refuter": "1f83d8f8d48ab7dfd94c8ec4a22c9ae1583a49ab6afcf40884a5040c01f3fd8b"
   },
   "imported": {
-   "reader": "672fdf0cc8e1f1aca6430614d0efaf621d07dea5244b4fae7311a460acc4569a",
-   "refuter": "23f9682f9c8b809263cb82a48b3481702ac0fa44b03bf81eb0125be33d26967b"
+   "reader": "19e566c9eafb723503042e8a5ab0996f79cd8f193a7059b52bc0b3ce4f159437",
+   "refuter": "83cb245ecf960639b354e3a57167cf6aaa1ffc6af81ed72f2be5ef24201cee3f"
   }
  },
  "reader": {
+  "rule-id": "1985-GR-X.2.4.1-2",
+  "verdict": "CONFORMS",
+  "requirement": "Whenever a program is in its initial state (first call, first call after a CANCEL of it or of a container, every call of an INITIAL program, first call after a call of an INITIAL container), every file whose internal file connector belongs to it is not in the open mode, for every organization; external connectors and a container's GLOBAL files are not that program's internal connectors.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel",
+    "switches": "refusesEveryActiveProgram (DialectBehavior.CancelRefusesEveryActiveProgram, folded at compile): which programs a CANCEL refuses as active (§1985:X.5.3.4 GR5 vs 2002); the implicit close of a cancelled program's internal connectors runs on both arms",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep of Dialect|Edition|Version in ProgramTable.cs (only CancelRefusesEveryActiveProgram) and in ProgramClassEmitter.cs's CloseFiles emission (none: it closes every declared file that is neither EXTERNAL nor an SD)",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf06_02 covers a sequential file of a cancelled program and of a program contained in it; INITIAL re-entry, the INITIAL container cascade, indexed and relative files, and the EXTERNAL and GLOBAL boundaries probed here",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/init2b.cob",
+    "printed": "INITP WRITE-BEFORE-OPEN 48 / INITP OPEN 00 on both calls (INITIAL program left its file open); SEQP OPEN OUTPUT 00, 41 (last-used state), 00 after CANCEL; IDXP OPEN 00, 00 (indexed, across CANCEL); RELP OPEN 00, 00 (relative); INN OPEN 00, 00 (contained in INITIAL OUTI)",
+    "expected": "the file is not in the open mode in each initial state: OPEN 00, WRITE before OPEN 48"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/init2b.cob",
+    "printed": "EXTP CNT 1 OPEN 00 then EXTP CNT 1 OPEN 41 (EXTERNAL file stays open across CANCEL while WORKING-STORAGE is re-initialized); GLOP WRITE GLOBAL 00 twice (the container's GLOBAL file untouched by the contained program's CANCEL)",
+    "expected": "only internal connectors associated with the program are put in the initial state"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/init2.cob",
+    "printed": "SEQP OPEN EXTEND 35 on each call (a failed OPEN of a missing file leaves the file not open; the next call's OPEN is attempted again, not 41)",
+    "expected": "after a failed OPEN the file is not in the open mode"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.2.4.1 GR2",
+    "check": "OK  §1985:X.2.4.1 GR2  (2.4.1 Characteristics of a Program)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:X.2.4.2 GR3",
+    "check": "OK  §1985:X.2.4.2 GR3  (2.4.2 Programs in the Initial State)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:X.5.3.4 GR2",
+    "check": "OK  §1985:X.5.3.4 GR2  (║5.3.4 General Rules║)  the text is in GR2"
+   }
+  ],
+  "notes": "CancelNode (an explicit CANCEL and the container cascade) and EndInitialActivation (an INITIAL program's return) both run the emitted CloseFiles, which closes every declared file except EXTERNAL and SD ones, so the next activation finds its internal connectors not open. Every probe matched.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -21,64 +70,13 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "rule-id": "1985-GR-X.2.4.1-2",
-  "verdict": "CONFORMS",
-  "requirement": "Whenever a program is in its initial state (first call, first call after a CANCEL of it or of a container, every call of an INITIAL program, first call after a call of an INITIAL container), every file of its internal connectors is in no open mode.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
-    "switches": "the edition stamped on the connector (Edition = edition) selects the I-O status vocabulary it reports; the sharing and keying logic (::EXT:: band, CloseDisplaced) is one arm for every edition",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCancel",
-    "switches": "DialectBehavior.CancelRefusesEveryActiveProgram (2002+) folded into the CANCEL call; at 85 ProgramTable.CancelNode refuses only a program called and not yet exited (1985 X.5.3.4 GR5), so an active never-called main is GR8's no-op; the close path after the refusal test is shared",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
-    "switches": "data.DialectLevel < 2002 emits IsCobol85 => true (intrinsic argument breach terminates); the CloseFiles, __filesRegistered and Call members are emitted identically at every edition",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep DialectLevel|Edition|DialectBehavior over ProgramTable.cs, DispatchEmitter.cs (__Activate), ProgramClassEmitter.cs, FileRegistry.Register",
-  "behaviour-differs-by-edition": "no: a fresh instance registers fresh connectors (__filesRegistered is per instance) and CANCEL and the INITIAL return close and drop the instance at every edition",
-  "witnesses-cover": "part: g85_bf06_02 covers one called program; not exercised: the INITIAL program, a contained program of a cancelled container, relative and indexed files, a READ after the initial-state entry",
-  "probes": [
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/int2.cob",
-    "printed": "SUBI: call 1 OPEN OUTPUT 00, CANCEL, call 3 OPEN INPUT 00 (not 41), CANCEL, READ on the fresh instance: USE RAN 47 / S R ?? 47; INITF each call: I OPEN 00; contained NI of INITF each call: NI OPEN 00 CT 1",
-    "expected": "no open mode in each initial state: OPEN succeeds, a READ finds the file not open (47) and the next statement runs"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/can6.cob",
-    "printed": "after CANCEL, re-call opens sequential INPUT, relative I-O, indexed I-O: REOPEN 00 00 00",
-    "expected": "files of all three organizations in no open mode at the initial-state entry"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/can6.cob",
-    "printed": "CANCEL of a never-called program first: CANCEL UNCALLED OK; the later first call opens normally",
-    "expected": "degenerate: no action; first call is the initial state"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:X.2.4.1 GR2",
-    "check": "OK  §1985:X.2.4.1 GR2  the text is in GR2: \"Files with internal file connectors associated with the program are not in the open mode\""
-   }
-  ],
-  "notes": "The registration guard __filesRegistered is an instance field for a non-recursive unit, so every fresh instance (first call, after CANCEL, each INITIAL activation, after the INITIAL container's CancelContained) re-registers its connectors, and FileRegistry.Register closes any displaced one. can6 printed the same at --std 2023."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-X.2.4.1-2",
   "refutation": "UPHELD",
-  "classes": "e",
-  "evidence": "dmain-002 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/dmain-002, DUP built separately to dup.dll from dup-001): a contained DUP and a separately compiled DUP with the same name, each with an internal file F, called alternately (C1 S1 C2 S2, all 00), then each cancelled (the contained one from DMAIN, the separate one from sibling OTHRC through the scope-of-names rule). The main reopened both files INPUT with status 00 and read C1 C2 EOF and S1 S2 EOF. So the cancel left no open mode, and same-named programs in two assemblies do not share connectors. ini3-001: the third call of an INITIAL program re-opened its relative file OUTPUT with status 00 after a CANCEL. No edition arm on the path beyond the reader's (ProgramTable.cs only switches IsCobol85 for intrinsic argument breaches and refusesEveryActiveProgram). cite: OK §1985:X.2.4.1 GR2 \"Files with internal file connectors associated with the program are not in the open mode\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
+  "classes": "b,e",
+  "evidence": "Probe refute-1985-pb6849-b/src/rinit.cob at --std 85 (runs/rinit-001): INEX, an INITIAL program with an EXTERNAL file, called twice -> 'INEX OPEN 00' then 'INEX OPEN 41' (an external connector is not the program's internal connector, so its INITIAL re-entry leaves it open); PA contains PB contains PC (sequential file in PC): CALL PA twice -> PC OPEN 00, 41 (last-used state), CANCEL PA (INDIRECT container of PC, 2.4.2(2)) then CALL PA -> PC OPEN 00; OI INITIAL contains OM contains O3 (relative file in O3, two levels deep): CALL OI twice -> O3 OPEN 00 both times (2.4.2(4), indirect containment by an INITIAL program); INITD, an INITIAL program that leaves through EXIT PROGRAM inside a USE AFTER STANDARD ERROR declarative after READ on an OUTPUT file (status 47), called twice -> 'INITD OPEN 00' both times (the abnormal-path return still closes its internal file). Every initial state found its internal files not in the open mode and the external one untouched. cite.py: OK §1985:X.2.4.1 GR2 (the text is in GR2); OK §1985:X.2.4.2 GR2 (the text is in GR2); OK §1985:X.2.4.2 GR4 (the text is in GR4).",
   "edition-sites-missed": [],
   "corrected": ""
  }

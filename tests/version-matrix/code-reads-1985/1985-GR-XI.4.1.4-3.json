@@ -71,5 +71,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating: ChoiceIndicators.AlphabetPair(ctx.Edition, ...) admits only the single alphabet-name COLLATING SEQUENCE form at 85 (FOR ALPHANUMERIC refused, COBOL0872); syntax only, the ordering arm is the same"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge",
+   "digest": "9af1a0b19e1a56ebf46ae19c8ef0b7a3e2e76dcd42a45e5691fbbea312be9d94"
+  }
+ ]
 }

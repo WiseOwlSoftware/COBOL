@@ -80,7 +80,7 @@ public sealed partial class FileControlBinder
         var nn = lit.nonNumericLiteral();
         if (nn.figurativeConstant() is { } fig)
         {
-            var form = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(fig.GetText(), includeNull: false);
+            var form = FigurativeConstants.Classify(fig.GetText(), includeNull: false);
             return form.Kind is { } kind ? $"F:{kind}"
                 : form.AllLiteral is { } all ? "ALL:" + Classed(CobolLiteral.ClassOf(all), CobolLiteral.Decode(all))
                 : "F:" + CobolNames.UpperFold(WrittenSource.Of(fig));   // ALL symbolic-character / constant-name: named, compared by name

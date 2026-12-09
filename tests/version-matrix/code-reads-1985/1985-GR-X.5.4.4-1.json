@@ -2,18 +2,72 @@
  "rule-id": "1985-GR-X.5.4.4-1",
  "rule-digest": "3490258c78b9",
  "read": {
-  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
-  "slice": "1985-pe2",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-a",
   "sources": {
-   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
-   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
+   "reader": "77cff5dd34ac2d6304e80f26b22be292da44a411db003115a66af50ae6efc6d5",
+   "refuter": "9dbb2ee5af718d63105415421025e3de6db940b8952a5353fdf9725f87eb6340"
   },
   "imported": {
-   "reader": "0107dfb4330955ef2f743bafcd4c3648f430359e83f45f53fe248fef5808dad1",
-   "refuter": "b67e627315fbd896b374db198de47170ec268cbbeac2a862a3d91b57e4d3b586"
+   "reader": "fa1b562f18128c22a6e3af1cbdeac10c91c498beb3dfacf27f1b3e0577621fd5",
+   "refuter": "7ac88ec5857b722b0df0b0a9be3d264d8520c587ceb7b8cdf2b43d0ddb3dda70"
   }
  },
  "reader": {
+  "rule-id": "1985-GR-X.5.4.4-1",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985, an EXIT PROGRAM executed in a program not under the control of a calling program (the run unit's main program, whether or not it has the INITIAL attribute) must do nothing but let execution continue with the next executable statement, wherever it appears (own sentence, IF/ELSE branch, inline PERFORM, SEARCH WHEN, READ AT END, a USE procedure), while a called program's EXIT PROGRAM still returns.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitFlowGlobalExit",
+    "switches": "the EC-FLOW-GLOBAL-EXIT raise, emitted only where that 2002/2014 condition is enabled (EcEmitter.EnabledHere); 1985 has no exception conditions, so nothing is emitted, and the raise is __asCalled-gated anyway",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit",
+    "switches": "SR1 placement (EXIT PROGRAM not last in its sequence) and the RAISING phrase are 2002 constructs refused at 85 by the version conformance gate (COBOL0900, COBOL0879); they do not change the run-time CONTINUE",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "EmitExitProgram's continue-or-return test is the per-instance __asCalled flag (ProgramClassEmitter declares it; ActivatedFormalEmitter sets it only inside a CALL activation; RunMain never sets it); grep of __asCalled and Edition/Dialect over CallEmitter.EmitExitProgram found no edition switch on that test",
+  "behaviour-differs-by-edition": "no: the run-time CONTINUE of a non-called program's EXIT PROGRAM is the same code at every edition; only the syntax around it (SR1, RAISING, GOBACK) is edition-gated",
+  "witnesses-cover": "part: g85_f26_02 covers its own sentence, an IF branch and a PERFORMed paragraph; not an INITIAL main program (no implicit CANCEL may follow), an inline PERFORM, SEARCH WHEN, READ AT END, a USE procedure, or the contrast with a called program's return",
+  "probes": [
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/exitp.cob",
+    "printed": "main program declared IS INITIAL: 1 AFTER EXIT K=7; 2 WRITE AFTER EXIT MST=00 (the file opened before EXIT PROGRAM still open, WORKING-STORAGE not reset)",
+    "expected": "GR1 continue; X.5.4.4 GR3's implicit CANCEL applies only to a CALLED program with the initial attribute"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/exitp.cob",
+    "printed": "3 INLINE N=3; 4 THEN; 5 AFTER IF; 6 FOUND; 7 AFTER SEARCH TE=2; 8 AT END; 9 AFTER READ; D IN USE 46; D AFTER EXIT IN USE; 10 AFTER USE MST=46; IN EXS; 11 BACK FROM EXS (EXS BAD CONTINUE not printed)",
+    "expected": "each EXIT PROGRAM in the main program continues with the next executable statement, including after a failed READ in its USE procedure; the called EXS returns at its EXIT PROGRAM (GR2)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/exitpb.cob",
+    "printed": "COBOL0900 EXIT PROGRAM followed by DISPLAY in its sequence (§1985:X.5.4.3 SR1); COBOL0879 EXIT PROGRAM RAISING requires COBOL-2002; COBOL0880 GOBACK requires COBOL-2002",
+    "expected": "SR1 violation and the later editions' RAISING and GOBACK refused at 85"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.4.4 GR1",
+    "check": "OK  §1985:X.5.4.4 GR1  (5.4.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:X.5.4.3 SR1",
+    "check": "OK  §1985:X.5.4.3 SR1  (5.4.3 Syntax Rules)  the text is in SR1"
+   },
+   {
+    "cite": "§1985:X.5.4.4 GR3",
+    "check": "OK  §1985:X.5.4.4 GR3  (5.4.4 General Rules)  the text is in GR3"
+   }
+  ],
+  "notes": "EmitExitProgram wraps the return in if (__asCalled); the flag is true only inside a CALL activation, so the main program's EXIT PROGRAM falls through to the next statement in every context probed, including an IS INITIAL main program whose open file and WORKING-STORAGE survived. Classes a, d and f do not reach this rule (it has no operand).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -21,53 +75,13 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "rule-id": "1985-GR-X.5.4.4-1",
-  "verdict": "CONFORMS",
-  "requirement": "An EXIT PROGRAM executed in a program not under the control of a calling program (the run unit's main program) does nothing, and execution continues with the next executable statement wherever it appears (sentence, IF, PERFORMed paragraph).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitExitStatement",
-    "switches": "ExitProgramArchaic2023 (a warning at 2023 only) and ExitProgramNotLast2002; neither fires at 85 on a legal EXIT PROGRAM",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitFlowGlobalExit",
-    "switches": "EC-FLOW-GLOBAL-EXIT raise, emitted only where ec.EnabledHere is true (2002/2014); nothing at 85 or 2023",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep Edition|DialectLevel in CallEmitter.EmitExitProgram (none; only EmitFlowGlobalExit's EC gate) and VersionConformancePass VisitExitStatement",
-  "behaviour-differs-by-edition": "no: 2023 adds only the archaic-element warning",
-  "witnesses-cover": "part: g85_f26_02 covers a sentence-level EXIT PROGRAM in main; not exercised: inside IF, inside a PERFORMed paragraph, after a CALL has returned",
-  "probes": [
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ep5.cob",
-    "printed": "main: BEFORE / AFTER 1 / IN IF / AFTER 2 / AFTER PERFORM K=2 / IN NEST / AFTER CALL / AFTER 3 / END",
-    "expected": "EXIT PROGRAM in main continues; the PERFORMed paragraph's EXIT PROGRAM falls through so PERFORM ran twice; a called contained program's EXIT PROGRAM returns"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ep5.cob",
-    "printed": "--std 2023: the same stdout, plus warning COBOL0903 EXIT PROGRAM archaic",
-    "expected": "the 85 behaviour with no 85-only arm"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:X.5.4.4 GR1",
-    "check": "OK  §1985:X.5.4.4 GR1  the text is in GR1: \"causes execution of the program to continue with the next executable statement\""
-   }
-  ],
-  "notes": "EmitExitProgram gates the return on the instance flag __asCalled, which only a CALL activation sets, so in the main program the statement is a no-op."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-X.5.4.4-1",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "epi-002 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/epi-002): the main program is itself IS INITIAL. EXIT PROGRAM in the main continues (AFTER EP W 5); the WRITE that follows gives 00, so the file is not closed; the contained CN keeps its state (CN 1, then CN 2), so there is no implicit CANCEL. EXIT PROGRAM as the last statement of an inline PERFORM printed INLINE twice. EXIT PROGRAM in a USE procedure continued to the next sentence. Class c: epi-001 shows an EXIT PROGRAM followed by another statement in its sequence refused at 85 with COBOL0900 (§1985:X.5.4.3 SR1). cite: OK §1985:X.5.4.4 GR1 \"causes execution of the program to continue with the next executable statement\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
+  "classes": "b,c,e",
+  "evidence": "Probe at --std 85 (refute-1985-pb6849-a/runs/rex-001), contexts the reader did not try: EXIT PROGRAM in the main program inside a SORT INPUT PROCEDURE (continues: the next RELEASE runs, OUT 1 / OUT 3 both sorted), inside a SORT OUTPUT PROCEDURE before GO TO (RETURN loop continues), inside a 1985-only USE FOR DEBUGGING ON procedure-name declarative (DBG IN then DBG AFTER EXIT, then the PERFORMed paragraph runs), and as the last statement of the Procedure Division (the run ends normally, exit 0). SR1 placement and the 2002 RAISING/GOBACK refusals were probed by the reader. cite.py: OK §1985:X.5.4.4 GR1 (the text is in GR1).",
   "edition-sites-missed": [],
   "corrected": ""
  }

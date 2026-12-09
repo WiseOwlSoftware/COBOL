@@ -16,7 +16,7 @@
       *>   EDIT-ALN    mixes PIC ZZ9 (numeric-edited, usage display: class
       *>               alphanumeric by §2002:8.5.2 Table 3) with PIC X(3);
       *>   NUM         mixes PIC 9(3) with PIC 9(3) USAGE NATIONAL: both are
-      *>               class numeric in 2002 (§2002:8.5.2.9 item 1; kb/Work
+      *>               class numeric in 2002 (§2002:8.5.2.9 GR1; kb/Work
       *>               PB5625 reading B), the same class;
       *>   NAT         mixes PIC N(3) with PIC ZZ9 USAGE NATIONAL, both class
       *>               national (Table 3: "Numeric-edited (if usage is

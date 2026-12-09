@@ -88,5 +88,12 @@
   "evidence": "BindStart defaults op '==' when the KEY phrase is absent; RelativeConnector.Start fails '==' below 1 and seeks Equal. Probes at --std 85: q3big.cob RK=6, START R (no KEY; R holds only record 2) -> B4-INV 23, START R2 (holds record 6) -> 00; q1ext.cob START R with no KEY phrase after CLOSE -> 47; q5glob.cob contained program START R (no KEY) RK=2 -> G2-NOTINV 00. cite.py: 'OK  §1985:VIII.4.7.4 GR2 ... the text is in GR2'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "17de330b7deec6f222f4ae3502d04ed0c14246b7e2eb9b28f32b1901aba7cd4d"
+  }
+ ]
 }

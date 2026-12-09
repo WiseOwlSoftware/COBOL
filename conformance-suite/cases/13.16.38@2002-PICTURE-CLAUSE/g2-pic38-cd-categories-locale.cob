@@ -23,7 +23,7 @@
       *>   INITIALIZE ... REPLACING ALPHABETIC changes AL and leaves the
       *>   alphanumeric XA alone, §2002:14.8.19.3 GR5c.2), alphanumeric
       *>   (X(3)), alphanumeric-edited (XBX), boolean (111: MOVE B"1"
-      *>   gives 100, zero fill, §2002:14.5.8 rule 6; an alphanumeric
+      *>   gives 100, zero fill, §2002:14.5.8 GR6; an alphanumeric
       *>   item would give "1  "), national (N(3)), national-edited
       *>   (NBN), numeric (999: MOVE 12 gives 012), numeric-edited
       *>   (ZZ9.99; and 99 BLANK WHEN ZERO, which BWZ makes numeric-

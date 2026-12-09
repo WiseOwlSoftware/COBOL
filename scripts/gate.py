@@ -47,7 +47,7 @@ ONE GATE, ONE SHAPE (owner 2026-10-11, kb/Work PB3015 Q1a, PB3022; DESIGN-test-b
      `RED — PREFLIGHT RED: <assembly> <case> …`, and the whole population does not run; a green one leaves step 5 to run
      the population less its cases, which the population check reads from the preflight's own trx, so no case runs
      twice. It needs the build, so it runs inside the slot, after the build (the slot rations the build);
-  5. the gated assemblies' WHOLE populations CONCURRENTLY, each one `dotnet test --no-build` host in a scrubbed
+  5. the gated assemblies' WHOLE populations CONCURRENTLY, each one `dotnet test` host started on the built dll in a scrubbed
      environment, printed through scripts/test_leg_report.py; beside them each assembly's `--list-tests` (scrubbed), and,
      only when the change touches tooling, the self-test that reads the built assemblies (`self_tests.py --built`; a red
      one makes the gate RED — kb/Work PB4326);
@@ -175,6 +175,8 @@ class Gate:
             except OSError as e:
                 self.say(f"build-local: the peak commit was not read ({e}); the verdict stands")
         out.verdict, out.exit_code = verdict, code
+        if out.printer_lanes and out.printer_lanes not in detail:
+            detail += f" · {out.printer_lanes}"   # what each printer lane selected is on every code-lane verdict (kb/Work PB6855)
         out.line = f"{VERDICT}{verdict} — {detail} ==="
         if run is not None:
             (run / VERDICT_FILE).write_text(json.dumps(self._record(out, run), indent=1, sort_keys=True) + "\n",
@@ -187,7 +189,17 @@ class Gate:
         """The growth trigger's sample (scripts/gate_growth.py, kb/Work PB4333): a GREEN gate that ran its test hosts
         (`tests_s` is set only then, so the inert lane has none) and measured them itself (a REUSED verdict ran
         nothing, and a COMPOSED one ran only the part of the population its earlier runs had not passed, kb/Work PB5099; nor one
-        that found a target up to date, kb/Work PB5218). A sample that cannot be written is said and never changes the verdict: the trigger reads fewer gates."""
+        that found a target up to date, kb/Work PB5218). A sample that cannot be written is said and never changes the verdict: the trigger reads fewer gates.
+        And every gate whose program differential made a selection, of any verdict, keeps what it carried and what it
+        could carry (kb/Work PB6938): the carried fraction the growth report prints."""
+        if out.differential:
+            try:
+                self.host.record_differential(run, str(out.differential.get("harness", "")),
+                                              bool(out.differential.get("stands")), int(out.differential.get("carried", 0)),
+                                              int(out.differential.get("digested", 0)))
+            except (OSError, ValueError, subprocess.CalledProcessError) as e:
+                self.say(f"build-local: the differential sample was not recorded ({type(e).__name__}: {e}); the verdict "
+                         "stands")
         conformance = out.populations.get("Conformance")
         if (out.verdict != "GREEN" or out.reused_from or out.composed_from or out.carried or out.up_to_date
                 or "tests_s" not in out.timings or conformance is None):
@@ -355,8 +367,10 @@ class Gate:
         self._beside(out, "audits", lambda: self._audits(out, lane.tooling))
         if lane.inert:
             # ⭐ THE INERT LANE (kb/Work PB2878; DESIGN-test-build-ci.md §3.18): every changed path is one NO TEST reads
-            # (the classification the CI `changes` job uses, proved by the inotify watch of every Linux test run), so no
-            # slot, build or leg can measure anything about it; the audits, which read it, are the gate: joined here.
+            # (the classification the CI `changes` job uses: no compiler test, proved by the inotify watch of every Linux
+            # test run, and no script self-test, proved by self_tests.py's proof of the tooling flag on every run, which
+            # the watch does not cover, kb/Work PB6899), so no slot, build, leg or self-test can measure anything about
+            # it; the audits, which read it, are the gate: joined here. A path a self-test reads is the tooling lane.
             # CI's merge group runs
             # the script self-tests on Linux for every landing, the inert ones included (kb/Work PB3646, PB4327, PB4330).
             self._join_beside(out)
@@ -373,6 +387,16 @@ class Gate:
                 return self._audit_red(out, run, "the tooling lane runs the audits and the script self-tests, and one is "
                                        "RED: NO TEST RAN")
             return self._tooling(out, run, lane)
+        # ⭐ THE PRINTER LANES (kb/Work PB6855; plan r2 F6; scripts/printer_lanes.py): a diff under a printer's own code runs that
+        # printer over the programs it may take. What each triggered lane selected goes on the verdict line (`_finish`), so a
+        # lane that selects nothing says so; a lane the gate cannot run (a family reached its floor before the per-program run
+        # exists, or a malformed declaration) is RED before any host, never a silently empty lane.
+        printer = self.host.printer_lanes(out.base, out.tree)
+        out.printer_lanes = printer.line
+        self.say(f"build-local: {printer.line}")
+        if printer.red:
+            self._join_beside(out)
+            return self._finish(out, run, "RED", f"PRINTER LANE RED — {printer.red} — no test host ran (run {run.name})", 1)
         # ⭐ THE TARGETS (kb/Work PB5207 stages 1 and 2, PB5218, PB5231; scripts/buildgraph.py): first every GENERATED target
         # is brought up to date (the conformance suite's manifests), because a test target that depends on one is keyed on
         # its OUTPUT; then each assembly's key at this tree; the store, shared by every worktree, answers which are UP TO
@@ -436,13 +460,21 @@ class Gate:
             reds = self.host.audits(_no_slot, lines.append, tooling, audit_change(out.base, out.tree))
         except Exception:
             out.audit_reds = ["AUDITS FAILED"]
-            self.host.stop_hosts()
+            self._stop_hosts(lines)
             raise
         out.timings["audits_s"] = round(time.monotonic() - t, 1)
         out.audit_reds = reds
         if reds:
-            self.host.stop_hosts()
+            self._stop_hosts(lines)
         return reds, lines
+
+    def _stop_hosts(self, lines: list[str]) -> None:
+        """`Host.stop_hosts`, for a gate that already has its verdict (a RED audit) or its exception: a host tree that SURVIVES the kill is
+        a line of the audits' output, never an exception that replaces the verdict or the audit's own failure (kb/Work PB6856)."""
+        try:
+            self.host.stop_hosts()
+        except OSError as survived:
+            lines.append(f"=== stopping the test hosts FAILED: {survived} (kb/Work PB6856); the gate goes on to its verdict ===")
 
     @staticmethod
     def _audits_known_red(out: Outcome) -> bool:
@@ -732,7 +764,7 @@ class Gate:
                 "keys": out.keys, "keys_end": out.keys_end, "differential": out.differential, "up_to_date": out.up_to_date, "recorded": out.recorded, "audit_reds": out.audit_reds,
                 "generated": out.generated, "preflight": out.preflight, "hung": out.hung,
                 "exhausted": out.exhausted, "unjudged": out.unjudged, "peak_commit_bytes": out.peak_commit_bytes,
-                "slot": out.slot, "gate_class": out.gate_class, "lane": out.lane, "tooling": out.tooling, "first": out.first,
+                "slot": out.slot, "gate_class": out.gate_class, "lane": out.lane, "tooling": out.tooling, "first": out.first, "printer_lanes": out.printer_lanes,
                 "runs": [vars(r) for r in out.runs], "timings": out.timings,
                 "assembly_wall_s": Legs.assembly_walls(out), "effective_concurrency": Legs.concurrency(out),
                 "populations": {a: {"discovered": p.discovered, "ran": p.ran, "skipped": p.skipped, "exact": p.exact}

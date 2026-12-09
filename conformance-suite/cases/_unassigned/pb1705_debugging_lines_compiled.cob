@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1705, owner decisions R56 and R61 - the COBOL-85
       *> debug module: a D in the indicator area makes a debugging line,

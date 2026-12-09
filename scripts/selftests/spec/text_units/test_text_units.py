@@ -7,6 +7,7 @@ defects kb/Work PB5998 fixed: a numbered list printed one item per line and two 
 across pages, and 1985's folio pointer ("See page VI-13, <title>."); and (kb/Work PB5449 item 3, 2002) the one reading
 of a rule block's paragraphs every edition's reader shares: its lead-ins, its paragraphs after a rule keyed across the
 clause, and the margin paragraphs numbered on after the clause's own."""
+import hashlib
 import json
 import sys
 
@@ -20,6 +21,17 @@ JOINS = U.REPO / "scripts" / "spec" / "data" / "paragraph-joins-2023.json"
 
 def _seg(text: str, held=None) -> list:
     return U.segment(list(enumerate(text.split("\n"), start=1)), held)
+
+
+def _paged(text: str, breaks: tuple[int, ...] = ()) -> list:
+    """`text` segmented as a page-keeping edition's reader segments it: a new page opens at each line of `breaks`."""
+    lines = text.split("\n")
+    pages = [1 + sum(b <= no for b in breaks) for no in range(1, len(lines) + 1)]
+    return U.segment(list(enumerate(lines, start=1)), None, page=lambda no: pages[no - 1])
+
+
+def _rows(units: list) -> list:
+    return [(u.label, u.lines, u.text) for u in units]
 
 
 def _shown(units: list) -> list:
@@ -44,7 +56,7 @@ def _context(records: list | None = None) -> object:
     """A Context over `ROWS`, the edition-wide verbal forms of 2023, the locators 8.4.6 and 14.5.1 and the folios of
     `PAGES` with their titles, and `records` as the one refuter record file `RECORDS`."""
     return U.Context(row_ids=set(ROWS), shapes=U.openings(ROWS.values()), verbal=U.verbal_forms(2023),
-                     named=lambda clause, u: u.table == 4,
+                     named=lambda clause, u: u.table == "4",
                      resolves=lambda loc, title="": loc in ("8.4.6", "14.5.1") or title in PAGES.get(loc, ()),
                      records=lambda path: records if path == RECORDS else None)
 
@@ -101,8 +113,15 @@ def case_03_a_note_stays_and_a_format_goes(expect):
 def case_04_a_broken_sentence_joins(expect):
     u = _seg("the item is moved to\n\nwhere length is the length of\n\nor the literal.\n\nA new one.")
     expect.equal("lowercase openings join an unterminated unit", [x.label for x in u], ["p1", "p2"])
-    u = _seg("A sentence that stops short\n\nBut a capital continuation word joins it.\n\nThis one does not join.")
-    expect.equal("a continuation word joins, any other capital does not", [x.label for x in u], ["p1", "p2"])
+    u = _seg("A sentence that stops short\n\nbut a continuation word joins it.\n\nThis one does not join.")
+    expect.equal("a lowercase continuation word joins, a capital does not", [x.label for x in u], ["p1", "p2"])
+    u = _seg("reference modification\n\nUnless otherwise specified, item identification is done first.")
+    expect.equal("a capital opens a sentence, a continuation word's too (kb/Work PB5456, §2002:14.5.4)",
+                 [x.label for x in u], ["p1", "p2"])
+    expect.equal("so a paragraph after a rule's unterminated item is a candidate for the margin measurement",
+                 [x.text for x in U.after_rule([(1, "reference modification"), (2, ""),
+                                                (3, "Unless otherwise specified, item identification is done first.")])],
+                 ["Unless otherwise specified, item identification is done first."])
     joins = json.loads(JOINS.read_text(encoding="utf-8"))["joins"]
     split = [j for j in joins if len(_seg(f"{j['tail']}\n\n{j['head']}")) != 1]
     expect("every one of the 2023 text's 42 blank-line breaks stays one unit", len(joins) == 42 and not split,
@@ -126,7 +145,9 @@ def case_05_tables_by_kind(expect):
     expect("a data table is one unit", [x.label for x in u] == ["T1"] and u[0].table_kind == "data",
            [(x.label, x.table_kind) for x in u])
     expect.equal("tables_named reads a row's table references",
-                 U.tables_named("Table 16 specifies the validity of the move; see tables 3 and 4"), {16, 3})
+                 U.tables_named("Table 16 specifies the validity of the move; see tables 3 and 4"), {"16", "3"})
+    expect.equal("an annex table's number is read by the one table-number grammar (citation.TABLE_NUMBER)",
+                 U.tables_named("as Table A.1 shows"), {"A.1"})
 
 
 def case_06_the_key_is_the_words_and_their_order(expect):
@@ -210,6 +231,15 @@ def case_08_a_not_a_rule_passes_its_class_test_its_guards_and_its_refuter(expect
     expect("data no row names is a row itself",
            any("no row's text names" in f for f in refused(table.replace("Table 4", "Table 5"), "data")))
     expect("data holds no sentence", any("holds no sentence" in f for f in refused("The values are listed here.", "data")))
+    note = "NOTE The colors above are a rough guide; the actual color may be affected by the HIGHLIGHT attribute."
+    expect.equal("an informative NOTE stands, its 'may' a possibility (kb/Work PB6840)", refused(note, "informative"), [])
+    expect("an informative unit opens with NOTE or EXAMPLE",
+           any("opens with NOTE or EXAMPLE" in f for f in refused("The colors above are a rough guide.", "informative")))
+    expect("an informative NOTE holding 'shall' is still refused: a requirement is a rule",
+           any("verbal form" in f for f in refused("NOTE The implementor shall map each color.", "informative")))
+    expect("'may' still guards every other class",
+           any("verbal form" in f for f in refused("**Table 4 — Key values**\n\n| Value | Meaning |\n|---|---|\n"
+                                                   "| 00 | the value may vary |", "data")))
     expect("a class outside the vocabulary is refused", any("is not one of" in f for f in refused("A label:", "summary")))
     expect("an OVERTURNED record does not let a not-a-rule stand",
            any("not UPHELD" in f for f in refused("See 8.4.6, Scope of names.", "cross-reference",
@@ -524,6 +554,94 @@ def case_19_the_carve_takes_only_a_decided_margin_paragraph(expect):
     expect.equal("nothing is carved while every margin paragraph is pending",
                  U.carved_lines(units, margin, {"c": {"units": [dict(e, disposition="pending") for e in entries]}},
                                 lambda clause, u: u.lines), frozenset())
+
+
+def case_20_the_printed_page_shapes_the_units(expect):
+    # kb/Work PB5456's segmentation repairs: each shape the 2002 text prints, read by its one mechanism.
+    head = "**Table 1 — Lock modes**\n\n| Statement | Mode | Effect |\n|---|---|---|\n| OPEN | single | locks |\n"
+    part = "\n| WRITE | single | locks |\n| UNLOCK | manual | frees all |"
+    empty = head + "\n| | | |\n|---|---|---|" + part
+    expect.equal("a table printed across a page goes on under an empty header: its part is the same table",
+                 [u.label for u in _paged(empty, breaks=(7,))], ["T1.1", "T1.2", "T1.3"])
+    expect.equal("and under its own header repeated",
+                 [u.label for u in _paged(head + "\n| Statement | Mode | Effect |\n|---|---|---|" + part, breaks=(7,))],
+                 ["T1.1", "T1.2", "T1.3"])
+    expect.equal("the same layout on one page is another table", [u.label for u in _paged(empty)],
+                 ["T1.1", "T2.1", "T2.2"])
+    cut = ("**Table 1 — Names**\n\n| Category | Name | Meaning |\n|---|---|---|\n| LC_ALL | all | every category |\n"
+           "| LC_CTYPE | ctype | the character |\n\n| | | |\n|---|---|---|\n| | | classes |\n| LC_TIME | time | dates |")
+    expect.equal("a row the page cuts is one row: its tail joins it cell by cell and gives its line",
+                 _rows(_paged(cut, breaks=(8,)))[1:], [("T1.2", (6, 10), "LC_CTYPE | ctype | the character classes"),
+                                                       ("T1.3", (11,), "LC_TIME | time | dates")])
+    two = ("**Table 4 — Results**\n\n| Operand | Result | |\n|---|---|---|\n| | signed | unsigned |\n"
+           "| binary | yes | no |\n| packed | no | yes |\n| NOTE This table is informative. | | |")
+    expect.equal("a header's second row is the header's, and a NOTE row is no row", _rows(_paged(two)),
+                 [("T4.1", (6,), "binary | yes | no"), ("T4.2", (7,), "packed | no | yes")])
+    expect.equal("a figure's caption is no paragraph",
+                 _rows(_paged("Some text of the rule.\n\nFigure 3 — The layout of a record\n\nMore text follows.")),
+                 [("p1", (1,), "Some text of the rule."), ("p2", (5,), "More text follows.")])
+    expect.equal("a display of data (no word in it) is its paragraph's text, never verbatim code",
+                 _rows(_paged("The code points are:\n\n```\n0041 0042 0043\n00C0 00C1 00C2\n```\n\nThe end.")),
+                 [("p1", (1, 4, 5), "The code points are: 0041 0042 0043 00C0 00C1 00C2"), ("p2", (8,), "The end.")])
+    expect.equal("a <pre> display of data is its item's text as transcribed, as §2002:D.2.1 writes its pairs",
+                 _rows(_paged("1) Latin\n\n<pre>\n(&lt;U0041&gt;,&lt;U0061&gt;);\n</pre>")),
+                 [("1", (1, 4), "1) Latin (&lt;U0041&gt;,&lt;U0061&gt;);")])
+    cut_text = "The record is read as specified\n\nWhen the file is open, the record is locked.\n\nA new paragraph."
+    expect.equal("a paragraph a page break cuts mid-sentence is one paragraph",
+                 [u.lines for u in _paged(cut_text, breaks=(3,))], [(1, 3), (5,)])
+    expect.equal("the same blank on one page parts two paragraphs", [u.lines for u in _paged(cut_text)],
+                 [(1,), (3,), (5,)])
+    expect.equal("a lead-in across a page break is not cut", [u.lines for u in _paged(
+        cut_text.replace("as specified", "as follows:"), breaks=(3,))], [(1,), (3,), (5,)])
+    expect.equal("nor is a paragraph whose last line is a list item",
+                 [u.lines for u in _paged("The rules are:\n\n- a) the first\n\nWhen the file is open, it is locked.",
+                                          breaks=(5,))], [(1, 3), (5,)])
+    annex = _paged("**Table A.1 — Annex values**\n\n| Value | Meaning |\n|---|---|\n| 00 | none |\n| 01 | one |")
+    expect.equal("an annex table is numbered by its caption (citation.TABLE_NUMBER)",
+                 [(u.label, u.table) for u in annex], [("TA.1.1", "A.1"), ("TA.1.2", "A.1")])
+
+
+def case_21_a_key_says_the_units_symbols(expect):
+    """kb/Work PB6830: `cite.norm` keeps words only, so a row of symbols was keyed da39a3ee5e6b (the empty string's
+    digest) and two rows that differ by a symbol or a letter's case shared one key."""
+    empty = "da39a3ee5e6b"
+    sym = U.segment(list(enumerate(["| Symbol | A | B |", "|---|---|---|", "| + |  |  |", "| - | x |  |", "| . | x | x |"],
+                                   start=1)))
+    expect("a table row of symbols is not keyed by the empty string", all(u.digest != empty for u in sym))
+    expect("an empty-word row is keyed on its symbols, so a plus row and a minus row differ",
+           len({u.digest for u in sym}) == len(sym) and U.digest("| + |  |  |") != U.digest("| - |  |  |"))
+    expect("the key of text with words is the key it always was: the sha1 of its norm form",
+           U.digest("The  “same” words.") == hashlib.sha1(b"the same words").hexdigest()[:12])
+    pair = U.segment(list(enumerate(["| Sign | Effect |", "|---|---|", "| + | The effect of the literal +1 |",
+                                     "| – | The effect of the literal -1 |"], start=1)))
+    expect("two rows with the same words and different symbols are keyed apart, order 0 each",
+           pair[0].digest != pair[1].digest and [o for _, o in U.keyed(pair)] == [0, 0])
+    case = U.segment(list(enumerate(["| Char | Meaning |", "|---|---|", "| D | the debugging indicator |",
+                                     "| d | the debugging indicator |"], start=1)))
+    expect("rows that differ only by a letter's case are keyed apart", case[0].digest != case[1].digest)
+    again = U.segment(list(enumerate(["The set statement is unsuccessful.", "", "The set statement is unsuccessful."],
+                                     start=1)))
+    expect("a text repeated verbatim keeps its norm key and is told apart by order",
+           again[0].digest == again[1].digest == U.digest("The set statement is unsuccessful.")
+           and [o for _, o in U.keyed(again)] == [0, 1])
+
+
+def case_22_a_note_after_a_table_is_a_unit_of_its_own(expect):
+    """kb/Work PB6831: a NOTE after a table stayed in no unit (a table row takes none). It is a paragraph, labelled after
+    every other paragraph so that no existing label shifts."""
+    text = ("The rule applies.\n\n| Color | Value |\n|---|---|\n| red | 1 |\n\nNOTE The colors above are a guide.\n"
+            "It runs on.\n\nAnother rule applies.")
+    u = _seg(text)
+    note = [x for x in u if "guide" in x.text]
+    expect("the NOTE and its continuation are one unit of their own, outside the table's rows",
+           len(note) == 1 and "runs on" in note[0].text and note[0].shape == "paragraph"
+           and not any("guide" in x.text for x in u if x.shape != "paragraph"), _shown(u))
+    expect("its label follows every other paragraph's, which keep theirs",
+           [x.label for x in u if x.shape == "paragraph"] == ["p1", "p3", "p2"] and note[0].label == "p3", _shown(u))
+    expect("a rule's text keeps its NOTE after a table: it is no candidate margin paragraph",
+           [x.text for x in U.after_rule(list(enumerate(text.split("\n"), start=1)))] == ["Another rule applies."])
+    expect("a NOTE after a paragraph still stays in it",
+           [x.label for x in _seg("The rule applies.\n\nNOTE informative.")] == ["p1"])
 
 
 if __name__ == "__main__":

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.1.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6755 - COBOL-85: the implicit WRITE of a MERGE GIVING file fails and a USE procedure applies.
       *> §1985:XI.4.1.4 GR11 performs the implicit functions "such that any associated USE AFTER EXCEPTION/ERROR

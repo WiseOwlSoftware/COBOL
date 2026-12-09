@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.32.3-1, SR-14.9.51.3-5, FMT-14.9.32.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 §2023:14.9.32.3 SR1 / §2023:14.9.51.3 SR5 at the OLDEST supported edition. The rules are
       *> written identically in ANSI X3.23-1985, so there is no edition gate: a qualified record-name-1
@@ -30,12 +29,14 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF  PIC X VALUE "N".
        01  WS-N    PIC 9(3) VALUE 0.
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SORT SRTF ASCENDING KEY SR-KEY
                 INPUT PROCEDURE IS IN-PROC
                 OUTPUT PROCEDURE IS OUT-PROC.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
            PERFORM FD-PARA.
            STOP RUN.
        IN-PROC.

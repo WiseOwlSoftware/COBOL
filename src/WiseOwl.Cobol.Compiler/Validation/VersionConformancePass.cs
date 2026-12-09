@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;  // BoundUnit / OoClassUnit — the 
 using WiseOwl.Cobol.Compiler.Binding.Passes; // GroupBindContext — this pass is the manifest's NAMED terminal pass (P6 Step 4)
 using WiseOwl.Cobol.Compiler.Binding.Procedure;   // Segmentation, StatementPosition, ProcedureNameShape, ProcedureReach
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog / EditionDiagnostic / EditionCodes / EditionSeverity(Policy) — the §2023:8.9 funnel
+using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog / EditionDiagnostic / EditionCodes / DiagnosticSeverity(Policy) — the §2023:8.9 funnel
 using WiseOwl.Cobol.Frontend.Cst;            // SetToStatementCst — the one reading of SET Format 7's spelling (kb/Work PB4231)
 using WiseOwl.Cobol.Frontend.Expressions;    // BooleanOperatorGate — the ONE boolean-operator introduction gate (both lanes)
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore / CobolLexer / CobolParserCoreBaseVisitor — the parse-tree arm; CobolKeywordTokens — the reverse vocab map (>>COBOL-WORDS SR3/SR4 category); WrittenSource
@@ -229,7 +229,7 @@ internal sealed class VersionConformancePass
             if (_calledFromRange.TryGetValue(prog, out var reached) && reached.Contains((file, release))) continue;   // a CALLed program's statements
             using var _ = _sink.At(node.At);
             string verb = release ? "RELEASE" : "RETURN";
-            _sink.Report(new EditionDiagnostic(DiagnosticCatalog.ReleaseReturnPlacement.Code, EditionSeverity.Error,
+            _sink.Report(new EditionDiagnostic(DiagnosticCatalog.ReleaseReturnPlacement.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.ReleaseReturnPlacement.Id,
                 release
                     ? $"a RELEASE statement of the record of '{file.CobolName}' stands outside the range of every input procedure of a SORT "
@@ -411,7 +411,7 @@ internal sealed class VersionConformancePass
                     if (FirstReportStatement(prog.Paragraphs[pc].Statements) is not { } reported) continue;
                     using var _ = _sink.At(perform.At);
                     string verb = reported switch { BoundGenerate => "GENERATE", BoundInitiate => "INITIATE", _ => "TERMINATE" };
-                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.BeforeReportingPerformRange.Code, EditionSeverity.Error,
+                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.BeforeReportingPerformRange.Code, DiagnosticSeverity.Error,
                         DiagnosticCatalog.BeforeReportingPerformRange.Id,
                         $"a PERFORM in USE BEFORE REPORTING declarative section '{d.SectionName}' has a {verb} statement in its range "
                         + $"(paragraph '{prog.Paragraphs[pc].CobolName}'; §1985:XIII.4.9.3 SR3: \"A PERFORM statement in a USE BEFORE REPORTING "
@@ -481,7 +481,7 @@ internal sealed class VersionConformancePass
             {
                 if (s is BoundSort so && InProcedure(paraPc))
                 {
-                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.SortMergePlacement.Code, EditionSeverity.Error,
+                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.SortMergePlacement.Code, DiagnosticSeverity.Error,
                         "sort-merge-placement",
                         $"a file SORT of '{so.File.CobolName}' shall not appear in an input or output procedure of a SORT "
                         + "or MERGE statement (ISO §2023:14.9.40.3 SR3)",
@@ -504,7 +504,7 @@ internal sealed class VersionConformancePass
                 if (s is BoundCommitRollback cr && InProcedure(paraPc))
                 {
                     _sink.Report(new EditionDiagnostic(DiagnosticCatalog.CommitRollbackContext.Code,
-                        EditionSeverity.Error, "commit-rollback-context",
+                        DiagnosticSeverity.Error, "commit-rollback-context",
                         $"{(cr.IsCommit ? "COMMIT" : "ROLLBACK")} shall not be specified in the input or output "
                         + $"procedure of a MERGE or file SORT statement ({EditionInfo.Designated((cr.IsCommit ? "§2023:14.9.7.3" : "§2023:14.9.36.3"))} SR2)",
                         cr.IsCommit ? "COMMIT" : "ROLLBACK", "ISO §2023:14.9.7.3 SR2 / §2023:14.9.36.3 SR2"));
@@ -778,8 +778,8 @@ internal sealed class VersionConformancePass
     /// <summary>The 2002-introduction USAGE / PICTURE-category of a resolved item, or null when version-invariant.
     /// Keyed on the resolved <c>(OwnUsage, Pic.Category, Pic.Usage)</c>: <see cref="DataItem.OwnUsage"/> is mandatory
     /// because a group-header USAGE sheds <c>Pic</c> to null (<c>DataBinder.UsageInheritanceWalk</c>), leaving only the
-    /// own keyword; the <c>Pic.Usage</c> member (never <c>IsFloat</c>/<c>ClrType</c>) carries the identity for the
-    /// picture-less usages — <c>FloatLong</c>/<c>FloatExtended</c> share a <c>double</c> ClrType with COMP-2.</summary>
+    /// own keyword; the <c>Pic.Usage</c> member (never <c>IsFloat</c>/<c>Carrier</c>) carries the identity for the
+    /// picture-less usages — <c>FloatLong</c>/<c>FloatExtended</c> share a <c>double</c> Carrier with COMP-2.</summary>
     private static string? UsageConstructId(DataItem item)
     {
         var cat = item.Pic?.Category;
@@ -913,6 +913,46 @@ internal sealed class VersionConformancePass
         : CursorFollowingVisitor(p._sink)   // the cursor follows the walk (kb/Work PB82)
     {
         private readonly VersionConformancePass _p = p;
+
+        /// <summary>⛔ A FORMAT PHRASE WRITTEN TWICE IS ONE CONSTRUCT (kb/Work PB6883 item 5, review R1-4 and R2-2). A phrase or clause the
+        /// general format allows once in a statement or entry, written twice there (GOBACK's <c>(raisingPhrase | statusPhrase)*</c>, a
+        /// data description entry's clauses in any order), is one construct the edition lacks, whose repetition is the binder's own error
+        /// (<c>ChoiceIndicators.AtMostOnce</c> counts the same parsed arrays); reporting it per copy drew one COBOL0879/COBOL0900 each.
+        /// Every gate of this arm is asked through here, and the first refusal of a construct among the format phrases of one statement
+        /// or entry (<see cref="PhraseOwnerOf"/>) is reported, a later one not. Any other occurrence is independent and refused where it
+        /// stands: a subscript, a function call or a literal at another site, a gate fired from a statement or entry's own visitor.</summary>
+        private readonly HashSet<(Antlr4.Runtime.RuleContext Owner, string Construct)> _refused = [];
+
+        private void Check(string constructId, string where)
+        {
+            if (PhraseOwnerOf(Current) is { } owner && !_refused.Add((owner, constructId))) return;
+            _p.Check(constructId, where);
+        }
+
+        /// <summary>The statement or entry whose format phrase <paramref name="node"/> is, or null. A format phrase is a node of a
+        /// <c>…Phrase</c> or <c>…Clause</c> grammar rule that is one of the statement's or entry's own phrases: between it and the
+        /// nearest <c>…Statement</c> or <c>…Entry</c> rule node above it there is at most one node with more than one child (the
+        /// phrase list, as an entry's <c>dataDescriptionBody</c>; a single-child node is an alternatives wrapper such as
+        /// <c>dataDescriptionClause</c>). A phrase nested inside an operand, an expression or another phrase is not one.</summary>
+        internal static Antlr4.Runtime.RuleContext? PhraseOwnerOf(Antlr4.Runtime.RuleContext? node)
+        {
+            if (node is null) return null;
+            string rule = node.GetType().Name;
+            if (!rule.EndsWith("PhraseContext", StringComparison.Ordinal) && !rule.EndsWith("ClauseContext", StringComparison.Ordinal)) return null;
+            bool list = false;
+            for (var n = node.Parent; n is not null; n = n.Parent)
+            {
+                string name = n.GetType().Name;
+                if (name.EndsWith("StatementContext", StringComparison.Ordinal) || name.EndsWith("EntryContext", StringComparison.Ordinal))
+                    return n;
+                if (n.ChildCount > 1)
+                {
+                    if (list) return null;
+                    list = true;
+                }
+            }
+            return null;
+        }
         // The effective reserved-word set for THIS compilation group (P2.4/D9 seam): the generated §2023:8.9 table
         // composed with the 2023 >>COBOL-WORDS overlay (RESERVE/UNDEFINE/SUBSTITUTE); ReservedWordSet.Default when
         // the group has no directive (byte-identical).
@@ -932,6 +972,15 @@ internal sealed class VersionConformancePass
         // walked within the outer unit, so contained programs INHERIT the switch (the '85 rule).
         private bool _debuggingModeDeclared;
 
+        /// <summary>⛔ THIS WALK NEVER ENTERS A CONSTRUCT REFUSED WHOLE (kb/Work PB764, PB6819): a node that
+        /// <see cref="DeclinedFacilityPass.IsDeclined"/> answers for is not descended, so no word inside one reaches the
+        /// §2023:8.9 funnel in <see cref="VisitCobolWord"/> — the declining pass's one diagnostic is the whole posture there.
+        /// Asked of the node being entered, once per node, rather than of every word's ancestors up to the root; and keyed by
+        /// <see cref="DeclinedFacilityPass.DeclinedConstructRoots"/>, so a new declined grammar rule is skipped here with no
+        /// edit (<c>DeclinedFacilityDriftTests.ParseArm_SkipsEveryDeclinedRoot</c>).</summary>
+        public override object? VisitChildren(Antlr4.Runtime.Tree.IRuleNode node) =>
+            DeclinedFacilityPass.IsDeclined(node) ? DefaultResult : base.VisitChildren(node);
+
         /// <summary>Reset the per-source-unit state at each TOP-LEVEL unit (nested programs keep the outer's).</summary>
         public override object? VisitProgramUnit(CobolParserCore.ProgramUnitContext ctx)
         {
@@ -945,14 +994,14 @@ internal sealed class VersionConformancePass
         /// set (§2023:13.18) has no LABEL clause.</summary>
         public override object? VisitLabelRecordsClause(CobolParserCore.LabelRecordsClauseContext ctx)
         {
-            _p.Check(Constructs.LabelRecordsRemoved2002, "the FD LABEL RECORDS clause");
+            Check(Constructs.LabelRecordsRemoved2002, "the FD LABEL RECORDS clause");
             return base.VisitChildren(ctx);
         }
 
         /// <summary>VALUE OF (FD) — obsolete '85 label-field clause, deleted 2002 (P2.6).</summary>
         public override object? VisitValueOfClause(CobolParserCore.ValueOfClauseContext ctx)
         {
-            _p.Check(Constructs.ValueOfRemoved2002, "the FD VALUE OF clause");
+            Check(Constructs.ValueOfRemoved2002, "the FD VALUE OF clause");
             return base.VisitChildren(ctx);
         }
 
@@ -960,7 +1009,7 @@ internal sealed class VersionConformancePass
         /// 0873.</summary>
         public override object? VisitDataRecordsClause(CobolParserCore.DataRecordsClauseContext ctx)
         {
-            _p.Check(Constructs.DataRecordsRemoved2002, "the FD/SD DATA RECORDS clause");
+            Check(Constructs.DataRecordsRemoved2002, "the FD/SD DATA RECORDS clause");
             return base.VisitChildren(ctx);
         }
 
@@ -985,14 +1034,14 @@ internal sealed class VersionConformancePass
         public override object? VisitRecordClause(CobolParserCore.RecordClauseContext ctx)
         {
             if (ctx.BYTES() is not null)
-                _p.Check(Constructs.RecordClauseBytes2023, "the RECORD clause's BYTES phrase");
+                Check(Constructs.RecordClauseBytes2023, "the RECORD clause's BYTES phrase");
             return base.VisitChildren(ctx);
         }
 
         /// <summary>MULTIPLE FILE [TAPE] (I-O-CONTROL) — reel-sharing description, deleted 2002 (P2.6).</summary>
         public override object? VisitMultipleFileClause(CobolParserCore.MultipleFileClauseContext ctx)
         {
-            _p.Check(Constructs.MultipleFileTapeRemoved2002, "the I-O-CONTROL MULTIPLE FILE clause");
+            Check(Constructs.MultipleFileTapeRemoved2002, "the I-O-CONTROL MULTIPLE FILE clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1003,7 +1052,7 @@ internal sealed class VersionConformancePass
         /// (<c>FileControlBinder.BindApplyCommitClause</c>); this arm only names the edition.</summary>
         public override object? VisitApplyCommitClause(CobolParserCore.ApplyCommitClauseContext ctx)
         {
-            _p.Check(Constructs.ApplyCommitClause2023, "the I-O-CONTROL APPLY COMMIT clause");
+            Check(Constructs.ApplyCommitClause2023, "the I-O-CONTROL APPLY COMMIT clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1019,7 +1068,7 @@ internal sealed class VersionConformancePass
         /// contain and said nothing — the one leniency in the compiler that was on neither dialect axis.</para></summary>
         public override object? VisitPaddingCharacterClause(CobolParserCore.PaddingCharacterClauseContext ctx)
         {
-            _p.Check(Constructs.PaddingCharacterRemoved2014, "the SELECT PADDING CHARACTER clause");
+            Check(Constructs.PaddingCharacterRemoved2014, "the SELECT PADDING CHARACTER clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1030,13 +1079,13 @@ internal sealed class VersionConformancePass
         /// edition in silence.</summary>
         public override object? VisitMemorySizeClause(CobolParserCore.MemorySizeClauseContext ctx)
         {
-            _p.Check(Constructs.MemorySizeRemoved2002, "the OBJECT-COMPUTER MEMORY SIZE clause");
+            Check(Constructs.MemorySizeRemoved2002, "the OBJECT-COMPUTER MEMORY SIZE clause");
             return base.VisitChildren(ctx);
         }
 
         public override object? VisitSegmentLimitClause(CobolParserCore.SegmentLimitClauseContext ctx)
         {
-            _p.Check(Constructs.SegmentLimitRemoved2002, "the OBJECT-COMPUTER SEGMENT-LIMIT clause");
+            Check(Constructs.SegmentLimitRemoved2002, "the OBJECT-COMPUTER SEGMENT-LIMIT clause");
             ScreenSegmentNumber(ctx.integerLiteral(), 1, 49, Constructs.SegmentLimitRemoved2002, "the SEGMENT-LIMIT clause",
                 "§1985:XVI.2.3.3 SR1: \"Segment-number must be an integer ranging in value from 1 through 49.\"");
             return base.VisitChildren(ctx);
@@ -1064,12 +1113,12 @@ internal sealed class VersionConformancePass
             string text = number.Digits();
             // THE SPELLING IS PART OF THE RULE (kb/Work PB5379): §1985:III.2 "A segment-number may be expressed either as a one or
             // two digit number", so 010, 001 and 000000000000000010 are no segment-number though their VALUE is in range; the
-            // level-number's form rule (LevelNumberPass.VisitLevelNumber, COBOL1746) is the model. One place for the SEGMENT-LIMIT
+            // level-number's form rule (LevelNumberPass.OnLevelNumber, COBOL1746) is the model. One place for the SEGMENT-LIMIT
             // clause and both section-header forms.
             if (text.Length > MaxSegmentNumberDigits)
             {
                 using var _form = Sink.At(number);
-                _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.SegmentNumberOutOfRange.Code, EditionSeverity.Error,
+                _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.SegmentNumberOutOfRange.Code, DiagnosticSeverity.Error,
                     DiagnosticCatalog.SegmentNumberOutOfRange.Id,
                     $"{where}: the segment-number {text} is not a one or two digit number — §1985:III.2: \"A segment-number may be "
                     + "expressed either as a one or two digit number\"", where,
@@ -1079,7 +1128,7 @@ internal sealed class VersionConformancePass
             int value = Segmentation.ValueOf(number);
             if (value <= max && (value >= min || value == 0)) return;   // a zero below min is the SEGMENT-LIMIT slot's COBOL2386
             using var _ = Sink.At(number);
-            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.SegmentNumberOutOfRange.Code, EditionSeverity.Error,
+            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.SegmentNumberOutOfRange.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.SegmentNumberOutOfRange.Id,
                 $"{where}: the segment-number {text} is not in the range {min} through {max} — {rule}", where,
                 DiagnosticCatalog.SegmentNumberOutOfRange.IsoSection));
@@ -1087,7 +1136,7 @@ internal sealed class VersionConformancePass
 
         public override object? VisitDebuggingModeClause(CobolParserCore.DebuggingModeClauseContext ctx)
         {
-            _p.Check(Constructs.DebuggingModeRemoved2014, "the SOURCE-COMPUTER WITH DEBUGGING MODE clause");
+            Check(Constructs.DebuggingModeRemoved2014, "the SOURCE-COMPUTER WITH DEBUGGING MODE clause");
             // The switch also drives the USE FOR DEBUGGING posture (row 7.17): the configuration section precedes
             // the procedure division in the walk, so the flag is set before any declarative section is visited.
             _debuggingModeDeclared = true;
@@ -1097,22 +1146,22 @@ internal sealed class VersionConformancePass
         /// <summary>The five identification comment paragraphs — obsolete '85 elements deleted 2002 (P2.6; one
         /// registry row, the paragraph named per site).</summary>
         public override object? VisitAuthorParagraph(CobolParserCore.AuthorParagraphContext ctx)
-        { _p.Check(Constructs.IdentificationCommentsRemoved2002, "the AUTHOR paragraph"); return base.VisitChildren(ctx); }
+        { Check(Constructs.IdentificationCommentsRemoved2002, "the AUTHOR paragraph"); return base.VisitChildren(ctx); }
         public override object? VisitInstallationParagraph(CobolParserCore.InstallationParagraphContext ctx)
-        { _p.Check(Constructs.IdentificationCommentsRemoved2002, "the INSTALLATION paragraph"); return base.VisitChildren(ctx); }
+        { Check(Constructs.IdentificationCommentsRemoved2002, "the INSTALLATION paragraph"); return base.VisitChildren(ctx); }
         public override object? VisitDateWrittenParagraph(CobolParserCore.DateWrittenParagraphContext ctx)
-        { _p.Check(Constructs.IdentificationCommentsRemoved2002, "the DATE-WRITTEN paragraph"); return base.VisitChildren(ctx); }
+        { Check(Constructs.IdentificationCommentsRemoved2002, "the DATE-WRITTEN paragraph"); return base.VisitChildren(ctx); }
         public override object? VisitDateCompiledParagraph(CobolParserCore.DateCompiledParagraphContext ctx)
-        { _p.Check(Constructs.IdentificationCommentsRemoved2002, "the DATE-COMPILED paragraph"); return base.VisitChildren(ctx); }
+        { Check(Constructs.IdentificationCommentsRemoved2002, "the DATE-COMPILED paragraph"); return base.VisitChildren(ctx); }
         public override object? VisitSecurityParagraph(CobolParserCore.SecurityParagraphContext ctx)
-        { _p.Check(Constructs.IdentificationCommentsRemoved2002, "the SECURITY paragraph"); return base.VisitChildren(ctx); }
+        { Check(Constructs.IdentificationCommentsRemoved2002, "the SECURITY paragraph"); return base.VisitChildren(ctx); }
 
         /// <summary>REMARKS — in no held edition: the X3.23-1985 Identification Division general format
         /// (§1985:VI.3.2.1.1) prints only PROGRAM-ID and the five comment paragraphs above, the CODASYL Journal of
         /// Development 1968 having deleted REMARKS (§1985:A.2.5). The grammar recognizes it only so every edition
         /// refuses it by name, and <c>--permissive</c> warns instead (kb/Work PB5026).</summary>
         public override object? VisitRemarksParagraph(CobolParserCore.RemarksParagraphContext ctx)
-        { _p.Check(Constructs.RemarksRemoved85, "the REMARKS paragraph"); return base.VisitChildren(ctx); }
+        { Check(Constructs.RemarksRemoved85, "the REMARKS paragraph"); return base.VisitChildren(ctx); }
 
         /// <summary>STOP literal (Format 2) — obsolete '85 element deleted 2002 (P2.6). The STOP RUN … WITH
         /// STATUS phrase (Format 1, a 2002 INTRODUCTION) is the disjoint alternative, gated in the same
@@ -1120,11 +1169,11 @@ internal sealed class VersionConformancePass
         public override object? VisitStopStatement(CobolParserCore.StopStatementContext ctx)
         {
             if (ctx.literal() is not null || ctx.cobolWord() is not null)   // literal-1 written as a word too (kb/Work PB5809)
-                _p.Check(Constructs.StopLiteralRemoved2002, "the STOP literal statement");
+                Check(Constructs.StopLiteralRemoved2002, "the STOP literal statement");
             // STOP RUN … WITH NORMAL/ERROR STATUS (Format 1) — a COBOL-2002 INTRODUCTION (14h.3), a disjoint
             // alternative from the STOP literal (Format 2) removal above; both fire from this one override.
             if (ctx.statusPhrase() is not null)
-                _p.Check(Constructs.StopRunStatus2002, "the STOP RUN … WITH NORMAL/ERROR STATUS phrase");
+                Check(Constructs.StopRunStatus2002, "the STOP RUN … WITH NORMAL/ERROR STATUS phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -1142,9 +1191,9 @@ internal sealed class VersionConformancePass
         public override object? VisitUsageClause(CobolParserCore.UsageClauseContext ctx)
         {
             if (ctx.noSignPhrase() is not null)
-                _p.Check(Constructs.UsagePackedNoSign2023, "USAGE PACKED-DECIMAL WITH NO SIGN");
+                Check(Constructs.UsagePackedNoSign2023, "USAGE PACKED-DECIMAL WITH NO SIGN");
             if (ctx.floatFormatPhrase().Length > 0)
-                _p.Check(Constructs.UsageFloatFormatPhrase2014,
+                Check(Constructs.UsageFloatFormatPhrase2014,
                     "the USAGE clause's endianness-phrase / encoding-phrase");
             return base.VisitChildren(ctx);
         }
@@ -1156,7 +1205,7 @@ internal sealed class VersionConformancePass
         public override object? VisitContinueStatement(CobolParserCore.ContinueStatementContext ctx)
         {
             if (ctx.arithmeticExpression() is not null)
-                _p.Check(Constructs.ContinueAfter2023, "the CONTINUE AFTER … SECONDS phrase");
+                Check(Constructs.ContinueAfter2023, "the CONTINUE AFTER … SECONDS phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -1169,7 +1218,7 @@ internal sealed class VersionConformancePass
         public override object? VisitWriteBeforeAfter(CobolParserCore.WriteBeforeAfterContext ctx)
         {
             if (ctx.BEFORE() is not null && ctx.AFTER() is not null)
-                _p.Check(Constructs.WriteBeforeAndAfterAdvancing2023, "the combined WRITE BEFORE AFTER ADVANCING phrase");
+                Check(Constructs.WriteBeforeAndAfterAdvancing2023, "the combined WRITE BEFORE AFTER ADVANCING phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -1182,7 +1231,7 @@ internal sealed class VersionConformancePass
         public override object? VisitPerformUntilTarget(CobolParserCore.PerformUntilTargetContext ctx)
         {
             if (ctx.EXIT() is not null)
-                _p.Check(Constructs.PerformUntilExit2023, "the PERFORM UNTIL EXIT phrase");
+                Check(Constructs.PerformUntilExit2023, "the PERFORM UNTIL EXIT phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -1197,7 +1246,7 @@ internal sealed class VersionConformancePass
             if (ctx.BY() is null)
             {
                 using var _ = Sink.At(ctx);
-                _p.Check(Constructs.PerformVaryingByOmitted2002, "a VARYING phrase with no BY phrase");
+                Check(Constructs.PerformVaryingByOmitted2002, "a VARYING phrase with no BY phrase");
             }
             return base.VisitChildren(ctx);
         }
@@ -1209,7 +1258,7 @@ internal sealed class VersionConformancePass
             if (ctx.BY() is null)
             {
                 using var _ = Sink.At(ctx);
-                _p.Check(Constructs.PerformVaryingByOmitted2002, "an AFTER phrase with no BY phrase");
+                Check(Constructs.PerformVaryingByOmitted2002, "an AFTER phrase with no BY phrase");
             }
             // ISO/IEC 1989:2002 Annex F.2 item 91: "The AFTER phrase is allowed in an inline PERFORM" — a COBOL-85
             // inline PERFORM varied one identifier (inline-perform-after-2002; kb/Work PB4305). An inline PERFORM's
@@ -1218,7 +1267,7 @@ internal sealed class VersionConformancePass
                 if (a is CobolParserCore.PerformInlineHeadContext)
                 {
                     using var _ = Sink.At(ctx);
-                    _p.Check(Constructs.InlinePerformAfter2002, "an AFTER phrase in an inline PERFORM");
+                    Check(Constructs.InlinePerformAfter2002, "an AFTER phrase in an inline PERFORM");
                     break;
                 }
             return base.VisitChildren(ctx);
@@ -1245,7 +1294,7 @@ internal sealed class VersionConformancePass
         {
             if (sentences.Length == 0) return;
             using var _ = Sink.At(sentences[0]);
-            _p.Check(Constructs.ProcedureWithoutLeadingParagraph2002, $"a sentence before the first paragraph-name of {where}");
+            Check(Constructs.ProcedureWithoutLeadingParagraph2002, $"a sentence before the first paragraph-name of {where}");
         }
 
         /// <summary>F.2 item 33: "The conditional phrases in the ACCEPT, ADD, CALL, COMPUTE, DELETE, DISPLAY, DIVIDE,
@@ -1259,7 +1308,7 @@ internal sealed class VersionConformancePass
             if (ConditionalPhraseAssociation.OutOfPrintedOrder(ctx) is { } breach)
             {
                 using var _ = Sink.At(breach.Phrase);
-                _p.Check(Constructs.ConditionalPhrasesAnyOrder2002,
+                Check(Constructs.ConditionalPhrasesAnyOrder2002,
                     $"the {breach.Statement} statement writes {breach.Kind.Words} after {breach.PrintedAfter.Words}, and "
                     + $"its COBOL-85 general format prints {breach.Kind.Words} first");
             }
@@ -1272,7 +1321,7 @@ internal sealed class VersionConformancePass
         public override object? VisitGlobalClause(CobolParserCore.GlobalClauseContext ctx)
         {
             if (ctx.Parent is CobolParserCore.DataDescriptionClauseContext && HasAncestor<CobolParserCore.LinkageSectionContext>(ctx))
-                _p.Check(Constructs.LinkageGlobal2002, "the GLOBAL clause in the linkage section");
+                Check(Constructs.LinkageGlobal2002, "the GLOBAL clause in the linkage section");
             return base.VisitChildren(ctx);
         }
 
@@ -1283,7 +1332,7 @@ internal sealed class VersionConformancePass
             if (ctx.sendingOperand() is [_, var to, ..] && to.Start.Type == CobolLexer.ALL)
             {
                 using var _ = Sink.At(to);
-                _p.Check(Constructs.InspectConvertingToAll2002, $"the INSPECT CONVERTING operand TO {WrittenSource.Of(to)}");
+                Check(Constructs.InspectConvertingToAll2002, $"the INSPECT CONVERTING operand TO {WrittenSource.Of(to)}");
             }
             return base.VisitChildren(ctx);
         }
@@ -1299,7 +1348,7 @@ internal sealed class VersionConformancePass
                 var clauses = entry.fileControlClauses();
                 int at = Array.IndexOf(clauses, clause);
                 if (at <= 0 || clauses[at - 1].accessModeClause() is null)
-                    _p.Check(Constructs.RelativeKeyClauseAlone2002, "a RELATIVE KEY clause that is not a phrase of the ACCESS MODE clause");
+                    Check(Constructs.RelativeKeyClauseAlone2002, "a RELATIVE KEY clause that is not a phrase of the ACCESS MODE clause");
             }
             return base.VisitChildren(ctx);
         }
@@ -1325,7 +1374,7 @@ internal sealed class VersionConformancePass
                     if (!Cobol85OperandForms.IsSubscript(item))
                     {
                         using var _ = Sink.At(item);
-                        _p.Check(Constructs.SubscriptArithmeticExpression2002, $"the arithmetic-expression subscript {WrittenSource.Of(item)}");
+                        Check(Constructs.SubscriptArithmeticExpression2002, $"the arithmetic-expression subscript {WrittenSource.Of(item)}");
                     }
             return base.VisitChildren(ctx);
         }
@@ -1340,7 +1389,7 @@ internal sealed class VersionConformancePass
             if (ctx.strUnstrSender() is { } sender && IsReferenceModified(sender))
             {
                 using var _ = Sink.At(sender);
-                _p.Check(Constructs.UnstringSenderReferenceModified2002, "a reference-modified UNSTRING sending operand");
+                Check(Constructs.UnstringSenderReferenceModified2002, "a reference-modified UNSTRING sending operand");
             }
             return base.VisitChildren(ctx);
         }
@@ -1355,7 +1404,7 @@ internal sealed class VersionConformancePass
             if (ctx.FNARG_LPAREN() is { } open && ctx.functionArgList() is null)
             {
                 using var _ = Sink.At(open.Symbol);
-                _p.Check(Constructs.FunctionEmptyArgumentList2002, "an empty function argument list '( )'");
+                Check(Constructs.FunctionEmptyArgumentList2002, "an empty function argument list '( )'");
             }
             return base.VisitChildren(ctx);
         }
@@ -1391,7 +1440,7 @@ internal sealed class VersionConformancePass
         {
             if (!identifier1.dataReferenceSuffix().Any(s => s.subscriptPart() is not null || s.qualification()?.subscriptPart().Length > 0)) return;
             using var _ = Sink.At(identifier1);
-            _p.Check(Constructs.SearchIdentifier1EnclosingSubscript2023, $"{verb} {WrittenSource.Of(identifier1)}: identifier-1 is subscripted");
+            Check(Constructs.SearchIdentifier1EnclosingSubscript2023, $"{verb} {WrittenSource.Of(identifier1)}: identifier-1 is subscripted");
         }
 
         private static bool HasAncestor<T>(Antlr4.Runtime.RuleContext ctx) where T : Antlr4.Runtime.RuleContext
@@ -1410,7 +1459,7 @@ internal sealed class VersionConformancePass
             // The ONE Format-3 discriminator, shared with the binder (PerformFormat.IsFormat3), so the
             // COBOL0900 gate here and the COBOL0899 staged-reject there cannot drift apart.
             if (PerformFormat.IsFormat3(ctx))
-                _p.Check(Constructs.PerformExceptionChecking2023, "the Format-3 (exception-checking) PERFORM");
+                Check(Constructs.PerformExceptionChecking2023, "the Format-3 (exception-checking) PERFORM");
             return base.VisitChildren(ctx);
         }
 
@@ -1419,7 +1468,7 @@ internal sealed class VersionConformancePass
         public override object? VisitOpenFileSpec(CobolParserCore.OpenFileSpecContext ctx)
         {
             if (ctx.REVERSED() is not null)
-                _p.Check(Constructs.OpenReversedRemoved2002, "the OPEN REVERSED phrase");
+                Check(Constructs.OpenReversedRemoved2002, "the OPEN REVERSED phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -1427,7 +1476,7 @@ internal sealed class VersionConformancePass
         public override object? VisitCloseOption(CobolParserCore.CloseOptionContext ctx)
         {
             if (ctx.LOCK() is not null)
-                _p.Check(Constructs.CloseWithLockRemoved2023, "the CLOSE WITH LOCK phrase");
+                Check(Constructs.CloseWithLockRemoved2023, "the CLOSE WITH LOCK phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -1436,12 +1485,12 @@ internal sealed class VersionConformancePass
         public override object? VisitExitStatement(CobolParserCore.ExitStatementContext ctx)
         {
             if (ctx.methodKeyword() is not null)
-                _p.Check(Constructs.ExitMethodWindow, "the EXIT METHOD statement");
+                Check(Constructs.ExitMethodWindow, "the EXIT METHOD statement");
             else if (ctx.FUNCTION() is not null)
-                _p.Check(Constructs.ExitFunctionWindow, "the EXIT FUNCTION statement");
+                Check(Constructs.ExitFunctionWindow, "the EXIT FUNCTION statement");
             else if (ctx.PROGRAM() is not null)
             {
-                _p.Check(Constructs.ExitProgramArchaic2023, "the EXIT PROGRAM statement");
+                Check(Constructs.ExitProgramArchaic2023, "the EXIT PROGRAM statement");
                 // ISO/IEC 1989:2002 Annex F.2 item 50: "EXIT PROGRAM is allowed to appear as other than the last
                 // statement in a consecutive sequence of imperative statements" (exit-program-not-last-2002; kb/Work
                 // PB4305). §1985:X.5.4.3 SR1 asks that EXIT PROGRAM be the last statement of a consecutive sequence of
@@ -1449,14 +1498,14 @@ internal sealed class VersionConformancePass
                 // ends the imperative run and is no violation: the one predicate the GO TO rule asks (kb/Work PB2610,
                 // PB5272).
                 if (ctx.Parent is CobolParserCore.StatementContext stmt && !StatementPosition.Of(stmt).EndsImperativeRun)
-                    _p.Check(Constructs.ExitProgramNotLast2002, "an EXIT PROGRAM statement that another statement of its sequence follows");
+                    Check(Constructs.ExitProgramNotLast2002, "an EXIT PROGRAM statement that another statement of its sequence follows");
             }
             else if (ctx.SECTION() is not null)   // §2023:14.9.14 Format 4 — a COBOL-2002 structured-exit introduction
-                _p.Check(Constructs.ExitSection2002, "the EXIT SECTION statement");
+                Check(Constructs.ExitSection2002, "the EXIT SECTION statement");
             else if (ctx.PARAGRAPH() is not null)   // §2023:14.9.14.2 Format 4 — the COBOL-2002 EXIT PARAGRAPH twin of EXIT SECTION
-                _p.Check(Constructs.ExitParagraph2002, "the EXIT PARAGRAPH statement");
+                Check(Constructs.ExitParagraph2002, "the EXIT PARAGRAPH statement");
             else if (ctx.PERFORM() is not null)     // §2023:14.9.14.2 Format 3 — EXIT PERFORM [CYCLE], a COBOL-2002 structured exit
-                _p.Check(Constructs.ExitPerform2002, "the EXIT PERFORM statement");
+                Check(Constructs.ExitPerform2002, "the EXIT PERFORM statement");
             return base.VisitChildren(ctx);
         }
 
@@ -1471,7 +1520,7 @@ internal sealed class VersionConformancePass
                         if (s.nextSentenceStatement() is { } next)
                         {
                             using var _ = Sink.At(next);
-                            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.NextSentenceWithEndIf.Code, EditionSeverity.Error,
+                            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.NextSentenceWithEndIf.Code, DiagnosticSeverity.Error,
                                 DiagnosticCatalog.NextSentenceWithEndIf.Id,
                                 "an IF statement with the END-IF phrase has the NEXT SENTENCE phrase — §1985:VI.6.16.3 SR3: \"If the "
                                 + "END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified.\"", "NEXT SENTENCE",
@@ -1483,7 +1532,7 @@ internal sealed class VersionConformancePass
         /// <summary>NEXT SENTENCE — ARCHAIC from 2002 (§2002:G.1 item 3; 0903 warning; VCR 90; P2.6).</summary>
         public override object? VisitNextSentenceStatement(CobolParserCore.NextSentenceStatementContext ctx)
         {
-            _p.Check(Constructs.NextSentenceArchaic2002, "the NEXT SENTENCE phrase");
+            Check(Constructs.NextSentenceArchaic2002, "the NEXT SENTENCE phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -1495,7 +1544,7 @@ internal sealed class VersionConformancePass
         /// rerun information (kb/Work PB5198) and the other forms have no effect.</summary>
         public override object? VisitRerunClause(CobolParserCore.RerunClauseContext ctx)
         {
-            _p.Check(Constructs.RerunRemoved2002, "the I-O-CONTROL RERUN clause");
+            Check(Constructs.RerunRemoved2002, "the I-O-CONTROL RERUN clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1504,15 +1553,15 @@ internal sealed class VersionConformancePass
         public override object? VisitUseStatement(CobolParserCore.UseStatementContext ctx)
         {
             if (ctx.DEBUGGING() is not null)
-                _p.Check(Constructs.UseForDebuggingRemoved2002, "the USE FOR DEBUGGING declarative");
+                Check(Constructs.UseForDebuggingRemoved2002, "the USE FOR DEBUGGING declarative");
             // The EC-model declarative formats (Exec Step E — folded from the ProcedureTableBuilder inline
             // gates): F4 = USE AFTER {EXCEPTION OBJECT | EO} (§2023:14.9.49.2, the EC-OO selector); F3 = USE AFTER
             // {EXCEPTION CONDITION | EC} (§2023:14.9.49.2). Both are 2002 introductions, recognized from the
             // alternative's own tokens (DEVLOG 724 — recognition-based, never a bound-arm drop).
             if (ctx.OBJECT() is not null || ctx.EO() is not null)
-                _p.Check(Constructs.UseAfterExceptionObject2002, "USE AFTER EXCEPTION OBJECT (Format 4)");
+                Check(Constructs.UseAfterExceptionObject2002, "USE AFTER EXCEPTION OBJECT (Format 4)");
             else if (ctx.CONDITION() is not null || ctx.EC() is not null)
-                _p.Check(Constructs.UseAfterExceptionCondition2002, "USE AFTER EXCEPTION CONDITION (Format 3)");
+                Check(Constructs.UseAfterExceptionCondition2002, "USE AFTER EXCEPTION CONDITION (Format 3)");
             // Format 1's two words that COBOL-85 underlines and ISO/IEC 1989:2002 does not (§1985:VII.4.6.2 prints
             // `USE AFTER STANDARD {EXCEPTION | ERROR} PROCEDURE ON`): PROCEDURE, which 2002 Annex F.2 item 141 names
             // ("The word PROCEDURE, previously required, is optional"; use-without-procedure-2002, kb/Work PB4305), and
@@ -1521,9 +1570,9 @@ internal sealed class VersionConformancePass
             else if (ctx.useOnTarget() is not null)
             {
                 if (ctx.AFTER() is null)
-                    _p.Check(Constructs.UseWithoutAfter2002, "a USE STANDARD EXCEPTION/ERROR statement without the word AFTER");
+                    Check(Constructs.UseWithoutAfter2002, "a USE STANDARD EXCEPTION/ERROR statement without the word AFTER");
                 if (ctx.PROCEDURE() is null)
-                    _p.Check(Constructs.UseWithoutProcedure2002, "a USE AFTER EXCEPTION/ERROR statement without the word PROCEDURE");
+                    Check(Constructs.UseWithoutProcedure2002, "a USE AFTER EXCEPTION/ERROR statement without the word PROCEDURE");
             }
             return base.VisitChildren(ctx);
         }
@@ -1536,7 +1585,7 @@ internal sealed class VersionConformancePass
         public override object? VisitSectionDefinition(CobolParserCore.SectionDefinitionContext ctx)
         {
             if (ctx.integerLiteral() is not null)
-                _p.Check(Constructs.SegmentNumbersRemoved2002,
+                Check(Constructs.SegmentNumbersRemoved2002,
                     $"the segment-number on section '{ProcedureNameShape.Head(ctx.sectionName().procedureName())}'");
             ScreenSegmentNumber(ctx.integerLiteral(), 0, 99, Constructs.SegmentNumbersRemoved2002,
                 $"section '{ProcedureNameShape.Head(ctx.sectionName().procedureName())}'",
@@ -1553,7 +1602,7 @@ internal sealed class VersionConformancePass
         public override object? VisitDeclarativeSection(CobolParserCore.DeclarativeSectionContext ctx)
         {
             if (ctx.integerLiteral() is not null)
-                _p.Check(Constructs.SegmentNumbersRemoved2002,
+                Check(Constructs.SegmentNumbersRemoved2002,
                     $"the segment-number on declarative section '{ProcedureNameShape.Head(ctx.sectionName().procedureName())}'");
             ScreenSegmentNumber(ctx.integerLiteral(), 0, 49, Constructs.SegmentNumbersRemoved2002,
                 $"declarative section '{ProcedureNameShape.Head(ctx.sectionName().procedureName())}'",
@@ -1593,7 +1642,7 @@ internal sealed class VersionConformancePass
         /// data-address pointer). The level-01/77 placement SR stays in the binder; this arm only names the edition.</summary>
         public override object? VisitBasedClause(CobolParserCore.BasedClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.BasedClause2002, "the BASED clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.BasedClause2002, "the BASED clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1605,7 +1654,7 @@ internal sealed class VersionConformancePass
         /// GR1/GR2 layout effect lives at the ONE bit-layout site (kb/Work PB487).</summary>
         public override object? VisitAlignedClause(CobolParserCore.AlignedClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.AlignedClause2002, "the ALIGNED clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.AlignedClause2002, "the ALIGNED clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1614,7 +1663,7 @@ internal sealed class VersionConformancePass
         /// leaf conformance); this arm only names the edition.</summary>
         public override object? VisitGroupUsageClause(CobolParserCore.GroupUsageClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.GroupUsageClause2002, "the GROUP-USAGE clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.GroupUsageClause2002, "the GROUP-USAGE clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1625,7 +1674,7 @@ internal sealed class VersionConformancePass
         /// stay bind-time (DataBinder.BindEntry + the unit/method sweeps).</summary>
         public override object? VisitAnyLengthClause(CobolParserCore.AnyLengthClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.AnyLengthClause2002, "the ANY LENGTH clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.AnyLengthClause2002, "the ANY LENGTH clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1636,7 +1685,7 @@ internal sealed class VersionConformancePass
         /// §2023:13.16.3 SR18 shape SRs stay bind-time (DataBinder.BindEntry, COBOL1561/1563/2258).</summary>
         public override object? VisitDynamicLengthClause(CobolParserCore.DynamicLengthClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.DynamicLengthItem2014, "the DYNAMIC LENGTH clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.DynamicLengthItem2014, "the DYNAMIC LENGTH clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1650,13 +1699,13 @@ internal sealed class VersionConformancePass
         /// COBOL1591–1602).</summary>
         public override object? VisitPictureClause(CobolParserCore.PictureClauseContext ctx)
         {
-            if (ctx.editingPhrase().Length > 0) _p.Check(Constructs.PictureEditing2023, "the PICTURE EDITING phrase");
+            if (ctx.editingPhrase().Length > 0) Check(Constructs.PictureEditing2023, "the PICTURE EDITING phrase");
             // PICTURE format 2 (the LOCALE phrase, §2023:13.18.40.2) — a COBOL-2002 introduction with the locale
             // facility (A.4.9 item 8; kb/Work PB64 T6). Recognition-based here in the PARSE arm because the
             // binder recovers/clears on every SR32–SR37 violation, so a bound-arm gate would drop the 0900 on
             // exactly those paths. NOT also in PicInfo.ConstructId — the two arms are disjoint by the class
             // contract and a double gate doubles the diagnostic.
-            if (ctx.pictureLocalePhrase() is not null) _p.Check(Constructs.PictureLocaleFormat22002, "the PICTURE LOCALE phrase (format 2)");
+            if (ctx.pictureLocalePhrase() is not null) Check(Constructs.PictureLocaleFormat22002, "the PICTURE LOCALE phrase (format 2)");
             return base.VisitChildren(ctx);
         }
 
@@ -1668,14 +1717,14 @@ internal sealed class VersionConformancePass
         /// bind-time (DataBinder, COBOL1585–1590).</summary>
         public override object? VisitValueClause(CobolParserCore.ValueClauseContext ctx)
         {
-            if (ctx.valueClauseTablePhrase().Length > 0) _p.Check(Constructs.ValueTableFormat2002, "the Format 2 (table) VALUE clause");
+            if (ctx.valueClauseTablePhrase().Length > 0) Check(Constructs.ValueTableFormat2002, "the Format 2 (table) VALUE clause");
             // A report entry's VALUE clause is `VALUE IS literal-1` at COBOL-85 (§1985:XIII.3.22.2); ISO/IEC 1989:2002
             // 13.16.61.1 Format 4 adds the VALUES spelling (kb/Work PB5242, report-value-forms-2002). Its more-than-one
             // literal form needs a repeating entry (COBOL2012), each of which is already a 2002 form.
             if (ctx.VALUES() is { } values && InReportGroupEntry(ctx))
             {
                 using var _ = Sink.At(values.Symbol);
-                _p.Check(Constructs.ReportValueForms2002, "the VALUES spelling of the VALUE clause (report group description)");
+                Check(Constructs.ReportValueForms2002, "the VALUES spelling of the VALUE clause (report group description)");
             }
             // ISO/IEC 1989:2002 Annex F.2 item 145: the data-item and table formats of the VALUE clause "may be specified
             // in data descriptions in the linkage section and in the file section and for items described with the
@@ -1687,7 +1736,7 @@ internal sealed class VersionConformancePass
                     : HasAncestor<CobolParserCore.FileSectionContext>(ctx) ? "the file section"
                     : _inExternalRecord ? "an EXTERNAL data item" : null;
                 if (where is not null)
-                    _p.Check(Constructs.ValueClauseLinkageFileExternal2002, $"a VALUE clause in {where}");
+                    Check(Constructs.ValueClauseLinkageFileExternal2002, $"a VALUE clause in {where}");
             }
             return base.VisitChildren(ctx);
         }
@@ -1704,7 +1753,7 @@ internal sealed class VersionConformancePass
         /// specification of a FALSE condition value").</para></summary>
         public override object? VisitValueClauseFalsePhrase(CobolParserCore.ValueClauseFalsePhraseContext ctx)
         {
-            _p.Check(Constructs.ValueFalsePhrase2002, "the VALUE clause's WHEN SET TO FALSE phrase");
+            Check(Constructs.ValueFalsePhrase2002, "the VALUE clause's WHEN SET TO FALSE phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -1722,12 +1771,12 @@ internal sealed class VersionConformancePass
             // introduction through unmeasured at --std 85.
             var phrases = ctx.setConditionPhrase();
             if (phrases.Any(p => p.FALSE_() is not null))
-                _p.Check(Constructs.SetConditionFalse2002, "SET condition-name TO FALSE");
+                Check(Constructs.SetConditionFalse2002, "SET condition-name TO FALSE");
             // The outer `…` itself is the 2002 addition: COBOL-85's Format 4 is `SET {condition-name-1}… TO TRUE` with no
             // ellipsis on the unit (§1985:VI.6.23.2), so a second phrase is the repetition 2002 introduced (kb/Work
             // PB4919). Reported once per statement, however many phrases follow the first.
             if (phrases.Length > 1)
-                _p.Check(Constructs.SetConditionRepeated2002, "a second condition-name TO TRUE phrase in one SET statement");
+                Check(Constructs.SetConditionRepeated2002, "a second condition-name TO TRUE phrase in one SET statement");
             return base.VisitChildren(ctx);
         }
 
@@ -1737,7 +1786,7 @@ internal sealed class VersionConformancePass
         /// binder Check). The §2023:13.18.57.3 placement SRs stay bind-time.</summary>
         public override object? VisitTypeClause(CobolParserCore.TypeClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.TypeClause2002, "the TYPE clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.TypeClause2002, "the TYPE clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1746,7 +1795,7 @@ internal sealed class VersionConformancePass
         /// directly), so the storage-clause loop no longer touches it; this arm only gates the edition.</summary>
         public override object? VisitPropertyClause(CobolParserCore.PropertyClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.PropertyClause2002, "the PROPERTY clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.PropertyClause2002, "the PROPERTY clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1767,7 +1816,7 @@ internal sealed class VersionConformancePass
                 _ => null,
             };
             string name = nameCtx?.GetText() ?? "?";
-            _p.Check(Constructs.ConstantEntry2002, $"the constant entry '{name}' (01 … CONSTANT)");
+            Check(Constructs.ConstantEntry2002, $"the constant entry '{name}' (01 … CONSTANT)");
             return base.VisitChildren(ctx);
         }
 
@@ -1777,7 +1826,7 @@ internal sealed class VersionConformancePass
         /// the 0900 on exactly the declaration-error paths. The placement SRs stay bind-time (COBOL1549).</summary>
         public override object? VisitConstantRecordClause(CobolParserCore.ConstantRecordClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.ConstantRecord2014, "the CONSTANT RECORD clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.ConstantRecord2014, "the CONSTANT RECORD clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1788,7 +1837,7 @@ internal sealed class VersionConformancePass
         /// per written SAME AS clause.</summary>
         public override object? VisitSameAsClause(CobolParserCore.SameAsClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.SameAsClause2002, "the SAME AS clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.SameAsClause2002, "the SAME AS clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1799,7 +1848,7 @@ internal sealed class VersionConformancePass
         /// paths. The parse node is always present — one Check per written TYPEDEF, matching the former binder site.</summary>
         public override object? VisitTypedefClause(CobolParserCore.TypedefClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.TypedefDef2002, "the TYPEDEF clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.TypedefDef2002, "the TYPEDEF clause");
             return base.VisitChildren(ctx);
         }
 
@@ -1817,7 +1866,7 @@ internal sealed class VersionConformancePass
         public override object? VisitExternalClause(CobolParserCore.ExternalClauseContext ctx)
         {
             if (InGatedDataEntry(ctx) && EntryHasTypedef(ctx))
-                _p.Check(Constructs.ExternalTypeDeclaration2023, "an EXTERNAL type declaration");
+                Check(Constructs.ExternalTypeDeclaration2023, "an EXTERNAL type declaration");
             return base.VisitChildren(ctx);
         }
 
@@ -1895,7 +1944,7 @@ internal sealed class VersionConformancePass
         /// the binder drops the condition on its own staging paths, so recognition is the drop-proof home.</summary>
         public override object? VisitReportPresentWhenClause(CobolParserCore.ReportPresentWhenClauseContext ctx)
         {
-            _p.Check(Constructs.ReportPresentWhen2002, "the PRESENT WHEN clause (report group description)");
+            Check(Constructs.ReportPresentWhen2002, "the PRESENT WHEN clause (report group description)");
             return base.VisitChildren(ctx);
         }
 
@@ -1904,7 +1953,7 @@ internal sealed class VersionConformancePass
         /// rule. The §2023:13.18.64.3 SRs stay bind-time (COBOL1559).</summary>
         public override object? VisitReportVaryingClause(CobolParserCore.ReportVaryingClauseContext ctx)
         {
-            _p.Check(Constructs.ReportVarying2002, "the VARYING clause (report group description)");
+            Check(Constructs.ReportVarying2002, "the VARYING clause (report group description)");
             return base.VisitChildren(ctx);
         }
 
@@ -1924,7 +1973,7 @@ internal sealed class VersionConformancePass
                     ? $"the {spelled.GetText().ToUpperInvariant()} spelling of the COLUMN clause"
                 : null;
             if (form is not null)
-                _p.Check(Constructs.ReportMultiColumn2002, form + " (report group description)");
+                Check(Constructs.ReportMultiColumn2002, form + " (report group description)");
             return base.VisitChildren(ctx);
         }
 
@@ -1936,7 +1985,7 @@ internal sealed class VersionConformancePass
         public override object? VisitReportSourceClause(CobolParserCore.ReportSourceClauseContext ctx)
         {
             if (ctx.SOURCES() is not null || ctx.ARE() is not null || ctx.reportValueOperand().Length > 1)
-                _p.Check(Constructs.ReportMultiSource2002, "the multiple SOURCE operand / SOURCES clause forms (report group description)");
+                Check(Constructs.ReportMultiSource2002, "the multiple SOURCE operand / SOURCES clause forms (report group description)");
             // The COBOL-85 operand is `identifier-1` alone (kb/Work PB3964): any other operand — an arithmetic
             // expression, a function, a literal, even a parenthesized identifier — is §2023:13.18.53.2's
             // arithmetic-expression-1, and so is the rounded phrase (§2023:13.18.53.3 SR3). The SUM clause shares the
@@ -1947,9 +1996,9 @@ internal sealed class VersionConformancePass
             // knows, so the bound arm asks it (GateReportSourceFunctions).
             if (ctx.reportValueOperand().Any(o => SoleOperand.DataRef(o.arithmeticExpression()) is null
                                                   && SoleOperand.TemporaryIdentifier(o.arithmeticExpression()) is null))
-                _p.Check(Constructs.ReportSourceExpression2002, "an arithmetic expression or function as a SOURCE operand (report group description)");
+                Check(Constructs.ReportSourceExpression2002, "an arithmetic expression or function as a SOURCE operand (report group description)");
             if (ctx.roundedPhrase() is not null)
-                _p.Check(Constructs.ReportSourceRounded2002, "the ROUNDED phrase of the SOURCE clause (report group description)");
+                Check(Constructs.ReportSourceRounded2002, "the ROUNDED phrase of the SOURCE clause (report group description)");
             return base.VisitChildren(ctx);
         }
 
@@ -1961,7 +2010,7 @@ internal sealed class VersionConformancePass
         public override object? VisitReportGroupEntry(CobolParserCore.ReportGroupEntryContext ctx)
         {
             if (ctx.dataName()?.FILLER() is not null)
-                _p.Check(Constructs.ReportFiller2002, "the word FILLER as a report group description entry name");
+                Check(Constructs.ReportFiller2002, "the word FILLER as a report group description entry name");
             return base.VisitChildren(ctx);
         }
 
@@ -1973,12 +2022,12 @@ internal sealed class VersionConformancePass
         {
             bool control = ctx.CH() is not null || ctx.CF() is not null || ctx.CONTROL() is not null;
             if (control && ctx.reportControlName() is null)
-                _p.Check(Constructs.ReportControlOperandForms2002,
+                Check(Constructs.ReportControlOperandForms2002,
                     $"TYPE {WrittenSource.Of(ctx)} without its control operand (report group description)");
             if (ctx.OR() is { } or)
             {
                 using var _ = Sink.At(or.Symbol);
-                _p.Check(Constructs.ReportControlOperandForms2002, "the OR PAGE phrase of TYPE CONTROL HEADING (report group description)");
+                Check(Constructs.ReportControlOperandForms2002, "the OR PAGE phrase of TYPE CONTROL HEADING (report group description)");
             }
             return base.VisitChildren(ctx);
         }
@@ -1990,7 +2039,7 @@ internal sealed class VersionConformancePass
             if ((ctx.ON() ?? ctx.FOR()) is { } word)
             {
                 using var _ = Sink.At(word.Symbol);
-                _p.Check(Constructs.ReportControlOperandForms2002,
+                Check(Constructs.ReportControlOperandForms2002,
                     $"the word {word.GetText().ToUpperInvariant()} before a TYPE clause's control operand (report group description)");
             }
             if (ctx.dataReference() is { } name)
@@ -2026,9 +2075,9 @@ internal sealed class VersionConformancePass
             var written = ReferenceResolver.ReadWritten(name);
             using var _ = Sink.At(name);
             if (written.IsReferenceModified)
-                _p.Check(Constructs.ReportControlReferenceModification2002, $"the reference-modified {where} {WrittenSource.Of(name)}");
+                Check(Constructs.ReportControlReferenceModification2002, $"the reference-modified {where} {WrittenSource.Of(name)}");
             if (!mayBeQualified && written.Qualifiers.Count > 0)
-                _p.Check(Constructs.ReportControlNameQualification2002, $"the qualified {where} {WrittenSource.Of(name)}");
+                Check(Constructs.ReportControlNameQualification2002, $"the qualified {where} {WrittenSource.Of(name)}");
         }
 
         /// <summary>The RESET ON operand of the SUM clause (§1985:XIII.3.19.2 data-name-2; kb/Work PB5910), a control name asked
@@ -2050,7 +2099,7 @@ internal sealed class VersionConformancePass
         public override object? VisitReportRelativeSign(CobolParserCore.ReportRelativeSignContext ctx)
         {
             if (ctx.PLUS() is not null && ctx.Parent is not CobolParserCore.ReportColumnOperandContext)
-                _p.Check(Constructs.ReportPlusSymbol2002, "the '+' symbol for PLUS in a relative report operand");
+                Check(Constructs.ReportPlusSymbol2002, "the '+' symbol for PLUS in a relative report operand");
             return base.VisitChildren(ctx);
         }
 
@@ -2066,7 +2115,7 @@ internal sealed class VersionConformancePass
                     ? $"the {spelled.GetText().ToUpperInvariant()} spelling of the LINE clause"
                 : null;
             if (form is not null)
-                _p.Check(Constructs.ReportMultiLine2002, form + " (report group description)");
+                Check(Constructs.ReportMultiLine2002, form + " (report group description)");
             return base.VisitChildren(ctx);
         }
 
@@ -2077,7 +2126,7 @@ internal sealed class VersionConformancePass
         public override object? VisitReportLineOperand(CobolParserCore.ReportLineOperandContext ctx)
         {
             if (ctx.NEXT() is not null && ctx.integerOperand() is null)
-                _p.Check(Constructs.ReportLineNextPage2002, "a LINE operand of NEXT PAGE with no integer (report group description)");
+                Check(Constructs.ReportLineNextPage2002, "a LINE operand of NEXT PAGE with no integer (report group description)");
             return base.VisitChildren(ctx);
         }
 
@@ -2089,7 +2138,7 @@ internal sealed class VersionConformancePass
             if (ctx.RESET() is { } reset)
             {
                 using var _ = Sink.At(reset.Symbol);
-                _p.Check(Constructs.ReportNextPageReset2002, "the WITH RESET phrase of NEXT GROUP NEXT PAGE (report group description)");
+                Check(Constructs.ReportNextPageReset2002, "the WITH RESET phrase of NEXT GROUP NEXT PAGE (report group description)");
             }
             return base.VisitChildren(ctx);
         }
@@ -2106,7 +2155,7 @@ internal sealed class VersionConformancePass
             if (ctx.roundedPhrase() is { } rounded)
             {
                 using var _ = Sink.At(rounded);
-                _p.Check(Constructs.ReportSumForms2002, "the ROUNDED phrase of the SUM clause (report group description)");
+                Check(Constructs.ReportSumForms2002, "the ROUNDED phrase of the SUM clause (report group description)");
             }
             return base.VisitChildren(ctx);
         }
@@ -2121,7 +2170,7 @@ internal sealed class VersionConformancePass
                     ? "a SUM addend that is not an identifier (an arithmetic expression, literal or function)"
                 : null;
             if (form is not null)
-                _p.Check(Constructs.ReportSumForms2002, form + " (report group description)");
+                Check(Constructs.ReportSumForms2002, form + " (report group description)");
             return base.VisitChildren(ctx);
         }
 
@@ -2133,7 +2182,7 @@ internal sealed class VersionConformancePass
             if (ctx.IS() is { } word)
             {
                 using var _ = Sink.At(word.Symbol);
-                _p.Check(Constructs.ReportCodeIs2002, "the word IS of the CODE clause (report description)");
+                Check(Constructs.ReportCodeIs2002, "the word IS of the CODE clause (report description)");
             }
             return base.VisitChildren(ctx);
         }
@@ -2149,7 +2198,7 @@ internal sealed class VersionConformancePass
             if (ctx.reportPageWidth() is { } width)
             {
                 using var _ = Sink.At(width);
-                _p.Check(Constructs.ReportPageForms2002, (ctx.integerOperand() is null
+                Check(Constructs.ReportPageForms2002, (ctx.integerOperand() is null
                     ? "the PAGE clause without its page limit" : "the page width (COLS or COLUMNS) of the PAGE clause")
                     + " (report description)");
             }
@@ -2168,7 +2217,7 @@ internal sealed class VersionConformancePass
                 : ctx.IS() is not null ? "the word IS before a phrase's integer"
                 : null;
             if (form is not null)
-                _p.Check(Constructs.ReportPageForms2002, form + " of the PAGE clause (report description)");
+                Check(Constructs.ReportPageForms2002, form + " of the PAGE clause (report description)");
             return base.VisitChildren(ctx);
         }
 
@@ -2208,7 +2257,7 @@ internal sealed class VersionConformancePass
         /// class's own name, not an INHERITS base).</summary>
         public override object? VisitClassDefinition(CobolParserCore.ClassDefinitionContext ctx)
         {
-            _p.Check(Constructs.ClassDefinition2002,
+            Check(Constructs.ClassDefinition2002,
                 $"class definition '{ctx.classIdParagraph().className(0).GetText()}' (CLASS-ID compilation unit)");
             return base.VisitChildren(ctx);
         }
@@ -2218,7 +2267,7 @@ internal sealed class VersionConformancePass
         /// former OoClassTable.Build site.</summary>
         public override object? VisitInterfaceDefinition(CobolParserCore.InterfaceDefinitionContext ctx)
         {
-            _p.Check(Constructs.InterfaceDefinition2002,
+            Check(Constructs.InterfaceDefinition2002,
                 $"interface definition '{ctx.interfaceName(0).GetText()}' (INTERFACE-ID compilation unit)");
             return base.VisitChildren(ctx);
         }
@@ -2233,14 +2282,14 @@ internal sealed class VersionConformancePass
         public override object? VisitOccursClause(CobolParserCore.OccursClauseContext ctx)
         {
             if (ctx.DYNAMIC() is not null && InGatedDataEntry(ctx))
-                _p.Check(Constructs.OccursDynamic2014, "the OCCURS DYNAMIC clause");
+                Check(Constructs.OccursDynamic2014, "the OCCURS DYNAMIC clause");
             // The report-writer format (ISO §2023:13.18.38 format 3) is a COBOL-2002 introduction — the COBOL-85 report
             // group description entry had NO OCCURS clause, which is why its whole repeating-entry family
             // (multiple LINE/COLUMN, VARYING, PRESENT WHEN) gates at 2002 beside it. The shared `occursClause`
             // rule serves data, report-group and screen entries alike, so the arm keys on the ANCESTOR (the 14g.3
             // shared-rule lesson) rather than on any clause token.
             if (InReportGroupEntry(ctx))
-                _p.Check(Constructs.ReportOccurs2002, "the OCCURS clause (report group description)");
+                Check(Constructs.ReportOccurs2002, "the OCCURS clause (report group description)");
             return base.VisitChildren(ctx);
         }
 
@@ -2272,18 +2321,18 @@ internal sealed class VersionConformancePass
         /// (same constructId, the "OPEN SHARING phrase" where-string) already gates from <see cref="VisitOpenStatement"/>;
         /// both fire parse-arm.</summary>
         public override object? VisitSharingClause(CobolParserCore.SharingClauseContext ctx)
-        { _p.Check(Constructs.FileSharingClause2002, "the SHARING clause"); return base.VisitChildren(ctx); }
+        { Check(Constructs.FileSharingClause2002, "the SHARING clause"); return base.VisitChildren(ctx); }
 
         /// <summary>The SELECT … LOCK MODE clause (ISO §2023:12.4.5.9) — a COBOL-2002 introduction. The §2023:12.4.5.9.3 SR2
         /// (WITH LOCK ON MULTIPLE RECORDS vs sequential) validation stays in the binder; this arm only names the edition.</summary>
         public override object? VisitLockModeClause(CobolParserCore.LockModeClauseContext ctx)
-        { _p.Check(Constructs.LockModeClause2002, "the LOCK MODE clause"); return base.VisitChildren(ctx); }
+        { Check(Constructs.LockModeClause2002, "the LOCK MODE clause"); return base.VisitChildren(ctx); }
 
         /// <summary>The file-control COLLATING SEQUENCE clause (ISO §2023:12.4.5.7 — programmable INDEXED record-key
         /// collating) — a COBOL-2002 introduction. Parses at all editions (superset); this arm names the edition
         /// below 2002. Recognition-fire on the clause's presence, drop-proof on a SELECT error (DEVLOG 724).</summary>
         public override object? VisitFileCollatingSequenceClause(CobolParserCore.FileCollatingSequenceClauseContext ctx)
-        { _p.Check(Constructs.FileCollatingClause2002, "the file COLLATING SEQUENCE clause"); return base.VisitChildren(ctx); }
+        { Check(Constructs.FileCollatingClause2002, "the file COLLATING SEQUENCE clause"); return base.VisitChildren(ctx); }
 
         /// <summary>The USING phrase of the ASSIGN clause (ISO §2023:12.4.5.3 GR3b — dynamic file assignment, §2023:9.1.21) —
         /// a COBOL-2002 introduction, on BOTH arms of <c>assignClause</c>: the <c>TO … USING data-name-1</c> tail and
@@ -2296,7 +2345,7 @@ internal sealed class VersionConformancePass
         public override object? VisitAssignClause(CobolParserCore.AssignClauseContext ctx)
         {
             if (ctx.USING() is not null)
-                _p.Check(Constructs.AssignUsing2002, "the USING phrase of the ASSIGN clause");
+                Check(Constructs.AssignUsing2002, "the USING phrase of the ASSIGN clause");
             return base.VisitChildren(ctx);
         }
 
@@ -2320,10 +2369,10 @@ internal sealed class VersionConformancePass
         {
             var type = ctx.organizationType();
             if (type?.LINE() is not null)
-                _p.Check(Constructs.FileOrganizationLineSequential2023,
+                Check(Constructs.FileOrganizationLineSequential2023,
                     "the LINE SEQUENTIAL phrase of the ORGANIZATION clause");
             else if (type?.RECORD() is not null)
-                _p.Check(Constructs.FileOrganizationRecordSequential2023,
+                Check(Constructs.FileOrganizationRecordSequential2023,
                     "the RECORD SEQUENTIAL phrase of the ORGANIZATION clause");
             return base.VisitChildren(ctx);
         }
@@ -2332,14 +2381,14 @@ internal sealed class VersionConformancePass
         /// addition (Introduction p.27 / Annex E.3.3 item 42). Parses at all editions (superset); this arm names
         /// the edition below 2023. Recognition-fire on the dedicated phrase rule (DEVLOG-736-safe).</summary>
         public override object? VisitAlternateKeySuppressWhen(CobolParserCore.AlternateKeySuppressWhenContext ctx)
-        { _p.Check(Constructs.AlternateKeySuppressWhen2023, "the SUPPRESS WHEN phrase of the ALTERNATE RECORD KEY clause"); return base.VisitChildren(ctx); }
+        { Check(Constructs.AlternateKeySuppressWhen2023, "the SUPPRESS WHEN phrase of the ALTERNATE RECORD KEY clause"); return base.VisitChildren(ctx); }
 
         /// <summary>The SOURCE phrase of the RECORD KEY and ALTERNATE RECORD KEY clauses (ISO §2023:12.4.5.12.2 /
         /// §2023:12.4.5.6.2) — a COBOL-2002 introduction, quoted: §1985:IX.2.7.2 prints <c>RECORD KEY IS data-name-1</c>
         /// only and §2002:F.2 item 110 states the change (VCR row 7.36, kb/Work PB3965). ONE arm for both
         /// clauses: they share the one grammar rule, so neither can be gated without the other (kb/Work PB1099).</summary>
         public override object? VisitRecordKeySourcePhrase(CobolParserCore.RecordKeySourcePhraseContext ctx)
-        { _p.Check(Constructs.RecordKeySource2002, "the SOURCE phrase of the RECORD KEY or ALTERNATE RECORD KEY clause"); return base.VisitChildren(ctx); }
+        { Check(Constructs.RecordKeySource2002, "the SOURCE phrase of the RECORD KEY or ALTERNATE RECORD KEY clause"); return base.VisitChildren(ctx); }
 
         /// <summary>ALPHABET … FOR ALPHANUMERIC/NATIONAL (ISO §2023:12.3.7) — a COBOL-2002 introduction; the base ALPHABET
         /// clause is version-invariant. One of the three SPECIAL-NAMES FOR-phrase sites (all one constructId +
@@ -2351,16 +2400,16 @@ internal sealed class VersionConformancePass
         public override object? VisitAlphabetClause(CobolParserCore.AlphabetClauseContext ctx)
         {
             if (ctx.specialNamesForPhrase() is not null)
-                _p.Check(Constructs.SpecialNamesForNational2002, "the FOR ALPHANUMERIC/NATIONAL phrase");
+                Check(Constructs.SpecialNamesForNational2002, "the FOR ALPHANUMERIC/NATIONAL phrase");
             if (ctx.alphabetDefinition() is { } def && def.alphabetEntry() is [{ ChildCount: 1 } entry]
                 && entry.GetChild(0) is CobolParserCore.CobolWordContext w
                 && _cobolWords.Resolve(w.GetText()) is "UCS-4" or "UTF-8" or "UTF-16")
-                _p.Check(Constructs.AlphabetNational2002, $"the ALPHABET {w.GetText().ToUpperInvariant()} phrase");
+                Check(Constructs.AlphabetNational2002, $"the ALPHABET {w.GetText().ToUpperInvariant()} phrase");
             // `IS LOCALE [locale-name-2]` (§2023:12.3.7.2, either branch) — the locale facility's collating sequence, a 2002
             // introduction (Annex A.4.9 item 10; kb/Work PB101). The grammar recognizes the phrase at every edition as
             // its own rule (alphabetLocalePhrase — LOCALE is its formatWord keyword, kb/Work PB764), which the binder reads too.
             if (ctx.alphabetDefinition()?.alphabetLocalePhrase() is not null)
-                _p.Check(Constructs.AlphabetLocale2002, "the ALPHABET LOCALE phrase");
+                Check(Constructs.AlphabetLocale2002, "the ALPHABET LOCALE phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -2370,7 +2419,7 @@ internal sealed class VersionConformancePass
             // introduction with the DYNAMIC LENGTH clause it serves. Gated on RECOGNITION: DYNAMIC is reserved at
             // every edition, so the clause parses at all four and the sub-2014 answer is this explanatory
             // introduction diagnostic, not a parse error.
-            _p.Check(Constructs.DynamicLengthStructure2014, "the DYNAMIC LENGTH STRUCTURE clause");
+            Check(Constructs.DynamicLengthStructure2014, "the DYNAMIC LENGTH STRUCTURE clause");
             return base.VisitChildren(ctx);
         }
 
@@ -2382,7 +2431,7 @@ internal sealed class VersionConformancePass
         /// introduction diagnostic rather than a parse error at the word TABLE.</para></summary>
         public override object? VisitOrderTableClause(CobolParserCore.OrderTableClauseContext ctx)
         {
-            _p.Check(Constructs.OrderTable2002, "the ORDER TABLE clause");
+            Check(Constructs.OrderTable2002, "the ORDER TABLE clause");
             return base.VisitChildren(ctx);
         }
 
@@ -2391,7 +2440,7 @@ internal sealed class VersionConformancePass
         /// context-sensitive word matched by text).</summary>
         public override object? VisitCharacterClassificationClause(CobolParserCore.CharacterClassificationClauseContext ctx)
         {
-            _p.Check(Constructs.CharacterClassification2002, "the OBJECT-COMPUTER CHARACTER CLASSIFICATION clause");
+            Check(Constructs.CharacterClassification2002, "the OBJECT-COMPUTER CHARACTER CLASSIFICATION clause");
             return base.VisitChildren(ctx);
         }
 
@@ -2401,7 +2450,7 @@ internal sealed class VersionConformancePass
         /// explanatory introduction diagnostic rather than a parse error at the clause's own literal.</summary>
         public override object? VisitLocaleClause(CobolParserCore.LocaleClauseContext ctx)
         {
-            _p.Check(Constructs.SpecialNamesLocale2002, "the SPECIAL-NAMES LOCALE clause");
+            Check(Constructs.SpecialNamesLocale2002, "the SPECIAL-NAMES LOCALE clause");
             return base.VisitChildren(ctx);
         }
 
@@ -2411,7 +2460,7 @@ internal sealed class VersionConformancePass
         public override object? VisitSetLocaleStatement(CobolParserCore.SetLocaleStatementContext ctx)
         {
             bool save = ctx.setLocaleSource() is null;   // F12 has no Format-11 TO operand
-            _p.Check(save ? Constructs.SetSaveLocale2002 : Constructs.SetLocale2002,
+            Check(save ? Constructs.SetSaveLocale2002 : Constructs.SetLocale2002,
                 save ? "SET … TO LOCALE (save-locale, §2023:14.9.39 Format 12)" : "SET LOCALE (set-locale, §2023:14.9.39 Format 11)");
             return base.VisitChildren(ctx);
         }
@@ -2422,7 +2471,7 @@ internal sealed class VersionConformancePass
         public override object? VisitProgramCollatingSequenceClause(CobolParserCore.ProgramCollatingSequenceClauseContext ctx)
         {
             if (ctx.collatingForPhrase().Length > 0 || ctx.cobolWord().Length > 1)
-                _p.Check(Constructs.ProgramCollatingNational2002,
+                Check(Constructs.ProgramCollatingNational2002,
                     "the PROGRAM COLLATING SEQUENCE alphabet-name-2 / FOR ALPHANUMERIC/NATIONAL forms");
             return base.VisitChildren(ctx);
         }
@@ -2434,7 +2483,7 @@ internal sealed class VersionConformancePass
         public override object? VisitIdentificationDivision(CobolParserCore.IdentificationDivisionContext ctx)
         {
             if (ctx.IDENTIFICATION() is null)
-                _p.Check(Constructs.IdentificationHeaderOptional2002, "a source unit without the IDENTIFICATION DIVISION header");
+                Check(Constructs.IdentificationHeaderOptional2002, "a source unit without the IDENTIFICATION DIVISION header");
             return base.VisitChildren(ctx);
         }
 
@@ -2444,7 +2493,7 @@ internal sealed class VersionConformancePass
         public override object? VisitInputOutputSection(CobolParserCore.InputOutputSectionContext ctx)
         {
             if (ctx.fileControlParagraph() is not { } fileControl || fileControl.fileControlClauseGroup().Length == 0)
-                _p.Check(Constructs.FileControlEntryOptional2002, "an INPUT-OUTPUT SECTION with no file-control-entry");
+                Check(Constructs.FileControlEntryOptional2002, "an INPUT-OUTPUT SECTION with no file-control-entry");
             return base.VisitChildren(ctx);
         }
 
@@ -2453,7 +2502,7 @@ internal sealed class VersionConformancePass
         public override object? VisitRepositoryParagraph(CobolParserCore.RepositoryParagraphContext ctx)
         {
             if (ctx.repositoryEntry().Length == 0)
-                _p.Check(Constructs.RepositoryParagraph2002, "the REPOSITORY paragraph");
+                Check(Constructs.RepositoryParagraph2002, "the REPOSITORY paragraph");
             return base.VisitChildren(ctx);
         }
 
@@ -2469,7 +2518,7 @@ internal sealed class VersionConformancePass
         public override object? VisitObjectComputerParagraph(CobolParserCore.ObjectComputerParagraphContext ctx)
         {
             if (ctx.computerName() is null && ctx.objectComputerClause().Any(c => c.unrecognizedClause() is null))
-                _p.Check(Constructs.ComputerNameOptional2002, "an OBJECT-COMPUTER clause without computer-name-1");
+                Check(Constructs.ComputerNameOptional2002, "an OBJECT-COMPUTER clause without computer-name-1");
             GateComputerName(ctx.computerName(), "OBJECT-COMPUTER");
             GateLonePeriod(ctx, "OBJECT-COMPUTER");
             return base.VisitChildren(ctx);
@@ -2483,7 +2532,7 @@ internal sealed class VersionConformancePass
         public override object? VisitSourceComputerParagraph(CobolParserCore.SourceComputerParagraphContext ctx)
         {
             if (ctx.computerName() is null && ctx.debuggingModeClause() is not null)
-                _p.Check(Constructs.ComputerNameOptional2002, "the SOURCE-COMPUTER WITH DEBUGGING MODE clause without computer-name-1");
+                Check(Constructs.ComputerNameOptional2002, "the SOURCE-COMPUTER WITH DEBUGGING MODE clause without computer-name-1");
             GateComputerName(ctx.computerName(), "SOURCE-COMPUTER");
             GateLonePeriod(ctx, "SOURCE-COMPUTER");
             return base.VisitChildren(ctx);
@@ -2504,7 +2553,7 @@ internal sealed class VersionConformancePass
             string word = name.GetText();
             if (ImplementorNameRegistry.Lookup(word) is not { } row) return;
             using var _ = Sink.At(name);
-            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.ComputerNameIsImplementorName.Code, EditionSeverity.Error,
+            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.ComputerNameIsImplementorName.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.ComputerNameIsImplementorName.Id,
                 $"the {paragraph} computer-name {CobolNames.UpperFold(word)} is one of this implementation's implementor-names ({row.Description})"
                 + " — §1985:IV.4.2.2.1.2: \"Within a given implementation these three types of system-names form disjoint "
@@ -2527,7 +2576,7 @@ internal sealed class VersionConformancePass
         {
             if (ParagraphPeriods.LonePeriod(paragraph) is not { } period) return;
             using var _ = Sink.At(period.Symbol);
-            _p.Check(Constructs.ConfigurationParagraphLonePeriod2002, $"{name} followed by a second separator period and no entry");
+            Check(Constructs.ConfigurationParagraphLonePeriod2002, $"{name} followed by a second separator period and no entry");
         }
 
         /// <summary>CLASS … FOR ALPHANUMERIC/NATIONAL (ISO §2023:12.3.7) — the second SPECIAL-NAMES FOR-phrase site.
@@ -2539,14 +2588,14 @@ internal sealed class VersionConformancePass
         public override object? VisitClassDefinitionClause(CobolParserCore.ClassDefinitionClauseContext ctx)
         {
             if (ctx.specialNamesForPhrase() is not null)
-                _p.Check(Constructs.SpecialNamesForNational2002, "the FOR ALPHANUMERIC/NATIONAL phrase");
+                Check(Constructs.SpecialNamesForNational2002, "the FOR ALPHANUMERIC/NATIONAL phrase");
             // §1985:VI.4.5.2 prints no IN phrase for CLASS, and §1985:VI.4.5.4 GR10 takes a numeric literal as "The ordinal
             // number of a character within the native character set"; the 2002 phrase changes the class's members, so it
             // is refused below 2002 rather than read (kb/Work PB5172).
             if (ctx.IN() is { } inWord)
             {
                 using var _ = Sink.At(inWord.Symbol);
-                _p.Check(Constructs.ClassClauseInAlphabet2002, "the IN alphabet-name phrase of the CLASS clause");
+                Check(Constructs.ClassClauseInAlphabet2002, "the IN alphabet-name phrase of the CLASS clause");
             }
             return base.VisitChildren(ctx);
         }
@@ -2557,7 +2606,7 @@ internal sealed class VersionConformancePass
         public override object? VisitSymbolicCharactersClause(CobolParserCore.SymbolicCharactersClauseContext ctx)
         {
             if (ctx.specialNamesForPhrase() is not null)
-                _p.Check(Constructs.SpecialNamesForNational2002, "the FOR ALPHANUMERIC/NATIONAL phrase");
+                Check(Constructs.SpecialNamesForNational2002, "the FOR ALPHANUMERIC/NATIONAL phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -2566,7 +2615,7 @@ internal sealed class VersionConformancePass
         /// its syntax rules are the binder's (<c>ResolveRecordFormatPass</c>, kb/Work PB5578).</summary>
         public override object? VisitFormatClause(CobolParserCore.FormatClauseContext ctx)
         {
-            _p.Check(Constructs.FormatClause2002, "the FORMAT clause");
+            Check(Constructs.FormatClause2002, "the FORMAT clause");
             return base.VisitChildren(ctx);
         }
 
@@ -2574,7 +2623,7 @@ internal sealed class VersionConformancePass
         /// introduction. The level screen (SR1) and SR2 - SR6 are the binder's (kb/Work PB5578).</summary>
         public override object? VisitSelectWhenClause(CobolParserCore.SelectWhenClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx)) _p.Check(Constructs.SelectWhenClause2002, "the SELECT WHEN clause");
+            if (InGatedDataEntry(ctx)) Check(Constructs.SelectWhenClause2002, "the SELECT WHEN clause");
             return base.VisitChildren(ctx);
         }
 
@@ -2583,7 +2632,7 @@ internal sealed class VersionConformancePass
         public override object? VisitCodeSetClause(CobolParserCore.CodeSetClauseContext ctx)
         {
             if (ctx.codeSetForPhrase().Length > 0 || ctx.cobolWord().Length > 1)
-                _p.Check(Constructs.CodeSetNational2002, "the CODE-SET national phrases (alphabet-name-2 / FOR)");
+                Check(Constructs.CodeSetNational2002, "the CODE-SET national phrases (alphabet-name-2 / FOR)");
             return base.VisitChildren(ctx);
         }
 
@@ -2593,7 +2642,7 @@ internal sealed class VersionConformancePass
         public override object? VisitReturningClause(CobolParserCore.ReturningClauseContext ctx)
         {
             if (!InMethodDefinition(ctx))
-                _p.Check(Constructs.ProcedureReturning2002, "the PROCEDURE DIVISION RETURNING phrase");
+                Check(Constructs.ProcedureReturning2002, "the PROCEDURE DIVISION RETURNING phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -2602,7 +2651,7 @@ internal sealed class VersionConformancePass
         public override object? VisitRaisingClause(CobolParserCore.RaisingClauseContext ctx)
         {
             if (!InMethodDefinition(ctx))
-                _p.Check(Constructs.ProcedureRaising2002, "the PROCEDURE DIVISION RAISING phrase");
+                Check(Constructs.ProcedureRaising2002, "the PROCEDURE DIVISION RAISING phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -2614,7 +2663,7 @@ internal sealed class VersionConformancePass
         /// restriction and the §2023:14.2.3 GR10 value-copy semantics stay bind-time (LinkageBinder.CallBindLinkage).</summary>
         public override object? VisitUsingByValue(CobolParserCore.UsingByValueContext ctx)
         {
-            _p.Check(Constructs.PdHeaderByValue2002, "the PROCEDURE DIVISION USING BY VALUE phrase");
+            Check(Constructs.PdHeaderByValue2002, "the PROCEDURE DIVISION USING BY VALUE phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -2626,7 +2675,7 @@ internal sealed class VersionConformancePass
         /// (<c>ForestSlice.LocalStorageRoots</c> + the P10 RECURSIVE-WS activation-state model).</summary>
         public override object? VisitLocalStorageSection(CobolParserCore.LocalStorageSectionContext ctx)
         {
-            _p.Check(Constructs.LocalStorageSection2002, "the LOCAL-STORAGE SECTION");
+            Check(Constructs.LocalStorageSection2002, "the LOCAL-STORAGE SECTION");
             return base.VisitChildren(ctx);
         }
 
@@ -2641,22 +2690,22 @@ internal sealed class VersionConformancePass
         public override object? VisitRepositoryEntry(CobolParserCore.RepositoryEntryContext ctx)
         {
             if (ctx.PROPERTY() is not null && ctx.propertyName() is { } pn)
-                _p.Check(Constructs.RepositoryProperty2002, $"REPOSITORY PROPERTY '{pn.GetText()}'");
+                Check(Constructs.RepositoryProperty2002, $"REPOSITORY PROPERTY '{pn.GetText()}'");
             // §2023:12.3.8.2's program-specifier (kb/Work PB237) — the ONE surface that declares a program-prototype-name.
             // The whole program-prototype facility is 2002 (the '85 CALL general format has Format 1 only), so the
             // declaration gate and the Format-2 CALL / prototype CANCEL gates all key on the same edition.
             else if (ctx.PROGRAM() is not null && ctx.programPrototypeName() is { } ppn)
-                _p.Check(Constructs.RepositoryProgram2002, $"REPOSITORY PROGRAM '{ppn.GetText()}'");
+                Check(Constructs.RepositoryProgram2002, $"REPOSITORY PROGRAM '{ppn.GetText()}'");
             else if (ctx.INTERFACE() is not null && ctx.interfaceName() is { } ifn)
-                _p.Check(Constructs.RepositoryInterface2002, $"REPOSITORY INTERFACE '{ifn.GetText()}'");
+                Check(Constructs.RepositoryInterface2002, $"REPOSITORY INTERFACE '{ifn.GetText()}'");
             else if (ctx.CLASS() is not null && ctx.className() is { } cn)
-                _p.Check(Constructs.RepositoryClass2002, $"REPOSITORY CLASS '{cn.GetText()}'");
+                Check(Constructs.RepositoryClass2002, $"REPOSITORY CLASS '{cn.GetText()}'");
             // §2023:12.3.8.2's intrinsic-function-specifier (`FUNCTION ALL INTRINSIC`, `FUNCTION name … INTRINSIC`) and
             // user-defined-function-specifier (`FUNCTION name [AS literal-5]`): the three FUNCTION alternatives are one
             // specifier family and one 2002 introduction (kb/Work PB2589). It is the declaration §2023:8.4.3.2.3 SR2 requires
             // before a function-identifier may omit the word FUNCTION, so an '85 program cannot write the omitted form.
             else if (ctx.FUNCTION() is not null)
-                _p.Check(Constructs.RepositoryFunction2002, ctx.ALL() is not null
+                Check(Constructs.RepositoryFunction2002, ctx.ALL() is not null
                     ? "REPOSITORY FUNCTION ALL INTRINSIC"
                     : $"REPOSITORY FUNCTION {string.Join(' ', ctx.functionName().Select(f => f.GetText()))}");
             return base.VisitChildren(ctx);
@@ -2671,27 +2720,27 @@ internal sealed class VersionConformancePass
 
         /// <summary>UNLOCK (ISO §2023:14.9.47) — a COBOL-2002 introduction.</summary>
         public override object? VisitUnlockStatement(CobolParserCore.UnlockStatementContext ctx)
-        { _p.Check(Constructs.UnlockStatement2002, "the UNLOCK statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.UnlockStatement2002, "the UNLOCK statement"); return base.VisitChildren(ctx); }
 
         /// <summary>FREE (ISO §2023:14.9.15) — a COBOL-2002 introduction (one Check for the whole pointer list).</summary>
         public override object? VisitFreeStatement(CobolParserCore.FreeStatementContext ctx)
-        { _p.Check(Constructs.Free2002, "the FREE statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.Free2002, "the FREE statement"); return base.VisitChildren(ctx); }
 
         /// <summary>ALTER (ISO §2023:14.9.2) — obsolete '85, REMOVED by 2002 (one Check for a compound ALTER).</summary>
         public override object? VisitAlterStatement(CobolParserCore.AlterStatementContext ctx)
-        { _p.Check(Constructs.AlterRemoved2002, "the ALTER statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.AlterRemoved2002, "the ALTER statement"); return base.VisitChildren(ctx); }
 
         /// <summary>ENTER (§1985:VI.6.12.2) — obsolete '85, REMOVED by 2002 (VCR Table 7 row 7.16), gated on recognition like ALTER (kb/Work
         /// PB6231: the binder used to ask this gate itself). The statement is provided at no edition: <c>StatementBinder.BindEnter</c> reads
         /// this gate's verdict and refuses the statement with COBOL7240 where the verdict is no error (at 85, and under <c>--permissive</c>).</summary>
         public override object? VisitEnterStatement(CobolParserCore.EnterStatementContext ctx)
-        { _p.Check(Constructs.EnterRemoved2002, "the ENTER statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.EnterRemoved2002, "the ENTER statement"); return base.VisitChildren(ctx); }
 
         /// <summary>DELETE FILE (ISO 2023 §2023:14.9.10 Format 2) — a COBOL-2023 introduction. Recognition-based so a
         /// below-2023 DELETE FILE names its edition even when the file is undeclared (the binder returns a
         /// BoundUnsupported before a BoundKeyedDeleteFile — the bound-arm dropped it, DEVLOG 724).</summary>
         public override object? VisitDeleteFileStatement(CobolParserCore.DeleteFileStatementContext ctx)
-        { _p.Check(Constructs.DeleteFile2023, "the DELETE FILE statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.DeleteFile2023, "the DELETE FILE statement"); return base.VisitChildren(ctx); }
 
         /// <summary>SET ADDRESS OF (ISO §2023:14.9.39 Format 7) — a COBOL-2002 introduction, gated on RECOGNITION of its
         /// spelling. The ONE <c>setToStatement</c> rule carries every <c>SET … TO</c> shape (kb/Work PB4231), and a
@@ -2703,7 +2752,7 @@ internal sealed class VersionConformancePass
         /// Format 7.</summary>
         public override object? VisitSetToStatement(CobolParserCore.SetToStatementContext ctx)
         {
-            if (ctx.SpellsAddressPhrase()) _p.Check(Constructs.SetAddress2002, "SET ADDRESS OF (ISO §2023:14.9.39 Format 7)");
+            if (ctx.SpellsAddressPhrase()) Check(Constructs.SetAddress2002, "SET ADDRESS OF (ISO §2023:14.9.39 Format 7)");
             return base.VisitChildren(ctx);
         }
 
@@ -2714,13 +2763,13 @@ internal sealed class VersionConformancePass
         /// surfaces that take the identifier as an ordinary operand — today the CALL argument (§2023:14.9.4.3 SR3/SR4)
         /// — and for every future surface that spells it through the same rule.</summary>
         public override object? VisitAddressIdentifier(CobolParserCore.AddressIdentifierContext ctx)
-        { _p.Check(Constructs.AddressIdentifier2002, "an address-identifier operand (ISO §2023:8.4.3.1.2 Format 9)"); return base.VisitChildren(ctx); }
+        { Check(Constructs.AddressIdentifier2002, "an address-identifier operand (ISO §2023:8.4.3.1.2 Format 9)"); return base.VisitChildren(ctx); }
 
         /// <summary>ALLOCATE (ISO §2023:14.9.3) — a COBOL-2002 introduction. Recognition-based so a below-2002 ALLOCATE
         /// names its edition even when its RETURNING fails to resolve (SR3/0869; the bind-time gate that formerly
         /// carried this — StatementBinder.Ptr.cs — is removed this commit, DEVLOG 724).</summary>
         public override object? VisitAllocateStatement(CobolParserCore.AllocateStatementContext ctx)
-        { _p.Check(Constructs.Allocate2002, "the ALLOCATE statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.Allocate2002, "the ALLOCATE statement"); return base.VisitChildren(ctx); }
 
         // ── Step 14h.3: the PHRASE statement gates ───────────────────────────────────────────────────────────
         // A phrase's presence within a statement rule is purely syntactic — detectable from the parse tree without
@@ -2735,7 +2784,7 @@ internal sealed class VersionConformancePass
         public override object? VisitOpenStatement(CobolParserCore.OpenStatementContext ctx)
         {
             if (ctx.openClause().Any(c => c.sharingPhrase() is not null))
-                _p.Check(Constructs.FileSharingClause2002, "the OPEN SHARING phrase");
+                Check(Constructs.FileSharingClause2002, "the OPEN SHARING phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -2749,13 +2798,13 @@ internal sealed class VersionConformancePass
         public override object? VisitGobackStatement(CobolParserCore.GobackStatementContext ctx)
         {
             if (ctx.dataReference() is not null && !InMethodDefinition(ctx))
-                _p.Check(Constructs.GobackReturning2002, "GOBACK … RETURNING");
+                Check(Constructs.GobackReturning2002, "GOBACK … RETURNING");
             // GOBACK itself is a 2002 introduction (§2023:14.9.18; §2023:14.9.16 in 2002 — Exec Step E, folded from the
             // CallBinder gate). Fires only for a BARE GOBACK: when RETURNING is present its more-specific 0900
             // (above) subsumes the 0880, and a METHOD GOBACK is a method return, never an activation return
             // (§2023:14.9.18.4 GR4 — the same InMethodDefinition exclusion the binder's InMethod short-circuit gave).
             else if (ctx.dataReference() is null && !InMethodDefinition(ctx))
-                _p.Check(Constructs.GobackBare2002, "the GOBACK statement");
+                Check(Constructs.GobackBare2002, "the GOBACK statement");
             // GOBACK … WITH NORMAL/ERROR STATUS (§2023:14.9.18.2) — a COBOL-2023 introduction (annex item 32: GOBACK
             // "now allows the same status phrase as the STOP statement"). DISTINCT edition from the STOP-status
             // gate (StopRunStatus2002 = 2002); the shared statusPhrase rule is 2002-gated on STOP, 2023 on GOBACK.
@@ -2773,7 +2822,7 @@ internal sealed class VersionConformancePass
             // a bare `GOBACK.` at --std 2002 drew COBOL0900 naming a phrase it did not write). STOP's own
             // check above stays a null test because `stopStatement` still writes `(statusPhrase)?`.
             if (ctx.statusPhrase().Length > 0)
-                _p.Check(Constructs.GobackStatus2023, "the GOBACK … WITH NORMAL/ERROR STATUS phrase");
+                Check(Constructs.GobackStatus2023, "the GOBACK … WITH NORMAL/ERROR STATUS phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -2786,15 +2835,15 @@ internal sealed class VersionConformancePass
         {
             // The phrases are the ONE conditionalPhrases rule (kb/Work PB3830).
             if (ConditionalPhrases.HasFamily(ctx.conditionalPhrases(), ConditionalPhraseFamily.Overflow))
-                _p.Check(Constructs.CallOnOverflowRemoved2023, "the CALL statement");
+                Check(Constructs.CallOnOverflowRemoved2023, "the CALL statement");
             // CALL … RETURNING (§2023:14.9.4) — a 2002 introduction (Exec Step E — folded from the CallBinder gate).
             if (ctx.callReturningPhrase() is not null)
-                _p.Check(Constructs.CallReturning2002, "CALL … RETURNING");
+                Check(Constructs.CallReturning2002, "CALL … RETURNING");
             // CALL … AS {NESTED | program-prototype-name-1} (§2023:14.9.4.2 Format 2) — a 2002 introduction with the
             // program prototypes (§2023:8.9 reserves NESTED from 2002). The FMT-14.9.4.2 row carried this as residue
             // and kb/Work PB239 re-measured it: an 85 compile accepted `CALL "X" AS NESTED` silently.
             if (ctx.callAsPhrase() is not null)
-                _p.Check(Constructs.CallAsPhrase2002, "the CALL … AS phrase (ISO §2023:14.9.4.2 Format 2)");
+                Check(Constructs.CallAsPhrase2002, "the CALL … AS phrase (ISO §2023:14.9.4.2 Format 2)");
             return base.VisitChildren(ctx);
         }
 
@@ -2806,7 +2855,7 @@ internal sealed class VersionConformancePass
             for (int i = 0; i < ctx.ChildCount; i++)
                 if (ctx.GetChild(i) is Antlr4.Runtime.Tree.ITerminalNode { Symbol.Type: CobolLexer.END_DISPLAY })
                 {
-                    _p.Check(Constructs.EndDisplay2002, "the DISPLAY statement");
+                    Check(Constructs.EndDisplay2002, "the DISPLAY statement");
                     break;
                 }
             // §1985:VI.6.10.3 SR2: "If literal-1 is numeric, then it must be an unsigned integer." ISO/IEC 1989:2002 Annex F.2
@@ -2817,7 +2866,7 @@ internal sealed class VersionConformancePass
                 if (literal.numericLiteral()?.signedNumericLiteral() is { } n && !Cobol85OperandForms.IsUnsignedIntegerLiteral(n))
                 {
                     using var _ = Sink.At(literal);
-                    _p.Check(Constructs.DisplayNumericLiteral2002, $"the numeric literal {WrittenSource.Of(literal)}, which is not an unsigned integer, as a DISPLAY operand");
+                    Check(Constructs.DisplayNumericLiteral2002, $"the numeric literal {WrittenSource.Of(literal)}, which is not an unsigned integer, as a DISPLAY operand");
                 }
             return base.VisitChildren(ctx);
         }
@@ -2829,13 +2878,13 @@ internal sealed class VersionConformancePass
             for (int i = 0; i < ctx.ChildCount; i++)
                 if (ctx.GetChild(i) is Antlr4.Runtime.Tree.ITerminalNode { Symbol.Type: CobolLexer.END_ACCEPT })
                 {
-                    _p.Check(Constructs.EndAccept2002, "the ACCEPT statement");
+                    Check(Constructs.EndAccept2002, "the ACCEPT statement");
                     break;
                 }
             // The four-digit-year temporal phrases (§2023:14.9.1 — the 1985 formats list only bare DATE / DAY /
             // DAY-OF-WEEK / TIME): a 2002 introduction (Exec Step E — folded from the AcceptDisplayBinder gate).
             if (ctx.acceptSource() is { } src && (src.YYYYMMDD() ?? src.YYYYDDD()) is not null)
-                _p.Check(Constructs.AcceptFourDigitYear2002,
+                Check(Constructs.AcceptFourDigitYear2002,
                     src.DATE() is not null ? "ACCEPT FROM DATE YYYYMMDD" : "ACCEPT FROM DAY YYYYDDD");
             return base.VisitChildren(ctx);
         }
@@ -2856,7 +2905,7 @@ internal sealed class VersionConformancePass
         public override object? VisitInspectStatement(CobolParserCore.InspectStatementContext ctx)
         {
             if (ctx.BACKWARD() is not null)
-                _p.Check(Constructs.InspectBackward2023, "INSPECT BACKWARD");
+                Check(Constructs.InspectBackward2023, "INSPECT BACKWARD");
             return base.VisitChildren(ctx);
         }
 
@@ -2865,13 +2914,13 @@ internal sealed class VersionConformancePass
         public override object? VisitInitializeStatement(CobolParserCore.InitializeStatementContext ctx)
         {
             if (ctx.FILLER() is not null)
-                _p.Check(Constructs.InitializeFiller2002, "INITIALIZE … WITH FILLER");
+                Check(Constructs.InitializeFiller2002, "INITIALIZE … WITH FILLER");
             if (ctx.initializeCategoryToValue() is not null)
-                _p.Check(Constructs.InitializeToValue2002, "INITIALIZE … TO VALUE");
+                Check(Constructs.InitializeToValue2002, "INITIALIZE … TO VALUE");
             if (ctx.initializeDefaultPhrase() is not null)
-                _p.Check(Constructs.InitializeToDefault2002, "INITIALIZE … TO DEFAULT");
+                Check(Constructs.InitializeToDefault2002, "INITIALIZE … TO DEFAULT");
             if (ctx.initializeReplacingPhrase()?.THEN() is not null)
-                _p.Check(Constructs.InitializeThenReplacing2002, "INITIALIZE … THEN REPLACING");
+                Check(Constructs.InitializeThenReplacing2002, "INITIALIZE … THEN REPLACING");
             return base.VisitChildren(ctx);
         }
 
@@ -2895,7 +2944,7 @@ internal sealed class VersionConformancePass
                 : ctx.FUNCTION_POINTER() is not null ? Constructs.InitializeCategory2014
                 : ctx.MESSAGE_TAG() is not null ? Constructs.InitializeCategory2023
                 : null;                                   // the COBOL-85 five: ALPHABETIC/ALPHANUMERIC[-EDITED]/NUMERIC[-EDITED]
-            if (id is not null) _p.Check(id, $"INITIALIZE category-name {ctx.GetText()}");
+            if (id is not null) Check(id, $"INITIALIZE category-name {ctx.GetText()}");
             return base.VisitChildren(ctx);
         }
 
@@ -2911,7 +2960,7 @@ internal sealed class VersionConformancePass
             if (ctx.initializeCategory()?.initializeCategoryName() is { Length: > 1 } names)
             {
                 using var _ = Sink.At(names[1]);
-                _p.Check(Constructs.InitializeReplacingCategorySet2002,
+                Check(Constructs.InitializeReplacingCategorySet2002,
                     $"INITIALIZE REPLACING {WrittenSource.Of(ctx.initializeCategory())} DATA, more than one category in one item");
             }
             return base.VisitChildren(ctx);
@@ -2926,7 +2975,7 @@ internal sealed class VersionConformancePass
             if (ctx.RECORD() is { } record)
             {
                 using var _ = Sink.At(record.Symbol);
-                _p.Check(Constructs.RewriteRecordWord2002, "the word RECORD after the record-name of a REWRITE statement");
+                Check(Constructs.RewriteRecordWord2002, "the word RECORD after the record-name of a REWRITE statement");
             }
             return base.VisitChildren(ctx);
         }
@@ -2968,11 +3017,11 @@ internal sealed class VersionConformancePass
             using var _ = Sink.At(pair);
             string written = $"the phrase '{WrittenSource.Of(pair)}'";
             if (afterPhrases && endOfPage)
-                _p.Check(Constructs.WriteLockPhrasesAfterEndOfPage2002, written);
+                Check(Constructs.WriteLockPhrasesAfterEndOfPage2002, written);
             else if (endOfPage)
-                _p.Check(Constructs.WriteLockPhrasesBeforeEndOfPage2014, written);
+                Check(Constructs.WriteLockPhrasesBeforeEndOfPage2014, written);
             else if (afterPhrases)
-                _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.FormatElementOutOfOrder.Code, EditionSeverity.Error,
+                _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.FormatElementOutOfOrder.Code, DiagnosticSeverity.Error,
                     DiagnosticCatalog.FormatElementOutOfOrder.Id,
                     $"WRITE: '{WrittenSource.Of(pair)}' is written after the INVALID KEY phrases, but every edition's Format 2 "
                     + "prints the retry phrase and the WITH LOCK phrase before them (§2002:14.8.47.1, §2023:14.9.51.2), and no "
@@ -2984,7 +3033,7 @@ internal sealed class VersionConformancePass
         {
             if (file is null) return;
             using var _ = Sink.At(file.Symbol);
-            _p.Check(Constructs.WriteRewriteFilePhrase2002, $"{verb} FILE file-name-1");
+            Check(Constructs.WriteRewriteFilePhrase2002, $"{verb} FILE file-name-1");
         }
 
         /// <summary>The <c>FROM { identifier-1 | literal-1 }</c> phrase of WRITE, REWRITE and RELEASE (ISO §2023:14.9.51.2,
@@ -2996,7 +3045,7 @@ internal sealed class VersionConformancePass
         public override object? VisitRecordFromPhrase(CobolParserCore.RecordFromPhraseContext ctx)
         {
             if (ctx.sendingOperand()?.literal() is not null)
-                _p.Check(Constructs.FromLiteral2002,
+                Check(Constructs.FromLiteral2002,
                     $"{((Antlr4.Runtime.ParserRuleContext)ctx.Parent).Start.Text.ToUpperInvariant()} … FROM literal-1");
             return base.VisitChildren(ctx);
         }
@@ -3008,7 +3057,7 @@ internal sealed class VersionConformancePass
         {
             if (ctx.sortUsingPhrase() is null && ctx.sortInputProcedurePhrase() is null
                 && ctx.sortGivingPhrase() is null && ctx.sortOutputProcedurePhrase() is null)
-                _p.Check(Constructs.TableSort2002, "SORT of a table (Format 2, ISO §2023:14.9.40)");
+                Check(Constructs.TableSort2002, "SORT of a table (Format 2, ISO §2023:14.9.40)");
             return base.VisitChildren(ctx);
         }
 
@@ -3018,33 +3067,33 @@ internal sealed class VersionConformancePass
         public override object? VisitSortCollatingPhrase(CobolParserCore.SortCollatingPhraseContext ctx)
         {
             if (ctx.cobolWord().Length > 1 || ctx.collatingForPhrase().Length > 0)
-                _p.Check(Constructs.SortCollatingNational2002, "COLLATING SEQUENCE alphabet-name-2 / FOR forms");
+                Check(Constructs.SortCollatingNational2002, "COLLATING SEQUENCE alphabet-name-2 / FOR forms");
             return base.VisitChildren(ctx);
         }
 
         /// <summary>RAISE (ISO §2023:14.9.29) — the 2002+ exception-condition statement.</summary>
         public override object? VisitRaiseStatement(CobolParserCore.RaiseStatementContext ctx)
-        { _p.Check(Constructs.RaiseStatement2002, "the RAISE statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.RaiseStatement2002, "the RAISE statement"); return base.VisitChildren(ctx); }
 
         /// <summary>RESUME (ISO §2023:14.9.33) — the 2002+ exception-recovery statement.</summary>
         public override object? VisitResumeStatement(CobolParserCore.ResumeStatementContext ctx)
-        { _p.Check(Constructs.ResumeStatement2002, "the RESUME statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.ResumeStatement2002, "the RESUME statement"); return base.VisitChildren(ctx); }
 
         /// <summary>SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 Format 13) — the 2002+ saved-exception form.</summary>
         public override object? VisitSetLastExceptionStatement(CobolParserCore.SetLastExceptionStatementContext ctx)
-        { _p.Check(Constructs.SetLastException2002, "SET LAST EXCEPTION TO OFF"); return base.VisitChildren(ctx); }
+        { Check(Constructs.SetLastException2002, "SET LAST EXCEPTION TO OFF"); return base.VisitChildren(ctx); }
 
         /// <summary>SET CONTENT OF … TO … (ISO §2023:14.9.39.2 Format 15, numeric-content) — a COBOL-2014 introduction.
         /// A RECOGNITION gate, not a semantic one: the statement is self-identifying from its own grammar rule, so a
         /// below-edition occurrence names its edition even when the statement would also fail SR31/SR32.</summary>
         public override object? VisitSetContentStatement(CobolParserCore.SetContentStatementContext ctx)
-        { _p.Check(Constructs.SetNumericContent2014, "the SET CONTENT OF … TO … statement (numeric-content, Format 15)"); return base.VisitChildren(ctx); }
+        { Check(Constructs.SetNumericContent2014, "the SET CONTENT OF … TO … statement (numeric-content, Format 15)"); return base.VisitChildren(ctx); }
 
         /// <summary>The statement-level RAISING phrase (ISO §2023:14.9.18.2 / §2023:14.9.14.2 F2 — the ONE rule GOBACK and
         /// the EXIT forms share) — 2002+ exception propagation. Distinct from the PROCEDURE DIVISION header
         /// RAISING clause (<c>raisingClause</c> → procedure-raising-2002).</summary>
         public override object? VisitRaisingPhrase(CobolParserCore.RaisingPhraseContext ctx)
-        { _p.Check(Constructs.StatementRaising2002, "the GOBACK / EXIT … RAISING phrase"); return base.VisitChildren(ctx); }
+        { Check(Constructs.StatementRaising2002, "the GOBACK / EXIT … RAISING phrase"); return base.VisitChildren(ctx); }
 
         /// <summary>The AS externalized-name phrase (ISO §2023:8.3.2.2 2)) wherever an identification-division
         /// paragraph prints it — PROGRAM-ID §2023:11.10.2, FUNCTION-ID §2023:11.5.2, CLASS-ID §2023:11.3.2, INTERFACE-ID
@@ -3056,7 +3105,7 @@ internal sealed class VersionConformancePass
         /// arithmetic-standard-2002 — two true statements about one line of source.</summary>
         public override object? VisitExternalizedNamePhrase(CobolParserCore.ExternalizedNamePhraseContext ctx)
         {
-            _p.Check(Constructs.ExternalizedNameAs2002, "the AS externalized-name phrase");
+            Check(Constructs.ExternalizedNameAs2002, "the AS externalized-name phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -3068,7 +3117,7 @@ internal sealed class VersionConformancePass
         public override object? VisitFunctionIdParagraph(CobolParserCore.FunctionIdParagraphContext ctx)
         {
             if (ctx.prototypePhrase() is null)
-                _p.Check(Constructs.FunctionDefinition2002, "a FUNCTION-ID paragraph (user-defined function definition)");
+                Check(Constructs.FunctionDefinition2002, "a FUNCTION-ID paragraph (user-defined function definition)");
             return base.VisitChildren(ctx);
         }
 
@@ -3080,9 +3129,9 @@ internal sealed class VersionConformancePass
         public override object? VisitPrototypePhrase(CobolParserCore.PrototypePhraseContext ctx)
         {
             if (ctx.Parent is CobolParserCore.FunctionIdParagraphContext)
-                _p.Check(Constructs.FunctionPrototype2002, "a FUNCTION-ID … IS PROTOTYPE (function prototype)");
+                Check(Constructs.FunctionPrototype2002, "a FUNCTION-ID … IS PROTOTYPE (function prototype)");
             else
-                _p.Check(Constructs.ProgramPrototype2002, "a PROGRAM-ID … IS PROTOTYPE (program prototype)");
+                Check(Constructs.ProgramPrototype2002, "a PROGRAM-ID … IS PROTOTYPE (program prototype)");
             return base.VisitChildren(ctx);
         }
 
@@ -3092,7 +3141,7 @@ internal sealed class VersionConformancePass
         public override object? VisitProgramIdAttributes(CobolParserCore.ProgramIdAttributesContext ctx)
         {
             if (FindsToken(ctx, CobolLexer.RECURSIVE))
-                _p.Check(Constructs.ProgramIdRecursive2002, "PROGRAM-ID … RECURSIVE");
+                Check(Constructs.ProgramIdRecursive2002, "PROGRAM-ID … RECURSIVE");
             return base.VisitChildren(ctx);
         }
 
@@ -3109,7 +3158,7 @@ internal sealed class VersionConformancePass
         /// word OPTIONS; kb/Work PB3965). The binder still returns <c>OptionsModel.Default</c> below 2002 (silent routing — this
         /// arm owns the diagnostic). The 2014-only clauses carry their own arms below (P10 Step 12).</summary>
         public override object? VisitOptionsParagraph(CobolParserCore.OptionsParagraphContext ctx)
-        { _p.Check(Constructs.OptionsParagraph2002, "the OPTIONS paragraph"); return base.VisitChildren(ctx); }
+        { Check(Constructs.OptionsParagraph2002, "the OPTIONS paragraph"); return base.VisitChildren(ctx); }
 
         /// <summary>The ARITHMETIC clause's mode keywords (ISO §2023:11.9.5; P10 Step 12). STANDARD is the dual-window
         /// 2002 mode: introduced 2002, obsolete 2014, DROPPED by 2023 (Annex E.2 item 21 — use STANDARD-DECIMAL);
@@ -3120,11 +3169,11 @@ internal sealed class VersionConformancePass
         public override object? VisitArithmeticMethod(CobolParserCore.ArithmeticMethodContext ctx)
         {
             if (ctx.STANDARD() is not null)
-                _p.Check(Constructs.ArithmeticStandard2002, "ARITHMETIC IS STANDARD");
+                Check(Constructs.ArithmeticStandard2002, "ARITHMETIC IS STANDARD");
             if (ctx.STANDARD_DECIMAL() is not null)
-                _p.Check(Constructs.ArithmeticStandardDecimal2014, "ARITHMETIC IS STANDARD-DECIMAL");
+                Check(Constructs.ArithmeticStandardDecimal2014, "ARITHMETIC IS STANDARD-DECIMAL");
             if (ctx.STANDARD_BINARY() is not null)
-                _p.Check(Constructs.ArithmeticStandardBinary2014, "ARITHMETIC IS STANDARD-BINARY");
+                Check(Constructs.ArithmeticStandardBinary2014, "ARITHMETIC IS STANDARD-BINARY");
             return base.VisitChildren(ctx);
         }
 
@@ -3135,11 +3184,11 @@ internal sealed class VersionConformancePass
 
         /// <summary>DEFAULT ROUNDED (ISO §2023:11.9.6) — a 2014 clause of the 2002 OPTIONS paragraph.</summary>
         public override object? VisitDefaultRoundedClause(CobolParserCore.DefaultRoundedClauseContext ctx)
-        { _p.Check(Constructs.OptionsDefaultRounded2014, "the DEFAULT ROUNDED clause"); return base.VisitChildren(ctx); }
+        { Check(Constructs.OptionsDefaultRounded2014, "the DEFAULT ROUNDED clause"); return base.VisitChildren(ctx); }
 
         /// <summary>INTERMEDIATE ROUNDING (ISO §2023:11.9.11) — a 2014 clause of the 2002 OPTIONS paragraph.</summary>
         public override object? VisitIntermediateRoundingClause(CobolParserCore.IntermediateRoundingClauseContext ctx)
-        { _p.Check(Constructs.OptionsIntermediateRounding2014, "the INTERMEDIATE ROUNDING clause"); return base.VisitChildren(ctx); }
+        { Check(Constructs.OptionsIntermediateRounding2014, "the INTERMEDIATE ROUNDING clause"); return base.VisitChildren(ctx); }
 
         /// <summary>ENTRY-CONVENTION (ISO §2023:11.9.7.2) — the clause with an entry-convention-name is a 2002 clause
         /// (the paragraph's own gate asks that edge); the COBOL alternative of the format is the 2014 addition
@@ -3149,29 +3198,29 @@ internal sealed class VersionConformancePass
         public override object? VisitEntryConventionClause(CobolParserCore.EntryConventionClauseContext ctx)
         {
             if (ctx.entryConventionName().formatWord() is not null)
-                _p.Check(Constructs.OptionsEntryConvention2014, "ENTRY-CONVENTION IS COBOL");
+                Check(Constructs.OptionsEntryConvention2014, "ENTRY-CONVENTION IS COBOL");
             return base.VisitChildren(ctx);
         }
 
         /// <summary>FLOAT-BINARY (ISO §2023:11.9.8) — a 2014 clause of the 2002 OPTIONS paragraph.</summary>
         public override object? VisitFloatBinaryClause(CobolParserCore.FloatBinaryClauseContext ctx)
-        { _p.Check(Constructs.OptionsFloatBinary2014, "the FLOAT-BINARY clause"); return base.VisitChildren(ctx); }
+        { Check(Constructs.OptionsFloatBinary2014, "the FLOAT-BINARY clause"); return base.VisitChildren(ctx); }
 
         /// <summary>FLOAT-DECIMAL (ISO §2023:11.9.9) — a 2014 clause of the 2002 OPTIONS paragraph.</summary>
         public override object? VisitFloatDecimalClause(CobolParserCore.FloatDecimalClauseContext ctx)
-        { _p.Check(Constructs.OptionsFloatDecimal2014, "the FLOAT-DECIMAL clause"); return base.VisitChildren(ctx); }
+        { Check(Constructs.OptionsFloatDecimal2014, "the FLOAT-DECIMAL clause"); return base.VisitChildren(ctx); }
 
         /// <summary>OPTIONS INITIALIZE (ISO §2023:11.9.10) — a 2023 clause of the 2002 OPTIONS paragraph (Annex E §2023:E.3.3
         /// item 33: a NEW 2023 clause using already-reserved words, not a 2014 clause).</summary>
         public override object? VisitOptionsInitializeClause(CobolParserCore.OptionsInitializeClauseContext ctx)
-        { _p.Check(Constructs.OptionsInitialize2023, "the OPTIONS INITIALIZE clause"); return base.VisitChildren(ctx); }
+        { Check(Constructs.OptionsInitialize2023, "the OPTIONS INITIALIZE clause"); return base.VisitChildren(ctx); }
 
         /// <summary>CURRENCY SIGN … WITH PICTURE SYMBOL (ISO §2023:12.3.7) — the 1985 clause had only the
         /// single-character literal form; the PICTURE SYMBOL form is 2002+.</summary>
         public override object? VisitCurrencySignClause(CobolParserCore.CurrencySignClauseContext ctx)
         {
             if (ctx.PIC() is not null)
-                _p.Check(Constructs.CurrencyPictureSymbol2002, "CURRENCY SIGN … WITH PICTURE SYMBOL");
+                Check(Constructs.CurrencyPictureSymbol2002, "CURRENCY SIGN … WITH PICTURE SYMBOL");
             return base.VisitChildren(ctx);
         }
 
@@ -3207,9 +3256,9 @@ internal sealed class VersionConformancePass
         public override object? VisitNegatedAbbreviatedRelation(CobolParserCore.NegatedAbbreviatedRelationContext ctx)
         {
             if (NegatedAbbreviationForms.Of(ctx) == NegatedAbbreviationForm.IsLedSimpleOperator)
-                _p.Check(Constructs.AbbreviatedNotIsSimpleOperatorRemoved2014, "NOT before an IS-led simple relational operator of an abbreviated relation");
+                Check(Constructs.AbbreviatedNotIsSimpleOperatorRemoved2014, "NOT before an IS-led simple relational operator of an abbreviated relation");
             else
-                _p.Check(Constructs.AbbreviatedNotLogicalRemoved2002, "NOT before the relational operator of an abbreviated relation");
+                Check(Constructs.AbbreviatedNotLogicalRemoved2002, "NOT before the relational operator of an abbreviated relation");
             return base.VisitChildren(ctx);
         }
 
@@ -3223,7 +3272,7 @@ internal sealed class VersionConformancePass
         public override object? VisitGoToStatement(CobolParserCore.GoToStatementContext ctx)
         {
             if (GoToFormats.Of(ctx) is GoToFormat.AnsiAlterable)
-                _p.Check(Constructs.BareGotoRemoved2002, "the GO TO statement");
+                Check(Constructs.BareGotoRemoved2002, "the GO TO statement");
             return base.VisitChildren(ctx);
         }
 
@@ -3233,7 +3282,7 @@ internal sealed class VersionConformancePass
         public override object? VisitRoundedPhrase(CobolParserCore.RoundedPhraseContext ctx)
         {
             if (ctx.roundingModeName() is not null)
-                _p.Check(Constructs.RoundedModeIs2014, "the ROUNDED MODE IS phrase");
+                Check(Constructs.RoundedModeIs2014, "the ROUNDED MODE IS phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -3244,7 +3293,7 @@ internal sealed class VersionConformancePass
         /// GateRetryIntro (once per phrase).</summary>
         public override object? VisitRetryPhrase(CobolParserCore.RetryPhraseContext ctx)
         {
-            _p.Check(Constructs.RetryPhrase2002, "the RETRY phrase");
+            Check(Constructs.RetryPhrase2002, "the RETRY phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -3263,7 +3312,7 @@ internal sealed class VersionConformancePass
                 CobolParserCore.RewriteStatementContext => "REWRITE",
                 _ => "READ",   // readStatement — the sequential (StatementBinder) and keyed (KeyedIo) READ both route here
             };
-            _p.Check(Constructs.RecordLockPhrase2002, $"a record-lock phrase on {verb}");
+            Check(Constructs.RecordLockPhrase2002, $"a record-lock phrase on {verb}");
             return base.VisitChildren(ctx);
         }
 
@@ -3275,7 +3324,7 @@ internal sealed class VersionConformancePass
         /// above, so a program writing both phrases reports the introduction once per phrase, as it always did.</summary>
         public override object? VisitReadIgnoringLock(CobolParserCore.ReadIgnoringLockContext ctx)
         {
-            _p.Check(Constructs.RecordLockPhrase2002, "a record-lock phrase on READ");
+            Check(Constructs.RecordLockPhrase2002, "a record-lock phrase on READ");
             return base.VisitChildren(ctx);
         }
 
@@ -3300,34 +3349,34 @@ internal sealed class VersionConformancePass
         /// PROPERTY get/set re-write and of NEW / SELF-NEW, which the where-string called "the INVOKE
         /// statement" (kb/Work PB353).</summary>
         public override object? VisitInvokeStatement(CobolParserCore.InvokeStatementContext ctx)
-        { _p.Check(Constructs.Invoke2002, "the INVOKE statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.Invoke2002, "the INVOKE statement"); return base.VisitChildren(ctx); }
 
         /// <summary>The communication facility (ISO/IEC 1989:2002 Annex A; kb/Work PB4677): accepted at COBOL-85, obsolete at 2002, deleted by 2014, each of its
         /// constructs gated on RECOGNITION because every rule is the union grammar, so a statement is named even where no communication section declares its cd-name.</summary>
         public override object? VisitCommunicationSection(CobolParserCore.CommunicationSectionContext ctx)
-        { _p.Check(Constructs.CommunicationFacilityRemoved2014, "the COMMUNICATION SECTION"); return base.VisitChildren(ctx); }
+        { Check(Constructs.CommunicationFacilityRemoved2014, "the COMMUNICATION SECTION"); return base.VisitChildren(ctx); }
 
         public override object? VisitAcceptMessageCountStatement(CobolParserCore.AcceptMessageCountStatementContext ctx)
-        { _p.Check(Constructs.CommunicationFacilityRemoved2014, "the ACCEPT MESSAGE COUNT statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.CommunicationFacilityRemoved2014, "the ACCEPT MESSAGE COUNT statement"); return base.VisitChildren(ctx); }
 
         public override object? VisitEnableStatement(CobolParserCore.EnableStatementContext ctx)
-        { _p.Check(Constructs.CommunicationFacilityRemoved2014, "the ENABLE statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.CommunicationFacilityRemoved2014, "the ENABLE statement"); return base.VisitChildren(ctx); }
 
         public override object? VisitDisableStatement(CobolParserCore.DisableStatementContext ctx)
-        { _p.Check(Constructs.CommunicationFacilityRemoved2014, "the DISABLE statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.CommunicationFacilityRemoved2014, "the DISABLE statement"); return base.VisitChildren(ctx); }
 
         public override object? VisitPurgeStatement(CobolParserCore.PurgeStatementContext ctx)
-        { _p.Check(Constructs.CommunicationFacilityRemoved2014, "the PURGE statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.CommunicationFacilityRemoved2014, "the PURGE statement"); return base.VisitChildren(ctx); }
 
         public override object? VisitCommunicationReceiveStatement(CobolParserCore.CommunicationReceiveStatementContext ctx)
-        { _p.Check(Constructs.CommunicationFacilityRemoved2014, "the RECEIVE statement (communication facility)"); return base.VisitChildren(ctx); }
+        { Check(Constructs.CommunicationFacilityRemoved2014, "the RECEIVE statement (communication facility)"); return base.VisitChildren(ctx); }
 
         public override object? VisitCommunicationSendStatement(CobolParserCore.CommunicationSendStatementContext ctx)
-        { _p.Check(Constructs.CommunicationFacilityRemoved2014, "the SEND statement (communication facility)"); return base.VisitChildren(ctx); }
+        { Check(Constructs.CommunicationFacilityRemoved2014, "the SEND statement (communication facility)"); return base.VisitChildren(ctx); }
 
         /// <summary>The COBOL-85 password of ENABLE and DISABLE, which ISO/IEC 1989:2002 A.2.2.1 and A.2.3.1 no longer print.</summary>
         public override object? VisitCommunicationKeyPhrase(CobolParserCore.CommunicationKeyPhraseContext ctx)
-        { _p.Check(Constructs.CommunicationKeyPhraseRemoved2002, "the KEY phrase"); return base.VisitChildren(ctx); }
+        { Check(Constructs.CommunicationKeyPhraseRemoved2002, "the KEY phrase"); return base.VisitChildren(ctx); }
 
         /// <summary>The asynchronous messaging statements, RECEIVE (ISO §2023:14.9.31) and SEND (§2023:14.9.38) — a COBOL-2023
         /// introduction (§2023:E.3.2 item 1), gated on RECOGNITION (kb/Work PB374). Both arms are the union grammar:
@@ -3336,18 +3385,18 @@ internal sealed class VersionConformancePass
         /// carry recognized the 2023 formats at --std 85 and compiled them under a warning naming the 2023 facility.
         /// At 2023 the binder binds it (MessagingBinder).</summary>
         public override object? VisitMessagingReceiveStatement(CobolParserCore.MessagingReceiveStatementContext ctx)
-        { _p.Check(Constructs.AsyncMessaging2023, "the RECEIVE statement (asynchronous messaging)"); return base.VisitChildren(ctx); }
+        { Check(Constructs.AsyncMessaging2023, "the RECEIVE statement (asynchronous messaging)"); return base.VisitChildren(ctx); }
 
         /// <summary>SEND — the RECEIVE arm's twin; see <see cref="VisitMessagingReceiveStatement"/>.</summary>
         public override object? VisitMessagingSendStatement(CobolParserCore.MessagingSendStatementContext ctx)
-        { _p.Check(Constructs.AsyncMessaging2023, "the SEND statement (asynchronous messaging)"); return base.VisitChildren(ctx); }
+        { Check(Constructs.AsyncMessaging2023, "the SEND statement (asynchronous messaging)"); return base.VisitChildren(ctx); }
 
         /// <summary>The VALIDATE statement (ISO §2023:14.9.50) — a COBOL-2002 introduction, gated on RECOGNITION (kb/Work
         /// PB3148). The arm is the union grammar like RECEIVE and SEND, so <c>VALIDATE WS-A.</c> at --std 85 reaches here
         /// and names the edition instead of failing as a bare parse error at its operand. From 2002 the statement is
         /// accepted inert by the binder (COBOL1580, Annex A.4.14).</summary>
         public override object? VisitValidateFacilityStatement(CobolParserCore.ValidateFacilityStatementContext ctx)
-        { _p.Check(Constructs.ValidateStatement2002, "the VALIDATE statement"); return base.VisitChildren(ctx); }
+        { Check(Constructs.ValidateStatement2002, "the VALIDATE statement"); return base.VisitChildren(ctx); }
 
         /// <summary>A clause of the §2023:13.16.2 validation-clauses group — the VALIDATE facility's data description
         /// syntax, a COBOL-2002 introduction, gated on RECOGNITION (kb/Work PB5007). The arm is the union grammar, so at
@@ -3359,7 +3408,7 @@ internal sealed class VersionConformancePass
         /// reservation gate retypes a declared free word to a user-defined word.</summary>
         public override object? VisitValidationClause(CobolParserCore.ValidationClauseContext ctx)
         {
-            _p.Check(Constructs.ValidationClauses2002, $"the {DeclinedFacilityPass.ClauseName(ctx)} clause");
+            Check(Constructs.ValidationClauses2002, $"the {DeclinedFacilityPass.ClauseName(ctx)} clause");
             return null;
         }
 
@@ -3367,7 +3416,7 @@ internal sealed class VersionConformancePass
         /// facility and the same recognition gate as <see cref="VisitValidationClause"/> (kb/Work PB5007).</summary>
         public override object? VisitValidateValidPhrase(CobolParserCore.ValidateValidPhraseContext ctx)
         {
-            _p.Check(Constructs.ValidationClauses2002,
+            Check(Constructs.ValidationClauses2002,
                 $"the VALUE clause's '{(ctx.VALID() is not null ? "VALID" : "INVALID")}' phrase");
             return null;
         }
@@ -3389,7 +3438,7 @@ internal sealed class VersionConformancePass
         /// "Support for object oriented programming has been added."</para></summary>
         public override object? VisitInlineMethodInvocation(CobolParserCore.InlineMethodInvocationContext ctx)
         {
-            _p.Check(Constructs.InlineMethodInvocation2002, "an inline method invocation (the '::' operator)");
+            Check(Constructs.InlineMethodInvocation2002, "an inline method invocation (the '::' operator)");
             return base.VisitChildren(ctx);
         }
 
@@ -3401,7 +3450,7 @@ internal sealed class VersionConformancePass
         /// is told the edition.</summary>
         public override object? VisitObjectView(CobolParserCore.ObjectViewContext ctx)
         {
-            _p.Check(Constructs.ObjectView2002, "an object-view (identifier AS class, interface or UNIVERSAL)");
+            Check(Constructs.ObjectView2002, "an object-view (identifier AS class, interface or UNIVERSAL)");
             return base.VisitChildren(ctx);
         }
 
@@ -3409,7 +3458,7 @@ internal sealed class VersionConformancePass
         public override object? VisitNonReceivableIdentifier(CobolParserCore.NonReceivableIdentifierContext ctx)
         {
             if (ctx.objectViewPhrase().Length != 0)
-                _p.Check(Constructs.ObjectView2002, "an object-view (identifier AS class, interface or UNIVERSAL)");
+                Check(Constructs.ObjectView2002, "an object-view (identifier AS class, interface or UNIVERSAL)");
             return base.VisitChildren(ctx);
         }
 
@@ -3423,7 +3472,7 @@ internal sealed class VersionConformancePass
         public override object? VisitStartStatement(CobolParserCore.StartStatementContext ctx)
         {
             if (ctx.FIRST() is not null || ctx.LAST() is not null)
-                _p.Check(Constructs.StartFirstLast2002, $"START {(ctx.LAST() is not null ? "LAST" : "FIRST")}");
+                Check(Constructs.StartFirstLast2002, $"START {(ctx.LAST() is not null ? "LAST" : "FIRST")}");
             return base.VisitChildren(ctx);
         }
 
@@ -3440,7 +3489,7 @@ internal sealed class VersionConformancePass
         /// edition of the phrase it wrote.</summary>
         public override object? VisitStartWithLength(CobolParserCore.StartWithLengthContext ctx)
         {
-            _p.Check(Constructs.StartWithLength2002, "the START … WITH LENGTH phrase");
+            Check(Constructs.StartWithLength2002, "the START … WITH LENGTH phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -3465,7 +3514,7 @@ internal sealed class VersionConformancePass
         {
             var op = ctx.comparisonOperator();
             if (RelationalOperators.Of(op) is RelationalOperator.Less or RelationalOperator.LessOrEqual)
-                _p.Check(Constructs.StartReverseOperators2002,
+                Check(Constructs.StartReverseOperators2002,
                     "START … KEY " + string.Join(" ", op.children.Select(t => t.GetText())));
             return base.VisitChildren(ctx);
         }
@@ -3480,7 +3529,7 @@ internal sealed class VersionConformancePass
         public override object? VisitReadDirection(CobolParserCore.ReadDirectionContext ctx)
         {
             if (ctx.PREVIOUS() is not null)
-                _p.Check(Constructs.ReadPrevious2002, "READ … PREVIOUS");
+                Check(Constructs.ReadPrevious2002, "READ … PREVIOUS");
             return base.VisitChildren(ctx);
         }
 
@@ -3498,7 +3547,7 @@ internal sealed class VersionConformancePass
         /// a READ writing both still reports the introduction once per phrase.</summary>
         public override object? VisitReadAdvancingOnLock(CobolParserCore.ReadAdvancingOnLockContext ctx)
         {
-            _p.Check(Constructs.RecordLockPhrase2002, "the READ … ADVANCING ON LOCK phrase");
+            Check(Constructs.RecordLockPhrase2002, "the READ … ADVANCING ON LOCK phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -3545,7 +3594,7 @@ internal sealed class VersionConformancePass
         public override object? VisitUsingParameter(CobolParserCore.UsingParameterContext ctx)
         {
             if (ctx.OPTIONAL() is not null)
-                _p.Check(Constructs.OmittedArguments2002, "the OPTIONAL formal parameter");
+                Check(Constructs.OmittedArguments2002, "the OPTIONAL formal parameter");
             return base.VisitChildren(ctx);
         }
 
@@ -3555,16 +3604,16 @@ internal sealed class VersionConformancePass
         /// node exists only when REFERENCE is written, so a plain <c>USING L1</c> never reaches it.</summary>
         public override object? VisitUsingByReference(CobolParserCore.UsingByReferenceContext ctx)
         {
-            _p.Check(Constructs.PdHeaderByReference2002, "the PROCEDURE DIVISION USING BY REFERENCE phrase");
+            Check(Constructs.PdHeaderByReference2002, "the PROCEDURE DIVISION USING BY REFERENCE phrase");
             if (ctx.OPTIONAL() is not null)
-                _p.Check(Constructs.OmittedArguments2002, "the OPTIONAL formal parameter");
+                Check(Constructs.OmittedArguments2002, "the OPTIONAL formal parameter");
             return base.VisitChildren(ctx);
         }
 
         public override object? VisitComparisonExpression(CobolParserCore.ComparisonExpressionContext ctx)
         {
             if (ctx.OMITTED() is not null)
-                _p.Check(Constructs.OmittedArguments2002, "the omitted-argument condition");
+                Check(Constructs.OmittedArguments2002, "the omitted-argument condition");
             return base.VisitChildren(ctx);
         }
 
@@ -3607,7 +3656,7 @@ internal sealed class VersionConformancePass
         public override object? VisitInvokeArgument(CobolParserCore.InvokeArgumentContext ctx)
         {
             if (ctx.OMITTED() is not null)
-                _p.Check(Constructs.OmittedArguments2002, "the OMITTED argument");
+                Check(Constructs.OmittedArguments2002, "the OMITTED argument");
             return base.VisitChildren(ctx);
         }
 
@@ -3630,7 +3679,7 @@ internal sealed class VersionConformancePass
         /// invariant semantics, not gates.</summary>
         public override object? VisitConcatenationExpression(CobolParserCore.ConcatenationExpressionContext ctx)
         {
-            _p.Check(Constructs.ConcatOperator2002, "a concatenation expression (the & operator)");
+            Check(Constructs.ConcatOperator2002, "a concatenation expression (the & operator)");
             return base.VisitChildren(ctx);
         }
 
@@ -3645,7 +3694,7 @@ internal sealed class VersionConformancePass
             if (ctx.stringSendingPhrase() is [.., { } last] && last.delimitedByPhrase() is null)
             {
                 using var _ = Sink.At(last);
-                _p.Check(Constructs.StringDelimitedOmitted2002, "a STRING statement with no DELIMITED phrase before INTO");
+                Check(Constructs.StringDelimitedOmitted2002, "a STRING statement with no DELIMITED phrase before INTO");
             }
             return base.VisitChildren(ctx);
         }
@@ -3739,7 +3788,7 @@ internal sealed class VersionConformancePass
             // that does not parse (kb/Work PB3845).
             if (CobolCharacterRepertoire.LengthInCharacters(raw) > max && (_overlongWords ??= []).Add(CobolNames.Fold(raw)))
                 _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.WordLengthExceeded.Code,
-                    EditionSeverity.Error, DiagnosticCatalog.WordLengthExceeded.Id,
+                    DiagnosticSeverity.Error, DiagnosticCatalog.WordLengthExceeded.Id,
                     CobolWordRule.LengthViolation(raw, _p._edition.Year)!, "", _p._edition.Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1")));
             if (!CheckedTokenTypes.Contains(ctx.Start.Type) && !IsProvableUserWordPosition(ctx))
                 return base.VisitChildren(ctx);
@@ -3766,9 +3815,9 @@ internal sealed class VersionConformancePass
             // ⚠ The ladder was also WRONG in two slots: it exempted ENTRY-CONVENTION's entry-convention-name-1 and the
             // LOCALE clause's external-locale-name-1, which are SYSTEM-NAMES (§2023:8.3.2.3.1) — and §2023:8.3.2.1 SR1 forbids
             // a reserved word as a system-name exactly as it does as a user-defined word. They reach the funnel now.
-            // What remains below is not position-keyed: a DECLINED construct is refused whole, by the pass that owns it.
-            if (DeclinedFacilityPass.EnclosingDeclinedConstruct(ctx) is not null)
-                return base.VisitChildren(ctx);
+            // What remains below is not position-keyed. A DECLINED construct is refused whole by the pass that owns it, and THIS walk never
+            // enters one: VisitChildren above skips every node DeclinedFacilityPass.IsDeclined answers for, so a word inside a declined
+            // construct cannot reach this funnel and needs no per-word ancestor walk to the root (kb/Work PB6819).
             // EXCEPTION-OBJECT ANYWHERE INSIDE A STATEMENT is a reference to the PREDEFINED OBJECT REFERENCE
             // (§2023:8.4.3.6), never a user-defined word: §2023:8.4.3.6.3 SR2 declares the name ("implicitly described as
             // class object and category object reference, as an external data item, and as a universal object

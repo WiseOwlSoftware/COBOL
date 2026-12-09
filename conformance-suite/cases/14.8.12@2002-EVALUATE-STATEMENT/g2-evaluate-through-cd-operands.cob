@@ -7,7 +7,7 @@
       *>---
       *> §2002:14.8.12.3 GR2 - "The manner of determining the range of
       *> values specified by the THROUGH phrase is described in 14.6.7".
-      *> §2002:14.6.7 rule 1: when the range is defined by numeric
+      *> §2002:14.6.7 GR1: when the range is defined by numeric
       *> values it "includes literal-1, literal-2, and all algebraic
       *> values between literal-1 and literal-2". The range operands
       *> (identifier-3, identifier-4) and the subject are items of a CD

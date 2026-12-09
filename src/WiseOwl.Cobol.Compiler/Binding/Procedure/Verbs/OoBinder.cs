@@ -58,9 +58,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// per-receiver identification) and the pointer formats (whose receivers cannot change an identifier-3).</para></summary>
     public BoundStatement OoWrapPropertyOps(BoundStatement core, int mark)
     {
-        var ops = ctx.Data.Procedure.PropertyOps;
-        if (!ops.AnyAfter(mark)) return core;
-        var taken = ops.DrainFrom(mark);
+        if (host.Window.TakePropertyOps(mark) is not { } taken) return core;
 
         List<BoundStatement> pre = [], post = [];
         List<ReceiverBracket> brackets = [];
@@ -168,9 +166,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// store-polarity classification is needed and GR2's SET never arises here.</summary>
     internal List<BoundStatement> OoDrainPropertyGets(int mark)
     {
-        var ops = ctx.Data.Procedure.PropertyOps;
-        if (!ops.AnyAfter(mark)) return [];
-        var taken = ops.DrainFrom(mark);
+        if (host.Window.TakePropertyOps(mark) is not { } taken) return [];
         var gets = new List<BoundStatement>(taken.Count);
         foreach (var op in taken)
         {
@@ -433,7 +429,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (isSuper) cur.RecordSuperSelection(sm, unqualified: selfForm is InvokeForm.Super);   // what the SUPER call must reach (OoClassTable.ResolveSuperCalls; kb/Work PB5580)
             // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
-            var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false);
+            var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false) with { Carried = cur.IsCarried };   // kb/Work PB5580
             // A method of the standard class BASE through SELF/SUPER: the object it runs on is the current object,
             // whose class is the containing class or a subclass of it — exactly the §2023:13.18.60.2 ACTIVE-CLASS
             // description, and exactly what §2023:16.2's `active-class` returning items mean. So New in a factory method
@@ -477,9 +473,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid, $"INVOKE: {ground}");
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid,
             $"INVOKE: '{WrittenSource.Of(dref)}' is neither a resolvable data item nor a class this source element "
-            + "may reference (" + EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:14.8.22.1", "§2023:14.9.23.2",
-                y2002: "§2002:14.8.22.1", y2014: "§2014:14.9.22.1")) + " — identifier-1 or class-name-1; "
-            + ctx.Edition.Edition.Cite("§2002:8.4.5.3", "§2023:8.4.6.4", y2002: "§2002:8.4.5.3", y2014: "§2014:8.4.5.3") + ")");
+            + "may reference (" + EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.1", "§2023:14.9.23.2", y2014: "§2014:14.9.22.1")) + " — identifier-1 or class-name-1; "
+            + ctx.Edition.Edition.CiteFrom2002("§2002:8.4.5.3", "§2023:8.4.6.4", y2014: "§2014:8.4.5.3") + ")");
     }
 
     /// <summary>⛔ INVOKE NULL (kb/Work PB1136) — LEGAL source with one run-time meaning. §2023:14.9.23.3 SR1 asks only that
@@ -702,7 +697,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     $"{position} SUPER in class '{cur.Name}', which INHERITS FROM {string.Join(", ", cur.Superclasses.Select(s => s.Name))}: "
                     + "if the INHERITS clause of the containing class definition specifies more than one object-class-name, "
                     + "object-class-name-1 shall be specified ("
-                    + EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:8.4.2.8.2 SR5", "§2023:8.4.3.8.3 SR5", y2002: "§2002:8.4.2.8.2 SR5", y2014: "§2014:8.4.2.8.2 SR5"))
+                    + EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.8.2 SR5", "§2023:8.4.3.8.3 SR5", y2014: "§2014:8.4.2.8.2 SR5"))
                     + ")");
             return null;
         }
@@ -1423,7 +1418,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             else if (fnOperand is not BoundComputedOperand { Expr: BoundIntrinsicCall }) { }
             // ⛔ …EXCEPT A NUMERIC FUNCTION INTO A PLAIN-GROUP FORMAL (kb/Work PB3613): GR4's group move stores the digits of the
             // value (docs/CONFORMANCE.md D-B4), which the §2023:15.4 temporary's own text image ("-15", "-1.500") is not. The call stays on
-            // the expression arm, whose value the emitter sends through the one group-move sender (OperandText.NonElementaryMoveSender).
+            // the expression arm, whose value the emitter sends through the one group-move sender (StorageImage.GroupMoveSender).
             else if (fnOperand is BoundComputedOperand { IsNumericFunctionValue: true } && formal.IsPlainGroup) { }
             else if (host.SendingValue.Materialize(fnOperand, "invokearg", use: SendingValueTemp.ValueUse.Text) is { } fnTemp) inlinePlace = fnTemp;
             else

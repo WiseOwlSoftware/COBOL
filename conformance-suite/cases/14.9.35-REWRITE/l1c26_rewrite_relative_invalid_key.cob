@@ -70,9 +70,9 @@
       *>     replaced, '00'; 9.1.14 (second list) 2) -> NOT INVALID arm:
       *>     "C2 ST=00 DECL=0 ARM=NOT-INVALID"
       *>  C2R READ slot 1: the new 12-byte record (GR21 + 13.18.43 15):
-      *>     "C2R ST=00 LN=0012 REC=CCCCCCCCCCCC"
+      *>     "C2R ST=00 LN=  12 REC=CCCCCCCCCCCC"
       *>  C2S READ slot 2: untouched (GR21 replaced slot 1, not 2):
-      *>     "C2S ST=00 LN=0010 REC=BBBBBBBBBB"
+      *>     "C2S ST=00 LN=  10 REC=BBBBBBBBBB"
       *>  C3 RK=9 (empty), only NOT INVALID KEY: invalid key '23';
       *>     9.1.14 3) -> USE procedure runs (DECL 0->1); NOT arm not
       *>     taken (not a successful completion):
@@ -90,7 +90,7 @@
       *>     DECL 2->3:
       *>     "C6 ST=44 DECL=3 ARM=NONE"
       *>  C6R READ slot 1: C5/C6 did not update it (GR14):
-      *>     "C6R ST=00 LN=0012 REC=CCCCCCCCCCCC"
+      *>     "C6R ST=00 LN=  12 REC=CCCCCCCCCCCC"
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C26A.
        ENVIRONMENT DIVISION.
@@ -113,6 +113,8 @@
        01  ST                      PIC XX.
        01  DECL-CNT                PIC 9 VALUE 0.
        01  ARM                     PIC X(11).
+       01  DECL-CNT-E PIC X.
+       01  LN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        RELF-ERR SECTION.
@@ -142,7 +144,8 @@
                INVALID KEY MOVE "INVALID" TO ARM
                NOT INVALID KEY MOVE "NOT-INVALID" TO ARM
            END-REWRITE
-           DISPLAY "C1 ST=" ST " DECL=" DECL-CNT
+           MOVE DECL-CNT TO DECL-CNT-E
+           DISPLAY "C1 ST=" ST " DECL=" DECL-CNT-E
                " REC=" RELF-REC(1:10) " ARM=" ARM
       *> C2: present slot, both phrases
            MOVE "NONE" TO ARM
@@ -153,15 +156,18 @@
                INVALID KEY MOVE "INVALID" TO ARM
                NOT INVALID KEY MOVE "NOT-INVALID" TO ARM
            END-REWRITE
-           DISPLAY "C2 ST=" ST " DECL=" DECL-CNT " ARM=" ARM
+           MOVE DECL-CNT TO DECL-CNT-E
+           DISPLAY "C2 ST=" ST " DECL=" DECL-CNT-E " ARM=" ARM
            MOVE SPACES TO RELF-REC
            MOVE 1 TO RK
            READ RELF
-           DISPLAY "C2R ST=" ST " LN=" LN " REC=" RELF-REC(1:LN)
+           MOVE LN TO LN-E
+           DISPLAY "C2R ST=" ST " LN=" LN-E " REC=" RELF-REC(1:LN)
            MOVE SPACES TO RELF-REC
            MOVE 2 TO RK
            READ RELF
-           DISPLAY "C2S ST=" ST " LN=" LN " REC=" RELF-REC(1:LN)
+           MOVE LN TO LN-E
+           DISPLAY "C2S ST=" ST " LN=" LN-E " REC=" RELF-REC(1:LN)
       *> C3: absent slot, NOT INVALID KEY only
            MOVE "NONE" TO ARM
            MOVE 9 TO RK
@@ -170,7 +176,8 @@
            REWRITE RELF-REC
                NOT INVALID KEY MOVE "NOT-INVALID" TO ARM
            END-REWRITE
-           DISPLAY "C3 ST=" ST " DECL=" DECL-CNT " ARM=" ARM
+           MOVE DECL-CNT TO DECL-CNT-E
+           DISPLAY "C3 ST=" ST " DECL=" DECL-CNT-E " ARM=" ARM
       *> C4: present slot, INVALID KEY only
            MOVE "NONE" TO ARM
            MOVE 2 TO RK
@@ -179,7 +186,8 @@
            REWRITE RELF-REC
                INVALID KEY MOVE "INVALID" TO ARM
            END-REWRITE
-           DISPLAY "C4 ST=" ST " DECL=" DECL-CNT " ARM=" ARM
+           MOVE DECL-CNT TO DECL-CNT-E
+           DISPLAY "C4 ST=" ST " DECL=" DECL-CNT-E " ARM=" ARM
       *> C5: record size below the VARYING minimum
            MOVE "NONE" TO ARM
            MOVE 1 TO RK
@@ -189,7 +197,8 @@
                INVALID KEY MOVE "INVALID" TO ARM
                NOT INVALID KEY MOVE "NOT-INVALID" TO ARM
            END-REWRITE
-           DISPLAY "C5 ST=" ST " DECL=" DECL-CNT
+           MOVE DECL-CNT TO DECL-CNT-E
+           DISPLAY "C5 ST=" ST " DECL=" DECL-CNT-E
                " REC=" RELF-REC(1:3) " ARM=" ARM
       *> C6: record size above the VARYING maximum
            MOVE "NONE" TO ARM
@@ -200,10 +209,12 @@
                INVALID KEY MOVE "INVALID" TO ARM
                NOT INVALID KEY MOVE "NOT-INVALID" TO ARM
            END-REWRITE
-           DISPLAY "C6 ST=" ST " DECL=" DECL-CNT " ARM=" ARM
+           MOVE DECL-CNT TO DECL-CNT-E
+           DISPLAY "C6 ST=" ST " DECL=" DECL-CNT-E " ARM=" ARM
            MOVE SPACES TO RELF-REC
            MOVE 1 TO RK
            READ RELF
-           DISPLAY "C6R ST=" ST " LN=" LN " REC=" RELF-REC(1:LN)
+           MOVE LN TO LN-E
+           DISPLAY "C6R ST=" ST " LN=" LN-E " REC=" RELF-REC(1:LN)
            CLOSE RELF
            STOP RUN.

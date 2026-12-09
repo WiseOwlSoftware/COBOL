@@ -170,6 +170,21 @@ def run_vstest(cmd: list[str]) -> tuple[int, str]:
     return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
 
 
+def memoized(run: Runner) -> Runner:
+    """`run`, answering a command it has already answered from the first answer (kb/Work PB6833). A discovery of the
+    Conformance assembly lists its 30,000 tests (30 to 45 s at rest, minutes on a loaded gate host), and the self-test
+    asks the same question again and again: 22 discoveries, 9 of them distinct. The answer to one command line does not
+    change within a run, so each distinct command is asked once; what a case asserts is untouched."""
+    answers: dict[tuple[str, ...], tuple[int, str]] = {}
+
+    def ask(cmd: list[str]) -> tuple[int, str]:
+        key = tuple(cmd)
+        if key not in answers:
+            answers[key] = run(cmd)
+        return answers[key]
+    return ask
+
+
 def tail(out: str) -> str:
     """What vstest said, kept for the log: the last 1,500 characters of its output."""
     return out.strip()[-1500:]
@@ -380,11 +395,12 @@ def self_test(filtered: str, unfiltered: str, allow_build: bool = False) -> int:
     listing that vstest then answered `no match` (vstest contradicting its own listing, seen under host load) each
     name the project and vstest's answer. The guard's own logic is what the cases judge."""
     failures = offline_cases()
+    run = memoized(run_vstest)   # one discovery per distinct command (kb/Work PB6833)
     try:
-        here = classes_of(filtered, allow_build)
+        here = classes_of(filtered, allow_build, run)
         # The INERT arm needs a class that really is in the UNFILTERED assembly and really is not in the filtered
         # one — PB691's shape, derived rather than hand-named.
-        there = classes_of(unfiltered, allow_build)
+        there = classes_of(unfiltered, allow_build, run)
     except DiscoveryFailed as e:
         print(f"⚠ SELF-TEST CANNOT RUN — {e}")
         return 1 if failures else RC_ERROR
@@ -414,7 +430,7 @@ def self_test(filtered: str, unfiltered: str, allow_build: bool = False) -> int:
 
     cannot_run: list[str] = []
     for label, flt, filt, unf, want_rc, want_marker in cases:
-        v = check(flt, filt, unf, allow_build)
+        v = check(flt, filt, unf, allow_build, run)
         want_dead = [t for t in split_terms(flt) if ghost in t]
         if v.rc == RC_ERROR and want_rc != RC_ERROR:
             why = "a discovery observed nothing"

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> X3.23-1985 USE FOR DEBUGGING + the DEBUG-ITEM special register at --std 85 (VCR Table 7 row 7.17).
       *> The '85 debug module was deleted by ISO/IEC 1989:2002 and is absent from ISO/IEC 1989:2023, so its

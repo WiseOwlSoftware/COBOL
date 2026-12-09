@@ -4,7 +4,6 @@
       *>    FMT-14.9.41.2, 1985-GR-VIII.4.7.4-9, 1985-GR-IX.4.7.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> START KEY OPERATORS ARE THE GENERAL-RELATION SET (kb/Work PB333).
       *> ISO 14.9.41.3 SR3: relational-operator "is a relational

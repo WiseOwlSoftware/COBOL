@@ -5,7 +5,6 @@
       *>    1985-GR-VI.5.7.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.33.3 SR3/SR5 and 13.18.33.4 GR2 -- the OVER-REJECTION
       *> GUARD for the COBOL1746 screen. Every level-number the

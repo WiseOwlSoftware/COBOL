@@ -4,7 +4,6 @@
       *>    1985-GR-IX.4.5.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB344 — the ISO edition the compilation targets reaches the file connectors and the
       *> generated USE-declarative selector.  Until PB344 no edition reached either, so the 2023 rules

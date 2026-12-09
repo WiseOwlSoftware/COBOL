@@ -70,5 +70,12 @@
   "evidence": "Attack: the USE sentence must contribute nothing however its section is entered (by the I-O condition, by PERFORM of the section, of one paragraph, or of a paragraph range), and the conditions it names must be the only trigger. Probe refute-1985-r75-i/src/use2.cob --std 85 (runs/use2-001): D1 USE AFTER ERROR ON F1 (two paragraphs), D2 USE AFTER EXCEPTION ON OUTPUT; printed START 0 (execution begins after END DECLARATIVES) / D1B (PERFORM D1B) / D2A -- (PERFORM D2 runs only the body) / D1A 35 1, D1B, AFTER-OPEN 35 1 (failed OPEN INPUT of a missing file runs D1 once, stops at the section end, then continues) / AFTER-WRITE 48 with no D2 output (WRITE on a never-opened F2: the OUTPUT-mode USE does not apply to a file not open or being opened in output mode, §1985:VII.4.6.4 GR) / D1A 35 2, D1B (PERFORM D1A THRU D1B) / END 2. The reader's use7bad.cob covers the refusal half (a USE outside a declarative section header, COBOL2377; 2002 USE forms at 85). cite.py: OK §1985:VII.4.6.3 SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }

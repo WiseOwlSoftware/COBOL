@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.2.2.1-6, SR-8.4.2.2.3-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB466 - the LEGAL side of procedure-name uniqueness, pinned so that a later "make resolution
       *> more forgiving" edit cannot pass. Every reference below is to a spelling the program declares more

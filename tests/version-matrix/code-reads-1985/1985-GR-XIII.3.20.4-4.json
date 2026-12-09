@@ -93,5 +93,12 @@
    "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportControlName: ConstructRegistry report-control-operand-forms-2002 refuses the words ON / FOR before the TYPE CH/CF operand at 85 (COBOL0900)"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "8bb725a1b1777f7c0585870b4d4f76f22be553880e031619efc7bdbc79f36074"
+  }
+ ]
 }

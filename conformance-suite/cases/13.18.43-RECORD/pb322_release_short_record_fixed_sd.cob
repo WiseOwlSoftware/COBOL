@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.43.4-5, GR-14.9.32.4-6, DOC-A.1-147]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB322 F - THE SIZE OF THE RECORDS OF A SORT-MERGE FILE WITH NO RECORD CLAUSE, AND WHAT A RELEASE OF A
       *> SHORTER RECORD DESCRIPTION SENDS.

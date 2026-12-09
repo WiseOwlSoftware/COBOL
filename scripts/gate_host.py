@@ -24,6 +24,8 @@ sys.path.insert(0, str(REPO / "scripts"))
 import external_corpus  # noqa: E402
 import gate_growth  # noqa: E402  — THE growth trigger's sample: one per GREEN code-lane gate (kb/Work PB4333)
 import lane_classification  # noqa: E402  — THE classification of a change no test reads (kb/Work PB2878)
+import printer_lanes  # noqa: E402  — THE printer lanes: which printer a change's own code runs, over which programs (kb/Work PB6855)
+import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971, PB6951)
 from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, this_platform  # noqa: E402
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
 from gate_slot import GateSlots, Slot  # noqa: E402
@@ -62,6 +64,15 @@ CI_BOUNCE_RESULTS = Path("TestResults/ci-bounce")
 #: every target's key (kb/Work PB5218), so a pass in it is never one of another configuration.
 GATE_CONFIGURATION = "Debug"
 
+#: THE GATE'S BUILD (kb/Work PB6824): the solution filter holding every project of WiseOwl.Cobol.sln but WiseOwl.Cobol.Benchmarks,
+#: which no gated target reads (the oracle host and the four test projects are in it). `GateBuildDriftTests` of the host
+#: self-test pins it to the solution.
+GATE_BUILD = "WiseOwl.Cobol.Gate.slnf"
+
+#: A gated assembly's test processes in one gate, at most (kb/Work PB6824): its listing (`Host.listing`), its preflight host
+#: and its population host (`Host.run_host`), each started on the built dll. `selftests/gate/test_host.py` pins it.
+HOST_STARTS_PER_ASSEMBLY = 3
+
 
 LOCK_NAME = "cobol-gate.lock"
 
@@ -91,6 +102,25 @@ def _no_slot(**kwargs) -> dict:
     return kwargs
 
 
+def killed_by_signal(rc: int | None) -> int | None:
+    """The signal that ended a child, or None when it exited by itself (kb/Work PB6833): POSIX reports a signal as a negative
+    code, and a shell (Git Bash, WSL) reports it as 128 plus the number, which is how the gate of 2026-12-05 read a
+    SIGTERM (exit 143) as an ordinary RED with no word of the cause. A child that exits 130 on its own is read as signal 2
+    too: the name says `exit N` beside it, so the reader sees both."""
+    if rc is None:
+        return None
+    if rc < 0:
+        return -rc
+    return rc - 128 if 128 < rc <= 128 + 64 else None
+
+
+def killed_line(what: str, rc: int, secs: float) -> str:
+    """The verdict line of a step that was TERMINATED from outside: it names the signal and the time, so a log that ends
+    here says who is not to blame (the step did not fail), where `RED (exit 143)` read as the step's own failure."""
+    return (f"=== {what}: KILLED by signal {killed_by_signal(rc)} after {secs:.1f} s (exit {rc}) — terminated from outside, "
+            f"not failed; the step's own checks did not finish (kb/Work PB6833) ===")
+
+
 class _Live:
     """The audit processes of one `Host.audits()` call (kb/Work PB3061), so the first RED can stop the rest. `add` under
     the lock stops a process that starts after `stop_all` ran, so no audit slips through the gap between its spawn and
@@ -116,13 +146,21 @@ class _Live:
             self.procs.discard(p)
 
     def stop_all(self) -> int:
-        """Stop every registered process still running, and every one registered from now on; returns how many."""
+        """Stop every registered process still running, and every one registered from now on; returns how many. EVERY process is
+        killed even when one's tree survives its kill (`ProcessJob.kill` raises OSError for that): the failures are raised together
+        once the loop has ended (kb/Work PB6856), so one stuck tree neither leaves its siblings running nor hides what was stopped."""
         with self.lock:
             self.stopping.set()
             running = [p for p in self.procs if p.popen.poll() is None]
+            survived: list[str] = []
             for p in running:
                 self.stopped.add(p.pid)
-                p.kill()
+                try:
+                    p.kill()
+                except OSError as e:
+                    survived.append(str(e))
+            if survived:
+                raise OSError("; ".join(survived))
             return len(running)
 
     def stopped_any(self) -> bool:
@@ -190,6 +228,12 @@ class Host:
         PB4333): the run's verdict.json goes with its worktree, so a week of them is never on disk at once."""
         gate_growth.record(gate_growth.growth_dir(self.repo), run, self.repo.name, tests_s, conformance)
 
+    def record_differential(self, run: Path, harness: str, stands: bool, carried: int, digested: int) -> None:
+        """Keep what this gate's program differential carried where the growth report reads its carried fraction
+        (scripts/gate_growth.py, kb/Work PB6938)."""
+        gate_growth.record_differential(gate_growth.growth_dir(self.repo), run, self.repo.name, harness, stands, carried,
+                                        digested)
+
     def default_base(self) -> str:
         return self.git("merge-base", "HEAD", "origin/main")
 
@@ -203,6 +247,15 @@ class Host:
         except (subprocess.CalledProcessError, OSError) as e:
             return lane_classification.Lane("full", f"the change could not be listed ({e}): the full lane", tooling=True,
                                    reads_tooling=True)
+
+    def printer_lanes(self, base: str | None, tree: str | None) -> printer_lanes.Decision:
+        """The printer lanes the change triggers and what each selects (scripts/printer_lanes.py, kb/Work PB6855), over the
+        measured tree's declaration and facts. A change that cannot be listed triggers every lane, as it is the full lane."""
+        try:
+            changed = lane_classification.changed(self.repo, base, tree) if base and tree else None
+        except (subprocess.CalledProcessError, OSError):
+            changed = None
+        return printer_lanes.decide_at(self.repo, changed, base)
 
     def graph(self) -> buildgraph.Graph:
         """THE BUILD'S GRAPH (scripts/build_targets.json, checked by `buildgraph.load_targets`): raises GraphError on a
@@ -247,16 +300,13 @@ class Host:
         Conformance host is handed, with the compiled-program cache off (the capture observes the compiler); `only`: a
         file of the oracle ids to compile (one a line), else every compile. Returns `out`; raises OSError naming the
         failure."""
-        found = sorted((self.repo / ORACLE_HOST).glob(f"bin/{GATE_CONFIGURATION}/*/WiseOwl.Cobol.ArchOracle.dll"))
-        if len(found) != 1:
-            raise OSError(f"expected one built WiseOwl.Cobol.ArchOracle.dll under {ORACLE_HOST}bin/{GATE_CONFIGURATION}, "
-                          f"found {len(found)}")
+        host = self.built_assembly(self.repo / ORACLE_HOST, "WiseOwl.Cobol.ArchOracle")
         env = {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **handed, "WISEOWL_COBOL_COMPILE_CACHE": "off"}
         # ⛔ IN THE TEST HOST'S WORKING DIRECTORY (kb/Work PB4333 F2): the default library searches the working directory
         # first (CopyProcessor), and VSTest starts the Conformance test host in its assembly's output directory, so the
         # capture compiles from there too, and its absent probes there are checked again at every reuse.
         with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
-            with process_job.ProcessJob.start(["dotnet", str(found[0]), "digests", "--out", str(out),
+            with process_job.ProcessJob.start(["dotnet", str(host), "digests", "--out", str(out),
                                                *(["--only", str(only)] if only is not None else [])],
                                               cwd=self.test_output_dir("Conformance"),
                                               stdout=fh, stderr=subprocess.STDOUT, **spawn(env=env)) as p:
@@ -271,12 +321,19 @@ class Host:
         """The directory of `asm`'s BUILT test assembly (`<project>/bin/<GATE_CONFIGURATION>/<tfm>/<project name>.dll`):
         the working directory its test host runs in, measured 2026-11-16 by a probe test that wrote
         `Environment.CurrentDirectory` during a run (kb/Work PB4333 R2-1: `tests/WiseOwl.Cobol.Tests.Conformance/bin/Debug/net11.0`).
-        Raises OSError unless exactly one such assembly is built."""
+        Raises OSError unless it is built."""
         project = self.repo / GATED_ASSEMBLIES[asm]
-        found = sorted(project.glob(f"bin/{GATE_CONFIGURATION}/*/{project.name}.dll"))
-        if len(found) != 1:
-            raise OSError(f"expected one built {project.name}.dll under {project}/bin/{GATE_CONFIGURATION}, found {len(found)}")
-        return found[0].parent
+        return self.built_assembly(project, project.name).parent
+    def built_assembly(self, project: Path, name: str) -> Path:
+        """`<project>/bin/<GATE_CONFIGURATION>/<tfm>/<name>.dll`, `tfm` the one target framework this tree's
+        Directory.Build.props names: never a glob over `bin/<configuration>/*`, which a worktree's output of an earlier
+        framework (its output directory left beside the current one after a framework move) made ambiguous and stopped the gate (kb/Work PB6951).
+        Raises OSError unless that assembly is built."""
+        tfm = toolchain.target_framework(self.repo / "Directory.Build.props")
+        dll = project / "bin" / GATE_CONFIGURATION / tfm / f"{name}.dll"
+        if not dll.is_file():
+            raise OSError(f"expected one built {name}.dll at {dll} (this tree's target framework {tfm}), found none")
+        return dll
     def portable_exists(self, path: str) -> bool:
         """Whether a path the capture wrote portably (`<repo>/…` is this worktree's root) exists now."""
         return (self.repo / path[len("<repo>/"):] if path.startswith("<repo>/") else Path(path)).exists()
@@ -488,21 +545,36 @@ class Host:
                 say(f"--- audit {name} ({secs:.1f}s) ---")
                 for line in text.rstrip().splitlines():
                     say(line)
+                if killed_by_signal(rc) is not None:
+                    say(killed_line(f"audit {name}", rc, secs))
                 if rc != 0:
                     state = "HANG" if name == "SELF-TESTS" and rc == SELF_TESTS_HANG_EXIT else "RED"
                     say(f"=== {name}: {state} (see above) ===")
                     reds[name] = f"{name} {state}"
-                    stopped = live.stop_all()
-                    if stopped:
-                        say(f"=== {name} is {state}: {stopped} audit(s) still running stopped, process trees and all "
-                            f"(kb/Work PB3061) ===")
+                    self._stop_the_rest(live, name, state, say)
         return [reds[name] for name, _ in commands if name in reds]
+
+    @staticmethod
+    def _stop_the_rest(live: "_Live", name: str, state: str, say: Callable[[str], None]) -> None:
+        """Stop the audits still running after `name` went `state`, and say so. A tree that SURVIVES its kill (`_Live.stop_all`
+        raises OSError) is reported as a line of its own and the gate goes on: the audit that was RED is already in the verdict, and
+        the exception must not replace it with `AUDITS FAILED` and a log that never names the red audit (kb/Work PB6856)."""
+        try:
+            stopped = live.stop_all()
+        except OSError as survived:
+            say(f"=== {name} is {state}: stopping the audits still running FAILED: {survived} (kb/Work PB6856); the gate goes on to its verdict ===")
+            return
+        if stopped:
+            say(f"=== {name} is {state}: {stopped} audit(s) still running stopped, process trees and all "
+                f"(kb/Work PB3061) ===")
 
     def built_self_tests(self, spawn: Spawn) -> tuple[list[str], list[str]]:
         """The self-tests that read the built assemblies (BUILT_SELF_TESTS), after the build. Returns (the RED reasons,
         the output lines): the gate prints them when it joins this, so they never interleave with a leg's report."""
         rc, text, secs = self._captured(BUILT_SELF_TESTS, spawn)
         lines = [f"--- post-build self-tests ({secs:.1f}s) ---", *text.rstrip().splitlines()]
+        if killed_by_signal(rc) is not None:   # a step terminated from outside is named, and the gate goes on to its verdict
+            lines.append(killed_line("POST-BUILD SELF-TESTS", rc, secs))
         return ([] if rc == 0 else ["POST-BUILD SELF-TESTS RED"]), lines
 
     def fetch_corpus(self, spawn: Spawn, say: Callable[[str], None]) -> list[str]:
@@ -512,13 +584,15 @@ class Host:
                                       lambda cmd, cwd: subprocess.run(cmd, cwd=cwd, **spawn()).returncode)
 
     def build(self, spawn: Spawn) -> bool:
-        return subprocess.run(["dotnet", "build", "WiseOwl.Cobol.sln", "-v", "quiet"], cwd=self.repo,
+        """The gate's build (kb/Work PB6824): the solution FILTER GATE_BUILD, every project of WiseOwl.Cobol.sln but the
+        Benchmarks project, which no gated target reads (about 10 s of every gate's build)."""
+        return subprocess.run(["dotnet", "build", GATE_BUILD, "-v", "quiet"], cwd=self.repo,
                               **spawn()).returncode == 0
 
     def listing(self, asm: str, spawn: Spawn, handed: dict[str, str] | None = None) -> tuple[Counter, str]:
         """`asm`'s population (`--list-tests`), its discovery handed the generated outputs its host is handed (`handed`,
         `Generations.handed`), so the listing and the run read one suite."""
-        return list_population(self.repo / GATED_ASSEMBLIES[asm], cwd=self.repo, handed=handed, **spawn())
+        return list_population(self.repo / GATED_ASSEMBLIES[asm], cwd=self.repo, handed=handed, built=self.test_dll(asm), **spawn())
 
     def fetch_bounce_results(self) -> str:
         """The failed merge-group run's test results of this branch's open pull request, into
@@ -537,14 +611,19 @@ class Host:
         assembly's declared classes, by assembly."""
         return self.graph().preflight()
 
+    def test_dll(self, asm: str) -> Path:
+        """`asm`'s BUILT test assembly, the one thing every gate host starts on (kb/Work PB6824): `dotnet test <dll>` runs
+        vstest on the assembly with no MSBuild evaluation of the project, which `dotnet test <project> --no-build` repeats at
+        each of an assembly's up to three starts (listing, preflight, population)."""
+        return self.test_output_dir(asm) / f"{(self.repo / GATED_ASSEMBLIES[asm]).name}.dll"
+
     def run_host(self, asm: str, run: Path, env: dict[str, str], spawn: Spawn, name: str,
                  say: Callable[[str], None]) -> int:
-        """One assembly's host: `dotnet test --no-build` with a trx logger, its trx and its whole output in `run` (the run
+        """One assembly's host: `dotnet test <built dll>` with a trx logger, its trx and its whole output in `run` (the run
         directory, `TestResults/build-local/<run>`, gate_runs.RUN_ROOT), `<name>.trx` and `<name>.log`, `name` being the
         assembly's own for its population host and `preflight-<asm>` for its preflight host (kb/Work PB5872), under the
         hang watchdog (`watched`, kb/Work PB6487)."""
-        cmd = ["dotnet", "test", str(self.repo / GATED_ASSEMBLIES[asm]), "--no-build", "--results-directory",
-               str(run), "--logger", f"trx;LogFileName={name}.trx"]
+        cmd = ["dotnet", "test", str(self.test_dll(asm)), "--results-directory", str(run), "--logger", f"trx;LogFileName={name}.trx"]
         return self.watched(cmd, asm, run, env, spawn, name, say)
 
     def watched(self, cmd: list[str], asm: str, run: Path, env: dict[str, str], spawn: Spawn, name: str,

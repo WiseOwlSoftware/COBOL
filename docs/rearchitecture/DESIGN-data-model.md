@@ -9,11 +9,14 @@
 > the italic note); `StoreAsImage` is retained as the named read-only projection of `Storage` (one definition
 > over its pattern repetitions); the §2.4 image-fact caching is not yet materialized (the ordering hazard died
 > with the mutable flag); §2.5's pipeline is realized as `BindPipeline` + `GroupTail`, one validated DAG; and the carrier
-> type is NOT a projection of `Storage` (§2.1's `IsCharacterImage` member and §2.4's `ElementType` bullet): the one carrier
+> type is NOT a projection of `Storage` (§2.1's `IsCharacterImage` member and §2.4's `Carrier` bullet): the one carrier
 > decision is `DataItem.IsStringCarrier` (`PicInfo.IsStringCarrier`, the category half, or `StoreAsImage`, the form's
-> projection) under `DataItem.ElementType` / `PicInfo.ClrType`, every "is this leaf string-carried" consumer reads it, and
+> projection) under `DataItem.Carrier` / `PicInfo.Carrier`, every "is this leaf string-carried" consumer reads it, and
 > `StorageForm` carries neither a type spelling nor an `IsCharacterImage` member (kb/Work PB3255; `StringCarrierDriftTests`,
 > `StorageFormEquivalenceTests`).
+>
+> **The carrier is a typed fact, not a type name (kb/Work PB6849).** `Carrier` (`Binding/Model/Carrier.cs`: a `CarrierKind` and, for an object reference, the class's emitted name) replaces the C# text `PicInfo.ClrType` and `DataItem.ElementType`/`FieldType`. `Carrier.KeyText` is the one frozen, printer-independent spelling table the type-identity key (`StrongTypeModel`), `HostSurface` and `OoConformance` read (`CarrierKeyTextDriftTests` holds it to a census captured from the former `ClrType`); the C# printer spells a carrier in the lowering's `CSharpTypes` (`EmitType`, `EmitElementType`, `EmitFieldType`), and `DataItem.ListedFieldType` is the listing's own text. The key keeps the label `ClrType` for its carrier member, so every key already carried is unchanged.
+>
 > **Scope:** the typed-native storage model spanning `DataItem` / `PicInfo` / `Place` / `NumProfile`, from
 > bind → emit → runtime. Companion designs (pass-pipeline, emitter decomposition, diagnostics registry, editions)
 > are cross-referenced but owned elsewhere.
@@ -31,11 +34,11 @@ facts scattered across three layers and, for the pivotal case, **mutated late**:
 
 | Representation | Where it lives today | Decided by |
 |---|---|---|
-| Native `long` / `ulong` / `Int128` / `UInt128` | `PicInfo.ClrType` → `DataItem.ElementType` (`DataItem.cs:242,304`); the unsigned carriers are the R10 full-container-range rule (`PicInfo.IsUnsignedLongBinary` / `IsUnsignedWideBinary`) | PICTURE analysis (early) |
-| Native `float` / `double` | `PicInfo.ClrType` (`PicInfo.cs:244`) | PICTURE/USAGE analysis (early) |
-| `string` character image | `DataItem.StoreAsImage` flips `ElementType` to `"string"` (`DataItem.cs:304`) | **late mutation** |
+| Native `long` / `ulong` / `Int128` / `UInt128` | `PicInfo.Carrier` → `DataItem.Carrier` (`DataItem.cs:242,304`); the unsigned carriers are the R10 full-container-range rule (`PicInfo.IsUnsignedLongBinary` / `IsUnsignedWideBinary`) | PICTURE analysis (early) |
+| Native `float` / `double` | `PicInfo.Carrier` (`PicInfo.cs:244`) | PICTURE/USAGE analysis (early) |
+| `string` character image | `DataItem.StoreAsImage` flips `Carrier` to `CarrierKind.String` (`DataItem.cs:304`) | **late mutation** |
 | Tier-B `(offset,width)` window over one shared `string` | `RedefViewPlace` + `RedefinesClass.Tier` (`Place.cs:82`, `RedefinesModel.cs:46`) | REDEFINES classification pass |
-| Out-of-line `CobolDynTable<T>` | `DataItem.FieldType` (`DataItem.cs:309`) | OCCURS DYNAMIC (early) |
+| Out-of-line `CobolDynTable<T>` | `DataItem.ListedFieldType`, the lowering's `EmitFieldType()` | OCCURS DYNAMIC (early) |
 | ~~(declared, unimplemented) Tier-C `byte[]`~~ | **RESOLVED — no such representation exists.** `RedefinesTier.ByteCanonical` and `StorageForm.TierCWindow` are DELETED (Step D, kb/Work PB164): a mixed-USAGE pun is an ordinary Tier-B byte window, because every numeric usage has a pinned `NumericByteForm`. | — |
 
 ### 1.1 The pivotal defect: `StoreAsImage` is a late-mutated, cross-layer flag
@@ -156,7 +159,7 @@ public abstract record StorageForm
 `DynamicTable(Element)` wraps the element's PROMOTED form: an elementary numeric table whose item a character channel
 writes, or that sits under a whole-group operand, is `DynamicTable(CharImage(Numeric))` — a `CobolDynTable<string>`
 — so an occurrence holds the spaces §2023:14.6.9.2 GR2 / §2023:14.6.9.4 leave in it and the negative zero §2023:14.9.22.4 GR4d
-retains. `DataItem.StoreAsImage` asks the element form (a per-occurrence question, like `ElementType`), a
+retains. `DataItem.StoreAsImage` asks the element form (a per-occurrence question, like `Carrier`), a
 `DynTablePlace` is a channel and a whole-group operand like any other place (`UsageCollectionPass`), and a group
 element's members are promoted through the ordinary whole-group recursion.
 
@@ -327,6 +330,12 @@ build; there was a predicate that stopped short.
   is its PICTURE 1(n) boolean positions while its `ImageWidth` is the `ceil(n/8)` bytes it occupies, so
   `01 A PIC X(1). 01 B REDEFINES A PIC 1(8) USAGE BIT.` matched on both and aliased A's one CHARACTER. The arm now
   also requires bit-ness agreement and, between two bit leaves, an equal boolean-position count.
+- **Tier A also requires the same REPRESENTATION of the shared character positions** (kb/Work PB6836; §1985:VI.5.10.4 GR2,
+  §1985:VI.6.3.1.2). Equal CLR type and byte width do not say how the characters read: `01 FA PIC 9(4). 01 FS REDEFINES FA
+  PIC S9(4).` shares type and width, and one typed field made FA NUMERIC after `MOVE -3 TO FS` where the operational
+  sign makes an unsigned view NOT NUMERIC. `ClassifyRedefinesClassesPass.SameCharacterRepresentation` now also requires
+  equal USAGE, byte form, digit count, sign presence and, when signed, sign kind (LEADING/TRAILING, SEPARATE); scale is
+  not compared, since a numeric view carries its own scale over the shared digits. A mismatch is Tier B.
 - **A Tier-B member that is a BIT item takes a BIT window, not a byte one** (kb/Work PB203; §2023:13.18.44.4 GR1 states
   the association in BITS and §2023:14.6.8.6's NOTE says a usage-bit item "need not occupy an integral number of
   bytes"). `RedefViewPlace.Bit` carries the absolute bit offset + boolean-position count and

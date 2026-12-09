@@ -10,6 +10,16 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The run unit's status reading
+      *> (wiseowl/status-reads/85.json) is `continues`: the program
+      *> goes on past a critical I-O status (42 on pb141cf.dat), and
+      *> its expected lines hold only where the run unit does. "Certain
+      *> classes of I-O status values indicate critical error
+      *> conditions" and "the implementor determines what action is
+      *> taken after the execution of any applicable USE AFTER STANDARD
+      *> EXCEPTION procedure" (§1985:VII.1.3.5; §1985:C.2 item 43), so
+      *> no portable program observes those lines. The test stays out
+      *> of the portable suite and WiseOwl alone runs it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB141CF.
       *> kb/Work PB141 - ISO 14.9.6.4 Table 14, Non-unit column, derived

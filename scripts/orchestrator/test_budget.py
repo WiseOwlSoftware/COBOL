@@ -297,6 +297,37 @@ check("current PB5229: a reading measured after now is reported with both times,
 check("current PB5229: the note names the source and age", budget.anchor_note(old44, now),
       " (anchored on the status line's 29 % of 44 min ago + telemetry since)")
 
+# kb/Work PB6806: a figure the status line still showed bounds the estimate. 2026-12-05: 83 % measured at 22:40, still
+# shown at 08:00 the next morning, while the telemetry term added 14 points: the estimate read 96.9 % and work stopped.
+now = at(2026, 11, 3, 12, 30)
+m_at, s_at = now - dt.timedelta(hours=10), now - dt.timedelta(minutes=5)
+heavy = [ev(now - dt.timedelta(hours=h), "claude-opus-5-5", out=2_000_000, who=UUID1) for h in range(1, 10)]
+tap6806 = {"measured_at": m_at.astimezone(dt.timezone.utc).isoformat(), "session_id": "s",
+           "rate_limits": {"seven_day": {"used_percentage": 83, "resets_at": 1762596000}},
+           "sessions": {"s": {"rate_limits": {"seven_day": {"used_percentage": 83, "resets_at": 1762596000}},
+                              "measured_at": m_at.astimezone(dt.timezone.utc).isoformat(),
+                              "seen_at": s_at.astimezone(dt.timezone.utc).isoformat()},
+                        "old": {"rate_limits": {"seven_day": {"used_percentage": 83, "resets_at": 1761991200}},
+                                "measured_at": m_at.astimezone(dt.timezone.utc).isoformat(),
+                                "seen_at": now.astimezone(dt.timezone.utc).isoformat()}}}
+(A1.config_dir / budget.LIVE_FILE).write_text(json.dumps(tap6806), encoding="utf-8", newline="\n")
+live6806, _p = budget.live_reading(A1)
+(A1.config_dir / budget.LIVE_FILE).unlink()
+check("PB6806: the reading carries the last time a status line of THIS week still showed its figure",
+      live6806["seen_at"], s_at.astimezone(dt.timezone.utc).isoformat())
+unbounded = budget.estimate(now, [dict(live6806, seen_at=None)], source(heavy), FIXTURE, A1)
+bounded = budget.estimate(now, [live6806], source(heavy), FIXTURE, A1)
+check("PB6806: without the confirmation the telemetry term runs past the next percent (the defect's shape)",
+      unbounded["weekly_est_pct"] > 84.0, True)
+check("PB6806: a figure still shown 5 min ago holds the estimate under the next whole percent",
+      83.0 <= bounded["weekly_est_pct"] <= 84.0, True)
+late = [*heavy, ev(now - dt.timedelta(minutes=2), "claude-opus-5-5", out=2_000_000, who=UUID1)]
+after = budget.estimate(now, [live6806], source(late), FIXTURE, A1)
+check("PB6806: spend after the confirmation is still added on top of the bound",
+      after["weekly_est_pct"] > bounded["weekly_est_pct"], True)
+check("PB6806: the note says the figure is still shown", budget.anchor_note(bounded, now),
+      " (anchored on the status line's 83 % of 10.0 h ago, still shown 5 min ago + telemetry since)")
+
 for f in fails:
     print("FAIL:", f)
 print(f"budget self-test: {len(checked) - len(fails)}/{len(checked)} checks OK")

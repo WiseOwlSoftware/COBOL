@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#CheckReturning",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1145-method-header-redefines-formal",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1145: a RETURNING item with a REDEFINES or BASED clause is COBOL2648 on every arm."
+ "notes": "kb/Work PB1145: a RETURNING item with a REDEFINES or BASED clause is COBOL2648 on every arm.",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }

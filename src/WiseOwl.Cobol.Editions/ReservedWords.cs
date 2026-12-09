@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Editions;
 
@@ -200,7 +201,7 @@ public sealed class ReservedWordSet
         => Find(upperWord) is not { } e
         || !e.IsReservedAt(edition.Year)
         || EditionSeverityPolicy.For(UserWordVerdictAt(upperWord, edition.Year), edition)
-           is not EditionSeverity.Error;
+           is not DiagnosticSeverity.Error;
 
     /// <summary>⛔ THE ONE §2023:8.9 user-word-violation SENTENCE (kb/Work PB693). TWO stages report it and they must
     /// say the same thing: the bound-tree funnel (<c>VersionConformancePass.FlagReservedUserWord</c>), and the

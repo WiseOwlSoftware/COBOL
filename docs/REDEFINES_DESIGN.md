@@ -90,13 +90,14 @@ WiseOwl COBOL stores a datum as its VALUE (PIC 9(4)→a long holding unscaled 12
 
 ## C# mapping (the Roslyn backend's rendering)
 
-> **Backend note (G4 dual backend, `ICodeGenBackend`):** codegen sits behind `ICodeGenBackend` over ONE
-> backend-neutral bound tree (`--backend roslyn|cil`); the RoslynBackend (C# source) is primary/v1; a Cecil/CIL
-> backend is future-additive with its OWN private structure→branch lowering — NO shared lowered IR; ALL semantics
-> live in the binder/bound tree, emitters only RENDER (SSOT §18 #23). For this subsystem: the tier classification,
+> **Backend note (G4 dual backend, `CodeGenBackend`):** codegen sits behind `CodeGenBackend` over ONE
+> backend-neutral bound tree (three back ends, each its own assembly (DESIGN-backend-abstraction §3)); the RoslynBackend (C# source) is primary/v1; a Cecil/CIL
+> back end prints the same structured emit tree with its OWN private structure→branch lowering — NO shared
+> branch-level IR (kb/Work PB6838); ALL COBOL semantics live in the binder/bound tree, and the lowering makes every
+> code-generation decision once, in the emit tree (SSOT §18 #23). For this subsystem: the tier classification,
 > `RedefinesClass`, and the one-canonical + computed-accessor-view semantics live in the backend-neutral
 > binder/data model (`RedefinesModel.cs`) — "computed accessor" is the backend-neutral concept. This section shows
-> how the PRIMARY Roslyn backend renders it as C# properties; a future CIL backend (`--backend cil`) renders the
+> how the PRIMARY Roslyn backend renders it as C# properties; a future CIL backend  renders the
 > SAME model with its own private lowering (get/set method pairs over the same canonical). No REDEFINES semantics
 > may exist only in the rendered C#; `BackingClrName` and friends are CLR names the model allocates once for every backend (DESIGN-backend-abstraction §2.4), not semantics.
 

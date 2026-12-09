@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.13.4-4, FMT-14.9.13.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2722 - WHOSE NOT IS IT? ISO 1989:2023 14.9.13.2 prints the bracketed NOT on five selection-object
       *> alternatives only; the figure note: "The bracketed `NOT` applies only to the first five alternatives, exactly

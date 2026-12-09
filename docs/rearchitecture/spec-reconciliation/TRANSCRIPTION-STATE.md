@@ -230,12 +230,11 @@ and the three clipped `Z` flags of page 738, which the first pass had kept as un
 
 **The PDF text-layer diff** (`scripts/spec/text_layer_diff.py`; the spec-reconciliation README's "The PDF text-layer diff")
 classes every word difference of each page's text layer against its Markdown. Every LIKELY-ERROR, UNEXPLAINED and
-UNCOVERED row is explained by a reader's verdict keyed to the row's content (`<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json`).
-`--require-zero` still fails on both editions:
-- 1985 leaves 1,590 punctuation and case rows that no rule explains, and 93 Amendment entries not located (kb/Work PB6135).
-- 2002 leaves 45 punctuation and case rows, and 12 rows where the converter dropped a space from the Markdown
-  (`thatTYPEDEF`). Five siblings of those 12 are hidden behind a second OCR reading that misreads them the same way
-  (kb/Work PB6764).
+UNCOVERED row is explained by a reader's verdict keyed to the row's content (`<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json`),
+and its table-header and renumbered-marker classes excuse only what the printed layout and the marker series prove
+(kb/Work PB6209). `--require-zero` passes on both editions: `left for a reader: 0` (1985: 2,575 read-explained, 689 table
+rows whose indent the layer cannot place; 2002: 180 read-explained). With the whole-document checks of kb/Work PB6135
+and PB6809 it closed PB6051, and it is the SUITE 85 line's transcription term (kb/Work PB6791).
 
 **The reserved-word list (Section IV, paragraph 8; PDF pages 191 and 192) is swept and held to its order** (kb/Work
 PB5060). Read against the rendered pages, the printed list has no misprint and no entry out of order, and its 350

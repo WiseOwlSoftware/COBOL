@@ -11,7 +11,7 @@
       *> phrase and the SIZE ERROR phrases. Each leg runs the SAME
       *> statement under both spellings on identical targets, so the
       *> two must agree; the values come from the 2002 rules:
-      *>  §2002:14.6.5 rule 3: in ADD "both of the data items are
+      *>  §2002:14.6.5 GR3: in ADD "both of the data items are
       *>    numeric data items" - pairs A, B, E; C (alphanumeric) and D
       *>    (no namesake) are not added.
       *>  L1 plain: A 2.0 + 1.25 = 3.25 truncated to 9(3)V9 -> 003.2

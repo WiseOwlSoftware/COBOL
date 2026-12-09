@@ -69,5 +69,12 @@
   "evidence": "Probe runs/gr67z-001 (--std 85): FD G RECORD IS VARYING IN SIZE DEPENDING ON L with no integers over an ODO 0 TO 5 record (least 2) and an X(30) record: OUTPUT L=1 44, L=2 00; EXTEND mode L=1 44, L=2 00; READ back L=002, L=030, L=002 (GR11). FD H with no integers over a nested ODO group record (least 10) and X(12): the 10-character record wrote 00 and read back. VaryMin = Records.Min(MinRecordSize) when integer-2 is absent, and the bound holds in OUTPUT and EXTEND alike. Cites OK: §1985:VII.3.8.4 GR6, §1985:VII.3.8.4 GR10.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "371616307f3eb16750ca6c36eb16cd3aad6823eb704704628a48387fba778cb9"
+  }
+ ]
 }

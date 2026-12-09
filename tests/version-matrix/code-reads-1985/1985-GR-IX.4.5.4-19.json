@@ -81,5 +81,12 @@
   "evidence": "cite.py: OK §1985:IX.4.5.4 GR19. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-220/src/d1.cob: an UNTERMINATED READ (or DELETE) inside another READ's (DELETE's) INVALID KEY phrase, and an unterminated IF inside READ's INVALID KEY / NOT INVALID KEY, are refused (COBOL2796): right at 85, since the phrase's operand is imperative-statement-1 and only a conditional statement delimited by its explicit scope terminator is imperative (§1985:IV.6.4.2.3.1), so the IV.6.4.3 'no such phrase has already been associated' case cannot arise inside a key phrase. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-220/src/d2.cob (EXPECT MATCH at 85): a delimited inner READ inside the outer READ's INVALID KEY followed by a further statement and the outer NOT INVALID KEY; an unterminated READ and an unterminated DELETE inside IF whose ELSE ends them (IV.4.4.4 item 2); END-DELETE and END-READ each followed by a statement in the same sentence; READ NEXT AT END/NOT AT END END-READ inside an inline PERFORM. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-220/src/d3.cob, d4.cob (compile-only): DELETE ... RETRY 3 TIMES ... END-DELETE and READ ... RETRY 3 TIMES ... END-READ refused at 85 (COBOL0900 'the RETRY phrase requires COBOL-2002'); E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-220/src/d5.cob: DELETE FILE ... END-DELETE refused (COBOL0900 'DELETE FILE requires COBOL-2023'). (d3-d5 also draw a COBOL0900 for a missing paragraph-name, a probe-writing slip that does not affect the RETRY/DELETE FILE refusal lines.) Refusal messages cite §2023 clauses, cosmetic only. cite.py: OK §1985:IV.6.4.3; OK §1985:IV.6.4.2.3.1; OK §1985:IV.4.4.4 (GR2).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

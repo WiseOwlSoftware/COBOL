@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-VI.5.9.4-8",
  "rule-digest": "c02982279f8f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsItemCharacters",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsItemCharacters",
  "test-ref": "conformance:cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-8; conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/pb5375-inspect-scaled-numeric-characters",
- "notes": "CONFORMS since kb/Work PB5375. GR8 lists the operations that use the algebraic value of an item whose PICTURE has P; INSPECT is none of them (VI.6.18.4 GR3b inspects an unsigned numeric item as though it had been redefined as alphanumeric), so the P positions are not counted in its size. InspectEmitter reads identifier-1 and every operand through OperandText.AsItemCharacters, the characters the item holds (the MOVE's sending image with the P zeros it laid cut, leading or trailing), and stores the replaced characters back through the same image: 9PP VALUE 500 holds one character, tallies no zero and keeps the group around it five characters long; VPP9 VALUE .007 is the character 7. The mixed comparison reads the same characters (kb/Work PB5187).",
+ "notes": "CONFORMS since kb/Work PB5375. GR8 lists the operations that use the algebraic value of an item whose PICTURE has P; INSPECT is none of them (VI.6.18.4 GR3b inspects an unsigned numeric item as though it had been redefined as alphanumeric), so the P positions are not counted in its size. InspectEmitter reads identifier-1 and every operand through OperandText.AsItemCharacters, the characters the item holds (the MOVE's sending image with the P zeros it laid cut, leading or trailing), and stores the replaced characters back through the same image: 9PP VALUE 500 holds one character, tallies no zero and keeps the group around it five characters long; VPP9 VALUE .007 is the character 7. The mixed comparison reads the same characters (kb/Work PB5187). retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsItemCharacters (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)",
  "next": {
   "kind": "CHANGED",
   "edition": 2023,

@@ -53,6 +53,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'the store: a pass recorded at a key (worktree A) is up to date at that key for another reader (worktree B)',
         'a record that is not a pass is not up to date',
         'every worktree of a repository has the ONE store',
+        "the store's directory is gate_slot's git common dir, the one reader of it",
         'the BUILD TARGETS audit: sources whose reads lie in the declared inputs are clean',
         # kb/Work PB5235: the store's transport, the ref
         "the transport: a pass published from the host's store is read back from the remote ref by a partial clone",
@@ -274,6 +275,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'a killed holder releases its slot',
         'a dead waiter leaves the queue',
         'an orphaned tree is killed (Windows) or keeps its slot until it exits (Linux)',
+        "the common dir is read from the checkout's pointer files, a Windows drive path as the WSL mount on Linux (kb/Work PB6845)",
         'the slots are shared across worktrees',
         'one shared cap: a raise from another worktree reaches the queued gates at once, no head-of-line block',
         'an expired setting is the default again; a malformed file stops the gate; bad values are refused',

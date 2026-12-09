@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.7.4-7, 1985-SR-VI.4.5.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB770 - the ALPHABET literal phrase's repertoire rule holds at COBOL-85 too, and the new
       *> 12.3.7.3 SR14 a duplicate check does not reject a phrase whose characters are all distinct.

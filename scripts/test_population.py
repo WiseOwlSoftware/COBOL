@@ -214,13 +214,15 @@ def parse_listing(text: str, source: str) -> Counter:
 
 
 def list_population(project: str | Path, configuration: str | None = None,
-                    cwd: str | Path = REPO, handed: dict[str, str] | None = None, **spawn) -> tuple[Counter, str]:
+                    cwd: str | Path = REPO, handed: dict[str, str] | None = None, built: str | Path | None = None,
+                    **spawn) -> tuple[Counter, str]:
     """Discover `project`'s population with `--list-tests`, scrubbed, in English. Returns (names, raw output).
     `handed`: the generated outputs the gate hands the project's host (kb/Work PB5231; gate_generated.py `Generations.handed`), set after
     the scrub, so discovery reads the suite the host will run. `spawn` is extra `subprocess` keyword arguments: a
     gate-slot holder passes `**slot.spawn_kwargs()`, so the listing runs inside the cap like every other child of the
-    holder (DESIGN §3.14.6)."""
-    cmd = ["dotnet", "test", str(project), "--no-build", "--list-tests"]
+    holder (DESIGN §3.14.6). `built`: the project's BUILT assembly (kb/Work PB6824): the listing then starts on the dll, so
+    no MSBuild evaluation of the project runs (about 2 to 4 s of CPU a start); `project` still names it in a failure."""
+    cmd = ["dotnet", "test", str(built), "--list-tests"] if built is not None else ["dotnet", "test", str(project), "--no-build", "--list-tests"]
     if configuration:
         cmd += ["--configuration", configuration]
     # The caller's `env` (a slot holder's, say) is scrubbed like any other: nothing may narrow the population.

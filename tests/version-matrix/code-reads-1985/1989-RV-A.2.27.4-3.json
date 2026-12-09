@@ -81,5 +81,12 @@
   "evidence": "sz.cob (runs/sz-002), reference modification whose length the program changes at run time: RM1 [AB] (W6 (3:2)), RM2 [A] (W6 (3:1)), RM3 [ABCD] (W6 (3:4) selected over a 3-character item), RM3L 04 for FUNCTION LENGTH of that MIN in a COMPUTE whose receiver L is also the ref-mod length; FN1 [SRQ] (3) against FN2 [SRQ ] (4) for an alphanumeric function argument and a literal; pad.cob TIE3 [A  ] at the size 3 of the selected PIC A(3). The size is the selected argument's run-time size in every case. OK  §1989:A.2.27.4 RV3  (2.27.4 Returned Values)  the text is in RV3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "digest": "c1bc4c349c8b8e3f57d521f0b2590eec0cfe4b3602f03c2a776cb47cd3f2c4d8"
+  }
+ ]
 }

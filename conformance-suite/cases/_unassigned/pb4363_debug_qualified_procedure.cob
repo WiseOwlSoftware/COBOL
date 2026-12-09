@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> X3.23-1985 USE FOR DEBUGGING ON procedure-name (VCR Table 7 row 7.17; kb/Work PB4363). The
       *> procedure-name is a paragraph-name that may be qualified (ISO/IEC 1989:2023 14.4.1: "It consists of

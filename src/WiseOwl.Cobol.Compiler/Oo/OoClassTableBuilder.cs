@@ -297,7 +297,7 @@ internal static class OoClassTableBuilder
         {
             var id = ctx.classIdParagraph();
             string name = id.className(0).GetText();
-            string csName = DataItem.WordIdentifier(name);   // MUST match PicInfo.ClrType's mapping
+            string csName = DataItem.WordIdentifier(name);   // MUST match PicInfo.Carrier's mapping
             var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
             var sym = new OoClassSymbol(name, csName, OoSymbolOrigin.Source)
             {
@@ -415,7 +415,7 @@ internal static class OoClassTableBuilder
                 $"class '{sym.Name}' inherits {string.Join(", ", uncopyable)}, whose definitions this compilation does not hold (the "
                 + "standard class BASE, or a class imported from the external repository), and no one superclass's lineage holds "
                 + "them all in the order this class's lineage inspects them, so one would have to be copied into the subclass "
-                + $"({edition.Edition.Cite("§2002:9.3.9", "§2023:9.3.9", y2002: "§2002:9.3.9", y2014: "§2014:9.3.9")}; kb/Work PB5580)");
+                + $"({edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")}; kb/Work PB5580)");
         }
         foreach (var sym in table.Classes)
             foreach (var carried in sym.CopiedSuperclasses())
@@ -549,7 +549,7 @@ internal static class OoClassTableBuilder
     /// superclass, in the order written, whose lineage (a) holds every class this compilation cannot copy (the standard class BASE,
     /// which the runtime implements, and a class imported from the external repository, whose record carries no method bodies),
     /// and (b) appears in <paramref name="sym"/>'s lineage in its own order, so C# dispatch below the copies inspects its classes
-    /// in the order method resolution does (§2002:9.3.5 item L2.2). The first superclass always meets (b); null when none meets
+    /// in the order method resolution does (§2002:9.3.5 GRL2.2). The first superclass always meets (b); null when none meets
     /// both (COBOL8989).</summary>
     private static OoClassSymbol? ChooseEmittedBase(OoClassSymbol sym)
     {

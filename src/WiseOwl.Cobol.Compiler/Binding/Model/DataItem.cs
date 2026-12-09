@@ -297,8 +297,8 @@ public sealed class DataItem
     /// <summary>⛔ THE ONE READER FOR "what literal initializes this item at this occurrence" — the Format-1
     /// <see cref="RawValue"/>, which is the same for every occurrence (§2023:13.18.63.4 GR9), or the Format-2 literal
     /// keyed to <paramref name="subs"/> (GR12–GR15). It lives HERE because the two emit lanes ask it and may not
-    /// answer differently: <see cref="WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ValueInitializer.InitializerFor"/> (the record-struct
-    /// fields) and <see cref="WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ImageInitializer.ImageInitOf"/> (the character-image backings).
+    /// answer differently: <c>DataDivision.ValueInitializer.InitializerFor</c> (the C# back end) (the record-struct
+    /// fields) and <c>DataDivision.ImageInitializer.ImageInitOf</c> (the C# back end) (the character-image backings).
     /// A GROUP subject's answer is its group-level VALUE either way — §2023:13.18.63.3 SR16 carries SR13 onto format 2,
     /// and §2023:13.18.63.4 GR5 initializes the AREA — so <c>GroupValueSlicer.AreaOf</c> reads this too.</summary>
     public string? ValueAt(Subscripts subs) => TableValuePlan is { } plan ? plan.LiteralAt(subs) : RawValue;
@@ -526,7 +526,7 @@ public sealed class DataItem
 
     /// <summary>The "corresponding external data item" identity of this item (ISO §2023:14.8.4.2: the file status, linage and
     /// relative key data items "shall refer to the same corresponding storage in each runtime element"; §1985:VIII.2.4.4 GR8's
-    /// "that same external data item"): the external storage it lies in (<see cref="ExternalStorageName"/>), the item's OWN name, and
+    /// "that same external data item"): the external storage it lies in (<see cref="ExternalStorageName"/>), and
     /// the storage it occupies in that record, its character offset (<see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int})"/>,
     /// the offset the RECORD KEY identity <c>FileEntryIdentity.KeyEntry</c> carries) and its width; null when the item is NOT an
     /// external data item (<see cref="HasExternalAttribute"/>: an item of an <c>FD … IS EXTERNAL</c> file's record IS one,
@@ -534,14 +534,16 @@ public sealed class DataItem
     /// type, kb/Work PB3212). Two file-referencing items are the SAME corresponding external item iff their identities are equal,
     /// so a same-named item at other character positions of the record is another item (kb/Work PB5857: an external record is
     /// storage the run unit's programs share, and two programs that took the relative record number from different characters
-    /// shared a file connector undetected).
+    /// shared a file connector undetected), and a differently named item at the same positions is the same item (kb/Work PB6771).
     /// <para>⛔ THE NAMES OF THE GROUPS BETWEEN THE RECORD AND THE ITEM ARE NO PART OF IT (kb/Work PB5888). Each program describes
     /// the subordinate entries of an external record its own way, so long as the record-name and the size agree
     /// (§1985:X.4.5.4 GR2; §2023:13.18.22.4 GR1 speaks only of a runtime element "that describes the same record as external"), so a group named GA in one program and GB in
     /// another is no difference in the item: while the whole dotted name path was the identity, <c>EXT-KEYS.GA.REL-KEY</c> and
-    /// <c>EXT-KEYS.GB.REL-KEY</c> at the same characters were refused COBOL1575. The item's own name stays in it, as kb/Work
-    /// PB5857 decided: the rule speaks of "that same external data item", and an item is a named data description entry, so
-    /// another name at the same characters is another description (not ruled otherwise).</para>
+    /// <c>EXT-KEYS.GB.REL-KEY</c> at the same characters were refused COBOL1575. NO NAME BELOW THE RECORD IS PART OF IT EITHER (kb/Work PB6771): the rule speaks of "that same external data item"
+    /// (§1985:VIII.2.4.4 GR8) and "References to an external object from different programs using separate descriptions of the
+    /// object are always to the same object" (§1985:II.6.2.2.2), so the item is the storage (record, offset, width), and a program that
+    /// names the same characters <c>RRN</c>, or reaches them through a REDEFINES of the record, names the same item. The usage and
+    /// class are no part of it: the descriptions may differ (§1985:X.4.5.4 GR2), and the width alone says the storage is the same.</para>
     /// Read by the external file connector rules (<c>ExternalFileConnectorRules</c>), the entry identity
     /// (<c>FileEntryIdentity</c>) and the emitted external descriptor (<c>OoEmitter</c>; kb/Work PB2418), so the compile-time and
     /// the run-time agreement ask one identity. It is a VALUE whose parts stay apart (<see cref="ExternalDataItemIdentity"/>,
@@ -571,17 +573,14 @@ public sealed class DataItem
     }
 
     /// <summary>The identity of ONE OCCURRENCE of this item, for a COBOL-2002 clause operand written with integer-literal
-    /// subscripts (<c>RELATIVE KEY IS RK(2)</c>, §2002:5.1.3; kb/Work PB5602): the record and the item's name, the occurrence the
-    /// subscripts select, and that occurrence's storage, so two occurrences of one external table are two items. No subscripts
+    /// subscripts (<c>RELATIVE KEY IS RK(2)</c>, §2002:5.1.3; kb/Work PB5602): the record and that occurrence's storage (the
+    /// offset the subscripts select, so two occurrences of one external table are two items; no occurrence is a part of its own, kb/Work PB6860). No subscripts
     /// is the item's own identity (<see cref="ExternalItemIdentity()"/>).</summary>
     public ExternalDataItemIdentity? ExternalItemIdentity(IReadOnlyList<int> occurrence)
     {
         var storage = ExternalStorageRecord;
         if (storage is null) return null;   // not an external data item
-        var root = Root;
         return new ExternalDataItemIdentity(storage.ExternalStorageName(),
-            ReferenceEquals(root, this) ? null : CobolNames.UpperFold(CobolName ?? "?"),
-            string.Join(",", occurrence.Select(o => o.ToString(System.Globalization.CultureInfo.InvariantCulture))),
             RecordLayout.OffsetOf(this, occurrence), ByteWidth);
     }
 
@@ -621,7 +620,7 @@ public sealed class DataItem
     /// <summary>The type-name the entry's OWN TYPE clause wrote (ISO §2023:13.18.57), or null — the source fact, which
     /// expansion never clears (<see cref="TypeRefName"/> is the pending-expansion mark it clears). §2023:8.4.2.2.1 SR4's
     /// "type declaration … not referenced in any TYPE clause" asks it, so the answer does not depend on whether a
-    /// constant's length phrase expanded the entry ahead of the pipeline (<c>DataBinder.CompleteDescriptionAhead</c>,
+    /// constant's length phrase expanded the entry ahead of the pipeline (<c>DescriptionDemand.CompleteDescriptionAhead</c>,
     /// kb/Work PB2465).</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact about the entry the programmer wrote — a copy writes no TYPE clause of its own, and the carried type identity is TypeName")]
@@ -667,7 +666,7 @@ public sealed class DataItem
     /// item is not a table. For a fixed (Format 1) table this is the OCCURS count; for an occurs-depending (Format 2)
     /// table it is the MAXIMUM, integer-2 (ISO §2023:8.5.1.8 — "the physical capacity is fixed at compile time; the
     /// logical capacity may vary"). The variable current count lives in <see cref="OccursSpec"/>. A data description
-    /// entry's table gets it once its item exists (<see cref="BindTableBounds"/>, kb/Work PB1941).</summary>
+    /// entry's table gets it once its item exists (<see cref="DataBinder.BindTableBounds"/>, kb/Work PB1941).</summary>
     [DescriptionCopy(DescriptionCopyKind.MemberOnly,
         "ISO §2023:13.18.49.3 SR5 forbids OCCURS on data-name-1 and §2023:13.16.3 SR12/SR14 make a SUBJECT's own OCCURS the array-of-description form; a cloned SUBORDINATE's OCCURS is part of the type (§2023:13.18.58.4 GR1)")]
     public int? Occurs { get => _occurs; init => _occurs = value; }
@@ -688,7 +687,7 @@ public sealed class DataItem
     /// "The length of data-name-1 or data-name-2 shall not be dependent, directly or indirectly, upon the value of
     /// constant-name-1" — is not violated, since an element's length does not depend on the occurrence count). The
     /// operand bound ahead then sees this item as the table it is (<see cref="IsTable"/>), so its subscripts are
-    /// screened against the real dimensions. Only the binder sets it, and <see cref="BindTableBounds"/> clears it, so
+    /// screened against the real dimensions. Only the binder sets it, and <see cref="DataBinder.BindTableBounds"/> clears it, so
     /// it is false on every item after binding.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "binder-transient: false once the entry's bounds are bound, before any copy is made")]
@@ -792,7 +791,7 @@ public sealed class DataItem
     /// sites are deleted; <c>StorageFormPass</c> computes the decision ONCE from the collected facts. NULL-Storage
     /// (i.e. pre-group-tail) reads answer <c>false</c>, exactly the flag's early value for every legal read (the
     /// bind-time early consumers use <see cref="IReadsEarly{T}.RecordedSoFar"/> of <see cref="DataBindState.ImageForcedItems"/> instead).</para>
-    /// <para>⛔ A PER-OCCURRENCE QUESTION, like <see cref="ElementType"/> (kb/Work PB1939, PB2004): for an OCCURS
+    /// <para>⛔ A PER-OCCURRENCE QUESTION, like <see cref="Carrier"/> (kb/Work PB1939, PB2004): for an OCCURS
     /// DYNAMIC elementary item it asks the ELEMENT's form inside <see cref="Model.StorageForm.DynamicTable"/>, the
     /// same answer a fixed-OCCURS item gives for each of its occurrences — every reader of it (the numeric
     /// pipeline over a <c>DynTablePlace</c>, the table codec's element decode) holds one occurrence.</para>
@@ -1537,7 +1536,7 @@ public sealed class DataItem
     /// carrier's component for a dynamic table was its occurrences' concatenated images, which cannot be split back into
     /// elements that each hold components of their own — and MOVE, comparison and CALL were a run-time loud on source
     /// §2023:14.6.9.2 and §2023:14.6.9.3 define. The carrier now holds such a table as ONE nested component whose occurrences ride
-    /// as their own carriers (<c>CobolVarGroup.Elements</c>), so the one-way image and the carrier admit exactly the same
+    /// as their own carriers (<c>VarComponent.Elements</c>), so the one-way image and the carrier admit exactly the same
     /// groups and are one capability. (Since the R40 INDEX pin no LEAF KIND excludes a group — only the shapes here
     /// do.)</para>
     /// <para>⛔ A RECORD IS THE SAME CAPABILITY (kb/Work PB2497). A file or sort record — WRITE, REWRITE, RELEASE, READ,
@@ -1868,28 +1867,29 @@ public sealed class DataItem
     /// <summary>⛔ THE ONE CARRIER DECISION'S ITEM HALF (kb/Work PB3255): true when this ELEMENTARY item (one occurrence of
     /// it) is held in a C# <see cref="string"/> — its PICTURE/USAGE is a string carrier (<see cref="PicInfo.IsStringCarrier"/>:
     /// alphanumeric, numeric-edited, national, boolean) or it is a numeric leaf the binder stores as its character image
-    /// (<see cref="StoreAsImage"/>). <see cref="ElementType"/> answers <c>"string"</c> for an elementary item exactly when
+    /// (<see cref="StoreAsImage"/>). <see cref="Carrier"/> answers <see cref="CarrierKind.String"/> for an elementary item exactly when
     /// this is true, and every "is this leaf string-carried" consumer (the character-image codec, the activation-boundary
     /// crossing form, the CALL marshaling, the group VALUE distribution) reads it, keeping only its own extra arms (a group,
     /// a REDEFINES view, a character-form numeric). A group answers false: it is carried as its record struct.</summary>
     public bool IsStringCarrier => IsElementary && (StoreAsImage || Pic is { IsStringCarrier: true });
 
-    /// <summary>The C# type of a single occurrence (a record-struct type name for a group, a <see cref="string"/> for
-    /// a <see cref="IsStringCarrier"/> leaf, else the PIC's CLR type).</summary>
-    public string ElementType => IsGroup ? StructName : IsStringCarrier ? "string" : Pic?.ClrType ?? "object";
+    /// <summary>The carrier of a single occurrence of this ELEMENTARY item (kb/Work PB6849): <see cref="CarrierKind.String"/> for an
+    /// <see cref="IsStringCarrier"/> leaf, else its picture's carrier, and <see cref="CarrierKind.Unstored"/> for a group (carried as
+    /// its record struct, <see cref="StructName"/>) and for a description with no picture.</summary>
+    public Carrier Carrier => IsGroup ? Carrier.Unstored : IsStringCarrier ? Carrier.String : Pic?.Carrier ?? Carrier.Unstored;
 
-    /// <summary>The C# type name for this item's field — <c>CobolDynTable&lt;T&gt;</c> for a DYNAMIC table (D9), an
-    /// array of <see cref="ElementType"/> for a fixed OCCURS table, else the scalar <see cref="ElementType"/>.</summary>
-    public string FieldType =>
-        IsDynamicTable ? $"CobolDynTable<{ElementType}>"
-        : Occurs is not null ? ElementType + "[]"
-        : ElementType;
-
-    /// <summary>The type the listing's data map names for this item's field (<see cref="FieldType"/> for every item but a table of
-    /// dynamic capacity): a dynamic table is the COBOL fact, a dynamic table of its element type, never the runtime's generic class
-    /// that holds it (kb/Work PB6354; the map's OCCURS DYNAMIC phrases say the rest).</summary>
-    public string ListedFieldType => IsDynamicTable ? $"dynamic table of {ElementType}" : FieldType;
-    // (The ClrType back-compat alias is DELETED — P5.10: zero readers, grep-proven by the topology audit.)
+    /// <summary>The type the listing's data map names for this item's field: the type of one occurrence (a group's record-struct
+    /// name, else <see cref="Carrier"/>'s <see cref="Model.Carrier.KeyText"/>), as an array for a fixed OCCURS table, and for a table
+    /// of dynamic capacity the COBOL fact, a dynamic table of that type, never the runtime's generic class that holds it (kb/Work
+    /// PB6354; the map's OCCURS DYNAMIC phrases say the rest).</summary>
+    public string ListedFieldType
+    {
+        get
+        {
+            string element = IsGroup ? StructName : Carrier.KeyText;
+            return IsDynamicTable ? $"dynamic table of {element}" : Occurs is not null ? element + "[]" : element;
+        }
+    }
 
     /// <summary>
     /// Convert a COBOL word (or another name, such as an assembly simple name) to the BASE of a CLR name, the same for

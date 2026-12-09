@@ -70,5 +70,27 @@
   "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q1.cob (run q1-001): READ of not-open F1 named in USE ON F1 with INPUT/OUTPUT/I-O procedures present runs only USE-F1 47. E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q2.cob (run q2-001): INNER with its own USE ON INPUT fails on GF that OUTER names in a GLOBAL file-name USE: INNER-OWN-INPUT runs (rule a of X.5.5.4; INNER's Procedure Division names no GF), consistent with the per-Procedure-Division scope of USE file-names in §1985:VII.4.6.3 SR3 (cite OK). cite: OK  §1985:VII.4.6.4 GR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitRunGlobalUse",
+   "to": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitRunGlobalUse",
+   "digest": "2771b03cbbbdbe2fbf440f1eea3c26ef0f34359f530d9c046b5929ec6c4aa8e9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc",
+   "to": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+   "digest": "59c07b9ed88f7f4f7f3e040b42abbee2ce68a35bdb7694b15867b4f223eee33f"
+  }
+ ]
 }

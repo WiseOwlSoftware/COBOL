@@ -121,5 +121,12 @@
   "evidence": "RVG.cob at 85 = 2023: REVERSE of a group holding X, S9(4) COMP, S9(3) COMP-3, S99 and X equals REVERSE of its MOVE-copy into X(8), round-trips back to the same bytes (G2=+0258 G3=-012 G4=-12), LENGTH(REVERSE(G))=8; JUSTIFIED RIGHT item -> [BA   ]; TE(I) and the whole table; literal \"A\"\"B\" -> B\"A; nested in UPPER-CASE; as INSPECT TALLYING, STRING and UNSTRING sending operand; comparison pads with spaces. Refusals at 85: X\"4142\" and B\"1\" literals COBOL0900, COMP-3 item / numeric expression / integer function argument COBOL1627, A(1:0) COBOL2670, receiving positions (MOVE TO, STRING INTO, INSPECT REPLACING, ACCEPT) refused. REVERSE(ZERO) -> [0], REVERSE(ALL \"XY\") -> [YX]: a figurative not associated with a data item is one character, ALL literal is the literal's length (§1985:IV.4.2.2.2.3). REVERSE(CURRENT-DATE)(1:4) = reversed UTC offset (correct). cite.py: OK §1989:A.2.38.4 RV1; OK §1989:A.2.38.3 AR1; OK §1985:IV.4.2.2.2.3 'the length of the string is one character'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "digest": "c1bc4c349c8b8e3f57d521f0b2590eec0cfe4b3602f03c2a776cb47cd3f2c4d8"
+  }
+ ]
 }

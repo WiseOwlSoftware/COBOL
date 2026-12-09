@@ -11,13 +11,18 @@ internal enum ProcedureAmbiguityRule
 {
     /// <summary>ISO §2023:8.4.2.2.1 SR1 is false and no rule 2-6 excuse applies, so §2023:8.4.2.2.3 SR1 requires
     /// qualification: more than one procedure in the source element carries the spelling, and the reference
-    /// wrote no qualifier (or wrote one that is itself duplicated).</summary>
+    /// wrote no qualifier.</summary>
     Qualification,
 
     /// <summary>ISO §2023:8.4.2.2.3 SR7 — "If explicitly referenced, a paragraph-name shall not be duplicated within
     /// a section." No qualifier exists that could separate the two, since §2023:8.4.2.2.2 format 4 offers a
     /// paragraph-name only its section-name and both declarations share it.</summary>
     InSectionDuplicate,
+
+    /// <summary>ISO §2023:8.4.2.2.3 SR1 / §1985:IV.4.3.8.1 SRL2.1 — a paragraph reference written WITH a section-name qualifier
+    /// still matches paragraphs of two or more sections that carry that section-name (kb/Work PB6498). The candidates are the
+    /// PARAGRAPHS; no qualifier separates them, since the only one a paragraph-name takes is the section-name they all share.</summary>
+    QualifiedParagraph,
 }
 
 /// <summary>What KIND of statement writes a procedure-name reference — the one fact ISO §2023:14.9.49.3 SR3 and SR4
@@ -46,11 +51,12 @@ internal enum ProcedureReferenceKind
 /// rule and the candidates. Carried out of the resolver rather than reported inside it, because the resolver is
 /// also the QUIET prescan path.</summary>
 /// <param name="Rule">Which uniqueness rule failed.</param>
-/// <param name="Name">The spelling as written — the paragraph-name, or the qualifying section-name when the
-/// qualifier itself is what is duplicated.</param>
+/// <param name="Name">The spelling as written — the paragraph-name, or the section-name when the section-name itself is
+/// what several procedures carry.</param>
 /// <param name="Candidates">Every declaration carrying that spelling, described for the message in declaration
 /// order.</param>
-/// <param name="Section">For <see cref="ProcedureAmbiguityRule.InSectionDuplicate"/>, the section that declares
+/// <param name="Section">For <see cref="ProcedureAmbiguityRule.QualifiedParagraph"/>, the qualifying section-name the
+/// reference wrote; for <see cref="ProcedureAmbiguityRule.InSectionDuplicate"/>, the section that declares
 /// the name twice — the scope SR7 is written about. Null for the rule-1 case, whose scope is the whole source
 /// element.</param>
 internal readonly record struct ProcedureAmbiguity(

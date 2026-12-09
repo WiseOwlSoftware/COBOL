@@ -19,7 +19,7 @@
       *>   execution of the INITIATE statement has no other effect."
       *>   EC-REPORT-ACTIVE and EC-REPORT-INACTIVE are Fatal
       *>   (§2002:14.5.12.1.5); with checking on each USE procedure
-      *>   runs (§2002:14.5.12.1.2 item 2) and RESUME AT NEXT STATEMENT
+      *>   runs (§2002:14.5.12.1.2 GR2) and RESUME AT NEXT STATEMENT
       *>   continues (§2002:14.8.31.3 GR2).
       *> Observables: S-CTR names the sum counter (§2002:13.16.52.3
       *>   GR5), added at every GENERATE (GR7c1); INITIATE zeroes it and

@@ -3,7 +3,6 @@
       *> rules: [GR-14.7.7-1, 1985-GR-VI.6.4.4-1, 1985-GR-VI.6.8.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.7.7 GR1 — operands of DIFFERENT descriptions need
       *>   no user conversion; alignment is supplied by the statement.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.2.3-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.2.3 GR1 — Format 2: execution begins with the sentence
       *> that precedes the first paragraph, then presentation order.

@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.38.3-17, SR-13.18.38.3-20, GR-13.18.38.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3510 - the OCCURS DEPENDING ON objects ISO 13.18.38.3
       *> ADMITS, beside the four negatives pb3510-depending-on-*. Each

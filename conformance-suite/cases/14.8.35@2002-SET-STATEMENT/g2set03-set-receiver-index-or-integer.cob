@@ -11,7 +11,7 @@
       *>   is accepted:
       *> INT - five integer receivers in one SET: display, binary,
       *>   packed-decimal, PIC 9(3) USAGE NATIONAL (category and class
-      *>   numeric in 2002, §2002:8.5.2.9 item 1, kb/Work PB5625
+      *>   numeric in 2002, §2002:8.5.2.9 GR1, kb/Work PB5625
       *>   reading B) and the MESSAGE COUNT item of a 2002 input CD
       *>   (an unsigned integer). §2002:14.8.35.3 GR2c sets each "to
       *>   the occurrence number of the table element referenced by

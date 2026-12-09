@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -25,8 +25,8 @@ public sealed class SharingModeRenderingDriftTests
     [Fact]
     public void TheRestrictingSharingMembers_AreWrittenOnlyByRuntimeSharing()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
         var writes = new List<string>();
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, file).Replace('\\', '/');
@@ -35,7 +35,7 @@ public sealed class SharingModeRenderingDriftTests
                 writes.Add($"{rel}: {m.Groups[1].Value}");
         }
         Assert.Equal(
-            ["CodeGen/Verbs/SequentialIoEmitter.cs: NoOther", "CodeGen/Verbs/SequentialIoEmitter.cs: ReadOnly"],
+            ["Verbs/SequentialIoEmitter.cs: NoOther", "Verbs/SequentialIoEmitter.cs: ReadOnly"],
             writes.Order(StringComparer.Ordinal).ToArray());
     }
 

@@ -23,6 +23,9 @@ internal sealed class DynamicResolvePass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.OccursDynamic;
+
     /// <summary>
     /// Post-build OCCURS DYNAMIC pass (ISO §2023:13.18.38 Format 4 / §2023:8.5.1.9; data-model D9): for each dynamic-capacity
     /// table carrying a <c>CAPACITY IN data-name-3</c> phrase, synthesize the IMPLICITLY-defined CAPACITY register

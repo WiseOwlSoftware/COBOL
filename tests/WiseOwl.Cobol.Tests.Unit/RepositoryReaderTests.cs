@@ -7,7 +7,8 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
@@ -24,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// returning item, the entry convention, DECIMAL-POINT IS COMMA, the currency symbols — and "The implementor shall provide a
 /// mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled".
 /// A module built with <c>--repository-update on</c> (the default) therefore carries, through
-/// <see cref="RepositoryAttributeRenderer"/>, a record that <see cref="RepositoryReader"/> reads back EQUAL to
+/// <c>RepositoryAttributes</c> (spelled by <see cref="RepositoryAttributeRenderer"/>), a record that <see cref="RepositoryReader"/> reads back EQUAL to
 /// <see cref="RepositoryCodec.Of"/> of every unit it publishes (a record is a value, so equality is every field); with
 /// <c>off</c> it carries none and the reader says so. §2023:6.2's encoding rules are pinned by fixtures that hold each structured
 /// value and lack it, and every refusal of §2023:15.3 is a typed outcome.
@@ -299,13 +300,15 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         string path = Path.Combine(dir, "rtgroup.cob"), dll = Path.Combine(dir, "rtgroup.dll");
         File.WriteAllText(path, source);
         var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Latest, dll, SourceFormat: TestSourceFormat.Inline,
-            RepositoryUpdate: repositoryUpdate));
+            RepositoryUpdate: repositoryUpdate), new RoslynBackend());
         Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Errors)}");
         return (dll, RepositoryCodecTests.BindFile(path, 2023, TestSourceFormat.Inline), result.GeneratedCsPath!);
     }
 
     private static void AssertHostType(HostType type, string emitted, string at)
     {
+        // an OPTIONAL value formal prints as its Nullable<T> (the entry is a node, kb/Work PB6912), the description's host type as T
+        if (emitted.StartsWith("global::System.Nullable<", StringComparison.Ordinal)) emitted = emitted["global::System.Nullable<".Length..^1];
         if (type.CsType is { } cs) Assert.True(cs.TrimEnd('?') == emitted, $"{at}: the entry types it {emitted}, HostSurface.TypeOf of the decoded description {cs}");
         else Assert.True(type.Kind is HostTypeKind.Group && emitted.EndsWith("_Record", StringComparison.Ordinal),
             $"{at}: a group's entry type is its published record, not {emitted}");

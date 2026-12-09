@@ -32,7 +32,6 @@ ATTEMPTS = ll.ATTEMPTS
 FREE = ll.FREE
 MAIN = ll.MAIN
 REARM = ll.REARM
-SURVEY = ll.SURVEY
 SURVEY_MAX_AGE_MIN = ll.SURVEY_MAX_AGE_MIN
 TICK_LOCK = ll.TICK_LOCK
 agent_work = ll.agent_work
@@ -64,7 +63,7 @@ def case_000_planted_survey_the_waiting_to_land_rows_start_in(expect):
 
 
 def case_001_the_tick_writes_the_survey_it_decided_from_surve(expect):
-    s = coord.read_json(lane_dir(c) / SURVEY, {})
+    s = coord.read_json(ll.survey_path(c), {})
     expect("the tick writes the survey it decided from (survey.json)",
            [r["name"] for r in s.get("rows", [])] == ["w1a", "w1b", "w1c", "w1d", "w1e"], str(s))
     expect("a second tick while both run starts nothing (being landed)", f.tick(c) == [], str(f.started))
@@ -497,7 +496,7 @@ def case_024_stop_unit_alone_the_soft_cap_the_waiting_to_land(expect):
             path(cs).parent.mkdir(parents=True, exist_ok=True)
             path(cs).write_text("", encoding="utf-8", newline="\n")
         expect(f"{name}: no attempt starts, and the survey is still written",
-               fs.tick(cs) == [] and (lane_dir(cs) / SURVEY).exists(), str(fs.said))
+               fs.tick(cs) == [] and (ll.survey_path(cs)).exists(), str(fs.said))
     # 7b. STOP-UNIT alone is the SOFT context cap's signal to the running unit (kb/Work PB3402): the lane lands on.
     cu = fresh("stop-unit-soft")
     fu = Fake([row("w6b", "WAITING TO LAND", "s2")])
@@ -527,9 +526,9 @@ def case_026_collected_no_agent_work_is_left(expect):
 
 
 def case_027_a_survey_older_than_survey_max_age_min_is_report(expect):
-    old = coord.read_json(lane_dir(c8) / SURVEY, {})
+    old = coord.read_json(ll.survey_path(c8), {})
     old["at"] = (now_utc() - dt.timedelta(minutes=SURVEY_MAX_AGE_MIN + 5)).isoformat()
-    coord.write_json(lane_dir(c8) / SURVEY, old)
+    coord.write_json(ll.survey_path(c8), old)
     expect("a survey older than SURVEY_MAX_AGE_MIN is reported stale (the lane is not ticking)",
            agent_work(c8).survey_age_min > SURVEY_MAX_AGE_MIN and "STALE" in status_lines(c8)[0], status_lines(c8)[0])
 
@@ -582,6 +581,31 @@ def case_029_conflict_brief_a_queued_branch_whose_head_confli(expect):
     #     arms (kb/Work PB3117, PB3536): the tick starts every runner through it.
     expect("the tick starts every runner through the one detached launch (scripts/detached.py)",
            tick.__kwdefaults__["start"] is spawn_detached)
+
+
+def case_030_a_survey_is_read_only_by_the_account_that_wrote_it(expect):
+    """kb/Work PB6956: the coordination directory is shared by both accounts and each row's state is judged FOR the
+    account that surveyed, so a survey written under one lane is invisible under the other (its review lane never acts
+    on the other account's view of its own branches as OTHER ACCOUNT)."""
+    c = fresh("survey-per-lane")
+    lane_dir(c).mkdir(parents=True, exist_ok=True)
+    rows = [{"name": "w1a", "state": "WAITING FOR REVIEW", "tip": "a1", "worktree": "wt"}]
+    coord.write_json(ll.survey_path(c, "operator"),
+                     {"at": now_utc().isoformat(timespec="seconds"), "rows": rows, "landing_order": []})
+    seen = {}
+    real = ll.owner.mine
+    try:
+        for lane in ("mythos", "operator"):
+            ll.owner.mine = lambda cdir, env=None, _l=lane: _l
+            seen[lane] = ll.view(c)
+    finally:
+        ll.owner.mine = real
+    expect("the two accounts' survey files differ", ll.survey_path(c, "mythos") != ll.survey_path(c, "operator"),
+           str(ll.survey_path(c, "mythos")))
+    expect("the account that wrote the survey reads its rows", [r["name"] for r in seen["operator"].rows] == ["w1a"],
+           str(seen["operator"].rows))
+    expect("the other account reads none of them (no survey yet)",
+           seen["mythos"].rows == [] and seen["mythos"].survey_at is None, str(seen["mythos"].rows))
 
 
 if __name__ == "__main__":

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.48.4 GR1 — rules for DELIMITED BY operands apply to
       *>   OR ones
@@ -69,6 +68,10 @@
        01 C2 PIC 9.
        01 C3 PIC 9.
        01 C4 PIC 9.
+       01  C1-E PIC X.
+       01  C2-E PIC X.
+       01  C3-E PIC X.
+       01  C4-E PIC X.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            UNSTRING S DELIMITED BY "#" OR ALL "*" OR W-DL OR SPACE
@@ -77,8 +80,12 @@
                     R3 DELIMITER IN E3 COUNT IN C3
                     R4 DELIMITER IN E4 COUNT IN C4
            END-UNSTRING
-           DISPLAY "R1=[" R1 "] E1=[" E1 "] C1=" C1
-           DISPLAY "R2=[" R2 "] E2=[" E2 "] C2=" C2
-           DISPLAY "R3=[" R3 "] E3=[" E3 "] C3=" C3
-           DISPLAY "R4=[" R4 "] E4=[" E4 "] C4=" C4
+           MOVE C1 TO C1-E
+           DISPLAY "R1=[" R1 "] E1=[" E1 "] C1=" C1-E
+           MOVE C2 TO C2-E
+           DISPLAY "R2=[" R2 "] E2=[" E2 "] C2=" C2-E
+           MOVE C3 TO C3-E
+           DISPLAY "R3=[" R3 "] E3=[" E3 "] C3=" C3-E
+           MOVE C4 TO C4-E
+           DISPLAY "R4=[" R4 "] E4=[" E4 "] C4=" C4-E
            STOP RUN.

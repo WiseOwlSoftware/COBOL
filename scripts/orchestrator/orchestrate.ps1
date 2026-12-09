@@ -128,7 +128,9 @@ if ($LASTEXITCODE -ne 0) { $LoadedHead = '' }
 $Here = $PSScriptRoot
 Import-Module (Join-Path $Here 'LoopLock.psm1') -Force
 $Schema = Join-Path $Here 'handoff.schema.json'
-$UnitModel = @{ wave = 'opus'; campaign = 'opus'; enqueue = 'opus'; resume = 'opus' }
+# wave and campaign plan and dispatch (judgment); enqueue and resume read the disk, dispatch the role agents and run the
+# landing scripts, whose own judgment is in the agents they dispatch (kb/Work PB6926).
+$UnitModel = @{ wave = 'opus'; campaign = 'opus'; enqueue = 'sonnet'; resume = 'sonnet' }
 # A `campaign` unit is a `wave` unit whose plan_wave.py call carries --cluster: one prompt file, one placeholder.
 $PromptFile = @{ campaign = 'wave' }
 $Allowed = @('opus', 'sonnet')   # never Fable or Mythos: each needs the owner's approval per dispatch (owner 2026-10-02; kb/Work R69 2026-10-06)

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.19.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5895. 1985:XIII.3.19.4 GR9a: "When one of the
       *> addends is the sum counter defined by the data description
@@ -35,6 +34,14 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9  VALUE 1.
        01  WS-A   PIC 99 VALUE 0.
+       01  S5-E PIC +999.
+       01  Y-E PIC +999.
+       01  X-E PIC +999.
+       01  Z-E PIC +999.
+       01  P-E PIC +999.
+       01  Q-E PIC +999.
+       01  G5-E PIC +999.
+       01  GX-E PIC +999.
        REPORT SECTION.
        RD  R1 CONTROLS ARE FINAL WS-KEY.
        01  D1 TYPE DE LINE PLUS 1.
@@ -54,11 +61,19 @@
        CFK-USE SECTION.
            USE BEFORE REPORTING CFK.
        CFK-USE-P.
-           DISPLAY "CF " S5 " " Y " " X " " Z " " P " " Q.
+           MOVE S5 TO S5-E
+           MOVE Y TO Y-E
+           MOVE X TO X-E
+           MOVE Z TO Z-E
+           MOVE P TO P-E
+           MOVE Q TO Q-E
+           DISPLAY "CF " S5-E " " Y-E " " X-E " " Z-E " " P-E " " Q-E.
        CFF-USE SECTION.
            USE BEFORE REPORTING CFF.
        CFF-USE-P.
-           DISPLAY "FINAL " G5 " " GX.
+           MOVE G5 TO G5-E
+           MOVE GX TO GX-E
+           DISPLAY "FINAL " G5-E " " GX-E.
        END DECLARATIVES.
        MAIN SECTION.
        P0.

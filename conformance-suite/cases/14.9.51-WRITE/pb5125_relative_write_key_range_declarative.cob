@@ -11,7 +11,7 @@
       *> Below 2014 (.85.out, .2002.out) the attempt is the invalid key condition, I-O status 24: §1985:VIII.1.3.4 (cite.py
       *> --check) "I-O Status = 24. An attempt is made to write beyond the externally defined boundaries of a relative
       *> file", §2002:14.8.47.3 GR29b the same. With no INVALID KEY phrase "a USE AFTER EXCEPTION procedure must be
-      *> associated with the file connector and that procedure is executed" (§1985:VIII.1.3.5; §2002:9.1.13 item 3: "that
+      *> associated with the file connector and that procedure is executed" (§1985:VIII.1.3.5; §2002:9.1.13 GR3: "that
       *> USE AFTER EXCEPTION procedure is executed"). 24 is no permanent error, so nothing stays in effect: K5 is
       *> written ('00', no USE), DUP5 is the invalid key '22' and runs the procedure again, and ABOVE is '24' again.
       *>
@@ -43,13 +43,15 @@
        01  FS PIC XX.
        01  RK PIC 9(10).
        01  UC PIC 9 VALUE 0.
+       01  UC-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        RV-ERR SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON RV.
        RV-ERR-P.
            ADD 1 TO UC.
-           DISPLAY "USE " UC " FS=" FS.
+           MOVE UC TO UC-E
+           DISPLAY "USE " UC-E " FS=" FS.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
@@ -80,5 +82,6 @@
            ELSE
                DISPLAY "READ5=" FS.
            CLOSE RV.
-           DISPLAY "UC=" UC.
+           MOVE UC TO UC-E
+           DISPLAY "UC=" UC-E.
            STOP RUN.
