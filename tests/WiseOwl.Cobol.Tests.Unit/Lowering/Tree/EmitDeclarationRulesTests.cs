@@ -530,6 +530,22 @@ public sealed class EmitDeclarationRulesTests
     /// member implicitly (a public <c>Dispose</c>; the explicit form and its rules are InterfaceImplementationRulesTests'), with a constant, static, readonly
     /// and instance fields, a static and an instance method (a defaulted parameter), a get-only property read through its getter, a private nested record struct used by
     /// a private method and created by <c>new</c>, an attribute; and an internal static class.</summary>
+    /// <summary>D3 is the C# identifier grammar, Unicode included (kb/Work PB6939): a COBOL word of extended letters keeps a Roman numeral (Nl) and a decomposed accent (Mn),
+    /// which C# accepts; a punctuation character, a leading digit or a keyword is no identifier.</summary>
+    [Theory]
+    [InlineData("CAFÉ", true)]
+    [InlineData("XⅫY", true)]
+    [InlineData("Ⅻ", true)]
+    [InlineData("_A1", true)]
+    [InlineData("A‍B", true)]
+    [InlineData("X?Y", false)]
+    [InlineData("1A", false)]
+    [InlineData("́A", false)]
+    [InlineData("class", false)]
+    [InlineData("", false)]
+    public void D3_IsTheCSharpIdentifierGrammar(string name, bool identifier) =>
+        Assert.Equal(identifier, EmitDeclarationChecker.IsIdentifier(name));
+
     [Fact]
     public void AModuleThatKeepsEveryRule_IsClean()
     {
