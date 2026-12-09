@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.43.4-6, GR-14.9.30.4-14, GR-9.1.13.2-3]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The keyed READ ... INTO (relative organization) and the SORT's RETURN ... INTO, where the RECORD clause
       *> sizes the record larger than the only record description: the rule of

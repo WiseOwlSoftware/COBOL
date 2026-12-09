@@ -23,7 +23,7 @@ public sealed class ConditionErrorConstructionDriftTests
     public void BoundConditionError_IsConstructedOnlyByConditionBinderRefused()
     {
         var root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var files = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        var files = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                      && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
             .ToList();

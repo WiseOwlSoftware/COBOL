@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.8.2, 1985-FMT-VI.5.4.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB510 - ZERO, ZEROS and ZEROES (and SPACE/SPACES, QUOTE/QUOTES ...) are DISTINCT
       *> reserved words (ISO 8.9), interchangeable only where the figurative constant itself is written:

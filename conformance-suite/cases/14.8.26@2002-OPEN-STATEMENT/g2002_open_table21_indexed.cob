@@ -13,7 +13,7 @@
       *> used with the open mode given at the top of the column."
       *> Every cell of Table 21 for the organizations below is executed
       *> after a successful OPEN in that mode: an X cell succeeds ('00',
-      *> §2002:9.1.12.1 item 1) and a blank cell is refused with the
+      *> §2002:9.1.12.1 GR1) and a blank cell is refused with the
       *> logic-error status §2002:9.1.12.6 gives it:
       *>   READ or START not open input or I-O ............ item 7, '47'
       *>   WRITE, sequential access, not extend or output .. item 8a, '48'

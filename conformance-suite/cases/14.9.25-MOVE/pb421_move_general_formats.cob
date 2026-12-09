@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.25.2, 1985-FMT-VI.6.19.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB421 — EVERY SPELLING §2023:14.9.25.2's TWO GENERAL FORMATS ADMIT. `moveReceivingPhrase` carried a
       *> second alternative that composed with `MOVE moveSendingOperand moveReceivingPhrase` to admit

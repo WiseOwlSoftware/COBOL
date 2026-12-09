@@ -3,7 +3,6 @@
       *> rules: [GR-6.5-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1494, PB1758 - the COBOL-85 comment-entry. At
       *> COBOL-85 the IDENTIFICATION DIVISION's AUTHOR, INSTALLATION,

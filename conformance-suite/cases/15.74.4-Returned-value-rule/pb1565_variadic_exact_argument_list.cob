@@ -5,7 +5,6 @@
       *>    1989-RV-A.2.45.4-1, 1989-RV-A.2.45.4-2, 1989-RV-A.2.45.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1565 - VARIANCE / STANDARD-DEVIATION / PRESENT-VALUE
       *> over an all-EXACT argument list whose equivalent arithmetic

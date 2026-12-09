@@ -4,5 +4,8 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb100-picture-locale-format-2",
- "editions": "2002,2014,2023"
+ "editions": "2002,2014,2023",
+ "restricts": "yes",
+ "restricts-by": "may appear only",
+ "identified-as": "syntax-rule"
 }

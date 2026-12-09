@@ -3,7 +3,20 @@
       *> rules: [1985-GR-IV.4.3.8.4.4-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION MAX/ORD-MIN) and fixes none:
+      *> without a PROGRAM COLLATING SEQUENCE clause "the program
+      *> collating sequence is the native collating sequence"
+      *> (§1985:VI.4.4.4 GR6), which the implementor defines, so the
+      *> value read (and the order, where the function compares) is the
+      *> implementor's and no portable program observes it. FUNCTION
+      *> MAX compares "according to the rules for simple conditions"
+      *> (§1989:A.2.23.4 RV1). FUNCTION ORD-MIN compares "according to
+      *> the rules for simple conditions" (§1989:A.2.33.4 RV2). No
+      *> portable program observes the expected lines, so the test
+      *> stays out of the portable suite and WiseOwl alone runs it.
       * §1985:IV.4.3.8.4.4 GR3 - the order in which a reference modifier
       *    is evaluated, one leg per lettered branch:
       * a. S (K) (K:1) selects the K-th character of the K-th element

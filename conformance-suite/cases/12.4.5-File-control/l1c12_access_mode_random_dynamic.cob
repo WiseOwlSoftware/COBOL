@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.5.3-3, GR-12.4.5.5.3-4, FMT-12.4.5.5.1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.5.1 / §2023:12.4.5.5.3 GR3/GR4 — ACCESS MODE
       *>   spellings; random and dynamic access
@@ -64,8 +63,8 @@
       *>   RLD (ACCESS MODE DYNAMIC, relative, the RLR file): random
       *>     READ with RK2=2 -> R2 (GR4); READ
       *>       NEXT continues in ascending RRN -> R5 with RK2 = 05,
-      *>         then R9 09 => RLD:R2 02 / RLD:R5 05 /
-      *>       RLD:R9 09
+      *>         then R9 09 => RLD:R2  2 / RLD:R5  5 /
+      *>       RLD:R9  9
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C12K.
        ENVIRONMENT DIVISION.
@@ -119,6 +118,7 @@
        01  RK1         PIC 99.
        01  RK2         PIC 99.
        01  WS-EOF      PIC X.
+       01  RK2-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT SQ.
@@ -208,13 +208,17 @@
            MOVE 2 TO RK2.
            READ RLD
                INVALID KEY DISPLAY "RLD:INV " RLD-ST
-               NOT INVALID KEY DISPLAY "RLD:" RLD-REC " " RK2
+               NOT INVALID KEY
+               MOVE RK2 TO RK2-E
+               DISPLAY "RLD:" RLD-REC " " RK2-E
            END-READ.
            MOVE "N" TO WS-EOF.
            PERFORM UNTIL WS-EOF = "Y"
                READ RLD NEXT RECORD
                    AT END MOVE "Y" TO WS-EOF
-                   NOT AT END DISPLAY "RLD:" RLD-REC " " RK2
+                   NOT AT END
+                   MOVE RK2 TO RK2-E
+                   DISPLAY "RLD:" RLD-REC " " RK2-E
                END-READ
            END-PERFORM.
            CLOSE RLD.

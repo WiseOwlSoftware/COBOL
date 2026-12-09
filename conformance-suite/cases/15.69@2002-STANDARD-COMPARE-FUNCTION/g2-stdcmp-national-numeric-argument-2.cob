@@ -6,7 +6,7 @@
       *>---
       *> §2002:15.69.2 AR2 - "Argument-2 shall be of class alphabetic,
       *>   alphanumeric, or national." W-NN PIC S9(3) USAGE NATIONAL
-      *>   is class numeric in 2002 (§2002:8.5.2.9 item 1, kb/Work
+      *>   is class numeric in 2002 (§2002:8.5.2.9 GR1, kb/Work
       *>   PB5625 reading B), not class national.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2SCM03.

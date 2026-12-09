@@ -124,5 +124,27 @@
   "evidence": "f7zero.cob: FACTORIAL(25)/FACTORIAL(24)=25 (25! is 26 digits, carried exactly). FACTORIAL(34)/FACTORIAL(33) ON SIZE ERROR fires the handler (R unchanged) although the final 34 fits: CobolIntrinsics.Exact.cs#Factorial throws CobolSizeError for n>33 on the Int128 carrier. The CONFORMS reading holds on §1985:IV.4.3.4 'The implementor specifies the representation of integer and numeric functions' (a representation has a finite range; DOC-A.1-123 documents the Int128 native intermediate). Note (not this rule): §1985:VI.6.4.2 lists only three size-error circumstances, none an intermediate that cannot be formed, so ON SIZE ERROR firing for 34!/33! is an implementor-limit disposition, not text-directed. cite.py: OK §1989:A.2.14.4 RV2; OK §1985:IV.4.3.4; OK §1985:VI.6.4.2 (GR2).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#IntArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntArg",
+   "digest": "6864c39ab36a9913d4c955f071d142367777e7ac7ee5c2243a5c88e73177a749"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AsInt",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AsInt",
+   "digest": "0e8ce1e3a7757a2beeaeffef2f625f24786f57ba63ddee8128ba255f0d1a3758"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "digest": "d9c395b5d9b9ff988bb452de43e2a5385537d3562be2e43d66e50e91c70b2668"
+  }
+ ]
 }

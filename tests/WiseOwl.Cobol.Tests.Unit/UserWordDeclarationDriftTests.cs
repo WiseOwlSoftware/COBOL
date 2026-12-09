@@ -145,7 +145,7 @@ public sealed class UserWordDeclarationDriftTests
     [Fact]
     public void TheCensus_IsAskedOnlyByTheOneDeclarationFunnel()
     {
-        var callers = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var callers = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Select(f => (File: f, Text: File.ReadAllText(f)))
             .Where(s => Regex.IsMatch(s.Text, @"(?<!void )CheckOneTypePerWord\("))
@@ -160,7 +160,7 @@ public sealed class UserWordDeclarationDriftTests
     }
 
     /// <summary>§2023:8.3.2.2 says "used": a census is RECORDED from exactly two funnels, the declaration funnel
-    /// (<c>UserWordDeclarations.CheckOneTypePerWord</c>) and the reference funnel (<c>OoClassTable.RecordReferenceUse</c>, a
+    /// (<c>UserWordDeclarations.CheckOneTypePerWord</c>) and the reference funnel (<c>SourceElementScopes.RecordReferenceUse</c>, a
     /// method's reference to an object-class-name, interface-name or parameter-name its class declares, kb/Work PB3132),
     /// and the reference funnel is reached from two resolvers only: the one class-name resolver,
     /// <c>ObjectClassNames.Lookup</c> (the symbol table's compilation-group tier, listing step 6b), and the one recorder of a reference to a name a CONFIGURATION SECTION declares,
@@ -172,7 +172,7 @@ public sealed class UserWordDeclarationDriftTests
     public void TheCensus_IsRecordedOnlyByTheDeclarationAndReferenceFunnels()
     {
         var sources = CompilerSources();
-        Assert.Equal(["OoClassTable.cs", "UserWordDeclarations.cs"],
+        Assert.Equal(["SourceElementScopes.cs", "UserWordDeclarations.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"(?:WordCensus|Words)\.Record\(")).Select(s => s.Name).Order());
         Assert.Equal(["ObjectClassNames.cs", "UserWordDeclarations.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"\.RecordReferenceUse\(")).Select(s => s.Name).Order());
@@ -292,7 +292,8 @@ public sealed class UserWordDeclarationDriftTests
 
     private static int LineOf(string text, int index) => text[..index].Count(c => c == '\n') + 1;
 
-    private static List<(string Name, string Text)> CompilerSources() => CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler"));
+    private static List<(string Name, string Text)> CompilerSources() =>
+        [.. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler")), .. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Lowering"))];
 
     private static List<(string Name, string Text)> CompilerSources(string root) =>
         [.. Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
@@ -341,7 +342,7 @@ public sealed class UserWordDeclarationDriftTests
     {
         string enumFile = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "UserWordKind.cs"));
         var used = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var cs in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (var cs in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (Path.GetFullPath(cs) == enumFile || cs.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             foreach (Match m in Regex.Matches(File.ReadAllText(cs), @"\bUserWordKind\.(\w+)"))

@@ -11,6 +11,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -209,7 +210,7 @@ public sealed class ConformanceClausesEditionTests
     {
         var r = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.SuiteCase("oo-interface-arg-mismatch"), EditionInfo.Of(2002),
             Path.Combine(Path.GetTempPath(), "WiseOwlCobol_PB6717_" + Guid.NewGuid().ToString("N")[..8] + ".dll"), CheckOnly: true,
-            SourceFormat: TestSourceFormat.Inline));
+            SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         string[] refusals = [.. r.Errors.Where(e => e.Contains("COBOL0828", StringComparison.Ordinal)
             && e.Contains("BY REFERENCE", StringComparison.Ordinal))];
         Assert.NotEmpty(refusals);
@@ -231,7 +232,7 @@ public sealed class ConformanceClausesEditionTests
         var call = new Regex(@"(?:ArgumentConformance|ReturningConformance)\.(CallArgumentViolation|ParameterViolation|ActiveClassFormalViolation|CallReturningViolation)\(([^;]*?)\)\s*(;|\)|is\b|\?)",
             RegexOptions.Singleline);
         int found = 0;
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string code = Regex.Replace(Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline), @"//[^\r\n]*", "");
             foreach (Match m in call.Matches(code))
@@ -244,7 +245,7 @@ public sealed class ConformanceClausesEditionTests
             }
         }
         Assert.True(found >= 4, $"the scan found {found} compiler-side calls; the pattern no longer matches the code");
-        string emitter = File.ReadAllText(Path.Combine(root, "CodeGen", "Verbs", "OoEmitter.cs"));
+        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs"));
         Assert.Contains("ConformanceChapter.Of(", emitter, StringComparison.Ordinal);
         Assert.Contains(".Field}", emitter, StringComparison.Ordinal);
     }

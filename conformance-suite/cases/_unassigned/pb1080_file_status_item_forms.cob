@@ -3,7 +3,6 @@
       *> rules: [SR-12.4.5.8.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1080 — ISO §2023:12.4.5.8.3 SR2: the FILE STATUS item "shall reference a two-character data item
       *> of the category alphanumeric, defined in the working-storage, local-storage, or linkage section". An

@@ -38,7 +38,9 @@ These are settled. Design *within* them; do not relitigate them.
    appears only at a file boundary or a mixed-USAGE REDEFINES codec. There is no byte `ProgramState`.
 2. **Phases are separate and one-directional.** No semantics in the parser, no codegen in the binder, no runtime
    logic in compile-time structures, no write-back from a later phase into an earlier phase's model.
-3. **The bound tree is the single semantic model.** There is no separate lowered IR; a backend lowers privately.
+3. **The bound tree is the single semantic model.** Code generation is decided once, by lowering it into one
+   structured emit tree that every back end prints (kb/Work PB6838); there is no shared branch-level IR, and the IL
+   printer lowers structure to branches privately.
 4. **Backend-neutral.** No C# text, Roslyn syntax, mangled identifier or format literal enters a bound node.
    Neutrality is proven by a second backend, not asserted.
 5. **Leverage the tooling.** ANTLR owns all syntax; a Roslyn source generator owns C#→C# generation and the

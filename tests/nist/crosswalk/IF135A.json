@@ -9,16 +9,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-02",
@@ -27,16 +25,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-03",
@@ -45,16 +41,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-04",
@@ -63,16 +57,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-05",
@@ -81,16 +73,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-06",
@@ -99,16 +89,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-07",
@@ -117,16 +105,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-08",
@@ -135,16 +121,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-09",
@@ -153,16 +137,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-10",
@@ -171,16 +153,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-11",
@@ -189,16 +169,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-12",
@@ -207,16 +185,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-13",
@@ -225,16 +201,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-14",
@@ -243,16 +217,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-15",
@@ -261,16 +233,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-16",
@@ -279,16 +249,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-17",
@@ -297,16 +265,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-18",
@@ -315,16 +281,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-19",
@@ -333,16 +297,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-20",
@@ -351,16 +313,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-21",
@@ -369,16 +329,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-22",
@@ -387,16 +345,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-23",
@@ -405,16 +361,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-24",
@@ -423,16 +377,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-25",
@@ -441,16 +393,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-26",
@@ -459,16 +409,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-27",
@@ -477,16 +425,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-28",
@@ -495,16 +441,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-29",
@@ -513,16 +457,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-30",
@@ -531,16 +473,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-31",
@@ -549,16 +489,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SIN-32",
@@ -567,16 +505,14 @@
    ],
    "feature": "SIN Function",
    "ansi": "See ref. A-68 2.39",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.39.1-p1",
     "1989-FMT-A.2.39.2",
     "1989-AR-A.2.39.3-1",
     "1989-RV-A.2.39.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SIN, whose rules are the rows of A.2.39 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

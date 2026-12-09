@@ -122,5 +122,17 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs (line ~338, RepositoryFunction2002): REPOSITORY FUNCTION ALL INTRINSIC / keyword-less form refused at 85 (probed; same refusal arm is correct)"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderDec",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+   "digest": "7d946496174320dc67987b55f78ea161209b083999992bdb6a8388edc5924f16"
+  }
+ ]
 }

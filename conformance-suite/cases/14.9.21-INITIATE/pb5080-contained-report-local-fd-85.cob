@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.21.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.6.4 GR2: "A statement in a program contained directly or indirectly within a program
       *> which describes a global name may reference that name without describing it again." RPT1 is a

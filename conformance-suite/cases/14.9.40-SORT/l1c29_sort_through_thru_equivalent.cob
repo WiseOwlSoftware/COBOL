@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.40.3-7, 1985-SR-XI.4.4.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.40.3 SR7 — THROUGH and THRU name the same SORT procedure range
       *> Rule (§2023:14.9.40.3 SR7): "The words THROUGH and THRU are equivalent."

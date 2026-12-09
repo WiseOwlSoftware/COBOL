@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.6.4.4-2, GR-13.18.44.4-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6074 item 3 (PB5729): a REDEFINES written INSIDE the record of the second file of a SAME RECORD AREA group.
       *>   §2023:12.4.6.4.4 GR2 (cite.py: OK on its quoted sentence "A logical record in the shared memory area is a logical record
@@ -33,11 +32,14 @@
           05 B-X PIC X(4).
           05 B-N REDEFINES B-X PIC 9(4).
           05 B-Y PIC X(2).
+       WORKING-STORAGE SECTION.
+       01  B-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P0.
            OPEN OUTPUT FA.
            MOVE "123456" TO A-REC.
-           DISPLAY "X[" B-X "] N[" B-N "] Y[" B-Y "]".
+           MOVE B-N TO B-N-E
+           DISPLAY "X[" B-X "] N[" B-N-E "] Y[" B-Y "]".
            MOVE 9876 TO B-N.
            DISPLAY "A[" A-REC "]".
            CLOSE FA.

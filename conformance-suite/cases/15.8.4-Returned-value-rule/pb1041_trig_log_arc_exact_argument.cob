@@ -4,7 +4,6 @@
       *>    RV-15.55.4-1, RV-15.56.4-1, RV-15.82.4-1, RV-15.89.4-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1041 - SIN / COS / TAN, LOG / LOG10 and ACOS / ASIN of
       *> an EXACT argument where the function is ILL-CONDITIONED.

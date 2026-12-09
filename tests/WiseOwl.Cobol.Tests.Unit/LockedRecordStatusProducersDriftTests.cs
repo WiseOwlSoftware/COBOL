@@ -47,7 +47,7 @@ public sealed class LockedRecordStatusProducersDriftTests
         RegexOptions.Compiled);
 
     private static IEnumerable<string> RuntimeAndCompilerSources() =>
-        new[] { "WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Compiler" }
+        new[] { "WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp" }
             .SelectMany(p => Directory.EnumerateFiles(TestRepo.Src(p), "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));

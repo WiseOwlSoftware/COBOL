@@ -36,12 +36,12 @@ public sealed class ClassSpellingDriftTests
     public void NoDiagnostic_SpellsAClassFromTheEnumName()
     {
         string root = TestRepo.Src(["WiseOwl.Cobol.Compiler"]);
-        var offenders = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        var offenders = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(f => File.ReadLines(f).Select((line, i) => (f, line, i)))
             .Where(t => OwnSpelling.IsMatch(t.line))
-            .Select(t => $"{Path.GetRelativePath(root, t.f)}:{t.i + 1}: {t.line.Trim()}")
+            .Select(t => $"{Path.GetRelativePath(TestRepo.Src(), t.f)}:{t.i + 1}: {t.line.Trim()}")
             .ToList();
         Assert.True(offenders.Count == 0,
             "spell a class through IntrinsicArgumentRules.Name / ClassNameOf (kb/Work PB1400):\n"
@@ -72,13 +72,13 @@ public sealed class ClassSpellingDriftTests
     public void AClassScreenOverAnItemOrOperand_NamesTheClassThroughClassNameOf()
     {
         string root = TestRepo.Src(["WiseOwl.Cobol.Compiler"]);
-        var offenders = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        var offenders = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(f => File.ReadLines(f).Select((line, i) => (f, line, i)))
             // the family's own body is the one place that composes Name over ClassOfItem, after the strong-group arm
             .Where(t => ItemClassThroughName.IsMatch(t.line) && !t.line.Contains("StrongGroupClassName(", StringComparison.Ordinal))
-            .Select(t => $"{Path.GetRelativePath(root, t.f)}:{t.i + 1}: {t.line.Trim()}")
+            .Select(t => $"{Path.GetRelativePath(TestRepo.Src(), t.f)}:{t.i + 1}: {t.line.Trim()}")
             .ToList();
         Assert.True(offenders.Count == 0,
             "name an item's class through IntrinsicArgumentRules.ClassNameOf (kb/Work PB3192 R1-1):\n"
@@ -147,7 +147,7 @@ public sealed class ClassSpellingDriftTests
     private static System.Collections.Generic.List<string> EnumNameSpellings(Regex spelling)
     {
         string root = TestRepo.Src(["WiseOwl.Cobol.Compiler"]);
-        return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        return new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(f =>
@@ -158,7 +158,7 @@ public sealed class ClassSpellingDriftTests
             .Where(t => spelling.IsMatch(t.line)
                         && !t.window.Contains("Exception(", StringComparison.Ordinal)
                         && !t.window.Contains("string.Create(", StringComparison.Ordinal))
-            .Select(t => $"{Path.GetRelativePath(root, t.f)}:{t.i + 1}: {t.line.Trim()}")
+            .Select(t => $"{Path.GetRelativePath(TestRepo.Src(), t.f)}:{t.i + 1}: {t.line.Trim()}")
             .ToList();
     }
 

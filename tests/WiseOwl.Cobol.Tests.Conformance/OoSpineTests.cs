@@ -2191,14 +2191,19 @@ public sealed class OoSpineTests
         Assert.Contains("AFTER 7234", stdout);
     }
 
-    /// <summary>§2023:11.3.2 permits several INHERITS bases; WiseOwl COBOL v1 restricts to SINGLE inheritance and
-    /// rejects 2+ LOUDLY (SSOT §18 #18 / A.4.10 — the R9 fix: the repetition PARSES per the superset-parse
-    /// doctrine, then pass-1 raises 0849; previously the 2nd base was a bare syntax error).</summary>
+    /// <summary>§2023:11.3.2 permits several INHERITS bases, and multiple class inheritance is implemented (kb/Work
+    /// PB5580; it retired the A.4.10 decline COBOL0849): two superclasses that share no BASE compile clean at 2002.</summary>
     [Fact]
-    public void Class_MultiBaseInherits_0849()
-        => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
+    public void Class_MultiBaseInherits_Compiles()
+    {
+        var (ok, errors, _) = EditionHarness.CompileFull("""
             IDENTIFICATION DIVISION.
             CLASS-ID. MBSPK60 INHERITS FROM MBBASEA MBBASEB.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS MBBASEA
+                CLASS MBBASEB.
             END CLASS MBSPK60.
             IDENTIFICATION DIVISION.
             CLASS-ID. MBBASEA.
@@ -2206,7 +2211,9 @@ public sealed class OoSpineTests
             IDENTIFICATION DIVISION.
             CLASS-ID. MBBASEB.
             END CLASS MBBASEB.
-            """), "COBOL0849");
+            """, 2002);
+        Assert.True(ok, string.Join('\n', errors));
+    }
 
     /// <summary>§2023:10.7.3 SR6 — END INTERFACE names its interface (Validation.EndMarkerPass; kb/Work PB988).</summary>
     [Fact]
@@ -3014,4 +3021,94 @@ public sealed class OoSpineTests
             CLASS-ID. CUV18.
             END CLASS CUV18.
             """), "COBOL0868");
+
+    /// <summary>kb/Work PB5580 (round-2 review lead 2): a PROPERTY SUPER on a diamond's second arm dispatches on the runtime class like
+    /// any unqualified SUPER (§2023:8.4.3.8.4 GR3: the search ignores only the containing class and its subclasses). <c>P OF SUPER</c> in
+    /// QC's N reads QA's P (1) in a QC object, and in a QD object, whose lineage is QD QB QA QC, QB's override (2).</summary>
+    [Fact]
+    public void PropertySuperOnASecondArm_ReadsTheRuntimeClassesProperty()
+    {
+        var (ok, stdout, detail) = CompileAndRun("""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QA INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS BASE.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. GET PROPERTY P.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            PROCEDURE DIVISION RETURNING R.
+            MOVE 1 TO R.
+            END METHOD.
+            END OBJECT.
+            END CLASS QA.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QB INHERITS FROM QA.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QA.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. GET PROPERTY P OVERRIDE.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            PROCEDURE DIVISION RETURNING R.
+            MOVE 2 TO R.
+            END METHOD.
+            END OBJECT.
+            END CLASS QB.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QC INHERITS FROM QA.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QA
+            PROPERTY P.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. N.
+            PROCEDURE DIVISION.
+            DISPLAY P OF SUPER.
+            END METHOD N.
+            END OBJECT.
+            END CLASS QC.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QD INHERITS FROM QB QC.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QB
+            CLASS QC.
+            END CLASS QD.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. P3.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QD
+            CLASS QC.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 O USAGE OBJECT REFERENCE QD.
+            01 C USAGE OBJECT REFERENCE QC.
+            PROCEDURE DIVISION.
+            INVOKE QC "NEW" RETURNING C
+            INVOKE C "N"
+            INVOKE QD "NEW" RETURNING O
+            INVOKE O "N"
+            STOP RUN.
+            END PROGRAM P3.
+            """);
+        Assert.True(ok, detail);
+        Assert.Equal("1\n2", CutRunner.Normalize(stdout));
+    }
 }

@@ -2,19 +2,69 @@
  "rule-id": "1985-GR-XIII.3.10.9-2",
  "rule-digest": "34b59df6839e",
  "read": {
-  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
-  "slice": "1985-p6720-a",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-c",
   "sources": {
-   "reader": "99e3beb24679cc08ed66c8c810b7b0a4d48825ca6996c542f5fe661f1fc14ede",
-   "refuter": "600d46afe9f256cc7fe88f4ecf70cf4f2eba7fdf0b74ad99a020470a762b05ac"
+   "reader": "4856e139ebb5467d438ad4dc7e1480376697608408f82885765d870421854776",
+   "refuter": "55145f5f518e4cf9287ef68a98600b6b5e86a4d63b60fe2f96db91f18ccb7019"
   },
   "imported": {
-   "reader": "ea884280e67ac33c7d02f2052f0d16ee69b62cc99d2a7e7ac04b792849f474b0",
-   "refuter": "f8f736f9bbdfde5f5c47801f0baaee14659f66ff6cef46e07d87d76257bd2fb8"
+   "reader": "224ff38b5f6bdaf3dcd557b74303f7182a9c7ad24d5469ce376577baf6bf5689",
+   "refuter": "9542abf5987d17ce21d37fc47c81d9720e2834403711ecf2c9a86afd8003a7df"
   }
  },
  "reader": {
+  "rule-id": "1985-GR-XIII.3.10.9-2",
   "verdict": "CONFORMS",
+  "requirement": "No line of a page footing may be presented below integer-1 of the PAGE clause: an absolute line, or a relative tail added to the absolute lines, that lands past PAGE LIMIT must be refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#SubsequentLine",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+    "switches": "the page footing arm (FOOTING + 1, PAGE LIMIT) is the same at every edition; ReportGroupVerticalLimits switches only the RH and RF arms",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines",
+    "switches": "Edition.Edition.CiteRule picks the 1985 rule text of the SR1 diagnostic; the check is the same",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits: at 85 the page footing gets PAGE LIMIT with the XIII.3.10.9 GR2 words; later editions take GroupLimits' lower limit (the same PAGE LIMIT) with 2023 words",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep DialectBehaviors/Edition in ReportSectionBinder.cs",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb1270 takes the legal boundary; the refused absolute and relative-tail forms were probed here",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-c/src/g2bad.cob",
+    "printed": "error COBOL2199 ... LINE 21 ... lies below the lower limit 20 (§1985:XIII.3.15.3 SR1)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-c/src/g2relbad.cob",
+    "printed": "error COBOL2199 ... carry its last line to line 21, past the group's lower limit 20 (§1985:XIII.3.8.3 SR9)",
+    "expected": "refused"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-c/src/g2ok.cob",
+    "printed": "EXIT 0 (LINE 20); g2relok LINE 19 PLUS 1 EXIT 0",
+    "expected": "accepted at the PAGE LIMIT"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.10.9 GR2",
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.3.10.9 GR2\" \"The last line number on which the page footing report group can be presented is the line number specified by integer-1 of the PAGE clause\" -> OK §1985:XIII.3.10.9 GR2"
+   }
+  ],
+  "notes": "The limit itself is the same number at every edition; only the rule words in the relative-group diagnostic differ by edition.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -22,69 +72,13 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "rule-id": "1985-GR-XIII.3.10.9-2",
-  "requirement": "At 1985 no line of a page footing may be presented below integer-1 (the page limit): absolute lines past it and trailing relative lines that carry the group past it must be refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
-    "switches": "DialectBehavior.ReportGroupVerticalLimits: report heading lower limit (FIRST DETAIL - 1 at 85; the page heading's first absolute line from 2002) and report footing upper limit (page footing's final LINE-COUNTER via Cobol85FinalLineCounter at 85; the page footing's last line from 2002); the PH, PF and RF lower limits and the RH and PF upper limits are one arm",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines",
-    "switches": "DialectBehavior.ReportGroupPageFitAtCompileTime (body groups only, not these group types); Edition.Edition.CiteRule/Cite choose the 1985 or 2023 citation in the message only",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget",
-    "switches": "none: the run-time placement (FirstLineTarget, PresentHeadingFooting, PresentPageFooting, ApplyNextGroup, PageFeed, ReportLinePlacement.FirstLine/AfterHeadingOrFootingNextGroup) consults no edition; the engine's Edition property is read only by other DialectBehaviors (sum size error, saved next group, terminate)",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no: GroupLimits returns the page limit as a page footing's lower limit at every edition",
-  "witnesses-cover": "part: pb1270 places a PF within the page; the past-the-limit refusals are probe-only",
-  "probes": [
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/pf3_line_past_limit.cob",
-    "printed": "COBOL2199 integer-1 21 exceeds the page limit 20; LINE 21 below the lower limit 20",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/pf4_two_lines_past.cob",
-    "printed": "COBOL2199 PF LINE 19 + PLUS 2 reaches 21, past 20",
-    "expected": "refused"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/pf5_two_lines_ok.cob",
-    "printed": "PF LINE 19 + PLUS 1 printed on 19 and 20",
-    "expected": "legal boundary"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/f1b_max_ok.cob",
-    "printed": "PAGE LIMIT 999: PF LINE 998, RF PLUS 1 on 999, END LC 999",
-    "expected": "legal at the 1985 largest page limit"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:XIII.3.10.9 GR2",
-    "check": "OK  §1985:XIII.3.10.9 GR2  (3.10.9 Page Footing Presentation Rules)  the text is in GR2"
-   }
-  ],
-  "notes": "GroupLimits' lower limit for a page footing is model.PageLimit; ScreenReportGroupLines refuses absolute lines beyond it and the relative tail through the SR9/SR6d walk. Classes a, d (data) and e do not apply."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.3.10.9-2",
   "refutation": "UPHELD",
-  "classes": "b,c,f",
-  "evidence": "GroupLimits' PF lower limit is PageLimit at every edition, and the trailing relative walk (the SR9/SR6d block) bounds A R. x15 prints PF on 10 of 12 and x17 on 9 of 10. In x16, FOOTING defaults to the limit 10, so the PF region 11..10 is empty and PF LINE 10 is refused. OK  §1985:XIII.3.10.9 GR2  the text is in GR2 ['specified by integer-1 of the PAGE clause']",
+  "classes": "b,f",
+  "evidence": "Probes: E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/pf2abs.cob (FOOTING 15, PF LINE 16 then a second absolute LINE 21, PAGE LIMIT 20) gives COBOL2199 twice, 'lies below the lower limit 20' (XIII.3.15.3 SR1). E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/pf2rel.cob (LINE 16, LINE PLUS 2, LINE PLUS 3, ending on 21) gives COBOL2199 'carry its last line to line 21, past the group's lower limit 20'. The reader's g2bad, g2relbad and g2ok cover the first line and the boundary. The refusals are correct. Two of the diagnostics use later-edition wording at --std 85 ('or 9999 if the report is not divided into pages', 'not each subject to a different PRESENT WHEN clause'); that is a wording issue and does not change the verdict. cite.py: OK §1985:XIII.3.10.9 GR2; OK §1985:XIII.3.15.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
  },
@@ -93,6 +87,11 @@
    "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
    "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
    "digest": "706efc78c5f818bfa78187094dd1a40060687dd92d00270d3aaa0f5270cfe579"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeGroupLowerLimit",
+   "digest": "07dc49ed4761d281f32bc45b18ebc35df91f9072c2ea7a61e7facda1dd891fad"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine",

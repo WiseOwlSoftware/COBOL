@@ -102,6 +102,8 @@ class Problem(NamedTuple):
     rule_id: str
     text: str
     drifted: bool = False
+    #: A row field the schema requires and the store does not decide (kb/Work PB4688): a record that decides it cures it.
+    row_field: bool = False
 
     def __str__(self) -> str:
         return f"{self.rule_id}: {self.text}"
@@ -146,6 +148,14 @@ def record_problems(ed: Edition, by_id: dict[str, dict[str, Any]],
     return problems
 
 
+def row_field_problems(ed: Edition, rules: list[dict[str, Any]], records: dict[str, dict[str, Any]],
+                       schema: Schema) -> list[Problem]:
+    """Each rule whose row fields (the schema's `row-fields`, kb/Work PB4688) its kind requires and the store does not
+    decide, or decides outside the field's rule: the validator DESIGN-conformance-suite.md section 6.1 says requires them."""
+    return [Problem(rule["id"], f"row field: {why}", row_field=True) for rule in rules
+            for why in schema.row_field_errors(rule["kind"], records.get(rule["id"], {}), ed.row_fields)]
+
+
 def join(ed: Edition, rules: list[dict[str, Any]], records: dict[str, dict[str, Any]], schema: Schema,
          targets: dict[str, Row]) -> View:
     """The view of catalog `rules` with store `records`: one row per rule, in spec order, and the records it refuses.
@@ -155,7 +165,8 @@ def join(ed: Edition, rules: list[dict[str, Any]], records: dict[str, dict[str, 
         row = row_of(ed, rule, records.get(rule["id"], {}))
         row["state"] = state_of(ed, row, schema, targets)
         rows.append(row)
-    return View(spec_order(rows), record_problems(ed, {r["id"]: r for r in rules}, records))
+    return View(spec_order(rows), record_problems(ed, {r["id"]: r for r in rules}, records)
+                + row_field_problems(ed, rules, records, schema))
 
 
 def _edition(schema: Schema, year: int | None) -> Edition:
@@ -414,7 +425,8 @@ def self_test() -> int:
               "text": "Doc."}]
     adjudicated = {"rule-id": "GR-4.2-1", "rule-digest": rule_digest("Two *x*."), "verdict": "PARTIAL",
                    "code-location": "src/WiseOwl.Cobol.Compiler/X.cs", "notes": "n"}
-    v = join(ed, rules, {"GR-4.2-1": adjudicated}, schema, {})
+    v = join(ed, rules, {"GR-4.2-1": adjudicated, "DOC-A.1-1": {"rule-id": "DOC-A.1-1", "rule-digest": rule_digest("Doc."),
+                                                       "enumerates": "none"}}, schema, {})
     ok([r["rule-id"] for r in v.rows] == ["GR-4.2-1", "GR-4.10-1", "DOC-A.1-1"] and not v.problems,
        "one row per catalog rule, in spec order (numeric parts numerically, the Annex after the clauses)")
     two, ten = v.rows[0], v.rows[1]
@@ -426,7 +438,7 @@ def self_test() -> int:
        "the digest ignores whitespace and the transcription's escapes, and sees the words")
 
     def refused(records: dict[str, dict[str, Any]]) -> list[Problem]:
-        return join(ed, rules, records, schema, {}).problems
+        return [p for p in join(ed, rules, records, schema, {}).problems if not p.row_field]
 
     ok([(p.rule_id, p.drifted) for p in refused({"GR-9.9-1": {"rule-id": "GR-9.9-1"}})] == [("GR-9.9-1", False)]
        and "no rule of the 2023 catalog" in str(refused({"GR-9.9-1": {"rule-id": "GR-9.9-1"}})[0]),
@@ -442,6 +454,27 @@ def self_test() -> int:
     except SystemExit as e:
         named = str(e.code)
     ok("GR-9.9-1: adjudicates no rule" in named, "a refusal names each refused rule")
+    # The row fields (kb/Work PB4688): each rule of a kind the schema names carries them, decided and legal.
+    sr = [{"id": "SR-4.2-1", "section": "4.2", "kind": "SR", "ordinal": 1, "sublist": None, "subject": "s", "text": "It shall be."},
+          {"id": "DOC-A.1-1", "section": "A.1", "kind": "DOC", "ordinal": 1, "sublist": None, "subject": "d", "text": "Doc."}]
+    sr_rec = {"rule-id": "SR-4.2-1", "rule-digest": rule_digest("It shall be."), "restricts": "yes", "restricts-by": "shall",
+              "identified-as": "syntax-rule"}
+    doc_rec = {"rule-id": "DOC-A.1-1", "rule-digest": rule_digest("Doc."), "enumerates": "none"}
+
+    def row_problems(sr_fields: dict[str, Any], doc_fields: dict[str, Any] | None = None) -> list[str]:
+        records = {"SR-4.2-1": {**sr_rec, **sr_fields}, "DOC-A.1-1": {**doc_rec, **(doc_fields or {})}}
+        return [p.text for p in join(ed, sr, records, schema, {}).problems if p.row_field]
+
+    ok(row_problems({}) == [], "a rule with its row fields decided is not refused")
+    ok(len([p for p in join(ed, sr, {}, schema, {}).problems if p.row_field]) == 3,
+       "an SR without restricts and identified-as, and a DOC without enumerates, are refused (each field the kind needs)")
+    ok(any("cite the words" in w for w in row_problems({"restricts-by": ""})), "restricts yes without its words is refused")
+    ok(any("says 'shall'" in w for w in row_problems({"restricts": "no"})), "restricts no with words is refused")
+    ok(any("not one of" in w for w in row_problems({"identified-as": "grammar"})), "an identified-as outside its values is refused")
+    ok(any("not of the form" in w for w in row_problems({}, {"enumerates": "Fixed"})), "an enumerates outside its form is refused")
+    ok(row_problems({}, {"enumerates": "fixed,variable"}) == [], "an enumerates of two values stands")
+    ok(any("decided on SR/FMT rules, and this is a DOC" in w for w in row_problems({}, {"restricts": "no"})),
+       "a row field on another kind is refused")
     old = edition(1985)
     roman = [{"id": f"1985-GR-{loc}-1", "locator": loc, "section": loc.split(".")[0], "kind": "GR", "ordinal": 1,
               "subject": "s", "text": loc} for loc in ("IX.2.3", "V.1.2", "XVII.1", "IV.4.2", "A.2.5")]

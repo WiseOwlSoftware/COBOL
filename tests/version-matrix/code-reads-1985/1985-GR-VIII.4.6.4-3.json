@@ -2,51 +2,57 @@
  "rule-id": "1985-GR-VIII.4.6.4-3",
  "rule-digest": "587d12b27161",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-029",
+  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
+  "slice": "1985-cx03",
   "sources": {
-   "reader": "01f0efcad59093e3a149a53e2835d8a55ee8b9e0b626facf5041f6eda942e2c9",
-   "refuter": "ff762090fa0f23654fdd2955e44fb6bea161861a175a259dab48014f7f4b0f6e"
+   "reader": "92ecf562c2af788c008ad6864ecfbf193f990061e6b566ac876a4bd907021b00",
+   "refuter": "563817448a00ccf467459d57980321f42dc25d7215683aa4a2588a1858e9640b"
   },
   "imported": {
-   "reader": "f75aa00ed0073aa92d2876ede6ca5d35eea23156e34ff457253fe7d19f65f29b",
-   "refuter": "775a46219ce7fbdecb9cf813c76a018f580df19e0bc3467422d39931e19b43f6"
+   "reader": "b6b6d471848658f9e4dac55561b5989cd640dfd606a12276d6b7ee1fec1292b4",
+   "refuter": "f95742dac4c966bc5f425e3d660dc834cd7c1bebcd8f694a36b1bd2e1788432d"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-VIII.4.6.4-3",
   "verdict": "CONFORMS",
-  "requirement": "At level 2 (the level this compiler implements for Relative I-O) a REWRITE of a relative file must succeed when the replacing record's character positions differ from the replaced record's, in every access mode and for every way the length is set (RECORD VARYING DEPENDING ON, an ODO record, several record descriptions without a RECORD clause); the level-1 equality rule and its 44 (§1985:VIII.1.3.4 d 2) do not bind a level-2 implementation.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#RecordRulesFailure; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Stored; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-    "switches": "passes the dialect year into FileConnector.Edition; RelativeConnector.Rewrite and Stored never read it (no comparison against the replaced record's length exists at any edition)",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep Edition|DialectLevel|DialectBehavior over RelativeConnector.cs, KeyedConnector.cs, FileConnector.cs#Stored, KeyedIoEmitter.cs#EmitRewrite; the only edition reads in RelativeConnector are the WRITE key-range behaviour and the sharing facility, neither on REWRITE's length path.",
+  "rule-id": "1985-GR-VIII.4.6.4-3",
+  "requirement": "At level 2 (the level implemented) a relative REWRITE may replace a record with one of a different length, within the RECORD VARYING range; level 1 equal-length rewrites trivially also succeed.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#RecordRulesFailure; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
+  "edition-consulted": [],
+  "edition-search": "grep Edition|Dialect|DialectLevel in RelativeConnector.Rewrite, KeyedConnector.RecordRulesFailure, RecordArea.Stored, KeyedIoEmitter.EmitRewrite: none (FloorLengthArg applies only to 85 format 3 indexed and sort-merge)",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: l1c25_rewrite_length_differs covers random access with DEPENDING ON (relative and indexed); sequential access with an ODO record and a file with two record descriptions and no RECORD clause are not exercised",
+  "witnesses-cover": "part: no witnesses at the edition; probes cover DEPENDING-sized and ODO-sized rewrites, both longer and shorter",
   "probes": [
    {
-    "class": "a,d,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-029/gr3a.cob",
-    "printed": "dynamic access, no RECORD clause, 01 X(8) and 01 X(20): C1 REWRITE long over short ST=00, C2 REWRITE short over long ST=00, rereads R1 [MMMMMMMMMMMMMMMMMMMM] R2 [TTTTTTTTNNNNNNNNNNNN]; sequential access, VARYING 4 TO 30, ODO record 5 -> 27 chars: V2 ST=00, V3 CNT=25 [25ZZZ...]",
-    "expected": "00 for every length change (level 2); a later READ returns the new record (the area past a shorter record is undefined per the READ rules)"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/recvar-002",
+    "printed": "RW1 10->20 FS=00; C1 read back LEN=20 ZZZ...",
+    "expected": "level 2: the lengths may differ"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/rwodo-001",
+    "printed": "sequential REWRITE 10->22 and 31->7 bytes FS=00; read back L=22 and L=07",
+    "expected": "level 2: the lengths may differ"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/e_rewritelock-001",
+    "printed": "COBOL0900 record-lock phrase requires COBOL-2002",
+    "expected": "2002 lock phrase refused at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.4.6.4 GR3",
-    "check": "OK  §1985:VIII.4.6.4 GR3  (4.6.4 General Rules)  the text is in GR3"
+    "check": "OK  §1985:VIII.4.6.4 GR3  the text is in the rule ('may or may not be equal to the number of character positions in the record being replaced')"
    }
   ],
-  "notes": "No code compares the replacing record's length with the replaced one for a relative file; FileConnector.Stored only applies the RECORD VARYING bounds (GR12) or pads a fixed record to the file width. The level-1 sentence is the only part a level-2 compiler does not apply; the probe shows success at --std 85 for growth and shrink in dynamic and sequential access.",
+  "notes": "RelativeConnector.Rewrite bounds the new record only by the RECORD VARYING range (RecordArea.Stored), never by the replaced record's length, which is the level-2 rule. The level-1 sentence constrains a level-1 program and needs no refusal in a level-2 implementation.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "gr3a at --std 2023 prints the same lines",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -55,9 +61,11 @@
  "refuter": {
   "rule-id": "1985-GR-VIII.4.6.4-3",
   "refutation": "UPHELD",
-  "classes": "a,d,e",
-  "evidence": "Attacked the record-size forms the reader did not try: format 3 RECORD CONTAINS 8 TO 20 (implementor-defined fixed or variable, §1985:VII.3.8.4 GR13) with 01 X(8)/01 X(20) in random access, growth 8->20 and shrink 20->8 through REWRITE FROM a 3-character identifier; and format 1 RECORD CONTAINS 20 with a 4-character 01 rewritten over a 20-character record in sequential access. rf3a.cob at --std 85: C1 ST=00, C2 ST=00, R1 [MMMMMMMMMMMMMMMMMMMM], R2 [WWW     ]; F1 ST=00, FR2 [ZZZZQQQQQQQQQQQQQQQQ] (the fixed record keeps the record area past the short 01, which the text leaves open). No 44 at level 2 for any length change, as the rule's level-2 sentence requires. cite.py: 'OK  §1985:VIII.4.6.4 GR3  (4.6.4 General Rules)  the text is in GR3'; 'OK  §1985:VII.3.8.4 GR13  (3.8.4 General Rules)  the text is in GR13'.",
-  "edition-sites-missed": [],
+  "classes": "a,c",
+  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-refuter/runs/recfmt-002: REWRITE of a shorter 01 replacing a 30-char record succeeds (00) in a file with no RECORD clause (D-RW5), format 1 RECORD CONTAINS 30 (E-RW5) and format 3 RECORD CONTAINS 5 TO 30 (F-RW5); format 2 lengths 10->20 done by the reader. Read-back of the no-RECORD-clause file shows 'ddddd' then the old area bytes, which is the undefined region (§1985:VIII.4.5.4 GR6) or a 30-char fixed record; neither is decisive under §1985:VII.3.8.4 GR1. cite.py: OK §1985:VII.3.8.4 GR1.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus: DialectBehavior.IoStatusValuesOutside1985Lists, at --std 85 the status the program sees goes through IoStatus1985.Report (a different arm from 2023); observed values are the 1985 ones, so no effect on the verdict"
+  ],
   "corrected": ""
  }
 }

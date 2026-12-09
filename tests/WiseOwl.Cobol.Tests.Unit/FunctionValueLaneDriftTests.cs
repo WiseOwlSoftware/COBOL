@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -40,7 +40,7 @@ public sealed class FunctionValueLaneDriftTests
     /// <summary>⛔ THE PREDICTION AND THE RENDERER SHARE THEIR RULES THROUGH compiler.bound, NEVER THROUGH EACH OTHER
     /// (kb/Work PB3268, review R1-2; DESIGN-architecture-review.md §8.1: compiler.codegen reaches compiler.bound and
     /// compiler.model, compiler.binding never reaches compiler.codegen, and no tolerated row covers either direction
-    /// between <c>WiseOwl.Cobol.Compiler.Binding.Procedure</c> and <c>WiseOwl.Cobol.Compiler.CodeGen.Emit</c>). The lane once imported
+    /// between <c>WiseOwl.Cobol.Compiler.Binding.Procedure</c> and <c>WiseOwl.Cobol.Lowering.Emit</c>). The lane once imported
     /// <c>IntrinsicRenderer.CrossAlignedNativeArms</c> and <c>EmitText.UnscaledLit</c> while the renderer imported the
     /// lane's <c>ReturnsExactParse</c> and <c>AlignmentMayLeaveCarrier</c>: a namespace cycle between the binder and
     /// the code generator. The shared rules now live in <see cref="IntrinsicCarrierRules"/> and
@@ -51,24 +51,24 @@ public sealed class FunctionValueLaneDriftTests
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string obj = $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}";
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(compiler, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains(obj, StringComparison.Ordinal)) continue;
             string text = File.ReadAllText(file);
             string? forbidden =
-                text.Contains("namespace WiseOwl.Cobol.Compiler.Binding.Procedure;", StringComparison.Ordinal) ? "WiseOwl.Cobol.Compiler.CodeGen.Emit"
-                : text.Contains("namespace WiseOwl.Cobol.Compiler.CodeGen.Emit;", StringComparison.Ordinal) ? "WiseOwl.Cobol.Compiler.Binding.Procedure"
+                text.Contains("namespace WiseOwl.Cobol.Compiler.Binding.Procedure;", StringComparison.Ordinal) ? "WiseOwl.Cobol.Lowering.Emit"
+                : text.Contains("namespace WiseOwl.Cobol.Lowering.Emit;", StringComparison.Ordinal) ? "WiseOwl.Cobol.Compiler.Binding.Procedure"
                 : null;
             if (forbidden is null) continue;
             // A comment may name the other layer's member (the cref-free prose that says which rule it restates).
             bool named = text.Split('\n').Any(l =>
                 !l.TrimStart().StartsWith("//", StringComparison.Ordinal) && l.Contains(forbidden, StringComparison.Ordinal));
-            if (named) offenders.Add($"{Path.GetRelativePath(compiler, file)} names {forbidden}");
+            if (named) offenders.Add($"{Path.GetRelativePath(TestRepo.Src(), file)} names {forbidden}");
         }
         Assert.True(offenders.Count == 0, "a cross-layer edge DESIGN-architecture-review §8.1 does not allow: " + string.Join("; ", offenders));
         // The shared rules depend on nothing above compiler.bound.
         string rules = File.ReadAllText(Path.Combine(compiler, "Binding", "Bound", "IntrinsicCarrierRules.cs"));
-        Assert.DoesNotContain("using WiseOwl.Cobol.Compiler.CodeGen", rules, StringComparison.Ordinal);
+        Assert.DoesNotContain("using WiseOwl.Cobol.Backend.CSharp", rules, StringComparison.Ordinal);
         Assert.DoesNotContain("using WiseOwl.Cobol.Compiler.Binding.Procedure", rules, StringComparison.Ordinal);
         Assert.DoesNotContain("using WiseOwl.Cobol.Compiler.Binding;", rules, StringComparison.Ordinal);
     }
@@ -102,6 +102,37 @@ public sealed class FunctionValueLaneDriftTests
             Assert.True(IntrinsicCarrierRules.NativeSdidiBodies.Contains(IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn)),
                 $"SelectionFunctions names FUNCTION {fn}, which has no native SDIDI body in NativeSdidiBodies (kb/Work PB6311)");
     }
+
+    /// <summary>⛔ A FUNCTION WITH A WIDE ROW HAS A WORK RULE (kb/Work PB6749): <see cref="IntrinsicCarrierRules.WideWorkRules"/> is
+    /// exactly the functions whose carrier-body row has a wide body, so <c>IntrinsicRenderer.RenderWide</c> never asks the work bound of a
+    /// function it does not name.</summary>
+    [Fact]
+    public void WideWorkRules_AreTheTablesWideRows()
+    {
+        var wide = new SortedSet<string>(IntrinsicCarrierBodies.Rows.Where(r => r.Value.Wide is not null).Select(r => r.Key), StringComparer.Ordinal);
+        var ruled = new SortedSet<string>(IntrinsicCarrierRules.WideWorkRules.Keys, StringComparer.Ordinal);
+        Assert.True(wide.SetEquals(ruled),
+            "IntrinsicCarrierRules.WideWorkRules must name exactly the functions with a wide body in IntrinsicCarrierBodies.Rows.\n"
+            + "  in the table only: [" + string.Join(", ", wide.Except(ruled)) + "]\n"
+            + "  in WideWorkRules only: [" + string.Join(", ", ruled.Except(wide)) + "]");
+    }
+
+    /// <summary>The work bound's values at the 77-digit boundary, derived from what each function adds: INTEGER of a value with a fraction
+    /// keeps its digits left of the point plus the one a floor of a negative carries, so 77 digits at scale 1 need 77; a scale-0 value is its
+    /// own floor; RANGE adds one, MEDIAN two, SUM the digits of the count (and nine for a table(ALL) argument).</summary>
+    [Theory]
+    [InlineData("INTEGER", 1, 77, 77)]
+    [InlineData("INTEGER", 0, 77, 77)]
+    [InlineData("INTEGER", 77, 77, 1)]
+    [InlineData("INTEGER", -3, 70, 73)]
+    [InlineData("INTEGER-PART", -3, 70, 73)]
+    [InlineData("RANGE", 0, 77, 78)]
+    [InlineData("MEDIAN", 0, 75, 77)]
+    [InlineData("MIDRANGE", 0, 76, 78)]
+    [InlineData("SUM", 0, 76, 77)]
+    [InlineData("MOD", 0, 77, 77)]
+    public void WideWork_StatesWhatTheFunctionAdds(string function, int scale, int digits, int expected) =>
+        Assert.Equal(expected, IntrinsicCarrierRules.WideWork(function, [new(scale, digits, false)]));
 
     [Fact]
     public void NativeSdidiBodies_AreTheTablesNativeSdidiRows()
@@ -157,28 +188,30 @@ public sealed class FunctionValueLaneDriftTests
     public void BinderAndRenderer_AskTheSameApproximationPredicate()
     {
         string lane = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "Bound", "FunctionValueLane.cs"));
-        string renderer = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
         Assert.Contains("IntrinsicCarrierRules.Binary64ResultIsApproximation(", lane, StringComparison.Ordinal);
         Assert.Contains("IntrinsicCarrierRules.Binary64ResultIsApproximation(", renderer, StringComparison.Ordinal);
         // No other site decides it: the renderer flags a binary64 Approximate only from the predicate's answer.
         Assert.DoesNotContain("Real: true, Approximate: true);", renderer, StringComparison.Ordinal);
     }
     /// <summary>
-    /// ⛔ EVERY ARM OF THE ARGUMENT-CARRIER WALK DECIDES THE APPROXIMATION MARK (kb/Work PB5893 review R5-1). The delivery of a value to a
-    /// floating-point receiver asks whether it is an SDIDI approximation (<c>FunctionValueLane.DeliversByNearest</c>), and the power arm
-    /// returned an SDIDI carrier without its base's mark, so <c>ABS ((A / 3 * 3) ** 2)</c> landed 48.99999999999999 by truncation for 49.
-    /// The visitor interfaces make every node kind an arm (a compile error otherwise); this test, over the kinds those interfaces name by
-    /// reflection, requires each arm's body to decide the mark by one of the walk's own forms: <c>Carrier.Exact(</c> (an exact value, never
-    /// an approximation), <c>Marked(</c> (the marks of its inputs), <c>=> n.Child.Accept(this);</c> alone (the child's carrier, marks and all),
-    /// <c>Of(n, ctx)</c> (a function: the marks of its arguments), <c>Literal(</c> or <c>OfPlace(</c> (a value read as it is stored, never
-    /// an approximation of one), or a <c>new Carrier(</c> that names <c>Approximation</c>.
+    /// ⛔ EVERY ARM OF THE ONE LANE WALK DECIDES THE INTAKE'S APPROXIMATION MARK (kb/Work PB5893 review R5-1; kb/Work PB6308 made the walk
+    /// one). The delivery of a value to a floating-point receiver asks whether it is an SDIDI approximation
+    /// (<c>FunctionValueLane.DeliversByNearest</c>), and the power arm returned an SDIDI carrier without its base's mark, so
+    /// <c>ABS ((A / 3 * 3) ** 2)</c> landed 48.99999999999999 by truncation for 49. The visitor interfaces make every node kind an arm of
+    /// <c>NumericLanes.LaneWalk</c> (a compile error otherwise); this test, over the kinds those interfaces name by reflection, requires each
+    /// arm to be one of the walk's forms, and each form that builds an intake carrier from inputs to decide the mark: <c>Whole</c> (an
+    /// integer, never an approximation), <c>LiteralLane(</c> and <c>PlaceLane(</c> (a value read as written or stored, never an
+    /// approximation of one), <c>LaneOf(n.Expr, ctx)</c> (the expression's own lane, marks and all), <c>NegateLane(</c> (the operand's intake
+    /// kept), and <c>BinaryLane(</c>, <c>PowerLane(</c> and <c>CallLane(</c>, whose bodies carry the marks of their inputs
+    /// (<c>Marked(</c>, or <c>FunctionValueLane.Of</c>, which states them for a function).
     /// </summary>
     [Fact]
-    public void EveryArgumentCarrierArm_DecidesTheApproximationMark()
+    public void EveryLaneWalkArm_DecidesTheApproximationMark()
     {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "FunctionValueLane.cs"));
-        int walk = source.IndexOf("private sealed class ArgumentCarrier(", StringComparison.Ordinal);
-        Assert.True(walk >= 0, "FunctionValueLane declares no ArgumentCarrier walk - it was renamed; update this test");
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "NumericLaneOf.cs"));
+        int walk = source.IndexOf("private sealed class LaneWalk(", StringComparison.Ordinal);
+        Assert.True(walk >= 0, "NumericLaneOf.cs declares no LaneWalk - it was renamed; update this test");
         string body = source[walk..];
         var kinds = new[] { typeof(IBoundExprVisitor<>), typeof(IBoundOperandVisitor<>) }
             .SelectMany(i => i.GetMethods())
@@ -186,18 +219,29 @@ public sealed class FunctionValueLaneDriftTests
             .Select(m => m.GetParameters()[0].ParameterType.Name)
             .Distinct().Order(StringComparer.Ordinal).ToList();
         Assert.True(kinds.Count >= 20, $"expected at least 20 visited node kinds, found {kinds.Count}: the reflection is blind");
-        string[] decisions = ["Carrier.Exact(", "Marked(", "Of(n, ctx)", "Literal(", "OfPlace(", "Approximation"];
-        var passThrough = new Regex(@"^\s*=>\s*n\.\w+\.Accept\(this\);\s*$");
+        string[] forms = ["=> Whole;", "LiteralLane(", "PlaceLane(", "=> LaneOf(n.Expr, ctx);", "NegateLane(", "BinaryLane(", "PowerLane(", "CallLane("];
         var undecided = new List<string>();
         foreach (string kind in kinds)
         {
-            var arm = Regex.Match(body, $@"public Carrier Visit\({kind} n\)(?<body>.*?)(?=\n\s*(public Carrier Visit|private static|///|// ──))",
-                RegexOptions.Singleline);
+            var arm = Regex.Match(body, $@"public NodeLane Visit\({kind} n\)(?<body>[^\n]*)");
             if (!arm.Success) { undecided.Add($"{kind}: no arm"); continue; }
-            string armBody = arm.Groups["body"].Value;
-            if (!passThrough.IsMatch(armBody) && !decisions.Any(d => armBody.Contains(d, StringComparison.Ordinal))) undecided.Add(kind);
+            if (!forms.Any(f => arm.Groups["body"].Value.Contains(f, StringComparison.Ordinal))) undecided.Add(kind);
+        }
+        // The forms that build an intake from inputs carry their inputs' marks.
+        foreach (var (helper, decides) in new[]
+        {
+            ("private static NodeLane BinaryLane(BoundBinary b", "BinaryIntake("),
+            ("private static IntakeCarrier BinaryIntake(", "Marked("),
+            ("private static NodeLane PowerLane(BoundPower pw", "Marked("),
+            ("private static NodeLane NegateLane(", "o.Intake"),
+            ("private static NodeLane CallLane(", "FunctionValueLane.Of("),
+        })
+        {
+            int at = source.IndexOf(helper, StringComparison.Ordinal);
+            int end = at < 0 ? -1 : source.IndexOf("\n    }", at, StringComparison.Ordinal);
+            if (at < 0 || end < 0 || !source[at..end].Contains(decides, StringComparison.Ordinal)) undecided.Add($"{helper}: no {decides}");
         }
         Assert.True(undecided.Count == 0,
-            "these ArgumentCarrier arms do not decide the approximation mark (kb/Work PB5893 R5-1):\n  " + string.Join("\n  ", undecided));
+            "these LaneWalk arms do not decide the approximation mark (kb/Work PB5893 R5-1):\n  " + string.Join("\n  ", undecided));
     }
 }

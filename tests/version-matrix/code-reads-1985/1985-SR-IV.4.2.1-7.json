@@ -89,5 +89,17 @@
   "evidence": "The only 1985 format that shows a colon is the reference modifier; '::' (2002) refused per the reader's c5_ref7. Probes at --std 85: k1 ref-mod on a function-identifier with arguments FUNCTION REVERSE (W-S) (1:2) -> FE; a ref-mod nested in a function argument inside the leftmost position W-S (FUNCTION LENGTH (W-S (1:2)) : 1) -> B; expressions both sides W-S (N-A - 1:N-A + 1) -> ABC; qualified subscripted element then ref-mod W-F OF W-R (N-A + 1) (2:) -> F; W-S(N-A:) -> BCDEF; receiving ref-mod MOVE \"Z\" TO W-S (6:1) -> ABCDEZ. Refusals: k2 W-S (2 3:1) -> COBOL0001 near ':'; k3 DISPLAY W-S : 2 -> COBOL2269 unexpected ':'. cite.py: OK §1985:IV.4.2.1 SR7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#refModSpec",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModSpec",
+   "digest": "31e9dd1f15a434d9c416f1e21f7be2fc1627712960fa042ec376a933d60b0cbf"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#subscriptPart",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#subscriptPart",
+   "digest": "c7af08cfc94b22d53b3a0723906c1164f4e36171986dcd9076834869c45197c6"
+  }
+ ]
 }

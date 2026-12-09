@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: [85, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5889 - an integer argument that is an integer
       *> only by a function's meaning is legal source and is
@@ -39,14 +38,19 @@
        01  G2  PIC S9V9 VALUE -2.5.
        01  N   PIC 9 VALUE 4.
        01  R   PIC 9(9).
+       01  R-E PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R = FUNCTION FACTORIAL (S2 - FUNCTION MAX (S2) + 3).
-           DISPLAY "IDMX " R.
+           MOVE R TO R-E
+           DISPLAY "IDMX " R-E.
            COMPUTE R = FUNCTION FACTORIAL (FUNCTION MEAN (N, N) + 1).
-           DISPLAY "IDMN " R.
+           MOVE R TO R-E
+           DISPLAY "IDMN " R-E.
            COMPUTE R = FUNCTION FACTORIAL (S2 - FUNCTION MIN (S2) + 2).
-           DISPLAY "IDMI " R.
+           MOVE R TO R-E
+           DISPLAY "IDMI " R-E.
            COMPUTE R = FUNCTION FACTORIAL (G2 - FUNCTION MAX (G2) + 4).
-           DISPLAY "IDMG " R.
+           MOVE R TO R-E
+           DISPLAY "IDMG " R-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.40.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5213 - the accepted twin of
       *> pb5213-picture-is-written-twice. ISO 13.18.40.2 Format 1
@@ -25,7 +24,11 @@
                X(4) VALUE "WXYZ".
        01  B PIC IS 9(3) VALUE 7.
        01  C PIC 9 VALUE 5.
+       01  B-E PIC ZZ9.
+       01  C-E PIC X.
        PROCEDURE DIVISION.
        P1.
-           DISPLAY A "|" B "|" C.
+           MOVE B TO B-E
+           MOVE C TO C-E
+           DISPLAY A "|" B-E "|" C-E.
            STOP RUN.

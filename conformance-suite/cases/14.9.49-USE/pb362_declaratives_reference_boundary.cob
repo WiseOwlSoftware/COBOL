@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.49.3-4]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.49.3 SR4 (kb/Work PB362): "Procedure-names within a
       *> declarative section may be referenced in a different declarative
@@ -33,6 +32,7 @@
        01  F1-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01  N PIC 9(4) VALUE 0.
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -49,9 +49,12 @@
        MAIN SECTION.
        M1.
            PERFORM DP1 THRU DP2.
-           DISPLAY "AFTER-RANGE N=" N.
+           MOVE N TO N-E
+           DISPLAY "AFTER-RANGE N=" N-E.
            PERFORM D1.
-           DISPLAY "AFTER-SECTION N=" N.
+           MOVE N TO N-E
+           DISPLAY "AFTER-SECTION N=" N-E.
            PERFORM DP3.
-           DISPLAY "AFTER-CROSS N=" N.
+           MOVE N TO N-E
+           DISPLAY "AFTER-CROSS N=" N-E.
            STOP RUN.

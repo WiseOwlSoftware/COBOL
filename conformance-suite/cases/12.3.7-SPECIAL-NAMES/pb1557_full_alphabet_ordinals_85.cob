@@ -34,17 +34,17 @@
       *>              ordinal 66 -> 65537-66           -> ORD-A=65471
       *>   CHAR(65471) (15.15.4 1) - "the character ... having the
       *>              ordinal position specified")      -> CHAR-65471=A
-      *>   ORD(CHAR(66)) - the round trip              -> RT66=00066
+      *>   ORD(CHAR(66)) - the round trip              -> RT66=   66
       *>   S66 IS 66 IN AREV (12.3.7.4 GR11 b - "the coded character at
       *>              ordinal position integer-1" of AREV's set, whose
       *>              ordinals are its collating positions, DOC-A.1-186):
       *>              native ordinal 65471 (U+FFBE); its position under
-      *>              AREV is 66                         -> ORD-S66=00066
+      *>              AREV is 66                         -> ORD-S66=   66
       *>   "B" < "A" under AREV (8.8.4.2.7), native says N -> B-LT-A=Y
       *>   HIGH-VALUE (12.3.7.4 GR8 - "The character that has the highest
       *>              ordinal position in the program collating sequence")
       *>              = U+0000, the last position        -> ORD-HV=65536
-      *>   LOW-VALUE (GR9) = U+FFFF, position 1         -> ORD-LV=00001
+      *>   LOW-VALUE (GR9) = U+FFFF, position 1         -> ORD-LV=    1
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1557F85.
        ENVIRONMENT DIVISION.
@@ -59,17 +59,21 @@
        01 W    PIC X.
        01 W-A  PIC X VALUE "A".
        01 W-B  PIC X VALUE "B".
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION ORD("A")
-           DISPLAY "ORD-A=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-A=" R-E
            MOVE FUNCTION CHAR(65471) TO W
            DISPLAY "CHAR-65471=" W
            COMPUTE R = FUNCTION ORD(FUNCTION CHAR(66))
-           DISPLAY "RT66=" R
+           MOVE R TO R-E
+           DISPLAY "RT66=" R-E
            MOVE S66 TO W
            COMPUTE R = FUNCTION ORD(W)
-           DISPLAY "ORD-S66=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-S66=" R-E
            IF W-B < W-A
                DISPLAY "B-LT-A=Y"
            ELSE
@@ -77,8 +81,10 @@
            END-IF
            MOVE HIGH-VALUE TO W
            COMPUTE R = FUNCTION ORD(W)
-           DISPLAY "ORD-HV=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-HV=" R-E
            MOVE LOW-VALUE TO W
            COMPUTE R = FUNCTION ORD(W)
-           DISPLAY "ORD-LV=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-LV=" R-E
            STOP RUN.

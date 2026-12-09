@@ -4,7 +4,6 @@
       *>    1985-SR-VI.5.8.3-7, 1985-SR-VI.5.8.3-8, 1985-SR-VI.5.8.3-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1261 - the OCCURS DEPENDING ON objects ISO 13.18.38.3 ADMITS, beside the
       *> three negatives pb1261-depending-*. SR18: under the GLOBAL record G the counter NG is a

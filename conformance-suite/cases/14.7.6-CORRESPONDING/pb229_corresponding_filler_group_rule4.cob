@@ -4,7 +4,6 @@
       *>    1985-GR-VI.6.4.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB229 - ISO 14.7.6 rules 1, 4 and 5 for ADD, SUBTRACT
       *>   and MOVE CORRESPONDING, derived from the rules, not a run.
@@ -80,6 +79,16 @@
           05 X1 PIC 9(3).
           05 X2 PIC 9(3).
        01 V PIC 9(3).
+       01  K-E1 PIC ZZ9.
+       01  TA-E1 PIC ZZ9.
+       01  TB-E1 PIC ZZ9.
+       01  TB-E2 PIC ZZ9.
+       01  RA-E1 PIC ZZ9.
+       01  F1-E1 PIC ZZ9.
+       01  F2-E1 PIC ZZ9.
+       01  P1-E1 PIC ZZ9.
+       01  X1-E1 PIC ZZ9.
+       01  X2-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 1 TO V.
@@ -101,7 +110,17 @@
                      RB OF G1 F1 OF G1 F2 OF G1 P1 OF G1
                      X1 OF G1 (1) X1 OF G1 (2) X2 OF G1.
        SHOW.
-           DISPLAY "K=" K OF G2 " TA=" TA OF G2
-                   " TB=" TB OF G2 (1) "," TB OF G2 (2)
-                   " RA=" RA OF G2 " F1=" F1 OF G2 " F2=" F2 OF G2
-                   " P1=" P1 OF G2 " X1=" X1 OF G2 " X2=" X2 OF G2.
+           MOVE K OF G2 TO K-E1
+           MOVE TA OF G2 TO TA-E1
+           MOVE TB OF G2 (1) TO TB-E1
+           MOVE TB OF G2 (2) TO TB-E2
+           MOVE RA OF G2 TO RA-E1
+           MOVE F1 OF G2 TO F1-E1
+           MOVE F2 OF G2 TO F2-E1
+           MOVE P1 OF G2 TO P1-E1
+           MOVE X1 OF G2 TO X1-E1
+           MOVE X2 OF G2 TO X2-E1
+           DISPLAY "K=" K-E1 " TA=" TA-E1
+                   " TB=" TB-E1 "," TB-E2
+                   " RA=" RA-E1 " F1=" F1-E1 " F2=" F2-E1
+                   " P1=" P1-E1 " X1=" X1-E1 " X2=" X2-E1.

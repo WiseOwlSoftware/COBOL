@@ -73,5 +73,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-d/src/relw2.cob at --std 85 (runs/relw2-002): Q1 dynamic READ NEXT to AT END (10), random REWRITE 2 (00), READ NEXT -> USE 46 (REWRITE does not re-establish a next record, §1985:VIII.4.5.4 GR12); Q2 random READ 4 (FPI 4 by READ), REWRITE 6 and 2, READ NEXT -> 6 (first > 4, GR4d; the relative key item 0002 is updated to 0006 by the READ only); Q3 failed START (23), REWRITE 4 (00), READ NEXT -> USE 46; Q4 OPEN I-O (FPI 1), REWRITE 4, READ NEXT -> 2; Q5 sequential access READ 2, REWRITE (00), second REWRITE -> 43, READ NEXT -> 4 (a failed REWRITE leaves the indicator). Read RelativeConnector.cs#Rewrite: target _lastSlot / _pendingKey, never _fpi/_inclusive/FpiValid/LastReadUnsuccessful. Class c: REWRITE FILE refused at 85 (runs/later2-001, COBOL0900). cite.py: OK §1985:VIII.4.6.4 GR7 'The file position indicator is not affected by the execution of a REWRITE statement.'; OK §1985:VIII.4.5.4 GR12; OK §1985:VIII.4.4.4 GR10 'When files are opened with the INPUT or I-O phrase, the file position indicator is set to 1.'",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "f8776f0e89eeb3c7caa28f7a3ddc4093ea7d01c748afda41ddd8f6a3351093fb"
+  }
+ ]
 }

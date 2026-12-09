@@ -73,5 +73,22 @@
   "evidence": "Rule: value must be greater than zero; otherwise §1989:A.2.2 says the result of the reference is undefined, so only the positive range is constrained. Probed the positive extremes the reader skipped: logext-002 LOG(1E-18 via PIC SV9(18))=-41.446531, LOG(999999999999999999)=41.446531, LOG(e to 18 digits)=1.000000, all correct to 6 places; reader's log-domain probe shows nonpositive values run to completion (undefined result permitted). No compile-time refusal of LOG(0) exists, which is right since the constraint is on the value at reference. cite.py: OK §1989:A.2.20.3 AR2 the text is in AR2; OK §1989:A.2.2 the text is in the clause; it lies in AR4 (the 'then the result of such a reference is undefined' sentence follows item 4).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#DomainArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#DomainArg",
+   "digest": "8cf5e68ab18d15e134e12b1526424811feb349a5b761f65af0dd95c94d018685"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#DomainArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs#DomainArg",
+   "digest": "8c9f5d886c48642f9869610f87868e4bc116f57219e69478240a489a05c7886d"
+  }
+ ]
 }

@@ -10,4 +10,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// which unwinds the WHOLE run unit from anywhere (§2023:14.9.42.4 GR1). Thrown only below a dispatch frame that does not
 /// test for the direct form, <see cref="ElementReturn.Returned"/> (kb/Work PB6140).
 /// </summary>
-public sealed class ProgramReturn : Exception;
+[GeneratedCodeCallable]
+public sealed class ProgramReturn : Exception
+{
+    /// <summary>The signal, thrown by a program's own code.</summary>
+    [GeneratedCodeCallable]
+    public ProgramReturn() { }
+}

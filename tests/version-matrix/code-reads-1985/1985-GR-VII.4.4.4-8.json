@@ -75,5 +75,12 @@
   "evidence": "cite.py --check '§1985:VII.4.4.4 GR8' 'The current record is moved from the record area to the area specified by identifier-1' returned OK. Keyed READ INTO (the untested path): k1 indexed READ F INTO G KEY IS K gave G=[BBB22222    ] R=[BBB22222] (move, record kept, space padded to 12); keyed READ with INVALID KEY (ZZZ) left G=[yyyyyyyyyyyy] (no move on unsuccessful read). k2 relative READ F INTO G with RECORD CONTAINS 4 TO 8 gave G=[abcdef      ] (group move sized by the record read). RECORD larger than descriptions: k4 FD RECORD CONTAINS 10 with 01 R PIC X(4), file written as 10 bytes through a second FD, READ F INTO G gave G=[abcdefghij  ] R=[abcd], so the move is sized by the RECORD clause (10), not by the 4-byte description. k3 same FD written through the 4-byte record gave G=[abcd        ] (consistent). One side observation outside this rule: READ F NEXT after an unsuccessful keyed READ ended with status 46 in k1; the text for that position effect is outside GR8 and was not adjudicated.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "digest": "8eefa8a06ae3f587d1d330c5bebd3abedacee2e0a1ab801ac802e9dcdffb8a9e"
+  }
+ ]
 }

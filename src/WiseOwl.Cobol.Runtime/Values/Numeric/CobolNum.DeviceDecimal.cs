@@ -26,11 +26,13 @@ public static partial class CobolNum
     /// shows the container's digits (<see cref="DeviceDigits"/>) and a value is never cut to the picture.</summary>
     /// <param name="commaMode">The unit's decimal separator: <c>,</c> under DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14a),
     /// else <c>.</c>.</param>
+    [GeneratedCodeCallable]
     public static string DisplayDecimal(Int128 unscaled, in NumProfile receiver, bool commaMode) =>
         Compose(unscaled < 0, CobolDec.UAbs(unscaled).ToString(CultureInfo.InvariantCulture), receiver, commaMode);
 
     /// <summary>The unsigned-wide twin (a 16-byte unsigned COMP-5's UInt128 carrier), distinctly named for the reason
     /// <see cref="FormatDisplayU"/> is: an int constant converts to both <c>Int128</c> and <c>UInt128</c>.</summary>
+    [GeneratedCodeCallable]
     public static string DisplayDecimalU(UInt128 unscaled, in NumProfile receiver, bool commaMode) =>
         Compose(false, unscaled.ToString(CultureInfo.InvariantCulture), receiver, commaMode);
 
@@ -40,6 +42,7 @@ public static partial class CobolNum
     /// positions are carried through AS STORED, so content a group MOVE deposited that is not a digit stays visible
     /// (§2023:14.6.13.2: it is undefined, and a decode-and-reformat round trip would turn it into zeros); only the sign
     /// position is read, by the item's own <see cref="NumProfile.SignKind"/> and over-punch convention.</summary>
+    [GeneratedCodeCallable]
     public static string DisplayDecimal(string image, in NumProfile receiver, bool commaMode)
     {
         if (!receiver.Signed) return Compose(false, image, receiver, commaMode, padTo: false);

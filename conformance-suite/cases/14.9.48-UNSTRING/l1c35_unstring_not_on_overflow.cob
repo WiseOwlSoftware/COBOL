@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-17]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.48.4 GR17 — no overflow: ON OVERFLOW ignored, NOT ON
       *>   runs
@@ -37,7 +36,7 @@
       *>   used,
       *>    nothing left: no overflow -> imperative-statement-2 runs
       *>      AFTER
-      *>    the transfer, so it sees P=06 T=2 R1 "AB" R2 "CD"; then
+      *>    the transfer, so it sees P= 6 T=2 R1 "AB" R2 "CD"; then
       *>      control
       *>    reaches the end of the statement: "V1 END".
       *> V2 INTO R1 R2 R3: S is exhausted with R3 unused - not a GR15
@@ -46,7 +45,7 @@
       *>   control
       *>    goes to the end: only "V3 END".
       *> V4 WITH POINTER 5 (= the size of S, so not GR15a): "D" is
-      *>    examined into R1, P=06, no overflow -> "V4 NOT [D ] P=06".
+      *>    examined into R1, P= 6, no overflow -> "V4 NOT [D ] P= 6".
       *> V5 INTO R1 only: "CD" unexamined -> overflow; ON branch only:
       *>    "V5 OVF", "V5 END" (NOT ignored, GR16e).
        IDENTIFICATION DIVISION.
@@ -59,6 +58,8 @@
        01 R3 PIC XX.
        01 P  PIC 99.
        01 T  PIC 9.
+       01  P-E PIC Z9.
+       01  T-E PIC X.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            PERFORM PRESET
@@ -66,7 +67,9 @@
                WITH POINTER P TALLYING IN T
                ON OVERFLOW DISPLAY "V1 OVF"
                NOT ON OVERFLOW
-                   DISPLAY "V1 NOT P=" P " T=" T " [" R1 "][" R2 "]"
+                   MOVE P TO P-E
+                   MOVE T TO T-E
+                   DISPLAY "V1 NOT P=" P-E " T=" T-E " [" R1 "][" R2 "]"
            END-UNSTRING
            DISPLAY "V1 END"
            PERFORM PRESET
@@ -85,7 +88,9 @@
            MOVE 5 TO P
            UNSTRING S DELIMITED BY "," INTO R1 WITH POINTER P
                ON OVERFLOW DISPLAY "V4 OVF"
-               NOT ON OVERFLOW DISPLAY "V4 NOT [" R1 "] P=" P
+               NOT ON OVERFLOW
+               MOVE P TO P-E
+               DISPLAY "V4 NOT [" R1 "] P=" P-E
            END-UNSTRING
            DISPLAY "V4 END"
            PERFORM PRESET

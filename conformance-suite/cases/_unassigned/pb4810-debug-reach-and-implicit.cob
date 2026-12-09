@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4810, review round 2. X3.23-1985 USE FOR DEBUGGING
       *> general rule 5 d: an ALL REFERENCES OF section runs after "any

@@ -2,8 +2,8 @@
  "rule-id": "GR-14.6.4-3",
  "rule-digest": "97e401d4e45b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#Read",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#Read",
  "test-ref": "conformance:cases/14.6.4-Item-identification/l1_item_ident_oo_before_refmod",
  "editions": "2002,2014,2023",
- "notes": "§14.6.4 step 3 before step 7: method bumps K=1 before the refmod start function bumps K=2, so 'wxyz'(2:1)='x' (line 1)"
+ "notes": "§14.6.4 step 3 before step 7: method bumps K=1 before the refmod start function bumps K=2, so 'wxyz'(2:1)='x' (line 1) retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#Read (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name) retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Verbs/OoEmitter.cs (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

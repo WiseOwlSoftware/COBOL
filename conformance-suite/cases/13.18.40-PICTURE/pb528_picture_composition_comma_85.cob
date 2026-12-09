@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB528 - the POSITIVE half of ISO 1989:2023 13.18.40.3 SR13, "When the DECIMAL-POINT IS COMMA
       *> clause is specified, the symbol comma is the decimal separator and the symbol period is the grouping

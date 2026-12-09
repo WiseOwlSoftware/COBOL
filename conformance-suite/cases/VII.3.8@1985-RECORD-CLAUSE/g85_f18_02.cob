@@ -4,6 +4,7 @@
       *>    1985-GR-VII.3.8.4-7, 1985-GR-VII.3.8.4-10]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VII.3.8.4 GR5 - a record description's size is the
       *> sum of its elementary items "excluding redefinitions and

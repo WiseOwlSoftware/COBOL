@@ -19,6 +19,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// lanes; the returning half is <see cref="ReturningConformance"/>, and the identities and statement validities the
 /// relations share are <see cref="ActivationClauses"/>'s.
 /// </summary>
+[GeneratedCodeCallable]
 public static class ArgumentConformance
 {
     /// <summary>ISO §2023:14.8.2 for a BY REFERENCE parameter of a method §2023:9.3.6 has BOUND: asked at run time of a method
@@ -32,6 +33,7 @@ public static class ArgumentConformance
     /// it bans the bound METHOD's description whatever its arguments (an OMITTED one included, which §2023:9.3.6 3 b) exempts
     /// from further checking), and only for a universal receiver, so the universal switch raises it unconditionally for
     /// such a method (<c>OoEmitter.EmitCobolInvokeCase</c>) and the typed lane, which it does not govern, never meets it.</summary>
+    [GeneratedCodeCallable]
     public static string? ParameterViolation(ActivationDescription argument, ActivationDescription formal,
         ConformanceClauses? clauses = null)
     {
@@ -142,6 +144,7 @@ public static class ArgumentConformance
     /// universal INVOKE passes (§2002:14.8.22.2 SR6) and all a typed one passes by reference: "If a BY CONTENT or BY
     /// REFERENCE phrase is specified for an argument, a BY REFERENCE phrase shall be specified or implied for the
     /// corresponding formal parameter" (§2002:14.8.22.2 SR5a). Null when the pair conforms, else the reason.</summary>
+    [GeneratedCodeCallable]
     public static string? NameBoundParameterViolation(ActivationDescription argument, ActivationDescription formal)
     {
         if (formal.ByValue)

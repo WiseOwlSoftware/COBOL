@@ -2,76 +2,103 @@
  "rule-id": "1989-RV-A.2.32.4-2",
  "rule-digest": "68336197bb9a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-182",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-c",
   "sources": {
-   "reader": "773c070de287ebd159d3f15ec902758163d0fe8397e7c19041c094fffbadff16",
-   "refuter": "406e8c77483c8e6ae995c907e73a7f3bd2c7588b96deccdf1a9ec955eb164813"
+   "reader": "657e194d0bc1c9f4c7446c72c4fabeffbdaf18d8faf3449ccabd2aab710efcbc",
+   "refuter": "755acae92e94c03c65d5f3edf8cd58a1ca1267a838d614f3a2e8284226a9e63f"
   },
   "imported": {
-   "reader": "b0881d43292218008c5c7e2225be6c0606df161802735f2015782569fd23aabe",
-   "refuter": "6804a7623346a96be0bf545ac486f11f6c839aefcd77860b552dc35abca8d4b1"
+   "reader": "e033e416823bb99edeb85e3cadcfb1569f486f6f88fbe09faddb98278dfe2e08",
+   "refuter": "352d51498a5095db0b92a157fda13b9ef3464b9ccb576346892c8e7a18c14bb1"
   }
  },
  "reader": {
   "rule-id": "1989-RV-A.2.32.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 ORD-MAX must decide the greatest argument by the 1985 simple-condition comparison rules: numeric arguments algebraically regardless of usage and scale, alphabetic/alphanumeric arguments (numeric-edited and group items included, both class alphanumeric in 1985) as nonnumeric operands, the shorter padded with spaces and characters ordered by the program collating sequence.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#CollatePrefix; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#OrdMaxAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#ExtremeIndex; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#OrdMaxString; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
+  "requirement": "At 1985 FUNCTION ORD-MAX determines the greatest argument-1 by the simple-condition rules (algebraic for numeric arguments, program collating sequence with space extension for alphanumeric/alphabetic ones, groups and edited items included) and returns its ordinal.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#OrdMaxAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#OrdMaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#CollatePrefix; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
-    "switches": "sig.IntroducedIn (85) against ctx.Edition.DialectLevel: introduction gate; the collate flag (ctx.Data.State.Configuration.Collating) for the string arm is not edition-keyed",
+    "switches": "sig.Window.VerdictAt: the intrinsic's edition window (catalog row IntroducedIn 85 for MAX/MIN/ORD-MAX), no report at 85",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
-    "switches": "ArgPredicate.AppliesAt for ORD-MAX's predicates (Since 85): same screen at both editions",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ScreenIdentifierPlacement",
+    "switches": "ConstructRegistry numeric-function-identifier-operand-2002: at 85 a numeric/integer MAX/MIN/ORD-MAX written where an identifier stands is refused (SR4); an arithmetic-expression use and an alphanumeric MAX/MIN are untouched",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Violation",
+    "switches": "edition.AlphabeticIsAlphanumeric (non-polymorphic positions only) and the cited clause text; the Polymorphic arm MAX/MIN/ORD-MAX take is edition-free",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|CobolVersion|DialectBehavior|Year in IntrinsicRenderer.cs, CobolIntrinsics.Exact.cs, CobolIntrinsics.Select.cs, CobolString.cs: none on the comparison path.",
-  "behaviour-differs-by-edition": "no: p8ordmax gives the same 15 lines at 85 and 2023, and the collating-sequence comparisons follow the program's own relation condition (p9: REL=X1>X2 agrees with ORD-MAX).",
-  "witnesses-cover": "part: g85_bf40_05 covers a string comparison; unequal-length padding, numeric-edited operands compared nonnumerically, group operands, mixed alphabetic/alphanumeric (the 1993 change) and a non-native program collating sequence are covered by these probes.",
+  "edition-search": "grep -n Edition|CobolVersion|Has(|Version over IntrinsicBinder.cs, IntrinsicArgumentRules.cs, IntrinsicResultType.cs, IntrinsicRenderer.cs and the runtime CobolIntrinsics.Selection/Select/Exact.cs: the result-type rule (IntrinsicResultType.Resolve takes only the arithmetic mode), the comparesStrings choice, CollatePrefix, the renderer's MAX/MIN/ORD-MAX arms and ExtremeIndex with its StringOrder/ScaledOrder consult no edition; the edition enters only at the three binder sites listed",
+  "behaviour-differs-by-edition": "no: same OrdMaxAt/OrdMaxString bodies and comparison orders at 85 and 2023",
+  "witnesses-cover": "part: g85_bf40_05 covers numeric literal/item and native alphanumeric comparisons; not exercised there: a non-native PCS, groups, edited items, 18-digit/P-scaled operands, -0 vs 0, ALL subscript over ODO, a subscript the statement changes",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-182/p8ordmax.cob",
-    "printed": "S2=1 (PIC X(2) \"AB\" vs PIC X(3) \"AB \": equal after space padding, leftmost) S1=2 (\"AB\" vs \"ABC\") S4=1 (PIC -9 holding -5 = \"-5\" vs 3 = \" 3\": nonnumeric, '-' > space) S5=1 (groups \"10\" vs \"09Z\") S3=2 (alphabetic mixed with alphanumeric)",
-    "expected": "§1985 nonnumeric comparison: 1, 2, 1, 1, 2"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-182/p8ordmax.cob",
-    "printed": "M2=2 (DISPLAY S9(3)V99 -1.50 vs COMP-3 S9V9(4) -1.4999) M4=1 (COMP 7 vs 7.0) M6=1 (-0 vs 0 equal)",
-    "expected": "algebraic numeric comparison: 2, 1, 1"
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p2num.cob",
+    "printed": "F4 02 F5 02 F8 02 F9 01 F10 01 F11 01 F12 01 F15 01 F17 02 F18 02 (MATCH)",
+    "expected": "algebraic: 18-digit greatest, fraction above -9(18), 9PPP above 999, -0 equals 0, 1.50=1.5 tie first, -1 greatest of negatives, ORD-MAX(9 10)=2 (literal length not significant), COMPUTE I = ORD-MAX(TV(I) ...) uses I before the store"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-182/p9ordmaxpcs.cob",
-    "printed": "ALPHABET AL IS \"Z\" THRU \"A\" \"9\" THRU \"0\" \" \": P1=2 (\"ZZZ\" vs \"AB \": A collates high) P2=1 (\"A \" vs \"AB\": space highest) P3=2 (numeric 1 vs 9, not collated) P4=2 (groups \"9\" vs \"1\" collated) Q1=1 (ORD-MIN) REL=X1>X2",
-    "expected": "the program collating sequence orders nonnumeric operands; numeric operands compare algebraically"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p3pcs.cob",
+    "printed": "C3 2 C6 2 C7 1 (MATCH)",
+    "expected": "under ALPHABET \"B\" \"A\": A ranks above B; \"A\" (padded) above \"AB\"; C above A"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-182/p8ordmax.cob",
-    "printed": "M3=2 (18-digit neighbours) M5=2 (arithmetic-expression arguments)",
-    "expected": "2, 2"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p3ebc.cob",
+    "printed": "E1 [1] E2 [a] E3 2 (MATCH)",
+    "expected": "EBCDIC sequence: digits above letters, lower case below upper"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p1alpha.cob",
+    "printed": "O1 01 O2 01 O3 01 O4 03 O5 02 O6 01 (MATCH)",
+    "expected": "ODO elements, group tie, edited '-5' above ' 3', \"B\"/\"B  \" tie first, ZERO in alphanumeric context, A(3)/X(2) tie first"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p4all.cob",
+    "printed": "V1 [BBB] V2 1 V3 [ZZZ] V4 3 V5 2 V6 -3.0 V7 4 (MATCH)",
+    "expected": "TE(ALL) over OCCURS DEPENDING ON ranges 1..CNT (§1989:A.2.2): CNT=2 ties BBB/BBB -> first; CNT=3 -> ZZZ, ordinal 3; TN(ALL) 2.5 tie -> ordinal 2"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-182/r5.cob",
-    "printed": "COBOL1627 for ORD-MAX (1 \"A\"): mixed numeric and alphanumeric",
-    "expected": "refused: no simple-condition comparison is defined for the mix under AR1"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p5ref.cob",
+    "printed": "COBOL1627 on MAX(1 \"A\"), ORD-MAX(N1 X1), MIN(N1 E1) (class mismatch, §1989:A.2.23.3/A.2.32.3/A.2.27.3); COBOL0900 on numeric MAX/MIN in DISPLAY (§1985:IV.4.3.8.3.3 SR4); COBOL1504 + COBOL0900 on ORD-MAX ()",
+    "expected": "each refused at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1989:A.2.32.4 RV2",
     "check": "OK  §1989:A.2.32.4 RV2  (2.32.4 Returned Values)  the text is in RV2"
+   },
+   {
+    "cite": "§1985:VI.6.3.1.1.1",
+    "check": "OK  §1985:VI.6.3.1.1.1  (6.3.1.1.1 Comparison of Numeric Operands)  the text is in the clause; it lies in p1"
+   },
+   {
+    "cite": "§1985:VI.6.3.1.1.2",
+    "check": "OK  §1985:VI.6.3.1.1.2  (6.3.1.1.2 Comparison of Nonnumeric Operands)  the text is in the clause; it lies in p1"
+   },
+   {
+    "cite": "§1985:VI.6.3.1.1.2 GRL2.2",
+    "check": "OK  §1985:VI.6.3.1.1.2 GRL2.2  (6.3.1.1.2 Comparison of Nonnumeric Operands)  the text is in GRL2.2"
+   },
+   {
+    "cite": "§1989:A.2.2",
+    "check": "OK  §1989:A.2.2  (2.2 ARGUMENTS**)  the text is in the clause; it lies in p5"
    }
   ],
-  "notes": "The string arm is chosen when every argument is a string operand, so numeric-edited and group arguments compare as nonnumeric operands the way 1985 relation conditions compare class alphanumeric items, with space padding and the program collating sequence (CollatePrefix passes the weights). Numeric arguments compare algebraically on value and scale. Every probed case agrees with the program's own IF relation.",
+  "notes": "ORD-MAX shares ExtremeIndex with MAX, over ScaledOrder for numeric arguments and StringOrder (with the program collation from CollatePrefix) for string arguments; the binder's comparesStrings choice lets a class-neutral figurative follow the string context. At --std 2023 the same programs p1alpha, p2num, p3pcs, p4all print identical output (MATCH). Class e (files) does not apply: the rule reaches no file operation.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -84,9 +111,24 @@
  "refuter": {
   "rule-id": "1989-RV-A.2.32.4-2",
   "refutation": "UPHELD",
-  "classes": "c,d",
-  "evidence": "q9pcs.cob at --std 85 (runs/q9pcs-001) with PROGRAM COLLATING SEQUENCE ALPHABET AL IS \"C\" ALSO \"A\" ALSO \"B\" 91 THRU 89: (\"B\" \"A\" \"C\") -> 1 (ALSO members compare equal, leftmost); X1 'AY' vs X2 'BZ' -> 1 and the program's own IF X1 > X2 is true; (\"D\" A1='C') -> 1 (unlisted after listed); (\"Z\" \"Y\" \"X\") -> 3 (descending numeric-literal THRU range); (\"ZZ\" \"Z\") -> 2 (shorter padded with space, which collates after the listed characters). q1ordmax M1/M2: numeric-edited, alphanumeric and group operands compared as nonnumeric operands. cite.py: 'OK  §1989:A.2.32.4 RV2  (2.32.4 Returned Values)  the text is in RV2'.",
-  "edition-sites-missed": [],
+  "classes": "a,b,c,d,f",
+  "evidence": "Attack: ORD-MAX over 2-D ALL ALL (row-major per §1989:A.2.2), ALSO ties, HIGH-VALUE under EBCDIC, expression arguments that tie. E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r1also.cob (runs/r1also-001, MATCH): ALPHABET MYSEQ IS \" \" ALSO \"X\" \"A\" ALSO \"a\" \"B\" as PCS; Q1 MAX(\"a\" \"A\")=[a], Q2 MAX(\"A\" \"a\")=[A], Q3 MIN(\"a\" \"A\")=[a], Q4 ORD-MAX(\"a\" \"A\")=1, Q5 ORD-MAX(\"A\" \"a\" \"B\")=3, Q6 MAX(\"a\" \"AX\" \"A  \")=[a] (padding space ALSO X ties all three), Q7 MIN(\"AX\" \"a\" \"A  \")=[AX], Q8 ORD-MAX=1 | E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r3fig.cob (runs/r3fig-001, MATCH): PCS EBCDIC: ORD-MAX(X1 HIGH-VALUE)=2, ORD-MIN(X1 LOW-VALUE)=2, ORD-MAX(\"9\" \"Z\")=1, groups \"aA\"/\"a5\" ORD-MAX=2 and MIN=[aA], MAX(\"a\" \"A\" \"Z\")=[Z], MIN(\" \" \"a\" \".\")=[ ], ORD-MAX(QUOTE \"A\")=2 | E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r2all2d.cob (runs/r2all2d-001, MATCH): CEL(ALL ALL) over 1 7 2 / 7 3 7 -> ORD-MAX 2 (row-major, leftmost tie), CEL(ALL 3)=2, CEL(2 ALL)=1, CEX(ALL ALL) C A D D A B -> 3, ORD-MAX(CEL(ALL 1) CEL(ALL 2))=2, MIN(CEX(ALL ALL))=[A], MAX(CEL(ALL K))=7, MAX(CEX(ALL 2) CEX(1 3))=[D] | E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r4num.cob (runs/r4num-002, MATCH): -7 as COMP, COMP-3, SIGN LEADING SEPARATE, SIGN TRAILING all tie -> ORD-MAX 1; ORD-MIN with S9(18) COMP -999999999999999998 = 5; ORD-MAX(-1 -.000000000000000001)=2; MAX=-.000000000000000001; MIN=-999999999999999998; expression arguments MAX(B1*2 P1-7 L1+T1)=-14.00, ORD-MAX=1 (three-way tie); ORD-MAX(0.5-1 -0.49 (-1)/2)=2; nested MIN(MAX(1 2) 3 -4)+1=-3.00 | E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r8scale.cob (runs/r8scale-002; values right, my expect file mis-edited the '-' sign position as absent): MAX(D1*D1 0) scale-36 argument -> .000000000000000001; ORD-MAX(0 D1*D1 .000000000000000001)=2 (tie leftmost); ORD-MIN(D1*D2 D2*D1)=1; MAX(D1*D2 0)*1E17 ROUNDED = .2; MIN(D1*D1 0)*1E17 = 0 | E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r6legal.cob (runs/r6legal-002, MATCH): IF MAX(1 2)=2, IF ORD-MAX(X1 X2)=2, MOVE MAX(X1 X2) TO X(4) -> [AC  ], IF MIN(X1 X2)=\"AB\", COMPUTE N = N + MAX(3 4) -> 04, IF MAX(..) > MIN(..) all accepted and right; (runs/r6legal-001: ADD FUNCTION MAX(3 4) TO N refused COBOL0900, correct by §1989:A.2.3 'A numeric function may be used only in an arithmetic expression') | E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r7refuse.cob (runs/r7refuse-001, compile-only): MOVE FUNCTION MAX(1 2) TO N refused COBOL0900; PIC 1 boolean arguments refused (COBOL1627 + COBOL0900); PIC N national item refused COBOL0900 | cite.py: OK  §1989:A.2.32.4 RV2  (2.32.4 Returned Values)  the text is in RV2 ; OK  §1985:VI.6.3.1.1.2  (6.3.1.1.2 Comparison of Nonnumeric Operands)  the text is in the clause; it lies in GRL2.2 ; OK  §1985:VI.4.5.4  (4.5.4 General Rules)  the text is in the clause; it lies in GR4d.6 ; OK  §1989:A.2.2  (2.2 ARGUMENTS**)  the text is in the clause; it lies in p5 ; OK  §1989:A.2.3  (2.3 TYPES OF FUNCTIONS)  the text is in the clause; it lies in GR2 | Code read: CobolIntrinsics.Selection.cs#ExtremeIndex replaces the selection only on a strictly greater/less Compare, StringOrder takes CobolCollation.Compare when IntrinsicRenderer.cs#CollatePrefix passes the PCS, else CobolString.Compare (space padding); numeric MAX/MIN select through ScaledOrder (or DecOrder past receiver headroom) before rescaling only the selected value; no edition consult in the selection path.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument: IntrinsicCarrierRules.RoundsStandardArgument(name, ctx.Data.DialectLevel) under num.StandardIntermediate; not reachable at 85 (ARITHMETIC IS STANDARD is not a 1985 form), so no effect on these rules",
+   "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#DomainRuleCited: EditionInfo.Of(DialectLevel) picks the cited clause text only"
+  ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "dce5f726096cea810ec9af37793df76d7708ddb8de74ed257f7ce99f6bfe597c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#CollatePrefix",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#CollatePrefix",
+   "digest": "79e634d81144499dd90def1996c85caea28a2be8bc23756f9b76a843733b234a"
+  }
+ ]
 }

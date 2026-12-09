@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.39.4-4, DOC-A.1-128]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB459 - the COBOL-85 leg of the index range rule, where there IS no exception-condition
       *> mechanism: no >>TURN directive, no EC-RANGE-INDEX, no declarative to reach. What remains is the OTHER
@@ -25,13 +24,13 @@
       *>   - the 10th would make it 9999999999999999991, OUTSIDE that range, so GR4 a) applies: the SET is
       *>     unsuccessful and IX is unchanged at 8999999999999999992.
       *> The nine DOWN BY statements then subtract 8999999999999999991, leaving IX at exactly 1, and
-      *> SET N TO IX reads that occurrence number => 0001.
+      *> SET N TO IX reads that occurrence number => 1.
       *>
       *> If the tenth UP BY had wrapped instead of being refused - the pre-PB459 behaviour - IX would have
       *> become -8446744073709551625 and the nine subtractions would have driven it further away, so this one
       *> line distinguishes the two implementations exactly.
       *>
-      *>   BACK-TO=0001
+      *>   BACK-TO=   1
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB459SETIX85.
        DATA DIVISION.
@@ -39,6 +38,7 @@
        01 T.
           05 E PIC 9(2) OCCURS 5 TIMES INDEXED BY IX.
        01 N PIC 9(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            SET IX TO 1
@@ -49,5 +49,6 @@
                SET IX DOWN BY 999999999999999999
            END-PERFORM
            SET N TO IX
-           DISPLAY "BACK-TO=" N
+           MOVE N TO N-E
+           DISPLAY "BACK-TO=" N-E
            STOP RUN.

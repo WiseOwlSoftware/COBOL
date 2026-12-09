@@ -3,7 +3,6 @@
       *> rules: [FMT-14.2.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5084 - the X3.23-1985 Segmentation module ranges:
       *>   SEGMENT-LIMIT 1 through 49 (XVI.2.3.3 SR1), a section 0

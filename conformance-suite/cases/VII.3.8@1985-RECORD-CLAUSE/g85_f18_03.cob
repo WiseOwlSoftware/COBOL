@@ -4,6 +4,7 @@
       *>    1985-GR-VII.3.8.4-11]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VII.3.8.4 GR8 - with DEPENDING ON data-name-1, the
       *> record's number of character positions is placed in it

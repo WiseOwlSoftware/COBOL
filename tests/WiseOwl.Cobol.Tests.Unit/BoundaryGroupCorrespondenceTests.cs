@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>ISO §2023:8.5.1.12.2: "Two tables correspond if at least one of them is a dynamic-capacity table and they
 /// occupy the same relative byte positions within their groups." The spans a fixed group lifts out are therefore
 /// a fact about the PAIR (<see cref="GroupCompatibility.Walk"/> over the two shapes, converted by
-/// <see cref="CobolVarGroup.Reshape"/>), never "every table of the fixed group" —
+/// <see cref="VarGroupConversion.Reshape"/>), never "every table of the fixed group" —
 /// which moved the wrong table the moment a fixed table stood opposite plain bytes. Across a CALL each side is
 /// compiled apart, so each side's atoms travel (<see cref="CobolArg.Atoms"/>) and the pair is decided where
 /// both are in hand: the formal's adapter, or the RETURNING delivery, which now receives the receiver as a
@@ -35,9 +35,9 @@ public sealed class BoundaryGroupCorrespondenceTests
     public void AFixedTableAtTheDynamicTablesPosition_Corresponds_AtItsFixedWidth()
     {
         Assert.Null(GroupCompatibility.Walk(FixedSGAtoms, VarLGAtoms));
-        var v = CobolVarGroup.FromImage("CDTTTEF", FixedSGAtoms, VarLGAtoms);
+        var v = VarGroupConversion.FromImage("CDTTTEF", FixedSGAtoms, VarLGAtoms);
         Assert.Equal("CDEF", v.Fixed);
-        Assert.Equal(["TTT"], v.Dynamic);
+        Assert.Equal(["TTT"], v.Contents());
     }
 
     [Fact]
@@ -47,9 +47,9 @@ public sealed class BoundaryGroupCorrespondenceTests
         // corresponds. "Every table of the fixed group" lifted LA too and moved it into the dynamic table.
         GroupAtom[] lead = [new(GroupAtomKind.Table, 2, 2, 1, 1), new(GroupAtomKind.Table, 3, 3, 1, 1), Fx(2)];
         Assert.Null(GroupCompatibility.Walk(lead, VarLGAtoms));
-        var v = CobolVarGroup.FromImage("AABBBCD", lead, VarLGAtoms);
+        var v = VarGroupConversion.FromImage("AABBBCD", lead, VarLGAtoms);
         Assert.Equal("AACD", v.Fixed);
-        Assert.Equal(["BBB"], v.Dynamic);
+        Assert.Equal(["BBB"], v.Contents());
     }
 
     [Fact]
@@ -73,9 +73,9 @@ public sealed class BoundaryGroupCorrespondenceTests
         // no component, so the receiver's §2023:14.6.9.4 space fill applies at an unaffected capacity.
         GroupAtom[] shorter = [Fx(2)];
         Assert.Null(GroupCompatibility.Walk(shorter, [Fx(2), new(GroupAtomKind.DynamicTable, 1, 1, 1, 1)]));
-        var v = CobolVarGroup.FromImage("AB", shorter, [Fx(2), new(GroupAtomKind.DynamicTable, 1, 1, 1, 1)]);
+        var v = VarGroupConversion.FromImage("AB", shorter, [Fx(2), new(GroupAtomKind.DynamicTable, 1, 1, 1, 1)]);
         Assert.Equal("AB", v.Fixed);
-        Assert.Empty(v.Dynamic);
+        Assert.Empty(v.Contents());
         Assert.False(v.HasDyn(0));
     }
 
@@ -97,18 +97,18 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Null(GroupCompatibility.Walk(FixedOfElements, VarOfElements));
         // "h" · element 1 "a" + "bc" · element 2 "d" + "ef": each occurrence becomes a carrier of its own, the fixed
         // IF table crossing at its two occurrences (§2023:8.5.1.12.3 sentence 3), reshaped by §2023:14.6.9.2's element move.
-        var v = CobolVarGroup.FromImage("habcdef", FixedOfElements, VarOfElements);
+        var v = VarGroupConversion.FromImage("habcdef", FixedOfElements, VarOfElements);
         Assert.Equal("h", v.Fixed);
         var elements = v.ElementCarriersAt(0);
         Assert.Equal(2, elements.Length);
         Assert.Equal("a", elements[0].Fixed);
-        Assert.Equal(["bc"], elements[0].Dynamic);
+        Assert.Equal(["bc"], elements[0].Contents());
         Assert.Equal("d", elements[1].Fixed);
-        Assert.Equal(["ef"], elements[1].Dynamic);
+        Assert.Equal(["ef"], elements[1].Contents());
         // And back, fitted to the fixed extent (§2023:14.6.9.2): the third element is not moved, and the second element's one
         // IT occurrence leaves the fixed table's second occurrence space filled.
-        var grown = new CobolVarGroup("h", [""], [[new("a", ["bc"]), new("d", ["e"]), new("g", ["hi"])]]);
-        Assert.Equal("habcde ", CobolVarGroup.ToImage(grown, VarOfElements, FixedOfElements, 7));
+        var grown = new CobolVarGroup("h", [new VarComponent("", [new("a", ["bc"]), new("d", ["e"]), new("g", ["hi"])])]);
+        Assert.Equal("habcde ", VarGroupConversion.ToImage(grown, VarOfElements, FixedOfElements, 7));
     }
 
     [Fact]
@@ -117,12 +117,12 @@ public sealed class BoundaryGroupCorrespondenceTests
         // kb/Work PB2690: the compiler states each distinct array once, and the runtime memoizes the correspondence of two
         // array REFERENCES. The second conversion of the same pair takes the cached plan; a copy of the same atoms is another
         // key and is worked out afresh — both must give the one answer the standard gives.
-        string first = CobolVarGroup.ToImage(CobolVarGroup.FromImage("habcdef", FixedOfElements, VarOfElements),
+        string first = VarGroupConversion.ToImage(VarGroupConversion.FromImage("habcdef", FixedOfElements, VarOfElements),
             VarOfElements, FixedOfElements, 7);
-        string again = CobolVarGroup.ToImage(CobolVarGroup.FromImage("habcdef", FixedOfElements, VarOfElements),
+        string again = VarGroupConversion.ToImage(VarGroupConversion.FromImage("habcdef", FixedOfElements, VarOfElements),
             VarOfElements, FixedOfElements, 7);
         GroupAtom[] copyOfFixed = [.. FixedOfElements], copyOfVar = [.. VarOfElements];
-        string copies = CobolVarGroup.ToImage(CobolVarGroup.FromImage("habcdef", copyOfFixed, copyOfVar), copyOfVar, copyOfFixed, 7);
+        string copies = VarGroupConversion.ToImage(VarGroupConversion.FromImage("habcdef", copyOfFixed, copyOfVar), copyOfVar, copyOfFixed, 7);
         Assert.Equal("habcdef", first);
         Assert.Equal(first, again);
         Assert.Equal(first, copies);
@@ -149,18 +149,18 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal(2, formal.Value!.ElementCarriersAt(0).Length);
         // §2023:14.2.3 GR8: the formal occupies the argument's storage — a store of element 2's IF and DF comes back, and the
         // formal's third element has no storage in the fixed group to land in.
-        formal.Value = new CobolVarGroup("H", [""], [[new("a", ["bc"]), new("D", ["EF"]), new("x", ["yz"])]]);
+        formal.Value = new CobolVarGroup("H", [new VarComponent("", [new("a", ["bc"]), new("D", ["EF"]), new("x", ["yz"])])]);
         Assert.Equal("HabcDEF", caller.Value);
         // BY CONTENT (§2023:14.2.3 GR9): the same view, detached.
         var copy = CobolArgAdapt.VarGroupValue([new CobolArg(CobolPassMode.Content, caller, null, FixedOfElements)], 0, VarOfElements);
-        copy.Value = new CobolVarGroup("z", [""], [[new("q", ["rs"])]]);
+        copy.Value = new CobolVarGroup("z", [new VarComponent("", [new("q", ["rs"])])]);
         Assert.Equal("HabcDEF", caller.Value);
     }
 
     [Fact]
     public void ADynamicTableOfVariableLengthElements_ReachesAFixedGroupFormal_AndItsStoresOverlay()
     {
-        var vg = ManagedPointer<CobolVarGroup>.Cell(new CobolVarGroup("h", [""], [[new("a", ["bcd"]), new("e", ["f"])]]));
+        var vg = ManagedPointer<CobolVarGroup>.Cell(new CobolVarGroup("h", [new VarComponent("", [new("a", ["bcd"]), new("e", ["f"])])]));
         var args = new[] { new CobolArg(CobolPassMode.Reference, vg, null, VarOfElements) };
         var formal = CobolArgAdapt.Text(args, 0, 7, FixedOfElements, static () => "");
         // The first element's IT holds three occurrences, the fixed IF table has two (superfluous "d" not moved); the second
@@ -174,13 +174,13 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal("H", vg.Value.Fixed);
         Assert.Equal(2, stored.Length);
         Assert.Equal("A", stored[0].Fixed);
-        Assert.Equal(["BCd"], stored[0].Dynamic);
+        Assert.Equal(["BCd"], stored[0].Contents());
         Assert.Equal("E", stored[1].Fixed);
-        Assert.Equal(["FG"], stored[1].Dynamic);
+        Assert.Equal(["FG"], stored[1].Contents());
         // A store that leaves the second occurrence as the view showed it (spaces) creates nothing.
-        vg.Value = new CobolVarGroup("h", [""], [[new("a", ["bcd"]), new("e", ["f"])]]);
+        vg.Value = new CobolVarGroup("h", [new VarComponent("", [new("a", ["bcd"]), new("e", ["f"])])]);
         formal.Value = "HABCEF ";
-        Assert.Equal(["F"], vg.Value.ElementCarriersAt(0)[1].Dynamic);
+        Assert.Equal(["F"], vg.Value.ElementCarriersAt(0)[1].Contents());
     }
 
     /// <summary>kb/Work PB2690 — a FIXED table of the formal stored over a dynamic-capacity table of the argument, past the
@@ -199,17 +199,17 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal("CDT  EF", formal.Value);
         // A store into occurrence 3 only creates occurrences 2 and 3 (the intermediate one space filled) ...
         formal.Value = "CDT zEF";
-        Assert.Equal(["T z"], caller.Value!.Dynamic);
+        Assert.Equal(["T z"], caller.Value!.Contents());
         // ... one into occurrence 2 only raises the capacity to 2 over the argument's first ...
         caller.Value = new CobolVarGroup("CDEF", ["T"]);
         formal.Value = "CDTqzEF";
-        Assert.Equal(["Tqz"], caller.Value.Dynamic);
+        Assert.Equal(["Tqz"], caller.Value.Contents());
         // ... and a callee that leaves the occurrences past the capacity as the view showed them creates nothing, the
         // fixed material around the table still overlaying the argument's.
         caller.Value = new CobolVarGroup("CDEF", ["T"]);
         formal.Value = "ABT  GH";
         Assert.Equal("ABGH", caller.Value.Fixed);
-        Assert.Equal(["T"], caller.Value.Dynamic);
+        Assert.Equal(["T"], caller.Value.Contents());
     }
 
     /// <summary>kb/Work PB2690 — the same store over the argument's STORAGE, whose carrier states the element its table
@@ -222,23 +222,23 @@ public sealed class BoundaryGroupCorrespondenceTests
     public void AStorageTable_ShowsAndCreatesTheOccurrencesPastItsCapacity_AsTheTableCreatesThem()
     {
         static CobolVarGroup Storage() =>
-            new("CDEF", ["T"], null, [n => CobolVarGroup.OfImage(n == 2 ? "p" : "q")]);
+            new("CDEF", [new VarComponent("T", null, n => CobolVarGroup.OfImage(n == 2 ? "p" : "q"))]);
         var caller = ManagedPointer<CobolVarGroup>.Cell(Storage());
         var args = new[] { new CobolArg(CobolPassMode.Reference, caller, null, VarLGAtoms) };
         var formal = CobolArgAdapt.Text(args, 0, 7, FixedSGAtoms, static () => "");
         Assert.Equal("CDTpqEF", formal.Value);
         // A store into occurrence 3 only: occurrence 2 is created as the table creates it.
         formal.Value = "CDTpzEF";
-        Assert.Equal(["Tpz"], caller.Value!.Dynamic);
+        Assert.Equal(["Tpz"], caller.Value!.Contents());
         // SPACES stored into occurrence 2 are a store (the space-fill test could not see one), and occurrence 3 left as
         // shown is not.
         caller.Value = Storage();
         formal.Value = "CDT qEF";
-        Assert.Equal(["T "], caller.Value.Dynamic);
+        Assert.Equal(["T "], caller.Value.Contents());
         // A callee that only reads creates nothing.
         caller.Value = Storage();
         formal.Value = "CDTpqEF";
-        Assert.Equal(["T"], caller.Value.Dynamic);
+        Assert.Equal(["T"], caller.Value.Contents());
     }
 
     /// <summary>kb/Work PB2690, the last half — a store of EXACTLY the image the view showed past the capacity: ISO
@@ -250,7 +250,7 @@ public sealed class BoundaryGroupCorrespondenceTests
     public void AStoreOfTheShownImagePastTheCapacity_CreatesTheOccurrence_ByTheReceivingReference()
     {
         static CobolVarGroup Storage() =>
-            new("CDEF", ["T"], null, [n => CobolVarGroup.OfImage(n == 2 ? "p" : "q")]);
+            new("CDEF", [new VarComponent("T", null, n => CobolVarGroup.OfImage(n == 2 ? "p" : "q"))]);
         var caller = ManagedPointer<CobolVarGroup>.Cell(Storage());
         var args = new[] { new CobolArg(CobolPassMode.Reference, caller, null, VarLGAtoms) };
 
@@ -262,7 +262,7 @@ public sealed class BoundaryGroupCorrespondenceTests
             formal.Watch(area);
             foreach (int at in stored) area.Cell.Received(at, 1);   // the callee's stores, each of the image it was shown
             formal.Value = area.Cell.Ref;
-            return caller.Value!.Dynamic[0];
+            return caller.Value!.Contents()[0];
         }
 
         Assert.Equal("CDTpqEF", CobolArgAdapt.Text(args, 0, 7, FixedSGAtoms, static () => "").Value);
@@ -280,8 +280,8 @@ public sealed class BoundaryGroupCorrespondenceTests
     [Fact]
     public void AStorageTableOfVariableLengthElements_CreatesEachElementFromItsCreation()
     {
-        static CobolVarGroup Storage() => new("h", [""], [[new("a", ["bc"])]],
-            [_ => new CobolVarGroup("d", ["i"], null, [_ => CobolVarGroup.OfImage("j")])]);
+        static CobolVarGroup Storage() => new("h", [new VarComponent("", [new("a", ["bc"])],
+            _ => new CobolVarGroup("d", [new VarComponent("i", null, _ => CobolVarGroup.OfImage("j"))]))]);
         var caller = ManagedPointer<CobolVarGroup>.Cell(Storage());
         var args = new[] { new CobolArg(CobolPassMode.Reference, caller, null, VarOfElements) };
         var formal = CobolArgAdapt.Text(args, 0, 7, FixedOfElements, static () => "");
@@ -290,12 +290,12 @@ public sealed class BoundaryGroupCorrespondenceTests
         formal.Value = "habcdiX";
         var stored = caller.Value!.ElementCarriersAt(0);
         Assert.Equal(2, stored.Length);
-        Assert.Equal(("d", "iX"), (stored[1].Fixed, stored[1].Dynamic[0]));
+        Assert.Equal(("d", "iX"), (stored[1].Fixed, stored[1].Contents()[0]));
         // A store into element 2's own item only: its inner table keeps its created capacity of one.
         caller.Value = Storage();
         formal.Value = "habcZij";
         stored = caller.Value!.ElementCarriersAt(0);
-        Assert.Equal(("Z", "i"), (stored[1].Fixed, stored[1].Dynamic[0]));
+        Assert.Equal(("Z", "i"), (stored[1].Fixed, stored[1].Contents()[0]));
         // Reading only creates nothing.
         caller.Value = Storage();
         formal.Value = "habcdij";
@@ -331,13 +331,13 @@ public sealed class BoundaryGroupCorrespondenceTests
     {
         var table = new CobolDynTable<string>(() => "0", 1, null, null);
         static CobolVarGroup Storage(CobolDynTable<string> t) =>
-            new("CDEF", ["0"], null, [t.CreatedAs(static e => e)]);
+            new("CDEF", [new VarComponent("0", null, t.CreatedAs(static e => e))]);
         var caller = ManagedPointer<CobolVarGroup>.Cell(Storage(table));
         var args = new[] { new CobolArg(CobolPassMode.Reference, caller, null, VarLGAtoms) };
         var formal = CobolArgAdapt.Text(args, 0, 7, FixedSGAtoms, static () => "");
         Assert.Equal("CD0  EF", formal.Value);
         formal.Value = "CD0 0EF";
-        Assert.Equal(["0 0"], caller.Value!.Dynamic);
+        Assert.Equal(["0 0"], caller.Value!.Contents());
     }
 
     [Fact]
@@ -348,7 +348,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         var formal = CobolArgAdapt.VarGroup(args, 0, VarLGAtoms);
         var v = formal.Value!;
         Assert.Equal("CDEF", v.Fixed);
-        Assert.Equal(["TTT"], v.Dynamic);
+        Assert.Equal(["TTT"], v.Contents());
         // §2023:14.2.3 GR8: the formal occupies the argument's storage — a store comes back.
         formal.Value = new CobolVarGroup("qqEF", ["TuT"]);
         Assert.Equal("qqTuTEF", caller.Value);
@@ -379,10 +379,10 @@ public sealed class BoundaryGroupCorrespondenceTests
         var caller = ManagedPointer<CobolVarGroup>.Cell(new CobolVarGroup("HHTTTTT", ["dyn"]));
         var formal = CobolArgAdapt.VarGroup([new CobolArg(CobolPassMode.Reference, caller, null, arg)], 0, formalShape);
         Assert.Equal("HHTT", formal.Value!.Fixed);
-        Assert.Equal(["dyn"], formal.Value.Dynamic);
+        Assert.Equal(["dyn"], formal.Value.Contents());
         formal.Value = new CobolVarGroup("hhTT", ["Q"]);
         Assert.Equal("hhTTTTT", caller.Value!.Fixed);
-        Assert.Equal(["Q"], caller.Value.Dynamic);
+        Assert.Equal(["Q"], caller.Value.Contents());
         // BY CONTENT (§2023:14.2.3 GR9): the same view, detached.
         var copy = CobolArgAdapt.VarGroupValue([new CobolArg(CobolPassMode.Content, caller, null, arg)], 0, formalShape);
         Assert.Equal("hhTT", copy.Value!.Fixed);
@@ -409,7 +409,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         var vg = ManagedPointer<CobolVarGroup>.Cell(CobolVarGroup.Empty);
         CobolArgAdapt.StoreReturnGroup(new CobolArg(CobolPassMode.Reference, vg, null, VarLGAtoms), "mnopqrs", FixedSGAtoms);
         Assert.Equal("mnrs", vg.Value!.Fixed);
-        Assert.Equal(["opq"], vg.Value.Dynamic);
+        Assert.Equal(["opq"], vg.Value.Contents());
 
         var fg = ManagedPointer<string>.Cell(new string(' ', 7));
         CobolArgAdapt.StoreReturn(new CobolArg(CobolPassMode.Reference, fg, null, FixedSGAtoms),
@@ -433,7 +433,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         // table's capacity that §2023:8.5.1.9.3 creates (kb/Work PB2690).
         formal.Value = "qqmnoij";
         Assert.Equal("qqij", vg.Value!.Fixed);
-        Assert.Equal(["mno"], vg.Value.Dynamic);
+        Assert.Equal(["mno"], vg.Value.Contents());
     }
 
     [Fact]
@@ -443,7 +443,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         var formal = CobolArgAdapt.Text([new CobolArg(CobolPassMode.Reference, vg, null, VarLGAtoms)], 0, 7, FixedSGAtoms, static () => "");
         Assert.Equal("ghklmij", formal.Value);   // §2023:14.6.9.2: superfluous elements are not moved
         formal.Value = "ghKLMrs";
-        Assert.Equal(["KLMn"], vg.Value!.Dynamic);
+        Assert.Equal(["KLMn"], vg.Value!.Contents());
         Assert.Equal("ghrs", vg.Value.Fixed);
     }
 
@@ -457,7 +457,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal("gh", formal.Value);
         formal.Value = "PP";
         Assert.Equal("PPij", vg.Value!.Fixed);
-        Assert.Equal(["kl"], vg.Value.Dynamic);
+        Assert.Equal(["kl"], vg.Value.Contents());
     }
 
     [Fact]

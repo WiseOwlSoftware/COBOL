@@ -34,6 +34,9 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.RecordFormat;
+
     /// <summary>Screen every file description entry's records, then every other 01 entry that carries a SELECT WHEN clause.</summary>
     public void Run(DataBinder binder)
     {

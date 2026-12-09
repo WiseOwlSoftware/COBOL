@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.52.4-7]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.52.4 GR7 — a picture containing 'S' makes the item a
       *> SIGNED item, and where a SIGN clause applies, conversion needed for

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4811, review round 1 R1-1 and R1-2. X3.23-1985 USE FOR
       *> DEBUGGING general rule 2: the section for file-name-1 runs "(a)

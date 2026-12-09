@@ -31,7 +31,7 @@ public sealed class WindowLevelStepDriftTests
             Level = 5, CobolName = "T", ClrName = "T", Pic = Picture("T", "X(3)"), PictureText = "X(3)", Occurs = 4,
             OccursSpec = new OccursSpec { Min = 4, Max = 4 },
         };
-        var scope = new WindowScope(Cell: null, new AccessPath([new RootFieldSegment("_redef_R")]), OrdinalBase: null, Entry: null, ScopeTable: null);
+        var scope = new WindowScope(Cell: null, new AccessPath([TestSegments.RootField("_redef_R", StorageType.Characters)]), OrdinalBase: null, Entry: null, ScopeTable: null);
         var index = new PositionConstant(2);
         var bound = new OccurrenceBound(4, null);
 
@@ -60,11 +60,11 @@ public sealed class WindowLevelStepDriftTests
         var build = new Regex(@"new\s+OffsetTerm\s*\(", RegexOptions.CultureInvariant);
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string home = Path.Combine(compiler, "Binding", "Model", "WindowScope.cs");
-        var offenders = Directory.EnumerateFiles(compiler, "*.cs", SearchOption.AllDirectories)
+        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !string.Equals(Path.GetFullPath(f), Path.GetFullPath(home), StringComparison.OrdinalIgnoreCase))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => build.IsMatch(File.ReadAllText(f)))
-            .Select(f => Path.GetRelativePath(compiler, f))
+            .Select(f => Path.GetRelativePath(TestRepo.Src(), f))
             .ToList();
         Assert.True(offenders.Count == 0,
             "an OffsetTerm is built outside WindowScope, the one per-OCCURS-level step of a Tier-B window (kb/Work PB6314):\n  "
@@ -72,14 +72,9 @@ public sealed class WindowLevelStepDriftTests
     }
 
     /// <summary>The compiler sources that compose a Tier-B window with <c>RedefViewPlace.For</c> other than the one step's
-    /// <c>WindowScope.ViewOf</c> — each with the reason it is not a second reading of the per-level law.</summary>
-    private static readonly Dictionary<string, string> WindowComposers = new(StringComparer.Ordinal)
-    {
-        [Path.Combine("Binding", "Procedure", "Verbs", "IntrinsicBinder.cs")] =
-            "FUNCTION LENGTH's variable-length composer addresses a dynamic-length component's SLOT in a cell-backed group (its "
-            + "window offset is never read; the slot is found by its component ordinal, shifted per fixed occurrence it unrolls) - "
-            + "a sibling walk reported with kb/Work PB6327 for the cursor, which it does not yet take",
-    };
+    /// <c>WindowScope.ViewOf</c> — each with the reason it is not a second reading of the per-level law. Empty since FUNCTION
+    /// LENGTH's variable-length composer, the last exemption, walks the group cursor (kb/Work PB6723).</summary>
+    private static readonly Dictionary<string, string> WindowComposers = new(StringComparer.Ordinal);
 
     /// <summary>Structure: a Tier-B window is composed through <c>WindowScope.ViewOf</c> — by the resolver's walk and by the group
     /// cursor every group walker takes, CORRESPONDING included (kb/Work PB6327: its private <c>CorrAccess</c> re-anchored a view
@@ -90,16 +85,16 @@ public sealed class WindowLevelStepDriftTests
     {
         var compose = new Regex(@"RedefViewPlace\s*\.\s*For\s*\(", RegexOptions.CultureInvariant);
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var offenders = Directory.EnumerateFiles(compiler, "*.cs", SearchOption.AllDirectories)
+        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Select(f => Path.GetRelativePath(compiler, f))
-            .Where(r => r != Path.Combine("Binding", "Model", "WindowScope.cs") && !WindowComposers.ContainsKey(r))
-            .Where(r => compose.IsMatch(File.ReadAllText(Path.Combine(compiler, r))))
+            .Select(f => Path.GetRelativePath(TestRepo.Src(), f))
+            .Where(r => r != Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "Model", "WindowScope.cs") && !WindowComposers.ContainsKey(r))
+            .Where(r => compose.IsMatch(File.ReadAllText(Path.Combine(TestRepo.Src(), r))))
             .ToList();
         Assert.True(offenders.Count == 0,
             "a Tier-B window is composed outside WindowScope.ViewOf (kb/Work PB6314, PB6327); walk the group through PlaceCursor:\n  "
             + string.Join("\n  ", offenders));
-        string[] stale = [.. WindowComposers.Keys.Where(r => !compose.IsMatch(File.ReadAllText(Path.Combine(compiler, r))))];
+        string[] stale = [.. WindowComposers.Keys.Where(r => !compose.IsMatch(File.ReadAllText(Path.Combine(TestRepo.Src(), r))))];
         Assert.True(stale.Length == 0, "these exemptions no longer compose a window — delete them:\n  " + string.Join("\n  ", stale));
     }
 

@@ -63,5 +63,22 @@
   "evidence": "Probe refute-1985-131/d56.cob (runs/d56-001, --std 85), dynamic access: READ key 2 then READ NEXT reaches record 3 (KD=003), MOVE 5 TO KD, DELETE -> 'DK5 NIK 00'; record 3 still reads 'R3 00 D_03' and record 5 is the invalid key 'R5 IK 23', so the DELETE follows the relative key's current content, not the position the READ NEXT left. Random access with a one-digit PIC 9 key: DELETE key 9 'DR9 NIK 00', then READ key 9 'RR9 IK 23'. Both INVALID KEY and NOT INVALID KEY arms fire as GR8 says. cite.py: OK §1985:VIII.4.3.4 GR3 (the text is in GR3).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "digest": "7c6108676da4b5ca833de4b99dd077fefe2e018cbd8f1542457da07b165b854a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#Rrn",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#Rrn",
+   "digest": "b8bc8362a2630854d215f74320f903c3fb9c20edabeb3bff9f743b3a67b24e4a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "digest": "bd198d17f57af098a14a4cc626af256538952b8af1dfc40083e159d29ed040df"
+  }
+ ]
 }

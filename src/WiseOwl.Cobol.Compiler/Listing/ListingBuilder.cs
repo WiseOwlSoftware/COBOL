@@ -23,7 +23,7 @@ internal static class ListingBuilder
 {
     /// <summary>Build the listing of a compilation that read its source (<see cref="ListingFacts.Frontend"/> is set) and
     /// reached <paramref name="outcome"/>.</summary>
-    public static ListingDocument Build(ListingFacts facts, ListingOutcome outcome)
+    public static ListingDocument Build(ListingFacts facts, ListingOutcome outcome, string? backend, string? backendReason)
     {
         var frontend = facts.Frontend ?? throw new InvalidOperationException("no listing without source text (DESIGN-listing.md section 4.6)");
         // The compilation's one instant (DESIGN-listing.md section 5): the emitter's WHEN-COMPILED, if it ran, captured it first.
@@ -102,7 +102,7 @@ internal static class ListingBuilder
 
         var edition = facts.Edition;
         var header = new ListingHeader(CompilerVersion, edition.Year, edition.StandardName, instant, frontend.SourcePath, outcome,
-            ParseOf(units));
+            ParseOf(units), backend, backendReason);
         return new ListingDocument(header, files, copyLines,
             wanted.Contains(ListingSection.Source) ? lines : [],
             programs,
@@ -130,6 +130,7 @@ internal static class ListingBuilder
             ListingOutcome.FrontendError => "the source was not parsed",
             ListingOutcome.BindError => "the bind refused the program",
             ListingOutcome.BackendError => "the backend produced no assembly",
+            ListingOutcome.BackendRefused => "the selected back end does not compile the program",
             ListingOutcome.OutputNotWritable => "the assembly was not written",
             _ => "check-only compile: no code generated",
         }),

@@ -51,6 +51,10 @@ public sealed class DataBindState
     /// <summary>What the entry walk recorded about the clauses each entry wrote (<see cref="ClauseFacts"/>).</summary>
     public ClauseFacts Clauses { get; } = new();
 
+    /// <summary>This element's GLOBAL entries' DEFAULT and DESTINATION operands as bound in its own scope, for the programs it contains
+    /// (<see cref="ValidationClauseBindings"/>; written by the procedure phase's clause screen).</summary>
+    internal ValidationClauseBindings ValidationBindings => field ??= new(Clauses);
+
     /// <summary>The STATIC channels and the cell backings and bridges of the pointer pass (<see cref="StorageTierSlice"/>).</summary>
     public StorageTierSlice StorageTier { get; } = new();
 

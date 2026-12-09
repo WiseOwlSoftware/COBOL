@@ -2,72 +2,63 @@
  "rule-id": "1985-SR-VII.3.7.3-4",
  "rule-digest": "6c88673842e9",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-161",
+  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
+  "slice": "1985-cx01",
   "sources": {
-   "reader": "0ee01c589d82fd02e2245a993fb1d16b7696c13c6946f91dece28459ef98e1f4",
-   "refuter": "f69f057f460de758eb8ca3bd1c121864f38cd29b6dde5c291401af369111f7ee"
+   "reader": "3c14e073de6a1fd5c94d35f87b34d352b1a9b15e7dcfe4d6c5324f4ec87a6410",
+   "refuter": "524ab9d5f9bc5ae86c9d1f8d82197895a76ab96e2ca1443c1c0b2877854ab66f"
   },
   "imported": {
-   "reader": "3f20beeb5fab54afea7662b365254ec077319dd86ed5e55321ce3ce0b945fcde",
-   "refuter": "2cff0ee70fba99747a65b428032886c700a8cbc35582bf116d690d01bbd26153"
+   "reader": "504ab8caf626682e63cf58b3c1f236b9c741032e6b539c235b08921dbe777c15",
+   "refuter": "4cf9fe3d0a3798747c026d501eb613f22f1aed1759e754ef7b5c4ab0e89f71b0"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VII.3.7.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a LINAGE clause whose LINES AT TOP integer-3 or LINES AT BOTTOM integer-4 is zero must be accepted (an exception to the III.2 rule that an integer is neither signed nor zero), and a zero margin, written as a literal or held in data-name-3/4, must add no margin lines to the logical page; integer-1 and integer-2 keep the nonzero default.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#linageClause; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#VisitIntegerLiteral; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindLinageClause; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EmitTopMarginIfPending",
+  "requirement": "The compiler must accept integer-3 and integer-4 (LINES AT TOP / LINES AT BOTTOM) with the value zero, while integer-1 and integer-2 stay nonzero.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#OnIntegerLiteral; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindLinageClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#linageClause",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules",
-    "switches": "Classify(operand, DialectLevel) calls IntegerSlot.At(dialectLevel); the TOP and BOTTOM slots are IntegerSlot.Zero with Since 0, so zero is permitted at every edition",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen: before 2002 an OPEN OUTPUT whose LINAGE values break the value rules answers 90 and the file is not opened; from 2002 it is opened with the page broken",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#OnIntegerLiteral",
+    "switches": "the dialect level picks the citation of the zero/sign message (IntegerOperandRules.ZeroMessage); the nonzero/zero-allowed slot table is the same",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules",
-    "switches": "ZeroMessage cites §1985:III.2 below 2002 and §2023:5.5 1) from 2002 when integer-1 or integer-2 is zero (message text only)",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage",
+    "switches": "LinageClauseRules CitationAt / Edition.Cite pick the citation text only",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel|Edition in IntegerOperandPass.cs, LinageClauseRules.cs, FileControlBinder.FileSection.cs#BindLinageClause and SequentialConnector.cs linage members; the runtime page logic reads no edition",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: l1_linage_zero_margins covers literal zeros with no page overflow; not exercised are data-name-3/4 holding zero, a page overflow with zero margins, and the refusal of zero integer-1/integer-2",
+  "edition-search": "grep -n Edition|DialectBehavior|IsActive|Version over LinageControl.cs, LinagePage.cs, SequentialConnector.cs (Linage members), SequentialIoEmitter.cs#LinageArg/LinageOpExpr, FileControlBinder.FileSection.cs#BindLinageClause, FileControlBinder.Resolve.cs#ResolveLinage, IntegerOperandPass.cs, FileRegistry.cs; the runtime page model consults no edition; the grammar rule linageClause is ungated",
+  "behaviour-differs-by-edition": "yes: only a run-time value-rule violation at OPEN OUTPUT differs (1985 refuses the OPEN with 90; 2002+ opens with the page broken); the page geometry and re-evaluation are the same code",
+  "witnesses-cover": "part: no conformance-suite witness at 1985 is listed; the probes cover literal and data-name forms",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/lin1.cob",
-    "printed": "PZ (LINAGE 2 FOOTING 2 TOP 0 BOTTOM 0) and PD (TOP WT BOTTOM WB, both 0) step LC 2,1,2,1,2 identically over page overflow; bytes of both files: one CRLF then each record on its own line, no margin lines; PT (TOP 1 BOTTOM 1) carries extra blank lines per page",
-    "expected": "GR1: logical page = body + 0 + 0; GR4/GR5 the value may be zero, so a zero margin adds no lines and a literal zero equals a data-name holding zero"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-reader/src/lin0.cob",
+    "printed": "LINAGE 3 TOP 0 BOTTOM 0 compiles; OPEN 00 LC 1; writes LC 2,3, overflow EOP at rec 3 LC 1; file = blank,REC01,REC02 | REC03,REC04,REC05 (pages contiguous, no margin lines)",
+    "expected": "TOP 0/BOTTOM 0 accepted; logical page = 3 body lines only; only page-overflow EOP (no FOOTING)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/lin2.cob",
-    "printed": "COBOL2386 LINAGE IS 0 LINES and COBOL2386 WITH FOOTING AT 0, each citing §1985:III.2",
-    "expected": "§1985:III.2: integer is neither signed nor zero unless the format's rules allow it; SR4 allows only integer-3 and integer-4"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/lin1.cob",
-    "printed": "data-name operands PIC 9 VALUE 0 accepted and behave as the literal zero",
-    "expected": "GR4/GR5: the value may be zero"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-reader/src/r1.cob..r10.cob",
+    "printed": "LINAGE 0 -> COBOL2386; FOOTING AT 0 -> COBOL2386; FOOTING 5 > LINAGE 4 -> COBOL2025 SR3; signed data-name -> COBOL2025 SR1; data-name footing 0 or 5>4 or body 0 at run -> OPEN 90, WRITE 48, CLOSE 42; TOP/BOTTOM data-names 0 -> 00; LINAGE 4 TOP 0 BOTTOM 0 -> 00; BOTTOM before TOP -> COBOL1970",
+    "expected": "zero allowed only for TOP/BOTTOM; integer-1, integer-2 > 0; integer-2 <= integer-1"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.3.7.3 SR4",
-    "check": "OK  §1985:VII.3.7.3 SR4  (║3.7.3 Syntax Rules║)  the text is in SR4"
-   },
-   {
-    "cite": "§1985:VII.3.7.4 GR4",
-    "check": "OK  §1985:VII.3.7.4 GR4  (║3.7.4 General Rules║)  the text is in GR4"
-   },
-   {
-    "cite": "§1985:III.2",
-    "check": "OK  §1985:III.2  (2. <u>DEFINITIONS</u>)  the text is in the clause"
+    "check": "OK  §1985:VII.3.7.3 SR4  the text is in SR4 (Integer-3, integer-4 may be zero.)"
    }
   ],
-  "notes": "The one integer-operand screen classifies TOP and BOTTOM as zero-permitted at every edition and refuses zero for integer-1 and integer-2 with the 1985 citation. At run time a zero margin, literal or data-name, writes no margin lines while a margin of 1 does, so the zero is handled as a value, not dropped.",
+  "notes": "IntegerOperandRules.Slots gives LinageLinesAtTopPhrase/BottomPhrase a zero-permitting slot and LinageClause/FootingPhrase Nonzero; TOP 0 BOTTOM 0 compiles and runs, LINAGE 0 and FOOTING AT 0 are refused with COBOL2386.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -81,7 +72,7 @@
   "rule-id": "1985-SR-VII.3.7.3-4",
   "refutation": "UPHELD",
   "classes": "b,c,d,f",
-  "evidence": "l1.cob (runs/l1-001, exit 0): FD PZ LINAGE 3 TOP 000 BOTTOM 00, PT TOP 2 BOTTOM 1, PD TOP WT BOTTOM WB with WT 0 at OPEN, 2 before WRITE AFTER ADVANCING PAGE, 0 before WRITE BEFORE ADVANCING PAGE. od -c of the files: PZ newlines before A1/A2/A4 = 1/2/4, PT = 3/5/7 (exactly +top, +bottom+top), PD = 1/4/4, i.e. the zero margin adds no lines, the data-name margin changed to 2 at ADVANCING PAGE adds 2 lines to the next page only and back to 0 adds none (GR7b). l2.cob: TOP +0 and BOTTOM -0 refused COBOL0001/COBOL1970 (integer is unsigned). l3.cob: TOP ZERO refused COBOL5506 (figurative is not an integer), BOTTOM 0.0 refused COBOL5506. cite.py: OK §1985:VII.3.7.3 SR4 'Integer-3, integer-4 may be zero'; OK §1985:VII.3.7.4 GR5 'specifies the number of lines that comprise the bottom margin'; OK §1985:VII.3.7.4 GR7 'at the time a WRITE statement with the ADVANCING PAGE phrase is executed'.",
+  "evidence": "sg1 (TOP +2) -> COBOL7737 unsigned; sg3 (TOP -0, BOTTOM +0) -> COBOL7737 x2; sg2 (TOP 2.0) -> COBOL5506; ord1 (LINAGE 5 FOOTING 3 TOP 1 BOTTOM 1, optional words omitted) compiles, OPEN 00; ord2 (TOP before FOOTING) -> COBOL1970; big1 (LINAGE 3000000000) -> COBOL2427 implementor limit citing §1985:I.1.7; ro1 TOP/BOTTOM data-names 0 run correctly. cite.py: OK §1985:VII.3.7.3 SR4 'Integer-3, integer-4 may be zero.' Integer definition (p142: must not be signed nor zero unless allowed) enforced for all four integers. Probes: E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-refuter/src/*.cob, runs under E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx01-refuter/runs/ (--std 85, pinned d833c043c1).",
   "edition-sites-missed": [],
   "corrected": ""
  }

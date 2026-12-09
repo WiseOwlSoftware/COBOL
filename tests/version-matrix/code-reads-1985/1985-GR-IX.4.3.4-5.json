@@ -71,5 +71,12 @@
   "evidence": "r2dyn46.cob (r2dyn46-001), RANDOM-form DELETE on DYNAMIC indexed RECORD VARYING 4 TO 12 DEPENDING ON WL: area and WL set before the DELETE survive it: 'D1=00 [K02ZZZZZZZZZ] WL=11' (stored record K02 had WL=5). Reader covered sequential and an ODO record. Code: KeyedIoEmitter#EmitDelete passes the area image by value; no store back. OK §1985:IX.4.3.4 GR5 (the text is in GR5).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "digest": "7c6108676da4b5ca833de4b99dd077fefe2e018cbd8f1542457da07b165b854a"
+  }
+ ]
 }

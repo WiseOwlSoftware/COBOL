@@ -7,7 +7,6 @@
       *>    1985-SR-IV.4.3.8.5.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB567 - the POSITIVE side of 13.16.3 SR23 ("Each
       *> condition-name is subordinate to the data-name with which it is

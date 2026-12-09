@@ -58,19 +58,22 @@ public static class CsNames
     /// whose word spells any of them is given the next free name.</summary>
     public static readonly FrozenSet<string> HostEntryMembers = FrozenSet.ToFrozenSet(["Call", "Cancel"], StringComparer.Ordinal);
 
-    /// <summary>The namespaces the generated file's using directives import (<c>ProgramEmitter.Emit</c> writes each as
-    /// <c>using global::&lt;namespace&gt;;</c>, the runtime's inside the module's namespace), so the types of each are named
-    /// by SIMPLE name in the emitted C#. The ONE list <see cref="ImportedTypeNames"/> is derived from;
-    /// <c>ImportedTypeNameDriftTests</c> is red when the emitter writes a using directive naming a namespace that is
-    /// not here.</summary>
+    /// <summary>The base library's namespace the generated file imports (<see cref="ImportedNamespaces"/>).</summary>
+    public const string SystemNamespace = nameof(System);
+    /// <summary>The runtime's namespace: the substrates and the inter-program ABI (<see cref="ImportedNamespaces"/>).</summary>
+    public static readonly string RuntimeNamespace = typeof(ICobolProgram).Namespace!;
+    /// <summary>The file-I/O facade's namespace (<see cref="ImportedNamespaces"/>).</summary>
+    public static readonly string RuntimeIoNamespace = typeof(WiseOwl.Cobol.Runtime.IO.CobolFile).Namespace!;
+    /// <summary>The EC signal type's namespace (<see cref="ImportedNamespaces"/>).</summary>
+    public static readonly string RuntimeExceptionsNamespace = typeof(WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException).Namespace!;
+    /// <summary>The OBJECT-COMPUTER CHARACTER CLASSIFICATION types' namespace (<see cref="ImportedNamespaces"/>).</summary>
+    public static readonly string RuntimeGlobalizationNamespace = typeof(WiseOwl.Cobol.Runtime.Globalization.CharacterClassification).Namespace!;
+
+    /// <summary>The namespaces a program module imports (<c>ProgramEmitter.Emit</c> states each as a <c>ModuleDecl.Imports</c> entry, which the C# printer writes as
+    /// <c>using global::&lt;namespace&gt;;</c> inside the module's namespace; kb/Work PB6939), so the types of each are named by SIMPLE name in the emitted C#. The ONE list
+    /// <see cref="ImportedTypeNames"/> is derived from; the emitter names each by its member above, so it cannot import one that is not here.</summary>
     public static readonly IReadOnlyList<string> ImportedNamespaces =
-    [
-        nameof(System),
-        typeof(ICobolProgram).Namespace!,                                          // the substrates and the inter-program ABI
-        typeof(WiseOwl.Cobol.Runtime.IO.CobolFile).Namespace!,                          // the file-I/O facade
-        typeof(WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException).Namespace!,        // the EC signal type
-        typeof(WiseOwl.Cobol.Runtime.Globalization.CharacterClassification).Namespace!, // OBJECT-COMPUTER CHARACTER CLASSIFICATION
-    ];
+        [SystemNamespace, RuntimeNamespace, RuntimeIoNamespace, RuntimeExceptionsNamespace, RuntimeGlobalizationNamespace];
 
     /// <summary>The simple name of every type the generated file's using directives import
     /// (<see cref="ImportedNamespaces"/>): the public, non-nested types of those namespaces in the runtime assembly and,
@@ -188,6 +191,18 @@ public sealed record ModuleNamespace(string ClrName)
 
     /// <summary>The registrar class's simple name.</summary>
     public const string RegistrarClass = "__CobolModule";
+
+    /// <summary>The class that holds a main program's <c>Main</c>.</summary>
+    public const string MainClass = "Program";
+
+    /// <summary>The static class a back end may add for the group-atom tables. A name no COBOL word spells (a user word
+    /// never begins with an underscore followed by a letter, ISO §2023:8.3.2.1), like the registrar's.</summary>
+    public const string GroupAtomsClass = "__GroupAtoms";
+
+    /// <summary>⛔ THE TYPE NAMES EVERY BACK END RESERVES IN A MODULE'S NAMESPACE (kb/Work PB6834, review R1-2), whether
+    /// or not it emits each: a program of one of these names is published under the same allocated name by every back
+    /// end, so the names a host binds to do not depend on the back end that compiled the module.</summary>
+    public static readonly IReadOnlyList<string> ReservedTypeNames = [RegistrarClass, MainClass, GroupAtomsClass];
 }
 
 /// <summary>One CLR name scope (the members of one record struct, or of one program class): the names already

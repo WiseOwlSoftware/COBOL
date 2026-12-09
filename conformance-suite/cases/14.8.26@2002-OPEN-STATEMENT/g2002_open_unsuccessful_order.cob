@@ -21,7 +21,7 @@
       *> Inside it the status already holds a)'s value and EXCEPTION-
       *> STATUS already names b)'s condition, so a) and b) both precede
       *> c). The format 3 USE names an exception-name of a higher level
-      *> in the condition's hierarchy, so §2002:14.5.12.1.2 item 2
+      *> in the condition's hierarchy, so §2002:14.5.12.1.2 GR2
       *> applies (a format 1 USE names none, and item 4 would end the
       *> run). The declarative ends in RESUME AT NEXT STATEMENT, so it
       *> does not complete normally (§2002:14.5.12.1.1) and the run
@@ -29,7 +29,7 @@
       *> EXCEPTION-STATUS is 31 characters, space-filled (§2002:15.28.2
       *> RV1); the DISPLAY appends "|".
       *>   Leg 1, F is not optional and not present:
-      *>   USE FS=35 EXC=EC-I-O-PERMANENT-ERROR  §2002:9.1.12.5 item 4;
+      *>   USE FS=35 EXC=EC-I-O-PERMANENT-ERROR  §2002:9.1.12.5 GR4;
       *>                 the '3' class is EC-I-O-PERMANENT-ERROR (9.1.12).
       *>   AFTER1=35 USE=1
       *>   USE FS=35 ... and AGAIN=35 USE=2: the failed OPEN INPUT did not

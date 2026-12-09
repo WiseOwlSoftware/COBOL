@@ -2,89 +2,57 @@
  "rule-id": "1985-SR-XI.4.1.3-7",
  "rule-digest": "b3fe434357e7",
  "read": {
-  "pin": "d6154060822ed60ab891c9200bb97d2d2915558c",
-  "slice": "1985-08",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-a",
   "sources": {
-   "reader": "202d91b2ed26e5c3ce2e3f4679bd6b14d1db0526e78703866c5edf4ae776acb2",
-   "refuter": "50d13ea7be3d7dc9403270870e5e7a135de95c4fcd134e35ff35643863b226a8"
+   "reader": "73775c0fc94d3cdea2332e11b62218f6646dba374d9b0d9271a45db8099ad2c2",
+   "refuter": "91375d53277b5f59769c893aac8537bbd7bf7fa8912eea01c0101be70cde4e9b"
   },
   "imported": {
-   "reader": "b86f637c2e2aae1c9d4ffd5cef88594080296c0f8bc50bdcb35e3521f9bd4749",
-   "refuter": "46b4946f609704da17a3ca5c2f02e7031c5e346f16c2852a56c36267ff6e720c"
+   "reader": "0e94ef8d176e361807461f5ebda82207d142b9970128d2e7eb70e2b2b3504a47",
+   "refuter": "fe7da5bb9963923387958ffb87d1be182884ca203f635827df479656001b1a4b"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XI.4.1.3-7",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a MERGE statement that writes any file-name twice, among file-name-1 (the SD), the USING file-names and the GIVING file-names, within USING, within GIVING or across them, must be refused, with GIVING or OUTPUT PROCEDURE.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortMapIoFiles",
-  "edition-consulted": [],
-  "edition-search": "grep of Edition.Edition, DialectLevel, Year <, CobolVersion, Dialect in SortBinder.cs: the two consults (BindRelease's range outcome, ScreenSameClauses' held1985 for SORT GIVING) are off this path; the SR7 loop in BindMerge and the SD refusal in SortMapIoFiles are edition-neutral",
-  "behaviour-differs-by-edition": "no: the same sentence at 1985 and 2023 and the same loop; the repro c3-using-giving is refused identically at --std 2023",
-  "witnesses-cover": "part: the witnesses cover a USING name repeated and one name in USING and GIVING; not exercised: a GIVING name repeated, file-name-1 written in USING or GIVING, three USING entries, the OUTPUT PROCEDURE form",
+  "requirement": "At 1985 a MERGE statement that names any file-name twice (within USING, between USING and GIVING, within GIVING, or the SD file-name-1 again among the others) must be refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMergeOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMergeOf",
+    "switches": "only the message wording (Edition.Cite picks the §1985:XI.4.1.3 SR7 quotation); the HashSet repeat test over USING and GIVING files is edition-blind",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witnesses cover a USING repeat and a file in both USING and GIVING; a repeated GIVING file, a non-adjacent USING repeat with an OUTPUT PROCEDURE, and the SD named in USING are not exercised by them",
   "probes": [
    {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c9-refuse.cob",
+    "printed": "COBOL1757 MERGE file 'F1' is repeated (USING F1 F1); 'F1' repeated (USING F1 F2 GIVING F1); 'F3' repeated (GIVING F3 F3); 'F1' repeated (USING F1 F2 F1 OUTPUT PROCEDURE); USING SRT: COBOL1757 shall not be a sort-merge file (§1985:XI.4.1.3 SR5)",
+    "expected": "each refused; the SD in USING is refused (by SR5, the rule that bars it first)"
+   },
+   {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-08/c3-ok.cob",
-    "printed": "01ZZ01 / 02XX02 / 03YY03",
-    "expected": "admitted: no name repeated (two GIVING files)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-08/c3-using-twice.cob",
-    "printed": "error COBOL1757: MERGE file 'U1' is repeated",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-08/c3-using-three.cob",
-    "printed": "error COBOL1757: MERGE file 'U1' is repeated",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-08/c3-using-giving.cob",
-    "printed": "error COBOL1757: MERGE file 'U1' is repeated",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-08/c3-giving-in-using2.cob",
-    "printed": "error COBOL1757: MERGE file 'U2' is repeated",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-08/c3-giving-twice.cob",
-    "printed": "error COBOL1757: MERGE file 'G1' is repeated",
-    "expected": "refused"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-08/c3-sd-in-using.cob",
-    "printed": "error COBOL1757: MERGE USING/GIVING file 'SW' shall not be a sort-merge file",
-    "expected": "refused (file-name-1 repeated in USING; also SR5)"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-08/c3-sd-in-giving.cob",
-    "printed": "error COBOL1757: MERGE USING/GIVING file 'SW' shall not be a sort-merge file",
-    "expected": "refused (file-name-1 repeated in GIVING; also SR5)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-08/c3-using-twice-outproc.cob",
-    "printed": "error COBOL1757: MERGE file 'U1' is repeated; then COBOL7081 for the RETURN in the output procedure",
-    "expected": "refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c9-accept.cob",
+    "printed": "F4[AAAfile1] F4[AAAfile2] F4[BBBfile2] F4[CCCfile1] ... exit 0",
+    "expected": "distinct files, two GIVING files (F3 F4), accepted and merged in ascending order with ties in USING order"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XI.4.1.3 SR7",
     "check": "OK  §1985:XI.4.1.3 SR7  (4.1.3 Syntax Rules)  the text is in SR7"
+   },
+   {
+    "cite": "§1985:XI.4.1.3 SR5",
+    "check": "OK  §1985:XI.4.1.3 SR5  (4.1.3 Syntax Rules)  the text is in SR5"
    }
   ],
-  "notes": "BindMerge checks USING and GIVING files together by file identity; file-name-1 written again is refused earlier by SortMapIoFiles' SD refusal, so every repetition is refused. One side effect: after the refused MERGE, a RETURN in its output procedure also draws COBOL7081 (no output-procedure range is registered for a rejected MERGE). That is a cascade diagnostic, not a breach of this rule.",
+  "notes": "BindMergeOf collects the USING and GIVING FileModels and refuses the first one added twice (reference identity, so the same file under its one name). file-name-1 cannot reach that set because SortMapIoFiles refuses an SD in USING or GIVING first, under SR5.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -97,8 +65,8 @@
  "refuter": {
   "rule-id": "1985-SR-XI.4.1.3-7",
   "refutation": "UPHELD",
-  "classes": "b",
-  "evidence": "Read §1985:XI.4.1.3 SR5, SR7 and SortBinder.cs#BindMerge (repetition by file identity). Probe at --std 85: E:/COBOL-coord/scratch/sample-shared/out/refute-1985-08/r3-case.cob (USING U1 U2 GIVING u1, the repetition spelled in another case) -> COBOL1757 'MERGE file U1 is repeated'. cite.py: 'OK §1985:XI.4.1.3 SR7 (4.1.3 Syntax Rules) the text is in SR7'.",
+  "classes": "b,c,e",
+  "evidence": "Read SortBinder.cs#BindMerge/#BindMergeOf at 3a9a10a454: a reference-identity HashSet over USING then GIVING FileModels; the edition selects only the message (Edition.Cite). One bypass found in the code: BindMerge returns BoundNop for a record-less SD (SortMergePhraseBinder.RecordLessSd) before any check, so a repeat there would skip SR7; probe r4-norec.cob --std 85 (SD with no record, MERGE ... USING F1 F1 GIVING F2 F2) is still refused, by COBOL1837 (§1985:XI.3.2.3 SR3, one or more record description entries required), so no accepted program results. Probe r4-global.cob --std 85: a contained program's MERGE USING GF SF2 SF3 GIVING GF where GF is the container's GLOBAL FD -> COBOL1757 'MERGE file 'GF' is repeated ... (§1985:XI.4.1.3 SR7)'. Reader covered USING F1 F1, USING/GIVING, GIVING F3 F3, non-adjacent USING with OUTPUT PROCEDURE, SD in USING (SR5), and an accepted run. cite.py: OK  §1985:XI.4.1.3 SR7  (4.1.3 Syntax Rules)  the text is in SR7.",
   "edition-sites-missed": [],
   "corrected": ""
  }

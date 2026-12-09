@@ -62,7 +62,7 @@ public sealed class DocumentedFactsDriftTests
         // page documents in their own sections.
         var (command, _) = Program.BuildParser();
         var verbs = new Command[] { command }.Concat(Program.BuildCheckBatchParser().Subcommands).Concat(Program.BuildPointsBatchParser().Subcommands);
-        var options = verbs.SelectMany(v => v.Options).SelectMany(o => o.Aliases.Append(o.Name))
+        var options = verbs.SelectMany(v => v.Options.Where(o => !o.Hidden)).SelectMany(o => o.Aliases.Append(o.Name))
             .Where(n => n.StartsWith("--", StringComparison.Ordinal));
         var statuses = Enum.GetValues<CompilerDriver.Outcome>().Select(o => Program.ExitCode(o)).Append(Program.LibraryRunExitCode)
             .Distinct().Order();
@@ -107,6 +107,10 @@ public sealed class DocumentedFactsDriftTests
             ["cobolSortMembers"] = new JsonArray([.. members]),
             ["operandPositionRows"] = Strings(typeof(OperandPositions).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(f => f.FieldType == typeof(OperandPosition)).Select(f => f.Name)),
+            // The emit families' statuses (Lowering's EmitFamilies.All): the gate's printer lanes read them (scripts/printer_lanes.py, kb/Work PB6855) to
+            // know which programs a lane's printer may take, and DESIGN-backend-abstraction states them.
+            ["emitFamilyStatuses"] = new JsonObject([.. WiseOwl.Cobol.Lowering.Tree.EmitFamilies.All
+                .Select(row => KeyValuePair.Create(row.Family.ToString(), (JsonNode?)JsonValue.Create(row.Status.ToString())))]),
         };
     }
 

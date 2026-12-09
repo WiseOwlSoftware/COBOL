@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.63.3-4, SR-13.18.63.3-13, 1985-SR-II.4.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB206P1.

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 8.8.1.2 r6a: "If the value of an expression to be raised to a power
       *> is zero, the exponent shall have a value greater than zero." Any

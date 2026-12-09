@@ -332,7 +332,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         {
             ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: identifier-1 references the "
                 + $"variable-length group '{item.CobolName ?? item.ClrName}', which a SOURCE clause shall not name "
-                + $"({ctx.Edition.Edition.CiteRule("§2023:13.18.53.3 SR8", "§2023:13.18.53.3 SR8", y2014: "§2014:13.18.53.2 SR8")})");
+                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.53.2 SR8", "§2023:13.18.53.3 SR8")})");
             return true;
         }
         // §2023:14.9.25.3 SR1's sending half is part of "a MOVE statement is valid": an index, message-tag, object or
@@ -669,7 +669,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (!BoundStores.StoresInto(core, stored =>
             {
                 foreach (var c in controls)
-                    if (SameStorageLine(stored, c)) { hit = c; return true; }
+                    if (StorageExtent.SameStorageLine(stored, c)) { hit = c; return true; }
                 return false;
             }, ctx.Refs.Places.ConnectorStores))
             return false;
@@ -715,24 +715,6 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 return true;
             }
         return false;
-    }
-
-    /// <summary>Does a store through <paramref name="stored"/> alter the value of <paramref name="b"/>: does the storage the
-    /// store can reach share a byte with it (kb/Work PB5808)? The layout's <see cref="StorageExtent"/> answers, the same overlap
-    /// <c>ReportGroupRules.ControlDataReferenceOf</c> asks (§1985:XIII.4.9.3 SR4), and it covers the item, a group holding it,
-    /// an item beneath it, a REDEFINES and a RENAMES. The storage is the occurrence and window the store names when both are
-    /// literals (<see cref="StorageExtent.OfStore"/>), so a store into a part of a record or REDEFINES that touches no byte of
-    /// the control data item alters nothing. Where the store's extent is a run-time quantity the whole item stands: the Parent
-    /// chain and every occurrence, since the store may reach any of it. An unprovable control extent (a variable-length item)
-    /// is asked by the Parent chain alone.</summary>
-    private static bool SameStorageLine(Place stored, DataItem b)
-    {
-        var bExtent = StorageExtent.OfItem(b);
-        if (bExtent is { } control && StorageExtent.OfStore(stored) is { } exact) return exact.Overlaps(control);
-        var a = stored.Item;
-        for (var x = b; x is not null; x = x.Parent) if (ReferenceEquals(x, a)) return true;
-        for (var x = a.Parent; x is not null; x = x.Parent) if (ReferenceEquals(x, b)) return true;
-        return bExtent is { } whole && StorageExtent.OfEveryOccurrence(a) is { } every && every.Overlaps(whole);
     }
 
     /// <summary>Intercept a LINE-COUNTER / PAGE-COUNTER data reference (ISO §2023:8.4.3.15) ahead of normal name

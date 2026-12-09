@@ -3,7 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -36,6 +36,8 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         (nameof(IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult), IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult),
         (nameof(IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult), IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult),
         (nameof(IntrinsicCarrierRules.SelectionFunctions), IntrinsicCarrierRules.SelectionFunctions),
+        (nameof(IntrinsicCarrierRules.StandardValueFixedByRule), IntrinsicCarrierRules.StandardValueFixedByRule),
+        (nameof(IntrinsicCarrierRules.EquivalentExpressionUnaryArms), IntrinsicCarrierRules.EquivalentExpressionUnaryArms),
     ];
 
     /// <summary><paramref name="functionName"/> as a key: the catalog row's name, spelt exactly as the row spells it. Fails when no
@@ -72,7 +74,6 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
     {
         var tables = new (string Table, IEnumerable<string> Keys)[]
         {
-            (nameof(IntrinsicRenderer.EquivalentExpressionUnaryArms), IntrinsicRenderer.EquivalentExpressionUnaryArms),
             (nameof(IntrinsicRenderer.Binary64Bodies), IntrinsicRenderer.Binary64Bodies.Keys),
             (nameof(IntrinsicCarrierBodies.Rows), IntrinsicCarrierBodies.Rows.Keys),
         };
@@ -86,7 +87,7 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         int labels = 0;
         foreach (string file in new[] { "IntrinsicRenderer.cs", "IntrinsicCarrierBodies.cs", "FunctionDeviceText.cs" })
         {
-            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", file));
+            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", file));
             // A label of an arm keyed on the function: `case "MAX" or "MIN":`, `"SUM" => …`, `case (_, "ABS"):`, `Name is "MOD"`.
             foreach (Match m in Regex.Matches(src, @"(?:case\s+\(_,\s*|case\s+|^\s+|Name\s+(?:is|==|!=)\s+|\bor\s+)""(?<fn>[A-Z][A-Z0-9-]*)""(?=[\s:)=,;]|\s+or\b)",
                          RegexOptions.Multiline))

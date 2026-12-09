@@ -93,5 +93,27 @@
   "evidence": "q2a: USING a RANDOM-access relative and indexed file refused COBOL1757 at 85; legal at 85 too: §1985:VIII.2.4.3 SR4 (cite.py OK) / Indexed I-O SR1 'The ACCESS MODE IS RANDOM clause must not be specified for file-names specified in the USING or GIVING phrase of a SORT or MERGE statement' (the diagnostic cites only §2023, a cosmetic edition slip). q2b: USING a DYNAMIC relative file with gaps (keys 2, 9; 5 deleted), a DYNAMIC indexed file written out of key order, and a sequential-key indexed file, OUTPUT PROCEDURE: M A11 A33 B22 C33 D22 E11 F33 COUNT 07 (all records once, ties by USING order). q2d: variable sequential FD (VARYING 2..6 DEPENDING) and an ODO FD with no RECORD clause into a VARYING SD: COUNT 06, sizes 2,6,4 kept from F1; F2 records at 6 per the documented implementor fixed-length choice (docs/conformance DOC-A.1-147, §1985:II.2.1.4.3). Side observation, not this rule: when the MERGE statement is refused (q2a, q2c), every RETURN in its output procedure gets a spurious COBOL7081 'stands outside the range of every output procedure' cascade. cite.py: reader's §1985:XI.4.1.4 GR1/GR4/GR7 checks stand.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge",
+   "digest": "9da1bae96440a6e87b2f4ffff652482c75222163a0ac80855cf16ff36468d5f2"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitInputFile",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile",
+   "digest": "9a64767d5fe432709b8c6476cd3f60990bf786fe5844d0fdae43d4fbc77b3617"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitGivingFile",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitGivingFile",
+   "digest": "8a4a8121d77416bd515f32434a2aff6b0c8c750755830784db7103c8c2471759"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#RuleFor",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#RuleFor",
+   "digest": "bada4c29ccaa46a82b51115a4c412b40675bf48b683f46875e3eedf3385ca159"
+  }
+ ]
 }

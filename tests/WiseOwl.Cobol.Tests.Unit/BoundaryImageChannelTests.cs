@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>WriteGroupImage</c> / <c>WriteFullGroupImage</c> state all four arms; every consumer routes through
 /// them.</para>
 /// <para><b>Why a SOURCE-LEVEL test.</b> The law was already written down and FOUR consumers spelled the call
-/// themselves anyway, each missing a different arm: <c>OperandText.AsStorageImage</c> had no RedefViewPlace arm
+/// themselves anyway, each missing a different arm: <c>StorageImage.Of</c> had no RedefViewPlace arm
 /// (CS1061 on <c>CobolStr.RefMod(...).AsImage()</c> — PB178), <c>NumericRenderer.FieldNumCore</c> had no ODO
 /// unwrap AND returned the maximum image instead of GR8's current extent (PB178's sibling),
 /// <c>OoEmitter.EmitMethod</c> had no arm and no capability guard at all (CS1061 on a method formal group with
@@ -30,10 +30,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class BoundaryImageChannelTests
 {
-    // The generated codec's DEFINITIONS live here (CodeGen/DataDivision) and are correct by definition — this is
-    // the emitter that WRITES the AsImage/FromImage/AsBits/FromBits members. PlaceRenderer (CodeGen/Roslyn) is
+    // The generated codec's DEFINITIONS live here (the back end's DataDivision) and are correct by definition — this is
+    // the emitter that WRITES the AsImage/FromImage/AsBits/FromBits members. PlaceRenderer (the back end's Roslyn) is
     // THE ONE READER/WRITER itself. Neither directory is scanned; only the CONSUMER directories are.
-    private static readonly string[] ConsumerDirs = ["CodeGen/Emit", "CodeGen/Verbs"];
+    private static readonly string[] ConsumerDirs = ["Emit", "Verbs"];
 
     /// <summary>The image-channel member names a consumer must never spell for itself. <c>AsImage</c>/
     /// <c>FromImage</c> are the character-image pair; <c>AsBits</c>/<c>FromBits</c> are the bit-group
@@ -42,7 +42,7 @@ public sealed class BoundaryImageChannelTests
     /// <para>⛔ THE NATIONAL PAIR WAS MISSING FROM THIS LIST until kb/Work PB678, and that is the two-arm
     /// shape this file exists to catch, one level up: kb/Work PB327 created <c>AsNat()</c>/<c>FromNat()</c> as
     /// the national twin of <c>AsImage()</c>/<c>FromImage()</c> — same window problem, same ODO problem, same
-    /// <c>PlaceRenderer.SendingNat</c>/<c>WriteNat</c> one-reader pair — and the law's own enforcement covered
+    /// <c>PlaceRenderer.ElementaryAs</c>/<c>ElementaryWrite</c> one-reader pair — and the law's own enforcement covered
     /// only the alphanumeric and bit halves. A consumer could have spelled <c>.AsNat()</c> for itself and this
     /// test would have stayed green.</para></summary>
     private static readonly string[] Members =
@@ -61,14 +61,14 @@ public sealed class BoundaryImageChannelTests
         // and AsNat() for a GROUP-USAGE NATIONAL group (§2023:13.18.29.4 GR2b), each spelled twice (the two element
         // parameters). kb/Work PB678. (It was six while a GROUP-USAGE BIT group's AsBits() was a third face; a bit
         // group is a boolean operand and §2023:14.9.40.3 SR14c refuses boolean keys, kb/Work PB1173.)
-        ["CodeGen/Verbs/SortEmitter.cs"] = (4, "TableCompare compares struct rvalues, not Places"),
+        ["Verbs/SortEmitter.cs"] = (4, "TableCompare compares struct rvalues, not Places"),
         // ⛔ OperandText.FieldAsString's bit-group row IS GONE — routed, not re-justified. It read
         // `Read(p).AsBits()` for itself and was exempted on the promise "kb/Work PB173 gives the bit channel its
         // own Place subtype; when that lands this row is the next one to route". PB173 landed and the row was
         // NOT routed, which is exactly the shape this list exists to catch: the self-spelled call sat BELOW the
         // OdoGroupPlace early return, so a bit group carrying an occurs-depending table took the CHARACTER
         // reader — two alphabets on one operand, at a character-unit extent that came out negative. It now calls
-        // PlaceRenderer.SendingBits, THE ONE bit reader. A justification that promises a future routing is a
+        // PlaceRenderer.ElementaryAs, THE ONE bit reader. A justification that promises a future routing is a
         // debt; this row is the evidence the debt gets paid rather than renewed.
     };
 
@@ -92,7 +92,7 @@ public sealed class BoundaryImageChannelTests
     [Fact]
     public void NoConsumerSpellsTheImageChannelItself()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
         var actual = new Dictionary<string, int>();
         foreach (string dir in ConsumerDirs)
         {
@@ -117,7 +117,7 @@ public sealed class BoundaryImageChannelTests
     [Fact]
     public void PlaceRenderer_ReadAndWriteGroupImage_BothCarryEveryArm()
     {
-        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "PlaceRenderer.cs"));
+        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
         foreach (string reader in new[] { "GroupImage", "WriteGroupImage" })
         {
             // The arm list is spelled inside each switch; both must name the window shape, the ODO wrapper and
@@ -146,15 +146,15 @@ public sealed class BoundaryImageChannelTests
     [Fact]
     public void PlaceRenderer_Gr8DirectionLaw_IsOnePredicate_AndTheRefModArmsAskIt()
     {
-        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "PlaceRenderer.cs"));
+        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
         Assert.DoesNotContain("DependingInside: false", src);
         Assert.Contains("dir == AccessDir.Sending || !o.DependingInside", src);
         Assert.Contains("GroupImagePlace g => GroupImageAs(g.Inner, AccessDir.Sending,", src);
         Assert.Contains("RefModPlace r => Write(r.Inner, RuntimeApi.StrSpliceInto(SpliceBase(r.Inner)", src);
         Assert.Contains("Write(p.Inner, RuntimeApi.StrSpliceInto(SpliceBase(p.Inner)", src);
         foreach (string arm in new[] { "GroupImagePlace g => GroupImageAs(g.Inner, AccessDir.Receiving",
-                                       "BitImagePlace b => BitsAs(b.Inner, AccessDir.Receiving)",
-                                       "NatImagePlace n => NatAs(n.Inner, AccessDir.Receiving)" })
+                                       "BitImagePlace b => ElementaryAs(b.Inner, GroupValueChannel.Bits, AccessDir.Receiving)",
+                                       "NatImagePlace n => ElementaryAs(n.Inner, GroupValueChannel.National, AccessDir.Receiving)" })
             Assert.Contains(arm, src);
     }
 
@@ -163,7 +163,7 @@ public sealed class BoundaryImageChannelTests
     /// <c>_ =&gt; throw Unhandled(p)</c> default swallows it. Assert the pair directly. (The units this place
     /// carries — BIT positions, §2023:8.4.3.3.4 GR5a — are why it is a separate type from
     /// <c>GroupImagePlace</c>, and a NATIONAL group deliberately keeps the latter, §2023:13.18.29.4 GR2b.)
-    /// <para>⛔ Both arms must DELEGATE to <c>SendingBits</c>/<c>WriteBits</c> rather than spell the member: the
+    /// <para>⛔ Both arms must DELEGATE to <c>ElementaryAs</c>/<c>ElementaryWrite</c> rather than spell the member: the
     /// bit channel has the same §2023:13.18.38.4 GR8 current-extent split the image channel has, and the first cut of
     /// these arms spelled <c>Read(b.Inner).AsBits()</c> / <c>.FromBits(rhs)</c> with NO ODO arm on either side —
     /// so a bit group holding an occurs-depending table read and wrote its MAXIMUM bit positions. The ONE
@@ -172,15 +172,14 @@ public sealed class BoundaryImageChannelTests
     [Fact]
     public void PlaceRenderer_BitImagePlace_HasBothARead_AndAWriteArm()
     {
-        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "PlaceRenderer.cs"));
-        Assert.Contains("BitImagePlace b => SendingBits(b.Inner)", src);
-        Assert.Contains("BitImagePlace b => WriteBits(b.Inner, rhs)", src);
-        // SendingBits delegates to the direction-parameterized BitsAs (kb/Work PB202 — the GR8 direction law), and
-        // WriteBits to its direction-parameterized twin BitsWrite (kb/Work PB1128 — WriteGroupValue stores INSPECT's
-        // identifier-1 over the SENDING extent), so the arm-carrying bodies are BitsAs and BitsWrite.
-        Assert.Contains("string SendingBits(Place group) => BitsAs(group, AccessDir.Sending);", src);
-        Assert.Contains("string WriteBits(Place group, string bits) => BitsWrite(group, bits, AccessDir.Receiving);", src);
-        foreach (string one in new[] { "BitsAs", "BitsWrite" })
+        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
+        Assert.Contains("BitImagePlace b => ElementaryAs(b.Inner, GroupValueChannel.Bits, AccessDir.Sending)", src);
+        Assert.Contains("BitImagePlace b => ElementaryWrite(b.Inner, rhs, GroupValueChannel.Bits, AccessDir.Receiving)", src);
+        // The bit and national channels share ONE direction-parameterized reader and writer (kb/Work PB6271; PB202 — the
+        // GR8 direction law; PB1128 — WriteGroupValue stores INSPECT's identifier-1 over the SENDING extent), so the
+        // arm-carrying bodies are ElementaryAs and ElementaryWrite, and the extent of each channel is Positions.
+        Assert.Contains("channel == GroupValueChannel.Bits ? LengthExpr(p)", src);
+        foreach (string one in new[] { "ElementaryAs", "ElementaryWrite" })
         {
             int at = src.IndexOf($"string {one}(", StringComparison.Ordinal);
             Assert.True(at > 0, $"PlaceRenderer.{one} not found — the ONE bit {(one.EndsWith("Write") ? "writer" : "reader")} was renamed or removed.");
@@ -190,7 +189,7 @@ public sealed class BoundaryImageChannelTests
             int end = src.IndexOf("\r\n\r\n", at, StringComparison.Ordinal);
             string body = end > at ? src[at..end] : src[at..];
             Assert.Contains("OdoGroupPlace", body);
-            Assert.Contains("LengthExpr(o)", body);
+            Assert.Contains("Positions(o, channel)", body);
         }
         // The ref-mod pad and the figurative fill are the other two-arm pair PB173 fixed; both must read
         // OperandPic (null-safe for a GROUP), never the raw Pic that made a bit-group slice space-fill. The
@@ -200,13 +199,14 @@ public sealed class BoundaryImageChannelTests
         // the count from a PICTURE length (kb/Work PB3128: OperandPic?.Length was one position short of a SIGN
         // SEPARATE item and one position for both run-time-length shapes).
         Assert.DoesNotContain("r.Inner.Item.Pic is { Category: PicCategory.Boolean }", src);
-        string move = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "MoveEmitter.cs"));
+        string move = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs"));
         // The figurative fill reads the slice's Table 2 CLASS (kb/Work PB442), through ClassOfPlace, which asks
         // RefModPlace.Category — the OperandPic reader — so a bit-group slice is still class boolean.
-        Assert.Contains("IntrinsicArgumentRules.ClassOfPlace(slice)", move);
+        Assert.Contains("MoveClassifier.FillFor(fig, slice)", move);
+        Assert.Contains("IntrinsicArgumentRules.ClassOfPlace(receiver)", File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "Binding", "Bound", "MoveClassifier.cs")));
         Assert.Contains("Inner.Item.OperandPic is { } ip", File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "Binding", "Model", "Place.cs")));
         Assert.DoesNotContain("slice.Inner.Item.Pic?.Category", move);
-        string acc = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "AcceptDisplayEmitter.cs"));
+        string acc = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "AcceptDisplayEmitter.cs"));
         Assert.Contains("PlaceRenderer.SliceLength(rm)", acc);
         Assert.DoesNotContain("Pic?.Length ??", acc);
         int slice = src.IndexOf("string SliceLength(", StringComparison.Ordinal);

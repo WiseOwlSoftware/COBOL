@@ -671,7 +671,7 @@ public sealed class FileModel
 
     /// <summary>For a per-object instance or factory file (M2-OO-1i; §2023:9.3.9): the name of the emitted object field holding this
     /// connector's per-object minted key (<c>__fkey_&lt;name&gt;</c>). One connector per object instance
-    /// (ISO §2023:9.1.4 — implicit CLOSE at object deletion), so the runtime key is minted per object rather than a
+    /// (ISO §2023:9.3.1; its implicit CLOSE when the object is deleted is §2023:9.1.4), so the runtime key is minted per object rather than a
     /// static literal. Null for every program / EXTERNAL / SD file, whose connector key IS the static
     /// qualified <see cref="CobolName"/>; <c>EmitText.FileKeyExpr</c> selects between the two.</summary>
     public string? InstanceKeyField { get; set; }
@@ -828,7 +828,7 @@ public sealed class FileModel
     /// of the FILE, not a name a statement writes, so every input-output statement on the file reads it - including a
     /// statement of a program CONTAINED in the one that declares a GLOBAL file, which may not name the item
     /// (§2023:13.18.27.4 GR2: only a global name is referenced without being described again) and still reaches its storage
-    /// through the file. <c>DataBinder.GlobalFileOperandRoots</c> reads this list, and <c>FileClauseOperandDriftTests</c>
+    /// through the file. <c>DataBinder.GlobalOperandRoots</c> reads this list, and <c>FileClauseOperandDriftTests</c>
     /// is red until a new data-item operand of this class is on it or is named there as a record-resident one.</summary>
     public IEnumerable<DataItem> ClauseOperandItems
     {
@@ -883,10 +883,54 @@ public sealed class FileModel
     /// maximum number of characters in any variable length item subordinate to the record", so an OCCURS DEPENDING ON table counts at its
     /// maximum occurrences (<see cref="MaxRecordSize"/>), not at the minimum GR5a gives a Format 2 record (<see cref="MinRecordSize"/>).
     /// That is the size the SORT/MERGE rules compare. <see cref="VaryMin"/> stays the descriptions' own minimum: it is the bound of
-    /// the connector, which §1985:VII.3.8.4 GR13 lets carry variable length records, so a WRITE of a shorter ODO record stays legal.</para></summary>
+    /// the connector, which §1985:VII.3.8.4 GR13 lets carry variable length records, so a WRITE of a shorter ODO record stays legal (sent no
+    /// shorter than <see cref="ReleaseFloor"/> on a keyed file, kb/Work PB6827).</para></summary>
     public (int Min, int Max) RecordSizeRange => !RecordSizeVaries ? (RecordWidth, RecordWidth)
         : Varying is { BoundsEnforced: false } ? (Records.Count == 0 ? 1 : Records.Min(MaxRecordSize), VaryMax)
         : (VaryMin, VaryMax);
+
+    /// <summary>⛔ THE MINIMUM RECORD SIZE "SPECIFIED FOR THE FILE" (kb/Work PB6682): the x of §1985:IX.2.7.3 SR4 and §1985:IX.2.5.3 SR5 (a key of an
+    /// indexed file) and of the SORT and MERGE key rule (§1985:VII.3.8.4 GR14 names the RECORD clause's integer-4 "the minimum number of characters
+    /// in the smallest size data record"), and §2023:12.4.5.12.3 SR4's n: the RECORD clause's own lower integer (integer-2 or integer-4) when it
+    /// writes one, else the descriptions' smallest (<see cref="RecordSizeRange"/>, §2023:13.18.43.4 GR9). Meaningful only when <see cref="RecordSizeVaries"/>.
+    /// <para>⛔ AT --std 85 A FORMAT 3 INTEGER-4 IS NOT A FLOOR, SO THE MINIMUM IS THE SMALLER OF IT AND THE SMALLEST RECORD DESCRIBED (kb/Work PB6770).
+    /// §1985:VII.3.8.4 GR14 goes on: "the size of each data record is completely defined in the record description entry", and no 1985 rule makes a
+    /// WRITE shorter than integer-4 unsuccessful (<see cref="VaryingRecordInfo.BoundsEnforced"/> false), so a record described smaller than integer-4 is
+    /// written at its own size. Integer-4 alone admitted a key past such a record (RECORD CONTAINS 30 TO 50 over a 10-character record, a key at 21..25:
+    /// WRITE 00, READ by the key 23). The smallest record described is measured as GR15 sizes a format 3 record, "the sum of the maximum number of
+    /// characters in any variable length item subordinate to the record" (<see cref="RecordSizeRange"/>'s minimum, kb/Work PB5731), not by
+    /// <see cref="VaryMin"/>'s minimum occurrences: an OCCURS DEPENDING ON record's described size is its maximum. (GR15's next sentence, "This sum may
+    /// be different from the actual size of the record", points at the Selection of Character Representation, SYNCHRONIZED and USAGE rules, the slack of
+    /// a representation; it says nothing of OCCURS DEPENDING.) Such a record can still be WRITTEN at fewer occurrences, shorter than x, and a key near
+    /// x's edge would then be missing from it, so the WRITE, REWRITE and RELEASE never send it shorter than x (<see cref="ReleaseFloor"/>, kb/Work
+    /// PB6827). Where the integers bound the WRITE (format 2, and format 3 from 2002 under §2023:13.18.43.4 GR19, which makes a WRITE unsuccessful
+    /// when the record "is less than integer-4 or greater than integer-5") no shorter record is ever written, and the stated integer is the answer.</para></summary>
+    public int SpecifiedMinRecordSize => Varying switch
+    {
+        { BoundsEnforced: false, Min: { } stated } => Math.Min(stated, RecordSizeRange.Min),
+        { Min: { } stated } => stated,
+        _ => RecordSizeRange.Min,
+    };
+
+    /// <summary>⛔ THE FEWEST CHARACTERS A WRITE, REWRITE OR RELEASE OF <paramref name="record"/> TRANSFERS (kb/Work PB6827), or null when the
+    /// record's own current size always serves. Non-null only at --std 85 for a format 3 clause (<see cref="VaryingRecordInfo.BoundsEnforced"/>
+    /// false) of a file whose records are keyed by position, an indexed file or a sort-merge file, for a record whose OCCURS DEPENDING ON
+    /// minimum is shorter than <see cref="SpecifiedMinRecordSize"/> (x): the answer is x.
+    /// <para>The key rules admit a record key or a sort key that lies within x (§1985:IX.2.7.3 SR4, §1985:IX.2.5.3 SR5, §1985:XI.4.4.3 SR4f), and x
+    /// counts an OCCURS DEPENDING ON table at its maximum (GR15, kb/Work PB5731). The record is sent at its current occurrences (§1985:II.2.1.4.2:
+    /// "The length of a record is affected by ... the DEPENDING phrase of an OCCURS clause"; §1985:VII.3.8.4 GR13 leaves format 3's fixed or variable
+    /// length to the implementor, and the connector carries variable length records), so at few occurrences it can end before such a key. Yet the
+    /// WRITE of an indexed file keys the record by "the contents of the record keys" in the record area (§1985:IX.4.9.4 GR11), whose prime key "must be
+    /// set by the program to the desired value prior to the execution of the WRITE statement" (GR13) and be unique (GR12), and the 1985 I-O status
+    /// has no boundary violation for a format 3 record ('44' is the RECORD IS VARYING clause's alone, §1985:IX.1.3.4). Sending the record cut short
+    /// keyed it by spaces: two WRITEs of distinct prime keys answered 22 and a READ by either key 23. So a record shorter than x is sent at x, the
+    /// positions past its current occurrences being the record area's content there (determination D-WRT1, <see cref="TransfersPastRecord"/>):
+    /// every key the rules admitted is inside the record, as the program set it. x never exceeds the record's GR15 size, so the record stays within
+    /// its own description.</para></summary>
+    public int? ReleaseFloor(DataItem record) =>
+        Varying is { BoundsEnforced: false } && (Organization == FileOrganization.Indexed || IsSortMerge)
+        && HoldsRecord(record) && !IsOutOfLineRecord(record)
+        && MinRecordSize(record) < SpecifiedMinRecordSize ? SpecifiedMinRecordSize : null;
 
     /// <summary>⛔ DETERMINATION D-FRA (docs/CONFORMANCE.md §3, kb/Work PB981) — ISO §2023:13.18.43.4 GR5: "If the
     /// RECORD clause is not specified, an implicit format 1 or format 2 RECORD clause is assumed to be
@@ -1181,8 +1225,9 @@ public sealed class FileModel
     /// (§2023:13.18.33.4 GR3: every level-1 entry is an implicit redefinition of the same area), so a statement that
     /// transfers more than record-name-1 sends <see cref="AreaRecord"/>'s image instead of record-name-1's own.
     /// <para>It transfers more exactly when ALL of these hold. (1) The number of bytes comes from somewhere other
-    /// than record-name-1: the DEPENDING ON item (§2023:13.18.43.4 GR13a) or a fixed-length file, whose every record is
-    /// integer-1 bytes (GR6) — a variable-length file without DEPENDING transfers record-name-1 itself (GR13 b/c).
+    /// than record-name-1: the DEPENDING ON item (§2023:13.18.43.4 GR13a), a fixed-length file, whose every record is
+    /// integer-1 bytes (GR6), or at --std 85 a keyed file's <see cref="ReleaseFloor"/> (kb/Work PB6827) — a variable-length
+    /// file without DEPENDING otherwise transfers record-name-1 itself (GR13 b/c).
     /// (2) The file is not LINE SEQUENTIAL, whose transfer is defined outright: a WRITE drops trailing spaces
     /// (§2023:14.9.51.4 GR21) or fills with spaces (GR22), and a REWRITE appends spaces (§2023:14.9.35.4 GR17c).
     /// (3) record-name-1 has a character window (<see cref="IsOutOfLineRecord"/> records do not overlay the area,
@@ -1198,7 +1243,7 @@ public sealed class FileModel
         HoldsRecord(record) && Organization != FileOrganization.LineSequential && !IsOutOfLineRecord(record)
         && AreaRecord is { } area
         && (Model.RecordLayout.PhysicalWidth(area) > Model.RecordLayout.PhysicalWidth(record) || DataItem.HasOdoBeneath(record))
-        && (Varying?.DependingOperand is not null || !RecordSizeVaries);
+        && (Varying?.DependingOperand is not null || !RecordSizeVaries || ReleaseFloor(record) is not null);
 
     /// <summary>True for either sequential shape (the only organizations this slice can OPEN/READ/WRITE).</summary>
     public bool IsSequential => Organization is FileOrganization.Sequential or FileOrganization.LineSequential;

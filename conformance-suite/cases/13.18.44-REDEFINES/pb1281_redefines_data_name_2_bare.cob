@@ -4,7 +4,6 @@
       *>    1985-SR-VI.5.10.3-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1281 - ISO 13.18.44.2 prints REDEFINES data-name-2; 13.18.44.3 SR6 "Data-name-2 shall not be
       *> qualified." and SR5 "data-name-2 may be subordinate to an item whose data description entry contains an
@@ -31,10 +30,12 @@
        01 H.
           05 X PIC X(2) VALUE "CD".
           05 Z REDEFINES X PIC X(2).
+       01  B2-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ab12" TO A (2).
            ADD 1 TO B2 (2).
-           DISPLAY B1 (2) " " B2 (2) " " A (2).
+           MOVE B2 (2) TO B2-E1
+           DISPLAY B1 (2) " " B2-E1 " " A (2).
            DISPLAY Z.
            STOP RUN.

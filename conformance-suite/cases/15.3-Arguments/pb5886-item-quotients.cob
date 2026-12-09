@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5886 refused I / I + 65 as a quotient by an item.
       *>
@@ -26,8 +25,10 @@
        WORKING-STORAGE SECTION.
        01  I  PIC 9(4) VALUE 6.
        01  R  PIC 9(18).
+       01  R-E PIC ZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD (I / I + 65, 7).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

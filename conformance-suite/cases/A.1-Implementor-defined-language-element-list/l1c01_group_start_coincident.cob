@@ -21,12 +21,12 @@
       *> a 3-byte group whose first two bytes are G1". T REDEFINES G, so
       *> T(n:1) is byte n of G.
       *> DERIVATION of every .out line:
-      *>   LENGTH(G) = 2 (G1) + 1 (G2), no slack         -> LEN-G=03
+      *>   LENGTH(G) = 2 (G1) + 1 (G2), no slack         -> LEN-G= 3
       *>   G1 := 0 is binary zero in either byte order, and
       *>   G1 is bytes 1-2 of G -> T(1:2) = LOW-VALUES   -> G1-AT-1
       *>   G2 := "Z" directly after G1 -> T(3:1) = "Z"   -> G2-AT-3
       *>   D (X(2), 9(3)) <- "XY123": D1 is bytes 1-2, D2 bytes 3-5
-      *>                         -> D1=XY D2=123 LEN-D=05
+      *>                         -> D1=XY D2=123 LEN-D= 5
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C01O.
        DATA DIVISION.
@@ -39,10 +39,13 @@
           05 D1 PIC X(2).
           05 D2 PIC 9(3).
        01 N PIC 99.
+       01  N-E PIC Z9.
+       01  D2-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE N = FUNCTION LENGTH(G)
-           DISPLAY "LEN-G=" N
+           MOVE N TO N-E
+           DISPLAY "LEN-G=" N-E
            MOVE 0 TO G1
            MOVE "Z" TO G2
            IF T(1:2) = LOW-VALUES
@@ -57,5 +60,7 @@
            END-IF
            MOVE "XY123" TO D
            COMPUTE N = FUNCTION LENGTH(D)
-           DISPLAY "D1=" D1 " D2=" D2 " LEN-D=" N
+           MOVE D2 TO D2-E
+           MOVE N TO N-E
+           DISPLAY "D1=" D1 " D2=" D2-E " LEN-D=" N-E
            STOP RUN.

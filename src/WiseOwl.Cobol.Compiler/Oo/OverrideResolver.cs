@@ -25,7 +25,7 @@ internal static class OverrideResolver
     /// overrides one, and a FINAL one (§2023:13.18.42.4 GR3) refuses it. Which entries carry the clause is a fact of the
     /// BOUND data, not of the entry's own text (a SAME AS entry is "as though the data description identified by
     /// data-name-1 had been coded in place", §2023:13.18.49.4 GR1), so the roster is complete only after data binding.
-    /// Until kb/Work PB1274 this ran inside <see cref="OoClassTable.Build"/>, before any clause accessor existed: the OVERRIDE of
+    /// Until kb/Work PB1274 this ran inside <see cref="OoClassTableBuilder.Build"/>, before any clause accessor existed: the OVERRIDE of
     /// one was refused (0838), a FINAL one could be redefined, and §2023:13.18.42.3 SR4 depended on SOURCE ORDER.
     /// <para>The rules, both rosters (instance + factory) alike — per-interface, never cross-roster (D11): an EXPLICIT
     /// OVERRIDE marks the override (0839 when the overridden method is FINAL — §2023:11.7.3 SR3 "The method in the
@@ -63,7 +63,7 @@ internal static class OverrideResolver
         foreach (var accessor in factory ? sym.FactoryMethods : sym.Methods)
         {
             if (accessor.PropertySubject is not { } subject || !subjects.Add(subject)) continue;
-            foreach (var b in sym.Base?.Lineage() ?? [])
+            foreach (var b in sym.Lineage().Skip(1))
                 if ((factory ? b.FactoryMethods : b.Methods).Any(bm => CobolNames.Same(bm.PropertyName, accessor.PropertyName)))
                 {
                     using var _ = edition.At(subject);
@@ -78,11 +78,10 @@ internal static class OverrideResolver
     }
 
     /// <summary>Mark each method of one half of <paramref name="sym"/> (its <paramref name="factory"/> or instance interface,
-    /// §2023:11.4) that overrides a method of the same half of its superclass, found by the one roster lookup
-    /// (<see cref="MethodRoster.Find"/> over the base's matching half, §2023:9.3.6).</summary>
+    /// §2023:11.4) that overrides a method of the same half of a superclass, found over the superclasses' matching halves in
+    /// <see cref="OoClassSymbol.Lineage"/> order (<see cref="MethodRoster.FindInherited"/>, §2023:9.3.6; kb/Work PB5580).</summary>
     private static void MarkRoster(OoClassSymbol sym, bool factory, SourceMap sources, EditionContext edition)
     {
-        MethodRoster? inBase = sym.Base is { } b ? MethodRoster.Of(b, factory) : null;
         string kind = factory ? "factory " : "";
         foreach (var m in factory ? sym.FactoryMethods : sym.Methods)
         {
@@ -90,7 +89,7 @@ internal static class OverrideResolver
             // refuses the only way one can meet a superclass method of its name.
             if (m.PropertySubject is not null) continue;
             using var atMethod = edition.At(sources.Of(m));
-            var baseM = inBase?.Find(m.RosterKey);   // the roster key (PB303)
+            var baseM = MethodRoster.Of(sym, factory).FindInherited(m.RosterKey);   // the roster key (PB303), over the superclasses in Lineage order
             if (baseM is null)
             {
                 if (m.HasOverride)

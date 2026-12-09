@@ -5,7 +5,6 @@
       *>     GR-14.9.24.4-9, GR-14.9.28.4-5]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB3511 - a SORT or MERGE input or output procedure, or a
       *>   PERFORM, whose range ENDS at the last paragraph of the source
@@ -73,18 +72,21 @@
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 0.
        01  KEYS PIC X(9) VALUE SPACES.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SORT SA ON ASCENDING KEY SA-K
                INPUT PROCEDURE IS GEN-SA
                OUTPUT PROCEDURE IS RET-SA THRU LAST-EXIT
-           DISPLAY "SORT-OUT " N " " KEYS
+           MOVE N TO N-E
+           DISPLAY "SORT-OUT " N-E " " KEYS
            MOVE 0 TO N
            MOVE SPACES TO KEYS
            SORT SA ON DESCENDING KEY SA-K
                INPUT PROCEDURE IS REL-SA THRU LAST-EXIT
                OUTPUT PROCEDURE IS RET-SA THRU LAST-EXIT
-           DISPLAY "SORT-IN " N " " KEYS
+           MOVE N TO N-E
+           DISPLAY "SORT-IN " N-E " " KEYS
            OPEN OUTPUT M1 M2
            MOVE "AAA" TO M1-REC
            WRITE M1-REC
@@ -98,10 +100,12 @@
            MERGE MA ON ASCENDING KEY MA-K
                USING M1 M2
                OUTPUT PROCEDURE IS RET-MA THRU LAST-EXIT
-           DISPLAY "MERGE-OUT " N " " KEYS
+           MOVE N TO N-E
+           DISPLAY "MERGE-OUT " N-E " " KEYS
            MOVE 0 TO N
            PERFORM LAST-EXIT
-           DISPLAY "PERFORM-LAST " N
+           MOVE N TO N-E
+           DISPLAY "PERFORM-LAST " N-E
            STOP RUN.
        GEN-SA.
            MOVE "BBB" TO SA-K
