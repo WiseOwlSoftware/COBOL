@@ -124,7 +124,7 @@ internal sealed class ProgramClassEmitter
 
         // The OBJECT-COMPUTER members — __COLLATE / __COLLATE_NAT / the __CLASSIFY field — from the ONE helper the OO
         // emitter shares (kb/Work PB111: a CLASS-ID with either clause used to be a CS0103 on its emitted methods).
-        ObjectComputerEmit.EmitMembers(data, w, classificationField: true);
+        foreach (var member in ObjectComputerEmit.Members(b, data, classificationField: true)) w.Member(member);
 
         foreach (var bridge in unit.Bridges)
         {
@@ -133,7 +133,7 @@ internal sealed class ProgramClassEmitter
             switch (bridge.Kind)
             {
                 case CallBridgeKind.Presence:
-                    w.Line($"private bool {bridge.MemberClrName} => {target};   // a GLOBAL formal's omitted-argument presence (ISO §2023:8.8.4.8.4 GR1; kb/Work PB971)");
+                    w.Member(GlobalPresence(unit, bridge, b));
                     continue;
                 case CallBridgeKind.Cell:
                     w.Line($"private StorageCell {bridge.MemberClrName} => {target};   // the cell behind a GLOBAL cell-backed item of a containing program (ISO §2023:13.18.27.4 GR2; kb/Work PB1009)");
@@ -174,8 +174,7 @@ internal sealed class ProgramClassEmitter
             if (f.IsArea)
             {
                 if (f.Item.OmittedGuard is { } aog)
-                    w.Line($"private bool {aog.Presence} => {f.CarrierField}.IsNull;   "
-                        + "// the omitted-argument condition of this formal (ISO §2023:8.8.4.8.4 GR1; §2023:14.9.4.4 GR11)");
+                    w.Member(FormalPresence(b, aog.Presence, b.Load(AreaCarrier(b, data, self, f))));
                 continue;
             }
             // The UNBOUND seed (ISO §2023:13.7.4 GR3 and GR5 — a linkage item referenced outside an activation that
@@ -190,27 +189,29 @@ internal sealed class ProgramClassEmitter
             // dynamic-length item (§2023:14.6.2.3.2 GRL2.7: "The length of each dynamic-length elementary item that is
             // specified without a VALUE clause is set to zero"). A variable-length carrier seeds EMPTY — a
             // space image of its collapsed width would be a wrong-shaped value, not a benign one (kb/Work PB204).
-            string init = crossing switch
+            var value = ActivatedFormalEmitter.FormalCarrierTreeType(f, crossing);
+            var cell = new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [value]);
+            string carrierNote = $"LINKAGE formal #{f.Position + 1} — the caller-storage carrier (ISO §2023:13.7.1; design D1)";
+            var seed = crossing switch
             {
-                CallCrossing.Native or CallCrossing.Managed
-                    => $"ManagedPointer<{carrier}>.Cell({f.Item.Pic!.DefaultInitializer})",
-                CallCrossing.VarGroup => $"ManagedPointer<{carrier}>.Cell({RuntimeApi.VarGroupEmpty})",
-                _ => $"ManagedPointer<string>.Cell({dataEmitter.UnboundFormalCarrier(f.Item, Math.Max(1, f.Item.ImageWidth))})",
+                CallCrossing.Native or CallCrossing.Managed => SeedNodes.DefaultOf(b, f.Item.Pic!, f.Item.Carrier),
+                CallCrossing.VarGroup => b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty)),
+                _ => dataEmitter.UnboundFormalCarrierNode(f.Item, Math.Max(1, f.Item.ImageWidth)),
             };
-            w.Line($"private ManagedPointer<{carrier}> {f.CarrierField} = {init};   "
-                + $"// LINKAGE formal #{f.Position + 1} — the caller-storage carrier (ISO §2023:13.7.1; design D1)");
+            w.Member(b.Stamp(new FieldDecl(f.CarrierField, cell, Nullability.Oblivious, false, false, Visibility.Private, [],
+                b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(value), null, seed))) with { Comments = [Note(b, carrierNote)] });
             // the argument's storage area this formal occupies, passed on by a forward (ISO §2023:14.2.3 GR8; kb/Work PB2089)
             if (f.KeepsArgumentArea)
                 w.Member(b.Stamp(new FieldDecl(f.ArgumentAreaField, RuntimeRefs.Types.CellPointer, Nullability.Nullable, false, false, Visibility.Private, [])));
             // The presence member every guarded reference to this formal reads (kb/Work PB971): Uid-keyed, so
             // a contained program's GLOBAL bridge of it (BinderDriver) cannot collide with its own formals.
             if (f.Item.OmittedGuard is { } og)
-                w.Line($"private bool {og.Presence} => {f.CarrierField}.IsNull;   "
-                    + "// the omitted-argument condition of this formal (ISO §2023:8.8.4.8.4 GR1; §2023:14.9.4.4 GR11)");
+                w.Member(FormalPresence(b, og.Presence, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, cell, false))),
+                    RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference)));
         }
-        w.Line();
 
-        w.Member(_formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, w, self, ActivateBody(unit)));
+        // the opaque-ABI Call method, a blank line after the formals' members
+        w.Member(_formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, w, self, ActivateBody(unit)) with { BlankLinesBefore = 1 });
         // ⛔ THE MAIN-PROGRAM ENTRY BINDS NO FORMAL (ISO §2023:13.7.4 GR3 and GR5; docs/CONFORMANCE.md DOC-A.1-116; kb/Work
         // PB2671): an AREA formal no earlier Call laid over an argument still holds its class's never-set NULL
         // data-address pointer, so it takes the same category-default cell an omitted argument gives it
@@ -220,16 +221,12 @@ internal sealed class ProgramClassEmitter
         var unboundAreas = formals.Where(x => x.Formal.IsArea).Select(x => x.Formal).ToList();
         bool describes = OoEmitter.WantsExternalDescribes(data);
         var activate = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (unboundAreas.Count > 0)
+        foreach (var f in unboundAreas)
         {
-            // the adaptation is the formals' text (RuntimeApi.ArgAdaptUnboundArea over DataEmitter.AreaFormalShape), a run of statements inside the node
-            var adapt = w.OpenStatements();
-            foreach (var f in unboundAreas)
-            {
-                var (shape, fresh) = dataEmitter.AreaFormalShape(f.Item);
-                w.Line($"{f.CarrierField} = {RuntimeApi.ArgAdaptUnboundArea(f.CarrierField, f.Item.Class!.Width, shape, fresh)};");
-            }
-            activate.Add(adapt.Close());
+            // CobolArgAdapt.Unbound over the formal's shape and fresh cell (DataEmitter.AreaFormalShape)
+            var (shape, fresh) = dataEmitter.AreaFormalShape(b, f.Item);
+            var carrier = AreaCarrier(b, data, self, f);
+            activate.Add(b.Do(b.Store(carrier, b.Call(RuntimeRefs.CobolArgAdapt.Unbound, null, b.Load(carrier), b.Constant(new PrimitiveType(Primitive.Int32), f.Item.Class!.Width), shape, fresh))));
         }
         // §2023:14.8.4: the main-program activation registers its external descriptions too (the ACTIVATOR mask is zero there, store-only). A CALLed activation gets
         // it from the activation BOUNDARY, which calls DescribeExternals() before Call() (§2023:14.9.4.4 GR3e precedes GR3g; kb/Work PB233).
@@ -281,8 +278,12 @@ internal sealed class ProgramClassEmitter
         // ProgramTable installs it). A unit with no F3 machinery emits nothing and takes the interface
         // default's "no qualifying declarative", which is what keeps the zero-scaffolding invariant.
         if (_owner.Current.Ec.UnitHasDispatchFunnel)
-            w.Line($"int {RuntimeApi.Access.INonfatalSelectorNonfatalDispatch}(string __ec) => {_owner.Current.Ec.EcDispatchExpr("__ec", "\"\"")};"
-                + "   // ISO §2023:14.6.13.1.4 #3 / §2023:14.9.49.4 GR3");
+        {
+            var str = new PrimitiveType(Primitive.String);
+            var select = _owner.Current.Ec.EcDispatchNode(b, self, b.Load(b.ParamAt(0, "__ec", str)), b.Constant(str, ""));
+            w.Member(b.Stamp(new MethodDecl("NonfatalDispatch", [b.Stamp(new ParameterDecl("__ec", str, Nullability.Oblivious, null))], new PrimitiveType(Primitive.Int32),
+                Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(select)), [], (RuntimeType)RuntimeRefs.Types.INonfatalSelector)));
+        }
         // A COBOL-85 element's intrinsic argument that breaks its function's argument rules terminates the run unit
         // (§1989:A.2.2 p3: the result is undefined; §1993:p.B-46 allows termination; kb/Work PB6019). The activation
         // boundary installs this for the activation; a later edition emits nothing and raises EC-ARGUMENT-FUNCTION.
@@ -298,12 +299,12 @@ internal sealed class ProgramClassEmitter
         // The Format-2 half of §2023:14.9.49.4 GR4 (kb/Work PB369): per visible report, the selector its GENERATE
         // and TERMINATE statements hand the engine. Emitted BEFORE the dispatcher, which emits the statements.
         _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit, w);
-        w.Line();
 
-        // the dispatcher's declarations (kb/Work PB6906); a program with no paragraph has nothing to dispatch: its activation is an empty method
-        if (unit.Bound.Paragraphs.Count > 0)
-            foreach (var member in _owner.Current.Dispatch.EmitDispatcher(unit.Bound, w)) w.Member(member);
-        else w.Member(b.Stamp(new MethodDecl("__Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(), [])));
+        // the dispatcher's declarations (kb/Work PB6906), a blank line before them; a program with no paragraph has nothing to dispatch: its activation is an empty method
+        IReadOnlyList<EmitMember> dispatcher = unit.Bound.Paragraphs.Count > 0
+            ? _owner.Current.Dispatch.EmitDispatcher(unit.Bound, w)
+            : [b.Stamp(new MethodDecl("__Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(), []))];
+        for (int i = 0; i < dispatcher.Count; i++) w.Member(i == 0 ? dispatcher[i] with { BlankLinesBefore = dispatcher[i].BlankLinesBefore + 1 } : dispatcher[i]);
 
         // the contained programs, each beginning its own unit, so after this class's members are recorded
         foreach (var child in unit.Children) w.Member(EmitProgramClass(child, w));
@@ -317,6 +318,46 @@ internal sealed class ProgramClassEmitter
 
     /// <summary>The qualified name of <paramref name="u"/>'s program class in the module (<c>Outer.Inner</c>: a contained program's class is nested in its container's).</summary>
     internal static string QualifiedClassName(BoundUnit u) => u.Parent is { } p ? $"{QualifiedClassName(p)}.{u.ClassName}" : u.ClassName;
+
+    /// <summary>The omitted-argument condition of a formal (ISO §2023:8.8.4.8.4 GR1; §2023:14.9.4.4 GR11; kb/Work PB971): <c>private bool P =&gt; carrier.IsNull;</c>, the presence member
+    /// every guarded reference to it reads, Uid-keyed so a contained program's GLOBAL bridge of it cannot collide with its own formals. <paramref name="carrier"/> is the formal's
+    /// carrier as the <c>ManagedPointer</c> that declares <c>IsNull</c>: a <c>ManagedPointer&lt;T&gt;</c> carrier is cast up to it (rule B2: a receiver takes no implicit
+    /// conversion), which is the member Roslyn binds <c>carrier.IsNull</c> to, so the IL is the same <c>callvirt ManagedPointer::get_IsNull</c>.</summary>
+    private static PropertyDecl FormalPresence(EmitBuilder b, string name, EmitExpr carrier) =>
+        b.Stamp(new PropertyDecl(name, Flag, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(b.Call(RuntimeRefs.ManagedPointer.IsNull.Getter!, carrier)))));
+
+    /// <summary>A GLOBAL formal's omitted-argument presence in a contained program (ISO §2023:8.8.4.8.4 GR1; kb/Work PB971): <c>private bool P =&gt; __outer.P;</c>, the presence
+    /// property of the program that declares the formal, reached through the chain of containing instances its anchor names (the <see cref="ContainerAnchor.Instance"/> arm
+    /// <c>PlaceRenderer.Anchored</c> spells for text). A presence member is an instance property, so a static anchor is a binder defect, refused here.</summary>
+    private static PropertyDecl GlobalPresence(BoundUnit unit, CallBridge bridge, EmitBuilder b)
+    {
+        if (bridge.Anchor is not ContainerAnchor.Instance { Depth: > 0 } anchor)
+            throw new InvalidOperationException($"the GLOBAL presence bridge '{bridge.MemberClrName}' is anchored {bridge.Anchor}: a presence member lives on a containing instance");
+        var type = new ModuleType(QualifiedClassName(unit));
+        EmitExpr receiver = b.Load(b.ThisAt(type));
+        var at = unit;
+        for (int depth = 0; depth < anchor.Depth; depth++)
+        {
+            at = at.Parent ?? throw new InvalidOperationException($"the GLOBAL presence bridge '{bridge.MemberClrName}' is anchored {anchor.Depth} levels out of '{unit.Name}'");
+            var outer = new ModuleType(QualifiedClassName(at));
+            receiver = b.Load(b.FieldAt(receiver, new FieldRef(type, "__outer", outer, false)));
+            type = outer;
+        }
+        var getter = new MethodRef(type, "get_" + bridge.MemberClrName, [], Flag, false, 0, MethodRole.Getter, [], false);
+        return b.Stamp(new PropertyDecl(bridge.MemberClrName, Flag, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(b.Call(getter, receiver)))));
+    }
+
+    /// <summary>An AREA formal's carrier, the class's implicit data-address pointer (kb/Work PB2087): static on a static channel exactly as <c>OoEmitter.EmitPointerBackings</c>
+    /// declares it (<see cref="StorageTierSlice.StaticBasedBridgeAddrs"/>).</summary>
+    private static FieldPlace AreaCarrier(EmitBuilder b, DataBindResult data, ModuleType self, LinkageFormal f)
+    {
+        bool isStatic = data.StorageTier.StaticBasedBridgeAddrs.Contains(f.CarrierField);
+        return b.FieldAt(isStatic ? null : b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, RuntimeRefs.Types.ManagedPointer, isStatic));
+    }
+
+    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
+
+    private static Comment Note(EmitBuilder b, string text) => b.Stamp(new Comment(text, CommentPlacement.EndOfLine));
 
     /// <summary>True when <paramref name="u"/> or any of its containers declares a FORMAT 1 <c>USE GLOBAL AFTER …</c>
     /// declarative (ISO §2023:14.9.49.4 GR4b — the containment chain a contained program's I-O check walks outward). A
