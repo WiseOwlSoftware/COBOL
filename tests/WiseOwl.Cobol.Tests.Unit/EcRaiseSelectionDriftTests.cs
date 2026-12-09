@@ -24,22 +24,23 @@ public sealed class EcRaiseSelectionDriftTests
 
     /// <summary>The selector is rendered by <c>EmitSelection</c> alone, plus the two NONFATAL-selector bridges the
     /// runtime's own raise sites enter through (§2023:14.6.13.1.4 — a nonfatal condition has no fatal default to forget):
-    /// <c>INonfatalSelector.NonfatalDispatch</c> (ProgramEmitter) and the class-unit <c>NonfatalSelectorFn</c>
-    /// (OoEmitter). At the pre-PB1549 tree this listed PtrEmitter ×5, CallEmitter ×3, SequentialIoEmitter,
-    /// ControlFlowEmitter, StatementEmitter and four sites inside EcEmitter (measured by grep).</summary>
+    /// <c>INonfatalSelector.NonfatalDispatch</c> (ProgramClassEmitter, through the selector's node twin <c>EcDispatchNode</c>, kb/Work
+    /// PB6902) and the class-unit <c>NonfatalSelectorFn</c> (OoEmitter). At the pre-PB1549 tree this listed PtrEmitter ×5, CallEmitter ×3,
+    /// SequentialIoEmitter, ControlFlowEmitter, StatementEmitter and four sites inside EcEmitter (measured by grep).</summary>
     [Fact]
     public void RaiseSiteSelector_IsRenderedOnlyByEmitSelection()
     {
         var calls = Directory.EnumerateFiles(CodeGenDir, "*.cs", SearchOption.AllDirectories)
-            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"\bEcDispatchExpr\(")
-                .Select(_ => Path.GetFileName(f)))
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"\bEcDispatch(Expr|Node)\(")
+                .Select(m => $"{Path.GetFileName(f)} {m.Groups[1].Value}"))
             .GroupBy(n => n)
             .ToDictionary(g => g.Key, g => g.Count());
         var expected = new Dictionary<string, int>
         {
-            ["EcEmitter.cs"] = 2,       // its declaration + the one use in EmitSelection
-            ["ProgramClassEmitter.cs"] = 1,  // INonfatalSelector.NonfatalDispatch
-            ["OoEmitter.cs"] = 1,       // the class unit's NonfatalSelectorFn
+            ["EcEmitter.cs Expr"] = 2,       // its declaration + the one use in EmitSelection
+            ["EcEmitter.cs Node"] = 1,       // the node twin's declaration, which reads the one choice the text form reads
+            ["ProgramClassEmitter.cs Node"] = 1,  // INonfatalSelector.NonfatalDispatch
+            ["OoEmitter.cs Expr"] = 1,       // the class unit's NonfatalSelectorFn
         };
         Assert.True(expected.OrderBy(p => p.Key).SequenceEqual(calls.OrderBy(p => p.Key)),
             "EcDispatchExpr is rendered outside EcEmitter.EmitSelection — route the raise site through "
