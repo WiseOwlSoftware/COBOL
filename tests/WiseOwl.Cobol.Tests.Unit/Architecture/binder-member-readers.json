@@ -513,7 +513,6 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportSection": [
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
-      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveReportsPass",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder"
@@ -985,10 +984,19 @@
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::RouteMethodRedefinesBackings": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.OoRouteMethodRedefinesBackingsPass"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::Cobol85FinalLineCounter": [
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::DifferentPresentWhen": [
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::EachDifferentPresentWhen": [
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::GroupLimits": [
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::MinimumLastLine": [
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::NominalPlacement": [
@@ -1003,35 +1011,19 @@
     "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::RelativeFirstLineFloor": [
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::RelativeGroupLowerLimit": [
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::BindReportSection": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ControlDataReferenceOf": [
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ReportWriterBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ControlDataRuleWords": [
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ReportWriterBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::HasWord": [
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ReportWriterBinder"
-    ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::InheritContainerReports": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::IsReportGroupEntry": [
-      "WiseOwl.Cobol.Compiler.Binding.DataBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ReportEntriesInTierOf": [
-      "WiseOwl.Cobol.Compiler.Binding.NameResolution",
-      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ReportEntryReferenceRefused": [
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ReportGroupTypeWords": [
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ReportWriterBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ReportItemOperandRefused": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder",
