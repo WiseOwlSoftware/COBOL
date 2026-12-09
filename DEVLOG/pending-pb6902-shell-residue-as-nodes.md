@@ -20,7 +20,9 @@ correctly before and after the change.
 - The presence properties use an explicit reference conversion, because rule B2 refuses an implicit one at a receiver.
 - The GLOBAL presence bridge walks the `__outer` chain.
 - The unbound-AREA adaptation is a `CobolArgAdapt.Unbound` call over `DataEmitter.AreaFormalShape`'s nodes.
-- `RuntimeApi.ArgAdaptUnboundArea` and `INonfatalSelectorNonfatalDispatch` are deleted.
+- `RuntimeApi.ArgAdaptUnboundArea`, `INonfatalSelectorNonfatalDispatch` and `Access.CharacterClassificationNone` are deleted.
+- GR-12.3.6.4-10 and -12 re-site their witness from `ObjectComputerEmit.cs#EmitMembers` to `#Members` (a
+  `record_verdicts` retirement batch: rows changed 2, GAP 0 to 0). The first preflight found both this and the dead constant.
 
 **A printer rule the oracle found.** The first `--conversion` run changed the IL of 503 cases. The C# printer wrote
 `global::WiseOwl.Cobol.Runtime.INonfatalSelector.NonfatalDispatch`, and C# names an explicit implementation by its specifier
