@@ -9,9 +9,21 @@
    ],
    "feature": "COPY ENV DIV REPLAC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3FCB REPLACING at line 51 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses TEST-FILE; COPY K3IOB REPLACING at line 66 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses TEST-FILE (PB4696)"
   },
   {
    "unit": "COPY-TEST-2",
@@ -20,9 +32,21 @@
    ],
    "feature": "COPY ENV DIV REPLAC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3FCB REPLACING at line 51 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM204A checks the file SM203A wrote in COPY-TEST-1, where the region uses TEST-FILE; COPY K3IOB REPLACING at line 66 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM204A checks the file SM203A wrote in COPY-TEST-1, where the region uses TEST-FILE (PB4696)"
   },
   {
    "unit": "COPY-TEST-3",
@@ -31,9 +55,21 @@
    ],
    "feature": "COPY ENV DIV REPLAC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3FCB REPLACING at line 51 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM204A checks the file SM203A wrote in COPY-TEST-1, where the region uses TEST-FILE; COPY K3IOB REPLACING at line 66 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM204A checks the file SM203A wrote in COPY-TEST-1, where the region uses TEST-FILE (PB4696)"
   },
   {
    "unit": "COPY-TEST-4",
@@ -42,9 +78,21 @@
    ],
    "feature": "COPY ENV DIV REPLAC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3FCB REPLACING at line 51 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM204A checks the file SM203A wrote in COPY-TEST-1, where the region uses TEST-FILE; COPY K3IOB REPLACING at line 66 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM204A checks the file SM203A wrote in COPY-TEST-1, where the region uses TEST-FILE (PB4696)"
   },
   {
    "unit": "COPY-TEST-5",
@@ -53,9 +101,21 @@
    ],
    "feature": "COPY SPECIAL-NAMES",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3FCB REPLACING at line 51 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM204A checks the file SM203A wrote in COPY-TEST-1, where the region uses TEST-FILE; COPY K3IOB REPLACING at line 66 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM204A checks the file SM203A wrote in COPY-TEST-1, where the region uses TEST-FILE (PB4696)"
   },
   {
    "unit": "BAD-FILE",
@@ -64,9 +124,21 @@
    ],
    "feature": "COPY SPECIAL-NAMES",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3FCB REPLACING at line 51 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM204A checks the file SM203A wrote in COPY-TEST-1, where the region uses TEST-FILE; COPY K3IOB REPLACING at line 66 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM204A checks the file SM203A wrote in COPY-TEST-1, where the region uses TEST-FILE (PB4696)"
   }
  ]
 }

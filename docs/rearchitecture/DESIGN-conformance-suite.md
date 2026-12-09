@@ -1098,8 +1098,9 @@ unheld 1985 text.
 - `unit`: a unit of a facility no held text describes (Segmentation, the Debug units 2002 removed, ALTER and the other
   F.1 item 1 elements). The unit is the obligation; its entry names the 85 test reproducing it, which names
   `construct:<id>` and derives its output from the unit's own expectation. Reported as unit-level coverage.
-- `excluded`, with a reason: `fips-pub-21-1` (decision 11) or `ccvs-scaffolding` (CCVS's own machinery, such as the
-  X-card parameters). A CCVS check a later edition's text contradicts is not excluded: RL118A's REL-TEST-2 holds at
+- `excluded`, with a reason: `fips-pub-21-1` (decision 11), `ccvs-scaffolding` (CCVS's own machinery, such as the
+  X-card parameters) or `nist-deleted` (a test NIST ships deleted: its golden reports it TEST DELETED, or control never
+  reaches it, so it checks no statement; the rules it was written for stay owed through their own rows). A CCVS check a later edition's text contradicts is not excluded: RL118A's REL-TEST-2 holds at
   85 (a key of 0 is the invalid key condition '24', §1985:VIII.1.3.4) and fails from 2014 (§2014:14.9.47.3 GR26b
   answers '34', a permanent error; kb/Work PB5125), so it maps as `rows`, its 2014 report a per-edition golden.
 - `open`: not yet mapped.
@@ -1242,6 +1243,43 @@ CD layout, report-section reading and rule table looked up in the catalog by loc
 refuted; given every proposal's rows swapped for another's, or with one row dropped, each refuted every proposal. Mapped 2,329 to
 2,413, ambiguous 2,407 to 2,402, unmapped 2,166 to 2,087; the NIST term 5,632 to 5,627, since a `rows` unit stays owed until a
 cleared test witnesses each row.
+
+**Stage 4, seventh step: the Source Text Manipulation module** (kb/Work PB4696). The 109 open units of SM101A to SM208A are
+adjudicated: 103 to `rows`, 6 `excluded` (`nist-deleted`). A unit's test checks text a COPY or REPLACE statement placed: a data
+item a copied entry describes, a value copied procedure text stores, a record of a file a copied entry describes. Its region is
+the CCVS paragraphs of its test number (COPY-TEST-3, COPY-DELETE-3, COPY-FAIL-3, COPY-WRITE-3; REP-INIT-2, REP-TEST-2-0) in the
+program holding its `PAR-NAME` move, with the paragraphs they PERFORM; a COPY whose library text opens with a numbered CCVS
+paragraph (SM206A's KP004 begins PST-INIT-004) starts that paragraph where it stands. Its statements are a COPY or REPLACE in
+the region; a COPY before the Procedure Division whose resulting text (library text after REPLACING, with the entry it completes,
+`77 RCD-1 COPY K1W01`) holds a name the region uses (`DATA RECORD IS TST-TEST`, `SAME AREA FOR TEST-FILE`), or whose text is
+DECIMAL-POINT IS COMMA when the region uses an item described with the comma; copied procedure text no test's region holds (the
+paragraphs of SM101A's `COPY K1SEA`, which the program falls through) when it stores into a name the region uses; and, for a test
+of a file the chain's earlier program wrote (SM102A reads SM101A's output, SM104A SM103A's, SM202A SM201A's, SM204A SM203A's),
+the statements of the writer's tests that WRITE it. Each COPY maps to its format and §1985:XII.2.4 GR1, GR2, GR3, GR8 and GR9;
+REPLACING adds GR5, GR6, GR10 and GR11, and GR4 when an operand to the left of BY is an identifier, word or literal
+(§1985:XII.2.4 GR4); comment or blank lines in the library text add GR6 (its last sentence holds without REPLACING); a debugging
+line in the library text or the pseudo-text adds GR7; OF or IN library-name adds §1985:XII.2.3 SR1, the one syntax rule that
+says what the phrase does. Each format 1 REPLACE maps to its format and §1985:XII.3.4 GR1, GR3, GR6, GR9 and GR10, with GR2 when
+the region's text after its REPLACE OFF holds a pseudo-text-1, GR4 a COPY in its scope (§1985:XII.3.4 GR4), GR7 comment or
+blank lines in its scope or pseudo-text, GR8 debugging lines there, and GR11 a pseudo-text-2 that introduces lines
+(§1985:XII.3.4 GR11); the rows the unit's own reference names join them (SM208A's SR4, SR5 and SR6, SM206A's SR8). A test
+whose region holds COPY only on comment lines (CCVS's COPY WITHIN NOTE, SM104A's COPY-TEST-1 and 2) checks that the line is not
+processed: §1985:IV.7.2.4. A unit of a chain file names both programs' tests (SM103A's COPY-TEST-1 is SM103A's DECIMAL-POINT
+test and SM104A's comment-line test) and maps to both, the overclaim side. Six units are `excluded`, `nist-deleted`: SM206A's
+PST-TEST-008 and PST-TEST-11 and SM208A's REP-TEST-7, which their goldens report TEST DELETED, and PST-TEST-11-1 to 11-3, which
+follow PST-DELETE-11's GO TO CCVS-EXIT and which no statement names. The refuter is a second extraction sharing no code with the
+adjudicator (its own column reader, statement reader, operand pairs, numbered-paragraph regions, writer chains and phrase
+table), and it refutes a proposal that omits a statement its own reading ties to the unit as well as one whose rows differ: 109
+checked, 0 refuted; given every proposal's rows swapped for another's, one row dropped, one claimed statement dropped or swapped
+for another program's, or the unit called deleted, it refuted 103 of 103 each time. Mapped 2,413 to 2,516, ambiguous 2,402 to
+2,387, unmapped 2,087 to 1,993, excluded 199 to 205; the NIST term 5,627 of 6,909 to 5,518 of 6,903. The same reason swept over
+every golden: ten more whole units NIST ships deleted, their source reaching the DE-LETE paragraph unconditionally (IX216A's
+WRITE-TEST-GF-04, NC105A's MOVE-TEST-176 to 178, NC247A's MOV-TEST-F1-5, RL117A's REL-TEST-1 and 2, RL118A's REL-TEST-1 and 4,
+RL205A's REL-8X-TEST-1; the four NC units had mapped mechanically by their reference), are `nist-deleted`, the refuter's
+golden and reachability reading agreeing on all ten. NC174A's SWH-TEST-7 is not: its checks are NIST optional-code lines (`A`
+in the indicator area), so an X-card selection, not the shipped source, decides whether it runs; nor are a deleted sub-test
+of a unit that otherwise runs (SQ106A, IC227A). Mapped 2,516 to 2,512, ambiguous 2,387 to 2,383, unmapped 1,993 to 1,991,
+excluded 205 to 215; the NIST term 5,518 of 6,903 to 5,512 of 6,893.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
