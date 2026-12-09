@@ -87,8 +87,11 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptReceiverExcluded, $"ACCEPT receiver '{rItem.CobolName}' is {excluded}, which "
                 + (temporal ? "the temporal format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5",
-                                  "§2023:14.9.1.3 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2023:14.9.25.3 SR2 via §2023:14.9.1.4 GR6" : "")) + ")"
-                            : "the device format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5", "§2023:14.9.1.3 SR1") + ")"));
+                                  "§2023:14.9.1.3 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2023:14.9.25.3 SR2 via §2023:14.9.1.4 GR6" : ""),
+                                  "§2002:14.8.1.2 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2002:14.8.24.2 SR2 via §2002:14.8.1.3 GR6" : ""),
+                                  "§2014:14.9.1.2 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2014:14.9.24.2 SR2 via §2014:14.9.1.3 GR6" : "")) + ")"
+                            : "the device format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5", "§2023:14.9.1.3 SR1",
+                                  "§2002:14.8.1.2 SR1", "§2014:14.9.1.2 SR1") + ")"));
         }
 
         // SR6: "Neither identifier-1 nor identifier-2 shall reference a variable-length group" (§2023:8.5.1.12 —
@@ -138,7 +141,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         if (MoveTable16.Validity(sender, target, MoveTable16.CitationsOf(ctx.Edition.Edition)) is { } refusal)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptReceiverExcluded, $"ACCEPT receiver '{rItem.CobolName}': the temporal transfer "
-                + $"stores by the MOVE rules ({ctx.Edition.Edition.CiteRule("§1985:VI.6.5.4 GR6", "§2023:14.9.1.4 GR6 / §2023:14.9.1.3 SR3")}) and this move is invalid — {refusal.Reason}");
+                + $"stores by the MOVE rules ({ctx.Edition.Edition.CiteRule("§1985:VI.6.5.4 GR6", "§2023:14.9.1.4 GR6 / §2023:14.9.1.3 SR3", "§2002:14.8.1.3 GR6 / §2002:14.8.1.2 SR3", "§2014:14.9.1.3 GR6 / §2014:14.9.1.2 SR3")}) and this move is invalid — {refusal.Reason}");
         }
         return new BoundAccept(target, kind)
         {
@@ -212,7 +215,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// statement — <c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c> — is token-identical to its device
     /// format, so it parsed and bound as one: the screen record's characters were written to standard output and
     /// device input was read into a screen record, with no diagnostic anywhere. Only the operand's DECLARATION
-    /// tells them apart, which is why the symbol table's screen-names (<see cref="SymbolTable.DeclaresScreenName"/>) are consulted here.</para>
+    /// tells them apart, which is why the symbol table's screen-names (<see cref="DataNames.DeclaresScreenName"/>) are consulted here.</para>
     /// <para>The [NOT] ON EXCEPTION phrases are printed by the screen format alone and independently of the
     /// positioning phrase (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2), so a screen-name statement holding one is the
     /// screen format with or without AT / LINE / COLUMN. The parser gives an unpositioned statement such a phrase only
@@ -229,11 +232,11 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
                 : "the AT / LINE / COLUMN positioning phrase appears only in the screen format";
         // The operand scan costs nothing in the overwhelmingly common case: no SCREEN SECTION, no names, and
         // DISPLAY is the binder's hottest statement — so the empty-set test comes before the per-operand work.
-        if (!ctx.Data.Symbols.HasScreenNames) return null;
+        if (!ctx.Data.Symbols.DataNames.HasScreenNames) return null;
         foreach (var dref in operands)
         {
             string name = dref.cobolWord()?.GetText() ?? dref.GetText();
-            if (ctx.Data.Symbols.DeclaresScreenName(name))
+            if (ctx.Data.Symbols.DataNames.DeclaresScreenName(name))
                 return ConditionalPhrases.HasFamily(phrases, ConditionalPhraseFamily.Exception)
                     ? $"'{WrittenSource.Of(dref)}' is declared in the SCREEN SECTION, and the ON EXCEPTION / NOT "
                       + "ON EXCEPTION phrase appears only in the screen format"

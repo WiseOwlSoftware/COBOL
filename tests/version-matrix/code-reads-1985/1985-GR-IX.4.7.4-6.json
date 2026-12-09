@@ -67,5 +67,17 @@
   "evidence": "Probe src/s1.cob (s1-001): OPTIONAL indexed file absent at OPEN INPUT -> M-OPEN=05; a sequential READ first -> 'M-AT-END 10' (IX.1.3.4 2a.2); then START KEY GREATER THAN with only NOT INVALID KEY -> mode-based 'USE-INPUT ... 23', M1=23, NOT INVALID KEY not run; START KEY EQUAL with only INVALID KEY -> M2-INVALID, M2=23. The intervening READ did not clear the 'not present' file position indicator (IndexedConnector.cs#Start line 882 'if (OptionalAbsent) return StartFail()', no edition read). cite.py: 'OK  §1985:IX.4.7.4 GR6  (║4.7.4 General Rules║)  the text is in GR6'; 'OK  §1985:IX.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.3c.2'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "digest": "bd198d17f57af098a14a4cc626af256538952b8af1dfc40083e159d29ed040df"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "86d4a468f975fa5c60cc7d1bb1a9543aa8b6e91855e16d6d2b7a4b7224adeaae"
+  }
+ ]
 }

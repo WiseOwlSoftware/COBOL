@@ -2,44 +2,49 @@
  "rule-id": "1985-GR-VI.5.15.6-5",
  "rule-digest": "8a5f588203b2",
  "read": {
-  "pin": "f579f54a3aafcec123cce6c1947785a2507ae98d",
-  "slice": "1985-c09-pb2337",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-c",
   "sources": {
-   "reader": "0cbc5367e6a2d70a950b37ccacfa3627149bb6840e1b13c2319321e38dc806da",
-   "refuter": "f6fe4c41a61b97caa23413f188a4609dd75752ae025cd120413cf58651514b0b"
+   "reader": "5c6ec838b420b9ffe7a4737af2eeb06d87d77be9fced566ce63dc94dc15b6ab6",
+   "refuter": "aeb0d1d120a515884c2e7f9ee1efa3e47779c2ebb3380a82554703e8cdcfe371"
   },
   "imported": {
-   "reader": "52286eb81d593b3c5c473ad0e2114a058b7e9f0cd2c912d3e8b97874267d51c5",
-   "refuter": "9af90a3d1e00d77f418675a40b0eb6d7374019174faced0168974e2a12d11f24"
+   "reader": "39dd5b6bef89865cfd884565683b935c84ae9bab11eb52061e2524f63acb0cf5",
+   "refuter": "693cac35b35a892d98c005f71a7b912962f2364471474e3b770c03a7ae554a4d"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.5.15.6-5",
   "verdict": "CONFORMS",
-  "requirement": "At 85 the initial-state VALUE of an item associated with a variable occurrence table (a group containing it, the table itself, or a subordinate of it) is applied as though the DEPENDING ON object held the OCCURS maximum, and the object's own VALUE is placed after the table is initialized.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#FieldInit; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#InitializerFrom; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#ImageInitOf; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#SliceInit; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs",
+  "requirement": "At 85, whenever a program is placed in its initial state (first call, after CANCEL, every call of an INITIAL program), a VALUE on a group containing an OCCURS DEPENDING ON table, on the table itself, or on an item subordinate to it initializes as if the DEPENDING ON object held the OCCURS maximum, and the object's own VALUE is placed afterwards.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom; src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit; src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs#SliceInit; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#ImageInitOf; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#InitializerFrom",
-    "switches": "DialectLevel >= 2023 for figurative ZERO on a numeric-edited / locale item (not ODO-specific)",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#NumericEditedValueSeed",
+    "switches": "DialectLevel: a LOCALE-edited ZERO seed only from 2023 and the edited image of a numeric VALUE literal; neither touches the ODO maximum-count initialization",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs",
+    "switches": "Edition.CiteRule and diagnostics for OCCURS format checks (which OCCURS forms are printed at the edition), not VALUE initialization",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of ImageInitializer.cs, GroupImageCodec.cs, BitImageCodec.cs, GroupValueSlicer.cs and OccurrenceRunEmit.cs for Edition|CobolVersion|DialectLevel|ConstructRegistry|IsAtLeast|DialectBehavior: none. The image composer reads VALUE clauses through ValueInitializer (its InitializerFrom DialectLevel arm is numeric-edited ZERO only, not on these paths). DataBinder.Odo.cs consults no edition.",
-  "behaviour-differs-by-edition": "no for the ODO maximum seeding",
-  "witnesses-cover": "part: pb577 covers cases a, b, c and the object-after order; i5n adds a group VALUE over an ODO with the object inside it, a subordinate signed-separate element and OCCURS 0 TO with the object declared after",
+  "edition-search": "grep IsCobol85|DialectBehavior|DialectLevel|Edition|CobolVersion in DataBinder.Odo.cs, FieldInitializer.cs, GroupValueSlicer.cs, ImageInitializer.cs, ValueInitializer.cs: the storage of an ODO table is laid out at its maximum and the VALUE recipe fills every occurrence at every edition; the two edition reads found govern other rules.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb577_odo_value_initial_state covers cases a, b, c and the DEPENDING ON object's own VALUE at the run unit's first initial state; not exercised: re-initialization after CANCEL and at each call of an INITIAL program, a short group literal space-filled over the maximum area, a COMP DEPENDING ON object and COMP subordinate, an OCCURS 0 TO n table",
   "probes": [
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_05bb8d55-c0a-7/probes/i5n.cob",
-    "printed": "N1=2 G1 [2ABAB], after MOVE 4 [4ABABABAB] T1(4)=AB; N2=2 G2 [2ABCD], after MOVE 4 [4ABCDEFGH] T2(4)=GH; N3=1 G3 [1K-7], after MOVE 3 [3K-7K-7K-7]; N4=0, after MOVE 5 G4 [ZZZZZ]",
-    "expected": "cases b, a and c each seeded to the maximum; the object keeps its own VALUE (GR5)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/odoval.cob",
+    "printed": "SUB CNT 1 N1 1 N2 +002 / SUB S1 [AB        ] / SUB T2(4) -007 [Q  ] / (second call) CNT 2 N1 3 N2 +003 S1 [ZZZZZZZZZZ] T2(4) +009 [ZZZ] / (after CANCEL) CNT 1 N1 1 N2 +002 S1 [AB        ] T2(4) -007 [Q  ] / INI N1 0 INI S1 [KLKLKL] twice",
+    "expected": "group VALUE \"AB\" initializes the 10-position maximum area (space fill to the right); subordinate C2/D2 VALUEs reach occurrence 4 (the maximum) though N2's VALUE is 2; objects keep their own VALUEs; the non-INITIAL program keeps last-used state on the second call and is re-initialized after CANCEL; the INITIAL program's OCCURS 0 TO 3 table is filled to its maximum on every call"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_05bb8d55-c0a-7/probes/i5.cob",
-    "printed": "COBOL0855 on each ODO table inside a redefined group",
-    "expected": "refused: §1985:VI.5.10.3 SR5, so at 85 no ODO table reaches the image lane through a REDEFINES"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/odoval.cob",
+    "printed": "SUB T2(4) -007",
+    "expected": "a signed COMP subordinate's VALUE -7 at the maximum occurrence"
    }
   ],
   "citations": [
@@ -48,15 +53,15 @@
     "check": "OK  §1985:VI.5.15.6 GR5  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR5"
    },
    {
-    "cite": "§1985:VI.5.10.3 SR5",
-    "check": "OK  §1985:VI.5.10.3 SR5  (5.10.3 Syntax Rules)  the text is in SR5"
+    "cite": "§1985:VI.5.15.6 GR1",
+    "check": "OK  §1985:VI.5.15.6 GR1  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR1"
    }
   ],
-  "notes": "PB2337 split GroupImageCodec into GroupImageCodec (the run-time AsImage/FromImage codec), BitImageCodec and ImageInitializer (the compile-time initial-image composer); AreaImageOf, ImageInitOf and OccurrenceRunsOf moved with their bodies unchanged to ImageInitializer, wired by DataEmitter (PhysicalModel.Images) and reached from the Tier-B backing seed and GroupValueSlicer.MemberFromSlice (BackingSeedOver). Re-read at the branch head against the 1985 text. The record-struct lane (ValueInitializer.FieldInit, GroupValueSlicer.SliceInit) carries GR5 at 85; the image lane's ImageInitializer.ImageInitOf walks item.Occurs, which DataItem defines as the allocated capacity (the maximum of an ODO table), so it seeds every occurrence to the maximum too. At 85 that lane is not reachable by an ODO table: SR5 refuses one in a REDEFINES area (COBOL0855) and a VALUE in an EXTERNAL record is refused (COBOL0900), so i5n exercises the record-struct lane.",
+  "notes": "An ODO table's storage is the maximum and the VALUE recipe fills it whole, after which each DEPENDING ON object takes its own VALUE; the probe confirms this at each initial-state occasion 1985 has (first call, after CANCEL, every INITIAL call).",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "i5n: same output",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -65,8 +70,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.5.15.6-5",
   "refutation": "UPHELD",
-  "classes": "a,b",
-  "evidence": "Code read independently at the branch head: ImageInitializer.cs carries AreaImageOf, ImageInitOf and OccurrenceRunsOf with no edition read (grep Edition|CobolVersion|DialectLevel|ConstructRegistry|IsAtLeast|DialectBehavior over ImageInitializer, GroupImageCodec, BitImageCodec, GroupValueSlicer, OccurrenceRunEmit: none); GroupImageCodec.cs keeps only the run-time AsImage/FromImage codec, which seeds nothing. Tried to reach the image lane with a variable occurrence table at 85: a REDEFINES over a group holding one is refused (COBOL0855, i5.cob; the 1985 text forbids it) and a VALUE in an EXTERNAL record is refused (COBOL0900, i5e.cob), so ImageInitOf's ODO arm is unreachable at 85; it walks DataItem.Occurs, documented and bound as the maximum for a format 2 OCCURS, so it would seed the maximum anyway. On the reachable lane, i5n.cob: a group VALUE \"2ABCDEFGH\" with its own DEPENDING ON object inside it gave N2=2 and, after MOVE 4, T2(4)=GH (the literal laid over the maximum length); OCCURS 0 TO 5 with the object VALUE 0 declared after the table gave [ZZZZZ] after MOVE 5, the object still 0 before it (its VALUE placed after the table). Cites: OK  §1985:VI.5.15.6 GR5  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR5; OK  §1985:VI.5.10.3 SR5  (5.10.3 Syntax Rules)  the text is in SR5",
+  "classes": "a,b,d",
+  "evidence": "Read §1985:VI.5.15.6 GR1c, GR3, and GR5 (items a-c and the sentence that places the object's VALUE afterwards). Probe src/ov.cob (runs/ov-002): group VALUE '02ABCDEFGHIJ', on a group whose DEPENDING ON object N1 is inside it, initializes the 12-position maximum (N1 02, T1 to occurrence 5). VALUE ALL 'XY' fills the 7-position maximum though the object's VALUE is 1. VALUE ZERO on a group fills the maximum. Subordinate VALUEs reach occurrence 4 while the object holds 3. The second call keeps the last-used state, and after CANCEL everything is re-initialized to the maximum. A REDEFINES over an ODO group is refused (COBOL0855, §1985:VI.5.10.3 SR5). cite.py: OK §1985:VI.5.15.6 GR5 (the text is in GR5).",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -1,6 +1,7 @@
 """THE FLEET-REPORT READER (kb/Work PB3728; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.3): a report
 file's name (coord.REPORT_NAME), its header (the lines above the first `## ` heading), its STATUS LINE, its header
-fields (branch, worktree, HEAD, base, gate run), its branch-review STAMP (kb/Work PB3027), the one "finished report"
+fields (branch, worktree, HEAD, base, gate run, the owning account: kb/Work PB6759), a train report's
+members, its branch-review STAMP (kb/Work PB3027), the one "finished report"
 predicate (Report.finished, kb/Work PB3181), the one order of reports (report_order, kb/Work PB3625), and the notes a
 report answers (answered_notes, through the dispatch-ledger groups coord.ledger_groups reads; kb/Work PB3152, PB3473).
 
@@ -30,7 +31,7 @@ import coord  # noqa: E402  (the coordination directory: REPORT_NAME, the dispat
 
 REPO = coord.REPO
 
-STATUS_WORD = re.compile(r"^\**(?:Status:\**)?\s*\**\s*(?P<s>DONE|SPLIT|DISCHARGED|BLOCKED|NOT STARTED|GATE-PENDING)\b",
+STATUS_WORD = re.compile(r"^\**(?:Status:\**)?\s*\**\s*(?P<s>DONE|READY|SPLIT|DISCHARGED|BLOCKED|NOT STARTED|GATE-PENDING)\b",
                          re.I)
 
 
@@ -88,6 +89,27 @@ def sha_field(word: str) -> tuple[int, re.Pattern[str], re.Pattern[str]]:
 HEAD, BASE = sha_field("head"), sha_field("base")
 
 
+#: The header's ACCOUNT field (kb/Work PB6759): the mailbox lane of the account that dispatched the branch and runs it
+#: start to finish (`**account:** `operator`` in the report template, `Account: mythos` in an attended header), read at
+#: a field position like BRANCH_FIELD. The word is read as written; owner.py decides whether it names an account lane.
+ACCOUNT_FIELD = re.compile(r"(?im)(?:^|·)[ \t]*\**account:\**[ \t]*`?([A-Za-z0-9_\-]+)")
+
+
+#: A TRAIN's report (train.py build, kb/Work PB6357): its `**Train:** `<id>`` header field, and its `## Members` section,
+#: one line per member branch with the tip the train merged (`- `<branch>` (<lead>, report <file>, tip `<12 hex>`)`).
+#: Read here, the one reader of a report (kb/Work PB6759: a train's owner is its members' owner).
+TRAIN_FIELD = re.compile(r"\*\*Train:\*\* `([^`]+)`")
+MEMBER_LINE = re.compile(r"^- `([^`]+)` \(", re.M)
+MEMBER_TIP = re.compile(r"^- `([^`]+)` \(.*\btip `([0-9a-f]+)`\)", re.M)
+
+
+def train_members(text: str) -> list[tuple[str, str | None]]:
+    """[(member branch, the tip the train merged, None when its line names none)] of a train report's `## Members`."""
+    members = text.split("## Members", 1)[1].split("\n## ", 1)[0] if "## Members" in text else ""
+    tips = dict(MEMBER_TIP.findall(members))
+    return [(m, tips.get(m)) for m in MEMBER_LINE.findall(members)]
+
+
 def header_sha(fields: tuple[int, re.Pattern[str], re.Pattern[str]], header: str) -> str | None:
     if pair := BASE_HEAD.search(header):
         return pair.group(fields[0])
@@ -137,13 +159,22 @@ class Report:
     lead: str
     status: str
     notes: list[str]   # the notes the report ANSWERS: its lead, then its dispatch group's (answered_notes), never its prose's
-    not_started: bool
     branch: str | None
     worktree: str | None
     head: str | None   # the commit the report describes: the header's HEAD, else the head its review stamp names (parse_report)
     review: Review | None = None
     base: str | None = None
     gate_run: str | None = None   # GATE-PENDING: the run directory of the gate its agent handed over (kb/Work PB3536)
+    account: str | None = None    # the header's ACCOUNT field as written (kb/Work PB6759), None when it has none
+    members: tuple[str, ...] = ()  # a train report's member branches (train_members), () for any other report
+
+    @property
+    def ready(self) -> bool:
+        """A READY report (kb/Work PB6357 item 1): the implementer's branch is complete, its goldens and targeted tests
+        pass and the cheap audits are green, and the WHOLE-population gate has NOT run: the branch waits for a train
+        (train.py), which gates it once with its siblings. Never `finished`: no review, landing or finisher reads it as
+        DONE, and the branch survey names it READY."""
+        return self.status == "READY"
 
     @property
     def finished(self) -> bool:
@@ -213,7 +244,8 @@ def parse_report(p: pathlib.Path) -> Report | None:
     m = coord.REPORT_NAME.match(p.name)
     if not m:
         return None
-    header = header_lines(p.read_text(encoding="utf-8", errors="replace").splitlines())
+    full = p.read_text(encoding="utf-8", errors="replace")
+    header = header_lines(full.splitlines())
     text = "\n".join(header)
     status = s[1] if (s := status_line(header)) else ""
     if not status and re.search(r"\bSPLIT\b", text):
@@ -234,9 +266,11 @@ def parse_report(p: pathlib.Path) -> Report | None:
     head = header_sha(HEAD, unstamped) or (review.sha if review else None)
     return Report(p, int(m.group("wave")), f"w{m.group('wave')}{m.group('letter')}", m.group("lead"), status,
                   [m.group("lead")],
-                  bool(re.search(r"(?i)not\s+started", text)), b.group(1) if b else None, w.group(1) if w else None,
+                  b.group(1) if b else None, w.group(1) if w else None,
                   head, review, header_sha(BASE, unstamped),
-                  (g.group(1) if (g := GATE_RUN.search(unstamped)) else None))
+                  (g.group(1) if (g := GATE_RUN.search(unstamped)) else None),
+                  (a.group(1) if (a := ACCOUNT_FIELD.search(unstamped)) else None),
+                  tuple(m for m, _ in train_members(full)) if TRAIN_FIELD.search(text) else ())
 
 
 def report_order(r: Report) -> tuple[float, int, str]:
@@ -329,11 +363,19 @@ class IndexedReport:
     review: Review | None = None    # the header's branch-review stamp (parse_review, kb/Work PB3027)
     head: str | None = None         # the header's HEAD: the branch tip the report describes (HEAD)
     finished: bool = False          # Report.finished: DONE, or DISCHARGED with a HEAD past its base
+    wave: int = 0                   # Report.wave: the wave its name carries (owner.py reads the ledger's lane of it)
+    account: str | None = None      # Report.account: the header's ACCOUNT field (kb/Work PB6759)
+    members: tuple[str, ...] = ()   # Report.members: a train report's member branches
 
     @property
     def name(self) -> str:
         """The file name, w<wave><letter>-PB<lead>-report.md: what the survey's evidence prints."""
         return self.path.name
+
+    @property
+    def ready(self) -> bool:
+        """Report.ready: the report says READY, a branch waiting for a train (kb/Work PB6357 item 1)."""
+        return self.status == "READY"
 
 
 def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], bool]) -> list[IndexedReport]:
@@ -347,7 +389,7 @@ def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], boo
     for r in load_reports(reports_dir):
         header = header_lines(r.path.read_text(encoding='utf-8', errors='replace').splitlines())
         out.append(IndexedReport(r.path, r.status, r.lead, terminal(r.lead), age_minutes(r.path), '\n'.join(header),
-                                 r.review, r.head, r.finished))
+                                 r.review, r.head, r.finished, r.wave, r.account, r.members))
     return out
 
 

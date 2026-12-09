@@ -158,6 +158,214 @@ public sealed class EditionCitationTests
         Assert.Contains("§1985:II.6.2.1", error, StringComparison.Ordinal);
     }
 
+    /// <summary>kb/Work PB5916, the report twin of PB5906: PAGE-COUNTER OF a report of the containing program that is not GLOBAL
+    /// names a report this program cannot reference; the message says that and cites the rule of local names of the edition in
+    /// force, and not that the qualifier fails to name a report description entry it does name.</summary>
+    [Theory]
+    [InlineData(85, "§1985:II.6.2.1")]
+    [InlineData(2002, "§2002:8.4.5.1.1")]
+    [InlineData(2014, "§2014:8.4.5.1.1")]
+    [InlineData(2023, "§2023:8.4.6.2.2")]
+    public void PageCounterOfALocalReportOfTheContainer_SaysItIsNotVisible(int std, string rule)
+    {
+        string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. OUTER.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT RPT-F ASSIGN TO "ECTR.TXT".
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD  RPT-F REPORT IS R1.
+                   REPORT SECTION.
+                   RD  R1 PAGE LIMIT IS 20 LINES.
+                   01  TYPE DETAIL LINE PLUS 1.
+                       05  COLUMN 1 PIC X(3) VALUE "ABC".
+                   PROCEDURE DIVISION.
+                   P0.
+                       CALL "INNER".
+                       STOP RUN.
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. INNER.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  N PIC 99.
+                   PROCEDURE DIVISION.
+                   P1.
+                       MOVE PAGE-COUNTER OF R1 TO N.
+                       EXIT PROGRAM.
+                   END PROGRAM INNER.
+                   END PROGRAM OUTER.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
+        Assert.Contains("names no report this program can reference", error, StringComparison.Ordinal);
+        Assert.Contains(rule, error, StringComparison.Ordinal);
+        Assert.DoesNotContain("the qualifier shall name a report", error, StringComparison.Ordinal);
+    }
+
+    /// <summary>kb/Work PB6713: LINE-COUNTER and PAGE-COUNTER OF a FILE-name draw COBOL2729 worded as "a file-name cannot qualify
+    /// the counter; only a report-name can" (§1985:XIII.3.5.3 SR3 at 85, the edition's qualification rule otherwise), never the
+    /// GLOBAL report-scope explanation.</summary>
+    [Theory]
+    [InlineData(85, "LINE-COUNTER", "§1985:XIII.3.5.3 SR3")]
+    [InlineData(85, "PAGE-COUNTER", "§1985:XIII.3.5.3 SR3")]
+    [InlineData(2023, "LINE-COUNTER", "§2023:8.4.2.2.3 SR9")]
+    [InlineData(2023, "PAGE-COUNTER", "§2023:8.4.2.2.3 SR10")]
+    public void CounterOfAFileName_SaysOnlyAReportNameQualifies(int std, string counter, string rule)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6713.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT RPT-F ASSIGN TO "ECTR.TXT".
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD  RPT-F REPORT IS R1.
+                   REPORT SECTION.
+                   RD  R1 PAGE LIMIT IS 20 LINES.
+                   01  D1 TYPE DETAIL LINE PLUS 1.
+                       02  COLUMN 1 PIC 99 SOURCE {counter} OF RPT-F.
+                   PROCEDURE DIVISION.
+                       STOP RUN.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
+        Assert.Contains("is declared as a file-name", error, StringComparison.Ordinal);
+        Assert.Contains("and only a report-name can qualify " + counter, error, StringComparison.Ordinal);
+        Assert.Contains(rule, error, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+    }
+
+    /// <summary>kb/Work PB6762, the sibling sweep of PB6713: LINE-COUNTER OF a visible data-name, condition-name, index-name or
+    /// paragraph-name says only a report-name qualifies the counter, never the GLOBAL report-scope explanation.</summary>
+    [Theory]
+    [InlineData(85, "WS-X", "a data item")]
+    [InlineData(2023, "WS-X", "a data item")]
+    [InlineData(2023, "WS-C", "a condition-name")]
+    [InlineData(2023, "IX-1", "an index-name")]
+    [InlineData(85, "MAIN-PARA", "a procedure-name")]
+    [InlineData(2023, "MAIN-PARA", "a procedure-name")]
+    public void CounterOfAVisibleNonReportName_SaysOnlyAReportNameQualifies(int std, string qualifier, string kind)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6762.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  WS-X PIC 9 VALUE 0.
+                       88  WS-C VALUE 1.
+                   01  WS-T.
+                       02  WS-E PIC 9 OCCURS 3 INDEXED BY IX-1.
+                   REPORT SECTION.
+                   RD  R1 PAGE LIMIT IS 20 LINES.
+                   01  D1 TYPE DETAIL LINE PLUS 1.
+                       02  COLUMN 1 PIC 99 SOURCE WS-X.
+                   PROCEDURE DIVISION.
+                   MAIN-PARA.
+                       MOVE LINE-COUNTER OF {qualifier} TO WS-X.
+                       STOP RUN.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
+        Assert.Contains($"is declared as {kind}", error, StringComparison.Ordinal);
+        Assert.Contains("and only a report-name can qualify LINE-COUNTER", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+    }
+
+    /// <summary>kb/Work PB6772: the same wrong-kind explanation when the counter is written in a REPORT SECTION clause, which binds
+    /// once the procedure-names are collected: a paragraph-name or section-name qualifier is "a procedure-name", never the GLOBAL
+    /// report-scope explanation.</summary>
+    [Theory]
+    [InlineData(85, "LINE-COUNTER", "MAIN-PARA")]
+    [InlineData(85, "PAGE-COUNTER", "MAIN-SEC")]
+    [InlineData(2023, "LINE-COUNTER", "MAIN-SEC")]
+    [InlineData(2023, "PAGE-COUNTER", "MAIN-PARA")]
+    public void CounterOfAProcedureNameInAReportClause_SaysOnlyAReportNameQualifies(int std, string counter, string qualifier)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6772.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  WS-X PIC 9 VALUE 0.
+                   REPORT SECTION.
+                   RD  R1 PAGE LIMIT IS 20 LINES.
+                   01  D1 TYPE DETAIL LINE PLUS 1.
+                       02  COLUMN 1 PIC 99 SOURCE {counter} OF {qualifier}.
+                   PROCEDURE DIVISION.
+                   MAIN-SEC SECTION.
+                   MAIN-PARA.
+                       MOVE 1 TO WS-X.
+                       STOP RUN.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
+        Assert.Contains("is declared as a procedure-name", error, StringComparison.Ordinal);
+        Assert.Contains("and only a report-name can qualify " + counter, error, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+    }
+
+    /// <summary>kb/Work PB6751: LINAGE-COUNTER OF a REPORT-name or a DATA-name draws COBOL0863 worded as "a report-name (data-name)
+    /// cannot qualify LINAGE-COUNTER; only a file-name whose entry has a LINAGE clause can", never the GLOBAL file-scope explanation.</summary>
+    [Theory]
+    [InlineData(85, "R1", "a report-name")]
+    [InlineData(2023, "R1", "a report-name")]
+    [InlineData(85, "WS-X", "a data item")]
+    [InlineData(2023, "WS-X", "a data item")]
+    [InlineData(85, "WS-C", "a condition-name")]
+    [InlineData(2023, "WS-C", "a condition-name")]
+    [InlineData(85, "IX-1", "an index-name")]
+    [InlineData(2023, "IX-1", "an index-name")]
+    [InlineData(85, "MAIN-PARA", "a procedure-name")]
+    [InlineData(2023, "MAIN-PARA", "a procedure-name")]
+    [InlineData(85, "SEC-1", "a procedure-name")]
+    [InlineData(2023, "SEC-1", "a procedure-name")]
+    public void LinageCounterOfAWrongKindOfName_SaysOnlyAFileNameQualifies(int std, string qualifier, string kind)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6751.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT P1 ASSIGN TO "ECTR1.TXT".
+                       SELECT P2 ASSIGN TO "ECTR2.TXT".
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD  P1 REPORT IS R1.
+                   FD  P2 LINAGE IS 10 LINES.
+                   01  P2-REC PIC X(10).
+                   WORKING-STORAGE SECTION.
+                   01  WS-X PIC 9 VALUE 0.
+                       88  WS-C VALUE 1.
+                   01  WS-T.
+                       02  WS-E PIC 9 OCCURS 3 INDEXED BY IX-1.
+                   REPORT SECTION.
+                   RD  R1 PAGE LIMIT IS 20 LINES.
+                   01  D1 TYPE DETAIL LINE PLUS 1.
+                       02  COLUMN 1 PIC 99 SOURCE WS-X.
+                   PROCEDURE DIVISION.
+                   SEC-1 SECTION.
+                   MAIN-PARA.
+                       MOVE LINAGE-COUNTER OF {qualifier} TO WS-X.
+                       STOP RUN.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL0863", StringComparison.Ordinal));
+        Assert.Contains($"is declared as {kind}", error, StringComparison.Ordinal);
+        Assert.Contains("and only the file-name of a file", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+    }
+
     /// <summary>The programs of kb/Work PB6010, each refused at every edition by one code, each once citing the wrong edition's
     /// rule (or the wrong 1985 module) at 85. Keyed by a name; the source is in <see cref="Pb6010Source"/>.</summary>
     public static TheoryData<string, string, string, string> Pb6010Cases => new()
@@ -328,5 +536,40 @@ public sealed class EditionCitationTests
         Assert.Contains("computer-name-1 stands", error, StringComparison.Ordinal);
         Assert.Contains(computerNameRule, error, StringComparison.Ordinal);
         Assert.Contains(reservedRule, error, StringComparison.Ordinal);
+    }
+
+    /// <summary>kb/Work PB6498, PB6488: a paragraph qualified by a section-name declared twice, under both of which the paragraph
+    /// lies, is a nonunique reference no qualifier separates; the refusal names the qualification rule of the edition in force:
+    /// §1985:IV.4.3.8.1 SRL2.1 "uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of
+    /// reference"; §2002:8.4.1.1.2 SR1 and §2014:8.4.1.1.2 SR1 "uniqueness shall be established through a sequence of qualifiers
+    /// that precludes any ambiguity of reference"; §2023:8.4.2.2.3 SR1 the same words. Each checked with cite.py --check.</summary>
+    [Theory]
+    [InlineData(85, "§1985:IV.4.3.8.1 SRL2.1", "§2023:")]
+    [InlineData(2002, "§2002:8.4.1.1.2 SR1", "§2023:")]
+    [InlineData(2014, "§2014:8.4.1.1.2 SR1", "§2023:")]
+    [InlineData(2023, "§2023:8.4.2.2.3 SR1", "§1985:")]
+    public void ParagraphQualifiedByADuplicatedSection_CitesTheRuleOfTheEditionInForce(int std, string cites, string never)
+    {
+        string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. ECTQ.
+                   PROCEDURE DIVISION.
+                   S0 SECTION.
+                   P0.
+                       PERFORM P2 OF S1.
+                       STOP RUN.
+                   S1 SECTION.
+                   P2.
+                       DISPLAY "S1 P2".
+                   S1 SECTION.
+                   P2.
+                       DISPLAY "S1B P2".
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2121", StringComparison.Ordinal));
+        Assert.Contains("'P2 OF S1': the paragraph reference is not unique", error, StringComparison.Ordinal);
+        Assert.Contains(cites, error, StringComparison.Ordinal);
+        Assert.DoesNotContain(never, error, StringComparison.Ordinal);
     }
 }

@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A GROUP VALUE AREA REACHES EVERY STORAGE FORM BENEATH IT (kb/Work PB5851). §2023:13.18.63.4 GR5: "the group area
 /// is initialized without consideration for the individual elementary or group items contained within this group"
 /// (§1985:VI.5.15.6 GR3 says the same at 1985). The defect was a silent fall-through: when the subtree held a
-/// shared-storage member the record-struct lane (<c>GroupValueSlicer.ComposedInit</c>) took the member-wise default,
+/// shared-storage member the record-struct lane (<c>FieldInitializer.ComposedInit</c>) took the member-wise default,
 /// so one REDEFINES anywhere under the group, even a level down, lost the VALUE for EVERY member at every edition.
 ///
 /// <para>Each case plants a group VALUE over ONE storage form the data model has and reads every member back; the
@@ -195,7 +195,7 @@ public sealed class GroupValueAreaStorageFormDriftTests : WiseOwlCobolTestBase
         var c = Cases.Single(k => k.Id == id);
         var data = Bind(Program(c), c.Edition);
         var all = data.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).ToList();
-        var valueGroup = all.Single(DataBinder.HasGroupValue);
+        var valueGroup = all.Single(i => i.HasGroupValue);
         if (c.ClassMember is null)
         {
             Assert.DoesNotContain(DataItem.SelfAndDescendantsOf(valueGroup), i => i.Class is not null);
@@ -233,7 +233,7 @@ public sealed class GroupValueAreaStorageFormDriftTests : WiseOwlCobolTestBase
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var bound = new BinderDriver().Bind(tree!, new EditionContext(edition, permissive: false), frontend.Directives);

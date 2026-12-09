@@ -70,5 +70,12 @@
   "evidence": "Probe r1decl.cob: after a successful CLOSE WITH LOCK every following CLOSE form (NO REWIND, REEL, UNIT FOR REMOVAL) found the file out of the open mode and raised the error declarative (DECL-RAN 2..4), so LOCK removes it from the open mode like a plain close; the reader's p1close shows REEL/UNIT leaving it open (CLOSE1=00 after REEL and UNIT FOR REMOVAL) and the reopen after a plain close appending. Probe r5idx.cob: after the failed OPEN the CLOSE is 42 and the indexed file the report file named still reads K001BRAVO, so a failed open left no association. cite.py: OK §1985:XIII.4.2.4 GR6 (the text is in GR6).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
+  }
+ ]
 }

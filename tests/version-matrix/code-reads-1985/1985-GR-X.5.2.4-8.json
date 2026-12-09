@@ -2,59 +2,75 @@
  "rule-id": "1985-GR-X.5.2.4-8",
  "rule-digest": "720099307ec9",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-200",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-c",
   "sources": {
-   "reader": "26bb19fe1d4bb01c88a769c3a58463eeb8ab46fea462e5c6064d202818529b52",
-   "refuter": "ba0b579a4bec30e41782e838b8dd6d1f645c1ed0730b967486861cfa537b810b"
+   "reader": "5c6ec838b420b9ffe7a4737af2eeb06d87d77be9fced566ce63dc94dc15b6ab6",
+   "refuter": "aeb0d1d120a515884c2e7f9ee1efa3e47779c2ebb3380a82554703e8cdcfe371"
   },
   "imported": {
-   "reader": "cec09c661914c1fa488ffa9499a1c53c3c508ba5cfaf4e1acdf34e028eaef878",
-   "refuter": "511ee158c2d1bf10a9340712a815ca0dbb4932d0d7894163872de376a071850a"
+   "reader": "de3a40c7c0bd75d0523bd3664a76ffef1fadb7e2ba09a7034dff2a7c69800bd7",
+   "refuter": "3d86e1e851decfd5d9d177c7e4129c1f8f4805520cb6a4d0f580d64bb325bdbf"
   }
  },
  "reader": {
-  "edition-search": "grep for Edition, CobolVersion, DialectBehavior, IsAvailable and ConstructRegistry in FileRegistry.Register's ::EXT:: arm, ProgramTable.CallProgram/CancelNode and the emitted CloseFiles: the external connector is one per run unit keyed ::EXT::<name> and no edition is read on the call/exit/cancel path (the connector's Edition field governs only file sharing and CLOSE WITH LOCK).",
+  "rule-id": "1985-GR-X.5.2.4-8",
+  "verdict": "CONFORMS",
+  "requirement": "At 85, calling a program (including its first, initial-state entry, which registers its file descriptions) and exiting a called program (including an INITIAL program's EXIT PROGRAM, which is an implicit CANCEL, and an explicit CANCEL's implicit CLOSE) never opens, closes or repositions a file of an external file connector, for every organization the connector can have.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitImplicitClose; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
+    "switches": "CANCEL GR5's active-program refusal only (DialectBehavior.CancelRefusesEveryActiveProgram); the implicit CLOSE it runs is one arm",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep IsCobol85|Edition|CobolVersion|DialectBehavior over FileRegistry registration (the ::EXT:: band keeps an existing run-unit connector), ProgramClassEmitter's CloseFiles loop (skips file.IsExternal), EmitImplicitClose, EmitExitProgram and ProgramTable: no edition test decides an external connector's fate.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_f02_06 covers a sequential external file read through a non-INITIAL callee's first entry; not exercised: relative and indexed external files, an INITIAL callee's exit (implicit CANCEL), an explicit CANCEL of a describer, a callee that opens the external file and exits",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/gr8ext.cob",
+    "printed": "MAIN AAAA x3 / INIT BBBB x3 / MAIN CCCC x3 / PLAIN DDDD x3 / MAIN EOF x3",
+    "expected": "sequential, relative and indexed external files stay open and positioned through the first entry and exit of an INITIAL callee, of a plain callee, and through CANCEL of the plain callee"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/gr8open.cob",
+    "printed": "SUB OPEN 00 / SUB AAAA / MAIN BBBB 00 / SUB OPEN 41 / SUB CCCC / MAIN EOF 10 / MAIN CLOSE 00",
+    "expected": "an INITIAL callee that OPENs the external file leaves it open on EXIT PROGRAM (its implicit CANCEL closes internal connectors only, X.5.3.4 GR10), so the caller reads on, and the callee's second OPEN finds it already open (41)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.2.4 GR8",
+    "check": "OK  §1985:X.5.2.4 GR8  (5.2.4 General Rules)  the text is in GR8"
+   },
+   {
+    "cite": "§1985:X.5.4.4 GR3",
+    "check": "OK  §1985:X.5.4.4 GR3  (5.4.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:X.5.3.4 GR10",
+    "check": "OK  §1985:X.5.3.4 GR10  (║5.3.4 General Rules║)  the text is in GR10"
+   }
+  ],
+  "notes": "An EXTERNAL file registers under the run-unit ::EXT:: key and a later registration keeps the live connector; the emitted CloseFiles skips IsExternal files, so neither an INITIAL program's return nor a CANCEL touches it. Every probe printed what GR8 requires.",
+  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "seeded": true,
-  "rule-id": "1985-GR-X.5.2.4-8",
-  "verdict": "CONFORMS",
-  "requirement": "At 85 calling a program, exiting it (including an initial program's exit, which is an implicit CANCEL) and canceling it leave the open mode, status and position of every file on an external file connector unchanged for every program that describes it.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#CloseFiles; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitGoback",
-  "edition-consulted": [],
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f02_06 and 1985-GR-X_5_2_4-8 cover a sequential external file read by a non-initial callee; not covered: relative dynamic access, an initial callee (implicit CANCEL at exit), an explicit CANCEL of a describing program, a callee that opens the external file and returns it open",
-  "probes": [
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-200/src/gr8a.cob",
-    "printed": "MAIN F MF01 00 / IW OPEN F 00 / IW REC1 00 / MAIN XS 00 / MAIN REC2 00 / IW OPEN F 00 / IW REC3 00 / MAIN REC4 00 / NW / MAIN REC4 10 / MAIN F MF02 00 (run gr8a-001, MATCH)",
-    "expected": "the initial callee IW opens the external relative file (after a 47 on the unopened file) and returns it open and positioned; its implicit CANCEL does not close it; the next IW entry reads on from the caller's position; an explicit CANCEL of NW, which describes the file, leaves it open (the next READ is AT END, 10)"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:X.5.2.4 GR8",
-    "check": "OK  §1985:X.5.2.4 GR8  (cite.py --check with \"does not alter the status or positioning of a file associated with any external file connector\")"
-   },
-   {
-    "cite": "§1985:X.5.3.4 GR10",
-    "check": "OK  §1985:X.5.3.4 GR10  (cite.py --check with \"an implicit CLOSE statement without any optional phrases is executed for each file in the open mode that is associated with an internal file connector\")"
-   }
-  ],
-  "notes": "Both witnesses MATCH at 85. An EXTERNAL FD registers once per run unit under the ::EXT:: key band and a later describer keeps the live connector; CloseFiles closes only internal connectors, so CANCEL and an initial program's exit leave the external file alone."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-X.5.2.4-8",
   "refutation": "UPHELD",
-  "classes": "e",
-  "evidence": "g8 (indexed, dynamic, EXTERNAL FD and EXTERNAL status item): INNER, contained in OUTER, opens and STARTs at K2; CANCEL OUTER (cascading to INNER) leaves it open and positioned (MAIN READ NEXT K2D2 00); INI2, contained in INITIAL INI, reads K3D3, and INI's implicit cancel at exit leaves it so MAIN reads K4D4; then INI2 AT END 10 and MAIN 46. My .out expected a stray AT END text on the 46 read; the printed output is the correct one. cite.py: OK §1985:X.5.2.4 GR8 the text is in GR8.",
+  "classes": "c,e",
+  "evidence": "Read §1985:X.5.2.4 GR8 and X.5.3.4 GR10 (the implicit CLOSE covers internal connectors only). Probe src/r8.cob (runs/r8-001): a non-INITIAL callee reached by CALL identifier OPENs the EXTERNAL file and reads AAAA. The caller CANCELs it by identifier and reads on to BBBB, so the connector was neither closed nor repositioned. A program contained in an INITIAL container reads CCCC through its own EXTERNAL description; the container's implicit CANCEL on return leaves the file open and the caller reads DDDD. A repeat gives AT END 10, then 46 in the caller (position kept). The caller's CLOSE gives 00. cite.py: OK §1985:X.5.2.4 GR8 (the text is in GR8); OK §1985:X.5.3.4 GR10 (the text is in GR10).",
   "edition-sites-missed": [],
   "corrected": ""
  }

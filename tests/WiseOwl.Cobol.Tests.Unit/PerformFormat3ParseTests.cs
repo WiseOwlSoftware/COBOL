@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -30,7 +30,7 @@ public sealed class PerformFormat3ParseTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }.Parse(path, diags);
             return (tree, diags);
         }
         finally { FileHarness.TryDelete(path); }

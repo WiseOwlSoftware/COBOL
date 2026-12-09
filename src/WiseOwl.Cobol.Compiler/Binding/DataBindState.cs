@@ -51,6 +51,10 @@ public sealed class DataBindState
     /// <summary>What the entry walk recorded about the clauses each entry wrote (<see cref="ClauseFacts"/>).</summary>
     public ClauseFacts Clauses { get; } = new();
 
+    /// <summary>This element's GLOBAL entries' DEFAULT and DESTINATION operands as bound in its own scope, for the programs it contains
+    /// (<see cref="ValidationClauseBindings"/>; written by the procedure phase's clause screen).</summary>
+    internal ValidationClauseBindings ValidationBindings => field ??= new(Clauses);
+
     /// <summary>The STATIC channels and the cell backings and bridges of the pointer pass (<see cref="StorageTierSlice"/>).</summary>
     public StorageTierSlice StorageTier { get; } = new();
 
@@ -102,7 +106,7 @@ public sealed class DataBindState
     }
 
     /// <summary>Group items used as a WHOLE character-image operand (MOVE / DISPLAY / compare / ACCEPT / record I-O /
-    /// whole-group CORRESPONDING pair / boundary formal). Appended at FilesResolved by
+    /// whole-group CORRESPONDING pair / boundary formal). Appended at FileRecordImageLeavesMarked by
     /// <c>MarkFileRecordImageLeavesPass</c> (the FILE record areas) and at UsageCollected by
     /// <see cref="Passes.UsageCollectionPass"/> (the boundary formals and the whole-group operands of the bound tree);
     /// read whole by <c>StorageFormPass</c>, which promotes the leaves of each group to their character image (ISO
@@ -111,7 +115,8 @@ public sealed class DataBindState
 
     /// <summary>Every elementary item some bind-time rule forces to store its CHARACTER IMAGE: Tier-B REDEFINES leaves
     /// (appended at RedefinesClassified, <c>ClassifyRedefinesClassesPass</c>), CALL-cell REDEFINES leaves, FILE record leaves
-    /// and report print faces (appended at FilesResolved; <see cref="FactSetContract"/> holds the phases), figurative-fill and
+    /// and report print faces (appended by the per-unit resolve passes after FilesResolved; <see cref="FactSetContract"/> holds
+    /// the phases), figurative-fill and
     /// ref-mod-store receivers (appended at ProcedureBound, <c>MoveBinder</c>). Read EARLY by
     /// <see cref="ReferenceResolver"/>'s <c>NumericImagePlace</c> wrap decision (<see cref="IReadsEarly{T}"/>: a fact an
     /// earlier statement's bind recorded is visible to a later statement's), and read whole by <c>StorageFormPass</c>,
@@ -154,6 +159,13 @@ public sealed class DataBindState
     /// (<see cref="RangeCollationId.Ordinal"/>). Identity-keyed: the binder makes one carrier per alphabet definition.</summary>
     public FactSet<RangeCollationCarrier> RangeCollations { get; }
 
+    /// <summary>What each written operand of this forest's procedure division resolved to, keyed by its parse node, and the
+    /// procedure state of each source element this forest's binder bound (<see cref="Binding.ResolvedOperands"/>, kb/Work
+    /// PB6388). Appended at ProcedureBound by the binder's identification steps (<c>ReferenceResolver.Identify</c>, the
+    /// subscript renderer, <c>ConditionBinder.ConditionOf</c>, <c>NameResolution.ResolveIndexName</c>, the file, record and
+    /// report operand resolutions) and by the procedure drivers; read whole by <see cref="Validation.FlagConformancePass"/>.</summary>
+    internal ResolvedOperands ResolvedOperands { get; }
+
     /// <summary>An empty state: every fact set empty, each checking its appends through <see cref="Gate"/>.</summary>
     public DataBindState()
     {
@@ -165,5 +177,6 @@ public sealed class DataBindState
         NumericStores = new(FactSetKind.NumericStores, Gate, Bound.NumericStore.Identity);
         ActivationSites = new(FactSetKind.ActivationSites, Gate, ReferenceEqualityComparer.Instance);
         RangeCollations = new(FactSetKind.RangeCollations, Gate, ReferenceEqualityComparer.Instance);
+        ResolvedOperands = new(Gate);
     }
 }

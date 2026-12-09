@@ -69,5 +69,12 @@
   "evidence": "Probe refute-1985-131/d56.cob (runs/d56-001, --std 85): a relative file in sequential access opened EXTEND (the 1985 open mode only that access mode admits, §1985:VIII.4.4.3 SR1) answers DELETE with 'EXT-DEL 49' and runs the USE procedure; the reader covered never-opened, OUTPUT, INPUT, closed and failed-OPEN. dnr.cob (runs/dnr-001): the 1985 format's optional RECORD word omitted, 'DELETE FA INVALID KEY ... END-DELETE' compiles and deletes ('D1 00', then 'D2 IK 23'). RelativeConnector.Delete reaches MutationOpenModeGuard before anything else and consults no edition. cite.py: OK §1985:VIII.4.3.4 GR1 (the text is in GR1); OK §1985:VIII.4.4.3 SR1 (the text is in SR1). The sequential-organization refusal COBOL0865 citing §2023:14.9.10.3 SR1 at --std 85 is a citation-edition detail, not this rule's behaviour.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "digest": "7c6108676da4b5ca833de4b99dd077fefe2e018cbd8f1542457da07b165b854a"
+  }
+ ]
 }

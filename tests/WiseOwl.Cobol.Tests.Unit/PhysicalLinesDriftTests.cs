@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -106,7 +108,7 @@ public sealed class PhysicalLinesDriftTests
     [Fact] // A column is a CHARACTER POSITION: no stage indexes a line, or compares its length, by a column number.
     public void NoPipelineStage_ReadsAColumnAsAStringIndex()
     {
-        var files = PipelineFiles().Append(TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "Frontend.cs"))
+        var files = PipelineFiles().Append(TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "FrontendDriver.cs"))
             .Where(f => Path.GetFileName(f) is not ("FixedFormLine.cs" or "CharacterPositions.cs"));
         var offenders = files.SelectMany(CodeLines).Where(l => ColumnAsIndex.IsMatch(l.Text))
             .Select(l => $"{l.File}:{l.Line}: {l.Text.Trim()}").ToList();
@@ -116,5 +118,48 @@ public sealed class PhysicalLinesDriftTests
             + "read lands early on any line holding one. Read the columns through FixedFormLine (sequence area, indicator, "
             + "program-text area, margin R) and count positions with CharacterPositions. Offending sites:\n  "
             + string.Join("\n  ", offenders));
+    }
+
+    // The one spelling of the rule (kb/Work PB6227): a surrogate test or a surrogate code unit in source.
+    private static readonly Regex SurrogateRule = new(@"char\.Is(High|Low)?Surrogate|\\u[dD][89a-fA-F]", RegexOptions.Compiled);
+
+    /// <summary>The two definitions of a character position, the front end's and the listing's, which references no project.</summary>
+    private static readonly string[] PositionDefinitions = ["CharacterPositions.cs", "ListingPositions.cs"];
+
+    [Fact] // kb/Work PB6227: no front-end or listing site re-derives a character position; each asks CharacterPositions or ListingPositions.
+    public void NoListingSite_ReDerivesACharacterPosition()
+    {
+        var files = new[] { TestRepo.Src("WiseOwl.Cobol.Frontend"), TestRepo.Src("WiseOwl.Cobol.Listing"),
+                            TestRepo.Src("WiseOwl.Cobol.Compiler", "Listing") }
+            .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+            .Where(f => !IsBuildOutput(f) && !PositionDefinitions.Contains(Path.GetFileName(f)));
+        var offenders = files.SelectMany(CodeLines).Where(l => SurrogateRule.IsMatch(l.Text))
+            .Select(l => $"{l.File}:{l.Line}: {l.Text.Trim()}").ToList();
+        Assert.True(offenders.Count == 0,
+            "A front-end or listing site decides on its own what a character position is (a valid surrogate pair is one, "
+            + "kb/Work PB1966). Every listing column is a position the front end counted, so a second spelling drifts the caret, "
+            + "the wrap and the HTML marks from it when the definition changes. Ask CharacterPositions (front end) or "
+            + "ListingPositions (the Listing assembly and the compiler's listing builder). Offending sites:\n  "
+            + string.Join("\n  ", offenders));
+    }
+
+    [Fact] // kb/Work PB6227: ListingPositions answers as CharacterPositions does, on every text of up to four of {X, space, high, low}.
+    public void TheListingPositions_AreTheFrontEndsPositions()
+    {
+        char[] alphabet = ['X', ' ', '\uD801', '\uDC00'];
+        var texts = new List<string> { "" };
+        for (int length = 1; length <= 4; length++)
+            texts.AddRange(texts.Where(t => t.Length == length - 1).SelectMany(t => alphabet.Select(c => t + c)).ToList());
+        Assert.Equal(1 + 4 + 16 + 64 + 256, texts.Count);
+        foreach (string text in texts)
+        {
+            Assert.Equal(CharacterPositions.Count(text), ListingPositions.Count(text));
+            for (int position = 0; position <= text.Length + 1; position++)
+                Assert.Equal(CharacterPositions.IndexAt(text, position), ListingPositions.IndexAt(text, position));
+            for (int index = 0; index <= text.Length; index++)
+                Assert.Equal(CharacterPositions.PositionAt(text, index), ListingPositions.PositionAt(text, index));
+            for (int index = 0; index < text.Length; index++)
+                Assert.Equal(CharacterPositions.UnitsAt(text, index), ListingPositions.UnitsAt(text, index));
+        }
     }
 }

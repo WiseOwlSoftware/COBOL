@@ -4,7 +4,6 @@ using System.Collections.Concurrent;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
-using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
@@ -21,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// and each method of each class and interface, <see cref="RepositoryCodecTests.RoundTrip"/> holds: <c>Decode(Of(unit))</c>
 /// answers every comparator and derived quantity as the bound unit's LINKAGE does, its restricted pointers included (§2023:6.3,
 /// §2023:6.4); and every record the module publishes (§2023:7.2: every outermost unit but a prototype its group defines, every class
-/// and every interface) is rendered by <c>RepositoryAttributeRenderer</c>, compiled and read back by <c>RepositoryReader</c>
+/// and every interface) is written by <c>RepositoryAttributes</c> and spelled by <c>RepositoryAttributeRenderer</c>, compiled and read back by <c>RepositoryReader</c>
 /// EQUAL to the record (§2023:6.2, §7.4), so the attribute encoding holds for every shape the corpus has. One Fact over the whole corpus, bound in parallel, so a description shape the fixtures of
 /// <see cref="RepositoryCodecTests"/> and <see cref="RepositoryReaderTests"/> lack is still met. Beside it, every prototype and
 /// definition pair of one group compares the same decoded as bound (<see cref="PrototypeDefinitionPairs"/>, §17.2's SR2 pair).
@@ -29,19 +28,20 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class RepositoryRoundTripCorpusTests
 {
     /// <summary>§17.2's corpus: every case of the WiseOwl manifest at every edition it is accepted at, as (edition, id, path,
-    /// reference format). The one enumeration both corpus Facts read (this class's and
+    /// reference format, whether the conformance rules are checked: a test of the `conformance-checking: off` option is bound as it is run, kb/Work PB6127). The one enumeration both corpus Facts read (this class's and
     /// <c>HostEntryShapeDriftTests.EveryOutermostUnitOfTheCorpus_PublishesExactlyOneEntryAndRecord</c>). A multi-unit case
     /// whose build compiles a unit before its own source (DESIGN-external-repository §17.1) is not in it: its program resolves
     /// REPOSITORY specifiers against those separately compiled assemblies (ISO §2023:12.3.8.4 GR10c), which an in-process bind of
     /// its source alone does not have, and its own run is the suite's (<c>ConformanceSuiteRunner</c>).</summary>
-    internal static IReadOnlyList<(int Edition, string Id, string Path, InitialReferenceFormat Format)> Corpus()
+    internal static IReadOnlyList<(int Edition, string Id, string Path, InitialReferenceFormat Format, bool ConformanceChecking)> Corpus()
     {
         var cases = SuiteManifest.Manifest.Editions
             .SelectMany(e => e.Value.Values.Where(t => t.Expect == "accept" && !(t.Build?.TakeWhile(s => s.File is not null).Any() ?? false))
                 .Select(t => (Edition: int.Parse(e.Key, System.Globalization.CultureInfo.InvariantCulture), Test: t)))
             .Select(c => (c.Edition, c.Test.Id, Path.Combine(SuiteManifest.Root, c.Test.Source),
                 InitialReferenceFormatOption.TryParse(c.Test.SourceFormat, out var format) ? format
-                    : throw new InvalidOperationException($"{c.Test.Id}: source-format '{c.Test.SourceFormat}'")))
+                    : throw new InvalidOperationException($"{c.Test.Id}: source-format '{c.Test.SourceFormat}'"),
+                !c.Test.Options.TryGetValue("conformance-checking", out string? checking) || checking != "off"))
             .ToList();
         Assert.True(cases.Count > 2_500, $"the manifest names only {cases.Count} accepted cases — the enumeration measured nothing");
         return cases;
@@ -58,7 +58,7 @@ public sealed class RepositoryRoundTripCorpusTests
         {
             try
             {
-                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format);
+                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, conformanceChecking: c.ConformanceChecking);
                 Interlocked.Add(ref units, RepositoryCodecTests.RoundTripAll(comp).Count);
                 Interlocked.Add(ref pairs, PrototypeDefinitionPairs(comp, $"{c.Edition}/{c.Id}", failures));
                 foreach (var unit in comp.EntryUnits)

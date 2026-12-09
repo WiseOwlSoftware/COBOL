@@ -92,5 +92,12 @@
   "evidence": "COLJB tested the 85 Format 3 clauses the reader did not try. JUSTIFIED RIGHT X(6) at COLUMN 3 holding a source 'AB  ' put 'AB' at columns 5-6, so the item starts at column 3. ZZ9 BLANK WHEN ZERO at COLUMN 11 printed 5 at column 13. GROUP INDICATE X(4) at COLUMN 16 printed at 16 on the first detail and spaces after. VALUE '|' landed at column 22. A SUM counter ZZZ9 at COLUMN 7 printed '17' at columns 9-10. The file bytes show '    AB      5  AB    |', '    CD               |' and '        17  |'. cite.py: OK §1985:XIII.3.11.4 GR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
+   "digest": "4b6b09f4471a2da63d78889b110f42665f12ab5e67804ff3449eac4789d16989"
+  }
+ ]
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -64,13 +65,13 @@ internal static class ProcedureHeaderBinder
     /// header (§2023:14.2.2 SR1/SR2/SR5/SR6; kb/Work PB1145), which names the element; <paramref name="method"/> selects the
     /// method arm's spelling of the SR1 messages.</summary>
     internal static ProcedureHeader Bind(DataBinder data, Core.ProcedureDivisionContext pd, IReadOnlyList<DataItem> linkageRoots,
-        Func<SymbolTable.AddressedNames> addressedNames, ProcedureHeaderScreen header, bool method)
+        Func<AddressedNames> addressedNames, ProcedureHeaderScreen header, bool method)
     {
         var edition = data.Edition;
         string prefix = method ? header.Where + ": " : "";
         string owner = method ? " of the method" : "";
         var parameters = pd.usingClause()?.usingParameter() ?? [];
-        var addressed = parameters.Length == 0 ? SymbolTable.AddressedNames.None : addressedNames();
+        var addressed = parameters.Length == 0 ? AddressedNames.None : addressedNames();
         var formals = new List<HeaderFormal>(parameters.Length);
         int pos = 0;
         bool byValue = false;
@@ -103,7 +104,7 @@ internal static class ProcedureHeaderBinder
                 {
                     // §2023:14.2.2 SR2: a BY VALUE formal is of class numeric, message-tag, object or pointer, the carried legs
                     // of the §2023:14.2.3 GR10 value copy.
-                    data.CompleteDescriptionAhead(item);   // a TYPE-typed formal has no class until its subject is composed (kb/Work PB3222)
+                    data.Demand.CompleteDescriptionAhead(item);   // a TYPE-typed formal has no class until its subject is composed (kb/Work PB3222)
                     header.ByValueClass(pname, item);
                 }
                 formals.Add(new HeaderFormal(item, pos, byValue, optional,
@@ -176,7 +177,7 @@ internal static class ProcedureHeaderBinder
                           + "as a BY REFERENCE formal parameter or as the RETURNING item (ISO §2023:13.18.2.3 SR3)");
                 else
                     continue;   // conformant — keep the flag. A RETURNING item (SR3b) takes the ACTIVATOR's receiver length at
-                                // activation entry (§2023:13.18.2.4 GR1b; ProgramEmitter.EmitCallMethod, OoEmitter.OoSignatureOf).
+                                // activation entry (§2023:13.18.2.4 GR1b; ActivatedFormalEmitter.EmitCallMethod, OoEmitter.OoSignatureOf).
             }
             root.IsAnyLength = false;
         }

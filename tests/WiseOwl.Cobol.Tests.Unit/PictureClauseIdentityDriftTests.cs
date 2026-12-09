@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>This pins the properties that keep the identity single: (1) the pair-mode relation
 /// (<see cref="OoConformance.SignatureDifference"/>) honours every axis of <see cref="PictureClauseIdentity"/>, measured
 /// over pictures ANALYZED by <see cref="PictureAnalyzer"/> — never hand-built profiles that could omit the field; (2) the
-/// §2023:9.3.6 match (<see cref="ActivationRelations.Matches"/>) agrees with it over every pair of elementary items; (3) the
+/// §2023:9.3.6 match (<see cref="ActivationMatch.Matches"/>) agrees with it over every pair of elementary items; (3) the
 /// pair-mode identity is symmetric and relaxes no ANY LENGTH item.</para>
 /// </summary>
 public sealed class PictureClauseIdentityDriftTests
@@ -94,7 +94,7 @@ public sealed class PictureClauseIdentityDriftTests
 
     /// <summary>The two halves of the one description identity agree (kb/Work PB480, PB3101): over every ordered pair of
     /// ELEMENTARY items drawn from a population that varies each axis the identity carries, §2023:9.3.6 match rule 3 e)
-    /// (<see cref="ActivationRelations.Matches"/> over the descriptions <see cref="ActivationDescriptions"/> builds)
+    /// (<see cref="ActivationMatch.Matches"/> over the descriptions <see cref="ActivationDescriptions"/> builds)
     /// holds exactly when the pair-mode relation finds the two descriptions the same — the national, boolean and
     /// numeric-edited categories included. The population asserts it produced pairs at all.</summary>
     [Fact]
@@ -118,8 +118,8 @@ public sealed class PictureClauseIdentityDriftTests
                 var da = ActivationDescriptions.Of(arg, classes: null)!;
                 pairs++;
                 bool same = Difference(formal, arg) is null;
-                bool matches = ActivationRelations.Matches(da, null, df, null!)
-                    && ActivationRelations.ParameterViolation(da, df) is null;
+                bool matches = ActivationMatch.Matches(da, null, df, null!)
+                    && ArgumentConformance.ParameterViolation(da, df) is null;
                 Assert.True(same == matches,
                     $"PIC {formal.PictureText} vs PIC {arg.PictureText}: the pair-mode relation says {(same ? "same" : "differs")}"
                     + $" but the run-time match says {(matches ? "matches" : "does not match")} ('{df.Clauses}' / '{da.Clauses}')");

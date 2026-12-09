@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Symbols;
@@ -29,7 +30,7 @@ using Core = CobolParserCore;
 internal sealed class ProcedureTableBuilder(BinderContext ctx)
 {
     private readonly List<(string Cobol, string Method, Core.SentenceContext[] Sentences)> _paras = [];
-    // The paragraph-names and section-names are the one store of names' (SymbolTable.DeclareParagraph, DeclareSection), which
+    // The paragraph-names and section-names are the one store of names' (ProcedureNames.DeclareParagraph, DeclareSection), which
     // remembers a repeated spelling: §2023:8.4.2.2.1 asks whether a spelling is UNIQUE (kb/Work PB466, PB5932).
     private readonly List<SectionInfo?> _paraSection = [];   // per-pc owning section (parallel to _paras;
                                                               // the ambient CURRENT section lives on Ctx — 10s)
@@ -56,7 +57,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     public void AddParagraph(Core.ProcedureNameContext header, Core.SentenceContext[] sentences, SectionInfo? section, HashSet<string> used)
     {
         string name = HeaderName(header, "paragraph");
-        ctx.Data.DeclareUserWord(name, UserWordKind.ParagraphName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
+        ctx.Data.Words.DeclareUserWord(name, UserWordKind.ParagraphName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
         string baseName = "P_" + DataItem.IdentifierCharacters(name);   // extended letters too (PB1402)
         string method = baseName;
         for (int n = 2; !used.Add(method); n++) method = $"{baseName}_{n}";
@@ -65,7 +66,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // unambiguous lookup returns; what changed is that the map now knows there was a second.
         // Method-local inside a method body (§2023:8.4.6.1 / §2023:3.164), else program-wide; and in its section's own map, for a
         // qualified or same-section reference.
-        ctx.Symbols.DeclareParagraph(name, header, _paras.Count, section, ctx.CurrentMethodScope);
+        ctx.Symbols.Procedures.DeclareParagraph(name, header, _paras.Count, section, ctx.CurrentMethodScope);
         _paraSection.Add(section);
         _paraMethod.Add(ctx.CurrentMethodScope);
         _paraLine.Add(sentences.Length > 0 ? ctx.SourceLine(sentences[0]) : 0);   // DEBUG-LINE source line (VCR 7.17)
@@ -196,7 +197,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         Antlr4.Runtime.ParserRuleContext at, bool isDeclarative)
     {
         string name = HeaderName(header, "section");
-        ctx.Data.DeclareUserWord(name, UserWordKind.SectionName);
+        ctx.Data.Words.DeclareUserWord(name, UserWordKind.SectionName);
         return new SectionInfo(name, _paras.Count, ctx.SourceLine(at), isDeclarative, Segmentation.ValueOf(segment));
     }
 
@@ -217,7 +218,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             AddParagraph(paragraph, sentences, info, used);
         if (_paras.Count == info.StartPc && emptySectionOwnsPc) AddEmptyAnonymousParagraph(info, used);
         info.CloseAt(_paras.Count - 1);
-        ctx.Symbols.DeclareSection(info, header, ctx.CurrentMethodScope);
+        ctx.Symbols.Procedures.DeclareSection(info, header, ctx.CurrentMethodScope);
     }
 
     /// <summary>⛔ THE ONE WALK OF A DECLARATIVES PORTION (kb/Work PB6315), a program's (<see cref="CollectParagraphs"/>) and a
@@ -357,12 +358,12 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// no longer stands where the reference was written.</param>
     /// <param name="report">The reference itself (true), or a prescan or probe that classifies it first (false).</param>
     internal ProcedureResolution Identified(ParserRuleContext written, SectionInfo? referencingSection, bool report) =>
-        ctx.Symbols.Identify(written, NameClass.Procedure, report, site: new ProcedureSite(ctx.CurrentMethodScope, referencingSection))?.Symbol switch
+        ctx.Symbols.IdentifyProcedure(written, report, new ProcedureSite(ctx.CurrentMethodScope, referencingSection)) switch
         {
-            ParagraphDefinition paragraph => Found(PcRange.At(paragraph.Pc), SectionOfPc(paragraph.Pc)),
-            SectionInfo section => Found(section.Range, section, isSection: true),
-            ProcedureCandidates candidates => Ambiguous(candidates.Rule, candidates.Name, Describe(candidates), candidates.Section?.Name),
-            _ => default,
+            null => default,
+            IdentifiedParagraph { Paragraph: var paragraph } => Found(PcRange.At(paragraph.Pc), SectionOfPc(paragraph.Pc)),
+            IdentifiedSection { Section: var section } => Found(section.Range, section, isSection: true),
+            AmbiguousProcedure { Candidates: var candidates } => Ambiguous(candidates.Rule, candidates.Name, Describe(candidates), candidates.Section?.Name),
         };
 
     /// <summary>A resolution that SUCCEEDED, carrying the range together with the section that owns the
@@ -490,7 +491,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
                     + "section and follows a declarative section that is not one; §1985:XV.3.2.3 SR1: \"Debugging section(s), if "
                     + "specified, must appear together immediately after the DECLARATIVES header.\"");
             info.MarkDebugging();
-            ctx.Data.Symbols.ActivateDebugRegisters();   // make DEBUG-* references resolvable while this section binds
+            ctx.Data.Symbols.DebugRegisters.Activate();   // make DEBUG-* references resolvable while this section binds
             _pendingDebug.Add((info, use));      // info.EndPc is filled after the body is collected below
             // fall through to collect the section body into the pc space (scope stays null — no BoundDeclarative)
         }

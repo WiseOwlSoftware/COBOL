@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -280,7 +281,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// through the SORT binder's own data-description walk, and REDEFINES / OCCURS KEY / SUM through the data
     /// binder — never through <see cref="Resolve"/> or <see cref="ResolveForItem"/>, the procedure-division callers
     /// of this screen. (The third caller is the data division's constant entry, <c>CONSTANT AS LENGTH OF
-    /// data-name-2</c> — ConstantEntryBinder.BindConstantLength, kb/Work PB1016 — which is not an SR5 context either.)
+    /// data-name-2</c> — ConstantLengthOperand.BindConstantLength, kb/Work PB1016 — which is not an SR5 context either.)
     /// Before PB681 the omitted case was left to <see cref="PlaceForItem"/>, whose null NOBODY reported:
     /// <c>MOVE E TO B</c> over a table element compiled clean and aborted the run unit at the MOVE.</para></summary>
     internal bool ScreenSubscriptArity(Core.DataReferenceContext dref, DataItem item, int written)
@@ -311,13 +312,13 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             data.Edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
                 $"'{text}': a subscript is written on '{subject}', whose data description entry neither "
                 + "contains an OCCURS clause nor is subordinate to one, so no subscript may be written on it "
-                + $"({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2023:8.4.2.3.3 SR2")}). For a character span write the reference-modification colon form "
+                + $"({data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR2")}). For a character span write the reference-modification colon form "
                 + $"instead — '{subject} (1:n)' ({data.Edition.Edition.Cite("§1985:IV.4.3.8.4", "§2023:8.4.3.3")}).");
         else
             data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
                 $"'{text}': {written} subscript{(written == 1 ? "" : "s")} written, but the description of "
                 + $"'{subject}' contains {arity} OCCURS clause{(arity == 1 ? "" : "s")}; "
-                + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR2", "§2023:8.4.2.3.3 SR3")
+                + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR3")
                 + " requires one subscript per OCCURS clause, written in the order of successively less inclusive "
                 + "dimensions of the table.");
         return true;
@@ -359,7 +360,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             for (int i = 0; i < seg.Count; i++)
             {
                 var t = seg[i];
-                if (!WrittenListReader.IsNameToken(t) || !SymbolTable.SpellsIndexName(t, index)) continue;
+                if (!WrittenListReader.IsNameToken(t) || !IndexNames.SpellsIndexName(t, index)) continue;
                 if (refs.Names.ResolveIndexName(WrittenQualifiedName.Of(seg, i, WrittenListReader.IsNameToken, out _), t) is { Outcome: IndexRefOutcome.Resolved } ix
                     && ReferenceEquals(ix.Decl, index)) return true;
             }

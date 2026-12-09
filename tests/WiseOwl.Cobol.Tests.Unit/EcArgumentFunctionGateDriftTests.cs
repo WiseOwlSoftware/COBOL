@@ -74,6 +74,41 @@ public sealed class EcArgumentFunctionGateDriftTests
         Assert.DoesNotContain(innerOperand, outer.OwnValueParts().ToList());
     }
 
+    /// <summary>A LIST OF A CONTAINER ROOT'S NODES is walked through, element by element, at every depth (kb/Work PB6233): VALIDATE holds stage
+    /// one's test in a <c>ValidateElement</c> inside a <c>ValidateLoop</c>'s body, two container hops below the statement, which the walk did not
+    /// enter while <c>ValidateStep</c> was a root the generator did not know.</summary>
+    [Fact]
+    public void OwnValueParts_ReachesATestThroughAListOfContainerSteps()
+    {
+        var test = (BoundCondition)RuntimeHelpers.GetUninitializedObject(typeof(BoundStatement).Assembly.GetTypes()
+            .First(t => !t.IsAbstract && typeof(BoundCondition).IsAssignableFrom(t)));
+        var element = RuntimeHelpers.GetUninitializedObject(typeof(ValidateElement));
+        Set(element, "FormatValid", test);
+        var loop = RuntimeHelpers.GetUninitializedObject(typeof(ValidateLoop));
+        Set(loop, "Body", new ValidateStep[] { (ValidateStep)element });
+        var stmt = (BoundStatement)RuntimeHelpers.GetUninitializedObject(typeof(BoundValidate));
+        Set(stmt, "Steps", new ValidateStep[] { (ValidateStep)loop });
+
+        Assert.Contains(test, stmt.OwnValueParts().ToList());
+    }
+
+    /// <summary>⛔ AN INITIALIZE'S IMPLICIT MOVE IS NO STATEMENT CHILD, BY DECISION (kb/Work PB6233; BoundVisitorGenerator.IsStatementBearing): the
+    /// <c>BoundMove</c> an <c>InitializeStore</c> holds is the meaning of the one statement (§2023:14.9.20.4 GR4), and a walker recursing into it
+    /// would gate each expanded receiver as a written MOVE, though the statement's validity is asked of its REPLACING phrase (§2023:14.9.20.3 SR4).</summary>
+    [Fact]
+    public void StatementChildren_DoesNotEnterTheInitializeExpansion()
+    {
+        var move = RuntimeHelpers.GetUninitializedObject(typeof(BoundMove));
+        var store = RuntimeHelpers.GetUninitializedObject(typeof(InitializeStore));
+        Set(store, "Move", move);
+        var loop = RuntimeHelpers.GetUninitializedObject(typeof(InitializeLoop));
+        Set(loop, "Body", new InitializeAction[] { (InitializeAction)store });
+        var stmt = (BoundStatement)RuntimeHelpers.GetUninitializedObject(typeof(BoundInitialize));
+        Set(stmt, "Actions", new InitializeAction[] { (InitializeAction)store, (InitializeAction)loop });
+
+        Assert.Empty(stmt.StatementChildren());
+    }
+
     /// <summary>Assign a record's init-only property through its compiler-generated backing field.</summary>
     private static void Set(object target, string propertyName, object? value)
     {
@@ -112,6 +147,8 @@ public sealed class EcArgumentFunctionGateDriftTests
             "BoundPerformControl",  // CONTAINER — holds a PERFORM's UNTIL condition / TIMES count
             "BoundSetTarget",       // CONTAINER — holds a SET's target
             "BoundStatement",       // the walk's subject, never a part
+            "InitializeAction",     // CONTAINER — an INITIALIZE expansion step; its implicit MOVE is no statement child (kb/Work PB6233)
+            "ValidateStep",         // CONTAINER — a VALIDATE expansion step, holding stage one's test
         ];
         Assert.Equal(expected, roots);
     }

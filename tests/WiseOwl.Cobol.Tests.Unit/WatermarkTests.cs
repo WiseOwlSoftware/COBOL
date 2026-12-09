@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -46,7 +47,7 @@ public sealed class WatermarkTests
     {
         var db = new DataBinder();
         Assert.Throws<InvalidOperationException>(() =>
-            db.Symbols.Identify(WrittenWord.Of(new Antlr4.Runtime.CommonToken(1, "CAP")), WiseOwl.Cobol.Compiler.Symbols.NameClass.CapacityRegister,
+            db.Symbols.Identify(WrittenWord.Of(new Antlr4.Runtime.CommonToken(1, "CAP")), WiseOwl.Cobol.Compiler.Binding.NameTables.NameClasses.CapacityRegister,
                 report: false));
     }
 
@@ -89,7 +90,7 @@ public sealed class WatermarkTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var comp = new BinderDriver().Bind(tree!, new EditionContext(2023));
             Assert.All(comp.Units, u => Assert.NotNull(u.Data));

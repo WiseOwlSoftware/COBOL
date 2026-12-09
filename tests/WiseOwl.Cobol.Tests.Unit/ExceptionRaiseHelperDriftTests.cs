@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -56,7 +57,7 @@ public sealed class ExceptionRaiseHelperDriftTests
     /// admits, and report what it raised.</summary>
     private static Raise Probe(MethodInfo helper, Func<string, bool> enabled)
     {
-        var engine = new ExceptionEngine();
+        var engine = new ExceptionEngine(new ModuleStack());
         foreach (var f in FlagProperties) f.SetValue(engine, enabled(f.Name));
 
         object[] args = [.. helper.GetParameters().Select(Argument)];
@@ -180,7 +181,7 @@ public sealed class ExceptionRaiseHelperDriftTests
         {
             Assert.NotNull(flag);
             Assert.Contains(ec, EcEmitter.ActivatingHalfGates);
-            var engine = new ExceptionEngine();
+            var engine = new ExceptionEngine(new ModuleStack());
             foreach (var f in FlagProperties) f.SetValue(engine, string.Equals(f.Name, flag, StringComparison.Ordinal));
             var expected = ec switch
             {

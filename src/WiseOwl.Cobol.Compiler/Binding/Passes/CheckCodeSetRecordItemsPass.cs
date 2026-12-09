@@ -66,6 +66,9 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.CodeSet;
+
     /// <summary>§2023:13.18.13.3 SR3 a)/b) over every FD that carried a CODE-SET clause — one verdict per offending
     /// elementary record item, reported AT THAT ITEM (the FD line named the file but never the item the
     /// programmer has to change).</summary>
@@ -154,7 +157,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         // a clause INHERITED from a containing group — §2023:13.18.52.4 GR1 applies the group's clause "for each
         // numeric item subordinate to the group to which it applies" — which is why this pass runs after
         // InheritSignClauses rather than at the FD (kb/Work PB536).
-        else if (pic is { Signed: true } sp && !sp.SignKind.Contains("Separate"))
+        else if (pic is { Signed: true, HasSeparateSign: false })
             binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET: the signed numeric {subject} '{name}' {signRule}");
     }
 }

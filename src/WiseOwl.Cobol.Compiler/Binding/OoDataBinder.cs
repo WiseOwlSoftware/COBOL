@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -89,9 +90,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
 
     /// <summary>The §2023:8.3.2.2 census of the METHOD whose declarations are bound or collected (<see cref="EnterMethodDeclarations"/>),
     /// null at program/object scope: every user-defined word it declares lands in the method's own census (kb/Work PB2921),
-    /// the one the class table keeps for the method's symbol (<see cref="OoClassTable.CensusOf(OoMethodSymbol)"/>), which a
+    /// the one the group's source-element tier keeps for the method's symbol (<see cref="SourceElementScopes.CensusOf(OoMethodSymbol)"/>), which a
     /// reference made anywhere in the compilation records into too.</summary>
-    internal SymbolTable.UserWordCensus? BindingMethodWords { get; private set; }
+    internal UserWordCensus? BindingMethodWords { get; private set; }
 
     /// <summary>The METHOD whose data entries are being bound (<see cref="BindMethodData"/>; cleared with the declaration
     /// scope, <see cref="MethodDeclarationScope"/>), null otherwise: every record and type declaration its entries open is
@@ -116,9 +117,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// made by the class table, so a binder that declares one always has that table.</summary>
     internal MethodDeclarationScope EnterMethodDeclarations(OoMethodSymbol method)
     {
-        var table = OoClasses ?? throw new InvalidOperationException(
-            $"method '{method.Name}' declares its words with no class table: a method's census is the class table's");
-        (BindingMethodScope, BindingMethodWords) = (method.DataScope, table.CensusOf(method));
+        var elements = data.Elements ?? throw new InvalidOperationException(
+            $"method '{method.Name}' declares its words outside every compilation group: a method's census is the group's");
+        (BindingMethodScope, BindingMethodWords) = (method.DataScope, elements.CensusOf(method));
         return new MethodDeclarationScope(this);
     }
 
@@ -140,12 +141,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
 
     /// <summary>Whether the method a reference is made in (<see cref="CurrentMethodScope"/>) declares <paramref name="word"/>
     /// as a data-name, a condition-name, an index-name, a CAPACITY register, a type-name or a constant-name of its own
-    /// (<see cref="SymbolTable.MethodDeclaresWord"/>) — the NEAREST tier a reference made in that method can reach, so such a declaration hides every constant-name and
+    /// (<see cref="MethodTiers.Declares(OoMethodDataScope, string)"/>) — the NEAREST tier a reference made in that method can reach, so such a declaration hides every constant-name and
     /// symbolic-character of the spelling the class's binder holds (ISO §2023:8.4.6.2.1 GR3a) "If the name is declared in
     /// source element B, the item in source element B is the referenced item"; §2023:8.4.6.1 "even when it is a different
     /// type of user-defined word"; kb/Work PB3154 review R1-1). Asked by the two literal-alias lookups,
     /// <c>SymbolTable.Identify</c>'s constant arm and <c>SpecialNamesBinder.SymbolicOf</c>; always false outside a method.</summary>
-    internal bool ActiveMethodDeclares(string word) => CurrentMethodScope is { } method && data.Symbols.MethodDeclaresWord(method, word);
+    internal bool ActiveMethodDeclares(string word) => CurrentMethodScope is { } method && data.Symbols.MethodTiers.Declares(method, word);
 
     /// <summary>Reserve the names the C# class this binder's data is emitted into already holds, BEFORE the data
     /// division binds: its own type name <paramref name="classClrName"/> (the instance class beside the object data,
@@ -224,13 +225,18 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     + "linkage or local-storage section of a method definition (ISO §2023:13.18.60.3 SR16)");
                 return ObjectRefDescriptor.Universal;
             }
-            return ObjectRefDescriptor.ActiveClass(OwnerClassName, factory);
+            var active = ObjectRefDescriptor.ActiveClass(OwnerClassName, factory);
+            return active with { Carried = OoClasses?.Names.ClassOf(active)?.IsCarried ?? false };   // kb/Work PB5580
         }
 
         if (oru.className() is not { } written) return ObjectRefDescriptor.Universal;
         return DescribeNamedReference(oru, written, factory, only: oru.ONLY() is not null,
-            $"{entryWhere}: USAGE OBJECT REFERENCE", "ISO §2023:13.18.60.2/.4",
-            DiagnosticCatalog.ObjectReferenceInterfacePhrase, "ISO §2023:13.18.60.2; §2023:13.18.60.4 GR22c");
+            $"{entryWhere}: USAGE OBJECT REFERENCE",
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.1; §2002:13.16.58.3 GR14", "§2023:13.18.60.2; §2023:13.18.60.4 GR22",
+                y2014: "§2014:13.18.60.1; §2014:13.18.60.3 GR21"),
+            DiagnosticCatalog.ObjectReferenceInterfacePhrase,
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.1; §2002:13.16.58.3 GR14c", "§2023:13.18.60.2; §2023:13.18.60.4 GR22c",
+                y2014: "§2014:13.18.60.1; §2014:13.18.60.3 GR21c"));
     }
 
     /// <summary>⛔ THE ONE READING OF A WRITTEN <c>[FACTORY OF] class-or-interface-name [ONLY]</c> DESCRIPTION — the
@@ -247,7 +253,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         string name = written.GetText();
         string nameWritten = WrittenSource.Of(written);
         // A TYPED reference (spine part 2 — LIVE): the declared name must resolve — its emitted C# field type
-        // IS the named class's or interface's emitted type (PicInfo.ClrType), so an unresolved name would
+        // IS the named class's or interface's emitted type (PicInfo.Carrier), so an unresolved name would
         // surface as a Roslyn CS0246 on user source (a loud-failure violation). §2023:13.18.60.2: the operand is
         // an interface-name or an object-class-name, so the funnel is asked for `Either`.
         // ⛔ The set is the REFERRING SOURCE ELEMENT's (§2023:8.4.6.4), NOT the compilation group's: this site
@@ -256,8 +262,10 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // REPOSITORY rule of its own, so §2023:8.4.6.4 IS the rule). Resolving the name HERE, through the one
         // funnel, is what makes that scope travel with the descriptor: `oru` is the reference site the
         // ancestor walk starts from.
-        var resolved = OoClasses?.Names.Resolve(Edition, site, written,
-            OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable.Code, resolveRule) ?? default;
+        var resolved = OoClasses is { } classes
+            ? OoNameResolution.Resolve(classes.Names, Edition, site, written,
+                OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable.Code, resolveRule)
+            : default;
         // A PARAMETER-NAME of the parameterized definition being bound as itself (kb/Work PB2051, PB2937): it stands where
         // an object-class-name or an interface-name is permitted (§2023:11.3.4 GR6), so the description takes the alternative
         // its own REPOSITORY specifier declares — an interface formal is the bare-name alternative — marked FORMAL: what it
@@ -289,7 +297,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // class imported from another assembly, its full CLR name (DESIGN-external-repository §6.4, §10.1).
         var cls = resolved.Class!;
         return ObjectRefDescriptor.ObjectClass(cls.Name, factory, only)
-            .Resolved(cls.ExternalizedName, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null);
+            .Resolved(cls.ExternalizedName, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null) with { Carried = cls.IsCarried, Standard = cls.Origin is OoSymbolOrigin.Standard };
     }
 
     /// <summary>
@@ -321,7 +329,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // (§2023:8.4.6.1; kb/Work PB2921): a method-name, or for a GET/SET PROPERTY method the property-name it names.
             // The accessors a PROPERTY clause synthesizes carry no METHOD-ID and never come here.
             using (Edition.At(definition))
-                data.DeclareUserWord(m.PropertyName ?? m.Name,
+                data.Words.DeclareUserWord(m.PropertyName ?? m.Name,
                     m.PropertyName is null ? UserWordKind.MethodName : UserWordKind.PropertyName);
             // The method's constant entries are declared before its OPTIONS paragraph and its sections bind, so one may be
             // referenced before the entry that defines it (kb/Work PB1231); BindRemainingConstants below binds what
@@ -381,7 +389,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         var pd = definition.procedureDivision();
         var header = pd is null ? ProcedureHeader.None
             : ProcedureHeaderBinder.Bind(data, pd, m.Binding!.LinkageRoots,
-                () => SymbolTable.AddressedBy(data.ClaimScans.AddressTargets(pd)), new ProcedureHeaderScreen(Edition, where), method: true);
+                () => LinkageNames.AddressedBy(data.ClaimScans.AddressTargets(pd)), new ProcedureHeaderScreen(Edition, where), method: true);
         foreach (var f in header.Formals)
         {
             // ⛔ A RESIDENT formal's every reference reads and writes its argument's storage through the method-local
@@ -472,15 +480,15 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// space and ancestry: SR2 (subject to an OCCURS clause, by ancestry too), SR3's qualification half, SR5
     /// (CONSTANT RECORD requires WITH NO SET) and SR6 (no ACTIVE-CLASS object reference). SR1 is <c>BindEntry</c>'s;
     /// SR3's elementary half and §2023:13.16.3 SR21 are the clause-placement table's; SR4 (a superclass's property-name)
-    /// is <c>OoClassTable.ResolveOverrides</c>', asked once every class's accessors exist (kb/Work PB1274).</para>
-    /// <para>The accessors this pass adds are what <c>OoClassTable.ResolveOverrides</c> resolves OVERRIDE / FINAL over
+    /// is <c>OverrideResolver.ResolveOverrides</c>', asked once every class's accessors exist (kb/Work PB1274).</para>
+    /// <para>The accessors this pass adds are what <c>OverrideResolver.ResolveOverrides</c> resolves OVERRIDE / FINAL over
     /// (§2023:13.18.42.4 GR3 — a FINAL clause's accessors are FINAL), so it runs before that pass for every class.</para></summary>
     internal void BindPropertyClauses(OoClassSymbol cls, bool factory)
     {
         string where = $"class '{cls.Name}'{(factory ? " (FACTORY)" : "")}";
         // The object (or factory) data — this binder's roots that are not a METHOD's (IsObjectData), in
         // working storage (SR1 has refused every other placement at BindEntry, where the clause stays recorded).
-        var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(Flatten).ToList();
+        var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(DataItem.SelfAndDescendantsOf).ToList();
         foreach (var subject in objectItems)
         {
             if (subject.Property is not { } pc || subject.Section is not EntrySection.WorkingStorage) continue;
@@ -500,12 +508,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     ? (ReferenceEquals(table, subject) ? "it is" : $"it is subordinate to '{table.CobolName ?? "FILLER"}', which is")
                       + " described with an OCCURS clause; the PROPERTY clause shall not be specified for data items "
                       + "subject to an OCCURS clause (ISO §2023:13.18.42.3 SR2)"
-                : SymbolTable.NeedsQualificationAmong(subject, objectItems)
+                : LinkageNames.NeedsQualificationAmong(subject, objectItems)
                     ? $"the name '{subjName}' is not unique in the {(factory ? "factory" : "object")} data, so a "
                       + "reference to it requires qualification; the PROPERTY clause may be specified only for an "
                       + "elementary item whose name does not require qualification for uniqueness of reference "
                       + "(ISO §2023:13.18.42.3 SR3)"
-                : data.IsConstantRecordItem(subject) && !pc.NoSet
+                : subject.IsWithinConstantRecord && !pc.NoSet
                     ? "it is in a CONSTANT RECORD, which cannot be stored into, and the clause does not say WITH NO "
                       + "SET; if the PROPERTY clause is specified in a data item described with the CONSTANT RECORD "
                       + "clause, or in any data item subordinate to one, the SET phrase shall be specified "
@@ -520,8 +528,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{where}: property subject '{subjName}': {fault}");
                 continue;
             }
-            data.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
-            // §2023:13.18.42.3 SR4 (a superclass's property-name) is asked by OoClassTable.ResolveOverrides once EVERY roster of
+            data.Words.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+            // §2023:13.18.42.3 SR4 (a superclass's property-name) is asked by OverrideResolver.ResolveOverrides once EVERY roster of
             // the group is complete — asked here, it saw a base's clause accessors only when the base was bound first.
 
             // §2023:11.7.3 SR5 — "If property-name-1 is specified as a data-name in the working-storage section of the
@@ -530,7 +538,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // WITH NO SET says (kb/Work PB1503 — the rule used to be a by-product of an accessor-name COLLISION, so the
             // NO GET + explicit GET pair, which synthesizes no colliding accessor, compiled). The clause then defines no
             // accessor: the explicit method keeps the property.
-            if (SymbolTable.ClassNames.AccessorAmong((factory ? cls.FactoryMethods : cls.Methods).Where(m => m.Origin is OoSymbolOrigin.Source),
+            if (ObjectClassNames.AccessorAmong((factory ? cls.FactoryMethods : cls.Methods).Where(m => m.Origin is OoSymbolOrigin.Source),
                     subjName) is var explicitAccessor and not '\0')
             {
                 Edition.Error(DiagnosticCatalog.PropertyMethodRule, $"{where}: METHOD-ID "
@@ -567,14 +575,6 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                         $"{where}: PROPERTY accessor '{csName}' is already on the roster — §2023:11.7.3 SR5 and §2023:13.18.42.3 SR3 "
                         + "were to make that impossible");
             }
-        }
-
-        static IEnumerable<DataItem> Flatten(DataItem i)
-        {
-            yield return i;
-            foreach (var c in i.Children)
-                foreach (var d in Flatten(c))
-                    yield return d;
         }
     }
 

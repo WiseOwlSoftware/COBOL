@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -9,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The ExpandTypes pass: row 2 of the per-unit resolve pipeline (None to TypesExpanded).
 /// </summary>
-internal sealed class ExpandTypesPass : IBindPass
+internal sealed class ExpandTypesPass : IDescriptionCompletion
 {
     /// <inheritdoc/>
     public string Name => "ExpandTypes";
@@ -23,7 +24,21 @@ internal sealed class ExpandTypesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     // ── TYPEDEF / the TYPE clause (ISO §2023:13.18.58 / §2023:13.18.57; data-model D17) ──────────────────────────────────
+
+    /// <summary>The pass's place in the description-completion order.</summary>
+    public DescriptionStage Stage => DescriptionStage.Composition;
+
+    /// <summary>The subtree's TYPE and SAME AS expansions in this pass's order: every TYPE clause, then every SAME AS clause (a
+    /// SAME AS source copies its expanded TYPE). An expanded clause is marked expanded, so <see cref="Run"/> passes over it.</summary>
+    public void CompleteAhead(DataBinder binder, DataItem subtree)
+    {
+        foreach (var typed in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.TypeRefName is not null).ToList()) binder.Expansion.ExpandType(typed);
+        foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.Expansion.ExpandSameAs(sameAs, []);
+    }
 
     /// <summary>Post-build TYPE-expansion pass: every <c>TYPE IS type-name</c> reference (a real item in the forest)
     /// gets the referenced type declaration's subtree cloned in. Runs at the top of <see cref="DataBinder.BindResolve"/> — AFTER
@@ -48,18 +63,18 @@ internal sealed class ExpandTypesPass : IBindPass
         // of which clones happen to reach the name index. The WRITTEN clause is read (DataItem.WrittenTypeName), never
         // the pending mark: a constant's length phrase may have expanded an entry already (kb/Work PB2465).
         foreach (var written in binder.DeclaredForest())
-            if (binder.Symbols.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
+            if (binder.Symbols.Types.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
                 decl.ReferencedByTypeClause = true;
         foreach (var template in binder.AllTypeDecls().ToList())
-            binder.ExpandTemplate(template);
+            binder.Expansion.ExpandTemplate(template);
         foreach (var item in binder.AllItems().Where(i => i.TypeRefName is not null).ToList())
-            binder.ExpandType(item);
+            binder.Expansion.ExpandType(item);
         // SAME AS (ISO §2023:13.18.49; P10 Step 16) — expanded AFTER every TYPE reference, so a data-name-1 that
         // was itself declared with a TYPE clause copies its fully-EXPANDED description (GR1 — "as though the
         // data description identified by data-name-1 had been coded in place"). Chains (a target with its own
         // pending SAME AS) recurse inside ExpandSameAs; cycles are the §2023:13.18.49.3 SR3 rejection.
         foreach (var item in binder.AllItems().Where(i => i.SameAs is not null).ToList())
-            binder.ExpandSameAs(item, []);
+            binder.Expansion.ExpandSameAs(item, []);
         // §2023:13.18.55.4 GR1 over the composed storage forest — a TYPE subject or SAME AS subject that writes the clause
         // reaches the leaves it copied (DataBinder.SynchronizedClause.cs; the templates took it in ExpandTemplate).
         foreach (var root in binder.State.Forest.Roots) binder.InheritSynchronized(root);
@@ -85,11 +100,11 @@ internal sealed class ExpandTypesPass : IBindPass
     {
         foreach (var item in binder.ClauseResolutionForest())
             if (item.Pic is { Category: PicCategory.Pointer, RestrictedTypeName: not null, RestrictedTypeDecl: null }
-                && binder.Symbols.TypeDeclarationOf(item, TypeNameCarried.RestrictedPointer) is { } decl)
+                && binder.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.RestrictedPointer) is { } decl)
                 item.Pic = item.Pic with { RestrictedTypeDecl = decl };
     }
 
     /// <summary>Index the lapsed type-declaration members (§2023:8.4.2.2.1 SR4) in the symbol table, now that every declaration
     /// is complete: the tail of <see cref="Run"/>.</summary>
-    private static void IndexLapsedTypeMembers(DataBinder binder) => binder.Symbols.IndexLapsedTypeMembers();
+    private static void IndexLapsedTypeMembers(DataBinder binder) => binder.Symbols.Types.IndexLapsedTypeMembers();
 }

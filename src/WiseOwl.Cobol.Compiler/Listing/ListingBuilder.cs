@@ -23,7 +23,7 @@ internal static class ListingBuilder
 {
     /// <summary>Build the listing of a compilation that read its source (<see cref="ListingFacts.Frontend"/> is set) and
     /// reached <paramref name="outcome"/>.</summary>
-    public static ListingDocument Build(ListingFacts facts, ListingOutcome outcome)
+    public static ListingDocument Build(ListingFacts facts, ListingOutcome outcome, string? backend, string? backendReason)
     {
         var frontend = facts.Frontend ?? throw new InvalidOperationException("no listing without source text (DESIGN-listing.md section 4.6)");
         // The compilation's one instant (DESIGN-listing.md section 5): the emitter's WHEN-COMPILED, if it ran, captured it first.
@@ -67,8 +67,8 @@ internal static class ListingBuilder
         var wanted = facts.Request.Sections;
         // The symbol table's views (DESIGN-listing.md sections 6.5 and 6.6), when the bind finished it.
         var dataMap = wanted.Contains(ListingSection.DataMap) && facts.Symbols is { } symbols
-            ? DataMapBuilder.Build(symbols, index, frontend, drafts) : null;
-        if (dataMap is not null) LineAnnotationBuilder.MarkMargins(dataMap, drafts);
+            ? DataMapBuilder.Build(symbols, index, frontend, drafts) : (DataMapBuilder.DataMap?)null;
+        if (dataMap is { Map: var mapped }) LineAnnotationBuilder.MarkMargins(mapped, drafts);
         if (facts.Symbols is { } table)
         {
             var attributes = DataMapBuilder.ProgramAttributesOf(table, index, frontend, drafts);
@@ -95,14 +95,14 @@ internal static class ListingBuilder
         var crossReference = wanted.Contains(ListingSection.CrossReference) && facts.Symbols is { } referenced
             ? CrossReferenceBuilder.Build(referenced, copyLines, inclusions.ToDictionary(static i => i.Id, static i => (i.MemberName, i.MemberFold)),
                 index, frontend, drafts,
-                dataMap is null ? null : DataMapBuilder.ItemIds(referenced))
+                dataMap?.ItemIds, programs)
             : null;
         if (crossReference is not null) CrossReferenceBuilder.MarkLines(crossReference, drafts);
         List<ListingLine> lines = [.. drafts.Select(d => d.ToLine())];
 
         var edition = facts.Edition;
         var header = new ListingHeader(CompilerVersion, edition.Year, edition.StandardName, instant, frontend.SourcePath, outcome,
-            ParseOf(units));
+            ParseOf(units), backend, backendReason);
         return new ListingDocument(header, files, copyLines,
             wanted.Contains(ListingSection.Source) ? lines : [],
             programs,
@@ -112,7 +112,7 @@ internal static class ListingBuilder
             wanted.Contains(ListingSection.Options) ? facts.Options : [],
             wanted.Contains(ListingSection.Statistics)
                 ? StatisticsSectionBuilder.Build(lines, files, diagnostics, programs, units, index) : null,
-            dataMap,
+            dataMap?.Map,
             crossReference,
             objectCode,
             [.. wanted.Each().Select(section => StatusOf(section, units, facts.Symbols, facts.ObjectCode, outcome))]);
@@ -122,7 +122,7 @@ internal static class ListingBuilder
     /// options and statistics stand on the source text, which a listing always has; the program map stands on the parse, and the
     /// data map on the finished symbol table, which only a bind that accepted the program makes; the object-code map and the object
     /// code on the assembly and its PDB, which only a compilation that wrote them has.</summary>
-    private static ListingSectionStatus StatusOf(ListingSection section, Frontend.SourceUnitFacts? units,
+    private static ListingSectionStatus StatusOf(ListingSection section, Frontend.Pipeline.SourceUnitFacts? units,
         Symbols.SymbolTableSnapshot? symbols, (string Assembly, string? Pdb)? objectCode, ListingOutcome outcome) => section switch
     {
         ListingSection.ObjectMap or ListingSection.ObjectCode when objectCode is null => new(section, false, outcome switch
@@ -130,6 +130,7 @@ internal static class ListingBuilder
             ListingOutcome.FrontendError => "the source was not parsed",
             ListingOutcome.BindError => "the bind refused the program",
             ListingOutcome.BackendError => "the backend produced no assembly",
+            ListingOutcome.BackendRefused => "the selected back end does not compile the program",
             ListingOutcome.OutputNotWritable => "the assembly was not written",
             _ => "check-only compile: no code generated",
         }),
@@ -156,7 +157,7 @@ internal static class ListingBuilder
 
     /// <summary>The listing line and the index into its text of each DATE-COMPILED paragraph word: the word's resultant
     /// position, placed through the index, and its physical column converted to an index of the expanded text.</summary>
-    private static IEnumerable<(int Line, int Index)> DateCompiledWords(Frontend.SourceUnitFacts units, ListingLineIndex index,
+    private static IEnumerable<(int Line, int Index)> DateCompiledWords(Frontend.Pipeline.SourceUnitFacts units, ListingLineIndex index,
         FrontendFacts frontend)
     {
         foreach (var word in units.DateCompiled)
@@ -177,7 +178,7 @@ internal static class ListingBuilder
         ?? assembly.GetName().Version?.ToString()
         ?? throw new InvalidOperationException($"the assembly {assembly.GetName().Name} carries no version");
 
-    /// <summary>What the parse made of the source: the front end's own verdict, carried on <see cref="Frontend.SourceUnitFacts"/>.</summary>
-    private static ListingParse ParseOf(Frontend.SourceUnitFacts? units) =>
+    /// <summary>What the parse made of the source: the front end's own verdict, carried on <see cref="Frontend.Pipeline.SourceUnitFacts"/>.</summary>
+    private static ListingParse ParseOf(Frontend.Pipeline.SourceUnitFacts? units) =>
         units is null ? ListingParse.NotParsed : units.Recovered ? ListingParse.Recovered : ListingParse.Parsed;
 }

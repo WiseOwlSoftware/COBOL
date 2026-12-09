@@ -132,6 +132,6 @@ public sealed class PhysicalFileTableIdentityTests
         for (int r = 1; r <= 15; r++)
             Assert.Equal("00", table.LockRecord(current, "C17", $"17-{r}", holder: null));   // 16 x 15 + 15 = 255
         Assert.Equal("53", table.LockRecord(current, "C18", "1", holder: null));
-        Assert.Equal("53", table.PreflightNewLock(old, "C19"));
+        Assert.Equal("53", table.PreflightNewLock(old, "C19", holder: null));
     }
 }

@@ -1,0 +1,4 @@
+## Entry 4413 — 2026-12-05 06:26 PST — Leads of 2026-12-05 (c): PB6793, PB6794 and PB6795 filed; the PB5977 lead found covered
+
+Four leads from the PB6789 and PB6602 reports and the wave 20261205-050421 handoff were checked against kb/Work. PB6793 files the sibling of PB6789 in `ServerActivation.Run` (the activation waits on thread-pool tasks). PB6794 files the wave unit prompt's `{TASKS_DIR}` path (`orchestrate.ps1:385`, `units/wave.md:28`), which names a directory the harness does not create. PB6795 files `red_facts` and `classify_red` classing a Python self-test red as INFRA because the self-test jobs write no trx. The semgrep lead (10 unreadable files) files nothing: PB5977's fix branch (`pb5977-semgrep-timeout-not-unreadable`, root cause in its `2026-12-05-root-cause-semgrep-timeout-read-as-unreadable.md`) removes the mechanism, a per-file timeout read as unreadable, and has not yet reached main, so the report's run was at the pre-fix tree.
+

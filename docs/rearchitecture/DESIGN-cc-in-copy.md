@@ -51,7 +51,7 @@ realized lazily so false-path COPYs are never incorporated.
 
 Extracted from the current `ConditionalCompilationProcessor.Process` locals into a per-run object threaded
 through recursion: the `defines` map (DEFINE/OFF/OVERRIDE), the `>>IF`/`>>EVALUATE` frame `stack`, the
-`FlagScanState` (the frontend-inline FLAG options b/c), and the shared `CompileTimeExpressionEvaluator`. One
+`FlagState.Scan` (the frontend-inline FLAG options b/c), and the shared `CompileTimeExpressionEvaluator`. One
 `CcState` per compilation group; recursion into a copybook shares it (so a copybook DEFINE is visible to
 following main-source directives — spec Step-2 encounter order).
 
@@ -149,7 +149,7 @@ the edition has compiler directives (`EditionInfo.HasCompilerDirectives`, from 2
   every parenthesized group (kb/Work PB5469) — and every line an operand that is not pseudo-text introduces takes the
   replaced line's indicator (kb/Work PB5471).
 
-A fixed-form debugging line reaches the stage as `DebugLineCarrier.Text` (`*>` plus the Unicode
+A fixed-form debugging line reaches the stage as `TextCarrier.DebugLine.Text` (`*>` plus the Unicode
 noncharacter U+FDD0) + its text; the scanner skips only the carrier, so the line's text-words take part in matching (the
 COBOL-85 rule) while no comment a programmer writes can be mistaken for one. The lexer later reads the carrier as the
 hidden `DEBUG_LINE` marker and `DebuggingLineRewriter` keeps or hides the line's tokens (kb/Work PB1705).
@@ -158,7 +158,7 @@ hidden `DEBUG_LINE` marker and `DebuggingLineRewriter` keeps or hides the line's
 
 The driver keeps the exact `leave*` behavior: an emitting-branch `>>TURN`/`>>PROPAGATE`/`>>REF-MOD-ZERO-LENGTH`/
 `>>FLAG-02`/`>>FLAG-14`/`>>COBOL-WORDS` survives to its downstream stage; an omitted-branch one drops; the FLAG
-options b/c update the shared `FlagScanState`. REPLACE (Step 3) runs after the whole interleaved expansion
+options b/c update the shared `FlagState.Scan`. REPLACE (Step 3) runs after the whole interleaved expansion
 (`CopyProcessor.ApplyReplaceStatements` over the merged text); the five collection stages + COBOL-WORDS run
 unchanged on the final text.
 
@@ -253,7 +253,7 @@ the 2014 set applies (`OperandScreen.CopyWord`).
 
 ### §3.7 The lines a replacement introduces (kb/Work PB5382)
 
-A debugging line reaches this stage as `DebugLineCarrier.Text` plus its text, and `DebuggingLineRewriter` later keeps or
+A debugging line reaches this stage as `TextCarrier.DebugLine.Text` plus its text, and `DebuggingLineRewriter` later keeps or
 hides each carrier's line by the unit's WITH DEBUGGING MODE. A whole replacement whose pseudo-text-2 spans lines therefore has to write the
 carrier on every line it introduces that is a debugging line, or the rewriter sees source. `ApplyReplacements` asks `IntroducedText` for
 the text it writes, decided by the line the match begins on (`firstLineIsDebugging` covers a slice that begins inside a line):
@@ -297,7 +297,7 @@ alone resolves the statement, so `ResolveOneCopy` records each name written as a
 a literal form is no word), `Frontend.CopyNames` carries them to `EditionContext.CopyNames`, and `CopyNameCensus` (built by
 `BinderDriver.Bind`) assigns each to the program unit it stands in (the unit whose first token is the last at or before the statement's
 resultant line, so a contained program's names are its own, §1985:IV.4.2.2.1.1 "excluding any contained program"). Each unit's binder
-announces them FIRST through `DataBinder.DeclareUserWord` (`DeclareCopyWords`, kinds `TextName` and `LibraryName`), so the one
+announces them FIRST through `UserWordDeclarations.DeclareUserWord` (`DeclareCopyWords`, kinds `TextName` and `LibraryName`), so the one
 word-type funnel `CheckOneTypePerWord` refuses a data-name, index-name, paragraph-name, program-name, or the other COPY name spelled like
 one (COBOL2692) at the second declaration.
 

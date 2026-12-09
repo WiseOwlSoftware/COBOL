@@ -266,7 +266,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             $"the WHEN phrase '{WrittenSource.Of(phrase)}' writes {objects} selection "
             + (objects == 1 ? "object" : "objects") + $" but the EVALUATE statement has {subjects} selection "
             + (subjects == 1 ? "subject" : "subjects")
-            + $"; {ctx.Edition.Edition.CiteRule("§1985:VI.6.13.3 SR5", "§2023:14.9.13.3 SR2")} requires the two counts to be equal (write ANY for a position the phrase "
+            + $"; {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR2")} requires the two counts to be equal (write ANY for a position the phrase "
             + "does not test — " + ctx.Edition.Edition.Cite("§1985:VI.6.13.3 SR6c", "SR7 c") + ")");
     }
 
@@ -323,7 +323,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
                     $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
                     + $"{IntrinsicArgumentRules.ClassNameOf(lo, lc)} and class {IntrinsicArgumentRules.ClassNameOf(hi, hc)}; "
-                    + ctx.Edition.Edition.CiteRule("§1985:VI.6.13.3 SR4", "§2023:14.9.13.3 SR4")
+                    + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4")
                     + " requires them to be of the same class (" + ctx.Edition.Edition.Cite("§1985:IV.4.3.3", "§2023:8.5.2.1 Table 2") + " — CLASS, not "
                     + "category, so alphabetic and alphanumeric are two classes)");
             }
@@ -339,7 +339,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
                 + $"{IntrinsicArgumentRules.DescribeClasses(lo)} and class {IntrinsicArgumentRules.DescribeClasses(hi)}, "
                 + "which share no class; "
-                + ctx.Edition.Edition.CiteRule("§1985:VI.6.13.3 SR4", "§2023:14.9.13.3 SR4")
+                + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4")
                 + " requires them to be of the same class (a figurative "
                 + "constant other than ZERO represents a character value, " + ctx.Edition.Edition.Cite("§1985:IV.4.2.2.2.3", "§2023:8.3.3.6.4 GR1") + ")");
         }

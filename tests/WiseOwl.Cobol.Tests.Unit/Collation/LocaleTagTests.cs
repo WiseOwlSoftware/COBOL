@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using WiseOwl.Cobol.Runtime.Globalization;
 using Xunit;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -61,8 +62,8 @@ public sealed class LocaleTagTests
         Assert.False(LocaleIdentification.IsAvailable("es_ES@foo"));
         Assert.False(LocaleIdentification.IsAvailable("de_DE@foo"));
         Assert.True(LocaleIdentification.IsAvailable("es_ES@traditional"));      // a collation type: es-ES-u-co-traditional
-        Assert.False(CollationEngine.TryGetOrderingTable("es_ES.UTF-8", out _));   // an ORDER TABLE literal is a tag, never L1-normalized
-        Assert.True(CollationEngine.TryGetOrderingTable("es_ES", out _));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("es_ES.UTF-8", out _));   // an ORDER TABLE literal is a tag, never L1-normalized
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("es_ES", out _));
     }
 
     /// <summary>Every reader of a locale's spelling asks <see cref="LocaleTag"/>: the CLDR tag, its file name, the parent
@@ -78,6 +79,6 @@ public sealed class LocaleTagTests
         Assert.Equal("es-ES", LocaleIdentification.Normalize("es_es.UTF-8"));
         Assert.Equal("de-DE-u-kf-upper-co-phonebook", LocaleIdentification.Normalize("de_DE-u-KF-upper@phonebook"));
         Assert.Equal("", LocaleIdentification.Normalize("POSIX"));
-        Assert.Equal("es-ES", CollationEngine.ResolveLocale("ES_es").Tag);
+        Assert.Equal("es-ES", LocaleCollationResolver.ResolveLocale("ES_es").Tag);
     }
 }

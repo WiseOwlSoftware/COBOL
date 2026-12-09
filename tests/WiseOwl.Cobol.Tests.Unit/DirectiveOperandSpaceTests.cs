@@ -22,7 +22,7 @@ public sealed class DirectiveOperandSpaceTests
     public void Turn_DoesNotSplitOperandOnNoBreakSpace()
     {
         var bag = new DiagnosticBag();
-        TurnDirectiveProcessor.Process($">>TURN EC-SIZE{Nbsp}CHECKING ON\n", 2023, bag, "t.cob");
+        TurnDirectiveProcessor.Process(DirectiveLines.Read($">>TURN EC-SIZE{Nbsp}CHECKING ON\n"), 2023, bag, "t.cob");
         Assert.True(bag.HasErrors, "an operand word joined by U+00A0 was split into two words");
     }
 
@@ -30,7 +30,7 @@ public sealed class DirectiveOperandSpaceTests
     public void Turn_SplitsOperandOnTheCobolCharacterSpace()
     {
         var bag = new DiagnosticBag();
-        TurnDirectiveProcessor.Process(">>TURN EC-SIZE CHECKING ON\n", 2023, bag, "t.cob");
+        TurnDirectiveProcessor.Process(DirectiveLines.Read(">>TURN EC-SIZE CHECKING ON\n"), 2023, bag, "t.cob");
         Assert.False(bag.HasErrors);
     }
 
@@ -38,7 +38,7 @@ public sealed class DirectiveOperandSpaceTests
     public void CobolWords_DoesNotSplitOperandOnNoBreakSpace()
     {
         var bag = new DiagnosticBag();
-        var (_, map, _) = CobolWordsDirectiveProcessor.Process($">>COBOL-WORDS UNDEFINE{Nbsp}\"MOVE\"\n", bag, "t.cob");
+        var (map, _) = CobolWordsDirectiveProcessor.Process(DirectiveLines.Read($">>COBOL-WORDS UNDEFINE{Nbsp}\"MOVE\"\n"), bag, "t.cob");
         Assert.DoesNotContain("MOVE", map.DeReserved);
     }
 

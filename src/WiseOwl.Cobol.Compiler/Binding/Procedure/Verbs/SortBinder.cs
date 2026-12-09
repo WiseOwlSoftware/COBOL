@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
@@ -84,7 +85,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (!file.IsSortMerge)
         {
             ctx.Validation.RejectStatementOperand($"SORT file '{file.CobolName}' is not described in a sort-merge "
-                + $"description entry ({ctx.Edition.Edition.CiteRule("§1985:XI.4.4.3 SR2", "§2023:14.9.40.3 SR4")} — file-name-1 shall be described in an SD)");
+                + $"description entry ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.40.3 SR4")} — file-name-1 shall be described in an SD)");
             return BoundRejected.Reported(ctx.Edition);
         }
         if (SortMergePhraseBinder.RecordLessSd(file)) return new BoundNop();
@@ -488,7 +489,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // ResolveRecordName's, held in common with WRITE §2023:14.9.51.3 SR5 and REWRITE §2023:14.9.35.3 SR1 (and it is
         // what rejects `RELEASE SR-DATA` and `RELEASE SRT-REC(1:3)`); "in a SORT-MERGE file description entry"
         // is RELEASE's alone, and CheckReleaseRecord asks it of a reference that already IS a logical record.
-        if (!ctx.Validation.ResolveRecordName(record, WrittenSource.Of(rn), "RELEASE",
+        if (!ctx.Validation.ResolveRecordName(rn, record, "RELEASE",
                 ctx.Edition.Edition.Cite("record-name-1 \"must be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
                         + "(§1985:XI.4.2.3 SR1)",
                     "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
@@ -571,7 +572,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // the two-arm trap: screening "no phrase written" alone would have left the NOT-only spelling compiling).
         ctx.Validation.ScreenOmittedRequiredPhrase(atEnd is null, "AT END", "RETURN",
             "its general format prints the AT END line without brackets, and "
-            + ctx.Edition.Edition.Cite("§1985:XI.4.3.4 GR2", "§2023:14.9.34.4 GR3")
+            + ctx.Edition.Edition.CiteByChain("§2023:14.9.34.4 GR3")
             + " gives that phrase "
             + "the only defined destination for control when no next logical record exists — without it a "
             + "RETURN at end of data falls through onto a record area the same rule leaves undefined",

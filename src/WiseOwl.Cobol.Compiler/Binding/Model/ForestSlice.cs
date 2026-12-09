@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// read-only views below. <c>DataBindStateBoundaryDriftTests</c> pins the writers.
 /// <para>A model-layer value: it names no binder type, so <see cref="DataBindResult"/> hands it to a backend as it is (kb/Work
 /// PB2361). It has no gated read: the CAPACITY registers' <see cref="PassPhase.OccursResolved"/> watermark gate is the symbol
-/// table's (<c>SymbolTable.CapacityRegisterNamed</c>).</para>
+/// table's (<c>CapacityRegisterNames.CapacityRegisterNamed</c>).</para>
 /// </summary>
 public sealed class ForestSlice
 {
@@ -47,7 +47,7 @@ public sealed class ForestSlice
     /// <summary>THE INDEX-NAME DECLARATIONS THIS SOURCE ELEMENT MAKES, in declaration order (kb/Work PB919): every INDEXED BY of
     /// its own data division, each with its own <c>long</c> cell (1-based occurrence numbers, DESIGN §3.5), the cells it emits.
     /// The index-names, its own and the GLOBAL tables' of every containing program (§2023:8.4.6.2.3), are the symbol table's
-    /// (<c>SymbolTable.DeclareIndex</c>, which adds each own declaration here); a reference resolves through it, counted, never
+    /// (<c>IndexNames.DeclareIndex</c>, which adds each own declaration here); a reference resolves through it, counted, never
     /// keyed by spelling alone.</summary>
     public IReadOnlyList<IndexDeclaration> OwnIndexes => _ownIndexes;
     private readonly List<IndexDeclaration> _ownIndexes = [];
@@ -56,7 +56,7 @@ public sealed class ForestSlice
     /// <summary>THIS source element's own TYPEDEF type declarations, in source order (ISO §2023:13.18.58; data-model D17): each the
     /// template root <see cref="DataItem"/>. A METHOD's declarations are its own source element's
     /// (<see cref="OoMethodDataScope.TypeDeclarations"/>, kb/Work PB3192), and <c>DataBinder.AllTypeDecls</c> walks both. Their
-    /// type-names are the symbol table's (<c>SymbolTable.DeclareType</c>, which adds each here; docs/rearchitecture/DESIGN-listing.md
+    /// type-names are the symbol table's (<c>TypeNames.DeclareType</c>, which adds each here; docs/rearchitecture/DESIGN-listing.md
     /// section 6.7.1). The template is built by <c>BindEntries</c> but kept OFF <see cref="Roots"/> and the symbol table's data-names (it
     /// allocates no storage; its subordinate names are not globally referenceable, GR1/GR2). A <c>TYPE IS type-name</c> reference
     /// clones this subtree into the referencing entry in the post-build <see cref="ExpandTypesPass.Run"/> pass, which runs before
@@ -97,10 +97,10 @@ public sealed class ForestSlice
     internal void AddLocalStorageRoots(IEnumerable<DataItem> roots) => _localStorageRoots.AddRange(roots);
 
     /// <summary>Append one INDEXED BY declaration of this element's own data division, in declaration order:
-    /// <c>SymbolTable.DeclareIndex</c>'s, once it has keyed the index-name.</summary>
+    /// <c>IndexNames.DeclareIndex</c>'s, once it has keyed the index-name.</summary>
     internal void AddOwnIndex(IndexDeclaration decl) => _ownIndexes.Add(decl);
 
-    /// <summary>Append a TYPEDEF template of this element, in source order: <c>SymbolTable.DeclareType</c>'s, once it has keyed the
+    /// <summary>Append a TYPEDEF template of this element, in source order: <c>TypeNames.DeclareType</c>'s, once it has keyed the
     /// type-name.</summary>
     internal void AddTypeDeclaration(DataItem template) => _typeDeclarations.Add(template);
 

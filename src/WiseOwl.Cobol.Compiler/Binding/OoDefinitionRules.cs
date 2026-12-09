@@ -49,8 +49,9 @@ internal static class OoDefinitionRules
     /// standard admits it there. Total over <see cref="DataBearingKinds"/> × <see cref="OoDataSection"/>.</summary>
     internal static string? RefusedBy(OoDefinition kind, OoDataSection section) => (kind, section) switch
     {
-        // ISO/IEC 1989:2002 Annex A: "The communication facility may be used only in a program definition"; 10.5 SR4 for a method.
-        (OoDefinition.Factory or OoDefinition.Instance or OoDefinition.Method, OoDataSection.Communication) => "ISO/IEC 1989:2002 Annex A",
+        // §2002:A: "The communications facility may be used only in a program definition"; §2002:10.5.2 SR4 for a method.
+        (OoDefinition.Method, OoDataSection.Communication) => "§2002:10.5.2 SR4",
+        (OoDefinition.Factory or OoDefinition.Instance, OoDataSection.Communication) => "§2002:A",
 
         // Factory and instance definitions: the "only in a factory or instance" sections are theirs; the two
         // sections that belong to a function, program or method are not.
@@ -70,22 +71,27 @@ internal static class OoDefinitionRules
             $"{kind} carries no data division of its own; add it to {nameof(DataBearingKinds)} with a verdict for every section"),
     };
 
-    private static string SectionName(OoDataSection s) => s switch
+    internal static string SectionName(OoDataSection s) => s switch
     {
         OoDataSection.File => "FILE SECTION",
         OoDataSection.WorkingStorage => "WORKING-STORAGE SECTION",
         OoDataSection.LocalStorage => "LOCAL-STORAGE SECTION",
         OoDataSection.Linkage => "LINKAGE SECTION",
         OoDataSection.Report => "REPORT SECTION",
-        _ => "SCREEN SECTION",
+        OoDataSection.Screen => "SCREEN SECTION",
+        OoDataSection.Communication => "COMMUNICATION SECTION",
+        _ => throw new ArgumentOutOfRangeException(nameof(s), s, "an OoDataSection without a name"),
     };
 
     /// <summary>Where the standard DOES admit the section the kind may not carry, for the message.</summary>
-    private static string AdmittedIn(OoDataSection s) => s switch
+    internal static string AdmittedIn(OoDataSection s) => s switch
     {
         OoDataSection.LocalStorage => "it may appear only in a program, function or method definition",
         OoDataSection.Linkage => "it may appear only in a program, function, method or prototype definition",
-        _ => "it may appear only in a factory or instance definition",
+        OoDataSection.Communication => "it may appear only in a program definition",
+        OoDataSection.File or OoDataSection.WorkingStorage or OoDataSection.Report or OoDataSection.Screen
+            => "it may appear only in a factory or instance definition",
+        _ => throw new ArgumentOutOfRangeException(nameof(s), s, "an OoDataSection without a placement phrase"),
     };
 
     private static string KindName(OoDefinition kind) => kind switch

@@ -33,6 +33,10 @@ THE RULE (--check), over every tracked .py file under live_tools.ROOTS:
              traceback while its stdout and stderr are encoded cp1252 (PYTHONIOENCODING=cp1252, PYTHONUTF8=0): run, not
              read, because a scan cannot see a help text built another way (kb/Work PB2615). A parser that accepts
              unknown options (`parse_known_args`) gets the --help probe only, since an unknown option would run it.
+             A probe has NO time limit (the owner's no-wall-clock rule, 2026-09-25): the self-test harness stops a
+             self-test still running after its HANG_AFTER_S and reports it HANG, never RED. A fixed limit per probe made
+             load a finding: 181 entry points probed 32 at a time on a host at its commit limit starved
+             `fuzz_batch.py --help` (0.7 s alone) past 120 s, and the self-test went RED (kb/Work PB6614 finisher).
 Not live, so not scanned: `docs/**/evidence/**` and `adjudication/**` hold frozen records (live_tools.py says why).
 """
 from __future__ import annotations
@@ -84,7 +88,6 @@ IMPORT = "from standard_streams import ensure_utf8"
 COPY_RE = r"\.reconfigure\([^)]*(?:\b(?:encoding|errors)\s*=|\*\*)"
 #: The usage-error probe's option: no parser in this tree defines it.
 UNKNOWN_OPTION = "--standard-streams-probe-unknown-option"
-PROBE_TIMEOUT_S = 120
 #: What the backslashreplace handler writes for a character the stream's encoding lacks.
 BACKSLASH_REPLACED = r"\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})"
 
@@ -191,11 +194,8 @@ def probe(repo, path, args: list[str], want: int) -> str | None:
     cleanly: that escape is the stderr arm's failure."""
     import re
     import subprocess
-    try:
-        r = subprocess.run([sys.executable, str(path), *args], cwd=repo, env=probe_env(), stdin=subprocess.DEVNULL,
-                           capture_output=True, timeout=PROBE_TIMEOUT_S)
-    except subprocess.TimeoutExpired:
-        return f"`{' '.join(args)}` did not exit within {PROBE_TIMEOUT_S} s"
+    r = subprocess.run([sys.executable, str(path), *args], cwd=repo, env=probe_env(), stdin=subprocess.DEVNULL,
+                       capture_output=True)
     err = r.stderr.decode("utf-8", errors="replace")
     tail = " | ".join(err.strip().splitlines()[-2:]) or "(no stderr)"
     if r.returncode != want or "Traceback (most recent call last)" in err:
@@ -320,7 +320,7 @@ def self_test(repo) -> int:
     # PB3823: a second call changes nothing, even after stdin was read, where reconfigure would refuse.
     def run_stdin(program: str, **env: str) -> tuple[int, str, str]:
         r = subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {str(scripts)!r})\n{program}"],
-                           input=b"a line\n", capture_output=True, timeout=PROBE_TIMEOUT_S,
+                           input=b"a line\n", capture_output=True,
                            env={**os.environ, **env})
         return r.returncode, r.stdout.decode("utf-8", errors="replace").strip(), r.stderr.decode("utf-8", errors="replace")
 

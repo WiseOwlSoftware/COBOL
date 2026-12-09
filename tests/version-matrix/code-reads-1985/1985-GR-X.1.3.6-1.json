@@ -84,5 +84,12 @@
   "evidence": "Read §1985:X.1.3.6, X.4.5.1-X.4.5.4 and X.2.4.1. The reader did not probe a separately compiled describer: sep/p2sub.cob compiled alone at --std 85 (runs/p2sub-001), its p2sub.dll put beside p2main.cob (runs/p2main-001): P2SUB (01 REDEFINES of the whole external record, X.4.5.4 GR2) printed 'SUB SEES MAINXX +0010', MAIN then 'MAIN AFTER SUB +0015 SUBSET' and its 88 under the external item 'MAIN 88 SUB TRUE' (X.4.5.3 SR3 second sentence: the 88 VALUE is admitted at 85); contained INITIAL P2INI describing EXT-R: 'INI 1 +0016 SUBSET' / 'INI 1 +0017 INITXX' (LOC reinitialized each call, the external data not: X.2.4.1 GR1 covers internal data only); after CANCEL P2SUB the next call 'SUB SEES INITXX +0017' (external storage survives CANCEL). p2g.cob (runs/p2g-001): a GLOBAL EXTERNAL record used by a contained program through the global name, redescribed locally in lower case by a doubly contained program, and an elementary EXTERNAL item described as a group elsewhere: 'H GLOBAL AAA 123 EXT WW/WW', 'I OWN AAA124', 'G III 999 WWZZ', one storage throughout. Class c: p2as.cob 'EXTERNAL AS \"OTHERNAME\"' refused at 85 with COBOL0900 (AS externalized-name requires COBOL-2002). cite.py: 'OK  §1985:X.1.3.6 GR1 ... the text is in GR1'; 'OK  §1985:X.4.5.3 SR3 ... the text is in SR3'; 'OK  §1985:X.2.4.1 GR1 ... the text is in GR1'; 'OK  §1985:X.4.5.4 GR2 ... the text is in GR2'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalBackings",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitExternalBackings",
+   "digest": "2fef460de5707166be3c61972126ab5256f39f0e84608e5279db2b758cfee179"
+  }
+ ]
 }

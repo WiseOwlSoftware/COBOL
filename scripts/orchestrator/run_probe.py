@@ -4,7 +4,7 @@ nothing (kb/Work PB5764; MANDATORY-PRACTICES P17).
 
     python scripts/orchestrator/run_probe.py --root <absolute run root> --std <85|2002|2014|2023>
         (--exe <cobol.exe> | --tree <checkout> [--configuration Debug|Release])
-        [--with [<place>=]<file> ...] [--expect <file.out>] [--compile-only] [--timeout 120] <program.cob> [-- <compiler args>]
+        [--with [<place>=]<file> ...] [--stdin <file>] [--expect <file.out>] [--compile-only] [--timeout 120] <program.cob> [-- <compiler args>]
 
 --root          an absolute directory OUTSIDE every git working tree (created when absent), written LITERALLY by the
                 caller (your own scratch directory, MANDATORY-PRACTICES P16). The run happens in
@@ -18,6 +18,8 @@ nothing (kb/Work PB5764; MANDATORY-PRACTICES P17).
                 directory (`LIB-19/TXT-20=E:/x/TXT-20.cpy` for `COPY TXT-20 OF LIB-19`, §1985:XII.2.3 SR1; kb/Work
                 PB6016). A place that is absolute or climbs out with `..` is refused, and so are two inputs at one
                 place.
+--stdin         the file the program reads as its standard input (a test's declared `stdin`, DESIGN-conformance-suite.md section 3.1);
+                without it the standard input is closed (end of file at the first read).
 --expect        compare the program's standard output with this file by the suite runner's own rule
                 (conformance-suite/harness/run.py `normalize`: CR LF is LF, each line's trailing spaces and the trailing
                 newlines dropped): `EXPECT: MATCH`, or `EXPECT: DIFFERS` and the differing lines with exit 1.
@@ -128,6 +130,7 @@ def parse(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
     which.add_argument("--tree")
     ap.add_argument("--configuration", default="Debug")
     ap.add_argument("--with", dest="beside", action="append", default=[])
+    ap.add_argument("--stdin")
     ap.add_argument("--expect")
     ap.add_argument("--compile-only", action="store_true")
     ap.add_argument("--timeout", type=int, default=120)
@@ -168,10 +171,13 @@ def refusals(a: argparse.Namespace) -> tuple[list[str], dict]:
     names = [program.name] + [str(at) for at, _ in beside]
     problems += [f"two inputs share the name {n!r}: one would overwrite the other in the run directory"
                  for n in sorted({n for n in names if names.count(n) > 1})]
+    stdin = pathlib.Path(a.stdin).resolve() if a.stdin else None
+    if stdin is not None and not stdin.is_file():
+        problems.append(f"no such file for --stdin: {stdin}")
     expect = pathlib.Path(a.expect).resolve() if a.expect else None
     if expect is not None and not expect.is_file():
         problems.append(f"no such file for --expect: {expect}")
-    return problems, {"root": root, "exe": exe.resolve(), "program": program, "beside": beside, "expect": expect}
+    return problems, {"root": root, "exe": exe.resolve(), "program": program, "beside": beside, "stdin": stdin, "expect": expect}
 
 
 def main(argv: list[str]) -> int:
@@ -189,14 +195,17 @@ def main(argv: list[str]) -> int:
     cmd = [str(got["exe"]), program.name, "--std", a.std, *([] if a.compile_only else ["--run"]), *extra]
     out_file, err_file = run / "stdout.txt", run / "stderr.txt"
     # files, never pipes, for the tree's output: a pipe an orphaned grandchild still holds blocks its reader (process_job)
+    fed = open(got["stdin"], "rb") if got["stdin"] is not None else None
     with open(out_file, "wb") as out, open(err_file, "wb") as err, \
-            ProcessJob.start(cmd, cwd=run, env=suite_environment(run), stdin=subprocess.DEVNULL, stdout=out,
+            ProcessJob.start(cmd, cwd=run, env=suite_environment(run), stdin=fed or subprocess.DEVNULL, stdout=out,
                              stderr=err) as job:
         try:
             status = job.wait(a.timeout)
         except subprocess.TimeoutExpired:
             job.kill()
             status = EXIT_TIMEOUT
+    if fed is not None:
+        fed.close()
     if status == EXIT_TIMEOUT:
         with open(err_file, "ab") as err:
             err.write(f"\nrun_probe: timed out after {a.timeout} s; the process tree was killed\n".encode())

@@ -7,6 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The CONTINUE AFTER timed-pause facility (ISO/IEC 1989:2023 §2023:14.9.9 — a COBOL-2023 addition).
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolTiming
 {
     /// <summary>The implementor-defined maximum meaningful interval (§2023:14.9.9.4 GR1 — "the implementor shall
@@ -35,6 +36,7 @@ public static class CobolTiming
     /// for the maximum. A NON-FINITE interval takes the rule of its kind (kb/Work PB2841): -Infinity is a value
     /// below zero, +Infinity a value above the maximum, and a NaN, which is no number, a zero interval.
     /// </summary>
+    [GeneratedCodeCallable]
     public static bool ContinueAfter(double seconds, bool checkLessThanZero)
     {
         // ⛔ NO EC-DATA-NOT-FINITE SCREEN HERE (kb/Work PB2841, which corrects PB138's). §2023:14.6.13.2 GR3 raises
@@ -57,16 +59,19 @@ public static class CobolTiming
     /// × 10^-<paramref name="scale"/>). The sign is the unscaled value's, exactly, so a fraction in (-1, 0) still
     /// raises GR1b while truncating to 0 seconds, and a binary64 image that would round across an integer boundary
     /// is never consulted (kb/Work PB138).</summary>
+    [GeneratedCodeCallable]
     public static bool ContinueAfter(Int128 unscaled, int scale, bool checkLessThanZero) => Continue(Interval(unscaled, scale), checkLessThanZero);
 
     /// <summary>The unsigned-wide interval (a 16-byte unsigned COMP-5 item's full [0, 2^128) range, kb/Work R10):
     /// never negative, and every value past the <see cref="long"/> range is above the maximum.</summary>
+    [GeneratedCodeCallable]
     public static bool ContinueAfter(UInt128 unscaled, int scale, bool checkLessThanZero) => Continue(Interval(unscaled, scale), checkLessThanZero);
 
     /// <summary>The standard-decimal interval (§2023:8.8.1.5 SDIDI: an expression the arithmetic planner lifted to
     /// <see cref="CobolDec"/>). The sign is the significand's and the whole seconds are the saturating truncation
     /// <see cref="CobolNum.PositionOf(CobolDec)"/> reads, so 10^40 suspends for the maximum and not for the zero its
     /// 38 low-order digits make.</summary>
+    [GeneratedCodeCallable]
     public static bool ContinueAfter(CobolDec seconds, bool checkLessThanZero) => Continue(Interval(seconds), checkLessThanZero);
 
     // ⛔ THE INTERVAL RULE, SPLIT FROM THE SUSPENSION SO ITS OTHER READER SHARES IT (kb/Work PB4744; DESIGN-message-control.md section 0 Q5, section 5.4.4). CONTINUE AFTER
@@ -75,15 +80,19 @@ public static class CobolTiming
     // non-finite dispositions of ContinueAfter(double, bool) are the rule's too.
 
     /// <summary>The interval of a BINARY64 value.</summary>
+    [GeneratedCodeCallable]
     public static long Interval(double seconds) => IntervalOf(seconds < 0.0, CobolNum.PositionOf(seconds));
 
     /// <summary>The interval of a scaled <see cref="Int128"/> value.</summary>
+    [GeneratedCodeCallable]
     public static long Interval(Int128 unscaled, int scale) => IntervalOf(unscaled < 0, CobolNum.PositionOf(unscaled, scale));
 
     /// <summary>The interval of an unsigned-wide value, never below zero.</summary>
+    [GeneratedCodeCallable]
     public static long Interval(UInt128 unscaled, int scale) => IntervalOf(false, CobolNum.PositionOf(unscaled, scale));
 
     /// <summary>The interval of a standard-decimal value.</summary>
+    [GeneratedCodeCallable]
     public static long Interval(CobolDec seconds) => IntervalOf(seconds.Sig < 0, CobolNum.PositionOf(seconds));
 
     private static long IntervalOf(bool negative, long wholeSeconds) =>

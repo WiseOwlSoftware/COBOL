@@ -140,7 +140,7 @@ internal static class DebugTriggerPlanner
     /// path that moved the record.</summary>
     private static void PlanInto(BoundMove into, BoundDebugTarget target, List<DebugFire> fires)
     {
-        if (Find(BoundReferences.OfOperand(into.Targets), target) is not { } referenced) return;
+        if (Find(BoundReferences.OfOperands(into.Targets), target) is not { } referenced) return;
         if (target.Kind is DebugTargetKind.AllReferences)
             fires.Add(FireFor(target, referenced, DebugWhen.AfterAction));
         else if (target.Item is { } item && BoundStores.DirectStoreOf(into, item) is { } stored)

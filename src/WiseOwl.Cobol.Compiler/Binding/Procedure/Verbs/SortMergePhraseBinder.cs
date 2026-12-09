@@ -176,10 +176,10 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // §2023:14.9.40.3 SR6g / §2023:14.9.24.3 SR4g: with variable-length records every key lies within the first
             // n bytes, n the minimum record size — for ANY record, so a key that follows a variable-length member is
             // measured at its furthest reach (every preceding member at its maximum). ⛔ The minimum is the file's
-            // (§2023:13.18.43.4 GR9 when the RECORD clause states none — FileModel.RecordSizeRange, which sizes a format 3 record at its maximum at 85, §1985:VII.3.8.4 GR15), and the rule applies to
+            // (§2023:13.18.43.4 GR9 when the RECORD clause states none — FileModel.SpecifiedMinRecordSize; at 85 the smaller of a format 3 clause's integer-4 and the smallest record described, §1985:VII.3.8.4 GR14, kb/Work PB6682, PB6770), and the rule applies to
             // every file whose records vary, including the implied Format 2 of a variable-length record (D-FRA);
             // it used to fire only when a RECORD clause wrote integer-2.
-            if (file.RecordSizeVaries && file.RecordSizeRange.Min is var min && win.MaxEnd > min)
+            if (file.RecordSizeVaries && file.SpecifiedMinRecordSize is var min && win.MaxEnd > min)
                 ctx.Edition.Error(DiagnosticCatalog.SortKeyBeyondMinimumRecord, $"SORT/MERGE key '{WrittenSource.Of(dref)}' "
                     + (win.FollowsVariable
                         ? $"follows a variable-length member of record '{root.CobolName}' and can reach byte {win.MaxEnd}"
@@ -231,7 +231,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
 
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(ctx.Edition, c.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), c.cobolWord(),
-            "SORT/MERGE COLLATING SEQUENCE", clauses.Format);
+            "SORT/MERGE COLLATING SEQUENCE", clauses.Format, ConstructRegistry.Row(Constructs.SortCollatingNational2002));
         // The written names are the phrase's §2023:8.3.2.2 uses (kb/Work PB3153); the screens below read the definitions.
         foreach (var word in new[] { alnumWord, natWord }.OfType<Antlr4.Runtime.ParserRuleContext>()) ctx.Data.SpecialNames.UseAlphabetName(word);
 
@@ -241,7 +241,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         // BOTH slots ask the ONE class test the PROGRAM COLLATING SEQUENCE and the file COLLATING SEQUENCE clauses
         // ask (SpecialNamesBinder.CollatingAlphabetFault, kb/Work PB1082) — SORT states the rules as SR1/SR2, MERGE as SR5/SR6,
         // and each message cites the bound verb's own rule (SortCollatingClauses).
-        NationalAlphabetDef? nat = pcs.National;
+        AlphabetDef? nat = pcs.National;
         if (natWord is not null)
         {
             var natAlphabet = ctx.Data.SpecialNames.WrittenAlphabet(natWord);
@@ -249,7 +249,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     natAlphabet.Name, national: true, natFault, clauses.National));
             else if (natAlphabet.National is { } def)
-                nat = def.IsIdentity ? null : def;   // GR5a — an identity national alphabet (NATIVE/UCS-4) ⇒ native
+                nat = def.NonIdentity;   // GR5a — an identity national alphabet (NATIVE/UCS-4) ⇒ native
         }
 
         // Alphabet-name-1 (alphabetic/alphanumeric keys, GR5a); a FOR NATIONAL-only phrase leaves the
@@ -267,7 +267,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             return (SortCollation.Native, BoundRejected.Reported(ctx.Edition));
         }
         // GR5a — the statement's own sequences (an identity alphabet ⇒ native, no carrier emitted).
-        return (new SortCollation(alnumDef.IsIdentity ? null : alnumDef, nat), null);
+        return (new SortCollation(alnumDef.NonIdentity, nat), null);
     }
 
     /// <summary>The clauses the bound verb states its COLLATING SEQUENCE phrase under: the general format that prints
@@ -342,18 +342,27 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         foreach (var g in givingFiles)
         {
             if (g.Organization != FileOrganization.Indexed || g.PrimeKey is not { } prime) continue;
-            string? why = null;
-            if (first.Descending)
-                why = "the first specification of data-name-1 is associated with a DESCENDING phrase";
-            else if (PrimeKeyBytes(prime) is (false, _))
-                continue;   // a key with no window: its clause's own rules have reported it
-            else if (PrimeKeyBytes(prime).Run is not { } pw)
-                why = $"the prime record key '{prime.Face}' is the concatenation of data-name-2 operands that are not "
-                    + "one run of bytes in its record (ISO §2023:12.4.5.12.4 GR2), so no data item occupies its byte positions";
-            else if (pw.Offset != first.Offset || pw.Bytes != first.Length)
-                why = $"the first key occupies bytes {first.Offset + 1}..{first.Offset + first.Length} of its record but the "
-                    + $"prime record key '{prime.Face}' occupies bytes {pw.Offset + 1}..{pw.Offset + pw.Bytes}";
-            if (why is null) continue;
+            // ONE decision over the first key's direction and the prime key's window, the window computed once; the
+            // conforming arm is an explicit continue, so no arm leaves the reason unset (kb/Work PB6386).
+            string why;
+            switch (first.Descending, PrimeKeyBytes(prime))
+            {
+                case (true, _):
+                    why = "the first specification of data-name-1 is associated with a DESCENDING phrase";
+                    break;
+                case (false, (false, _)):
+                    continue;   // a key with no window: its clause's own rules have reported it
+                case (false, (true, null)):
+                    why = $"the prime record key '{prime.Face}' is the concatenation of data-name-2 operands that are not "
+                        + "one run of bytes in its record (ISO §2023:12.4.5.12.4 GR2), so no data item occupies its byte positions";
+                    break;
+                case (false, (true, { } pw)) when pw.Offset != first.Offset || pw.Bytes != first.Length:
+                    why = $"the first key occupies bytes {first.Offset + 1}..{first.Offset + first.Length} of its record but the "
+                        + $"prime record key '{prime.Face}' occupies bytes {pw.Offset + 1}..{pw.Offset + pw.Bytes}";
+                    break;
+                default:
+                    continue;   // an ASCENDING first key on exactly the prime key's bytes: the conforming case
+            }
             return ctx.Validation.RejectStatementOperand($"{(merge ? "MERGE" : "SORT")} GIVING file '{g.CobolName}' is an indexed file, "
                 + $"so the first key shall be ASCENDING and lie at the prime record key's byte location and size: {why} "
                 + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR10", "ISO §2023:14.9.24.3 SR10") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR8", "ISO §2023:14.9.40.3 SR9"))})");

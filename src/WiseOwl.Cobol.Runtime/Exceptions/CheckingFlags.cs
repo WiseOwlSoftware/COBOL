@@ -149,6 +149,13 @@ public struct CheckingFlags
     /// "if exception condition EC-OO-CONFORMANCE is enabled", §2023:14.8.1 NOTE 3; kb/Work PB1425).</summary>
     public bool OoConformance;
 
+    /// <summary>EC-OO-NULL — an INVOKE whose receiver is a null object reference (§2023:14.9.23.4 GR5; kb/Work PB6353).</summary>
+    public bool OoNull;
+
+    /// <summary>EC-OO-METHOD — an INVOKE whose method is not found or whose activation's resources are not available
+    /// (§2023:14.9.23.4 GR7b; kb/Work PB6353).</summary>
+    public bool OoMethod;
+
     /// <summary>EC-EXTERNAL-FORMAT-CONFLICT — the ACTIVATING element's half of §2023:14.8.4.1's "enabled in both the
     /// activating and activated runtime elements" for §2023:14.8.4.3 (kb/Work PB1138). Set around a CALL, an INVOKE or a
     /// statement carrying an activation by the emitted statement guard; read by the activation boundary
@@ -255,6 +262,11 @@ public struct CheckingFlags
     /// <summary>EC-REPORT-VARYING — a report VARYING clause's FROM or BY arithmetic expression evaluated to a
     /// noninteger value (§2023:13.18.64.4 GR5); kb/Work PB1305.</summary>
     public bool ReportVarying;
+
+    /// <summary>EC-REPORT-NOT-TERMINATED — a file closed while an associated report is active (§2023:14.9.6.4 GR5); the
+    /// CANCEL statement's own flag, because the implicit CLOSE it executes (§2023:14.9.5.4 GR9) is compiled in the
+    /// cancelled program, which has no statement of its own to say whether the condition is checked; kb/Work PB5685.</summary>
+    public bool ReportNotTerminated;
 
     /// <summary>EC-REPORT-LINE-OVERLAP — a report line printed on or above a line already printed on the page,
     /// other than a relative line with an integer-2 of zero (§2023:13.18.35.4 GR3); kb/Work PB1247 / PB1130.</summary>

@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -45,7 +45,8 @@ public sealed class OdoDependingAdmissionDriftTests
     public void OccursSpecDepending_IsWrittenOnlyByTheAdmissionAndTheExtentFreeze()
     {
         var writers = new List<(string File, string Line)>();
-        foreach (string file in Directory.EnumerateFiles(CompilerSrc(), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { CompilerSrc(), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Lowering"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
+                     .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string text = File.ReadAllText(file);
             foreach (Match m in Regex.Matches(text, @"^.*\.Depending\s*=(?![=>]).*$", RegexOptions.Multiline))
@@ -171,7 +172,7 @@ public sealed class OdoDependingAdmissionDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var edition = new EditionContext(2023);

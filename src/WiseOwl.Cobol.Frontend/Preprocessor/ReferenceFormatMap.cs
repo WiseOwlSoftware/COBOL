@@ -143,10 +143,8 @@ public sealed class ReferenceFormatMap
         int index = ExpandedIndexAt(line, column);
         if (line < 1 || line > PhysicalText.Count) return index + 1;
         string text = PhysicalText[line - 1];
-        int pairs = 0;
-        for (int at = 1; at < Math.Min(index, text.Length); at++)
-            if (char.IsLowSurrogate(text[at]) && char.IsHighSurrogate(text[at - 1])) pairs++;
-        return index - pairs + 1;
+        int within = Math.Clamp(index, 0, text.Length);
+        return CharacterPositions.PositionAt(text, within) + index - within + 1;
     }
 
     /// <summary>Where the areas of 1-based physical <paramref name="line"/> begin and end in its expanded text

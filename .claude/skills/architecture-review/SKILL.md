@@ -110,7 +110,8 @@ four (R69 §2), which is why R1 runs before zero GAP.
 - **Typed-native only.** No byte `ProgramState` substrate anywhere in `src/WiseOwl.Cobol.*`; bytes only at the file
   boundary or a mixed-USAGE REDEFINES codec.
 - **The phase seams.** No C# text in a bound node; semantics live in binding, not in renderers. The
-  `ICodeGenBackend` seam stays, so a CIL backend can still drop in.
+  `CodeGenBackend` seam stays (an abstract class in the compiler; each back end its own assembly, composed by the host:
+  kb/Work PB6832), so a CIL backend can still drop in.
 - **Grammar.** No left-edge semantic predicate in a lexer mode (`LexerDfaCacheDriftTests`); post-1985 features stay
   in `Core/*.g4` and parse at every edition (D7), and a parse-time edition read is §2023:8.9 word status — every one is
   computed and held to kb/Work PB2291's verdict by `EditionReadDriftTests`; the generated parser is a build output,
@@ -147,8 +148,10 @@ repository from .NET 10 to .NET 11 on 2026-11-20, kb/Work PB5971). R4 targets th
 `netstandard2.0`, because Roslyn hosts generators there.
 
 **The .NET 11 alternative** (the design's §5.5, owner 2026-09-29):
-- **C# 15 unions** for the closed hierarchies (the bound tree and the dispatchers), so the compiler proves
-  exhaustiveness where a `default: throw` does today. R1 (PB2118) decides which hierarchies and in what order.
+- **C# 15 `closed`** for the closed hierarchies (owner 2026-11-24, kb/Work PB6168; the design's §8.5): the bound
+  tree and `Place` are `closed` now, so a switch over them is proven exhaustive and needs no `default: throw`;
+  PB6169 removes those arms and closes the remaining abstract hierarchies. Unions are only for a sum of types
+  with no common base.
 - **The JIT gains**, adopted only if measured against the R0 baseline.
 - **Set aside:** runtime async (2 files use async), NativeAOT for the CLI (in-process Roslyn plus dynamic loading),
   and SIMD for packed/zoned decimal (file-boundary only, unless profiling says otherwise).

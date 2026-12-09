@@ -69,5 +69,12 @@
   "evidence": "Read §1985:XIII.4.2.2-4.2.4 whole. Probe refute-1985-166/r8close.cob at --std 85 (runs/r8close-002): one CLOSE names the report file WITH NO REWIND, a sequential file REEL, a relative file opened I-O (sequential access) and an indexed file opened INPUT (random access); printed OPEN 00 00 00 00 / CLOSE 07 07 00 00 / WRITE-AFTER-REEL 00 / CLOSE2 00 42: each file got its own phrase's effect (NO REWIND ignored on non-reel media and REEL leaving the sequential file open, both 07; relative and indexed closed 00), i.e. separate CLOSEs in written order (GR7). No organization or access uniformity check exists on the path. cite.py: OK §1985:XIII.4.2.3 SR1 (the text is in SR1); OK §1985:XIII.4.2.4 GR7 (the text is in GR7).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
+  }
+ ]
 }

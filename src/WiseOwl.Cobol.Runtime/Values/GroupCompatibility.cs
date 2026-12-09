@@ -3,6 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>The kind of one positional atom of a group's ISO §2023:8.5.1.12 layout.</summary>
+[GeneratedCodeCallable]
 public enum GroupAtomKind
 {
     /// <summary>An elementary item that is neither a table nor dynamic-length — plain material.</summary>
@@ -32,6 +33,8 @@ public enum GroupAtomKind
 /// <param name="ElementChars">A table's one-occurrence character length; zero otherwise.</param>
 /// <param name="Element">A table's element atoms when the element is a GROUP (§2023:8.5.1.12.3's "their elements are
 /// compatible" recurses into them); null for an elementary element and for every non-table atom.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int ElementBytes = 0, int ElementChars = 0,
     GroupAtom[]? Element = null)
 {
@@ -99,8 +102,8 @@ public sealed class GroupCharTally
 /// layouts. The compiler asks it with the atoms it builds from two data descriptions (every bind-time §2023:14.8.2.2 /
 /// §2023:14.8.3.2 / §2023:14.9.25.3 SR9 / relation-condition question, through <c>VariableLengthCompatibility</c>); the run
 /// time asks it with the atoms two independently compiled descriptions carry across a universal dispatch
-/// (<see cref="ActivationRelations"/>) and to reshape one group's carrier into the other's
-/// (<see cref="CobolVarGroup.Reshape"/>). One walk, so the two phases cannot disagree about which pair is compatible.
+/// (<see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>, <see cref="ActivationSignature"/>) and to reshape one group's carrier into the other's
+/// (<see cref="VarGroupConversion.Reshape"/>). One walk, so the two phases cannot disagree about which pair is compatible.
 /// <para>THE THREE RULES are ONE positional walk because they are three statements about the SAME left-to-right byte
 /// accounting:</para>
 /// <list type="number">
@@ -291,8 +294,8 @@ public static class GroupCompatibility
     }
 
     /// <summary>⛔ THE GROUP'S §2023:8.5.1.12 LAYOUT as the carrier reads it — flat <c>(kind, chars, elementChars)</c>
-    /// triples in CHARACTER positions, the kinds being <see cref="CobolVarGroup"/>'s <c>Layout*</c> constants (kb/Work
-    /// PB965): consecutive fixed material merged into one run, a fixed table its whole width, an OCCURS DEPENDING table
+    /// triples in CHARACTER positions, the kinds being <see cref="GroupLayoutKind"/>'s (kb/Work
+    /// PB965, PB6531): consecutive fixed material merged into one run, a fixed table its whole width, an OCCURS DEPENDING table
     /// its maximum, a dynamic-capacity table one element, a dynamic-length item nothing. Derived from the atoms, so the
     /// layout and the compatibility walk read one description of the group.</summary>
     public static int[] Layout(GroupAtom[] atoms)
@@ -306,17 +309,17 @@ public static class GroupCompatibility
                 run += a.Chars;
                 continue;
             }
-            if (run != 0) outp.AddRange([CobolVarGroup.LayoutFixed, run, 0]);
+            if (run != 0) outp.AddRange([(int)GroupLayoutKind.Fixed, run, 0]);
             run = 0;
             outp.AddRange(a.Kind switch
             {
-                GroupAtomKind.DynamicLength => [CobolVarGroup.LayoutDynamicLength, 0, 0],
-                GroupAtomKind.DynamicTable => [CobolVarGroup.LayoutDynamicTable, a.Chars, a.ElementChars],
-                GroupAtomKind.OdoTable => [CobolVarGroup.LayoutOdoTable, a.Chars, a.ElementChars],
-                _ => [CobolVarGroup.LayoutTable, a.Chars, a.ElementChars],
+                GroupAtomKind.DynamicLength => [(int)GroupLayoutKind.DynamicLength, 0, 0],
+                GroupAtomKind.DynamicTable => [(int)GroupLayoutKind.DynamicTable, a.Chars, a.ElementChars],
+                GroupAtomKind.OdoTable => [(int)GroupLayoutKind.OdoTable, a.Chars, a.ElementChars],
+                _ => [(int)GroupLayoutKind.Table, a.Chars, a.ElementChars],
             });
         }
-        if (run != 0) outp.AddRange([CobolVarGroup.LayoutFixed, run, 0]);
+        if (run != 0) outp.AddRange([(int)GroupLayoutKind.Fixed, run, 0]);
         return [.. outp];
     }
 
@@ -328,12 +331,12 @@ public static class GroupCompatibility
         int[] l = Layout(atoms);
         var parts = new List<string>(l.Length / 3);
         for (int k = 0; k < l.Length; k += 3)
-            parts.Add(l[k] switch
+            parts.Add((GroupLayoutKind)l[k] switch
             {
-                CobolVarGroup.LayoutDynamicLength => "D",
-                CobolVarGroup.LayoutDynamicTable => $"T{l[k + 2]}",
-                CobolVarGroup.LayoutTable => $"{l[k + 1]} OCCURS",
-                CobolVarGroup.LayoutOdoTable => $"{l[k + 1]} ODO",
+                GroupLayoutKind.DynamicLength => "D",
+                GroupLayoutKind.DynamicTable => $"T{l[k + 2]}",
+                GroupLayoutKind.Table => $"{l[k + 1]} OCCURS",
+                GroupLayoutKind.OdoTable => $"{l[k + 1]} ODO",
                 _ => $"{l[k + 1]}",
             });
         return string.Join(",", parts);
@@ -346,7 +349,7 @@ public static class GroupCompatibility
         s_fixedRuns.GetOrAdd(positions, static n => [new GroupAtom(GroupAtomKind.Fixed, n, n)]);
 
     /// <summary>⛔ ONE ARRAY PER WIDTH (kb/Work PB2690, performance): the memoized pair plans and geometries
-    /// (<c>CobolVarGroup.Correspondence</c>, <c>GeometryOf</c>) are keyed by the atom array's REFERENCE, so a boundary that
+    /// (<c>VarGroupGeometry.Correspondence</c>, <c>VarGroupGeometry.Of</c>) are keyed by the atom array's REFERENCE, so a boundary that
     /// built a fresh <see cref="FixedRun"/> on every call missed both caches and added an entry each time. The keys here
     /// are the distinct widths of the fixed groups a program describes (a group's image length is a property of its
     /// description), so the set is as small as the program text; the arrays are never mutated.</summary>
@@ -368,7 +371,7 @@ public static class GroupCompatibility
         if (prefix ? f.Length > a.Length : f.Length != a.Length) return false;
         for (int k = 0; k < f.Length; k += 3)
         {
-            bool shorterTail = prefix && k + 3 == f.Length && f[k] == CobolVarGroup.LayoutFixed && f[k + 1] <= a[k + 1];
+            bool shorterTail = prefix && k + 3 == f.Length && f[k] == (int)GroupLayoutKind.Fixed && f[k + 1] <= a[k + 1];
             if (f[k] != a[k] || f[k + 2] != a[k + 2] || f[k + 1] != a[k + 1] && !shorterTail) return false;
         }
         var (tf, ta) = (formal.Where(x => x.IsTable).ToArray(), area.Where(x => x.IsTable).ToArray());
@@ -384,7 +387,7 @@ public static class GroupCompatibility
         atoms.Any(x => x.IsComponent || x.Element is { } e && HasComponent(e));
 
     /// <summary>True when the two layouts are the same atom for atom (element atoms included) — a pair whose carriers
-    /// need no reshaping (<see cref="CobolVarGroup.Reshape"/>).</summary>
+    /// need no reshaping (<see cref="VarGroupConversion.Reshape"/>).</summary>
     public static bool SameShape(GroupAtom[] a, GroupAtom[] b)
     {
         if (ReferenceEquals(a, b)) return true;   // the compiler states each distinct array once (kb/Work PB2690)

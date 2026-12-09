@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Net;
 using System.Net.Sockets;
 using WiseOwl.Cobol.Runtime.Mcs;
 
@@ -14,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 /// has its file renamed to the final name with <see cref="File.Move(string, string)"/>, which the same class witnesses on each OS (the renamed
 /// file reaches the listener; the old name finds none). A file under <c>s/</c> or <c>p/</c> therefore always belonged to a listening socket, and a connect to it
 /// that is refused means its owner has ended: <b>the refusal rule</b> deletes the file (a file already gone is skipped).</para>
-/// <para><b>Events.</b> Pumps and accept loops run on the thread pool and only post <see cref="TransportEvent"/>s to a queue and call the wake action the
+/// <para><b>Events.</b> Pumps and accept loops run on threads of their own (<see cref="MessagingThreads"/>, kb/Work PB6789: none waits on the thread pool) and only post <see cref="TransportEvent"/>s to a queue and call the wake action the
 /// peer waits on; every member below runs on the run unit's thread, as <see cref="IPeerTransport"/> requires. A <see cref="LinkLost"/> is taken once, and
 /// then the link's entry is dropped.</para>
 /// <para><b>Ends.</b> <see cref="Dispose"/> is the run unit's normal end (links closed, listeners unpublished, their files deleted); <see cref="Abort"/> is a
@@ -22,9 +24,6 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 /// </summary>
 internal sealed class SocketTransport : IPeerTransport
 {
-    /// <summary>How long one connect may take before it is given up as an <see cref="IOException"/> (a listener accepts on the thread pool, so its backlog never stays full).</summary>
-    private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(10);
-
     /// <summary>How long a bell's connection may take to deliver its one <see cref="McsFrameKind.Ring"/> before it is dropped.</summary>
     private static readonly TimeSpan RingTimeout = TimeSpan.FromSeconds(5);
 
@@ -32,6 +31,9 @@ internal sealed class SocketTransport : IPeerTransport
     private static readonly TimeSpan AcceptRetryDelay = TimeSpan.FromMilliseconds(50);
 
     private const int ListenBacklog = 128;
+
+    /// <summary>How long one poll of an unfinished connect waits before the transport's end is looked at again.</summary>
+    private static readonly TimeSpan ConnectSlice = TimeSpan.FromMilliseconds(50);
 
     private sealed class Listener(Socket socket, CancellationTokenSource stop, string path)
     {
@@ -65,12 +67,28 @@ internal sealed class SocketTransport : IPeerTransport
         _wake = wake;
     }
 
+    /// <summary>How long a connect may stay unfinished before it is an <see cref="IOException"/>; a test shortens it to fill a backlog and see the bound.</summary>
+    internal TimeSpan ConnectBound { get; set; } = TimeSpan.FromSeconds(10);
+
+    private long _connectsIssued;
+
+    /// <summary>How many connect calls this transport has issued, each retry of an unfinished connect counted: a test reads it to see that a retry costs a slice, not a spin.</summary>
+    internal long ConnectsIssued => Interlocked.Read(ref _connectsIssued);
+
     /// <summary>Called by <see cref="Publish"/> after the listener is bound and listening and before its file takes its final name: the window design 5.4.1
     /// closes. A test that enumerates, connects or rings here proves that no one sees a listener that is not yet listening.</summary>
     internal Action<PeerEndpoint>? BetweenListenAndRename { get; set; }
 
-    /// <summary>The accept every listener awaits; a test replaces it to fail an accept the way the OS does, or to deliver a socket after the transport has ended (kb/Work PB4920).</summary>
-    internal Func<Socket, CancellationToken, ValueTask<Socket>> AcceptSocketAsync { get; set; } = static (socket, token) => socket.AcceptAsync(token);
+    /// <summary>The accept every listener's thread blocks on (the listener's close ends it); a test replaces it to fail an accept the way the OS does, or to deliver a socket after the
+    /// transport has ended (kb/Work PB4920). The loop waits for the task's result, so the default is the synchronous accept, which needs no pool thread to complete (kb/Work PB6789).</summary>
+    internal Func<Socket, CancellationToken, ValueTask<Socket>> AcceptSocketAsync { get; set; } = static (socket, _) => ValueTask.FromResult(socket.Accept());
+
+    /// <summary>Where this transport's threads report an exception that is not a socket's end (<see cref="MessagingThreads"/>' fault rule, kb/Work PB6921): the process's
+    /// standard error by default; a test replaces it to see the report.</summary>
+    internal Action<string, Exception> Fault { get; set; } = MessagingThreads.ReportFault;
+
+    /// <summary>Calls <see cref="Fault"/> as it stands when the fault happens, so a test that replaces it after a thread has started still sees that thread's report.</summary>
+    private void ReportFault(string where, Exception fault) => Fault(where, fault);
 
     public void Publish(PeerEndpoint endpoint)
     {
@@ -98,9 +116,8 @@ internal sealed class SocketTransport : IPeerTransport
         }
         var listener = new Listener(socket, new CancellationTokenSource(), final);
         _listeners[endpoint] = listener;
-        _ = endpoint.Kind == PeerEndpointKind.Server
-            ? Task.Run(() => AcceptServerAsync(listener))
-            : Task.Run(() => AcceptBellAsync(listener, endpoint.Spelling));
+        if (endpoint.Kind == PeerEndpointKind.Server) MessagingThreads.Start($"messaging accept s/{endpoint.Spelling}", () => AcceptServer(listener), ReportFault);
+        else MessagingThreads.Start($"messaging accept p/{endpoint.Spelling}", () => AcceptBell(listener, endpoint.Spelling), ReportFault);
     }
 
     public void Unpublish(PeerEndpoint endpoint)
@@ -232,15 +249,16 @@ internal sealed class SocketTransport : IPeerTransport
     }
 
     /// <summary>Connects to the socket file <paramref name="path"/>. Null when its owner has ended: a refused connect deletes the file and a file already gone is skipped
-    /// (the refusal rule, design 5.4.1). Any other failure is an <see cref="IOException"/>, a path no AF_UNIX socket can hold among them (<see cref="McsSocketDirectory.EndPointOf"/>).</summary>
-    private static Socket? ConnectTo(string path)
+    /// (the refusal rule, design 5.4.1). Any other failure is an <see cref="IOException"/>, a path no AF_UNIX socket can hold among them (<see cref="McsSocketDirectory.EndPointOf"/>),
+    /// and so is a connect still unfinished after <see cref="ConnectBound"/> (kb/Work PB6798: a listener that is stopped or hung leaves its backlog full, and a blocking connect would wait for ever).</summary>
+    private Socket? ConnectTo(string path)
     {
         var endPoint = McsSocketDirectory.EndPointOf(path);
         var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         try
         {
-            using var timeout = new CancellationTokenSource(ConnectTimeout);
-            socket.ConnectAsync(endPoint, timeout.Token).AsTask().GetAwaiter().GetResult();
+            ConnectWithin(socket, endPoint, ConnectBound);
+            socket.Blocking = true;
             return socket;
         }
         catch (SocketException e)
@@ -254,10 +272,64 @@ internal sealed class SocketTransport : IPeerTransport
             if (!File.Exists(path)) return null;
             throw new IOException($"cannot connect to '{path}': {e.Message}", e);
         }
-        catch (OperationCanceledException e)
+        catch (TimeoutException)
         {
             socket.Dispose();
-            throw new IOException($"connecting to '{path}' did not finish within {ConnectTimeout.TotalSeconds:0} seconds", e);
+            throw new IOException($"cannot connect to '{path}': the listener did not take the connection within {ConnectBound.TotalSeconds:0.###} s");
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Connects without holding the thread for the listener's whole wait and without a pool thread (kb/Work PB6789, PB6798): the socket is non-blocking, an answer that
+    /// the connect is unfinished is polled in <see cref="ConnectSlice"/>s, and the transport's end (<see cref="Abort"/>, <see cref="Dispose"/>) is seen between slices. A full
+    /// backlog answers <see cref="SocketError.WouldBlock"/> (Linux) or <see cref="SocketError.NoBufferSpaceAvailable"/> (Windows), and a Windows connect answers WouldBlock even with
+    /// room (kb/Work PB4739), so a poll that reports writable decides only after a zero-byte send finds the socket connected; the connect is issued again otherwise. A writable
+    /// answer on a socket the send finds unconnected says nothing (Linux reports POLLOUT|POLLHUP at once on an AF_UNIX socket whose connect was refused for room), so the rest
+    /// of the slice is waited out before the connect is issued again: every attempt costs at least one slice, never a busy spin (kb/Work PB6798 review R1-1).
+    /// Throws <see cref="TimeoutException"/> when <paramref name="bound"/> passes.</summary>
+    private void ConnectWithin(Socket socket, EndPoint endPoint, TimeSpan bound)
+    {
+        socket.Blocking = false;
+        long deadline = Environment.TickCount64 + (long)bound.TotalMilliseconds;
+        while (true)
+        {
+            bool pending;
+            Interlocked.Increment(ref _connectsIssued);
+            try
+            {
+                socket.Connect(endPoint);
+                return;
+            }
+            catch (SocketException e) when (e.SocketErrorCode is SocketError.IsConnected) { return; }
+            catch (SocketException e) when (e.SocketErrorCode is SocketError.WouldBlock or SocketError.InProgress or SocketError.AlreadyInProgress or SocketError.NoBufferSpaceAvailable)
+            {
+                pending = e.SocketErrorCode != SocketError.NoBufferSpaceAvailable;
+            }
+            long left = deadline - Environment.TickCount64;
+            if (left <= 0) throw new TimeoutException();
+            ThrowIfDead();
+            int slice = (int)Math.Min(left, ConnectSlice.TotalMilliseconds);
+            long sliceStart = Stopwatch.GetTimestamp();
+            if (pending && socket.Poll(slice * 1000, SelectMode.SelectWrite))
+            {
+                if (socket.GetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Error) is int error and not 0) throw new SocketException(error);
+                try
+                {
+                    socket.Send(ReadOnlySpan<byte>.Empty, SocketFlags.None);          // a connected stream socket accepts zero bytes, an unconnected one throws
+                    return;
+                }
+                catch (SocketException)
+                {
+                    // not connected: the connect was refused for room (Linux EAGAIN) and the writable answer carried nothing, so the slice's rest is waited out before it is issued again
+                    int waited = (int)Stopwatch.GetElapsedTime(sliceStart).TotalMilliseconds;
+                    if (waited < slice) Thread.Sleep(slice - waited);
+                }
+            }
+            else if (!pending) Thread.Sleep(slice);              // the answer was immediate: no socket event will say when the backlog has room
         }
     }
 
@@ -271,7 +343,7 @@ internal sealed class SocketTransport : IPeerTransport
         {
             if (!_linksClosed)
             {
-                var link = new PeerLink(new PeerLinkId(Interlocked.Increment(ref _nextLink)), socket, Post);
+                var link = new PeerLink(new PeerLinkId(Interlocked.Increment(ref _nextLink)), socket, Post, ReportFault);
                 _links[link.Id.Value] = link;
                 return link;
             }
@@ -299,7 +371,7 @@ internal sealed class SocketTransport : IPeerTransport
     }
 
     /// <summary>A server's listener accepts for as long as it is published; each connection is a link, announced before its first frame can be.</summary>
-    private Task AcceptServerAsync(Listener listener) => AcceptLoopAsync(listener, accepted =>
+    private void AcceptServer(Listener listener) => AcceptLoop(listener, accepted =>
     {
         if (NewLink(accepted) is not { } link) return;
         Post(new LinkAccepted(link.Id));
@@ -307,15 +379,16 @@ internal sealed class SocketTransport : IPeerTransport
     });
 
     /// <summary>A bell's listener: each connection carries one <see cref="McsFrameKind.Ring"/> and is then closed; anything else is dropped, so a stalled or malformed
-    /// connection costs a pending read, never the accept loop.</summary>
-    private Task AcceptBellAsync(Listener listener, string spelling) =>
-        AcceptLoopAsync(listener, accepted => _ = Task.Run(() => ReadRingAsync(accepted, spelling, listener.Stop.Token)));
+    /// connection costs a thread's pending read, never the accept loop.</summary>
+    private void AcceptBell(Listener listener, string spelling) =>
+        AcceptLoop(listener, accepted => MessagingThreads.Start($"messaging bell p/{spelling}", () => ReadRing(accepted, spelling, listener.Stop.Token), ReportFault));
 
-    /// <summary>The one accept loop. It ends only when its listener is closed (<see cref="Listener.Stop"/> cancelled: Unpublish, Dispose or Abort, whatever exception the
+    /// <summary>The one accept loop, on its listener's own thread. It ends only when its listener is closed (<see cref="Listener.Stop"/> cancelled: Unpublish, Dispose or Abort, whatever exception the
     /// close surfaces as). Any other accept failure (resource exhaustion, a handshake the OS aborted) leaves a listener that is still published, so the loop waits
     /// <see cref="AcceptRetryDelay"/> and accepts again, rather than leave a requestor connecting to a socket nothing accepts from (kb/Work PB4920). A socket
-    /// accepted once the listener is closed is closed at once, and one the loop cannot adopt is closed and the loop goes on (kb/Work PB6134).</summary>
-    private async Task AcceptLoopAsync(Listener listener, Action<Socket> onAccepted)
+    /// accepted once the listener is closed is closed at once, and one the loop cannot adopt is closed and the loop goes on (kb/Work PB6134). Every exception is caught,
+    /// and one that is not a socket's end is reported as well (<see cref="MessagingThreads"/>' fault rule).</summary>
+    private void AcceptLoop(Listener listener, Action<Socket> onAccepted)
     {
         var stop = listener.Stop.Token;
         while (!stop.IsCancellationRequested)
@@ -323,13 +396,15 @@ internal sealed class SocketTransport : IPeerTransport
             Socket accepted;
             try
             {
-                accepted = await AcceptSocketAsync(listener.Socket, stop).ConfigureAwait(false);
+                accepted = AcceptSocketAsync(listener.Socket, stop).AsTask().GetAwaiter().GetResult();
             }
-            catch (Exception e) when (e is SocketException or ObjectDisposedException or OperationCanceledException or IOException)
+            catch (Exception e)
             {
+                // Every fault, not a named few: this loop runs on a thread of its own, and an exception it does not catch aborts the whole process (the CLR's unhandled-exception
+                // abort, 134 on Linux, kb/Work PB6887) however far the run unit has got. Only the listener's close ends it; a fault that is no socket's end is named (kb/Work PB6921).
                 if (stop.IsCancellationRequested) return;
-                try { await Task.Delay(AcceptRetryDelay, stop).ConfigureAwait(false); }
-                catch (OperationCanceledException) { return; }
+                MessagingThreads.Sort(e, $"messaging accept {listener.Path}", Fault);
+                if (stop.WaitHandle.WaitOne(AcceptRetryDelay)) return;
                 continue;
             }
             if (stop.IsCancellationRequested)
@@ -341,29 +416,33 @@ internal sealed class SocketTransport : IPeerTransport
             {
                 onAccepted(accepted);
             }
-            catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException)
+            catch (Exception e)
             {
                 // A connection that cannot be adopted (a stream over a socket that is no longer connected is an IOException) is dropped alone. Leaving the loop here would leave
                 // a published listener nothing accepts from: the OS still queues each later connect in the backlog, so its requestor would wait for a Hello for good (kb/Work PB6134).
+                MessagingThreads.Sort(e, $"messaging adoption {listener.Path}", Fault);
                 accepted.Dispose();
             }
         }
     }
 
-    private async Task ReadRingAsync(Socket accepted, string spelling, CancellationToken stopped)
+    private void ReadRing(Socket accepted, string spelling, CancellationToken stopped)
     {
         // The stream is adopted inside the try, so a socket nothing can adopt (a stream over a socket that is not connected is an IOException) is a dropped
-        // connection, not an unobserved task fault that leaves the socket open (kb/Work PB6218); the socket is closed on every path.
+        // connection, not an unobserved fault that leaves the socket open (kb/Work PB6218); the socket is closed on every path. The listener's close closes it too, so a
+        // ring read that is stalled ends with the transport instead of at its timeout.
         try
         {
+            using var closeWithListener = stopped.Register(static state => ((Socket)state!).Dispose(), accepted);
+            accepted.ReceiveTimeout = (int)RingTimeout.TotalMilliseconds;
             using var stream = new NetworkStream(accepted, ownsSocket: true);
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stopped);
-            timeout.CancelAfter(RingTimeout);
-            if (await McsFrame.ReadAsync(stream, timeout.Token).ConfigureAwait(false) is { Kind: McsFrameKind.Ring }) Post(new BellRung(spelling));
+            if (McsFrame.Read(stream) is { Kind: McsFrameKind.Ring }) Post(new BellRung(spelling));
         }
-        catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException or InvalidDataException or OperationCanceledException)
+        catch (Exception e)
         {
-            // a connection that does not ring is dropped
+            // a connection that does not ring is dropped, whatever the fault: this thread has no caller to catch it (kb/Work PB6887) (a read that outlives RingTimeout is an IOException);
+            // a fault that is no socket's end is named as well (kb/Work PB6921)
+            MessagingThreads.Sort(e, $"messaging bell p/{spelling}", Fault);
         }
         finally
         {

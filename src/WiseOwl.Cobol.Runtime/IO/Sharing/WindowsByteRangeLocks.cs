@@ -3,6 +3,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Microsoft.Win32.SafeHandles;
+using WiseOwl.Cobol.Runtime.Interop;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -25,26 +26,15 @@ internal static class WindowsByteRangeLocks
     private const int ErrorLockViolation = 33;
     private const uint FileTypeDisk = 1;
 
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool LockFileEx(SafeFileHandle file, uint flags, uint reserved, uint bytesLow,
-        uint bytesHigh, ref NativeOverlapped overlapped);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool UnlockFileEx(SafeFileHandle file, uint reserved, uint bytesLow, uint bytesHigh,
-        ref NativeOverlapped overlapped);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern uint GetFileType(SafeFileHandle file);
-
-    private static NativeOverlapped At(long offset) => new()
+    private static Kernel32.Overlapped At(long offset) => new()
     {
-        OffsetLow = unchecked((int)(uint)offset),
-        OffsetHigh = (int)(offset >> 32),
+        OffsetLow = unchecked((uint)offset),
+        OffsetHigh = (uint)(offset >> 32),
     };
 
     /// <summary>Is <paramref name="handle"/> a disk file — the only kind whose bytes another run unit can damage and
     /// that carries byte-range locks (a device or a pipe does not)?</summary>
-    internal static bool IsDiskFile(SafeFileHandle handle) => GetFileType(handle) == FileTypeDisk;
+    internal static bool IsDiskFile(SafeFileHandle handle) => Kernel32.GetFileType(handle) == FileTypeDisk;
 
     /// <summary>Lock <paramref name="length"/> bytes from <paramref name="offset"/> through <paramref name="handle"/>,
     /// exclusively or shared, waiting for a conflicting holder when <paramref name="wait"/>. A conflicting holder is
@@ -54,7 +44,7 @@ internal static class WindowsByteRangeLocks
     {
         var at = At(offset);
         uint flags = (exclusive ? LockfileExclusiveLock : 0) | (wait ? 0 : LockfileFailImmediately);
-        if (LockFileEx(handle, flags, 0, (uint)length, (uint)(length >> 32), ref at)) return RegionLockResult.Ok;
+        if (Kernel32.LockFileEx(handle, flags, 0, (uint)length, (uint)(length >> 32), ref at)) return RegionLockResult.Ok;
         return Marshal.GetLastPInvokeError() == ErrorLockViolation ? RegionLockResult.Held : RegionLockResult.Unavailable;
     }
 
@@ -63,6 +53,6 @@ internal static class WindowsByteRangeLocks
     internal static void Unlock(SafeFileHandle handle, long offset, long length)
     {
         var at = At(offset);
-        _ = UnlockFileEx(handle, 0, (uint)length, (uint)(length >> 32), ref at);
+        _ = Kernel32.UnlockFileEx(handle, 0, (uint)length, (uint)(length >> 32), ref at);
     }
 }

@@ -33,27 +33,14 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
         get
         {
             if (Written is null && !AllocateImplicit) yield break;
-            foreach (var place in ReceivingPlaces(Actions))
+            foreach (var place in Receivers())
                 if (!ReferenceEquals(place, Written)) yield return place;
         }
     }
 
-    private static IEnumerable<Place> ReceivingPlaces(IReadOnlyList<InitializeAction> actions)
-    {
-        foreach (var action in actions)
-            switch (action)
-            {
-                case InitializeStore st: foreach (var t in st.Move.Targets) yield return t; break;
-                case InitializeStoreValue sv: yield return sv.Target; break;
-                case InitializeSetNull sn: yield return sn.Target; break;
-                case InitializeSetFrom sf: yield return sf.Target; break;
-                case InitializeLoop lp: foreach (var p in ReceivingPlaces(lp.Body)) yield return p; break;
-                case InitializeOccurrenceSelect sel:
-                    foreach (var arm in sel.Arms) foreach (var p in ReceivingPlaces([arm.Do])) yield return p;
-                    if (sel.Otherwise is { } otherwise) foreach (var p in ReceivingPlaces([otherwise])) yield return p;
-                    break;
-            }
-    }
+    /// <summary>Every place the expansion stores into, in action order (<see cref="InitializeAction.Receivers"/>): the one answer
+    /// to "which items does this INITIALIZE store into" that <c>BoundStores</c> and <see cref="ImplicitOperands"/> both read.</summary>
+    public IEnumerable<Place> Receivers() => Actions.SelectMany(a => a.Receivers());
 
     /// <summary>The REPLACING phrase as WRITTEN — each category-name (a §2023:5.2.6.4 SET) with its identifier-2 /
     /// literal-1 — for the rule that is asked of the PHRASE rather than of any receiver: §2023:14.9.20.3 SR4, "a MOVE
@@ -68,8 +55,16 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
 /// <summary>One REPLACING item: the category-name set and its sending operand (§2023:14.9.20.2).</summary>
 public sealed record InitializeReplacingItem(InitializeCategorySet Categories, BoundOperand Sender);
 
-/// <summary>One step of an expanded INITIALIZE.</summary>
-public closed record InitializeAction;
+/// <summary>One step of an expanded INITIALIZE. A <c>[BoundNode]</c> CONTAINER root (kb/Work PB6233): the generated
+/// <c>IInitializeActionVisitor&lt;T&gt;</c> is the one dispatch over its leaves (the emitter's and <c>UsageCollectionPass</c>'s), so
+/// a new action is a compile error in every consumer, and the generated value walk reads each leaf's operands through it.</summary>
+[BoundNode]
+public closed record InitializeAction
+{
+    /// <summary>The places this step stores into, its nested steps' included (§2023:14.9.20.4 GR4: each implicit statement has
+    /// an elementary data item as its receiving operand). A method, not a property: a derived answer, which no walk reads.</summary>
+    public abstract IEnumerable<Place> Receivers();
+}
 
 /// <summary>One implicit elementary MOVE (ISO §2023:14.9.20.4 GR4 — "Otherwise, the implicit statement is: MOVE
 /// sending-operand TO receiving-operand"): the <see cref="BoundMove"/> itself, stored under the MOVE rules (§2023:14.9.25
@@ -88,6 +83,9 @@ public sealed record InitializeStore(BoundMove Move) : InitializeAction
 
     /// <summary>The sending operand (§2023:14.9.20.4 GR6) — after any §2023:14.9.25.4 GR1 freeze the bind applied.</summary>
     public BoundOperand Source => Move.Source;
+
+    /// <inheritdoc/>
+    public override IEnumerable<Place> Receivers() => Move.Targets;
 }
 
 /// <summary>⛔ THE VALUE-PHRASE STORE OF A RECEIVER A MOVE WOULD TRANSFORM (kb/Work PB4512): ISO §2023:14.9.20.4 GR6a.3
@@ -103,7 +101,11 @@ public sealed record InitializeStore(BoundMove Move) : InitializeAction
 /// <c>SET condition-name TO TRUE</c> (§2023:14.9.39.4 GR6) already share — rather than through a MOVE that re-derives
 /// it and cannot always reach it (no literal moved to <c>PIC X/XX</c> yields <c>QQQQ</c>).
 /// <para><see cref="Raw"/> is the VALUE literal of the occurrence being initialized (<c>DataItem.ValueAt</c>).</para></summary>
-public sealed record InitializeStoreValue(Place Target, string Raw) : InitializeAction;
+public sealed record InitializeStoreValue(Place Target, string Raw) : InitializeAction
+{
+    /// <inheritdoc/>
+    public override IEnumerable<Place> Receivers() => [Target];
+}
 
 /// <summary>The per-occurrence expansion of ONE OCCURS dimension (ISO §2023:14.9.20.4 GR5b.2 — "if the elementary data
 /// item is a table element, each occurrence of the elementary data item is a possible receiving-operand"): the body
@@ -119,7 +121,11 @@ public sealed record InitializeStoreValue(Place Target, string Raw) : Initialize
 /// (<c>PlaceRenderer.OccurrenceCount</c>) — kb/Work PB393; before it, the ODO arm silently initialized to the
 /// maximum in both quadrants and the dynamic arm aborted the run unit.</para></summary>
 /// <param name="Var">The loop counter, by its identity (<see cref="MethodLocal"/>, kb/Work PB4321): the backend names it.</param>
-public sealed record InitializeLoop(MethodLocal Var, AllCount Count, IReadOnlyList<InitializeAction> Body) : InitializeAction;
+public sealed record InitializeLoop(MethodLocal Var, AllCount Count, IReadOnlyList<InitializeAction> Body) : InitializeAction
+{
+    /// <inheritdoc/>
+    public override IEnumerable<Place> Receivers() => Body.SelectMany(b => b.Receivers());
+}
 
 /// <summary>⛔ THE PER-OCCURRENCE ARM SELECTOR — the ONE place a receiver's sending-operand is allowed to differ
 /// between occurrences of the same table element (ISO §2023:14.9.20.4 GR5c.1.c: an item is a receiving-operand when "a
@@ -143,7 +149,13 @@ public sealed record InitializeLoop(MethodLocal Var, AllCount Count, IReadOnlyLi
 public sealed record InitializeOccurrenceSelect(
     IReadOnlyList<Position> Occurrences,
     IReadOnlyList<InitializeOccurrenceArm> Arms,
-    InitializeAction? Otherwise) : InitializeAction;
+    InitializeAction? Otherwise) : InitializeAction
+{
+    /// <summary>The receivers of EVERY arm and of the tail: the arms differ only in which literal reaches the receiver
+    /// (§2023:14.9.20.4 GR5c.1.c), so each is a store into it.</summary>
+    public override IEnumerable<Place> Receivers() =>
+        Arms.SelectMany(a => a.Do.Receivers()).Concat(Otherwise?.Receivers() ?? []);
+}
 
 /// <summary>One arm of an <see cref="InitializeOccurrenceSelect"/>: the occurrence spans that take
 /// <paramref name="Do"/> (any one of them holding). Never empty — an arm with no span is dropped at bind time.</summary>
@@ -166,7 +178,11 @@ public sealed record OccurrenceSpan(
 /// object-reference receiver is initialized to its predefined NULL value. This is a SET, NOT a MOVE — it does not
 /// route through the <see cref="InitializeStore"/> conversion/editing path; the emitter renders the item's
 /// <c>DefaultInitializer</c> (the predefined-NULL idiom) directly into the place.</summary>
-public sealed record InitializeSetNull(Place Target) : InitializeAction;
+public sealed record InitializeSetNull(Place Target) : InitializeAction
+{
+    /// <inheritdoc/>
+    public override IEnumerable<Place> Receivers() => [Target];
+}
 
 /// <summary>An implicit <c>SET</c> <paramref name="Target"/> <c>TO</c> <paramref name="Source"/> (ISO §2023:14.9.20.4
 /// GR4 — "if the category of a receiving-operand is data-pointer, function-pointer, message-tag,
@@ -182,11 +198,19 @@ public sealed record InitializeSetNull(Place Target) : InitializeAction;
 /// <c>SetEmitter.EmitSetPointer</c>'s straight handle copy for the pointer family, <c>OoEmitter</c>'s Format-5
 /// cast-and-copy (§2023:14.9.39.4 GR9, "reference copy") for an object-reference receiver — because §2023:14.9.20.4 GR4 does
 /// not describe a similar statement, it names THE SET statement.</para></summary>
-public sealed record InitializeSetFrom(Place Target, Place Source) : InitializeAction;
+public sealed record InitializeSetFrom(Place Target, Place Source) : InitializeAction
+{
+    /// <summary>The TARGET alone: identifier-2 is the sender (§2023:14.9.20.4 GR6b).</summary>
+    public override IEnumerable<Place> Receivers() => [Target];
+}
 
 /// <summary>A receiver the binder could not materialize as a typed place — the backend emits a loud runtime
 /// guard (DESIGN §1.4), never a silent skip.</summary>
-public sealed record InitializeErrorAction(string Feature) : InitializeAction;
+public sealed record InitializeErrorAction(string Feature) : InitializeAction
+{
+    /// <summary>None: the step stores nothing, it fails loud at run time.</summary>
+    public override IEnumerable<Place> Receivers() => [];
+}
 
 /// <summary>The INITIALIZE data categories (ISO §2023:14.9.20.2 category-name, per §2023:8.5.2 class/category) — ALL
 /// THIRTEEN of the words the printed general format encloses in its choice-indicator brace, one member each

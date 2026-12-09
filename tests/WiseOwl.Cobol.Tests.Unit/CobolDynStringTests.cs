@@ -1,11 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.CodeGen;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -321,10 +320,11 @@ public sealed class CobolDynStringTests
             ExceptionState.Clear();
             ExceptionState.StorageNotAvailChecking = true;
             var counter = new CountingSelector();
-            var saved = ExceptionState.NonfatalDispatcher;
-            ExceptionState.NonfatalDispatcher = counter;
+            var modules = RunUnit.Current.Modules;
+            var saved = modules.Running;
+            modules.InstallSelector(counter);
             try { Assert.Equal("AB", CobolDynString.SetSize("AB", newLen, int.MaxValue)); }
-            finally { ExceptionState.NonfatalDispatcher = saved; }
+            finally { modules.Running = saved; }
             Assert.Equal(expectedDispatches, counter.Count);
         });
     }

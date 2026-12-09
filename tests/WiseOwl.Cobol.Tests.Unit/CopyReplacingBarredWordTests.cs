@@ -28,7 +28,7 @@ public sealed class CopyReplacingBarredWordTests : IDisposable
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: level, permissive: permissive);
         ConditionalCompilationProcessor.ProcessWithCopy($"COPY liba REPLACING {operand} BY DISPLAY.\n", copy,
-            WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level);
+            WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level);
         return bag;
     }
 

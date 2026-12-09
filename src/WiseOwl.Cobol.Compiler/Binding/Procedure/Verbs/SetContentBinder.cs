@@ -105,7 +105,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                 // dispatch at construction and the binder's storage-fact passes only see nodes that exist by
                 // the end of binding (kb/Work PB348 — an emitter-built move escaped both and aborted a run).
                 stores.Add(new SetContentStore(place,
-                    new BoundMove(new BoundComputedOperand(new BoundNumLiteral(value)), [place]), Ieee: null));
+                    new BoundMove(new BoundComputedOperand(new BoundNumLiteral(value)), [place])));
                 continue;
             }
 
@@ -124,8 +124,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                     + "interchange format for the canonical representation to be taken from "
                     + "(ISO §2023:14.9.39.3 syntax rule 32)");
             }
-            stores.Add(new SetContentStore(place, Store: null,
-                Ieee: IeeeSpecialOf(v), NegativeSign: negative));
+            stores.Add(new SetContentStore(place, Store: null, IeeeBits: IeeeSpecials.Bits(IeeeSpecialOf(v), fpic.IsSingle, negative)));
         }
         return new BoundSetContent(stores);
     }

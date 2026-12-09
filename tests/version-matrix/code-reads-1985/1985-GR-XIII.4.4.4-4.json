@@ -75,5 +75,12 @@
   "evidence": "refute-1985-152/rini4.cob (--std 85): three reports, two on one file (FD REPORTS ARE R1 R2), counters moved by page advances (R1 LC 02 PC 04, R2 LC 02 PC 03, R3 LC 03 PC 05) and MOVE 41/43 into named sum counters; one INITIATE R2 R3 R1 printed R1 00 01 00 R2 00 01 R3 00 01 00, each initialized as by its own INITIATE. The order between distinct reports is not observable to a conforming program (no declarative runs on INITIATE; a repeated name violates GR3). cite.py: OK  §1985:XIII.4.4.4 GR4  (4.4.4 General Rules)  the text is in GR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitInitiate",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitInitiate",
+   "digest": "99f7d7b5aebdfc71d97f0f72debdd4016757221ded09af9dd6fcc9fce9f60193"
+  }
+ ]
 }

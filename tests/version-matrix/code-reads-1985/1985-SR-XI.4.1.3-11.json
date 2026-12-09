@@ -2,105 +2,83 @@
  "rule-id": "1985-SR-XI.4.1.3-11",
  "rule-digest": "43277bf44070",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-070",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-h",
   "sources": {
-   "reader": "de079a6807c8e991d8e984d833274cda2a902dd64b033ce43c2af44b921b1036",
-   "refuter": "62f2829030083f0d05e97ccaecad667c74c74e0e638f267d441ed1ecbfe518f8"
+   "reader": "75581598592b90baf0ef18d76fd919a32bc02c780427cb48920282efde96d647",
+   "refuter": "21de9d449f10c404660b7c7dbb32032f9589ca328131b4f956605ac86936c733"
   },
   "imported": {
-   "reader": "07f08420228feb1167140799588d03c81c799204b16c0f6c8f77f2f4054e1bb1",
-   "refuter": "387e5170dfd2fd75c256829651996d093210ebeef1dc2c99a843e49925287d29"
+   "reader": "3008ed72d8f1e6ba6111b6c3c3fe19272e4985dbc899fa448cb0203cc761ee50",
+   "refuter": "5a6ab133101862a5b7abdf21c28f2a278bc67b134ccc8652fc3fa99d16979404"
   }
  },
  "reader": {
-  "rule-id": "1985-SR-XI.4.1.3-11",
-  "verdict": "CONFORMS",
-  "requirement": "At --std 85, when MERGE has a GIVING phrase, each file-name-4 bounds the sort-merge file's records: a variable-length file-name-4 refuses a file-name-1 whose smallest record is smaller than its smallest or whose largest is larger than its largest; a fixed-length file-name-4 refuses a file-name-1 record larger than its largest; every GIVING file is checked, fixed or variable as the 1985 RECORD clause and the implementor's choice (no RECORD clause, Format 3) make it.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#ScreenTransferRecordSizes; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
-    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize (from 2002): whether Format 3's integer-4/integer-5 are the bounds (VaryingRecordInfo.BoundsEnforced); at 85 they are not, and VaryMin/VaryMax answer the record descriptions' own smallest and largest (§1985:VII.3.8.4 GR14 makes them the same sizes)",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "ScreenTransferRecordSizes reads no edition; grep for Edition.Edition|DialectLevel|DialectBehaviors|Year < in SortBinder.cs finds only RELEASE (line 517) and ScreenSameClauses (line 927), neither on this rule's path.",
-  "behaviour-differs-by-edition": "yes: for a Format 3 RECORD clause (CONTAINS integer-4 TO integer-5) the range compared is the record descriptions' at 85 and the integers from 2002; for Format 1, Format 2 and no clause, no difference",
-  "witnesses-cover": "part: pb995_sort_merge_record_size_ranges runs only the legal edges at 85 (equal and contained sizes); the refusal half (too small, too large, fixed and variable GIVING, a second GIVING file) is exercised only by this slice's probes",
-  "probes": [
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-070/src/m11vsmall.cob",
-    "printed": "SD fixed 5, GIVING VARYING 6 TO 10 -> COBOL1757 'MO' describes variable-length records of 6 to 10 bytes but 'SW' describes fixed-length records of 5 bytes",
-    "expected": "refused: smaller than the smallest record of file-name-4"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-070/src/m11vlarge.cob",
-    "printed": "SD fixed 12, GIVING VARYING 6 TO 10 -> COBOL1757",
-    "expected": "refused: greater than the largest"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-070/src/m11vvsmall.cob",
-    "printed": "SD VARYING 4 TO 8, GIVING VARYING 5 TO 8 -> COBOL1757 (4 < 5)",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-070/src/m11flarge.cob",
-    "printed": "SD fixed 8, GIVING fixed 6 -> COBOL1757 shall not describe a record that is larger",
-    "expected": "refused"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-070/src/m11fok.cob",
-    "printed": "SD fixed 5, GIVING fixed 6: runs [AA111 ] [BB222 ] [CC333 ] [DD444 ]",
-    "expected": "accepted; shorter record space-filled (GR12)"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-070/src/m11vok.cob",
-    "printed": "SD fixed 8, GIVING VARYING 6 TO 10: runs, four merged records in key order",
-    "expected": "accepted"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-070/src/m11two.cob",
-    "printed": "GIVING MO M2, M2 fixed 6 under SD 8 -> COBOL1757 on 'M2'",
-    "expected": "refused: every file-name-4 is a bound"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:XI.4.1.3 SR11",
-    "check": "OK  §1985:XI.4.1.3 SR11  (4.1.3 Syntax Rules)  the text is in SR11"
-   },
-   {
-    "cite": "§1985:II.2.1.4.3",
-    "check": "OK  §1985:II.2.1.4.3  (2.1.4.3 Implementor-Defined Record Types)  the text is in the clause"
-   },
-   {
-    "cite": "§1985:VII.3.8.4 GR13",
-    "check": "OK  §1985:VII.3.8.4 GR13  (3.8.4 General Rules)  the text is in GR13"
-   }
-  ],
-  "notes": "One screen compares the two files' RecordSizeRange for USING and GIVING alike; every GIVING file is visited. Fixed or variable for a file with no RECORD clause and for Format 3 is the implementor's choice at 85 (§1985:II.2.1.4.3), documented at DOC-A.1-147/148. The diagnostic cites the 2023 rule number (§2023:14.9.24.3 SR12) at --std 85, where the rule is SR11: the wording is right, the number is another edition's.",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-SR-XI.4.1.3-11",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985, for MERGE ... GIVING, each GIVING file (every file-name-4) bounds the merge file's records: not larger than its largest when the GIVING file is fixed-length, and within its smallest..largest when variable-length; a violation is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ImpliesVariableFormat; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes",
+    "switches": "only the rule citation in the message (Edition.Cite §1985:XI.4.x.3 SRn vs the ISO §2023 twin); the comparison is one arm",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+    "switches": "VaryingRecordInfo.BoundsEnforced for a format 3 RECORD CONTAINS m TO n: false at 85 (DialectBehavior.RecordContainsRangeBindsRecordSize inactive), true from 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange",
+    "switches": "BoundsEnforced false (85 format 3) sizes the smallest record at its maximum (MaxRecordSize, §1985:VII.3.8.4 GR15) instead of integer-4",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: only the 85 format 3 sizing (BoundsEnforced false) of the measured file; the comparison is the same arm",
+  "witnesses-cover": "part: pb995 leg 3 is the legal GIVING range; the refusals are not exercised",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/rs07.cob",
+    "printed": "COBOL1757 MERGE GIVING file 'OA': 'OA' variable 2 to 5 but 'SW' variable 3 to 6 (§1985:XI.4.1.3 SR11)",
+    "expected": "refused: the merge record is larger than the GIVING file's largest"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/rs08.cob",
+    "printed": "COBOL1757 MERGE GIVING file 'OA': 'OA' fixed 5 but 'SW' fixed 6 (§1985:XI.4.1.3 SR11)",
+    "expected": "refused: larger than the fixed GIVING record"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/rs11.cob",
+    "printed": "SORT twin: SD VARYING 3 TO 10 over an ODO record, USING and GIVING 3..10: compiles (legal edge); the run then ends EC-I-O status 35 on the absent USING file",
+    "expected": "legal: equal ranges"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XI.4.1.3 SR11",
+    "check": "OK  §1985:XI.4.1.3 SR11  the text is in the rule: \"the size of the records contained in the file referenced by file-name-1 must not be greater than the largest record described for file-name-4\""
+   }
+  ],
+  "notes": "One screen compares the bounding file's RecordSizeRange with the measured file's: a variable-length bound checks both ends, a fixed bound only the upper. 1985's implementor-defined record types (§1985:II.2.1.4.3, §1985:VII.3.8.4 GR13) are resolved as: no RECORD clause = fixed unless a dynamic/variable-length group record (D-FRA, docs/conformance/7/DOC-A.1-147.md), format 3 = variable at 85; the screen follows that choice consistently. The seed site SortBinder#ScreenTransferRecordSizes does not exist; the member is SortMergePhraseBinder#ScreenTransferRecordSizes, called from SortBinder (SORT) and BindMerge."
  },
  "refuter": {
   "rule-id": "1985-SR-XI.4.1.3-11",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "Read SortBinder.ScreenTransferRecordSizes, FileModel.RecordSizeRange/VaryMin/VaryMax/RecordWidth/ImpliesVariableFormat, FileControlBinder.FileSection BindRecordClause (BoundsEnforced = varyingClause || RecordContainsRangeBindsRecordSize, so Format 2 integers bound at 85, Format 3 does not). Probes --std 85 under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-070/: r11fmt1 SD 'RECORD CONTAINS 10 CHARACTERS' over a 5-byte record, GIVING fixed 8 -> COBOL1757 'SW describes fixed-length records of 10 bytes' (integer-1 sizes the SD's records, §1985:VII.3.8.4 GR3); r11idx GIVING MR (relative, fixed 10) MO (indexed, fixed 6) under SD fixed 8 -> COBOL1757 on MO only (every GIVING file and organization visited). Format 3 and no-RECORD-clause sizing follow the documented implementor choice (§1985:II.2.1.4.3; docs/conformance/7/DOC-A.1-147.md, DOC-A.1-148.md). cite.py: OK §1985:XI.4.1.3 SR11; OK §1985:VII.3.8.4 GR3; OK §1985:II.2.1.4.3.",
+  "classes": "a,b",
+  "evidence": "ONE screen SortMergePhraseBinder.cs#ScreenTransferRecordSizes, reached from SortBinder.cs (SORT, after the INPUT/OUTPUT PROCEDURE arms are bound, so every USING and GIVING list is screened whatever the other phrase) and SortBinder.cs#BindMerge; FileModel.cs#RecordSizeRange decides fixed vs variable through RecordSizeVaries (explicit VARYING, format 3, implied format 2 for a variable-length record) and the 85 arm VaryingRecordInfo.BoundsEnforced=false sizes a format 3 file from its record descriptions (§1985:VII.3.8.4 GR13 implementor choice = variable, GR14/GR15 sizes from the descriptions). Probes at --std 85, compile-only, under E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-h/src/: rz1.cob SORT INPUT PROCEDURE + GIVING OA fixed 4 over SD fixed 6 -> COBOL1757 SR10; rz2.cob MERGE USING IA IB(fixed 8) OUTPUT PROCEDURE, SD fixed 6 -> COBOL1757 SR3 on IB (file-name-3); rz3.cob SD VARYING 5..10, USING a FORMAT 3 file 'RECORD CONTAINS 3 TO 8' with records 3 and 8 -> COBOL1757 SR3 (variable 3..8 below 5); rz4.cob SD 'RECORD IS VARYING IN SIZE' with no FROM over an ODO record (2+0..4) -> variable 3..7 (GR5a/GR6), USING fixed 2 refused SR3, rz4b.cob USING fixed 3 compiles; rz5.cob SD VARYING 2..10, GIVING VARYING 5..10 -> COBOL1757 SR10 (SD smaller than the GIVING minimum); rz6.cob MERGE GIVING OA OB with the second fixed 4 < SD 6 -> COBOL1757 SR11 on OB; rz7.cob SD 'RECORD CONTAINS 10' over a 6-character record, USING fixed 8 -> compiles (format 1 integer-1 is the size of every record of the file, §1985:VII.3.8.4 GR3, so 8 is not larger than the largest record described for SW). For this rule: rz6 (the second GIVING file, fixed and too small) refused SR11. cite.py: OK §1985:XI.4.1.3 SR11 \"the size of the records contained in the file referenced by file-name-1 must not be greater than the largest record described for file-name-4\".",
   "edition-sites-missed": [],
   "corrected": ""
  }

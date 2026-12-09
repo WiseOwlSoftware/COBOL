@@ -166,7 +166,7 @@ reallocated).
    > SORT/MERGE or a file COLLATING SEQUENCE it makes the comparisons LOCALE-BASED per §2023:8.8.4.2.11 (trailing spaces
    > truncated, an all-space operand one space, no padding; then the LC_COLLATE algorithm), and MAX/MIN, ORD/CHAR,
    > HIGH-/LOW-VALUE follow through the one `CobolCollation` carrier. **Determinations (documented per §2023:4.2.7):**
-   > the current locale is the run unit's LC_COLLATE locale — the user default from `COBOL_USER_LOCALE` (else the
+   > the current locale is the run unit's LC_COLLATE locale — the user default from `WISEOWL_COBOL_USER_LOCALE` (else the
    > process culture, else the root) until a SET LOCALE (the T1 increment) changes it (L2); the LC_COLLATE algorithm
    > is the locale's CLDR collation at its CLDR defaults — its tailoring over the root table at tertiary strength
    > with non-ignorable punctuation (L11); the collation is WiseOwl COBOL's own derived table generated from Unicode

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -162,39 +163,55 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         return new BoundInitialize(actions) { AllocateImplicit = true };
     }
 
+    /// <summary>The default value an item takes in a VALIDATE statement when it has no DEFAULT clause, or DEFAULT NONE (§2002:13.16.16.3 GR3:
+    /// "the default value is that which would be supplied for the data item by the execution of an implicit INITIALIZE statement without a
+    /// REPLACING or VALUE phrase"; kb/Work PB5577): exactly that statement's expansion over <paramref name="target"/>, the statement's default
+    /// temporary of the item's description, so an elementary item, an alphanumeric group and a national group each take the value the ONE
+    /// INITIALIZE mechanism gives them.</summary>
+    public BoundInitialize BindImplicitDefault(Place target)
+    {
+        var spec = new InitializeSpec(WithFiller: false, ToValue: false, ValueCategories: default,
+            Replacements: [], HasReplacing: false, ToDefault: false);
+        var actions = new List<InitializeAction>();
+        if (PlaceCursor.Over(target) is { } cursor)
+            ExpandInitialize(cursor, spec, actions, target.Item, SeedOccurrenceKey(target), identifier1: true);
+        else
+            actions.Add(new InitializeErrorAction($"the VALIDATE default of '{target.Item.CobolName ?? "FILLER"}' (unsupported place kind)"));
+        return new BoundInitialize(actions) { Written = target };
+    }
+
     /// <summary>Expand one identifier-1 (ISO §2023:14.9.20.4 GR5): resolve its FULL data reference (qualification +
     /// subscripts), then walk its subtree in
     /// definition order (GR8) collecting the per-elementary stores. identifier-1 itself MAY have / sit under a
     /// REDEFINES (GR5a3's exclusion applies only BELOW it).</summary>
-    /// <param name="written">identifier-1 as the statement wrote it — the place <c>ResolveReceiving</c> answered, or the whole table of
-    /// the whole-dynamic-table arm (<c>PlaceBuilder.WholeTable</c>, kb/Work PB4855) — null when it resolved to none. It is the one operand
-    /// the statement explicitly references; every store the expansion adds below it is the statement's meaning
+    /// <param name="written">identifier-1 as the statement wrote it — the place <c>ResolveReceiving</c> answered, the whole table for a
+    /// whole dynamic-capacity table (<c>ReferenceResolver.WholeTable</c>, kb/Work PB4855) — null when it resolved to none. It is the one
+    /// operand the statement explicitly references; every store the expansion adds below it is the statement's meaning
     /// (<see cref="BoundInitialize.ImplicitOperands"/>).</param>
     private void BindInitializeTarget(Core.DataReferenceContext dref, in InitializeSpec spec, List<InitializeAction> actions, out Place? written)
     {
         written = null;
-        // INITIALIZE of a WHOLE OCCURS DYNAMIC table (ISO §2023:14.9.20.4 GR10; data-model D9): the whole-table reference
-        // does not resolve to an element Place (it is guarded loud), so detect it by name and expand the element's
-        // stores under a RUN-TIME loop 1‥Capacity (RefReceiving within bounds does not grow). The stores are the
-        // INITIALIZE statement's own (category defaults / REPLACING / VALUE-phrase) — NOT the OCCURS grow-seed.
-        // The candidates are the nearest declaring source element's (§2023:8.4.6.2.1 GR3): a contained program's own
-        // item hides a container's GLOBAL dynamic table of the same name. The name is the one the reference writes, through
-        // the symbol table's identification (SymbolTable.IdentifyDataName), never the reference's glued text (kb/Work PB2040):
-        // a LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER register writes no data-name. Asked as a probe (report: false): an
-        // operand that names no dynamic table is identified again by ResolveReceiving below, which records it.
-        if (dref.dataReferenceSuffix().Length == 0 && WrittenQualifiedName.Of(dref) is { } writtenName
-            && ctx.Symbols.IdentifyDataName(writtenName, report: false).FirstWhere(static i => i.IsDynamicTable) is { } dtbl
-            && PlaceBuilder.BuildTablePath(dtbl) is { } tblPath)
+        // ⛔ identifier-1 RESOLVES THROUGH THE ONE RECEIVING CHOKEPOINT, BECAUSE §2023:14.9.20.3 SR7 SAYS IT IS THE
+        // RECEIVING OPERAND (kb/Work PB416). The statement used to call ctx.Refs.Resolve directly, which answers
+        // "where does this reference live" and nothing else, so every receiving-operand PROHIBITION the compiler
+        // owns was invisible here: a CONSTANT RECORD was silently overwritten at run time (§2023:13.18.15.3 SR2 /
+        // COBOL1548 — whose own doc claimed INITIALIZE as a caller), and the same held for a constant-name,
+        // LINE-COUNTER, PAGE-COUNTER and the OCCURS DYNAMIC CAPACITY register. SR7 is not one check but a FUNNEL:
+        // the standard's receiving-operand prohibitions are a growing set, and routing through ResolveReceiving
+        // is what makes the NEXT one automatic instead of a second copy bolted onto this verb. A whole dynamic-capacity
+        // table goes through it too (kb/Work PB6229): it used to be detected by its name here, identified a second time
+        // and screened against the LINKAGE rule by a hand copy, and no receiving bar ran on it.
+        // A null return is already diagnosed there (an undefined name by the resolver, a resolved-but-unsupported
+        // receiver shape as COBOL0899), so the old run-time InitializeErrorAction staging is gone with it —
+        // §2023:4.2.2 puts a syntax-rule violation in the compile-time mechanism.
+        if (host.Expr.ResolveReceiving(dref, admitsWholeDynamicTable: true) is not { } place) return;
+        written = place;
+        // INITIALIZE of a WHOLE OCCURS DYNAMIC table (ISO §2023:14.9.20.4 GR10; data-model D9): the element's stores expand
+        // under a RUN-TIME loop 1‥Capacity (RefReceiving within bounds does not grow). The stores are the INITIALIZE
+        // statement's own (category defaults / REPLACING / VALUE-phrase) — NOT the OCCURS grow-seed.
+        if (place is TableAllPlace { Item: { IsDynamicTable: true } dtbl })
         {
-            // This arm IS identifier-1's identification (it never reaches ResolveReceiving), so it asks the procedure
-            // division's LINKAGE screen itself (§1985:X.5.1 GR4, §2023:13.7.3 SR4; kb/Work PB5846): `INITIALIZE L-TAB` over
-            // a dynamic table of a record the header does not admit used to compile clean.
-            ctx.Refs.Names.ScreenLinkageReference(dref, dtbl);
-            // identifier-1 is the whole table, every current occurrence of it (kb/Work PB4855): the operand the statement references
-            // and stores, while the element stores below are what it means.
-            ctx.Symbols.IdentifyDataName(writtenName, report: true);   // this arm is the reference's committing identification: the probe above recorded none
-            written = ctx.Refs.WholeTable(dtbl, [], dref.Start);
-            if (written is null)
+            if (PlaceBuilder.BuildTablePath(dtbl) is not { } tblPath)
             {
                 actions.Add(new InitializeErrorAction(
                     $"INITIALIZE of the dynamic-capacity table '{dtbl.CobolName ?? "FILLER"}' (no element access)"));
@@ -206,26 +223,13 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             // enters is the whole occurrence key a Format-2 VALUE on the element is looked up by. A cell-backed
             // table's occurrence is an element cell (kb/Work PB1042), a record's a typed element.
             PlaceCursor element = ViewCursor.AtCellTable(dtbl)?.DynamicElement(new PositionLocal(v))
-                ?? new DynElementCursor(tblPath.Add(new DynTableSegment(new PositionLocal(v))), dtbl);
+                ?? new DynElementCursor(tblPath.Add(new DynTableSegment(new PositionLocal(v), dtbl)), dtbl);
             ExpandInitialize(element, spec, body, dtbl, [new OccurrenceDim(new PositionLocal(v), null)], identifier1: true);
             if (body.Count > 0 && OccurrenceCounts.Capacity(dtbl, tblPath) is { } cap) actions.Add(new InitializeLoop(v, cap, body));
             else if (body.Count > 0) actions.Add(new InitializeErrorAction(
                 $"INITIALIZE of the dynamic-capacity table '{dtbl.CobolName ?? "FILLER"}' (no capacity register)"));
             return;
         }
-        // ⛔ identifier-1 RESOLVES THROUGH THE ONE RECEIVING CHOKEPOINT, BECAUSE §2023:14.9.20.3 SR7 SAYS IT IS THE
-        // RECEIVING OPERAND (kb/Work PB416). The statement used to call ctx.Refs.Resolve directly, which answers
-        // "where does this reference live" and nothing else, so every receiving-operand PROHIBITION the compiler
-        // owns was invisible here: a CONSTANT RECORD was silently overwritten at run time (§2023:13.18.15.3 SR2 /
-        // COBOL1548 — whose own doc claimed INITIALIZE as a caller), and the same held for a constant-name,
-        // LINE-COUNTER, PAGE-COUNTER and the OCCURS DYNAMIC CAPACITY register. SR7 is not one check but a FUNNEL:
-        // the standard's receiving-operand prohibitions are a growing set, and routing through ResolveReceiving
-        // is what makes the NEXT one automatic instead of a second copy bolted onto this verb.
-        // A null return is already diagnosed there (an undefined name by the resolver, a resolved-but-unsupported
-        // receiver shape as COBOL0899), so the old run-time InitializeErrorAction staging is gone with it —
-        // §2023:4.2.2 puts a syntax-rule violation in the compile-time mechanism.
-        if (host.Expr.ResolveReceiving(dref) is not { } place) return;
-        written = place;
         // ISO §2023:14.9.20.3 SR5: "The data description entry for the data item referenced by identifier-1 shall not
         // contain a RENAMES clause." ⛔ ON THE RESOLVED PATH, WHICH IS THE ONLY ARM THAT CAN REACH IT: the check
         // used to sit in the resolve-FAILURE arm above, and a level-66 entry RESOLVES — so the rule never fired
@@ -378,7 +382,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             // ⛔ GR5c1c MAKES THE RECEIVER'S QUALIFICATION AND SENDER PER-OCCURRENCE, and only a Format-2 (table)
             // VALUE can do that — every other alternative of GR5c answers the same for all occurrences. So the
             // per-occurrence expansion is entered ONLY here, and only under the VALUE phrase; this is the same
-            // fast-path guard `ValueInitializer.FieldInit` takes on the declaration lane, keyed on the same fact.
+            // fast-path guard `FieldInitializer.FieldInit` takes on the declaration lane, keyed on the same fact.
             if (spec.ToValue && item.TableValuePlan is { } plan)
             {
                 ExpandTableValue(cur, item, cat, spec, actions, key, plan);
@@ -573,7 +577,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// because of the VALUE phrase, but does qualify because of the REPLACING phrase", GR6c "if the data item does
     /// not qualify in accordance with General rules 6a and 6b". Null when GR5c left the item unchanged, and for
     /// GR6a1/GR6a2 whose sending-operand is the predefined NULL the SET arm materializes.</summary>
-    private static BoundOperand? SenderFor(InitializeQualification q, InitializeCategory cat, string? effectiveValue,
+    private BoundOperand? SenderFor(InitializeQualification q, InitializeCategory cat, string? effectiveValue,
         in InitializeSpec spec) => q switch
     {
         // GR6a3 — "the sending-operand is determined by the literal in the VALUE clause specified in the data
@@ -641,8 +645,8 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             // literal-1 for these categories, and SR4's category agreement (COBOL1983) refuses every sender
             // that is neither a data item of the named category nor the predefined NULL (identifier-2 by
             // §2023:8.4.3.1.2 Format 8, kb/Work PB1427) — a function-identifier among them, since no SET
-            // format admits one (§2023:14.9.39). It stays because `EmitAction`'s switch has no default arm, so a
-            // non-place operand reaching the emitter would be dropped in silence rather than diagnosed.
+            // format admits one (§2023:14.9.39). It stays so that a non-place operand reaching the expansion is a
+            // loud run-time guard (InitializeErrorAction) rather than a step that does nothing.
             return q is InitializeQualification.ViaReplacing
                 ? ReplacementFor(cat, spec) switch
                 {
@@ -834,14 +838,14 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// message-tag</i>"), which is why GR6c's own table spells the pointer rows "Predefined address NULL" and the
     /// rest "Figurative constant …". A pointer-category receiver never reaches this method at all: §2023:14.9.20.4 GR4
     /// routes it to the SET arm, whose sender is GR6a1/GR6a2's predefined NULL.</para></summary>
-    private static BoundOperand InitializeValueOperand(string raw)
+    private BoundOperand InitializeValueOperand(string raw)
     {
         // Formats 1-5 (ALL optional) and Format 6 (ALL required, literal-1 repeated to the receiver by
         // §2023:8.3.3.6.4 GR2 — "the string of characters is repeated character by character"); the category rides on
         // literal-1 (PB71). Both the glued (`ALL"*"`) and spaced spellings the parse tree can produce are the
         // classifier's business, not this site's.
-        var form = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw);
-        if (form.Kind is { } kind) return new BoundFigurative(kind);
+        var form = FigurativeConstants.Classify(raw);
+        if (form.Kind is { } kind) return host.Expr.FigurativeOperand(kind);
         if (form.AllLiteral is { } literal1) return ConcatFolder.AllLiteral(literal1);
         string t = raw.Trim();
         // N"…"/B"…" (and the apostrophe forms) VALUE clauses re-produce their category-tagged literal (declaration-time

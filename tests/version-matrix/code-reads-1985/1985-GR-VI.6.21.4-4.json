@@ -85,5 +85,17 @@
   "evidence": "E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/pf_set.cob (runs/pf_set-002) at --std 85: PERFORM P OF S2 with P in S1 and S2 (1:c); PERFORM P IN S1 THRU S2, procedure-name-2 a section (2:abcd, GR7d); PERFORM A1 THRU A2 where A1 does GO TO out of the range and the outside paragraph GO TOs back to A2 (3:123); an ALTERed GO TO inside the range, a 1985-only form (4:efg); a nested PERFORM wholly inside the range (5:hjkijk); out-of-line TIMES over a THRU range (6:mnmn). Class c: an in-line PERFORM VARYING with AFTER is refused at 85 (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/pf_inl_after.cob: COBOL0900, §1985:VI.6.21.3 SR2); an independent segment (SECTION 60) PERFORMed twice with an ALTER executed inside it runs its set from the initial state each time (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/pf_seg.cob, runs/pf_seg-002: SEG:egeg, as §1985:XVI.1.4.3 and §1985:IV.4.4.2 make PERFORM an explicit transfer), and an ALTER in segment 0 of a GO TO in segment 60 is refused (COBOL6877). cite.py: 'OK  §1985:VI.6.21.4 GR4', 'OK  §1985:VI.6.21.4 GR7', 'OK  §1985:VI.6.21.3 SR2', 'OK  §1985:XVI.1.4.3', 'OK  §1985:IV.4.4.2 ... it lies in GR3'. Every probed set is the one GR4 and GR7 define.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
+   "digest": "1e60b06a2c6f8dfdfd7e61f8c0edc3a3b5a7faad1136946edb83c8e01e5e7e16"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitPerformedRange",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitPerformedRange",
+   "digest": "ec47155dafc8094cf9b5858a1f5939a669bb70ad69cfc68c9181e778d03eff54"
+  }
+ ]
 }

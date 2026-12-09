@@ -40,6 +40,8 @@ large, surface the effort as a bare question — do not pre-decide the deferral.
 No workaround, no shim, no relabeling a defect a "quirk". Never edit valid COBOL to dodge a compiler bug — if the
 source is valid, the compiler is broken.
 
+**Which idiom the fix is written in** (kb/Work PB6857, `docs/rearchitecture/DESIGN-emit-tree.md` section 9): in a Converted or Lowered emit family (its files are in `src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt`) build nodes with `EmitBuilder`; a `CodeWriter` or `CSharpRecorder` call there is build error WOCA0006. In an Unconverted family edit the text as before.
+
 **Every bug is a pattern.** Grep for the sibling instances and fix them in the same pass. Paste the fresh grep;
 never write "swept" without one.
 

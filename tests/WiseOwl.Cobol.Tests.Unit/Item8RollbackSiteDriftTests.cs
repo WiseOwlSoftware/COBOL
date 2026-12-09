@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>SequentialIoEmitter.Item8Applies</c>, <c>EmitItem8Question</c> and <c>EmitItem8Rollback</c> are now the rule, and
 /// every hook arm consumes them. These guards keep it so: the runtime's question and ROLLBACK are written into emitted C#
 /// by exactly one method each, in <c>SequentialIoEmitter</c>; the runtime entry points are named only by
-/// <c>RuntimeApi</c>; and every SORT/MERGE transfer hook passes <c>verbDisposes: true</c>, the fact by which the rule
-/// leaves item 8 out of them. The scan walks the whole compiler project, so the class is a tree-wide sweep
+/// <c>RuntimeApi</c>; and every SORT/MERGE transfer hook passes <c>sortMergeTransfer: true</c>, the fact by which the
+/// rule leaves item 8 out of them. The scan walks the whole compiler project, so the class is a tree-wide sweep
 /// (kb/Work PB3022).</summary>
 [Trait("Sweep", "tree")]
 public sealed class Item8RollbackSiteDriftTests
@@ -28,7 +28,7 @@ public sealed class Item8RollbackSiteDriftTests
     /// <summary>The compiler project's C# with each line's comment removed (a citation may name the methods).</summary>
     private static IEnumerable<(string Rel, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, file).Replace('\\', '/');
@@ -49,10 +49,10 @@ public sealed class Item8RollbackSiteDriftTests
             foreach (Match m in Item8Write.Matches(text))
                 writes.Add($"{rel}: RuntimeApi.{m.Groups[1].Value}");
         Assert.Equal(
-            ["CodeGen/Verbs/SequentialIoEmitter.cs: RuntimeApi.RollbackDueOnFatal",
-             "CodeGen/Verbs/SequentialIoEmitter.cs: RuntimeApi.RollbackOnFatal"],
+            ["Verbs/SequentialIoEmitter.cs: RuntimeApi.RollbackDueOnFatal",
+             "Verbs/SequentialIoEmitter.cs: RuntimeApi.RollbackOnFatal"],
             writes.Order(StringComparer.Ordinal).ToArray());
-        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SequentialIoEmitter.cs"));
+        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SequentialIoEmitter.cs"));
         Assert.Contains("private string EmitItem8Question(", emitter, StringComparison.Ordinal);
         Assert.Contains("private void EmitItem8Rollback(", emitter, StringComparison.Ordinal);
     }
@@ -65,19 +65,25 @@ public sealed class Item8RollbackSiteDriftTests
             foreach (Match m in Item8EntryName.Matches(text))
                 names.Add($"{rel}: {m.Groups[1].Value}");
         Assert.Equal(
-            ["CodeGen/Roslyn/RuntimeApi.cs: RollbackDueOnFatal", "CodeGen/Roslyn/RuntimeApi.cs: RollbackOnFatal"],
+            ["Roslyn/RuntimeApi.cs: RollbackDueOnFatal", "Roslyn/RuntimeApi.cs: RollbackOnFatal"],
             names.Order(StringComparer.Ordinal).ToArray());
     }
 
     /// <summary>§2023:14.6.13.1.3 GR2 (<i>"If the executed statement is a MERGE or SORT statement, then the rules for those
-    /// statements apply."</i>): every hook the SORT/MERGE emitter writes for its implicit transfers says so with
-    /// <c>verbDisposes: true</c>, which is how <c>Item8Applies</c> leaves item 8 out of them.</summary>
+    /// statements apply."</i>): every hook the SORT/MERGE emitter writes for its implicit transfers says so twice. It passes
+    /// <c>sortMergeTransfer: true</c>, which is how <c>Item8Applies</c> leaves item 8 out of them at every edition; and it
+    /// passes <c>verbDisposes: EcEmitter.SortMergeDisposesFatalConditions(…)</c> (true from 2023, the edition that has
+    /// item 2; kb/Work PB5612), which is how <c>__IoCheckEc</c> leaves the fatal status to the verb's own rules.</summary>
     [Fact]
-    public void EverySortMergeTransferHook_PassesVerbDisposes()
+    public void EverySortMergeTransferHook_PassesSortMergeTransferAndVerbDisposes()
     {
-        string sort = string.Join('\n', File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SortEmitter.cs")));
+        string sort = string.Join('\n', File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SortEmitter.cs")));
         var calls = UseHookCall.Matches(sort).Select(m => m.Groups[1].Value).ToList();
         Assert.True(calls.Count > 0, "the guard saw no EmitUseHook call in SortEmitter.cs: the emitter or the hook moved");
-        Assert.All(calls, args => Assert.Contains("verbDisposes: true", args, StringComparison.Ordinal));
+        Assert.All(calls, args =>
+        {
+            Assert.Contains("sortMergeTransfer: true", args, StringComparison.Ordinal);
+            Assert.Contains("verbDisposes: EcEmitter.SortMergeDisposesFatalConditions(", args, StringComparison.Ordinal);
+        });
     }
 }

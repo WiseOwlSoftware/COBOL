@@ -24,6 +24,14 @@ internal static class BackendContract
             // intrinsic-function-names as their catalog rows spell them (kb/Work PB4370)
             "Bound.IntrinsicCarrierRules.CrossAligningFunctions", "Bound.IntrinsicCarrierRules.ExactParseFunctions",
             "Bound.IntrinsicCarrierRules.SdidiQuotientFunctions", "Bound.IntrinsicCarrierRules.StandardArgumentKeepsAllDigits",
+            // ... and the native-body and selection sets the carrier prediction and the renderer key on (kb/Work PB5891 review R5-2;
+            // catalog names since kb/Work PB2627; moved from FunctionValueLane by kb/Work PB6311)
+            "Bound.IntrinsicCarrierRules.NativeSdidiBodies", "Bound.IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult",
+            "Bound.IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult", "Bound.IntrinsicCarrierRules.SelectionFunctions",
+            // ... and the two function classifications that route a call to the SDIDI body (moved from IntrinsicRenderer by kb/Work PB6257)
+            "Bound.IntrinsicCarrierRules.StandardValueFixedByRule", "Bound.IntrinsicCarrierRules.EquivalentExpressionUnaryArms",
+            // ... and the functions with a wide row, keyed to the rule their wide-form work bound follows (kb/Work PB6749)
+            "Bound.IntrinsicCarrierRules.WideWorkRules",
             // a call's catalog facts the bound layer's carrier prediction reads (kb/Work PB5891 review R5-2)
             "Model.IntrinsicCarrierFacts.Name",
             "Model.ApplyCommitModel.Identifiers",
@@ -64,7 +72,7 @@ internal static class BackendContract
             // wrote, the externalized names (identities, ISO §2023:8.13) and the entry convention's name, in the persisted vocabulary
             "Model.RepositoryRecord.Name", "Model.RepositoryRecord.ExternalizedName", "Model.RepositoryRecord.EntryConvention",
             "Model.RepositoryRecord.CobolEntryConvention", "Model.RaisingRecord.Identity", "Model.FormalRecord.Name",
-            "Model.ClassRecord.BaseIdentity", "Model.ClassRecord.Implements", "Model.ClassRecord.FactoryImplements",
+            "Model.ClassRecord.Superclasses", "Model.ClassRecord.EmittedBase", "Model.ClassRecord.SuperSearches", "Model.ClassRecord.FactorySuperSearches", "Model.ClassRecord.Implements", "Model.ClassRecord.FactoryImplements",
             "Model.MethodRecord.Name", "Model.MethodRecord.ExternalizedName", "Model.MethodRecord.PropertyName",
             "Model.MethodRecord.EntryConvention", "Model.PropertyRecord.Name", "Model.PropertyRecord.ExternalizedName",
             "Model.PrototypeRecord.ExternalizedName", "Model.StructureRecord.Name", "Model.StructureRecord.PhysicalStructureName",
@@ -90,19 +98,34 @@ internal static class BackendContract
         ]),
         new(NeutralKind.ClrName,
         [
+            // the generated operand walk's manifest: the field and property names of each walked node, read by its drift test only
+            // (BoundOperandWalkDriftTests, kb/Work PB6224)
+            "Bound.BoundOperandWalk.Manifest()",
             // where an expansion's types live and what this module calls them (kb/Work PB2104)
             "Model.ExpansionPlacement.ClrNamespace", "Model.ExpansionPlacement.FactoryTypeName", "Model.ExpansionPlacement.LocalFactoryName",
             "Model.ExpansionPlacement.LocalName", "Model.ExpansionPlacement.TypeName", "Model.ExpansionPlacements.ByName",
+            "Model.ClassRef.TypeName",   // the emitted name of an object reference's class, a CLR name (kb/Work PB6849)
+            "Model.StorageType+Record.StructName",   // the emitted name of a group's record struct, a CLR name (kb/Work PB6869)
             "Model.ClrTypeName.Name",   // the key of ExpansionPlacements.ByName (kb/Work PB5932)
             "Model.BoundUnit.ClassName", "Model.DataItem.StructName", "Model.DataItem.ProfileName",
             // the factory type a published class record names, as metadata names it (kb/Work PB4319)
             "Model.ClassRecord.FactoryType",
+            // the repository schema's constructor table: each attribute's simple name and the property each constructor
+            // parameter initializes, CLR names a metadata reader and the renderer key the positional half by (kb/Work PB6295)
+            "Model.SchemaConstructor.PropertyName()", "Model.SchemaConstructor._positions", "Model.SchemaConstructor.s_byName",
             "Model.BitLayout.FillerClrNameStem", "Model.ModuleNamespace.RegistrarClass",
+            // the type names every back end reserves in a module, and the NumProfile member names of an item's profile with
+            // their values as structure, which each back end spells (kb/Work PB6834, review R1-1 and R1-2)
+            "Model.ModuleNamespace.MainClass", "Model.ModuleNamespace.GroupAtomsClass", "Model.ModuleNamespace.ReservedTypeNames",
+            "Model.PicInfo.ProfileValues()",
             "Model.CsNameScope._claimed", "Model.CsNameScope._reserved", "Model.CsNameScope.EveryScopeReserved",
             "Model.CsNameScope.HostEntryReserved", "Model.CsNameScope.ProgramClassReserved",
             "Model.CsNameScope.RecordStructReserved",
             "Model.CsNames.Allocate()", "Model.CsNames.DeriveImportedTypeNames()", "Model.CsNames.SimpleName()", "Model.CsNames.CSharpNamespace()",
             "Model.CsNames.CSharpReservedKeywords", "Model.CsNames.HostEntryMembers", "Model.CsNames.ImportedNamespaces",
+            // the CLR namespaces a module imports, by name (ModuleDecl.Imports, kb/Work PB6939): metadata names, which each back end spells
+            "Model.CsNames.SystemNamespace", "Model.CsNames.RuntimeNamespace", "Model.CsNames.RuntimeIoNamespace",
+            "Model.CsNames.RuntimeExceptionsNamespace", "Model.CsNames.RuntimeGlobalizationNamespace",
             "Model.CsNames.ImportedTypeNames", "Model.CsNames.ProgramClassMembers", "Model.CsNames.RecordStructMembers",
             "Model.DataItem.Sanitize()", "Model.DataItem.IdentifierCharacters()", "Model.DataItem.WordIdentifier()",
             // the synthesized CLR names of the OO model (NamingConvention, the one naming of every compiler-made member and
@@ -118,6 +141,17 @@ internal static class BackendContract
             "Model.NamingConvention.InstanceFileKeyName()", "Model.NamingConvention.InstanceFileKeyPrefix",
             "Model.NamingConvention.SetAccessorName()", "Model.NamingConvention.SumCounterName()",
             "Model.NamingConvention.SumCounterPrefix", "Model.OoClassSymbol.FactoryOrInstanceClrNames",
+            // every type an object reference to a class may be typed by, its interfaces when it is carried (kb/Work PB6939, PB6947)
+            "Model.OoClassSymbol.ReferenceClrNames",
+            // the class interfaces and copies of multiple class inheritance (kb/Work PB5580): allocated CLR names of one family
+            "Model.NamingConvention.ClassInterfaceName()", "Model.NamingConvention.ClassInterfacePrefix",
+            "Model.NamingConvention.FactoryInterfaceName()", "Model.NamingConvention.FactoryInterfacePrefix",
+            "Model.NamingConvention.CopyClassName()", "Model.NamingConvention.CopyClassPrefix",
+            "Model.NamingConvention.SuperTargetName()", "Model.NamingConvention.SuperTargetPrefix",
+            // the SUPER entry an unqualified SUPER dispatches through, and the class key both are formed from (kb/Work PB5580)
+            "Model.NamingConvention.SuperEntryName()", "Model.NamingConvention.SuperEntryPrefix",
+            "Model.NamingConvention.SuperClassKey()", "Model.NamingConvention.SuperName()",
+            "Model.NamingConvention.OnLastSegment()",
             "Model.OoInterfaceSymbol.ImplementedClrNames", "Model.OoMethodBinding.FormalName()", "Model.OoFormal.ParamName",
             "Model.OoFormal.AreaParam", "Model.OoFormal.OmittedFlag", "Model.ImportedFrom.ClrNamespace", "Model.ImportedFrom.AssemblyName",
             // the one carrier and area-pointer name of a formal, both header arms (kb/Work PB3213)
@@ -133,6 +167,9 @@ internal static class BackendContract
             "Bound.BoundNumericLiteral.Text", "Bound.BoundProgramAddress.NameLiteral", "Bound.BoundSetEntry.NameLiteral",
             "Bound.BoundSetFunctionAddress.NameLiteral", "Bound.BoundStopLiteral.Text", "Bound.BoundStringLiteral.Value",
             "Bound.BoundUserClassCondition.Members", "Bound.InitializeStoreValue.Raw",
+            // the digit string a digit fill repeats into a numeric MOVE receiver: the ALL literal's own literal or the figurative's
+            // one digit, a COBOL literal value every backend renders as a number (kb/Work PB6322)
+            "Bound.MoveClassifier.FillNumberDigits()",
             "Model.Condition88.FalseValue", "Model.Condition88.Values", "Model.CurrencyDefinition.Text",
             "Model.DataItem.PictureText", "Model.DataItem.RawValue", "Model.DataItem.ValueAt()",
             "Model.KeySuppression.Value", "Model.LocaleEditSpec.Picture",
@@ -224,28 +261,29 @@ internal static class BackendContract
             "Model.NumericDisplayFormOption.OptionSpellings",
             // the construct-registry id a PICTURE shape's edition gate reports (COBOL0900), never emitted (kb/Work PB2421)
             "Model.PicInfo.ConstructId()",
+            // how a diagnostic names a section and the TYPE / SAME AS subject that copied an item in (kb/Work PB6448 moved
+            // both off the data binder; PB1629)
+            "Model.EntrySectionWords.Words()", "Model.DataItem.ViaReference",
         ]),
         new(NeutralKind.IdentityKey,
         [
             "Model.DataItem.PointerRestrictionIdentity", "Model.PictureClauseIdentity.Key",
-            // the function names the bound layer's carrier prediction keys its sets on, never emitted (kb/Work PB5891 review R5-2;
-            // catalog names since kb/Work PB2627)
-            "Bound.FunctionValueLane.NativeSdidiBodies", "Bound.FunctionValueLane.NativeSdidiBodiesWithExactResult",
-            "Bound.FunctionValueLane.NativeSdidiBodiesWithWholeResult", "Bound.FunctionValueLane.Selections",
             // the corresponding external data item an external file's clauses name, compared across describers (kb/Work PB2418)
-            // a value whose parts stay apart (kb/Work PB5888 review R1-1): the external record's externalized name, the item's own
-            // name, the selected occurrence, and the length-prefixed Key the run-time descriptor carries
-            "Model.DataItem.ExternalizedRecordName()", "Model.ExternalDataItemIdentity.Record", "Model.ExternalDataItemIdentity.Item",
+            // a value whose parts stay apart (kb/Work PB5888 review R1-1): the external record's externalized name and the
+            // length-prefixed Key the run-time descriptor carries
+            "Model.DataItem.ExternalizedRecordName()", "Model.ExternalDataItemIdentity.Record",
             // ... and the one ISO §2023:13.18.22.4 GR5 reading both that name and an FD's ExternalName are formed by (kb/Work PB2724)
             "Model.ExternalClauseName.Of()",
-            "Model.ExternalDataItemIdentity.Occurrence", "Model.ExternalDataItemIdentity.Key",
+            "Model.ExternalDataItemIdentity.Key",
             // the run-unit storage an external record lies in, the Record part of that identity: an FD IS EXTERNAL file's
             // record-area cell, keyed FD::<file> for every describer of the file (kb/Work PB3212)
             "Model.DataItem.ExternalStorageName()", "Model.FileModel.ExternalAreaName()", "Model.FileModel.ExternalAreaPrefix",
             // an expansion's key and the labeled digests it is made of: compared for identity, written as attribute strings (kb/Work PB2104)
             "Model.ExpansionIdentity.Key", "Model.ExpansionIdentity.Parts",
-            "Model.StrongTypeModel.EssentialCharacteristicsKey()", "Model.StrongTypeModel.InvariantRecordText()",
+            "Model.StrongTypeModel.EssentialCharacteristicsKey()", "Model.StrongTypeModel.AnalyzedProfileKey()",
             "Model.StrongTypeModel.TypeIdentityKey()", "Model.StrongTypeModel+TypeRestriction.Key",
+            // the type-identity key's carrier text, one frozen switch compared across run units, never a printer's spelling (kb/Work PB6849)
+            "Model.Carrier.KeyText",
             "Model.StrongTypeModel.ElementaryLayoutKey()", "Model.DynamicLengthStructure.DefinitionKey",
             "Model.DynamicLengthStructure.KeyOf()", "Model.ObjectRefDescriptor.Identity",
             // a method's dispatch key: the roster's identity of a method, compared, never emitted as C# (kb/Work PB2402)
@@ -290,11 +328,11 @@ internal static class BackendContract
         // L9: C# source text, runtime type and member spellings, and C# operators on the model and the bound tree.
         new("L9", ["PB3252"],
         [
-            "Model.PicInfo.ClrType", "Model.PicInfo.DefaultInitializer", "Model.PicInfo.ProfileInitializer()",
-            "Model.PicInfo.SignKind", "Model.PicInfo.SignKindFor()", "Model.PicRecord.SignKind", "Model.ObjectRefDescriptor.ClrTypeName",
+            "Model.PicInfo.DefaultInitializer",
+            "Model.ObjectRefDescriptor.ClrTypeName",
             "Model.OmittedFormalGuard.Presence", "Model.OmittedFormalGuard.PresenceMember()",
             "Model.OmittedProbe+Carrier.CarrierField",
-            "Model.OmittedProbe+MethodFlag.FlagParam", "Model.DataItem.ElementType", "Model.DataItem.FieldType",
+            "Model.OmittedProbe+MethodFlag.FlagParam", "Model.DataItem.ListedFieldType",
             "Model.HostType.CsType",
         ]),
         new("L9", [],

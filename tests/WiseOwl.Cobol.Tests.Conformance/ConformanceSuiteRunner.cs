@@ -58,13 +58,24 @@ internal static class ConformanceSuiteRunner
     internal const string NoVerdict = "NO VERDICT";
 
     /// <summary>The verdict of <paramref name="test"/> at <paramref name="edition"/>.</summary>
-    internal static SuiteResult Judge(string edition, SuiteTest test)
+    internal static SuiteResult Judge(string edition, SuiteTest test) => JudgeObserved(edition, test).Result;
+
+    /// <summary>The verdict of <paramref name="test"/> at <paramref name="edition"/> with what the runner observed on the way: each compile
+    /// and the run, as the adapter's operations (<see cref="SuiteObservation"/>), which the runner-drift comparison replays to
+    /// <c>run.py</c> (kb/Work PB6829). A manifest test is judged through <see cref="JudgedSuite.Of"/>, once per host.</summary>
+    internal static JudgedTest JudgeObserved(string edition, SuiteTest test)
+    {
+        var seen = new SuiteObservation();
+        return new(JudgeRecording(edition, test, seen), seen);
+    }
+
+    private static SuiteResult JudgeRecording(string edition, SuiteTest test, SuiteObservation seen)
     {
         if (WhyNotApplicable(edition, test) is { } why) return new(NotApplicable, why);
         string work = ScratchDirectory.Create("suite");
         try
         {
-            return test.Expect == "accept" ? Accept(edition, test, work) : Flagged(edition, test, work);
+            return test.Expect == "accept" ? Accept(edition, test, work, seen) : Flagged(edition, test, work, seen);
         }
         catch (HarnessNonObservationException e)
         {
@@ -84,7 +95,7 @@ internal static class ConformanceSuiteRunner
         string work = ScratchDirectory.Create("refuse");
         try
         {
-            var (result, crash) = Compile(RefusalOptions(refusal, edition, work));
+            var (result, crash) = Compile(RefusalOptions(refusal, edition, work), null, "", "");
             return result ?? throw new SuiteHarnessException($"the compiler crashed on {refusal.Id} at {edition}: {crash}");
         }
         finally { ScratchDirectory.Remove(work); }
@@ -141,21 +152,23 @@ internal static class ConformanceSuiteRunner
         Options(Stage(refusal.Id, refusal.Source, refusal.Files, work), Path.Combine(work, refusal.Id + ".dll"), edition,
             refusal.SourceFormat, flag: false, refusal.Options);
 
-    private static SuiteResult Accept(string edition, SuiteTest test, string work)
+    private static SuiteResult Accept(string edition, SuiteTest test, string work, SuiteObservation seen)
     {
         CompilerDriver.Options options = AcceptOptions(test, edition, work);
         string dll = options.OutputPath!;
         foreach (SuiteBuildStep step in test.Build ?? [new SuiteBuildStep(null, null, new Dictionary<string, string>())])
         {
             string what = step.File is null ? "it" : $"its unit {Path.GetFileName(step.File)}";
-            var (result, crash) = Compile(step.File is null ? options : UnitOptions(test, step.File, step.Output!, step.Options, edition, work));
+            var (result, crash) = step.File is null
+                ? Compile(options, seen, "compile", test.Id)
+                : Compile(UnitOptions(test, step.File, step.Output!, step.Options, edition, work), null, "", "");
             if (result is null) return new(NoVerdict, $"the compiler crashed on {what}: {crash}");
             if (!result.Success) return new(Fail, $"{what} did not translate ({result.Status}): {FirstLines(result.Errors)}");
             if (step.File is null && WarnsVerdict(result, test.Warns, null, Path.GetFileName(options.SourcePath)) is { } unwarned) return unwarned;
         }
         foreach (SuiteServer server in test.Servers ?? [])
         {
-            var (result, crash) = Compile(UnitOptions(test, server.File, server.Output, server.Options, edition, work));
+            var (result, crash) = Compile(UnitOptions(test, server.File, server.Output, server.Options, edition, work), null, "", "");
             if (result is null) return new(NoVerdict, $"the compiler crashed on server {server.Name}, {Path.GetFileName(server.File)}: {crash}");
             if (!result.Success) return new(Fail, $"server {server.Name}, {Path.GetFileName(server.File)}, did not translate ({result.Status}): {FirstLines(result.Errors)}");
         }
@@ -163,8 +176,18 @@ internal static class ConformanceSuiteRunner
         // The servers run beside the test and end with it (DESIGN-message-control.md §0 Q9); the exit status is not judged (§2023:3.2).
         using var servers = RunningServers.Start(test.Servers ?? [], work);
         // The test's declared standard input is fed to the run (its header's `stdin`, design §3.1); with none, input is closed.
-        var (_, stdout, _) = CutRunner.RunExit(dll, work,
-            test.Stdin is null ? null : Path.Combine(SuiteManifest.Root, test.Stdin));
+        string stdout;
+        try
+        {
+            (_, stdout, _) = CutRunner.RunExit(dll, work, test.Stdin is null ? null : Path.Combine(SuiteManifest.Root, test.Stdin));
+        }
+        catch (HarnessNonObservationException)
+        {
+            seen.Hung(test.Id, "run", null);
+            throw;
+        }
+        string? declared = test.OutputFile is null ? null : Path.Combine(work, test.OutputFile.Name);
+        seen.Ran(test.Id, stdout, declared is not null && File.Exists(declared) ? new(test.OutputFile!.Name, File.ReadAllBytes(declared)) : null);
         string key = string.Join(".", test.ImplementorDefined.Order().Select(item =>
             ConformanceSuite.Profile.ImplementorDefined.TryGetValue(item, out string? value)
                 ? $"{item}={value}"
@@ -196,18 +219,18 @@ internal static class ConformanceSuiteRunner
             : new(Fail, Difference(expected, actual, declared.Expected, $"the output file {declared.Name}"));
     }
 
-    private static SuiteResult Flagged(string edition, SuiteTest test, string work)
+    private static SuiteResult Flagged(string edition, SuiteTest test, string work, SuiteObservation seen)
     {
         if (test.Control is null || !SuiteManifest.Manifest.Editions[edition].TryGetValue(test.Control, out SuiteTest? control))
             throw new SuiteHarnessException($"its control {test.Control} is not a test of the {edition} manifest");
         CompilerDriver.Options flagOptions = FlagOptions(test, edition, work);
-        var (compiled, crash) = Compile(AcceptOptions(control, edition, Path.Combine(work, "control")));
+        var (compiled, crash) = Compile(AcceptOptions(control, edition, Path.Combine(work, "control")), seen, "compile", control.Id);
         if (compiled is null) return new(NoVerdict, $"the compiler, on its control {control.Id}, crashed: {crash}");
         if (!compiled.Success)
             return new(NotApplicable, $"its control {control.Id} did not compile ({compiled.Status}), so the compiler "
                 + "lacks what the test needs (§2023:3.2)");
 
-        var (flagged, flagCrash) = Compile(flagOptions);
+        var (flagged, flagCrash) = Compile(flagOptions, seen, "flag", test.Id);
         if (flagged is null) return new(NoVerdict, $"the compiler crashed: {flagCrash}");
         int[] lines = DiagnosticLines(flagged, Path.GetFileName(flagOptions.SourcePath));
         if (lines.Contains(test.Line))
@@ -269,23 +292,39 @@ internal static class ConformanceSuiteRunner
     {
         if (!InitialReferenceFormatOption.TryParse(sourceFormat, out InitialReferenceFormat format))
             throw new SuiteHarnessException($"source-format '{sourceFormat}' is not one of fixed, free");
+        // No listing, though the command writes one by default where the edition requires it (§1985:IV.7.1): a listing's heading reads the
+        // compile clock, and a compilation that reads the clock is never stored (CompiledProgramCache.Cacheability), so the default listing
+        // would make every 85 compile of every gate cold, and no verdict reads it. The runner-drift replay has the COMMAND make each such
+        // compile instead (RunnerReplay.CommandCompiles), so the listing path is still compiled and judged for every test.
         return WithWiseOwlOptions(new CompilerDriver.Options(source, EditionInfo.Of(int.Parse(edition, CultureInfo.InvariantCulture)), dll, CopyPaths: [Path.GetDirectoryName(source)!],
             SourceFormat: format, FlagExtensions: flag), wiseOwlOptions);
     }
 
     /// <summary>Compile through the cache. A thrown exception is the compiler's crash, returned as text with its stack,
-    /// so the NO VERDICT it becomes names where the compiler failed.</summary>
-    private static (CompilerDriver.Result? Result, string? Crash) Compile(CompilerDriver.Options options)
+    /// so the NO VERDICT it becomes names where the compiler failed. With <paramref name="seen"/>, the compile is recorded as
+    /// the adapter's <paramref name="operation"/> on the source of test <paramref name="id"/> (what the command prints and exits with),
+    /// whichever way it ended.</summary>
+    private static (CompilerDriver.Result? Result, string? Crash) Compile(CompilerDriver.Options options, SuiteObservation? seen,
+        string operation, string id)
     {
-        try { return (CompiledProgramCache.Compile(options), null); }
-        catch (Exception e) when (e is not (HarnessNonObservationException or OutOfMemoryException))
+        CompilerDriver.Result result;
+        try { result = CompiledProgramCache.Compile(options); }
+        catch (HarnessNonObservationException)
         {
+            seen?.Hung(id, operation, options);
+            throw;
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            seen?.Crashed(id, operation, options, e);
             return (null, e.ToString());
         }
+        seen?.Compiled(id, operation, options, result);
+        return (result, null);
     }
 
     /// <summary>A WiseOwl test's WiseOwl compile options (<c>wiseowl/options/</c>, which the generator validates),
-    /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>, <c>--repository-update</c>, <c>--listing</c> and (a build step's alone) <c>--std</c>
+    /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>, <c>--repository-update</c>, <c>--conformance-checking</c>, <c>--listing</c> and (a build step's alone) <c>--std</c>
     /// apply them.</summary>
     private static CompilerDriver.Options WithWiseOwlOptions(CompilerDriver.Options options,
         IReadOnlyDictionary<string, string> wiseOwlOptions)
@@ -304,6 +343,7 @@ internal static class ConformanceSuiteRunner
                         + string.Join(", ", WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayFormOption.OptionSpellings)),
                 "flag-extensions" => options with { FlagExtensions = options.FlagExtensions || value == "on" },
                 "repository-update" => options with { RepositoryUpdate = value == "on" },
+                "conformance-checking" => options with { ConformanceChecking = value == "on" },   // kb/Work PB6127
                 // the text listing at its default destination, the assembly's path without its extension: <id>.lst in the run
                 // directory, where the program may read it (kb/Work PB5926)
                 "listing" => options with { Listing = value == "on" ? new WiseOwl.Cobol.Listing.ListingRequest() : null },

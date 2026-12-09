@@ -63,8 +63,12 @@ internal static class RepositoryCodec
         var symbol = cls.Symbol;
         var encoder = new Encoder(data.OoClasses);
         RecordList<MethodRecord> methods = List(symbol.Methods.Concat(symbol.FactoryMethods).Select(encoder.Method));
-        var facts = new ClassRecord(symbol.IsFinal, symbol.Base?.ExternalizedName, List(symbol.Implements.Select(i => i.ExternalizedName)),
-            List(symbol.FactoryImplements.Select(i => i.ExternalizedName)), symbol.FactoryClrName, PropertiesOf(methods), methods, symbol.ClrName);
+        var facts = new ClassRecord(symbol.IsFinal, List(symbol.Superclasses.Select(c => c.ExternalizedName)), symbol.IsCarried,
+            List(symbol.UnqualifiedSuperSearches.Where(s => !s.Factory).Select(s => s.Key.ToString())),
+            List(symbol.UnqualifiedSuperSearches.Where(s => s.Factory).Select(s => s.Key.ToString())),
+            List(symbol.Implements.Select(i => i.ExternalizedName)),
+            List(symbol.FactoryImplements.Select(i => i.ExternalizedName)), symbol.FactoryClrName, PropertiesOf(methods), methods, symbol.ClrName,
+            symbol.EmittedBase is { } b && !ReferenceEquals(b, symbol.Base) ? b.ExternalizedName : null);
         return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Class : RepositoryUnitKind.Expansion, symbol.Name, symbol.ExternalizedName,
             RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data), RecordList<RaisingRecord>.Empty, RecordList<FormalRecord>.Empty, null,
             encoder.TypeDeclarations, encoder.Structures, encoder.Prototypes, facts, Expansion: expansion);
@@ -76,7 +80,7 @@ internal static class RepositoryCodec
     {
         var encoder = new Encoder(data.OoClasses);
         RecordList<MethodRecord> methods = List(iface.Prototypes.Select(encoder.Method));
-        var facts = new ClassRecord(Final: false, BaseIdentity: null, List(iface.Inherits.Select(i => i.ExternalizedName)),
+        var facts = new ClassRecord(Final: false, RecordList<string>.Empty, Carried: false, RecordList<string>.Empty, RecordList<string>.Empty, List(iface.Inherits.Select(i => i.ExternalizedName)),
             RecordList<string>.Empty, FactoryType: null, PropertiesOf(methods), methods, iface.ClrName);
         return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Interface : RepositoryUnitKind.Expansion, iface.Name, iface.ExternalizedName,
             RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data), RecordList<RaisingRecord>.Empty, RecordList<FormalRecord>.Empty, null,
@@ -107,9 +111,11 @@ internal static class RepositoryCodec
     /// <summary>Bind <paramref name="record"/> into a throw-away forest (§2023:6.3) and stamp every decoded restricted pointer
     /// with the identity of its referenced prototype's signature (§2023:6.4). With no <paramref name="words"/> the record is
     /// decoded in the publishing element's own scope
-    /// (slice 4's round trip): its object references keep their written words. An importing group passes the word it gives
-    /// each class or interface identity the record names (<c>MetadataRepositoryProvider</c>, §2023:8.7), so the decoded object
-    /// references are compared in ITS word space; an identity absent from <paramref name="words"/> keeps the written word.</summary>
+    /// (slice 4's round trip): its object references keep their written words, and none is typed as a CARRIED class's interface,
+    /// a fact of the class table the record's descriptions do not state. An importing group passes the word it gives
+    /// each class or interface identity the record names (<c>MetadataRepositoryProvider</c>, §2023:8.7), with the class's
+    /// CLR name and carried fact (<see cref="IdentityName"/>), so the decoded object references are compared in ITS word space
+    /// and typed as its binder types them; an identity absent from <paramref name="words"/> keeps the written word.</summary>
     public static DecodedRecord Decode(RepositoryRecord record,
         IReadOnlyDictionary<(bool Interface, string Identity), IdentityName>? words = null)
     {
@@ -143,7 +149,7 @@ internal static class RepositoryCodec
     /// <summary>⛔ THE NAMES THE IMPORTING GROUP GIVES THE CLASS AND INTERFACE IDENTITIES <paramref name="record"/> NAMES in its
     /// object-reference descriptions (§2023:6.4, §2023:8.7) — the ONE derivation the resolver's provider (REPO-11) and
     /// <c>--repository-check</c>'s comparison both read: each identity's class of the group, else the standard class BASE, else the class
-    /// the external repository publishes under it (<see cref="SymbolTable.ClassNames.ImportClass"/>, which imports it), by identity, because the
+    /// the external repository publishes under it (<see cref="ObjectClassNames.ImportClass"/>, which imports it), by identity, because the
     /// record keeps the PUBLISHING element's words and a word is per source element. <paramref name="unanswered"/> lists the
     /// identities no class or interface answers (an identity's name is then the written one, the difference a comparison reports).
     /// <paramref name="import"/> false asks only what the group has already imported or defines: a comparison of records
@@ -161,7 +167,7 @@ internal static class RepositoryCodec
                 ? (import ? table.Names.ImportInterface(identity) : table.Names.FindInterfaceByExternalizedName(identity)) is { } iface
                     ? new IdentityName(iface.Name, iface.Origin is OoSymbolOrigin.Imported ? iface.ClrName : null) : null
                 : (import ? table.Names.ImportClass(identity) : table.Names.FindByExternalizedName(identity)) is { } cls
-                    ? new IdentityName(cls.Name, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null) : null;
+                    ? new IdentityName(cls.Name, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null, cls.IsCarried) : null;
             if (name is { } found) names[(isInterface, identity)] = found;
             else unanswered.Add((isInterface, identity));
         }
@@ -468,6 +474,7 @@ internal static class RepositoryCodec
 
         private PicInfo Pic(PicRecord p)
         {
+            var importer = ImporterName(p);
             var pic = new PicInfo(FromPersisted(p.Category), FromPersisted(p.Usage), p.Length, p.Digits, p.Scale, p.Signed)
             {
                 SignKind = p.SignKind, IsRecovery = p.IsRecovery,
@@ -485,8 +492,8 @@ internal static class RepositoryCodec
                         l.Size, l.Picture)
                     : null,
                 ObjectRef = FromPersisted(p.ObjectRefKind) is { } kind
-                    ? new ObjectRefDescriptor(kind, ImporterName(p)?.Name ?? p.ObjectRefName, p.ObjectRefFactory, p.ObjectRefOnly,
-                        p.ObjectRefFormal, p.ObjectRefIdentity, ImporterName(p)?.ClrName)
+                    ? new ObjectRefDescriptor(kind, importer?.Name ?? p.ObjectRefName, p.ObjectRefFactory, p.ObjectRefOnly,
+                        p.ObjectRefFormal, p.ObjectRefIdentity, importer?.ClrName, importer?.Carried ?? false)
                     : null,
             };
             return p.DigitPositions is { } digitPositions ? pic with { DigitPositions = digitPositions } : pic;
@@ -500,8 +507,10 @@ internal static class RepositoryCodec
 internal sealed class RepositoryRecordException(string message) : Exception(message);
 
 /// <summary>What the importing group calls a class or interface identity in its object-reference descriptions: the class table's
-/// key (<see cref="OoClassSymbol.Name"/>) and, for an imported class, its full CLR name (<see cref="ObjectRefDescriptor.ClrName"/>).</summary>
-internal readonly record struct IdentityName(string Name, string? ClrName);
+/// key (<see cref="OoClassSymbol.Name"/>), for an imported class its full CLR name (<see cref="ObjectRefDescriptor.ClrName"/>), and
+/// whether the class is CARRIED (<see cref="ObjectRefDescriptor.Carried"/>, kb/Work PB5580): like the CLR name a fact of the class
+/// table and not of the description, so the decoder takes it from here, never from the record's description.</summary>
+internal readonly record struct IdentityName(string Name, string? ClrName, bool Carried = false);
 
 /// <summary>A record bound into its throw-away forest (§2023:6.3): the formals and the returning item as a CALL's callee
 /// signature, the type declarations and the referenced prototypes as the record's tables decoded, and a class's or an

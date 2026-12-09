@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
@@ -48,7 +49,7 @@ public sealed partial class SpecialNamesBinder
     internal RangeCollationCarrier RangeCollation(RangeCollationId id) => _rangeCollationsById.TryGetValue(id, out var c) ? c
         : throw new InvalidOperationException($"range collation '{id.Name}' was not made by this unit's SPECIAL-NAMES binder");
 
-    /// <summary>The carrier of an ALPHANUMERIC alphabet as a range collating sequence — with no field when the alphabet is
+    /// <summary>The carrier of an alphabet of either class as a range collating sequence — with no field when the alphabet is
     /// the native order (an identity sequence needs none: §2023:14.7.8 GR2's "the collating sequence defined by that
     /// alphabet" IS the native one, and the two-argument <c>CobolString.Compare</c> overload is it).</summary>
     /// <para>⛔ EVERY ACCEPTED ALPHABET GETS A CARRIER, the two that need no declaration of their own included — an
@@ -57,13 +58,11 @@ public sealed partial class SpecialNamesBinder
     /// falls back to the category-derived sequence and silently reinstates the very default the phrase overrides —
     /// measured, while these two cases returned early instead of recording themselves.</para>
     private RangeCollationId RangeCollationOf(string name, AlphabetDef def)
-        => Register(def, name, ReferenceEquals(def, Cfg.Collating) ? RangeCollationSequence.ProgramCollating : null, def.Table, def.Locale,
-            National: false);
-
-    /// <inheritdoc cref="RangeCollationOf(string,AlphabetDef)"/>
-    private RangeCollationId RangeCollationOf(string name, NationalAlphabetDef def)
-        => Register(def, name, ReferenceEquals(def, Cfg.NationalCollating) ? RangeCollationSequence.NationalProgramCollating : null,
-            def.Table, def.Locale, National: true);
+        => Register(def, name,
+            def.IsNational
+                ? ReferenceEquals(def, Cfg.NationalCollating) ? RangeCollationSequence.NationalProgramCollating : null
+                : ReferenceEquals(def, Cfg.Collating) ? RangeCollationSequence.ProgramCollating : null,
+            def.Table, def.Locale, National: def.IsNational);
 
     /// <summary>⛔ THE EDITION GATE OF THE <c>[ IN alphabet-name-1 ]</c> RANGE PHRASE — a COBOL-2002 addition
     /// (the construct catalogue <c>range-in-alphabet-2002</c>; the edge is QUOTED in the row from §1985:VI.6.13.4 GR1g, §2002:14.6.7 and §2002:F.2 item 136,
@@ -124,7 +123,7 @@ public sealed partial class SpecialNamesBinder
         bool national = rangeClass is CollatingClass.National;
         if (national)
         {
-            if (_host.Symbols.Identify(written, NameClass.NationalAlphabet, report: true)?.Symbol is NationalAlphabetDef nd)
+            if (_host.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol is { } nd)
             {
                 // §2023:12.3.7.4 Table 6 — UTF-8 / UTF-16 name a coded character set only; their collating-sequence
                 // column is empty, so they define no sequence this phrase could use.
@@ -138,7 +137,7 @@ public sealed partial class SpecialNamesBinder
                 return RangeCollationOf(alphabetName, nd);
             }
         }
-        else if (_host.Symbols.Identify(written, NameClass.Alphabet, report: true)?.Symbol is AlphabetDef ad)
+        else if (_host.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol is { } ad)
             return RangeCollationOf(alphabetName, ad);
         // The name IS an alphabet (the type test above) but not in this class's domain, so it is declared in the
         // other one — SR3 sentence 2's violation, told apart from a word that is no alphabet at all so the message
@@ -174,7 +173,7 @@ public sealed partial class SpecialNamesBinder
     /// T5 — the class condition's alphabet-name-1 today; the CLASS / SYMBOLIC CHARACTERS <c>IN</c> phrases and CODE-SET
     /// when they bind, kb/Work PB110). An undeclared name is not a locale alphabet — its own diagnostic is elsewhere.
     /// A predicate, recording no §2023:8.3.2.2 use (kb/Work PB3153): a true answer is a refusal at every asker.</summary>
-    public bool IsLocaleAlphabet(string alphabetName) => _host.Symbols.IsLocaleAlphabet(alphabetName);
+    public bool IsLocaleAlphabet(string alphabetName) => _host.Symbols.Configuration.IsLocaleAlphabet(alphabetName);
 
     /// <summary>⛔ THE ONE resolver of an alphabet-name referenced where a CODED CHARACTER SET is required (ISO
     /// §2023:12.3.7.4 GR7 Table 6; kb/Work PB110 — the class condition's alphabet-name-1, SYMBOLIC CHARACTERS … IN,
@@ -186,15 +185,15 @@ public sealed partial class SpecialNamesBinder
     internal CodedCharacterSet? CodedCharacterSetOf(Antlr4.Runtime.ParserRuleContext written, string site, string rule)
     {
         string alphabetName = WrittenSource.Of(written);
-        var a = _host.Symbols.Identify(written, NameClass.Alphabet, report: true)?.Symbol as AlphabetDef;
-        var n = a is null ? _host.Symbols.Identify(written, NameClass.NationalAlphabet, report: true)?.Symbol as NationalAlphabetDef : null;
+        var a = _host.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol;
+        var n = a is null ? _host.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol : null;
         if (a is null && n is null)
         {
             Edition.Error(DiagnosticCatalog.AlphabetNameNotDeclared, $"{site}: '{alphabetName}' is not an alphabet-name declared by a "
                 + "SPECIAL-NAMES ALPHABET clause (" + Edition.Edition.Cite("§1985:III.2; §1985:VI.4.5.4 GR4", $"{rule}; §2023:12.3.7") + ")");
             return null;
         }
-        var set = a is not null ? a.CodedSet : n!.CodedSet;   // a LOCALE alphabet has a null CodedSet — never fall to the OTHER class
+        var set = (a ?? n)!.CodedSet;   // a LOCALE alphabet has a null CodedSet — never fall to the OTHER class
         if (set is null)
         {
             Edition.Error(DiagnosticCatalog.LocaleAlphabetNotACharacterSet, $"{site}: the alphabet '{alphabetName}' "
@@ -221,7 +220,7 @@ public sealed partial class SpecialNamesBinder
         // and read here only to recover.
         var word = alpha.cobolWord().Start;   // the declaring word, where the name's entry stands
         string name = word.Text;
-        _host.DeclareUserWord(name, UserWordKind.AlphabetName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+        _host.Words.DeclareUserWord(name, UserWordKind.AlphabetName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
         var def = alpha.alphabetDefinition();
         bool national = ForPhraseIsNational(alpha.specialNamesForPhrase(), alpha.misplacedSpecialNamesForPhrase());
         // `IS LOCALE [locale-name-2]` — either branch (§2023:12.3.7.2): Annex A.4.9 item 10 ("LOCALE phrases in the
@@ -246,11 +245,12 @@ public sealed partial class SpecialNamesBinder
             if (localePhrase.cobolWord() is { } localeName)
             {
                 var sym = ResolveLocaleName(localeName, localeName.GetText(), $"ALPHABET {name}{(national ? " FOR NATIONAL" : "")} IS LOCALE {localeName.GetText()}",
-                    "ISO §2023:12.3.7.3 SR24 — locale-name-2 shall be a locale-name defined by the LOCALE clause");
+                    Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR21", "§2023:12.3.7.3 SR24", y2014: "§2014:12.3.6.2 SR24")
+                    + " — locale-name-2 shall be a locale-name defined by the LOCALE clause");
                 if (sym is not null) locale = new LocaleCollatingSpec(new LocaleRef(sym));
             }
-            if (national) _host.Symbols.Declare(word, new NationalAlphabetDef(null, locale, HasCollatingSequence: true, "LOCALE"));
-            else _host.Symbols.Declare(word, new AlphabetDef(null, locale, "LOCALE"));
+            if (national) _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.National, null, locale, "LOCALE"));
+            else _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.Alphanumeric, null, locale, "LOCALE"));
             return;
         }
         if (national)
@@ -278,8 +278,8 @@ public sealed partial class SpecialNamesBinder
             // One identity COLLATING SEQUENCE, three distinct CODED CHARACTER SETS (Table 6 + GR7 c/d: STANDARD-1/2
             // are the 128 ISO/IEC 646 IRV characters; NATIVE is the whole native set) — the Phrase carries which
             // (kb/Work PB110); IsIdentity stays true, so no runtime carrier is emitted either way.
-            _host.Symbols.Declare(word, def.NATIVE() is not null ? AlphabetDef.Native
-                : new AlphabetDef(null, null, def.STANDARD_1() is not null ? "STANDARD-1" : "STANDARD-2"));
+            _host.Symbols.Configuration.Declare(word, def.NATIVE() is not null ? AlphabetDef.Native
+                : new AlphabetDef(CodedSetClass.Alphanumeric, null, null, def.STANDARD_1() is not null ? "STANDARD-1" : "STANDARD-2"));
             return;
         }
 
@@ -292,12 +292,12 @@ public sealed partial class SpecialNamesBinder
         {
             case CodeNameOutcome.Refused: return;
             case CodeNameOutcome.Bound:
-                _host.Symbols.Declare(word, new AlphabetDef(codeName!.Table, null, codeName.Name, codeName));
+                _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.Alphanumeric, codeName!.Table, null, codeName.Name, CodeName: codeName));
                 return;
         }
 
         if (AlphabetLiteralPhrase(name, def, national: false) is { } table)
-            _host.Symbols.Declare(word, new AlphabetDef(table, null, "literal-phrase"));
+            _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.Alphanumeric, table, null, "literal-phrase"));
     }
 
     /// <summary>What a bare-word alphabet definition turned out to be once <see cref="AlphabetCodeName"/> asked
@@ -339,7 +339,7 @@ public sealed partial class SpecialNamesBinder
         // ⚠ DETERMINATION: the program's own declaration of the word wins over the implementor's code-name of the same
         // spelling, as it does for the LOCALE clause's external-locale-name-1 (LocaleBind).
         if (def.alphabetEntry() is not [{ ChildCount: 1 } only] || only.GetChild(0) is not Core.CobolWordContext cw
-            || IsAlphabetFigurativeWord(cw.GetText()) || _host.Symbols.NamesConstant(cw))
+            || IsAlphabetFigurativeWord(cw.GetText()) || _host.Symbols.Constants.NamesConstant(cw))
             return CodeNameOutcome.NotACodeName;
         if (ImplementorCodeNames.Find(cw.GetText(), national) is { } hit) { row = hit; return CodeNameOutcome.Bound; }
         Edition.Error(DiagnosticCatalog.AlphabetCodeNameUnsupported, $"ALPHABET {name}{(national ? " FOR NATIONAL" : "")} "
@@ -480,7 +480,7 @@ public sealed partial class SpecialNamesBinder
     /// <summary>Bind an <c>ALPHABET … FOR NATIONAL IS …</c> clause (ISO §2023:12.3.7.2 second branch): NATIVE — the
     /// native national coded set and collating sequence (GR7 d2, identity); UCS-4 — the ISO/IEC 10646 coded set
     /// AND its appearance-order collating sequence (GR7 f), which on the D-N1 one-UTF-16-code-unit-per-position
-    /// substrate IS the native code-unit order (see <see cref="NationalAlphabetDef"/> — §2023:8.5.1.4 denies surrogate
+    /// substrate IS the native code-unit order (see <see cref="AlphabetDef"/> — §2023:8.5.1.4 denies surrogate
     /// -pair recognition, so the supplementary-plane codepoint/code-unit divergence is unreachable; the
     /// correspondence is the BMP identity, implementor item 188); UTF-8/UTF-16 — coded character sets ONLY
     /// (GR7 g/h + Table 6: no collating sequence); a literal phrase — the sparse national collating table
@@ -492,7 +492,7 @@ public sealed partial class SpecialNamesBinder
         string name = word.Text;
         if (def.NATIVE() is not null)
         {
-            _host.Symbols.Declare(word, new NationalAlphabetDef(null, HasCollatingSequence: true, "NATIVE"));
+            _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.National, null, null, "NATIVE"));
             return;
         }
         if (def.STANDARD_1() is not null || def.STANDARD_2() is not null)
@@ -507,7 +507,7 @@ public sealed partial class SpecialNamesBinder
             // UCS-4 references BOTH a coded set and a collating sequence; UTF-8/UTF-16 a coded set ONLY
             // (§2023:12.3.7.4 GR7 f/g/h + Table 6). All three collapse to the identity on this substrate — the
             // difference is only WHERE the name may legally be referenced.
-            _host.Symbols.Declare(word, new NationalAlphabetDef(null, HasCollatingSequence: cs == "UCS-4", cs));
+            _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.National, null, null, cs, HasCollatingSequence: cs == "UCS-4"));
             return;
         }
         // A single non-figurative bare word that is not a coded-set name is code-name-2 (§2023:12.3.7.3 SR15 —
@@ -519,12 +519,12 @@ public sealed partial class SpecialNamesBinder
         {
             case CodeNameOutcome.Refused: return;
             case CodeNameOutcome.Bound:
-                _host.Symbols.Declare(word, new NationalAlphabetDef(codeName!.Table, null,
-                    HasCollatingSequence: true, codeName.Name, codeName));
+                _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.National, codeName!.Table, null,
+                    codeName.Name, CodeName: codeName));
                 return;
         }
         if (AlphabetLiteralPhrase(name, def, national: true) is { } table)
-            _host.Symbols.Declare(word, new NationalAlphabetDef(table, HasCollatingSequence: true, "literal-phrase"));
+            _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.National, table, null, "literal-phrase"));
     }
 
     /// <summary>The ALPHABET clause's view of <see cref="LiteralPhraseOperand"/>: the operands of one alphabet
@@ -599,8 +599,8 @@ public sealed partial class SpecialNamesBinder
     internal CollatingAlphabet WrittenAlphabet(Antlr4.Runtime.ParserRuleContext written)
     {
         string name = written.GetText();
-        var alphanumeric = _host.Symbols.Identify(written, NameClass.Alphabet, report: false)?.Symbol as AlphabetDef;
-        var national = _host.Symbols.Identify(written, NameClass.NationalAlphabet, report: false)?.Symbol as NationalAlphabetDef;
+        var alphanumeric = _host.Symbols.Identify(written, NameClasses.Alphabet, report: false)?.Symbol;
+        var national = _host.Symbols.Identify(written, NameClasses.NationalAlphabet, report: false)?.Symbol;
         return new CollatingAlphabet(name, alphanumeric, national,
             DeclarationRefused: alphanumeric is null && national is null && _host.OwnWords.IsDeclaredAs(name, UserWordKind.AlphabetName));
     }

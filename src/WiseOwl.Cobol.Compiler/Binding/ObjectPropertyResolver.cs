@@ -4,6 +4,7 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -19,9 +20,13 @@ using Core = CobolParserCore;
 /// <paramref name="Factory"/>, its factory half) or an interface. A computed object (a view, a function) arrives as an
 /// instance <paramref name="Receiver"/> with no roster, and the roster is read from the receiver's description.
 /// <paramref name="Described"/> is that description for a PROBE of a computed object whose temporary does not exist
-/// yet (a function's result, kb/Work PB2073): the function's RETURNING item, read without binding the activation.</summary>
+/// yet (a function's result, kb/Work PB2073): the function's RETURNING item, read without binding the activation.
+/// <paramref name="SuperFrom"/> is the class containing the method of a SUPER object, whose SUPER selections a class with
+/// several superclasses checks (<see cref="OoClassSymbol.RecordSuperSelection"/>; kb/Work PB5580); its <paramref name="Form"/>
+/// says whether the SUPER names no object-class-name-1 (<see cref="InvokeForm.Super"/>, §2023:8.4.3.8.4 GR3) or one
+/// (<see cref="InvokeForm.SuperOf"/>, GR4).</summary>
 internal readonly record struct PropertyReceiver(InvokeForm Form, Place? Receiver, OoClassSymbol? Class,
-    OoInterfaceSymbol? Interface, bool Factory, DataItem? Described = null);
+    OoInterfaceSymbol? Interface, bool Factory, DataItem? Described = null, OoClassSymbol? SuperFrom = null);
 
 /// <summary>
 /// ⛔ <b>§2023:8.4.3.1.2 FORMAT 7 — <c>property-name-1 OF identifier-3</c> — RESOLVED BY THE ORDINARY IDENTIFIER RESOLVER</b>
@@ -235,7 +240,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         // property-name-1, and literal-4 — when written — is the property as the declared classes know it (§2023:12.3.8.3
         // SR16 a)), so the accessors are looked up under THAT name. Without a specifier the reference is still
         // reported below (SR1), under the name as written.
-        string known = data.Symbols.PropertyKnownAs(name);
+        string known = data.Symbols.Properties.PropertyKnownAs(name);
         var get = Accessor(receiver, NamingConvention.GetAccessorName(known));
         var set = Accessor(receiver, NamingConvention.SetAccessorName(known));
         if (get is null && set is null)
@@ -255,18 +260,22 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         // the category the sniff asks about — with NO temp, NO pending op and NO diagnostics. The committing resolution
         // that follows does all three exactly once.
         if (refs.Probing) return (model, null);
+        foreach (var accessor in new[] { get, set })
+            if (accessor is not null) receiver.SuperFrom?.RecordSuperSelection(accessor, unqualified: receiver.Form is InvokeForm.Super);
 
         // A property reference invokes the get / set accessor METHOD (§2023:8.4.3.9.4 GR1/GR2): the source element
         // "invokes any method" for ISO §2023:7.3.14.4 GR4 b, though the text is a qualified data reference.
         data.State.ActivationSites.Add(dref);
 
-        if (!data.Symbols.DeclaresPropertySpecifier(name))
+        if (!data.Symbols.Properties.DeclaresPropertySpecifier(name))
             data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
                 $"the object-property reference '{name}' OF '{objWritten}' requires a PROPERTY specifier in the "
                 + "REPOSITORY paragraph (ISO §2023:8.4.3.9.3 SR1; §2023:12.3.8)");
 
         // identifier-3's own evaluation — a view's conformance check, a function's activation, a subscript's — travels
-        // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude).
+        // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude). The one pre-op hand-off outside the
+        // operand-evaluation window (DESIGN-architecture-review §8.3, kb/Work PB6312): it stamps nothing, and these steps
+        // travel with this reference's GET wherever the window or the statement's property wrap places it.
         var prelude = data.Procedure.PendingPreOps.DrainFrom(preOpMark);
 
         // ⛔ THE TEMP TAKES THE ACCESSOR'S WHOLE DESCRIPTION, A GROUP INCLUDED (kb/Work PB1448). §2023:8.4.3.9.4 GR1: "The

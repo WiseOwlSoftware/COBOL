@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -115,7 +116,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                     foreach (var entry in alter.alterEntry())
                         if (entry.procedureName() is { Length: >= 2 } names)
                             _debugContentsWidth = Math.Max(_debugContentsWidth, ProcedureNameShape.AsWritten(names[1]).Length);
-        ctx.Data.Symbols.ActivateDebugRegisters(_debugContentsWidth);
+        ctx.Data.Symbols.DebugRegisters.Activate(_debugContentsWidth);
         return _debugContentsWidth;
     }
 
@@ -139,7 +140,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// dataReference because the phrase also admits file-, cd- and data-names; the table reads its procedure-name shapes,
     /// <c>word</c> and <c>word OF section</c> (ISO §2023:14.4.1: "a paragraph-name (that may be qualified) or a section-name"), and
     /// any other suffix (a subscript, a reference modifier, a property) is no procedure-name and identifies nothing
-    /// (<c>SymbolTable.ProcedureWords</c>). Both operand arms of <see cref="FinalizeDebug"/> ask it, so a qualified procedure-name is a
+    /// (<c>ProcedureNames.ProcedureWords</c>). Both operand arms of <see cref="FinalizeDebug"/> ask it, so a qualified procedure-name is a
     /// procedure-name in either: the ALL REFERENCES OF arm as a probe, the subject arm as the reference.</summary>
     private ProcedureResolution ResolveDebugProcedure(Core.DataReferenceContext operand, SectionInfo section, bool report) =>
         table.Identified(operand, section, report);
@@ -173,7 +174,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// element's alone (ISO/IEC 1989:2002 8.4.5), so the element's own slice is the whole scope.</summary>
     private bool NamesCommunicationDescription(Core.DataReferenceContext operand) =>
         operand.dataReferenceSuffix().Length == 0 && operand.cobolWord() is { } word
-        && ctx.Symbols.Identify(word, NameClass.CommunicationDescription, report: false) is not null;
+        && ctx.Symbols.Identify(word, NameClasses.CommunicationDescription, report: false) is not null;
 
     /// <summary>An operand that is no procedure, data item, file or cd-name is told why. A qualified word whose HEAD is a
     /// paragraph or section the program declares (<c>P1 OF NOSEC</c>) is a procedure-name that identifies nothing,
@@ -332,7 +333,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     private void AddDebugCdTarget(Core.DataReferenceContext operand, SectionInfo section)
     {
         string written = DebugOperandAsWritten(operand);
-        var cd = (CommunicationDescription)ctx.Symbols.Identify(operand.cobolWord()!, NameClass.CommunicationDescription, report: true)!.Symbol;
+        var cd = ctx.Symbols.Identify(operand.cobolWord()!, NameClasses.CommunicationDescription, report: true)!.Symbol;
         if (targets.Any(t => t.CdKey == cd.Key))
         {
             ctx.Edition.Error(DiagnosticCatalog.DebugTargetRepeated, $"declarative section '{section.Name}': USE FOR DEBUGGING ON '{written}' names a "

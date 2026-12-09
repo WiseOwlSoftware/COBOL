@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -217,7 +218,7 @@ internal static class OptionsBinder
         if (fill.cobolWord() is { } word)
         {
             string name = word.GetText();
-            if (constants.Identify(word, NameClass.Constant, report: true)?.Symbol is ConstantDef k)
+            if (constants.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } k)
                 return LiteralFill(sections, k.WrittenLiteral, $"constant-name {name}, standing for {k.StandsFor} "
                     + "(ISO §2023:13.10.4 GR1),", figurative: false, edition);
             edition?.Error(DiagnosticCatalog.OptionsInitializeFillLiteral, $"the INITIALIZE clause's fill {name} is "
@@ -307,7 +308,7 @@ internal static class OptionsBinder
             {
                 using var _ = edition.At(occurrences.Length > 1 ? occurrences[1] : first);   // the repeat, as ClosedFormatPass reports
                 first = ChoiceIndicators.AtMostOnce(edition, occurrences, "the INITIALIZE clause of the OPTIONS paragraph",
-                    alternative.Key, "11.9.10.2")!;
+                    alternative.Key, "11.9.10.2", clause1985: null, ConstructRegistry.Row(Constructs.OptionsInitialize2023))!;
             }
             sections |= SectionOf(first, edition);
         }

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Parsing;
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -74,7 +74,8 @@ public static class CobolKeywordTokens
         lock (Probed)
         {
             if (Probed.TryGetValue(word, out int cached)) return cached;
-            int t = LexProbe(word);
+            // Memoized for the process, so the probe is no reading of the compile that first asks it (kb/Work PB2350).
+            int t = IReadingObserver.Unobserved(() => LexProbe(word));
             Probed[word] = t;
             return t;
         }
@@ -117,4 +118,12 @@ public static class CobolKeywordTokens
     /// <summary>The IDENTIFIER token type — the user-word type the rewriter retypes UNDEFINE/SUBSTITUTE keywords
     /// to, and the source type it retypes EQUATE/SUBSTITUTE synonyms from.</summary>
     public static int IdentifierType => CobolLexer.IDENTIFIER;
+
+    /// <summary>A reserved or context-sensitive word, as the lexer itself classifies it: a token whose text the lexer
+    /// makes a keyword token of exactly this type (<see cref="TryTokenType"/>, which reaches the
+    /// multi-spelling keywords the vocabulary publishes no literal name for). Every such word begins with a letter;
+    /// testing that first keeps a numeric literal away from the lexer probe.</summary>
+    public static bool IsReservedWord(IToken token)
+        => token.Text is [var first, ..] text && char.IsAsciiLetter(first)
+           && CobolKeywordTokens.TryTokenType(text, out int type) && type == token.Type;
 }

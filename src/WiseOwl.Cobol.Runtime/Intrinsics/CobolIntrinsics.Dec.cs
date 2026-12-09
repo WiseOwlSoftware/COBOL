@@ -42,9 +42,11 @@ namespace WiseOwl.Cobol.Runtime;
 public static partial class CobolIntrinsics
 {
     /// <summary>§2023:15.81 SIGN over the SDIDI — the sign of the significand IS the sign of the value.</summary>
+    [GeneratedCodeCallable]
     public static long SignDec(CobolDec a) => a.Sig == 0 ? 0 : a.Sig < 0 ? -1 : 1;
 
     /// <summary>§2023:15.7 ABS — |argument|, exponent untouched.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec AbsDec(CobolDec a) => a.Sig < 0 ? new CobolDec(-a.Sig, a.Exp) : a;
 
     /// <summary>§2023:15.44 INTEGER — the greatest integer not greater than the argument (floor).</summary>
@@ -52,17 +54,22 @@ public static partial class CobolIntrinsics
     /// final-transfer arm, which keeps only the low-order digits of a magnitude of 10^38 or more - INTEGER(10 ** 40)
     /// answered 0 where §2023:15.44.4 RV1 requires 10^40, which the SDIDI holds exactly. The ONE rule is
     /// <see cref="CobolDec.FloorToInteger"/>.</remarks>
+    [GeneratedCodeCallable]
     public static CobolDec FloorDec(CobolDec a) => a.FloorToInteger();
 
     /// <summary>§2023:15.49 INTEGER-PART — truncation toward zero (<see cref="CobolDec.TruncateToInteger"/>; the same
-    /// no-landing rule as <see cref="FloorDec"/>, so FRACTION-PART and the MOD/REM equivalent expressions inherit it).</summary>
-    public static CobolDec TruncDec(CobolDec a) => a.TruncateToInteger();
+    /// no-landing rule as <see cref="FloorDec"/>), by its equivalent arithmetic expression under ARITHMETIC IS STANDARD
+    /// (<see cref="DecArithmetic.IntegerPart"/>, kb/Work PB6069), so FRACTION-PART and REM inherit it.</summary>
+    [GeneratedCodeCallable]
+    public static CobolDec TruncDec(DecArithmetic ar, CobolDec a) => ar.IntegerPart(a);
 
     /// <summary>§2023:15.42 FRACTION-PART — argument − INTEGER-PART(argument), exact (aligned subtraction).</summary>
-    public static CobolDec FractionPartDec(DecArithmetic ar, CobolDec a) => ar.Sub(a, TruncDec(a));
+    [GeneratedCodeCallable]
+    public static CobolDec FractionPartDec(DecArithmetic ar, CobolDec a) => ar.Sub(a, TruncDec(ar, a));
 
     /// <summary>§2023:15.64 MOD — argument-1 − argument-2 × INTEGER(argument-1 / argument-2) (§2023:15.64.4 RV1's EAE).
     /// A zero divisor violates §2023:15.64.3 AR2 → the one raise site shared with the exact carrier.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec ModDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.Sig == 0) return CobolDec.From(ModZeroDivisor(), 0);
@@ -74,18 +81,20 @@ public static partial class CobolIntrinsics
         // Not under ARITHMETIC IS STANDARD: there the expression's 32-digit quotient is the value (§2002:15.52.3 RV1), and
         // MOD (-99999999999999999999999999999997, 3) is -1 where the exact remainder is 2 (kb/Work PB5575).
         if (!ar.StandardIntermediate && ExactIntegers(a, b, out Int128 ia, out Int128 ib)) return CobolDec.From(ModScaled(ia, ib), 0);
-        return ar.Sub(a, ar.Mul(b, FloorDec(ar.Div(a, b))));
+        // The expression's FUNCTION INTEGER rounds its argument to 31 digits at 2014 (DecArithmetic.Integer, kb/Work PB6069).
+        return ar.Sub(a, ar.Mul(b, ar.Integer(ar.Div(a, b))));
     }
 
     /// <summary>§2023:15.77 REM — argument-1 − argument-2 × INTEGER-PART(argument-1 / argument-2).
     /// A zero divisor violates §2023:15.77.3 AR2 — REM's OWN rule, identically worded to MOD's §2023:15.64.3 AR2 — → the one
     /// REM raise site shared with the exact and binary64 carriers (this body called MOD's, kb/Work PB304).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec RemDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.Sig == 0) return CobolDec.From(RemZeroDivisor(), 0);
         if (!ar.StandardIntermediate && ExactIntegers(a, b, out Int128 ia, out Int128 ib))
             return CobolDec.From(RemScaled(ia, ib), 0);   // kb/Work PB69; not the 32-digit model's value, as MOD's
-        return ar.Sub(a, ar.Mul(b, TruncDec(ar.Div(a, b))));
+        return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));
     }
 
     /// <summary>Both SDIDIs are integers whose values fit the Int128 carrier — the exact-remainder precondition.</summary>
@@ -113,18 +122,23 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (§2023:15.59.4 RV1/r2).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec MaxDec(params ReadOnlySpan<CobolDec> xs) => xs[ExtremeIndex(new DecOrder(xs), true, "MAX")];
 
     /// <summary>§2023:15.63 MIN — the leftmost argument with the least value (§2023:15.63.4 RV1/r2).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec MinDec(params ReadOnlySpan<CobolDec> xs) => xs[ExtremeIndex(new DecOrder(xs), false, "MIN")];
 
     /// <summary>§2023:15.71 ORD-MAX — the 1-based ordinal of the first greatest argument (§2023:15.71.4 RV1/r2).</summary>
+    [GeneratedCodeCallable]
     public static long OrdMaxDec(params ReadOnlySpan<CobolDec> xs) => ExtremeIndex(new DecOrder(xs), true, "ORD-MAX") + 1;
 
     /// <summary>§2023:15.72 ORD-MIN — the 1-based ordinal of the first least argument (§2023:15.72.4 RV1/r2).</summary>
+    [GeneratedCodeCallable]
     public static long OrdMinDec(params ReadOnlySpan<CobolDec> xs) => ExtremeIndex(new DecOrder(xs), false, "ORD-MIN") + 1;
 
     /// <summary>§2023:15.88 SUM — the §2023:15.88.4 RV1 addition chain, per-op intermediate rounding.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec SumDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
         RequireArguments(xs.Length, "SUM");
@@ -134,6 +148,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.76 RANGE — MAX − MIN (§2023:15.76.4 RV1), exact-aligned subtraction.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec RangeDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
         RequireArguments(xs.Length, "RANGE");
@@ -141,6 +156,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.60 MEAN — Σ / n (§2023:15.60.4 RV1), the one division in SDIDI form.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec MeanDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
         RequireArguments(xs.Length, "MEAN");
@@ -148,6 +164,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.62 MIDRANGE — (MAX + MIN) / 2 (§2023:15.62.4 RV1).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec MidrangeDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
         RequireArguments(xs.Length, "MIDRANGE");
@@ -155,6 +172,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.61 MEDIAN — the middle value in sorted order, or the mean of the two middles (§2023:15.61.4).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec MedianDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
         RequireArguments(xs.Length, "MEDIAN");
@@ -170,6 +188,7 @@ public static partial class CobolIntrinsics
     /// MEAN), each step on the SDIDI as §2023:15.4.1 1) requires; the native value is <see cref="VarianceExact"/>'s (kb/Work PB4111).
     /// ⚠ The clause number was §2023:15.97 here until kb/Work PB257: §2023:15.97 is UPPER-CASE — the derivation was right
     /// and the number was inherited without ever being re-derived, CLAUDE.md rule 1's own failure mode.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec VarianceDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
         RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument (kb/Work PB257)
@@ -178,7 +197,7 @@ public static partial class CobolIntrinsics
         foreach (CobolDec x in xs)
         {
             CobolDec d = ar.Sub(x, mean);
-            // (argument-1 - mean) ** 2 is the integer power's equivalent expression, the one multiplication (§2002:8.8.1.3.6 r2b).
+            // (argument-1 - mean) ** 2 is the integer power's equivalent expression, the one multiplication (§2002:8.8.1.3.6 GR2b).
             acc = ar.Add(acc, ar.Mul(d, d));
         }
         return ar.Div(acc, CobolDec.From(xs.Length, 0));
@@ -187,6 +206,7 @@ public static partial class CobolIntrinsics
     /// <summary>SQRT under STANDARD-DECIMAL arithmetic (§2023:15.84.4 RV2 — the 34-digit correctly-rounded value;
     /// kb/Work PB116). §2023:15.84.3 AR2's "zero or positive" is the runtime's value screen here (the bind-time class
     /// screen cannot see values): a negative argument is EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec SqrtDec(DecArithmetic ar, CobolDec v)
     {
         if (v.Sig < 0)
@@ -203,6 +223,7 @@ public static partial class CobolIntrinsics
     /// EC-SIZE-OVERFLOW inside <see cref="CobolDec.Mul"/> (§2023:8.8.1.5.2 GR2) — the loop terminates by
     /// overflow near n ≈ 1755, never by iteration count. §2023:15.36.3 AR1's negative screen is the runtime's
     /// (values are runtime data): EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec FactorialDec(DecArithmetic ar, long n)
     {
         if (n < 0)
@@ -218,6 +239,7 @@ public static partial class CobolIntrinsics
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, so the two FUNCTION bodies are composed and
     /// §2023:15.84.4 RV2's own "absolute value … rounded to 34 digits" is inherited from the ONE SQRT body rather than
     /// re-decided. ⚠ The clause number was §2023:15.85 here until kb/Work PB257: §2023:15.85 is STANDARD-COMPARE.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec StdDevDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
         RequireArguments(xs.Length, "STANDARD-DEVIATION");
@@ -240,6 +262,7 @@ public static partial class CobolIntrinsics
     /// n·ln(1 + rate) passes about 14 000 — at n = 10^6 for a 5 % rate, and equally at n = 10^20 — and that is the
     /// EXPRESSION'S size condition (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2, raised inside <see cref="CobolDec.Pow"/>), the
     /// same for every n past the edge. A small rate keeps a finite value for an enormous n (rate 1E-30, n 10^20).</para></summary>
+    [GeneratedCodeCallable]
     public static CobolDec AnnuityDec(DecArithmetic ar, CobolDec rate, CobolDec periods)
     {
         if (rate.Sig < 0 || periods.Sig <= 0)
@@ -253,6 +276,7 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.74 PRESENT-VALUE under STANDARD-DECIMAL — Σ argument-2ₖ / (1 + argument-1)^k, k = 1…n (§2023:15.74.4 RV1), each term
     /// on the SDIDI; the native value is <see cref="PresentValueExact"/>'s (kb/Work PB4111).
     /// Domain per §2023:15.74.3 AR2 (rate &gt; −1), through the same raise site as the double carrier.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec PresentValueDec(DecArithmetic ar, CobolDec rate, params ReadOnlySpan<CobolDec> amounts)
     {
         RequireArguments(amounts.Length, "PRESENT-VALUE");

@@ -158,7 +158,7 @@ they cover ~70% of real dialect collisions and exercise all five gating patterns
 
 **6.1 Make the compiler-under-test edition-parameterized (prerequisite).**
 - `CompilerDriver.Options.Edition` (a validated `EditionInfo`, kb/Work PB2619) already exists and flows to the front-end. **Thread it into the BINDER only**
-  (dual-backend discipline, G4: ALL semantics live in the binder/bound tree behind `ICodeGenBackend`; emitters only
+  (dual-backend discipline, G4: ALL semantics live in the binder/bound tree behind `CodeGenBackend`; emitters only
   render): an edition-variant behavior is resolved at bind time and carried in the bound tree in edition-resolved
   form, so the Roslyn emitter AND the future Cecil/CIL backend satisfy INV-3 for free. Do NOT pass `dialectLevel`
   into `CSharpEmitter`/`OperandText`/`ConditionRenderer` for semantic decisions (the §3 INV-3 hook; not needed until
@@ -196,7 +196,7 @@ public void Construct_MatchesEditionExpectation(string caseId, int edition) {
 ```
 plus the INV-1 continuity property test (NIST corpus × {2002,2014,2023}) and a negative-corpus discovery test.
 
-When the Cecil/CIL backend lands (G4, `--backend cil`), INV-3 behavior-variant cells run per `--backend` (they
+When the Cecil/CIL backend lands (G4, a CIL back end), INV-3 behavior-variant cells run per back end (they
 exercise codegen); INV-1/INV-2 gating cells are front-end-only and run once — keep the harness's compile-and-run
 seam backend-parameterizable.
 
@@ -353,7 +353,13 @@ the edition in force has no such rule, the message cites the edition where the r
   below 2002 (the >>TURN stage's repetition and name-window rules), the message is not reported there at all.
   A rule COBOL-2014 introduced (a repeated parameter-name in a USING clause, §2014:11.3.2 SR9) is cited through
   `EditionInfo.CiteRuleFrom2014(y2014, later)`; its dialect behavior decides whether the message is reported below 2014.
-  `CiteRuleArgumentDriftTests` (RepoDrift) refuses a `CiteRule` call with an empty edition text. A rule family whose clause moved
+  A construct COBOL-2014 removed (the PADDING CHARACTER clause, the communication facility) cites its own rule at 85 and 2002 and, at
+  2014 and 2023 whose texts no longer state it, the 2014 text that records the removal (`§2014:E.2 item 19`), through
+  `EditionInfo.CiteRuleRemoved2014(y1985, y2002, removedIn2014)` (`CiteRemoved2014` for message text), never the 2002 rule as though it
+  still governed (kb/Work PB6219). `CiteRuleArgumentDriftTests` (RepoDrift) refuses a `CiteRule` call with an empty edition text, and
+  refuses any `Cite`, `CiteRule` or `CiteFrom*` / `CiteRule*` call whose constant citation for an edition begins with another edition's
+  prefix (a `§2023:` rule in the COBOL-85 argument, a `§2002:` rule in the `later` argument; kb/Work PB6219); an edition that has no
+  rule of its own passes the introducing edition's through `CiteRuleFrom2002` / `CiteRuleFrom2014`. A rule family whose clause moved
   between editions carries each edition's clause (`EcRaiseSite`: RAISE, GOBACK and EXIT, whose 2002 and 2014 clauses number the
   rules as 2023's does, re-derived by `EcRaiseSiteDriftTests` from those editions' texts; GOBACK at 2002 answers to EXIT PROGRAM's
   rules through §2002:14.8.17.3 GR1).
@@ -394,25 +400,38 @@ the edition in force has no such rule, the message cites the edition where the r
   file control entry of each organization prints the clauses it takes, so `FileControlKeyRules.Rules1985` carries rows whose id is
   `1985-FMT-<clause>-<key>` (a clause WRITTEN where the 1985 format of its organization does not print it; an ACCESS RANDOM or
   DYNAMIC relative file without the RELATIVE KEY its format prints), re-derived by `FileControlKeyRuleDriftTests` from the clause's
-  "General Format" subsection. A 1985 row REPLACES the 2023 rows of the id it names in `Supersedes` that report under the same
-  diagnostic (`FileControlKeyRule.Replaces`): one 2023 id can hold two arms under two codes (SR11's sort-merge sentence, COBOL1900,
+  "General Format" subsection. A 1985 row (windowed below 2002 by its `FileControlKeyRule.Window`) REPLACES, where it is in force, the
+  2023 rows of the id it names in `Supersedes` that report under the same diagnostic (`FileControlKeyRule.Replaces`): one 2023 id can hold two arms under two codes (SR11's sort-merge sentence, COBOL1900,
   and its organization sentence, COBOL2912, whose 1985 row is the sequential entry's format, §1985:VII.2.3.2). A clause COBOL-2002
   introduced, written under `--std 85` past its edition gate, says "requires COBOL-2002 (targeting COBOL-85)" (the net's own
   edition-gate phrase) beside the 2023 rule (the report writer's PRESENT WHEN and VARYING). `SortKeyAdmission` and
   `CorrespondingOperandRule` take the edition: the sort-merge key rule is `§1985:XI.4.4.3 SR4` / `§1985:XI.4.1.3 SR4` with its own
   letters (a, c, e, f), CORRESPONDING's group rule is `§1985:VI.6.19.3 SR3` (MOVE), `VI.6.6.3 SR1` (ADD), `VI.6.26.3 SR1` (SUBTRACT).
+- **A run-time message cites its edition** (kb/Work PB6712, PB6760). `EditionCitationNet` reads the rendered compile-time diagnostics of
+  the refusals the manifest runs at 85, so it never sees a message the run time builds. A run-time message takes its edition one of two
+  ways. Where only COBOL-85 differs, it asks the executing element's edition through `ExceptionState.EditionRule` (an intrinsic
+  argument breach, the uncovered fatal I-O status, which cites its module's I-O status paragraph, `§1985:VII.1.3.5 p3`). Where every
+  edition's rule differs and the boundary that raises the message has no edition of its own, the call site hands it the citation: a CALL's
+  failed activation (`ProgramTable.CallProgram`'s `notFoundRule`, `resourcesRule` and `recursiveCallRule`, read through `CallSiteRules`,
+  which `CallEmitter.SiteRulesText` fills with `EditionInfo.CiteRule`: `§1985:X.5.2.4 GR3` / `GR15` at 85, and nothing where the run
+  time's own COBOL-2023 text stands).
+  `RuntimeMessageEditionRatchetDriftTests` (RepoDrift) counts, per runtime source file, the code lines whose string literal names a §2023
+  clause and that choose no other edition beside it (`runtime-message-2023-ratchet.json`): a file may neither gain such a line nor keep an
+  entry its count has fallen below, so the rest of the run-time half is a measured, shrinking list. A message that cites a 1985 rule beside a 2023 clause passes the net, so an arm
+  of one that named only 2023 (COBOL2318's switch-mnemonic words, COBOL1639's unreserved-word words, COBOL0862's START NOT EQUAL, `UnreservedKeywordReference`,
+  `OoBinder`) is pinned by its own refusal at 85 (`EditionCitationNetDriftTests.AnArmClosedByPb6712_CitesNoLaterEditionAt85`).
 - **A rule whose words live in the runtime takes its citations as data** (kb/Work PB4950 slice 3): `MoveValidity` (Runtime, which has no
   edition) states Table 16's reasons once, and each of its checks (`Table16Refusal`, `BinaryWidthRefusal`, `FigurativeRefusal`) takes
   a `MoveCitations` and has no other form: the compiler passes `MoveTable16.CitationsOf(edition)` (the 2023 numbers, or §1985:VI.6.19.4
   GR3a/b/c at 85, and the edition gate's phrase for a cell COBOL-85 lacks), and the run time, which has no edition, passes
-  `MoveCitations.Iso2023` explicitly (`ActivationRelations.MoveViolation`). The functions' argument rules have one place, `IntrinsicCitations.Clause`: at 85 the
+  `MoveCitations.Iso2023` explicitly (`ActivationClauses.MoveViolation`). The functions' argument rules have one place, `IntrinsicCitations.Clause`: at 85 the
   paragraph of the 1989 Intrinsic Function module (`IntrinsicCatalog.Paragraph1989`, derived from the catalog and pinned to the
   transcription's headings by `Intrinsic1989ModuleDriftTests`), and for a function a later edition introduced the 2023 clause with
   the gate's "(targeting COBOL-85)". A construct COBOL-2002 introduced whose rule still fires at 85 (a page width, a multiple COLUMN
   clause, the national category) says so the same way (`NotInCobol85`, `MoveCitations`).
 - **A shared screen takes its rule as data with the 1985 arm beside it** (kb/Work PB4950 slice 4): `EditionRule(In1985, InLater)` for the
   receiver-category screen of the arithmetic statements, `IndexNameRule` for every index-name-is-no-identifier message,
-  `OpenTapePhraseRule.OrganizationClause1985`, `LevelNumberRules.Arm.Citation1985`, `ClauseList.Format1985` and `ClosedFormat.Clause1985`
+  `OpenTapePhraseRule.OrganizationClause1985`, `LevelNumberRules.Arm.Citation1985`, `GeneralFormat.Clauses1985` (kb/Work PB6452: one record per closed format, which `ClauseList`, `ClosedFormat` and `ParagraphPeriod` reference)
   for the general-format tables. The next row of such a table is cited by writing its 1985 field.
 - **The parser's error strategy reads the edition through ONE member**, `CobolParserCoreBase.EditionInForce` (a diagnosis-only read
   recorded in `EditionReadDriftTests`), asked by the strategy's one `EditionOf`, which refuses a recognizer that is no COBOL parser
@@ -424,7 +443,7 @@ the edition in force has no such rule, the message cites the edition where the r
   (statement shape, phrase association, mnemonic-name suffix, SEARCH shape) and `MnemonicNameSlot.SuffixMessage` receive the
   strategy's `CiteAt` as a delegate.
 - **Slice 7 seams** (kb/Work PB4950): `ArithmeticOperandRule` writes the arithmetic-operand rule once (§1985:VI.6.2.1 / §2023:8.8.1.1) for
-  the expression and subscript binders; a closed general format's row carries its 1985 locator (`ClosedFormat.Clause1985`) and renders
+  the expression and subscript binders; a closed general format's row carries its 1985 locator (`GeneralFormat.Clauses1985`, shared by every table that screens the format) and renders
   through `Refusal(word, owner, edition)`; `StartRule` and
   `OpenTapePhraseRule.OrganizationClause1985` pick the 1985 module by the file's organization; `MarginRCut.AccountAt`, `SeparatorRule.
   ArithmeticOperatorViolations` and `ReceivingOperandForms.Rule.Message` take the edition.
@@ -434,7 +453,7 @@ the edition in force has no such rule, the message cites the edition where the r
 
 ### P2.4 Per-edition reserved words (ISO §2023:8.9; the INV-2-inverted obligation)
 
-- **The funnel:** every user-defined word reaches the tree through the `cobolWord` rule (CobolParserCore.g4:25 —
+- **The funnel:** every user-defined word reaches the tree through the `cobolWord` rule (Core/CobolWords.g4#cobolWord —
   `IDENTIFIER` + an allowlist of context keywords). 2023-new words (COMMIT, ROLLBACK, FINALLY, RECEIVE, SEND,
   EDITING, LOCATION, MESSAGE-TAG, END-RECEIVE, END-SEND, B-SHIFT-\*) are NOT lexer tokens — they lex as
   IDENTIFIER, so the check is TEXT-based: `VisitCobolWord` tests `ctx.Start.Text` (upper) against
@@ -542,7 +561,7 @@ threaded into `CopyProcessor`/`LogicalLineConverter` today). The COMMUNICATION m
 > (0903 ≥2023, VCR 92/128); every other alphanumeric-figurative/ALL → numeric/numeric-edited elementary move
 > rides `move-alphanumeric-figurative-removed-2023` (0902 @2023, VCR 1) with the §-mandated exemptions (ZERO
 > §2023:8.3.3.6.4 GR4; group receivers §2023:14.9.25.4 GR4; ref-mod receivers §2023:8.4.3.3.4).
-> ALL-digit folds to its GR6d3b/GR2 value compile-time (`AllDigitFill` in `MoveEmitter`, `CodeGen/Verbs/MoveEmitter.cs`;
+> ALL-digit folds to its GR6d3b/GR2 value compile-time (`AllDigitFill` in `MoveEmitter`, `Backend.CSharp/Verbs/MoveEmitter.cs`;
 > ALL "5"→9(3)=555, →9V9=5.5); non-digit fills deposit the character image via the `StoreAsImage` character-image
 > storage form (legacy-oracle-adjudicated, provisional per ratified decision 1). Two legacy NON-conformances
 > documented and not mirrored (legacy CBL0906 compile-rejects QUOTE/HIGH/LOW→numeric at every standard;

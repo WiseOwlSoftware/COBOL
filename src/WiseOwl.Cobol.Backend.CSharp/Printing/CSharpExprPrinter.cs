@@ -1,0 +1,410 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Text;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+
+namespace WiseOwl.Cobol.Backend.CSharp.Printing;
+
+/// <summary>
+/// ⛔ THE C# PRINTER'S EXPRESSIONS AND PLACES (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3). It prints a node as the text the emitters wrote before the node existed (the
+/// PB2116 oracle holds it byte-identical), from three sources and no per-node flag: the node's semantics, the spelling tables of the printer (<see cref="CSharpTypeText"/>), and the
+/// precedence rule below.
+/// <para><b>Precedence.</b> An operand of an operator, a conversion or a member access is parenthesized unless it is an atom (a constant, a place, a call, a construction); an
+/// argument, an initializer, a hole in text that is primary and a statement's own expression is not. A conversion prints <c>(T)(operand)</c>, which is how every emitter
+/// spelled one.</para>
+/// <para><b>Implicit conversions (B2).</b> A <see cref="Conversion"/> marked <c>Implicit</c> prints as its operand, and only as the value of a typed target
+/// (<see cref="Target"/>: a store, a local's initializer, a return, an array element), where C# applies that same conversion; the checker refuses one anywhere else, and the
+/// printer throws on one met through any other arm, since printing nothing would let C# type the operand by its own type.</para>
+/// <para>A node kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm, so a family that starts building one fails its
+/// own test at once, never prints something else.</para>
+/// </summary>
+internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespace = null) : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
+{
+    private PatternPrinter? _patterns;
+    private MemberInitPrinter? _memberInits;
+
+    /// <summary>The printer of code that stands in no type (a unit with no <see cref="EmitUnit.SelfType"/>).</summary>
+    public static CSharpExprPrinter OutsideAnyType => new(null);
+
+    /// <summary>The C# text of <paramref name="expression"/>.</summary>
+    public string Print(EmitExpr expression) => expression.Accept(this);
+
+    /// <summary>The C# text of <paramref name="value"/> as the value of a typed target (a store, a local's initializer, a return, an array element): an implicit conversion
+    /// there prints as its operand, since C# applies the same conversion at that position (B2).</summary>
+    public string Target(EmitExpr value) => value is Conversion { Implicit: true } c ? Print(c.Operand) : Print(value);
+
+    /// <summary>The C# text of <paramref name="place"/>.</summary>
+    public string Print(EmitPlace place) => place.Accept(this);
+
+    /// <summary>An operand: the text of <paramref name="expression"/>, parenthesized unless it is an atom (<see cref="IsAtom"/>). A hole in text is one too
+    /// (<see cref="HolePrinter"/>): nothing is known of the text around it, so it binds like any operand.</summary>
+    internal string Operand(EmitExpr expression)
+    {
+        string text = Print(expression);
+        return IsAtom(expression, text) ? text : "(" + text + ")";
+    }
+
+    /// <summary>Whether <paramref name="text"/>, which prints <paramref name="expression"/>, binds tighter than every operator, a conversion and a member access. A negative
+    /// numeric constant is not one (<c>-(-5L)</c>, never <c>--5L</c>); the text of unconverted code is judged by <see cref="IsPrimaryText"/>, since nothing else is known of it.</summary>
+    private static bool IsAtom(EmitExpr expression, string text) => expression switch
+    {
+        Constant c => !IsNegativeNumber(c.Value),
+        DefaultValue or Load or Call or New or NewArray or ArrayInit or SpanInit or ObjectInit or ArrayLength => true,
+        UnconvertedExpr => IsPrimaryText(text),
+        _ => false,
+    };
+
+    private static bool IsNegativeNumber(object? value) => value switch
+    {
+        int i => i < 0,
+        long l => l < 0,
+        double d => double.IsNegative(d),
+        float f => float.IsNegative(f),
+        _ => false,
+    };
+
+    /// <summary>Whether <paramref name="text"/> is one primary expression: names, dots, digits and string or character literals, with bracketed groups (parentheses, brackets,
+    /// braces) following them, and no operator, space or leading parenthesis at the top level. A leading <c>new </c> is a construction, which is one. Anything else is
+    /// parenthesized as an operand, which only ever adds parentheses.</summary>
+    internal static bool IsPrimaryText(string text)
+    {
+        int i = text.StartsWith("new ", StringComparison.Ordinal) ? 4 : 0;
+        if (i >= text.Length || text[i] == '(') return false;
+        int depth = 0;
+        for (; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (c is '"' or '\'')
+            {
+                for (i++; i < text.Length && text[i] != c; i++)
+                {
+                    if (text[i] == '\\') i++;
+                }
+                if (i >= text.Length) return false;
+            }
+            else if (c is '(' or '[' or '{') depth++;
+            else if (c is ')' or ']' or '}')
+            {
+                if (--depth < 0) return false;
+            }
+            else if (depth == 0 && !(char.IsLetterOrDigit(c) || c is '_' or '.' or '@')) return false;   // not a COBOL character: a character of the C# text an emitter wrote
+        }
+        return depth == 0;
+    }
+
+    private static NotSupportedException Unbuilt(EmitNode node) =>
+        new($"the C# printer prints no {node.GetType().Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6863)");
+
+    // ── places ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    string IEmitPlaceVisitor<string>.Visit(LocalPlace n) => n.Local.Name;
+
+    string IEmitPlaceVisitor<string>.Visit(ParamPlace n) => n.Name;
+
+    string IEmitPlaceVisitor<string>.Visit(ThisPlace n) => "this";
+
+    /// <summary>A field of <c>this</c> prints by its name alone (as every emitter wrote a program field); another instance prints <c>instance.name</c>; a static field prints
+    /// <c>Type.name</c>, or its name alone inside its own type (<see cref="EmitUnit.SelfType"/>).</summary>
+    string IEmitPlaceVisitor<string>.Visit(FieldPlace n) => n.Instance switch
+    {
+        null when n.Field.DeclaringType is ModuleType m && m.QualifiedName == selfType => n.Field.Name,
+        null => $"{StaticQualifier(n.Field.DeclaringType)}.{n.Field.Name}",
+        Load { Place: ThisPlace } => n.Field.Name,
+        var instance => $"{Receiver(instance)}.{n.Field.Name}",
+    };
+
+    /// <summary>The type a static member is reached through. A type nested in another module type (<c>Host.Record</c>) is rooted at the module's namespace
+    /// (<c>global::Cobol.S.Host.Record</c>): an expression's first name finds a MEMBER of the enclosing type before a type, so a record member spelled like the host
+    /// class would capture <c>Host</c> and the call would not bind (kb/Work PB6919). A type in a type context (a declaration, <c>new</c>, a cast) finds only types and stays as written.</summary>
+    private string StaticQualifier(EmitType declaring) =>
+        moduleNamespace is not null && declaring is ModuleType { QualifiedName: var name } && name.Contains('.', StringComparison.Ordinal)
+            ? $"global::{moduleNamespace}.{name}"
+            : CSharpTypeText.Of(declaring);
+
+    /// <summary>The receiver of a member access: a struct's address (<see cref="AddressOf"/>, which the IL printer takes as <c>ldflda</c>) is the struct's place, since C# reaches a member of a
+    /// struct place by name; any other receiver is an operand.</summary>
+    private string Receiver(EmitExpr receiver) => receiver is AddressOf address ? Print(address.Place) : Operand(receiver);
+
+    string IEmitPlaceVisitor<string>.Visit(ElementPlace n) => $"{Operand(n.Array)}[{Print(n.Index)}]";
+
+    /// <summary>The place a by-reference value refers to prints as the value itself: a call that returns <c>ref T</c> is an lvalue in C#.</summary>
+    string IEmitPlaceVisitor<string>.Visit(DerefPlace n) => Print(n.ByRef);
+
+    string IEmitPlaceVisitor<string>.Visit(CapturedPlace n) => n.Variable.Name;
+
+    // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    string IEmitExprVisitor<string>.Visit(Constant n) => ConstantText.Of(n);
+
+    string IEmitExprVisitor<string>.Visit(DefaultValue n) => $"default({CSharpTypeText.Of(n.ValueType)})";
+
+    string IEmitExprVisitor<string>.Visit(Load n) => Print(n.Place);
+
+    string IEmitExprVisitor<string>.Visit(AddressOf n) => n.Kind switch
+    {
+        EmitRefKind.Ref => "ref " + Print(n.Place),
+        EmitRefKind.Out => "out " + Print(n.Place),
+        EmitRefKind.In => "in " + Print(n.Place),
+        _ => throw new InvalidOperationException("the address of a place is not a by-value reference"),
+    };
+
+    string IEmitExprVisitor<string>.Visit(Store n) => $"{Print(n.Place)} = {Target(n.Value)}";
+
+    /// <summary>A call prints as the C# that names it: <c>Type.Method(args)</c> or <c>receiver.Method(args)</c>; a property accessor prints as the property (<c>receiver.Prop</c>,
+    /// <c>receiver[args]</c>, <c>receiver.Prop = value</c>), since C# cannot call <c>get_Prop</c> by name. A user-defined operator has no arm until a family builds one, and an init accessor never is one (a <see cref="PropertyInit"/> sets it).</summary>
+    string IEmitExprVisitor<string>.Visit(Call n)
+    {
+        var method = n.Target.Definition;
+        string callee = n.Receiver is { } receiver ? Receiver(receiver) : StaticQualifier(method.DeclaringType);
+        switch (method.Role)
+        {
+            case MethodRole.Getter:
+                return n.Args.IsEmpty ? $"{callee}.{PropertyName(method)}" : $"{callee}[{string.Join(", ", n.Args.Select(Print))}]";
+            case MethodRole.Setter:
+                string value = Print(n.Args[^1]);
+                return n.Args.Length == 1 ? $"{callee}.{PropertyName(method)} = {value}" : $"{callee}[{string.Join(", ", n.Args.Take(n.Args.Length - 1).Select(Print))}] = {value}";
+            case MethodRole.Initializer:
+                throw new NotSupportedException($"the C# printer prints no call of the init accessor {method.Name}: an init-only property is set by a PropertyInit (kb/Work PB6838, PB6870)");
+            case MethodRole.Operator when n.Receiver is null && n.Args.Length == 2 && EqualitySymbol(method.Name) is { } symbol:
+                // string's == and != (kb/Work PB6908: the USE tiers' `__f == key`): C# binds the operator the tree names, so the call prints as it
+                return $"{Operand(n.Args[0])} {symbol} {Operand(n.Args[1])}";
+            case MethodRole.Operator:
+                throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6870)");
+        }
+        string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
+        var named = CallStyle.NamedArguments(method);
+        var args = named.IsEmpty ? Arguments(n.Args, method.ParameterTypes, method.Defaults, method.IsParams) : NamedArguments(n.Args, method, named);
+        return $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
+    }
+
+    /// <summary>The C# symbol of an equality operator method of <c>string</c>, or null.</summary>
+    private static string? EqualitySymbol(string name) => name switch { "op_Equality" => "==", "op_Inequality" => "!=", _ => null };
+
+    /// <summary>The argument texts of a call whose options are named (<see cref="CallStyle.NamedArguments"/>): every argument of a parameter not named there by position, then each
+    /// named one in the order given, <c>name: value</c>, left out when it is a constant equal to its default.</summary>
+    private IEnumerable<string> NamedArguments(ImmutableArray<EmitExpr> args, MethodRef method, ImmutableArray<string> names)
+    {
+        var options = names.Select(name => method.Defaults.SingleOrDefault(d => d.Name == name)
+            ?? throw new InvalidOperationException($"{method.Name} has no optional parameter '{name}' for its call to name (CallStyle.NamedArguments)")).ToList();
+        int first = options.Min(o => o.Position);
+        if (options.Count != args.Length - first || options.Any(o => o.Position >= args.Length))
+            throw new InvalidOperationException($"{method.Name}: CallStyle.NamedArguments names {options.Count} option(s), and they are not every parameter from position {first} of {args.Length}");
+        return args.Take(first).Select((a, i) => Argument(method.ParameterTypes[i], a))
+            .Concat(options.Where(o => !(args[o.Position] is Constant c && o.Matches(c.Value))).Select(o => $"{o.Name}: {Argument(method.ParameterTypes[o.Position], args[o.Position])}"));
+    }
+
+    /// <summary>The argument texts of a call: the tree states every argument, and the C# leaves out each last one that is a constant equal to its parameter's default (what the
+    /// emitters wrote, since the runtime member declares the default). Only trailing arguments can be left out, never one with another after it.</summary>
+    private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<EmitType> parameters, ImmutableArray<ParameterDefault> defaults, bool isParams)
+    {
+        // a params call's expanded form (rule B3): the elements are the last arguments, as every emitter wrote them
+        if (isParams && args is [.., ArrayInit expanded])
+            return args.Take(args.Length - 1).Select((a, i) => Argument(parameters[i], a)).Concat(expanded.Elements.Select(e => ExpandedElement(e, expanded.Element, expanded.Elements.Length)));
+        int count = args.Length;
+        while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d && args[count - 1] is Constant c && d.Matches(c.Value)) count--;
+        return args.Take(count).Select((a, i) => Argument(parameters[i], a));
+    }
+
+    /// <summary>An argument. C# passes a value to an <c>in</c> parameter with no keyword, which is how every emitter wrote it.</summary>
+    private string Argument(EmitType parameter, EmitExpr argument) =>
+        parameter is ByRefType { Kind: EmitRefKind.In } && argument is AddressOf address ? Print(address.Place) : Print(argument);
+
+    /// <summary>One element of a params call's expanded form. A lone element that could convert to the params collection itself (a null, an <c>object</c>, an array) would bind the NORMAL
+    /// form in C# (<c>MaxString(null)</c> is the empty span, not a span of one null), so it prints cast to the element type, which only the expanded form accepts.</summary>
+    private string ExpandedElement(EmitExpr element, EmitType elementType, int count) =>
+        count == 1 && (element is Constant { Value: null } || EmitTypeText.Is(elementType, Primitive.Object) || elementType is ArrayType)
+            ? $"({CSharpTypeText.Of(elementType)}){Operand(element)}"
+            : Print(element);
+
+    /// <summary>The property an accessor belongs to (<c>get_Numeric</c> is <c>Numeric</c>; an indexer's is never printed by name).</summary>
+    private static string PropertyName(MethodRef accessor) =>
+        accessor.Name.Length > 4 && accessor.Name.IndexOf('_') == 3 ? accessor.Name[4..] : throw new InvalidOperationException($"the accessor {accessor.Name} is no get_/set_ name");
+
+    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", Arguments(n.Args, n.Ctor.ParameterTypes, n.Ctor.Defaults, n.Ctor.IsParams))})";
+
+    string IEmitExprVisitor<string>.Visit(NewArray n) => $"new {CSharpTypeText.Of(n.Element)}[{Print(n.Length)}]";
+
+    /// <summary>A span of constants prints as the collection expression <c>[a, b]</c> the emitters wrote (kb/Work PB6912): its target, a <c>ReadOnlySpan&lt;T&gt;</c> parameter, types it.</summary>
+    string IEmitExprVisitor<string>.Visit(SpanInit n) => $"[{string.Join(", ", n.Elements.Select(Target))}]";
+
+    string IEmitExprVisitor<string>.Visit(ArrayInit n) =>
+        $"new {CSharpTypeText.Of(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Target))} }}";
+
+    /// <summary><c>new T { Member = value, … }</c>: a construction with no arguments prints without its parentheses, as C# source states an initializer; one with arguments keeps them.</summary>
+    string IEmitExprVisitor<string>.Visit(ObjectInit n)
+    {
+        string construction = n.New.Args.IsDefaultOrEmpty ? $"new {CSharpTypeText.Of(n.New.Ctor.DeclaringType)}" : Print(n.New);
+        return $"{construction} {{ {string.Join(", ", n.Inits.Select(i => i.Accept(_memberInits ??= new MemberInitPrinter(this))))} }}";
+    }
+
+    /// <summary>The exhaustive printer of a member initializer (a kind added to the tree fails to compile here).</summary>
+    private sealed class MemberInitPrinter(CSharpExprPrinter printer) : IMemberInitVisitor<string>
+    {
+        public string Visit(PropertyInit n) => $"{n.Property.Name} = {printer.Target(n.Value)}";
+        public string Visit(FieldInit n) => $"{n.Field.Name} = {printer.Target(n.Value)}";
+    }
+
+    /// <summary><c>record with { P = value, … }</c> (kb/Work PB6912: the host entry's argument with its length and description, <c>CallEmitter.Described</c>).</summary>
+    string IEmitExprVisitor<string>.Visit(CloneWith n) =>
+        $"{Operand(n.Record)} with {{ {string.Join(", ", n.Inits.Select(i => i.Accept(_memberInits ??= new MemberInitPrinter(this))))} }}";
+
+    string IEmitExprVisitor<string>.Visit(Conversion n) => n.Implicit
+        ? throw new InvalidOperationException($"an implicit conversion to {CSharpTypeText.Of(n.To)} stands where C# would not apply it (B2): the lowering writes it explicit")
+        : $"({CSharpTypeText.Of(n.To)})({Print(n.Operand)})";
+
+    string IEmitExprVisitor<string>.Visit(Unary n) => n.Op switch
+    {
+        UnaryOp.Negate => "-" + Operand(n.Operand),
+        UnaryOp.Not => "!" + Operand(n.Operand),
+        _ => "~" + Operand(n.Operand),
+    };
+
+    string IEmitExprVisitor<string>.Visit(Binary n) =>
+        $"{Operand(n.Left)} {(n.Checked ? throw Unbuilt(n) : BinarySymbol(n.Op))} {Operand(n.Right)}";
+
+    string IEmitExprVisitor<string>.Visit(Logical n) => $"{Operand(n.Left)} {(n.Op == LogicalOp.AndAlso ? "&&" : "||")} {Operand(n.Right)}";
+
+    string IEmitExprVisitor<string>.Visit(Conditional n) => $"{Operand(n.Condition)} ? {Arm(n.WhenTrue)} : {Arm(n.WhenFalse)}";
+
+    /// <summary><c>x is pattern d</c> (kb/Work PB6912): the designation, when there is one, after the pattern.</summary>
+    string IEmitExprVisitor<string>.Visit(IsPattern n) => $"{Operand(n.Operand)} is {Pattern(n.Pattern)}{(n.Designation is { } d ? " " + d.Name : "")}";
+
+    /// <summary><c>x?.P</c> (kb/Work PB6912). It is no atom: as an operand it is parenthesized, so a member access after it never joins its null-propagating chain.</summary>
+    string IEmitExprVisitor<string>.Visit(NullConditionalGet n) => $"{Operand(n.Receiver)}?.{PropertyName(n.Getter)}";
+
+    /// <summary><c>a.Length</c> of an array (kb/Work PB6912).</summary>
+    string IEmitExprVisitor<string>.Visit(ArrayLength n) => $"{Operand(n.Array)}.Length";
+
+    /// <summary><c>a ?? b</c> (kb/Work PB6912).</summary>
+    string IEmitExprVisitor<string>.Visit(Coalesce n) => $"{Operand(n.Left)} ?? {Arm(n.Right)}";
+
+    /// <summary>An arm of a conditional or the right of <c>??</c>: an operand, or a throw expression unparenthesized (C# refuses <c>(throw e)</c>, CS8115).</summary>
+    private string Arm(EmitExpr arm) => arm is ThrowExpr ? Print(arm) : Operand(arm);
+
+    /// <summary><c>throw e</c> as an expression (kb/Work PB6912): the checker admits it only where C# does.</summary>
+    string IEmitExprVisitor<string>.Visit(ThrowExpr n) => $"throw {Operand(n.Exception)}";
+
+    string IEmitExprVisitor<string>.Visit(IsNull n) => $"{Operand(n.Operand)} is {(n.Negated ? "not " : "")}null";
+
+    string IEmitExprVisitor<string>.Visit(IsType n) => $"{Operand(n.Operand)} is {CSharpTypeText.Of(n.Tested)}";
+
+    string IEmitExprVisitor<string>.Visit(AsType n) => $"{Operand(n.Operand)} as {CSharpTypeText.Of(n.Target)}";
+
+    string IEmitExprVisitor<string>.Visit(StringConcat n) => string.Join(" + ", n.Parts.Select(Operand));
+
+    /// <summary>A lambda whose body is the one expression it returns prints expression-bodied (<c>(int p) =&gt; value</c>), a <c>static</c> one with the modifier; a <see cref="ParamPlace"/>
+    /// inside it prints its own name, which the checker holds to the lambda's parameter at its index (kb/Work PB6893). A body of statements prints on the lambda's one line,
+    /// <c>(string v) =&gt; { stmt; … }</c>, each statement as <see cref="CSharpStmtPrinter.OneLine"/> writes it (kb/Work PB6912: the host entry's write-back closure
+    /// <c>__v =&gt; { cell.Ref = __v; }</c>). A lambda of an environment (<see cref="Lambda.EnvironmentId"/>) reads its captured variables by name (<see cref="CapturedPlace"/>):
+    /// C# makes the display class from what it captures.</summary>
+    string IEmitExprVisitor<string>.Visit(Lambda n)
+    {
+        string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)}{(p.Nullability == Nullability.Nullable ? "?" : "")} {p.Name}"));
+        string head = $"{(n.IsStatic ? "static " : "")}({parameters}) => ";
+        return n.Body.Statements is [Return { Value: { } value }]
+            ? head + Target(value)
+            : head + "{ " + string.Concat(n.Body.Statements.Select(s => CSharpStmtPrinter.OneLine(s, this) + " ")) + "}";
+    }
+
+    /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902).</summary>
+    string IEmitExprVisitor<string>.Visit(MethodGroup n) =>
+        n.Method.DeclaringType is ModuleType m && m.QualifiedName == selfType ? n.Method.Name : $"{StaticQualifier(n.Method.DeclaringType)}.{n.Method.Name}";
+
+    /// <summary><c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>.</summary>
+    string IEmitExprVisitor<string>.Visit(SwitchExpr n) =>
+        $"{Operand(n.Subject)} switch {{ {string.Concat(n.Arms.Select(a => $"{Pattern(a.Pattern)} => {Target(a.Value)}, "))}_ => {Target(n.Default)} }}";
+
+    private string Pattern(EmitPattern pattern) => pattern.Accept(_patterns ??= new PatternPrinter(this));
+
+    /// <summary>The exhaustive printer of a pattern (a pattern kind added to the tree fails to compile here).</summary>
+    private sealed class PatternPrinter(CSharpExprPrinter printer) : IEmitPatternVisitor<string>
+    {
+        public string Visit(ConstantPattern n) => printer.Print(n.Value);
+        public string Visit(RelationalPattern n) => $"{BinarySymbol(n.Op)} {printer.Print(n.Bound)}";
+        public string Visit(AndPattern n) => $"{n.Left.Accept(this)} and {n.Right.Accept(this)}";
+        public string Visit(PropertyPattern n) => n.Subpatterns.IsEmpty ? "{ }" : $"{{ {string.Join(", ", n.Subpatterns.Select(s => $"{s.Property.Name}: {s.Pattern.Accept(this)}"))} }}";
+    }
+
+    /// <summary>The hatch's expression: the text its recording holds (one line), its holes printed in place.</summary>
+    string IEmitExprVisitor<string>.Visit(UnconvertedExpr n)
+    {
+        var text = new StringBuilder();
+        foreach (var operation in n.Recording)
+        {
+            if (operation.Kind != RecordedKind.Line) throw new InvalidOperationException($"an unconverted expression ({n.Site}) recorded a {operation.Kind}: it holds lines of text only");
+            text.Append(HolePrinter.Splice(operation, this));
+        }
+        return text.ToString();
+    }
+
+    private static string BinarySymbol(BinaryOp op) => op switch
+    {
+        BinaryOp.Add => "+",
+        BinaryOp.Subtract => "-",
+        BinaryOp.Multiply => "*",
+        BinaryOp.Divide => "/",
+        BinaryOp.Remainder => "%",
+        BinaryOp.And => "&",
+        BinaryOp.Or => "|",
+        BinaryOp.Xor => "^",
+        BinaryOp.ShiftLeft => "<<",
+        BinaryOp.ShiftRight => ">>",
+        BinaryOp.Equal => "==",
+        BinaryOp.NotEqual => "!=",
+        BinaryOp.Less => "<",
+        BinaryOp.LessOrEqual => "<=",
+        BinaryOp.Greater => ">",
+        BinaryOp.GreaterOrEqual => ">=",
+        _ => throw new InvalidOperationException($"no C# operator for {op}"),
+    };
+}
+
+/// <summary>A constant's C# spelling, by its type.</summary>
+internal static class ConstantText
+{
+    /// <summary>A double prints with a decimal point or an exponent, so C# types it as a double (2.0, never the int 2): the tree's constant is a double and the overload chosen
+    /// from it must be the tree's.</summary>
+    private static string DoubleText(double d)
+    {
+        if (double.IsNaN(d)) return "double.NaN";
+        if (double.IsPositiveInfinity(d)) return "double.PositiveInfinity";
+        if (double.IsNegativeInfinity(d)) return "double.NegativeInfinity";
+        string text = d.ToString("R", CultureInfo.InvariantCulture);
+        return text.AsSpan().IndexOfAny('.', 'E', 'e') >= 0 ? text : text + ".0";
+    }
+
+    /// <summary>A float prints with the <c>f</c> suffix, so C# types it as a float; its shortest round-trip digits are the value's (<c>R</c>).</summary>
+    private static string SingleText(float f)
+    {
+        if (float.IsNaN(f)) return "float.NaN";
+        if (float.IsPositiveInfinity(f)) return "float.PositiveInfinity";
+        if (float.IsNegativeInfinity(f)) return "float.NegativeInfinity";
+        return f.ToString("R", CultureInfo.InvariantCulture) + "f";
+    }
+
+    public static string Of(Constant n)
+    {
+        if (n.Value is null) return "null";
+        if (n.ConstantType is RuntimeType enumType)
+        {
+            string typeText = CSharpTypeText.Of(enumType);
+            return string.Join(" | ", RuntimeEnumNames.Members(enumType.Type, n.Value).Select(member => typeText + "." + member));
+        }
+        return n.Value switch
+        {
+            string s => CSharpLiteral.Format(s, quote: true),
+            char c => CSharpLiteral.Format(c, quote: true),
+            bool b => b ? "true" : "false",
+            int i => i.ToString(CultureInfo.InvariantCulture),
+            long l => l.ToString(CultureInfo.InvariantCulture) + "L",
+            uint u => u.ToString(CultureInfo.InvariantCulture) + "U",
+            ulong ul => ul.ToString(CultureInfo.InvariantCulture) + "UL",
+            double d => DoubleText(d),
+            float f => SingleText(f),
+            _ => throw new NotSupportedException($"the C# printer has no spelling of a {n.Value.GetType().Name} constant yet (kb/Work PB6863)"),
+        };
+    }
+}

@@ -117,12 +117,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -137,14 +141,18 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
-   "literal-agrees": true,
+   "literal-agrees": false,
    "by-name": [
     "1985-SR-VI.6.17.3-1",
     "1985-SR-VI.6.17.3-2",
@@ -165,12 +173,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -185,12 +197,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -205,12 +221,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -225,12 +245,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -245,12 +269,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -265,12 +293,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -285,12 +317,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -305,12 +341,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -325,12 +365,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -345,12 +389,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -365,12 +413,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -385,12 +437,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -405,12 +461,16 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-1",
+    "1985-SR-VI.6.18.3-2",
+    "1985-SR-VI.6.18.3-3",
+    "1985-SR-VI.6.18.3-4",
+    "1985-SR-VI.6.18.3-5",
+    "1985-SR-VI.6.18.3-6",
+    "1985-SR-VI.6.18.3-7",
+    "1985-SR-VI.6.18.3-8",
+    "1985-SR-VI.6.18.3-9",
+    "1985-SR-VI.6.18.3-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -500,12 +560,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-4"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -520,12 +575,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-4"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -540,13 +590,8 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-GR-VI.6.17.4-4",
-    "1985-GR-VI.6.17.4-1",
-    "1985-GR-VI.6.17.4-2",
-    "1985-GR-VI.6.17.4-3",
-    "1985-GR-VI.6.17.4-5",
-    "1985-GR-VI.6.17.4-6",
-    "1985-GR-VI.6.17.4-7"
+    "1985-GR-VI.6.18.4-4",
+    "1985-GR-VI.6.18.4-8"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -599,12 +644,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.17.3-1",
-    "1985-SR-VI.6.17.3-2",
-    "1985-SR-VI.6.17.3-3",
-    "1985-SR-VI.6.17.3-4",
-    "1985-SR-VI.6.17.3-5",
-    "1985-SR-VI.6.17.3-6"
+    "1985-SR-VI.6.18.3-4"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -619,7 +659,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.17.2"
+    "1985-FMT-VI.6.18.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -634,7 +674,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.17.2"
+    "1985-FMT-VI.6.18.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -649,7 +689,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.17.2"
+    "1985-FMT-VI.6.18.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -664,7 +704,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.17.2"
+    "1985-FMT-VI.6.18.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -679,7 +719,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.17.2"
+    "1985-FMT-VI.6.18.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -694,7 +734,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.17.2"
+    "1985-FMT-VI.6.18.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"

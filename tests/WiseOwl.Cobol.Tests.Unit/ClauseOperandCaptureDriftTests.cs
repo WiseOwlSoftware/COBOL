@@ -94,7 +94,7 @@ public sealed class ClauseOperandCaptureDriftTests
     /// <summary>⛔ EVERY <c>KeyReference</c> CAPTURE OUTSIDE THE REPORT SECTION IS SCREENED (kb/Work PB481).
     /// <c>KeyReference</c> keeps the qualifiers and DROPS a subscript or reference-modifier, so a data-name-n
     /// operand that reaches it unscreened binds as if unmodified — the SORT table key did, and sorted on the whole
-    /// item. The report-section callers (<c>ReportSectionBinder.cs</c>) are the principled exceptions: §2023:13.18.16.3
+    /// item. The report-section callers (<c>TestRepo.ReportSectionSources</c>) are the principled exceptions: §2023:13.18.16.3
     /// SR4 and its twins PERMIT a reference-modifier there and read it through <c>ReadOperandSuffixes</c>. Any
     /// other file that calls <c>KeyReference</c> must also call the screen, so a new key-naming caller cannot
     /// re-open the drop by repeating the idiom.</summary>
@@ -102,12 +102,12 @@ public sealed class ClauseOperandCaptureDriftTests
     public void EveryKeyReferenceCapture_OutsideTheReportSection_IsScreened()
     {
         int callers = 0;
-        foreach (string path in Directory.EnumerateFiles(
-                     TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        var reportSection = TestRepo.ReportSectionSources().ToHashSet(StringComparer.Ordinal);
+        foreach (string path in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 || path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                || Path.GetFileName(path) == "ReportSectionBinder.cs")
+                || reportSection.Contains(path))
                 continue;
             string src = File.ReadAllText(path);
             if (!Regex.IsMatch(src, @"KeyReference\((?!Core\.)")) continue;   // a call, not the definition
@@ -129,6 +129,24 @@ public sealed class ClauseOperandCaptureDriftTests
         Assert.DoesNotContain("ByName[", body, StringComparison.Ordinal);
     }
 
+    /// <summary>⛔ THE FILE BINDER'S POST-BUILD HALF RESOLVES EVERY data-name OPERAND THROUGH THE ONE RESOLVER (kb/Work PB6473).
+    /// The record keys (a local <c>ResolveKeyOperand</c>) and ASSIGN USING (<c>ResolveAssignUsing</c>) used to repeat
+    /// <c>DataBinder.ResolveClauseOperand</c>'s sequence by hand (candidate set, capture refusal, report-item refusal, ambiguity
+    /// verdict), and the ASSIGN USING copy had already lost the capture-refusal ask, so an operand refused at capture drew a
+    /// second verdict. A step of that sequence written in this file is a copy again: the file calls the resolver and asks none
+    /// of its parts. The resolver's own body is asserted to hold them, so the absence is a measurement.</summary>
+    [Fact]
+    public void FileResolve_AsksTheOneClauseOperandResolver()
+    {
+        string resolver = MethodBody(DataBinderSource(), "internal DataItem? ResolveClauseOperand(");
+        string[] steps = ["Symbols.IdentifyDataName(", "RefusedClauseOperands", "ReportItemOperandRefused(", "UniqueOrReportAmbiguous("];
+        foreach (string step in steps)
+            Assert.Contains(step, resolver, StringComparison.Ordinal);
+        string file = FileResolveSource();
+        Assert.Contains("_host.ResolveClauseOperand(", file, StringComparison.Ordinal);
+        Assert.All(steps, step => Assert.DoesNotContain(step, file, StringComparison.Ordinal));
+    }
+
     /// <summary>⭐ ONE §2023:8.4.2.2 QUALIFICATION MATCHER IN THE WHOLE BINDER. There were two: the complete one in
     /// <c>ReferenceResolver</c> (candidate set, exactly one survivor, the file-name as the outermost qualifier)
     /// and a weaker private twin in <c>DataBinder</c> that knew neither the file-name qualifier nor uniqueness —
@@ -138,8 +156,7 @@ public sealed class ClauseOperandCaptureDriftTests
     public void TheQualificationMatcher_IsDefinedOnce()
     {
         var definitions = new List<string>();
-        foreach (string path in Directory.EnumerateFiles(
-                     TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string path in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 || path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
@@ -149,7 +166,7 @@ public sealed class ClauseOperandCaptureDriftTests
                     definitions.Add($"{Path.GetFileName(path)}: {line.Trim()}");
         }
         Assert.Single(definitions);
-        Assert.StartsWith("SymbolTable.DataNameCandidates.cs:", definitions[0], StringComparison.Ordinal);
+        Assert.StartsWith("QualifierChains.cs:", definitions[0], StringComparison.Ordinal);   // the one walk's type since kb/Work PB6484
     }
 
     /// <summary>The first-word reduction, as it was written at every one of the sites this change collapsed:

@@ -129,7 +129,9 @@ public enum ListingSymbolKind
 /// <param name="To">The <see cref="ListingSymbol.Id"/> the statement names.</param>
 /// <param name="Line">The listing line of the reference.</param>
 /// <param name="Verb">The verb of the statement, upper case.</param>
-public sealed record ListingEdge(int? From, int To, int? Line, string Verb);
+/// <param name="FromUnit">For a CALL edge whose source unit is no symbol of the cross-reference (a method, a function), the name of
+/// that unit as its <see cref="ListingProgram.Name"/> gives it, with <paramref name="From"/> null; else null.</param>
+public sealed record ListingEdge(int? From, int To, int? Line, string Verb, string? FromUnit);
 
 /// <summary>One name written on a source line (DESIGN-listing.md section 4.2): the join of the cross-reference onto the line, made
 /// once, which the HTML listing links to the name's definition.</summary>

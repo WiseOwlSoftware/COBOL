@@ -3,7 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -18,7 +18,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// catalog's own lookup would forgive) answers false in silence and drops its function from the SDIDI routing. This holds
 /// every key to its row, and <see cref="KeyOf"/> is the one place a test asks it of a key.
 /// <para>⛔ THE BACKEND'S TABLES KEY ON THE SAME NAME (kb/Work PB2627). The catalog row names no runtime member, so the bound layer's
-/// native-body sets (<c>FunctionValueLane</c>) and the Roslyn renderer's function tables (<c>IntrinsicRenderer</c>) and switch arms are
+/// native-body and selection sets (<c>IntrinsicCarrierRules</c>, moved from <c>FunctionValueLane</c> by kb/Work PB6311, held by <see cref="Sets"/>)
+/// and the Roslyn renderer's function tables (<c>IntrinsicRenderer</c>) and switch arms are
 /// keyed on the function too; <see cref="EveryBackendFunctionKey_IsACatalogFunctionName"/> holds them to the catalog, so a body's
 /// spelling cannot creep back in as a key that answers false in silence.</para>
 /// </summary>
@@ -31,6 +32,12 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         (nameof(IntrinsicCarrierRules.SdidiQuotientFunctions), IntrinsicCarrierRules.SdidiQuotientFunctions),
         (nameof(IntrinsicCarrierRules.ExactParseFunctions), IntrinsicCarrierRules.ExactParseFunctions),
         (nameof(IntrinsicCarrierRules.StandardArgumentKeepsAllDigits), IntrinsicCarrierRules.StandardArgumentKeepsAllDigits),
+        (nameof(IntrinsicCarrierRules.NativeSdidiBodies), IntrinsicCarrierRules.NativeSdidiBodies),
+        (nameof(IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult), IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult),
+        (nameof(IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult), IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult),
+        (nameof(IntrinsicCarrierRules.SelectionFunctions), IntrinsicCarrierRules.SelectionFunctions),
+        (nameof(IntrinsicCarrierRules.StandardValueFixedByRule), IntrinsicCarrierRules.StandardValueFixedByRule),
+        (nameof(IntrinsicCarrierRules.EquivalentExpressionUnaryArms), IntrinsicCarrierRules.EquivalentExpressionUnaryArms),
     ];
 
     /// <summary><paramref name="functionName"/> as a key: the catalog row's name, spelt exactly as the row spells it. Fails when no
@@ -67,11 +74,8 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
     {
         var tables = new (string Table, IEnumerable<string> Keys)[]
         {
-            (nameof(FunctionValueLane.NativeSdidiBodies), FunctionValueLane.NativeSdidiBodies),
-            (nameof(FunctionValueLane.NativeSdidiBodiesWithExactResult), FunctionValueLane.NativeSdidiBodiesWithExactResult),
-            (nameof(FunctionValueLane.NativeSdidiBodiesWithWholeResult), FunctionValueLane.NativeSdidiBodiesWithWholeResult),
-            (nameof(IntrinsicRenderer.EquivalentExpressionUnaryArms), IntrinsicRenderer.EquivalentExpressionUnaryArms),
             (nameof(IntrinsicRenderer.Binary64Bodies), IntrinsicRenderer.Binary64Bodies.Keys),
+            (nameof(IntrinsicCarrierBodies.Rows), IntrinsicCarrierBodies.Rows.Keys),
         };
         foreach (var (table, keys) in tables)
         {
@@ -81,9 +85,9 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         }
 
         int labels = 0;
-        foreach (string file in new[] { "IntrinsicRenderer.cs", "FunctionDeviceText.cs" })
+        foreach (string file in new[] { "IntrinsicRenderer.cs", "IntrinsicCarrierBodies.cs", "FunctionDeviceText.cs" })
         {
-            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", file));
+            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", file));
             // A label of an arm keyed on the function: `case "MAX" or "MIN":`, `"SUM" => …`, `case (_, "ABS"):`, `Name is "MOD"`.
             foreach (Match m in Regex.Matches(src, @"(?:case\s+\(_,\s*|case\s+|^\s+|Name\s+(?:is|==|!=)\s+|\bor\s+)""(?<fn>[A-Z][A-Z0-9-]*)""(?=[\s:)=,;]|\s+or\b)",
                          RegexOptions.Multiline))

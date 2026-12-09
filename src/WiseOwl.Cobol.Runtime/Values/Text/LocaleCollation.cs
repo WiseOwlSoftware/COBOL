@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cache;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -36,6 +37,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// table — its primary is the maximum), LOW-VALUE the lowest-coded member of the first (U+0000, completely
 /// ignorable) — §2023:8.3.3.6.4 GR6/GR7 as run-time values.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class LocaleCollation : CobolCollation
 {
     private static readonly ConcurrentDictionary<Collator, OrderVector> s_orders = new();
@@ -52,19 +54,21 @@ public sealed class LocaleCollation : CobolCollation
 
     /// <summary>A named sequence's resolution and the locale-cache generation it was made in: the named locale's
     /// availability and collator are decided once per generation, not at every comparison (kb/Work PB2763), and
-    /// resolved again after <see cref="CollationEngine.ClearLocaleCache"/>. Null before the first use and for the
+    /// resolved again after <see cref="LocaleCollationResolver.ClearLocaleCache"/>. Null before the first use and for the
     /// current-locale form, whose locale is the run unit's at each use.</summary>
     private NamedResolution? _named;
 
     private sealed record NamedResolution(int Generation, ResolvedLocaleCollation Locale);
 
     /// <summary>The <c>IS LOCALE</c> phrase without a locale-name: the run unit's current LC_COLLATE locale at each use.</summary>
+    [GeneratedCodeCallable]
     public static LocaleCollation Current { get; } = new(null);
 
     /// <summary>A sequence bound to one locale (a SPECIAL-NAMES locale-name's L1-normalized tag — "" IS the root,
     /// a locale like any other, e.g. <c>LOCALE INV IS "INVARIANT"</c>; any spelling L1 accepts selects it); NULL = the
     /// current locale at each use. ⚠ "" and null differ: a sequence bound to the root stays the root after a SET
     /// LOCALE; the current-locale form follows it.</summary>
+    [GeneratedCodeCallable]
     public LocaleCollation(string? localeTag) : this(localeTag, pins: false) { }
 
     private LocaleCollation(string? localeTag, bool pins)
@@ -81,7 +85,7 @@ public sealed class LocaleCollation : CobolCollation
     /// DESIGN-locale-facility L1 item 4 — availability is a run-time property, the compiler never resolved it);
     /// with checking off the sequence answers the locale's nearest available order (the CLDR parent chain / root).
     /// <para>A <see cref="Snapshot"/> resolves at its first use and answers that collator from then on, so every key it
-    /// builds comes from ONE collator: the engine's caches can be dropped between two uses (<c>CollationEngine.ClearLocaleCache</c>,
+    /// builds comes from ONE collator: the engine's caches can be dropped between two uses (<c>LocaleCollationResolver.ClearLocaleCache</c>,
     /// which makes the next resolution a new collator), and <see cref="CollationKey.CompareTo"/> refuses keys of two.</para></summary>
     public Collator Resolve()
     {
@@ -93,15 +97,15 @@ public sealed class LocaleCollation : CobolCollation
     {
         if (_localeTag is { } tag)
         {
-            int generation = CollationEngine.LocaleGeneration;
+            int generation = LocaleCollationResolver.LocaleGeneration;
             var named = _named;
             if (named is null || named.Generation != generation)
-                _named = named = new NamedResolution(generation, CollationEngine.ResolveLocale(LocaleIdentification.Normalize(tag)));
+                _named = named = new NamedResolution(generation, LocaleCollationResolver.ResolveLocale(LocaleIdentification.Normalize(tag)));
             if (!named.Locale.IsAvailable)
                 ExceptionState.LocaleMissingError($"the locale '{tag}' of the IS LOCALE collating sequence is not available in this operating environment (ISO §2023:8.2.1 / §2023:12.3.7.4 GR5)");
             return named.Locale.Collator;
         }
-        return CollationEngine.ResolveLocale(RunUnit.Current.Locale.Current(LocaleCategory.Collate)).Collator;
+        return LocaleCollationResolver.ResolveLocale(RunUnit.Current.Locale.Current(LocaleCategory.Collate)).Collator;
     }
 
     /// <summary>§2023:14.6.6 GR5 — "A locale switch during execution of a SORT or MERGE statement has no effect on the
@@ -133,20 +137,44 @@ public sealed class LocaleCollation : CobolCollation
     /// <summary>The engine's key of the operand (§2023:8.8.4.2.11-trimmed) through the <see cref="CollationKeyCache"/> of the
     /// collator in effect — what SORT/MERGE and the indexed-file connector compare instead of walking the elements
     /// again for every comparison. An ill-formed operand sets EC-LOCALE-INCOMPATIBLE like <see cref="Compare"/> does.</summary>
-    public override CollationKey KeyOf(string? value) => KeyOf(value, CollationKeyCache.For(Resolve()));
+    public override CollationKey KeyOf(string? value) => KeyOf(value.AsSpan(), CollationKeyCache.For(Resolve()));
 
     /// <summary>Two operands' keys built by ONE resolution of the sequence (<see cref="CobolCollation.CompareByKeys"/>):
-    /// a key cache the process drops between two lookups (<c>CollationEngine.ClearLocaleCache</c>) can then never hand the
+    /// a key cache the process drops between two lookups (<c>LocaleCollationResolver.ClearLocaleCache</c>) can then never hand the
     /// comparison keys of two collators, which <see cref="CollationKey.CompareTo"/> refuses.</summary>
-    internal override int CompareByKeys(string? left, string? right)
+    internal override int CompareByKeys(ReadOnlySpan<char> left, ReadOnlySpan<char> right)
     {
         var cache = CollationKeyCache.For(Resolve());
         return KeyOf(left, cache).CompareTo(KeyOf(right, cache));
     }
 
-    private static CollationKey KeyOf(string? value, CollationKeyCache cache)
+    /// <summary>The probe's key built once, in the cache of ONE resolution of the sequence, which every comparison of the
+    /// search then looks its value up in (<see cref="CompareByKeys"/>'s one-collator rule, kept for the whole search).</summary>
+    internal override CollationProbe ProbeOf(ReadOnlySpan<char> probe)
     {
-        string trimmed = TrimForLocale(value);
+        var cache = CollationKeyCache.For(Resolve());
+        return new KeyedProbe(cache, KeyOf(probe, cache));
+    }
+
+    /// <summary>A probe's key and the cache it came from.</summary>
+    private sealed class KeyedProbe : CollationProbe
+    {
+        private readonly CollationKeyCache _cache;
+        private readonly CollationKey _probe;
+
+        public KeyedProbe(CollationKeyCache cache, CollationKey probe)
+        {
+            _cache = cache;
+            _probe = probe;
+        }
+
+        public override int Against(ReadOnlySpan<char> value) => KeyOf(value, _cache).CompareTo(_probe);
+    }
+
+    /// <summary>The key of the §2023:8.8.4.2.11-trimmed operand, looked up by its characters: a cached key costs no string.</summary>
+    private static CollationKey KeyOf(ReadOnlySpan<char> value, CollationKeyCache cache)
+    {
+        var trimmed = TrimForLocale(value);
         if (!Collator.IsWellFormed(trimmed))
             ExceptionState.LocaleIncompatibleError("a locale-based key over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand (ISO §2023:8.8.4.2.11)");   // L6
         return cache.GetKey(trimmed);
@@ -158,10 +186,10 @@ public sealed class LocaleCollation : CobolCollation
     /// it leaves the whole trimmed key, whose weights are all the order's. A tailoring with a contraction that holds a
     /// space would let the trimming of a truncation change the mapping before it, so under one the shape is the key's
     /// whole length, which gives every partial key the empty bound: GR17's walk as written.</summary>
-    internal override PrefixShape PrefixShapeOf(string value)
+    internal override PrefixShape PrefixShapeOf(ReadOnlySpan<char> value)
     {
         var collator = Resolve();
-        return PadOf(collator).InContraction ? new PrefixShape(value.Length, 0) : collator.PrefixShapeOf(TrimForLocale(value.AsSpan()));
+        return PadOf(collator).InContraction ? new PrefixShape(value.Length, 0) : collator.PrefixShapeOf(TrimForLocale(value));
     }
 
     /// <summary>⛔ The bound of a partial key (<see cref="CobolCollation.PrimaryBound"/>): the first level-1 weights of the
@@ -170,11 +198,12 @@ public sealed class LocaleCollation : CobolCollation
     /// them to §2023:8.8.4.2.11, so its weights are the stored key's up to them and then the prefix-shorter ones; the
     /// stored key's own space weights then meet the bound, and a bound weight below a space's would order such a key
     /// ABOVE the bound while its truncation (a proper prefix of the probe at level 1) is below the probe.</summary>
-    internal override int[] PrimaryBound(string prefix, int margin)
+    internal override int[] PrimaryBound(ReadOnlySpan<char> prefix, int margin)
     {
         if (margin <= 0) return [];
-        var primary = KeyOf(prefix).Level(1);
-        int floor = PadOf(Resolve()).Floor, n = Math.Min(margin, primary.Length);
+        var collator = Resolve();
+        var primary = KeyOf(prefix, CollationKeyCache.For(collator)).Level(1);
+        int floor = PadOf(collator).Floor, n = Math.Min(margin, primary.Length);
         for (int i = 0; i < n; i++)
             if (primary[i] < floor)
             {
@@ -185,10 +214,10 @@ public sealed class LocaleCollation : CobolCollation
     }
 
     /// <inheritdoc/>
-    internal override int ComparePrimary(string value, int[] bound)
+    internal override int ComparePrimary(ReadOnlySpan<char> value, int[] bound)
     {
         if (bound.Length == 0) return 0;
-        var primary = KeyOf(value).Level(1);
+        var primary = KeyOf(value, CollationKeyCache.For(Resolve())).Level(1);
         return primary[..Math.Min(primary.Length, bound.Length)].SequenceCompareTo(bound);
     }
 

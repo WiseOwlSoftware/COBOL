@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -40,7 +41,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// always subordinate to its 01 report group (and to any group entry between), so the covered spelling is
     /// <c>counter [ OF group-entry ]… [ OF report-name ]</c>: every named level above the entry, inner → outer
     /// with gaps allowed, the report-name last as §2023:8.4.2.2.2 Format 1's file-report-qualifier. The walk is the ONE
-    /// <c>SymbolTable.QualifierWalk</c> a data item's own ancestors go through, over
+    /// <c>QualifierChains.QualifierWalk</c> a data item's own ancestors go through, over
     /// <see cref="ReportSumModel.Qualification"/>. (The model it replaced — "a level-01-free item whose only
     /// available qualifier is its report" — was false, so `TOT OF CF1` was refused and two same-named counters
     /// of one report could not be told apart.) A reference-modified counter is a counter reference like any other
@@ -110,8 +111,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // element declares hides a same-named counter of a container's GLOBAL report; only candidates of the NEAREST
         // declaring element can be ambiguous. Both are the ONE lookup's (SymbolTable.Identify, NameClass.SumCounter), which reads
         // the written name and its qualifiers from the reference and the enclosing report from its site.
-        if (data.Symbols.Identify(dref, NameClass.SumCounter, report, reportSite: refs.ReportSite)?.Symbol
-            is not ReportCandidates<(ReportModel Report, ReportSumFamily Family)> { Hits: var matches }) return null;
+        if (data.Symbols.Identify(dref, NameClasses.SumCounter, report, reportSite: refs.ReportSite)?.Symbol
+            is not { Hits: var matches }) return null;
         List<string> qualifiers = ReferenceResolver.ReadWritten(dref).Qualifiers;
         var written = WrittenQualifiedName.OfRead(dref, qualifiers);
         string name = written.Name;
@@ -137,7 +138,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // report-name — is the referenced item, and ordinary resolution takes it. A qualified reference is hidden only by a
         // nearer data item its qualifiers reach: qualification is applied over the whole set first (§1985:X.1.3.8.2 GR1, GR2),
         // so `TOT OF CFG` in a program that declares its own TOT names the container's counter (kb/Work PB5973, which made
-        // SymbolTable.InheritReport keep every counter and this the one place a nearer declaration hides one). Every candidate
+        // ReportNames.InheritReport keep every counter and this the one place a nearer declaration hides one). Every candidate
         // left shares one report depth.
         int counterDepth = data.State.Reports.Depth(matches[0].Report);
         if (counterDepth > 0
@@ -155,29 +156,37 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // the table's SymbolTable.IdentifyDataName, which the ordinary lookup reads too.
         // Asking only the counters, as this method did, let the counter win every collision with a WORKING-STORAGE item
         // that had no qualifier to tell them apart: a MOVE to the name altered the report total, silently.
-        int sameSpelling = matches.Count + data.Symbols.IdentifyDataName(written, report: false)
-            .Where(item => data.State.Forest.DeclaringDepth(item) == counterDepth).Count;
-        if (sameSpelling > 1)
+        var ordinary = data.Symbols.IdentifyDataName(written, report: false)
+            .Where(item => data.State.Forest.DeclaringDepth(item) == counterDepth);
+        // ⛔ THE COUNT AND ITS DISPOSITION ARE THE ONE VERDICT'S (DataBinder.UniqueOrReportAmbiguous, kb/Work PB6302): this method
+        // builds the candidate set and supplies the words, built only for a report. An ambiguity is reported once per written
+        // reference (ReportOnce).
+        if (ordinary.Count == 0)
         {
-            if (report && refs.ReportOnce(dref))
-            {
-                int ordinary = sameSpelling - matches.Count;
-                data.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"'{WrittenSource.Of(dref)}': the reference is ambiguous — "
-                    + (ordinary == 0
-                        ? $"{matches.Count} entries establish a sum counter named '{name}' ("
-                          + data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR1", "§2023:13.18.54.4 GR1")
-                          + " gives each entry its own counter)."
-                        : $"'{name}' is the name of {(matches.Count == 1 ? "a sum counter" : $"{matches.Count} sum counters")} "
-                          + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5")}) "
-                          + $"and of {(ordinary == 1 ? "a data item" : $"{ordinary} data items")} "
-                          + "the written qualifiers also reach.")
-                    + " A reference shall uniquely identify one resource ("
-                    + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2.1, §2023:8.4.2.2.3 SR1")
-                    + "); qualify it by report group entry, group or report-name, or give the entries distinct data-names.");
-            }
-            return null;
+            // Counters only: §2023:13.18.54.4 GR1 gives each entry its own counter, so two entries of the name are two candidates.
+            // Under --permissive the verdict warns and takes the first-declared counter.
+            var families = matches.Select(m => m.Family).ToList();
+            var counters = new NameCandidates<ReportSumFamily>(families);
+            bool reportIt = report && counters.Count > 1 && refs.ReportOnce(dref);
+            return data.UniqueOrReportAmbiguous(counters, "", WrittenSource.Of(dref), out _, reportIt,
+                    reportIt ? AmbiguityWording.SumCounters(data.Edition.Edition, families) : null)
+                is { } family ? matches.First(m => ReferenceEquals(m.Family, family)) : null;
         }
-        return matches[0];
+        // Counters AND ordinary items of the tier: the set is the ordinary items with the counters counted beside them as REPORT
+        // SECTION entries, in the order of declaration (the report section follows every section that declares an ordinary item),
+        // so the first-declared candidate --permissive takes is a data item and the reference is that item's. Null either way:
+        // refused here, or handed to ordinary resolution, whose own --permissive warning (NameResolution.DataItemNamed) is the one
+        // this reference gets.
+        bool reportBoth = report && !data.Edition.Permissive && refs.ReportOnce(dref);
+        data.UniqueOrReportAmbiguous(ordinary.WithReportEntries(matches.Count), "", WrittenSource.Of(dref), out _, reportBoth,
+            reportBoth
+                ? new AmbiguityWording(DiagnosticCatalog.ReportSumCounterReference, "a sum counter or data item",
+                    $"'{name}' is the name of {(matches.Count == 1 ? "a sum counter" : $"{matches.Count} sum counters")} "
+                    + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5")}) "
+                    + $"and of {(ordinary.Count == 1 ? "a data item" : $"{ordinary.Count} data items")} the written qualifiers also reach",
+                    AmbiguityWording.SumCounterRemedy)
+                : null);
+        return null;
     }
 
     /// <summary>Resolve a LINAGE-COUNTER reference to its file (ISO §2023:8.4.3.14): in the grammar alternative
@@ -203,10 +212,19 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // scope, never of a LINAGE clause the file may well have.
             // The file-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
             if (data.Symbols.IdentifyFile(q, report: true, NameReach.Qualifier) is not { } named)
-                data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': '{q.GetText()}' "
-                    + "names no file this program can reference — a file-name declared in another program is referenced here "
-                    + "only when it is global, its file description entry specifying the GLOBAL clause ("
-                    + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.1", y2002: "§2002:8.4.5.1", y2014: "§2014:8.4.5.1") + ")");
+            {
+                // A visible name of the WRONG KIND is a fault of the kind, never of the scope (kb/Work PB6751, PB6762).
+                string? declaredAs = DeclaredAsOtherThan(q, DeclarationKind.FileName);
+                if (declaredAs is not null)
+                    data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': '{q.GetText()}' "
+                        + $"is declared as {declaredAs}, and only the file-name of a file whose file description "
+                        + $"entry contains a LINAGE clause can qualify LINAGE-COUNTER ({EditionInfo.Designated(LinageCounterRule)})");
+                else
+                    data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': '{q.GetText()}' "
+                        + "names no file this program can reference — a file-name declared in another program is referenced here "
+                        + "only when it is global, its file description entry specifying the GLOBAL clause ("
+                        + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.1", y2002: "§2002:8.4.5.1", y2014: "§2014:8.4.5.1") + ")");
+            }
             else if (named.Linage is null)
                 data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': the qualifier shall name a "
                     + $"file whose file description entry contains a LINAGE clause, and the entry of '{q.GetText()}' has none "
@@ -218,7 +236,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // containers' GLOBAL FDs too (§2023:13.18.27.4 GR1), so a contained program whose only LINAGE file is the
         // container's GLOBAL one resolves the unqualified register instead of drawing COBOL0864; two
         // visible LINAGE files — own plus inherited — still require qualification (§2023:8.4.2.2.3 SR8).
-        var linageFiles = data.Symbols.VisibleFiles.Where(f => f.Linage is not null).Distinct().ToList();
+        var linageFiles = data.Symbols.Files.VisibleFiles.Where(f => f.Linage is not null).Distinct().ToList();
         // ⛔ Before 2014 the count is the source element's OWN entries: §1985:IV.4.3.8.1 SRL2.8 and §2002:8.4.1.1.2 SR6 qualify
         // LINAGE-COUNTER only "if more than one file description entry containing a LINAGE clause has been specified in the
         // source" program/element (§2002:4, definition 4.172: a source element excludes its contained source units), and a program's
@@ -230,7 +248,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // Reports.NearestInScope. That nearest program's own count then decides the qualification.
         if (!data.Edition.Edition.Has(2014))
         {
-            var own = data.Symbols.OwnFiles.Where(f => f.Linage is not null).Distinct().ToList();
+            var own = data.Symbols.Files.OwnFiles.Where(f => f.Linage is not null).Distinct().ToList();
             linageFiles = own.Count > 0 ? own : NearestContainerLevel(linageFiles);
         }
         if (linageFiles.Count == 1) return linageFiles[0];
@@ -241,6 +259,16 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
               + UnqualifiedLinageCounterRule(data.Edition.Edition));
         return null;
     }
+
+    /// <summary>What the counter qualifier <paramref name="q"/> IS declared as when it is a visible name of a kind other than
+    /// <paramref name="qualifyingKind"/>, the one kind that may qualify the counter, or null when no such name is visible (the fault is then
+    /// the name's scope, the GLOBAL explanation). ⛔ ONE QUESTION, whichever kind the caller wants: the name set's ranking of every class
+    /// (<see cref="Declarations.NearestDeclaration"/>, as declared, so a class added to the set is covered with no arm here) and then
+    /// the procedure-names, which are a disjoint set of their own (§1985:IV.4.2.2.1.1; kb/Work PB6762).</summary>
+    private string? DeclaredAsOtherThan(Core.CobolWordContext q, DeclarationKind qualifyingKind) =>
+        data.Symbols.Declared.NearestDeclaration(q.GetText(), []) is { } fact
+            ? fact.Kind == qualifyingKind ? null : fact.ClassPhrase(data.Edition.Edition)
+            : data.Symbols.DeclaresProcedureName(q.GetText()) ? "a procedure-name (a paragraph-name or section-name)" : null;
 
     /// <summary>"A LINAGE-COUNTER is generated by the presence of a LINAGE clause", in the edition in force (kb/Work PB4950).</summary>
     private string LinageCounterRule => data.Edition.Edition.Cite(
@@ -269,9 +297,26 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         {
             // The report-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
             if (data.Symbols.IdentifyReport(q, report: true, NameReach.Qualifier) is { } named) return named;
-            data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': the qualifier shall name a report "
-                + $"description entry — a counter of a DIFFERENT report is referenced \"qualified explicitly by the report-name "
-                + $"associated with the different report\" ({EditionInfo.Designated(CounterQualificationRule(reg))}"
+            // A visible name of ANOTHER KIND (a file-name, a data-name, a condition-name, an index-name, a paragraph-name) cannot qualify a
+            // counter: the fault is the kind of name, never its scope (kb/Work PB6713, PB6762; asked without recording an occurrence,
+            // the name is not a reference to it).
+            if (DeclaredAsOtherThan(q, DeclarationKind.ReportName) is { } declaredAs)
+            {
+                data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': '{q.GetText()}' "
+                    + $"is declared as {declaredAs}, and only a report-name can qualify " + reg + " ("
+                    + $"{EditionInfo.Designated(CounterQualificationRule(reg))}"
+                    + data.Edition.Edition.Cite("; §1985:XIII.3.5.3 SR3 — \"Report-name-1 is the highest permissible qualifier\"", "", y2002: "", y2014: "") + ")");
+                return null;
+            }
+            // The qualifier names no report this program can see: a report-name declared in another program is referenced here
+            // only when it is global, its report description entry specifying the GLOBAL clause, so the fault is the name's
+            // scope and not a qualifier that fails to name a report description entry (kb/Work PB5916, the file twin of PB5906 in LinageFileOf).
+            data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': '{q.GetText()}' "
+                + "names no report this program can reference — a report-name declared in another program is referenced here "
+                + "only when it is global, its report description entry specifying the GLOBAL clause ("
+                + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.2", y2002: "§2002:8.4.5.1.1", y2014: "§2014:8.4.5.1.1")
+                + "); a counter of a DIFFERENT report is referenced \"qualified explicitly by the report-name associated with the "
+                + $"different report\" ({EditionInfo.Designated(CounterQualificationRule(reg))}"
                 + data.Edition.Edition.Cite("", "; the qualification requirements for the counters are those of §2023:8.4.2.2, §2023:8.4.3.15.3 SR2")
                 + ")");
             return null;

@@ -253,8 +253,7 @@ public sealed class ParseRecoveryUnitTailTests
     [Fact]
     public void ThePeriodTerminatedUnits_AreReadFromTheGrammar()
     {
-        var parser = new CobolParserCore(new CommonTokenStream(new CobolLexer(new AntlrInputStream(""))));
-        var units = CobolErrorStrategy.PeriodTerminatedUnits(parser);
+        var units = ParserGrammarFacts.PeriodTerminatedUnits();
         Assert.Contains("sentence", units);
         Assert.Contains("dataDescriptionEntry", units);
         Assert.DoesNotContain("statement", units);

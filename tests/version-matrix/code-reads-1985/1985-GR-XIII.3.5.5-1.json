@@ -89,5 +89,12 @@
   "evidence": "r2unpaged-001: an RD with no PAGE clause still has its own PAGE-COUNTER (PC=000001 after INITIATE, qualified with IN), SOURCE PAGE-COUNTER prints 000001; MOVE 999998 + ADD 1 gives 999,999, printed 999999. r2nolocal: a contained program with no RD referencing PAGE-COUNTER while the containing RD is NOT global -> COBOL2729 (no RD); r2nolocalq: PAGE-COUNTER OF R-G from it -> COBOL2729 (not a visible RD). r2shadow (RD GLOBAL outside, own RD inside): the inner unqualified counter resolved to the inner report (1), OF R-G to the outer (3) -- the X-22 IPC rule makes a GLOBAL RD's registers global names and the local one is not hidden by it. cite.py: OK §1985:XIII.3.5.5 GR1; OK §1985:XIII.1.2.2; OK §1985:X.4.4.4 GR1. Diagnostic texts cite §2023 clauses at --std 85 (wording only).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "48cf95d037e0bab4cca8be2d8b59ec9431997301a76e9640424d3e0ea44a52b1"
+  }
+ ]
 }

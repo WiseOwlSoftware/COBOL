@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -32,16 +33,75 @@ public static class OoConformance
     /// the overriding method.</summary>
     internal static void ValidateOverrideSignatures(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var cls in table.Classes)
+        foreach (var cls in table.ClassDefinitions)
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
             {
-                if (m.OverrideOf is not { } baseM) continue;
+                if (m.OverrideOf is not { } baseM || !edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption (kb/Work PB6127)
                 using var atMethod = edition.At(sources.Of(m));
                 string where = $"class '{cls.Name}', method '{m.Name}' overriding '{baseM.Owner.Name}'.'{baseM.Name}'";
                 foreach (var err in MethodConformanceMismatches(table, m, baseM,
                              $"the overridden method of class '{baseM.Owner.Name}'", cls.Name, baseM.Owner.Name))
                     edition.Error(DiagnosticCatalog.OverrideSignatureMismatch, $"{where}: {err}; ISO §2023:11.7.3 SR9");
             }
+    }
+
+    /// <summary>⛔ THE RULES OF A CLASS WITH SEVERAL SUPERCLASSES (kb/Work PB5580), asked of each half (§2023:11.4) of every class
+    /// whose INHERITS clause names more than one class, once every formal has resolved. For each method-name, the methods it
+    /// is inherited as are the DISTINCT methods each superclass resolves it to (§2023:9.3.6 over that superclass's lineage):
+    /// one method reached through two intermediate superclasses (a diamond) is one method.
+    /// <list type="bullet">
+    /// <item>§2023:11.3.3 SR6: "If two or more different methods with the same name are inherited, none of them may be specified
+    /// with the FINAL clause."</item>
+    /// <item>§2002:11.2.2 SR7: when no one of them conforms to all the others (the §2023:9.3.8.2.3 rule set,
+    /// <see cref="MethodConformanceMismatches"/>), "a method with the same method-name shall be declared in this class". 2014
+    /// and 2023 dropped the syntax rule and keep its ground, §2023:9.3.9: "The interface of a subclass shall always conform to
+    /// the interface of the inherited classes".</item>
+    /// <item>§2002:11.6.2 SR9 (§2023:11.7.3 SR9): a method the class declares under that name conforms to EACH inherited method
+    /// (<see cref="ValidateOverrideSignatures"/> asks it of the one <c>OverrideOf</c> names, the first in lineage order).</item>
+    /// </list></summary>
+    internal static void ValidateMultipleInheritance(OoClassTable table, SourceMap sources, EditionContext edition)
+    {
+        foreach (var cls in table.ClassDefinitions)
+        {
+            if (cls.Superclasses.Count < 2) continue;
+            foreach (bool factory in new[] { false, true })
+            {
+                var keys = cls.Lineage().Skip(1).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey).Distinct();
+                foreach (var key in keys)
+                {
+                    var inherited = cls.Superclasses.Select(s => MethodRoster.Of(s, factory).Find(key)).OfType<OoMethodSymbol>()
+                        .Distinct(ReferenceEqualityComparer.Instance).Cast<OoMethodSymbol>().ToList();
+                    if (inherited.Count < 2) continue;
+                    var own = MethodRoster.Of(cls, factory).FindOwn(key);
+                    using var at = edition.At(own is not null ? sources.Of(own) : sources.Of(cls).classIdParagraph().className(1));
+                    string kind = factory ? "factory method" : "method";
+                    string owners = string.Join(" and ", inherited.Select(m => $"'{m.Owner.Name}'.'{m.Name}'"));
+                    if (inherited.Any(m => m.IsFinal))
+                        edition.Error(DiagnosticCatalog.InheritsClauseRule,
+                            $"class '{cls.Name}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
+                            + "methods with the same name are inherited, none of them may be specified with the FINAL clause ("
+                            + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2014: "§2014:11.3.2 SR6"))
+                            + ")");
+                    if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption (kb/Work PB6127)
+                    if (own is null)
+                    {
+                        if (!inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
+                                || !MethodConformanceMismatches(table, one, other, $"'{other.Owner.Name}'.'{other.Name}'", cls.Name, other.Owner.Name).Any())))
+                            edition.Error(DiagnosticCatalog.InheritsClauseRule,
+                                $"class '{cls.Name}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
+                                + "method with the same method-name shall be declared in this class ("
+                                + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR7", "§2023:9.3.9", y2014: "§2014:9.3.9"))
+                                + ")");
+                        continue;
+                    }
+                    foreach (var baseM in inherited.Where(m => !ReferenceEquals(m, own.OverrideOf)))
+                        foreach (var err in MethodConformanceMismatches(table, own, baseM,
+                                     $"the overridden method of class '{baseM.Owner.Name}'", cls.Name, baseM.Owner.Name))
+                            edition.Error(DiagnosticCatalog.OverrideSignatureMismatch,
+                                $"class '{cls.Name}', method '{own.Name}' overriding '{baseM.Owner.Name}'.'{baseM.Name}': {err}; ISO §2023:11.7.3 SR9");
+                }
+            }
+        }
     }
 
     /// <summary>⛔ ISO §2023:8.4.3.9.3 SR7 — THE TWO ACCESSORS OF ONE PROPERTY DESCRIBE IT THE SAME (kb/Work PB1450): "The
@@ -57,13 +117,13 @@ public static class OoConformance
     /// FACTORY roster are separate interfaces (§2023:11.4), so each is its own pairing.</summary>
     internal static void ValidatePropertyAccessorPairs(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var cls in table.Classes)
+        foreach (var cls in table.ClassDefinitions)
         {
-            Check(cls, cls.Methods, cls.FindMethod);
-            Check(cls, cls.FactoryMethods, cls.FindFactoryMethod);
+            Check(cls, cls.Methods, MethodRoster.Of(cls, factory: false));
+            Check(cls, cls.FactoryMethods, MethodRoster.Of(cls, factory: true));
         }
 
-        void Check(OoClassSymbol cls, IReadOnlyList<OoMethodSymbol> declared, Func<ExternalizedMethodName, OoMethodSymbol?> find)
+        void Check(OoClassSymbol cls, IReadOnlyList<OoMethodSymbol> declared, MethodRoster roster)
         {
             // Each property's pair once, keyed by its get accessor's roster key (the pinned accessor name, §2023:11.7.4 GR1a).
             var seen = new HashSet<ExternalizedMethodName>();
@@ -72,8 +132,8 @@ public static class OoConformance
                 if (accessor.PropertyName is not { } prop) continue;
                 var getKey = new ExternalizedMethodName(NamingConvention.GetAccessorName(prop));
                 if (!seen.Add(getKey)) continue;
-                if (find(getKey) is not { Binding.Returning: { } returning } get
-                    || find(new ExternalizedMethodName(NamingConvention.SetAccessorName(prop))) is not { Binding.Formals: [{ } setFormal] } set)
+                if (roster.Find(getKey) is not { Binding.Returning: { } returning } get
+                    || roster.Find(new ExternalizedMethodName(NamingConvention.SetAccessorName(prop))) is not { Binding.Formals: [{ } setFormal] } set)
                     continue;   // a missing accessor is §2023:8.4.3.9.3 SR3/SR4's, decided where the polarity is known
                 if (SignatureDifference(returning, setFormal.Item, "RETURNING item of the get property method",
                         "USING parameter of the set property method") is not { } why) continue;
@@ -97,14 +157,16 @@ public static class OoConformance
     /// interface formals resolve. The check runs over the §2023:11.8.4 GR2 transitive CLOSURE (direct IMPLEMENTS
     /// + interface-INHERITed + class-INHERITed) per class; each violation is COBOL0841 citing the
     /// numbered rule. RETURNS the covariant-return <see cref="AdapterPair"/>s (P9 R3 — a validation pass
-    /// reports its findings; it does not mutate the symbol table).</summary>
+    /// reports its findings; it does not mutate the symbol table). Asked of every class definition bound as itself
+    /// (<see cref="OoClassTable.ClassDefinitions"/>, kb/Work PB6236): an unexpanded parameterized class is asked the rule
+    /// too and returns no adapter, since nothing emits it.</summary>
     internal static IReadOnlyList<AdapterPair> ValidateImplements(OoClassTable table, SourceMap sources, EditionContext edition)
     {
         var adapters = new List<AdapterPair>();
-        foreach (var cls in table.Classes)
+        foreach (var cls in table.ClassDefinitions)
         {
-            Check(cls, table.ImplementsClosure(cls, factory: false), factory: false);
-            Check(cls, table.ImplementsClosure(cls, factory: true), factory: true);
+            Check(cls, ObjectReferenceFacts.ImplementsClosure(cls, factory: false), factory: false);
+            Check(cls, ObjectReferenceFacts.ImplementsClosure(cls, factory: true), factory: true);
         }
         return adapters;
 
@@ -117,6 +179,10 @@ public static class OoConformance
                     var impl = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key (PB303)
                     if (impl is null)
                     {
+                        // A skeleton whose superclass is a parameter-name inherits the ACTUAL's methods, known only in an
+                        // expansion (§2023:9.3.8.2.4): a prototype it does not define may be the actual's, so the missing-method
+                        // question is each expansion's, as ResolveOverrides leaves the override question (kb/Work PB6236 R1-1).
+                        if (cls.FormalBaseName is not null) continue;
                         using var atClass = edition.At(sources.Of(cls).classIdParagraph().className(0));
                         edition.Error(DiagnosticCatalog.InterfaceNotImplemented,
                             $"class '{cls.Name}': the {side}interface '{iface.Name}' requires a method "
@@ -125,14 +191,13 @@ public static class OoConformance
                             + "inherited ones)");
                         continue;
                     }
-                    bool conforms = true;
+                    bool conforms = true;   // asked whatever --conformance-checking says (kb/Work PB6127): the emitted class realizes the prototype's signature, so a pair that differs cannot be built
                     // The implementation is found through INHERITS, so it may be no METHOD-ID of the group — the standard class BASE's,
                     // one imported from the external repository, or a PROPERTY clause's accessor (PB4459): the diagnostic about it stands
                     // at the class that must implement the prototype, as the not-implemented one above does.
                     ParserRuleContext at = impl.Origin is OoSymbolOrigin.Source ? sources.Of(impl) : sources.Of(cls).classIdParagraph().className(0);
                     using (edition.At(at))
-                        foreach (var err in MethodConformanceMismatches(table, impl, proto,
-                                     $"the '{iface.Name}' prototype", cls.Name, iface.Name))
+                        foreach (var err in MethodConformanceMismatches(table, impl, proto, $"the '{iface.Name}' prototype", cls.Name, iface.Name))
                         {
                             conforms = false;
                             edition.Error(DiagnosticCatalog.InterfaceNotImplemented, $"class '{cls.Name}', method '{impl.SourceName}': {err}");
@@ -143,9 +208,10 @@ public static class OoConformance
                     // MethodConformanceMismatches's) yet project to different types (the class's own, the prototype's
                     // owner-less CobolObject).
                     if (conforms
+                        && !table.IsSkeleton(cls)   // nothing emits a skeleton, so it has no adapter to emit
                         && impl.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
                         && proto.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } prp
-                        && rp.ClrType != prp.ClrType)
+                        && rp.Carrier != prp.Carrier)
                         adapters.Add(new AdapterPair(iface, proto, impl, factory));
                 }
         }
@@ -239,7 +305,7 @@ public static class OoConformance
     ///     identified by that object-class-name, including the FACTORY phrase if and only if the RAISING phrase in
     ///     interface-1 specifies the FACTORY phrase", or "the name of an interface implemented by the factory
     ///     object of that class" (FACTORY) / "by the instance object of that class" (no FACTORY) — implemented in
-    ///     the §2023:11.8.4 GR2 sense, <see cref="OoClassTable.ImplementsClosure"/>;</item>
+    ///     the §2023:11.8.4 GR2 sense, <see cref="ObjectReferenceFacts.ImplementsClosure"/>;</item>
     ///   <item>c) an interface-name — "the same interface-name or the name of an interface inherited by that
     ///     interface" (the INHERITS closure, §2023:9.3.10).</item>
     /// </list>
@@ -281,12 +347,12 @@ public static class OoConformance
     private static bool ClassRaisingCovered(OoClassTable table, RaisingTarget t, IReadOnlyList<RaisingTarget> other)
     {
         var cls = table.Names.ClassOf(t);
-        for (var c = cls; c is not null; c = c.Base)
+        foreach (var c in cls?.Lineage() ?? [])
             if (other.Any(u => u.Kind is RaisingTargetKind.ObjectClass && u.Factory == t.Factory
                     && CobolNames.Same(u.Name, c.Name)))
                 return true;
         if (cls is null) return false;
-        var implemented = table.ImplementsClosure(cls, factory: t.Factory);
+        var implemented = ObjectReferenceFacts.ImplementsClosure(cls, factory: t.Factory);
         return other.Any(u => u.Kind is RaisingTargetKind.Interface
             && implemented.Any(i => CobolNames.Same(i.Name, u.Name)));
     }
@@ -297,17 +363,8 @@ public static class OoConformance
         var listed = other.Where(u => u.Kind is RaisingTargetKind.Interface).ToList();
         if (listed.Count == 0) return false;
         if (listed.Any(u => CobolNames.Same(u.Name, t.Name))) return true;
-        if (table.Names.InterfaceOf(t) is not { } iface) return false;
-        var seen = new HashSet<OoInterfaceSymbol>();
-        var stack = new Stack<OoInterfaceSymbol>(iface.Inherits);
-        while (stack.Count > 0)
-        {
-            var b = stack.Pop();
-            if (!seen.Add(b)) continue;
-            if (listed.Any(u => CobolNames.Same(u.Name, b.Name))) return true;
-            foreach (var bb in b.Inherits) stack.Push(bb);
-        }
-        return false;
+        return table.Names.InterfaceOf(t) is { } iface
+            && iface.InheritedClosure(includeSelf: false).Any(b => listed.Any(u => CobolNames.Same(u.Name, b.Name)));
     }
 
     /// <summary>
@@ -329,7 +386,7 @@ public static class OoConformance
         OoMethodSymbol m2, string interface2)
     {
         if (CobolNames.Same(interface1, interface2)) return null;
-        if (SymbolTable.ClassNames.ReturningReference(m1) is not { } r1 || SymbolTable.ClassNames.ReturningReference(m2) is not { } r2) return null;
+        if (ObjectClassNames.ReturningReference(m1) is not { } r1 || ObjectClassNames.ReturningReference(m2) is not { } r2) return null;
         return table.Names.ReturningReaches(r1, interface2) && table.Names.ReturningReaches(r2, interface1)
             ? $"the returning item of this method references '{interface2}' (through '{r1}') and the returning item of "
               + $"the corresponding method references '{interface1}' (through '{r2}'), directly or indirectly (ISO "
@@ -346,7 +403,7 @@ public static class OoConformance
     /// conditions" — the conditions being <see cref="MethodConformanceMismatches"/>. "Every method in" an
     /// interface includes the inherited ones (§2023:9.3.10: "The inheriting interface has all the method
     /// specifications defined for the inherited interface definition or definitions"), hence
-    /// <see cref="SymbolTable.ClassNames.AllPrototypes"/> on both sides. One implementation, one entry convention
+    /// <see cref="ObjectClassNames.AllPrototypes"/> on both sides. One implementation, one entry convention
     /// (every method of the group is emitted to the same .NET calling convention), so that clause holds. Asked by
     /// GOBACK §2023:14.9.18.3 SR4b / EXIT §2023:14.9.14.3 SR5b (kb/Work PB814); runs after every interface's prototype
     /// formals have bound (<c>BinderDriver</c> binds interface data before any procedure body).
@@ -354,10 +411,9 @@ public static class OoConformance
     public static bool InterfaceConformsTo(OoClassTable table, OoInterfaceSymbol interface1, OoInterfaceSymbol interface2)
     {
         if (ReferenceEquals(interface1, interface2)) return true;
-        var mine = new Dictionary<ExternalizedMethodName, OoMethodSymbol>();
-        foreach (var p in table.Names.AllPrototypes(interface1)) mine.TryAdd(p.RosterKey, p);   // first declaration wins
+        var mine = MethodRoster.Of(table.Names.AllPrototypes(interface1));   // the first declaration of a name wins
         foreach (var m2 in table.Names.AllPrototypes(interface2))
-            if (!mine.TryGetValue(m2.RosterKey, out var m1)
+            if (mine.Find(m2.RosterKey) is not { } m1
                 || MethodConformanceMismatches(table, m1, m2, $"the '{interface2.Name}' prototype",
                        interface1.Name, interface2.Name).Any())
                 return false;
@@ -369,53 +425,36 @@ public static class OoConformance
     /// each inherited interface shall be such that this interface conforms to all inherited interfaces", with §2023:9.3.10's
     /// "The inheriting interface shall always conform to each of the inherited interfaces". The inheriting interface
     /// presents ONE method of that name (it may declare none of its own, §2023:11.7.3 SR4b), so the rule is satisfied exactly
-    /// when ONE inherited prototype conforms (<see cref="MethodConformanceMismatches"/>, the §2023:9.3.8.2.3 rule set every
-    /// asker shares) to every other — identical prototypes inherited twice trivially, and a covariant RETURNING pair
-    /// (rule 5) through the more specific one. That prototype is recorded as the interface's own presentation
-    /// (<see cref="SymbolTable.ClassNames.ChooseInheritedPrototype"/>), so <see cref="SymbolTable.ClassNames.AllPrototypes"/>, the
-    /// IMPLEMENTS pass and <see cref="InterfaceConformsTo"/> all read the conforming one. A violation is COBOL2762 on
-    /// the INHERITING interface — before this pass it surfaced only when some class implemented the interface (COBOL0841
-    /// at the class), and an unimplemented interface was accepted. Runs after every interface's prototype formals bound.</summary>
+    /// when ONE inherited prototype conforms to every other (<see cref="InheritedPrototypeMismatches"/>). The choice is a
+    /// resolution fact of the class table (<see cref="OoClassTable.ResolveInheritedPrototypes"/>, kb/Work PB6252); this
+    /// pass only REPORTS the interfaces it left with no conforming prototype, COBOL2762 on the INHERITING interface (before
+    /// PB1502 a violation surfaced only when some class implemented the interface, COBOL0841 at the class).</summary>
     internal static void ValidateInterfaceInheritance(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var isym in table.Interfaces)
+        foreach (var (isym, protos) in table.InheritedPrototypeConflicts)
         {
-            var byName = new Dictionary<ExternalizedMethodName, List<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>>();
-            foreach (var inherited in isym.InheritedClosure())
-                foreach (var proto in inherited.Prototypes)
-                {
-                    if (!byName.TryGetValue(proto.RosterKey, out var list))
-                        byName[proto.RosterKey] = list = [];
-                    list.Add((inherited, proto));
-                }
-            foreach (var (_, protos) in byName)
-            {
-                if (protos.Count < 2) continue;
-                IEnumerable<string> Mismatches((OoInterfaceSymbol Iface, OoMethodSymbol Proto) one,
-                    (OoInterfaceSymbol Iface, OoMethodSymbol Proto) other) =>
-                    MethodConformanceMismatches(table, one.Proto, other.Proto, $"the '{other.Iface.Name}' prototype",
-                        isym.Name, other.Iface.Name);
-                var chosen = protos.FirstOrDefault(c => protos.All(o => ReferenceEquals(o.Proto, c.Proto) || !Mismatches(c, o).Any()));
-                if (chosen.Proto is not null)
-                {
-                    table.Names.ChooseInheritedPrototype(isym, chosen.Proto);
-                    continue;
-                }
-                var (first, second) = (protos[0], protos.Skip(1).First(o => Mismatches(protos[0], o).Any()));
-                using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
-                edition.Error(DiagnosticCatalog.InterfaceInheritedPrototypesConflict,
-                    $"interface '{isym.Name}': method '{first.Proto.Name}' is inherited from interfaces "
-                    + $"{string.Join(", ", protos.Select(p => $"'{p.Iface.Name}'"))} whose prototypes do not all conform "
-                    + $"to one another, so '{isym.Name}' cannot conform to all inherited interfaces — "
-                    + $"{string.Join("; ", Mismatches(first, second))} (ISO §2023:11.6.3 SR5; §2023:9.3.10)");
-            }
+            var first = protos[0];
+            var second = protos.Skip(1).First(o => InheritedPrototypeMismatches(table, isym, first, o).Any());
+            using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
+            edition.Error(DiagnosticCatalog.InterfaceInheritedPrototypesConflict,
+                $"interface '{isym.Name}': method '{first.Proto.Name}' is inherited from interfaces "
+                + $"{string.Join(", ", protos.Select(p => $"'{p.Iface.Name}'"))} whose prototypes do not all conform "
+                + $"to one another, so '{isym.Name}' cannot conform to all inherited interfaces — "
+                + $"{string.Join("; ", InheritedPrototypeMismatches(table, isym, first, second))} (ISO §2023:11.6.3 SR5; §2023:9.3.10)");
         }
     }
+
+    /// <summary>The §2023:11.6.3 SR5 comparison of two prototypes <paramref name="inheriting"/> inherits under one method-name: how
+    /// <paramref name="one"/> fails to conform to <paramref name="other"/> by the §2023:9.3.8.2.3 rule set every asker shares
+    /// (<see cref="MethodConformanceMismatches"/>); empty when it conforms. The resolver's choice and the report's message ask it.</summary>
+    internal static IEnumerable<string> InheritedPrototypeMismatches(OoClassTable table, OoInterfaceSymbol inheriting,
+        (OoInterfaceSymbol Iface, OoMethodSymbol Proto) one, (OoInterfaceSymbol Iface, OoMethodSymbol Proto) other) =>
+        MethodConformanceMismatches(table, one.Proto, other.Proto, $"the '{other.Iface.Name}' prototype", inheriting.Name, other.Iface.Name);
 
     /// <summary>⛔ THE PAIR-MODE ENTRY (kb/Work PB3101; OO_DESIGN D6 item 7): are <paramref name="first"/> and
     /// <paramref name="second"/> described the same, as ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 ask of two interfaces'
     /// corresponding items? It describes both through the ONE builder (<see cref="ActivationDescriptions.Of"/>) and asks
-    /// the ONE relation over the descriptions (<see cref="ActivationRelations.SignatureDifference"/>), the description
+    /// the ONE relation over the descriptions (<see cref="ActivationSignature.SignatureDifference"/>), the description
     /// identity the §2023:9.3.6 match and the activation conformance read too, so a pair-mode rule cannot mean one thing here
     /// and another there. An item with no description (a group with no crossing form, a PICTURE-less item) is the same
     /// description as nothing (<see cref="ActivationDescriptions.NoDescriptionReason"/>). Asked by every pair-mode asker:
@@ -433,7 +472,7 @@ public static class OoConformance
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
         if (ActivationDescriptions.Of(second, classes: null) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
-        return ActivationRelations.SignatureDifference(a, b, firstRole, secondRole);
+        return ActivationSignature.SignatureDifference(a, b, firstRole, secondRole);
     }
 
     // ══ ACTIVE-CLASS — CONFORMANCE THAT DEPENDS ON HOW THE METHOD IS INVOKED (kb/Work PB1112) ═══════════════════════
@@ -526,7 +565,7 @@ public static class OoConformance
 
     /// <summary>ISO §2023:14.8.2.3.3 for an OBJECT-REFERENCE argument BY CONTENT / BY VALUE into an object-reference formal —
     /// the one pair the activation entry (<c>ParameterConformance.ContentConformanceReason</c>) does not ask the run-time
-    /// relation of, because its answer reads the class table AS A PAIR (<see cref="OoClassTable.SetOperands"/>) and, for an
+    /// relation of, because its answer reads the class table AS A PAIR (<see cref="ObjectReferenceFacts.SetOperands"/>) and, for an
     /// ACTIVE-CLASS formal, how the method is invoked. "If the formal parameter is of class pointer or an object reference
     /// described without the ACTIVE-CLASS phrase, the conformance rules shall be the same as if a SET statement were
     /// performed in the activating runtime element with the argument as the sending operand and the corresponding formal
@@ -549,7 +588,7 @@ public static class OoConformance
     /// is the runtime's <see cref="ObjectReferenceSet.Refusal"/>, the ONE copy the run time asks too for the pairs no
     /// single compilation sees (§2023:9.3.6 match rule 6 across a universal invocation, a CALL located at run time; kb/Work
     /// PB2463); this resolves each description's class facts through the group's class table
-    /// (<see cref="OoClassTable.SetOperand"/>) and asks it.
+    /// (<see cref="ObjectReferenceFacts.SetOperand"/>) and asks it.
     /// <para><paramref name="activeClassSenderAdmitted"/> false is §2023:9.3.8.2.3 GR5's reading, which enumerates no
     /// ACTIVE-CLASS sender into an interface-typed or class-typed receiver (see <see cref="ObjectReferenceSet"/>).</para>
     /// <para>Null-tolerant on <paramref name="table"/> (no class table in the group ⇒ no OO checking — preserving the
@@ -568,8 +607,8 @@ public static class OoConformance
     public static string? ObjectRefAssignmentMismatch(OoClassTable table, ObjectRefDescriptor send,
         ObjectRefDescriptor recv, string setRules, bool activeClassSenderAdmitted = true)
     {
-        // A formal side stands for the actual most favourable to the pair (OoClassTable.SetOperands; kb/Work PB2937).
-        var (s, r) = table.SetOperands(send, recv);
+        // A formal side stands for the actual most favourable to the pair (ObjectReferenceFacts.SetOperands; kb/Work PB2937).
+        var (s, r) = ObjectReferenceFacts.SetOperands(table, send, recv);
         return ObjectReferenceSet.Refusal(s, r, setRules, activeClassSenderAdmitted);
     }
 
@@ -608,5 +647,5 @@ public static class OoConformance
     /// §2014:14.9.35.2, §2002:14.8.35.2, whose rules SR8 to SR14 and their items are numbered alike. COBOL-85 has no object
     /// reference; its 2002 number stands there.</summary>
     public static string SetRules(EditionInfo edition) =>
-        edition.Cite("§2002:14.8.35.2", ObjectReferenceSet.Rules2023, "§2002:14.8.35.2", "§2014:14.9.35.2");
+        edition.CiteFrom2002(ObjectReferenceSet.Rules2002, ObjectReferenceSet.Rules2023, ObjectReferenceSet.Rules2014);
 }

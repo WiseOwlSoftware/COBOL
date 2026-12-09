@@ -92,7 +92,7 @@ public sealed class PhysicalLineKindDriftTests
     [Fact]
     public void KindAt_OutsideTheText_Throws()
     {
-        LogicalLineConverter.NormalizeToFreeFormMapped("000100 X.", null, "one.cob", initialFixed: true, out var map);
+        LogicalLineConverter.NormalizeToFreeFormMapped("000100 X.", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "one.cob", initialFixed: true, out var map);
         Assert.Throws<ArgumentOutOfRangeException>(() => map.KindAt(2));
         Assert.Throws<ArgumentOutOfRangeException>(() => map.KindAt(0));
     }

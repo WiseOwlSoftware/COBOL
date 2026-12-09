@@ -39,6 +39,26 @@ public sealed class OoDefinitionRulesDriftTests
     }
 
     [Fact]
+    public void EverySection_HasItsOwnNameAndPlacementPhrase()
+    {
+        var names = new HashSet<string>();
+        foreach (var section in Enum.GetValues<OoDataSection>())
+        {
+            Assert.True(names.Add(OoDefinitionRules.SectionName(section)), $"{section} shares a name");
+            Assert.False(string.IsNullOrEmpty(OoDefinitionRules.AdmittedIn(section)));
+        }
+        Assert.Equal("COMMUNICATION SECTION", OoDefinitionRules.SectionName(OoDataSection.Communication));
+        Assert.Contains("program definition", OoDefinitionRules.AdmittedIn(OoDataSection.Communication));
+    }
+
+    [Theory]
+    [InlineData("Method", "§2002:10.5.2 SR4")]
+    [InlineData("Factory", "§2002:A")]
+    [InlineData("Instance", "§2002:A")]
+    public void TheCommunicationSection_IsRefusedByThe2002Rule(string kind, string clause) =>
+        Assert.Equal(clause, OoDefinitionRules.RefusedBy(Enum.Parse<OoDefinition>(kind), OoDataSection.Communication));
+
+    [Fact]
     public void TheTablesSections_AreTheGrammarsDataDivisionSections()
     {
         var grammar = typeof(CobolParserCore.DataDivisionContext)
@@ -85,7 +105,7 @@ public sealed class OoDefinitionRulesDriftTests
         string driver = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Oo", "OoDriver.cs"));
         Assert.Contains("OoDefinitionRules.Screen(OoDefinition.Factory", driver);
         Assert.Contains("OoDefinitionRules.Screen(OoDefinition.Instance", driver);
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                                  && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
             Assert.False(File.ReadAllText(file).Contains("\"COBOL1519\"", StringComparison.Ordinal),
@@ -133,7 +153,7 @@ public sealed class OoDefinitionRulesDriftTests
     [Fact]
     public void NoSiteSpellsTheGlobalRefusalOfItsOwn()
     {
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                                  && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
             Assert.False(File.ReadAllText(file).Contains("\"COBOL1520\"", StringComparison.Ordinal),

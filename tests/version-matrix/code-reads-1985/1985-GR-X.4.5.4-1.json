@@ -59,5 +59,12 @@
   "evidence": "Aimed at what the reader did not try: an INITIAL describer, an elementary 01 EXTERNAL item, condition-names on external data, EXTERNAL GLOBAL reached from an INITIAL contained program, a SIGN LEADING SEPARATE item seen through a different layout. r2_extinit.cob at --std 85: 'INI IC=1 XE=008 XN=110 XF=N / INI IC=1 XE=009 XN=120 XF=Y' (the INITIAL program's own WS resets, its external data does not), 'MAIN SEES XF-ON' (SET of an 88 in one describer seen in another), 'NEST NC=1 GLOBAL XG1=-0011', 'RAW XR=120Y XGS=- XGD=0011' then 'MAIN AFTER RAW XN=987 XF=N XG1=+0042' (one storage area across layouts, including the separate sign). r12_ext_later.cob: the 2002 forms EXTERNAL AS (COBOL0900) and VALUE on an EXTERNAL item (COBOL0900, §1985 X.4.5.3 SR3) are refused at 85. cite.py: 'OK  §1985:X.4.5.4 GR1 ... the text is in GR1'; 'OK  §1985:X.5.3.4 GR9 ... the text is in GR9'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalBackings",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitExternalBackings",
+   "digest": "2fef460de5707166be3c61972126ab5256f39f0e84608e5279db2b758cfee179"
+  }
+ ]
 }

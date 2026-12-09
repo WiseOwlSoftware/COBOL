@@ -3,6 +3,8 @@
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
@@ -24,7 +26,7 @@ internal sealed record ClassConfiguration(ConfigurationSlice Slice, SymbolTable 
 /// sealed records of an abstract record whose only constructor is private, so no other arm can exist;
 /// <see cref="ConfigurationStep.Produce"/> switches over them.
 /// </summary>
-internal abstract record ConfigurationSource
+internal closed record ConfigurationSource
 {
     private ConfigurationSource() { }
 
@@ -53,7 +55,7 @@ internal abstract record ConfigurationSource
 /// skeleton, the class definition's configuration for a half. What the unit's OWN CONFIGURATION SECTION and OPTIONS
 /// paragraph add is bound over the seeded slice by <c>DataBinder.BindDeclarations</c>.
 /// <para>The REPOSITORY class- and interface-specifiers (<see cref="Compiler.Oo.OoRepositoryScope"/>) are not in the slice:
-/// the class table resolves them in pass 1, before any binder exists (<c>OoClassTable.RepositoryScopeFor</c>), so that scope
+/// the class table resolves them in pass 1, before any binder exists (<c>SourceElementScopes.RepositoryScopeFor</c>), so that scope
 /// stays the pre-bind product of the source elements' parse trees.</para>
 /// </summary>
 internal static class ConfigurationStep

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -46,7 +47,7 @@ using Core = CobolParserCore;
 /// program classes with the RETURNING carrier.
 /// P7 Step 10k: a real collaborator over <see cref="BinderContext"/>, landed TOGETHER with
 /// <see cref="IntrinsicBinder"/> (the argument bind reaches back into its <c>BindArgOperand</c>). The
-/// user functions a reference names are the symbol table's (<c>SymbolTable.ResolveFunctionPrototypes</c>, docs/rearchitecture/
+/// user functions a reference names are the symbol table's (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, docs/rearchitecture/
 /// DESIGN-listing.md section 6.7.1, step 6b slice 7), handed in as the reference's identified prototype; the statement-scoped mark/drain
 /// suffix protocol over the pending list is <see cref="OperandEvaluationWindow"/>'s, which the host's BindStatement
 /// and BindFlatSequence chokepoints ask (kb/Work PB3223). The line-65 <c>ConstructRegistry.Check</c> stays THE documented bind-time
@@ -77,7 +78,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // A specifier whose AS literal-5 was refused (§2023:12.3.8.3 SR2) was reported where it is written and registers no
         // prototype; the reference is its cascade and adds no COBOL1505 (kb/Work PB4822). Asked BEFORE the table: a refused
         // specifier must not let the bare word resolve to a same-named function of the group.
-        if (SymbolTable.IsRefusedFunctionReference(function, ctx.Edition))
+        if (function.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, function.Word))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (function.Signature is not { } fn)
         {
@@ -111,10 +112,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // The mandatory `[TO] function-prototype-name-1` operand (§2023:13.18.60.2, unbracketed) is screened at the
         // declaration (COBOL1958); an item missing it has already been reported, so there is no prototype to
         // take GR4's characteristics from and nothing further to say here.
-        if (ctx.Symbols.FunctionPrototypeOf(pointer.Item) is not { } prototype)
+        if (ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer.Item) is not { } prototype)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         string proto = prototype.Word;
-        if (SymbolTable.IsRefusedFunctionReference(prototype, ctx.Edition))   // the same cascade (kb/Work PB4822)
+        if (prototype.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, prototype.Word))   // the same cascade (kb/Work PB4822)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (prototype.Signature is not { } fn)
         {
@@ -149,7 +150,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // internal REDEFINES, variable length) — is carried: the temp clones the full description, every operand
         // chokepoint maps the read to a BoundFieldOperand (category drives MOVE Table-16 legality, relation class
         // dispatch, DISPLAY rendering, the boolean-expression channel and the LENGTH fold), and the CALL-ABI
-        // RETURNING delivery (CallEmitter.CrossingOf / CobolArgAdapt.StoreReturn) places the value by the
+        // RETURNING delivery (ActivationCrossing.Of / CobolArgAdapt.StoreReturn) places the value by the
         // receiver's own crossing form. A list of "named residues" stood here until PB1419 and refused whole
         // categories of legal source as COBOL1510; the CALL path the activation shares had long since
         // learned every one of them.
@@ -172,7 +173,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // formal parameters that are specified with an OPTIONAL phrase in the procedure division header of the
         // activated element and omitted from the list of arguments" — the callee's program-ABI adapters answer a
         // missing trailing slot as the omitted carrier (§2023:8.4.3.2.4 GR7), exactly as they do for CALL.
-        if (!ParameterConformance.ArgumentCountConforms(fn.Formals, operands.Count, f => f.Optional))
+        if (host.Params.CountViolated(fn.Formals, operands.Count, f => f.Optional))
         {
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionArgumentRule,
                 $"FUNCTION {name.ToUpperInvariant()} takes {fn.Formals.Count} argument(s); {operands.Count} "
@@ -189,7 +190,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // formal with no diagnostic. §2023:14.8.3 needs no screen here: the result temporary IS a clone of the
         // RETURNING item (GR1), so the returning pair conforms by construction.
         var site = new ActivationSite($"FUNCTION {name.ToUpperInvariant()}",
-            ctx.Edition.Edition.Cite("§2002:8.4.2.2.2 SR11", "§2023:8.4.3.2.3 SR13", y2002: "§2002:8.4.2.2.2 SR11", y2014: "§2014:8.4.2.2.2 SR13"),
+            ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.2.2 SR11", "§2023:8.4.3.2.3 SR13", y2014: "§2014:8.4.2.2.2 SR13"),
             DiagnosticCatalog.FunctionArgumentConformance);
         var callArgs = new List<BoundCallArg>(operands.Count);
         for (int i = 0; i < operands.Count; i++)

@@ -211,6 +211,18 @@ internal static class ConcatFolder
         report?.Error(DiagnosticCatalog.AllLiteralZeroLength, $"'{written}': the literal-1 of an ALL figurative "
             + $"shall not be a zero-length literal ({report!.Edition.CiteRule("§1985:IV.4.2.2.2.3 GR6; §1985:IV.4.2.2.2.1", "§2023:8.3.3.6.3 SR2")})");
 
+    /// <summary>Fold <paramref name="ctx"/> as <see cref="Fold"/> does, reporting nothing: the folded literal, or null when the operand
+    /// has a fault, which is its owner's to report where it is written (the pre-bind constant reader,
+    /// <c>PreBindConstants.Identify</c>: a constant entry's faults are the data bind's to report, once, at the entry). The fold
+    /// runs into a sink of its own, so a name table hands no <see cref="EditionContext"/> to a callee
+    /// (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7).</summary>
+    public static Folded? FoldOrNull(Core.ConcatenationExpressionContext ctx, LiteralEnvironment env)
+    {
+        var sink = new EditionContext(2023);
+        var folded = Fold(ctx, sink, env);
+        return sink.HasErrors ? null : folded;
+    }
+
     /// <summary>Fold <paramref name="ctx"/> to its equivalent single literal (§2023:8.8.3.3 GR2/GR3) in the literal
     /// environment <paramref name="env"/> (its HIGH-/LOW-VALUE characters and its constant-name and
     /// symbolic-character tables), reporting the §2023:8.8.3.2 syntax-rule violations to <paramref name="edition"/>.

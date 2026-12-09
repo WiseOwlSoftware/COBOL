@@ -30,10 +30,9 @@ internal enum OwnerLiveness
 /// <para>It also carries what the run unit knows about the CROSS-RUN-UNIT MUTEX of its physical file (kb/Work PB2660;
 /// ISO §2023:9.1.15, <i>"Multiple paths of access may exist in the same runtime element, contained elements, separate runtime
 /// elements within the same run unit, or runtime elements in different run units"</i>): whether a statement of this run
-/// unit is already inside it (<see cref="StatementDepth"/>) and through which endpoint it is held
-/// (<see cref="MutexHolder"/>). Within the run unit the store IS the truth (kb/Work PB143); across run units the file is,
+/// unit is already inside it and through which endpoint it is held (<see cref="Statement"/>, kb/Work PB6431). Within the run unit the store IS the truth (kb/Work PB143); across run units the file is,
 /// and the store follows it through page 2 (2.2.1.7).</para></summary>
-internal abstract class KeyedStore
+internal closed class KeyedStore
 {
     private readonly RunUnitPageMedium _handles = new();
     private readonly IPageMedium _medium;
@@ -42,13 +41,9 @@ internal abstract class KeyedStore
 
     protected KeyedStore() => _medium = PageMediumObserver.Observe(_handles);
 
-    /// <summary>How many statements of this run unit are inside the store's cross-run-unit mutex. A run unit is one
-    /// thread of control, so a nested entry re-enters rather than deadlocking against itself.</summary>
-    public int StatementDepth { get; set; }
-
-    /// <summary>The endpoint holding the store's cross-run-unit mutex while <see cref="StatementDepth"/> is non-zero —
-    /// null when no statement is inside it, or when the host cannot carry the lock.</summary>
-    internal RegionLocks? MutexHolder { get; set; }
+    /// <summary>The run unit's statements inside the store's cross-run-unit mutex and the endpoint the mutex is held through,
+    /// shared by every connector of the run unit on the physical file (kb/Work PB2660, PB6431).</summary>
+    internal StoreStatementMutex Statement { get; } = new();
 
     /// <summary>The paged store, or null while the file holds no store: an absent OPTIONAL file opened INPUT, or a present
     /// file of no bytes opened INPUT (both hold no records, §2023:14.9.27.4 GR13).</summary>
@@ -227,7 +222,7 @@ internal abstract class KeyedStore
     /// <summary>⛔ THE STORE'S PLACE IN THE RUN UNIT'S ORDER OF OPEN STORES (<see cref="StoreTable"/>, which stamps it when the
     /// store becomes the run unit's for its physical file; 0 for a store no table holds): the order COMMIT and ROLLBACK take
     /// the run unit's transactions in (2.2.1.10, <i>"Files are committed one at a time, in the order of the run unit's open
-    /// stores"</i>; <c>FileRegistry.TransactionHolders</c>). A transaction's store stays in the table from its first change
+    /// stores"</i>; <c>TransactionCoordinator.TransactionHolders</c>). A transaction's store stays in the table from its first change
     /// to its COMMIT or ROLLBACK (a CLOSE under commit control keeps the attachment), so the place is stable for as long as
     /// a transaction stands, whoever holds it: a live connector, or what a CLOSE kept (<see cref="KeptFile"/>).</summary>
     internal long OpenOrder { get; set; }
@@ -362,7 +357,7 @@ internal abstract class KeyedStore
     {
         owner = 0;
         if (File is not { } file || file.Meta.HoldingsRoot.IsNone) return StoreStatus.Ok;
-        var status = new BTree(file, file.HoldingsOrder, file.Meta.HoldingsRoot).TryGet(key, out var value);
+        var status = new PagedTree(file, file.HoldingsOrder, file.Meta.HoldingsRoot).TryGet(key, out var value);
         if (value is not null) owner = TransactionKeys.TransactionOf(value);
         return status;
     }
@@ -405,18 +400,18 @@ internal abstract class KeyedStore
         var status = TransactionRetirement.Of(file, file.Meta, id, trees.Restore, out var retirement);
         if (status != StoreStatus.Ok || retirement is null)
         {
-            foreach (var (tree, _) in trees.Edited) tree.Discard();
+            StatementLanding.Discard(trees.Edited);
             return status;
         }
         status = file.Begin(StatementBound.Of([.. trees.Edited.Select(t => t.Tree), .. retirement.Trees]), out var statement,
             entered: true);
         if (status != StoreStatus.Ok)
         {
-            foreach (var (tree, _) in trees.Edited) tree.Discard();
+            StatementLanding.Discard(trees.Edited);
             retirement.Discard();
             return status;
         }
-        var flushed = PagedFile.FlushRestored(trees, statement!);
+        var flushed = StatementLanding.Flush(trees.Edited, statement!);
         if (flushed == StoreStatus.Ok) flushed = retirement.Flush(statement!);
         var completed = statement!.Complete();
         return flushed != StoreStatus.Ok ? StoreStatus.PermanentError : completed;
@@ -458,7 +453,7 @@ internal abstract class KeyedStore
     private static StoreStatus TransactionIds(PagedFile file, out List<ulong> ids)
     {
         ids = [];
-        var status = new BTree(file, KeyOrders.Ordinal, file.Meta.TransactionsRoot).First(out var cursor);
+        var status = new PagedTree(file, KeyOrders.Ordinal, file.Meta.TransactionsRoot).First(out var cursor);
         while (status == StoreStatus.Ok && cursor.HasCurrent)
         {
             ids.Add(TransactionKeys.TransactionOf(cursor.Key));
@@ -476,7 +471,7 @@ internal abstract class KeyedStore
         if (Transaction == 0) return CommitOutcome.Committed;
         if (AdoptAgainForTransaction(holdingsOrder) != StoreStatus.Ok) return CommitOutcome.Refused;
         // ⛔ A transaction a ROLLBACK is owed (one refused, or its COMMIT left the file UNACKNOWLEDGED) never reaches this
-        // promotion: the registry refuses its COMMIT for every storage engine in one place (FileRegistry.CommitHolder, review
+        // promotion: the registry refuses its COMMIT for every storage engine in one place (TransactionCoordinator.CommitHolder, review
         // finding R1-4). Nor is a transaction whose file the run unit no longer holds a writable handle on committed (a
         // re-OPEN refused in its share-mode window): only the dead-owner step can settle it.
         if (File is not { Writable: true } file) return CommitOutcome.Refused;
@@ -492,7 +487,7 @@ internal abstract class KeyedStore
     /// promotion answered by its sync (<see cref="PagedFile.RollBackUnacknowledged"/>). Success ends the transaction and
     /// gives the byte back; a refusal ('30') — the statement's entry (which unwinds a COMMIT's unlanded claim, R5's restart
     /// rule), the rollback itself, or a store with no handle left — leaves it standing for the next attempt or the
-    /// dead-owner step, and never committed (<c>FileRegistry.CommitHolder</c>). The caller holds the mutex.</summary>
+    /// dead-owner step, and never committed (<c>TransactionCoordinator.CommitHolder</c>). The caller holds the mutex.</summary>
     internal StoreStatus Rollback(RestoringTreesFactory restoring, IKeyOrder holdingsOrder)
     {
         if (Transaction == 0) return StoreStatus.Ok;
@@ -527,7 +522,7 @@ internal abstract class KeyedStore
         {
             holdings = null;
             var meta = file.Meta;
-            var transactions = new BTree(file, KeyOrders.Ordinal, meta.TransactionsRoot);
+            var transactions = new PagedTree(file, KeyOrders.Ordinal, meta.TransactionsRoot);
             var undoRoot = PagePointer.None;
             if (!firstChange)
             {
@@ -537,8 +532,8 @@ internal abstract class KeyedStore
                 if (found != StoreStatus.Ok || entry is null) return StoreStatus.PermanentError;
                 undoRoot = TransactionKeys.PointerOf(entry);
             }
-            var undo = new BTree(file, file.HoldingsOrder, undoRoot);
-            var held = new BTree(file, file.HoldingsOrder, meta.HoldingsRoot);
+            var undo = new PagedTree(file, file.HoldingsOrder, undoRoot);
+            var held = new PagedTree(file, file.HoldingsOrder, meta.HoldingsRoot);
             byte[] owner = TransactionKeys.Transaction(id);
             var status = Hold(undo, held, TransactionKeys.Record(work.Identity), TransactionKeys.BeforeImage(work.BeforeImage), owner);
             foreach (var value in work.FreedValues)
@@ -594,7 +589,7 @@ internal abstract class KeyedStore
 
     /// <summary>The record a cursor stands on, in two parts: its key and, when <paramref name="withValue"/>, its value
     /// bytes (null with no current entry).</summary>
-    private protected static StoreStatus Current(BTree.Cursor cursor, bool withValue, out byte[]? key, out byte[]? value)
+    private protected static StoreStatus Current(BTreeCursor cursor, bool withValue, out byte[]? key, out byte[]? value)
     {
         key = null;
         value = null;
@@ -650,7 +645,7 @@ internal sealed class RelativeStore : KeyedStore
         return status == StoreStatus.Ok ? Number(cursor, withValue: false, out rrn, out _) : status;
     }
 
-    private static StoreStatus Number(BTree.Cursor cursor, bool withValue, out long? rrn, out byte[]? value)
+    private static StoreStatus Number(BTreeCursor cursor, bool withValue, out long? rrn, out byte[]? value)
     {
         var status = Current(cursor, withValue, out var key, out value);
         rrn = key is null ? null : (long)BinaryPrimitives.ReadUInt64BigEndian(key);
@@ -681,7 +676,7 @@ internal sealed class RelativeStore : KeyedStore
             return new Edit(status, applied, [new TreeChange(tree, TreeChange.PrimeRoot)]);
         }, out done, work);
 
-    private BTree Tree() => new(File!, KeyOrders.Ordinal, File!.Meta.PrimeRoot);
+    private BTree Tree() => new PagedTree(File!, KeyOrders.Ordinal, File!.Meta.PrimeRoot);
 
     /// <summary>A record's identity in the transaction trees and its key in the record-number tree: the 8-byte big-endian
     /// relative record number (2.2.1.4).</summary>
@@ -690,14 +685,14 @@ internal sealed class RelativeStore : KeyedStore
     /// <summary>⛔ A ROLLBACK's view of a relative file (2.2.1.10): ONE tree, a before-image written back under its record
     /// number, the ABSENT marker a delete.</summary>
     public static RestoringTreesFactory Restoring { get; } =
-        (file, meta) => new RecordNumberRestoring(new BTree(file, KeyOrders.Ordinal, meta.PrimeRoot));
+        (file, meta) => new RecordNumberRestoring(new PagedTree(file, KeyOrders.Ordinal, meta.PrimeRoot));
 
     private sealed class RecordNumberRestoring(BTree tree) : IRestoringTrees
     {
         public StoreStatus Restore(byte[] identity, byte[]? image) =>
             image is null ? tree.Delete(identity, out _) : tree.Put(identity, image);
 
-        public IReadOnlyList<(BTree Tree, int Root)> Edited => [(tree, IRestoringTrees.PrimeRoot)];
+        public IReadOnlyList<TreeChange> Edited => [new(tree, TreeChange.PrimeRoot)];
     }
 }
 
@@ -735,8 +730,8 @@ internal sealed class IndexedStore : KeyedStore
     public BTree? Tree(int key, IndexedKeyOrders orders)
     {
         if (File is not { } file) return null;
-        if (key == TreeChange.PrimeRoot) return new BTree(file, orders.Prime, file.Meta.PrimeRoot);
-        return key < file.Meta.AlternateRoots.Count ? new BTree(file, orders.Trees[key], file.Meta.AlternateRoots[key]) : null;
+        if (key == TreeChange.PrimeRoot) return new PagedTree(file, orders.Prime, file.Meta.PrimeRoot);
+        return key < file.Meta.AlternateRoots.Count ? new PagedTree(file, orders.Trees[key], file.Meta.AlternateRoots[key]) : null;
     }
 
     /// <summary>The frame of the record whose prime key is <paramref name="prime"/>; null when the file holds none.</summary>
@@ -758,7 +753,7 @@ internal sealed class IndexedStore : KeyedStore
     /// partial key, §2023:14.9.41.4 GR17 c) to e); an alternate tree's whole key value, which leaves out the ordinal) — or null
     /// when there is no such tree.</summary>
     public StoreStatus Seek(int key, IndexedKeyOrders orders, ReadOnlySpan<byte> probe, SeekRelation relation, bool prefix,
-        out BTree.Cursor? cursor)
+        out BTreeCursor? cursor)
     {
         cursor = null;
         if (Tree(key, orders) is not { } tree) return StoreStatus.Ok;
@@ -769,7 +764,7 @@ internal sealed class IndexedStore : KeyedStore
 
     /// <summary>A cursor on the first (<paramref name="last"/> false) or last entry of tree <paramref name="key"/>; null
     /// when there is no such tree.</summary>
-    public StoreStatus Edge(int key, IndexedKeyOrders orders, bool last, out BTree.Cursor? cursor)
+    public StoreStatus Edge(int key, IndexedKeyOrders orders, bool last, out BTreeCursor? cursor)
     {
         cursor = null;
         if (Tree(key, orders) is not { } tree) return StoreStatus.Ok;
@@ -873,11 +868,11 @@ internal sealed class IndexedStore : KeyedStore
         Func<int, byte[], IReadOnlyList<(int Key, byte[] Entry)>?> entriesOf) : IRestoringTrees
     {
         private readonly int _frameSlots = meta.Kind.RequireAttributes().Keys.Count;
-        private readonly BTree _prime = new(file, orders.Prime, meta.PrimeRoot);
+        private readonly BTree _prime = new PagedTree(file, orders.Prime, meta.PrimeRoot);
         private readonly SortedDictionary<int, BTree> _alternates = [];
 
-        public IReadOnlyList<(BTree Tree, int Root)> Edited =>
-            [(_prime, IRestoringTrees.PrimeRoot), .. _alternates.Select(a => (a.Value, a.Key))];
+        public IReadOnlyList<TreeChange> Edited =>
+            [new(_prime, TreeChange.PrimeRoot), .. _alternates.Select(a => new TreeChange(a.Value, a.Key))];
 
         /// <summary>Alternate key <paramref name="key"/>'s tree, or null for a key the file records no tree for (the
         /// DOC-A.1-129 opt-out).</summary>
@@ -885,7 +880,7 @@ internal sealed class IndexedStore : KeyedStore
         {
             if (key >= meta.AlternateRoots.Count) return null;
             if (!_alternates.TryGetValue(key, out var tree))
-                _alternates[key] = tree = new BTree(file, orders.Trees[key], meta.AlternateRoots[key]);
+                _alternates[key] = tree = new PagedTree(file, orders.Trees[key], meta.AlternateRoots[key]);
             return tree;
         }
 

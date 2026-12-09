@@ -2,43 +2,67 @@
  "rule-id": "1985-GR-IX.4.6.4-3",
  "rule-digest": "587d12b27161",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-009",
+  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
+  "slice": "1985-cx04",
   "sources": {
-   "reader": "1a012f0aed24ca5e6d66c0c04f49408b810c3ad3becebf4565cfd90cc3a5a923",
-   "refuter": "b778b93dd4ded60f559b61f58a28f4485780af94c155ead154f099e4b7ed3adf"
+   "reader": "e82833190238b5cfc6046504fcdffc6d56c4ddbf7782d3c3bc4e0d0b2f70f4cf",
+   "refuter": "a884ceb6480f9c678e43d156121862e6cfeb0251232c1bb2fe33081518de8113"
   },
   "imported": {
-   "reader": "6c3d2ecd1ff506a0ca3cad6f85a0e3164a3ea934e8685603c32623dd8960c661",
-   "refuter": "e33d82b3d152d1d043b869fcf2f67ba42fb519680640e40631776adb070603ff"
+   "reader": "543547798ab6adf2945d07865c117de3516fd42907a92fcb67e462dfdcd44d02",
+   "refuter": "a136092cab2006e446c04b6cb243113b2bb769b8940f2810522685459c44c7fe"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IX.4.6.4-3",
   "verdict": "CONFORMS",
-  "requirement": "At level 2 (this implementation's level), an indexed REWRITE accepts a record-name-1 whose length differs from the record it replaces, within the GR12 RECORD VARYING bounds (out of bounds is unsuccessful, 44).",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Stored; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries",
+  "requirement": "At 1985 level 2 an indexed REWRITE must accept and perform a replacement whose record-name-1 has a different number of character positions than the record being replaced (RECORD IS VARYING with or without DEPENDING ON, an OCCURS DEPENDING ON record, several record descriptions); level 1's equal-size restriction does not bind a level-2 implementation.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#FloorLengthArg; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs#Require",
-    "switches": "COBOL-85-only mandatory INVALID KEY phrase on REWRITE/START (Year < 2002); syntax only, not this rule's behaviour",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+    "switches": "VaryingRecordInfo.BoundsEnforced: a format 3 RECORD CONTAINS integer-4 TO integer-5 bounds WRITE/REWRITE only from 2002 (DialectBehavior.RecordContainsRangeBindsRecordSize); at 1985 format 3 is unbounded and FileModel.ReleaseFloor applies",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRewriteStatement",
-    "switches": "refuses the 2002 RECORD word / FILE phrase forms at 85",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "the I-O status value the program, the INVALID KEY/AT END hooks and USE selection receive: IoStatus1985.Report at 1985 (DialectBehavior.IoStatusValuesOutside1985Lists inactive); every value observed here is in the 1985 list and passes unchanged",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep 'Edition|CobolVersion|DialectBehavior' over src/WiseOwl.Cobol.Runtime/IO/*.cs: the only indexed-connector edition reads are IndexedConnector#SelectSequentialRecord (IndexedReadPreviousAfterOpenAtEnd, READ PREVIOUS only) and #ReadRandom (IndexedDuplicateKeyStatusSequentialOnly, random READ '02' only); neither is on this rule's path. KeyedIoEmitter has no edition read. Stored() and the indexed lenArg (VaryingLengthArg) read no edition.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers RECORD VARYING DEPENDING with random access; not records of different 01 sizes with no RECORD clause, and not the GR12 bounds",
+  "edition-search": "grep Edition|DialectBehavior|CobolVersion over KeyedIoEmitter.EmitRewrite, SequentialIoEmitter.VaryingLengthArg/FloorLengthArg, FileModel.RecordSizeVaries/ImpliesVariableFormat, RecordArea.Stored and KeyedConnector.RecordRulesFailure; only the format 3 bound and the status report switch",
+  "behaviour-differs-by-edition": "no for this rule: the multi-description probe prints the same lines at --std 2023; only format 3 bounding differs (1985 unbounded)",
+  "witnesses-cover": "part: no witness at the edition; the probes cover RECORD VARYING DEPENDING ON (10 to 18 to 7 characters), an ODO record (3 to 8 to 0 and 6 occurrences), format 3, RECORD VARYING without DEPENDING and a file with no RECORD clause and two descriptions",
   "probes": [
    {
-    "class": "a,b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-009/p2_rw_len.cob",
-    "printed": "SHORTER=00 LONGER=00 UNDER-MIN=44 OVER-MAX=44 AT-MAX=00 AT-MIN=00; V001 LN=05 [V001R] (identical at --std 2023)",
-    "expected": "level 2: differing lengths succeed; GR12 bounds give 44"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx04-reader/c2rwvar-001",
+    "printed": "R1 LEN=10 / RW18 00 / R1B LEN=18 K001ZZZZZZZZZZZZZZ / RW7 00 / R1C LEN=07 K001YYY",
+    "expected": "level 2: replacement with a different length succeeds and the record read back has the new length"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx04-reader/c3odob2-001",
+    "printed": "R2 N=2 / RW-N0 00 / RW-N8 00 / RW-N6 00 / R2B N=6 K0026ZZZZZZ; format 3 P002 N=8 rewritten with N=0: F3-RW0 00",
+    "expected": "ODO record rewritten at 1, 0, 8 and 6 occurrences, each successful"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx04-reader/c2rwodo2-001",
+    "printed": "RWL 00 RL K001LONGLONGLONG / RWS 00 RS K001BACKLONGLONG (area display after READ of the 8-character rewrite)",
+    "expected": "an 8-character record replaces a 16-character one and the reverse, both successful"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx04-reader/c2rwmulti-001",
+    "printed": "no RECORD clause: R [K001SHRT        ] RWL 00 RL [K001LONGLONGLONG] RWS 00 RS [K001BACKLONGLONG]; RECORD IS VARYING: VRL [K001LONGLONGLONG] VRWS 00 VRS [K001BACK        ]",
+    "expected": "both REWRITE directions succeed (GR3); see notes on the no-RECORD-clause tail"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx04-reader/c2rwmulti-002",
+    "printed": "--std 2023: identical lines",
+    "expected": "edition comparison"
    }
   ],
   "citations": [
@@ -47,14 +71,23 @@
     "check": "OK  §1985:IX.4.6.4 GR3  (4.6.4 General Rules)  the text is in GR3"
    },
    {
+    "cite": "§1985:VII.3.8.4 GR10",
+    "check": "OK  §1985:VII.3.8.4 GR10  (3.8.4 General Rules)  the text is in GR10"
+   },
+   {
     "cite": "§1985:VII.3.8.4 GR1",
     "check": "OK  §1985:VII.3.8.4 GR1  (3.8.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:IX.4.5.4 GR8",
+    "check": "OK  §1985:IX.4.5.4 GR8  (4.5.4 General Rules)  the text is in GR8"
    }
   ],
-  "notes": "With no RECORD clause and 01s of 20 and 6 characters, the file registers as fixed (D-FRA implied Format 1), so REWRITE of the 6-character record stores the full 20-character area. A 1985 program cannot observe this, because the content past a shorter record is undefined and no DEPENDING item exists. Within RECORD VARYING, the replacing length is honoured.",
+  "notes": "Every level-2 form performs a REWRITE whose size differs from the replaced record, and the RECORD IS VARYING forms store exactly record-name-1's size (READ INTO pads with spaces). DOUBT for the refuter: in a file with NO RECORD clause and two record descriptions (8 and 16 characters) the compiler implies a fixed Format 1 file at the widest record (FileModel.ImpliesVariableFormat false, determination D-FRA), so REWRITE of the 8-character record after reading a 16-character one stores 16 characters with the area's stale tail and READ INTO shows K001BACKLONGLONG; 1985 has no implied-RECORD-clause latitude (VII.3.8.4 GR1 says each record's size is its description) but IX.4.9.4 GR11/GR3 speak of releasing the record area, so I judged it within the RECORD clause rule, not a breach of this permission rule.",
   "seeded": true,
   "harm": "",
   "cause": "",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -62,10 +95,13 @@
  },
  "refuter": {
   "rule-id": "1985-GR-IX.4.6.4-3",
-  "refutation": "UPHELD",
-  "classes": "a,c",
-  "evidence": "Attacked the reader's 'registers as fixed' note. §1985:II.2.1.4.3 makes the choice implementor defined when the RECORD clause is omitted or names a range: OK §1985:II.2.1.4.3 'Where no RECORD clause is specified ... it is implementor defined whether fixed length or variable length records'. The choice is documented in docs/conformance/7/DOC-A.1-147.md (implied format 1, the largest 01) and DOC-A.1-148.md (format 3 is variable). Probes: q1_rw_vary.cob (RECORD IS VARYING 6 TO 20, no DEPENDING, 01s of 20 and 6) gave SHORTER=00 and READ INTO gave [K001TT + 14 spaces]: a 6-character replacing record is stored at 6, and the group move pads it (§1985:VII.3.8.4 GR10b/GR12b, OK). q3_rw_fmt3.cob (RECORD CONTAINS 6 TO 20) gave the same. q2_rw_norec.cob (no RECORD clause) gave [K001TTLLLL...]: the documented fixed choice. q7_rw_odo.cob (ODO, no DEPENDING) rewrote with N=1 -> 00 and READ INTO gave [K0011XX + 5 spaces]; N=0 at the minimum -> 00 (§1985:VII.3.8.4 GR10c, OK). Same results at --std 2023 for q1.",
-  "edition-sites-missed": [],
-  "corrected": ""
+  "refutation": "OVERTURNED",
+  "classes": "a,c,d",
+  "evidence": "work/cx04-refuter/runs/rf2short-002 (--std 85): indexed FD with no RECORD clause, 01 S-REC 8 chars and 01 L-REC 16 chars; WRITE L-REC 'K001LONGLONGLONG' and 'K002XXXXXXXXXXXX'; READ K001, MOVE 'BACK' TO S-DATA, REWRITE S-REC -> 00; READ K002, REWRITE S-REC FROM WS-SHORT ('K002ABCD') -> 00; READ NEXT INTO X(16) prints [K001BACKLONGLONG] and [K002ABCDXXXXXXXX]. 1985 text: cite.py OK §1985:IX.4.6.4 GR3 'In level 2, the number of character positions in the record referenced by record-name-1 may or may not be equal to the number of character positions in the record being replaced'; OK §1985:VII.3.8.4 GR1 'If the RECORD clause is not specified, the size of each data record is completely defined in the record description entry'; OK §1985:IX.4.6.4 GR5 (REWRITE FROM = MOVE identifier-1 TO record-name-1, then REWRITE record-name-1); OK §1985:IX.4.5.4 GR8 (READ INTO moves the current record whose size is determined by the RECORD clause rules); OK §1985:VII.3.8.4 GR13 gives implementor latitude on fixed vs variable for FORMAT 3 only. So at 1985 the replacing record is record-name-1's 8 characters and READ INTO must give 'K001BACK' and 'K002ABCD' followed by spaces; the compiler stores 16, the second 8 being the replaced record's old tail. The implied-Format-1 latitude the code applies (docs/conformance/3.1/D-WRT1.md, D-FRA) rests on §2023:13.18.43.4 GR5, which 1985 does not have; no 1985 determination in docs/conformance. The reader's own c2rwmulti probe shows the RECORD IS VARYING twin stores 8 (K001BACK + spaces), and --std 2023 is identical, so 1985 takes the 2023 arm.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ImpliesVariableFormat: decides a no-RECORD-clause multi-size file is fixed Format 1 at the largest record at every edition, no 1985 arm",
+   "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#TransfersPastRecord: sends the area past record-name-1 on REWRITE, same at 1985"
+  ],
+  "corrected": "PARTIAL (wrong-answer, silent; cause a: 1985 needs its own arm, it has no implied-Format-1 latitude). Repro: indexed FD without RECORD clause, 01s of 8 and 16 chars, READ a 16-char record, REWRITE the 8-char record (or REWRITE it FROM an 8-char item), READ INTO X(16): expected 'K002ABCD' plus 8 spaces per §1985:IX.4.6.4 GR3/GR5 with §1985:VII.3.8.4 GR1; observed 'K002ABCDXXXXXXXX'. Same at --std 2023 (correct there under §2023:13.18.43.4 GR5). Known note: none found for 1985 (D-WRT1/D-FRA are 2023 determinations)."
  }
 }

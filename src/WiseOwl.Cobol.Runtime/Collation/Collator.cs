@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// settings (<c>[caseFirst upper]</c>, <c>[backwards 2]</c>, <c>[alternate shifted]</c>, <c>[strength n]</c>,
 /// <c>[maxVariable g]</c>, <c>[caseLevel on]</c>, <c>[numericOrdering on]</c>) and the BCP 47 <c>-u-</c> keys
 /// (<c>ks</c>, <c>ka</c>, <c>kv</c>, <c>kf</c>, <c>kc</c>, <c>kn</c>, <c>kb</c>) both resolve to this. <see cref="Default"/> is the CLDR default.
-/// <para>Not represented, because the engine does not implement it (documented in Collation/CLDR/README.md; a CLDR
+/// <para>Not represented, because the engine does not implement it (documented in Collation/Cldr/README.md; a CLDR
 /// file that asks for it is loaded with the setting reported as unsupported): <c>hiraganaQuaternary</c>.</para>
 /// </summary>
 public sealed record CollationOptions(
@@ -328,10 +328,6 @@ public sealed class Collator
         deficit = Math.Max(deficit, text.Length - before - since);
         return new PrefixShape(deficit, overhang);
     }
-
-    /// <summary>The key of <paramref name="text"/> through this collator's <see cref="Cache.CollationKeyCache"/> — the
-    /// same key as <see cref="GetKey"/>, built once per distinct text.</summary>
-    public CollationKey GetKeyCached(string? text) => Cache.CollationKeyCache.For(this).GetKey(text);
 
     /// <summary>True when <paramref name="text"/> is well-formed UTF-16 — the derived table orders every well-formed
     /// text; an unpaired surrogate is walked as a code unit (deterministically) but has no defined collation, which

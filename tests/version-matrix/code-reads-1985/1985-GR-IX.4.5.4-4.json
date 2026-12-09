@@ -84,5 +84,12 @@
   "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-008/d/fpi.cob at --std 85, aimed at what the reader did not try: READ KEY IS AK (dup set 0010,0020,0030), REWRITE 0010 with AK unchanged, READ NEXT gives 0020 02, 0030 00, 0040 (order unchanged, GR4e with IX.4.6.4 GR15a); READ 0040, DELETE it, WRITE 0040 again, READ NEXT gives 0100 (strictly greater, GR4d); START on a leading part of a group prime key (PK1 > '00', PK1 = '01') then READ NEXT gives 0100, 0110, 0200 (GR4c); READ dup 0010, NEXT 0020, DELETE 0020, NEXT gives 0030 then 0040. cite.py: 'OK  §1985:IX.4.5.4 GR4  (4.5.4 General Rules)  the text is in GR4'; 'OK  §1985:IX.4.6.4 GR15  (4.6.4 General Rules)  the text is in GR15'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  }
+ ]
 }
