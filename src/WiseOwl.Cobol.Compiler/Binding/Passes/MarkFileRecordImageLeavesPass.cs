@@ -22,6 +22,9 @@ internal sealed class MarkFileRecordImageLeavesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.Appends(FactSetKind.WholeGroupReferenced, FactSetKind.ImageForcedItems);
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Files;
+
     /// <summary>The LAST resolve pass (<see cref="BindPipeline"/>): every FILE record area is filled WITHOUT conversion
     /// by READ/RETURN (ISO §2023:9.1.2 — the record area is one character image), so its numeric-DISPLAY leaves store their
     /// images exactly like a whole-referenced group's — even when the PROCEDURE DIVISION never names the record as a

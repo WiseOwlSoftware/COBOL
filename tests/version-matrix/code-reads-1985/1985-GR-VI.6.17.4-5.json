@@ -80,5 +80,12 @@
   "evidence": "1985 has exactly the five categories GR5 names (index data items are GR3's exclusion), so there is no operand class outside GR5's list at this edition. Probe r2-default.cob at --std 85 (exit 0) aimed at forms the reader did not try: a FILLER group with named children (FN1 '  ', FN2 '00': only ELEMENTARY FILLER is excluded by GR3, so they are set), an elementary item with the name omitted (untouched 'QQ', per §1985 data-name clause GR1 'treated as though FILLER had been specified'), +++9 -> '  +0', -ZZ9 -> '   0', S99 SIGN TRAILING (set to zero, IF NT = ZERO true after MOVE -5), SVPP9 zero, PIC AAB -> spaces, subscripted group identifier-1 TE (2) -> 'A1 0C3' (only occurrence 2 set), identifier-1 BR1 subordinate to a REDEFINES record -> '00YZ' (GR4 last sentence allows it). Reader's c2-default covered JUSTIFIED, edited, BLANK WHEN ZERO, COMP, P-scaled, tables, REDEFINES, index. Code path InitializeBinder.cs#Qualify/#SenderFor/#Store consults no edition; VersionConformancePass#VisitInitializeStatement gates only 2002 phrases. cite.py: OK  §1985:VI.6.17.4 GR5  (║6.17.4 General Rules║)  the text is in GR5; OK  §1985:VI.6.17.4 GR3  (║6.17.4 General Rules║)  the text is in GR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InitializeEmitter.cs#EmitAction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InitializeEmitter.cs#EmitAction",
+   "digest": "23f8761536ba60012a15402951873d9b5aa0a00422a6146f9ef5f3fe1bed9515"
+  }
+ ]
 }

@@ -1,0 +1,5 @@
+# The sources of the Converted and Lowered emit families (kb/Work PB6857, PB6838, PB6954): ConvertedFamilyRawTextAnalyzer (WOCA0006) refuses raw C#
+# (a CodeWriter or CSharpRecorder call, a hatch door, a hatch node) in each member they own. One entry per line: a repository-relative path owns the whole
+# file; path#Type.Member owns that member of a file several families share (its overloads and a nested type's members too). No family is Converted yet;
+# EmitFamiliesDriftTests holds the table equal to FamilySource.TableEntry of every source of the Converted and Lowered rows (kb/Work PB6855;
+# DESIGN-emit-tree.md section 9).

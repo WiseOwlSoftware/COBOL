@@ -90,5 +90,12 @@
   "evidence": "Read ReportWriter.cs#GenerateCore, #ProcessControlFootings, #TerminateCore and ReportControlBreaks.cs#DetectBreakLevel, #SaveCurrentRestorePriors at the pin. Probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-a/r1brk.cob (run runs/r1brk-002, --std 85): CONTROLS FINAL KI (USAGE INDEX, the 1985 index operand class of XIII.3.7.4 GR3b) KN (S9(3) SIGN LEADING SEPARATE, no CH or CF) KG (group). Moving -0 into KN after +0 gives no break (numeric compare, GR3a). A KG2 change prints 'CFG 1a' only. A KN change (a level with no CF) prints 'CFG 1b': the minor footing is still presented and nothing prints for KN. An index KI change prints 'CFG 1b','CFI' and then the headings. The FINAL footing prints only at TERMINATE ('CFG','CFI','CFFN'). Class c: TYPE CF with no operand, TYPE CF ON KA and TYPE CH FOR KA (2002+ forms) are refused COBOL0900 at 85 (runs r2ca-001, r2cb-001, r2cc-001). cite.py: 'OK  §1985:II.3.2.4.2 GR1  (3.2.4.2 Logical Subdivisions of a Report)  the text is in GR1'; 'OK  §1985:XIII.3.7.4 GR3  (3.7.4 General Rules)  the text is in GR3'; 'OK  §1985:XIII.3.20.3 SR4  (3.20.3 Syntax Rules)  the text is in SR4'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "8bb725a1b1777f7c0585870b4d4f76f22be553880e031619efc7bdbc79f36074"
+  }
+ ]
 }

@@ -40,7 +40,7 @@ public sealed class ReportRepeatingEntryDriftTests
         Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "ReportModel.cs"));
 
     private static string EmitterText() => File.ReadAllText(
-        Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "CodeGen", "Verbs", "ReportWriterEmitter.cs"));
+        TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ReportWriterEmitter.cs"));
 
     /// <summary>The replay is ONE call site. A second place that multiplies a report entry by an OCCURS count
     /// would be a second copy of GR10, and the two would drift the day GR11, GR12 or GR13 changed.</summary>

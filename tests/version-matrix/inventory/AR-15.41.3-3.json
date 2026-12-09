@@ -5,5 +5,7 @@
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#FormattedTime",
  "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_seconds_range_ec",
  "editions": "2014,2023",
- "notes": "15.5.5 plus 7.3.17.4 5) bound the form at [0, 86400) under the 7.3.17.4 1) implied OFF; 15.3 14) requires EC-ARGUMENT-FUNCTION, asserted with checking ON at both ends - the low end had no prior witness."
+ "notes": "15.5.5 plus 7.3.17.4 5) bound the form at [0, 86400) under the 7.3.17.4 1) implied OFF; 15.3 14) requires EC-ARGUMENT-FUNCTION, asserted with checking ON at both ends - the low end had no prior witness.",
+ "sets-exception": "yes",
+ "sets-exception-by": "a value in standard numeric time form"
 }

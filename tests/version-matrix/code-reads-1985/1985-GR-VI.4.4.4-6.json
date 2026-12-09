@@ -87,5 +87,12 @@
   "evidence": "--std 85 probes, refute-1985-r75-g/runs: o1-001 two separately-compiled programs in one source file, O1 with PCS REV (\"C\" \"B\" \"A\") calling O2 with no Environment Division: O1-REV then O2-NATIVE O2-LV-NATIVE (the PCS does not leak to a sibling outermost program; O2's LOW-VALUE is native); o2-001 the 85-only arm: a contained program stating its own Configuration Section (PCS REV) is refused COBOL1643, so at 85 a contained program's sequence can only be the container's (§1985:VI.4.2) and GR6 then applies through GR2; o3-002 OBJECT-COMPUTER written without the clause: FUNCTION MAX(\"a\" \"B\")=a, MIN=B, ORD-MAX=2, CHAR(98)=a, condition-name \"0\" THRU \"Z\" true for \"B\", SEARCH ALL over a natively ascending key finds \"a\", relation \"a\" > \"B\" true: every consumer uses the native code-unit order. cite.py: OK §1985:VI.4.4.4 GR6 'If the PROGRAM COLLATING SEQUENCE clause is not specified, the program collating sequence is the native collating sequence.'; OK §1985:VI.4.4.4 GR2 'apply to the program in which they are explicitly or implicitly specified and to any program contained within that program'; OK §1985:VI.4.2 (lies in p3) 'The Configuration Section must not be stated in a program which is contained directly or indirectly within another program.'",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "digest": "26481fdce3057cba2ee09dd999e0cc4f3772c5b99b4f0eb54b83a13cbc9df21b"
+  }
+ ]
 }

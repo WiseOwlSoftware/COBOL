@@ -922,11 +922,40 @@
       {"year": 2014, "spelling": "2014"},
       {"year": 2023, "spelling": "2023", "catalog": "docs/rearchitecture/spec-rule-catalog.json", "locator": "section",
        "store": "tests/version-matrix/inventory", "legacy-file": "tests/version-matrix/traceability-inventory.json",
-       "adjudicated": ["verdict", "code-location", "test-ref", "derivation", "editions", "notes"]}
+       "adjudicated": ["verdict", "code-location", "test-ref", "derivation", "editions", "notes", "restricts", "restricts-by",
+                       "identified-as", "enumerates", "sets-exception", "sets-exception-by"]}
     ],
     "separator": ",",
     "required": true,
     "run-through-last": true
+  },
+
+  "row-fields": {
+    "$comment": [
+      "THE ROW FIELDS (DESIGN-conformance-suite.md section 6.1, kb/Work PB4688): what a row says about the OBLIGATIONS of its",
+      "rule, decided once and held on the inventory row because the catalog is regenerated from the text and a decision",
+      "lives in the store. A field is stored by the newest edition only (`editions.of[].adjudicated` names it), is NOT a",
+      "statement (`Edition.statements` leaves it out: a record that names only row fields keeps the row's verdict, notes and",
+      "witnesses), and is REQUIRED on every catalog rule of the `kinds` it names and refused on any other kind.",
+      "`restricts` (SR and FMT): `yes` when the rule restricts what a program may contain, `no` when it defines,",
+      "equates or describes; an FMT row restricts by its notation. `restricts-by` is the words that restrict, cited from the",
+      "rule's text, non-empty exactly when `restricts` is `yes`. `identified-as` (SR and FMT): `syntax-rule` for an SR the",
+      "standard writes under a Syntax rules heading or states as one, `general-format` for an FMT under a General format",
+      "heading, `other` for a rule the standard places elsewhere without stating it as one. `enumerates` (DOC): `none`, or",
+      "the lower-case values the standard enumerates for the implementor-defined item, `,`-separated (section 3.3).",
+      "`sets-exception` (AR, kb/Work PB6925): `yes` when a run-time value can violate the argument rule, so that",
+      "evaluating the function sets the EC-ARGUMENT-FUNCTION exception condition (§2023:15.3, from §2002:15.2): a",
+      "constraint on an argument's value, content or length, or a rule that names an exception condition; `no` for a",
+      "constraint on class, category, usage or kind of operand, a keyword, a SPECIAL-NAMES association, a literal, or a",
+      "rule that only describes or supplies a default. `sets-exception-by` is the words of the constraint, cited from the",
+      "rule's text, non-empty exactly when `sets-exception` is `yes`."
+    ],
+    "restricts": {"kinds": ["SR", "FMT"], "values": ["yes", "no"]},
+    "restricts-by": {"kinds": ["SR", "FMT"], "present-when": {"restricts": "yes"}},
+    "identified-as": {"kinds": ["SR", "FMT"], "values": ["syntax-rule", "general-format", "other"]},
+    "enumerates": {"kinds": ["DOC"], "pattern": "^(none|[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*)+)$"},
+    "sets-exception": {"kinds": ["AR"], "values": ["yes", "no"]},
+    "sets-exception-by": {"kinds": ["AR"], "present-when": {"sets-exception": "yes"}}
   },
 
   "code-location": {

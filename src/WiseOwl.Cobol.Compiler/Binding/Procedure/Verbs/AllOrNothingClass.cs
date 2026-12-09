@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -37,9 +38,13 @@ internal static class AllOrNothingClass
     /// never by the lattice's refined member: a national numeric-edited item IS class national (kb/Work PB1128 —
     /// compared raw, its refined member was "another class" and INSPECT refused the legal N" " beside it). UNSTRING's
     /// SR3 is CATEGORY-worded, but its SR2/SR4 admit no numeric-edited operand, so the projection cannot move it.</para></summary>
-    public static bool Violated(CobolClass governing, IReadOnlyCollection<CobolClass?> all,
+    public static bool Violated(EditionInfo edition, CobolClass governing, IReadOnlyCollection<CobolClass?> all,
                                 IReadOnlyCollection<CobolClass?>? triggers = null)
     {
+        // Classes national and boolean begin in COBOL-2002: below it no operand has them, and a program that writes
+        // one (an N"..." literal, a PIC N or USAGE BIT item) is already refused at its own gate (COBOL0900), so a
+        // class mix there would cite a 2023 rule about a class 1985 does not have (kb/Work PB6851).
+        if (!edition.Has(2002)) return false;
         bool triggered = false;
         foreach (var c in triggers ?? all)
             if (c is { } t && IntrinsicArgumentRules.TableTwoClass(t) == governing) { triggered = true; break; }

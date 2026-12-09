@@ -63,7 +63,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
     [Fact]
     public void Root_HasStandardSearchEmoji_AndDefaultType()
     {
-        var root = CldrLocaleLoader.Root;
+        var root = CldrLocaleLoader.LoadExact("root")!;
         Assert.Equal("root", root.Tag);
         Assert.Equal("standard", root.EffectiveDefaultType);
         Assert.NotNull(root.Find("standard"));
@@ -78,25 +78,25 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
     [Fact]
     public void Parser_ReadsTheRuleSyntax()
     {
-        var es = CldrLocaleLoader.Load("es").Find("standard")!;
+        var es = CldrLocaleLoader.LoadExact("es")!.Find("standard")!;
         Assert.Equal(3, es.RuleCount);
         Assert.Equal("&N", es.Rules[0].ToString());
         Assert.Equal("<n\U00000303", es.Rules[1].ToString());     // es.xml spells ñ DECOMPOSED (n + COMBINING TILDE)
         Assert.Equal("<<<N\U00000303", es.Rules[2].ToString());
 
-        var da = CldrLocaleLoader.Load("da").Find("standard")!;
+        var da = CldrLocaleLoader.LoadExact("da")!.Find("standard")!;
         Assert.Equal(CaseFirst.Upper, da.Settings.CaseFirst);
         Assert.Contains(da.Rules, r => r is CldrReset { BeforeLevel: 1, Text: "ǀ" });
         Assert.Contains(da.Rules, r => r is CldrRelation { Strength: CldrRelationStrength.Tertiary, Text: "aa" });
 
-        Assert.True(CldrLocaleLoader.Load("fr-CA").Find("standard")!.Settings.BackwardsSecondary);
-        Assert.Equal(new[] { "Latn", "Cyrl" }, CldrLocaleLoader.Load("hr").Find("standard")!.Settings.Reorder);
-        Assert.Equal(new[] { "others", "digit" }, CldrLocaleLoader.Load("cs").Find("digits-after")!.Settings.Reorder);
+        Assert.True(CldrLocaleLoader.LoadExact("fr-CA")!.Find("standard")!.Settings.BackwardsSecondary);
+        Assert.Equal(new[] { "Latn", "Cyrl" }, CldrLocaleLoader.LoadExact("hr")!.Find("standard")!.Settings.Reorder);
+        Assert.Equal(new[] { "others", "digit" }, CldrLocaleLoader.LoadExact("cs")!.Find("digits-after")!.Settings.Reorder);
 
-        var sv = CldrLocaleLoader.Load("sv").Find("standard")!;
+        var sv = CldrLocaleLoader.LoadExact("sv")!.Find("standard")!;
         Assert.Contains(sv.Rules, r => r is CldrRelation { Strength: CldrRelationStrength.Tertiary, Text: "þ", Extension: "h" });
 
-        var de = CldrLocaleLoader.Load("de");
+        var de = CldrLocaleLoader.LoadExact("de")!;
         Assert.Null(de.Find("standard"));                       // "standard is the same as in root"
         Assert.NotNull(de.Find("phonebook"));
         Assert.NotNull(de.Find("phonebk"));                     // the -u-co- alias
@@ -106,13 +106,13 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Assert.Equal(new CldrImport("de", "phonebook"), search.Imports[1]);
 
         // Starred relations with ranges: the POSIX order.
-        var posix = CldrLocaleLoader.Load("en-US-POSIX").Find("standard")!;
+        var posix = CldrLocaleLoader.LoadExact("en-US-POSIX")!.Find("standard")!;
         Assert.True(posix.RuleCount > 90, $"POSIX rules: {posix.RuleCount}");
         Assert.Contains(posix.Rules, r => r is CldrRelation { Text: " " });
         Assert.Contains(posix.Rules, r => r is CldrRelation { Text: "/" });
 
         // Prefix contexts and quaternary relations: Japanese (in the private-kana collation its standard imports).
-        var ja = CldrLocaleLoader.Load("ja");
+        var ja = CldrLocaleLoader.LoadExact("ja")!;
         Assert.Contains(ja.Find("standard")!.Imports, i => i.Type == "private-kana");
         var kana = ja.Find("private-kana")!;
         Assert.Contains(kana.Rules, r => r is CldrRelation { Prefix: not null });
@@ -167,6 +167,44 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         var missing = CldrLocaleLoader.ResolveCollation("en-u-co-phonebk");
         Assert.Equal("standard", missing.Type);           // no phonebook for en anywhere in the chain: the default
         Assert.Contains(missing.Unsupported, u => u.Contains("phonebook"));
+    }
+
+    /// <summary>kb/Work PB6427: the <c>-u-</c> keys and the rules-text brackets read ONE settings vocabulary
+    /// (<c>CldrSettings.With</c>), so every value one form accepts the other accepts, and a value neither names is
+    /// reported, never taken as a default: a misspelt <c>-u-ka-shifte</c> used to become non-ignorable and
+    /// <c>-u-kf-foo</c> case-first off, silently, while <c>[caseFirst foo]</c> was refused.</summary>
+    [Theory]
+    [InlineData("ks", "strength", "level1")]
+    [InlineData("ks", "strength", "1")]
+    [InlineData("ks", "strength", "identic")]
+    [InlineData("ks", "strength", "i")]
+    [InlineData("ka", "alternate", "noignore")]
+    [InlineData("kf", "caseFirst", "off")]
+    [InlineData("kf", "caseFirst", "false")]
+    [InlineData("kc", "caseLevel", "yes")]
+    [InlineData("kn", "numericOrdering", "true")]
+    [InlineData("kv", "maxVariable", "punct")]
+    public void Settings_TheTagKeyAndTheBracketAcceptTheSameValue(string key, string keyword, string value)
+    {
+        var tag = CldrLocaleTag.Parse($"en-u-{key}-{value}");
+        Assert.Empty(tag.Unsupported);
+        CldrParser.ParseRules($"[{keyword} {value}]", out var bracket, out _, out _);
+        Assert.Equal(bracket, tag.Settings);
+    }
+
+    [Theory]
+    [InlineData("ka", "alternate", "shifte")]
+    [InlineData("kf", "caseFirst", "foo")]
+    [InlineData("ks", "strength", "foo")]
+    [InlineData("kc", "caseLevel", "maybe")]
+    [InlineData("kv", "maxVariable", "digit")]
+    public void Settings_AValueNeitherFormNames_IsReportedByBoth(string key, string keyword, string value)
+    {
+        var tag = CldrLocaleTag.Parse($"en-u-{key}-{value}");
+        Assert.Equal(new CldrSettings(), tag.Settings);                             // unstated, never a default
+        string listed = Assert.Single(tag.Unsupported);
+        var ex = Assert.Throws<FormatException>(() => CldrParser.ParseRules($"[{keyword} {value}]", out _, out _, out _));
+        Assert.EndsWith(listed[listed.IndexOf(" is not", StringComparison.Ordinal)..], ex.Message);   // the one wording
     }
 
     // ---- the builder: locale orders ------------------------------------------------------------------------------
@@ -331,7 +369,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
     {
         string xml = "<ldml><identity><language type=\"zz\"/></identity><collations><collation type=\"standard\"><cr><![CDATA["
             + rules + "]]></cr></collation></collations></ldml>";
-        var data = CldrParser.ParseXml(xml, "test rules");
+        var data = CldrParser.ParseXml(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml)), "test rules");
         var selection = new CldrCollationSelection(CldrLocaleTag.Parse("zz"), data, data, data.Find("standard"), "standard", []);
         return CldrTailoringBuilder.Build(selection, "zz");
     }

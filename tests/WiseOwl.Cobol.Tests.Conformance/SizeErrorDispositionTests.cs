@@ -359,7 +359,7 @@ public sealed class SizeErrorDispositionTests
         if (exit == 1) Assert.Contains("EC-SIZE-TRUNCATION", stderr);
     }
 
-    /// <summary>kb/Work PB5484 — COBOL-85 HAS NO FATAL SIZE ERROR. §1985:VI.6.4.2 GR3: with no ON SIZE ERROR phrase "the values
+    /// <summary>kb/Work PB5484 — COBOL-85 HAS NO FATAL SIZE ERROR. §1985:VI.6.4.2 p3: with no ON SIZE ERROR phrase "the values
     /// of the affected resultant identifiers are undefined" and "control is transferred to the end of the arithmetic statement";
     /// §1985:B.2.2 item 45: "the program will continue and the value of any affected resultant identifier is undefined". A zero
     /// divisor (GR2) and an exponentiation-rule violation (GR1) are size error conditions like any other. The value GR3 leaves
@@ -451,7 +451,7 @@ public sealed class SizeErrorDispositionTests
     }
 
     /// <summary>kb/Work PB5554, the determination in DOC-A.1-70: at COBOL-85 a size error in a POSITION expression (a reference modifier's
-    /// leftmost-character-position or length; a 1985 subscript admits no arithmetic expression) ends the run unit naming its condition. §1985:VI.6.4.2 GR3 (and item 45, which restates it)
+    /// leftmost-character-position or length; a 1985 subscript admits no arithmetic expression) ends the run unit naming its condition. §1985:VI.6.4.2 p3 (and item 45, which restates it)
     /// governs the resultant identifiers of an arithmetic statement, and a position has none; a position whose value could not be formed
     /// cannot satisfy §1985:IV.4.3.8.4.4 GR4a ("must result in a positive nonzero integer") by any value the run could invent.</summary>
     [Theory]

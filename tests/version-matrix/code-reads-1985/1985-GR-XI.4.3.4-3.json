@@ -95,5 +95,12 @@
   "evidence": "Attacked the MERGE path (GR3 covers RETURN under MERGE too; the reader probed SORT only) and INTO receivers of other classes under one record description (GR5a): refute-1985-143/src/rm1.cob, run runs/rm1-002 at --std 85: MERGE MF USING F1 F2 OUTPUT PROCEDURE; RETURN INTO 9(6)V99 -> A-NAE[000010.00]; INTO X(2) -> B-NAE[00]; INTO ZZZ,ZZ9.99 inside IF/ELSE with END-RETURN -> C-NAE[     30.00] then C-AFTER; D-NAE[001234.00]; at end E-ATEND with NOT AT END ignored; DONE. Each NOT AT END sees the INTO move already done, as GR3 orders. cite.py: 'OK  §1985:XI.4.3.4 GR3  (4.3.4 General Rules)  the text is in GR3'; 'OK  §1985:XI.4.3.4 GR6b  (4.3.4 General Rules)  the text is in GR6b'. grep Edition over SortEmitter.cs finds no edition read on the control-transfer path; SortBinder's ctx.Edition uses are diagnostic sinks (BoundRejected.Reported), as the reader said.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitReturn",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
+   "digest": "32d25267b0e3e1a1e161b417db1fabb98207cfe919c6272aef78fc718e4b2d7a"
+  }
+ ]
 }

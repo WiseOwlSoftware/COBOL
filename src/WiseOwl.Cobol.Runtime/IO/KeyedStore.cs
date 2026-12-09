@@ -30,8 +30,7 @@ internal enum OwnerLiveness
 /// <para>It also carries what the run unit knows about the CROSS-RUN-UNIT MUTEX of its physical file (kb/Work PB2660;
 /// ISO §2023:9.1.15, <i>"Multiple paths of access may exist in the same runtime element, contained elements, separate runtime
 /// elements within the same run unit, or runtime elements in different run units"</i>): whether a statement of this run
-/// unit is already inside it (<see cref="StatementDepth"/>) and through which endpoint it is held
-/// (<see cref="MutexHolder"/>). Within the run unit the store IS the truth (kb/Work PB143); across run units the file is,
+/// unit is already inside it and through which endpoint it is held (<see cref="Statement"/>, kb/Work PB6431). Within the run unit the store IS the truth (kb/Work PB143); across run units the file is,
 /// and the store follows it through page 2 (2.2.1.7).</para></summary>
 internal closed class KeyedStore
 {
@@ -42,13 +41,9 @@ internal closed class KeyedStore
 
     protected KeyedStore() => _medium = PageMediumObserver.Observe(_handles);
 
-    /// <summary>How many statements of this run unit are inside the store's cross-run-unit mutex. A run unit is one
-    /// thread of control, so a nested entry re-enters rather than deadlocking against itself.</summary>
-    public int StatementDepth { get; set; }
-
-    /// <summary>The endpoint holding the store's cross-run-unit mutex while <see cref="StatementDepth"/> is non-zero —
-    /// null when no statement is inside it, or when the host cannot carry the lock.</summary>
-    internal RegionLocks? MutexHolder { get; set; }
+    /// <summary>The run unit's statements inside the store's cross-run-unit mutex and the endpoint the mutex is held through,
+    /// shared by every connector of the run unit on the physical file (kb/Work PB2660, PB6431).</summary>
+    internal StoreStatementMutex Statement { get; } = new();
 
     /// <summary>The paged store, or null while the file holds no store: an absent OPTIONAL file opened INPUT, or a present
     /// file of no bytes opened INPUT (both hold no records, §2023:14.9.27.4 GR13).</summary>

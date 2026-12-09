@@ -101,5 +101,17 @@
   "evidence": "refute-1985-130/src/dyn2.cob (--std 85, USE AFTER STANDARD ERROR declarative): format 2 READ with no phrase read by key (A1 00 RR05 005); random WRITE of 6 then READ NEXT after the READ of 5 gives 6 (A3 00 RR06 006: FPI unaffected by WRITE, §1985:VIII.4.9.4 GR5); DELETE by key of 6 then READ NEXT gives 8 (A5: §1985:VIII.4.3.4 GR6); unsuccessful random READ (23) then READ NEXT gives 46 (A7: §1985:VIII.4.5.4 GR12); REWRITE by key with no prior READ 00; START = 9 invalid (23) then READ NEXT 46; START = 2 then NEXT gives 2; at end 10 then NEXT 46; random READ 2 then NEXT gives 5. dyn14c.cob: dynamic READ NEXT onto RRN 12 with a PIC 9 key gives 14 then 46 (same at 2023); PIC 9(18) key 999999999999999999 gives 23. ext_dyn.cob / ext_rnd.cob: OPEN EXTEND on a DYNAMIC or RANDOM relative file refused COBOL2372 (§1985:VIII.4.4.3 SR1). Class c: st_lt (START LESS THAN), st_first (START FIRST), rd_lock/rd_nolock (lock phrases) refused COBOL0900; rd_key (READ KEY on relative) refused COBOL0864; START KEY IS >= compiles, correct since the amended 1985 relative START format lists 'IS >=' (spec line 18190). cite.py: OK §1985:VIII.4.4.3 SR1; OK §1985:VIII.4.5.4 GR12; OK §1985:VIII.4.3.4 GR6; OK §1985:VIII.4.9.4 GR5; OK §1985:VIII.4.5.4 GR13.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "17de330b7deec6f222f4ae3502d04ed0c14246b7e2eb9b28f32b1901aba7cd4d"
+  }
+ ]
 }

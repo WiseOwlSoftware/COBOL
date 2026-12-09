@@ -11,7 +11,7 @@
   },
   {
    "key": "DOC-A.1-5",
-   "lead": "One 80-character card-image record** per transfer, for every inp"
+   "lead": "One line of standard input** per transfer, for every input devic"
   },
   {
    "key": "DOC-A.1-6",
@@ -852,6 +852,7 @@
   "D-85-COUNTER-QUAL",
   "D-85-EXTERNAL-FD-AGREEMENT",
   "D-85-FILE-STATUS-SIZE",
+  "D-85-FORMAT3-KEY-MINIMUM",
   "D-85-GROUP-CATEGORY",
   "D-85-INDEX-IN-ANOTHER-DIMENSION",
   "D-85-MCS-SEEDED-DISABLED",

@@ -47,7 +47,7 @@ public sealed record ImportedFrom(string AssemblyFile, Guid Mvid, string ClrName
 
 /// <summary>One class of the pass-1 table: identity, base link, and the method roster (name → symbol,
 /// case-insensitive per §2023:8.3.2.2). <see cref="ClrName"/> is the emitted C# type name — the SAME mapping
-/// <c>PicInfo.ClrType</c> applies to a typed object reference's declared class (Sanitize + uppercase).</summary>
+/// <c>PicInfo.Carrier</c> applies to a typed object reference's declared class (Sanitize + uppercase).</summary>
 public sealed class OoClassSymbol
 {
     /// <summary>A class of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (a CLASS-ID of this group, whose definition
@@ -64,7 +64,7 @@ public sealed class OoClassSymbol
     /// CLASS-ID <c>AS literal-1</c>; else <see cref="Name"/>. An object-class-name is only ever referenced
     /// by a user-defined WORD (§2023:8.4.6.4 — the containing definition or a REPOSITORY entry), so nothing
     /// in COBOL resolves against this, and <see cref="ClrName"/> deliberately does NOT derive from it: the
-    /// emitted type name is a WIRE CONTRACT with <c>PicInfo.ClrType</c>, which maps a declared
+    /// emitted type name is a WIRE CONTRACT with <c>PicInfo.Carrier</c>, which maps a declared
     /// object-class-name to a C# type with no access to this table. kb/Work PB303.</summary>
     public string ExternalizedName { get; init; }
 
@@ -91,7 +91,7 @@ public sealed class OoClassSymbol
     public string? BaseName { get; init; }
 
     /// <summary>The FULL `INHERITS FROM` list as written (§2002:11.2.1, §2023:11.3.2: "INHERITS FROM { object-class-name-2 } …"),
-    /// in the order written — the order method resolution inspects them in (§2002:9.3.5 item L2.2; kb/Work PB5580).</summary>
+    /// in the order written — the order method resolution inspects them in (§2002:9.3.5 GRL2.2; kb/Work PB5580).</summary>
     public IReadOnlyList<string> Bases { get; init; } = [];
 
     /// <summary>The superclasses the INHERITS clause names, RESOLVED, in the order written (§2002:9.3.9: a subclass "inherits from
@@ -144,7 +144,7 @@ public sealed class OoClassSymbol
     /// <summary>Whether the copy at <paramref name="position"/> (1-based, <see cref="CopiedSuperclasses"/>) renders its class's
     /// method <paramref name="m"/>. A copy stands above the emitted base, so a method it renders wins over the base's by C#
     /// dispatch: it renders <paramref name="m"/> unless a class of the emitted base's lineage that <see cref="Lineage"/>
-    /// inspects BEFORE the copied class defines the same name (§2002:9.3.5 item L2.2 binds that one first). With the first
+    /// inspects BEFORE the copied class defines the same name (§2002:9.3.5 GRL2.2 binds that one first). With the first
     /// superclass as the base, a copy renders exactly the methods the first lineage lacks.</summary>
     public bool CopyRenders(int position, OoMethodSymbol m)
     {
@@ -288,7 +288,7 @@ public sealed class OoClassSymbol
     /// <summary>⛔ THE root of every RUN-UNIT key this class owns — its factory and object file connectors and its
     /// SORT stores (<c>BinderDriver.QualifyClassFiles</c>) — formed by the run-time table's own former
     /// (<see cref="ProgramTable.ClassPath"/>) from the EXTERNALIZED name, never from <see cref="ClrName"/>: the C# name
-    /// is a wire contract with <c>PicInfo.ClrType</c> and is the DECLARED name, which two separately compiled modules
+    /// is a wire contract with <c>PicInfo.Carrier</c> and is the DECLARED name, which two separately compiled modules
     /// may both use for different classes (kb/Work PB2920; ISO §2023:8.3.2.2 2)).</summary>
     public string RunUnitKey => ProgramTable.ClassPath(ExternalizedName);
 
@@ -309,6 +309,15 @@ public sealed class OoClassSymbol
     /// object of the specified class or of a subclass of the specified class" (the typed OBJECT REFERENCE
     /// narrow in <c>OoEmitter.EmitSetObjectRef</c> is instance-only for exactly that reason).</summary>
     public IReadOnlyList<string> FactoryOrInstanceClrNames => [ClrName, FactoryClrName];
+
+    /// <summary>Every CLR type an object reference to this class may be typed by (<c>ObjectRefDescriptor.ClrTypeName</c>): its two halves
+    /// (<see cref="FactoryOrInstanceClrNames"/>), and, when the class is <see cref="IsCarried"/>, its class and factory INTERFACES
+    /// (<see cref="NamingConvention.ClassInterfaceName"/>, <see cref="NamingConvention.FactoryInterfaceName"/>), which a reference that admits a
+    /// subclass names (kb/Work PB5580). The ONE census of them, for a class of the group and an imported one alike (kb/Work PB6947: an imported
+    /// carried class's reference is its library's interface, which the emit tree must admit as it admits the class).</summary>
+    public IReadOnlyList<string> ReferenceClrNames => IsCarried
+        ? [ClrName, FactoryClrName, NamingConvention.ClassInterfaceName(ClrName), NamingConvention.FactoryInterfaceName(ClrName)]
+        : FactoryOrInstanceClrNames;
 
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _factoryMethods = [];
 
@@ -334,7 +343,7 @@ public sealed class OoClassSymbol
     /// <summary>⛔ THE ONE WALK OF A CLASS'S INHERITS GRAPH (kb/Work PB6249, PB5580): this class, then each superclass the
     /// INHERITS clause names in the order written, each followed by ITS lineage before the next — "each inherited class
     /// upward in the hierarchy of inheritance is inspected in left to right order as written in the INHERITS clause"
-    /// (§2002:9.3.5 item L2.2), read depth-first, a class reached twice (a diamond) taking its first place only. That is
+    /// (§2002:9.3.5 GRL2.2), read depth-first, a class reached twice (a diamond) taking its first place only. That is
     /// the order method resolution inspects the classes in (docs/conformance records the reading). Cycle-safe: each class
     /// is yielded once (§2023:11.3.3 SR4 reports a cycle and <c>OoClassTableBuilder.Build</c> cuts it). Every reader of the
     /// lineage (method resolution, §2023:9.3.6; the IMPLEMENTS closure, §2023:11.8.4 GR2; conformance, the RAISING rules)

@@ -782,7 +782,7 @@ public sealed record BoundFieldOperand(Place Place) : BoundOperand;
 /// <para>This node is STRUCTURAL (the G4 invariant): the record-area <paramref name="Area"/>, the file whose
 /// connector or sort store holds the length, the resolved DEPENDING place when GR16 a) applies, and the GR4 b)
 /// group-move designation. The backend renders the slice and the length expression
-/// (<c>CodeGen.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
+/// (<c>Lowering.Emit.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
 /// its current record IS the record area (§2023:13.18.43.4 GR6) — so those sites keep a plain
 /// <see cref="BoundFieldOperand"/>.</para>
 /// </summary>
@@ -820,7 +820,7 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
 
     /// <summary>True when the operand is the value of a NUMERIC function-identifier: <see cref="FunctionValue"/> (the binder's
     /// statement that the source wrote the function-identifier, however it lowered to a tree) whose value is numeric. The one
-    /// question every channel that sends a value into a plain group asks (<c>OperandText.NonElementaryMoveSender</c>, the CALL
+    /// question every channel that sends a value into a plain group asks (<c>StorageImage.GroupMoveSender</c>, the CALL
     /// and INVOKE arms, the activation description).
     /// <para>⛔ THE ANSWER IS THE BINDER'S STATEMENT, NEVER THE TREE'S SHAPE (kb/Work PB3678). A parenthesized function,
     /// <c>(FUNCTION MIN(N 3))</c>, is an arithmetic expression: §2023:14.9.4.4 GR8 regards as an identifier only "an argument that
@@ -866,7 +866,16 @@ public sealed record BoundFigurative(char Kind) : BoundOperand
     /// class reads its HIGH-VALUE and LOW-VALUE there), or null — what a USAGE NATIONAL numeric-edited receiver is sent
     /// (kb/Work PB5677's 2002 case: <c>ALPHABET NAT7 FOR NATIONAL IS N"7"</c> makes LOW-VALUE 777 there).</summary>
     public char? NationalDigit { get; init; }
+
+    /// <summary>The fill CHARACTER of this figurative in each receiving character context, a bind-time fact of the program's collating sequences
+    /// (kb/Work PB6871; as <see cref="AlphanumericDigit"/> is), set by the binder's one producer of a written figurative
+    /// (<c>ExpressionBinder.FigurativeOperand</c>) through the one fill rule; null on a figurative the compiler synthesizes (SPACE or ZERO, whose
+    /// character no sequence changes). A consumer asks <see cref="MoveClassifier.FillFor(BoundFigurative, DataItem)"/> and never re-derives the rule.</summary>
+    public FigurativeFills? Fills { get; init; }
 }
+
+/// <summary>A figurative's fill character per receiving character context (<see cref="BoundFigurative.Fills"/>).</summary>
+public readonly record struct FigurativeFills(char Alphanumeric, char National, char Boolean);
 
 /// <summary>The predefined NULL — an IDENTIFIER (ISO §2023:8.4.3.1.2 Format 8 predefined-address, and the NULL arm of
 /// Format 6 predefined-object), never a figurative constant or a literal: "a predefined address of class pointer or
@@ -1037,7 +1046,7 @@ public sealed record BoundBoolError : BoundBoolExpr
 /// <para><paramref name="AtItemWidth"/> is the SENDING form of a BY CONTENT boolean-expression-1 / boolean literal-2
 /// argument of a CALL or INVOKE (kb/Work PB1014): §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement
 /// with the argument as the sending operand", and the value that MOVE sends is taken at §2023:8.8.2 GR10's width — the largest
-/// boolean ITEM referenced (<see cref="WiseOwl.Cobol.Compiler.CodeGen.Emit.BooleanRenderer.RenderAtItemWidth"/>), not the relation
+/// boolean ITEM referenced (<c>Emit.BooleanRenderer.RenderAtItemWidth</c> (the C# back end)), not the relation
 /// operand's unsized image. It lets the argument ride the one MOVE receiving store (<c>MoveEmitter.ConvertSource</c>)
 /// like every other sender, instead of a second store written beside it.</para></summary>
 public sealed record BoundBoolOperand(BoundBoolExpr Expr, bool AtItemWidth = false) : BoundOperand;
@@ -1296,7 +1305,7 @@ public sealed record BoundRejected : BoundStatement
     public static BoundRejected Report(EditionContext edition, Editions.Diagnostics.DiagnosticDescriptor rule,
         string message)
     {
-        if (rule.Severity != Editions.EditionSeverity.Error)
+        if (rule.Severity != Editions.Diagnostics.DiagnosticSeverity.Error)
             throw new InvalidOperationException(
                 $"BoundRejected needs an error-severity descriptor; {rule.Code} is {rule.Severity} (kb/Work PB909).");
         edition.Error(rule, message);
@@ -1636,8 +1645,12 @@ public sealed record TableElementMove(
 
 /// <summary>An arithmetic resultant identifier: the receiving <see cref="Place"/> and the rounding mode its ROUNDED
 /// phrase selects (ISO §2023:14.7.4 — no phrase → <see cref="CobolRounding.Truncation"/>; bare <c>ROUNDED</c> →
-/// <see cref="CobolRounding.NearestAwayFromZero"/>; <c>ROUNDED MODE IS x</c> → the named mode).</summary>
-public sealed record Receiver(Place Place, CobolRounding Rounding);
+/// <see cref="CobolRounding.NearestAwayFromZero"/>; <c>ROUNDED MODE IS x</c> → the named mode). <paramref name="Rounded"/> says
+/// whether the ROUNDED phrase is WRITTEN, which the mode alone cannot say: <c>ROUNDED MODE IS TRUNCATION</c> (and a bare ROUNDED
+/// under <c>DEFAULT ROUNDED MODE IS TRUNCATION</c>) has the mode of no phrase, and under ARITHMETIC IS STANDARD only a resultant
+/// "for which the ROUNDED phrase has not been specified" takes the 31-digit rounding first (§2014:8.8.1.3.1.3.1 situation 3;
+/// kb/Work PB5575).</summary>
+public sealed record Receiver(Place Place, CobolRounding Rounding, bool Rounded);
 
 /// <summary>An ON SIZE ERROR phrase on an arithmetic statement (ISO §2023:14.7.5): the imperative run when a size error
 /// occurs (<paramref name="OnError"/>) and/or the imperative run when none does (<paramref name="NotOnError"/>);
@@ -2145,20 +2158,16 @@ public sealed record BoundSetSize(Place Target, BoundExpr Amount, int MaxSize) :
 /// own description (already carrying its sign, GR32 c / GR36 c) into it — the ONE store path, so conversion,
 /// truncation and an unsigned receiver's sign drop are the ordinary store rules and not a second copy of them.
 /// ⛔ BUILT AT BIND TIME like every other <see cref="BoundMove"/> (kb/Work PB348): a move constructed in the
-/// emitter is downstream of the storage facts codegen itself consumes. Null exactly when <paramref name="Ieee"/>
+/// emitter is downstream of the storage facts codegen itself consumes. Null exactly when <paramref name="IeeeBits"/>
 /// is set.</param>
-/// <param name="Ieee">WHICH canonical value GR33/GR34/GR35 names — an infinity, a quiet NaN or a signaling NaN.
-/// None of the three can be spelled by any COBOL numeric literal, so this arm writes the receiver's carrier
-/// directly instead of routing through a numeric store; §2023:14.9.39.3 SR32 has already confined that carrier to a
-/// standard floating-point usage, i.e. to the ISO/IEC 60559:2020 basic interchange format the rules name.
-/// ⛔ The ENUM rides here, not the backend expression: a bound node states what the standard requires, and how
-/// to spell an infinity is the code generator's question (a second backend behind <c>ICodeGenBackend</c> spells
-/// it differently). <c>RuntimeApi.FloatFromBits</c> does the spelling, over <c>IeeeSpecials.Bits</c>. Null exactly when <paramref name="Store"/> is
-/// set.</param>
-/// <param name="NegativeSign">GR33/GR34/GR35's own last sentence — the SIGN phrase's sign, false when the phrase
-/// is absent ("otherwise the sign is positive"). Meaningless, and always false, on a <paramref name="Store"/>
-/// arm, whose sign is already inside the literal the binder computed.</param>
-public sealed record SetContentStore(Place Target, BoundMove? Store, IeeeSpecial? Ieee, bool NegativeSign = false);
+/// <param name="IeeeBits">The canonical encoding GR33/GR34/GR35 name, in the receiver's own ISO/IEC 60559:2020 basic interchange
+/// format (binary32 or binary64, by the receiver's description): an infinity, a quiet NaN or a signaling NaN, with the SIGN phrase's
+/// sign applied ("otherwise the sign is positive"). None of the three can be spelled by any COBOL numeric literal, so this arm writes
+/// the receiver's carrier directly instead of routing through a numeric store; §2023:14.9.39.3 SR32 has already confined that carrier to a
+/// standard floating-point usage. ⛔ The bound node states the FACT the standard requires, and the binder computes it from the
+/// receiver's description (<c>IeeeSpecials.Bits</c>, DOC-A.1-176), so a code generator reads the bits and never the binding rule.
+/// How to spell them is the code generator's question (<c>RuntimeApi.FloatFromBits</c>). Null exactly when <paramref name="Store"/> is set.</param>
+public sealed record SetContentStore(Place Target, BoundMove? Store, ulong? IeeeBits = null);
 
 /// <summary><c>SET CONTENT OF identifier-14 … TO { FARTHEST-FROM-ZERO | NEAREST-TO-ZERO } [IN-ARITHMETIC-RANGE]
 /// [SIGN …]</c> / <c>… TO { FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING } [SIGN …]</c>

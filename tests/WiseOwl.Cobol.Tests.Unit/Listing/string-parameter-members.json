@@ -78,11 +78,11 @@
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.ChoiceIndicators.AtMostOnce<T>(WiseOwl.Cobol.Compiler.Binding.EditionContext, T[], string, string, string, string?)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.ChoiceIndicators.AtMostOnce<T>(WiseOwl.Cobol.Compiler.Binding.EditionContext, T[], string, string, string, string?, WiseOwl.Cobol.Editions.ConstructDialectStatus?)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.ChoiceIndicators.ForPhrasePair<T>(WiseOwl.Cobol.Compiler.Binding.EditionContext, T[], System.Func<T, bool>, string, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.ChoiceIndicators.ForPhrasePair<T>(WiseOwl.Cobol.Compiler.Binding.EditionContext, T[], System.Func<T, bool>, string, string, WiseOwl.Cobol.Editions.ConstructDialectStatus)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
@@ -102,11 +102,27 @@
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder.LiteralTokenValue(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.NonNumericLiteralContext, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand.BindConstantLength(string, bool, string, WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext, string, bool, bool, out bool)",
+      "reason": "its strings are the constant entry being DEFINED and the words of its diagnostics (constant-name-1 as the entry writes it, the operand's specification, the site): the constant it gives is that entry's own value, and no name is looked up by a string (an operand is the parser context, identified through SymbolTable.Identify); one job of the constant-entry binder since kb/Work PB6446"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.ConstantOperandEvaluator.BindConstantArithmetic(string, bool, string, WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.ArithmeticExpressionContext, string)",
+      "reason": "its strings are the constant entry being DEFINED and the words of its diagnostics (constant-name-1 as the entry writes it, the operand's specification, the site): the constant it gives is that entry's own value, and no name is looked up by a string (an operand is the parser context, identified through SymbolTable.Identify); one job of the constant-entry binder since kb/Work PB6446"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.ConstantOperandEvaluator.BindConstantFrom(string, bool, WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.CobolWordContext, int, string)",
+      "reason": "its strings are the constant entry being DEFINED and the words of its diagnostics (constant-name-1 as the entry writes it, the operand's specification, the site): the constant it gives is that entry's own value, and no name is looked up by a string (an operand is the parser context, identified through SymbolTable.Identify); one job of the constant-entry binder since kb/Work PB6446"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.ConstantOperandEvaluator.BindConstantStringLiteral(string, bool, string, WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.NonNumericLiteralContext, string)",
+      "reason": "its strings are the constant entry being DEFINED and the words of its diagnostics (constant-name-1 as the entry writes it, the operand's specification, the site): the constant it gives is that entry's own value, and no name is looked up by a string (an operand is the parser context, identified through SymbolTable.Identify); one job of the constant-entry binder since kb/Work PB6446"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.ConstantOperandEvaluator.LiteralTokenValue(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.NonNumericLiteralContext, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder.VariableStringValue(WiseOwl.Cobol.Frontend.Expressions.CtValue, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.ConstantOperandEvaluator.VariableStringValue(WiseOwl.Cobol.Frontend.Expressions.CtValue, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
@@ -140,6 +156,10 @@
     {
       "member": "WiseOwl.Cobol.Compiler.Binding.EcRaiseSite.Exit(string)",
       "reason": "its string is a word of the standard or of the implementor (an intrinsic function name, an implementor-name, a clause or verb keyword), never a user-defined word of the program"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.FigurativeConstants.Classify(string, bool)",
+      "reason": "its string is the text of a literal, a PICTURE character-string or a format string, which names nothing"
     },
     {
       "member": "WiseOwl.Cobol.Compiler.Binding.FunctionWord.OfWrittenWord(string, WiseOwl.Cobol.Editions.CobolWordsMap)",
@@ -486,11 +506,11 @@
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.CSharpLocal.Position(string)",
+      "member": "WiseOwl.Cobol.Lowering.Roslyn.CSharpLocal.Position(string)",
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PositionRenderer.OneBased(string)",
+      "member": "WiseOwl.Cobol.Lowering.Roslyn.PositionRenderer.OneBased(string)",
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {

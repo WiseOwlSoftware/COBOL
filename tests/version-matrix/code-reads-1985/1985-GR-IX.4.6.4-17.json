@@ -76,5 +76,17 @@
   "evidence": "q2alt.cob A2: sequential-access 22 with a SAME RECORD AREA peer -> area (and the peer, the same storage) keep the program's content K002U03D0Q, file unchanged, INVALID KEY branch taken and no USE run. q3sra.cob (q3sra-001): RANDOM access REWRITE FROM to absent key -> RW2 INVALID 23, area holds the FROM move (GR5a, cite OK) and is not changed after, file keeps K013NEWAB1. q1col.cob C1/C2: 21 and 23 leave the file unchanged. cite.py: 'OK  §1985:IX.4.6.4 GR17  (4.6.4 General Rules)  the text is in GR17'; 'OK  §1985:IX.4.6.4 GR5  (4.6.4 General Rules)  the text is in GR5'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
+  }
+ ]
 }

@@ -280,6 +280,11 @@
       "changedIn": 2002
     },
     {
+      "id": "numval-f-exponent-rules",
+      "vcrRow": "7.141",
+      "changedIn": 2014
+    },
+    {
       "id": "page-footing-first-line-absolute",
       "vcrRow": "7.100",
       "changedIn": 2002
@@ -1317,8 +1322,10 @@
     "COBOL9098"
   ],
   "cliOptions": [
+    "--backend",
     "--conformance-checking",
     "--copy",
+    "--emit-csharp",
     "--flag-extensions",
     "--flat",
     "--frames",
@@ -1343,6 +1350,7 @@
     "--source-format",
     "--std",
     "--suppress",
+    "--timings",
     "--version"
   ],
   "cliExitStatuses": [
@@ -1350,6 +1358,7 @@
     64,
     65,
     66,
+    69,
     70,
     73
   ],
@@ -1677,5 +1686,53 @@
     "UnstringTallying",
     "ValidateIdentifier",
     "WriteAdvancingIdentifier"
-  ]
+  ],
+  "emitFamilyStatuses": {
+    "ProgramShell": "Unconverted",
+    "ContainedAndAttributedPrograms": "Unconverted",
+    "FunctionsAndPrototypes": "Unconverted",
+    "ObjectOrientedUnits": "Unconverted",
+    "ParametersAndLinkage": "Unconverted",
+    "ZonedIntegerData": "Unconverted",
+    "AlphanumericData": "Unconverted",
+    "GroupRecords": "Unconverted",
+    "Tables": "Unconverted",
+    "EditedData": "Unconverted",
+    "BinaryPackedData": "Unconverted",
+    "FloatingData": "Unconverted",
+    "NationalAndBooleanData": "Unconverted",
+    "ConditionNames": "Unconverted",
+    "ExternalAndGlobalData": "Unconverted",
+    "FilesAndDeclaratives": "Unconverted",
+    "ExceptionMachinery": "Unconverted",
+    "ReportScreenCommunicationSections": "Unconverted",
+    "Debugging": "Unconverted",
+    "Repository": "Unconverted",
+    "Display": "Unconverted",
+    "Accept": "Unconverted",
+    "Move": "Unconverted",
+    "Arithmetic": "Unconverted",
+    "Termination": "Unconverted",
+    "IfAndEvaluate": "Unconverted",
+    "PerformAndGoTo": "Unconverted",
+    "Search": "Unconverted",
+    "AlterAndGoToDepending": "Unconverted",
+    "Set": "Unconverted",
+    "PointersAndAllocation": "Unconverted",
+    "StringHandling": "Unconverted",
+    "InitializeAndValidate": "Unconverted",
+    "FileInputOutput": "Unconverted",
+    "SortAndMerge": "Unconverted",
+    "ReportWriter": "Unconverted",
+    "InterProgramCommunication": "Unconverted",
+    "ObjectOrientedStatements": "Unconverted",
+    "ExceptionStatements": "Unconverted",
+    "MessagingAndTransactions": "Unconverted",
+    "Locale": "Unconverted",
+    "BinderResidue": "Unconverted",
+    "Conditions": "Unconverted",
+    "IntrinsicFunctions": "Unconverted",
+    "PlaceAccess": "Unconverted",
+    "NumericExpressions": "Unconverted"
+  }
 }

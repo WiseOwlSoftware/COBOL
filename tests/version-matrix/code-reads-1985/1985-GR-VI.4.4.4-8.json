@@ -79,5 +79,12 @@
   "evidence": "--std 85 probes, refute-1985-r75-g/runs: s1-001 SORT ... WITH DUPLICATES IN ORDER (a 1985 phrase) under PCS AL IS \"B\" \"A\" ALSO \"a\", INPUT/OUTPUT procedures, releasing a1 C2 A3 B4 a5 !6: returned B4 a1 A3 a5 !6 C2, i.e. the PCS position, the ALSO tie held equal and kept in release order (§1985:XI.4.4.4 GR3b), and unspecified characters after the specified ones in native order (§1985:VI.4.5.4 GR4d3); s2-001 MERGE ... COLLATING SEQUENCE IS NAT (ALPHABET NAT IS NATIVE) USING two sequential files GIVING a third, under PCS REV, with a PIC A key: ABC (the phrase wins over the program sequence, §1985:XI.4.4.4 GR5 precedence; alphabetic key treated as nonnumeric). The reader's probes cover numeric, numeric-edited, group, signed and contained-program cases. cite.py: OK §1985:VI.4.4.4 GR8 'is applied to any nonnumeric merge or sort keys unless the COLLATING SEQUENCE phrase is specified'; OK §1985:XI.4.4.4 GR5 'the collating sequence established by the COLLATING SEQUENCE phrase, if specified, in the SORT statement'; OK §1985:XI.4.4.4 GR3 'If the DUPLICATES phrase is specified ...'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#WeightsExpr",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#WeightsExpr",
+   "digest": "35b3873a6b5a11dfb7ee54397478abb142218c0f938f00e523c47ac6cccf8989"
+  }
+ ]
 }

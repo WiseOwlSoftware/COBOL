@@ -31,6 +31,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// including zero suppression absorbing GROUPING periods and stopping at the COMMA decimal position (§2023:13.18.40.5
 /// — a dead-flag bug, fixed here per spec).
 /// </summary>
+[GeneratedCodeCallable]
 public static partial class CobolEdit
 {
     /// <summary>One resolved PICTURE EDITING phrase (ISO §2023:13.18.40.5): the user editing <paramref name="Char1"/>
@@ -64,6 +65,8 @@ public static partial class CobolEdit
     /// editing is indicated by specifying a string of at least two identical floating insertion editing symbols",
     /// and rule 6's first sentence lists "the extended editing sign control symbols, if specified" among the
     /// floating insertion symbols. It is decided at bind, where the character-string is in hand.</para></summary>
+    [method: GeneratedCodeCallable]
+    [GeneratedCodeCallable]
     public readonly record struct EditRule(char Char1, string Neg, string Pos, bool SimpleInsertion, bool Floating)
     {
         /// <summary>The character positions this character-1 renders into — SR12a ("Literal-2 and literal-3 shall
@@ -168,6 +171,7 @@ public static partial class CobolEdit
     /// <summary>Format <paramref name="value"/> (unscaled, with <paramref name="valueScale"/> fraction digits)
     /// into <paramref name="picture"/> — the EXPANDED edited picture (repeats unrolled, uppercased, the implied
     /// decimal point <c>V</c> retained; <c>V</c> occupies no output position).</summary>
+    [GeneratedCodeCallable]
     public static string Format(Int128 value, int valueScale, string picture, bool blankWhenZero = false,
         char currency = '$', bool commaMode = false, EditRule[]? edits = null, string? currencyString = null)
     {
@@ -501,6 +505,7 @@ public static partial class CobolEdit
     /// already yields exactly that zero — this predicate exists for the operations that do NOT de-edit by
     /// default, today the relation condition (kb/Work PB509). An EMPTY image answers true vacuously: it has no
     /// character position that is not a space.</summary>
+    [GeneratedCodeCallable]
     public static bool IsBlanked(string? image) => image is null || image.AsSpan().IndexOfAnyExcept(' ') < 0;
 
     /// <summary>DE-EDIT a numeric-edited item's image back to its numeric value (ISO §2023:14.9.25.4 GR5 — a
@@ -515,6 +520,7 @@ public static partial class CobolEdit
     /// reproduce it: Format IS the one editor, so the round trip is the exact test (kb/Work PB66 sweep — the
     /// floating-point form's <c>DeEditFloat</c> runs the same round trip through <c>FormatFloatCore</c>); the fatal exception is raised
     /// before any receiver is written. With checking off the digit positions are read as before.</summary>
+    [GeneratedCodeCallable]
     public static Int128 DeEdit(string image, string picture, char currency = '$', bool commaMode = false,
         EditRule[]? edits = null, string? currencyString = null, bool blankWhenZero = false)
     {
@@ -664,6 +670,7 @@ public static partial class CobolEdit
     /// rule 2: that resultant is left UNCHANGED and only the flag is set, the statement's other receivers still
     /// store). MOVE keeps the unchecked <see cref="Format"/> — high-order truncation IS the defined MOVE behavior
     /// (§2023:14.9.25).</summary>
+    [GeneratedCodeCallable]
     public static bool TryFormat(Int128 value, int valueScale, string picture, out string image,
         bool blankWhenZero = false, char currency = '$', bool commaMode = false, EditRule[]? edits = null,
         string? currencyString = null)
@@ -854,6 +861,7 @@ public static partial class CobolEdit
     /// characters in "the national character representation" when the item's usage is national, and under the
     /// D-N1 model one national position IS one UTF-16 <c>char</c>, so the space / zero / slant an edit inserts
     /// are the very characters this method writes.</para></summary>
+    [GeneratedCodeCallable]
     public static string FormatSimpleInsertion(string source, string picture, EditRule[]? edits = null)
     {
         // The common case — every symbol one character position wide — writes straight into a char[].

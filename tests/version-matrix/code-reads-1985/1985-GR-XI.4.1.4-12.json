@@ -77,5 +77,12 @@
   "evidence": "q3a at --std 85: a fixed 3-char SD MERGEd GIVING G1 (RECORD CONTAINS 8 over a 6-char 01; record area preset to X), G2 (no RECORD clause, 01s of 2 and 7) and G3 (format 3 RECORD CONTAINS 2 TO 8). Read back: G1-[A1a     ] (8, space filled to integer-1, §1985:VII.3.8.4 GR3, no leftover X), G2-[A1a    ] (7, the implementor's fixed largest-record length, DOC-A.1-147 under §1985:II.2.1.4.3), G3-3[A1a      ] (format 3 variable at 85 by DOC-A.1-148 under §1985:VII.3.8.4 GR13, so no fill: GR11b record at its size). All as the rule says. cite.py: OK §1985:XI.4.1.4 GR12; OK §1985:VII.3.8.4 GR3; OK §1985:II.2.1.4.3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitGivingFile",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitGivingFile",
+   "digest": "8a4a8121d77416bd515f32434a2aff6b0c8c750755830784db7103c8c2471759"
+  }
+ ]
 }

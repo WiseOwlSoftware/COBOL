@@ -202,7 +202,7 @@ off-by-one through every later counter check.
   `integerOperand : integerLiteral | cobolWord` (`CobolExpressions.g4`, beside `integerLiteral`) — the rule the OCCURS
   bounds wrote privately as `occursBound` before — and `IntegerOperandSlotDriftTests.EveryRuleWritingABareIntegerLiteral_IsAnArguedLiteralOnlySlot`
   keeps a bare `integerLiteral` out of the report-writer grammar (and every other), so the clause added next admits a
-  constant without anyone remembering to. The binder reads every one through the ONE `ConstantEntryBinder.IntegerOperandValue` (the OCCURS reader,
+  constant without anyone remembering to. The binder reads every one through the ONE `IntegerOperandConstants.IntegerOperandValue` (the OCCURS reader,
   generalised): the integer as written, or the integer constant's value, which §2023:13.10.4 GR1 makes "as if the literal
   were written" and therefore meets what the written literal meets — §2023:5.5 SR1's unsigned/nonzero default with each
   clause's own zero permission (`IntegerOperandRules.Slots`, classified by the CLAUSE that owns the operand, not by
@@ -712,7 +712,7 @@ off-by-one through every later counter check.
   SR9), WRITE / REWRITE ask it of their record's file (§2023:14.9.51.3 SR12, §2023:14.9.35.3 SR11), and FUNCTION
   EXCEPTION-FILE asks it of its argument. OPEN's INPUT / I-O half stays §2023:14.9.27.3 SR1 (COBOL2371).
 
-## 4. Emission (`CodeGen/Verbs/ReportWriterEmitter.cs`)
+## 4. Emission (`Lowering/Verbs/ReportWriterEmitter.cs`)
 
 - Per report: `private CobolReport __RPT_n` + construction inside `__Activate`'s `if (!__filesRegistered)`
   block, **after** `EmitFileRegistration` — the registration order is load-bearing (§7 hazard 1). Report FDs

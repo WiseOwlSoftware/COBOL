@@ -36,7 +36,7 @@
 
 ## Summary
 
-OO COBOL → idiomatic .NET classes, designed fresh for the C#-native (Roslyn) target. The byte-model legacy kept its whole data engine and only swapped `ldsfld State`→`ldfld State`; the C#-native target instead emits ONE real C# class per CLASS-ID (the driver PROGRAM stays the static `Program` class), instance fields per OBJECT data item, real C# methods per METHOD-ID, and INVOKE → real C# `new`/`obj.M(...)`/`base.M(...)`. This is a major simplification: the one thing the byte model needed Mono.Cecil two-pass resolution for (cross-type method/type binding, virtual dispatch, parameter-conformance checks) Roslyn now gives for free — the residual "two-pass" belongs to the BINDER: pass-1 builds the class/method symbol table (class → method-name → {param modes, return}), pass-2 binds bodies, so each BoundInvoke carries its resolved call form (new/virtual/base/static/dynamic) and per-arg marshal mode (ref/value/copy) as bound-tree facts; BOTH backends (Roslyn primary, future CIL — G4 `ICodeGenBackend`) only render those facts, and the C# compiler merely re-resolves what the binder already validated.
+OO COBOL → idiomatic .NET classes, designed fresh for the C#-native (Roslyn) target. The byte-model legacy kept its whole data engine and only swapped `ldsfld State`→`ldfld State`; the C#-native target instead emits ONE real C# class per CLASS-ID (the driver PROGRAM stays the static `Program` class), instance fields per OBJECT data item, real C# methods per METHOD-ID, and INVOKE → real C# `new`/`obj.M(...)`/`base.M(...)`. This is a major simplification: the one thing the byte model needed Mono.Cecil two-pass resolution for (cross-type method/type binding, virtual dispatch, parameter-conformance checks) Roslyn now gives for free — the residual "two-pass" belongs to the BINDER: pass-1 builds the class/method symbol table (class → method-name → {param modes, return}), pass-2 binds bodies, so each BoundInvoke carries its resolved call form (new/virtual/base/static/dynamic) and per-arg marshal mode (ref/value/copy) as bound-tree facts; BOTH backends (Roslyn primary, future CIL — G4 `CodeGenBackend`) only render those facts, and the C# compiler merely re-resolves what the binder already validated.
 
 TYPE-EMISSION MODEL: every CLASS-ID Foo → `public class Foo : CobolObject` (or `: Base`; the standard class BASE is the runtime `BASE`, D4); a `CobolObject` runtime base hosts universal/dynamic dispatch + NULL/IS semantics reflection-free (rejected: derive from System.Object → universal dispatch then needs reflection). The "emit fields+paragraphs+statements into a type" routine is parameterized by (type, instance-vs-static, storage-source), so a driver program and a class emit their members on the SAME statement/PC-dispatch machinery. STORAGE SCOPES (two counterintuitive): OBJECT-para WORKING-STORAGE → INSTANCE fields; METHOD WORKING-STORAGE → STATIC fields (pre-2023 editions ONLY — **ILLEGAL in 2023 per §2023:13.5.3 SR 1, see Spec corrections #1**; where legal: method WS persists across activations, shared across instances — NOT per-instance; per RUN UNIT: the class half emits `__ResetStatics` and the factory object adopts it into the run unit that creates it, reset at run-unit start and again at termination — kb/Work PB1069, DESIGN-runtime-library); METHOD LOCAL-STORAGE → C# locals (re-init each call); LINKAGE → method parameters; method-local names SHADOW object data (§2023:11.7.4 GR5). New (the standard class BASE's factory method, D4) creates through the ctor: chain base ctor first (C# default, matches COBOL base-then-derived init), then VALUE-init this class's instance fields. FACTORY → a REAL sibling singleton class per CLASS-ID (`__FACTORY_FOO : __FACTORY_BASE | CobolObject` with `__Instance` + a covariant `__Create` when FOO inherits BASE — NOT C# statics: §2023:8.6.4 gives every class its OWN copy of inherited factory data, SELF-in-factory is polymorphic per §2023:14.9.23.3 SR4f + §2023:8.4.3.8.4 GR2, and §2023:9.3.6 factory resolution walks INHERITS — three facts statics cannot satisfy).
 
@@ -63,7 +63,7 @@ tag (`__formal_` for a method formal's `ref` parameter, `__addr_`, `__fkey_`, `_
 `__sum_`), listed once in `CobolWordDerivedPrefixes`; `SynthesizedNameFamilyDriftTests` proves no emitter-fixed
 `__X` member enters a family and no site derives an untagged `"__" + word` — the shape that turned a formal named
 N into the paragraph-count constant `__N`, kb/Work PB973). Statement binding is the P7 collaborator `Binding/Procedure/Verbs/OoBinder.cs`; emission is the P7
-collaborator `CodeGen/Verbs/OoEmitter.cs`. The former ambient flags are gone: `ActiveMethodScope` push/pops
+collaborator `Lowering/Verbs/OoEmitter.cs`. The former ambient flags are gone: `ActiveMethodScope` push/pops
 via `BinderContext.EnterMethodScope`; the class-unit and owner-class facts (`OoDataBinder.IsClassUnit`, `OoDataBinder.OwnerClassName`) are read from the `init`-only `DataBinder.OoRole`;
 per-binder configuration set by `OoDriver` at construction. P9's feature closes: ANY LENGTH §2023:13.18.2
 (all three unit-kind legs; `IsAnyLength` + the runtime-length store/LENGTH channels + the `CobolArgAdapt.Text`
@@ -516,9 +516,10 @@ and C# forbids the covariant interface-implementation returns that rules 5a/5c2 
 over-rejects — cured by `AdapterPairs` → explicit interface implementations
 `PROTO_RET IFACE.M(…) => (PROTO_RET)this.M(…);` as headerExtras on the instance half; the cast is what rule 5 a)
 needs when the implementation's RETURNING item is INTERFACE-typed and the prototype's universal — an interface type has
-no implicit conversion to the universal class, CS0266). The OVERRIDE of a universal-returning method by an
-INTERFACE-typed one has no C# covariant spelling either (CS0508), so `OoEmitter.OoReturnClrType` keeps the overridden
-method's projected return type and `OoReturnConversion` casts at the `return` (kb/Work PB1499; every
+no implicit conversion to the universal class, CS0266). The OVERRIDE of a method whose C# return type is a CLASS (the
+universal class, BASE's runtime members, or a class-name) by one whose result crosses as an INTERFACE (an interface-name
+or a carried class) has no C# covariant spelling either (CS0508), so `OoEmitter.OoReturnClrType` keeps the overridden
+method's projected return type and `OoReturnConversion` casts at the `return` (kb/Work PB1499, PB6804; every
 `ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance`, pinned by
 `ReturnCovarianceKindDriftTests`). EMISSION: `public interface
 IFOO [: BASES]` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
@@ -640,9 +641,9 @@ implementing one interface, polymorphic dispatch through an interface-typed refe
 
 **Rejected alternatives.** Keep throwing StopRun and catch it at each method boundary — rejected: a caught StopRun loses the RETURNING value and is fragile across nested INVOKEs; an explicit method return is correct and idiomatic.
 
-**Signal architecture.** STOP RUN and GOBACK are distinct signals: STOP → `BoundStop` (`Binding/Procedure/Verbs/ControlFlowBinder.cs`) → `throw new StopRun()` (`CodeGen/StatementEmitter.cs`) unwinding to Main; GOBACK binds separately to `BoundGoback` → `CallEmitter.EmitGoback` (`CodeGen/Verbs/CallEmitter.cs`), which moves the RETURNING source, stages RAISING, and throws `ProgramReturn` — caught at the program's own `__Activate` (`CodeGen/DispatchEmitter.cs`), never crossing a CALL boundary (ProgramReturn = the settled SSOT §18 #10 carrier, `src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs`). A method-context GOBACK becomes `BoundMethodReturn` (D8); EXIT METHOD is edition-dependent — a method-return synonym at 2002/2014, REMOVED in 2023 (**Spec corrections #2**, specs/ISO_COBOL_2023.md:27346-27381, :49034).
+**Signal architecture.** STOP RUN and GOBACK are distinct signals: STOP → `BoundStop` (`Binding/Procedure/Verbs/ControlFlowBinder.cs`) → `throw new StopRun()` (`Lowering/StatementEmitter.cs`) unwinding to Main; GOBACK binds separately to `BoundGoback` → `CallEmitter.EmitGoback` (`Lowering/Verbs/CallEmitter.cs`), which moves the RETURNING source, stages RAISING, and throws `ProgramReturn` — caught at the program's own `__Activate` (`Lowering/DispatchEmitter.cs`), never crossing a CALL boundary (ProgramReturn = the settled SSOT §18 #10 carrier, `src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs`). A method-context GOBACK becomes `BoundMethodReturn` (D8); EXIT METHOD is edition-dependent — a method-return synonym at 2002/2014, REMOVED in 2023 (**Spec corrections #2**, specs/ISO_COBOL_2023.md:27346-27381, :49034).
 
-**Realization — the catch-at-entry form (chosen over the `return` form).** A method-context GOBACK executes inside however many NESTED bounded dispatch frames its out-of-line PERFORMs have stacked — a C# `return` exits ONE frame, resuming the outer PERFORM's loop (a silent wrong-control-flow miscompile; the test `OoSpineTests.MethodGoback_ReturnsFromMethodOnly_UnwindingNestedPerformFrames` reproduces exactly this shape). So the realization mirrors ProgramReturn precisely: `BoundMethodReturn` → `throw new MethodReturn()` (`src/WiseOwl.Cobol.Runtime/Control/MethodReturn.cs`), caught at the method's public entry — `try { __MDispatch(entry, last); } catch (MethodReturn) { }` (`CodeGen/Verbs/OoEmitter.cs`) — after which the entry returns the method's RETURNING item (the RETURNING LINKAGE local is the C# return value). The RETURNING value is NOT lost (the D8 rejection concerned conflation with StopRun, not the signal mechanism). STOP RUN inside a method deliberately stays `StopRun` — it must NOT be caught at the method boundary (§2023:14.9.42). EXIT METHOD binds to the same `BoundMethodReturn` in a method (`OoBindExitMethod`), 0827 outside one; its 2023 removal rides the `exit-method-window` registry row (0900 below 2002 / 0902 at 2023).
+**Realization — the catch-at-entry form (chosen over the `return` form).** A method-context GOBACK executes inside however many NESTED bounded dispatch frames its out-of-line PERFORMs have stacked — a C# `return` exits ONE frame, resuming the outer PERFORM's loop (a silent wrong-control-flow miscompile; the test `OoSpineTests.MethodGoback_ReturnsFromMethodOnly_UnwindingNestedPerformFrames` reproduces exactly this shape). So the realization mirrors ProgramReturn precisely: `BoundMethodReturn` → `throw new MethodReturn()` (`src/WiseOwl.Cobol.Runtime/Control/MethodReturn.cs`), caught at the method's public entry — `try { __MDispatch(entry, last); } catch (MethodReturn) { }` (`Lowering/Verbs/OoEmitter.cs`) — after which the entry returns the method's RETURNING item (the RETURNING LINKAGE local is the C# return value). The RETURNING value is NOT lost (the D8 rejection concerned conflation with StopRun, not the signal mechanism). STOP RUN inside a method deliberately stays `StopRun` — it must NOT be caught at the method boundary (§2023:14.9.42). EXIT METHOD binds to the same `BoundMethodReturn` in a method (`OoBindExitMethod`), 0827 outside one; its 2023 removal rides the `exit-method-window` registry row (0900 below 2002 / 0902 at 2023).
 
 ### D9. Defer parametric polymorphism (method overloading by signature); v1 requires unique method names per class.
 
@@ -664,7 +665,7 @@ kb/Work PB480): shape, §2023:8.5.2 class and category, the §2023:9.3.6 3 e) cl
 ANY LENGTH, positions, the §2023:8.5.3.1 strong-type identity, the §2023:8.5.1.12 layout and signature, the object-reference
 phrases and, on a formal, OPTIONAL and BY VALUE. The compiler builds every description in ONE place
 (`Oo/ActivationDescriptions` — caller arguments and RETURNING in the binder, method formals and returning items as
-`static readonly` fields of the class half) and renders it through ONE renderer (`RuntimeApi.ActivationDescriptionNew`).
+`static readonly` fields of the class half) and renders it through ONE node form (`ActivationDescriptionTree.Of`).
 The same description crosses a CALL whose activated program the activating element holds no signature for
 (`BoundaryItem.Description`, `ArgumentConformance.CallArgumentViolation` / `ReturningConformance.CallReturningViolation`; kb/Work PB165 —
 INTERPROGRAM_DESIGN), which shares the §2023:14.8.2.2 group core and the §2023:14.8.3 returning core with this lane.
@@ -766,9 +767,9 @@ BOTH sides (kb/Work PB1781): `OoEmitter.OoUnivCallerRead` reads it through `Call
 INVOKE lanes use — and `UniversalCrossingShapeDriftTests` holds the universal lane to the typed lane shape by shape. A
 group FORMAL the relations admitted in another shape is converted by the callee (`UniversalGroupCarrier`): §2023:14.8.2.2
 rule 1's PREFIX (the formal sees the argument's leading positions; its write-back is spliced over them and the tail
-survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's two shapes, `CobolVarGroup.FromImage` / `ToImage` /
-`OverlayImage` / `OverlaidImage`, both directions, and the RETURNING delivery) and two variable-length groups of different shapes (`CobolVarGroup.Reshape` rebuilds the argument's
-carrier in the formal's shape segment by segment of the walk's correspondence, `CobolVarGroup.Overlay` stores the
+survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's two shapes, `VarGroupConversion.FromImage` / `ToImage` /
+`OverlayImage` / `OverlaidImage`, both directions, and the RETURNING delivery) and two variable-length groups of different shapes (`VarGroupConversion.Reshape` rebuilds the argument's
+carrier in the formal's shape segment by segment of the walk's correspondence, `VarGroupConversion.Overlay` stores the
 formal's back over the argument's storage, keeping what the formal does not reach — the typed INVOKE lane uses the same
 pair, `OoEmitter.VarGroupShapes`). A REFERENCE-MODIFIED argument is the §2023:8.4.3.3.4 GR6 unique data item — no PICTURE, so it matches
 only a group formal of its class. Drift protection: `PictureClauseIdentityDriftTests.ActivationMatch_AgreesWithThePairModeRelation_OverEveryElementaryPair`
@@ -1025,7 +1026,7 @@ OBJECT GROUP + OCCURS per-instance (from oo_object_group.cob):
 
 OBJECT REFERENCE storage — the §2023:13.18.60.2 general format is a TUPLE (kind × FACTORY × ONLY × name),
 carried by ONE `ObjectRefDescriptor` on PicInfo.ObjectRef; `ObjectRefDescriptor.ClrTypeName` is the SINGLE
-derivation of the emitted type (PicInfo.ClrType and StorageForm.ObjectRef both read it):
+derivation of the emitted type (PicInfo.Carrier and StorageForm.ObjectRef both read it):
   01 U USAGE OBJECT REFERENCE.                     → private CobolObject? U = null;   // GR22 b) universal (D-U1)
   01 R USAGE OBJECT REFERENCE IFOO.                → private IFOO? R = null;          // GR22 c) interface-name-1
   01 G USAGE OBJECT REFERENCE GREETER.             → private GREETER? G = null;       // GR22 d)1.b.
@@ -1126,12 +1127,12 @@ definitions"):
 - **Lineage.** `OoClassSymbol.Lineage()` is the one linearization every walk uses (method lookup, conformance,
   roster marking, property screens, the RETURNING reach): the class, then each superclass depth-first in the order the
   INHERITS clause writes them, each class once (the diamond's shared class at its first reach). That is the reading of
-  §2002:9.3.5 item L2.2 ("each inherited class upward in the hierarchy of inheritance is inspected in left to right order
+  §2002:9.3.5 GRL2.2 ("each inherited class upward in the hierarchy of inheritance is inspected in left to right order
   as written in the INHERITS clause"), recorded in `docs/conformance/` (A.4.10).
 - **Emission.** The C# class derives from its EMITTED BASE (`OoClassSymbol.EmittedBase`): the first superclass, unless the
   lineage holds a class the compilation has no source for (the standard class BASE, an imported class) off that
   superclass's lineage; then the first superclass whose lineage holds every such class, in the order the subclass's
-  lineage inspects them, so C# dispatch below the copies follows §2002:9.3.5 item L2.2 (`OoClassTableBuilder.ChooseEmittedBase`).
+  lineage inspects them, so C# dispatch below the copies follows §2002:9.3.5 GRL2.2 (`OoClassTableBuilder.ChooseEmittedBase`).
   Single-inheritance output is unchanged. Every other class on the lineage (`CopiedSuperclasses()`) is re-emitted
   from its OWN bound unit as a copy type stacked above the base (`__COPY_{k}_<CLASS>`, factory
   `__FACTORY___COPY_{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
@@ -1165,7 +1166,13 @@ definitions"):
   entry, so a subclass compiled in a later module overrides the imported class's entries by the same name.
 - **Carried classes.** A carried class also emits its class and factory INTERFACES (`__CLASSIF_<CLASS>`, `__FACTORYIF_<CLASS>`; `EmitClassInterfaces`), which every class that
   carries it implements; an object reference of a carried class (all but ONLY) is typed by that interface
-  (`ObjectRefDescriptor.Carried`), so an object of the subclass is assignable to it.
+  (`ObjectRefDescriptor.Carried`), so an object of the subclass is assignable to it. The interfaces declare the standard
+  class BASE's New and FactoryObject too, so they are invoked through such a reference, and each member's return type is
+  the C# return type of the root of its override chain: C# implements an interface member through an override's
+  overridden member, so a copy whose slot is the OTHER arm's covariant override still implements it. A carried class's
+  override, whose ACTIVE-CLASS result crosses as its class interface, keeps the overridden method's class return type
+  (`OoReturnClrType`, the rule of the paragraph on covariant returns above), so a second arm may override BASE's New or a
+  common superclass's method (kb/Work PB6804; `pb6804_second_arm_overrides_new`).
 - **Rules.** §2023:11.3.3 SR6 (two different same-named inherited methods, one FINAL) and §2002:11.2.2 SR7 (inherited
   prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
   method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several
@@ -1353,7 +1360,7 @@ per method between `BindDeclarations`/`BindResolve`, so signatures exist before 
 order — then `BindClassBody`). `BinderDriver.Bind` runs `BindClassBody` only after EVERY program unit's DATA division
 has bound and the group's REPOSITORY tables (`BindSession.Repository`) exist, and hands each class binder the class
 REPOSITORY's user functions and program prototypes (`RepositoryPrototypeBinder.ResolveFunctions` / `RepositoryPrototypeBinder.ResolvePrograms`) — §2023:12.3.4
-GR1 applies a class definition's configuration section to its factory, object and methods (kb/Work PB1100). OO emission lives in `CodeGen/Verbs/OoEmitter.cs`: `OoEmitter.EmitClassUnit` — the SAME per-unit
+GR1 applies a class definition's configuration section to its factory, object and methods (kb/Work PB1100). OO emission lives in `Lowering/Verbs/OoEmitter.cs`: `OoEmitter.EmitClassUnit` — the SAME per-unit
 emitter-state switch as the program-class emitter renders `public class FOO : CobolObject` with FieldEmitter
 INSTANCE fields (VALUE → field initializers; the implicit public ctor IS New's creation step — D4) and
 method-WS STATIC fields (D3).
@@ -1372,7 +1379,7 @@ unit emits classes + an empty Main.
 The per-unit emitter machinery this builds on emits one `internal sealed class _PRG_<NAME> : ICobolProgram` per program into ONE `.g.cs` (every emitted type — the program classes, each CLASS-ID and INTERFACE-ID type, `__CobolModule` — lives in the module's namespace `Cobol.<assembly>`, and every name outside it is `global::`-qualified, DESIGN-external-repository §4.5) — each with INSTANCE fields, a ctor taking the container, instance `__Activate()` + `__Dispatch(int,int)` PC-loop methods, and `private ref T fld => ref __outer.fld` bridge properties. The per-unit emitter-state switch IS the "emit fields+paragraphs+statements into a type parameterized by (type, instance-vs-static, storage-source)" shape this doc's Summary calls for. The pass-1 class symbol table (D1) is built after `CallCollectUnits`, before per-unit binding, so a driver INVOKE sees later classes; methodDefinition contexts (which own their own data/procedure divisions) take a synthetic reshaping (direct-children-only accessor discipline); LINKAGE-formal resolution before field emission is where method LINKAGE→parameters slots in; the EC group gate spans all units and INVOKE sites emit EC propagation pickups (per Spec corrections #3 they surface EC-OO conditions, participating in the same propagation as CALL sites).
 
 ### Registry/GOBACK seam — OO bypasses the registry
-`ProgramRegistry` (`src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs`) owns §2023:8.4.6.3 program-name resolution, §2023:14.6.2.3 instance-state, CANCEL, ExternalStore, and cross-assembly discovery via each module's one registration member `__CobolModule.EnsureRegistered()` (`CodeGen/ProgramEmitter.cs`; DESIGN-external-repository §11.2) — all on the opaque `ICobolProgram.Call(CobolArg[], ManagedPointer?)` ABI, which D6 explicitly REJECTS for methods. So OO INVOKE bypasses the registry entirely (direct typed C# calls); classes need only type emission alongside program classes — registry involvement returns only if dynamic-name class lookup is ever wanted. Signals: STOP RUN → `BoundStop` → `throw new StopRun()` unwinds to Main; GOBACK → `BoundGoback` → `CallEmitter.EmitGoback` (`CodeGen/Verbs/CallEmitter.cs`: RETURNING move, RAISING staging, `throw new ProgramReturn()`) caught at the program's own `__Activate` (`CodeGen/DispatchEmitter.cs`); EXIT PROGRAM is `__asCalled`-gated. The method context adds the third signal: method GOBACK → `BoundMethodReturn` → `throw new MethodReturn()` caught at the method entry (D8), with EXIT METHOD edition-gated per Spec corrections #2.
+`ProgramRegistry` (`src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs`) owns §2023:8.4.6.3 program-name resolution, §2023:14.6.2.3 instance-state, CANCEL, ExternalStore, and cross-assembly discovery via each module's one registration member `__CobolModule.EnsureRegistered()` (`Lowering/ProgramEmitter.cs`; DESIGN-external-repository §11.2) — all on the opaque `ICobolProgram.Call(CobolArg[], ManagedPointer?)` ABI, which D6 explicitly REJECTS for methods. So OO INVOKE bypasses the registry entirely (direct typed C# calls); classes need only type emission alongside program classes — registry involvement returns only if dynamic-name class lookup is ever wanted. Signals: STOP RUN → `BoundStop` → `throw new StopRun()` unwinds to Main; GOBACK → `BoundGoback` → `CallEmitter.EmitGoback` (`Lowering/Verbs/CallEmitter.cs`: RETURNING move, RAISING staging, `throw new ProgramReturn()`) caught at the program's own `__Activate` (`Lowering/DispatchEmitter.cs`); EXIT PROGRAM is `__asCalled`-gated. The method context adds the third signal: method GOBACK → `BoundMethodReturn` → `throw new MethodReturn()` caught at the method entry (D8), with EXIT METHOD edition-gated per Spec corrections #2.
 
 ## ISO citations
 

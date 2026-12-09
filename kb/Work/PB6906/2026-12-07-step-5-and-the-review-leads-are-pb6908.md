@@ -1,0 +1,3 @@
+## 2026-12-07 - step 5's rest and review leads R1-1 and R1-2 moved to PB6908
+
+PB6906's "What stays text" row "`__IoCheck`'s scope tiers (`UseTierEmitter.EmitScopeTiers`, its `case var _ when __f == key:` guard) and `EcEmitter`'s selectors: step 5 and the EC family. Owner: this row." is now kb/Work PB6908's. The tiers, their three consumers (`__IoCheck`, `__RunGlobalUse`, `__IoCheckEc`) and `__EcDispatch` are emit-tree nodes there. `__EcObjDispatch` is owned by kb/Work PB6909. The review's lead R1-1 (the goto rules held to Roslyn's errors) and lead R1-2 (the owner of the selectors) are answered in PB6908's decisions 5 and "The goto rules held to Roslyn". `HostEntryEmitter` is PB6908's Next.

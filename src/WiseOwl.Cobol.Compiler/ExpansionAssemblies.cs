@@ -47,8 +47,9 @@ internal static class ExpansionAssemblies
     /// (<c>EditionContext.WithdrawWarningsOf</c>); for a skeleton written in the group the group does, where the user wrote it, under the same
     /// state, and this compilation's warnings are those facts a second time, so they are not reported. Errors are always reported. A
     /// <c>CheckOnly</c> compilation never gets here and keeps the group's report of the text. They are reported for each expansion made, and
-    /// name it (<see cref="DiagnosticRegion.InTheExpansion"/>).</summary>
-    public static Written Write(ExpansionPlacements expansions, CompilerDriver.Options options, EditionContext edition)
+    /// name it (<see cref="DiagnosticRegion.InTheExpansion"/>). Each is rendered by <paramref name="backend"/>, the group's own back end.</summary>
+    public static Written Write(ExpansionPlacements expansions, CompilerDriver.Options options, EditionContext edition,
+        Backend.CodeGenBackend backend)
     {
         var files = new List<string>();
         var warnings = new List<string>();
@@ -74,7 +75,8 @@ internal static class ExpansionAssemblies
                     FlagExtensions: state.FlagExtensions, NumericDisplay: RepositoryVocabulary.FromPersisted(state.NumericDisplay),
                     RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryDirectories(),
                     ReferencePaths: references, RepositoryCheck: false, Suppress: options.Suppress,
-                    ConformanceChecking: options.ConformanceChecking) { PublishAs = placement.Identity, ClientWritten = ClientWrittenTokens.OfTexts(clientWritten) });
+                    ConformanceChecking: options.ConformanceChecking) { PublishAs = placement.Identity, ClientWritten = ClientWrittenTokens.OfTexts(clientWritten) },
+                    backend);
                 // Who answers for the text's warnings (DiagnosticRegion; kb/Work PB4469, PB4483): the text of a skeleton read from the
                 // repository is this compilation's, reported at the entry, and the group's bind of it withdraws what it raised; the text
                 // of a skeleton written in the group is the user's own, which the group has reported where the user wrote it, under the

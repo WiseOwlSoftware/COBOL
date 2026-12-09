@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Frozen;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -295,7 +296,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// through the SORT binder's own data-description walk, and REDEFINES / OCCURS KEY / SUM through the data
     /// binder — never through <see cref="Resolve"/> or <see cref="ResolveForItem"/>, the procedure-division callers
     /// of this screen. (The third caller is the data division's constant entry, <c>CONSTANT AS LENGTH OF
-    /// data-name-2</c> — ConstantEntryBinder.BindConstantLength, kb/Work PB1016 — which is not an SR5 context either.)
+    /// data-name-2</c> — ConstantLengthOperand.BindConstantLength, kb/Work PB1016 — which is not an SR5 context either.)
     /// Before PB681 the omitted case was left to <see cref="PlaceForItem"/>, whose null NOBODY reported:
     /// <c>MOVE E TO B</c> over a table element compiled clean and aborted the run unit at the MOVE.</para></summary>
     internal bool ScreenSubscriptArity(Core.DataReferenceContext dref, DataItem item, int written)
@@ -1188,7 +1189,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// unreachable and a signed image's sign was dropped. Only a NON-numeric operand — the two <c>--permissive</c>
     /// carriers COBOL0844 admits — keeps the bare <c>CobolPosition.Digits(path)</c> digit decode.</para>
     /// <para>The read is a typed <see cref="PositionItemRead"/> (kb/Work PB2151): the item, its structural path
-    /// and the overload form; <c>CodeGen.Roslyn.PositionRenderer</c> renders it through <c>RuntimeApi</c>.</para></summary>
+    /// and the overload form; <c>Lowering.Roslyn.PositionRenderer</c> renders it through <c>RuntimeApi</c>.</para></summary>
     private PositionItemRead? PositionRead(DataItem item, SegmentPosition position)
     {
         // A level-66 entry owns no field to name (a THROUGH span, or an alias the caller did not resolve): its place is composed
@@ -1219,7 +1220,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <c>CobolPosition&lt;use&gt;.Read(x, in NumProfile)</c> — which takes
     /// <c>long | string | Int128 | ulong | UInt128</c> at every scale (the profile carries the scale); a
     /// NON-numeric <c>--permissive</c> operand renders <c>CobolPosition.Digits(x)</c>, which takes <c>long | string</c>.
-    /// The remaining carriers <see cref="DataItem.ElementType"/> can produce — <c>double</c>/<c>float</c> (a COMP-1/COMP-2
+    /// The remaining carriers <see cref="DataItem.Carrier"/> can produce — <c>double</c>/<c>float</c> (a COMP-1/COMP-2
     /// leaf), <c>ManagedPointer</c>/<c>ProgramPointer</c>, an object reference, and a GROUP's <c>record struct</c>
     /// name — have none, and the emitted text was therefore not C# that compiles.
     /// ⚠ The FLOAT exclusion is a RULE, not a missing overload: a <c>double</c> operand can be
@@ -1245,7 +1246,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// sending check, the wide tier, and a group's §2023:8.5.2.1 alphanumeric IMAGE, which is exactly the digit decode
     /// the <c>--permissive</c> message promises and the fast path never performed).</para>
     /// <para>⚠ Returning FALSE is always sound and never a verdict: the segment reroutes to D18, whose loud
-    /// posture on failure is the caller's pre-existing one. The pre-promotion reading of <c>ElementType</c> is
+    /// posture on failure is the caller's pre-existing one. The pre-promotion reading of <c>DataItem.Carrier</c> is
     /// likewise safe in the one direction it can be wrong — promotion only ever moves a leaf TO
     /// <c>CharImage</c>/<c>string</c>, which is in the set, so a leaf admitted here stays admitted.</para></summary>
     private static bool HasPositionOverload(DataItem item, bool numeric)
@@ -1255,27 +1256,25 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // `CS0103` (`E (EXT-I)` with `EXT-I EXTERNAL`: found by kb/Work PB1250's golden repair). The D18 route
         // reads it through its place.
         if (item.Class is { Tier: RedefinesTier.StringCanonical }) return false;
-        string carrier = item.ElementType;
-        foreach (string admitted in numeric ? NumericPositionCarriers : NonNumericPositionCarriers)
-            if (admitted == carrier) return true;
-        return false;
+        return (numeric ? NumericPositionCarriers : NonNumericPositionCarriers).Contains(item.Carrier.Kind);
     }
 
-    /// <summary>The carrier types the NUMERIC position read — <c>CobolPosition&lt;use&gt;.Read(<i>x</i>, in NumProfile)</c> —
-    /// declares a parameter for: the ONE list
+    /// <summary>The carrier kinds the NUMERIC position read — <c>CobolPosition&lt;use&gt;.Read(<i>x</i>, in NumProfile)</c> —
+    /// declares a parameter for: the ONE set
     /// <see cref="HasPositionOverload"/> reads for a numeric operand, exposed so
-    /// <c>PositionCarrierOverloadDriftTests</c> can compare it to the runtime method's ACTUAL overloads by
-    /// reflection. Adding an overload without widening this list leaves the fast path routing a carrier it could
-    /// now render; widening this list without the overload puts the CS1503 back. The test fails on either.
+    /// <c>PositionCarrierOverloadDriftTests</c> can compare it, spelled by the C# printer, to the runtime method's ACTUAL
+    /// overloads by reflection. Adding an overload without widening this set leaves the fast path routing a carrier it could
+    /// now render; widening this set without the overload puts the CS1503 back. The test fails on either.
     /// <c>Int128</c> must be here for a second reason: the D18 segment temp is a 19-digit integer position item —
     /// the wide tier — and <see cref="MaterializePosition"/> reads it back through <see cref="PositionRead"/>.</summary>
-    internal static readonly string[] NumericPositionCarriers =
-        ["long", "string", "Int128", "ulong", "UInt128"];
+    internal static readonly FrozenSet<CarrierKind> NumericPositionCarriers = FrozenSet.Create(
+        CarrierKind.Int64, CarrierKind.String, CarrierKind.Int128, CarrierKind.UInt64, CarrierKind.UInt128);
 
-    /// <summary>The carrier types <c>CobolPosition.Digits(<i>x</i>)</c> declares a parameter for — a NON-numeric
+    /// <summary>The carrier kinds <c>CobolPosition.Digits(<i>x</i>)</c> declares a parameter for — a NON-numeric
     /// position operand, which only <c>--permissive</c> admits (COBOL0844): an index data item's <c>long</c>
     /// and a character item's <c>string</c>. Held to the runtime overloads by the same drift test.</summary>
-    internal static readonly string[] NonNumericPositionCarriers = ["long", "string"];
+    internal static readonly FrozenSet<CarrierKind> NonNumericPositionCarriers =
+        FrozenSet.Create(CarrierKind.Int64, CarrierKind.String);
 }
 
 /// <summary>Which ORDINAL-POSITION rule a rendered segment is subject to. The two positions share one token

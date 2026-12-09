@@ -12,7 +12,7 @@ using Xunit;
 using FrontendDiagnostic = WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic;
 using FrontendDescriptors = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticDescriptors;
 using FrontendDescriptor = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticDescriptor;
-using FrontendSeverity = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity;
+using FrontendSeverity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

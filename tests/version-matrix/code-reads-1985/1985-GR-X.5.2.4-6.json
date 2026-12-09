@@ -84,5 +84,12 @@
   "evidence": "g67: INITIAL IP calls its contained non-initial NF twice per activation; NF opens a sequential file at first entry: NF OPEN 00 / R001 / R002 on each IP call (NF and its file are initial again at each call of IP, kept within an activation). g8: INITIAL INI's contained INI2 reads an EXTERNAL indexed file positioned by the caller; INI's implicit cancel leaves the external file positioned. cite.py: OK §1985:X.5.2.4 GR6 the text is in GR6; OK §1985:X.2.4.2 the text is in the clause; it lies in GR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "digest": "8cbb781234482b091e797f567fada9d5a47e53a39a133e3afdb812305232ab39"
+  }
+ ]
 }

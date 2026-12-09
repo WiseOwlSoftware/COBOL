@@ -1,0 +1,6 @@
+Cobol.gobackmid._PRG_GOBACKMID::__Dispatch instance default int32(int32, int32, boolean) @ gobackmid.cob (7,12)-(7,33) Member
+  roslyn: 
+  cil:    [System.Console]System.Console::WriteLine default void(string)
+Cobol.gobackmid._PRG_GOBACKMID::__Dispatch instance default int32(int32, int32, boolean) @ gobackmid.cob (7,12)-(7,33) String
+  roslyn: 
+  cil:    "not reached"

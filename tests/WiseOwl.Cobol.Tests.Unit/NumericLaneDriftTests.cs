@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -46,7 +47,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     private static readonly DataItem K = Item("K", new PicInfo(PicCategory.Numeric, Usage.Display, Length: 2, Digits: 2, Scale: 1, Signed: false));
     private static readonly DataItem P2 = Item("P2", new PicInfo(PicCategory.Numeric, Usage.Display, Length: 2, Digits: 2, Scale: -1, Signed: false));
 
-    private static Place PlaceOf(DataItem item) => new MemberPlace(new AccessPath([new RootFieldSegment(item.ClrName)]), item);
+    private static Place PlaceOf(DataItem item) => new MemberPlace(new AccessPath([TestSegments.RootField(item.ClrName, StorageType.OfField(item))]), item);
 
     private static BoundIntrinsicCall Call(string name, params BoundOperand[] args)
     {
@@ -130,7 +131,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         string srcPath = Path.Combine(TempDir, "lanepin.cob");
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "lanepin.dll"), SourceFormat: InitialReferenceFormat.Free));
+            srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "lanepin.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         Assert.True(compiled.Errors.Count == 0, "the lane program drew a diagnostic:\n  " + string.Join("\n  ", compiled.Errors));
         var stores = File.ReadAllLines(compiled.GeneratedCsPath!)
             .Where(l => Regex.IsMatch(l, @"^\s*R = ")).ToList();
@@ -204,7 +205,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void TheRenderersDispatch_ReadsTheOneLaneRule()
     {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
         int start = source.IndexOf("private NumX CombineCore(", StringComparison.Ordinal);
         Assert.True(start >= 0, "NumericRenderer declares no CombineCore");
         int end = source.IndexOf("internal static NumericLane LaneOf(NumX x)", start, StringComparison.Ordinal);
@@ -224,7 +225,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void TheRenderersExactArms_ReadTheOneDigitLaw()
     {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
         var arms = new (string Signature, string Law)[]
         {
             ("private NumX CombineAdditive(", "NumericLanes.Additive("),

@@ -83,5 +83,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-027/clsglob.cob (clsglob-001): FILE STATUS item SA inside a GLOBAL group (<SA>) preset to 99 before each CALL; a nested program's CLOSE RA WITH LOCK of the GLOBAL file updates it to <00>, then <42> the second time, visible in both programs. cls2.cob: every CLOSE (00, 42, inside USE) updates the status and the USE procedure sees 42. cite.py: OK §1985:VIII.4.2.4 GR3 the text is in GR3. Status 30 is not probeable without a failing medium (read only, as the reader said).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
+  }
+ ]
 }

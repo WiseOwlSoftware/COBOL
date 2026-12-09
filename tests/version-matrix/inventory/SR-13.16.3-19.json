@@ -4,5 +4,8 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.16-Data-description/pb64t6-picture-locale-sign",
- "editions": "2002,2014,2023"
+ "editions": "2002,2014,2023",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }

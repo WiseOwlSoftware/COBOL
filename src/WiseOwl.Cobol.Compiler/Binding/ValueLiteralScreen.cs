@@ -107,7 +107,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // VALUE-clause range/sign conformance for a fixed-point NUMERIC subject (ISO §2023:13.18.63.3 SR2/SR3): a numeric
         // VALUE literal must be a permissible value in the PICTURE range, representable WITHOUT truncation of a
         // leading/trailing nonzero digit (SR2), and a signed literal (either sign) requires a signed subject (SR3). The
-        // initializer path (ValueInitializer → EmitText.UnscaledAtScale) does NO high-order modulo and NO
+        // initializer path (ValueInitializer → EmitText.UnscaledDigitsAtScale) does NO high-order modulo and NO
         // unsigned-magnitude, so absent this bind-time gate an out-of-range / wrong-sign VALUE silently seeds an
         // out-of-range native field (COBOL1625). A NUMERIC-EDITED subject's numeric literal rides the same check
         // (SR6 — converted per the MOVE rules "such that no truncation of digits or sign is required"; kb/Work PB97).
@@ -226,7 +226,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // validator, the VALUE initializer, the SET store and the condition test all part the same text the same
         // way. NULL/NULLS stays out (includeNull: false) — it is not a character figurative and this rule's
         // national/alphanumeric allowance never covered it.
-        var figOp = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw, includeNull: false);
+        var figOp = FigurativeConstants.Classify(raw, includeNull: false);
         string? allRaw = figOp.AllLiteral;
         LiteralClass? allLit = allRaw is null ? null : CobolLiteral.ClassOf(allRaw);
         bool isNatLit = lit is LiteralClass.National || allLit is LiteralClass.National;
@@ -350,7 +350,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                     // fold (EmitText.RepeatToWidth → the runtime's CobolString.FigToWidth), which is where
                     // MoveEmitter.AllDigitFill takes the same rule from. It was open-coded here (kb/Work PB461):
                     // a second copy of GR2 that could drift from the runtime the emitted code measures against.
-                    content = WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText.RepeatToWidth(content, Math.Max(pic.Digits, 1));
+                    content = WiseOwl.Cobol.Runtime.CobolString.FigToWidth(content, Math.Max(pic.Digits, 1));
                 if (IsNumericLiteralForm(content))
                 {
                     Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal "
@@ -438,7 +438,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// subject (SR3). Both are syntax rules ('shall'), so the only conforming response to a violation is a
     /// compile-time diagnostic (COBOL1625) — never the legacy lenient truncating/sign-dropping store, which the
     /// typed-native initializer would otherwise perform (ValueInitializer emits the literal verbatim through
-    /// <c>EmitText.UnscaledAtScale</c>, which does NO high-order modulo and NO unsigned magnitude).
+    /// <c>EmitText.UnscaledDigitsAtScale</c>, which does NO high-order modulo and NO unsigned magnitude).
     /// <para>The NUMERIC-EDITED subject rides the same check (kb/Work PB97): SR6 converts its numeric literal "according
     /// to the rules for the MOVE statement, such that no truncation of digits or sign is required" and SR3 admits a
     /// signed literal only for "a numeric-edited data item with a representation of a sign". A fixed-point edited

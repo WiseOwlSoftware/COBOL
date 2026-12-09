@@ -168,7 +168,7 @@ public sealed class ExternalRepositoryClassImportTests
     }
 
     [Fact]   // kb/Work PB5580: a class of several superclasses is imported with every superclass and its carried classes (schema 3), so a
-             // subclass of another group inherits the whole lineage (§2002:9.3.5 item L2.2: P5580A's WHO before P5580B's) and a reference
+             // subclass of another group inherits the whole lineage (§2002:9.3.5 GRL2.2: P5580A's WHO before P5580B's) and a reference
              // to the carried P5580A holds a P5580C or P5580D object (§2023:9.3.9); P5580D's WHO override wins even in P5580B's SHOWB.
     public void AClassOfSeveralSuperclasses_IsImportedWithItsWholeLineage()
     {
@@ -401,7 +401,7 @@ public sealed class ExternalRepositoryClassImportTests
              // imported class's module emitted. P5582K INHERITS FROM P5582L P5582I, where P5582I is imported and so has no copy: its module
              // derives P5582K from P5582I and carries P5582L as a copy, and records that emitted base. In a third module P5582Z INHERITS FROM
              // P5582Q P5582K, and P5582K OF SUPER "M" searches only P5582K's methods (§2023:8.4.3.8.4 GR4), which bind P5582L's M first
-             // (§2002:9.3.5 item L2.2); P5582Z's derivation reaches P5582Q's M by a base call, so the call runs P5582L's M through the SUPER
+             // (§2002:9.3.5 GRL2.2); P5582Z's derivation reaches P5582Q's M by a base call, so the call runs P5582L's M through the SUPER
              // target P5582K's module rendered in its copy: L-M. Without the recorded emitted base the importer would look for that body
              // in P5582L's own type, which an object of P5582Z is not.
     public void ASuperSelectingAMethodOfAnImportedClassesCopy_RunsTheCopysBody()

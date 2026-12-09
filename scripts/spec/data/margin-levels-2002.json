@@ -4,15 +4,435 @@
   "Every paragraph a numbered rule's text holds after the rule's own, measured on the printed PDF: level 0 prints at the block's margin (a margin paragraph of the clause, a unit), deeper at the rule's hanging indent (its continuation). A paragraph the measurement cannot place is read on the rendered page (margin-readings-2002.json): its level is the reading's, with 'read_on_page'. Keyed as a unit's disposition is: clause, digest, order."
  ],
  "calibration": {
-  "lead-ins": 3,
-  "measured": 3,
-  "base_offset_pt": -0.0,
+  "lead-ins": 141,
+  "measured": 141,
+  "base_offset_pt": 0.0,
   "level_step_pt": 17.5,
   "lead-in levels": {
-   "0": 3
+   "0": 141
   }
  },
  "paragraphs": [
+  {
+   "clause": "3.1.8",
+   "follows": "GR3",
+   "digest": "20859da5e5e8",
+   "order": 0,
+   "page": 27,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "An implementation that introduces additional reserved words as nonstandard exten"
+  },
+  {
+   "clause": "3.1.8",
+   "follows": "GR3",
+   "digest": "c3bf6b15a729",
+   "order": 0,
+   "page": 27,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Documentation associated with an implementation shall identify nonstandard exten"
+  },
+  {
+   "clause": "3.1.8",
+   "follows": "GR3",
+   "digest": "58f364943ecb",
+   "order": 0,
+   "page": 27,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "An implementation shall provide a warning mechanism that optionally can be invok"
+  },
+  {
+   "clause": "3.3",
+   "follows": "GR2",
+   "digest": "32c68f3bd4a4",
+   "order": 0,
+   "page": 28,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The processing of a conforming run unit is predictable only to the extent define"
+  },
+  {
+   "clause": "3.3",
+   "follows": "GR2",
+   "digest": "c7f547591458",
+   "order": 0,
+   "page": 28,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Situations in which the results of executing a statement are explicitly undefine"
+  },
+  {
+   "clause": "5.4",
+   "follows": "GR3",
+   "digest": "39c956b680cb",
+   "order": 0,
+   "page": 42,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "c) If native arithmetic is in effect, the implementor shall define when an arith"
+  },
+  {
+   "clause": "6.2.4",
+   "follows": "SR2",
+   "digest": "144189efdf4c",
+   "order": 0,
+   "page": 47,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "In the case of continuation with a fixed continuation indicator, any spaces at t"
+  },
+  {
+   "clause": "6.2.4",
+   "follows": "SR2",
+   "digest": "be0ab6a6a44b",
+   "order": 0,
+   "page": 47,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "In the case of continuation with either a fixed or floating literal continuation"
+  },
+  {
+   "clause": "6.2.4",
+   "follows": "SR2",
+   "digest": "f52558c9e0d2",
+   "order": 0,
+   "page": 47,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "National literals may be continued only with a floating literal continuation ind"
+  },
+  {
+   "clause": "6.2.4",
+   "follows": "SR2",
+   "digest": "753f9e2131ab",
+   "order": 0,
+   "page": 47,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "All characters composing any multiple-character separator or multiple-character "
+  },
+  {
+   "clause": "6.2.4",
+   "follows": "SR2",
+   "digest": "88b8bd80e7bb",
+   "order": 0,
+   "page": 47,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Comment lines and blank lines may be interspersed among lines containing the par"
+  },
+  {
+   "clause": "6.2.4",
+   "follows": "SR2",
+   "digest": "384e6e790836",
+   "order": 0,
+   "page": 47,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If there is no fixed continuation indicator in a line, a space is implied before"
+  },
+  {
+   "clause": "6.4",
+   "follows": "GR10",
+   "digest": "64d8e083ab6b",
+   "order": 0,
+   "page": 50,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "At the end of the compilation group, processing continues with the resultant log"
+  },
+  {
+   "clause": "7.1",
+   "follows": "GR3",
+   "digest": "4fd858b28dc9",
+   "order": 0,
+   "page": 52,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "References to a compilation group after text manipulation processing are to the "
+  },
+  {
+   "clause": "8.1.1",
+   "follows": "GR3",
+   "digest": "2d44a617391d",
+   "order": 0,
+   "page": 82,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Source code rules are described in 8.1.2, COBOL character repertoire."
+  },
+  {
+   "clause": "8.1.1",
+   "follows": "GR3",
+   "digest": "8df626987716",
+   "order": 0,
+   "page": 82,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The implementor shall specify the number of bits in a byte for each supported co"
+  },
+  {
+   "clause": "8.1.1",
+   "follows": "GR3",
+   "digest": "cedd577c1bb4",
+   "order": 0,
+   "page": 82,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The implementor shall specify the set of characters in and the encoding of each "
+  },
+  {
+   "clause": "8.1.1",
+   "follows": "GR3",
+   "digest": "bf2dab35bc9f",
+   "order": 0,
+   "page": 82,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When the computer's coded character set at runtime differs from the coded charac"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "SR3",
+   "digest": "0075955b077a",
+   "order": 0,
+   "page": 89,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Further rules for uniqueness are specified in 8.4.1, Uniqueness of reference."
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "SR3",
+   "digest": "c2907ba50d4c",
+   "order": 0,
+   "page": 89,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "With the exception of section-names, paragraph-names, and level-numbers, each us"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "SR3",
+   "digest": "bb31bc5b8d8b",
+   "order": 0,
+   "page": 89,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The following user-defined words shall be externalized to the operating environm"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "GRL2.2",
+   "digest": "e0800a00bb94",
+   "order": 0,
+   "page": 89,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The implementor shall specify whether extended letters may be specified in user-"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "GRL2.2",
+   "digest": "bc80fd7a7a83",
+   "order": 0,
+   "page": 89,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "For any externalized user-defined words for which the AS phrase is specified, th"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "GRL2.2",
+   "digest": "14b9b987b6b0",
+   "order": 0,
+   "page": 90,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "For any externalized user-defined words for which the AS phrase is not specified"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "GRL2.2",
+   "digest": "4906e61b37a9",
+   "order": 0,
+   "page": 90,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Within a run unit, all instances of a given name that is externalized to the ope"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "GRL2.2",
+   "digest": "ce5a1320cec7",
+   "order": 0,
+   "page": 90,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Externalized names shall be referenced in a source element only:"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "SRL3.6",
+   "digest": "0169aa5cb7ff",
+   "order": 0,
+   "page": 90,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "All other references to names for which externalization is permitted shall be sp"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "SRL3.6",
+   "digest": "a8cbba203966",
+   "order": 0,
+   "page": 90,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "In the AS phrases, only the externalized names shall be referenced. In the CALL,"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "SRL3.6",
+   "digest": "540bf7b13bac",
+   "order": 0,
+   "page": 90,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When an INVOKE statement or an inline method invocation references a method-name"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "GRL4.2",
+   "digest": "1fa95c359790",
+   "order": 0,
+   "page": 90,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When an INVOKE statement or an inline method invocation references a method-name"
+  },
+  {
+   "clause": "8.3.1.1.1",
+   "follows": "GRL4.2",
+   "digest": "bd30256d2d6e",
+   "order": 0,
+   "page": 90,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When a CALL statement, a CANCEL statement, or a program-address-identifier refer"
+  },
+  {
+   "clause": "8.3.1.1.3",
+   "follows": "SR4",
+   "digest": "549cf36a0d24",
+   "order": 0,
+   "page": 95,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The types of reserved words are: — required words\\ — optional words"
+  },
+  {
+   "clause": "8.3.1.2.2.1",
+   "follows": "GR4",
+   "digest": "87abaab8adcd",
+   "order": 0,
+   "page": 98,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "An integer literal is a fixed-point numeric literal that contains no decimal poi"
+  },
+  {
+   "clause": "8.4.1.1",
+   "follows": "SR7",
+   "digest": "994c9ae8468e",
+   "order": 0,
+   "page": 105,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Regardless of the above, the same data-name shall not be used as the name of an "
+  },
+  {
+   "clause": "8.5.1.5.4",
+   "follows": "GR2",
+   "digest": "fd18b1c0c359",
+   "order": 0,
+   "page": 132,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Each implementor who provides for special types of alignment shall specify the p"
+  },
+  {
+   "clause": "8.5.2.2",
+   "follows": "GR4",
+   "digest": "fec6a7bc048a",
+   "order": 0,
+   "page": 133,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Such an item is referred to as an alphanumeric data item."
+  },
+  {
+   "clause": "8.5.2.4",
+   "follows": "GR4",
+   "digest": "95c21b2476f6",
+   "order": 0,
+   "page": 134,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Such an item is referred to as a boolean data item."
+  },
+  {
+   "clause": "8.5.2.6",
+   "follows": "GR2",
+   "digest": "22d6768e68e8",
+   "order": 0,
+   "page": 134,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Such an item is referred to as an index data item."
+  },
+  {
+   "clause": "8.5.2.7",
+   "follows": "GR5",
+   "digest": "4a355de75fc7",
+   "order": 0,
+   "page": 134,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Such an item is referred to as a national data item."
+  },
+  {
+   "clause": "8.5.2.9",
+   "follows": "GR7",
+   "digest": "41b658e86b7e",
+   "order": 0,
+   "page": 135,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Such an item is referred to as a numeric data item."
+  },
+  {
+   "clause": "8.5.2.10",
+   "follows": "GR2",
+   "digest": "3fef8da25799",
+   "order": 0,
+   "page": 135,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Such an item is referred to as a numeric-edited data item."
+  },
+  {
+   "clause": "8.5.3",
+   "follows": "GR2",
+   "digest": "c2dcfafe0970",
+   "order": 0,
+   "page": 136,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Additionally, locale specifications in the PICTURE clauses match if and only if:"
+  },
   {
    "clause": "8.8.1.3.1.3",
    "follows": "GR3",
@@ -22,6 +442,206 @@
    "level": 0,
    "x_offset_pt": -0.0,
    "text": "When a standard intermediate data item is being moved to a resultant-identifier "
+  },
+  {
+   "clause": "8.8.4.1.1",
+   "follows": "SR11",
+   "digest": "fc33568298b5",
+   "order": 0,
+   "page": 149,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "For purposes of comparison, an alphanumeric group item shall be treated as an el"
+  },
+  {
+   "clause": "8.8.4.1.1",
+   "follows": "SR11",
+   "digest": "aa5c9596aae8",
+   "order": 0,
+   "page": 149,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The first operand is called the subject of the condition; the second operand is "
+  },
+  {
+   "clause": "8.8.4.2.4",
+   "follows": "SR2",
+   "digest": "4660053bf6ca",
+   "order": 0,
+   "page": 158,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Within a sequence of relation conditions, both forms of omission may be used."
+  },
+  {
+   "clause": "9.1.1",
+   "follows": "GR2",
+   "digest": "70ba1094e010",
+   "order": 0,
+   "page": 168,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The conceptual, or logical, characteristics of a file are the explicit definitio"
+  },
+  {
+   "clause": "9.1.1",
+   "follows": "GR2",
+   "digest": "5fbdd9621ca6",
+   "order": 0,
+   "page": 168,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "It is important to distinguish between a physical record and a logical record. A"
+  },
+  {
+   "clause": "9.1.1",
+   "follows": "GR2",
+   "digest": "72a4a24cab67",
+   "order": 0,
+   "page": 168,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "A physical record is a physical unit of information transferred to or recorded o"
+  },
+  {
+   "clause": "9.1.1",
+   "follows": "GR2",
+   "digest": "a626fd7c55e4",
+   "order": 0,
+   "page": 168,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "A logical record may be contained within a single physical unit; or several logi"
+  },
+  {
+   "clause": "9.1.1",
+   "follows": "GR2",
+   "digest": "d29142e6f8e4",
+   "order": 0,
+   "page": 168,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When a logical record is transferred to or from a physical unit, any translation"
+  },
+  {
+   "clause": "9.1.12",
+   "follows": "GR9",
+   "digest": "7b0ff195696d",
+   "order": 0,
+   "page": 173,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "9.1.12.1 through 9.1.12.9 specify the values placed in the I-O status for the pr"
+  },
+  {
+   "clause": "9.1.13",
+   "follows": "GR4",
+   "digest": "29104c671876",
+   "order": 0,
+   "page": 177,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If the invalid key condition does not exist after the execution of the input-out"
+  },
+  {
+   "clause": "9.1.14",
+   "follows": "GR3",
+   "digest": "acb79172a114",
+   "order": 0,
+   "page": 178,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Multiple paths of access may exist in the same runtime element, contained elemen"
+  },
+  {
+   "clause": "9.1.14",
+   "follows": "GR3",
+   "digest": "d2f11e840f0a",
+   "order": 0,
+   "page": 178,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The setting of a file lock is part of the atomic operation of an I-O statement."
+  },
+  {
+   "clause": "9.1.14",
+   "follows": "GR3",
+   "digest": "c7bee8a54977",
+   "order": 0,
+   "page": 178,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The file lock is removed by an explicit or implicit CLOSE statement executed for"
+  },
+  {
+   "clause": "9.2.3",
+   "follows": "GR4",
+   "digest": "00fa15cb4613",
+   "order": 0,
+   "page": 180,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The following is a list of the values placed in the CRT status for the condition"
+  },
+  {
+   "clause": "9.3.5",
+   "follows": "GR2",
+   "digest": "cc763281f971",
+   "order": 0,
+   "page": 183,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Additionally, if an invocation specifies the object using SUPER, the invocation "
+  },
+  {
+   "clause": "9.3.5",
+   "follows": "GR2",
+   "digest": "96553cb50b3b",
+   "order": 0,
+   "page": 183,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If an invocation specifies the object using a class name, the factory object of "
+  },
+  {
+   "clause": "9.3.5",
+   "follows": "GR2",
+   "digest": "b8b125147b16",
+   "order": 0,
+   "page": 183,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Method resolution proceeds as follows:"
+  },
+  {
+   "clause": "9.3.7.1.2",
+   "follows": "GR10",
+   "digest": "d93214643adc",
+   "order": 0,
+   "page": 187,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "An alphanumeric group item that is not strongly typed is, for the purpose of con"
+  },
+  {
+   "clause": "10.2",
+   "follows": "SR4",
+   "digest": "74cf02bf9515",
+   "order": 0,
+   "page": 190,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The beginning of a division is indicated by its division header or, in the case "
+  },
+  {
+   "clause": "10.2",
+   "follows": "SR4",
+   "digest": "6f83754e2001",
+   "order": 0,
+   "page": 190,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The end of a division is indicated by the beginning of the next division, an end"
   },
   {
    "clause": "12.2.6.3",
@@ -43,6 +663,16 @@
    "level": 1,
    "x_offset_pt": 18.0,
    "text": "When the ALPHABET clause is specified: a) When the ALPHANUMERIC phrase is specif"
+  },
+  {
+   "clause": "13.7.5.1.3",
+   "follows": "SR2",
+   "digest": "502b25d035ea",
+   "order": 0,
+   "page": 265,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "A report item referenced in a function identifier or inline method invocation sh"
   },
   {
    "clause": "13.16.38.3",
@@ -305,6 +935,306 @@
    "text": "Table 10, Results of floating insertion editing, shows the character produced by"
   },
   {
+   "clause": "14.4.2.2",
+   "follows": "GR4",
+   "digest": "8d8385e32167",
+   "order": 0,
+   "page": 407,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Any phrase encountered is the next phrase of the most-recently preceding untermi"
+  },
+  {
+   "clause": "14.4.2.2",
+   "follows": "GR4",
+   "digest": "66f56118572c",
+   "order": 0,
+   "page": 407,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "A contained statement is also referred to as a nested statement."
+  },
+  {
+   "clause": "14.5.2.1.2.1",
+   "follows": "GR3",
+   "digest": "6ac496d59cf7",
+   "order": 0,
+   "page": 408,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When data in a function, method, or program is placed in the initial state, the "
+  },
+  {
+   "clause": "14.5.2.1.2.1",
+   "follows": "GRL2.4",
+   "digest": "a695338a3fe5",
+   "order": 0,
+   "page": 408,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Before data is placed in the initial state, the initial alphanumeric and nationa"
+  },
+  {
+   "clause": "14.5.3",
+   "follows": "GR3",
+   "digest": "42683da02862",
+   "order": 0,
+   "page": 409,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "An explicit transfer of control consists of an alteration of the implicit contro"
+  },
+  {
+   "clause": "14.5.3",
+   "follows": "GR3",
+   "digest": "12c526f8112e",
+   "order": 0,
+   "page": 409,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If control is transferred either implicitly or explicitly to a paragraph contain"
+  },
+  {
+   "clause": "14.5.3",
+   "follows": "GR3",
+   "digest": "1a1713a74d2d",
+   "order": 0,
+   "page": 409,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "In this document, the term 'next executable statement' is used to refer to the n"
+  },
+  {
+   "clause": "14.5.3",
+   "follows": "GR3",
+   "digest": "bac83c502fc3",
+   "order": 0,
+   "page": 409,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "There is no next executable statement when the execution of an EXIT FUNCTION, EX"
+  },
+  {
+   "clause": "14.5.3",
+   "follows": "GR3",
+   "digest": "11313c86a600",
+   "order": 0,
+   "page": 409,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "In the declarative section, there is no next executable statement after either t"
+  },
+  {
+   "clause": "14.5.3",
+   "follows": "GR3",
+   "digest": "8ffa8cdb7e81",
+   "order": 0,
+   "page": 410,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "There is also no next executable statement after the last statement in a source "
+  },
+  {
+   "clause": "14.5.4",
+   "follows": "GR7",
+   "digest": "def3247a64e1",
+   "order": 0,
+   "page": 410,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Unless otherwise specified, item identification is done for an identifier as the"
+  },
+  {
+   "clause": "14.5.12.1.2",
+   "follows": "GR5",
+   "digest": "3591dfe386eb",
+   "order": 0,
+   "page": 415,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If checking is not enabled for a fatal exception condition and the exception con"
+  },
+  {
+   "clause": "14.5.12.1.4",
+   "follows": "GR2",
+   "digest": "6843b11020f6",
+   "order": 0,
+   "page": 415,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If an exception object is raised by a RAISE statement, the associated declarativ"
+  },
+  {
+   "clause": "14.5.12.1.4",
+   "follows": "GR2",
+   "digest": "d9f3f097cf28",
+   "order": 0,
+   "page": 415,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If an exception object is raised by an EXIT or GOBACK statement, one of the foll"
+  },
+  {
+   "clause": "14.5.12.2",
+   "follows": "GR2",
+   "digest": "c013b12fceeb",
+   "order": 0,
+   "page": 420,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the content of a sending operand is not referenced by a given execution of a "
+  },
+  {
+   "clause": "14.6.4",
+   "follows": "GR5",
+   "digest": "685bccb7a2c5",
+   "order": 0,
+   "page": 422,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the size error condition exists and the SIZE ERROR phrase is specified, the f"
+  },
+  {
+   "clause": "14.6.4",
+   "follows": "GRL2.3",
+   "digest": "4ea182f81fc7",
+   "order": 0,
+   "page": 422,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the size error condition exists and a SIZE ERROR phrase is not specified:"
+  },
+  {
+   "clause": "14.6.4",
+   "follows": "GRL3.4",
+   "digest": "cf0acfa0bf21",
+   "order": 0,
+   "page": 422,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If no size error condition occurs during the execution of the arithmetic operati"
+  },
+  {
+   "clause": "14.6.5",
+   "follows": "GR6",
+   "digest": "dd8d0b200d5b",
+   "order": 0,
+   "page": 423,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Any item identification associated with a corresponding pair of operands is done"
+  },
+  {
+   "clause": "14.6.5",
+   "follows": "GR6",
+   "digest": "09b75cc01b35",
+   "order": 0,
+   "page": 423,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "For the arithmetic statements with the CORRESPONDING phrase, if the SIZE ERROR p"
+  },
+  {
+   "clause": "14.6.5",
+   "follows": "GR6",
+   "digest": "7363e8fad149",
+   "order": 0,
+   "page": 423,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "For the arithmetic statements with the CORRESPONDING phrase, if the SIZE ERROR p"
+  },
+  {
+   "clause": "14.6.5",
+   "follows": "GR6",
+   "digest": "dba99b0bea41",
+   "order": 0,
+   "page": 423,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "For any statement with the CORRESPONDING phrase, if any of the implied statement"
+  },
+  {
+   "clause": "14.7.1.1",
+   "follows": "SR2",
+   "digest": "ad1e8d7dff95",
+   "order": 0,
+   "page": 426,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If either the formal parameter or the corresponding argument is a strongly-typed"
+  },
+  {
+   "clause": "14.7.1.1",
+   "follows": "SR2",
+   "digest": "d6b3fb953cac",
+   "order": 0,
+   "page": 426,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "For an argument or formal parameter that is described as a variable-occurrence d"
+  },
+  {
+   "clause": "14.7.1.2.1",
+   "follows": "SR4",
+   "digest": "b957896ace6c",
+   "order": 0,
+   "page": 427,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If either the argument or the formal parameter is of class pointer, the correspo"
+  },
+  {
+   "clause": "14.7.1.2.1",
+   "follows": "SR4",
+   "digest": "9a8ea779cfa4",
+   "order": 0,
+   "page": 427,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If neither the formal parameter nor the argument is of class object or pointer, "
+  },
+  {
+   "clause": "14.7.1.2.2",
+   "follows": "SR2",
+   "digest": "da60a152170a",
+   "order": 0,
+   "page": 428,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the formal parameter is of class pointer or an object reference described wit"
+  },
+  {
+   "clause": "14.7.1.2.2",
+   "follows": "SR2",
+   "digest": "e7fe1fd33ced",
+   "order": 0,
+   "page": 428,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the formal parameter is not of class object or pointer, the conformance rules"
+  },
+  {
+   "clause": "14.7.2.2",
+   "follows": "SR2",
+   "digest": "25494c96300f",
+   "order": 0,
+   "page": 430,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the sending operand is not an object reference, the receiving operand shall h"
+  },
+  {
+   "clause": "14.7.2.2",
+   "follows": "SRL2.3",
+   "digest": "755349cb4ddd",
+   "order": 0,
+   "page": 430,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Additionally, if the sending operand is not an object reference:"
+  },
+  {
    "clause": "14.8.6.3",
    "follows": "GR3",
    "digest": "311258bdb4c3",
@@ -355,6 +1285,16 @@
    "text": "or according to the rules specified for the MOVE statement. b) The same RELEASE "
   },
   {
+   "clause": "15",
+   "follows": "GR5",
+   "digest": "0e07c8a86b6c",
+   "order": 0,
+   "page": 588,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "See 8.4.2.2, Function-identifier, for rules and explanations on the referencing "
+  },
+  {
    "clause": "15.2",
    "follows": "AR13",
    "digest": "4a7744c6ea0c",
@@ -395,14 +1335,14 @@
    "text": "The evaluation of an ALL subscript shall result in at least one argument, otherw"
   },
   {
-   "clause": "A.2.6.3",
-   "follows": "GR9",
-   "digest": "5ffe6974098a",
+   "clause": "15.3.1",
+   "follows": "RV2",
+   "digest": "7cf2a3ee079f",
    "order": 0,
-   "page": 697,
-   "level": 8,
-   "x_offset_pt": 147.6,
-   "text": "Table A.3 — SEND statement indicators"
+   "page": 591,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "When either standard or native arithmetic is in effect and a numeric or integer "
   },
   {
    "clause": "A.2.6.3",

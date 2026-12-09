@@ -44,6 +44,7 @@
     <!-- kb/Work PB2117: the compile-throughput benchmarks (Compile/) drive CompilerDriver, and the generated-program
          benchmarks (GeneratedCode/) compile their COBOL sources with it before running them. -->
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.CSharp\WiseOwl.Cobol.Backend.CSharp.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,20 +2,75 @@
  "rule-id": "1985-GR-VI.6.21.4-11",
  "rule-digest": "c529e023f819",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-016",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-b",
   "sources": {
-   "reader": "6dc6b8eb09b28ec640187fcede7c10a546cd677794143e60c8224cf9a0afc72c",
-   "refuter": "9c887bf6a45081872b1e706650bd9db321b9bf6a8f99c94f692cbe63350fbcfe"
+   "reader": "e68f6fb3e83ca1b156d2189cf372e916bec83d226492e232c1267721af69a6f4",
+   "refuter": "007751fa2b4f4fa0db204f656d785a8feeaa629dd2f2e37971ccd29705410091"
   },
   "imported": {
-   "reader": "a8e2a9c0f76997838ffb1eea823bfa93a976980f08ec748072013b65c2bf1c46",
-   "refuter": "8097e725dce6f9a01c2946e86bddcddfca51c474fd1e04dab80b23b9b3d3c5ea"
+   "reader": "f5d11eb0c8cd15c22a7f9150a1094df751b95ff83e4925891fefe856808e1e9b",
+   "refuter": "87f28f41ac427920c1b51bd011113f6b88b4d39da76562b0cd67d28e4c457112"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.21.4-11",
   "verdict": "CONFORMS",
+  "requirement": "At 85, the range of a PERFORM is every statement executed from the transfer into the specified set until the return at its end, including statements reached by CALL, EXIT, GO TO and PERFORM within the range and declaratives triggered in it, whether or not they are consecutive in the source; the PERFORM's return must fire only when control reaches the end of the specified set.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitPerformedRange; src/WiseOwl.Cobol.Lowering/EmitterState.cs#DispatchCall; src/WiseOwl.Cobol.Lowering/EmitterState.cs#ExplicitTransferOut; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody",
+    "switches": "ctx.Data.DialectLevel >= 2002: at 85 an EC-free USE invoker is a plain try/finally; from 2002 it adds the SORT GR17 ProgramReturn exception filter (which declines and rethrows). The return from the USE range's last paragraph is the same bounded __Dispatch either way",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs#EmitSegmentState",
+    "switches": "source-driven, reachable only where segment-numbers are accepted (85 and permissive): emits __SegOf/__seg and makes DispatchEmitter#EmitDispatchMethod wrap the loop with segment entry and DispatchCall pass a last-used flag on an iterative PERFORM; the bounded return itself is unchanged",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+    "switches": "dispatchState.DebugActive (USE FOR DEBUGGING, an 85-only declarative): debug triggers and DEBUG-ITEM causes around fall-through and PERFORM entry; no effect on the transfer target",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep for DialectLevel, CobolVersion, Edition, DialectBehavior, ConstructRegistry over the named members of DispatchEmitter.cs, EmitterState.cs, StatementEmitter.cs, ControlFlowEmitter.cs, CallEmitter.cs, SortEmitter.cs; the only edition comparison on the path is DispatchEmitter#EmitRunUseBody's DialectLevel >= 2002; segment and debug arms are source-driven 85-only constructs",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witness covers GO TO DEPENDING out of the range; CALL within the range, a USE declarative within the range and an ALTERed GO TO within the range are covered by probes",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p1ctrl.cob",
+    "printed": "G H / M6",
+    "expected": "GO TO P-H skips P-NOT and the range still ends at P-H"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p3call.cob",
+    "printed": "SUB ENTRY 4 CNT 4 / MAIN M-P AFTER CALL 4 / MAIN AFTER PERFORM M-P",
+    "expected": "the CALL and the statements after it in M-P are in the range; the callee's EXIT PROGRAM (another program) does not end it; return after M-P"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p6alt.cob",
+    "printed": "X END M1 Y END M2",
+    "expected": "ALTERed GO TO P-SW to P-X / P-Y and GO TO P-END stay within the range; return after P-END"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p1ctrl.cob",
+    "printed": "USE-1 35 / USE-2 / M5 AFTER OPEN",
+    "expected": "a declarative triggered by a failed OPEN returns to the statement after the OPEN"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.21.4 GR11",
+    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.21.4 GR11\" \"The range includes all statements that are executed as the result of a transfer of control by CALL, EXIT, GO TO, and PERFORM statements in the range of the PERFORM statement\" -> OK, the text is in GR11"
+   }
+  ],
+  "notes": "The range is dynamic: the performed __Dispatch frame keeps running whatever pc a GO TO selects, CALL and USE run as nested activations or bounded __RunUse frames and come back, and only the exit paragraph's completion returns. Probes at --std 85 match.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -23,55 +78,14 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "requirement": "At 85 the range of a PERFORM is every statement executed from its start to its implicit return. That includes statements reached by GO TO, CALL, EXIT and nested PERFORM within it, and declaratives (error and debugging) they trigger, and the statements need not be contiguous. Control that leaves the named procedures and later completes the last statement of procedure-name-2 (or procedure-name-1) still returns.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitPerformedRange; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#RunTopFrame",
-  "edition-consulted": [],
-  "edition-search": "grep 'Edition|CobolVersion|DialectBehavior|IsActive' over DispatchEmitter.cs and ControlFlowEmitter.cs: the only hit is ControlFlowEmitter.cs:709 (SEARCH, unrelated). The dispatch path's 85-only arms depend on program content, not on an edition comparison: dispatchState.SegmentEntry (independent segments, §1985:XVI.1.4.3) and dispatchState.DebugActive (USE FOR DEBUGGING) are set from the bound program (DispatchEmitter.cs:46 and :59). Both were probed.",
-  "behaviour-differs-by-edition": "no: gr11.cob prints the same at 85 and 2023; segmentation and debugging (85-only features) were probed at 85.",
-  "witnesses-cover": "part: pb3491 covers GO TO (format 1 and DEPENDING) out of and back into a PERFORM range. It does not exercise CALL in the range, a declarative (USE AFTER ERROR, USE FOR DEBUGGING) run from the range, a nested PERFORM in the range, a GO TO past the exit and back, iteration (TIMES), or independent segments (probed below).",
-  "probes": [
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-016/gr11.cob",
-    "printed": "A1 X1 B1 RET1 | C1 IN-SUBC C1-AFTER RET2 | E1 F1 G1 E1-END RET4 | (2 TIMES) H1 PRE1 H1-END H1 PRE1 H1-END RET5; same at 2023",
-    "expected": "GR11: GO TO out and back, CALL, nested PERFORM and iteration all stay inside the range; the return follows the last statement of procedure-name-2"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-016/gr11.cob",
-    "printed": "D1 DECL 35 D1-AFTER 35 RET3 (OPEN INPUT of a missing sequential file with USE AFTER STANDARD ERROR PROCEDURE)",
-    "expected": "GR11: the declarative runs from the range, then the next statement, then the return; the statement after the FAILED open runs"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-016/gr11c.cob",
-    "printed": "S1A 1 S2B 1 S1Z 1 RET-S1 S1A 2 S2B 2 S1Z 2 RET-S1B DBG T1   PERFORM LOOP T1A RET-T1",
-    "expected": "GR11 at 85 with independent segments 60 and 70 (GO TO across segments inside the range) and a USE FOR DEBUGGING declarative run from the PERFORM"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range.cob",
-    "printed": "--std 85: START V1 V1-TARGET V2 V2-SECOND V3 V3-TARGET V4-A V4-C V4-RETURNED V5-A V5-B V5-TARGET V6 V6-RETURNED END (matches the .out)",
-    "expected": "a GO TO out of a range that never reaches the return mechanism does not return"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:VI.6.21.4 GR11",
-    "check": "OK  §1985:VI.6.21.4 GR11  (6.21.4 General Rules)  the text is in GR11"
-   }
-  ],
-  "notes": "An out-of-line PERFORM is a bounded recursive dispatch over the program's whole pc space. Any statement reached from the range (GO TO, CALL, declarative, nested PERFORM) therefore runs inside it, and the return fires only when the exit paragraph completes. Every channel GR11 names was probed at 85, including the 85-only segmentation and debugging arms."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-VI.6.21.4-11",
   "refutation": "UPHELD",
-  "classes": "b,c,e,f",
-  "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-016/rp11.cob at --std 85: PERFORM L1 THRU L-EXIT with a 300000-iteration GO TO L1 loop inside the range and a paragraph EXIT -> 'RET1 0300000' (no stack growth from GO TO in the range); PERFORM A1 THRU A2 where an ALTERed GO TO (85 form) inside the range reaches A2 -> 'A9 A2 RET2'; PERFORM PS whose SORT runs INPUT/OUTPUT procedures in the range -> 'OP AAA OP BBB PS-AFTER RET3'; PERFORM SECB (a section) with a nested PERFORM of its own last paragraph -> 'SB1 SB2 SB2 RET4'; GO TO DEPENDING inside the range -> 'V1 V3 RET5'. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-016/rp11c.cob: EXIT PERFORM, EXIT PARAGRAPH (COBOL0900) and GOBACK (COBOL0880) are refused at 85 (a later edition's range exits). Declaratives and CALL in the range were also exercised by rp12.cob (declarative from a range in a called program). cite.py: 'OK  §1985:VI.6.21.4 GR11  (6.21.4 General Rules)  the text is in GR11'.",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.PerformVarying.cs (line 101): DialectBehavior.PerformVaryingInitInnerBeforeAugmentOuter switches the VARYING/AFTER augmentation order (GR10), on the PERFORM path but not on the range mechanism; the reader's 'no edition consult' claim is true only of the range/dispatch members"
-  ],
+  "classes": "b,c,e",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q1ns.cob: GO TO P-OUT (outside, after the THRU exit) then GO TO P-C stays in the range and returns at P-C (A OUT C M4). E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q6exu.cob: a USE procedure triggered by OPEN inside PERFORM S-A THRU S-B returns into the range and the PERFORM returns after S-B (SUB USE END / SUB AFTER OPEN / SUB S-B / SUB AFTER PERFORM). E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q9dep.cob: GO TO DEPENDING inside the range. Other observable consequences of the dynamic range are governed by GR12 and GR14. cite.py --check \"§1985:VI.6.21.4 GR11\" \"as well as all statements in declarative procedures\" -> OK, the text is in GR11",
+  "edition-sites-missed": [],
   "corrected": ""
  }
 }

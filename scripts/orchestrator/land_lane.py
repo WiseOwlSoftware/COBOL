@@ -38,8 +38,8 @@ STATE, all under `<coord>/land-lane/` (the coordination directory, never a workt
                       the runner (rc, verdict, end_head, pr), the tick (`reap`'s DIED and halted, the queue watch's
                       `watch`), `launch` (the pid) and the enqueue unit's `collect` (`collected`). A whole-record write
                       from a copy read earlier undid a concurrent writer's field (kb/Work PB3527 review R1-3).
-  survey.json         the last tick's branch survey (prune_worktrees' rows, imported, never re-parsed from its text):
-                      what next_unit.py reads to decide whether the enqueue unit has AGENT work.
+  survey-<lane>.json  the last tick's branch survey for the account lane that ticked (kb/Work PB6956; prune_worktrees' rows,
+                      imported, never re-parsed from its text): what next_unit.py reads to decide whether the enqueue unit has AGENT work.
   rearm/<branch>.json the enqueue unit's re-arm of a branch at its tip (branch, head, why, at): a stop that was resolved
                       WITHOUT a new commit (a bounce or a red the finisher attributes to infrastructure, load timing or
                       main itself once main carries the fix; an UNREVIEWED exit 11 whose tip a reviewer has since stamped
@@ -58,7 +58,7 @@ STATE, all under `<coord>/land-lane/` (the coordination directory, never a workt
 THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead of the stops):
   1. REAP: an attempt whose runner is gone without an rc is DIED. A run that ended QUEUE NOT ACTIVE writes HALT.
   2. SURVEY: `git fetch`, then `prune_worktrees.live_survey` and its landing order (the most harmful lead first, kb/Work
-     PB2981), written to survey.json. The survey reads these attempts back (`view`, kb/Work PB3125, PB3181): a branch
+     PB2981), written to survey-<lane>.json. The survey reads these attempts back (`view`, kb/Work PB3125, PB3181): a branch
      whose newest attempt at its tip STOPPED reads STOPPED, one whose attempt there was ENQUEUED reads ENQUEUED, and
      only a tip no attempt stopped at reads WAITING TO LAND.
   3. LAUNCH, unless HALT exists or a stop does (the loop's STOP or its fleet stop scratch\\STOP-loop, or the owner's
@@ -130,7 +130,7 @@ next_unit.py's one reader: the enqueue unit starts only for agent work (a BOUNCE
 re-armed to land, a stopped attempt, an ENQUEUED one to collect), never merely because a handoff lists DONE branches the
 lane is landing. THE REVIEWS ARE NOT HERE: a branch WAITING FOR REVIEW, and the CONFLICT finisher of an exit 4 or of a
 pull request bounced DIRTY, are the REVIEW LANE's (review_lane.py, kb/Work PB3608), which the landing driver ticks right
-after this tick (its `review` step), on the survey this tick wrote (`survey.json`, whose rows carry the `report` and `conflicts` it reads).
+after this tick (its `review` step), on the survey this tick wrote (`survey-<lane>.json`, whose rows carry the `report` and `conflicts` it reads).
 
 Exit: 0 done (a tick already running included) · 1 the survey or a launch failed (printed; the supervisor never treats
 it as fatal) · 2 usage.
@@ -162,7 +162,7 @@ import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: 
 from standard_streams import ensure_utf8  # noqa: E402
 
 ATTEMPTS = "attempts"
-SURVEY = "survey.json"
+SURVEY_PREFIX = "survey-"
 REARM = "rearm"
 TICK_LOCK = "tick.lock"
 EXIT_STATE = 2           # enqueue.py: usage or state, among them "main moved under every catch-up merge"
@@ -172,7 +172,7 @@ WAITS = {EXIT_GATE_BUSY: "the worktree's gate lock (a running gate holds it unti
          EXIT_LAND_BUSY: "the worktree's land lock",
          EXIT_PREDECESSOR_QUEUED: "the open pull request of the predecessor whose DEVLOG entry it carries",
          EXIT_TRAIN_WAITING: "the READY branches waiting for a train (enqueue step 0b: none may wait, or the branch is a train)"}
-# How old survey.json may be before next_unit.py treats the lane as not ticking (the landing driver ticks every 30 s
+# How old survey-<lane>.json may be before next_unit.py treats the lane as not ticking (the landing driver ticks every 30 s
 # while a path is in flight and every 300 s otherwise, for as long as its supervisor lives, unit or no unit).
 SURVEY_MAX_AGE_MIN = 30
 # The classes of a finished attempt (classify). STOPPED and DONE-to-collect are the enqueue unit's; the rest the lane's.
@@ -198,6 +198,15 @@ class LaneError(RuntimeError):
 # ── the state ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def lane_dir(cdir: pathlib.Path) -> pathlib.Path:
     return cdir / coord.LAND_LANE_DIR
+
+
+def survey_path(cdir: pathlib.Path, lane: str | None = None) -> pathlib.Path:
+    """THE survey file of an account lane (kb/Work PB6956): `survey-<lane>.json`. The rows carry the verdict of
+    `prune_worktrees.live_survey` FOR the account that wrote them (a branch of the other account reads OTHER ACCOUNT),
+    and the coordination directory is shared by both accounts, so each account's tick writes, and each account's
+    review lane, status views and next_unit read, only its own file; a reader never acts on the other account's view.
+    `lane`: the account lane (default owner.mine, the lane this process runs as)."""
+    return lane_dir(cdir) / f"{SURVEY_PREFIX}{lane or owner.mine(cdir)}.json"
 
 
 def now_utc() -> dt.datetime:
@@ -577,9 +586,11 @@ def survey_rows(repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list[dict[str, 
     take that for one closed by hand)."""
     import prune_worktrees  # noqa: PLC0415  (scripts/: it imports coord and the report reader back)
     import queue_facts  # noqa: PLC0415
-    probe = prune_worktrees.git("rev-parse", "--git-common-dir", cwd=repo)
-    if probe.returncode != 0:
-        raise LaneError(f"{repo} is not a git repository ({probe.stderr.strip()[:120]})")
+    import gate_slot  # noqa: PLC0415  (scripts/, on the path above)
+    try:
+        gate_slot.git_common_dir(pathlib.Path(repo))  # the one reader of the git common dir (kb/Work PB6845)
+    except (OSError, ValueError) as e:
+        raise LaneError(f"{repo} is not a git repository ({str(e)[:120]})") from e
     prs = queue_facts.read()
     fetch = prune_worktrees.fetch_origin(repo)
     if fetch.returncode != 0:
@@ -764,7 +775,7 @@ def rearm(cdir: pathlib.Path, branch: str, why: str, say: Say = print,
     worktree = atts[-1].get("worktree") if atts else None
     if not worktree:
         try:
-            s = coord.read_json(lane_dir(cdir) / SURVEY, None)
+            s = coord.read_json(survey_path(cdir), None)
         except ValueError:
             s = None
         rows = s.get("rows", []) if isinstance(s, dict) else []
@@ -1515,7 +1526,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
         except (LaneError, OSError, subprocess.SubprocessError) as exc:
             say(f"land lane: no survey, nothing launched: {exc}")
             return 1
-        coord.write_json(d / SURVEY, {"at": now_utc().isoformat(timespec="seconds"), "rows": rows, "landing_order": order})
+        coord.write_json(survey_path(cdir), {"at": now_utc().isoformat(timespec="seconds"), "rows": rows, "landing_order": order})
         branches = by_branch(atts)
         why = stop_reason(cdir)
         # THE QUEUE WATCH (kb/Work PB3527), on the facts this survey read: under a stop it reads, and acts on nothing.
@@ -1655,7 +1666,7 @@ class Lane:
 def view(cdir: pathlib.Path) -> Lane:
     d = lane_dir(cdir)
     try:
-        s = coord.read_json(d / SURVEY, None)
+        s = coord.read_json(survey_path(cdir), None)
     except ValueError:
         s = None
     at = dt.datetime.fromisoformat(s["at"]) if isinstance(s, dict) and s.get("at") else None

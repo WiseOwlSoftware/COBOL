@@ -16,10 +16,12 @@ namespace WiseOwl.Cobol.Runtime;
 /// point keeps its value. The compiler-side difference is the result CATEGORY — the catalog's National rows
 /// drive Table-16 MOVE/compare legality.
 /// </summary>
+[GeneratedCodeCallable]
 public static class EcFunctions
 {
     /// <summary>FUNCTION EXCEPTION-STATUS (§2023:15.33.3 RV1): a 31-character left-justified uppercase
     /// exception-name (space-filled), or 31 spaces when the last exception status indicates no exception.</summary>
+    [GeneratedCodeCallable]
     public static string Status() =>
         (ExceptionState.LastName ?? "").PadRight(31)[..31];
 
@@ -27,6 +29,7 @@ public static class EcFunctions
     /// the enabling TURN lacked WITH LOCATION; this implementation's documented §2023:15.30.3-r1 choice is to save
     /// none) or when no exception was raised (r2a); else the saved three-part location string (r2b:
     /// "element-name; paragraph[ OF section]|section; line-id", built by the compiler at the raise site).</summary>
+    [GeneratedCodeCallable]
     public static string Location() =>
         ExceptionState.LastName is null ? " " : ExceptionState.LastLocation ?? " ";
 
@@ -38,6 +41,7 @@ public static class EcFunctions
     /// <summary>FUNCTION EXCEPTION-STATEMENT (§2023:15.32.3; §2002:15.27.2; §2014:15.29.2): <paramref name="length"/> spaces when
     /// no location information was saved (RV1); else the uppercase statement name, left-justified and space-filled to
     /// <paramref name="length"/> (RV2). The compiler passes <see cref="StatementLength"/> of the compiled edition.</summary>
+    [GeneratedCodeCallable]
     public static string Statement(int length) =>
         ExceptionState.LastName is null || ExceptionState.LastStatement is null
             ? new string(' ', length)
@@ -50,6 +54,7 @@ public static class EcFunctions
     /// connector key carries the per-program qualification prefix (<c>PROG::NAME</c> / <c>::EXT::NAME</c> — an
     /// emit-side namespace, CSharpEmitter.Call.cs); the SELECT-spelled name is the part after the last
     /// <c>::</c>, stripped here so the one stored key serves both dispatch and display.</summary>
+    [GeneratedCodeCallable]
     public static string File()
     {
         // r1b's result, two spaces: a RETURNED VALUE the rule defines, not a §2023:15.3 substitute for a broken argument
@@ -73,15 +78,18 @@ public static class EcFunctions
     /// rendering — one mechanism, never a second EC formatter; digits/spaces/Latin-1 names keep their code
     /// points (D-N4). The 2023 file-connector-argument form (r2, E.3.3 item 26) is a PHASE-13 leg and renders
     /// loud compiler-side, like the base function's (VCR rows 68/69).</summary>
+    [GeneratedCodeCallable]
     public static string FileN() => CobolIntrinsics.NationalOf(File());
 
     /// <summary>FUNCTION EXCEPTION-FILE(file-connector-name) (§2023:15.28.4 RV2, COBOL-2023): the NAMED connector's I-O
     /// status + SELECT-spelled name (r2b), or two alphanumeric spaces when it was never opened/attempted/accessed
     /// (r2a). Unlike the no-argument form this reads the connector directly, not the last-exception register.</summary>
+    [GeneratedCodeCallable]
     public static string File(string connectorKey) => IO.CobolFile.ExceptionFile(connectorKey);
 
     /// <summary>FUNCTION EXCEPTION-FILE-N(file-connector-name) (§2023:15.29.4 RV2) — the national twin: the SAME
     /// <see cref="File(string)"/> rendering through the ONE alphanumeric→national repertoire translation.</summary>
+    [GeneratedCodeCallable]
     public static string FileN(string connectorKey) => CobolIntrinsics.NationalOf(File(connectorKey));
 
     /// <summary>FUNCTION EXCEPTION-LOCATION-N (§2023:15.31.3) — the national twin of <see cref="Location"/>: one
@@ -89,5 +97,6 @@ public static class EcFunctions
     /// when no exception was raised (r2a); else the saved three-part location string "converted at runtime to
     /// the runtime national character set" (r2b) — the ONE <see cref="CobolIntrinsics.NationalOf"/> repertoire
     /// translation over the SAME <see cref="Location"/> rendering.</summary>
+    [GeneratedCodeCallable]
     public static string LocationN() => CobolIntrinsics.NationalOf(Location());
 }

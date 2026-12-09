@@ -86,5 +86,17 @@
   "evidence": "A permission over organization and access including report files; no organization test on the path (read). The reader's p4 (report file and relative random file in one USE) and g85_bf28_04 run; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r2_rw_gr4_global.cob shows a container's GLOBAL report file served across programs. cite.py: OK §1985:XIII.4.8.3 SR5 'need not all have the same organization or access'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }
