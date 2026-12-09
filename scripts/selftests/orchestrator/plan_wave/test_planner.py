@@ -82,8 +82,8 @@ def case_000_wrapped_inventory_rows_counted(expect):
 def case_001_report_parse(expect):
     global r3
     r3 = next(r for r in reports if r.lead == "PB3")
-    expect.equal("report parse", (r3.status, r3.branch, r3.head, r3.not_started, r3.worktree),
-          ("SPLIT", "worktree-wf_bbb-2", "2222222bb", True, r"E:\COBOL\.claude\worktrees\wf_bbb-2"))
+    expect.equal("report parse", (r3.status, r3.branch, r3.head, r3.worktree),
+          ("SPLIT", "worktree-wf_bbb-2", "2222222bb", r"E:\COBOL\.claude\worktrees\wf_bbb-2"))
     expect.equal("status from **Status:** line", next(r for r in reports if r.slug == "w1013c").status, "DONE")
 
 
@@ -1873,7 +1873,7 @@ def case_098_pb4419_joining_any_two_kinds_of_pred_sta(expect):
     # sentence once, and a join loses nothing but a copy): joining ANY two kinds of pred, a kind with itself included, leaves
     # no sentence twice, every sentence either had still there, and every note either names.
     def _pred_report(n, review=None):
-        return Report(pathlib.Path(f"E:/s/w1x{n}-PB9{n}-report.md"), 1, f"w1x{n}", f"PB9{n}", "DONE", [f"PB9{n}"], False,
+        return Report(pathlib.Path(f"E:/s/w1x{n}-PB9{n}-report.md"), 1, f"w1x{n}", f"PB9{n}", "DONE", [f"PB9{n}"],
                       f"worktree-k{n}", f"E:/w/k{n}", f"abc{n}0000", review)
 
 
@@ -2100,7 +2100,7 @@ def case_114_fix_lane_a_group_meeting_only_a_finished(expect):
     # PB2807: ONE rule for both lanes. The fix lane passes `busy` too (no deps): running work defers a group, a FINISHED
     # branch (a DONE report, no review findings) makes it that branch's CONTINUATION (merge it first, no `after:`), and the
     # group's own work never collides (the branch its pred continues; a dispatch of its own notes).
-    FIN = Report(TMP / "w1090c-PB66-report.md", 1090, "w1090c", "PB66", "DONE", ["PB66"], False, "worktree-done",
+    FIN = Report(TMP / "w1090c-PB66-report.md", 1090, "w1090c", "PB66", "DONE", ["PB66"], "worktree-done",
                     "E:/w/done", "abc1234")
     fl = pw.plan(notes, [cl(F_BIND, "PB5"), cl("src/X/Misc.cs", "PB9"), on_members("src/X/Other.cs", ["Other.Run"], "PB11")],
                  [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
@@ -3832,7 +3832,7 @@ def case_211_pb3170_a_in_a_successor_chain_every_carr(expect):
 
 def case_212_pb3170_b_x_is_replayed_by_y_when_y_has_a(expect):
     # (b) THROUGH THE PLANNER'S OWN WIRING (branch_replays: the reports' order is the rank, ABANDONED carries nothing)
-    rg_reports = [Report(pathlib.Path(f"{slug}-{lead}-report.md"), int(slug[1:5]), slug, lead, "SPLIT", [lead], False,
+    rg_reports = [Report(pathlib.Path(f"{slug}-{lead}-report.md"), int(slug[1:5]), slug, lead, "SPLIT", [lead],
                             branch, None, "7777777aa")   # oldest first: x's report, then y's
                   for slug, lead, branch in (("w1077b", "PB6", "x"), ("w1078b", "PB5", "y"))]
     rep_all = branch_replays(rg_reports, lambda b: "UNLANDED", {}, RG_GRAPH, set())
@@ -4227,6 +4227,24 @@ def case_235_pb6580_no_instruction_surface_runs_the_in_wave_review(expect):
            check_practices.retired_wave_review_lines("docs/x.md", "the wave reviewer"),
            check_practices.retired_wave_review_lines(".claude/skills/workstream/check_practices.py", "reviewScratch")),
           ([1, 1, 1, 1, 1], [], [], []))
+
+
+def case_236_pb6952_a_landed_finished_reports_notes_are_the_clusters(expect):
+    # PB6952: a READY report whose branch LANDED named notes of three depths of one campaign chain it never started
+    # (wave 20262394's group A: PB4689, PB4696, PB4686, ...). Planned as ONE finisher group, never split, the group held
+    # PB61 and PB64 but not PB63, which waits on PB61 inside it while PB64 waits on PB63 outside it: nothing planned. A
+    # landed branch leaves nothing to continue, so its report's open notes are the clusters', planned by depth.
+    ids = ("PB61", "PB62", "PB63", "PB64")
+    ch_notes = {n: Note(n, "open", "process", f"{n} — a suite slice", [], "", 0) for n in ids}
+    ch_deps = {"PB62": ["PB61"], "PB63": ["PB61"], "PB64": ["PB63"]}
+    ch_clusters = [{**cl("docs/S.md", *c), "depth": d} for d, c in enumerate((("PB61",), ("PB62", "PB63"), ("PB64",)))]
+    landed = Report(TMP / "w2394a-PB60-report.md", 2394, "w2394a", "PB60", "READY", ["PB60", "PB61", "PB62", "PB64"],
+                    "worktree-landed", None, "abc1234")
+    cp = pw.plan(ch_notes, ch_clusters, [], [landed], lambda b: "LANDED", {}, RULES, budget_points=100, deps=ch_deps)
+    expect.equal("PB6952: a landed READY report plans no finisher; its notes' one-file chain is one cluster group from "
+                 "depth 0 (PB4396), and nothing waits",
+                 ([(g.kind, g.notes) for g in cp["groups"]], cp["waiting"]),
+                 ([("cluster", list(ids))], {}))
 
 
 if __name__ == "__main__":
