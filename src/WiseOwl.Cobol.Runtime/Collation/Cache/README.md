@@ -10,7 +10,10 @@ count), `CacheConfig.cs` (size, eviction strategy, enable flag, text-length cap,
   `CollationKeyCache.For(collator)` hands out that collator's cache (created on demand, held weakly);
   `CollationKeyCache.Shared` is the root collator's, and the static `CollationKeyCache.GetOrBuild(string)` is its
   convenience form. Instance API: `GetKey(text)`, `TryGet(text, out key)`, `Compare(a, b)` (through keys),
-  `Count`/`Hits`/`Misses`/`Evictions`, `Entries`, `Clear()`.
+  `Count`/`Hits`/`Misses`/`Evictions`, `Entries`, `Clear()`; and, inside the runtime, `GetKey(ReadOnlySpan<char>)`,
+  the same lookup by a span of characters (the dictionary's alternate lookup), so a consumer that decodes its operand into
+  a buffer (the keyed store's locale key order, kb/Work PB6552) finds a cached key with no string; a miss makes the one
+  string the entry keeps.
 - **A `ConcurrentDictionary<string, CacheEntry>`** keyed by the text (ordinal). A hit is one lookup plus interlocked
   updates of the entry's access stamp and hit counter; a miss builds the key (`Collator.GetKey`), inserts, and if the
   count exceeds `MaxEntries` triggers an eviction — by ONE thread at a time (compare-exchange guarded); no lookup
@@ -20,14 +23,15 @@ count), `CacheConfig.cs` (size, eviction strategy, enable flag, text-length cap,
   (never `ConcurrentDictionary.Count`/`ToArray`, which take every bucket lock — the count is an interlocked field),
   sorts them by access stamp and removes the oldest-used down to `(1 − EvictionFraction) × MaxEntries` (default:
   evict a quarter at once, so the O(n log n) batch is amortized over thousands of inserts — ≈150 ns per miss at 1,024
-  entries, measured); `SizeBased` does the same by insertion stamp (FIFO — right when values stream through once).
+  entries, measured); `FirstInFirstOut` does the same by insertion stamp (FIFO — right when values stream through once).
   Stamps are `Stopwatch` ticks (monotonic, high resolution; the runtime reads no wall clock outside the run unit's
   clock seam).
 - **Bounds**: `MaxEntries` (default 8,192 per collator), `MaxTextLength` (default 512 UTF-16 units — a longer text is
   keyed but not stored, so one huge key never displaces thousands of useful ones), `Enabled` (a disabled cache is a
-  pass-through). Environment: `COBOL_COLLATION_CACHE` = `off` | `<max entries>`; `COBOL_COLLATION_CACHE_EVICTION` =
-  `lru` | `fifo`. `CollationRuntime.Initialize()` (every run unit) reads them into `CollationKeyCache.DefaultConfig`
-  unless a host called `CollationRuntime.ConfigureCache(...)` first.
+  pass-through). Environment: `WISEOWL_COBOL_COLLATION_CACHE` = `off` | `false` | `0` | `<max entries>`;
+  `WISEOWL_COBOL_COLLATION_CACHE_EVICTION` = `lru` | `fifo`; unset or blank is the default, and any other value stops
+  the run naming the variable (kb/Work PB5918). `CollationRuntime.Initialize()` (every run-unit activation boundary)
+  reads them into `CollationKeyCache.DefaultConfig` unless a host called `CollationRuntime.ConfigureCache(...)` first.
 
 ## 2. Performance — where a cache pays and where it does not
 
@@ -42,7 +46,7 @@ integration follows:
 | a relation condition, `MAX/MIN`, `ORD/CHAR` (`Collator.Compare` / `LocaleCollation.Compare`) | **no** | one comparison per operand pair; streaming wins |
 | **SORT / MERGE** key columns (`CobolSort.KeyColumns`) | **yes** — every record's alphanumeric key window under a LOCALE sequence is keyed once (`CobolCollation.KeyOf` → the cache), the sort compares keys | n key builds instead of 2·n·log n element walks; records sharing a value share one key |
 | **INDEXED file** key comparison (`IndexedConnector.KeyCompare`) | **yes** — a LOCALE-keyed file compares `KeyOf(a).CompareTo(KeyOf(b))` | the file's stored key values are compared on every lookup and insert; after the first, all hits |
-| `CollationEngine.GetKey(text, locale)`, `Collator.GetKeyCached(text)` | yes | the explicit "key me this" API for hosts |
+| `LocaleCollationResolver.GetKey(text, locale)`, `CollationKeyCache.For(collator).GetKey(text)` | yes | the explicit "key me this" API for hosts |
 
 `CobolCollation.SupportsKeys` / `KeyOf` are the seam: the LOCALE arm answers true and keys through the cache of the
 collator in effect (the §8.8.4.2.11 trim applied first, EC-LOCALE-INCOMPATIBLE for an ill-formed operand, exactly as

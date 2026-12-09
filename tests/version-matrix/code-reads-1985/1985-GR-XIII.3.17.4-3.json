@@ -84,5 +84,12 @@
   "verdict": "CONFORMS",
   "reason": "The sign representation the rule states is right for every entry the compiler admits. SIGN SEPARATE with BLANK WHEN ZERO is the open kb/Work PB5790's question.",
   "ref": "kb/Work/PB5683/2026-11-16-rulings-code-reads-batch-10.md"
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "digest": "c07f67736be860b87bdc2c2efe97bb898fdecadc4a22b94dc1a8dba70040286e"
+  }
+ ]
 }

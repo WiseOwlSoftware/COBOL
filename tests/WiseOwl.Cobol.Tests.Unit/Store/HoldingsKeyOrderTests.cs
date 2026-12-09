@@ -102,7 +102,7 @@ public sealed class HoldingsKeyOrderTests
         var reader = Open(host, commit: false, FileOpenMode.Input, name: "R");
         var file = reader.PagedStoreOf("R")!;
         var keys = new List<string>();
-        Assert.Equal(StoreStatus.Ok, new BTree(file, KeyOrders.Ordinal, file.Meta.PrimeRoot).First(out var cursor));
+        Assert.Equal(StoreStatus.Ok, new PagedTree(file, KeyOrders.Ordinal, file.Meta.PrimeRoot).First(out var cursor));
         while (cursor.HasCurrent)
         {
             keys.Add(Encoding.Latin1.GetString(cursor.Key));
@@ -162,7 +162,7 @@ public sealed class HoldingsKeyOrderTests
                 Assert.Equal("51", Write(b, image + "new1"));
                 Assert.Equal("23", Read(b, image, out _));   // the record is gone: GR3's invalid key, before any lock
             }
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             AssertNoTransactionLeft(a);
             Assert.Equal("22", Write(b, "ABCDnew1"));
             Assert.Equal("00", Read(b, "AbCd", out var restored));
@@ -196,7 +196,7 @@ public sealed class HoldingsKeyOrderTests
             }
             Assert.Equal("00", Read(b, "abcd", out var seen, ignoringLock: true));   // the file as it stands: A's change
             Assert.Equal("ABCD1111", seen);
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             Assert.Equal("00", Rewrite(b, "aBcD3333"));   // nothing is held any more
             a.CloseAll();
             b.CloseAll();
@@ -222,12 +222,12 @@ public sealed class HoldingsKeyOrderTests
             Assert.Equal("51", Write(b, "MNOPWXYZ"));
             Assert.Equal("51", Write(b, "MNOPwXyZ"));
             Assert.Equal("22", Write(b, "MNOPqqqq"));   // A's new value is taken by a record of the file (GR35)
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             Assert.Equal("22", Write(b, "MNOPWXYZ"));
             Assert.Equal("00", ReadByAlternate(b, "WxYz", out var byValue));
             Assert.Equal("abcdwxyz", byValue);
             Assert.Equal("00", Rewrite(a, "abcdqqqq"));
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             AssertNoTransactionLeft(a);
             Assert.Equal("00", Write(b, "MNOPWXYZ"));
             a.CloseAll();
@@ -253,7 +253,7 @@ public sealed class HoldingsKeyOrderTests
             Assert.Equal("00", Delete(a, "aBCd"));
             Assert.Equal("00", Write(a, "AbCdnew1"));   // the key is free again for A itself
             AssertHoldingsAreTheUndoKeys(a);
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             AssertNoTransactionLeft(a);
             Assert.Equal("00", Read(a, "ABCD", out var restored));
             Assert.Equal("abcdwxyz", restored);
@@ -366,7 +366,7 @@ public sealed class HoldingsKeyOrderTests
                 write: p => Log($"W{p}"), sync: () => Log("S"), read: p => Log($"R{p}")));
             Change(a);
             measuring = true;
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             measuring = false;
             a.CloseAll();
         }
@@ -387,7 +387,7 @@ public sealed class HoldingsKeyOrderTests
                 var b = Open(host, commit: false);
                 Change(a);
                 (armed, at) = (true, k);
-                string? refused = a.Commit();
+                string? refused = a.Transactions.Commit();
                 armed = false;
                 if (k > sync2)
                 {
@@ -401,7 +401,7 @@ public sealed class HoldingsKeyOrderTests
                     Assert.Equal("30", a.Status("F"));
                     Assert.Equal(k == sync2 ? "22" : "51", Write(b, "aBcDnew1"));
                 }
-                Assert.Null(a.Rollback());   // §2023:14.6.13.1.3 GR8's unconditional ROLLBACK
+                Assert.Null(a.Transactions.Rollback());   // §2023:14.6.13.1.3 GR8's unconditional ROLLBACK
                 Assert.Equal(0ul, a.TransactionOf("F"));
                 a.CloseAll();
                 b.CloseAll();

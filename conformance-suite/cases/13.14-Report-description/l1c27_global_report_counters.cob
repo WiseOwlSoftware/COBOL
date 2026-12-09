@@ -3,7 +3,6 @@
       *> rules: [GR-13.14.4-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.14.4 GR1 — a GLOBAL report's groups and counters are
       *> global
@@ -45,16 +44,16 @@
       *> WS-N at every GENERATE):
       *>   A: INITIATE -> PC=1, LC=0, TOT-N=0. WS-N=5, GENERATE DET-1:
       *>      first body group on the page -> line 3, LC=3; TOT-N=5
-      *>                                     -> "A1 PC=01 LC=03 SUM=005"
+      *>                                     -> "A1 PC= 1 LC= 3 SUM=  5"
       *>   C (contained; the names reach it only through GLOBAL):
       *>      WS-N=7, GENERATE DET-1 -> LC=4, TOT-N=12;
       *>      GENERATE DET-1 OF R-1 -> LC=5, TOT-N=19; PAGE-COUNTER is 1
-      *>                                     -> "C  PC=01 LC=05 SUM=019"
+      *>                                     -> "C  PC= 1 LC= 5 SUM= 19"
       *>      MOVE 100 TO TOT-N (the containing program's sum counter).
       *>   A: LINE-COUNTER and TOT-N are the SAME items C used
-      *>                                     -> "A2 PC=01 LC=05 SUM=100"
+      *>                                     -> "A2 PC= 1 LC= 5 SUM=100"
       *>      GENERATE DET-1 (WS-N still 7) -> LC=6, TOT-N=107
-      *>                                     -> "A3 PC=01 LC=06 SUM=107"
+      *>                                     -> "A3 PC= 1 LC= 6 SUM=107"
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C27B.
        ENVIRONMENT DIVISION.
@@ -69,6 +68,9 @@
        01 WS-PC  PIC 99  VALUE 0 GLOBAL.
        01 WS-LC  PIC 99  VALUE 0 GLOBAL.
        01 WS-T   PIC 999 VALUE 0 GLOBAL.
+       01  WS-PC-E PIC Z9.
+       01  WS-LC-E PIC Z9.
+       01  WS-T-E PIC ZZ9.
        REPORT SECTION.
        RD R-1 IS GLOBAL CONTROL IS FINAL
            PAGE LIMIT IS 30 LINES HEADING 1 FIRST DETAIL 3
@@ -86,22 +88,36 @@
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
            MOVE TOT-N TO WS-T.
-           DISPLAY "A1 PC=" WS-PC " LC=" WS-LC " SUM=" WS-T.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-T TO WS-T-E
+           DISPLAY "A1 PC=" WS-PC-E " LC=" WS-LC-E " SUM=" WS-T-E.
            CALL "L1C27C".
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
            MOVE TOT-N TO WS-T.
-           DISPLAY "A2 PC=" WS-PC " LC=" WS-LC " SUM=" WS-T.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-T TO WS-T-E
+           DISPLAY "A2 PC=" WS-PC-E " LC=" WS-LC-E " SUM=" WS-T-E.
            GENERATE DET-1.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
            MOVE TOT-N TO WS-T.
-           DISPLAY "A3 PC=" WS-PC " LC=" WS-LC " SUM=" WS-T.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-T TO WS-T-E
+           DISPLAY "A3 PC=" WS-PC-E " LC=" WS-LC-E " SUM=" WS-T-E.
            TERMINATE R-1.
            CLOSE R-FL.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C27C.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-PC-E PIC Z9.
+       01  WS-LC-E PIC Z9.
+       01  WS-T-E PIC ZZ9.
        PROCEDURE DIVISION.
        C-1.
            MOVE 7 TO WS-N.
@@ -110,7 +126,10 @@
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER OF R-1 TO WS-LC.
            MOVE TOT-N TO WS-T.
-           DISPLAY "C  PC=" WS-PC " LC=" WS-LC " SUM=" WS-T.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-T TO WS-T-E
+           DISPLAY "C  PC=" WS-PC-E " LC=" WS-LC-E " SUM=" WS-T-E.
            MOVE 100 TO TOT-N.
            EXIT PROGRAM.
        END PROGRAM L1C27C.

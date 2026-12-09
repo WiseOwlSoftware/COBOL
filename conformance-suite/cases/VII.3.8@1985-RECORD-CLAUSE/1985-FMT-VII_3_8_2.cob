@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VII.3.8.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.8.2 (THE RECORD CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -43,6 +42,7 @@
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 99.
        01  WS-BUF PIC X(10).
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1.
@@ -64,10 +64,12 @@
            MOVE 0 TO WS-LEN.
            OPEN INPUT F2.
            READ F2 AT END DISPLAY "EOF2".
-           DISPLAY WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E.
            DISPLAY F2-REC(1:5).
            READ F2 AT END DISPLAY "EOF2".
-           DISPLAY WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E.
            DISPLAY F2-REC.
            CLOSE F2.
            OPEN OUTPUT F3.

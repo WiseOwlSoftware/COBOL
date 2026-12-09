@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.30.3-1, 1989-AR-A.2.30.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5161 - the 1989 intrinsic function module puts no
       *> rule on the CHARACTERS of NUMVAL-C's argument-2.

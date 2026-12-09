@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.4.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.4.4 GR2 (THE PURGE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -28,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01  MSG PIC X(5).
        01  BUF PIC X(10).
+       01  IN-CNT-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -78,17 +78,21 @@
            SEND COUT FROM MSG WITH EMI.
            ENABLE OUTPUT COUT.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "COUNT " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "COUNT " IN-CNT-E.
            MOVE SPACES TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
+               NO DATA
+               DISPLAY "NO DATA".
            DISPLAY "[" BUF "]".
            MOVE SPACES TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
+               NO DATA
+               DISPLAY "NO DATA".
            DISPLAY "[" BUF "]".
            MOVE SPACES TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
+               NO DATA
+               DISPLAY "NO DATA".
            DISPLAY "[" BUF "]".
            STOP RUN.

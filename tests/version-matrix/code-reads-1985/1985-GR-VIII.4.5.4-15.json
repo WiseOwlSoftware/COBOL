@@ -65,5 +65,12 @@
   "evidence": "Probe r15read.cob (run r15read-001, --std 85), RANDOM access, RELATIVE KEY PIC 9(9): key 0 -> INVALID 23; key 999999999 -> INVALID 23; key 8 (never written) -> 23 and RK unchanged; READ INTO TE(R-IX) where R-IX is in the record just read: RRN 7 (R-IX=4) lands in TE(4), RRN 1 (R-IX=3) in TE(3), so the subscript is evaluated after the read (§1985:VIII.4.5.4 GR8 b); found records 00. Class c refusals at 85 (compile-only r15c1..r15c4): READ WITH LOCK and WITH NO LOCK -> COBOL0900 (requires COBOL-2002); READ KEY IS on a relative file -> COBOL0864; NOT INVALID KEY before INVALID KEY -> COBOL0900. cite.py: OK  §1985:VIII.4.5.4 GR15  (4.5.4 General Rules)  the text is in GR15; OK  §1985:VIII.4.5.4 GR8.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  }
+ ]
 }

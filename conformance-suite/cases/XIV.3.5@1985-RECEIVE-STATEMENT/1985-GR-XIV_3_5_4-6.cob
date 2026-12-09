@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.5.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.5.4 GR6 (THE RECEIVE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -28,6 +27,9 @@
        01  DEFS-REC PIC X(60).
        WORKING-STORAGE SECTION.
        01  BUF PIC X(10).
+       01  IN-DATE-E PIC ZZZZZ9.
+       01  IN-TIME-E PIC ZZZZZZZ9.
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -76,11 +78,16 @@
            PERFORM RCV-CD 2 TIMES.
            MOVE "NOQUEUE" TO IN-Q.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
+               NO DATA
+               DISPLAY "NO DATA".
            DISPLAY "UNKNOWN QUEUE " IN-STAT.
            STOP RUN.
        RCV-CD.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY IN-DATE " " IN-TIME " [" IN-SRC "] " IN-LEN " "
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE IN-DATE TO IN-DATE-E
+           MOVE IN-TIME TO IN-TIME-E
+           MOVE IN-LEN TO IN-LEN-E
+           DISPLAY IN-DATE-E " " IN-TIME-E " [" IN-SRC "] " IN-LEN-E " "
                IN-END " " IN-STAT.

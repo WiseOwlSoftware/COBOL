@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.4.5.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.5.4 GR1 - the external record "may be accessed and
       *> processed by any program in the run unit which describes and,
@@ -22,14 +21,17 @@
        01  BF31-EXT EXTERNAL.
            05  BF31-E-CODE PIC X(2).
            05  BF31-E-QTY  PIC 9(4).
+       01  BF31-E-QTY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "AB" TO BF31-E-CODE.
            MOVE 1234 TO BF31-E-QTY.
            CALL "G85BF3105R".
-           DISPLAY "MAIN " BF31-E-CODE " " BF31-E-QTY.
+           MOVE BF31-E-QTY TO BF31-E-QTY-E
+           DISPLAY "MAIN " BF31-E-CODE " " BF31-E-QTY-E.
            CALL "G85BF3105P".
-           DISPLAY "MAIN " BF31-E-CODE " " BF31-E-QTY.
+           MOVE BF31-E-QTY TO BF31-E-QTY-E
+           DISPLAY "MAIN " BF31-E-CODE " " BF31-E-QTY-E.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF3105R.
@@ -52,9 +54,11 @@
        01  BF31-EXT EXTERNAL.
            05  BF31-P-CODE PIC X(2).
            05  BF31-P-QTY  PIC 9(4).
+       01  BF31-P-QTY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P-PARA.
-           DISPLAY "P " BF31-P-CODE " " BF31-P-QTY.
+           MOVE BF31-P-QTY TO BF31-P-QTY-E
+           DISPLAY "P " BF31-P-CODE " " BF31-P-QTY-E.
            ADD 5 TO BF31-P-QTY.
            MOVE "PQ" TO BF31-P-CODE.
            EXIT PROGRAM.

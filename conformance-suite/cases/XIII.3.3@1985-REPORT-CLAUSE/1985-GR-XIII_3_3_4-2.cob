@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.3.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.3.4 GR2 (THE REPORT CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

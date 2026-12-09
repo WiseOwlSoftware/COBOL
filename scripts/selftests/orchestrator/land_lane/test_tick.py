@@ -32,7 +32,6 @@ ATTEMPTS = ll.ATTEMPTS
 FREE = ll.FREE
 MAIN = ll.MAIN
 REARM = ll.REARM
-SURVEY = ll.SURVEY
 SURVEY_MAX_AGE_MIN = ll.SURVEY_MAX_AGE_MIN
 TICK_LOCK = ll.TICK_LOCK
 agent_work = ll.agent_work
@@ -64,7 +63,7 @@ def case_000_planted_survey_the_waiting_to_land_rows_start_in(expect):
 
 
 def case_001_the_tick_writes_the_survey_it_decided_from_surve(expect):
-    s = coord.read_json(lane_dir(c) / SURVEY, {})
+    s = coord.read_json(ll.survey_path(c), {})
     expect("the tick writes the survey it decided from (survey.json)",
            [r["name"] for r in s.get("rows", [])] == ["w1a", "w1b", "w1c", "w1d", "w1e"], str(s))
     expect("a second tick while both run starts nothing (being landed)", f.tick(c) == [], str(f.started))
@@ -89,7 +88,7 @@ def case_003_the_survey_s_rows_map_to_the_tick_s_dicts_a_repo(expect):
                                    IndexedReport(rep_path, "DONE", "PB1", False, 5.0), "WAITING FOR REVIEW",
                                    tip="a1"),
                prune_worktrees.Row("w1b", "UNLANDED", [], [], 1, None, None, 0, 5.0, "", None, "DECISION")]
-    mapped = row_dicts(planted, None)
+    mapped = row_dicts(planted, None, root)
     expect("the survey's rows map to the tick's dicts: a reported row carries its report's path and lead, an "
            "unreported one None for both",
            [(d["name"], d["report"], d["lead"], d["conflicts"]) for d in mapped]
@@ -103,7 +102,7 @@ def case_004_with_github_observed_a_pull_request_github_canno(expect):
              "w1b": queue_facts.PullRequest(2, "u2", "b1", True, merge_state="DIRTY")}
     expect("... with GitHub observed, a pull request GitHub cannot merge (DIRTY, not queued) is a conflict, a queued "
            "one is not (PullRequest.conflicts read through the real mapping)",
-           [d["conflicts"] for d in row_dicts(planted, dirty)] == [True, False], str(row_dicts(planted, dirty)))
+           [d["conflicts"] for d in row_dicts(planted, dirty, root)] == [True, False], str(row_dicts(planted, dirty, root)))
 
 
 def case_005_and_a_queued_head_the_queue_s_simulation_finds_c(expect):
@@ -111,8 +110,79 @@ def case_005_and_a_queued_head_the_queue_s_simulation_finds_c(expect):
                                        foreseen=(("w1a", "a1"),))
     expect("... and a queued head the queue's simulation finds conflicting with an entry ahead of it (kb/Work PB3723) "
            "is a conflict too, naming that entry's branch and head for the brief",
-           [(d["conflicts"], d["foreseen"]) for d in row_dicts([foreseen_row], {})]
-           == [(True, [{"branch": "w1a", "head": "a1"}])], str(row_dicts([foreseen_row], {})))
+           [(d["conflicts"], d["foreseen"]) for d in row_dicts([foreseen_row], {}, root)]
+           == [(True, [{"branch": "w1a", "head": "a1"}])], str(row_dicts([foreseen_row], {}, root)))
+
+
+def case_005b_pb6578_findings_file_names_the_branch_the_lane_answers(expect):
+    # PB6578: the survey row carries `findings_file` only for a DECISION whose review FINDINGS stamp covers its tip, with a
+    # worktree and a report, and a verdict a review finisher can still answer (not the capped round): the one rule the planner
+    # (plan_wave `lane_findings`) and the review lane both read
+    import json  # noqa: PLC0415
+    import review_findings  # noqa: PLC0415
+    from reports import IndexedReport, Review  # noqa: PLC0415
+    fdir = root / "pb6578"
+    fdir.mkdir(exist_ok=True)
+
+    def findings(name: str, rounds: int) -> pathlib.Path:
+        fp = fdir / f"review-{name}.jsonl"
+        for k in range(1, rounds + 1):
+            review_findings.start(fp, k, name, f"{k}1{k}1{k}1{k}", "r")
+            review_findings.finding(fp, k, json.dumps({"file": "x.py", "line": 1, "category": "c", "severity": "high",
+                                                       "summary": "s", "failure_scenario": "f"}))
+            review_findings.verdict(fp, k, review_findings.BLOCKING_DEFAULT if k <= 2 else review_findings.BLOCKING_AT_CAP)
+        return fp
+
+    def row_for(name: str, fp: pathlib.Path, rounds: int, **over: object):
+        tip = f"{rounds}1{rounds}1{rounds}1{rounds}"
+        rep = IndexedReport(fdir / f"{name}-report.md", "DONE", "PB1", False, 5.0, review=Review("FINDINGS", 1, "r", tip, str(fp)),
+                            head=tip, finished=True)
+        return prune_worktrees.Row(name, "UNLANDED", [], [], 1, over.pop("worktree", str(root / f"wt-{name}")), None, 0, 5.0, "",
+                                   rep, "DECISION", tip=f"{rounds}1{rounds}1{rounds}1{rounds}", **over)
+
+    fp1, fp3 = findings("f1", 1), findings("f3", 3)
+    got = {d["name"]: d["findings_file"] for d in row_dicts([row_for("f1", fp1, 1), row_for("f3", fp3, 3),
+                                                             row_for("f2", fp1, 1, worktree=None)], None, fdir)}
+    expect("the survey row names the findings file of a DECISION whose FINDINGS stamp covers its tip; the capped round (the "
+           "next wave's finisher's) and a row with no worktree name none",
+           got == {"f1": str(fp1), "f3": None, "f2": None}, str(got))
+    # PB6578 review R1-1: a FINDINGS hold of the review lane at the tip (its finishers ended twice with the head unchanged)
+    # hands the branch back to the planner: the row names no findings file, so the lane starts none and plan_wave plans it;
+    # a hold at an older head, or a review/conflict hold, does not
+    holds = fdir / coord.REVIEW_LANE_DIR / coord.REVIEW_LANE_HOLDS
+    holds.mkdir(parents=True, exist_ok=True)
+    coord.write_json(holds / "f1.json", {"branch": "f1", "head": "1111111", "kind": coord.REVIEW_LANE_FINDINGS, "why": "w"})
+    coord.write_json(holds / "f4.json", {"branch": "f4", "head": "0000000", "kind": coord.REVIEW_LANE_FINDINGS, "why": "w"})
+    coord.write_json(holds / "f5.json", {"branch": "f5", "head": "1111111", "kind": "review", "why": "w"})
+    got = {d["name"]: d["findings_file"] for d in row_dicts([row_for("f1", fp1, 1), row_for("f4", fp1, 1),
+                                                             row_for("f5", fp1, 1)], None, fdir)}
+    expect("a FINDINGS hold at the tip hands the branch back (no findings file); one at another head, or a review hold, "
+           "does not", got == {"f1": None, "f4": str(fp1), "f5": str(fp1)}, str(got))
+
+
+def case_005c_pb6580_a_wave_s_findings_file_is_the_lane_s_to_answer(expect):
+    # PB6580: no rolling wave reviews or answers findings of its own any more (wf_rolling_wave.js hands each READY or DONE
+    # branch to the landing driver), so a FINDINGS stamp whose file is a wave's `review-w<wave>-<letter>.jsonl` (an older
+    # wave's) is the review lane's like any other: the row names its findings file, and no agent of the wave is asked.
+    # Replaces PB6578 review R1-1's WAVE arm (prune_worktrees.wave_answers), deleted with the in-wave review.
+    import review_findings  # noqa: PLC0415
+    from reports import IndexedReport, Review  # noqa: PLC0415
+    wdir = root / "pb6580-wave-file"
+    wdir.mkdir(exist_ok=True)
+    fp = wdir / "review-w9-b.jsonl"
+    review_findings.start(fp, 1, "wb", "1111111", "w9b-review-r1")
+    review_findings.finding(fp, 1, json.dumps({"file": "x.py", "line": 1, "category": "c", "severity": "high",
+                                               "summary": "s", "failure_scenario": "f"}))
+    review_findings.verdict(fp, 1, review_findings.BLOCKING_DEFAULT)
+    rep = IndexedReport(wdir / "w9b-PB1-report.md", "DONE", "PB1", False, 5.0,
+                        review=Review("FINDINGS", 1, "w9b-review-r1", "1111111", str(fp)), head="1111111", finished=True)
+    wrow = prune_worktrees.Row("wb", "UNLANDED", [], [], 1, str(root / "wt-wb"), None, 0, 5.0, "", rep, "DECISION",
+                               tip="1111111")
+    got = (prune_worktrees.lane_findings_file(wrow, wdir), row_dicts([wrow], None, wdir)[0]["findings_file"])
+    expect("a wave's findings file at the tip is the lane's to answer, in the survey row and the planner's rule alike",
+           got == (str(fp), str(fp)), str(got))
+    expect("the survey no longer reads who holds a wave's group (the WAVE arm is gone)",
+           not hasattr(prune_worktrees, "wave_answers") and not hasattr(prune_worktrees, "findings_answerer"))
 
 
 def case_006_exit_5_is_never_relaunched_at_the_same_head(expect):
@@ -426,7 +496,7 @@ def case_024_stop_unit_alone_the_soft_cap_the_waiting_to_land(expect):
             path(cs).parent.mkdir(parents=True, exist_ok=True)
             path(cs).write_text("", encoding="utf-8", newline="\n")
         expect(f"{name}: no attempt starts, and the survey is still written",
-               fs.tick(cs) == [] and (lane_dir(cs) / SURVEY).exists(), str(fs.said))
+               fs.tick(cs) == [] and (ll.survey_path(cs)).exists(), str(fs.said))
     # 7b. STOP-UNIT alone is the SOFT context cap's signal to the running unit (kb/Work PB3402): the lane lands on.
     cu = fresh("stop-unit-soft")
     fu = Fake([row("w6b", "WAITING TO LAND", "s2")])
@@ -456,9 +526,9 @@ def case_026_collected_no_agent_work_is_left(expect):
 
 
 def case_027_a_survey_older_than_survey_max_age_min_is_report(expect):
-    old = coord.read_json(lane_dir(c8) / SURVEY, {})
+    old = coord.read_json(ll.survey_path(c8), {})
     old["at"] = (now_utc() - dt.timedelta(minutes=SURVEY_MAX_AGE_MIN + 5)).isoformat()
-    coord.write_json(lane_dir(c8) / SURVEY, old)
+    coord.write_json(ll.survey_path(c8), old)
     expect("a survey older than SURVEY_MAX_AGE_MIN is reported stale (the lane is not ticking)",
            agent_work(c8).survey_age_min > SURVEY_MAX_AGE_MIN and "STALE" in status_lines(c8)[0], status_lines(c8)[0])
 
@@ -511,6 +581,31 @@ def case_029_conflict_brief_a_queued_branch_whose_head_confli(expect):
     #     arms (kb/Work PB3117, PB3536): the tick starts every runner through it.
     expect("the tick starts every runner through the one detached launch (scripts/detached.py)",
            tick.__kwdefaults__["start"] is spawn_detached)
+
+
+def case_030_a_survey_is_read_only_by_the_account_that_wrote_it(expect):
+    """kb/Work PB6956: the coordination directory is shared by both accounts and each row's state is judged FOR the
+    account that surveyed, so a survey written under one lane is invisible under the other (its review lane never acts
+    on the other account's view of its own branches as OTHER ACCOUNT)."""
+    c = fresh("survey-per-lane")
+    lane_dir(c).mkdir(parents=True, exist_ok=True)
+    rows = [{"name": "w1a", "state": "WAITING FOR REVIEW", "tip": "a1", "worktree": "wt"}]
+    coord.write_json(ll.survey_path(c, "operator"),
+                     {"at": now_utc().isoformat(timespec="seconds"), "rows": rows, "landing_order": []})
+    seen = {}
+    real = ll.owner.mine
+    try:
+        for lane in ("mythos", "operator"):
+            ll.owner.mine = lambda cdir, env=None, _l=lane: _l
+            seen[lane] = ll.view(c)
+    finally:
+        ll.owner.mine = real
+    expect("the two accounts' survey files differ", ll.survey_path(c, "mythos") != ll.survey_path(c, "operator"),
+           str(ll.survey_path(c, "mythos")))
+    expect("the account that wrote the survey reads its rows", [r["name"] for r in seen["operator"].rows] == ["w1a"],
+           str(seen["operator"].rows))
+    expect("the other account reads none of them (no survey yet)",
+           seen["mythos"].rows == [] and seen["mythos"].survey_at is None, str(seen["mythos"].rows))
 
 
 if __name__ == "__main__":

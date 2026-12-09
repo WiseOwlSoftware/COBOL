@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION MAX) and fixes none: without a
+      *> PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION MAX compares
+      *> "according to the rules for simple conditions" (§1989:A.2.23.4
+      *> RV1). No portable program observes the expected lines, so the
+      *> test stays out of the portable suite and WiseOwl alone runs
+      *> it.
       *> §1985:IV.4.3.8.3.4 GR1 - the function definition fixes the
       *> class
       *> §1985:IV.4.3.8.3.4 GR2 - arguments left to right, nesting
@@ -42,31 +53,39 @@
        01 W-M1 PIC V9(15).
        01 W-M2 PIC V9(15).
        01 W-DF PIC S9V9(15).
+       01  W-N4-E PIC ZZZ9.
+       01  W-S-E PIC +9999.
        PROCEDURE DIVISION.
        P1.
            MOVE FUNCTION UPPER-CASE ("abcde") TO W-X10.
            DISPLAY "UC=[" W-X10 "]".
            COMPUTE W-N4 =
                FUNCTION LENGTH (FUNCTION UPPER-CASE ("abcde")).
-           DISPLAY "UCLEN=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "UCLEN=" W-N4-E.
            MOVE FUNCTION MAX ("ZZ" "ABC") TO W-X10.
            DISPLAY "MAX=[" W-X10 "]".
            COMPUTE W-N4 = FUNCTION LENGTH (FUNCTION MAX ("ZZ" "ABC")).
-           DISPLAY "MAXLEN=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "MAXLEN=" W-N4-E.
            COMPUTE W-N4 = FUNCTION MOD (17 5) + 1.
-           DISPLAY "MOD=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "MOD=" W-N4-E.
            COMPUTE W-D = FUNCTION NUMVAL ("12.50") * 2.
            MOVE W-D TO W-DE.
            DISPLAY "NUMVAL=" W-DE.
            COMPUTE W-S = FUNCTION MAX (3 -8 7).
-           DISPLAY "IMAX=" W-S.
+           MOVE W-S TO W-S-E
+           DISPLAY "IMAX=" W-S-E.
            COMPUTE W-S = FUNCTION MAX (FUNCTION MAX (1 9) 4).
-           DISPLAY "NEST=" W-S.
+           MOVE W-S TO W-S-E
+           DISPLAY "NEST=" W-S-E.
            MOVE FUNCTION REVERSE (FUNCTION REVERSE ("ABC")) TO W-X10.
            DISPLAY "REV2=[" W-X10 "]".
            COMPUTE W-N4 =
                FUNCTION MOD (FUNCTION LENGTH ("ABCDEFG") + 3, 4).
-           DISPLAY "EXPR=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "EXPR=" W-N4-E.
            COMPUTE W-R0 = FUNCTION RANDOM (11).
            COMPUTE W-M1 = FUNCTION MEAN (FUNCTION RANDOM (7)
                FUNCTION RANDOM FUNCTION RANDOM).

@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.3-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5733 - 2023:12.4.5.3 GR1: "all file control entries in the run unit that reference this file
       *> connector shall have" the same data description entry and relative location for each alternate record key and

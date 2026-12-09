@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.46.4-4, GR-14.9.46.4-6, FMT-14.9.46.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.46.4 GR4/GR6 — multi-name TERMINATE order; no CLOSE
       *> General format §2023:14.9.46.2: TERMINATE { report-name-1 } ...

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.2.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.2.4 GR8 - G85F0206 opens the EXTERNAL file and reads
       *> record 1; the called G85F02XR reads through the same external

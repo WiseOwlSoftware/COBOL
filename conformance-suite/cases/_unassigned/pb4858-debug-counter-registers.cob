@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4858. X3.23-1985 USE FOR DEBUGGING general format:
       *> identifier-1 is any data item the Procedure Division may

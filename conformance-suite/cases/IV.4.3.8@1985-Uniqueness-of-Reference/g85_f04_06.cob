@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.1-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.1 SR2 - a user-defined name is uniquely referenced
       *> when "It is unique within the context of a REDEFINES clause."

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.1 p1 (LANGUAGE STRUCTURE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -26,6 +25,7 @@
        01  R   PIC X(2) VALUE SPACES.
        01  TB.
            05  E  PIC 9 OCCURS 3 TIMES.
+       01  C-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            REPLACE ==XADD== BY ==ADD==.
@@ -36,5 +36,6 @@
            IF C = 7 AND R = "BC" AND E (3) = 3
                DISPLAY "SEP-OK"
            ELSE
-               DISPLAY "SEP-BAD " C " " R.
+               MOVE C TO C-E
+               DISPLAY "SEP-BAD " C-E " " R.
            STOP RUN.

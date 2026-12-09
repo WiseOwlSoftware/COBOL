@@ -2,13 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Binding;                // EditionContext
-using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / EditionSeverity
+using WiseOwl.Cobol.Compiler.Binding;                // EditionContext
+using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
-using WiseOwl.Cobol.Frontend.Generated;     // CobolParserCore
-using WiseOwl.Cobol.Frontend.Parsing;       // WrittenSource — the operand as written, for a message
+using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; WrittenSource — the operand as written, for a message
 
-namespace WiseOwl.Cobol.Validation;
+namespace WiseOwl.Cobol.Compiler.Validation;
 
 using Core = CobolParserCore;
 
@@ -66,13 +65,16 @@ internal readonly record struct IntegerSlot(IntegerSlotKind Kind, string Basis, 
 /// <see cref="LevelNumberPass"/> for the same reason: a pure syntax rule over the raw tree, and a zero that later
 /// phases would otherwise turn into a cascade or a backend failure.</para>
 /// </summary>
-internal sealed class IntegerOperandPass(EditionContext edition) : CursorFollowingVisitor(edition)
+internal sealed class IntegerOperandPass(EditionContext edition) : IRuleWalkParticipant
 {
-    /// <summary>Screen every <c>integer-n</c> operand in the group's raw parse tree.</summary>
-    internal static void Run(Core.CompilationUnitContext tree, EditionContext edition) =>
-        new IntegerOperandPass(edition).VisitPositioned(tree);
+    private EditionContext Sink => edition;
 
-    public override object? VisitIntegerLiteral(Core.IntegerLiteralContext ctx)
+    /// <summary>The screen of every <c>integer-n</c> operand in the group's raw parse tree, for the fused pre-bind walk (kb/Work PB6816).</summary>
+    internal static IntegerOperandPass For(EditionContext edition) => new(edition);
+
+    public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.On<Core.IntegerLiteralContext>(OnIntegerLiteral);
+
+    private bool OnIntegerLiteral(Core.IntegerLiteralContext ctx)
     {
         string text = WrittenSource.Of(ctx);   // the operand as written, '+3' (a signed one is one character-string)
         // The sign half (kb/Work PB6021): no rule of any format permits a sign on an integer-n, so a signed one is refused
@@ -81,7 +83,7 @@ internal sealed class IntegerOperandPass(EditionContext edition) : CursorFollowi
         if (ctx.Sign() is not null)
         {
             string where = IntegerOperandRules.ConstructName(ctx);
-            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandSigned.Code, EditionSeverity.Error,
+            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandSigned.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.IntegerOperandSigned.Id,
                 IntegerOperandRules.SignMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
                 DiagnosticCatalog.IntegerOperandSigned.IsoSection));
@@ -90,7 +92,7 @@ internal sealed class IntegerOperandPass(EditionContext edition) : CursorFollowi
             && IntegerOperandRules.Classify(ctx, edition.DialectLevel).Kind == IntegerSlotKind.NonZero)
         {
             string where = IntegerOperandRules.ConstructName(ctx);
-            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandZero.Code, EditionSeverity.Error,
+            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandZero.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.IntegerOperandZero.Id,
                 IntegerOperandRules.ZeroMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
                 DiagnosticCatalog.IntegerOperandZero.IsoSection));
@@ -98,12 +100,12 @@ internal sealed class IntegerOperandPass(EditionContext edition) : CursorFollowi
         if (IntegerOperandRules.BeyondHostLimit(ctx))
         {
             string where = IntegerOperandRules.ConstructName(ctx);
-            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandBeyondLimit.Code, EditionSeverity.Error,
+            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandBeyondLimit.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.IntegerOperandBeyondLimit.Id,
                 IntegerOperandRules.BeyondLimitMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
                 DiagnosticCatalog.IntegerOperandBeyondLimit.IsoSection));
         }
-        return base.VisitChildren(ctx);
+        return true;
     }
 }
 
@@ -261,7 +263,7 @@ internal static class IntegerOperandRules
 
     private const string DataNameOrInteger =
         "the format prints 'data-name-1 or integer-1': a constant-name parses as the dataReference arm and the binder reads "
-        + "the constant's integer there (LINAGE: ConstantEntryBinder.ConstantOperandValue; PERFORM TIMES and WRITE ADVANCING: "
+        + "the constant's integer there (LINAGE: IntegerOperandConstants.ConstantOperandValue; PERFORM TIMES and WRITE ADVANCING: "
         + "ExpressionBinder's constant substitution)";
 
     /// <summary>The largest <c>integer-n</c> value the compiler binds into its own model — an <see cref="int"/>,
@@ -407,7 +409,7 @@ internal static class IntegerOperandRules
         $"{where}: {subject} exceeds this implementation's limit of {HostLimit:N0} for an integer-n that sizes, "
         + "counts or positions something the compiler lays out (docs/CONFORMANCE.md §3 'Integer operands and host "
         + "carriers'). "
-        + new EditionInfo(dialectLevel).Cite(
+        + EditionInfo.Of(dialectLevel).Cite(
             "§1985:I.1.7: \"Standard COBOL specifies no upper limit on such things as the number of statements in a program and "
             + "the number of operands permitted in certain statements\" — the limits of an implementation",
             "ISO §2023:4.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation");
@@ -435,7 +437,7 @@ internal static class IntegerOperandRules
         EditionInfo.Of(dialectLevel).CiteRule(
             "§1985:III.2 p142: an integer \"must be neither signed nor zero unless explicitly allowed by the rules for that format\"",
             "§2023:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"",
-            y2002: "§2002:5.4 item 1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"",
+            y2002: "§2002:5.4 SR1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"",
             y2014: "§2014:5.5 item 1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"");
 
     /// <summary>The construct named in the diagnostic: the source text of the clause or phrase that spells the

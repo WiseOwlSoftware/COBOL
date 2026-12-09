@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.2.1.4-p3, 1985-SR-IV.2.1.4-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.2.1.4 p3; §1985:IV.2.1.4 p4 (DEFINITION OF A GENERAL
       *> FORMAT). An output test: the program must translate and run at
@@ -27,10 +26,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        B.
            ADD 1 TO N.
-           DISPLAY "BOTH N=" N.
+           MOVE N TO N-E
+           DISPLAY "BOTH N=" N-E.
            EXIT PROGRAM.
        END PROGRAM R04BOTH.
        IDENTIFICATION DIVISION.

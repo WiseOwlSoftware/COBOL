@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 
-namespace WiseOwl.Cobol.Binding.Repository;
+namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 using Core = CobolParserCore;
 
@@ -34,7 +35,7 @@ using Core = CobolParserCore;
 /// </summary>
 internal static class ExpansionPlacementPass
 {
-    public static ExpansionPlacements Run(OoClassTable table, SourceMap sources, IReadOnlyList<OoClassUnit> classes,
+    public static ExpansionPlacements Run(OoClassTable table, SourceElementScopes elements, SourceMap sources, IReadOnlyList<OoClassUnit> classes,
         ElementBinders binders, MetadataRepositoryProvider external, EditionContext edition,
         CompileInputs inputs, ExpansionIdentity? publishAs)
     {
@@ -72,7 +73,7 @@ internal static class ExpansionPlacementPass
             var (cls, iface) = table.Names.ResolveSpecifier(specifier);
             return cls is not null ? NamedOf(cls)
                 : iface is not null ? NamedOfInterface(iface)
-                : new ExpansionKey.Named(WrittenIdentity(table, specifier), null);
+                : new ExpansionKey.Named(WrittenIdentity(elements, specifier), null);
         }
         ExpansionKey.Named NamedOf(OoClassSymbol c) =>
             c.Origin switch
@@ -114,7 +115,7 @@ internal static class ExpansionPlacementPass
             var resolutionEntries = origin.Skeleton.ResolutionEntries;
             var paragraph = ((Core.RepositoryParagraphContext)origin.Entry.Parent).repositoryEntry();
             var actualEntries = origin.ActualWords
-                .Select(w => SymbolTable.RepositoryScope.SpecifierDeclaring(paragraph, w)
+                .Select(w => RepositoryScope.SpecifierDeclaring(paragraph, w)
                     ?? throw new InvalidOperationException($"no specifier of the paragraph declares '{w}'")).ToList();
             bool namesGroup = false;
             foreach (var entry in resolutionEntries.Concat(actualEntries))
@@ -285,9 +286,9 @@ internal static class ExpansionPlacementPass
     private static string? LocalFactoryNameOf(object symbol) => symbol is OoClassSymbol c ? c.FactoryClrName : null;
 
     /// <summary>The identity a specifier states when nothing answers it: its AS literal, else its word (ISO §2023:12.3.8.4 GR2).</summary>
-    private static string WrittenIdentity(OoClassTable table, Core.RepositoryEntryContext specifier)
+    private static string WrittenIdentity(SourceElementScopes elements, Core.RepositoryEntryContext specifier)
     {
-        var scope = table.RepositoryScopeFor(specifier);
+        var scope = elements.RepositoryScopeFor(specifier);
         string word = specifier.className()?.GetText() ?? specifier.interfaceName()!.GetText();
         string? ext = null;
         if (specifier.className() is not null) scope.ClassTarget(word, out ext);

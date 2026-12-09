@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5568. §1985:XV.3.2.4 GR4: "The ALL PROCEDURES
       *> phrase causes the effects described in general rule 3 to

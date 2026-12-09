@@ -15,7 +15,7 @@
       *> LIT..CD - a class-numeric seed of value 7 in six shapes
       *>   (literal, binary item, packed item, arithmetic expression,
       *>   PIC 9 USAGE NATIONAL item - class numeric in 2002 by
-      *>   §2002:8.5.2.9 item 1, kb/Work PB5625 reading B - and an
+      *>   §2002:8.5.2.9 GR1, kb/Work PB5625 reading B - and an
       *>   input-CD MESSAGE COUNT item) is accepted (AR1) and used as
       *>   the seed (AR2): AR3 starts a new sequence at each reference
       *>   with an argument and RV2 makes a given seed's sequence

@@ -4,7 +4,6 @@
       *>    1985-GR-X.4.6.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5628 - at COBOL-85 a RELEASE in a contained program that a CALL in the input procedure
       *> activates is in the input procedure's range, and a contained program may name a GLOBAL record of a

@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Collation;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
-using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 /// <summary>
 /// ⛔ THE CONFIGURATION SLICE of ONE bound unit (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296
@@ -66,7 +66,7 @@ public sealed class ConfigurationSlice
     /// characters (§2023:12.3.7.4 GR8/GR9). National SORT/MERGE keys (GR13 / §2023:14.9.40.4 GR5b) cannot yet EXIST — D-N2
     /// refuses national leaves in FD/SD records and the table-sort national key is staged loud — so no key
     /// consumer reads this yet.</summary>
-    public NationalAlphabetDef? NationalCollating { get; internal set; }
+    public AlphabetDef? NationalCollating { get; internal set; }
 
     /// <summary>DECIMAL-POINT IS COMMA (ISO §2023:12.3.7.4 GR14 — the decimal and grouping separator characters EXCHANGE
     /// functionality in numeric literals [GR14a] and PICTURE character-strings / edited insertion [GR14b]).
@@ -110,6 +110,11 @@ public sealed class ConfigurationSlice
     /// r25 is the picture-symbol default, not a competing string).</summary>
     internal HashSet<string> ExplicitCurrencyStrings { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The PICTURE SYMBOL literals (literal-8) this unit's own CURRENCY SIGN clauses wrote, for §2002:12.2.6.2 SR22's "No two
+    /// occurrences of literal-8 may be the same value" (kb/Work PB5707). Not inherited: SR22 counts occurrences in one source unit's
+    /// SPECIAL-NAMES paragraph, and a contained unit restating its container's clause is not a second occurrence there.</summary>
+    internal HashSet<char> PictureSymbolLiterals { get; } = new();
+
     /// <summary>True once a clause named '$' as literal-7 or literal-8 (r25 — the implied clause is then NOT added).</summary>
     internal bool DollarSpecified { get; set; }
 
@@ -151,20 +156,20 @@ public sealed class ConfigurationSlice
     /// FUNCTION be OMITTED when referencing that intrinsic (GR13). Keyed by <see cref="StandardWord"/>: an
     /// intrinsic-function-name is a word of the standard (§2023:8.11), never a user-defined word, so it is no name of the
     /// symbol table's (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 7"). The user-defined-function
-    /// specifiers beside it are the symbol table's (<see cref="SymbolTable.DeclareFunctionSpecifier"/>).</summary>
+    /// specifiers beside it are the symbol table's (<see cref="PrototypeNames.DeclareFunctionSpecifier"/>).</summary>
     internal HashSet<StandardWord> RepositoryIntrinsics { get; } = [];
 
     /// <summary>True when the unit's REPOSITORY specifies <c>FUNCTION ALL INTRINSIC</c> (§2023:12.3.8.4 GR14): the word
     /// FUNCTION may be omitted for EVERY §2023:8.11 intrinsic-function-name in this scope (SR2/GR13). Read only through
-    /// <c>DataBinder.IsRepositoryIntrinsic</c> — the membership that applies GR14's >>COBOL-WORDS clauses and the edition
-    /// — which the SR13 user-word prohibition (<c>DataBinder.DeclareUserWord</c>) asks too.</summary>
+    /// <c>UserWordDeclarations.IsRepositoryIntrinsic</c> — the membership that applies GR14's >>COBOL-WORDS clauses and the edition
+    /// — which the SR13 user-word prohibition (<c>UserWordDeclarations.DeclareUserWord</c>) asks too.</summary>
     internal bool RepositoryAllIntrinsic { get; set; }
 
     /// <summary>The configuration facts a backend reads (<see cref="ConfigurationFacts"/>), copied from this slice when the unit's
     /// <see cref="DataBindResult"/> is made (<c>DataBinder.Result</c>; kb/Work PB2361): the OPTIONS model, the CHARACTER
     /// CLASSIFICATION, the two PROGRAM COLLATING SEQUENCEs, DECIMAL-POINT IS COMMA and the program-specifiers' externalized
     /// names, in the order they were written (<paramref name="programSpecifierNames"/>, the symbol table's,
-    /// <see cref="SymbolTable.ProgramSpecifierExternalizedNames"/>). The declaration tables and the name-use recorder stay with the binder.</summary>
+    /// <see cref="PrototypeNames.ProgramSpecifierExternalizedNames"/>). The declaration tables and the name-use recorder stay with the binder.</summary>
     internal ConfigurationFacts Facts(IReadOnlyList<string> programSpecifierNames) =>
         new(Options, Classification, Collating, NationalCollating, DecimalPointIsComma, programSpecifierNames);
 }

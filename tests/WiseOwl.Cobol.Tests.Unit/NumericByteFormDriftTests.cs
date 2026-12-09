@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -164,16 +164,16 @@ public sealed class NumericByteFormDriftTests
     [Fact]
     public void EmittedProfile_StatesTheFormAndItsWidth()
     {
-        Assert.Contains("ByteForm = NumericByteForm.Binary", Pic(Usage.Binary).ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("StorageLength = 2", Pic(Usage.Binary).ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("ByteForm = NumericByteForm.Packed", Pic(Usage.Packed).ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("StorageLength = 3", Pic(Usage.Packed).ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("ByteForm = NumericByteForm.Zoned", Pic(Usage.Display).ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("Truncation = NumericTruncation.PackedDecimal", Pic(Usage.Packed).ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("ByteForm = NumericByteForm.Ieee32", PicInfo.FloatItem(Usage.Float).ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("StorageLength = 8", PicInfo.FloatItem(Usage.Double).ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("ByteForm = NumericByteForm.Binary", PicInfo.IndexItem.ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("StorageLength = 8", PicInfo.IndexItem.ProfileInitializer(SignEncoding.Ibm));
+        Assert.Contains("ByteForm = NumericByteForm.Binary", NumProfileText.Of(Pic(Usage.Binary), SignEncoding.Ibm));
+        Assert.Contains("StorageLength = 2", NumProfileText.Of(Pic(Usage.Binary), SignEncoding.Ibm));
+        Assert.Contains("ByteForm = NumericByteForm.Packed", NumProfileText.Of(Pic(Usage.Packed), SignEncoding.Ibm));
+        Assert.Contains("StorageLength = 3", NumProfileText.Of(Pic(Usage.Packed), SignEncoding.Ibm));
+        Assert.Contains("ByteForm = NumericByteForm.Zoned", NumProfileText.Of(Pic(Usage.Display), SignEncoding.Ibm));
+        Assert.Contains("Truncation = NumericTruncation.PackedDecimal", NumProfileText.Of(Pic(Usage.Packed), SignEncoding.Ibm));
+        Assert.Contains("ByteForm = NumericByteForm.Ieee32", NumProfileText.Of(PicInfo.FloatItem(Usage.Float), SignEncoding.Ibm));
+        Assert.Contains("StorageLength = 8", NumProfileText.Of(PicInfo.FloatItem(Usage.Double), SignEncoding.Ibm));
+        Assert.Contains("ByteForm = NumericByteForm.Binary", NumProfileText.Of(PicInfo.IndexItem, SignEncoding.Ibm));
+        Assert.Contains("StorageLength = 8", NumProfileText.Of(PicInfo.IndexItem, SignEncoding.Ibm));
     }
 
     /// <summary>The R40 pin at BYTE level, against the decision rather than the lane's own inverse: an index
@@ -232,7 +232,7 @@ public sealed class NumericByteFormDriftTests
     {
         var pic = PicInfo.FloatItem(usage, effective);
         Assert.Equal(expectLittle, pic.FloatLittleEndian);
-        Assert.Equal(expectLittle, pic.ProfileInitializer(SignEncoding.Ibm).Contains("FloatLittleEndian = true"));
+        Assert.Equal(expectLittle, NumProfileText.Of(pic, SignEncoding.Ibm).Contains("FloatLittleEndian = true"));
     }
 
     /// <summary>The conflation V59 exists to retire, asserted directly: one capacity discipline, two byte

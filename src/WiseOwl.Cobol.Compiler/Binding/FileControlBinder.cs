@@ -1,14 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime.Collation;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using WiseOwl.Cobol.Runtime;
 using Core = CobolParserCore;
@@ -212,8 +211,8 @@ public sealed partial class FileControlBinder
                 {
                     using var rsv = Edition.At(res);
                     reserveAt = res;
-                    file.ReserveAreas = _host.Constants.IntegerOperandValue(res.integerOperand(), $"file '{name}' RESERVE clause")
-                        ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    file.ReserveAreas = _host.IntegerOperands.IntegerOperandValue(res.integerOperand(), $"file '{name}' RESERVE clause")
+                        ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     if (file.ReserveAreas > WiseOwl.Cobol.Runtime.IO.HostFile.MaxInputOutputAreas)
                     {
                         Edition.Error(DiagnosticCatalog.ReserveAreasBeyondLimit,
@@ -221,7 +220,7 @@ public sealed partial class FileControlBinder
                             + $"{WiseOwl.Cobol.Runtime.IO.HostFile.MaxInputOutputAreas} input-output areas ("
                             + Edition.Edition.CiteRule("§1985:VII.2.9.3 GR1, which makes the number of input-output areas allocated equal to integer-1",
                                 "§2023:4.2.15") + ")");
-                        file.ReserveAreas = ConstantEntryBinder.RecoveredIntegerOperand;
+                        file.ReserveAreas = IntegerOperandConstants.RecoveredIntegerOperand;
                     }
                 }
                 // RECORD DELIMITER clause (§1985:VII.2.8, §2023:12.4.5.11; kb/Work PB292, PB5844). The operand is STANDARD-1
@@ -335,8 +334,8 @@ public sealed partial class FileControlBinder
             // for programs that DO violate it. THE ONE HOME IS StatementValidation.CheckOpenSharingAllOther,
             // called from SequentialIoBinder.BindOpen per file-name (kb/Work PB319, feedback_one_rule_one_place;
             // conformance:OpenSharingLockModeTests pins the single-diagnostic count).
-            _host.DeclareUserWord(name, UserWordKind.FileName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
-            _host.Symbols.Declare(file, name, selected: screened);
+            _host.Words.DeclareUserWord(name, UserWordKind.FileName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
+            _host.Symbols.Files.Declare(file, name, selected: screened);
         }
     }
 
@@ -407,7 +406,7 @@ public sealed partial class FileControlBinder
     {
         string keyName = src.recordKeyName().GetText();
         using (Edition.At(src.recordKeyName()))
-            _host.DeclareUserWord(keyName, UserWordKind.RecordKeyName);
+            _host.Words.DeclareUserWord(keyName, UserWordKind.RecordKeyName);
         var operands = new List<KeySourceOperand>();
         foreach (var dref in src.dataReference())
         {
@@ -441,7 +440,7 @@ public sealed partial class FileControlBinder
         if (file.FileLevelCollatingCount++ == 0) file.FileLevelCollatingAt = Edition.Cursor;   // §2023:12.4.5.7.3 SR3 — at most one file-level clause
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, ctx.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), ctx.cobolWord(),
-            $"file '{file.CobolName}' COLLATING SEQUENCE", "12.4.5.7.2 Format 1");
+            $"file '{file.CobolName}' COLLATING SEQUENCE", "12.4.5.7.2 Format 1", ConstructRegistry.Row(Constructs.FileCollatingClause2002));
         file.FileLevelCollating = (alnumWord?.GetText(), natWord?.GetText());
         // Each written name is read where it stands (SpecialNamesBinder.WrittenAlphabet); SR1/SR2 screen them post-build.
         _fileLevelAlphabets[file] = (alnumWord is null ? null : _host.SpecialNames.WrittenAlphabet(alnumWord),
@@ -573,17 +572,17 @@ public sealed partial class FileControlBinder
     /// null, REPORTED, when it names none (kb/Work PB1075, PB1099).
     /// <para>⛔ BOTH READINGS IN ONE COUNTED SET (kb/Work PB1099 review R1-2). The operand position admits
     /// data-name-1 or record-key-name-1, and §2023:8.3.2.2 lets one word be both, so the record-key-names this entry
-    /// declares (<see cref="SymbolTable.RecordKeyNamesOf"/>, which reads §2023:8.4.2.2.2 Format 6's file-name
+    /// declares (<see cref="FileNames.RecordKeyNamesOf"/>, which reads §2023:8.4.2.2.2 Format 6's file-name
     /// qualifier) and the qualified data-names resolved by §2023:8.4.2.2 and narrowed to this file's data-name-1 key
     /// items are ONE candidate set: qualification is what separates two files' same-named keys (the case that used
     /// to be a parse error), and a reference that still leaves two readings is ambiguous (§2023:8.4.2.2.3 SR1) — never
     /// "the record-key-name first". A key clause whose own operand failed to resolve has already been reported, so
     /// an operand naming it is not reported a second time as "not a key"
-    /// (<see cref="SymbolTable.DeclaresUnresolvedKeyNamed"/>: one fault, one verdict).</para></summary>
+    /// (<see cref="FileNames.DeclaresUnresolvedKeyNamed"/>: one fault, one verdict).</para></summary>
     private RecordKey? CollatingKeyNamed(FileModel file, CollatingKeyOperand k, IReadOnlyList<RecordKey> keys,
                                          string written)
     {
-        var readings = _host.Symbols.RecordKeyNamesOf(file, k.Operand)
+        var readings = _host.Symbols.Files.RecordKeyNamesOf(file, k.Operand)
             .Plus(_host.Symbols.IdentifyDataName(k.Operand, Model.Scope.Program)
                 .Where(i => keys.Any(key => key.Names(i, k.Subscripts)))
                 .Select(KeyNameReading (i) => new KeyNameReading.DataName(i)));
@@ -594,7 +593,7 @@ public sealed partial class FileControlBinder
                 KeyNameReading.DataName dn => keys.Single(key => key.Names(dn.Item, k.Subscripts)),
                 _ => null,
             };
-        if (!_host.Symbols.DeclaresUnresolvedKeyNamed(file, k.Operand))
+        if (!_host.Symbols.Files.DeclaresUnresolvedKeyNamed(file, k.Operand))
             Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.CobolName}': COLLATING SEQUENCE OF "
                 + $"'{written}' — '{written}' is not a RECORD KEY or ALTERNATE RECORD KEY of this file "
                 + "(ISO §2023:12.4.5.7.3 SR4/SR5)");
@@ -611,7 +610,7 @@ public sealed partial class FileControlBinder
     /// legal WRITE), and <c>FOR NATIONAL IS alphabet-name-2</c> was stored and never read, silently.</para>
     /// <para>An ALPHANUMERIC alphabet resolves to its <see cref="AlphabetDef"/> — a literal-phrase table or, per
     /// owner decision Q3 (determination L8), a LOCALE sequence. A NATIONAL alphabet that is the native national
-    /// sequence (NATIVE, UCS-4 — <see cref="NationalAlphabetDef.IsIdentity"/>) resolves to native, which is exactly
+    /// sequence (NATIVE, UCS-4 — <see cref="AlphabetDef.IsIdentity"/>) resolves to native, which is exactly
     /// GR3. One defined by literals or LOCALE is Annex A.3 item 41's processor-dependent capability, which this
     /// implementation does not provide: it is DECLINED by name (COBOL1584), and refused rather than accepted
     /// inert because an inert compile would order the key — and judge its uniqueness — by a different sequence
@@ -631,7 +630,7 @@ public sealed partial class FileControlBinder
         if (alphabet is null) return null;                                                       // GR5 / GR4
 
         if (!national)
-            return alphabet.Alphanumeric is { IsIdentity: false } def ? def : null;   // used at capture
+            return alphabet.Alphanumeric?.NonIdentity;   // used at capture
         using var _ = Edition.At(where);
         if (alphabet.National is { HasCollatingSequence: true, IsIdentity: false } nd)
             Edition.Declined(DiagnosticCatalog.FileCollatingNationalUnsupported, $"file '{file.CobolName}': national "

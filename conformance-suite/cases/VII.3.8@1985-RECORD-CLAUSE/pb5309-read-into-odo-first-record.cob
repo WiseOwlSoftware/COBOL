@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.8.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5309. §1985:VII.3.8.4 GR12: with INTO, "the number of
       *> character positions in the current record that participate as
@@ -44,6 +43,8 @@
        01  LEN-A PIC 99.
        01  LEN-B PIC 99.
        01  W PIC X(20) JUSTIFIED RIGHT.
+       01  LEN-A-E PIC Z9.
+       01  LEN-B-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT FA.
@@ -59,10 +60,12 @@
            MOVE 2 TO CNT.
            OPEN INPUT FA.
            READ FA INTO W AT END DISPLAY "EOF A".
-           DISPLAY "A [" W "] " LEN-A.
+           MOVE LEN-A TO LEN-A-E
+           DISPLAY "A [" W "] " LEN-A-E.
            CLOSE FA.
            OPEN INPUT FB.
            READ FB INTO W AT END DISPLAY "EOF B".
-           DISPLAY "B [" W "] " LEN-B.
+           MOVE LEN-B TO LEN-B-E
+           DISPLAY "B [" W "] " LEN-B-E.
            CLOSE FB.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.17.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.17.3 AR1 (THE INTEGER-OF-DAY FUNCTION). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -15,10 +14,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W  PIC 9(7).
+       01  W-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE W = FUNCTION INTEGER-OF-DAY (1601001).
-           DISPLAY W.
+           MOVE W TO W-E
+           DISPLAY W-E.
            COMPUTE W = FUNCTION INTEGER-OF-DAY (1602001).
-           DISPLAY W.
+           MOVE W TO W-E
+           DISPLAY W-E.
            STOP RUN.

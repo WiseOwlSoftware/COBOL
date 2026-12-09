@@ -1,14 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -221,7 +220,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
                     ctx.Edition.Error(DiagnosticCatalog.SearchVaryingOperand,
                         $"SEARCH VARYING identifier-2 '{text}' is subscripted by '{table.IndexNames[0]}', the first "
                         + $"index-name in the INDEXED phrase of '{table.CobolName}'s OCCURS clause, which "
-                        + ctx.Edition.Edition.CiteRule("§1985:VI.6.22.3 SR2", "§2023:14.9.37.3 SR5") + " prohibits");
+                        + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.37.3 SR5") + " prohibits");
                     admitted = false;
                 }
                 if (!admitted) return BoundRejected.Reported(ctx.Edition);

@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE EXTERNAL HALF OF THE DATA-NAME UNIQUENESS RULE, ASKED OF THE COMPILATION GROUP (kb/Work PB5427). §2023:8.4.2.1: "The
@@ -46,7 +47,7 @@ internal static class ExternalRecordNameRules
 
         bool runUnit = edition.DialectLevel >= 2002;
         foreach (var e in elements)
-            foreach (var (name, items) in e.Symbols.DataNameDeclarations())
+            foreach (var (name, items) in e.Symbols.DataNames.DataNameDeclarations())
             {
                 if (!records.TryGetValue(name, out var owners)) continue;
                 foreach (var item in items)
@@ -59,7 +60,7 @@ internal static class ExternalRecordNameRules
                     using var _ = edition.At(item.DeclaredAt);
                     edition.Error(DiagnosticCatalog.ExternalRecordNameNotUnique,
                         $"data-name '{name}' names an item subordinate to an external record and is also the name of an external record"
-                        + (owner.Unit is { } u ? $" described in program '{u.Name}'" : " described in a class")
+                        + (owner.Unit is { } u ? $" described in {(u.IsFunction ? "function" : "program")} '{u.Name}'" : " described in a class")
                         + edition.Edition.Cite(
                             "; the same data-name must not be used as the name of an external record and as the name of any other external data item described in any program contained within or containing the program which describes that external data record (§1985:IV.4.3.8.1 SR4)",
                             "; the same name shall not be used both as the name of an external record and as the name of any other external data item described in the run unit (ISO §2023:8.4.2.1)"));

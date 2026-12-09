@@ -1,14 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -41,7 +39,7 @@ using WiseOwl.Cobol.Runtime;
 /// of COBOL2256 are the 2023 rules of an entry whose format the 1985 sort-merge entry does not share — §1985:XI.2.3.2
 /// prints <c>ASSIGN TO {implementor-name-1 | literal-1} …</c> and §1985:XI.2.3.3 carries no restriction of literal-1 — and
 /// whether the entry is a sort-merge file's is known only when its SD is read, after this reader has run. They are
-/// recorded on <see cref="FileModel.EntryShapeFindings"/> and <see cref="FileControlKeyRules.Screen"/>, which knows the kind and
+/// recorded on <see cref="FileModel.EntryShapeFindings"/> and <see cref="FileControlKeyScreen.Screen"/>, which knows the kind and
 /// the edition, reports them.</para>
 /// </summary>
 internal static class AssignTargetRule
@@ -71,11 +69,17 @@ internal static class AssignTargetRule
                 + "implementation allows ONE operand naming the file, or a device class ("
                 + string.Join(" or ", DeviceClasses.Order(StringComparer.Ordinal)) + ") followed by ONE operand "
                 + "naming the file (docs/CONFORMANCE.md §7 DOC-A.1-71)"
-                + (targets.Length == 2 ? (first.cobolWord() is null
+                + (targets.Length == 2 ? (IsLiteral(first)
                     ? " — here the first operand is a literal, not a device class"
                     : $" — here '{WrittenSource.Of(first)}' is not a device class this implementation provides") : "")));
         return Text(edition, env, targets[^1], file);
     }
+
+    /// <summary>Whether an operand is a LITERAL for the two-operand message. The grammar parses the token NULL as the predefined NULL at every edition
+    /// (<see cref="Text"/>), so a nonnumeric-literal context holding it is no literal: it is the reserved identifier from COBOL-2002 and the word
+    /// implementor-name-1 at COBOL-85, where §1985:IV.4.2.2.1 leaves it free (§1985:VII.2.3.3 SR3; kb/Work PB5802, PB6074).</summary>
+    private static bool IsLiteral(Core.AssignTargetContext t) =>
+        t.numericLiteral() is not null || t.nonNumericLiteral() is { } nn && nn.predefinedNull() is null;
 
     /// <summary>The physical name one operand gives. literal-1 is screened against §2023:12.4.5.2 SR4 — "an alphanumeric
     /// literal ... neither a figurative constant nor a zero-length literal" — and decoded (a §2023:8.8.3 concatenation
@@ -189,7 +193,7 @@ internal static class AssignTargetRule
     /// and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value
     /// of literal-1 are defined by the implementor." It was §1985:VII.2.3.3 SR3 for every organization. The organization is
     /// known when the entry has been read, which is why a format-level finding records the text around its rule and the
-    /// later edition's rule, and the rule is chosen where it is reported (<see cref="FileControlKeyRules.Screen"/>).</summary>
+    /// later edition's rule, and the rule is chosen where it is reported (<see cref="FileControlKeyScreen.Screen"/>).</summary>
     internal static string Rule1985Of(FileOrganization organization) => organization switch
     {
         FileOrganization.Relative => "§1985:VIII.2.3.3 SR3",

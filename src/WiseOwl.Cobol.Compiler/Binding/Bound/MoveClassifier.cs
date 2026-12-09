@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>The per-TARGET dispatch class of one MOVE store (P7 Step 7; ISO §2023:14.9.25.4 GR4 decides
 /// elementary-vs-group FIRST, sender side included). Computed ONCE by <see cref="MoveClassifier"/> when the
@@ -29,6 +30,12 @@ public enum MoveKind
     /// receiver — the pre-2023 removed construct's fill semantics (§2023:14.9.25.3 SR5; Annex E.2 item 1). Whether
     /// the fill can be stored (image-backed) or is the narrow loud residue is an EMIT-time storage question.</summary>
     FigurativeToNumericImage,
+    /// <summary>A FILL WHOSE CHARACTERS ARE DIGITS into an elementary numeric or numeric-edited receiver — a digit-only
+    /// <c>ALL "literal"</c>, or a HIGH-VALUE or LOW-VALUE whose character the program collating sequence makes a digit
+    /// (kb/Work PB5176, PB5677): it sends a NUMBER, converted or edited by the receiver's category (<see cref="MoveClassifier.SendsNumber"/>;
+    /// the number's width and scale by edition are the <c>FillNumberSpansReceiverDigits</c> row). Decided here, at bind,
+    /// so the storage marking and every backend read one kind (kb/Work PB6322).</summary>
+    FillNumber,
     /// <summary>The ordinary elementary move — rendered by the receiver-category conversion/editing table
     /// (§2023:14.9.25.3 Table 16 / GR5).</summary>
     Convert,
@@ -316,11 +323,92 @@ public static class MoveClassifier
         // used to re-spell the structural test and therefore answered the two sides differently.
         if (IsGroupPlace(target)) return MoveKind.Group;
         if (IsGroupSender(source)) return MoveKind.GroupToElementary;
+        // A slice is never numeric (§2023:8.4.3.3.4 GR6c), so only a whole receiver (one that denotes its item, kb/Work PB602)
+        // can be sent a number by a fill.
+        if (target.DenotedItem is not null && SendsNumber(source, target.Item)) return MoveKind.FillNumber;
         if (ReceivingCategory(target) is PicCategory.Numeric
             && source is BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } or BoundAllLiteral { IsDigitOnly: false })
             return MoveKind.FigurativeToNumericImage;
         return MoveKind.Convert;
     }
+
+    /// <summary>
+    /// ⛔ THE CODOMAIN OF <see cref="Kind"/>, ARM BY ARM, over ISO §2023:14.9.25.3 Table 16's own positions (kb/Work PB6861; the Cecil
+    /// parity plan's section 4.5 item 7): whether a store of <paramref name="kind"/> can have a sending operand at Table 16 position
+    /// <paramref name="sender"/> (<see cref="MoveTable16.SenderPosition"/>) and a receiver at <paramref name="receiver"/>
+    /// (<see cref="Table16Operand.Of(Place)"/>). A group operand, a figurative constant and every class SR1 governs read
+    /// <see cref="Table16Category.None"/>. The MOVE coverage of a promotion derives its universe from this and Table 16's cells
+    /// (<c>MoveCoverage.Universe</c>), so the pairs no corpus reached are listed rather than unknown. It states only what each arm
+    /// tests, so it may admit a cell another syntax rule (SR5 to SR9) refuses, never omit one the arm answers; a census that reaches
+    /// a cell outside it reports the cell, which names the arm this predicate fell behind.
+    /// </summary>
+    public static bool CanClassify(MoveKind kind, Table16Category sender, Table16Category receiver) => kind switch
+    {
+        // IsGroupPlace(target): an alphanumeric group or a level-66 THROUGH alias, neither of which is a Table 16 heading.
+        MoveKind.Group => receiver is Table16Category.None,
+        // IsGroupSender(source) into an elementary receiver (a bit or national group receiver reads as its as-if picture's heading).
+        MoveKind.GroupToElementary => sender is Table16Category.None && receiver is not Table16Category.None,
+        // SendsNumber: a figurative (None) or an ALL literal (its literal's category) into a numeric or numeric-edited receiver.
+        MoveKind.FillNumber => IsFillSender(sender) && receiver is Table16Category.NumericInteger or Table16Category.NumericNoninteger or Table16Category.NumericEdited,
+        // A figurative or non-digit ALL literal into a receiver whose category is numeric.
+        MoveKind.FigurativeToNumericImage => IsFillSender(sender) && receiver is Table16Category.NumericInteger or Table16Category.NumericNoninteger,
+        // Every other elementary receiver, from any sender the arms above did not take.
+        MoveKind.Convert => receiver is not Table16Category.None,
+        // A partial function: MoveKind is an enum, whose unnamed values no switch can exclude; a named kind it does not state is refused here, loudly.
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a MoveKind CanClassify does not state"),
+    };
+
+    /// <summary>A fill's sending position: a figurative constant (no heading) or an ALL literal (an alphanumeric, national or boolean literal's).</summary>
+    private static bool IsFillSender(Table16Category sender) =>
+        sender is Table16Category.None or Table16Category.Alphanumeric or Table16Category.National or Table16Category.Boolean;
+
+    /// <summary>⛔ THE ONE "A FILL SENDS A NUMBER" PREDICATE (kb/Work PB6322): a digit-only <c>ALL "literal"</c> into a numeric
+    /// or numeric-edited receiver at every edition, and a figurative constant whose character is a digit
+    /// (<see cref="FillDigit"/>, kb/Work PB5677) into one that is not floating-point. Asked by <see cref="Kind"/>
+    /// (<see cref="MoveKind.FillNumber"/>) and by the code generator's rendering of the number, so the bound tree and the
+    /// generated code cannot disagree about which store converts.</summary>
+    public static bool SendsNumber(BoundOperand source, DataItem receiver) => FillNumberDigits(source, receiver) is not null;
+
+    /// <summary>The digit string a fill that sends a number repeats (<see cref="SendsNumber"/>'s answer, so the predicate and the
+    /// rendering read one switch): a digit-only <c>ALL "literal"</c>'s literal, or a figurative's <see cref="FillDigit"/>; null
+    /// when the fill sends no number to <paramref name="receiver"/>.</summary>
+    public static string? FillNumberDigits(BoundOperand source, DataItem receiver) =>
+        receiver.OperandPic is { Category: PicCategory.Numeric or PicCategory.NumericEdited } pic ? source switch
+        {
+            BoundAllLiteral { IsDigitOnly: true } all => all.Literal,
+            BoundFigurative f when !pic.IsFloat && !pic.IsFloatEdited && FillDigit(f, receiver) is { } digit => digit.ToString(),
+            _ => null,
+        } : null;
+
+    /// <summary>The digit the figurative <paramref name="f"/> fills <paramref name="receiver"/> with, or null when its character
+    /// there is no digit: the figurative's character is read from the sequence of the receiver's CLASS (§2023:14.9.25.4 GR7
+    /// Table 17 over §2023:8.5.2.1 Table 2, kb/Work PB442), so a USAGE NATIONAL numeric-edited receiver takes the national
+    /// sequence's digit and every other numeric receiver the alphanumeric one (kb/Work PB5677).</summary>
+    public static char? FillDigit(BoundFigurative f, DataItem receiver) =>
+        IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver)) switch
+        {
+            PicCategory.National => f.NationalDigit,
+            PicCategory.Alphanumeric => f.AlphanumericDigit,
+            _ => null,
+        };
+
+    /// <summary>The character the figurative <paramref name="f"/> fills a receiver of character context <paramref name="context"/> with (§2023:14.9.25.4 GR7
+    /// Table 17; §2023:8.3.3.6.4 GR2, GR6, GR7; kb/Work PB6871): the one the binder recorded for the program's collating sequences
+    /// (<see cref="BoundFigurative.Fills"/>), or, for a kind no sequence changes (ZERO, SPACE, QUOTE: <see cref="IntrinsicArgumentRules.ConstantFill"/>),
+    /// the constant. A HIGH-VALUE or LOW-VALUE with no recorded table is a defect of its producer and throws, never a guessed character.</summary>
+    public static char FillFor(BoundFigurative f, PicCategory context) => f.Fills is { } t
+        ? context switch { PicCategory.National => t.National, PicCategory.Boolean => t.Boolean, _ => t.Alphanumeric }
+        : IntrinsicArgumentRules.ConstantFill(f.Kind, context)
+            ?? throw new InvalidOperationException($"a BoundFigurative '{f.Kind}' reached a store with no recorded fill characters (ExpressionBinder.FigurativeOperand is the one producer)");
+
+    /// <summary>The character a store into <paramref name="receiver"/> repeats: <see cref="FillFor(BoundFigurative, PicCategory)"/> in the receiver's CLASS
+    /// context (§2023:14.9.25.4 GR7 Table 17; kb/Work PB442), as <see cref="FillDigit"/> reads it.</summary>
+    public static char FillFor(BoundFigurative f, DataItem receiver) =>
+        FillFor(f, IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver)));
+
+    /// <summary>The same for a store into a place (a reference-modified slice reads its own class, never the inner item's raw picture; kb/Work PB173).</summary>
+    public static char FillFor(BoundFigurative f, Place receiver) =>
+        FillFor(f, IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPlace(receiver)));
 
     /// <summary>The CATEGORY of the elementary item <paramref name="target"/> denotes as a MOVE receiver: a
     /// reference-modified slice's is its unique data item's (§2023:8.4.3.3.4 GR6, through THE ONE reader

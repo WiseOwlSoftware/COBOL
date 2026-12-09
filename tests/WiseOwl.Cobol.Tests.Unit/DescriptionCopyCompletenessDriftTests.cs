@@ -4,8 +4,8 @@ using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -190,7 +190,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
     /// or a brace-matching slip that silently extracted nothing cannot read as a clean pass
     /// (feedback_measure_the_selectors_complement).</summary>
     [Theory]
-    [InlineData("DataBinder.cs", "private DataItem CloneItem(", nameof(DataItem.RedefinesTargetName))]
+    [InlineData("TypeExpansion.cs", "private DataItem CloneItem(", nameof(DataItem.RedefinesTargetName))]
     [InlineData("CompilerTemps.cs", "internal DataItem Create(", nameof(DataItem.IsCompilerTemp))]
     [InlineData("CompilerTemps.cs", "private DataItem CloneNode(", nameof(DataItem.OccursSpec))]
     public void TheCopiers_SpellNoDescriptionClauseOfTheirOwn(string file, string signature, string anchor)
@@ -225,7 +225,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
     public void NoCodeOutsideTheOneCopy_HandCopiesTwoDescriptionClauses()
     {
         var root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var files = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        var files = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                      && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
             .ToList();
@@ -369,7 +369,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
     private static string MethodBody(string source, string signature)
     {
         int at = source.IndexOf(signature, StringComparison.Ordinal);
-        Assert.True(at >= 0, $"'{signature}' not found in DataBinder.cs — the gate's subject moved.");
+        Assert.True(at >= 0, $"'{signature}' not found in the scanned source — the gate's subject moved.");
         int open = source.IndexOf('{', at);
         int depth = 0;
         for (int i = open; i < source.Length; i++)

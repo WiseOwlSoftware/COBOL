@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-IV.4.3.8.5.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.5.2 (Identifier). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its
@@ -31,6 +30,7 @@
        01  WS-SUB              PIC 9 VALUE 2.
        01  WS-AMT              PIC 9(3) VALUE ZERO.
        01  WS-SHOW             PIC 9(3) VALUE ZERO.
+       01  WS-SHOW-E PIC ZZ9.
        COMMUNICATION SECTION.
        CD  CD-ONE FOR INPUT.
        01  CD-ONE-REC.
@@ -69,9 +69,11 @@
            MOVE 12 TO TOT OF RPT-A.
            MOVE 7 TO TOT IN RPT-B.
            MOVE TOT OF RPT-A TO WS-SHOW.
-           DISPLAY WS-SHOW.
+           MOVE WS-SHOW TO WS-SHOW-E
+           DISPLAY WS-SHOW-E.
            MOVE TOT IN RPT-B TO WS-SHOW.
-           DISPLAY WS-SHOW.
+           MOVE WS-SHOW TO WS-SHOW-E
+           DISPLAY WS-SHOW-E.
            TERMINATE RPT-A RPT-B.
            CLOSE F-RPT.
            STOP RUN.

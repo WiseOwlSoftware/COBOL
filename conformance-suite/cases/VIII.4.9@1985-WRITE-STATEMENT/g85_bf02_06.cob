@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.9.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.9.4 GR10 - END-WRITE ends a relative-file WRITE: the
       *> DISPLAY after it runs after NOT INVALID KEY ran (A) and after

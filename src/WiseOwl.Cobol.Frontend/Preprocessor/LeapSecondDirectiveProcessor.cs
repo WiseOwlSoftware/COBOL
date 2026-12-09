@@ -1,17 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
-
-/// <summary>One <c>&gt;&gt;LEAP-SECOND</c> directive toggle (ISO/IEC 1989:2023 §2023:7.3.17), anchored to its 1-based line
-/// in the FINAL preprocessed text — directly comparable to an ANTLR token's <c>Start.Line</c>. The binder's
-/// <c>LeapSecondState</c> folds these at each compilation unit's first line (§2023:7.3.4 GR5: a directive "applies to all
-/// of the source text and library text that follows"), so the strict <c>Line &lt; unitLine</c> is the fold.</summary>
-/// <param name="Line">The directive's 1-based line in the final preprocessed text.</param>
-/// <param name="On">ON — written, or implied by the bare directive, since §2023:7.3.17.2 leaves ON un-underlined — vs OFF.</param>
-public sealed record LeapSecondEvent(int Line, bool On);
 
 /// <summary>
 /// The <c>&gt;&gt;LEAP-SECOND [ON | OFF]</c> compiler directive (ISO/IEC 1989:2023 §2023:7.3.17) — the compilation fact every
@@ -25,10 +16,11 @@ public sealed record LeapSecondEvent(int Line, bool On);
 /// of ACCEPT … FROM TIME / CURRENT-DATE / FORMATTED-CURRENT-DATE / WHEN-COMPILED, and whether SECONDS-PAST-MIDNIGHT
 /// may return ≥ 86,400 (GR2, GR4) — is implementor-defined and answered "never" (docs/CONFORMANCE.md A.1 items 111 and 112:
 /// the .NET clock has no leap seconds), so ON changes only what the program may PRESENT as an argument.</para>
-/// <para>This stage COLLECTS the ON/OFF toggles into a <see cref="DirectiveTimeline{T}"/> (the PUSH/POP history of
+/// <para>This stage COLLECTS the ON/OFF toggles, each an <see cref="OnOffDirectiveEvent"/>, into a
+/// <see cref="DirectiveTimeline{T}"/> (the PUSH/POP history of
 /// §2023:7.3.20 / §2023:7.3.22 replayed over them, like every other line-scoped directive) and blanks each line, line-count
 /// preserving (the <c>&gt;&gt;TURN</c> H3 discipline). §2023:7.3.4 GR5 — "A compiler directive applies to all of the source
-/// text and library text that follows" — makes the state PER UNIT: <c>LeapSecondState</c> folds the timeline at each
+/// text and library text that follows" — makes the state PER UNIT: the binder's <c>OnOffDirectiveState</c> folds the timeline at each
 /// unit's first line, so a directive BETWEEN two sibling units (outside both, and legal) governs the units after it
 /// and not the ones before. §2023:7.3.17.4 GR1 — absent, OFF is implied. The word ON is optional in the printed format
 /// (only OFF is underlined — the figure note at §2023:7.3.17.2), so a bare <c>&gt;&gt;LEAP-SECOND</c> selects ON.</para>
@@ -42,29 +34,12 @@ public static class LeapSecondDirectiveProcessor
 {
     private const string Keyword = "LEAP-SECOND";
 
-    /// <summary>Process <paramref name="text"/>: collect the toggle events and blank the directive lines.
+    /// <summary>Process <paramref name="lines"/>: collect the toggle events and blank the directive lines.
     /// ⛔ It takes NO diagnostic channel: the EDITION question was answered once at the directive-recognition point
     /// (<c>CompilerDirectiveCatalog</c>, kb/Work PB725), the OPERAND question by the row's <c>directiveOperand</c>
     /// column (COBOL1911, kb/Work PB794) and the PLACEMENT question by <c>DirectivePlacementPass</c>.
     /// <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles
     /// (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941). Line-count preserving.</summary>
-    public static (string Text, DirectiveTimeline<LeapSecondEvent> Events) Process(
-        string text, IReadOnlyList<DirectiveStackOp>? stackOps = null)
-    {
-        if (!text.Contains(">>", StringComparison.Ordinal)) return (text, DirectiveTimeline<LeapSecondEvent>.Empty);
-        var lines = text.Split('\n');
-        var events = new DirectiveEventLog<LeapSecondEvent>();
-        for (int i = 0; i < lines.Length; i++)
-        {
-            // The ONE compiler-directive line parse (kb/Work PB794) — it removes the §2023:7.3.3 SR3/SR4 inline
-            // comment this stage's own slicing did not know about, so `>>LEAP-SECOND ON *> on` folds ON instead
-            // of drawing a malformed-operand error.
-            if (!CompilerDirectiveLine.TryParse(lines[i], Keyword, out string operand)) continue;
-            if (CompilerDirectiveCatalog.TryOperandWord(Keyword, operand, out string word)
-                && word is "" or "ON" or "OFF")
-                events.Add(Constructs.LeapSecondDirective2002, i + 1, new LeapSecondEvent(i + 1, word != "OFF"));   // §2023:7.3.17.2: ON is un-underlined, so a bare >>LEAP-SECOND selects it
-            lines[i] = "";   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
-        }
-        return (string.Join('\n', lines), events.ToTimeline(stackOps ?? []));
-    }
+    public static DirectiveTimeline<OnOffDirectiveEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
+        OnOffDirectiveStage.Collect(lines, Keyword, Constructs.LeapSecondDirective2002, stackOps);
 }

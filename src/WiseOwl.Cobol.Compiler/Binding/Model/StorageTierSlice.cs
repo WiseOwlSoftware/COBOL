@@ -1,13 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// The STORAGE-TIER facts of ONE bound unit (ISO §2023:13.5.4 GR1 static data, §2023:14.6.2.3.2 initial state, §2023:13.18.5 BASED and
 /// ADDRESS OF; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296 M6): the four STATIC channels that
-/// say which emitted class members are ONE copy per class, and the cell backings and bridges the pointer pass forces. A value
+/// say which emitted class members are ONE copy per class, and the cell backings and bridges the pointer pass forces (a
+/// backing or bridge whose cell or address field is on a static channel is itself static, derived by
+/// <see cref="IsStaticMember"/> rather than held on a channel). A value
 /// slice of <see cref="DataBindState"/> with two producers, each in its own phase and neither reading the other's output
 /// before it is done: <see cref="PtrBindBasedAndAddressablesPass"/> (the BASED bridges, the ADDRESS-OF cell claims) and
 /// <see cref="RouteStaticUnitStoragePass"/> (the static channels, which read the claims so a claimed class is routed once).
@@ -51,13 +53,24 @@ public sealed class StorageTierSlice
 
     /// <summary>⛔ THE ONE QUESTION "IS THIS CLASS MEMBER STATIC?" — true when <paramref name="csMember"/> is on any of the four
     /// static channels (<see cref="StaticRootFields"/>, <see cref="StaticBasedBridgeAddrs"/>, <see cref="StaticAddressableCells"/>,
-    /// <see cref="StaticIndexCells"/>), i.e. it is ONE copy per class (§2023:13.5.4 GR1) and C# reaches it through the CLASS name,
+    /// <see cref="StaticIndexCells"/>), or is a member DERIVED from one that sits on no channel itself (<see cref="IsViewOfStaticCell"/>:
+    /// the string backing of an ADDRESS-OF cell on <see cref="StaticAddressableCells"/>, the cell property or backing of a BASED
+    /// bridge whose address field is on <see cref="StaticBasedBridgeAddrs"/>); either way it is ONE copy per class (§2023:13.5.4 GR1) and C# reaches it through the CLASS name,
     /// never through an instance (CS0176). A contained program's reference to a container's member asks it, through
     /// <see cref="AnchorOf"/>, so a container with static working-storage composes with its containees' GLOBAL bridges
     /// (kb/Work PB1133). A new static channel joins THIS predicate and nothing else.</summary>
     public bool IsStaticMember(string csMember) =>
         _staticRootFields.Contains(csMember) || _staticBasedBridgeAddrs.Contains(csMember)
-        || _staticAddressableCells.Contains(csMember) || _staticIndexCells.Contains(csMember);
+        || _staticAddressableCells.Contains(csMember) || _staticIndexCells.Contains(csMember)
+        || IsViewOfStaticCell(csMember);
+
+    /// <summary>The string backing of a static ADDRESS-OF cell, and the deref cell property and backing of a static BASED
+    /// bridge, are DERIVED members: <c>OoEmitter.EmitPointerBackings</c> declares each static exactly when the cell or the
+    /// address field it reads is on a static channel, so they are static members too (a GLOBAL bridge of one reached through
+    /// <c>__outer</c> was CS0176, kb/Work PB6905).</summary>
+    private bool IsViewOfStaticCell(string csMember) =>
+        _addressableBackings.Any(b => b.Backing == csMember && _staticAddressableCells.Contains(b.CellField))
+        || _basedBridges.Any(b => (b.Backing == csMember || b.CellProp == csMember) && _staticBasedBridgeAddrs.Contains(b.AddrField));
 
     /// <summary>⛔ THE ONE ANCHOR OF A CONTAINER MEMBER (kb/Work PB1133): how a program <paramref name="depth"/>
     /// containment levels INSIDE the unit this slice belongs to reaches that unit's class member <paramref name="csMember"/> —
@@ -75,9 +88,9 @@ public sealed class StorageTierSlice
         _staticRootFields.Count > 0 || _staticBasedBridgeAddrs.Count > 0 || _staticAddressableCells.Count > 0 || _staticIndexCells.Count > 0;
 
     /// <summary>The per-instance cell backings the emitter renders for ADDRESS-OF-taken records:
-    /// <c>private readonly StorageCell {CellField} = new StorageCell {{ Ref = «ImageInitOf(Canonical)» }};</c> +
+    /// <c>private readonly StorageCell {CellField} = «ImageInitializer.NewCell(Canonical, Width)»;</c> +
     /// <c>private ref string {Backing} =&gt; ref {CellField}.Ref;</c>. The seed honors the record's VALUE clauses exactly like
-    /// the Tier-B stored-backing initializer (the emitter computes it via the ONE <c>FieldEmitter.ImageInitOf</c> — the
+    /// the Tier-B stored-backing initializer (the emitter composes both through the ONE <c>ImageInitializer.AreaImage</c> — the
     /// based_pointer first-run lesson: a default image loses VALUE).</summary>
     public IReadOnlyList<(string Backing, string CellField, DataItem Canonical, int Width)> AddressableBackings => _addressableBackings;
 

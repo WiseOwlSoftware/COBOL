@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.1-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.1 SR9 (LANGUAGE STRUCTURE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

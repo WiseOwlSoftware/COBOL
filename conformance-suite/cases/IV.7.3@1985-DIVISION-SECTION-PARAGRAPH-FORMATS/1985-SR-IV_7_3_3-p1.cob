@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.7.3.3-p1, 1985-SR-IV.7.3.3-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.7.3.3 p1; §1985:IV.7.3.3 p3 (DIVISION, SECTION,
       *> PARAGRAPH FORMATS). An output test: the program must translate

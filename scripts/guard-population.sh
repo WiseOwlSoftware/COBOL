@@ -29,6 +29,24 @@ GUARD_CORPUS_TSV="${GUARD_CORPUS_TSV:-$GUARD_POPULATION_ROOT/tests/nist/corpus.t
 # grammar (CorpusRow.ExpectedTermination), and CorpusManifestTests asserts this literal against it.
 GUARD_TERMINATES_MARKER='^TERMINATES EC-[A-Z0-9-]+'
 
+# ⛔ THE COBOL-85 STATUS CLASS OF A DECLARED CONDITION (kb/Work PB6787). The guard compiles every program with `--nist`
+# alone (scripts/guard-compile.sh), so at the NIST edition, COBOL-85, which has no exception conditions: the abnormal-end
+# report names the fatal I-O status and file and no `EC-` name (kb/Work PB6783). What pins the declared ending is the
+# status CLASS the condition corresponds to. The rule is written ONCE, in C# (CorpusManifest.Cobol85StatusClass:
+# §2023:9.1.13.1's first-digit correspondence over §1985:VII.1.3.5 p3's critical classes 3, 4 and 9); this is that rule
+# tabulated, `EC-NAME=DIGIT`, and CorpusManifestTests.Cobol85StatusClassTable_IsTheCSharpRule holds it equal to
+# CorpusManifest.Cobol85StatusClassTable(); on drift it prints the line to paste here.
+GUARD_TERMINATES_CLASS_85='EC-I-O-PERMANENT-ERROR=3 EC-I-O-LOGIC-ERROR=4 EC-I-O-IMP=9'
+
+# guard_cobol85_status_class EC — the COBOL-85 I-O status class digit of a declared condition, or nothing when it has none.
+guard_cobol85_status_class() {
+    local pair
+    for pair in $GUARD_TERMINATES_CLASS_85; do
+        if [ "${pair%%=*}" = "$1" ]; then printf '%s\n' "${pair#*=}"; return 0; fi
+    done
+    return 0
+}
+
 # guard_manifest_present corpus.tsv — loud when the manifest is missing; every reader below starts here.
 guard_manifest_present() {
     if [ ! -f "$1" ]; then
@@ -166,6 +184,12 @@ if [ "${BASH_SOURCE[0]}" = "$0" ] && [ "${1:-}" = "--self-test" ]; then
     gp_assert "guard_declared_termination says nothing for an undeclared program" $?
     [ -z "$(GUARD_TERMINATES="" guard_declared_termination NC401M)" ]
     gp_assert "an empty GUARD_TERMINATES declares nothing" $?
+    # (3b) THE COBOL-85 STATUS CLASS (kb/Work PB6787): the permanent error is the 3x class, the logic error the 4x, and a
+    #      name with no class (EC-I-O, level 2) or only a prefix of a tabulated name is nothing.
+    [ "$(guard_cobol85_status_class EC-I-O-PERMANENT-ERROR)" = "3" ]; gp_assert "EC-I-O-PERMANENT-ERROR is the 3x class" $?
+    [ "$(guard_cobol85_status_class EC-I-O-LOGIC-ERROR)" = "4" ]; gp_assert "EC-I-O-LOGIC-ERROR is the 4x class" $?
+    [ -z "$(guard_cobol85_status_class EC-I-O)" ]; gp_assert "EC-I-O has no COBOL-85 status class" $?
+    [ -z "$(guard_cobol85_status_class EC-I-O-LOGIC)" ]; gp_assert "a prefix of a tabulated name has no class" $?
 
     # (4) THE CHAIN PREDECESSORS (kb/Work PB3334 review round 2): a consumer's declared list, in run order, a chain
     #     head's nothing, a comment row's nothing, and a missing manifest is loud.

@@ -37,7 +37,7 @@
       *>            bytes, 12, it would be accepted).
       *> Refused beside it (not the closing witness): a PIC 9(2) USAGE
       *>   NATIONAL item at NK's leftmost, class and category numeric
-      *>   (§2002:8.5.2.9 item 1; kb/Work PB5625 reading B) against a key
+      *>   (§2002:8.5.2.9 GR1; kb/Work PB5625 reading B) against a key
       *>   of class and category national (SR6b item 2),
       *>   g2st02-start-numeric-national-at-national-key.
        IDENTIFICATION DIVISION.

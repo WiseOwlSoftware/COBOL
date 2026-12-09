@@ -6,6 +6,18 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION MAX/MIN) and fixes none: without
+      *> a PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION MAX compares
+      *> "according to the rules for simple conditions" (§1989:A.2.23.4
+      *> RV1). FUNCTION MIN compares "according to the rules for simple
+      *> conditions" (§1989:A.2.27.4 RV1). No portable program observes
+      *> the expected lines, so the test stays out of the portable
+      *> suite and WiseOwl alone runs it.
       *> kb/Work PB5209. §1985:IV.4.3.8.5.2 prints the identifier as
       *> data-name-1 [qualifiers] [({subscript} ...)] [reference-
       *> modifier]; §1985:IV.4.3.8.2.3 SR7: "The subscript ALL may be

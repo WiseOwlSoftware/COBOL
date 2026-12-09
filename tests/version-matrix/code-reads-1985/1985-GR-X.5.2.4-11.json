@@ -81,5 +81,12 @@
    "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateStatement: the BoundCallProgram arm refuses at 85 a USING group operand whose level is not 01 or 77 (call-using-group-any-level-2002), the 1985 SR3 operand class; it is not part of the delivery path and agrees with the 1985 text"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitCall",
+   "digest": "bce824c93fae550ba32a81bbd73f7df237cbe64d0ffd63ff7d3cc60b953de395"
+  }
+ ]
 }

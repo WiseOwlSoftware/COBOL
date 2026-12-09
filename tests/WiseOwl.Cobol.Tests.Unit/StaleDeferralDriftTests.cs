@@ -31,9 +31,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// keeps it explicit so the next entry is a deliberate decision with its clause written beside it.
 /// </para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class StaleDeferralDriftTests
 {
-    private static readonly string CodeGenDir = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+    private static readonly string CodeGenDir = TestRepo.Src("WiseOwl.Cobol.Lowering");
 
     /// <summary>Strip <c>///</c> doc comments, whole-line <c>//</c> comments and trailing <c>//</c> tails, so the
     /// scan sees CODE only. These arms are discussed at length in prose — that is the point of the prose — and a
@@ -114,7 +115,7 @@ public sealed class StaleDeferralDriftTests
         string code = CodeOnly(File.ReadAllText(Path.Combine(CodeGenDir, "Verbs", "InitializeEmitter.cs")));
 
         Assert.Single(Regex.Matches(code, @"\bmove\.Emit\("));
-        Assert.Single(Regex.Matches(code, @"\bcase InitializeStore\b"));
+        Assert.Single(Regex.Matches(code, @"\bVisit\(InitializeStore\b"));   // the generated action visitor's arm (kb/Work PB6233)
         Assert.DoesNotContain("IsFloat", code);
         Assert.DoesNotContain("Usage.", code);
 

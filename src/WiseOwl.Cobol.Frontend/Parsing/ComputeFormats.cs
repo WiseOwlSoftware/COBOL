@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
+
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -29,12 +31,56 @@ public static class ComputeFormats
     /// anything else, including <c>ALL B"…"</c> (the ALL literal, §2023:8.3.3.6.3) and any boolean operator.</summary>
     public static CobolParserCore.NonNumericLiteralContext? SoleFigurativeZero(CobolParserCore.BooleanExpressionContext? b)
     {
-        if (b?.booleanXorTerm() is not [{ } xor]) return null;
-        if (xor.booleanAndTerm() is not [{ } and]) return null;
-        if (and.booleanShiftTerm() is not [{ } shift]) return null;
-        if (shift.booleanShiftSuffix().Length != 0) return null;
-        if (shift.booleanFactor() is not { } factor) return null;
-        var literal = factor.valueOperand()?.nonNumericLiteral();
+        var literal = SoleNonNumericLiteral(b);
         return literal?.figurativeConstant()?.zeroWord() is not null ? literal : null;
+    }
+
+    /// <summary>Whether the edition prints COMPUTE Format 2 (boolean-compute): COBOL-2002 introduced boolean data and
+    /// expressions (§2002:14.8.7 p1: the COMPUTE statement assigns the value of "an arithmetic or boolean expression"; §2002:14.8.7.1 Format 2), so below it a boolean-expression alternative is never Format 2
+    /// (kb/Work PB6851, PB6858).</summary>
+    [EditionDerived]
+    public static bool PrintsBooleanFormat(EditionInfo edition) => edition.Has(2002);
+
+    /// <summary>The nonnumeric literal a parsed boolean right side consists of alone AND that is a Format 1 operand at
+    /// <paramref name="edition"/>: a sole figurative ZERO at every edition, any sole nonnumeric literal below the editions
+    /// that print Format 2 (refused later as a non-numeric arithmetic operand, §1985:VI.6.2.1 p2). The ONE reading both
+    /// the conditional-phrase selector (through <see cref="IsFormat1"/>) and the binder's re-route ask (kb/Work PB6858,
+    /// PB6868).</summary>
+    public static CobolParserCore.NonNumericLiteralContext? SoleFormat1Literal(CobolParserCore.BooleanExpressionContext? b,
+        EditionInfo edition) =>
+        PrintsBooleanFormat(edition) ? SoleFigurativeZero(b) : SoleNonNumericLiteral(b);
+
+    /// <summary>Whether a parsed boolean right side is written in Format 1 at <paramref name="edition"/>, so it selects no
+    /// COMPUTE format and the SIZE ERROR pair may associate with the statement (§2023:14.5.3.3): below the editions that
+    /// print Format 2 every such right side is (there is no boolean COMPUTE to select, and a boolean operator in it is
+    /// refused as 1985 lacking it, kb/Work PB6868); from COBOL-2002 only a <see cref="SoleFormat1Literal"/> is.</summary>
+    public static bool IsFormat1(CobolParserCore.BooleanExpressionContext? b, EditionInfo edition) =>
+        !PrintsBooleanFormat(edition) || SoleFormat1Literal(b, edition) is not null;
+
+    /// <summary>The nonnumeric literal (a quoted or hexadecimal literal, a figurative constant, NULL) a parsed boolean
+    /// right side consists of alone, within any enclosing parentheses, or null for any other right side. Below COBOL-2002,
+    /// where the boolean alternative is no Format 2, the binder reads it as the arithmetic operand it was written as (kb/Work
+    /// PB6851): `("5")` is "an arithmetic expression enclosed in parentheses" (§1985:VI.6.2.1 p1), and breaks
+    /// §1985:VI.6.2.1's operand rule exactly as `"5"` does (kb/Work PB6868).</summary>
+    public static CobolParserCore.NonNumericLiteralContext? SoleNonNumericLiteral(CobolParserCore.BooleanExpressionContext? b) =>
+        SoleValueOperand(b)?.nonNumericLiteral();
+
+    /// <summary>The value operand (an arithmetic expression or a nonnumeric literal) a parsed boolean right side consists of
+    /// alone, within any enclosing parentheses, or null when it writes a boolean operator. The grammar makes the two cases
+    /// exhaustive: a right side with one term at every tier and no shift is a <c>booleanFactor</c>, which is a B-NOT, a
+    /// parenthesized expression (read through) or a value operand (kb/Work PB6868 review R1-1).</summary>
+    public static CobolParserCore.ValueOperandContext? SoleValueOperand(CobolParserCore.BooleanExpressionContext? b)
+    {
+        for (; ; )
+        {
+            if (b?.booleanXorTerm() is not [{ } xor]) return null;
+            if (xor.booleanAndTerm() is not [{ } and]) return null;
+            if (and.booleanShiftTerm() is not [{ } shift]) return null;
+            if (shift.booleanShiftSuffix().Length != 0) return null;
+            if (shift.booleanFactor() is not { } factor) return null;
+            if (factor.valueOperand() is { } value) return value;
+            if (factor.B_NOT() is not null) return null;
+            b = factor.booleanExpression();
+        }
     }
 }

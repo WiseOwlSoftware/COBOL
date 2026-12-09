@@ -87,6 +87,14 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                END PROGRAM H2VAR.
                """;
 
+    /// <summary>A write-back decode, its whitespace folded: a block declaring the decode's out local (<c>Int128 __hu;</c> or the record's <c>R __hg;</c>), then the
+    /// validity test, <c>HostLanding.TryDecode</c> or the record's own <c>__TryGet</c> / <c>__TryGetArea</c>, the record named by its qualified name, which the
+    /// printer roots at the module namespace (<c>global::Cobol.prog.H2GRP.L_R_Record</c>, kb/Work PB6919).</summary>
+    private const string Decode = @"\{ \S+ __h[ug]; if \((HostLanding\.TryDecode\(|(global::)?[\w.]+_Record\.__TryGet(Area)?\()";
+
+    /// <summary>A statement's text with every run of whitespace one space.</summary>
+    private static string Folded(SyntaxNode statement) => System.Text.RegularExpressions.Regex.Replace(statement.ToString(), @"\s+", " ");
+
     [Fact]
     public void EveryHostEntry_IsACaller_OfTheOneBoundary()
     {
@@ -110,34 +118,34 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
             Assert.DoesNotContain("ICobolProgram", body);
             Assert.DoesNotContain("ProgramTable", body);
             Assert.DoesNotContain("_PRG_", body);   // no program class, so no instance
-            // The only exception-name an entry names is the function arm's not-found condition (DESIGN-external-repository §4.3).
-            Assert.All(call.Body.DescendantNodes().OfType<LiteralExpressionSyntax>()
-                    .Where(l => l.Token.ValueText.StartsWith("EC-", StringComparison.Ordinal)),
-                l => Assert.Equal("EC-FUNCTION-NOT-FOUND", l.Token.ValueText));
-            // Every statement is one of §2023:4.3's parts.
+            // The only exception-name an entry names is its arm's not-found condition (DESIGN-external-repository §4.3), once: every argument of the node call is
+            // positional (kb/Work PB6912), so a program's states the default EC-PROGRAM-NOT-FOUND the text left to the parameter's default.
+            Assert.Single(call.Body.DescendantNodes().OfType<LiteralExpressionSyntax>().Where(l => l.Token.ValueText.StartsWith("EC-", StringComparison.Ordinal)),
+                l => l.Token.ValueText is "EC-FUNCTION-NOT-FOUND" or "EC-PROGRAM-NOT-FOUND");
+            // Every statement is one of §2023:4.3's parts. Call is a node (kb/Work PB6912), so each statement is read with its whitespace folded: a decode is a block
+            // declaring its out local before the test, and a record holding references has its cell declared first, a captured variable (the argument's closures read it).
             foreach (var s in call.Body.Statements)
             {
-                string text = s.ToString();
+                string text = Folded(s);
                 bool part = text.StartsWith("__CobolModule.EnsureRegistered();", StringComparison.Ordinal)
-                    || text.StartsWith("var __hc", StringComparison.Ordinal)
+                    || System.Text.RegularExpressions.Regex.IsMatch(text, @"^(\S+ )?__hc\d+( = |;$)")
                     || text.StartsWith("HostLanding.RequireDistinct(", StringComparison.Ordinal)
-                    || text.StartsWith("global::System.FormatException? __hbad = null;", StringComparison.Ordinal)
+                    || text.StartsWith("global::System.FormatException __hbad = null;", StringComparison.Ordinal)
                     || text.StartsWith("ProgramRegistry.CallProgram(", StringComparison.Ordinal)
                     || (s is TryStatementSyntax t && t.Catches.Count == 0 && t.Finally is not null
                         && t.Block.Statements.Count == 1 && t.Block.Statements[0].ToString().StartsWith("ProgramRegistry.CallProgram(", StringComparison.Ordinal))
-                    || text.StartsWith("{ if (HostLanding.TryDecode(", StringComparison.Ordinal)
-                    || System.Text.RegularExpressions.Regex.IsMatch(text, @"^\{ if \(\w+_Record\.__TryGet(Area)?\(")
-                    || System.Text.RegularExpressions.Regex.IsMatch(text, @"^\S+ __hres = default;$")
-                    || text == "if (__hbad is not null) throw __hbad;"
+                    || System.Text.RegularExpressions.Regex.IsMatch(text, Decode)
+                    || System.Text.RegularExpressions.Regex.IsMatch(text, @"^\S+ __hres = default\(\S+\);$")
+                    || text == "if (__hbad is not null) { throw __hbad; }"
                     || text == "return __hres;";
                 Assert.True(part, $"{entry.Identifier.Text}.Call has a statement that is not one of §2023:4.3's parts: {text}");
             }
             // A finally holds only decodes: the validity decode or the storage's own value.
             foreach (var fin in call.Body.DescendantNodes().OfType<FinallyClauseSyntax>())
                 Assert.All(fin.Block.Statements, s => Assert.Matches(
-                    @"^(\{ if \(HostLanding\.TryDecode\(|\{ if \(\w+_Record\.__TryGet(Area)?\(|if \(__hc\d+ is not null\) \{ |\w+ = __hc\d+\.Value;)", s.ToString()));
+                    @$"^({Decode}|if \(__hc\d+ is not null\) \{{ |\w+ = __hc\d+\.Value;)", Folded(s)));
             var cancel = entry.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "Cancel");
-            Assert.StartsWith("ProgramRegistry.Cancel(", cancel.ExpressionBody!.Expression.ToString());
+            Assert.StartsWith("ProgramRegistry.Cancel(", Assert.Single(cancel.Body!.Statements).ToString());   // a declared method (kb/Work PB6912)
         }
 
         // The door rules are one function: each landed formal's storage comes from a HostLanding call, never an inline test.
@@ -169,15 +177,15 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
         // (its only comparisons are the loop bounds of a table's occurrences).
         var grp = entries.Single(e => e.Identifier.Text == "H2GRP");
         var grpCall = grp.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "Call");
-        Assert.Equal(["ref L_G_Record", "ref L_P_Record"], grpCall.ParameterList.Parameters.Select(p => $"{p.Modifiers} {p.Type}".Trim()).ToArray());
-        Assert.Equal("L_R_Record", grpCall.ReturnType.ToString());
+        Assert.Equal(["ref H2GRP.L_G_Record", "ref H2GRP.L_P_Record"], grpCall.ParameterList.Parameters.Select(p => $"{p.Modifiers} {p.Type}".Trim()).ToArray());
+        Assert.Equal("H2GRP.L_R_Record", grpCall.ReturnType.ToString());
         var records = grp.DescendantNodes().OfType<RecordDeclarationSyntax>().ToList();
         Assert.Equal(["L_G_Record", "L_P_Record", "L_R_Record", "L_S_Record"], records.Select(r => r.Identifier.Text).Order().ToArray());
         // A record holding references crosses as its cell area (§2023:4.3's last host-type row): its storage is the record's
         // __Area, its argument states that Area, and only such a record has one.
         Assert.Equal(["L_P_Record"], records.Where(r => r.Members.OfType<MethodDeclarationSyntax>().Any(m => m.Identifier.Text == "__Area"))
             .Select(r => r.Identifier.Text).ToArray());
-        Assert.Contains("Area: new CellPointer(__hc1, 0)", grpCall.Body!.ToString());
+        Assert.Contains("new CellPointer(__hc1, 0L)", grpCall.Body!.ToString());
         foreach (var record in records)
         {
             var put = record.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__Put");
@@ -190,7 +198,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                      && b.Parent is not ForStatementSyntax);
             var get = record.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__TryGet");
             Assert.All(get.Body!.DescendantNodes().OfType<IfStatementSyntax>(),
-                i => Assert.Matches(@"^(HostLanding\.TryDecode\(|HostLanding\.TryOccurrences\(|\w+_Record\.__TryGet\()", i.Condition.ToString()));
+                i => Assert.Matches(@"^(HostLanding\.TryDecode\(|HostLanding\.TryOccurrences\(|(global::)?[\w.]+_Record\.__TryGet\()", i.Condition.ToString()));   // a nested record is named qualified, rooted at the module namespace (kb/Work PB6912, PB6919)
         }
 
         // A VARIABLE-LENGTH group (ISO §2023:8.5.1.12) crosses as the CALL lane's variable-length carrier of its description: its
@@ -200,9 +208,9 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
         // variable-length record publishes no image API.
         var vary = entries.Single(e => e.Identifier.Text == "H2VAR");
         var varCall = vary.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "Call");
-        Assert.Equal(["ref L_V_Record"], varCall.ParameterList.Parameters.Select(p => $"{p.Modifiers} {p.Type}".Trim()).ToArray());
-        Assert.Contains("var __hc0 = ManagedPointer<CobolVarGroup>.Cell(L_V.__Var(", varCall.Body!.ToString());
-        Assert.Contains("var __hc1 = ManagedPointer<CobolVarGroup>.Cell(new L_W_Record().__Var(", varCall.Body.ToString());
+        Assert.Equal(["ref H2VAR.L_V_Record"], varCall.ParameterList.Parameters.Select(p => $"{p.Modifiers} {p.Type}".Trim()).ToArray());
+        Assert.Contains("ManagedPointer<CobolVarGroup> __hc0 = ManagedPointer<CobolVarGroup>.Cell(L_V.__Var(", varCall.Body!.ToString());
+        Assert.Contains("ManagedPointer<CobolVarGroup> __hc1 = ManagedPointer<CobolVarGroup>.Cell(new H2VAR.L_W_Record().__Var(", varCall.Body.ToString());
         var varRecords = vary.DescendantNodes().OfType<RecordDeclarationSyntax>().ToList();
         Assert.Equal(["L_V_Record", "L_VT_Record", "L_W_Record"], varRecords.Select(r => r.Identifier.Text).Order().ToArray());
         foreach (var record in varRecords)
@@ -220,7 +228,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                      && b.Parent is not ForStatementSyntax);
         }
         Assert.All(varRecords.Where(r => r.Identifier.Text is "L_V_Record" or "L_W_Record"), r => Assert.Contains(
-            "HostLanding.RequireCapacity(", r.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__PutDyn").Body!.ToString()));
+            "HostLanding.RequireCapacity", r.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__PutDyn").Body!.ToString()));
     }
 
     /// <summary>A strongly-typed group holding BOTH a dynamic-length item and a pointer, beside two units that publish a plain entry.</summary>
@@ -282,20 +290,23 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
         // (1) the description's own fresh cell, a field of the entry that names its record's `_P_` profile
         var seed = both.Members.OfType<FieldDeclarationSyntax>().Single(f => f.Declaration.Variables.Any(v => v.Identifier.Text == "__hs0"));
         Assert.Equal("global::System.Func<StorageCell>", seed.Declaration.Type.ToString());
-        string factory = seed.Declaration.Variables.Single().Initializer!.Value.ToString();
+        // the factory is a node (kb/Work PB6912 step 3b); while the field around it is text, its hole prints as an operand, parenthesized
+        var initializer = seed.Declaration.Variables.Single().Initializer!.Value;
+        string factory = (initializer is ParenthesizedExpressionSyntax parenthesized ? parenthesized.Expression : initializer).ToString();
         Assert.StartsWith("static () => new StorageCell { Ref = ", factory);
-        Assert.Contains("PointerImage.NullImage", factory);
+        Assert.Contains(WiseOwl.Cobol.Runtime.PointerImage.NullImage.Replace("\0", "\\0"), factory);   // the const prints as its literal: eight NUL positions
         Assert.Contains(both.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => factory.Contains(v.Identifier.Text) && v.Identifier.Text.StartsWith("_P_", StringComparison.Ordinal)));
 
         // (2) the area: fresh cell, the carrier distributed into it, then the references
         var record = both.DescendantNodes().OfType<RecordDeclarationSyntax>().Single(r => r.Identifier.Text == "L_B_Record");
         string area = record.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__Area").Body!.ToString().Replace("\r", "");
-        Assert.Matches(@"var __c = __fresh\(\);\s*__c\.StoreVarGroupAt\(.*__Var\(__parameter\).*\);\s*__PutSlots\(__c, 0, 0\);\s*return __c;", area);
+        Assert.Matches(@"StorageCell __c = __fresh\.Invoke\(\);\s*__c\.StoreVarGroupAt\(.*__Var\(__parameter\b.*\);\s*(this\.)?__PutSlots\(__c, 0, 0\);\s*return __c;", area);   // the record's methods are nodes (kb/Work PB6912)
 
         // (3) the argument states the area's shape and first component, and is passed the fresh cell
         string call = both.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "Call").Body!.ToString();
-        Assert.Contains("var __hc0 = L_B.__Area(\"L_B\", __hs0);", call);
-        Assert.Contains("Area: new CellPointer(__hc0, 0) { DynBase = (int)(0), Shape = __GroupAtoms.", call);
+        Assert.Contains("StorageCell __hc0;", call);   // a captured variable: the argument's OverField closures read and write it
+        Assert.Contains("__hc0 = L_B.__Area(\"L_B\", __hs0);", call);
+        Assert.Contains("new CellPointer(__hc0, 0L) { DynBase = 0, Shape = __GroupAtoms.", call);
 
         // (4) the area read back, the carrier by the cell's own walk and each reference from its slot
         string back = record.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__TryGetArea").Body!.ToString();
@@ -314,7 +325,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
     {
         // The emitter's code without its comments: every token's text, string literals included.
         string src = string.Concat(CSharpSyntaxTree.ParseText(File.ReadAllText(
-                WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "HostEntryEmitter.cs"))).GetRoot()
+                WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Lowering", "HostEntryEmitter.cs"))).GetRoot()
             .DescendantTokens().Select(t => t.Text));
         Assert.Contains("CallEmitter.Described(", src);
         Assert.Contains("CallEmitter.ArgumentLength(", src);
@@ -441,10 +452,10 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
             string at = $"{c.Edition}/{c.Id}";
             try
             {
-                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, repositoryUpdate: false);
-                string generated = new WiseOwl.Cobol.CodeGen.ProgramEmitter().Emit(comp, "corpus");
+                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, repositoryUpdate: false, conformanceChecking: c.ConformanceChecking);
+                string generated = WiseOwl.Cobol.Backend.CSharp.RoslynBackend.Render(comp, "corpus");
                 var entries = comp.EntryUnits.ToList();
-                var expected = WiseOwl.Cobol.CodeGen.RepositoryAttributeRenderer.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
+                var expected = WiseOwl.Cobol.Compiler.Backend.RepositoryAttributes.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
                     .Select(r => $"{r.Kind}|{SymbolDisplay.FormatLiteral(r.Word, quote: true)}|{SymbolDisplay.FormatLiteral(r.ExternalizedName, quote: true)}").ToList();
                 var lines = generated.Split('\n');
                 var emitted = new List<string>();
@@ -463,7 +474,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                     failures.Add($"{at}: the module's [CobolUnit]s are [{string.Join(", ", emitted)}], its units [{string.Join(", ", expected)}]");
                 var index = IndexRows.Match(generated);
                 string rows = index.Success ? index.Groups[1].Value : "";
-                string expectedRows = string.Join(", ", WiseOwl.Cobol.CodeGen.RepositoryAttributeRenderer.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
+                string expectedRows = string.Join(", ", WiseOwl.Cobol.Compiler.Backend.RepositoryAttributes.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
                     .Select(r => SymbolDisplay.FormatLiteral(WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.EncodeUnit(r.Kind, r.ExternalizedName, r.Word), quote: true)));
                 if (rows != expectedRows) failures.Add($"{at}: the Units index is [{rows}], the units [{expectedRows}]");
                 Interlocked.Add(ref units, emitted.Count);

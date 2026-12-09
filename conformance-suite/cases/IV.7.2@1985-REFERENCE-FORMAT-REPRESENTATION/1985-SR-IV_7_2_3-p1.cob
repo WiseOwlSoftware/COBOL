@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [P12CPY]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.7.2.3 p1 (REFERENCE FORMAT REPRESENTATION). An output
       *> test: the program must translate and run at 85 and DISPLAY

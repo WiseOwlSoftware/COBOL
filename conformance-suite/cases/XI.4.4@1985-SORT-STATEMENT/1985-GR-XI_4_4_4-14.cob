@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.4.4-14]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.4.4 GR14 (THE SORT STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -23,6 +22,7 @@
            05  SORT-KEY PIC 9.
        WORKING-STORAGE SECTION.
        77  WS-EOF PIC X VALUE "N".
+       01  SORT-KEY-E PIC X.
        PROCEDURE DIVISION.
        MAIN-CTL SECTION 0.
        MAIN-PARA.
@@ -48,6 +48,8 @@
            GO TO OUT-END.
        OUT-LOOP.
            RETURN SORT-FILE AT END MOVE "Y" TO WS-EOF.
-           IF WS-EOF = "N" DISPLAY SORT-KEY.
+           IF WS-EOF = "N"
+           MOVE SORT-KEY TO SORT-KEY-E
+           DISPLAY SORT-KEY-E.
        OUT-END.
            EXIT.

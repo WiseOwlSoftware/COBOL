@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VII.3.8.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5196 - at COBOL-85 Format 3 of the RECORD clause may state one
       *> value twice. §1985:VII.3.8.4 GR14 (cite.py --check OK): "When format 3 of

@@ -67,8 +67,9 @@ public sealed class UdfInvocationTests
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1501");
         Assert.Contains(errors, e => e.Contains("REPOSITORY", StringComparison.Ordinal));
-        // The hint cites the rule where it is (kb/Work PB1085): §2023:12.3.8.4 GR12, never the general format §2023:12.3.8.2.
-        Assert.Contains(errors, e => e.Contains("§2023:12.3.8.4 GR12", StringComparison.Ordinal));
+        // The hint cites the rule where it is (kb/Work PB1085), in the edition compiled (kb/Work PB6118): at 2002 §2002:12.2.7.3 GR12
+        // (§2023:12.3.8.4 GR12), never the general format.
+        Assert.Contains(errors, e => e.Contains("§2002:12.2.7.3 GR12", StringComparison.Ordinal));
     }
 
     /// <summary>A REPOSITORY-declared function with NO in-group FUNCTION-ID definition and no prototype satisfies

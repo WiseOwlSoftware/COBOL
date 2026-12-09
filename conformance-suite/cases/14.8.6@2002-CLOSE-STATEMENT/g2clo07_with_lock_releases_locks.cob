@@ -15,10 +15,10 @@
       *> Record locks: A and B share the file (SHARING WITH ALL OTHER,
       *> LOCK MODE MANUAL). A's READ WITH LOCK holds record 1, so B's
       *> READ is 51 (§2002:9.1.15: "a record is not accessible to
-      *> another file connector"; §2002:9.1.12.7 item 1). CLOSE A WITH
+      *> another file connector"; §2002:9.1.12.7 GR1). CLOSE A WITH
       *> LOCK is 00 and B's next READ is 00 RRRRR; A's re-OPEN is 38.
       *> File lock: X opens SHARING WITH NO OTHER, so Y's OPEN is 61
-      *> (§2002:9.1.14 item 1; §2002:9.1.12.8 item 1). CLOSE X WITH
+      *> (§2002:9.1.14 GR1; §2002:9.1.12.8 GR1). CLOSE X WITH
       *> LOCK is 00 and Y's OPEN is now 00. After Y closes, X's re-OPEN
       *> is 38 (§2002:14.8.26.3 GR24) -- tried only once Y is closed,
       *> so 61 cannot also apply.

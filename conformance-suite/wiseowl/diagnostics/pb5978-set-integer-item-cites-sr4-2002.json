@@ -1,0 +1,1 @@
+{"refuse-at": ["2002"], "expect": "violates ISO §2002:14.8.35.2 SR4: \"If identifier-1 references a numeric data item, index-name-2 shall be specified\""}

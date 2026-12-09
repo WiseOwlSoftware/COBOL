@@ -128,4 +128,66 @@ public sealed class PrototypeUnitRulesTests
         EditionHarness.AssertNoDiagnostic(diagnostics, PrototypeBody);
         Assert.True(ok, string.Join("\n", diagnostics));
     }
+
+    /// <summary>kb/Work PB6587 - a unit kind the edition's gate refuses (a 2002 introduction at --std 85, COBOL0900) is asked
+    /// nothing more: the body screen (COBOL2272) and the shape screen (COBOL2274, whose end-marker rule cites
+    /// §1985:X.2.5.4 GR1) draw no second and third verdict. Both prototype kinds, without an end marker AND with a body.</summary>
+    [Theory]
+    [InlineData(false, "PUG1")]
+    [InlineData(true, "FUG1")]
+    public void PrototypeBelowItsIntroduction_DrawsTheGateAlone(bool function, string name)
+    {
+        var diagnostics = EditionHarness.GetDiagnostics(
+            Prototype(function, name, procedure: "DISPLAY \"RAN\".", endMarker: false), 85);
+        EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL0900");
+        EditionHarness.AssertNoDiagnostic(diagnostics, PrototypeBody);
+        EditionHarness.AssertNoDiagnostic(diagnostics, PrototypeUnitFormat);
+    }
+
+    /// <summary>The in-force twin of the PB6587 rule: at the introducing edition the same units draw both screens.</summary>
+    [Theory]
+    [InlineData(false, "PUG2")]
+    [InlineData(true, "FUG2")]
+    public void PrototypeAtItsIntroduction_StillDrawsTheScreens(bool function, string name)
+    {
+        var diagnostics = EditionHarness.GetDiagnostics(
+            Prototype(function, name, procedure: "DISPLAY \"RAN\".", endMarker: false), 2002);
+        EditionHarness.AssertHasDiagnostic(diagnostics, PrototypeBody);
+        EditionHarness.AssertHasDiagnostic(diagnostics, PrototypeUnitFormat);
+    }
+
+    /// <summary>An interface whose one method prototype carries <paramref name="environment"/> and <paramref name="data"/>.</summary>
+    private static string MethodPrototype(string name, string environment = "", string data = "") => $"""
+        IDENTIFICATION DIVISION.
+        INTERFACE-ID. {name}.
+        PROCEDURE DIVISION.
+        METHOD-ID. PING.
+        {environment}
+        DATA DIVISION.
+        {data}
+        LINKAGE SECTION.
+        01 L-N PIC 9(4).
+        PROCEDURE DIVISION USING L-N.
+        END METHOD PING.
+        END INTERFACE {name}.
+
+        """;
+
+    /// <summary>⛔ ONE ERROR PER MISPLACED PART OF A METHOD PROTOTYPE (kb/Work PB6239). A method prototype is a method definition
+    /// (§2023:9.3.7), so the method-definition rule refuses each of these parts (§2023:12.3.3 SR2, §2023:12.4.3 SR1, §2023:13.4.3 /
+    /// §2023:13.5.3 / §2023:13.8.3 / §2023:13.9.3 SR1), and §2023:10.6.2 SR4b, SR4d and SR4e restate the restriction; the part drew
+    /// both COBOL2644 or COBOL1519 and COBOL2272. LOCAL-STORAGE is a method's own section, so SR4 e) alone refuses it (COBOL2272).
+    /// Each program carries one violation and draws exactly one error, with the code of the rule that owns it.</summary>
+    [Theory]
+    [InlineData("IMP1", "ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nOBJECT-COMPUTER. X.", "", "COBOL2644")]
+    [InlineData("IMP2", "ENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.", "", "COBOL2644")]
+    [InlineData("IMP3", "", "WORKING-STORAGE SECTION.\n01 W-N PIC 9.", "COBOL1519")]
+    [InlineData("IMP4", "", "LOCAL-STORAGE SECTION.\n01 W-N PIC 9.", PrototypeBody)]
+    public void MethodPrototype_MisplacedPart_DrawsOneError(string name, string environment, string data, string code)
+    {
+        var (ok, errors, _) = EditionHarness.CompileFull(MethodPrototype(name, environment, data), 2023);
+        Assert.False(ok);
+        Assert.True(errors.Count == 1 && errors[0].Contains(code, StringComparison.Ordinal),
+            $"expected exactly one error, {code}; got {errors.Count}:\n" + string.Join("\n", errors));
+    }
 }

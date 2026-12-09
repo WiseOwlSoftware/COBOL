@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.8.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.8.4 GR1 (THE PAGE CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -23,6 +22,8 @@
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
        01  WS-PC PIC 99.
+       01  WS-LC-E PIC Z9.
+       01  WS-PC-E PIC Z9.
        REPORT SECTION.
        RD  R
            CONTROL IS FINAL
@@ -45,7 +46,8 @@
            USE BEFORE REPORTING DL.
        DL-USE-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE " WS-LC-E.
        END DECLARATIVES.
        MAIN SECTION.
        P1.
@@ -66,4 +68,6 @@
        SHOW-POSITION.
            MOVE LINE-COUNTER TO WS-LC.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY "PAGE " WS-PC " LINE " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "PAGE " WS-PC-E " LINE " WS-LC-E.

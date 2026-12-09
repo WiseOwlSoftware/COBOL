@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.1.3.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1985:IX.1.3.4 GR2 - "At End. A sequential READ statement was
       * unsuccessfully executed as a result of an at end condition." An

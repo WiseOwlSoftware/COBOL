@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the standard's; what the record area holds for a non-character is the implementor's, and preserving the byte is
 /// the GnuCOBOL behavior (a line sequential READ there transfers bytes unchanged).</para>
 /// <para><b>Byte-order mark.</b> A UTF-8 BOM (EF BB BF) at the start of the file is accepted and is not record
-/// data; a WRITE never writes one (<see cref="Bom"/>, <c>SequentialConnector.NextFrame</c>).</para></summary>
+/// data; a WRITE never writes one (<see cref="Bom"/>, <see cref="LineRecordCodec.ReadPhysicalRecord"/>).</para></summary>
 public static class LineSequentialEncoding
 {
     /// <summary>The UTF-8 byte-order mark as channel characters — skipped at the start of a file, never written.</summary>
@@ -83,9 +83,11 @@ public static class LineSequentialEncoding
             : text[i];
 
     /// <summary>The native record image of a line just read (channel characters, one per byte, the delimiter and any
-    /// byte-order mark already removed).</summary>
+    /// byte-order mark already removed). A line of ASCII bytes alone decodes to itself, one character per byte, so it is
+    /// returned as it came (kb/Work PB6530: the common READ then pays no second record-sized copy).</summary>
     public static string FromChannel(string channel, bool nationalArea)
     {
+        if (System.Text.Ascii.IsValid(channel)) return nationalArea ? NationalImage.Bytes(channel) : channel;
         var sb = new System.Text.StringBuilder(channel.Length);
         for (int i = 0; i < channel.Length;)
         {

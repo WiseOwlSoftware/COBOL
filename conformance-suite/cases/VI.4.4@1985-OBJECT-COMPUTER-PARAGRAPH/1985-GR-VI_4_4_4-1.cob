@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.4.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.4.4 GR1 (THE OBJECT-COMPUTER PARAGRAPH): "The
       *> computer-name may provide a means for identifying equipment
@@ -33,8 +32,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-A PIC 99 VALUE 7.
+       01  WS-A-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 5 TO WS-A.
-           DISPLAY "SIZE " WS-A.
+           MOVE WS-A TO WS-A-E
+           DISPLAY "SIZE " WS-A-E.
            STOP RUN.

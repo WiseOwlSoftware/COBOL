@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.1-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.1 GR4 - Linkage Section items of the called program
       *> G85F2156 may be referenced when they are (a) operands of the
@@ -37,6 +36,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F2156.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LK-A2-E1 PIC X.
+       01  LK-C-E PIC ZZ9.
        LINKAGE SECTION.
        01  LK-A.
            05  LK-A1 PIC X(2).
@@ -59,13 +61,15 @@
            ELSE
                DISPLAY "COND NOT OK".
            SET LK-IX TO 2.
-           DISPLAY "A2 " LK-A2 (LK-IX).
+           MOVE LK-A2 (LK-IX) TO LK-A2-E1
+           DISPLAY "A2 " LK-A2-E1.
            DISPLAY "R " LK-R.
            DISPLAY "R1 " LK-R1.
            DISPLAY "R2 " LK-R2.
            DISPLAY "RN " LK-RN.
            DISPLAY "B " LK-B.
-           DISPLAY "C " LK-C.
+           MOVE LK-C TO LK-C-E
+           DISPLAY "C " LK-C-E.
            DISPLAY "D " LK-D.
            DISPLAY "E " LK-E.
            MOVE "Z" TO LK-E.

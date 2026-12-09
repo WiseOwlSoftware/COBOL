@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIV.2.2.3-5, 1985-SR-XIV.2.2.3-14]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5290. §1985:XIV.2.2.3 SR5: the record after an input CD
       *> "must describe a record of exactly 87 standard data format

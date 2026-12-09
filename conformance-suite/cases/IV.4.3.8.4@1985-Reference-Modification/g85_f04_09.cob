@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.4.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.4.3 SR4 - "Data-name-1 may be qualified or
       *> subscripted." Each leg reference-modifies a qualified, a

@@ -1,18 +1,16 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Symbols;
 
 /// <summary>
 /// The exception-checking (Format-3) PERFORM binder (ISO §2023:14.9.28 Format 3, COBOL-2023). Produces a
@@ -212,7 +210,7 @@ internal sealed partial class EcBinder
 
     private FileModel? ResolveWhenFile(Antlr4.Runtime.ParserRuleContext written)
     {
-        if (ctx.Symbols.Identify(written, NameClass.File, report: true) is { Symbol: FileModel file }) return file;
+        if (ctx.Symbols.IdentifyFile(written, report: true) is { } file) return file;
         string name = WrittenSource.Of(written);
         ctx.Edition.Error(DiagnosticCatalog.PerformWhenFileUnknown, $"WHEN names unknown file '{name}' (ISO §2023:14.9.28.2 Format 3)");
         return null;

@@ -82,8 +82,8 @@ def case_000_wrapped_inventory_rows_counted(expect):
 def case_001_report_parse(expect):
     global r3
     r3 = next(r for r in reports if r.lead == "PB3")
-    expect.equal("report parse", (r3.status, r3.branch, r3.head, r3.not_started, r3.worktree),
-          ("SPLIT", "worktree-wf_bbb-2", "2222222bb", True, r"E:\COBOL\.claude\worktrees\wf_bbb-2"))
+    expect.equal("report parse", (r3.status, r3.branch, r3.head, r3.worktree),
+          ("SPLIT", "worktree-wf_bbb-2", "2222222bb", r"E:\COBOL\.claude\worktrees\wf_bbb-2"))
     expect.equal("status from **Status:** line", next(r for r in reports if r.slug == "w1013c").status, "DONE")
 
 
@@ -994,7 +994,7 @@ def case_052_renders_through_the_template(expect):
     global CFG77, FILES, e, gjson, specs
     # 7. the group JSON renders through the real template and passes check_practices' same-file rule
     gjson = [as_group_json(g, "77", notes, "COBOL0001-COBOL0003") for g in p["groups"]]
-    CFG77 = {"wave": "77", "base": "abc", "scratch": str(TMP), "stop_file": str(coord.fleet_stop(TMP, "w77"))}
+    CFG77 = {"wave": "77", "base": "abc", "scratch": str(TMP), "stop_file": str(coord.fleet_stop(TMP, "w77")), "account": "operator"}
     FILES = lambda g: sorted(mds.group_claim(g, lambda ids: Claim()).files)  # noqa: E731  (a fixture note declares no files)
     try:
         specs = [mds.render(CFG77, g, FILES(g)) for g in gjson]
@@ -1058,7 +1058,7 @@ def case_055_every_rendered_scratch_line_is_wave_scra(expect):
 def case_056_the_review_lane_s_prompts_are_pinned_to(expect):
     _lane = (coord.REPO / "scripts" / "orchestrator" / "review_lane.py").read_text(encoding="utf-8")
     _lane_pins = check_practices.CODE_PROMPTS["scripts/orchestrator/review_lane.py"]
-    expect.equal("the review lane's prompts are pinned to the rolling wave's reviewer wording (PB4473): the real source passes, and a lane "
+    expect.equal("the review lane's prompts are pinned to the reviewer scratch wording (PB4473): the real source passes, and a lane "
           "prompt that drops the scratch sentence, or one of its two callers, is refused",
           [all(re.search(p, t) for p in _lane_pins) for t in
            (_lane, _lane.replace("YOUR SCRATCH DIRECTORY is", "YOUR FOLDER is"),
@@ -1075,14 +1075,16 @@ def case_056_the_review_lane_s_prompts_are_pinned_to(expect):
 def case_057_a_rendered_spec_s_turn_cap_is_the_implem(expect):
     global IMPL_CAP, spec0
     # 7c2. THE TURN CAP HAS ONE HOME (kb/Work PB3701). Expected from the rule: the implementer's cap is the `maxTurns` of
-    #      .claude/agents/cobol-implementer.md (the number the harness enforces); a rendered spec says exactly it, in both
-    #      places the template names it, and check_practices refuses a spec that says another, a statement elsewhere that
+    #      .claude/agents/cobol-implementer.md (the number the harness enforces); a rendered spec says exactly it, in the one
+    #      place the template names it (kb/Work PB6357 item 4 cut the second), and check_practices refuses a spec that says another, a statement elsewhere that
     #      differs from its role's maxTurns, a statement whose text is gone, and a spec template that types a number.
     IMPL_CAP = coord.agent_turn_cap("cobol-implementer")
     spec0 = (specs or [""])[0]
-    expect.equal("a rendered spec's turn cap is the implementer's maxTurns, at both places",
-          (f"\nTurn cap {IMPL_CAP} — at the cap" in spec0, f"of the {IMPL_CAP}-turn cap" in spec0, "{turn_cap}" in spec0),
-          (True, True, False))
+    expect.equal("a rendered spec's turn cap is the implementer's maxTurns, at its one place",
+          # the cap as a whole NUMBER: a commit sha or a timestamp the spec carries holds its digits by chance (once "400"
+          # inside a base sha counted 4, kb/Work PB6578 report lead)
+          (f"\nTurn cap {IMPL_CAP} — at the cap" in spec0, len(re.findall(rf"\b{IMPL_CAP}\b", spec0)), "{turn_cap}" in spec0),
+          (True, 1, False))
     expect.equal("check_practices accepts a rendered spec whose Turn cap is the maxTurns",
           [m for m in check_practices.check(spec_file, [check_practices.RENDERED_TURN_CAP]) if "Turn cap" in m],
           [])
@@ -1105,14 +1107,15 @@ def case_059_a_rendered_spec_states_no_sentence_twice(expect):
 
 def case_060_and_the_sentence_this_test_repeats_is_on(expect):
     global twice
-    twice = "orientation (grep/read) was 46 % of every implementer's tokens in waves 45–57, re-deriving what earlier waves had already learned."
+    twice = ("Where the standard leaves a choice to the implementor, CLAUDE.md rule 1's precedence decides it (ISO → GnuCOBOL → "
+             "IBM/Micro Focus), and the owner's decision named below is the answer.")
     expect.equal("... and the sentence this test repeats is one the spec states", twice in " ".join(spec0.split()), True)
 
 
 def case_061_and_check_practices_refuses_a_spec_that(expect):
     spec_file.write_text(spec0 + "\n" + twice + "\n", encoding="utf-8", newline="\n")
     expect.equal("... and check_practices refuses a spec that states a sentence twice",
-          [m.startswith("PB3777: states twice: orientation") for m in check_practices.check(spec_file, []) if "PB3777" in m], [True])
+          [m.startswith("PB3777: states twice: Where the standard") for m in check_practices.check(spec_file, []) if "PB3777" in m], [True])
 
 
 def case_062_pb4005_a_one_file_group_s_spec_ends_the(expect):
@@ -1120,7 +1123,7 @@ def case_062_pb4005_a_one_file_group_s_spec_ends_the(expect):
     # kb/Work PB4005: a one-file group ends both "THE GROUP IS ONE ROOT:" and "CODE SITES the notes name:" with its file, so the
     #      lone path is a "sentence" the spec states twice. It names data in two roles and states no rule: the once-check passes
     #      it (waves 20261751 and 20261755 rendered RED on PB4031's group, whose one file is this 62-character path).
-    ONE = "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs"
+    ONE = "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs"
     g1 = as_group_json(dataclasses.replace(p["groups"][0], file=ONE, files=[ONE], members={}), "77", notes, "COBOL0001-COBOL0003")
     one_spec = TMP / "msg-w77-one.txt"
     one_spec.write_text(mds.render(CFG77, g1, FILES(g1)), encoding="utf-8", newline="\n")
@@ -1870,7 +1873,7 @@ def case_098_pb4419_joining_any_two_kinds_of_pred_sta(expect):
     # sentence once, and a join loses nothing but a copy): joining ANY two kinds of pred, a kind with itself included, leaves
     # no sentence twice, every sentence either had still there, and every note either names.
     def _pred_report(n, review=None):
-        return Report(pathlib.Path(f"E:/s/w1x{n}-PB9{n}-report.md"), 1, f"w1x{n}", f"PB9{n}", "DONE", [f"PB9{n}"], False,
+        return Report(pathlib.Path(f"E:/s/w1x{n}-PB9{n}-report.md"), 1, f"w1x{n}", f"PB9{n}", "DONE", [f"PB9{n}"],
                       f"worktree-k{n}", f"E:/w/k{n}", f"abc{n}0000", review)
 
 
@@ -2029,22 +2032,18 @@ def case_108_a_real_pb3330_member_planned_by_a_fix_la(expect):
 
 
 def case_109_plan_wave_py_binds_groups_by_their_notes(expect):
-    # the planner writes them per group into groups.json and the args file, and the rolling wave reads them into the
-    # REVIEWER's prompt and names the group's dispatch spec there: the halves are pinned in source, since the workflow has
-    # no process API to run here
+    # the planner writes them per group into groups.json and the spec, and the branch reviewer (the review lane's, the only
+    # one since kb/Work PB6580) is told the group's dispatch spec, whose body carries them: pinned in source here
+    import review_lane  # noqa: PLC0415
     PW_SRC = (fixtures.HERE / "plan_wave.py").read_text(encoding="utf-8")
-    WF_SRC = (coord.REPO / ".claude" / "skills" / "workstream" / "templates" / "wf_rolling_wave.js").read_text(encoding="utf-8")
-    REVIEW_FN = WF_SRC[WF_SRC.index("function reviewBranch("):WF_SRC.index("function fixFindings(")]
     expect.equal("plan_wave.py binds groups by their notes' campaigns, never by the planning mode",
           ("group_requirements(p[\"groups\"]" in PW_SRC, "campaign_requirements(lead_note" in PW_SRC), (True, False))
-    expect.equal("plan_wave.py carries each group's requirements into the args file",
-          '"after", "requirements")' in PW_SRC, True)
-    expect.equal("wf_rolling_wave.js reads the group's requirements into the reviewer prompt",
-          ("g.requirements" in WF_SRC, "args.requirements" in WF_SRC), (True, False))
-    expect.equal("the branch reviewer's prompt carries the requirements and names the group's dispatch spec",
-          ("reviewerRequirements(g)" in REVIEW_FN, "msg-w${W}-${g.letter.toLowerCase()}.txt" in REVIEW_FN), (True, True))
-    expect.equal("the review finisher is pointed at the same dispatch spec (its body carries the requirements)",
-          "msg-w${W}-${g.letter.toLowerCase()}.txt" in WF_SRC[WF_SRC.index("function fixFindings("):], True)
+    expect.equal("plan_wave.py writes no requirements into the args file (the wave starts no reviewer to hand them to)",
+          ('"after", "requirements")' in PW_SRC, '"model", "after") if k in j' in PW_SRC), (False, True))
+    import inspect  # noqa: PLC0415
+    expect.equal("the review lane's reviewer is told the group's dispatch spec and its owner requirements",
+          ("spec_of(" in inspect.getsource(review_lane.review_prompt), "owner requirements" in inspect.getsource(review_lane.review_prompt)),
+          (True, True))
 
 
 def case_110_two_chains_wait(expect):
@@ -2089,7 +2088,7 @@ def case_113_a_group_holding_against_running_work_the(expect):
     bp = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5"), cl("src/X/Misc.cs", "PB9"), after5], [], [], lambda b: "ABSENT",
                  {}, RULES, budget_points=100, deps={"PB13": ["PB5"]},
                  busy={"worktree-train-a": running({F_BIND, "src/Other.cs"}, "worktree-train-a", {F_BIND: ["Binder.Bind"]})})
-    expect.equal("a group holding against RUNNING work (the same member) waits, the hold named",
+    expect.equal("a group holding against RUNNING work (a shared MEMBER, PB4452, PB6517) waits, the hold named",
           "same-member collision with in-flight work worktree-train-a [RUNNING] (" + F_BIND + "#Binder.Bind)" in bp["waiting"].get("PB5", ""),
           True)
     expect.equal("its successor waits for it", "PB5 is not planned" in bp["waiting"].get("PB13", ""), True)
@@ -2101,7 +2100,7 @@ def case_114_fix_lane_a_group_meeting_only_a_finished(expect):
     # PB2807: ONE rule for both lanes. The fix lane passes `busy` too (no deps): running work defers a group, a FINISHED
     # branch (a DONE report, no review findings) makes it that branch's CONTINUATION (merge it first, no `after:`), and the
     # group's own work never collides (the branch its pred continues; a dispatch of its own notes).
-    FIN = Report(TMP / "w1090c-PB66-report.md", 1090, "w1090c", "PB66", "DONE", ["PB66"], False, "worktree-done",
+    FIN = Report(TMP / "w1090c-PB66-report.md", 1090, "w1090c", "PB66", "DONE", ["PB66"], "worktree-done",
                     "E:/w/done", "abc1234")
     fl = pw.plan(notes, [cl(F_BIND, "PB5"), cl("src/X/Misc.cs", "PB9"), on_members("src/X/Other.cs", ["Other.Run"], "PB11")],
                  [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
@@ -2480,7 +2479,7 @@ def case_130_make_dispatch_specs_records_every_render(expect):
     global MDS
     MDS = TMP / "coord-mds"
     MDS.mkdir()
-    MCFG = {"wave": "1070", "groups": [{"letter": "A", "slug": "w1070a", "notes": "PB970, PB971", "file_set": ["src/M.cs"],
+    MCFG = {"wave": "1070", "account": "operator", "groups": [{"letter": "A", "slug": "w1070a", "notes": "PB970, PB971", "file_set": ["src/M.cs"],
                                         "member_set": {"src/M.cs": ["T.M"]}},
                                        {"letter": "B", "slug": "w1070b", "notes": "PB972"}]}
     mds.record(MCFG, MDS, terminal=lambda i: False, claim_of=lambda ids: Claim.of({f"src/{i}.cs" for i in ids}))
@@ -2489,6 +2488,8 @@ def case_130_make_dispatch_specs_records_every_render(expect):
           [(g["slug"], g["notes"], g["files"], g["members"])
            for g in coord.read_json(MDS / coord.DISPATCH_LEDGER, {})["groups"]],
           [("w1070a", ["PB970", "PB971"], ["src/M.cs"], {"src/M.cs": ["T.M"]}), ("w1070b", ["PB972"], ["src/PB972.cs"], {})])
+    expect.equal("... under the groups file's dispatching account, the lane owner.py reads a branch's owner from (kb/Work PB6759)",
+                 [g.get("lane") for g in coord.read_json(MDS / coord.DISPATCH_LEDGER, {})["groups"]], ["operator", "operator"])
 
 
 def case_131_and_the_in_flight_enumeration_reads_a_re(expect):
@@ -2730,7 +2731,7 @@ def case_153_the_ratchet_work_py_names_is_the_drift_t(expect):
               [pw.main(["--finished", str(gdir / f"w9g1{x}-PB1-report.md")]) for x in "acb"], [0, 1, 1])
         # review R1-2 of wave 1152, end to end: a HARNESS worktree (a clean commit plus the harness's edit of its TRACKED
         # .claude/settings.local.json) whose gate's record carries the tree the gate's own Host.measured_tree measures
-        # there: the report at that HEAD is GREEN, so the wave reviews it and no finisher re-runs the gate.
+        # there: the report at that HEAD is GREEN, so the review lane reviews it and no finisher re-runs the gate.
         hw = gdir / "worktrees" / "wf_gp-harness"
         (hw / ".claude").mkdir(parents=True)
         (hw / ".claude" / "settings.local.json").write_text("{}\n", encoding="utf-8", newline="\n")
@@ -3037,8 +3038,8 @@ def case_169_block(expect):
         held = pw.plan(notes, pair[1:], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
                        busy={"worktree w (worktree-w)": InFlight(set(pair[0]["files"]), "worktree-w", {"PB70"}, state="IN FLIGHT",
                                                                     members={F_BIND: frozenset(pair[0]["members"][F_BIND])})})
-        expect.equal(f"... and RUNNING work holds nothing there (PB4452): the pair groups by `collision` (a whole shared file) "
-              f"and holds only on a shared MEMBER, which none of the three shares: {label}",
+        expect.equal(f"... and RUNNING work does NOT hold the second group, since no MEMBER is shared (`hold` is None; a "
+              f"shared file is git's to merge, PB4452, PB6517): {label}",
               (bool(collision(clusters_mod.cluster_claim(pair[0]), clusters_mod.cluster_claim(pair[1]))),
                bool(hold(clusters_mod.cluster_claim(pair[0]), clusters_mod.cluster_claim(pair[1]))),
                bool(held["waiting"])), (meets, False, False))
@@ -3113,13 +3114,15 @@ def case_175_in_flight_a_group_meeting_a_running_bran(expect):
                  lambda b: "ABSENT", {}, RULES, budget_points=100,
                  busy={"worktree w (worktree-w)": InFlight({F_BIND}, "worktree-w", {"PB70"}, state="IN FLIGHT",
                                                               members={F_BIND: frozenset({"Binder.Bind"})})})
-    expect.equal("in flight a group meeting a running branch on a MEMBER waits, the member named; one on another member of the "
-          "same file runs",
-          ([g.notes for g in mb["groups"]], f"({F_BIND}#Binder.Bind)" in mb["waiting"].get("PB9", "")), ([["PB11"]], True))
+    expect.equal("in flight a group editing the MEMBER a running branch edits waits, the member named; the group on "
+          "another member of the same file runs beside it (PB4452, PB6517)",
+          ([g.notes for g in mb["groups"]], f"({F_BIND}#Binder.Bind)" in mb["waiting"].get("PB9", ""), sorted(mb["waiting"])),
+          ([["PB11"]], True, ["PB9"]))
+    mc = pw.plan(notes, [on_members(F_BIND, ["Binder.Sync"], "PB11")], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100)
     expect.equal("the spec names the members a group claims, so its implementer keeps its edits inside them",
-          f"{F_BIND} (Binder.Sync)" in body_of(mb["groups"][0], notes), True)
+          f"{F_BIND} (Binder.Sync)" in body_of(mc["groups"][0], notes), True)
     expect.equal("the groups file carries the member claims make_dispatch_specs.py records in the ledger",
-          as_group_json(mb["groups"][0], "9", notes, "X")["member_set"], {F_BIND: ["Binder.Sync"]})
+          as_group_json(mc["groups"][0], "9", notes, "X")["member_set"], {F_BIND: ["Binder.Sync"]})
 
 
 def case_176_a_finisher_s_set_is_what_the_branch_it_c(expect):
@@ -3385,7 +3388,7 @@ def case_187_pb3746_a_fix_lane_plan_beside_a_campaign(expect):
     cb_busy = classify_inflight(cb_raw, cb_meta, cb_reports, {CB_BRANCH: "DECISION"}, {})
     cb_plan = pw.plan(cb_notes, [cl(F_CAMP, "PB91"), on_members(F_HELD, ["Held.Run"], "PB93", "PB95"), cl(F_FREE, "PB92")], [], cb_reports,
                       lambda b: "UNLANDED", {}, RULES, budget_points=100, busy=cb_busy,
-                      held=held_by_dispatch(CB, cb_reports, lambda i: False), locked={"worktree-cb-2"})
+                      held=held_by_dispatch(CB, cb_reports, lambda i: False), locked={"worktree-cb-2": "claude agent wf_cb-2 (pid 4242)"})
     cb_groups = {n: g for g in cb_plan["groups"] for n in g.notes}
     expect.equal("PB3746: a fix-lane plan beside a campaign's directory finishes the campaign's SPLIT branch once (never in a cluster "
           "group), and its notes held by a live worktree or an unanswered campaign dispatch wait",
@@ -3438,7 +3441,7 @@ def case_188_block(expect):
             ("on one member beside running work whose diff could not be read by member (changed whole)",
              on_members(F_BIND, ["Binder.Sync"], "PB5"), RUN_WHOLE, False)):
         hp = pw.plan(notes, [group], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100, busy=busy_)
-        expect.equal(f"PB4452: a group {label} is {'HELD, the member named' if held_want else 'planned beside it'}",
+        expect.equal(f"PB4452, PB6517: a group {label} is {'HELD, the member named' if held_want else 'planned beside it'}",
               (sorted(hp["waiting"]), [g.notes for g in hp["groups"]], hp["collided"]),
               ((["PB5"], [], {"PB5": [F_BIND + "#Binder.Sync"]}) if held_want else ([], [["PB5"]], {})))
 
@@ -3499,7 +3502,7 @@ def case_191_block(expect):
             return pw.main(["--wave", wave, "--budget-points", "3", "--no-branches", "--coord", str(C3114),
                             "--reports", str(TMP / "reports-3114"), "--clusters-json", str(C3114 / "clusters-open.json"),
                             "--half-clusters-json", str(C3114 / "clusters-half.json"), "--scratch", str(scratch),
-                            "--stop-file", str(stop)])
+                            "--stop-file", str(stop), "--no-orient"])
         finally:
             pw.plan, pw.MAKE_SPECS = saved_plan, saved_specs
 
@@ -3566,7 +3569,7 @@ def case_196_pb3114_d_make_dispatch_specs_py_records(expect):
                                             "requirements": {"PB1": ["a requirement no rendered spec carries (3114)"]}}]}),
                     encoding="utf-8", newline="\n")
     expect.equal("PB3114 (d): make_dispatch_specs.py records nothing when its practices check is RED",
-          (mds.main([str(gred), "--coord", str(C3114)]), coord.ledger_groups(C3114)), (1, []))
+          (mds.main([str(gred), "--coord", str(C3114), "--no-orient"]), coord.ledger_groups(C3114)), (1, []))
 
 
 def case_197_pb3528_two_split_branches_sharing_a_file(expect):
@@ -3829,7 +3832,7 @@ def case_211_pb3170_a_in_a_successor_chain_every_carr(expect):
 
 def case_212_pb3170_b_x_is_replayed_by_y_when_y_has_a(expect):
     # (b) THROUGH THE PLANNER'S OWN WIRING (branch_replays: the reports' order is the rank, ABANDONED carries nothing)
-    rg_reports = [Report(pathlib.Path(f"{slug}-{lead}-report.md"), int(slug[1:5]), slug, lead, "SPLIT", [lead], False,
+    rg_reports = [Report(pathlib.Path(f"{slug}-{lead}-report.md"), int(slug[1:5]), slug, lead, "SPLIT", [lead],
                             branch, None, "7777777aa")   # oldest first: x's report, then y's
                   for slug, lead, branch in (("w1077b", "PB6", "x"), ("w1078b", "PB5", "y"))]
     rep_all = branch_replays(rg_reports, lambda b: "UNLANDED", {}, RG_GRAPH, set())
@@ -3973,12 +3976,23 @@ def case_224_block(expect):
     for drain in (False, True):
         mode = "drain" if drain else "normal"
         lk = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
-                     budget_points=100, drain=drain, locked={LK})
+                     budget_points=100, drain=drain, locked={LK: "claude agent wf_un-1 (pid 4242)"})
         expect.equal(f"PB3653 {mode}: a SPLIT branch whose worktree a live agent LOCKS gets no finisher for any of its notes",
               [g.notes for g in lk["groups"] if {"PB301", "PB303"} & set(g.notes)], [])
         expect.equal(f"PB3653 {mode}: ... each note waits naming the branch and the lock",
-              [("locked by a live agent" in lk["waiting"].get(i, "") and LK in lk["waiting"].get(i, ""))
-               for i in ("PB301", "PB303")], [True, True])
+              [("locked by a live agent (claude agent wf_un-1 (pid 4242))" in lk["waiting"].get(i, "")
+                and LK in lk["waiting"].get(i, "")) for i in ("PB301", "PB303")], [True, True])
+        # PB6496: an operator's HOLD (a lock reason beginning HELD) holds the unit too, but is named as a hold with its
+        # setter, age and reason, never as a live agent
+        hd = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES, budget_points=100,
+                     drain=drain, locked={LK: "HELD by the operator 2026-11-16: 2002 work is frozen by the owner's order"})
+        expect.equal(f"PB6496 {mode}: a HELD branch gets no finisher, and each note waits naming the hold, its setter and its "
+                     f"reason, never a live agent",
+              ([g.notes for g in hd["groups"] if {"PB301", "PB303"} & set(g.notes)],
+               [("frozen by an operator's hold, not an agent (HELD by the operator, set " in hd["waiting"].get(i, "")
+                 and "2002 work is frozen by the owner's order" in hd["waiting"].get(i, "")
+                 and "live agent" not in hd["waiting"].get(i, "")) for i in ("PB301", "PB303")]),
+              ([], [True, True]))
         own = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
                       budget_points=100, drain=drain, owned={LK})
         expect.equal(f"PB3653 {mode}: a branch merely OWNED (a touch inside --min-age, the state of one whose agent just returned) "
@@ -3987,12 +4001,29 @@ def case_224_block(expect):
               [(["PB301", "PB303", "PB302"], [LK, "worktree-wf_un-2"])])
     expect.equal("PB3653: another branch's lock holds nothing here",
           [g.notes for g in pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
-                                    budget_points=100, locked={"worktree-wf_other-1"})["groups"] if "PB301" in g.notes],
+                                    budget_points=100, locked={"worktree-wf_other-1": ""})["groups"] if "PB301" in g.notes],
           [["PB301", "PB303", "PB302"]])
 
 
+def case_224_pb6759_another_accounts_branch_gets_no_finisher(expect):
+    # PB6759 (PB6059): a SPLIT branch another account owns (prune_worktrees.foreign_rows) is held like a locked one: each
+    # account finishes its own branches, and the hold names why
+    LK = "worktree-wf_un-1"
+    why = "OTHER ACCOUNT: account lane `mythos` owns it (its report's account field (w1053b-PB301-report.md))"
+    fo = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES, budget_points=100,
+                 foreign={LK: why})
+    expect.equal("PB6759: another account's SPLIT branch gets no finisher, and each note waits naming that account's ownership",
+                 ([g.notes for g in fo["groups"] if {"PB301", "PB303"} & set(g.notes)],
+                  [("not this account's to finish" in fo["waiting"].get(i, "") and "`mythos` owns it" in fo["waiting"].get(i, ""))
+                   for i in ("PB301", "PB303")]), ([], [True, True]))
+    expect.equal("PB6759: a foreign entry for another branch holds nothing here",
+                 [g.notes for g in pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
+                                           budget_points=100, foreign={"worktree-wf_other-1": why})["groups"] if "PB301" in g.notes],
+                 [["PB301", "PB303", "PB302"]])
+
+
 def case_225_pb3653_and_an_unlanded_branch_with_no_re(expect):
-    lk_ub = pw.plan(UN_NOTES, UN_CL, [], [], lambda b: "UNLANDED", UB, RULES, budget_points=100, locked={"worktree-wf_ub-1"})
+    lk_ub = pw.plan(UN_NOTES, UN_CL, [], [], lambda b: "UNLANDED", UB, RULES, budget_points=100, locked={"worktree-wf_ub-1": "claude agent wf_ub-1 (pid 4242)"})
     expect.equal("PB3653: ... and an unlanded branch with no report is held by its lock too (one hold loop for every arm)",
           ([g.notes for g in lk_ub["groups"] if {"PB311", "PB312", "PB313"} & set(g.notes)],
            ["locked by a live agent" in lk_ub["waiting"].get(i, "") for i in ("PB311", "PB312", "PB313")]),
@@ -4141,6 +4172,99 @@ def case_232_pb5100_plan_main_reads_the_gate_pool_bef(expect):
     expect.equal("PB5100: plan_main reads the gate pool before the recording render",
           _pm.index("GateSlots.for_repo") < _pm.index("rc := render(gjson)") if "rc := render(gjson)" in _pm
           else _pm.index("GateSlots.for_repo") < _pm.index("rc = render(gjson)"), True)
+
+
+
+def case_233_pb6495_a_release_tells_every_lane_no_report_comes(expect):
+    # PB6495 item 2: account 1 waited an hour on w20262203a's report after the wave unit released it; a release mails every
+    # mailbox lane, once, naming each released group, so no lane waits on a report that will never come
+    import mailbox  # noqa: PLC0415
+    d = scratch_dir("release-mail-")
+    coord.write_json(d / coord.DISPATCH_LEDGER, {"groups": [
+        {"wave": "5", "letter": "A", "slug": "w5a", "notes": ["PB1", "PB2"], "files": [], "at": 1.0},
+        {"wave": "5", "letter": "B", "slug": "w5b", "notes": ["PB3"], "files": [], "at": 1.0},
+        {"wave": "6", "letter": "A", "slug": "w6a", "notes": ["PB4"], "files": [], "at": 1.0}]})
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = pw.main(["--coord", str(d), "--release", "5"])
+    told = {lane: [(m["subject"], m["body"]) for m in mailbox.listing(d, lane)] for lane in mailbox.PARTIES}
+    expect.equal("PB6495: a release drops its groups and mails every lane once, naming each group and its notes, that no "
+                 "report will come",
+          (rc, [g["slug"] for g in coord.ledger_groups(d)],
+           {lane: [(s, "w5a (PB1, PB2)" in b and "w5b (PB3)" in b and "no report will come" in b) for s, b in msgs]
+            for lane, msgs in told.items()}),
+          (0, ["w6a"], {lane: [("RELEASED w5a, w5b", True)] for lane in mailbox.PARTIES}))
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc_none = pw.main(["--coord", str(d), "--release", "7"])
+    expect.equal("PB6495: a release that drops nothing mails nobody",
+          (rc_none, sum(len(mailbox.listing(d, lane)) for lane in mailbox.PARTIES)), (1, len(mailbox.PARTIES)))
+
+
+def case_234_pb6578_findings_the_review_lane_answers(expect):
+    # PB6578, PB6580: a FINDINGS branch the review lane answers (prune_worktrees.lane_findings_file, passed as
+    # `lane_findings`) is planned NO finisher, and the planner says the lane answers it; the same branch the lane does not
+    # answer (handed back, capped) gets its finisher as before. No rolling wave answers findings any more (PB6580).
+    for lane, says in ((["worktree-wf_dr-5"], "review lane's own finisher"), ([], None)):
+        pl = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
+                     budget_points=100, carrier=DR_CARRIER.get, owned=set(), lane_findings=lane)
+        expect.equal(f"PB6578: a FINDINGS branch answered by {says or 'no other runner'} "
+                     f"{'waits and is planned none' if says else 'is planned a finisher'}",
+                     (any(g.notes == ["PB79"] for g in pl["groups"]), bool(says) and says in pl["waiting"].get("PB79", "")),
+                     (not says, bool(says)))
+
+
+
+def case_235_pb6580_no_instruction_surface_runs_the_in_wave_review(expect):
+    surfaces = [rel for rel in live_tools.tracked(coord.REPO, (".md", ".py", ".js", ".yml", ".json", ".txt"))
+                if rel.startswith(check_practices.WAVE_REVIEW_SURFACES)]
+    expect.equal("PB6580 (review R1-2): no real instruction surface describes the retired in-wave review as running",
+          [m for rel in surfaces for m in check_practices.retired_wave_review_lines(rel, (coord.REPO / rel).read_text(encoding="utf-8"))], [])
+    expect.equal("... each retired phrase is refused on a surface; a PB6580 line passes; a non-surface and this module pass",
+          ([len(check_practices.retired_wave_review_lines(".claude/agents/x.md", p)) for p in
+            ("its reviewer prompt names `reviewScratch`", "FINDINGS sends it to the wave's review finisher",
+             "the wave review finisher rounds", "a wave reviewer might be coming", "The rolling wave dispatches you when")],
+           check_practices.retired_wave_review_lines(".claude/skills/x.md", "until PB6580 the wave reviewer ran"),
+           check_practices.retired_wave_review_lines("docs/x.md", "the wave reviewer"),
+           check_practices.retired_wave_review_lines(".claude/skills/workstream/check_practices.py", "reviewScratch")),
+          ([1, 1, 1, 1, 1], [], [], []))
+
+
+def case_236_pb6952_a_landed_finished_reports_notes_are_the_clusters(expect):
+    # PB6952: a READY report whose branch LANDED named notes of three depths of one campaign chain it never started
+    # (wave 20262394's group A: PB4689, PB4696, PB4686, ...). Planned as ONE finisher group, never split, the group held
+    # PB61 and PB64 but not PB63, which waits on PB61 inside it while PB64 waits on PB63 outside it: nothing planned. A
+    # landed branch leaves nothing to continue, so its report's open notes are the clusters', planned by depth.
+    ids = ("PB61", "PB62", "PB63", "PB64")
+    ch_notes = {n: Note(n, "open", "process", f"{n} — a suite slice", [], "", 0) for n in ids}
+    ch_deps = {"PB62": ["PB61"], "PB63": ["PB61"], "PB64": ["PB63"]}
+    ch_clusters = [{**cl("docs/S.md", *c), "depth": d} for d, c in enumerate((("PB61",), ("PB62", "PB63"), ("PB64",)))]
+    landed = Report(TMP / "w2394a-PB60-report.md", 2394, "w2394a", "PB60", "READY", ["PB60", "PB61", "PB62", "PB64"],
+                    "worktree-landed", None, "abc1234")
+    cp = pw.plan(ch_notes, ch_clusters, [], [landed], lambda b: "LANDED", {}, RULES, budget_points=100, deps=ch_deps)
+    expect.equal("PB6952: a landed READY report plans no finisher; its notes' one-file chain is one cluster group from "
+                 "depth 0 (PB4396), and nothing waits",
+                 ([(g.kind, g.notes) for g in cp["groups"]], cp["waiting"]),
+                 ([("cluster", list(ids))], {}))
+
+
+def case_237_pb6955_a_branch_a_finished_one_replays_in_full_is_its_work(expect):
+    # kb/Work PB6955: a train merged a CLEAN chain link, so it holds every commit of the link under merge commits of its
+    # own and is no ancestor of it (`carrier` None). Read as RUNNING work, it held the link's own overflow every wave
+    # while the link waited for that overflow: a deadlock. Through `replay` it is the link's work, so the group meeting
+    # it continues the link; without the replay (the control) the train still holds it.
+    fin = Report(TMP / "w1090c-PB66-report.md", 1090, "w1090c", "PB66", "DONE", ["PB66"], "worktree-done",
+                 "E:/w/done", "abc1234")
+    member = {F_BIND: ["Bind.Run"]}
+    busy = {"worktree done (worktree-done)": running({F_BIND}, "worktree-done", member, finished=fin),
+            "worktree train-x (train-x)": running({F_BIND}, "train-x", member)}
+    replayed = {"train-x": prune.Replay("worktree-done", (), (("worktree-done", 3),))}
+    out = {}
+    for label, replay in (("replayed", replayed.get), ("control", None)):
+        ps = pw.plan(notes, [on_members(F_BIND, ["Bind.Run"], "PB5")], [], [], lambda b: "ABSENT", {}, RULES,
+                     budget_points=100, busy=busy, replay=replay)
+        out[label] = ([(g.notes, g.continues) for g in ps["groups"]], "train-x" in ps["waiting"].get("PB5", ""))
+    expect.equal("PB6955: a group meeting a train its finished link replays in full continues the link; unreplayed, it waits",
+                 out, {"replayed": ([(["PB5"], ["worktree-done"])], False), "control": ([], True)})
 
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The DynamicResolve pass: row 19 of the per-unit resolve pipeline (OccursResolved to OccursResolved).
@@ -22,6 +22,9 @@ internal sealed class DynamicResolvePass : IBindPass
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.OccursDynamic;
 
     /// <summary>
     /// Post-build OCCURS DYNAMIC pass (ISO §2023:13.18.38 Format 4 / §2023:8.5.1.9; data-model D9): for each dynamic-capacity
@@ -56,7 +59,7 @@ internal sealed class DynamicResolvePass : IBindPass
             {
                 using var __ = binder.Edition.At(item.ReferenceSite);
                 binder.Edition.Error(DiagnosticCatalog.DynamicCapacityTableInFileSection, $"OCCURS DYNAMIC on '{subject}': a dynamic-capacity table shall not be "
-                    + "defined in the FILE SECTION (ISO §2023:8.5.1.9.1)" + DataBinder.ViaReference(item));
+                    + "defined in the FILE SECTION (ISO §2023:8.5.1.9.1)" + item.ViaReference);
             }
 
             // SR28 (:19987): integer-4 (FROM) shall be nonnegative and integer-5 (TO), if both present, shall be
@@ -111,7 +114,7 @@ internal sealed class DynamicResolvePass : IBindPass
             //        clause itself, all data description clauses associated with an item whose description includes
             //        an OCCURS clause apply to each occurrence of the item described."
             //
-            //    Both are already what the emitter does with no code of its own: ValueInitializer.FieldInit opens a
+            //    Both are already what the emitter does with no code of its own: FieldInitializer.FieldInit opens a
             //    CobolDynTable at `OccursSpec.InitialCap ?? 0` and seeds EVERY occurrence from the one-occurrence
             //    initializer, which for a Format 1 VALUE is DataItem.ValueAt → RawValue. The refusal's two arms
             //    disagreed with each other, too, which is what gave the defect away: the GROUP arm fired only when
@@ -124,7 +127,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // implementor digit count is 10 (unsigned BinaryLong): the CobolDynTable implementor maximum,
             // 0x3FFF_FFFF ≈ 1.07e9, fits in 10 digits (§2023:8.5.1.9.1 — "a number of digits sufficient to hold the
             // maximum"). Kept off ByName/Roots — reachable ONLY through a register-name map, which only
-            // SymbolTable.CapacityRegisterNamed reads.
+            // CapacityRegisterNames.CapacityRegisterNamed reads.
             // ⛔ MINTED FOR EVERY DYNAMIC TABLE, NAMED ONLY WHEN `CAPACITY IN data-name-3` IS WRITTEN (kb/Work
             // PB61): the view over the table's current capacity is what FUNCTION LENGTH / BYTE-LENGTH read for a
             // variable-length group (§2023:15.50.4 RV7c / §2023:15.14.4 RV6c — "based on their current capacity"), whether or
@@ -134,7 +137,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // required for uniqueness, it shall be treated as though implicitly defined at the same level as the
             // entry containing the OCCURS clause" — so its Parent is the OCCURS entry's Parent, making it a SIBLING
             // of the table. That one assignment is what lets the ONE §2023:8.4.2.2 qualifier matcher
-            // (SymbolTable.QualifierChainMatches) answer `WS-CAP OF WS-TABLE`, and what makes the register of a table
+            // (QualifierChains.QualifierChainMatches) answer `WS-CAP OF WS-TABLE`, and what makes the register of a table
             // NESTED under another table answer SubscriptArity > 0 — the §2023:8.4.2.3.3 SR3/SR5-vs-§2023:13.18.38.3 SR31 conflict that
             // ReferenceResolver.CapacityRegisterFor reports, instead of the flat name-dictionary's false "not
             // defined". It is NOT added to Parent.Children: the register has no storage and takes no record slot.
@@ -185,9 +188,9 @@ internal sealed class DynamicResolvePass : IBindPass
             // declared before OR after it — the procedure-division binder declares those later and its declaration is
             // the one refused. This used to be a hand-written file-name scan beside the data-name test.
             // (A method's word lands in the method's own census — the funnel reads it off the declaration scope.)
-            if (method is null) binder.DeclareUserWord(capName, UserWordKind.DataName);
-            else using (binder.Oo.EnterMethodDeclarations(method)) binder.DeclareUserWord(capName, UserWordKind.DataName);
-            binder.Symbols.DeclareCapacityRegister(methodScope, capName, item);
+            if (method is null) binder.Words.DeclareUserWord(capName, UserWordKind.DataName);
+            else using (binder.Oo.EnterMethodDeclarations(method)) binder.Words.DeclareUserWord(capName, UserWordKind.DataName);
+            binder.Symbols.CapacityRegisters.DeclareCapacityRegister(methodScope, capName, item);
         }
     }
 }

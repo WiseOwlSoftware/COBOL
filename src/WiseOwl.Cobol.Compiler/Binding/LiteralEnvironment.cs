@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Symbols;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The compile-time context a §2023:8.8.3 concatenation expression folds in (kb/Work PB1406): the two things an
@@ -30,7 +31,7 @@ internal sealed class LiteralEnvironment
 {
     private readonly DataBinder? _data;
     private readonly AlphabetDef? _collate;
-    private readonly NationalAlphabetDef? _natCollate;
+    private readonly AlphabetDef? _natCollate;
     /// <summary>True inside the SPECIAL-NAMES paragraph, where §2023:12.3.7.4 GR10 makes HIGH-VALUE / LOW-VALUE the NATIVE
     /// extremes — "in the native national collating sequence, when the NATIONAL phrase is specified, or in the native
     /// alphanumeric collating sequence otherwise". Both native sequences are the 65,536 UTF-16 code units in code-unit
@@ -38,7 +39,7 @@ internal sealed class LiteralEnvironment
     /// decision kb/Work R52) and is not carried.</summary>
     private readonly bool _inSpecialNames;
 
-    private LiteralEnvironment(DataBinder? data, AlphabetDef? collate, NationalAlphabetDef? natCollate,
+    private LiteralEnvironment(DataBinder? data, AlphabetDef? collate, AlphabetDef? natCollate,
         bool inSpecialNames, bool refusesSymbolicCharacters)
     {
         _data = data;
@@ -71,24 +72,33 @@ internal sealed class LiteralEnvironment
     public bool RefusesSymbolicCharacters { get; }
 
     /// <summary>The HIGH-VALUE character a figurative of class <paramref name="cat"/> stands for here
-    /// (§2023:8.3.3.6.4 GR6).</summary>
+    /// (§2023:8.3.3.6.4 GR6): inside SPECIAL-NAMES the native extreme (§2023:12.3.7.4 GR10), elsewhere the ONE
+    /// fill-character rule, <c>FigurativeConstants.FillChar</c>, over this position's program collating sequences
+    /// (kb/Work PB6346: the class dispatch is never written a second time here).</summary>
     public char HighValue(PicCategory cat) => _inSpecialNames
         ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue
-        : cat is PicCategory.National && _natCollate is { } nat ? nat.HighValue
-        : cat is not (PicCategory.National or PicCategory.Boolean) && _collate is { } alnum ? alnum.HighValue
-        : WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue;
+        : FigurativeConstants.FillChar('H', _collate, cat, _natCollate);
 
     /// <summary>The LOW-VALUE character a figurative of class <paramref name="cat"/> stands for here
-    /// (§2023:8.3.3.6.4 GR7).</summary>
-    public char LowValue(PicCategory cat) => _inSpecialNames ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue
-        : cat is PicCategory.National && _natCollate is { } nat ? nat.LowValue
-        : cat is not (PicCategory.National or PicCategory.Boolean) && _collate is { } alnum ? alnum.LowValue
-        : '\0';
+    /// (§2023:8.3.3.6.4 GR7), by the same two arms as <see cref="HighValue"/>.</summary>
+    public char LowValue(PicCategory cat) => _inSpecialNames
+        ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue
+        : FigurativeConstants.FillChar('L', _collate, cat, _natCollate);
+
+    /// <summary>The character the HIGH-VALUE, LOW-VALUE or QUOTE figurative <paramref name="kind"/> stands for against an operand of
+    /// class <paramref name="cat"/> here: <see cref="HighValue"/> and <see cref="LowValue"/> for the two extremes, the ONE fill-character
+    /// rule for QUOTE (kb/Work PB6322: the procedure binder's digit-fill fact reads it here, not through the code generator's type).</summary>
+    public char FigurativeCharacter(char kind, PicCategory cat) => kind switch
+    {
+        'H' => HighValue(cat),
+        'L' => LowValue(cat),
+        _ => FigurativeConstants.FillChar(kind, _collate, cat, _natCollate),
+    };
 
     /// <summary>The constant the written word <paramref name="word"/> names here, or null (§2023:13.10.3 SR2), through the
     /// table's one lookup.</summary>
     public ConstantDef? Constant(Antlr4.Runtime.ParserRuleContext word) =>
-        _data?.Symbols.Identify(word, NameClass.Constant, report: true)?.Symbol as ConstantDef;
+        _data?.Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol;
 
     /// <summary>What <paramref name="word"/> stands for at a position that admits BOTH a literal and a system-name
     /// (§2023:13.10.3 SR2; ASSIGN's device-name-1 / literal-1, kb/Work PB2500): the constant it names, a refused constant

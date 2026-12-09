@@ -1,14 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -177,7 +176,7 @@ internal sealed partial class ControlFlowBinder
             _ = host.Expr.ResolveReceiving(varied);
             return null;
         }
-        if (host.Set.SetTargetOf(dref) is not { } var) return null;
+        if (host.Set.Index.SetTargetOf(dref) is not { } var) return null;
         // §2023:14.9.28.4 GR12: "Item identification for identifier-2, identifier-5, index-name-1, or index-name-3 is done each
         // time the content of the data item referenced by the identifier ... is set or augmented", so ControlFlowEmitter
         // places an object-property induction variable's accessors around each setting and augmenting store, where the
@@ -336,7 +335,8 @@ internal sealed partial class ControlFlowBinder
                 OperandClassScreen.Screen(ctx.Edition, OperandPositions.PerformVaryingIdentifierFromIndex, p, WrittenSource.Of(dref));
             // b) "The identifier in the associated BY phrase shall reference an integer data item."
             if (by.Present && by.Kind is VaryingOperandKind.Identifier && !by.IsInteger) Sr(by.Text, "BY", "SR5 b)",
-                "The identifier in the associated BY phrase shall reference an integer data item");
+                "The identifier in the associated BY phrase shall reference an integer data item",
+                "SR8b", "The identifier in the associated BY phrase must reference an integer data item");
         }
         if (by is { Present: true, Kind: VaryingOperandKind.Literal })
         {
@@ -351,17 +351,19 @@ internal sealed partial class ControlFlowBinder
                 Sr(by.Text, "BY", "SR4 c)", "The literal in the associated BY phrase shall be a nonzero integer",
                     "SR7c", "The literal in the associated BY phrase must be a nonzero integer");
             else if (fromIsIndexName && !by.IsInteger)
-                Sr(by.Text, "BY", "SR5 c)", "The literal in the associated BY phrase shall be an integer");
+                Sr(by.Text, "BY", "SR5 c)", "The literal in the associated BY phrase shall be an integer",
+                    "SR8c", "The literal in the associated BY phrase must be an integer");
         }
 
-        // The 1985 text states each of these rules in SR4 (the numeric elementary item), SR7 (an index-name in the VARYING or AFTER
-        // phrase) and SR9 (the BY literal), in its own words: a rule it does not have (SR5, an index-name FROM) cites the 2023 one.
-        void Sr(string operand, string phrase, string rule, string quoted, string? rule1985 = null, string? quoted1985 = null)
+        // The 1985 text states each of these rules, in its own words and numbers: SR7 (an index-name in the VARYING or AFTER phrase),
+        // SR8 (an index-name in the FROM phrase) and SR9 (the BY literal), so every arm passes its 1985 rule: a diagnostic at
+        // --std 85 cites §1985:VI.6.21.3, never the 2023 clause (kb/Work PB6219, PB4950).
+        void Sr(string operand, string phrase, string rule, string quoted, string rule1985, string quoted1985)
         {
             string later = $"§2023:14.9.28.3 {rule}: \"{quoted}\"";
             ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandRule,
                 $"the PERFORM VARYING {phrase} operand '{operand}' violates "
-                + ctx.Edition.Edition.CiteRule(rule1985 is null ? later : $"§1985:VI.6.21.3 {rule1985}: \"{quoted1985}\"", later));
+                + ctx.Edition.Edition.CiteRule($"§1985:VI.6.21.3 {rule1985}: \"{quoted1985}\"", later));
         }
     }
 }

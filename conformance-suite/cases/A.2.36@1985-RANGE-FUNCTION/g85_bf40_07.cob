@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.36.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.36.4 RV1 - the greatest argument-1 minus the least,
       *> both found by the rules for simple conditions.

@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4283.  VALIDATE is a user-defined word in COBOL-85: ISO 8.9 reserves it from COBOL-2002, and 8.3.2.1 1)
       *> ("Reserved words shall not be used as user-defined words or system-names"; cite.py --check 8.3.2.1 -> OK)

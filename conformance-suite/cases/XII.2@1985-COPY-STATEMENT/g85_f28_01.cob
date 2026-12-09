@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [G85F28LB.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XII.2.3 SR5 - character-strings within pseudo-text-1 and
       *> pseudo-text-2 of COPY REPLACING are continued: a word, a numeric
@@ -36,6 +35,7 @@
        01  WS-RESULT PIC X(12) VALUE SPACES.
        01  WS-OTHER  PIC X(12) VALUE SPACES.
        01  WS-NUM    PIC 9(4) VALUE 0.
+       01  WS-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            COPY G85F28LB REPLACING
@@ -49,5 +49,6 @@
       -        "PHA"== BY
                ==                                            "CONTINUED-
       -        "OK"==.
-           DISPLAY "[" WS-RESULT "][" WS-OTHER "]" WS-NUM.
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "[" WS-RESULT "][" WS-OTHER "]" WS-NUM-E.
            STOP RUN.

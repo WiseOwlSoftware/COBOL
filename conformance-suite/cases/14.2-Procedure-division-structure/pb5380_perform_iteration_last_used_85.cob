@@ -3,7 +3,6 @@
       *> rules: [FMT-14.2.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5380 - 1985 XVI.1.4.3 puts an independent segment in
       *>   its last-used state when "Control is transferred implicitly
@@ -23,6 +22,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 K PIC 9 VALUE 0.
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION 0.
        M1.
@@ -49,10 +49,12 @@
        G2.
            GO TO A2.
        A2.
-           DISPLAY "T70 INITIAL " K.
+           MOVE K TO K-E
+           DISPLAY "T70 INITIAL " K-E.
            ALTER G2 TO PROCEED TO B2.
            GO TO E2.
        B2.
-           DISPLAY "T70 ALTERED " K.
+           MOVE K TO K-E
+           DISPLAY "T70 ALTERED " K-E.
        E2.
            EXIT.

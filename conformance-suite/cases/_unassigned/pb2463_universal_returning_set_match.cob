@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2463_universal_returning_set_match
 *> rules: []
-*> accept: [2002]
+*> accept: [2014, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

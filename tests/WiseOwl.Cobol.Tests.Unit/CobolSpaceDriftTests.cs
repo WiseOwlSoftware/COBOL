@@ -29,7 +29,7 @@ public sealed class CobolSpaceDriftTests
     {
         foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Frontend", "Preprocessor"), "*.cs"))
             if (Path.GetFileName(f) != "NistPreprocessor.cs") yield return f;
-        yield return TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "Frontend.cs");
+        yield return TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "FrontendDriver.cs");
         yield return TestRepo.Src("WiseOwl.Cobol.Editions", "CompilerDirectiveLine.cs");
         yield return TestRepo.Src("WiseOwl.Cobol.Editions", "CompilerDirectiveCatalog.cs");
     }
@@ -63,8 +63,11 @@ public sealed class CobolSpaceDriftTests
     }
 
     /// <summary>The separator set spelled as a character list or a pattern — the two ways a second copy of
-    /// <see cref="CobolSpace.IsSeparator"/> is written.</summary>
-    private static readonly Regex SeparatorSetSpelling = new(@"' ' or '\\n'|'\\n' or ' '|' ', '\\n'|'\\n', ' '", RegexOptions.Compiled);
+    /// <see cref="CobolSpace.IsSeparator"/> is written. The two arguments of a <c>Replace</c> call are a mapping of one
+    /// character to another, not a set (<c>message.Replace('\n', ' ')</c> flattens a diagnostic onto one line), so a pair
+    /// that opens a <c>Replace(</c> argument list is no spelling.</summary>
+    private static readonly Regex SeparatorSetSpelling =
+        new(@"' ' or '\\n'|'\\n' or ' '|(?<!Replace\()' ', '\\n'|(?<!Replace\()'\\n', ' '", RegexOptions.Compiled);
 
     [Fact]
     public void TheSeparatorSet_IsSpelledInExactlyOnePlace()

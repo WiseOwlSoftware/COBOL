@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.4.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.4.4 GR1 - INITIATE performs, for each named
       *> report: "a. All sum counters are set to zero. b. LINE-COUNTER
@@ -38,6 +37,9 @@
        01  WS-LC           PIC 99    VALUE 0.
        01  WS-PC           PIC 99    VALUE 0.
        01  WS-SC           PIC 99    VALUE 0.
+       01  WS-LC-E PIC Z9.
+       01  WS-PC-E PIC Z9.
+       01  WS-SC-E PIC Z9.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL.
        01  DE-G TYPE DE LINE PLUS 1.
@@ -66,4 +68,7 @@
            MOVE LINE-COUNTER TO WS-LC.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE TOT TO WS-SC.
-           DISPLAY "LC " WS-LC " PC " WS-PC " SC " WS-SC.
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-SC TO WS-SC-E
+           DISPLAY "LC " WS-LC-E " PC " WS-PC-E " SC " WS-SC-E.

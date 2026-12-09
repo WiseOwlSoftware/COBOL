@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.24.4-1, 1989-RV-A.2.24.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.24.4 RV1 - the arithmetic mean of the argument-1
       *> series; §1989:A.2.24.4 RV2 - the sum divided by the number of

@@ -6,7 +6,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB3101 - the prototype signature comparison asks the ONE
-      *> pair-mode relation (ActivationRelations.SignatureDifference).
+      *> pair-mode relation (ActivationSignature.SignatureDifference).
       *> 10.6.2 SR2: a program prototype and a program definition of one
       *> externalized name "shall" have the same signature; 13.7.3 SR2:
       *> the prototype's formals "shall match the description" of the

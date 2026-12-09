@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.5.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.5.4 GR12 (THE OPEN STATEMENT, Report Writer):
       *> "Treatment of a file contained in a multiple file tape
@@ -52,6 +51,8 @@
        01  N-BRAVO PIC 9 VALUE 0.
        01  LINE-BUF PIC X(20) VALUE SPACES.
        01  LINE-POS PIC 99 VALUE 0.
+       01  N-ALPHA-E PIC X.
+       01  N-BRAVO-E PIC X.
        REPORT SECTION.
        RD  RPT-M.
        01  DETL-MA TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -87,8 +88,10 @@
                DISPLAY "RECORDS EQUAL"
            ELSE
                DISPLAY "RECORDS DIFFER".
-           DISPLAY "ALPHA " N-ALPHA.
-           DISPLAY "BRAVO " N-BRAVO.
+           MOVE N-ALPHA TO N-ALPHA-E
+           DISPLAY "ALPHA " N-ALPHA-E.
+           MOVE N-BRAVO TO N-BRAVO-E
+           DISPLAY "BRAVO " N-BRAVO-E.
            STOP RUN.
        COMPARE-PAIR.
            READ MFT-IN AT END MOVE "Y" TO M-EOF.

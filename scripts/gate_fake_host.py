@@ -10,12 +10,37 @@ from pathlib import Path
 from test_population import GATED_ASSEMBLIES, PopulationError, synthetic_listing, synthetic_trx
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
 import lane_classification  # noqa: E402  — THE classification of a change no test reads (kb/Work PB2878)
+import printer_lanes  # noqa: E402  — the printer lanes the fake host plants (kb/Work PB6855)
+import sys
 import threading
 import time
 
 from gate_host import FIRST_CLASSES, Host, HostTools, ONLY_CASES
 from gate_legs import TRUNCATION
+from gate_watchdog import Window
 from host_resources import GENUINE_TEXT, OBSERVED
+
+
+#: THE PLANTED HUNG HOST (kb/Work PB6487): a process that blocks for ever and uses no CPU, the shape of PB6486's Unit host.
+HANG_FOREVER = (sys.executable, "-c", "import threading; threading.Event().wait()")
+
+#: The stacks the planted hung host's sample answers: the shape `dotnet-stack report` printed for a .NET process with a
+#: test-assembly thread blocked in a wait (2026-11-29, dotnet-stack 10.0.750501), its frames renamed to a test of the Unit
+#: assembly, called by xunit's invoker and blocked in the runtime's code.
+PLANTED_STACKS = """Thread (0x3E290):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.Thread.Sleep(int32)
+  System.Private.CoreLib.il!System.Threading.Thread.StartCallback(class System.Threading.Thread*)
+
+Thread (0x38084):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.WaitHandle.WaitOne()
+  WiseOwl.Cobol.Runtime!WiseOwl.Cobol.Runtime.Communication.MessagingPeer.Receive(class System.String)
+  WiseOwl.Cobol.Tests.Unit!WiseOwl.Cobol.Tests.Shared.LiveProcess.ReadLine()
+  WiseOwl.Cobol.Tests.Unit!WiseOwl.Cobol.Tests.Unit.MessagingPeerTests+<AReceive_GetsTheMessage>d__4.MoveNext()
+  System.Private.CoreLib.il!System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(class System.Object,value class System.Reflection.BindingFlags)
+  xunit.execution.dotnet!Xunit.Sdk.TestInvoker`1+<>c__DisplayClass47_0.<InvokeTestMethodAsync>b__1()
+"""
 
 
 class FakeHost(Host):
@@ -79,6 +104,8 @@ class FakeHost(Host):
         self.listing_handed: dict[str, dict[str, str]] = {}   # what each listing was handed (`listing`, kb/Work PB5231)
         self.planted_peak: int | None = 7 << 30   # the slot-held tree's peak commit the host reports (kb/Work PB5697)
         self.growth: list[tuple[str, float, int]] = []   # the growth samples taken: (run name, tests_s, Conformance cases)
+        #: the differential samples taken (kb/Work PB6938): (run name, harness key, a set stood, carried, carriable)
+        self.carried: list[tuple[str, str, bool, int, int]] = []
         #: THE PROGRAM DIFFERENTIAL'S PLANTED WORLD (kb/Work PB4333), when the arm plants `differential`: the suite's
         #: manifest, the measured tree's entries (path -> blob) and the capture's rows (oracle id -> three digests); the
         #: Conformance population is then the suite's display names (`DIFFERENTIAL_POPULATION`).
@@ -157,6 +184,9 @@ class FakeHost(Host):
             raise OSError("planted: the growth directory is read-only")
         self.growth.append((run.name, tests_s, conformance))
 
+    def record_differential(self, run, harness, stands, carried, digested):
+        self.carried.append((run.name, harness, stands, carried, digested))
+
     def toolchain(self) -> HostTools:
         """The planted host's tools: toolchain.env's, unless the arm plants `toolchain` (a JDK of another version) or
         `toolchain-unread` (a `dotnet --version` that did not answer within the probe's limit, kb/Work PB5616)."""
@@ -202,6 +232,14 @@ class FakeHost(Host):
                                    reads_tooling=True)
         return lane_classification.Lane("full", "planted: the full lane", tooling="tooling" in self.plant,
                                reads_tooling="tooling" in self.plant)
+
+    def printer_lanes(self, base, tree):
+        """The planted printer lanes: `printer-lane-red` plants a lane the gate cannot run (a family at its floor before its
+        per-program run exists); otherwise the cecil lane is triggered and selects 0. The decision itself is
+        scripts/printer_lanes.py's own self-test's."""
+        if "printer-lane-red" in self.plant:
+            return printer_lanes.Decision(texts=["cecil lane: NOT RUN (planted)"], red="planted: a family reached the cecil lane's floor")
+        return printer_lanes.Decision(texts=["cecil lane: 0 admitted under cecil (planted)"], admitted={"cecil": 0})
 
     def platform(self) -> str:
         return self.platform_name
@@ -286,10 +324,17 @@ class FakeHost(Host):
         text = Path(path).read_text(encoding="utf-8")
         return Counter(self.POPULATION[asm]), text
 
-    def run_host(self, asm, run, env, spawn, name=None) -> int:
-        name = name or asm
+    def run_host(self, asm, run, env, spawn, name, say) -> int:
         self.envs[name] = dict(env)
         self.hosts_run.append(name)
+        if f"hang-{name}" in self.plant:   # a host that blocks for ever, judged by the REAL watchdog (kb/Work PB6487)
+            try:
+                return self.watched(list(HANG_FOREVER), asm, run, env, spawn, name, say)
+            finally:
+                with self.hosts_live.lock:
+                    self._hosts_returned += 1
+                    if name == asm:
+                        self._population_returned += 1
         if "audit-late" in self.plant:   # a host that runs until the gate stops it (Host.stop_hosts), writing nothing
             self.host_started.set()
             self.hosts_live.stopping.wait(60)
@@ -305,6 +350,18 @@ class FakeHost(Host):
                     self._population_returned += 1
                 if self._population_returned == len(GATED_ASSEMBLIES) - len(self.planted_preflight_whole()):
                     self.hosts_done.set()
+
+    def hang_window(self, asm):
+        """A planted window of a second (the real one is HANG_FACTOR times the heaviest class's weight)."""
+        return Window(1.0, "planted: 1 s")
+
+    def watchdog_poll_s(self) -> float:
+        return 0.1
+
+    def sample_stacks(self, pids, out):
+        """The stacks a real `dotnet-stack report` took of a .NET process blocked in a test (PLANTED_STACKS)."""
+        out.write_text(PLANTED_STACKS, encoding="utf-8", newline="\n")
+        return PLANTED_STACKS, ""
 
     def planted_preflight_whole(self) -> list[str]:
         """The assemblies the planted preflight runs whole (every planted case is of a declared class): their population
@@ -322,6 +379,8 @@ class FakeHost(Host):
         for tag in OBSERVED:
             if f"exhausted-{tag}" in self.plant and asm == "Conformance":
                 return {conf[0]: OBSERVED[tag], conf[1]: OBSERVED["empty-output"]}
+        if "starved-alone" in self.plant and asm == "RepoDrift":   # kb/Work PB6643: a non-observation, nothing beside it
+            return {self.POPULATION["RepoDrift"][0]: OBSERVED["starved-child"]}
         if "empty-only" in self.plant and asm == "Conformance":
             return {conf[0]: OBSERVED["empty-output"], conf[1]: OBSERVED["silent-exit"]}
         if "exhausted-mixed" in self.plant:

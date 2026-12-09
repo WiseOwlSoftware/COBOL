@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.3.7.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.7.3 SR2 - "Data-name-1, data-name-2, data-name-3,
       *> data-name-4 may be qualified." All four LINAGE data-names are written
@@ -49,21 +48,25 @@
            05  TP                  PIC 9 VALUE 2.
            05  BT                  PIC 9 VALUE 2.
        01  WS-LC                   PIC 99.
+       01  WS-LC-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT PRTF.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "OPEN LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "OPEN LC=" WS-LC-E.
            MOVE "LINE 1" TO PREC.
            WRITE PREC BEFORE ADVANCING 1 LINE
                AT END-OF-PAGE DISPLAY "EOP W1".
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "W1 LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "W1 LC=" WS-LC-E.
            MOVE "LINE 2" TO PREC.
            WRITE PREC BEFORE ADVANCING 1 LINE
                AT END-OF-PAGE DISPLAY "EOP W2".
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "W2 LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "W2 LC=" WS-LC-E.
            MOVE "LINE 3" TO PREC.
            WRITE PREC BEFORE ADVANCING 5 LINES.
            MOVE LINAGE-COUNTER TO WS-LC.

@@ -43,6 +43,8 @@
        01  FS2 PIC XX.
        01  FS3 PIC XX.
        01  EOF PIC X VALUE "N".
+       01  L3-E PIC Z9.
+       01  L1-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        VF-ERR SECTION.
@@ -75,8 +77,10 @@
            DISPLAY "C1 " FS2.
            CLOSE CW.
            OPEN INPUT CR.
-           READ CR AT END DISPLAY "C2 END".
-           DISPLAY "C2 " FS3 " " L3 " " CRR (1:L3).
+           READ CR AT END
+           DISPLAY "C2 END".
+           MOVE L3 TO L3-E
+           DISPLAY "C2 " FS3 " " L3-E " " CRR (1:L3).
            CLOSE CR.
            OPEN OUTPUT VF.
            MOVE 3 TO L1.
@@ -84,4 +88,6 @@
            STOP RUN.
        READ-PARA.
            READ VF AT END MOVE "Y" TO EOF.
-           IF EOF = "N" DISPLAY "R " L1 " " VR (1:L1).
+           IF EOF = "N"
+           MOVE L1 TO L1-E
+           DISPLAY "R " L1-E " " VR (1:L1).

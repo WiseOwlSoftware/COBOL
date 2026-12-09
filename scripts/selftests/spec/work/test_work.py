@@ -565,6 +565,28 @@ def case_14_whether_a_note_waits_is_derived_from_its_blockers(expect):
     expect.equal("a cycle never reads as ready", [(r["id"], r["depth"], r["ready"]) for r in W.cluster_order(topo, "C")["notes"]],
                  [("T6", None, False), ("T7", None, False)])
     expect.equal("a scalar cluster is no member (no substring match)", [r["id"] for r in W.cluster_order(topo, "T3")["notes"]], ["T3"])
+    # kb/Work PB6129: a campaign's lead note is its umbrella and waits on the campaign's open members, never on a landed
+    # one, on itself or on a member that waits on it (PB2119 inside PB1754 was dispatched empty three times)
+    camp = [{"_file": "U1.md", "id": "U1", "status": "open", "blocked_by": [], "cluster": ["U0"]},
+            {"_file": "U2.md", "id": "U2", "status": "open", "blocked_by": [], "cluster": ["U1"]},
+            {"_file": "U3.md", "id": "U3", "status": "landed", "blocked_by": [], "cluster": ["U1"]},
+            {"_file": "U4.md", "id": "U4", "status": "open", "blocked_by": [], "cluster": ["U4"]},
+            {"_file": "U5.md", "id": "U5", "status": "open", "blocked_by": [], "cluster": []},
+            {"_file": "U6.md", "id": "U6", "status": "open", "blocked_by": ["U5"], "cluster": ["U5"]},
+            {"_file": "U7.md", "id": "U7", "status": "open", "blocked_by": [], "cluster": ["U8"]},
+            {"_file": "U8.md", "id": "U8", "status": "open", "blocked_by": [], "cluster": ["U7"]},
+            {"_file": "U9.md", "id": "U9", "status": "open", "blocked_by": [], "cluster": ["U2"]},
+            {"_file": "UA.md", "id": "UA", "status": "open", "blocked_by": [], "cluster": ["U2", "U9"]}]
+    cby = {i["id"]: i for i in camp}
+    expect.equal("an umbrella waits on its open members; a self-member lead, a member it blocks and a sibling never hold it",
+                 [W.waiting_on(cby[n], cby) for n in ("U1", "U4", "U5", "U7", "U8")],
+                 [["cluster U1: 1 open member(s)"], [], [], [], []])
+    expect.equal("umbrellas nest: a member of two campaigns holds each lead it does not lead itself",
+                 [W.waiting_on(cby[n], cby) for n in ("U2", "U9")], [["cluster U2: 2 open member(s)"], ["cluster U9: 1 open member(s)"]])
+    expect.equal("the campaign that holds the umbrella plans it as waiting",
+                 [(r["id"], r["ready"]) for r in W.cluster_order(camp, "U0")["notes"]], [("U1", False)])
+    expect.equal("the umbrella is ready once its last member lands",
+                 W.waiting_on(cby["U1"], {**cby, "U2": dict(cby["U2"], status="landed")}), [])
 
 
 def case_15_topology_problems_names_each_shape_once(expect):
@@ -677,7 +699,7 @@ def case_18_a_glob_is_read_as_a_glob(expect):
 def case_19_a_held_note_must_claim_what_its_block_names(expect):
     new = W.SITES_REQUIRED_FROM
     guard = [{"_file": f"PB{n}.md", "id": f"PB{n}", "kind": "defect", "status": "open", "cluster": ["C"], "_body": b}
-             for n, b in [(new, "**Sites:** `kb/Work/PB1.md` and `conformance-suite/cases/x.cob`."),
+             for n, b in [(new, "**Sites:** `kb/Work/PB1.md` and `specs/x.md`."),
                           (new + 1, "**Sites:** none (a golden only)"),
                           (new + 2, "**Sites:** every `scripts/spec/work*.py` that reads the register"),
                           (new + 3, "**Sites:** `scripts/spec/work.py` (`sites_problems`) and `scripts/nothing-here/**/*.zz`"),
@@ -858,6 +880,27 @@ def case_24_a_landed_remover_leaves_by_the_census_or_by_removedby(expect):
     expect("a pair's landed remover is deleted from removedBy (the ratchet takes a vanished pair)",
            any("PB1 is landed" in m and "delete it from" in m and W.EDGES_RATCHET in m
                for m in W.edges_remover_problems([_edges_note("PB1", "landed", "`P.Low → P.Mid` 1")] + notes[1:], _EDGES)))
+
+
+def case_25_a_hold_written_in_prose_needs_a_holding_status(expect):
+    # kb/Work PB6183: an open note whose title (unquoted) or opening line says "NOT to be fixed now" is refused, since
+    # `waiting_on` reads only the status; `status: owner` answers it, and a title that QUOTES another note's hold does not trip it.
+    def note(pb: str, status: str, title: str, body: str) -> bytes:
+        return (f'---{NL}id: {pb}{NL}title: "{title}"{NL}kind: defect{NL}status: {status}{NL}area: x{NL}'
+                f'process_only: true{NL}process_only_reason: "x"{NL}closes_rows: []{NL}closes_rows_reason: "none"{NL}'
+                f"---{NL}# {pb} - t{NL}{NL}{body}{NL}").encode("utf-8")
+
+    cases = [("PB9251", "open", "x; NOT to be fixed now, 2014 waits", "body", True),
+             ("PB9252", "open", "x", "**NOT TO BE FIXED NOW.** 2014 waits", True),
+             ("PB9253", "owner", "x; NOT to be fixed now, 2014 waits", "**NOT TO BE FIXED NOW.**", False),
+             ("PB9254", "open", "a hold (PB1: 'NOT to be fixed now') is prose only", "**Mechanism.** it says NOT to be fixed now", False)]
+    d = scratch_dir("work-prose-hold-")
+    for pb, status, title, body, _ in cases:
+        (d / f"{pb}.md").write_bytes(note(pb, status, title, body))
+    _, problems = W.register_problems(d)
+    expect.equal("a prose hold under status open is refused; status owner, or a quoted hold in another sentence, is not",
+                 sorted(pb for pb, *_ in cases if any(f"{pb}.md" in p and "PB6183" in p for p in problems)),
+                 [pb for pb, *_, refused in cases if refused])
 
 
 if __name__ == "__main__":

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.5.6-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.5.6 SR2 - LINE-COUNTER in a SOURCE clause of the
       *> Report Section, and in Procedure Division contexts that admit a
@@ -42,6 +41,8 @@
        01  WS-CNT PIC 9(4) VALUE 0.
        01  WS-TBL.
            02  WS-ENT PIC X(3) OCCURS 9 TIMES.
+       01  W-E PIC ZZZ9.
+       01  WS-CNT-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT1
            PAGE LIMIT IS 60 LINES.
@@ -52,20 +53,25 @@
            OPEN OUTPUT RPT-FILE.
            INITIATE RPT1.
            MOVE LINE-COUNTER TO W.
-           DISPLAY "INIT=" W.
+           MOVE W TO W-E
+           DISPLAY "INIT=" W-E.
            GENERATE DL.
            MOVE LINE-COUNTER TO W.
-           DISPLAY "MOVE=" W.
+           MOVE W TO W-E
+           DISPLAY "MOVE=" W-E.
            IF LINE-COUNTER = 5
                DISPLAY "IF=TRUE"
            ELSE
                DISPLAY "IF=FALSE".
            COMPUTE W = LINE-COUNTER * 3 + 1.
-           DISPLAY "COMPUTE=" W.
+           MOVE W TO W-E
+           DISPLAY "COMPUTE=" W-E.
            ADD LINE-COUNTER 10 GIVING W.
-           DISPLAY "ADD=" W.
+           MOVE W TO W-E
+           DISPLAY "ADD=" W-E.
            PERFORM P-COUNT LINE-COUNTER TIMES.
-           DISPLAY "TIMES=" WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "TIMES=" WS-CNT-E.
            MOVE "ABC" TO WS-ENT (LINE-COUNTER).
            DISPLAY "SUBSCRIPT=" WS-ENT (5).
            TERMINATE RPT1.

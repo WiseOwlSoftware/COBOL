@@ -3,7 +3,6 @@
       *> rules: [GR-14.5.3.3-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3830. ISO 14.5.3.3 (its closing paragraph, after list item 4):
       *> "Any phrase encountered is the next phrase of the most-recently
@@ -64,6 +63,9 @@
        01 S2   PIC X(2) VALUE SPACES.
        01 T-AREA VALUE "ABC".
           05 T-E PIC X OCCURS 3 INDEXED BY TI.
+       01  B-E PIC X.
+       01  C-E PIC X.
+       01  D-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
       * 1-2. NOT ON SIZE ERROR after a STRING is the ADD's phrase.
@@ -71,25 +73,29 @@
                ON SIZE ERROR STRING S1 DELIMITED BY SIZE INTO S2
                NOT ON SIZE ERROR MOVE "N" TO F
            END-ADD
-           DISPLAY "1 B=" B " F=" F " S2=" S2
+           MOVE B TO B-E
+           DISPLAY "1 B=" B-E " F=" F " S2=" S2
            ADD 1 TO C
                ON SIZE ERROR STRING S1 DELIMITED BY SIZE INTO S2
                NOT ON SIZE ERROR MOVE "N" TO F
            END-ADD
-           DISPLAY "2 C=" C " F=" F
+           MOVE C TO C-E
+           DISPLAY "2 C=" C-E " F=" F
       * 3. NOT ON OVERFLOW after an ADD is the STRING's phrase.
            MOVE SPACES TO S2
            STRING S1 DELIMITED BY SIZE INTO S2
                ON OVERFLOW ADD 1 TO D
                NOT ON OVERFLOW MOVE "N" TO G
            END-STRING
-           DISPLAY "3 D=" D " G=" G
+           MOVE D TO D-E
+           DISPLAY "3 D=" D-E " G=" G
       * 4. NOT ON EXCEPTION after an ADD is the CALL's phrase.
            CALL "PB3830XX"
                ON EXCEPTION ADD 1 TO D
                NOT ON EXCEPTION MOVE "N" TO G
            END-CALL
-           DISPLAY "4 D=" D " G=" G
+           MOVE D TO D-E
+           DISPLAY "4 D=" D-E " G=" G
       * 5. NOT AT END after an ADD is the READ's phrase.
            OPEN OUTPUT SF
            CLOSE SF
@@ -99,14 +105,16 @@
                NOT AT END MOVE "N" TO G
            END-READ
            CLOSE SF
-           DISPLAY "5 D=" D " G=" G
+           MOVE D TO D-E
+           DISPLAY "5 D=" D-E " G=" G
       * 6. WHEN after an ADD in SEARCH's AT END is the SEARCH's phrase.
            SET TI TO 1
            SEARCH T-E
                AT END ADD 1 TO D
                WHEN T-E (TI) = "C" MOVE "W" TO G
            END-SEARCH
-           DISPLAY "6 D=" D " G=" G
+           MOVE D TO D-E
+           DISPLAY "6 D=" D-E " G=" G
            MOVE 0 TO C
            MOVE "-" TO F.
       * 7. The inner ADD takes NOT ON SIZE ERROR and END-ADD; the
@@ -115,7 +123,8 @@
                ON SIZE ERROR ADD 1 TO C
                    NOT ON SIZE ERROR MOVE "N" TO F
                END-ADD
-               DISPLAY "7 C=" C " F=" F.
+               MOVE C TO C-E
+               DISPLAY "7 C=" C-E " F=" F.
       * 8. The same shape with no size error: nothing in the outer
       *    ON SIZE ERROR runs, so F keeps "N" and no line 8 prints.
            MOVE 1 TO B.
@@ -124,5 +133,6 @@
                    NOT ON SIZE ERROR MOVE "Y" TO F
                END-ADD
                DISPLAY "8 NOT REACHED".
-           DISPLAY "8 B=" B " F=" F.
+           MOVE B TO B-E
+           DISPLAY "8 B=" B-E " F=" F.
            STOP RUN.

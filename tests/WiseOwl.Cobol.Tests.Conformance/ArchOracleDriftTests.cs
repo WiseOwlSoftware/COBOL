@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -154,6 +155,63 @@ public sealed class ArchOracleDriftTests
                 && (p.StartsWith("<repo>/", StringComparison.Ordinal) || Path.IsPathRooted(p)));
             // Every absent probe is portable: none spells this machine's repository root.
             Assert.All([.. first.Absent ?? [], .. copied.Absent ?? []], p => Assert.DoesNotContain(TestRepo.Root, p, StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            foreach (string d in dirs) ScratchDirectory.Remove(d);
+        }
+    }
+
+    /// <summary>THE TREE HASH AND THE ROSLYN-IL HASH FOLLOW THE PROGRAM (kb/Work PB6856; plan r2 W1-10). Both come from the one cold compile
+    /// the observation makes: the same source twice is the same pair of 64-hex hashes; a program with another statement has another tree and
+    /// another IL; a program that reads the compile clock has a real IL hash with its WHEN-COMPILED stamp masked, the same for two compiles at
+    /// two times and another for another statement (review R1-1: never a placeholder <c>--presentation</c> would accept a C# change on);
+    /// a refused program has no IL; and a comment line ahead of the source moves every line directive of the generated C# (so its text
+    /// and its hash change) while the IL, which has no line numbers, is the hash it was: the proof
+    /// <c>compare_oracle.py --presentation</c> accepts a presentation change on.</summary>
+    [Fact]
+    public void TheTreeAndIlHashes_FollowTheProgram_AndAPresentationChangeLeavesTheIlAlone()
+    {
+        static string Program(string id, string data, string body) =>
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. " + id + ".\n" + data
+            + "       PROCEDURE DIVISION.\n" + body + "           STOP RUN.\n";
+        const string ws = "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 WS-A PIC X(5) VALUE \"PLAIN\".\n";
+        string plain = Program("PB6856A", ws, "           DISPLAY WS-A.\n");
+        string other = Program("PB6856A", ws, "           DISPLAY WS-A WS-A.\n");
+        string shifted = "      * a comment line that moves every later line\n" + plain;
+        string clock = Program("PB6856C", "", "           DISPLAY FUNCTION WHEN-COMPILED.\n");
+        string clockOther = Program("PB6856C", "", "           DISPLAY FUNCTION WHEN-COMPILED.\n           DISPLAY \"X\".\n");
+        string refused = Program("PB6856R", "", "           DISPLAY NO-SUCH-ITEM.\n");
+        var dirs = new List<string>();
+        ArchOracle.Observation Observe(string source)
+        {
+            string dir = ScratchDirectory.Create("pb6856-");
+            dirs.Add(dir);
+            string src = Path.Combine(dir, "prog.cob");
+            File.WriteAllText(src, source);
+            using var cold = CompiledProgramCache.Cold(emitTree: true);
+            var r = CompiledProgramCache.CompileCold(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "prog.dll")));
+            return ArchOracle.Observe(dir, r);
+        }
+
+        try
+        {
+            var first = Observe(plain);
+            Assert.Matches("^[0-9a-f]{64}$", first.TreeHash!);
+            Assert.Matches("^[0-9a-f]{64}$", first.IlHash!);
+            var again = Observe(plain);
+            Assert.Equal((first.TreeHash, first.IlHash), (again.TreeHash, again.IlHash));
+            var changed = Observe(other);
+            Assert.NotEqual(first.TreeHash, changed.TreeHash);
+            Assert.NotEqual(first.IlHash, changed.IlHash);
+            var clocked = Observe(clock);
+            Assert.Matches("^[0-9a-f]{64}$", clocked.IlHash!);
+            Assert.Equal(clocked.IlHash, Observe(clock).IlHash);   // a second compile, at another time
+            Assert.NotEqual(clocked.IlHash, Observe(clockOther).IlHash);
+            Assert.Null(Observe(refused).IlHash);
+            var moved = Observe(shifted);
+            Assert.NotEqual(first.CSharp, moved.CSharp);
+            Assert.Equal(first.IlHash, moved.IlHash);
         }
         finally
         {

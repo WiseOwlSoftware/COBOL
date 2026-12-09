@@ -26,16 +26,18 @@ from standard_streams import ensure_utf8
 
 
 def check(classification: Classification, root: Path) -> list[str]:
-    """THE INERT LANE audit (`check`): every category of the classification is in key order; every INERT, READ, TOOLING_READS and
-    CODE_READS entry names at least one tracked path; every READ entry lies under an INERT one and every CODE_READS entry is a script-tree path; and
-    every tooling the build or a compiler test is SEEN to read (`code_readers`) lies under a CODE_READS entry."""
+    """THE INERT LANE audit (`check`): every category of the classification is in key order; every INERT, READ, TOOLING_READS,
+    CODE_READS and CORPORA entry names at least one tracked path; every READ and CORPORA entry lies under an INERT one, every
+    CODE_READS entry is a script-tree path under no INERT entry; and every tooling the build or a compiler test is SEEN to read
+    (`code_readers`) lies under a CODE_READS entry."""
     paths = tracked(root)
     bad = classification.order_findings()
     bad += [f"the {kind} entry {e!r} names no tracked path: remove it, or correct it" for kind, entries in
            (("INERT", classification.inert), ("READ", classification.read), ("TOOLING_READS", classification.tooling_reads),
-            ("CODE_READS", classification.code_reads)) for e in entries
+            ("CODE_READS", classification.code_reads), ("CORPORA", classification.corpora)) for e in entries
            if not any(under(p, e) for p in paths)]
-    bad += [f"the READ entry {e!r} lies under no INERT entry" for e in classification.read
+    bad += [f"the {kind} entry {e!r} lies under no INERT entry" for kind, entries in
+            (("READ", classification.read), ("CORPORA", classification.corpora)) for e in entries
             if not any(under(e, i) for i in classification.inert)]
     bad += [f"the CODE_READS entry {e!r} lies in no tooling tree (TOOLING_UNDER), so it changes no lane: remove it"
             for e in classification.code_reads if not classification.in_tooling_tree(e)]
@@ -44,11 +46,13 @@ def check(classification: Classification, root: Path) -> list[str]:
             bad.append(f"{reader} reads {path}, which is in the tooling lane: a change to it would gate with no build "
                        "and no compiler test; give it a CODE_READS entry naming that reader, or make the reader a "
                        "script's self-test (kb/Work PB4395)")
-    # A TOOLING_READS or CODE_READS entry that is itself INERT never changes a lane (`classify` asks `is_inert` first), so
-    # it is dead; and the Markdown inert entry stands only while no compiler test opens a Markdown file (kb/Work PB4453).
-    bad += [f"the {kind} entry {e!r} is inert (an INERT entry covers it), so it changes no lane: remove it"
-            for kind, entries in (("TOOLING_READS", classification.tooling_reads), ("CODE_READS", classification.code_reads))
-            for e in entries if classification.is_inert(e)]
+    # A CODE_READS entry says a compiler test or the build reads it, and an INERT entry above it says the watch proves none
+    # does: the two contradict (`in_tooling_lane` believes the INERT one), so it is a finding. A TOOLING_READS entry under an
+    # INERT one is the tooling lane by design (kb/Work PB6899: a self-test reads it, no compiler test does). The Markdown
+    # inert entry stands only while no compiler test opens a Markdown file (kb/Work PB4453).
+    bad += [f"the CODE_READS entry {e!r} lies under an INERT entry and under no READ entry, which says no compiler test or "
+            "build reads it: give it a READ entry naming its reader, or remove the CODE_READS entry"
+            for e in classification.code_reads if classification.unread_by_code(e)]
     if MARKDOWN_ENTRY in classification.inert:
         allowed = {posixpath.basename(e): "a READ entry" for e in classification.read if e.lower().endswith(".md")}
         bad += markdown_readers(root, paths, allowed | TESTS_MAY_NAME_MARKDOWN)

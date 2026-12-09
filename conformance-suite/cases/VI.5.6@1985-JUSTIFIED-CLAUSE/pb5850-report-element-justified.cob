@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.6.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: pb5850j.txt, expected: pb5850-report-element-justified.exp}
       *>---
       *> The control of pb5850-report-group-justified: JUSTIFIED RIGHT

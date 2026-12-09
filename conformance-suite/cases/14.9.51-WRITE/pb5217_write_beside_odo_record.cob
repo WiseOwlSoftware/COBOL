@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-13, GR-14.9.35.4-15, GR-14.9.51.4-42]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5217 - a WRITE or REWRITE in a file one of whose record
       *> descriptions holds an OCCURS DEPENDING ON table. Every level-1
@@ -47,6 +46,8 @@
       *>   VF  RECORD VARYING 1 TO 10 DEPENDING ON L, L = 9: WRITE R3
       *>       writes 9 bytes (13.18.43.4 GR13 a): ABCDEFG then area
       *>       positions 8-9, YY; read back through R9 (9 positions).
+      *> COBOL-2002 states the same rules: §2002:14.8.47.3 GR12 (WRITE)
+      *> and §2002:14.8.33.3 GR15 (REWRITE), 2002 Annex B.2 items 68, 48.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5217WO.
        ENVIRONMENT DIVISION.
@@ -101,6 +102,7 @@
        01  L PIC 99 VALUE 10.
        01  WS-SRC PIC X(7) VALUE "0123456".
        01  WS-X8 PIC X(8) VALUE "wxyzKEY2".
+       01  L-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SF1.
@@ -223,6 +225,7 @@
            OPEN INPUT VF1.
            MOVE 0 TO L.
            READ VF1 AT END DISPLAY "VF EOF".
-           DISPLAY "VF " FS " " L " [" V-R9 "]".
+           MOVE L TO L-E
+           DISPLAY "VF " FS " " L-E " [" V-R9 "]".
            CLOSE VF1.
            STOP RUN.

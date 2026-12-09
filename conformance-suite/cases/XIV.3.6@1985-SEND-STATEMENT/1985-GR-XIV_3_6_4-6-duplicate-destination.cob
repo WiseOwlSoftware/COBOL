@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.6.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.6.4 GR6 (THE SEND STATEMENT): a SEND "releases only a
       *> single portion of a message segment or a single portion of a message
@@ -28,6 +27,8 @@
        01  BUF PIC X(12).
        01  T-A PIC X(2) VALUE "AA".
        01  T-B PIC X(2) VALUE "BB".
+       01  IN-CNT-E PIC ZZZZZ9.
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -70,17 +71,22 @@
            MOVE 2 TO OUT-LEN.
            SEND COUT FROM T-A WITH ESI.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "AFTER ESI " OUT-STAT " " IN-CNT " " OUT-ERR (1)
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "AFTER ESI " OUT-STAT " " IN-CNT-E " " OUT-ERR (1)
                OUT-ERR (2).
            SEND COUT FROM T-B WITH EMI.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "AFTER EMI " OUT-STAT " " IN-CNT " " OUT-ERR (1)
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "AFTER EMI " OUT-STAT " " IN-CNT-E " " OUT-ERR (1)
                OUT-ERR (2).
            PERFORM RCV-SEG 5 TIMES.
            STOP RUN.
        RCV-SEG.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN SEGMENT INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "SEGMENT " IN-LEN " " IN-END
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "SEGMENT " IN-LEN-E " " IN-END
                    " [" BUF "]".

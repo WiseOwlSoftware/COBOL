@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4810. X3.23-1985 USE FOR DEBUGGING, a data-name and an
       *> ALL REFERENCES OF target (the facility is in no later edition;

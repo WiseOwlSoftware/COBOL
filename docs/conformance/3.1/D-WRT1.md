@@ -3,7 +3,10 @@
   greater than the number of bytes in record-name-1, the content of the bytes that extend outside the end of
   record-name-1 are undefined"* (`cite.py --check 14.9.51.4 "the content of the bytes that extend outside the end of
   record-name-1 are undefined"` → OK 13)); §2023:14.9.35.4 GR15 says the same of REWRITE (`cite.py --check 14.9.35.4
-  "the content of the bytes that extend outside the end of record-name-1 are undefined"` → OK 15)). **The NUMBER of
+  "the content of the bytes that extend outside the end of record-name-1 are undefined"` → OK 15)). **The rule is the same at COBOL-2002 and the determination applies there too** (kb/Work PB5654):
+  §2002:14.8.47.3 GR12 (WRITE) and §2002:14.8.33.3 GR15 (REWRITE), each `cite.py --check` OK on "if the number of bytes to
+  be written to the file is greater than the number of bytes in record-name-1", leave undefined what the 2002 Annex B.2 items 68
+  and 48 call "The content of the bytes that extend beyond the end of the record" (2002 says "beyond", 2023 "outside"). **The NUMBER of
   bytes is not latitude, and WiseOwl COBOL writes exactly the standard's count:** §2023:13.18.43.4 GR13a takes it from
   the DEPENDING ON item (`--check 13.18.43.4 "If data-name-1 is specified, by the content of the data item referenced
   by data-name-1"` → OK 13) a)), GR6 makes every record of a Format 1 file integer-1 bytes (`--check 13.18.43.4
@@ -24,7 +27,10 @@
   `conformance:wiseowl/cases/14.9.51-WRITE/pb1880_national_pad_record_sequential_and_relative`; the LINE SEQUENTIAL
   fill is the standard's own, §2023:14.9.30.4 GR15, `…/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill`).
   **Where the rule does not apply, because nothing is left undefined:** (1) a variable-length file WITHOUT a
-  DEPENDING ON item transfers record-name-1 itself (§2023:13.18.43.4 GR13 b)/c)); (2) a LINE SEQUENTIAL file's transfer
+  DEPENDING ON item transfers record-name-1 itself (§2023:13.18.43.4 GR13 b)/c)), except at `--std 85` a format 3
+  record of an indexed or sort-merge file whose current size is below the key minimum x (`FileModel.ReleaseFloor`,
+  kb/Work PB6827): the WRITE, REWRITE and RELEASE transfer x, so the key contents the program set in the area are in
+  the record (§1985:IX.4.9.4 GR11), and the positions past record-name-1 are the area's by this determination; (2) a LINE SEQUENTIAL file's transfer
   is defined outright — a WRITE drops the spaces right of the rightmost non-space character (§2023:14.9.51.4 GR21,
   `--check 14.9.51.4 "any spaces to the right of the rightmost non-space character are not transferred to
   file-name-1"` → OK 21)) or, with DEPENDING ON, fills with spaces (GR22, `--check 14.9.51.4 "the record area is,
@@ -35,7 +41,7 @@
   record-name-1 (D-FRA: a variable-length group, a dynamic-length or pointer-class record) has no window over the
   area, so it is sent at its own image and the positions past it are spaces. The predicate is
   `FileModel.TransfersPastRecord`, asked by the one image helper `SequentialIoEmitter.SentRecordImage` for the
-  sequential and the keyed WRITE and REWRITE emitters; the runtime's `FileConnector.Stored` cuts the image to the
+  sequential and the keyed WRITE and REWRITE emitters; the runtime's `RecordArea.Stored` cuts the image to the
   transferred length or pads it, unchanged. **The area is read WHOLE** (`SequentialIoEmitter.RecordAreaSendImage`,
   kb/Work PB5217): when the widest record holds an OCCURS DEPENDING ON table, that table's DEPENDING item sizes that
   record (§2023:13.18.43.4 GR13c), never the area or another record, so a shorter record-name-1 is followed by the

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4713, PB4759. X3.23-1985 USE FOR DEBUGGING names a cd-name as a debug target (CCVS DB205A writes
       *> USE FOR DEBUGGING ON CM-INQUE CM-OUTQUE; general rule 8 runs its section after the communication

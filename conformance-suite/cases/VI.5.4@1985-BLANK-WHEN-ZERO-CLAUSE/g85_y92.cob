@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.4.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.4.4 GR2 (cite.py --check OK): "When the BLANK WHEN ZERO
       *> clause is used for an item whose PICTURE is numeric, the category
@@ -31,14 +30,26 @@
        WORKING-STORAGE SECTION.
        01  WP  PIC 9(3) BLANK WHEN ZERO.
        01  WN  PIC 9(3).
+       01  WP-E PIC ZZ9 BLANK WHEN ZERO.
        PROCEDURE DIVISION.
        P1.
            MOVE 12 TO WP.
            MOVE 12 TO WN.
-           DISPLAY "WP=[" WP "]".
-           IF WP = 12 DISPLAY "WP-EQ" ELSE DISPLAY "WP-NE".
-           IF WN = 12 DISPLAY "WN-EQ" ELSE DISPLAY "WN-NE".
-           IF WP > 5 DISPLAY "WP-GT" ELSE DISPLAY "WP-NOT-GT".
-           IF WN > 5 DISPLAY "WN-GT" ELSE DISPLAY "WN-NOT-GT".
-           IF WP = WN DISPLAY "WP-WN-EQ" ELSE DISPLAY "WP-WN-NE".
+           MOVE WP TO WP-E
+           DISPLAY "WP=[" WP-E "]".
+           IF WP = 12
+           DISPLAY "WP-EQ" ELSE
+           DISPLAY "WP-NE".
+           IF WN = 12
+           DISPLAY "WN-EQ" ELSE
+           DISPLAY "WN-NE".
+           IF WP > 5
+           DISPLAY "WP-GT" ELSE
+           DISPLAY "WP-NOT-GT".
+           IF WN > 5
+           DISPLAY "WN-GT" ELSE
+           DISPLAY "WN-NOT-GT".
+           IF WP = WN
+           DISPLAY "WP-WN-EQ" ELSE
+           DISPLAY "WP-WN-NE".
            STOP RUN.

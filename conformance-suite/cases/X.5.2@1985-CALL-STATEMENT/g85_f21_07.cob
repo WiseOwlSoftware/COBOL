@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.2.4-10, 1985-GR-X.5.2.4-16]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.2.4 GR10 - "This correspondence is positional and not
       *> by name equivalence": the caller passes P-ONE then P-TWO; the

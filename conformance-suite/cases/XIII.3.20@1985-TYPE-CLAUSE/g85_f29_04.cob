@@ -4,7 +4,6 @@
       *>    1985-GR-XIII.3.20.4-9, 1985-GR-XIII.3.20.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.20.4 GR1 - detail groups are processed as a
       *>   direct result of GENERATE; every other type is processed
@@ -63,6 +62,9 @@
        01  WS-I            PIC 99    VALUE 0.
        01  WS-LN           PIC 99    VALUE 0.
        01  WS-LINE         PIC X(20) VALUE SPACES.
+       01  WS-V-E PIC X.
+       01  WS-N-E PIC Z9.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  RPT CONTROLS ARE FINAL WS-K.
        01  RH-G TYPE REPORT HEADING LINE PLUS 1.
@@ -99,7 +101,8 @@
        U-DE SECTION.
            USE BEFORE REPORTING DE-G.
        U-DE-P.
-           DISPLAY "U-DE " WS-V.
+           MOVE WS-V TO WS-V-E
+           DISPLAY "U-DE " WS-V-E.
            IF WS-SUP = "Y"
                SUPPRESS PRINTING
            END-IF.
@@ -107,7 +110,8 @@
            USE BEFORE REPORTING CFK-G.
        U-CFK-P.
            MOVE TK TO WS-N.
-           DISPLAY "U-CFK " WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "U-CFK " WS-N-E.
        U-RF SECTION.
            USE BEFORE REPORTING RF-G.
        U-RF-P.
@@ -154,6 +158,7 @@
            END-IF.
        SHOW-LINE.
            ADD 1 TO WS-LN.
-           DISPLAY "LINE " WS-LN " [" WS-LINE(1:6) "]".
+           MOVE WS-LN TO WS-LN-E
+           DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:6) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

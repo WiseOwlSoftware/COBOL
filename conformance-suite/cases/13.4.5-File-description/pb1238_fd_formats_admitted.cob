@@ -5,7 +5,6 @@
       *>    1985-SR-XIII.3.2.3-1, 1985-SR-XIII.3.2.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> EVERY CLAUSE A FILE DESCRIPTION FORMAT PRINTS IS ADMITTED IN IT (kb/Work PB1238).
       *> ISO/IEC 1989:2023 §2023:13.4.5.3 SR5: "Format 1 is the file description entry for a

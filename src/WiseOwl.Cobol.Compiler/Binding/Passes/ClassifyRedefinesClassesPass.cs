@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The ClassifyRedefinesClasses pass: row 14 of the per-unit resolve pipeline (SignResolved to RedefinesClassified).
@@ -22,6 +22,9 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.Appends(FactSetKind.ImageForcedItems);
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
 
     /// <summary>⛔ THE CLAUSE SCREENS SCREEN THE CLAUSE (kb/Work PB836) — §2023:13.18.44.3 SR5 (sentence 1), SR12, SR14 and
     /// SR17, asked once per WRITTEN REDEFINES clause over its subject <paramref name="item"/> and its DIRECT
@@ -82,7 +85,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 $"'{item.CobolName ?? item.ClrName}' REDEFINES '{target.CobolName ?? target.ClrName}', "
                 + "whose data description entry contains an OCCURS clause: the data description entry for "
                 + "data-name-2 shall not contain an OCCURS clause ("
-                + binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR5", "§2023:13.18.44.3 SR5") + ") — data-name-2 may be "
+                + binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5") + ") — data-name-2 may be "
                 + "SUBORDINATE to an item that has one, but shall not carry one itself");
     }
 
@@ -195,7 +198,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 {
                     tier = RedefinesTier.Rejected;
                     reject = $"REDEFINES over '{occTarget.CobolName ?? occTarget.ClrName}', whose data "
-                        + $"description entry contains an OCCURS clause ({binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR5", "§2023:13.18.44.3 SR5")})";
+                        + $"description entry contains an OCCURS clause ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5")})";
                 }
             // The SR12/SR14 TIER verdict for a retained class (the DIAGNOSTIC fired per written entry in the
             // grouping loop above, before dissolution — no second diagnostic here): the class rejects with
@@ -271,7 +274,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // A Tier-B (string-canonical) numeric-DISPLAY view reads/writes its window through the character pipeline
             // (CobolNum.ParseDisplay / FormatDisplay) — the same image path used for whole-group numeric leaves.
             if (cls.Tier == RedefinesTier.StringCanonical)
-                foreach (var leaf in cls.Members.SelectMany(DataBinder.LeavesOf))
+                foreach (var leaf in cls.Members.SelectMany(DataItem.LeavesOf))
                 {
                     if (leaf.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display })
                         binder.State.ImageForcedItems.Add(leaf);   // the collected image fact (a Ptr-FORCED StringCanonical class deliberately never records — its display leaves stay TierBWindow)
@@ -306,7 +309,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// character positions and can neither overlay nor be overlaid.
     /// <para>⛔ CLASS INDEX IS NOT HERE and must never be added: §2023:13.18.60.3 SR4 is the rule whose list includes
     /// INDEX, and it has its own predicate. §2023:13.18.60.3 SR14's declaration-placement screen
-    /// (<c>DataBinder.UsageDeclaration.cs</c>) does NOT ask this CLASS question: SR14 is written over the five USAGE
+    /// (<c>CheckUsageDeclarationsPass</c>) does NOT ask this CLASS question: SR14 is written over the five USAGE
     /// PHRASES, so it reads the phrase (<c>Sr14PhraseOf</c>), which sees a usage the compiler refuses by name
     /// where a class cannot (kb/Work PB819). <c>UsageDeclarationPlacementDriftTests</c> pins the two readers'
     /// agreement on every profile that has a class.
@@ -356,10 +359,24 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         return null;
     }
 
+    /// <summary>⛔ THE REPRESENTATION OF THE SHARED CHARACTER POSITIONS (kb/Work PB6836). Every name of a REDEFINES class
+    /// "can be used to reference that character position" (§1985:VI.5.10.4 GR2), so one typed field may serve two
+    /// members only when both read those positions the same way: the same USAGE and byte form, the same digit count, and
+    /// the same sign presence and placement (embedded or SEPARATE, LEADING or TRAILING). An unsigned view of a signed
+    /// view's storage is NOT NUMERIC while the operational sign is present (§1985:VI.6.3.1.2), a fact only the characters
+    /// carry, so a pair that differs here shares ONE CHARACTER BACKING (Tier B) and each view reads its own window.
+    /// Scale is deliberately not compared: a numeric view carries its own scale over the shared unscaled digits.</summary>
+    private static bool SameCharacterRepresentation(DataItem a, DataItem b)
+    {
+        if (a.Pic is not { } pa || b.Pic is not { } pb) return a.Pic is null && b.Pic is null;
+        return pa.Usage == pb.Usage && pa.ByteForm == pb.ByteForm && pa.Digits == pb.Digits
+            && pa.Signed == pb.Signed && (!pa.Signed || pa.SignKind == pb.SignKind);
+    }
+
     private static RedefinesTier ComputeTier(RedefinesClass cls, out string? reject)
     {
         reject = null;
-        var leaves = cls.Members.SelectMany(DataBinder.LeavesOf).ToList();
+        var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
 
         // ⛔ THE TIER-C ARM IS GONE (the Step D arm-1 dissolution — DESIGN-data-model §2.3; kb/Work PB164's
         // LAST codegen half): every NUMERIC leaf kind carries a pinned byte form (NumericByteForm — waves
@@ -375,7 +392,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // ClassifyRedefinesClasses). The skeptic round derived that §2023:13.18.60.3 SR14 makes the nested
         // declaration itself NONCONFORMING (a pointer/object USAGE is legal only at level 1 or under a
         // STRONG type — and the strong case trips the entry-level screen via its enclosing group).
-        // ⛔ THAT SCREEN NOW EXISTS — CheckUsageDeclarations (DataBinder.UsageDeclaration.cs, COBOL1724,
+        // ⛔ THAT SCREEN NOW EXISTS — CheckUsageDeclarations (CheckUsageDeclarationsPass.cs, COBOL1724,
         // kb/Work PB183), which runs EARLIER in the pipeline and rejects the declaration itself, so on
         // conforming source this arm is unreachable-by-construction exactly as predicted. It is KEPT, not
         // deleted: it remains the loud guard for the recovery paths and for any future mode that admits a
@@ -462,11 +479,12 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         DataItem canon = cls.Canonical;
         static bool IsNatLeaf(DataItem d) => NationalWindow.PositionsOf(d) is not null;
         bool allAlias = canon.IsElementary && cls.Members.All(m =>
-            m.IsElementary && m.ElementType == canon.ElementType && m.ByteWidth == canon.ByteWidth
+            m.IsElementary && m.Carrier == canon.Carrier && m.ByteWidth == canon.ByteWidth
             && BitLayout.IsBitLeaf(m) == BitLayout.IsBitLeaf(canon)
             && (!BitLayout.IsBitLeaf(m) || m.Pic!.Length == canon.Pic!.Length)
             && IsNatLeaf(m) == IsNatLeaf(canon)
-            && (!IsNatLeaf(m) || NationalWindow.PositionsOf(m) == NationalWindow.PositionsOf(canon)));
+            && (!IsNatLeaf(m) || NationalWindow.PositionsOf(m) == NationalWindow.PositionsOf(canon))
+            && SameCharacterRepresentation(m, canon));
         if (allAlias) return RedefinesTier.Alias;
 
         // Tier B — DISPLAY-homogeneous: one string canonical of class-max width, each view an (offset,width) accessor.

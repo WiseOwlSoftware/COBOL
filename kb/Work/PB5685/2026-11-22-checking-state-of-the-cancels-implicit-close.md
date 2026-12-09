@@ -1,0 +1,9 @@
+# PB5685 addendum (decision) - Which checking governs the implicit CLOSE of a CANCEL
+
+**Question** (from `kb/Work/PB5685/2026-11-16-after-pb5847.md`): `§2023:14.9.6.4 GR5` sets EC-REPORT-NOT-TERMINATED for a CLOSE whose file has an active report; the implicit CLOSE a CANCEL performs is compiled in the cancelled program, which has no statement at which `>>TURN` is in force.
+
+**Decision.** The implicit CLOSE statements are the CANCEL statement's own: `§2023:14.9.5.4 GR9` (`§2002:14.8.5.3 GR9`) reads "During execution of a CANCEL statement, an implicit CLOSE statement without any optional phrases is executed for each file-name associated with an internal file connector that is open" (`cite.py --check`: OK, both editions). The condition therefore exists in the source element that wrote the CANCEL, under the checking `>>TURN` gives that statement (`§2023:7.3.25.4 GR6`), and its Format-3 declaratives are that element's (`§2023:14.6.13.1.4 #3`).
+
+**Realization.** The cancelled program's `CloseFiles()` only notes each close that completed on a file with an active report (the read is before the close, GR5's order). `ProgramTable.Cancel` raises the notes after `CancelNode` has finished, so a declarative's RESUME cannot leave a cancelled program half canceled (instance, static reset and the called mark are updated by then). The raise is the nonfatal ambient gate `ReportNotTerminatedChecking`, set by the CANCEL's checking scope exactly as the other runtime-site nonfatal names are. An INITIAL program's return runs the same `CloseFiles()` but is no CANCEL statement: its notes are dropped (`EndInitialActivation`), and no statement of the callee's carries the name.
+
+**Why not the cancelled program's own `>>TURN` state:** it would key the answer to the end of that program's source, where no statement is, and let a CANCEL in a program that did not enable the condition raise it.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.3-3, GR-14.9.40.4-13, GR-14.9.40.4-14]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB3511 - a SORT output procedure whose AT END GO TO leaves the named
       *>   procedure for the source element's last paragraph never reaches the
@@ -46,12 +45,14 @@
            05 NK PIC X(3).
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            SORT SN ON ASCENDING KEY NK
                INPUT PROCEDURE IS REL-SN
                OUTPUT PROCEDURE IS RET-SN
-           DISPLAY "SORTED=" N
+           MOVE N TO N-E
+           DISPLAY "SORTED=" N-E
            STOP RUN.
        REL-SN.
            MOVE "BBB" TO NK

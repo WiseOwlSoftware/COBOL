@@ -5,6 +5,16 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The run unit's status reading
+      *> (wiseowl/status-reads/85.json) is `continues`: the program
+      *> goes on past a critical I-O status (39 on opnfat85.dat), and
+      *> its expected lines hold only where the run unit does. "Certain
+      *> classes of I-O status values indicate critical error
+      *> conditions" and "the implementor determines what action is
+      *> taken after the execution of any applicable USE AFTER STANDARD
+      *> EXCEPTION procedure" (§1985:VII.1.3.5; §1985:C.2 item 43), so
+      *> no portable program observes those lines. The test stays out
+      *> of the portable suite and WiseOwl alone runs it.
       *> §1985:III.2 p100; §1985:III.2 p110 ((section preamble)). An
       *> output test: the program must translate and run at 85 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
@@ -17,7 +27,6 @@
       *>    DOC-A.1-129]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPNFAT85.
@@ -192,6 +201,7 @@
        01 HV-LEN PIC 9(4).
        01 JV-ST PIC XX.
        01 JV-LEN PIC 9(4).
+       01  HV-LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
       *> 1. Create PART A's subject. GR18: the OPEN OUTPUT creates the
@@ -347,7 +357,8 @@
            READ H-VARY
                AT END DISPLAY "S15-UNEXPECTED-AT-END"
            END-READ
-           DISPLAY "S15-VARY-READ=" HV-ST " LEN=" HV-LEN
+           MOVE HV-LEN TO HV-LEN-E
+           DISPLAY "S15-VARY-READ=" HV-ST " LEN=" HV-LEN-E
            CLOSE H-VARY
       *> 16. THE BOUNDARY OF THE RULE. The same file through a
       *>     description whose MINIMUM is 30: the prefix still PARSES

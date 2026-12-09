@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.1.2-2, GR-8.8.1.2-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB158APS.
@@ -51,32 +50,46 @@
        01 W2 PIC S9(9) VALUE 987654321.
        01 R PIC S9(9) VALUE 0.
        01 WD PIC S9(18) VALUE 0.
+       01  R-E PIC +999999999.
+       01  WD-E PIC +999999999999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = - 2 ** 2
-           DISPLAY "R1=" R
+           MOVE R TO R-E
+           DISPLAY "R1=" R-E
            COMPUTE R = 2 ** 3 * 4
-           DISPLAY "R2=" R
+           MOVE R TO R-E
+           DISPLAY "R2=" R-E
            COMPUTE R = 2 + 3 * 4
-           DISPLAY "R3=" R
+           MOVE R TO R-E
+           DISPLAY "R3=" R-E
            COMPUTE R = 2 ** 3 ** 2
-           DISPLAY "R4=" R
+           MOVE R TO R-E
+           DISPLAY "R4=" R-E
            COMPUTE R = (2 + 3) * 4
-           DISPLAY "R5=" R
+           MOVE R TO R-E
+           DISPLAY "R5=" R-E
            COMPUTE R = 2 + 3 * 4
-           DISPLAY "R6=" R
+           MOVE R TO R-E
+           DISPLAY "R6=" R-E
            COMPUTE R = 8 / 4 / 2
-           DISPLAY "R7=" R
+           MOVE R TO R-E
+           DISPLAY "R7=" R-E
            COMPUTE WD = W1 + W2 - W1
-           DISPLAY "R8=" WD
+           MOVE WD TO WD-E
+           DISPLAY "R8=" WD-E
            MOVE 0 TO WD
            ADD W1 W2 GIVING WD
            SUBTRACT W1 FROM WD
-           DISPLAY "R9=" WD
+           MOVE WD TO WD-E
+           DISPLAY "R9=" WD-E
            COMPUTE R = A - - B
-           DISPLAY "R10=" R
+           MOVE R TO R-E
+           DISPLAY "R10=" R-E
            COMPUTE R = - (A + B)
-           DISPLAY "R11=" R
+           MOVE R TO R-E
+           DISPLAY "R11=" R-E
            COMPUTE R = - -2
-           DISPLAY "R12=" R
+           MOVE R TO R-E
+           DISPLAY "R12=" R-E
            STOP RUN.

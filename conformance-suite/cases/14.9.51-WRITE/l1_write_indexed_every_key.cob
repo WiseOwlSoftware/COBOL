@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-34]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.51.4 GR34 — a record WRITTEN to an indexed file is then accessible by EVERY record key: prime and each alternate
       *> THE RULE: "Successful execution of a WRITE statement causes the

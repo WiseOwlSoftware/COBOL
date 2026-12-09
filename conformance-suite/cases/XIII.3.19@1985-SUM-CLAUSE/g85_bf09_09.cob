@@ -4,7 +4,6 @@
       *>    1985-GR-XIII.3.19.4-10, 1985-GR-XIII.3.19.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.19.4 GR3 - one sum counter per entry however many
       *> SUM clauses it has (S3: two SUM clauses, each with its own
@@ -65,6 +64,11 @@
        01  WS-O3   PIC 999.
        01  WS-O4   PIC 999.
        01  WS-O5   PIC 999.
+       01  WS-O1-E PIC ZZ9.
+       01  WS-O2-E PIC ZZ9.
+       01  WS-O3-E PIC ZZ9.
+       01  WS-O4-E PIC ZZ9.
+       01  WS-O5-E PIC ZZ9.
        REPORT SECTION.
        RD  R-1 CONTROLS ARE FINAL WS-KEY.
        01  D1 TYPE DE LINE PLUS 1.
@@ -89,14 +93,22 @@
            MOVE S10 TO WS-O3.
            MOVE S11 TO WS-O4.
            MOVE S11B TO WS-O5.
-           DISPLAY "CF-K " WS-O1 " " WS-O2 " " WS-O3 " " WS-O4 " "
-               WS-O5.
+           MOVE WS-O1 TO WS-O1-E
+           MOVE WS-O2 TO WS-O2-E
+           MOVE WS-O3 TO WS-O3-E
+           MOVE WS-O4 TO WS-O4-E
+           MOVE WS-O5 TO WS-O5-E
+           DISPLAY "CF-K " WS-O1-E " " WS-O2-E " " WS-O3-E " " WS-O4-E
+               " "
+               WS-O5-E.
        CFF-SEC SECTION.
            USE BEFORE REPORTING CF-F.
        CFF-PARA.
            MOVE SF TO WS-O1.
            MOVE S11 TO WS-O4.
-           DISPLAY "CF-F " WS-O1 " " WS-O4.
+           MOVE WS-O1 TO WS-O1-E
+           MOVE WS-O4 TO WS-O4-E
+           DISPLAY "CF-F " WS-O1-E " " WS-O4-E.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-P.
@@ -112,5 +124,7 @@
            CLOSE PRT.
            MOVE S11 TO WS-O4.
            MOVE S11B TO WS-O5.
-           DISPLAY "END " WS-O4 " " WS-O5.
+           MOVE WS-O4 TO WS-O4-E
+           MOVE WS-O5 TO WS-O5-E
+           DISPLAY "END " WS-O4-E " " WS-O5-E.
            STOP RUN.

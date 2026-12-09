@@ -2,8 +2,8 @@
  "rule-id": "GR-13.18.37.4-5",
  "rule-digest": "f07c469cf7cc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB957. PF: relative adds integer-2 (absolute sets it) to LINE-COUNTER, which places a relative report footing (§13.18.35.4 GR5b5): RF prints on line 19, not 18."
+ "notes": "kb/Work PB957. PF: relative adds integer-2 (absolute sets it) to LINE-COUNTER, which places a relative report footing (§13.18.35.4 GR5b5): RF prints on line 19, not 18. retired-witness: src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup (kb/Work PB2316: the member moved, unchanged, out of CobolReport (ReportWriter.cs) into its owned collaborator; the new location is the same code)"
 }

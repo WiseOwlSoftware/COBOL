@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.30.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.30.2 (THE NUMVAL-C FUNCTION). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

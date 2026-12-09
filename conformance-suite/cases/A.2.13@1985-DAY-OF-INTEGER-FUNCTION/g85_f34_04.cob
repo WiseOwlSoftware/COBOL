@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.13.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.13.2 - FUNCTION DAY-OF-INTEGER ( argument-1 ),
       *> argument-1 as a literal, an identifier and an arithmetic
@@ -18,12 +17,16 @@
        WORKING-STORAGE SECTION.
        01  D  PIC 9(7).
        01  N  PIC 9(4) VALUE 730.
+       01  D-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE D = FUNCTION DAY-OF-INTEGER ( 365 ).
-           DISPLAY "DOI-LIT=" D.
+           MOVE D TO D-E
+           DISPLAY "DOI-LIT=" D-E.
            COMPUTE D = FUNCTION DAY-OF-INTEGER ( N ).
-           DISPLAY "DOI-ID=" D.
+           MOVE D TO D-E
+           DISPLAY "DOI-ID=" D-E.
            COMPUTE D = FUNCTION DAY-OF-INTEGER ( N + 1 ).
-           DISPLAY "DOI-EXPR=" D.
+           MOVE D TO D-E
+           DISPLAY "DOI-EXPR=" D-E.
            STOP RUN.

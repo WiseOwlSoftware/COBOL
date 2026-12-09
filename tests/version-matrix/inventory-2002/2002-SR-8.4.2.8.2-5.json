@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.8.2-5",
+ "rule-digest": "29c8351a005c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoPredefinedSearchRoot",
+ "test-ref": "conformance:wiseowl/cases/8.4.3.8-SELF-and-SUPER/oo-multi-base-super",
+ "notes": "kb/Work PB5580. A bare SUPER in a method of a class whose INHERITS clause names more than one class is refused COBOL8990 (oo-multi-base-super, refused at 2002, 2014, 2023)."
+}

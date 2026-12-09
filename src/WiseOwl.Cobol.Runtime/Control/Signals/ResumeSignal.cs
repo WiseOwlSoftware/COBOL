@@ -11,11 +11,14 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// PERFORM <c>__Dispatch</c> frames inside the declarative; the §2023:14.9.33.4 GR3 NOTE 2 caveat (abandoned PERFORM
 /// flow is undefined) is inherited deliberately.
 /// </summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed class ResumeSignal(int targetPc) : Exception
 {
     /// <summary>The resume target: a nondeclarative pc (<c>RESUME AT procedure-name</c> ≡ GO TO, GR3), or
     /// <see cref="DispatchResult.ResumeNext"/> (the dispatch-result protocol lives in <see cref="DispatchResult"/>).</summary>
-    public int TargetPc { get; } = targetPc;
+    [GeneratedCodeCallable]
+    public int TargetPc { get; } = IO.IoStatusTrace.Resume(targetPc);   // the I-O status trace sees where a RESUME begins (kb/Work PB6883)
 }
 
 /// <summary>
@@ -31,10 +34,13 @@ public sealed class ResumeSignal(int targetPc) : Exception
 /// into GR1's global-declarative behaviour) and <c>RESUME AT procedure-name</c> transferred inside the
 /// declarative's own bounded dispatch instead of returning the action. Two landing sites, two types.</para>
 /// </summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed class RaiseResumeSignal(int targetPc) : Exception
 {
     /// <summary>The resume action returned by the declarative that was selected at the raise site: a
     /// nondeclarative pc (<c>RESUME AT procedure-name</c> ≡ GO TO, §2023:14.9.33.4 GR3), or
     /// <see cref="DispatchResult.ResumeNext"/>.</summary>
+    [GeneratedCodeCallable]
     public int TargetPc { get; } = targetPc;
 }

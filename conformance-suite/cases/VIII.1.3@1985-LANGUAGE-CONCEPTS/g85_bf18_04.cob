@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.1.3.4-1, 1985-GR-VIII.1.3.4-L2.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.1.3.4 GR1 - "Successful Completion. The input-output
       *> statement was successfully executed." §1985:VIII.1.3.4 GRL2.1
@@ -55,6 +54,7 @@
        01  OPT-ST PIC XX.
        01  RL-KEY PIC 9(4).
        01  USE-COUNT PIC 9 VALUE 0.
+       01  USE-COUNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        RL-ERR SECTION.
@@ -105,10 +105,12 @@
            READ OPT NEXT RECORD AT END DISPLAY "C EMPTY".
            DISPLAY "C READ " OPT-ST.
            CLOSE OPT.
-           DISPLAY "USE-COUNT " USE-COUNT.
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE-COUNT " USE-COUNT-E.
       * The procedure is live: an at end READ with no AT END phrase.
            READ RL NEXT RECORD.
            DISPLAY "D READ-NEXT " RL-ST.
-           DISPLAY "USE-COUNT " USE-COUNT.
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE-COUNT " USE-COUNT-E.
            CLOSE RL.
            STOP RUN.

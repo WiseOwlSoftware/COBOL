@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -92,7 +93,7 @@ public sealed class ReferenceStoreKindDriftTests : WiseOwlCobolTestBase
     public void NoWholeTableIsBuiltOutsideTheResolver()
     {
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string name = Path.GetFileName(file);
             if (name is "PlaceBuilder.cs" or "ReferenceResolver.cs") continue;
@@ -111,14 +112,14 @@ public sealed class ReferenceStoreKindDriftTests : WiseOwlCobolTestBase
     public void NoFunnelAsksADataEntry_ExceptThroughTheGuardedRecord()
     {
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable"), "SymbolTable.*.cs"))
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables"), "SymbolTable.cs"))
         {
             string name = Path.GetFileName(file);
             foreach (var (line, number) in File.ReadLines(file).Select((l, i) => (l, i + 1)))
                 if (!line.TrimStart().StartsWith("//", StringComparison.Ordinal) && line.Contains("DataEntryOf(", StringComparison.Ordinal)
                     && !line.Contains("internal SymbolId DataEntryOf(", StringComparison.Ordinal)
-                    && !(name == "SymbolTable.Occurrences.cs" && line.Contains("Record(DataEntryOf(candidate)", StringComparison.Ordinal))
-                    && !(name == "SymbolTable.DataNameCandidates.cs" && line.Contains("_entries.Record(DataEntryOf(one)", StringComparison.Ordinal)))
+                    && !(name == "SymbolTable.cs" && line.Contains("Record(DataNames.DataEntryOf(candidate)", StringComparison.Ordinal))
+                    && !(name == "SymbolTable.cs" && line.Contains("Entries.Record(DataNames.DataEntryOf(one)", StringComparison.Ordinal)))
                     offenders.Add($"{name}:{number}");
         }
         Assert.True(offenders.Count == 0, "DataEntryOf asked outside SymbolTable.RecordData: " + string.Join(", ", offenders));

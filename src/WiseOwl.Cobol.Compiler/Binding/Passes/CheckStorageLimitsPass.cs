@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The CheckStorageLimits pass: the per-unit resolve pipeline's screen of THE LIMIT ON THE SIZE OF ONE DATA ITEM (SignResolved to
@@ -44,6 +44,9 @@ internal sealed class CheckStorageLimitsPass : IBindPass
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
 
     /// <summary>Screen every record of the unit's forest (WORKING-STORAGE, LOCAL-STORAGE, FILE, LINKAGE, COMMUNICATION and an
     /// object's or method's data alike: <see cref="ForestSlice.Roots"/>) and every TYPEDEF template, then stop the compile when any

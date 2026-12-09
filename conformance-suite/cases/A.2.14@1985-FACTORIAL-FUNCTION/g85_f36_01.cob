@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.14.3-1, 1989-FMT-A.2.14.2, 1989-RV-A.2.14.4-1, 1989-RV-A.2.14.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.14.3 AR1 - argument-1 an integer >= 0: zero, a
       *> literal, a data item and an integer arithmetic expression
@@ -19,16 +18,22 @@
        WORKING-STORAGE SECTION.
        01  N  PIC 99 VALUE 10.
        01  R  PIC 9(7).
+       01  R-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R = FUNCTION FACTORIAL (0).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION FACTORIAL (1).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION FACTORIAL (5).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION FACTORIAL (N).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION FACTORIAL (N - 7).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

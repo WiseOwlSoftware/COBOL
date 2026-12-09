@@ -3,7 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
-using static WiseOwl.Cobol.Frontend.Generated.CobolLexer;
+using static WiseOwl.Cobol.Frontend.Parsing.CobolLexer;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the same shape (<c>CobolParserCoreBase</c>): the behaviour is analyzer-visible C# source, never a block copied into a
 /// generated file, and its word-set data is generated beside it (<see cref="CobolLexerWordSet"/>).
 /// </summary>
-public abstract class CobolLexerBase : Lexer
+public closed class CobolLexerBase : Lexer
 {
     protected CobolLexerBase(ICharStream input, TextWriter output, TextWriter errorOutput)
         : base(input, output, errorOutput)

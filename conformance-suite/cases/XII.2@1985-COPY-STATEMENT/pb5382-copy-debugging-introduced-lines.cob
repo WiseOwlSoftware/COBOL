@@ -4,7 +4,6 @@
       *> files: [PB5382LB.cpy]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XII.2.4 GR9 (cite.py --check: OK): "When a text word specified in
       *> the BY phrase is introduced, it appears on a debugging line if the first
@@ -27,11 +26,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9 VALUE 1.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COPY PB5382LB REPLACING ==XSTMT== BY ==ADD 1 TO WS-N
            ADD 2 TO WS-N==
                                    ==YSTMT== BY ==DISPLAY "ONE"
       D    DISPLAY "TWO"==.
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            STOP RUN.

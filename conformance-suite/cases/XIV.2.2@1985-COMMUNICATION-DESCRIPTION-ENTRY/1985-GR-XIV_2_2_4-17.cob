@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-17]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR17 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -24,6 +23,8 @@
        01  MSG PIC X(10).
        01  OUT-MSG PIC X(10) VALUE "HELLOWORLD".
        01  Q1-COUNT PIC 9(6).
+       01  Q1-COUNT-E PIC ZZZZZ9.
+       01  IN-COUNT-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CDIN FOR INPUT
            SYMBOLIC QUEUE IS IN-QUEUE
@@ -97,4 +98,6 @@
            MOVE IN-COUNT TO Q1-COUNT.
            MOVE "Q2" TO IN-QUEUE.
            ACCEPT CDIN MESSAGE COUNT.
-           DISPLAY "Q1 " Q1-COUNT " Q2 " IN-COUNT.
+           MOVE Q1-COUNT TO Q1-COUNT-E
+           MOVE IN-COUNT TO IN-COUNT-E
+           DISPLAY "Q1 " Q1-COUNT-E " Q2 " IN-COUNT-E.

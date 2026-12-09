@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 
-namespace WiseOwl.Cobol.Binding.Repository;
+namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>The result of <see cref="RepositoryReader.Read"/>: the records of every unit the entry publishes, in the order of
 /// its <c>Units</c> index, or the typed reason there are none (DESIGN-external-repository §7.4, §15.3).</summary>
@@ -18,9 +18,9 @@ internal readonly record struct RepositoryReadOutcome(IReadOnlyList<RepositoryRe
 /// <summary>
 /// ⛔ THE ONE DECODER OF A MODULE'S SIGNATURE ATTRIBUTES (ISO §2023:8.13; DESIGN-external-repository §6.2, §7.4's compiler half;
 /// kb/Work PB2100): it reads, through the runtime's <see cref="RepositoryIndex"/> (one prefetched metadata read, the header
-/// never decoded twice), what <c>RepositoryAttributeRenderer</c> wrote, and returns each unit's
+/// never decoded twice), what <c>RepositoryAttributes</c> decided and a back end wrote, and returns each unit's
 /// <see cref="RepositoryRecord"/> — the model the codec binds into its throw-away forest (<see cref="RepositoryCodec.Decode"/>,
-/// §2023:6.3). It is the renderer's other half, so it states §2023:6.2's encoding rules in reverse: an absent named argument is null for
+/// §2023:6.3). It is the writer's (<c>RepositoryAttributes</c>) other half, so it states §2023:6.2's encoding rules in reverse: an absent named argument is null for
 /// a nullable value and the default for any other; a structure exists exactly when its presence marker does; the formals are
 /// found by <see cref="CobolFormalAttribute"/>, never by CLR position, and a description tree by its ordinals, never by the
 /// order of the attribute rows.
@@ -43,8 +43,8 @@ internal static class RepositoryReader
     /// <summary>Read every unit record of <paramref name="index"/>.</summary>
     public static RepositoryReadOutcome Read(RepositoryIndex index)
     {
-        if (index.SchemaVersion != CobolRepositoryAttribute.CurrentSchemaVersion)
-            return Fail(RepositoryReadFailure.OtherSchemaVersion, $"the entry carries schema {index.SchemaVersion}; this compiler reads {CobolRepositoryAttribute.CurrentSchemaVersion}");
+        if (RepositoryCompatibility.SchemaSkew(index.SchemaVersion) is { } skew)
+            return Fail(RepositoryReadFailure.OtherSchemaVersion, skew);
         if (!index.HasSignatures)
             return Fail(RepositoryReadFailure.NoSignatures, null);
         try
@@ -91,22 +91,24 @@ internal static class RepositoryReader
                 case nameof(CobolUnitAttribute): unit = value; break;
                 case nameof(CobolSkeletonAttribute): skeleton = value; break;
                 case nameof(CobolPropertyAttribute): properties.Add(value); break;
-                case nameof(CobolTypeDeclarationAttribute): declarations.Add((value.Fixed<int>(0), value)); break;
+                case nameof(CobolTypeDeclarationAttribute): declarations.Add((value.Fixed<int>(nameof(CobolTypeDeclarationAttribute.Declaration)), value)); break;
                 case nameof(CobolStructureAttribute):
-                    structures.Add(new StructureRecord(value.Fixed<int>(0), value.Fixed<string>(1),
+                    structures.Add(new StructureRecord(value.Fixed<int>(nameof(CobolStructureAttribute.Index)), value.Fixed<string>(nameof(CobolStructureAttribute.Name)),
                         value.Kind<RepositoryPrefix>(nameof(CobolStructureAttribute.Prefix)),
                         value.Flag(nameof(CobolStructureAttribute.Delimited)), value.Text(nameof(CobolStructureAttribute.PhysicalStructureName))));
                     break;
                 case nameof(CobolPrototypeAttribute):
-                    prototypes.Add((value.Fixed<int>(0), value.FixedKind<RepositoryUnitKind>(1), value.Fixed<string>(2)));
+                    prototypes.Add((value.Fixed<int>(nameof(CobolPrototypeAttribute.Index)), value.FixedKind<RepositoryUnitKind>(nameof(CobolPrototypeAttribute.Kind)),
+                        value.Fixed<string>(nameof(CobolPrototypeAttribute.ExternalizedName))));
                     break;
-                case nameof(CobolPrototypeFormalAttribute): prototypeFormals.Add((value.Fixed<int>(0), value)); break;
-                case nameof(CobolPrototypeDescriptionAttribute): prototypeEntries.Add((value.Fixed<int>(0), value.Fixed<int>(1), value)); break;
+                case nameof(CobolPrototypeFormalAttribute): prototypeFormals.Add((value.Fixed<int>(nameof(CobolPrototypeFormalAttribute.Prototype)), value)); break;
+                case nameof(CobolPrototypeDescriptionAttribute): prototypeEntries.Add((value.Fixed<int>(nameof(CobolPrototypeDescriptionAttribute.Prototype)),
+                    value.Fixed<int>(nameof(CobolPrototypeDescriptionAttribute.Formal)), value)); break;
             }
         if (unit is null) return null;
 
-        var kind = unit.FixedKind<RepositoryUnitKind>(0);
-        string unitName = unit.Fixed<string>(1);
+        var kind = unit.FixedKind<RepositoryUnitKind>(nameof(CobolUnitAttribute.Kind));
+        string unitName = unit.Fixed<string>(nameof(CobolUnitAttribute.Name));
         bool oo = kind is RepositoryUnitKind.Class or RepositoryUnitKind.Interface or RepositoryUnitKind.Expansion;
         bool parameterized = kind is RepositoryUnitKind.ParameterizedClass or RepositoryUnitKind.ParameterizedInterface;
         if (parameterized != (skeleton is not null))
@@ -120,7 +122,7 @@ internal static class RepositoryReader
             foreach (MethodDefinitionHandle m in type.GetMethods())
                 signature.Read(md, md.GetMethodDefinition(m));
         var record = new RepositoryRecord(
-            Kind: kind, Name: unitName, ExternalizedName: unit.Fixed<string>(2),
+            Kind: kind, Name: unitName, ExternalizedName: unit.Fixed<string>(nameof(CobolUnitAttribute.ExternalizedName)),
             EntryConvention: unit.Text(nameof(CobolUnitAttribute.EntryConvention))
                 ?? throw new MalformedEntry($"the unit '{unitName}' states no entry convention"),
             DecimalPointIsComma: unit.Flag(nameof(CobolUnitAttribute.DecimalPointIsComma)),
@@ -159,7 +161,7 @@ internal static class RepositoryReader
         var isInterface = s.Flags(nameof(CobolSkeletonAttribute.FormalIsInterface)) ?? [];
         if (formals.Count != isInterface.Count)
             throw new MalformedEntry($"the skeleton '{unitName}' lists {formals.Count} formal(s) and {isInterface.Count} formal kind(s)");
-        return new SkeletonRecord(List(formals), List(isInterface), s.Fixed<string>(0),
+        return new SkeletonRecord(List(formals), List(isInterface), s.Fixed<string>(nameof(CobolSkeletonAttribute.Source)),
             List(Parallel(s.Texts(nameof(CobolSkeletonAttribute.ResolutionWord)), s.Flags(nameof(CobolSkeletonAttribute.ResolutionIsInterface)),
                 s.Texts(nameof(CobolSkeletonAttribute.ResolutionIdentity)), "resolution", (word, iface, identity) => new ResolutionRecord(word, iface, identity))),
             new CompileState(s.Number(nameof(CobolSkeletonAttribute.Edition)), s.Flag(nameof(CobolSkeletonAttribute.Permissive)),
@@ -186,7 +188,7 @@ internal static class RepositoryReader
         var propertyRecords = properties.Select(p => Property(p, isFactory: false)).ToList();
         string? factoryType = unit.Text(nameof(CobolUnitAttribute.FactoryType));
         if (kind is not RepositoryUnitKind.Expansion && (kind is RepositoryUnitKind.Class) != (factoryType is not null))
-            throw new MalformedEntry($"the {kind} '{unit.Fixed<string>(1)}' {(factoryType is null ? "names no factory type" : "names a factory type")}");
+            throw new MalformedEntry($"the {kind} '{unit.Fixed<string>(nameof(CobolUnitAttribute.Name))}' {(factoryType is null ? "names no factory type" : "names a factory type")}");
         if (factoryType is not null)
         {
             string ns = md.GetString(type.Namespace);
@@ -198,11 +200,17 @@ internal static class RepositoryReader
             foreach (var (name, value) in SchemaAttributes(md, factory[0].GetCustomAttributes()))
                 if (name == nameof(CobolPropertyAttribute)) propertyRecords.Add(Property(value, isFactory: true));
         }
-        return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), unit.Text(nameof(CobolUnitAttribute.BaseIdentity)),
+        IReadOnlyList<string> superclasses = unit.Texts(nameof(CobolUnitAttribute.Superclasses)) ?? [];
+        if (unit.Text(nameof(CobolUnitAttribute.EmittedBase)) is { } emittedBase && !superclasses.Contains(emittedBase, ExternalizedNames.Comparer))
+            throw new MalformedEntry($"the class derives from '{emittedBase}', which is none of its superclasses");
+        return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), List(superclasses),
+            unit.Flag(nameof(CobolUnitAttribute.Carried)),
+            List(unit.Texts(nameof(CobolUnitAttribute.SuperSearches)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactorySuperSearches)) ?? []),
             List(unit.Texts(nameof(CobolUnitAttribute.Implements)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactoryImplements)) ?? []),
-            factoryType, List(propertyRecords), List(methods), md.GetString(type.Name));
+            factoryType, List(propertyRecords), List(methods), md.GetString(type.Name), unit.Text(nameof(CobolUnitAttribute.EmittedBase)));
 
-        static PropertyRecord Property(Fields p, bool isFactory) => new(p.Fixed<string>(0), p.Fixed<string>(1), isFactory,
+        static PropertyRecord Property(Fields p, bool isFactory) => new(p.Fixed<string>(nameof(CobolPropertyAttribute.Name)),
+            p.Fixed<string>(nameof(CobolPropertyAttribute.ExternalizedName)), isFactory,
             p.Flag(nameof(CobolPropertyAttribute.Get)), p.Flag(nameof(CobolPropertyAttribute.Set)));
     }
 
@@ -229,7 +237,8 @@ internal static class RepositoryReader
             string clrName = md.GetString(definition.Name);
             if (method.Flag(nameof(CobolMethodAttribute.IsFactory)) != factory)
                 throw new MalformedEntry($"the method '{clrName}' is {(factory ? "on the factory type and not" : "a factory method on the object's type, not")} a factory method");
-            methods.Add(new MethodRecord(method.Fixed<string>(0), method.Fixed<string>(1), factory,
+            methods.Add(new MethodRecord(method.Fixed<string>(nameof(CobolMethodAttribute.Name)),
+                method.Fixed<string>(nameof(CobolMethodAttribute.ExternalizedName)), factory,
                 method.Kind<RepositoryAccessor>(nameof(CobolMethodAttribute.Accessor)), method.Text(nameof(CobolMethodAttribute.PropertyName)),
                 method.Flag(nameof(CobolMethodAttribute.Override)), method.Flag(nameof(CobolMethodAttribute.Final)),
                 method.Text(nameof(CobolMethodAttribute.EntryConvention)) ?? throw new MalformedEntry($"the method '{clrName}' states no entry convention"),
@@ -316,7 +325,7 @@ internal static class RepositoryReader
         return Build(0);
     }
 
-    /// <summary>One description entry (<see cref="CobolDescriptionFieldsAttribute"/>): the renderer's <c>Description</c> in
+    /// <summary>One description entry (<see cref="CobolDescriptionFieldsAttribute"/>): <c>RepositoryAttributes</c>'s <c>Description</c> in
     /// reverse.</summary>
     private static DescriptionRecord Description(Fields f, RecordList<DescriptionRecord> children) => new(
         Level: f.Number(nameof(CobolDescriptionFieldsAttribute.Level)),
@@ -359,7 +368,7 @@ internal static class RepositoryReader
         Digits: f.Number(nameof(CobolDescriptionFieldsAttribute.Digits)),
         Scale: f.Number(nameof(CobolDescriptionFieldsAttribute.Scale)),
         Signed: f.Flag(nameof(CobolDescriptionFieldsAttribute.Signed)),
-        SignKind: f.Text(nameof(CobolDescriptionFieldsAttribute.SignKind)) ?? throw new MalformedEntry("an elementary entry states no SignKind"),
+        SignKind: f.NamedKind<NumericSign>(nameof(CobolDescriptionFieldsAttribute.SignKind)),
         IsRecovery: f.Flag(nameof(CobolDescriptionFieldsAttribute.IsRecovery)),
         RestrictedTypeName: f.Text(nameof(CobolDescriptionFieldsAttribute.RestrictedTypeName)),
         RestrictedTypeDeclaration: f.Present(nameof(CobolDescriptionFieldsAttribute.RestrictedTypeDeclaration)),
@@ -437,37 +446,44 @@ internal static class RepositoryReader
     private sealed class Fields
     {
         private readonly string _attribute;
+        private readonly SchemaConstructor? _constructor;
         private readonly ImmutableArray<CustomAttributeTypedArgument<string>> _fixed;
         private readonly Dictionary<string, object?> _named = new(StringComparer.Ordinal);
 
         public Fields(string attribute, CustomAttributeValue<string> value)
         {
             _attribute = attribute;
+            _constructor = SchemaConstructor.Named(attribute);
             _fixed = value.FixedArguments;
             foreach (var named in value.NamedArguments)
                 if (named.Name is null || !_named.TryAdd(named.Name, named.Value))
                     throw new MalformedEntry($"[{attribute}] names the argument '{named.Name}' twice");
         }
 
-        /// <summary>A formal's position (<see cref="CobolFormalFieldsAttribute.Position"/>: its attribute's last two constructor
-        /// arguments are the base's position and name).</summary>
-        public int Position => Fixed<int>(_fixed.Length - 2);
+        /// <summary>A formal's position (<see cref="CobolFormalFieldsAttribute.Position"/>).</summary>
+        public int Position => Fixed<int>(nameof(CobolFormalFieldsAttribute.Position));
 
         /// <summary>A formal's data-name (<see cref="CobolFormalFieldsAttribute.Name"/>).</summary>
-        public string FormalName => Fixed<string>(_fixed.Length - 1);
+        public string FormalName => Fixed<string>(nameof(CobolFormalFieldsAttribute.Name));
 
-        /// <summary>A description entry's preorder index (the second-to-last constructor argument).</summary>
-        public int Ordinal => Fixed<int>(_fixed.Length - 2);
+        /// <summary>A description entry's preorder index (<see cref="CobolDescriptionFieldsAttribute.Ordinal"/>).</summary>
+        public int Ordinal => Fixed<int>(nameof(CobolDescriptionFieldsAttribute.Ordinal));
 
-        /// <summary>A description entry's parent's index (the last constructor argument).</summary>
-        public int Parent => Fixed<int>(_fixed.Length - 1);
+        /// <summary>A description entry's parent's index (<see cref="CobolDescriptionFieldsAttribute.Parent"/>).</summary>
+        public int Parent => Fixed<int>(nameof(CobolDescriptionFieldsAttribute.Parent));
 
         /// <summary>A constructor argument of an enum type, which must be one of its members.</summary>
-        public TEnum FixedKind<TEnum>(int position) where TEnum : struct, Enum => Member<TEnum>(Fixed<int>(position));
+        public TEnum FixedKind<TEnum>(string property) where TEnum : struct, Enum => Member<TEnum>(Fixed<int>(property));
 
-        public T Fixed<T>(int position) =>
-            position < _fixed.Length && _fixed[position].Value is T value ? value
-                : throw new MalformedEntry($"[{_attribute}] constructor argument {position} is not a {typeof(T).Name}");
+        /// <summary>The constructor argument that initializes <paramref name="property"/>, at the position the attribute's constructor
+        /// gives it (<see cref="SchemaConstructor"/>, kb/Work PB6295), read by the exact type the schema declares; an entry whose
+        /// arguments are fewer, or of another type, is refused (DESIGN-external-repository §15.1).</summary>
+        public T Fixed<T>(string property)
+        {
+            int position = (_constructor ?? throw new MalformedEntry($"[{_attribute}] is no attribute of this compiler's schema")).PositionOf(property);
+            return _fixed.Length == _constructor.Parameters.Count && _fixed[position].Value is T value ? value
+                : throw new MalformedEntry($"[{_attribute}] constructor argument {property} is not a {typeof(T).Name}");
+        }
 
         public bool Has(string name) => _named.ContainsKey(name);
 
@@ -480,6 +496,13 @@ internal static class RepositoryReader
         public string? Text(string name) => Read<string>(name, out var v) ? v : null;
 
         public TEnum Kind<TEnum>(string name) where TEnum : struct, Enum => Read<int>(name, out var v) ? Member<TEnum>(v) : default;
+
+        /// <summary>A mandatory enum member persisted by its NAME (<see cref="CobolDescriptionFieldsAttribute.SignKind"/>): an
+        /// entry that states none, or a name no member carries, is refused (kb/Work PB3252).</summary>
+        public TEnum NamedKind<TEnum>(string name) where TEnum : struct, Enum =>
+            Text(name) is not { } text ? throw new MalformedEntry($"an elementary entry states no {name}")
+            : System.Array.IndexOf(Enum.GetNames<TEnum>(), text) is var at and >= 0 ? Enum.GetValues<TEnum>()[at]
+            : throw new MalformedEntry($"[{_attribute}] {name} '{text}' is no member of {typeof(TEnum).Name}");
 
         public IReadOnlyList<char>? Chars(string name) => Array<char>(name);
 

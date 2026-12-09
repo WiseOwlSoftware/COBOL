@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5989. §1985:VI.6.3.1.1 (cite.py: OK): "A space must precede and follow each reserved word comprising the relational operator".
       *> Each relational operator, words and relation characters, set off by spaces,

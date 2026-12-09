@@ -1,14 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -52,9 +51,14 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.FunctionIdentifierReceiving,
                     $"INSPECT identifier-1 is the function-identifier '{spelling}', but this INSPECT "
                     + (ins.inspectConvertingPhrase() is not null
-                        ? "CONVERTS it (ISO §2023:14.9.22.2 Format 4, which §2023:14.9.22.4 GR20 executes as a Format 2 "
-                          + "over the same identifier-1)"
-                        : "REPLACES characters in it (ISO §2023:14.9.22.2 Format 2/3, §2023:14.9.22.4 GR7)")
+                        ? "CONVERTS it (" + ctx.Edition.Edition.Cite("§1985:VI.6.18.4 GR18",
+                              "ISO §2023:14.9.22.2 Format 4, which §2023:14.9.22.4 GR20 executes as a Format 2 over the same identifier-1",
+                              y2002: "ISO §2002:14.8.21.1 Format 4, which §2002:14.8.21.3 GR19 executes as a Format 2 over the same identifier-1",
+                              y2014: "ISO §2014:14.9.21.1 Format 4, which §2014:14.9.21.3 GR20 executes as a Format 2 over the same identifier-1") + ")"
+                        : "REPLACES characters in it (" + ctx.Edition.Edition.CiteRule("§1985:VI.6.18.4 GR6",
+                              "§2023:14.9.22.2 Format 2/3, §2023:14.9.22.4 GR7",
+                              y2002: "§2002:14.8.21.1 Format 2/3, §2002:14.8.21.3 GR6",
+                              y2014: "§2014:14.9.21.1 Format 2/3, §2014:14.9.21.3 GR7") + ")")
                     + $" — a receiving operand, which {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR3a", "§2023:8.4.3.2.3 SR1")} bars a function-identifier from. A "
                     + "function-identifier IS legal as INSPECT identifier-1 in Format 1 (TALLYING only)");
             }
@@ -68,12 +72,12 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             return BindPhrases(fnOperand, ins);
         }
         if (ins.functionCall() is { } fnTarget)
-            return BindFunctionTarget(host.Intrinsic.IntrinsicOperand(fnTarget), fnTarget.GetText());
+            return BindFunctionTarget(host.Intrinsic.IntrinsicOperand(fnTarget), WrittenSource.Of(fnTarget));
         // §2023:8.4.3.1.2 Format 4 in the same SENDING position as Format 1 (kb/Work PB428): INSPECT's
         // identifier-1 is a sending operand for TALLYING and a receiving one for REPLACING/CONVERTING,
         // which BindFunctionTarget already partitions — one reading, two identifier formats.
         if (ins.inlineMethodInvocation() is { } imiTarget)
-            return BindFunctionTarget(host.Oo.OoInlineInvocationOperand(imiTarget), imiTarget.GetText());
+            return BindFunctionTarget(host.Oo.OoInlineInvocationOperand(imiTarget), WrittenSource.Of(imiTarget));
         if (host.Intrinsic.KeywordOmittedFunction(ins.dataReference()) is { } kof)
             return BindFunctionTarget(IntrinsicBinder.OperandOf(kof, functionValue: true), WrittenSource.Of(ins.dataReference()));
         // An INDEX-NAME as identifier-1 (kb/Work R16): INSPECT is none of §2023:13.18.38.3 SR7's five index-name
@@ -174,7 +178,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 var all = _sr4Operands.Select(e => e.Class).ToArray();
                 var triggers = _sr4Operands.Where(e => e.Triggers).Select(e => e.Class).ToArray();
                 foreach (var governing in (ReadOnlySpan<CobolClass>)[CobolClass.Boolean, CobolClass.National])
-                    if (AllOrNothingClass.Violated(governing, all, triggers))
+                    if (AllOrNothingClass.Violated(ctx.Edition.Edition, governing, all, triggers))
                     {
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandClassMix, $"INSPECT '{WrittenSource.Of(ins.dataReference(), "identifier-1")}' "
                             + AllOrNothingClass.Offence(governing, "ISO §2023:14.9.22.3 SR4") + " (ISO §2023:14.9.22.3 SR4)");
@@ -395,7 +399,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The syntax rule that bars a numeric literal and a figurative constant beginning with ALL from an INSPECT literal position, in
     /// the edition in force (kb/Work PB4950): §1985:VI.6.18.3 SR3 or §2023:14.9.22.3 SR3.</summary>
-    private string InspectLiteralRule => ctx.Edition.Edition.Cite("§1985:VI.6.18.3 SR3", "§2023:14.9.22.3 SR3");
+    private string InspectLiteralRule => ctx.Edition.Edition.CiteByChain("§2023:14.9.22.3 SR3");
 
     private (BoundOperand Op, bool Figurative) InspectCharOperandOf(Core.SendingOperandContext c, bool literal5)
     {

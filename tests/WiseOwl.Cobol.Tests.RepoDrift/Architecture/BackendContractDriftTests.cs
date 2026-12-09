@@ -4,10 +4,11 @@ using System.CodeDom.Compiler;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Tests.RepoDrift.Architecture;
 
@@ -149,11 +150,14 @@ public sealed class BackendContractDriftTests
     [Fact]
     public void TheSeam_HasNoBackendTheContractDoesNotProve()
     {
-        var backends = typeof(ICodeGenBackend).Assembly.GetTypes()
-            .Where(t => !t.IsInterface && !t.IsAbstract && typeof(ICodeGenBackend).IsAssignableFrom(t))
+        // The compiler holds the contract and no back end (kb/Work PB6832); the back ends are the assemblies this host references.
+        static List<string> In(System.Reflection.Assembly assembly) => assembly.GetTypes()
+            .Where(t => !t.IsAbstract && typeof(CodeGenBackend).IsAssignableFrom(t))
             .Select(t => t.FullName!).Order(StringComparer.Ordinal).ToList();
+        Assert.Empty(In(typeof(CodeGenBackend).Assembly));
+        var backends = In(typeof(RoslynBackend).Assembly);
         Assert.True(backends.SequenceEqual([typeof(RoslynBackend).FullName!]),
-            "ICodeGenBackend's implementations are " + string.Join(", ", backends) + ": a second backend lands with "
+            "CodeGenBackend's implementations are " + string.Join(", ", backends) + ": a second backend lands with "
             + "DESIGN-backend-abstraction §6 assertion 3 (a DISPLAY-only BoundCompilation producing byte-identical stdout "
             + "through both), which replaces this assertion");
     }

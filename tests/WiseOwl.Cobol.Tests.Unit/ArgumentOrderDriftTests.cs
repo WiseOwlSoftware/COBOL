@@ -39,7 +39,7 @@ public sealed class ArgumentOrderDriftTests
         CodeOf(Path.Combine(CompilerDir, "Binding", "Procedure", "Verbs", file));
 
     private static System.Collections.Generic.IEnumerable<string> CompilerSources() =>
-        Directory.EnumerateFiles(CompilerDir, "*.cs", SearchOption.AllDirectories)
+        new[] { CompilerDir, TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                         && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar));
 
@@ -98,11 +98,11 @@ public sealed class ArgumentOrderDriftTests
     [Fact]
     public void EveryFunctionDeviceForm_SaysWhetherItsTemporaryReadsItsArgumentsDescriptions()
     {
-        var reads = System.Enum.GetValues<WiseOwl.Cobol.Binding.FunctionDeviceForm>()
-            .Where(WiseOwl.Cobol.Binding.Procedure.ArgumentOrder.ReadsArgumentDescriptions)
+        var reads = System.Enum.GetValues<WiseOwl.Cobol.Compiler.Binding.FunctionDeviceForm>()
+            .Where(WiseOwl.Cobol.Compiler.Binding.Procedure.ArgumentOrder.ReadsArgumentDescriptions)
             .ToList();
         Assert.Equal(
-            [WiseOwl.Cobol.Binding.FunctionDeviceForm.Argument],
+            [WiseOwl.Cobol.Compiler.Binding.FunctionDeviceForm.Argument],
             reads);
     }
 
@@ -129,7 +129,7 @@ public sealed class ArgumentOrderDriftTests
             .Select(Path.GetFileName)
             .OrderBy(n => n, System.StringComparer.Ordinal)
             .ToList();
-        Assert.Equal(["InitializeBinder.cs", "ReferenceResolver.cs", "SearchBinder.cs", "SortBinder.cs"], wholeTableCallers);
+        Assert.Equal(["ReferenceResolver.cs", "SearchBinder.cs", "SortBinder.cs"], wholeTableCallers);
 
         Assert.Matches(@"new TableAllPlace\([^;]*;\s*args\.Add\(operand\);\s*host\.ArgOrder\.Record\(operand, before\);",
             Verb("IntrinsicBinder.cs"));

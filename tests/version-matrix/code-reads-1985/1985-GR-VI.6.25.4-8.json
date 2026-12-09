@@ -71,5 +71,22 @@
   "evidence": "Read StringEmitter#EmitString/WriteImage: the whole receiver image is read, StringTransfer writes the pointer-designated positions, stored back via WriteGroupValue (group) or the character-image writer (numeric DISPLAY promoted to image storage, PB4089); no edition switch (grep of DialectLevel|DialectBehavior|Edition.|CobolVersion over StringEmitter.cs: none). Probes at --std 85 (refute-1985-114/rstr8-001, rstr8b-001): PIC 9(4) 'A' at pos 1 -> image [A234]; S9(4) trailing overpunch -1234, '7' at pos 4 -> [1237], '9' at pos 2 -> [193M] -1934; SIGN LEADING SEPARATE -123, 'X' at pos 1 -> [X123], 'Z' at pos 4 -> [-12Z]; group with COMP-3 subordinate partly overwritten (pos 3, pos 4) and group with BINARY subordinate (pos 3): untouched bytes compare equal to the saved image; group with JUSTIFIED RIGHT and numeric-edited subordinates: [x  AB 12.50Q] then [x  AB 17.50Q] (no re-justify, no re-edit); group with SYNC COMP slack bytes: bytes 2-8 kept, Y-N +0077. cite.py: OK  §1985:VI.6.25.4 GR8  the text is in GR8.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitString",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
+   "digest": "c8af79bd08c93ee4c6e8df96cdd628c94f910844c49969735eb256e864693583"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#WriteImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
+   "digest": "684eb60abadef39608c8529b4b6f695062835bbbd3ecd80ab0f2c1d67800a79f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#ReadImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#ReadImage",
+   "digest": "fbfe2f888f43dfe795cb8c320fe995622842eb3d299d611cde0e0200f13b341a"
+  }
+ ]
 }

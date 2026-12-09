@@ -1,16 +1,17 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
-/// The PtrBindBasedAndAddressables pass: row 27 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
+/// The PtrBindBasedAndAddressables pass: row 27 of the per-unit resolve pipeline (ExternalAndGlobalBound to StorageCellsClaimed).
 /// </summary>
 internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext program) : IBindPass
 {
@@ -18,13 +19,16 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     public string Name => "PtrBindBasedAndAddressables";
 
     /// <inheritdoc/>
-    public PassPhase Requires => PassPhase.FilesResolved;
+    public PassPhase Requires => PassPhase.ExternalAndGlobalBound;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.StorageCellsClaimed;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.Appends(FactSetKind.ImageForcedItems);
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
 
     /// <summary>The post-build data-pointer pass (runs beside <see cref="LinkageBinder.CallBindExternalAndGlobal"/> — the
     /// proven post-classification tier-overwrite seam): (1) every BASED root becomes a pointer-routed
@@ -126,12 +130,12 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // CALL ones (the INVOKE arm of the same rule, kb/Work PB2087).
         // §2023:8.4.6.6: a REPOSITORY function-prototype-name or the containing FUNCTION definition's own name — a program's
         // own name is no user function (kb/Work PB3121: this test used to admit it whatever the unit's kind).
-        bool IsUserFunction(string fn) => binder.Symbols.DeclaresFunctionPrototype(fn);
+        bool IsUserFunction(string fn) => binder.Symbols.Prototypes.DeclaresFunctionPrototype(fn);
         // §2023:8.4.6.8: a REPOSITORY program-prototype-name or a containing PROGRAM definition's own name; a CALL without the AS
         // phrase whose bare target word is one is Format 2, whose keyword-less arguments take GR9's mode (kb/Work PB3227). This is
         // THIS element's scope; a contained program's CALL also sees its own name and those of the contained programs between it
         // and this element, which the scan itself records (StorageClaimScan.AskedWord.NamesContainingProgram, review R1-1).
-        bool IsProgramPrototype(string word) => binder.Symbols.DeclaresPrototypeName(word, function: false);
+        bool IsProgramPrototype(string word) => binder.Symbols.Prototypes.DeclaresPrototypeName(word, function: false);
         var own = binder.Oo.IsClassUnit
             ? binder.Oo.BoundMethods.Select(m => (Method: m, Body: binder.Oo.BodyOf(m))).Where(b => b.Body is not null)
                 .SelectMany(b => binder.ClaimScans.ByReferenceOperands(b.Body!, IsUserFunction, IsProgramPrototype).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)b.Method)))

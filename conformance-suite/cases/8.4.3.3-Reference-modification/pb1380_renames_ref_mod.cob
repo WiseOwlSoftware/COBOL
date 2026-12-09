@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.3.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1380 - a REFERENCE-MODIFIED level-66 RENAMES entry is
       *> the SLICE, never the whole alias. ISO 8.4.3.3.4 GR5: "Reference
@@ -43,6 +42,7 @@
        66 RG RENAMES G3.
        66 RALL RENAMES G1 THRU G3.
        01 T PIC X(8).
+       01  G2-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE RN (2:3) TO T.
@@ -62,7 +62,8 @@
            MOVE "XY" TO RN (2:2).
            DISPLAY "B1=[" G "]".
            MOVE "9" TO RD2 (1:1).
-           DISPLAY "B2=[" G2 "]".
+           MOVE G2 TO G2-E
+           DISPLAY "B2=[" G2-E "]".
            MOVE "8-*=" TO RALL (6:4).
            DISPLAY "B3=[" G "]".
            MOVE "Z" TO RG (2:1).

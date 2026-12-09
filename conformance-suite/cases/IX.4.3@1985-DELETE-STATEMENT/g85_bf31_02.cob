@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.3.4 GR4 - after a successful DELETE the record "has
       *> been logically removed from the file and can no longer be

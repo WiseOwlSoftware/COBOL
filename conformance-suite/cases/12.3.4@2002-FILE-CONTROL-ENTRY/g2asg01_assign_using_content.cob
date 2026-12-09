@@ -16,7 +16,7 @@
       *> §2002:12.3.4.3 GR3b: with USING the connector "is associated
       *> with a physical file identified by the content of the data item
       *> referenced by data-name-1"  -> cite.py OK §2002:12.3.4.3 GR3b
-      *> §2002:9.1.12.5 item 2: status 31 when "the content of the data
+      *> §2002:9.1.12.5 GR2: status 31 when "the content of the data
       *> item referenced by the data-name specified in the USING phrase
       *> of the file control entry is not consistent with the
       *> specification"  -> cite.py OK §2002:9.1.12.5

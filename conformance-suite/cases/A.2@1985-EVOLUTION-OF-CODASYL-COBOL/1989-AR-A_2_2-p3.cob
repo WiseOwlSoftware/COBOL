@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.2-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.2 p3 (THE EVOLUTION OF CODASYL COBOL). An output
       *> test: the program must translate and run at 85 and DISPLAY

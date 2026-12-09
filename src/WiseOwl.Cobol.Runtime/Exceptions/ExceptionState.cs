@@ -16,16 +16,12 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// </summary>
 public sealed class ExceptionEngine
 {
-    /// <summary>An engine with no activation record (a unit test driving the engine directly): every staging is
-    /// taken by the next pickup, since there is no second activation to tell apart.</summary>
-    public ExceptionEngine() { }
-
     /// <summary>The run unit's engine, linked to the run unit's ONE activation record (<see cref="ModuleStack"/>)
     /// so a staged <c>GOBACK / EXIT … RAISING</c> condition can name the activation it was staged FOR
     /// (§2023:14.9.18.4 GR1b; kb/Work PB892 Arm B).</summary>
     public ExceptionEngine(IActivationIdentity activations) => _activations = activations;
 
-    private readonly IActivationIdentity? _activations;
+    private readonly IActivationIdentity _activations;
     /// <summary>The last raised level-3 exception-name (uppercase), or null when no exception condition exists.</summary>
     public string? LastName { get; private set; }
 
@@ -136,6 +132,8 @@ public sealed class ExceptionEngine
     public int EnterDeclarative(object owner)
     {
         _declaratives.Add((owner, false));
+        IO.IoStatusTrace.Enter(_declaratives.Count, SelectedBy);
+        SelectedBy = null;   // taken: a declarative this one runs was not selected by that status
         return _declaratives.Count - 1;
     }
 
@@ -144,8 +142,19 @@ public sealed class ExceptionEngine
     /// invoker was running something that is not a declarative — is a no-op.</summary>
     public void LeaveDeclarative(int token)
     {
-        if (token >= 0 && token < _declaratives.Count) _declaratives.RemoveRange(token, _declaratives.Count - token);
+        if (token >= 0 && token < _declaratives.Count)
+        {
+            _declaratives.RemoveRange(token, _declaratives.Count - token);
+            IO.IoStatusTrace.Leave(_declaratives.Count);
+        }
     }
+
+    /// <summary>The file whose I-O status selected the USE procedure the I-O hook is invoking now, or null: the I-O status trace's
+    /// pairing of a declarative with its status (<c>IoStatusTrace.Select</c>, kb/Work PB6883 review R2-1).</summary>
+    internal string? SelectedBy { get; set; }
+
+    /// <summary>How many declaratives are executing now (the I-O status trace's USE-procedure depth, kb/Work PB6883).</summary>
+    internal int DeclarativeDepth => _declaratives.Count;
 
     /// <summary>Did the declarative <paramref name="token"/> names fail to complete normally (§2023:14.6.13.1.2 GR1)?
     /// False for the −1 token of a non-declarative.</summary>
@@ -207,12 +216,12 @@ public sealed class ExceptionEngine
     // no pickup in its activator ever takes is simply never raised, which is GR1 b) for an unchecked activator.
 
     /// <summary>The activation a staging made NOW is for — the activator of the running (returning) element.</summary>
-    private long StagingFor => _activations?.ActivatingActivation ?? 0;
+    private long StagingFor => _activations.ActivatingActivation;
 
     /// <summary>A staging made for <paramref name="stagedFor"/> is this pickup's to take: the pickup runs in that
     /// activation. A staging for any other activation is left alone — never raised here, and never discarded
     /// here either, because its own activator's pickup may still be ahead of it.</summary>
-    private bool IsForThisActivation(long stagedFor) => stagedFor == (_activations?.CurrentActivation ?? 0);
+    private bool IsForThisActivation(long stagedFor) => stagedFor == _activations.CurrentActivation;
 
     /// <summary>STAGE an exception condition for the ACTIVATOR (GOBACK / EXIT PROGRAM / method-return … RAISING,
     /// §2023:14.9.18.4 GR1b / §2023:14.9.14.4 GR3). Staging is UNCONDITIONAL and raises nothing here: §2023:14.9.18.4 GR1b localises
@@ -358,7 +367,7 @@ public sealed class ExceptionEngine
     /// running now.</summary>
     public void ConvertObjectPropagationToNamed()
     {
-        _propagated = (OoException, OoExceptionFatal, null, null, _activations?.CurrentActivation ?? 0);
+        _propagated = (OoException, OoExceptionFatal, null, null, _activations.CurrentActivation);
         _propagatedObject = default;
     }
 
@@ -495,10 +504,10 @@ public sealed class ExceptionEngine
     /// emitted nonfatal-gate wrapper (the declarative's own <see cref="ResumeSignal"/> leg ended at
     /// <c>__RunUse</c>, which is where this result came from).</item>
     /// </list>
-    /// <para>⛔ The dispatcher is the ACTIVATION's, never a captured one: <see cref="NonfatalDispatcher"/> is set
-    /// by the activation boundary (<c>ProgramTable</c>) to the runtime element now executing, so a condition
-    /// raised inside a CALLed program selects THAT program's declaratives (§2023:14.9.49.4 GR4a) and never the
-    /// activator's.</para></summary>
+    /// <para>⛔ The dispatcher is the ACTIVATION's, never a captured one: <see cref="ActivationContext.Selector"/> is the
+    /// running activation's, pushed with its frame by the activation boundary (<c>ProgramTable</c>) and installed by a
+    /// method's prologue (kb/Work PB6294), so a condition raised inside a CALLed program selects THAT program's declaratives
+    /// (§2023:14.9.49.4 GR4a) and never the activator's.</para></summary>
     /// <param name="nextStatementContinues">True for a condition whose own rule names RESUME AT NEXT STATEMENT as
     /// a CONTINUATION of the interrupted operation rather than a transfer out of it — today only EC-BOUND-OVERFLOW,
     /// whose §2023:8.5.1.9.6 GR1 says a declarative "that executes a RESUME statement with the NEXT STATEMENT phrase"
@@ -510,7 +519,7 @@ public sealed class ExceptionEngine
     {
         if (!enabled) return;
         Set(ec, fatal: false);
-        int r = NonfatalDispatcher?.NonfatalDispatch(ec) ?? DispatchResult.NoHandler;
+        int r = _activations.Running.Selector?.NonfatalDispatch(ec) ?? DispatchResult.NoHandler;
         // Normal (#3, the declarative completed normally; NotNormal, it fell off its end after a fatal exception in its
         // scope — §2023:14.6.13.1.2 GR1, which no rule of THIS statement keys on) and NoHandler (#4, none qualified) all
         // leave the statement to finish under its own rules; only an explicit RESUME transfers control out of it.
@@ -518,23 +527,6 @@ public sealed class ExceptionEngine
         if (nextStatementContinues && r == DispatchResult.ResumeNext) return;
         throw new RaiseResumeSignal(r);   // §2023:14.9.33.4 GR2 (DispatchResult.ResumeNext) / GR3 (≥ 0)
     }
-
-    /// <summary>The runtime element whose declaratives §2023:14.6.13.1.4 #3 selects over — the ACTIVATION now
-    /// executing, installed and restored by the activation boundary (<c>ProgramTable.RunMain</c> /
-    /// <c>CallProgram</c>), null outside any COBOL activation. A generated program class overrides
-    /// <see cref="INonfatalSelector.NonfatalDispatch"/> only when it has Format-3 selection machinery; every other
-    /// element takes the interface's default and answers <see cref="DispatchResult.NoHandler"/>, which is why installing it
-    /// unconditionally is correct and why an element with no declaratives costs nothing.
-    /// <para>⛔ This is the channel a RUNTIME raise site reaches a declarative through, and it has to be the
-    /// ACTIVATION's: a declarative is selected by analyzing "the USE statements in the source element" (§2023:14.9.49.4
-    /// GR3) — the source element that contains the statement that caused the condition (GR4 a) — and a runtime
-    /// raise site (a CONVERT substitution, a dynamic table's growth) knows no statement of its own, only that it runs
-    /// inside the activation now executing. Any selector fixed elsewhere (the run unit's main program, the activating
-    /// statement's element) would let a callee's raise run the ACTIVATOR's declaratives — a wrong-program dispatch.
-    /// The activation boundary installs and restores it exactly as it saves and clears the ambient checking flags
-    /// (<see cref="PushAllCheckingOff"/> / <see cref="RestoreChecking"/>, kb/Work PB841), so the callee's own
-    /// (possibly default) selector answers.</para></summary>
-    public INonfatalSelector? NonfatalDispatcher { get; set; }
 
     // ── EC-ARGUMENT-FUNCTION ambient statement gate ───────────────────────────────────────────────────────────
 
@@ -550,15 +542,15 @@ public sealed class ExceptionEngine
         set => _checking.ArgumentFunction = value;
     }
 
-    /// <summary>True while the executing ACTIVATION is a COBOL-85 runtime element (kb/Work PB6019): installed and restored by
-    /// the activation boundary (<c>ProgramTable</c>) from <see cref="ICobolProgram.IsCobol85"/>, exactly as
-    /// <see cref="NonfatalDispatcher"/> is, so a CALLed element of another edition answers by its own text. It is a property of
+    /// <summary>True while the executing ACTIVATION is a COBOL-85 runtime element (kb/Work PB6019): the running activation's
+    /// <see cref="ActivationContext.IsCobol85"/>, pushed with its frame by the activation boundary (<c>ProgramTable</c>) from
+    /// <see cref="ICobolProgram.IsCobol85"/> (kb/Work PB6294), so a CALLed element of another edition answers by its own text. It is a property of
     /// the element's EDITION, never checking state: no PUSH ALL clears it and no TURN sets it (COBOL-85 has no exception
     /// conditions), which is why it is not a <see cref="CheckingFlags"/> field. Its readers are the run-time answers that differ by
     /// edition, and only those: <see cref="ArgumentError(string)"/> (what a broken argument rule does), <see cref="RefModViolation"/>
     /// (a reference modification out of range terminates without naming an exception condition) and <see cref="EditionRule"/>
     /// (which edition's rule a run-time message cites; kb/Work PB6023).</summary>
-    public bool IsCobol85 { get; set; }
+    public bool IsCobol85 => _activations.Running.IsCobol85;
 
     /// <summary>⛔ THE RULE A RUN-TIME MESSAGE CITES, IN THE EXECUTING ELEMENT'S EDITION (kb/Work PB6023): <paramref name="rule1985"/>
     /// — a rule of ANSI X3.23-1985 or of its 1989 intrinsic-function amendment, printed bare in its edition form
@@ -593,6 +585,17 @@ public sealed class ExceptionEngine
                 + "and the run unit is terminated, as §1993:p.B-46 allows");
         FatalIfEnabled(ArgumentFunctionChecking, "EC-ARGUMENT-FUNCTION", detail);
         return 0;
+    }
+
+    /// <summary>An argument breach that has NO result to return (an ALL subscript over no occurrence, an empty argument list for a
+    /// variadic function — §2023:15.3 AR14) — never completes: the condition is raised when checking is enabled
+    /// (<see cref="ArgumentError(string)"/>; at COBOL-85 that already terminates), else the run unit terminates with no condition
+    /// raised (<see cref="UncheckedAbort"/>), the implementor-defined outcome §2023:15.3 AR14 leaves for a function reference.
+    /// Returns the stop to throw.</summary>
+    public CobolImplementorFatalException ArgumentFunctionViolation(string detail)
+    {
+        ArgumentError(detail);
+        return UncheckedAbort("EC-ARGUMENT-FUNCTION", detail);
     }
 
     /// <summary>The TEXT twin of <see cref="ArgumentError(string)"/>: raise EC-ARGUMENT-FUNCTION identically —
@@ -667,7 +670,7 @@ public sealed class ExceptionEngine
     /// and the argument-2-unspecified DISPLAY-OF/NATIONAL-OF forms (§2023:15.26.4 RV3 / §2023:15.66.4 RV3). Nonfatal
     /// (Table 13), so it never throws on its own account — the <see cref="NonfatalIfEnabled"/> contract
     /// <see cref="BoundSetError"/> shares: only while checking for the condition is enabled (§2023:14.6.13.1.1) it sets
-    /// the last exception status and runs the activation's declarative selection (<see cref="NonfatalDispatcher"/>),
+    /// the last exception status and runs the activation's declarative selection (<see cref="ActivationContext.Selector"/>),
     /// and a declarative that executes RESUME unwinds the rest of the statement through
     /// <see cref="RaiseResumeSignal"/>. When the raise returns, the caller applies the substitution character.</summary>
     public void DataConversionError(string detail) => NonfatalIfEnabled(DataConversionChecking, "EC-DATA-CONVERSION");
@@ -755,7 +758,9 @@ public sealed class ExceptionEngine
     /// item 5b/5c, spec :7085-7089; Table 13 Fatal). ⛔ THIS NEVER RETURNS. When checking is enabled the condition is
     /// raised first (<see cref="FatalIfEnabled"/>: set, then <see cref="CobolFatalException"/> for the statement
     /// guard's USE dispatch, else the run unit's termination per §2023:14.6.13.1.3 #5/#7). When checking is OFF it throws
-    /// the same exception with NO condition set: §2023:8.4.3.3.4 GR5c makes the range a `shall`, and the standard names
+    /// the stop that raises NO condition (<see cref="UncheckedAbort"/>, kb/Work PB6298: a <see cref="CobolFatalException"/> would
+    /// let an enclosing statement's guard set the status and run a USE declarative for a condition that does not exist):
+    /// §2023:8.4.3.3.4 GR5c makes the range a `shall`, and the standard names
     /// no outcome for the violated `shall` with checking not enabled, so the owner's rule of 2026-07-28 — lenient
     /// wherever the standard names the outcome, LOUD ABORT wherever it names none — decides, and kb/Work R60
     /// (PB1707 part 2) confirmed it: the unchecked run unit terminates with a runtime error and never clamps or
@@ -770,8 +775,27 @@ public sealed class ExceptionEngine
     {
         if (IsCobol85) throw new CobolImplementorFatalException(detail);
         RefModError(detail);   // checking enabled: set the condition and throw (the statement guard's USE dispatch)
-        throw new CobolFatalException("EC-BOUND-REF-MOD", detail);   // checking off: the loud abort
+        throw UncheckedAbort("EC-BOUND-REF-MOD", detail);   // checking off: the loud abort, which raises no condition
     }
+
+    /// <summary>⛔ THE ONE LOUD ABORT OF A CHECKING-OFF CONDITION (kb/Work PB6298): the stop that ends the run unit for a violation whose
+    /// checking is not enabled, a <see cref="CobolImplementorFatalException"/> for the caller to throw — never <see cref="CobolFatalException"/>.
+    /// §2023:14.6.13.1.1: "if checking for an exception that occurs is not enabled, no exception condition is raised", so the
+    /// stop must not be selectable by an emitted statement guard (<c>catch (CobolFatalException e) when (e.EcName == …)</c>, which
+    /// would set the last exception status and run a USE declarative for a condition that does not exist), and §2023:14.9.18.4
+    /// GR1b raises a condition in the activating element only if checking is enabled THERE, so an enclosing or activating element
+    /// that enables the name must not see this stop as that condition either. The undefined result (NOTE 3 of §2023:14.6.13.1.1)
+    /// is defined here as termination. The message names the condition so the stop stays diagnosable, and says it was not raised.
+    /// <para>Every checking-gated violation helper that must not return when checking is off ends here (the helper RETURNS the stop and
+    /// the caller writes the <c>throw</c>, so the compiler's flow analysis sees the path end):
+    /// <see cref="RefModViolation"/>, <see cref="DataPtrNullViolation"/>, <see cref="BoundPtrViolation"/>,
+    /// <see cref="ArgumentFunctionViolation"/>, <see cref="OoNullViolation"/> and <see cref="OoMethodViolation"/>, and the RAISE of a fatal exception-name whose checking is not enabled
+    /// (<see cref="ExceptionState.RaiseNotEnabled"/>); <c>UncheckedAbortNamesNoConditionTests</c> pins that no runtime or emitted site throws a
+    /// condition-naming exception except through <see cref="FatalIfEnabled"/> or a listed always-raised condition.</para></summary>
+    internal static CobolImplementorFatalException UncheckedAbort(string ec, string detail) =>
+        new(
+            $"{detail}; checking for {ec} is not enabled, so no exception condition is raised and the run unit is terminated "
+            + "(implementor-defined, ISO §2023:14.6.13.1.1)");
 
     /// <summary>The flag-gated raise of EC-BOUND-REF-MOD alone: it records the condition and throws when checking is
     /// enabled, and RETURNS when it is off. <see cref="RefModViolation"/> is its one caller — the raise-helper
@@ -804,6 +828,15 @@ public sealed class ExceptionEngine
     /// the SET UP/DOWN BY sites only; a dereference never routes through here (see the note above).</summary>
     public void DataPtrNullError(string detail) => FatalIfEnabled(DataPtrNullChecking, "EC-DATA-PTR-NULL", detail);
 
+    /// <summary>A dereference of a NULL data-address pointer (§2023:13.18.5.4 GR3) — never completes: EC-DATA-PTR-NULL is raised
+    /// when checking is enabled (<see cref="DataPtrNullError"/>), else the run unit terminates with no condition raised
+    /// (<see cref="UncheckedAbort"/>; the owner's rule recorded at the head of this pointer section). Returns the stop to throw.</summary>
+    public CobolImplementorFatalException DataPtrNullViolation(string detail)
+    {
+        DataPtrNullError(detail);
+        return UncheckedAbort("EC-DATA-PTR-NULL", detail);
+    }
+
     /// <summary>True while the currently-executing statement has EC-BOUND-PTR checking enabled (fatal).</summary>
     public bool BoundPtrChecking
     {
@@ -814,6 +847,15 @@ public sealed class ExceptionEngine
     /// <summary>Raise EC-BOUND-PTR (§2023:13.18.5.4 GR4; Table 13 Fatal) when checking is enabled; otherwise return
     /// and let the caller apply its unchanged-operand outcome.</summary>
     public void BoundPtrError(string detail) => FatalIfEnabled(BoundPtrChecking, "EC-BOUND-PTR", detail);
+
+    /// <summary>A dereference through a pointer that addresses no valid storage (§2023:13.18.5.4 GR4) — never completes:
+    /// EC-BOUND-PTR is raised when checking is enabled (<see cref="BoundPtrError"/>), else the run unit terminates with no
+    /// condition raised (<see cref="UncheckedAbort"/>). Returns the stop to throw.</summary>
+    public CobolImplementorFatalException BoundPtrViolation(string detail)
+    {
+        BoundPtrError(detail);
+        return UncheckedAbort("EC-BOUND-PTR", detail);
+    }
 
     /// <summary>True while the currently-executing statement has EC-SIZE-ADDRESS checking enabled (fatal).</summary>
     public bool SizeAddressChecking
@@ -1027,6 +1069,54 @@ public sealed class ExceptionEngine
     public void OoConformanceError(string detail)
         => FatalIfEnabled(OoConformanceChecking, "EC-OO-CONFORMANCE", detail);
 
+    // ── EC-OO-NULL / EC-OO-METHOD (kb/Work PB6353): checking-gated like every other fatal condition ─────────────────
+    //
+    // §2023:14.9.23.4 GR5 ("If identifier-1 is null, the EC-OO-NULL exception condition is set to exist and execution of the
+    // INVOKE statement is terminated") and GR7b ("If the method is not found or the resources necessary to execute the method
+    // are not available, the EC-OO-METHOD exception condition is set to exist") raise only when checking for the condition is
+    // enabled (§2023:14.6.13.1.1: "if checking for an exception that occurs is not enabled, no exception condition is raised").
+    // Unchecked, the standard names no outcome, and a typed-native INVOKE has no receiver or method to proceed with, so the run
+    // unit terminates with no condition raised (UncheckedAbort, the PB6298 rule): an enclosing or activating guard that enables
+    // the name must not catch a condition that was never raised.
+
+    /// <summary>True while the currently-executing statement has EC-OO-NULL checking enabled (fatal).</summary>
+    public bool OoNullChecking
+    {
+        get => _checking.OoNull;
+        set => _checking.OoNull = value;
+    }
+
+    /// <summary>Raise EC-OO-NULL (§2023:14.9.23.4 GR5; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
+    public void OoNullError(string detail) => FatalIfEnabled(OoNullChecking, "EC-OO-NULL", detail);
+
+    /// <summary>An INVOKE of a null object reference (§2023:14.9.23.4 GR5) — never completes: EC-OO-NULL is raised when checking is
+    /// enabled (<see cref="OoNullError"/>), else the run unit terminates with no condition raised (<see cref="UncheckedAbort"/>).
+    /// Returns the stop to throw.</summary>
+    public CobolImplementorFatalException OoNullViolation(string detail)
+    {
+        OoNullError(detail);
+        return UncheckedAbort("EC-OO-NULL", detail);
+    }
+
+    /// <summary>True while the currently-executing statement has EC-OO-METHOD checking enabled (fatal).</summary>
+    public bool OoMethodChecking
+    {
+        get => _checking.OoMethod;
+        set => _checking.OoMethod = value;
+    }
+
+    /// <summary>Raise EC-OO-METHOD (§2023:14.9.23.4 GR7b; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
+    public void OoMethodError(string detail) => FatalIfEnabled(OoMethodChecking, "EC-OO-METHOD", detail);
+
+    /// <summary>An INVOKE whose method is not found or cannot be activated (§2023:14.9.23.4 GR7b) — never completes: EC-OO-METHOD is
+    /// raised when checking is enabled (<see cref="OoMethodError"/>), else the run unit terminates with no condition raised
+    /// (<see cref="UncheckedAbort"/>). Returns the stop to throw.</summary>
+    public CobolImplementorFatalException OoMethodViolation(string detail)
+    {
+        OoMethodError(detail);
+        return UncheckedAbort("EC-OO-METHOD", detail);
+    }
+
     // ── EC-OO-UNIVERSAL: the ACTIVATOR half of the §2023:14.9.23.4 GR7c "enabled in both" gate ─────────────────────
 
     /// <summary>True while the currently-executing INVOKE has EC-OO-UNIVERSAL checking enabled in the ACTIVATING
@@ -1109,10 +1199,11 @@ public sealed class ExceptionEngine
 
     /// <summary>The current activation's ACTIVATING-element EC-FLOW-APPLY-COMMIT checking (Table 13: "Invocation of a
     /// runtime element with an APPLY COMMIT clause in effect by a runtime element for which commit and rollback is not
-    /// permitted"): latched by the activation boundary from <see cref="FlowApplyCommitChecking"/> before the activated
-    /// element's checking scope opens, saved/restored around nested activations, false at the main program's
-    /// activation (no activating element). The clause's activation raises under it (<c>TransactionControl.Activate</c>).</summary>
-    internal bool ActivatorFlowApplyCommit { get; set; }
+    /// permitted"): the running activation's <see cref="ActivationContext.ActivatorApplyCommit"/>, latched by the activation
+    /// boundary from <see cref="FlowApplyCommitChecking"/> before the activated element's checking scope opens and pushed with
+    /// its frame (kb/Work PB6294), false at the main program's activation (no activating element). The clause's activation
+    /// raises under it (<c>TransactionControl.Activate</c>).</summary>
+    internal bool ActivatorFlowApplyCommit => _activations.Running.ActivatorApplyCommit;
 
     /// <summary>Raise EC-FLOW-COMMIT (§2023:14.9.7.4 GR2; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
     public void FlowCommitError(string detail) => FatalIfEnabled(FlowCommitChecking, "EC-FLOW-COMMIT", detail);
@@ -1366,6 +1457,21 @@ public sealed class ExceptionEngine
     /// line" undefined (§2023:A.2 item 63), and the counter takes the value's integer part (kb/Work PB1305).</summary>
     public void ReportVaryingError(string detail)
         => FatalIfEnabled(ReportVaryingChecking, "EC-REPORT-VARYING", detail);
+
+    /// <summary>True while the currently-executing CANCEL statement has EC-REPORT-NOT-TERMINATED checking enabled (nonfatal; an
+    /// explicit CLOSE decides it at compile time, so this flag is the implicit CLOSE's, kb/Work PB5685).</summary>
+    public bool ReportNotTerminatedChecking
+    {
+        get => _checking.ReportNotTerminated;
+        set => _checking.ReportNotTerminated = value;
+    }
+
+    /// <summary>Raise EC-REPORT-NOT-TERMINATED (§2023:14.9.6.4 GR5 — "the CLOSE statement for that file is completed and the
+    /// EC-REPORT-NOT-TERMINATED exception condition is set to exist"; Table 13 NF) when checking is enabled, running the
+    /// qualifying declarative (§2023:14.6.13.1.4). Raised for the implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9), after the
+    /// CANCEL's own effects are complete (<c>ProgramTable.Cancel</c>), so a RESUME leaves nothing half canceled.</summary>
+    public void ReportNotTerminatedError()
+        => NonfatalIfEnabled(ReportNotTerminatedChecking, "EC-REPORT-NOT-TERMINATED");
 
     /// <summary>True while the currently-executing statement has EC-REPORT-LINE-OVERLAP checking enabled
     /// (nonfatal).</summary>
@@ -1700,12 +1806,6 @@ public sealed class ExceptionEngine
         | (ExternalDataMismatchChecking ? (int)ExternalChecks.DataMismatch : 0)
         | (ExternalFileMismatchChecking ? (int)ExternalChecks.FileMismatch : 0);
 
-    /// <summary>The current activation's ACTIVATING-element EC-EXTERNAL mask (§2023:14.8.4.1's other half): latched by
-    /// the activation boundary from <see cref="ExternalActivatingMask"/>, saved/restored around nested
-    /// activations. The activated element's <c>ExternalStore.Describe</c> gate is this mask ANDed with its own
-    /// before-Environment-division mask. Zero at the main-program activation (no activating element).</summary>
-    public int ActivatorExternalMask { get; set; }
-
     // ── Format-3 (exception-checking) PERFORM frame stack (§2023:14.9.28.4 GR17–GR22) ──────────────────────────────
 
     /// <summary>The active Format-3 PERFORM interceptor frames (innermost on top). A List, not a
@@ -1734,7 +1834,7 @@ public sealed class ExceptionEngine
     /// stamping it with the running activation (<see cref="PerformFrame.Activation"/>).</summary>
     public void PushPerformFrame(PerformFrame f)
     {
-        f.Activation = _activations?.CurrentActivation ?? 0;
+        f.Activation = _activations.CurrentActivation;
         _perform.Add(f);
     }
 
@@ -1758,7 +1858,7 @@ public sealed class ExceptionEngine
     public int RunTopFrame(string ec, string? file)
     {
         var marked = new List<PerformFrame>(4);   // per-raise (the EC path is rare); re-entrancy-safe
-        long running = _activations?.CurrentActivation ?? 0;
+        long running = _activations.CurrentActivation;
         try
         {
             for (int i = _perform.Count - 1; i >= 0; i--)   // innermost → the running activation's outermost frame
@@ -1812,6 +1912,7 @@ public static class ArgumentSubstitute
 /// sites and the EXCEPTION-* function plumbing call these; kept name-stable pre-G8, DESIGN-runtime-library §2.1).
 /// Every member forwards to <c>RunUnit.Current.Exceptions</c>.
 /// </summary>
+[GeneratedCodeCallable]
 public static class ExceptionState
 {
     /// <summary>§2023:15.33.3 RV1's literal EXCEPTION-STATUS value when the last exception is an exception
@@ -1838,71 +1939,91 @@ public static class ExceptionState
     public static string? LastLocation => E.LastLocation;
 
     /// <inheritdoc cref="ExceptionEngine.LastStatement"/>
+    [GeneratedCodeCallable]
     public static string? LastStatement => E.LastStatement;
 
     /// <inheritdoc cref="ExceptionEngine.ExceptionObject"/>
+    [GeneratedCodeCallable]
     public static CobolObject? ExceptionObject => E.ExceptionObject;
 
     /// <inheritdoc cref="ExceptionEngine.SetObject"/>
+    [GeneratedCodeCallable]
     public static void SetObject(CobolObject? obj) => E.SetObject(obj);
 
     /// <inheritdoc cref="ExceptionEngine.Set"/>
+    [GeneratedCodeCallable]
     public static void Set(string name, bool fatal, string? statement = null, string? location = null)
         => E.Set(name, fatal, statement, location);
 
     /// <inheritdoc cref="ExceptionEngine.EnterStatement"/>
+    [GeneratedCodeCallable]
     public static (string? Stmt, string? Loc, string[]? Names) EnterStatement(string stmt, string loc, string[] locNames)
         => E.EnterStatement(stmt, loc, locNames);
 
     /// <inheritdoc cref="ExceptionEngine.ExitStatement"/>
+    [GeneratedCodeCallable]
     public static void ExitStatement((string? Stmt, string? Loc, string[]? Names) prior) => E.ExitStatement(prior);
 
     /// <inheritdoc cref="ExceptionEngine.SetIo"/>
+    [GeneratedCodeCallable]
     public static void SetIo(string name, bool fatal, string file, string ioStatus, string? statement = null,
         string? location = null)
         => E.SetIo(name, fatal, file, ioStatus, statement, location);
 
     /// <inheritdoc cref="ExceptionEngine.Clear"/>
+    [GeneratedCodeCallable]
     public static void Clear() => E.Clear();
 
     /// <inheritdoc cref="ExceptionEngine.SetPropagating"/>
+    [GeneratedCodeCallable]
     public static void SetPropagating(string name, bool fatal, string? statement = null, string? location = null)
         => E.SetPropagating(name, fatal, statement, location);
 
     /// <inheritdoc cref="ExceptionEngine.SetPropagatingObject"/>
+    [GeneratedCodeCallable]
     public static void SetPropagatingObject(CobolObject? obj) => E.SetPropagatingObject(obj);
 
     /// <inheritdoc cref="ExceptionEngine.TakePropagatedObject"/>
+    [GeneratedCodeCallable]
     public static bool TakePropagatedObject(out CobolObject? obj) => E.TakePropagatedObject(out obj);
 
     /// <inheritdoc cref="ExceptionEngine.SetPropagatingLast"/>
+    [GeneratedCodeCallable]
     public static void SetPropagatingLast(bool objectApplicable, string[]? pdRaising = null, string? statement = null, string? location = null)
         => E.SetPropagatingLast(objectApplicable, pdRaising, statement, location);
 
     /// <inheritdoc cref="ExceptionEngine.StageAutomaticPropagation"/>
+    [GeneratedCodeCallable]
     public static bool StageAutomaticPropagation(string name) => E.StageAutomaticPropagation(name);
 
     /// <inheritdoc cref="ExceptionEngine.ConvertObjectPropagationToNamed"/>
+    [GeneratedCodeCallable]
     public static void ConvertObjectPropagationToNamed() => E.ConvertObjectPropagationToNamed();
 
     /// <inheritdoc cref="ExceptionEngine.TakeRaisedPropagation"/>
+    [GeneratedCodeCallable]
     public static bool TakeRaisedPropagation(string activatorChecking, out string name, out bool fatal)
         => E.TakeRaisedPropagation(activatorChecking, out name, out fatal);
 
     /// <inheritdoc cref="ExceptionEngine.EnterDeclarative"/>
+    [GeneratedCodeCallable]
     public static int EnterDeclarative(object owner) => E.EnterDeclarative(owner);
 
     /// <inheritdoc cref="ExceptionEngine.LeaveDeclarative"/>
+    [GeneratedCodeCallable]
     public static void LeaveDeclarative(int token) => E.LeaveDeclarative(token);
 
     /// <inheritdoc cref="ExceptionEngine.DeclarativeNotNormal"/>
+    [GeneratedCodeCallable]
     public static bool DeclarativeNotNormal(int token) => E.DeclarativeNotNormal(token);
 
     /// <inheritdoc cref="ExceptionEngine.MarkDeclarativesNotNormal"/>
+    [GeneratedCodeCallable]
     public static void MarkDeclarativesNotNormal(object? owner) => E.MarkDeclarativesNotNormal(owner);
 
 
     /// <inheritdoc cref="ExceptionEngine.DataPtrNullChecking"/>
+    [GeneratedCodeCallable]
     public static bool DataPtrNullChecking
     {
         get => E.DataPtrNullChecking;
@@ -1912,7 +2033,11 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.DataPtrNullError"/>
     public static void DataPtrNullError(string detail) => E.DataPtrNullError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.DataPtrNullViolation"/>
+    public static CobolImplementorFatalException DataPtrNullViolation(string detail) => E.DataPtrNullViolation(detail);
+
     /// <inheritdoc cref="ExceptionEngine.BoundPtrChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundPtrChecking
     {
         get => E.BoundPtrChecking;
@@ -1922,7 +2047,19 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.BoundPtrError"/>
     public static void BoundPtrError(string detail) => E.BoundPtrError(detail);
 
+    /// <summary>The stop a RAISE of a FATAL exception-name ends with when checking for that name is not enabled at the RAISE
+    /// (kb/Work PB6298 review R1-1): §2023:14.6.13.1.1, "if checking for an exception that occurs is not enabled, no exception
+    /// condition is raised", so the stop names no condition an enclosing or activating statement guard could select; whether
+    /// execution continues is the implementor's (§2023:14.6.13.1.3 GR8), and this implementation terminates, through the one
+    /// unchecked abort (<see cref="ExceptionEngine.UncheckedAbort"/>). The emitter writes <c>throw ExceptionState.RaiseNotEnabled(…)</c>.</summary>
+    [GeneratedCodeCallable]
+    public static CobolImplementorFatalException RaiseNotEnabled(string ec) => ExceptionEngine.UncheckedAbort(ec, "RAISE " + ec);
+
+    /// <inheritdoc cref="ExceptionEngine.BoundPtrViolation"/>
+    public static CobolImplementorFatalException BoundPtrViolation(string detail) => E.BoundPtrViolation(detail);
+
     /// <inheritdoc cref="ExceptionEngine.SizeAddressChecking"/>
+    [GeneratedCodeCallable]
     public static bool SizeAddressChecking
     {
         get => E.SizeAddressChecking;
@@ -1933,6 +2070,7 @@ public static class ExceptionState
     public static void SizeAddressError(string detail) => E.SizeAddressError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SizeOverflowChecking"/>
+    [GeneratedCodeCallable]
     public static bool SizeOverflowChecking
     {
         get => E.SizeOverflowChecking;
@@ -1940,6 +2078,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.SizeUnderflowChecking"/>
+    [GeneratedCodeCallable]
     public static bool SizeUnderflowChecking
     {
         get => E.SizeUnderflowChecking;
@@ -1947,9 +2086,11 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.SizeChecksEnabled"/>
+    [GeneratedCodeCallable]
     public static SizeChecks SizeChecksEnabled => E.SizeChecksEnabled;
 
     /// <inheritdoc cref="ExceptionEngine.SizeTruncationChecking"/>
+    [GeneratedCodeCallable]
     public static bool SizeTruncationChecking
     {
         get => E.SizeTruncationChecking;
@@ -1957,6 +2098,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.RangePtrChecking"/>
+    [GeneratedCodeCallable]
     public static bool RangePtrChecking
     {
         get => E.RangePtrChecking;
@@ -1967,6 +2109,7 @@ public static class ExceptionState
     public static void RangePtrError(string detail) => E.RangePtrError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundSubscriptChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundSubscriptChecking
     {
         get => E.BoundSubscriptChecking;
@@ -1977,6 +2120,7 @@ public static class ExceptionState
     public static void SubscriptError(string detail) => E.SubscriptError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ProgramArgOmittedChecking"/>
+    [GeneratedCodeCallable]
     public static bool ProgramArgOmittedChecking
     {
         get => E.ProgramArgOmittedChecking;
@@ -1984,6 +2128,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FunctionArgOmittedChecking"/>
+    [GeneratedCodeCallable]
     public static bool FunctionArgOmittedChecking
     {
         get => E.FunctionArgOmittedChecking;
@@ -1991,6 +2136,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.OoArgOmittedChecking"/>
+    [GeneratedCodeCallable]
     public static bool OoArgOmittedChecking
     {
         get => E.OoArgOmittedChecking;
@@ -1998,6 +2144,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.OoResourceChecking"/>
+    [GeneratedCodeCallable]
     public static bool OoResourceChecking
     {
         get => E.OoResourceChecking;
@@ -2008,6 +2155,7 @@ public static class ExceptionState
     public static void OoResourceError(string detail) => E.OoResourceError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundOdoChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundOdoChecking
     {
         get => E.BoundOdoChecking;
@@ -2018,6 +2166,7 @@ public static class ExceptionState
     public static void OdoError(string detail) => E.OdoError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.RangeIndexChecking"/>
+    [GeneratedCodeCallable]
     public static bool RangeIndexChecking
     {
         get => E.RangeIndexChecking;
@@ -2028,6 +2177,7 @@ public static class ExceptionState
     public static void RangeIndexError(string detail) => E.RangeIndexError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.RangeInspectSizeChecking"/>
+    [GeneratedCodeCallable]
     public static bool RangeInspectSizeChecking
     {
         get => E.RangeInspectSizeChecking;
@@ -2038,6 +2188,7 @@ public static class ExceptionState
     public static void RangeInspectSizeError(string detail) => E.RangeInspectSizeError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.OoConformanceChecking"/>
+    [GeneratedCodeCallable]
     public static bool OoConformanceChecking
     {
         get => E.OoConformanceChecking;
@@ -2047,7 +2198,36 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.OoConformanceError"/>
     public static void OoConformanceError(string detail) => E.OoConformanceError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.OoNullChecking"/>
+    [GeneratedCodeCallable]
+    public static bool OoNullChecking
+    {
+        get => E.OoNullChecking;
+        set => E.OoNullChecking = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.OoNullError"/>
+    public static void OoNullError(string detail) => E.OoNullError(detail);
+
+    /// <inheritdoc cref="ExceptionEngine.OoNullViolation"/>
+    public static CobolImplementorFatalException OoNullViolation(string detail) => E.OoNullViolation(detail);
+
+    /// <inheritdoc cref="ExceptionEngine.OoMethodChecking"/>
+    [GeneratedCodeCallable]
+    public static bool OoMethodChecking
+    {
+        get => E.OoMethodChecking;
+        set => E.OoMethodChecking = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.OoMethodError"/>
+    public static void OoMethodError(string detail) => E.OoMethodError(detail);
+
+    /// <inheritdoc cref="ExceptionEngine.OoMethodViolation"/>
+    public static CobolImplementorFatalException OoMethodViolation(string detail) => E.OoMethodViolation(detail);
+
     /// <inheritdoc cref="ExceptionEngine.OoUniversalChecking"/>
+    [GeneratedCodeCallable]
     public static bool OoUniversalChecking
     {
         get => E.OoUniversalChecking;
@@ -2055,6 +2235,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowSearchChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowSearchChecking
     {
         get => E.FlowSearchChecking;
@@ -2065,6 +2246,7 @@ public static class ExceptionState
     public static void FlowSearchError(string detail) => E.FlowSearchError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowReleaseChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowReleaseChecking
     {
         get => E.FlowReleaseChecking;
@@ -2075,6 +2257,7 @@ public static class ExceptionState
     public static void FlowReleaseError(string detail) => E.FlowReleaseError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowCommitChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowCommitChecking
     {
         get => E.FlowCommitChecking;
@@ -2082,6 +2265,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowRollbackChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowRollbackChecking
     {
         get => E.FlowRollbackChecking;
@@ -2089,6 +2273,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowApplyCommitChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowApplyCommitChecking
     {
         get => E.FlowApplyCommitChecking;
@@ -2096,6 +2281,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowReturnChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowReturnChecking
     {
         get => E.FlowReturnChecking;
@@ -2106,6 +2292,7 @@ public static class ExceptionState
     public static void FlowReturnError(string detail) => E.FlowReturnError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SortMergeReturnChecking"/>
+    [GeneratedCodeCallable]
     public static bool SortMergeReturnChecking
     {
         get => E.SortMergeReturnChecking;
@@ -2116,6 +2303,7 @@ public static class ExceptionState
     public static void SortMergeReturnError(string detail) => E.SortMergeReturnError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SortMergeActiveChecking"/>
+    [GeneratedCodeCallable]
     public static bool SortMergeActiveChecking
     {
         get => E.SortMergeActiveChecking;
@@ -2126,6 +2314,7 @@ public static class ExceptionState
     public static void SortMergeActiveError(string detail) => E.SortMergeActiveError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SortMergeFileOpenChecking"/>
+    [GeneratedCodeCallable]
     public static bool SortMergeFileOpenChecking
     {
         get => E.SortMergeFileOpenChecking;
@@ -2136,6 +2325,7 @@ public static class ExceptionState
     public static void SortMergeFileOpenError(string detail) => E.SortMergeFileOpenError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SortMergeReleaseChecking"/>
+    [GeneratedCodeCallable]
     public static bool SortMergeReleaseChecking
     {
         get => E.SortMergeReleaseChecking;
@@ -2146,6 +2336,7 @@ public static class ExceptionState
     public static void SortMergeReleaseError(string detail) => E.SortMergeReleaseError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SortMergeSequenceChecking"/>
+    [GeneratedCodeCallable]
     public static bool SortMergeSequenceChecking
     {
         get => E.SortMergeSequenceChecking;
@@ -2156,6 +2347,7 @@ public static class ExceptionState
     public static void SortMergeSequenceError(string detail) => E.SortMergeSequenceError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowReportChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowReportChecking
     {
         get => E.FlowReportChecking;
@@ -2166,6 +2358,7 @@ public static class ExceptionState
     public static void FlowReportError(string detail) => E.FlowReportError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowUseChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowUseChecking
     {
         get => E.FlowUseChecking;
@@ -2173,9 +2366,11 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowUseError"/>
+    [GeneratedCodeCallable]
     public static void FlowUseError(string detail) => E.FlowUseError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalGobackChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowGlobalGobackChecking
     {
         get => E.FlowGlobalGobackChecking;
@@ -2183,9 +2378,11 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalGobackError"/>
+    [GeneratedCodeCallable]
     public static void FlowGlobalGobackError(string detail) => E.FlowGlobalGobackError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalExitChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowGlobalExitChecking
     {
         get => E.FlowGlobalExitChecking;
@@ -2193,9 +2390,11 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalExitError"/>
+    [GeneratedCodeCallable]
     public static void FlowGlobalExitError(string detail) => E.FlowGlobalExitError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportActiveChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportActiveChecking
     {
         get => E.ReportActiveChecking;
@@ -2206,6 +2405,7 @@ public static class ExceptionState
     public static void ReportActiveError(string detail) => E.ReportActiveError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportInactiveChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportInactiveChecking
     {
         get => E.ReportInactiveChecking;
@@ -2216,6 +2416,7 @@ public static class ExceptionState
     public static void ReportInactiveError(string detail) => E.ReportInactiveError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportFileModeChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportFileModeChecking
     {
         get => E.ReportFileModeChecking;
@@ -2226,6 +2427,7 @@ public static class ExceptionState
     public static void ReportFileModeError(string detail) => E.ReportFileModeError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportSumSizeChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportSumSizeChecking
     {
         get => E.ReportSumSizeChecking;
@@ -2236,6 +2438,7 @@ public static class ExceptionState
     public static void ReportSumSizeError(string detail) => E.ReportSumSizeError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportVaryingChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportVaryingChecking
     {
         get => E.ReportVaryingChecking;
@@ -2245,7 +2448,19 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.ReportVaryingError"/>
     public static void ReportVaryingError(string detail) => E.ReportVaryingError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.ReportNotTerminatedChecking"/>
+    [GeneratedCodeCallable]
+    public static bool ReportNotTerminatedChecking
+    {
+        get => E.ReportNotTerminatedChecking;
+        set => E.ReportNotTerminatedChecking = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.ReportNotTerminatedError"/>
+    public static void ReportNotTerminatedError() => E.ReportNotTerminatedError();
+
     /// <inheritdoc cref="ExceptionEngine.ReportLineOverlapChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportLineOverlapChecking
     {
         get => E.ReportLineOverlapChecking;
@@ -2256,6 +2471,7 @@ public static class ExceptionState
     public static bool ReportLineOverlapError(string detail) => E.ReportLineOverlapError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportPageLimitChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportPageLimitChecking
     {
         get => E.ReportPageLimitChecking;
@@ -2266,6 +2482,7 @@ public static class ExceptionState
     public static bool ReportPageLimitError(string detail) => E.ReportPageLimitError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportColumnOverlapChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportColumnOverlapChecking
     {
         get => E.ReportColumnOverlapChecking;
@@ -2276,6 +2493,7 @@ public static class ExceptionState
     public static bool ReportColumnOverlapError(string detail) => E.ReportColumnOverlapError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportPageWidthChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportPageWidthChecking
     {
         get => E.ReportPageWidthChecking;
@@ -2286,6 +2504,7 @@ public static class ExceptionState
     public static void ReportPageWidthError(string detail) => E.ReportPageWidthError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundTableLimitChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundTableLimitChecking
     {
         get => E.BoundTableLimitChecking;
@@ -2296,6 +2515,7 @@ public static class ExceptionState
     public static void BoundTableLimitError(string detail) => E.BoundTableLimitError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.OrderNotSupportedChecking"/>
+    [GeneratedCodeCallable]
     public static bool OrderNotSupportedChecking
     {
         get => E.OrderNotSupportedChecking;
@@ -2306,6 +2526,7 @@ public static class ExceptionState
     public static void OrderNotSupportedError(string detail) => E.OrderNotSupportedError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.LocaleMissingChecking"/>
+    [GeneratedCodeCallable]
     public static bool LocaleMissingChecking
     {
         get => E.LocaleMissingChecking;
@@ -2316,6 +2537,7 @@ public static class ExceptionState
     public static void LocaleMissingError(string detail) => E.LocaleMissingError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.LocaleInvalidPtrChecking"/>
+    [GeneratedCodeCallable]
     public static bool LocaleInvalidPtrChecking
     {
         get => E.LocaleInvalidPtrChecking;
@@ -2326,6 +2548,7 @@ public static class ExceptionState
     public static void LocaleInvalidPtrError(string detail) => E.LocaleInvalidPtrError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.LocaleIncompatibleChecking"/>
+    [GeneratedCodeCallable]
     public static bool LocaleIncompatibleChecking
     {
         get => E.LocaleIncompatibleChecking;
@@ -2336,6 +2559,7 @@ public static class ExceptionState
     public static void LocaleIncompatibleError(string detail) => E.LocaleIncompatibleError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.LocaleInvalidChecking"/>
+    [GeneratedCodeCallable]
     public static bool LocaleInvalidChecking
     {
         get => E.LocaleInvalidChecking;
@@ -2346,6 +2570,7 @@ public static class ExceptionState
     public static void LocaleInvalidError(string detail) => E.LocaleInvalidError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.LocaleSizeChecking"/>
+    [GeneratedCodeCallable]
     public static bool LocaleSizeChecking
     {
         get => E.LocaleSizeChecking;
@@ -2356,15 +2581,19 @@ public static class ExceptionState
     public static void LocaleSizeError(string detail) => E.LocaleSizeError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SaveChecking"/>
+    [GeneratedCodeCallable]
     public static CheckingFlags SaveChecking() => E.SaveChecking();
 
     /// <inheritdoc cref="ExceptionEngine.PushAllCheckingOff"/>
+    [GeneratedCodeCallable]
     public static CheckingFlags PushAllCheckingOff() => E.PushAllCheckingOff();
 
     /// <inheritdoc cref="ExceptionEngine.RestoreChecking"/>
+    [GeneratedCodeCallable]
     public static void RestoreChecking(CheckingFlags saved) => E.RestoreChecking(saved);
 
     /// <inheritdoc cref="ExceptionEngine.ArgumentFunctionChecking"/>
+    [GeneratedCodeCallable]
     public static bool ArgumentFunctionChecking
     {
         get => E.ArgumentFunctionChecking;
@@ -2380,6 +2609,9 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.ArgumentError"/>
     public static long ArgumentError(string detail) => E.ArgumentError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.ArgumentFunctionViolation"/>
+    public static CobolImplementorFatalException ArgumentFunctionViolation(string detail) => E.ArgumentFunctionViolation(detail);
+
     /// <inheritdoc cref="ExceptionEngine.ArgumentErrorZeroLength"/>
     public static string ArgumentErrorZeroLength(string detail) => E.ArgumentErrorZeroLength(detail);
 
@@ -2387,6 +2619,7 @@ public static class ExceptionState
     public static string ArgumentErrorSpaces(string detail, int positions) => E.ArgumentErrorSpaces(detail, positions);
 
     /// <inheritdoc cref="ExceptionEngine.DataConversionChecking"/>
+    [GeneratedCodeCallable]
     public static bool DataConversionChecking
     {
         get => E.DataConversionChecking;
@@ -2397,6 +2630,7 @@ public static class ExceptionState
     public static void DataConversionError(string detail) => E.DataConversionError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundOverflowChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundOverflowChecking
     {
         get => E.BoundOverflowChecking;
@@ -2407,6 +2641,7 @@ public static class ExceptionState
     public static void BoundOverflowError(string detail) => E.BoundOverflowError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundSetChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundSetChecking
     {
         get => E.BoundSetChecking;
@@ -2417,6 +2652,7 @@ public static class ExceptionState
     public static void BoundSetError(string detail) => E.BoundSetError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.RangeInvalidChecking"/>
+    [GeneratedCodeCallable]
     public static bool RangeInvalidChecking
     {
         get => E.RangeInvalidChecking;
@@ -2427,6 +2663,7 @@ public static class ExceptionState
     public static void RangeInvalidError(string detail) => E.RangeInvalidError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.StorageNotAvailChecking"/>
+    [GeneratedCodeCallable]
     public static bool StorageNotAvailChecking
     {
         get => E.StorageNotAvailChecking;
@@ -2436,14 +2673,8 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.StorageNotAvailError"/>
     public static void StorageNotAvailError(string detail) => E.StorageNotAvailError(detail);
 
-    /// <inheritdoc cref="ExceptionEngine.NonfatalDispatcher"/>
-    public static INonfatalSelector? NonfatalDispatcher
-    {
-        get => E.NonfatalDispatcher;
-        set => E.NonfatalDispatcher = value;
-    }
-
     /// <inheritdoc cref="ExceptionEngine.BoundRefModChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundRefModChecking
     {
         get => E.BoundRefModChecking;
@@ -2455,6 +2686,7 @@ public static class ExceptionState
     public static void RefModViolation(string detail) => E.RefModViolation(detail);
 
     /// <inheritdoc cref="ExceptionEngine.PerformVaryingChecking"/>
+    [GeneratedCodeCallable]
     public static bool PerformVaryingChecking
     {
         get => E.PerformVaryingChecking;
@@ -2462,9 +2694,11 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.PerformVaryingIndexError"/>
+    [GeneratedCodeCallable]
     public static void PerformVaryingIndexError(long value, string detail) => E.PerformVaryingIndexError(value, detail);
 
     /// <inheritdoc cref="ExceptionEngine.FloatNotFiniteChecking"/>
+    [GeneratedCodeCallable]
     public static bool FloatNotFiniteChecking
     {
         get => E.FloatNotFiniteChecking;
@@ -2475,6 +2709,7 @@ public static class ExceptionState
     public static void FloatNotFiniteError(string detail) => E.FloatNotFiniteError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.DataIncompatibleChecking"/>
+    [GeneratedCodeCallable]
     public static bool DataIncompatibleChecking
     {
         get => E.DataIncompatibleChecking;
@@ -2482,15 +2717,19 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.DataIncompatibleError"/>
+    [GeneratedCodeCallable]
     public static void DataIncompatibleError(string detail) => E.DataIncompatibleError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.DataIncompatibleDeferBegin"/>
+    [GeneratedCodeCallable]
     public static void DataIncompatibleDeferBegin() => E.DataIncompatibleDeferBegin();
 
     /// <inheritdoc cref="ExceptionEngine.DataIncompatibleDeferEnd"/>
+    [GeneratedCodeCallable]
     public static string? DataIncompatibleDeferEnd() => E.DataIncompatibleDeferEnd();
 
     /// <inheritdoc cref="ExceptionEngine.FloatOverflowChecking"/>
+    [GeneratedCodeCallable]
     public static bool FloatOverflowChecking
     {
         get => E.FloatOverflowChecking;
@@ -2501,6 +2740,7 @@ public static class ExceptionState
     public static void FloatOverflowError(string detail) => E.FloatOverflowError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ExternalFormatConflictChecking"/>
+    [GeneratedCodeCallable]
     public static bool ExternalFormatConflictChecking
     {
         get => E.ExternalFormatConflictChecking;
@@ -2508,6 +2748,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.ExternalDataMismatchChecking"/>
+    [GeneratedCodeCallable]
     public static bool ExternalDataMismatchChecking
     {
         get => E.ExternalDataMismatchChecking;
@@ -2515,25 +2756,22 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.ExternalFileMismatchChecking"/>
+    [GeneratedCodeCallable]
     public static bool ExternalFileMismatchChecking
     {
         get => E.ExternalFileMismatchChecking;
         set => E.ExternalFileMismatchChecking = value;
     }
 
-    /// <inheritdoc cref="ExceptionEngine.ActivatorExternalMask"/>
-    public static int ActivatorExternalMask
-    {
-        get => E.ActivatorExternalMask;
-        set => E.ActivatorExternalMask = value;
-    }
-
     /// <inheritdoc cref="ExceptionEngine.PushPerformFrame"/>
+    [GeneratedCodeCallable]
     public static void PushPerformFrame(PerformFrame f) => E.PushPerformFrame(f);
 
     /// <inheritdoc cref="ExceptionEngine.PopPerformFrame"/>
+    [GeneratedCodeCallable]
     public static void PopPerformFrame() => E.PopPerformFrame();
 
     /// <inheritdoc cref="ExceptionEngine.RunTopFrame"/>
+    [GeneratedCodeCallable]
     public static int RunTopFrame(string ec, string? file) => E.RunTopFrame(ec, file);
 }

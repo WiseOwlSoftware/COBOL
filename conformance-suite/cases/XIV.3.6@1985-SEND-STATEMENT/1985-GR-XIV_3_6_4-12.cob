@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.6.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.6.4 GR12 (THE SEND STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -41,6 +40,7 @@
        01  DEV-LINE PIC X(10).
        01  DEV-POS PIC 99.
        01  DEV-EOF PIC X.
+       01  DEV-POS-E PIC Z9.
        COMMUNICATION SECTION.
        CD  COUT FOR OUTPUT
            DESTINATION COUNT IS OUT-CNT
@@ -79,7 +79,8 @@
            READ DEVICE AT END MOVE "Y" TO DEV-EOF.
            IF DEV-EOF = "N"
                IF DEV-CH = LF-CH
-                   DISPLAY "DEVICE " DEV-POS " [" DEV-LINE "]"
+                   MOVE DEV-POS TO DEV-POS-E
+                   DISPLAY "DEVICE " DEV-POS-E " [" DEV-LINE "]"
                    MOVE SPACES TO DEV-LINE
                    MOVE 0 TO DEV-POS
                ELSE

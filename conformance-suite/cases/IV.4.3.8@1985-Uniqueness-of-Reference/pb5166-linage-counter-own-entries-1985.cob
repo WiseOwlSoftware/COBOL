@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.1-L2.8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.1 SRL2.8: LINAGE-COUNTER is qualified only "if
       *> more than one file description entry containing a LINAGE clause
@@ -40,10 +39,13 @@
        FILE SECTION.
        FD  PFILE2 LINAGE IS 30 LINES.
        01  P2-REC PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  LINAGE-COUNTER-E PIC Z9.
        PROCEDURE DIVISION.
        IN-PARA.
            OPEN OUTPUT PFILE2.
-           DISPLAY LINAGE-COUNTER.
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY LINAGE-COUNTER-E.
            CLOSE PFILE2.
            EXIT PROGRAM.
        END PROGRAM PB5166B.

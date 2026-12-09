@@ -1,16 +1,17 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A DECLARED GROUP AND A CELL-BACKED GROUP HAND <c>CobolContiguousLayout.Of</c> THE SAME LAYOUT CODE FOR A DYNAMIC-CAPACITY TABLE
-/// (kb/Work PB6138). <c>FileModel.LayoutCodeOf</c> is the one reader: the bare unit code of the table's elements
+/// (kb/Work PB6138). <c>RecordLayout.LayoutCodeOf</c> is the one reader: the bare unit code of the table's elements
 /// (<c>CobolDynStructure.PlainCode</c>: 0 for one image character a position, 32 for a national element, two bytes). The declared
 /// lane (<c>GroupImageCodec.ContiguousLayout</c>) once passed 0 for a table, so the same national table padded with the
 /// one-unit space in one lane and the national space pair in the other. This pins the code the declared lane emits.
@@ -35,7 +36,7 @@ public sealed class DynamicTableLayoutCodeTests
                     STOP RUN.
                 """);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, string.Join("; ", r.Errors));
             return File.ReadAllText(r.GeneratedCsPath!);
         }

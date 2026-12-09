@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.6.20.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.20.2 (THE MULTIPLY STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -18,14 +17,20 @@
        01  B PIC 99 VALUE 4.
        01  C PIC 99 VALUE 5.
        01  D PIC 999.
+       01  B-E PIC Z9.
+       01  C-E PIC Z9.
+       01  D-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            MULTIPLY A BY B C
                ON SIZE ERROR DISPLAY "SIZE"
                NOT ON SIZE ERROR DISPLAY "OK"
            END-MULTIPLY.
-           DISPLAY B.
-           DISPLAY C.
+           MOVE B TO B-E
+           DISPLAY B-E.
+           MOVE C TO C-E
+           DISPLAY C-E.
            MULTIPLY 6 BY 7 GIVING D.
-           DISPLAY D.
+           MOVE D TO D-E
+           DISPLAY D-E.
            STOP RUN.

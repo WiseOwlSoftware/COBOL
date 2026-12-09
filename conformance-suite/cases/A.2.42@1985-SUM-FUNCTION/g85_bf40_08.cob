@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.42.4-1, 1989-RV-A.2.42.4-2, 1989-RV-A.2.42.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.42.4 RV1 - the sum of the arguments (SUM1, SUM4,
       *> SUM5); §1989:A.2.42.4 RV2 - all-integer arguments give an
@@ -26,12 +25,14 @@
        01 TV PIC X(8) VALUE "01020306".
        01 T REDEFINES TV.
            05 TE PIC 99 OCCURS 4 TIMES.
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R = FUNCTION SUM (1 2 3).
            DISPLAY "SUM1 " R.
            COMPUTE I = FUNCTION MOD (FUNCTION SUM (7 3) 4).
-           DISPLAY "SUM2 " I.
+           MOVE I TO I-E
+           DISPLAY "SUM2 " I-E.
            COMPUTE R = FUNCTION SUM (1.5 2.25).
            DISPLAY "SUM3 " R.
            COMPUTE R = FUNCTION SUM (N1 N2 N3).

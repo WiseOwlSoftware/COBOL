@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// A level-88 condition-name (ISO §2023:13.18.4 / §2023:8.8.4.2.7 GR2): a named boolean predicate over a conditional variable
@@ -68,7 +69,7 @@ public sealed class Condition88
     /// (ISO §2023:13.18.58.4 GR1: "<i>the condition-names are part of the type</i>") and a SAME AS copy
     /// (§2023:13.18.49.4 GR2a) — and it lives HERE, next to the state, because a copier written at the call site is
     /// a list of fields that silently stops being exhaustive.
-    /// <para>⛔ IT WAS EXACTLY THAT (kb/Work PB555 sibling sweep). <c>DataBinder.CloneConditionOnto</c> copied
+    /// <para>⛔ IT WAS EXACTLY THAT (kb/Work PB555 sibling sweep). <c>TypeExpansion.CloneConditionOnto</c> copied
     /// <see cref="Values"/> and nothing else, so a clone lost the IN phrase's alphabet (<see cref="Collation"/>) — a SILENT WRONG ANSWER,
     /// since §2023:14.7.8 GR2's sequence reverting to the program default re-answers every THRU range the clone
     /// tests — and would have lost <see cref="FalseValue"/> the moment it existed. Every constituent
@@ -87,7 +88,7 @@ public sealed class Condition88
     /// <summary>The condition-name <see cref="CopyOnto"/> reproduced this one from, or null for a written entry —
     /// the copy's provenance, never a constituent of Format 3 (so it is read-only and not "carried"). Followed to
     /// its end it names the WRITTEN definition the copy stands for, which ISO §2023:8.4.2.2.1 SR4's "any other
-    /// definition of the name" is about (kb/Work PB1476; <c>SymbolTable.WithLapsedTypeConditions</c>).</summary>
+    /// definition of the name" is about (kb/Work PB1476; <c>TypeNames.WithLapsedTypeConditions</c>).</summary>
     public Condition88? ClonedFrom => _clonedFrom;
     private Condition88? _clonedFrom;
 }

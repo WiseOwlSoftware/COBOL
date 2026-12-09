@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.3 GR3 (1989-GR-A.2.3-3). An output test, the
       *> accepted half beside the refusal of g85_x02 (which pins

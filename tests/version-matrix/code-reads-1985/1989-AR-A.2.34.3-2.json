@@ -68,5 +68,17 @@
   "evidence": "rpv.cob runs at --std 85: rate SV9(18) -0.999999999999999999 over 1E-18 -> 1 (exact base 1E-18, no narrowing onto -1); COMP-3 -0.5 over 1 1 -> 6; COMP 1 over 2 4 8 -> 3; expression -1 + 0.5 -> 2; expression -0.5 - 0.5 (= -1, AR2 violated, undefined) -> 0 no failure; ZERO -> 5; 999 over 1000 -> 1; FUNCTION SQRT(0.25) rate -> 2; AM(ALL) rate 0 -> 10; rate 1 over AM(ALL) then 16 -> 2.125. All match RV1's sum of argument-2/(1+argument-1)**n. cite.py: OK §1989:A.2.34.3 AR2 'The value of argument-1 must be greater than -1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#PresentValueBase",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#PresentValueBase",
+   "digest": "81a95a9c63ca515da124de40c5c47b53825c0b03ee6ddfd2ed0bb9c506c9ee75"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#LeadThenTail",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#LeadThenTail",
+   "digest": "ed1a26fb6a5b459d57337f3c9a73b57a953d4131b4081f8caf0bebdee815ea3e"
+  }
+ ]
 }

@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Runtime.Unicode.Segmentation;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using Xunit.Abstractions;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Unicode;
 
@@ -22,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Unicode;
 /// the design claims (clusters survive NFC/NFD, a cluster-safe truncation never changes how a text's kept prefix
 /// collates, and keys are NOT built per cluster — a contraction may cross a cluster boundary).
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read COBOL_CLDR_DIR / COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
 public sealed class GraphemeBreakerTests(ITestOutputHelper output)
 {
     private static readonly string DataDir = Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Runtime", "Unicode", "Segmentation", "Data");
@@ -237,8 +238,8 @@ public sealed class GraphemeBreakerTests(ITestOutputHelper output)
         var full = CollationKey.Build(s);
         var keptSafe = CollationKey.Build(safe);
         var keptUnsafe = CollationKey.Build(unsafe_);
-        Assert.True(full.Secondary.Take(keptSafe.Secondary.Count).SequenceEqual(keptSafe.Secondary));
-        Assert.False(full.Secondary.Take(keptUnsafe.Secondary.Count + 1).SequenceEqual(keptUnsafe.Secondary.Append(full.Secondary[keptUnsafe.Secondary.Count])) && keptUnsafe.Secondary.Count == keptSafe.Secondary.Count);
+        Assert.True(full.Level(2).ToArray().Take(keptSafe.Level(2).Length).SequenceEqual(keptSafe.Level(2).ToArray()));
+        Assert.False(full.Level(2).ToArray().Take(keptUnsafe.Level(2).Length + 1).SequenceEqual(keptUnsafe.Level(2).ToArray().Append(full.Level(2).ToArray()[keptUnsafe.Level(2).Length])) && keptUnsafe.Level(2).Length == keptSafe.Level(2).Length);
         Assert.True(CollationEngine.Compare(safe, "cafe") > 0);   // the accent survived
         Assert.Equal(0, CollationEngine.Compare(unsafe_, "cafe")); // …and here it did not
     }
@@ -257,13 +258,12 @@ public sealed class GraphemeBreakerTests(ITestOutputHelper output)
         var perCluster = Clusters(thai).SelectMany(c => CollationKey.Build(c).Primary).ToArray();
         Assert.NotEqual(perCluster, whole);                 // the contraction reorders the two primaries
         // Czech: "ch" is two clusters and, under cs, one primary.
-        var cs = CollationEngine.ForLocale("cs");
+        var cs = LocaleCollationResolver.ForLocale("cs");
         Assert.Equal(2, GraphemeBreaker.Count("ch"));
         Assert.Single(cs.GetKey("ch").Primary);
         Assert.Equal(2, Clusters("ch").Sum(c => cs.GetKey(c).Primary.Count));
         // Level-major keys: the concatenation of per-cluster keys interleaves levels; the whole-text key does not.
-        var wholeKey = CollationKey.Build("ab").ToByteArray();
-        var concat = CollationKey.Build("a").ToByteArray().Concat(CollationKey.Build("b").ToByteArray()).ToArray();
-        Assert.NotEqual(concat, wholeKey);
+        int[] LevelMajor(params CollationKey[] keys) => keys.SelectMany(k => Enumerable.Range(1, 4).SelectMany(l => k.Level(l).ToArray())).ToArray();
+        Assert.NotEqual(LevelMajor(CollationKey.Build("a"), CollationKey.Build("b")), LevelMajor(CollationKey.Build("ab")));
     }
 }

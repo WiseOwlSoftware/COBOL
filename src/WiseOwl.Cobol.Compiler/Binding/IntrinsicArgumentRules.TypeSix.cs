@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ THE TYPE 6 CLASSIFIER: "is this arithmetic expression always an integer", answered PROVEN, REFUTED or UNDECIDED by a
 /// polynomial normal form (kb/Work PB5886, PB5891, PB5889; docs/INTRINSICS_DESIGN.md, the type-6 intake, which states the design this
@@ -359,7 +359,7 @@ internal static partial class IntrinsicArgumentRules
     /// kb/Work PB5886 rounds 3 to 5; PB5891 review R1-3): the intermediate <paramref name="e"/>, whose exact value is
     /// <paramref name="value"/>, as <paramref name="lane"/> (<see cref="NumericLanes.Combine"/>, the rule <c>NumericRenderer.CombineCore</c>
     /// dispatches on) computes it. (a) A real monomial is not shown exact. (b) A quotient's value keeps within the
-    /// <see cref="ExactFractionDigits"/> guard digits every nested quotient keeps. (c) On binary64 the value is an integer (binary64
+    /// <see cref="Tables.ExactFractionDigits"/> guard digits every nested quotient keeps. (c) On binary64 the value is an integer (binary64
     /// holds an integer below 10^15 exactly, and rounds a larger one to an integer). (d) On the SDIDI (every operation under a decimal
     /// engine; natively, an operation beside a floating-point literal, a numeric function's value or another SDIDI value) a value with
     /// fraction digits fits the lane's significant digits (<see cref="NumericLanes.SignificantDigits"/>), and an integer that does not
@@ -373,7 +373,7 @@ internal static partial class IntrinsicArgumentRules
         var caps = lanes.Select(lane => NumericLanes.SignificantDigits(lane, ctx.Cap)).OfType<int>().Distinct().Order().ToList();
         if (!quotient && !binary64 && caps.Count == 0) return value;
         int? digits = value.FractionDigits(out _);
-        if (quotient && (digits is null || digits > ExactFractionDigits)) return null;
+        if (quotient && (digits is null || digits > Tables.ExactFractionDigits)) return null;
         bool rounded = false;
         int? high = value.DigitHigh(ctx.DigitsOf);
         if (binary64)

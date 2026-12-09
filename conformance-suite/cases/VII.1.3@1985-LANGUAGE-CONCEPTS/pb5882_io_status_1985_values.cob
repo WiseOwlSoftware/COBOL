@@ -7,6 +7,16 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The run unit's status reading
+      *> (wiseowl/status-reads/85.json) is `continues`: the program
+      *> goes on past a critical I-O status (99 on P5882LS.DAT), and
+      *> its expected lines hold only where the run unit does. "Certain
+      *> classes of I-O status values indicate critical error
+      *> conditions" and "the implementor determines what action is
+      *> taken after the execution of any applicable USE AFTER STANDARD
+      *> EXCEPTION procedure" (§1985:VII.1.3.5; §1985:C.2 item 43), so
+      *> no portable program observes those lines. The test stays out
+      *> of the portable suite and WiseOwl alone runs it.
       *> §1985:VII.1.3.5 gives "a list of the values placed in the I-O
       *> status for the previously named conditions" and makes a
       *> condition the implementor adds an "Implementor-Defined Condition
@@ -67,6 +77,7 @@
        01  FSL         PIC XX.
        01  FSR         PIC XX.
        01  LL          PIC 99.
+       01  LL-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        LSF-ERR SECTION.
@@ -92,13 +103,16 @@
            OPEN INPUT LSF.
            READ LSF AT END DISPLAY "EOF"
                NOT AT END DISPLAY "NAE".
-           DISPLAY "R1 " FSL " " LL " " LREC (1:2) LREC (4:1).
+           MOVE LL TO LL-E
+           DISPLAY "R1 " FSL " " LL-E " " LREC (1:2) LREC (4:1).
            READ LSF AT END DISPLAY "EOF"
                NOT AT END DISPLAY "NAE".
-           DISPLAY "R2 " FSL " " LL " " LREC (1:5).
+           MOVE LL TO LL-E
+           DISPLAY "R2 " FSL " " LL-E " " LREC (1:5).
            READ LSF AT END DISPLAY "EOF"
                NOT AT END DISPLAY "NAE".
-           DISPLAY "R3 " FSL " " LL " " LREC.
+           MOVE LL TO LL-E
+           DISPLAY "R3 " FSL " " LL-E " " LREC.
            CLOSE LSF.
            OPEN OUTPUT LSF.
            MOVE 5 TO LL.
@@ -114,7 +128,8 @@
            CLOSE LSF.
            OPEN INPUT LSF.
            READ LSF AT END DISPLAY "EOF".
-           DISPLAY "R4 " FSL " " LL " " LREC (1:4).
+           MOVE LL TO LL-E
+           DISPLAY "R4 " FSL " " LL-E " " LREC (1:4).
            READ LSF AT END DISPLAY "EOF".
            DISPLAY "R5 " FSL.
            CLOSE LSF.

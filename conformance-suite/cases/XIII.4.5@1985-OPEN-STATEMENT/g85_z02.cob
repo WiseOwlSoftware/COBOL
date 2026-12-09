@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.5.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.5.4 GR10 - OPEN EXTEND positions the report file
       *> immediately after the last logical record for that file, the
@@ -47,6 +46,7 @@
        01  WS-I                PIC 99 VALUE 0.
        01  WS-N                PIC 9 VALUE 0.
        01  WS-EOF              PIC X VALUE "N".
+       01  WS-N-E PIC X.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 10 LINES.
@@ -86,6 +86,7 @@
        P-SHOW.
            IF WS-I > 0
                ADD 1 TO WS-N
-               DISPLAY "REC " WS-N " [" WS-LINE (1:WS-I) "]".
+               MOVE WS-N TO WS-N-E
+               DISPLAY "REC " WS-N-E " [" WS-LINE (1:WS-I) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

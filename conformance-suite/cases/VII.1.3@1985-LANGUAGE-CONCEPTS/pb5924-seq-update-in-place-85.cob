@@ -25,6 +25,7 @@
        WORKING-STORAGE SECTION.
        01  WS-STAT PIC XX.
        01  WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SFILE.
@@ -56,6 +57,7 @@
                        DISPLAY "REC " SREC-A
                END-READ
            END-PERFORM.
-           DISPLAY "RECORDS " WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "RECORDS " WS-N-E.
            CLOSE SFILE.
            STOP RUN.

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -39,7 +39,7 @@ public sealed class UnstringMoveChainDriftTests
     [Fact]
     public void TheUnstringEmitter_RendersTheBoundMoves_AndNoPrivateMoveRules()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "StringEmitter.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "StringEmitter.cs"));
         int start = src.IndexOf("public void EmitUnstring(", StringComparison.Ordinal);
         Assert.True(start >= 0, "EmitUnstring not found — re-point this drift test at the UNSTRING emitter");
         int end = src.IndexOf("\n    }", start, StringComparison.Ordinal);

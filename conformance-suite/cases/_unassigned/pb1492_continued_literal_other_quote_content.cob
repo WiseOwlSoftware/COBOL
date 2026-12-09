@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1492 - the cross-line literal scan ends a literal
       *> only at the quotation symbol that OPENED it. 8.3.5 5): 'The

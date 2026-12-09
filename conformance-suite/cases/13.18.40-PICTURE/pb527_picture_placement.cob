@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.40.3 SR1 (ALL FORMATS, 85-era and unchanged in all four editions) — "The PICTURE clause may be
       *> specified only at the elementary level", read with 8.5.1.3.1 — "The most basic subdivisions of a record,
@@ -32,6 +31,7 @@
            88  N-88    VALUE 07.
        01  E           PIC X(5).
        01  LEN         PIC 9.
+       01  LEN-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "QRS" TO A
@@ -39,9 +39,11 @@
            MOVE "WXYZ" TO C
            MOVE "HELLO" TO E
            COMPUTE LEN = FUNCTION LENGTH(G)
-           DISPLAY "G=[" G "] L=" LEN
+           MOVE LEN TO LEN-E
+           DISPLAY "G=[" G "] L=" LEN-E
            COMPUTE LEN = FUNCTION LENGTH(R)
-           DISPLAY "R=[" R "] L=" LEN
+           MOVE LEN TO LEN-E
+           DISPLAY "R=[" R "] L=" LEN-E
            DISPLAY "E=[" E "]"
            IF N-88 DISPLAY "N88=T" ELSE DISPLAY "N88=F" END-IF
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.23.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.23.4 GR3 (THE SET STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -24,6 +23,7 @@
        01  XD USAGE IS INDEX.
        01  N1 PIC 9 VALUE 1.
        01  N2 PIC 99 VALUE 2.
+       01  N1-E PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE "ABCDE" TO TBL.
@@ -42,6 +42,7 @@
            DISPLAY ELT2 (IX2).
            SET IX1 TO 3.
            SET N1 NEL (N1) TO IX1.
-           DISPLAY N1.
+           MOVE N1 TO N1-E
+           DISPLAY N1-E.
            DISPLAY NTBL.
            STOP RUN.

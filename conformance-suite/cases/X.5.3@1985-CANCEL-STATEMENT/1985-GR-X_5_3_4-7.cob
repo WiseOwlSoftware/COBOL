@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.3.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.3.4 GR7 (THE CANCEL STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -24,10 +23,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        SUB-PARA.
            ADD 1 TO CNT.
-           DISPLAY CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E.
            EXIT PROGRAM.
        END PROGRAM SUBPRG.
        END PROGRAM MAINPRG.

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.15.3-1, 1985-SR-XIII.3.16.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5252. §1985:XIII.3.15.3 SR1 (LINE NUMBER) and
       *> §1985:XIII.3.16.3 SR2 (NEXT GROUP): "Integer-1 and integer-2

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.5.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5173. §1985:VI.4.5.4 GR11: literal-6 "may be any
       *> character from the computer's character set except" the

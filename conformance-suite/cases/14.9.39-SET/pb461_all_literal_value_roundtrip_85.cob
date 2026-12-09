@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.39.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB461 - ONE reading of a level-88 VALUE operand, proved by the ROUND TRIP. ISO 14.9.39.4 GR6:
       *> "the literal in the VALUE clause associated with condition-name-1 is placed in the conditional variable
@@ -46,6 +45,8 @@
           88 H-STAR VALUE ALL "*".
           05 H-1 PIC X(2) VALUE "ZZ".
           05 H-2 PIC X(2) VALUE "ZZ".
+       01  WS-F-E PIC ZZZ9.
+       01  WS-G-E PIC ZZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            SET A-STAR TO TRUE
@@ -64,10 +65,12 @@
            DISPLAY "E=[" WS-E "]"
            IF E-QU DISPLAY "E-TRUE" ELSE DISPLAY "E-FALSE" END-IF
            SET F-ZE TO TRUE
-           DISPLAY "F=[" WS-F "]"
+           MOVE WS-F TO WS-F-E
+           DISPLAY "F=[" WS-F-E "]"
            IF F-ZE DISPLAY "F-TRUE" ELSE DISPLAY "F-FALSE" END-IF
            SET G-ZE TO TRUE
-           DISPLAY "G=[" WS-G "]"
+           MOVE WS-G TO WS-G-E
+           DISPLAY "G=[" WS-G-E "]"
            IF G-ZE DISPLAY "G-TRUE" ELSE DISPLAY "G-FALSE" END-IF
            SET H-STAR TO TRUE
            DISPLAY "H=[" WS-H "]"

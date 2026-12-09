@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5414. §1985:XV.3.2.4 GR3 a: the debugging section
       *> for procedure-name-1 runs "Immediately before each execution
@@ -27,6 +26,7 @@
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 0.
        01  K PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        DS SECTION.
@@ -44,7 +44,8 @@
        P1.
            ADD 1 TO N.
            IF N < 3 GO TO P1.
-           DISPLAY "N=" N.
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
        P2.
            IF K = 1 STOP RUN.
            MOVE 1 TO K.

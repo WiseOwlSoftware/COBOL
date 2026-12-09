@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.8-p2, 1985-SR-IV.4.3.8.1-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8 p2; §1985:IV.4.3.8.1 SR4 (CONCEPT OF COMPUTER
       *> INDEPENDENT DATA DESCRIPTION). An output test: the program must

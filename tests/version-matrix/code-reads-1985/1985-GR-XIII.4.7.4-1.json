@@ -2,55 +2,66 @@
  "rule-id": "1985-GR-XIII.4.7.4-1",
  "rule-digest": "a3e86b88cd1a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-153",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-h",
   "sources": {
-   "reader": "c43b35e0287ee98296382ce4f6cc13740e771d83a95de5b79fc0778c3c50c6a5",
-   "refuter": "2565a1de6da999ed777ecb2ab8accfcfeb5143e208fd90ab065788bd5240fc99"
+   "reader": "06e7c27a1ec0edddb8e529c6b54b5edf21a531f56e09103a2ddca7d997f5c1c0",
+   "refuter": "81eda4d7664570fa4e770a100ff35898412fd61f09ef147aa89d0733d0edfe3e"
   },
   "imported": {
-   "reader": "e4dbadeb8d9dc3ab49072842ff38e610dcf8ae914cf6855873d0b7d347b5d33a",
-   "refuter": "d279fb335476ec813ded42e15020e5e21092fe1825777a27d4fa4a8e13a3c2a2"
+   "reader": "0b4dd05f40b65b7df7cb31e2adefeb5e9460970d6dc0668368ddaa19fe49cd6b",
+   "refuter": "860495c51d189340a6f1d326bc69903e430b2e3c5aa3aad5e9e34922dc26d795"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.7.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 TERMINATE, after at least one GENERATE, must produce every control footing from minor to major (FINAL last), then the report footing. While it does, the prior control values must be available to the control-footing and report-footing SOURCE clauses and USE procedures, as for a break at the most major control. Other groups (the last page footing) see the current values, sum counters total as for a most-major break, and afterwards the control items hold their current values again.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SaveCurrentRestorePriors; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#WithPageGroupControlValues; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting",
+  "requirement": "TERMINATE (after at least one GENERATE) must produce every control footing from the most minor through the most major (FINAL included), then the report footing, with the control data items holding their PRIOR values for those footings' SOURCE clauses and USE procedures, as though a break occurred at the most major level (crossfoot, roll forward and reset as in a break), and must restore the current values afterwards. The witness covers one report's footing sequence.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#SaveCurrentRestorePriors; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#InFootingPhase; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#RestoreCurrent; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#WithPageGroupControlValues; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentControlFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentClosingFootings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
-    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup: from 2002 an absolute NEXT GROUP save location is discarded at TERMINATE; at 85 it stays for the first control footing's fit test",
+    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (from 2002): at 85 a saved absolute NEXT GROUP integer is kept, so TERMINATE's control footings meet it in the fit test (XIII.3.10.8 GR3); from 2002 it is discarded",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#WithPageGroupControlValues",
-    "switches": "DialectBehavior.ControlFootingPageGroupsSeePriorControlValues: at 85 the page footing TERMINATE presents (and page groups a footing's page advance reaches) see the current values; from 2002 they see the priors",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#WithPageGroupControlValues",
+    "switches": "DialectBehavior.ControlFootingPageGroupsSeePriorControlValues (from 2002): at 85 the last page footing and any page heading or footing a footing's page advance presents see the CURRENT control values (XIII.3.20.4 GR13c), from 2002 the priors",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+    "switches": "DialectBehavior.SavedNextGroupForcesPageAdvance (from 2002): at 85 the saved next-group integer is consulted only after a failed fit test's page advance (XIII.3.10.8 GR3)",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "Grepped ReportWriter.cs for DialectBehaviors.IsActive: lines 734, 964, 1080 and 1490. Two of them (1080, 1490) are on the TERMINATE path; ReportWriter.Edition is set from --std by the generated construction.",
-  "behaviour-differs-by-edition": "yes: at 85 a page footing at TERMINATE sees the current control values (1985 SR5 forbids PH/PF from naming a control data-name anyway, and the compiler refuses that with COBOL6825), and a saved absolute NEXT GROUP survives into the control footings. The control-footing and report-footing order and prior values are the same at 85 and 2023.",
-  "witnesses-cover": "part: g85_bf35_03 covers an unpaged report with FINAL and two control levels, USE procedures and SOURCE. It does not cover sum counters (rolled forward through the levels) at TERMINATE, a paged report with a page heading and page footing at TERMINATE, or the control items restored afterwards",
+  "edition-search": "grep DialectBehaviors.IsActive in ReportWriter.cs, ReportControlBreaks.cs, ReportGroupPresentation.cs, PageAdvance.cs, SumCounters.cs.",
+  "behaviour-differs-by-edition": "yes: at 85 a saved absolute NEXT GROUP survives into TERMINATE (the first CF meets it after its page advance; from 2002 it is discarded), and at 85 the page groups printed during TERMINATE see current, not prior, control values (unobservable at 85 because XIII.3.20.3 SR5 forbids page heading and footing references to control items)",
+  "witnesses-cover": "part: g85_bf35_03 covers the footing sequence of one report; not exercised there are a FINAL footing, a signed numeric control item, rolled-forward sums, USE procedures of each footing and of the report footing reading the controls, the restore after TERMINATE, and a saved NEXT GROUP before TERMINATE",
   "probes": [
    {
-    "class": "witness",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-153/g85_bf35_03-001",
-    "printed": "identical to .out (CF2 C+5, CF1 C+5, CFF C+5, RF C+5 after T, file lines 19-22 in that order)",
-    "expected": "the witness's .out"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/w_bf35_03.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "witness golden"
    },
    {
-    "class": "c,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-153/p7term.cob",
-    "printed": "--std 85: PH 1 / DE A1 1 / DE A1 2 / CF2 A1 +03 / CF1 A1 +03 / DE B3 4 / T / CF2 B3 +04 / CF1 B3 +04 / CFF B3 +07 / PF 8 / RF B3 / AFTER D9; file: CF2 B3 04, CF1 B3 04, CFF B 07, PF at line 26, RF B3. --std 2023 prints the same",
-    "expected": "at TERMINATE: CF2 then CF1 then CFF with the priors B3 and sums 04, 04, 07, then the page footing, then RF with B3; K1 K2 are D9 again afterwards"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p4a_terminate_priors.cob",
+    "printed": "BEFORE TERMINATE A=Z B=+9; USE CFB A=X B=+2; USE CFA A=X B=+2; USE CFF A=X B=+2; USE PF; USE RF  A=X B=+2; AFTER TERMINATE A=Z B=+9; file [CFB X +2 050][CFA X +2 060][CFF X +2 060][PF][RF  X +2]",
+    "expected": "CFs minor to major then FINAL, then the RF, all SOURCE and USE seeing the priors X/+2; rolled sums 50 and 60; controls restored to Z/+9 (GR1)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p4b_terminate_saved_next_group.cob",
+    "printed": "85: DE 2 on line 5 leaves LC=10 (saved 4); TERMINATE's CF goes to page 2 after PH 2, on line 5 ([CF   05]). 2023: [CF   06] on page 1",
+    "expected": "85: CF fit test 3b fails (10+1>10), page advance, saved integer 4 moved to LINE-COUNTER, first line at 4+1=5 (XIII.3.10.8 GR3b, GR4b); 2023 discards the save"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-153/p7term-003",
-    "printed": "first version, with PH/PF SOURCE K1 and USE referencing K1: COBOL6825 (ISO §1985:XIII.3.20.3 SR5) at both editions",
-    "expected": "page heading and page footing must not reference control data-names (§1985:XIII.3.20.3 SR5)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p4a_terminate_priors.cob",
+    "printed": "first version: error COBOL6825 for PF SOURCE WS-A/WS-B and for a PF USE referencing WS-A (§1985:XIII.3.20.3 SR5)",
+    "expected": "refused: page footing SOURCE and USE must not reference control data-names"
    }
   ],
   "citations": [
@@ -61,9 +72,13 @@
    {
     "cite": "§1985:XIII.3.20.3 SR5",
     "check": "OK  §1985:XIII.3.20.3 SR5  (3.20.3 Syntax Rules)  the text is in SR5"
+   },
+   {
+    "cite": "§1985:XIII.3.10.8 GR3",
+    "check": "OK  §1985:XIII.3.10.8 GR3  (3.10.8 Body Group Presentation Rules)  the text is in GR3"
    }
   ],
-  "notes": "TerminateCore saves the current values and restores the priors, runs ProcessControlFootings(0) (minor to major), presents the page footing (current values at 85), then the report footing, and restores the current values last. The probes show the order, the priors, the rolled-forward sums and the restore. DISPLAY of a sum counter shows '+03', which concerns the SUM clause, not this rule.",
+  "notes": "TerminateCore saves the current values and stores the priors (two passes), runs ProcessControlFootings(0) inside InFootingPhase, presents the last page footing and the report footing while the priors are still in place, and restores the current values last. Class a (variable length) does not apply: a control item is a fixed data-name.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -76,8 +91,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.4.7.4-1",
   "refutation": "UPHELD",
-  "classes": "b,d",
-  "evidence": "r7term.cob (runs/r7term-001): a group control KG holding control K2 referenced by CF/RF SOURCE and USE is refused with COBOL6825 citing §1985:XIII.3.20.3 SR5a/b, which is what SR5 requires ('OK  §1985:XIII.3.20.3 SR5 ... the text is in SR5'). r7term2.cob (runs/r7term2-001, --std 85): CONTROLS FINAL KG K2 with KG a group control, CF only for KG (no CF K2, no CF FINAL), a SUM counter, RF SOURCE KG and K2, USE BEFORE REPORTING on CF and RF, the last GENERATE a summary GENERATE PA, controls moved to ZZ 9 before TERMINATE. Printed 'BR-CFG KG=AA K2=2 SUM=+030 / T / BR-CFG KG=BB K2=3 SUM=+030 / BR-RF KG=BB K2=3 / AFTER ZZ 9'; file 'CFKG BB 3 030' then 'RF BB 3'. Priors reach CF and RF SOURCE and USE, absent CF levels are skipped, the summary GENERATE's amount is summed, the current values return afterwards. cite.py: 'OK  §1985:XIII.4.7.4 GR1 ... the text is in GR1'.",
+  "classes": "d,b,c",
+  "evidence": "Attacked the 1985-only split in XIII.3.20.4 GR13 b/c (priors only for control-data-item references, current values for all other references). The compiler stores the priors physically, so the attack probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-h/r1_overlap.cob has the CF and RF SOURCE and the USE reference a REDEFINES of the control item and the group that contains it. All are refused with COBOL6825 citing §1985:XIII.3.20.3 SR5 (cite.py OK), so the divergence cannot be observed. Probe r2_index_ctl.cob, with controls FINAL, an index data item (XIII.3.7.4 GR3b) and a signed COMP item: TERMINATE's CFK, CFI and RF USE procedures see the priors IX=4 K=-7, the rolled sums are 050/050/060, and after TERMINATE the items read IX=9 K=+8. Probe r8_term_minor_ng.cob: the minor CF's NEXT GROUP NEXT PAGE applies at a GENERATE break but is ignored at TERMINATE (XIII.3.16.4 GR3, cite.py OK); ReportWriter.cs#ProcessControlFootings passes applyNextGroup only for i == breakLevel. Probe r7_dummy_use.cob: the USE procedures of the non-printable CF and RF see the prior Y at TERMINATE. cite.py: OK §1985:XIII.4.7.4 GR1.",
   "edition-sites-missed": [],
   "corrected": ""
  }

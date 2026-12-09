@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.22.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5193 - §1985:VI.6.22.3 SR4 (THE SEARCH STATEMENT):
       *> "Each data-name-1, data-name-2 must be subscripted by the first
@@ -26,10 +25,17 @@
           05 ENT OCCURS 3 TIMES ASCENDING KEY IS K INDEXED BY IX.
              10 K PIC 9.
                 88 C2 VALUE 2.
+       01  K-E1 PIC X.
        PROCEDURE DIVISION.
        P1.
-           SEARCH ALL ENT AT END DISPLAY "NOT FOUND"
-               WHEN K (IX + 1) = 2 DISPLAY "DATA-NAME " K (IX).
-           SEARCH ALL ENT AT END DISPLAY "NOT FOUND"
-               WHEN C2 (IX + 1) DISPLAY "CONDITION " K (IX).
+           SEARCH ALL ENT AT END
+           DISPLAY "NOT FOUND"
+               WHEN K (IX + 1) = 2
+               MOVE K (IX) TO K-E1
+               DISPLAY "DATA-NAME " K-E1.
+           SEARCH ALL ENT AT END
+           DISPLAY "NOT FOUND"
+               WHEN C2 (IX + 1)
+               MOVE K (IX) TO K-E1
+               DISPLAY "CONDITION " K-E1.
            STOP RUN.

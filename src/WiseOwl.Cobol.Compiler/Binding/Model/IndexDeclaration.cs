@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>⛔ ONE INDEX-NAME DECLARATION — the identity an index-name reference resolves to (kb/Work PB919).
 /// §2023:14.9.39.4 GR1 associates an index-name with the table whose OCCURS clause's INDEXED BY phrase specifies it, and
@@ -22,7 +22,8 @@ public sealed record IndexDeclaration(string Name, DataItem Table, string Cell)
     /// a backend asks it without the binder (kb/Work PB2361).</summary>
     public static IEnumerable<IndexDeclaration> Under(DataItem root)
     {
-        foreach (var d in root.Indexes) yield return d;
-        foreach (var c in root.Children) foreach (var d in Under(c)) yield return d;
+        // SelfAndDescendantsOf, not a recursive iterator (kb/Work PB4302, PB6820).
+        foreach (var item in DataItem.SelfAndDescendantsOf(root))
+            foreach (var d in item.Indexes) yield return d;
     }
 }

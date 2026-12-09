@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4858, review round 1 R1-1. X3.23-1985 USE FOR
       *> DEBUGGING general rule 13 (XV.3.2.4): DEBUG-NAME holds the

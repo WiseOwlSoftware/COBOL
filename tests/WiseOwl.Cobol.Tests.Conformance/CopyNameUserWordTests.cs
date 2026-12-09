@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// disjoint sets", and library-names and text-names are two of the sets, "Within a given source program, but excluding any
 /// contained program". §2002:F.2 (item 135) lifts it: "Text-names and library-names are now system-names, instead of
 /// user-defined words, and do not have to be different from user-defined words". The preprocessor resolves the names, so they
-/// reach no declaration of the tree; <c>DataBinder.DeclareUserWord</c>, the one word-type funnel, is told each of them. The suite
+/// reach no declaration of the tree; <c>UserWordDeclarations.DeclareUserWord</c>, the one word-type funnel, is told each of them. The suite
 /// goldens <c>pb5482-*</c> pin the index-name case and the contained-program case; this class holds what a golden cannot: every
 /// other kind of word, the library-name, a text-name that is also a library-name, the edition boundary, the case-insensitive
 /// spelling and where the refusal is sited.

@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
 /// ⛔ <b>THE ONE MATERIALIZATION OF A SENDING VALUE</b> — kb/Work PB394.
@@ -236,7 +237,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <summary>True when <paramref name="c"/> is a function whose returned value the renderer produces as a binary64
     /// (<see cref="FunctionValueLane.ReturnsBinary64"/>): the intermediate that holds it is a binary64 item.</summary>
     private bool ReturnsBinary64Value(BoundOperand c) =>
-        c is BoundComputedOperand { Expr: BoundIntrinsicCall call } && FunctionValueLane.ReturnsBinary64(call, ctx.Options.Arithmetic);
+        c is BoundComputedOperand { Expr: BoundIntrinsicCall call } && FunctionValueLane.ReturnsBinary64(call, call.Arithmetic);   // the arithmetic its own operation bound it under (PB5648)
 
     /// <summary>True when <paramref name="c"/> is a function whose binary64 returned value is an implementor-defined
     /// APPROXIMATION (<see cref="FunctionValueLane.ReturnsApproximation"/>: §2023:15.4.1 last paragraph; the renderer flags it
@@ -244,7 +245,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// PB1606). A value derived from a float ITEM's content (ABS, MAX, FRACTION-PART ... of it, kb/Work PB4622) is not: its
     /// intermediate is read as the item it is, by its exact binary value.</summary>
     private bool ReturnsApproximationValue(BoundOperand c) =>
-        c is BoundComputedOperand { Expr: BoundIntrinsicCall call } && FunctionValueLane.ReturnsApproximation(call, ctx.Options.Arithmetic);
+        c is BoundComputedOperand { Expr: BoundIntrinsicCall call } && FunctionValueLane.ReturnsApproximation(call, call.Arithmetic);
 
     /// <summary>The widest floating-point numeric-edited PICTURE (kb/Work PB370): §2023:13.18.40.3 SR15's 36 significand
     /// digits and §2023:13.18.40.4 GR13b's four exponent digits, the point after the first digit.</summary>
@@ -522,7 +523,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         (op, model.Pic?.Usage) switch
         {
             (BoundFieldOperand { Place: var src }, Usage.Index) =>
-                new BoundSetTo([new SetPlaceTarget(place)], new BoundNumRef(src)),
+                new BoundSetTo([new SetPlaceTarget(place)], new BoundNumRef(src), ValueIsArithmeticExpression: false),
             (BoundFieldOperand { Place: var src }, Usage.Pointer) =>
                 new BoundSetPointer([new BoundPointerReceiver(place, null)], src, ToNull: false),
             (BoundFieldOperand { Place: var src }, Usage.ProgramPointer) =>
@@ -732,12 +733,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         BoundFieldOperand f => OfPlace(f.Place),
         BoundCurrentRecord cr => OfPlace(cr.Area),
         BoundComputedOperand c => OfComputed(c, use),
-        // Every leaf of the hierarchy is named above; the arm exists because C# cannot prove a public abstract
-        // record's leaf set is closed. It is LOUD rather than a silent "no hoist", which would let a new operand
-        // form inherit the very defect this class removes (feedback_a_dead_lookup_is_also_unverified).
-        _ => throw new InvalidOperationException(
-            $"SendingValueTemp: the BoundOperand leaf '{op.GetType().Name}' has no §2023:14.9.25.4 GR1 / §2023:14.9.13.4 "
-            + "GR3 intermediate-result description — name it in SendingValueTemp.Model"),
+        // Every leaf of the closed hierarchy is named above and no discard arm stands beside them, so a new operand form is
+        // CS8509 here, never a silent "no hoist" that would let it inherit the very defect this class removes (kb/Work PB6169).
     };
 
     /// <summary>A data item's intermediate: the item's own description, or §2023:8.4.3.3.4 GR6's "unique data item"

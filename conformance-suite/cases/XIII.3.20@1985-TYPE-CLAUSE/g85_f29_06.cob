@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.20.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.20.4 GR12 - while processing a detail group the
       *> RWCS "may have to interrupt the processing of that body group
@@ -46,6 +45,9 @@
        01  WS-SHOW         PIC X     VALUE "Y".
        01  WS-LC           PIC 99    VALUE 0.
        01  WS-PC           PIC 99    VALUE 0.
+       01  WS-PC-E PIC Z9.
+       01  WS-LC-E PIC Z9.
+       01  WS-V-E PIC X.
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 12 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 8 FOOTING 10.
@@ -63,18 +65,23 @@
        U-PH-P.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "U-PH PC " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "U-PH PC " WS-PC-E " LC " WS-LC-E.
        U-DE SECTION.
            USE BEFORE REPORTING DE-G.
        U-DE-P.
-           DISPLAY "U-DE " WS-V.
+           MOVE WS-V TO WS-V-E
+           DISPLAY "U-DE " WS-V-E.
        U-PF SECTION.
            USE BEFORE REPORTING PF-G.
        U-PF-P.
            IF WS-SHOW = "Y"
                MOVE PAGE-COUNTER TO WS-PC
                MOVE LINE-COUNTER TO WS-LC
-               DISPLAY "U-PF PC " WS-PC " LC " WS-LC
+               MOVE WS-PC TO WS-PC-E
+               MOVE WS-LC TO WS-LC-E
+               DISPLAY "U-PF PC " WS-PC-E " LC " WS-LC-E
            END-IF.
        END DECLARATIVES.
        MAIN-S SECTION.
@@ -91,7 +98,9 @@
            GENERATE DE-G.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "AFTER PC " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER PC " WS-PC-E " LC " WS-LC-E.
            MOVE "N" TO WS-SHOW.
            TERMINATE RPT.
            CLOSE PRT.

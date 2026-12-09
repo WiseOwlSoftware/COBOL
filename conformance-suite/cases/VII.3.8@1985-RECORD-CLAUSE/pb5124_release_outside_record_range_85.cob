@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.8.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5124. §1985:VII.3.8.4 GR10 sizes a RELEASE's record
       *>   from data-name-1 (a.), and (Amendment 2) "If the number of
@@ -45,6 +44,7 @@
        01  SLEN PIC 99 VALUE 0.
        01  WREC PIC X(8).
        01  EOF-SW PIC X VALUE "N".
+       01  SLEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -61,22 +61,26 @@
            MOVE "AAA12345" TO SR.
            MOVE 2 TO SLEN.
            RELEASE SR.
-           DISPLAY "SHORT " SLEN " " SR.
+           MOVE SLEN TO SLEN-E
+           DISPLAY "SHORT " SLEN-E " " SR.
            MOVE "DDD12345" TO SR.
            MOVE 9 TO SLEN.
            RELEASE SR.
-           DISPLAY "LONG " SLEN " " SR.
+           MOVE SLEN TO SLEN-E
+           DISPLAY "LONG " SLEN-E " " SR.
            MOVE "BBB12345" TO SR.
            MOVE 0 TO SLEN.
            RELEASE SR.
-           DISPLAY "ZERO " SLEN " " SR.
+           MOVE SLEN TO SLEN-E
+           DISPLAY "ZERO " SLEN-E " " SR.
            MOVE "CCC99999" TO WREC.
            MOVE 3 TO SLEN.
            RELEASE SR FROM WREC.
            MOVE "FFF77777" TO WREC.
            MOVE 12 TO SLEN.
            RELEASE SR FROM WREC.
-           DISPLAY "FROM " SLEN " " SR.
+           MOVE SLEN TO SLEN-E
+           DISPLAY "FROM " SLEN-E " " SR.
        OUT1-SEC SECTION.
        OUT1-PARA.
            PERFORM RET1-PARA UNTIL EOF-SW = "Y".
@@ -88,6 +92,7 @@
            IF EOF-SW = "Y"
                DISPLAY "S1 AT END"
            ELSE
-               DISPLAY "RETURN " SLEN " " SR (1:SLEN).
+               MOVE SLEN TO SLEN-E
+               DISPLAY "RETURN " SLEN-E " " SR (1:SLEN).
        OUT1-EXIT.
            EXIT.

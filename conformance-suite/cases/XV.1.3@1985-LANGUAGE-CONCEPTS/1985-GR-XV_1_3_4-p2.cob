@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.1.3.4-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XV.1.3.4 p2 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -21,6 +20,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W PIC 9 VALUE 0.
+       01  W-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-SEC SECTION.
@@ -32,7 +32,8 @@
        M-PARA.
            PERFORM P1.
            MOVE 5 TO W.
-           DISPLAY "W " W.
+           MOVE W TO W-E
+           DISPLAY "W " W-E.
            STOP RUN.
        P1.
            DISPLAY "P1".

@@ -14,7 +14,7 @@
       *>    statements, so D-NF, run by the OPEN of the absent file NF
       *>    (I-O status 35, §2002:9.1.12.5), runs while the SORT is
       *>    active.
-      *>  . §2002:14.5.12.1.1 1): a RESUME executed in the declarative
+      *>  . §2002:14.5.12.1.1 GR1: a RESUME executed in the declarative
       *>    means it does not complete normally; GR16 terminates the
       *>    SORT. RESUME AT L1-LANDED is a GO TO (§2002:14.8.31.3 GR3).
       *>  . GR9: a format 1 SORT executed in the range of an active

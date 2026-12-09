@@ -3,7 +3,6 @@
       *> rules: [1985-SR-B.2.1-99]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:B.2.1 SR99 (SUBSTANTIVE CHANGES). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -21,6 +20,7 @@
            05  RCV-A        PIC X(3).
            05  RCV-B        PIC X(5).
        01  PTR              PIC 99 VALUE 1.
+       01  PTR-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE ALL "*" TO RCV.
@@ -29,5 +29,6 @@
            IF RCV = "ABCDE***" AND RCV-A = "ABC" AND PTR = 6
                DISPLAY "STRGRP OK"
            ELSE
-               DISPLAY "STRGRP BAD " RCV " " PTR.
+               MOVE PTR TO PTR-E
+               DISPLAY "STRGRP BAD " RCV " " PTR-E.
            STOP RUN.

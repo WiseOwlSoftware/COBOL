@@ -4,7 +4,6 @@
       *>    1985-GR-VI.6.4.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB391. ISO 1989:2023 14.7.6 rule 2: "In a MOVE statement, at least one of the data items is
       *> an elementary data item and the resulting move is valid according to the rules for the MOVE
@@ -42,14 +41,20 @@
           05 AE PIC 9(5) VALUE 88888.
           05 OK PIC X(4) VALUE "----".
           05 NU PIC 9(5) VALUE 99999.
+       01  AL-E1 PIC ZZZZ9.
+       01  AE-E1 PIC ZZZZ9.
+       01  NU-E1 PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "ABCD" TO AE OF G1.
            MOVE CORRESPONDING G1 TO G2.
            DISPLAY "NI2=[" NI OF G2 "]".
-           DISPLAY "AL2=[" AL OF G2 "]".
+           MOVE AL OF G2 TO AL-E1
+           DISPLAY "AL2=[" AL-E1 "]".
            DISPLAY "NN2=[" NN OF G2 "]".
-           DISPLAY "AE2=[" AE OF G2 "]".
+           MOVE AE OF G2 TO AE-E1
+           DISPLAY "AE2=[" AE-E1 "]".
            DISPLAY "OK2=[" OK OF G2 "]".
-           DISPLAY "NU2=[" NU OF G2 "]".
+           MOVE NU OF G2 TO NU-E1
+           DISPLAY "NU2=[" NU-E1 "]".
            STOP RUN.

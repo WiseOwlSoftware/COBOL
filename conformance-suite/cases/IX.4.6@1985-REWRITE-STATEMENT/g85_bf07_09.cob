@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.6.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.6.4 GR4 (Indexed I-O REWRITE) - "The logical record
       *> released by a successful execution of the REWRITE statement is

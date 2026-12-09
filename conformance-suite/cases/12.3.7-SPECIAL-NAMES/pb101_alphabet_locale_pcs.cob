@@ -13,7 +13,7 @@
       *> the locale order letters outrank case and accents: apple < Apple < zebra < Zebra, resume < resumE at level 3
       *> and resume < r-e-acute-... at level 2. The Format-2 table SORT and MAX take the same sequence (14.9.40 GR5b,
       *> 15.61); ORD/CHAR read its materialized positions (L7) and round-trip. Every assertion holds for EVERY CLDR
-      *> locale (none depends on a tailoring), so the run is host-independent whatever COBOL_USER_LOCALE says.
+      *> locale (none depends on a tailoring), so the run is host-independent whatever WISEOWL_COBOL_USER_LOCALE says.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB101LC.
        ENVIRONMENT DIVISION.

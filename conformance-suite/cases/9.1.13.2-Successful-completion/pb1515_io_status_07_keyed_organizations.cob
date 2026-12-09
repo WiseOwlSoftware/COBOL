@@ -62,6 +62,7 @@
        01 WS-I PIC XX.
        01 WS-RK PIC 9.
        01 WS-USE PIC 9 VALUE 0.
+       01  WS-USE-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        IO-ERR SECTION.
@@ -72,104 +73,139 @@
        MAIN SECTION.
        M1.
            OPEN INPUT R
-           DISPLAY "R-ABSENT=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-ABSENT=" WS-R " USE=" WS-USE-E
            OPEN INPUT I
-           DISPLAY "I-ABSENT=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-ABSENT=" WS-I " USE=" WS-USE-E
            OPEN OUTPUT R
-           DISPLAY "R-OUT=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-OUT=" WS-R " USE=" WS-USE-E
            OPEN OUTPUT I
-           DISPLAY "I-OUT=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-OUT=" WS-I " USE=" WS-USE-E
            MOVE 1 TO WS-RK
            MOVE "R001" TO R-REC
            WRITE R-REC INVALID KEY DISPLAY "R-W1 INVALID KEY RAN"
            END-WRITE
-           DISPLAY "R-W1=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-W1=" WS-R " USE=" WS-USE-E
            MOVE 2 TO WS-RK
            MOVE "R002" TO R-REC
            WRITE R-REC INVALID KEY DISPLAY "R-W2 INVALID KEY RAN"
            END-WRITE
-           DISPLAY "R-W2=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-W2=" WS-R " USE=" WS-USE-E
            WRITE R-REC INVALID KEY DISPLAY "R-W3 INVALID KEY RAN"
            END-WRITE
-           DISPLAY "R-W3=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-W3=" WS-R " USE=" WS-USE-E
            WRITE R-REC
-           DISPLAY "R-W4=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-W4=" WS-R " USE=" WS-USE-E
            MOVE "K1A1" TO I-REC
            WRITE I-REC INVALID KEY DISPLAY "I-W1 INVALID KEY RAN"
            END-WRITE
-           DISPLAY "I-W1=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-W1=" WS-I " USE=" WS-USE-E
            MOVE "K2B2" TO I-REC
            WRITE I-REC INVALID KEY DISPLAY "I-W2 INVALID KEY RAN"
            END-WRITE
-           DISPLAY "I-W2=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-W2=" WS-I " USE=" WS-USE-E
            WRITE I-REC INVALID KEY DISPLAY "I-W3 INVALID KEY RAN"
            END-WRITE
-           DISPLAY "I-W3=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-W3=" WS-I " USE=" WS-USE-E
            WRITE I-REC
-           DISPLAY "I-W4=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-W4=" WS-I " USE=" WS-USE-E
            CLOSE R
-           DISPLAY "R-CLOSE=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-CLOSE=" WS-R " USE=" WS-USE-E
            CLOSE I
-           DISPLAY "I-CLOSE=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-CLOSE=" WS-I " USE=" WS-USE-E
            OPEN I-O R
-           DISPLAY "R-IO=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-IO=" WS-R " USE=" WS-USE-E
            OPEN I-O I
-           DISPLAY "I-IO=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-IO=" WS-I " USE=" WS-USE-E
            MOVE 2 TO WS-RK
            READ R INVALID KEY DISPLAY "R-R1 INVALID KEY RAN" END-READ
-           DISPLAY "R-R1=" WS-R " " R-REC " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-R1=" WS-R " " R-REC " USE=" WS-USE-E
            MOVE "R2RW" TO R-REC
            REWRITE R-REC INVALID KEY DISPLAY "R-RW INVALID KEY RAN"
            END-REWRITE
-           DISPLAY "R-RW=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-RW=" WS-R " USE=" WS-USE-E
            MOVE 9 TO WS-RK
            READ R INVALID KEY DISPLAY "R-R2 INVALID KEY RAN" END-READ
-           DISPLAY "R-R2=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-R2=" WS-R " USE=" WS-USE-E
            READ R
-           DISPLAY "R-R3=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-R3=" WS-R " USE=" WS-USE-E
            START R KEY IS EQUAL TO WS-RK
                INVALID KEY DISPLAY "R-ST INVALID KEY RAN"
            END-START
-           DISPLAY "R-ST=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-ST=" WS-R " USE=" WS-USE-E
            MOVE 1 TO WS-RK
            DELETE R RECORD INVALID KEY DISPLAY "R-DEL INVALID KEY RAN"
            END-DELETE
-           DISPLAY "R-DEL=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-DEL=" WS-R " USE=" WS-USE-E
            MOVE "K2" TO I-KEY
            READ I INVALID KEY DISPLAY "I-R1 INVALID KEY RAN" END-READ
-           DISPLAY "I-R1=" WS-I " " I-REC " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-R1=" WS-I " " I-REC " USE=" WS-USE-E
            MOVE "K2X2" TO I-REC
            REWRITE I-REC INVALID KEY DISPLAY "I-RW INVALID KEY RAN"
            END-REWRITE
-           DISPLAY "I-RW=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-RW=" WS-I " USE=" WS-USE-E
            MOVE "K9" TO I-KEY
            READ I INVALID KEY DISPLAY "I-R2 INVALID KEY RAN" END-READ
-           DISPLAY "I-R2=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-R2=" WS-I " USE=" WS-USE-E
            READ I
-           DISPLAY "I-R3=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-R3=" WS-I " USE=" WS-USE-E
            START I KEY IS EQUAL TO I-KEY
                INVALID KEY DISPLAY "I-ST INVALID KEY RAN"
            END-START
-           DISPLAY "I-ST=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-ST=" WS-I " USE=" WS-USE-E
            MOVE "K1" TO I-KEY
            DELETE I RECORD INVALID KEY DISPLAY "I-DEL INVALID KEY RAN"
            END-DELETE
-           DISPLAY "I-DEL=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-DEL=" WS-I " USE=" WS-USE-E
            CLOSE R
-           DISPLAY "R-CLOSE2=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-CLOSE2=" WS-R " USE=" WS-USE-E
            CLOSE I
-           DISPLAY "I-CLOSE2=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-CLOSE2=" WS-I " USE=" WS-USE-E
            OPEN INPUT R
            OPEN INPUT I
            READ R NEXT AT END DISPLAY "R-N1 AT END RAN" END-READ
-           DISPLAY "R-N1=" WS-R " " R-REC " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-N1=" WS-R " " R-REC " USE=" WS-USE-E
            READ R NEXT AT END DISPLAY "R-N2 AT END RAN" END-READ
-           DISPLAY "R-N2=" WS-R " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R-N2=" WS-R " USE=" WS-USE-E
            READ I NEXT AT END DISPLAY "I-N1 AT END RAN" END-READ
-           DISPLAY "I-N1=" WS-I " " I-REC " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-N1=" WS-I " " I-REC " USE=" WS-USE-E
            READ I NEXT AT END DISPLAY "I-N2 AT END RAN" END-READ
-           DISPLAY "I-N2=" WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "I-N2=" WS-I " USE=" WS-USE-E
            CLOSE R
            CLOSE I
-           DISPLAY "END=" WS-R WS-I " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "END=" WS-R WS-I " USE=" WS-USE-E
            STOP RUN.

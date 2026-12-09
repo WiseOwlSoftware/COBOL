@@ -28,7 +28,7 @@
       *> (docs/CONFORMANCE.md DOC-A.1-8). This file is UTF-8 source.
       *> DERIVATION of every .out line (r2):
       *>   "é中x" is three characters (U+00E9, U+4E2D, x) -> LEN-1=3
-      *>   ORD(char 1) = 0xE9 + 1 = 234          -> ORD-E=00234
+      *>   ORD(char 1) = 0xE9 + 1 = 234          -> ORD-E=  234
       *>   ORD(char 2) = 0x4E2D + 1 = 20014      -> ORD-CJK=20014
       *>   MOVE to X(3) and DISPLAY round-trips them       -> [é中x]
       *> (r3/r4): only the opener's own symbol, in its own
@@ -39,7 +39,7 @@
       *>   "A＂＂B": 4 chars                                -> LEN-FW=4
       *>     ORD(char 2) = 0xFF02 + 1 = 65283    -> ORD-FW=65283
       *>   "A""B": 3 chars, char 2 = '"'                   -> LEN-DQ=3
-      *>     ORD(char 2) = 0x22 + 1 = 35         -> ORD-DQ=00035
+      *>     ORD(char 2) = 0x22 + 1 = 35         -> ORD-DQ=   35
       *>   "A''B": 4 chars                                 -> LEN-AP=4
       *> The apostrophe-delimited twin 'A''B' (3 chars) is a COBOL-2002
       *> literal (§2002:F.2 item 3) and is a leg of the 2002 golden
@@ -52,26 +52,36 @@
        01 L  PIC 9.
        01 X3 PIC X(3).
        01 X4 PIC X(4).
+       01  L-E PIC X.
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE L = FUNCTION LENGTH("é中x")
-           DISPLAY "LEN-1=" L
+           MOVE L TO L-E
+           DISPLAY "LEN-1=" L-E
            MOVE "é中x" TO X3
            COMPUTE R = FUNCTION ORD(X3(1:1))
-           DISPLAY "ORD-E=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-E=" R-E
            COMPUTE R = FUNCTION ORD(X3(2:1))
-           DISPLAY "ORD-CJK=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-CJK=" R-E
            DISPLAY "[" X3 "]"
            COMPUTE L = FUNCTION LENGTH("A＂＂B")
-           DISPLAY "LEN-FW=" L
+           MOVE L TO L-E
+           DISPLAY "LEN-FW=" L-E
            MOVE "A＂＂B" TO X4
            COMPUTE R = FUNCTION ORD(X4(2:1))
-           DISPLAY "ORD-FW=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-FW=" R-E
            COMPUTE L = FUNCTION LENGTH("A""B")
-           DISPLAY "LEN-DQ=" L
+           MOVE L TO L-E
+           DISPLAY "LEN-DQ=" L-E
            MOVE "A""B" TO X3
            COMPUTE R = FUNCTION ORD(X3(2:1))
-           DISPLAY "ORD-DQ=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-DQ=" R-E
            COMPUTE L = FUNCTION LENGTH("A''B")
-           DISPLAY "LEN-AP=" L
+           MOVE L TO L-E
+           DISPLAY "LEN-AP=" L-E
            STOP RUN.

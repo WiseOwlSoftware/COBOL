@@ -2,52 +2,32 @@
  "rule-id": "1985-SR-IX.4.8.3-2",
  "rule-digest": "92bcab32136b",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-048",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-d",
   "sources": {
-   "reader": "ffda7751b6ffff529d4fbbd967332ed572be084dfa5bf14a6c918b2dab1daeee",
-   "refuter": "799a6246823527f7181c6232e4f09cca0c2db56f4e32c7b7c50886ff80f17f76"
+   "reader": "aa3972e4090dba41802a7802429e9ffaee5d4bb2e5e2f34b86ade1cfe9a29170",
+   "refuter": "a9aee612613702d251df7f6c0a97fc8bbe568d52c2969025f9e4a60d55a235f7"
   },
   "imported": {
-   "reader": "e2f79795767853b38690bffe02f55f7a198f71c515f2e11418717b7b2e7bd86d",
-   "refuter": "dc870d4bda488d338468dd4661b4d733e654fc90b5567ba399e19bc979650066"
+   "reader": "6aaf3a04b2652a2b85f899cce18501dc170a30902f69249449f7a2f369475387",
+   "refuter": "6de5943f653171f8f3f622afd25646b6f2c1a55c36dcbda3e6ed7c9f302c4007"
   }
  },
  "reader": {
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": "",
-  "edition-search": "",
   "rule-id": "1985-SR-IX.4.8.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a USE statement generates no executable action: execution starts at the first nondeclarative statement, a declarative section runs only when its condition arises (or by PERFORM per GR3), and the USE sentence itself does nothing.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
-    "switches": "ctx.Data.DialectLevel >= 2002 adds the SORT GR17 exit filter around the USE procedure call; 85 takes the plain try/finally form (not part of SR2's behaviour)",
-    "same-arm-as-latest": false
-   }
-  ],
+  "requirement": "At 85 the USE statement must produce no executable action: it only binds the declarative section's trigger conditions; execution begins with the first statement after END DECLARATIVES, the section's paragraphs run only when its condition occurs or when PERFORMed, and a USE section with zero paragraphs is legal.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectParagraphs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
+  "edition-consulted": [],
+  "edition-search": "grep -n 'Edition|Version|Year|Dialect' over UseTierEmitter.cs, DispatchEmitter.cs, OpenModeOperand.cs and ProcedureTableBuilder.cs DeclCollectSection: the only hits are ctx.Edition diagnostic sinks (Error/At), never a branch on the edition; the run-time tier selection is edition-invariant",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness (report-group qualification at 85) exercises binding, not the never-executed property; no witness for start-up, fall-through or PERFORM of a declarative",
+  "witnesses-cover": "part: the witness is a USE BEFORE REPORTING (85) case; an indexed-file USE, a PERFORMed USE section and an empty USE section are not exercised",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-048/src/u2never.cob",
-    "printed": "START N=0 / NO-FAIL N=0 / S1 RAN N=1 ST1=00 / AFTER PERFORM N=1 / S1 RAN N=2 ST1=23 / AFTER READ N=2 ST1=23",
-    "expected": "declaratives not entered at start or on success; PERFORM S1 runs only its paragraphs and returns without falling into S2; a failed READ (23, no INVALID KEY) runs S1 and control returns after the READ"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-048/src/u1legal.cob",
-    "printed": "the declarative runs only after the failing OPEN and WRITE",
-    "expected": "same"
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-d/src/p3noexec.cob",
+    "printed": "START CNT=0 / IDX-HANDLER CNT=1 / IDX-HANDLER-P2 / AFTER-PERFORM CNT=1 / IDX-HANDLER CNT=2 SI=23 / IDX-HANDLER-P2 / AFTER-READ CNT=2 SI=23 / AFTER-EMPTY-USE SR=22 / DONE",
+    "expected": "execution begins after END DECLARATIVES (CNT=0); a PERFORMed USE section runs only its paragraphs; the USE sentence itself does nothing; a USE section with zero paragraphs is legal and its trigger is a no-op"
    }
   ],
   "citations": [
@@ -56,14 +36,39 @@
     "check": "OK  §1985:IX.4.8.3 SR2  (4.8.3 Syntax Rules)  the text is in SR2"
    }
   ],
-  "notes": "The USE sentence is consumed by DeclCollectSection into a BoundDeclarative scope and produces no statement in the pc space; the emitted dispatch enters the section's pc range only on the I-O condition or a PERFORM."
+  "notes": "DeclCollectSection hands the USE statement to DeclBindUse to build a DeclScope and collects only the paragraphs after it into the declarative's pc range; the USE sentence is never lowered to a statement, and the main line starts after the declaratives. p3noexec showed CNT=0 at start, a PERFORM of the USE section running only its two paragraphs, the I-O trigger running the same paragraphs, and an empty USE section's trigger falling through.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-SR-IX.4.8.3-2",
   "refutation": "UPHELD",
-  "classes": "e",
-  "evidence": "r2empty2.cob at --std 85: a declarative section whose only content is its USE sentence (S0), PERFORMed from the nondeclarative part, does nothing and returns; PERFORM S1 runs only S1's paragraph; the failed OPEN INPUT of F1 runs S0 (explicit file-name, GR4) and nothing prints: 'START / AFTER PERFORM S0 / S1-P1 / AFTER PERFORM S1 / AFTER OPEN ST1=35' EXIT 0. A first attempt with PERFORM S0 THRU S1 was refused COBOL2186, which is correct at 1985 (§1985 Nucleus PERFORM SR11, both names in the same declarative section), so it is not evidence against the rule. cite.py: 'OK  §1985:IX.4.8.3 SR2  (4.8.3 Syntax Rules)  the text is in SR2'.",
+  "classes": "b,e",
+  "evidence": "Read §1985:IX.4.8.3 SR2 with SR1 and GR3, and §1985:VI.6.21.3 SR11 (PERFORM range inside one declarative section). Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x4thru-001: PERFORM D1 THRU D2 across two declarative sections refused COBOL2186 citing §1985:VI.6.21.3 SR11 (correct for 1985); E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x4thru-002 (relative FR named by D1, indexed FI named by D2) printed START N=0 / D1 N=1 / D2 / AFTER-THRU N=1 / D1 N=2 / AFTER-OPEN-FR SR=35 N=2 / D2 / AFTER-OPEN-FI SI=35 / DONE: execution begins after END DECLARATIVES, a PERFORMed USE section runs only its paragraphs, a triggered D1 returns at the end of its own section without falling into D2 (whose USE sentence is no action). cite.py: 'OK  §1985:IX.4.8.3 SR2  (4.8.3 Syntax Rules)  the text is in SR2'; 'OK  §1985:VI.6.21.3 SR11  (6.21.3 Syntax Rules)  the text is in SR11'. No refutation found.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatcher",
+   "digest": "e51ed0dad25a0b8972a2b3768afc3f1f9c01145eb4938d861f88b7d49e9c54e2"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody",
+   "digest": "0f3261114490417d6f15c4dfeda0d49b55c19a5ffbea9d1319c0602422a1cbd6"
+  }
+ ]
 }

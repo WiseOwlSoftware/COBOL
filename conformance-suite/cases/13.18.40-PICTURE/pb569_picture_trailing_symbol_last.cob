@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB569 - ISO 13.18.40.3 SR7: "If the symbol ',' or the symbol '.' is the last symbol of
       *> character-string-1, the PICTURE clause shall be the last clause of the data description entry
@@ -18,7 +17,7 @@
       *>                   separator period: MOVE 12 -> 012.
       *>   E4 PIC 999, VALUE ZERO. - ',' followed by a space is a SEPARATOR (8.3.5 rule 2), not a
       *>                   picture symbol, so character-string-1 is 999 (numeric) and SR7 does not
-      *>                   apply: 000
+      *>                   apply: 000, shown "  0"
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB569P1.
        DATA DIVISION.
@@ -27,9 +26,11 @@
        01 E2 USAGE DISPLAY PIC 999,.
        01 E3 PIC 999..
        01 E4 PIC 999, VALUE ZERO.
+       01  E4-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 12 TO E1 E3
            MOVE 5 TO E2
-           DISPLAY "E1=[" E1 "] E2=[" E2 "] E3=[" E3 "] E4=[" E4 "]"
+           MOVE E4 TO E4-E
+           DISPLAY "E1=[" E1 "] E2=[" E2 "] E3=[" E3 "] E4=[" E4-E "]"
            STOP RUN.

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using Xunit;
 
@@ -93,7 +93,7 @@ public sealed class LoudGuardTests
 
     /// <summary>The floating-point numeric-edited PICTURE symbol E (ISO §2023:13.18.40.4 GR13b) — LIVE since data-model
     /// design D21 (kb/Work PB66). Its introduction gate (COBOL0900 below 2002) is the post-bind
-    /// <c>VersionConformancePass</c> GateData enumerator's (<c>PictureConstructId</c> keys on <c>IsFloatEdited</c>),
+    /// <c>VersionConformancePass</c> GateData enumerator's (<c>PicInfo.ConstructId</c> keys on <c>IsFloatEdited</c>),
     /// so <c>Analyze</c> at 85 emits NO picture-layer diagnostic — it classifies the form; the 0900 firing is verified
     /// in <c>RepositoryPrototypeEditionTests</c> + the version matrix.</summary>
     [Fact]
@@ -331,14 +331,14 @@ public sealed class LoudGuardTests
         // native IEEE shapes (float/double, 0f/0d) instead of throwing the skeleton guard. IsUnimplementedSkeleton
         // is now always false — no USAGE is a skeleton — so the loud guard shell is retained only for the 6b family.
         var single = PicInfo.FloatItem(Usage.FloatShort);
-        Assert.Equal("float", single.ClrType);
+        Assert.Equal("float", single.Carrier.KeyText);
         Assert.Equal("0f", single.DefaultInitializer);
         Assert.True(single.IsFloat);
         Assert.True(single.IsSingle);
         foreach (var u in new[] { Usage.FloatLong, Usage.FloatExtended })
         {
             var dbl = PicInfo.FloatItem(u);
-            Assert.Equal("double", dbl.ClrType);
+            Assert.Equal("double", dbl.Carrier.KeyText);
             Assert.Equal("0d", dbl.DefaultInitializer);
             Assert.True(dbl.IsFloat);
             Assert.False(dbl.IsSingle);
@@ -352,10 +352,10 @@ public sealed class LoudGuardTests
     public void NationalBoolean_StorageMappingMembers_Live()
     {
         var national = new PicInfo(PicCategory.National, Usage.National, Length: 4, Digits: 0, Scale: 0, Signed: false);
-        Assert.Equal("string", national.ClrType);
+        Assert.Equal("string", national.Carrier.KeyText);
         Assert.Equal("new string(' ', 4)", national.DefaultInitializer);
         var boolean = new PicInfo(PicCategory.Boolean, Usage.Bit, Length: 8, Digits: 0, Scale: 0, Signed: false);
-        Assert.Equal("string", boolean.ClrType);
+        Assert.Equal("string", boolean.Carrier.KeyText);
         Assert.Equal("new string('0', 8)", boolean.DefaultInitializer);
     }
 }

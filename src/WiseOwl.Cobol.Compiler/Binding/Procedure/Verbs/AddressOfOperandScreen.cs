@@ -1,13 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -103,7 +102,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         }
 
         // SR3.
-        if (ctx.Data.IsConstantRecordItem(item))
+        if (item.IsWithinConstantRecord)
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
                 "is described with, or is subordinate to an item described with, the CONSTANT RECORD clause, so it "

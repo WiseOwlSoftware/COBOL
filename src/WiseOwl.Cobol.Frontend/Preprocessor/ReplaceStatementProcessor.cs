@@ -55,14 +55,14 @@ internal static class ReplaceStatementProcessor
                 if (scopeEnds[nextEnd] > from)
                 {
                     w.AppendMapped(ApplyReplacements(mapped.Slice(from, scopeEnds[nextEnd] - from), states.Active,
-                        ReplaceResultRule, edition, IsDebuggingLineAt(text, from), diagnostics, formats, Shifted(matched, from)));
+                        ReplaceResultRule, edition, TextCarrier.DebugLine.HoldsLineAt(text, from), diagnostics, formats, Shifted(matched, from)));
                     from = scopeEnds[nextEnd];
                 }
                 states.EndScope();
             }
             if (to > from)
                 w.AppendMapped(ApplyReplacements(mapped.Slice(from, to - from), states.Active, ReplaceResultRule, edition,
-                    IsDebuggingLineAt(text, from), diagnostics, formats, Shifted(matched, from)));
+                    TextCarrier.DebugLine.HoldsLineAt(text, from), diagnostics, formats, Shifted(matched, from)));
         }
 
         while (pos < text.Length)

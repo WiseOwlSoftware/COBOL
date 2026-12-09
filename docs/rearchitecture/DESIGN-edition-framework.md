@@ -62,7 +62,7 @@ frontend, so every layer consumes the *same* metadata and the *same* policy.
 ```
 WiseOwl.Cobol.Editions           (NEW — bottom of the compiler stack)
   EditionInfo.cs             immutable edition value + capacity
-  EditionSeverity.cs         Error | Warning
+  Diagnostics/DiagnosticSeverity.cs  Info | Warning | Error (the ONE severity, kb/Work PB6421)
   EditionSeverityPolicy.cs   the ONE strict/permissive decision
   EditionDiagnostic.cs       structured diagnostic record
   IDiagnosticSink.cs         report channel (frontend + compiler both implement/consume)
@@ -103,21 +103,24 @@ clause's `{is2002() || retryPhraseAhead()}?`), the frontend preprocessor takes i
 compiler driver carries it into the `VersionConformancePass`. No component owns a second settable
 `DialectLevel`.
 
-### 2.3 `EditionSeverity` + `EditionSeverityPolicy` — the ONE severity decision
+### 2.3 `DiagnosticSeverity` + `EditionSeverityPolicy` — the ONE severity decision
 
 ```csharp
-public enum EditionSeverity { Error, Warning }
+// Editions/Diagnostics/DiagnosticSeverity.cs — the ONE severity every stage records (kb/Work PB6421): the
+// descriptor's column, an EditionDiagnostic's and an EditionVerdict's, the frontend bag's and the binder's records.
+// The policy below produces only Error and Warning; the sinks record the severity as given, with no bridge.
+public enum DiagnosticSeverity { Info, Warning, Error }
 
 /// The single strict/permissive policy (fixes P2/P4). Every removed/reserved/obsolete emit site
 /// asks HERE — never a local `if (permissive)`.
 public static class EditionSeverityPolicy
 {
-    public static EditionSeverity For(ConstructAvailability verdict, EditionInfo ed) => verdict switch
+    public static DiagnosticSeverity For(ConstructAvailability verdict, EditionInfo ed) => verdict switch
     {
-        ConstructAvailability.NotYetIntroduced => EditionSeverity.Error,   // both axes: nothing to run
-        ConstructAvailability.Removed          => ed.Permissive ? EditionSeverity.Warning : EditionSeverity.Error,
-        ConstructAvailability.Obsolete         => EditionSeverity.Warning, // always: still conforming
-        _                                      => EditionSeverity.Warning,
+        ConstructAvailability.NotYetIntroduced => DiagnosticSeverity.Error,   // both axes: nothing to run
+        ConstructAvailability.Removed          => ed.Permissive ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
+        ConstructAvailability.Obsolete         => DiagnosticSeverity.Warning, // always: still conforming
+        _                                      => DiagnosticSeverity.Warning,
     };
 }
 ```
@@ -127,7 +130,7 @@ public static class EditionSeverityPolicy
 ```csharp
 public readonly record struct EditionDiagnostic(
     string Code,              // COBOL0900 … or a pinned 08xx
-    EditionSeverity Severity,
+    DiagnosticSeverity Severity,
     string ConstructId,       // the construct catalogue row id (empty for non-registry diagnostics)
     string Message,
     string Where,             // "FD OUT-FILE", "paragraph P1" …
@@ -305,7 +308,7 @@ unconditionally through `EditionContext.Removed`) and implementor latitude (`--s
 | create | — | `src/WiseOwl.Cobol.Editions/` (assembly + `WiseOwl.Cobol.Editions` ns) | The shared low layer both Frontend and Compiler reference; root-cause fix for P1/P2/P7. |
 | create | — | `src/WiseOwl.Cobol.Editions.SourceGen/` (`ConstructRegistryGenerator`) | Generate registry + id consts from `constructs/` (P7); single source, auto-checked. |
 | split | `Binding/EditionContext.cs` | `Editions/EditionInfo.cs` (immutable value + `MaxDigits`/`CheckDigitCapacity`) **+** `Compiler`'s diagnostic collector implementing `IDiagnosticSink` | End the "edition = diagnostic sink" mislabel (P6); single DialectLevel source (P5). |
-| create | — | `Editions/IDiagnosticSink.cs`, `Editions/EditionDiagnostic.cs`, `Editions/EditionSeverity.cs`, `Editions/EditionSeverityPolicy.cs` | Structured diagnostics + the ONE severity policy consumed by all three emit layers (P2/P4/P6). |
+| create | — | `Editions/IDiagnosticSink.cs`, `Editions/EditionDiagnostic.cs`, `Editions/Diagnostics/DiagnosticSeverity.cs`, `Editions/EditionSeverityPolicy.cs` | Structured diagnostics + the ONE severity policy consumed by all three emit layers (P2/P4/P6). |
 | move | `Validation/EditionCodes.cs` | `Editions/EditionCodes.cs` | Band constants must be visible to the frontend. |
 | move + split | `Validation/ConstructDialectStatus.cs` (record + registry + `Check`) | `Editions/ConstructDialectStatus.cs` (verdict record), `Editions/ConstructRegistry.g.cs` (generated `Entries`), `Editions/ConstructRegistry.cs` (`Check` funnel, sink-based) | Registry below the frontend; `Entries` generated not hand-written (P1/P7). |
 | create | — | `Editions/Constructs.g.cs` (generated id consts) | Compile-checked ids; greppable to one definition (P3/P7). |
@@ -315,7 +318,7 @@ unconditionally through `EditionContext.Removed`) and implementor latitude (`--s
 | refactor | `Frontend/Preprocessor/ReferenceFormatProcessor.cs` (`EditionGates` inner class) & `CopyProcessor` | consume `EditionSeverityPolicy` + `ConstructRegistry.Check` over a shared sink; delete the inline `if(permissive)` | One severity policy (P2). |
 | refactor (×5) | inline gates `StatementBinder.Accept.cs:45` (0816), `StatementBinder.cs:1229` (0803), `AlterSwitches.cs:119/137` (0811/0810), `Call.cs:176` (0882) | `constructs/` rows (pinned codes) + `ConstructRegistry.Check` call sites | Kill the parallel gating mechanism; put them in the matrix (P4). |
 | absorb + delete | `Validation/EditionValidator.cs` | the `VersionConformancePass` (its §2023:8.9 reserved-word funnel moves into the pass) | One edition-gating funnel; shared metadata + sink (P9). |
-| rename | generated ns `legacy-root.Generated` (in assembly `WiseOwl.Cobol.Frontend`) | `WiseOwl.Cobol.Frontend.Generated` (the Frontend csproj's one `<AntlrNamespace>` property, passed to `Invoke-Antlr4CSharp.ps1`) | Remove the stale legacy namespace/alias (adjacent cleanup; enables clean `Editions`/`Frontend` refs). |
+| rename | generated ns `legacy-root.Generated` (in assembly `WiseOwl.Cobol.Frontend`) | `WiseOwl.Cobol.Frontend.Parsing` (the Frontend csproj's one `<AntlrNamespace>` property, passed to `Invoke-Antlr4CSharp.ps1`) | Remove the stale legacy namespace/alias (adjacent cleanup; enables clean `Editions`/`Frontend` refs). |
 | create | — | `scripts/doc_audits.py` (`docchecks/vcr.py`) + `VersionBehaviorMatrixTests` | Harness-driven VCR status + behavior-variant gating (P8). |
 | update | `docs/VERSION_CHANGE_REFERENCE.md` | generated output; `docs/DOC_INDEX.md` row | Ledger can no longer go stale (P7/P8). |
 | delete/quarantine | `CobolParserJsonXml.g4`, `CobolExtensionsJsonXml.g4` (jsonStatement/xmlStatement) | vendor axis (out of ISO scope) | Non-ISO; the edition framework must never map them to the 0900 band (already handled as `COBOL0313` — keep that, don't regress). |
@@ -335,7 +338,7 @@ Ordered, each step ends green:
 
 1. **Stand up `WiseOwl.Cobol.Editions`, move leaf types.** Move `EditionCodes`, `ConstructDialectStatus`,
    `ConstructRegistry` (still hand-written `Entries`), `ReservedWords*` into the new assembly. Add
-   `EditionInfo`, `IDiagnosticSink`, `EditionSeverity`, `EditionSeverityPolicy`, `EditionDiagnostic`.
+   `EditionInfo`, `IDiagnosticSink`, `DiagnosticSeverity`, `EditionSeverityPolicy`, `EditionDiagnostic`.
    Reference `Editions` from `Frontend` and `Compiler`. **Keep `EditionContext` as a thin adapter**
    that wraps `EditionInfo` + a `List<string>`-backed `IDiagnosticSink` and exposes the old
    `Error/Warning/Removed/Diagnostics/Warnings/DialectLevel/MaxDigits` members unchanged. All 290 call

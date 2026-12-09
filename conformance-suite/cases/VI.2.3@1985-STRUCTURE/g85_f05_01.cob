@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.2.3.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.2.3.3 GR2 - a sequence of three separately compiled
       *> programs in one source: the first two are terminated by an end

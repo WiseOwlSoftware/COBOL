@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.4.3.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.3.3 SR4 - "The files referenced in the OPEN statement need not
       *> all have the same organization or access." (Sequential I-O module)

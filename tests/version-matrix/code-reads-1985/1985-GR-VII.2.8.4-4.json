@@ -59,5 +59,12 @@
   "evidence": "Probe refute-1985-238/rdelz.cob (runs/rdelz-001) at --std 85: a variable-length file with no RECORD DELIMITER clause writes a 6-character record holding an LF and a NUL byte and a 1-character record: 'W1 00' 'W2 00', read back 'R1 00 06' 'R1 SAME' 'R2 00 01 [Z]'; medium bytes 06 00 00 00 'AB' LF NUL '  ' 01 00 00 00 'Z': the 4-byte length prefix of DOC-A.1-151 (a documented implementor method), any byte content, prefix not in the record area. Also rseq1 (two 01s, no RECORD clause) keeps lengths 3 and 8. cite.py: OK  §1985:VII.2.8.4 GR4 the text is in GR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
+  }
+ ]
 }

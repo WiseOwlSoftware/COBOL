@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// The AFTER-DATA-BIND half of a method's description (P9 R7 — phase-explicit): the resolved formal list,
@@ -9,7 +10,7 @@ namespace WiseOwl.Cobol.Binding.Model;
 /// <see cref="OoMethodSymbol.Binding"/> by <c>OoDataBinder.BindMethodData</c> once the method's data has
 /// bound — reading it earlier is a null-deref (a TYPE-level ordering fact), never a silent <c>-1</c>
 /// sentinel mis-read. (<c>OverrideOf</c> stays on the SYMBOL: it is an identity fact of the roster, which
-/// <c>OoClassTable.ResolveOverrides</c> marks — with the ClrName adoption — once every roster is complete, before any
+/// <c>OverrideResolver.ResolveOverrides</c> marks — with the ClrName adoption — once every roster is complete, before any
 /// signature is compared or any body binds; kb/Work PB1274.)
 /// </summary>
 public sealed class OoMethodBinding

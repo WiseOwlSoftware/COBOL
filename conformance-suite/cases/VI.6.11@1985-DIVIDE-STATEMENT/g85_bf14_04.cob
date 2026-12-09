@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.11.4-1, 1985-GR-VI.6.11.4-2, 1985-GR-VI.6.11.4-3, 1985-GR-VI.6.11.4-4, 1985-GR-VI.6.11.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.11.4 GR1 - format 1: identifier-1 is stored in a
       *> temporary that is divided into each identifier-2 left to right.
@@ -39,22 +38,39 @@
            05 T PIC 99 OCCURS 6 TIMES.
        01 EX PIC 9.9.
        01 ER PIC 9.99.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
+       01  C-E PIC Z9.
+       01  Y-E PIC X.
+       01  Q-E PIC Z9.
+       01  R-E PIC Z9.
+       01  I-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            DIVIDE A INTO A B C.
-           DISPLAY "L1 " A " " B " " C.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE C TO C-E
+           DISPLAY "L1 " A-E " " B-E " " C-E.
            DIVIDE 4 INTO 10 GIVING X Y ROUNDED.
            MOVE X TO EX.
-           DISPLAY "L2 " EX " " Y.
+           MOVE Y TO Y-E
+           DISPLAY "L2 " EX " " Y-E.
            DIVIDE B INTO C GIVING Q.
-           DISPLAY "L3 " Q.
+           MOVE Q TO Q-E
+           DISPLAY "L3 " Q-E.
            DIVIDE 10 BY 4 GIVING X Y.
            MOVE X TO EX.
-           DISPLAY "L4 " EX " " Y.
+           MOVE Y TO Y-E
+           DISPLAY "L4 " EX " " Y-E.
            DIVIDE C BY B GIVING Q B.
-           DISPLAY "L5 " Q " " B.
+           MOVE Q TO Q-E
+           MOVE B TO B-E
+           DISPLAY "L5 " Q-E " " B-E.
            DIVIDE 3 INTO 17 GIVING Q REMAINDER R.
-           DISPLAY "L6 " Q " " R.
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY "L6 " Q-E " " R-E.
            DIVIDE 3 INTO 10 GIVING Q1 REMAINDER R1.
            MOVE Q1 TO EX.
            MOVE R1 TO ER.
@@ -62,9 +78,12 @@
            MOVE ZEROS TO TBL.
            MOVE 1 TO I.
            DIVIDE 3 INTO 17 GIVING I REMAINDER T (I).
-           DISPLAY "L8 " I " " TBL.
+           MOVE I TO I-E
+           DISPLAY "L8 " I-E " " TBL.
            DIVIDE 17 BY 3 GIVING Q REMAINDER R.
-           DISPLAY "L9 " Q " " R.
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY "L9 " Q-E " " R-E.
            DIVIDE 10 BY 3 GIVING Q1 REMAINDER R1.
            MOVE Q1 TO EX.
            MOVE R1 TO ER.
@@ -72,5 +91,6 @@
            MOVE ZEROS TO TBL.
            MOVE 1 TO I.
            DIVIDE 20 BY 6 GIVING I REMAINDER T (I).
-           DISPLAY "L11 " I " " TBL.
+           MOVE I TO I-E
+           DISPLAY "L11 " I-E " " TBL.
            STOP RUN.

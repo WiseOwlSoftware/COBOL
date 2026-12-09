@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.19.4-1, GR-14.9.19.4-2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.19.4 GR1 and GR2 — the FORMAT 1 (delimited) rules.
       *> Format 1 is "IF condition-1 THEN statement-1 [ ELSE
@@ -30,6 +29,7 @@
        WORKING-STORAGE SECTION.
        01 W-X PIC 9 VALUE 0.
        01 W-C PIC 9 VALUE 0.
+       01  W-C-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO W-X.
@@ -42,7 +42,8 @@
                DISPLAY "GR1-E1"
                ADD 5 TO W-C
            END-IF.
-           DISPLAY "GR1-C=" W-C.
+           MOVE W-C TO W-C-E
+           DISPLAY "GR1-C=" W-C-E.
            MOVE 0 TO W-X.
            MOVE 0 TO W-C.
            IF W-X = 1 THEN
@@ -53,5 +54,6 @@
                ADD 1 TO W-C
                DISPLAY "GR2-E2"
            END-IF.
-           DISPLAY "GR2-C=" W-C.
+           MOVE W-C TO W-C-E
+           DISPLAY "GR2-C=" W-C-E.
            STOP RUN.

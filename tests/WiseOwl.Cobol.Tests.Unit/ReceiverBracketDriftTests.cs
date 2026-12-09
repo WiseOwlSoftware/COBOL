@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ReceiverBracketDriftTests
 {
     private static string Binding(params string[] path) => TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", .. path]);
-    private static string Verbs(string file) => TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", file);
+    private static string Verbs(string file) => TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", file);
 
     [Fact]
     public void ArithmeticReceivers_AreBuiltBy_TheOneClaimingConstructor()
@@ -59,7 +59,7 @@ public sealed class ReceiverBracketDriftTests
                 claimants.Add(Path.GetFileName(file));
         claimants.Sort(StringComparer.Ordinal);
         Assert.Equal(["ArithmeticBinder.cs", "CallBinder.cs", "ControlFlowBinder.PerformVarying.cs", "ExpressionBinder.cs",
-                "MoveBinder.cs", "SearchBinder.cs", "SetBinder.cs", "StringUnstringBinder.cs"],
+                "MoveBinder.cs", "SearchBinder.cs", "SetIndexBinder.cs", "StringUnstringBinder.cs"],
             claimants);
     }
 

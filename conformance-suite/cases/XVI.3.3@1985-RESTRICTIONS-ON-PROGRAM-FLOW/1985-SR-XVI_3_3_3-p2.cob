@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XVI.3.3.3-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XVI.3.3.3 p2 (RESTRICTIONS ON PROGRAM FLOW). An output
       *> test: the program must translate and run at 85 and DISPLAY

@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.36.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.36.3 AR1 - argument-1 of RANGE is class numeric:
       *> numeric data items, numeric literals and arithmetic expressions

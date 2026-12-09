@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.27.4-1, 1989-RV-A.2.27.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.27.4 RV1 - the content of the least argument-1,
       *> compared by the rules for simple conditions; §1989:A.2.27.4 RV2
@@ -18,6 +17,16 @@
       *> two) and fail if the other is returned.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF4004.
+      * The alphanumeric comparisons MAX and MIN choose by follow the
+      * program collating sequence (§1989:A.2.27.4 RV1), the
+      * implementor's unless an ALPHABET clause names it: STANDARD-1
+      * fixes the order the expected output holds.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 NEG20 PIC S9(2) VALUE -20.

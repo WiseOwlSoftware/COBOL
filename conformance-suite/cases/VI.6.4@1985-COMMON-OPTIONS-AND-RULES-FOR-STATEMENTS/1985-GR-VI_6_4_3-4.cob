@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.4.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.4.3 GR4 (COMMON OPTIONS AND RULES FOR STATEMENTS).
       *> An output test: the program must translate and run at 85 and
