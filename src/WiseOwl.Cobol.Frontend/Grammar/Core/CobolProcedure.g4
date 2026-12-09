@@ -673,7 +673,7 @@ callUsingPhrase
 // still writable: a literal that opens an argument list or follows a BY phrase is a literal, `USING +1 N` and
 // `USING N BY CONTENT +1` — `N (+ 1)` is N subscripted, never a list.)
 // ⚠ HOW THE GRAMMAR SAYS IT. There is NO bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, so a
-// lone identifier arrives inside an expression node and the binder recovers it (§2023:14.9.4.4 GR8, `ConditionBinder.ReduceArgument`
+// lone identifier arrives inside an expression node and the binder recovers it (§2023:14.9.4.4 GR8, `BooleanExpressionBinder.ReduceArgument`
 // over `ConditionBinder.SoleDataReference` — the reduction the BY CONTENT / BY VALUE arms already ran), and with no
 // `dataReference` alternative to win the ambiguity `N + 1` is parsed greedily as the expression. The `literal` arm
 // is the one other operand the expression spine subsumes (a numeric literal), so it carries the
@@ -730,7 +730,7 @@ callByReference
 // first, EVERY spelling that parses today parses identically, and the `literal` arm catches exactly the
 // residue the expression spine cannot reach: a NON-numeric literal-2. Its identifier-4 and numeric-literal-2
 // arms need no alternative at all — the spine subsumes both, and CallBinder RECOVERS them before it binds
-// (the GR8 reduction, `ConditionBinder.ReduceArgument`), which is `callByContent`'s discipline rather than its alternation.
+// (the GR8 reduction, `BooleanExpressionBinder.ReduceArgument`), which is `callByContent`'s discipline rather than its alternation.
 callByValue
     : BY? VALUE (addressIdentifier | arithmeticExpression | literal)   // introduction-gated at BIND time (CallBinder.Format1Narrowing → ConstructRegistry.Check(CallByValue2002); kb/Work PB4503)
     ;

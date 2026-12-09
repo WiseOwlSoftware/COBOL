@@ -3564,7 +3564,7 @@ internal sealed class VersionConformancePass
         /// tiers nest through parentheses and through the relation form, so a gate hanging off the tier rule
         /// itself would fire once per nesting level and multiply the diagnostic. Passing a site's operand(s)
         /// here fires exactly once for that site, matching the binder's own altitude
-        /// (<c>HasBoolOp</c> in ConditionBinder.BindPrimaryBoolean).</para>
+        /// (<c>HasBoolOp</c> in BooleanExpressionBinder.BindPrimaryBoolean).</para>
         /// <para>⛔ IT WAS COPIED PER SITE UNTIL PB46 ADDED A THIRD ONE. Two identical four-line bodies is the
         /// point at which a new grammar site silently ships UNGATED — a 2023 shift operator accepted under
         /// <c>--std 2002</c>. The hosting sites are enumerated by <c>BooleanExpressionGateSiteDriftTests</c>,

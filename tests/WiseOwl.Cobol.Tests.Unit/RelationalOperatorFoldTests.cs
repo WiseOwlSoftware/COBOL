@@ -99,7 +99,7 @@ public sealed class RelationalOperatorFoldTests
     [Fact]
     public void TheBoundSpelling_IsOneToOne()
     {
-        var spelled = Enum.GetValues<RelationalOperator>().Select(ConditionBinder.BoundOperatorOf).ToList();
+        var spelled = Enum.GetValues<RelationalOperator>().Select(RelationConditionBinder.BoundOperatorOf).ToList();
         Assert.Equal(["==", "!=", "<", "<=", ">", ">="], spelled);
     }
 }

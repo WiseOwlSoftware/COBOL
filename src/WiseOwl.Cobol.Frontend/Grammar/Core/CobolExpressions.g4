@@ -258,7 +258,7 @@ succeedingCondition
 // comparisonOperator alternatives that open on NOT. The grammar is the superset, and the node has two shapes with two
 // edition histories, told apart by the one reader NegatedAbbreviationForms.Of: NOT before an IS-led simple relational
 // operator with no NOT of its own (`NOT IS > C`), which 2002 keeps with the NOT read as part of the operator
-// (§2002:8.8.4.2.4.3 GR2b; ConditionBinder.BindNegatedAbbreviatedRelation) and 2014 drops (construct
+// (§2002:8.8.4.2.4.3 GR2b; AbbreviatedConditionBinder.BindNegatedAbbreviatedRelation) and 2014 drops (construct
 // abbreviated-not-is-simple-operator-removed-2014), and every other shape, which 2002 prohibits (§2002:F.1 item 22:
 // "The word NOT is prohibited before the relational operators meaning"; §2002:8.8.4.2.4.2 SR3) (construct
 // abbreviated-not-logical-removed-2002, COBOL0902). VersionConformancePass.VisitNegatedAbbreviatedRelation asks the
@@ -423,14 +423,14 @@ comparisonExpression
 // page 224 / printed 194, rendered): identifier-1 IS [NOT] followed by a brace group of FOURTEEN alternatives
 // with no choice indicator — exactly one is selected. `IS` is NOT underlined there, so it is optional (IS?);
 // every keyword alternative IS underlined, and alphabet-name-1 / class-name-1 are the two user-defined names,
-// both served by the cobolWord alternative and told apart at bind (ConditionBinder.BindClassConditionOn).
+// both served by the cobolWord alternative and told apart at bind (ClassConditionBinder.BindClassConditionOn).
 //   It was written down TWICE (kb/Work PB590): a second rule `classCondition` served `evaluateSubject` with
 // NUMERIC / ALPHABETIC / ALPHABETIC-LOWER / ALPHABETIC-UPPER / ALPHANUMERIC — an ALPHANUMERIC alternative the
 // general format does not print at all, and no BOOLEAN, class-name-1 or alphabet-name-1 — so the same class
 // test meant different things depending on whether it was written in an IF or as an EVALUATE subject. That
 // rule is DELETED and evaluateSubject now names this one.
 //   ALL FOURTEEN ARE OFFERED. Each keyword alternative is one line here plus one ClassConditionModel row plus
-// one ConditionRenderer.RenderClass arm, and ClassConditionTableDriftTests fails if any of the three is missed
+// one ClassConditionRenderer.RenderClass arm, and ClassConditionTableDriftTests fails if any of the three is missed
 // (the seven COBOL-2014 numeric-content alternatives landed together — kb/Work PB225).
 //   ⛔ BOOLEAN AND THE SEVEN 2014 WORDS ARE KEYWORDS HERE ONLY WHERE §2023:8.9 RESERVES THEM (kb/Work PB655). BOOLEAN
 // is a COBOL-2002 reserved word (not reserved at 85), the seven numeric-content words are reserved from 2014, and
@@ -862,7 +862,7 @@ argument
 // boolean-expression-1, and the opposite order for `literal`'s reach — see callByValue).
 // ⛔ THE ORDER IS LOAD-BEARING, MEASURED (fix-queue PB46). `arithmeticExpression` SUBSUMES `dataReference` and every
 // numeric literal, so the identifier is NOT a separate alternative: it arrives inside an expression node and the binder
-// recovers it (§2023:14.9.4.4 GR8, the one reduction ConditionBinder.ReduceArgument over ConditionBinder.SoleDataReference),
+// recovers it (§2023:14.9.4.4 GR8, the one reduction BooleanExpressionBinder.ReduceArgument over ConditionBinder.SoleDataReference),
 // because the grammar cannot express "a reference, unless it is part of an expression" without the ambiguity that read
 // `N + 1` as the two arguments N and +1 (ANTLR resolves an ambiguity to the lower alternative; kb/Work PB1135, decision
 // R59: a keyword-less or BY CONTENT `N + 1` is ONE argument). A first cut wrote `(nonNumericLiteral |
@@ -875,7 +875,7 @@ argument
 // `arithmeticExpression | nonNumericLiteral` and matches every operand the other arms match. The gate's scan is
 // condition-shaped and runs to the statement's period, so in `USING BY CONTENT N + 1 BY CONTENT B1 B-AND B2` the FIRST
 // argument already takes this arm. That is harmless by construction: the binder reduces an operator-free boolean node
-// to its bare operand (ConditionBinder.ReduceArgument, kb/Work PB3760), so the predicate decides which NODE an operand
+// to its bare operand (BooleanExpressionBinder.ReduceArgument, kb/Work PB3760), so the predicate decides which NODE an operand
 // parses into, never what it MEANS; narrowing a SHARED condition predicate for a local reason is the DEVLOG-621 lesson.
 // ⛔ THE ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier FORMAT 9) IS identifier-4 / identifier-5 HERE (kb/Work PB239 for
 // CALL, §2023:14.9.4.3 SR3/SR4; PB1021 for INVOKE, §2023:14.9.23.3 SR9/SR19): a sending operand whatever the mode.

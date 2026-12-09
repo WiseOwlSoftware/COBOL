@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// class-name-1 and alphabet-name-1), and a kind decode in each of two binders — and the lists DISAGREED, so
 /// the same class test meant different things in an IF and as an EVALUATE selection subject.
 /// <para>The alternatives now live in <c>classConditionName</c>; their §2023:8.8.4.4.3 operand rules live in
-/// <c>ClassConditionModel</c>; their truth values live in <c>ConditionRenderer.RenderClass</c>. Adding an
+/// <c>ClassConditionModel</c>; their truth values live in <c>ClassConditionRenderer.RenderClass</c>. Adding an
 /// alternative to any ONE of the three and not the others is exactly the drift that produced a
 /// <c>NotImplementedCobolFeatureException</c> at run time for a class condition the grammar accepted, so the
 /// three are asserted to agree here rather than remembered.</para>
@@ -83,8 +83,8 @@ public sealed class ClassConditionTableDriftTests
             $"classConditionName offers keyword alternative(s) the class-condition binder never decodes: "
             + $"{string.Join(", ", missing)}.{Environment.NewLine}The parser accepts them and "
             + $"BindClassConditionOn falls through, which is the silent-compile / loud-runtime staging PB590 "
-            + $"closed. Add the arm in ConditionBinder.BindClassConditionOn, a row in ClassConditionModel with "
-            + $"the §2023:8.8.4.4.3 rules that name it, and an arm in ConditionRenderer.RenderClass.");
+            + $"closed. Add the arm in ClassConditionBinder.BindClassConditionOn, a row in ClassConditionModel with "
+            + $"the §2023:8.8.4.4.3 rules that name it, and an arm in ClassConditionRenderer.RenderClass.");
     }
 
     /// <summary>Every kind the model declares is rendered: <c>RenderClass</c>'s switch has an arm for it, so no
