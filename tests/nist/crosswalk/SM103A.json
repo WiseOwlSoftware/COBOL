@@ -34,21 +34,10 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 SR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
-    "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10"
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-XII.2.3-8"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -59,22 +48,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -84,22 +62,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -109,22 +76,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -134,22 +90,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -159,22 +104,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -184,22 +118,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -209,22 +132,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -237,16 +149,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
    "literal-agrees": false,
