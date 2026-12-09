@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-198]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:A.1 198) / §2023:8.3.2.3.1 — documented system-name formation (DOC-A.1-198)
       *>

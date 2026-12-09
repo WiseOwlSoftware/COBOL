@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.19.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5894. 1985:XIII.3.19.4 GR9a: "Crossfooting is
       *> performed according to the sequence in which sum counters are
@@ -35,6 +34,16 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9  VALUE 1.
        01  WS-A   PIC 99 VALUE 0.
+       01  SA-E PIC +999.
+       01  SB-E PIC +999.
+       01  SC-E PIC +999.
+       01  T3-E PIC +999.
+       01  T1-E PIC +999.
+       01  T2-E PIC +999.
+       01  T4-E PIC +999.
+       01  W-E PIC +999.
+       01  GA-E PIC +999.
+       01  GT-E PIC +999.
        REPORT SECTION.
        RD  R1 CONTROLS ARE FINAL WS-KEY.
        01  D1 TYPE DE LINE PLUS 1.
@@ -56,12 +65,23 @@
        CFK-USE SECTION.
            USE BEFORE REPORTING CFK.
        CFK-USE-P.
-           DISPLAY "CF " SA " " SB " " SC " " T3 " " T1 " " T2 " "
-               T4 " " W.
+           MOVE SA TO SA-E
+           MOVE SB TO SB-E
+           MOVE SC TO SC-E
+           MOVE T3 TO T3-E
+           MOVE T1 TO T1-E
+           MOVE T2 TO T2-E
+           MOVE T4 TO T4-E
+           MOVE W TO W-E
+           DISPLAY "CF " SA-E " " SB-E " " SC-E " " T3-E " " T1-E " "
+               T2-E " "
+               T4-E " " W-E.
        CFF-USE SECTION.
            USE BEFORE REPORTING CFF.
        CFF-USE-P.
-           DISPLAY "FINAL " GA " " GT.
+           MOVE GA TO GA-E
+           MOVE GT TO GT-E
+           DISPLAY "FINAL " GA-E " " GT-E.
        END DECLARATIVES.
        MAIN SECTION.
        P0.

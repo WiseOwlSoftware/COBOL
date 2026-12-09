@@ -128,6 +128,16 @@ who acts next:
                    carried by it, and reads LANDED once the train has.
   DECISION         everything else: a person or the operator decides — land it (via a finisher when SPLIT), or ABANDON it
                    with the decision recorded in its kb/Work note — and then it is deleted. Each row prints its evidence.
+  OTHER ACCOUNT    (kb/Work PB6759; owner.py) the survey is read FOR one account (live_survey's `account`, the lane this
+                   process runs as), and each account runs its own branches start to finish (owner 2026-12-04). A row whose
+                   report names another account's lane as its owner (its `**account:**` field, else a train's members, else
+                   the dispatch ledger's lane of its wave), in a state someone of this account would act on (READY, WAITING
+                   FOR REVIEW, WAITING TO LAND, STOPPED, BOUNCED, DECISION: FOREIGN_OVER), reads OTHER ACCOUNT, its own state
+                   in `own_state` and its evidence (assign_owners, the survey's last pass). No lane of this account
+                   reviews, trains or lands it, and the planner holds it as in flight (no finisher over it, kb/Work PB6059).
+  OWNER UNKNOWN    the same, for a row whose owner cannot be read (no field, no ledger lane of its wave, a field naming no
+                   lane, two accounts' members): never read as this account's (no plausible default), so no lane of either
+                   account acts on it until its report names its owner; the verdict line and every lane tick say so.
 
 The CONTENT class (why this exists, 2026-09-30): `git merge-base --is-ancestor` clears only branches whose commits are
 literally in main. A train re-applies, rebases and conflict-resolves each cluster's commits, so a LANDED cluster's branch
@@ -144,12 +154,15 @@ commits are ancestors of main and MERGED decides; the rest stays for the branche
            Also LANDED when its own merge would change main but its work reached main as OTHER commits (carried(), kb/Work
            PB2708): a commit of the retired train applier on origin/main brought in exactly its head (a lander that edits a cluster in
            the train changes the merge), or every one of its commits is patch-equivalent to one on main (`git cherry`, a
-           finisher's cherry-pick) and it declares no name main lacks. The row's evidence says which.
+           finisher's cherry-pick) and it declares no name main lacks. The row's evidence says which. carried() is
+           asked even when an added file is absent from main: a carried commit's file reached main once, and main moved
+           it since (the landing's stamp renames every DEVLOG/pending-<slug>.md, kb/Work PB3318).
   CHECK    every added file exists, but merging it would still change main: an unlanded fix to existing files, a
            train's re-resolved landing, a rename or a deliberate redesign (the PB1683 derived test filter was replaced
            on 2026-09-28) all look alike. The C# names it declared that main lacks are listed as evidence: read them,
            and the branch's kb/Work notes, before removing.
-  UNLANDED an added file is absent from origin/main: preserved work that never landed (PB1210's golden, found this way).
+  UNLANDED an added file is absent from origin/main and the branch is not carried: preserved work that never landed
+           (PB1210's golden, found this way).
            Never removed.
 
 --apply unlocks and removes the worktree, then deletes the branch, of exactly the LANDED rows: never an IN FLIGHT branch,
@@ -193,9 +206,11 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'scripts' / 'orchestrator'))
 import coord  # noqa: E402  (the coordination directory, the live-process probe)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
+import gate_slot  # noqa: E402  (scripts/: THE reader of the git common dir, kb/Work PB6845)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects, kb/Work PB3582)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main, kb/Work PB3610, PB5110)
 from git_batch import Ancestry  # noqa: E402
+import owner as owner_mod  # noqa: E402  (THE owning account of a branch, kb/Work PB6759)
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
 from queue_facts import PullRequest  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
@@ -215,7 +230,14 @@ METH = re.compile(r'^\+\s*(?:' + csharp_modifiers.alternation(csharp_modifiers.M
 TEST = re.compile(r'^\+\s*public (?:async )?(?:void|Task)\s+(\w+)\s*\(')
 LANDED_CONTENT = ('MERGED', 'LANDED')
 STATES = ('IN FLIGHT', 'READY', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'ENQUEUED', 'NOT QUEUED', 'BOUNCED', 'LANDED',
-          'DECISION')
+          'DECISION', owner_mod.OTHER_ACCOUNT, owner_mod.OWNER_UNKNOWN)
+#: THE STATES SOMEONE OF THE READING ACCOUNT WOULD ACT ON (kb/Work PB6759): a train, a reviewer, a landing, a finisher or
+#: a decision. A row in one of them whose branch another account owns reads OTHER ACCOUNT instead, and one whose owner
+#: cannot be read OWNER UNKNOWN (assign_owners; Row.own_state keeps the state it reads for its owner). IN FLIGHT, the
+#: queue's states and LANDED keep their own: nobody of either account acts on those.
+FOREIGN_OVER = ('READY', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'BOUNCED', 'DECISION')
+#: live_survey's default `account`: the lane this process runs as (owner.mine).
+MINE = object()
 LOCK_PID = re.compile(r'\(pid (\d+)\)')
 #: AN OPERATOR'S HOLD (kb/Work PB6496): a worktree lock whose reason begins `HELD` (`HELD by <setter> <YYYY-MM-DD>: <why>`, or
 #: the older `HELD: <why>, <setter> <YYYY-MM-DD>`). It freezes the branch on someone's order, so the branch stays IN FLIGHT
@@ -487,7 +509,11 @@ def classify(branch, names, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path 
                 declared.add(m.group(1))
     lost = sorted(n for n in declared if n not in names)
     if absent:
-        return 'UNLANDED', absent, lost, ''
+        # A file only a carried commit added reached main once; absent now, main moved or deleted it after the landing,
+        # as `devlog.py stamp` renames every DEVLOG/pending-<slug>.md. carried() is asked first, or such a branch could
+        # never read LANDED (kb/Work PB3318: worktree-wf_31376f43-8da-8, PB3255, landed by #2263 and read UNLANDED).
+        how = carried(branch, lost, graph, repo, coord_dir)
+        return ('LANDED', absent, lost, how) if how else ('UNLANDED', absent, lost, '')
     if merges_to_main_unchanged(branch, graph, repo):
         return 'LANDED', absent, lost, ''
     how = carried(branch, lost, graph, repo, coord_dir)
@@ -649,6 +675,12 @@ class Row:
     foreseen: tuple[tuple[str, str], ...] = ()   # lifecycle(): a queued head the queue's simulation finds conflicting
                                     # with what is ahead of it: (the entry's branch, its head commit) per entry it
                                     # conflicts with, or (origin/main, origin/main) for main alone (kb/Work PB3723)
+    owner: str = ''                 # assign_owners(): the account lane that owns the branch (owner.py, kb/Work PB6759),
+                                    # '' when it has no report or its owner cannot be read
+    foreign: str = ''               # assign_owners(): OTHER ACCOUNT or OWNER UNKNOWN when THIS account's lanes and
+                                    # planner must not act on the branch (whatever its state), '' when it is this account's
+    own_state: str = ''             # assign_owners(): the state the row reads for its owner, when the survey reads it
+                                    # OTHER ACCOUNT or OWNER UNKNOWN instead (FOREIGN_OVER); '' otherwise
 
 
 def register_path(path: str) -> bool:
@@ -1053,7 +1085,8 @@ def in_flight_slugs(coord_dir: pathlib.Path | None, terminal: Callable[[str], bo
 def live_survey(repo=REPO, *, coord_dir: pathlib.Path | None = None, reports_dir: pathlib.Path | None = None,
                 terminal: Callable[[str], bool] | None = None, min_age: int = 180, stale_hours: float = 24,
                 live: Callable[[str | None], bool] = live_lock, gh=None,
-                prs: dict[str, PullRequest] | None | object = UNREAD, fetching: Future | None = None) -> list[Row]:
+                prs: dict[str, PullRequest] | None | object = UNREAD, fetching: Future | None = None,
+                account: str | None | object = MINE) -> list[Row]:
     """THE lifecycle as every production reader takes it: this module's main, the landing lane (land_lane.survey) and
     the planner's file-set partition (plan_wave.main) all call this, never `survey` with arguments of their own, so
     each reads the fix-lane reports, the dispatch ledger's in-flight slugs and the OPEN PULL REQUESTS the same way. A
@@ -1065,28 +1098,35 @@ def live_survey(repo=REPO, *, coord_dir: pathlib.Path | None = None, reports_dir
     A note's landed-or-retired status is read from `repo`'s own register (kb/Work PB5227): the landing lane's tick of
     another checkout (`land_lane.py tick --repo`) read THIS script's checkout's register instead.
     `fetching`: the caller's `git fetch` of origin still running (main starts it first): the register, the reports and the
-    ledger are read while it runs, and it is awaited before the survey reads a ref (kb/Work PB5939)."""
+    ledger are read while it runs, and it is awaited before the survey reads a ref (kb/Work PB5939).
+    `account`: the account lane the survey is read FOR (assign_owners, kb/Work PB6759): default (MINE) the lane this
+    process runs as (owner.mine over `coord_dir`), so each account's lanes and planner read the other's branches OTHER
+    ACCOUNT; None reads no owner at all (a self-test of the lifecycle alone)."""
     with ThreadPoolExecutor(max_workers=1) as reader:   # the `gh` round trip (~2 s) starts first and overlaps everything below
         pulls = reader.submit(queue_facts.read, gh) if prs is UNREAD else prs
         terminal = terminal or note_terminal(pathlib.Path(repo) / 'kb' / 'Work')
         rdir = reports_dir or coord.reports_dir(str(coord_dir) if coord_dir else None)
         reports = report_index(rdir, terminal)
         slugs, chains = in_flight_slugs(coord_dir, terminal, rdir), chain_records(coord_dir, terminal)
+        cdir = pathlib.Path(coord_dir) if coord_dir else coord.coord_path()
         if fetching:
             fetching.result()
         return survey(repo, reports=reports, slugs=slugs, chains=chains,
-                      min_age=min_age, stale_hours=stale_hours, live=live, coord_dir=coord_dir, prs=pulls)
+                      min_age=min_age, stale_hours=stale_hours, live=live, coord_dir=coord_dir, prs=pulls,
+                      account=owner_mod.mine(cdir) if account is MINE else account)
 
 
 def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: list[IndexedReport] = (),
            slugs: set[str] = frozenset(), min_age: int = 180, stale_hours: float = 24,
            live: Callable[[str | None], bool] = live_lock, coord_dir: pathlib.Path | None = None,
-           chains: Iterable[ChainRecord] = ()) -> list[Row]:
+           chains: Iterable[ChainRecord] = (), account: str | None) -> list[Row]:
     """Every local branch but main, every branch of origin (Row.origin, kb/Work PB3413) and every detached worktree, measured and given its lifecycle state. `prs`:
     {branch: its open pull request into main} (queue_facts.read), or None when GitHub was not observed (the git-only
     lifecycle); REQUIRED so no caller reads a git-only lifecycle by omission; production readers call live_survey, and
     a self-test passes its own (None is an explicit offline, {} an observed "no pull request is open"). A `prs` that is a
     Future (live_survey's read, running beside this survey's git work) is awaited where the lifecycle first needs it.
+    `account`: the account lane the survey is read for (assign_owners, kb/Work PB6759), REQUIRED like `prs`; None reads
+    no owner (a self-test of the lifecycle alone).
 
     THE SLOW READS RUN CONCURRENTLY (the SessionStart hook runs this survey, kb/Work PB5939): every worktree's `git status`
     (~1 s each on a 48,000-file tree, 80 trees), the `git grep` of main's names and the pull-request read start at once
@@ -1096,9 +1136,7 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     names_read = pool.submit(main_names, repo)
     trees = worktrees(repo)
     by_branch = {t.branch: t for t in trees if t.branch}
-    common = pathlib.Path(git('rev-parse', '--git-common-dir', cwd=repo).stdout.strip())
-    if not common.is_absolute():
-        common = pathlib.Path(repo) / common
+    common = gate_slot.git_common_dir(pathlib.Path(repo))  # the one reader of it (kb/Work PB6845)
 
     # Every branch's tip and last-commit line from ONE `git for-each-ref`, and the ancestry every row reads (MERGED, the
     # count ahead, the review's coverage, contained(), carrying_findings()) from ONE graph: never a `rev-parse`,
@@ -1207,7 +1245,42 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
                   f'the operator: {review_findings.remedy(pathlib.Path(v["file"]), v["line"])}', file=sys.stderr)
     carrying_findings(rows, graph, found, reports)
     carrying_landing_branch(rows, graph)
+    if account is not None:   # LAST: every rule above reads the lifecycle a branch has for its owner
+        assign_owners(rows, owner_mod.Accounts(account, coord.ledger_groups(scratch.parent),
+                                               lambda b: newest_report(reports, b, None)))
     return rows
+
+
+def assign_owners(rows: list[Row], accounts: owner_mod.Accounts) -> None:
+    """THE OWNERSHIP PASS (kb/Work PB6759; owner.py): each row with a report gets its owning account lane (`owner`), and
+    when THIS account (`accounts.mine`) must not act on it, `foreign` (OTHER ACCOUNT: another account owns it; OWNER
+    UNKNOWN: its owner cannot be read, which is never read as this account's). A foreign row in a state someone of this
+    account would act on (FOREIGN_OVER) reads that foreign state instead, its own state kept in `own_state` and its
+    evidence, so this account's review, train and landing lanes take no such branch and the planner holds it as in
+    flight (inflight.survey_states: neither state is finished work; plan_wave holds every foreign branch's unit, kb/Work
+    PB6059). A LANDED row, and one with no report, keeps its state and has no owner to read."""
+    for r in rows:
+        if r.report is None or r.state == 'LANDED':
+            continue
+        r.owner = accounts.owner(r.report).lane or ''
+        if not (f := accounts.foreign(r.report)):
+            continue
+        r.foreign = f[0]
+        if r.state in FOREIGN_OVER:
+            r.own_state, r.state, r.why = r.state, f[0], f'{f[1]}; for its owner it reads {r.state}: {r.why}'
+
+
+def foreign_rows(rows: list[Row]) -> dict[str, str]:
+    """{branch: why}: every branch THIS account's planner must not plan over because another account owns it or its owner
+    cannot be read (Row.foreign, whatever its state: a SPLIT branch touched a minute ago reads IN FLIGHT and is still
+    the other account's to finish; kb/Work PB6059, PB6759). plan_wave holds such a branch's unit, as it holds a locked one."""
+    def why(r: Row) -> str:
+        if r.state == r.foreign:
+            return f'{r.foreign}: {r.why}'
+        if r.owner:
+            return f'{r.foreign}: the account lane `{r.owner}` owns it ({r.state}: {r.why})'
+        return f'{r.foreign}: ⛔ its owner cannot be read; {owner_mod.REMEDY} ({r.state}: {r.why})'
+    return {r.name: why(r) for r in rows if r.foreign}
 
 
 #: The states whose branch has an owner and lands, so a branch it contains that cannot land by itself lands through
@@ -1544,6 +1617,9 @@ def verdict(rows: list[Row]) -> str:
             f'{n["NOT QUEUED"]} not queued · {n["BOUNCED"]} bounced · '
             f'{n["LANDED"]} landed (--apply deletes) · {n["DECISION"]} need a DECISION'
             + (' (owner rule 2026-10-08, kb/Work PB2600: land it or abandon it in its kb/Work note, then delete)' if n['DECISION'] else '')
+            + f' · {n[owner_mod.OTHER_ACCOUNT]} another account\'s'
+            + (f' · ⛔ {n[owner_mod.OWNER_UNKNOWN]} OWNER UNKNOWN (no lane of either account acts on them: {owner_mod.REMEDY})'
+               if n[owner_mod.OWNER_UNKNOWN] else '')
             + (f' · {sum(1 for r in rows if r.origin)} of the rows are branches of origin (kb/Work PB3413)'
                if any(r.origin for r in rows) else '') + ' ===')
 
@@ -1681,9 +1757,12 @@ def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: 
     by_name = {r.name: r for r in rows}
     for b in abandon:
         r = by_name.get(b)
-        if r is None or r.state != 'DECISION' or r.dirty or r.content == 'DETACHED':
+        # a DECISION whose owner cannot be read (OWNER UNKNOWN over DECISION) is abandoned like any other: the note's
+        # recorded decision is the owner's word; another account's DECISION is that account's to abandon (kb/Work PB6759)
+        decision = r is not None and (r.state == 'DECISION' or (r.state == owner_mod.OWNER_UNKNOWN and r.own_state == 'DECISION'))
+        if not decision or r.dirty or r.content == 'DETACHED':
             say(f'not abandoned: {b} is {"no branch" if r is None else r.state + (" with uncommitted edits" if r and r.dirty else "")}'
-                ' (only a clean DECISION row can be abandoned)')
+                ' (only a clean DECISION row of this account, or of no readable owner, can be abandoned)')
         elif not (note := abandon_record(b, work_dir)):
             say(f'not abandoned: no kb/Work note records the decision to abandon {b} (a line where the word ABANDONED '
                 f'directly follows its name, with the reason); record it there first')
@@ -1763,7 +1842,7 @@ def main(argv=None):
         return 0
     for st in STATES:
         for r in order if st == 'WAITING TO LAND' else sorted((r for r in rows if r.state == st), key=lambda r: r.name):
-            if a.brief and st in ('IN FLIGHT', 'ENQUEUED', 'LANDED'):
+            if a.brief and st in ('IN FLIGHT', 'ENQUEUED', 'LANDED', owner_mod.OTHER_ACCOUNT):
                 continue
             print(f'{st:15} {r.name}{" [worktree]" if r.worktree and r.content != "DETACHED" else " [origin]" if r.origin else ""} — {r.why}')
     print(verdict(rows))
@@ -2013,6 +2092,12 @@ def self_test() -> int:
                            ('tools-only', 'tools/Extra/New.cs', 'ToolsOnly')):
             scratch.git('switch', '-q', '-c', b, 'main')
             commit(f, f'class {name} {{}}\n', b)
+        # kb/Work PB3318: `picked-stamped` adds a file and its pending DEVLOG entry; main cherry-picks it and the
+        # landing's stamp renames the entry, so the entry is absent from main and the branch is still LANDED
+        scratch.git('switch', '-q', '-c', 'picked-stamped', 'main')
+        scratch.write({'src/S2.cs': 'class SierraStamped {}\n', 'DEVLOG/pending-sierra.md': '## Sierra\n\nWhy.\n'})
+        scratch.git('add', 'src/S2.cs', 'DEVLOG/pending-sierra.md')
+        scratch.git('commit', '-q', '-m', 'picked-stamped')
         scratch.git('switch', '-q', '-c', 'add-del', 'main')
         commit('src/A.cs', 'class Alpha {}\nclass TransientName {}\n', 'a WIP name')
         commit('src/A.cs', 'class Alpha { int Kept() => 2; }\n', 'the WIP name deleted, a body fix kept')
@@ -2037,6 +2122,9 @@ def self_test() -> int:
                            ('picked-lost', 'src/Q.cs', 'class QuebecRenamed {}\n')):
             scratch.git('cherry-pick', b)
             commit(f, text, f'main edits the file {b} added')
+        scratch.git('cherry-pick', 'picked-stamped')
+        scratch.git('mv', 'DEVLOG/pending-sierra.md', 'DEVLOG/0001-sierra.md')
+        scratch.git('commit', '-q', '-m', 'DEVLOG 1: stamp the entry')
         scratch.git('switch', '-q', 'carried-moved')
         commit('src/M.cs', 'class MikeMoved { int AfterTheTrain; }\n', 'a commit after the head the train took')
         # a pushed branch that lands is deleted on origin too; a remote that moved on is kept
@@ -2284,14 +2372,14 @@ def self_test() -> int:
         live = lambda reason: live_lock(reason, alive=lambda pid: alive.get(pid))  # noqa: E731
         terminal = lambda n: n == 'PB4'  # noqa: E731
         rows = {r.name: r for r in survey(repo, reports=report_index(rdir, terminal), slugs={'w9999a'}, min_age=180,
-                                          stale_hours=24, live=live, coord_dir=landed_coord, prs=None)}
+                                          stale_hours=24, live=live, coord_dir=landed_coord, prs=None, account=None)}
         want = {'merged': 'LANDED', 'merged-own': 'LANDED', 'merged-bare': 'IN FLIGHT', 'merged-ff': 'IN FLIGHT',
                 'landed-content': 'LANDED', 'orphan': 'DECISION', 'done-branch': 'WAITING TO LAND',
                 'split-branch': 'DECISION', 'w9999a-ledger': 'IN FLIGHT', 'fresh': 'IN FLIGHT', 'superseded': 'DECISION',
                 'stale-done': 'DECISION', 'resumed': 'DECISION',
                 'dirty-merged': 'DECISION', 'agent-live': 'IN FLIGHT', 'agent-dead': 'LANDED', 'agent-held': 'IN FLIGHT', '(detached) pin': 'DECISION',
                 'modified-only': 'DECISION', 'unreadable': 'DECISION',
-                'carried': 'LANDED', 'carried-moved': 'DECISION', 'add-del': 'DECISION', 'picked': 'LANDED',
+                'carried': 'LANDED', 'carried-moved': 'DECISION', 'add-del': 'DECISION', 'picked': 'LANDED', 'picked-stamped': 'LANDED',
                 'picked-lost': 'DECISION', 'tools-only': 'DECISION', 'unlanded-train': 'DECISION', 'ejected': 'DECISION',
                 'unreviewed': 'WAITING FOR REVIEW', 'review-findings': 'DECISION', 'reviewed-moved': 'WAITING FOR REVIEW',
                 'pred': 'IN FLIGHT', 'succ': 'WAITING TO LAND', 'fnd-pred': 'IN FLIGHT', 'fnd-fix': 'WAITING TO LAND',
@@ -2352,7 +2440,8 @@ def self_test() -> int:
         for label, chain in (('a continuation', [ChainRecord('w9989b', ('PB71',), ('wpred',), ())]),
                              ('an overflow', [ChainRecord('w9989a', ('PB70',), (), ('PB990',))])):
             crows = {r.name: r for r in survey(repo, reports=report_index(rdir, terminal), slugs={'w9999a'}, min_age=180,
-                                               stale_hours=24, live=live, coord_dir=landed_coord, prs=None, chains=chain)}
+                                               stale_hours=24, live=live, coord_dir=landed_coord, prs=None, chains=chain,
+                                               account=None)}
             check((crows['wpred'].state, crows['wpred'].chain, crows['wsucc'].state, crows['wsucc'].waits_on,
                    'wpred' in owned(list(crows.values())))
                   == ('IN FLIGHT', chain[0].slug, 'WAITING TO LAND', '', False)
@@ -2671,6 +2760,9 @@ def self_test() -> int:
               f'a branch that adds only a file under tools/ is UNLANDED work, its file named, not an unnamed CHECK (kb/Work PB3474): '
               f'{rows["tools-only"].content} {rows["tools-only"].absent}')
         check('patch-equivalent' in rows['picked'].why, f'a cherry-picked branch says so: {rows["picked"].why}')
+        check(rows['picked-stamped'].content == 'LANDED' and rows['picked-stamped'].absent == ['DEVLOG/pending-sierra.md'],
+              f'a cherry-picked branch whose pending DEVLOG entry the stamp renamed is LANDED (kb/Work PB3318): '
+              f'{rows["picked-stamped"].content} {rows["picked-stamped"].absent}')
         check(rows['picked-lost'].content == 'CHECK' and rows['picked-lost'].lost == ['QuebecLost'],
               f'a cherry-picked branch with a name main lacks stays CHECK: {rows["picked-lost"].lost}')
         # THE PULL-REQUEST STATES (kb/Work PB3023, PB3024, PB3527): ONE reader (queue_facts.read); a PR in the queue is
@@ -2693,7 +2785,7 @@ def self_test() -> int:
         prs = queue_facts.read(fake_gh)
         then = dt.datetime(2026, 10, 22, 19, 35, 50, tzinfo=dt.timezone.utc)
         pr_rows = {r.name: r for r in survey(repo, reports=report_index(rdir, terminal), slugs={'w9999a'}, min_age=180,
-                                             stale_hours=24, live=live, coord_dir=landed_coord, prs=prs)}
+                                             stale_hours=24, live=live, coord_dir=landed_coord, prs=prs, account=None)}
         got = {b: pr_rows[b].state for b in ('done-branch', 'succ', 'fnd-fix', 'unreviewed', 'pred', 'merged',
                                              'lane-done', 'discharged')}
         check(got == {'done-branch': 'ENQUEUED', 'succ': 'BOUNCED', 'fnd-fix': 'WAITING TO LAND',
@@ -2816,7 +2908,7 @@ def self_test() -> int:
         # every reader (main, the landing lane, the planner's partition) sees the queue states; and no production
         # reader calls survey directly with arguments of its own (the planner once omitted `prs` and never saw BOUNCED)
         live_rows = {r.name: r.state for r in live_survey(repo, coord_dir=landed_coord, reports_dir=rdir,
-                                                           terminal=terminal, live=live, gh=fake_gh)}
+                                                           terminal=terminal, live=live, gh=fake_gh, account=None)}
         check({b: live_rows.get(b) for b in ('done-branch', 'succ', 'fnd-fix')}
               == {'done-branch': 'ENQUEUED', 'succ': 'BOUNCED', 'fnd-fix': 'WAITING TO LAND'},
               f'live_survey reads the pull requests (ENQUEUED, BOUNCED): {live_rows}')
@@ -2828,12 +2920,12 @@ def self_test() -> int:
             import ruleset  # noqa: PLC0415
             raise ruleset.Unobserved('no network')
         offline_rows = {r.name: r.state for r in live_survey(repo, coord_dir=landed_coord, reports_dir=rdir,
-                                                              terminal=terminal, live=live, gh=offline_gh)}
+                                                              terminal=terminal, live=live, gh=offline_gh, account=None)}
         check(queue_facts.read(offline_gh) is None and offline_rows.get('lane-done') == 'ENQUEUED'
               and offline_rows.get('done-branch') == 'WAITING TO LAND',
               f'offline the pull-request states are unobserved and the lifecycle is git-only: {offline_rows}')
         none_open = {r.name: r for r in survey(repo, reports=report_index(rdir, terminal), slugs={'w9999a'}, min_age=180,
-                                               stale_hours=24, live=live, coord_dir=landed_coord, prs={})}
+                                               stale_hours=24, live=live, coord_dir=landed_coord, prs={}, account=None)}
         check(none_open['lane-done'].state == 'NOT QUEUED' and 'no pull request is open' in none_open['lane-done'].why,
               f'observed with no pull request open, an exit-0 attempt at the tip is NOT QUEUED (closed), never ENQUEUED: '
               f'{none_open["lane-done"].state} {none_open["lane-done"].why}')
@@ -2854,9 +2946,9 @@ def self_test() -> int:
         check([r['report']['path'] for r in printed['rows']] == ['w1a-PB4-report.md', 'w1a-PB3-report.md']
               and printed['landing_order'] == ['b3', 'b5'],
               f'--json prints each row with its report path as a string (kb/Work PB4055): {printed["rows"][:1]}')
-        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 87 · 27 in flight · 7 waiting for review · '
+        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 88 · 27 in flight · 7 waiting for review · '
                                                       '14 waiting to land · 1 stopped · 2 enqueued · 0 not queued · '
-                                                      '0 bounced · 7 landed'),
+                                                      '0 bounced · 8 landed'),
               f'verdict line: {verdict(list(rows.values()))}')
         # the pure rule: a lock with no pid is honoured; a ledger slug matches only at a word boundary
         r0 = dataclasses.replace(rows['orphan'], lock='')
@@ -2896,7 +2988,7 @@ def self_test() -> int:
         n = apply(list(rows.values()), repo=repo, abandon=['orphan', 'split-branch', 'fresh', 'dirty-merged'],
                   work_dir=notes, say=out.append)
         left = set(scratch.git('branch', '--format=%(refname:short)').split())
-        check(n == 7, f'--apply removed {n}, want 7 (5 LANDED + orphan + the origin-only ro-landed): {out}')
+        check(n == 8, f'--apply removed {n}, want 8 (6 LANDED + orphan + the origin-only ro-landed): {out}')
         # kb/Work PB3413: a branch of origin whose work is on main is deleted on origin, with no local branch to remove;
         # an unlanded one and one origin moved on past stay, and the merge queue's are no rows at all
         on_origin = set(git('ls-remote', '--heads', 'origin', cwd=repo).stdout.replace('refs/heads/', '').split()[1::2])
@@ -2936,7 +3028,7 @@ def self_test() -> int:
                             live=live, prs=qprs, foreseen=qseen)[0] == 'ENQUEUED',
               f'a queued head that conflicts with the entry ahead of it is BOUNCED, naming it; the entry ahead stays ENQUEUED: {qstate}')
         queued_rows = {r.name: r for r in survey(repo, reports=[], slugs=set(), min_age=180, live=live, coord_dir=landed_coord,
-                                                 prs=qprs)}
+                                                 prs=qprs, account=None)}
         check(queued_rows['qb'].state == 'BOUNCED' and queued_rows['qb'].foreseen == (('qa', qheads['qa']),)
               and queued_rows['qa'].state == 'ENQUEUED' and not queued_rows['qa'].foreseen
               and queued_rows['qc'].state == 'ENQUEUED',
@@ -2946,7 +3038,7 @@ def self_test() -> int:
             scratch.git('branch', '-q', '-D', qn)
         check(not any('gh-readonly-queue' in name for name in rows),
               f'the merge queue\'s own branches are no one\'s work and get no row: {sorted(rows)}')
-        check(not {'merged', 'landed-content', 'agent-dead', 'orphan', 'carried', 'picked'} & left, f'LANDED/abandoned branches remain: {sorted(left)}')
+        check(not {'merged', 'landed-content', 'agent-dead', 'orphan', 'carried', 'picked', 'picked-stamped'} & left, f'LANDED/abandoned branches remain: {sorted(left)}')
         check('merged-own' in left and any('LANDED, kept: merged-own touched' in l for l in out),
               f'--apply keeps a LANDED branch touched inside --min-age, and says so (kb/Work PB3609): {out}')
         check({b for b, s in want.items() if s != 'LANDED' and b != 'orphan' and not b.startswith('(')

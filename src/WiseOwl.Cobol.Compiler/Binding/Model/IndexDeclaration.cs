@@ -22,7 +22,8 @@ public sealed record IndexDeclaration(string Name, DataItem Table, string Cell)
     /// a backend asks it without the binder (kb/Work PB2361).</summary>
     public static IEnumerable<IndexDeclaration> Under(DataItem root)
     {
-        foreach (var d in root.Indexes) yield return d;
-        foreach (var c in root.Children) foreach (var d in Under(c)) yield return d;
+        // SelfAndDescendantsOf, not a recursive iterator (kb/Work PB4302, PB6820).
+        foreach (var item in DataItem.SelfAndDescendantsOf(root))
+            foreach (var d in item.Indexes) yield return d;
     }
 }

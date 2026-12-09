@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [PB1494RM.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1494 - the obsolete comment-entry paragraphs (AUTHOR,
       *> INSTALLATION, DATE-WRITTEN, DATE-COMPILED, SECURITY, REMARKS) exist

@@ -10,14 +10,14 @@
       *> form, IS COMMON PROGRAM on a CONTAINED program, is accepted.
       *> §2002:11.9.3 GR2 - "A common program is contained within another
       *> program but may be called from programs other than that
-      *> containing it"; §2002:8.4.5.2 rule 2 - its name "may be
+      *> containing it"; §2002:8.4.5.2 SR2 - its name "may be
       *> referenced only by statements included in that containing
       *> program and any programs directly or indirectly contained
       *> within that containing program".
       *> G2COMB is COMMON and contained in G2COM01. G2COM01 calls it
       *> (its container), and G2COMA, a SIBLING of G2COMB, calls it too:
       *> that second CALL resolves only because G2COMB is common
-      *> (§2002:8.4.5.2 rule 1 would forbid it otherwise). Each leg
+      *> (§2002:8.4.5.2 SR1 would forbid it otherwise). Each leg
       *> fails if SR4's form is refused, or if the sibling CALL does not
       *> reach G2COMB (the line "B FROM SIBA" and the count 2 would
       *> be missing or wrong).

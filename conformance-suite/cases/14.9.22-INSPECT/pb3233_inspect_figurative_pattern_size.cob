@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.22.3-3, SR-14.9.22.3-6, SR-14.9.22.3-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3233 - ISO 14.9.22.3 SR3, SR6 and SR9. A figurative
       *> literal-1 or literal-4 "refers to an implicit one character

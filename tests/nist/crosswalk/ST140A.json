@@ -9,9 +9,9 @@
    ],
    "feature": "ERROR ON OUTPUT DECL.",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a declarative (USE AFTER STANDARD EXCEPTION PROCEDURE ON INPUT) that reports any I-O error of a file open in that mode and stops the run: CCVS machinery, no test of a statement's result (PB4696)"
   },
   {
    "unit": "BLD-TEST-001",
@@ -20,9 +20,9 @@
    ],
    "feature": "CREATE FILE SQ-FS1",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step whose one check is the program's own count of the records it built (XRECORD-NUMBER, counted per SQ-FS1R1-F-G-132); its verdict depends on no Sort-Merge rule, and the program's SORT or MERGE units read the file it builds (PB4696)"
   },
   {
    "unit": "BLD-TEST-002",
@@ -31,9 +31,9 @@
    ],
    "feature": "CREATE FILE SQ-FS2",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step whose one check is the program's own count of the records it built (XRECORD-NUMBER, counted per SQ-FS2R1-F-G-132); its verdict depends on no Sort-Merge rule, and the program's SORT or MERGE units read the file it builds (PB4696)"
   },
   {
    "unit": "BLD-TEST-003",
@@ -42,9 +42,9 @@
    ],
    "feature": "CREATE FILE SQ-FS3",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step whose one check is the program's own count of the records it built (XRECORD-NUMBER, counted per SQ-FS3R1-F-G-132); its verdict depends on no Sort-Merge rule, and the program's SORT or MERGE units read the file it builds (PB4696)"
   },
   {
    "unit": "MRG-TEST-003",
@@ -53,9 +53,23 @@
    ],
    "feature": "STAN. COLLATING SEQ.",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
+    "1985-GR-XI.4.1.4-8",
+    "1985-GR-XI.4.1.4-9",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 737 of ST140A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR8-9 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-004",
@@ -64,9 +78,23 @@
    ],
    "feature": "STAN. COLLATING SEQ.",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
+    "1985-GR-XI.4.1.4-8",
+    "1985-GR-XI.4.1.4-9",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 737 of ST140A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR8-9 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-005",
@@ -75,9 +103,23 @@
    ],
    "feature": "STAN. COLLATING SEQ.",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
+    "1985-GR-XI.4.1.4-8",
+    "1985-GR-XI.4.1.4-9",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 737 of ST140A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR8-9 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-006",
@@ -86,9 +128,23 @@
    ],
    "feature": "STAN. COLLATING SEQ.",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
+    "1985-GR-XI.4.1.4-8",
+    "1985-GR-XI.4.1.4-9",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 737 of ST140A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR8-9 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-007",
@@ -97,9 +153,23 @@
    ],
    "feature": "STAN. COLLATING SEQ.",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
+    "1985-GR-XI.4.1.4-8",
+    "1985-GR-XI.4.1.4-9",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 737 of ST140A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR8-9 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-008",
@@ -108,9 +178,23 @@
    ],
    "feature": "STAN. COLLATING SEQ.",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
+    "1985-GR-XI.4.1.4-8",
+    "1985-GR-XI.4.1.4-9",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 737 of ST140A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR8-9 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-009",
@@ -119,9 +203,23 @@
    ],
    "feature": "EOF CHECK SQ-FS4",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
+    "1985-GR-XI.4.1.4-8",
+    "1985-GR-XI.4.1.4-9",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 737 of ST140A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR8-9 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-010",
@@ -130,9 +228,23 @@
    ],
    "feature": "NUMER. SEQ. CHECK",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
+    "1985-GR-XI.4.1.4-8",
+    "1985-GR-XI.4.1.4-9",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 737 of ST140A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR8-9 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   }
  ]
 }

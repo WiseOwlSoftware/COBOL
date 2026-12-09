@@ -2,81 +2,109 @@
  "rule-id": "1985-GR-XIII.3.15.4-3",
  "rule-digest": "1784bddb99ce",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-146",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-d",
   "sources": {
-   "reader": "56366494aea5ec4e06ce1598d7ce21691365b3bac4e45db00a320a0e89505f44",
-   "refuter": "db4bfb5fe13af4f720492392954309b2223394c15d7a072b8045b8ef690e7e5b"
+   "reader": "a574394eeb6f675df0179fc7cdfd4462c80b4e19c5ddf91e6d69382c69817278",
+   "refuter": "bd49c0646240e4ba21ab0950bb235d678d4a25e1936e27b2a3347511ca6b942b"
   },
   "imported": {
-   "reader": "479c3e553e5093cde92d5fa4e7dee1f6cffe1e1706ebf3a781e0160c4d602b20",
-   "refuter": "27772adf88a78d8c15b6c07081cd7e21a19d9b7212992ce0c64fe4e1d1580584"
+   "reader": "e97ccac76a53cce4b36f4c36460117d2df63fef4561e14be63dca55e9fd46155",
+   "refuter": "79e0ed3792677902f9d78d293e554f455ca9370bce2f794e60eb8d65c8127173"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.15.4-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 an absolute LINE NUMBER integer-1 places its print line on that page line, in every report group type (RH, PH, CH/DE/CF, PF, RF), as a first or later line of the group, with LINE-COUNTER equal to that number while the line is presented.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SubsequentTarget; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLines; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLine; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportLineClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines",
+  "requirement": "A print line established by an absolute LINE NUMBER clause (integer-1, with or without ON NEXT PAGE, first or later line, in any group type of a paged report) is presented on line integer-1; forms that cannot be honoured (integer-1 outside the group's region, zero, more than three digits, in an unpaged report, out of ascending order) are refused at compile time.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#SubsequentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#SubsequentTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLines; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportLineClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportLineClauses",
-    "switches": "ExceedsThreeSignificantDigits85 (§1985:XIII.3.15.3 SR1) and the 85-only PF relative-first-line refusal (SR9)",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+    "switches": "DialectBehavior.SavedNextGroupForcesPageAdvance (2002): at 85 a saved absolute NEXT GROUP integer is consulted only after a failed page-fit test (§1985:XIII.3.10.8 GR3); from 2002 it forces the advance",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines",
-    "switches": "GroupLimits(g, model, Edition.DialectLevel): the 85 page-footing final LINE-COUNTER (Cobol85FinalLineCounter) sets the report footing's upper limit; the 85-only SR9 one-page check of relative body groups",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits (2002): at 85 the report footing's upper limit follows the page footing's final LINE-COUNTER (NEXT GROUP included) via Cobol85FinalLineCounter",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportLineClauses",
+    "switches": "DialectBehavior.PageFootingFirstLineAbsolute (2002): at 85 a relative first LINE clause of a page footing is refused (§1985:XIII.3.15.3 SR9); also the 85-only three-significant-digit test",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportLineOperand",
+    "switches": "Constructs.ReportLineNextPage2002: the bare LINE NEXT PAGE operand (no integer) is refused at 85",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportLineClause",
-    "switches": "the multiple LINE clause and LINES/NUMBERS/ARE spellings are 2002 constructs, refused at 85 (COBOL0900)",
+    "switches": "Constructs.ReportMultiLine2002: multiple LINE operands and the LINES/NUMBERS/ARE spellings refused at 85",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "The runtime placement path (FirstLineTarget, SubsequentTarget, PresentLine) consults no edition: grep of src/WiseOwl.Cobol.Runtime/IO/Report*.cs for Edition|CobolVersion|Dialect finds only four DialectBehavior questions (sum size error, group indicate, CF page-group control values, TERMINATE save location), none on line placement.",
-  "behaviour-differs-by-edition": "no: placement of an absolute line is the same code and the same output at --std 85 and --std 2023 (ln_types at both editions printed identical pages); only the compile-time operand screens differ.",
-  "witnesses-cover": "part: g85_f29_02 covers absolute lines in a detail group only; absolute lines in RH, PH, PF, RF NEXT PAGE and after a page advance are not exercised by it",
+  "edition-search": "ReportLinePlacement.FirstLine / SubsequentLine, ReportGroupPresentation.PresentLine / PresentLines / FirstLineTarget / ApplyNextGroup and PageAdvance.Print consult no edition: grep of ReportLinePlacement.cs, ReportGroupPresentation.cs and PageAdvance.cs for Edition|DialectBehavior|CobolVersion finds only the PresentBody SavedNextGroupForcesPageAdvance test.",
+  "behaviour-differs-by-edition": "no for where an absolute line prints (FirstLine/SubsequentLine return integer-1 at every edition); the screens differ in limits (ReportGroupVerticalLimits) and in 85-only refusals (page footing first line, three significant digits)",
+  "witnesses-cover": "part: g85_f29_02 covers absolute lines in a detail; not exercised: several absolute lines in one group, an absolute line on a new page after a failed fit, the absolute line of a page footing / report footing, and the refusals",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-146/src/ln_types.cob",
-    "printed": "PAGE 1 LINE 09 [A909] / PAGE 1 LINE 17 [PF17] / PAGE 2 LINE 09 [A909] after a page advance; SOURCE LINE-COUNTER equals the physical line on every line",
-    "expected": "absolute LINE 9 and PF LINE 17 on lines 9 and 17 of each page (GR3)"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-146/src/ng_paged.cob",
-    "printed": "PH LINE 2 on line 2 of pages 1-6; DE-4 LINE 6 on line 6 of pages 4 and 6; PF LINE 21 on line 21 of every page",
-    "expected": "absolute lines of PH, DE and PF on their integer lines"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/p_ln.cob",
+    "printed": "D1 LINE 6 / LINE 8 / LINE PLUS 2 -> L6, L8, L10 on pages 2 and 4 after a failed fit test; PF LINE 18 on each page; D3 LINE 12 ON NEXT PAGE at L12",
+    "expected": "each absolute line on integer-1"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-146/src/c_line_zero.cob",
-    "printed": "error COBOL2386: LINE 0: the integer operand 0 shall be nonzero (§1985:III.2)",
-    "expected": "refused: an absolute line number of zero is not an integer this format allows"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/b5_line0.cob",
+    "printed": "COBOL2386 LINE 0 ... shall be nonzero; COBOL2199 ... lies above the upper limit 3",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/b7_desc_abs.cob",
+    "printed": "COBOL2199 ... not in increasing numerical order (§1985:XIII.3.15.3 SR4)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/b7_abs_after_rel.cob",
+    "printed": "COBOL2199 ... absolute line LINE 9 is described after the relative line (§1985:XIII.3.15.3 SR3)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/b3_abs_unpaged.cob",
+    "printed": "COBOL2199 ... not divided into pages ... LINE 3 is absolute (§1985:XIII.3.15.3 SR5)",
+    "expected": "refused"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/b6_line1000.cob",
+    "printed": "COBOL2199 integer-1 1000 exceeds the page limit 999 (§1985:XIII.3.15.3 SR1)",
+    "expected": "refused"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/ok_line999.cob",
+    "printed": "LINE 998 at P1 L998, PF LINE 999 at L999",
+    "expected": "presented on integer-1"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-146/src/c_multi_line.cob",
-    "printed": "error COBOL0900: multiple LINE ... requires COBOL-2002 (accepted at --std 2023)",
-    "expected": "refused at 85: §1985:XIII.3.15.2 has one operand"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-146/src/c_ok_ctrl.cob",
-    "printed": "compiles at 85 and 2023 (LINE 5 ON NEXT PAGE NEXT GROUP PLUS 2)",
-    "expected": "legal 1985 form accepted"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/c3_multi.cob",
+    "printed": "COBOL0900 the multiple LINE clause form ... requires COBOL-2002",
+    "expected": "refused at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.15.4 GR3",
-    "check": "OK  §1985:XIII.3.15.4 GR3  (3.15.4 General Rules)  the text is in GR3 (\"An absolute line number specifies the line number on which the print line is presented\")"
+    "check": "OK  §1985:XIII.3.15.4 GR3  (3.15.4 General Rules)  the text is in GR3"
    }
   ],
-  "notes": "Every group type places an absolute line on integer-1, both as the first line and as a later line. LINE-COUNTER equals the line during presentation. g85_f29_02 matches its golden. The runtime arm is shared with 2023 and gives identical output at both editions.",
+  "notes": "ReportLinePlacement.FirstLine and SubsequentLine both return integer-1 for an absolute line; the binder bounds integer-1 by the group's 1985 limits. Classes a, d, e do not apply.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -89,8 +117,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.15.4-3",
   "refutation": "UPHELD",
-  "classes": "c,f,e",
-  "evidence": "absall (--std 85): RH 'LINE NUMBER IS 1' on 1; CH with lines 'LINE NUMBER 4' / 'LINE 5' / 'LINE IS PLUS 1' on 4,5,6; CF absolute LINE 10 on 10 of each page; CH LINE 4 after the CF at LC 10 advanced to page 2 line 4 (fit test 3a); RF absolute LINE 14 on 14; SOURCE LINE-COUNTER equals the physical line on every line, and the optional NUMBER/IS words are accepted. abs999: PAGE LIMIT 999 with lines 998 'NEXT PAGE' (no ON) and 999 printed on 998/999 of pages 1 and 2, LC 999 (three significant digits, the largest). cite.py: OK §1985:XIII.3.15.4 GR3 (\"An absolute line number specifies the line number on which the print line is presented\").",
+  "classes": "b,c,f",
+  "evidence": "z7_leadzero.cob: LINE 0005 (four characters, one significant digit, legal by SR1) compiles at 85 and prints on P1 L5 and P2 L5. The second GENERATE of that detail finds its LINE 5 not above LINE-COUNTER 6 (set by NEXT GROUP 0006), takes the 3a page advance and still prints on integer-1. PF LINE 0009 prints at L9 on both pages. z8 with RF LINE 1 ON NEXT PAGE and HEADING 2 -> COBOL2199 'lies above the upper limit 2', so an absolute line outside the footing's region is refused. ReportLinePlacement.cs#FirstLine and #SubsequentLine return integer-1 for every absolute line at every edition. cite: OK  §1985:XIII.3.15.4 GR3  (3.15.4 General Rules)  the text is in GR3.",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -3,11 +3,12 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -55,7 +56,7 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
     /// name → (result type, max args, bind).</summary>
     private static readonly Regex Row = new(
         "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.(?<t>\\w+),\\s*IntrinsicArity\\.\\w+,\\s*[-\\w]+,"
-        + "\\s*(?<max>[-\\w.]+),\\s*\"[^\"]*\",\\s*IntrinsicBind\\.(?<bind>\\w+)",
+        + "\\s*(?<max>[-\\w.]+),\\s*IntrinsicBind\\.(?<bind>\\w+)",
         RegexOptions.Compiled);
 
     /// <summary>One legal reference per mixed-class row, with a <c>FLOAT-LONG</c> operand at a position the
@@ -174,7 +175,7 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
         var floatRow = new Regex(
             "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.\\w+,\\s*[-\\w]+,"
-            + "\\s*[-\\w.]+,\\s*\"[^\"]*\",\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false),");
+            + "\\s*[-\\w.]+,\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false),");
         var all = floatRow.Matches(src).ToList();
         Assert.True(all.Count >= 79,
             $"only {all.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex, do not lower the floor.");
@@ -217,6 +218,6 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
             """;
         string srcPath = Path.Combine(TempDir, programId + ".cob");
         File.WriteAllText(srcPath, source);
-        return CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023, true), SourceFormat: TestSourceFormat.Inline));
+        return CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023, true), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
     }
 }

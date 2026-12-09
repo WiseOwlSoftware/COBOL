@@ -28,20 +28,28 @@ internal static class DataMapBuilder
         return new Placement(line, column, drafts[line - 1].Program);
     }
 
-    /// <summary>⛔ THE DATA MAP'S IDS: each entry the data map lists, by its symbol-table id, to its 1-based place among the data
-    /// map's own entries (<see cref="ListingDataItem.Id"/>); the one numbering the data map and the cross-reference's links read.</summary>
-    public static Dictionary<int, int> ItemIds(SymbolTableSnapshot symbols)
+    /// <summary>The data map and its numbering: <see cref="ItemIds"/> maps each entry the data map lists, by its symbol-table id, to
+    /// its <see cref="ListingDataItem.Id"/>, the one numbering the data map's own links and the cross-reference's read.</summary>
+    internal readonly record struct DataMap(ListingDataMap Map, IReadOnlyDictionary<int, int> ItemIds);
+
+    /// <summary>Whether the data map lists an entry of these attributes as a <see cref="ListingDataItem"/>: the one membership rule,
+    /// which <see cref="ItemIds"/> numbers by and <see cref="Build"/> lists by (kb/Work PB6325).</summary>
+    private static bool Listed(SymbolAttributes attributes) => attributes is DataAttributes or ConditionAttributes or IndexAttributes
+        or ConstantAttributes or ReportAttributes or CommunicationAttributes;
+
+    /// <summary>⛔ THE DATA MAP'S IDS: each entry the data map lists (<see cref="Listed"/>), by its symbol-table id, to its 1-based
+    /// place among the data map's own entries (<see cref="ListingDataItem.Id"/>).</summary>
+    private static Dictionary<int, int> ItemIds(SymbolTableSnapshot symbols)
     {
         var itemIds = new Dictionary<int, int>();
         foreach (var entry in symbols.Entries)
-            if (entry.Class is NameClass.Data or NameClass.Condition or NameClass.Index or NameClass.Constant or NameClass.Report
-                or NameClass.CommunicationDescription or NameClass.TypeName or NameClass.CapacityRegister)
-                itemIds[entry.Id] = itemIds.Count + 1;
+            if (Listed(entry.Attributes)) itemIds[entry.Id] = itemIds.Count + 1;
         return itemIds;
     }
 
-    /// <summary>The data map of <paramref name="symbols"/> (DESIGN-listing.md section 6.6).</summary>
-    public static ListingDataMap Build(SymbolTableSnapshot symbols, ListingLineIndex index, FrontendFacts frontend,
+    /// <summary>The data map of <paramref name="symbols"/> (DESIGN-listing.md section 6.6) and the numbering it assigns, which every
+    /// item's Id and every link in it read.</summary>
+    public static DataMap Build(SymbolTableSnapshot symbols, ListingLineIndex index, FrontendFacts frontend,
         IReadOnlyList<LineDraft> drafts)
     {
         var itemIds = ItemIds(symbols);
@@ -69,10 +77,11 @@ internal static class DataMapBuilder
         foreach (var entry in symbols.Entries)
         {
             var at = Place(entry.DeclaredAt, index, frontend, drafts);
+            int Id() => itemIds[entry.Id];
             switch (entry.Attributes)
             {
                 case DataAttributes d:
-                    items.Add(new ListingDataItem(items.Count + 1, ListingDataItemKind.Data, entry.Name, at.Program, at.Line, at.Column,
+                    items.Add(new ListingDataItem(Id(), ListingDataItemKind.Data, entry.Name, at.Program, at.Line, at.Column,
                         d.Level, Item(d.Parent ?? (cdOwner.TryGetValue(entry.Id, out int cd) ? cd : null)),
                         SectionWord(d.Section), d.Usage, d.Picture, d.Category, d.OccursMin, d.OccursMax,
                         Item(d.DependingOn), [.. d.Indexes.Select(i => Item(i)).OfType<int>()], Item(d.Redefines), Item(d.RenamesFrom),
@@ -83,27 +92,27 @@ internal static class DataMapBuilder
                         Item(d.CapacityOf)));
                     break;
                 case ConditionAttributes c:
-                    items.Add(new ListingDataItem(items.Count + 1, ListingDataItemKind.Condition, entry.Name, at.Program, at.Line, at.Column,
+                    items.Add(new ListingDataItem(Id(), ListingDataItemKind.Condition, entry.Name, at.Program, at.Line, at.Column,
                         88, Item(c.ConditionalVariable), null, null, null, null, null, null, null, [], null, null, null, false, false,
                         false, null, null, null, null, null, c.Values, c.TypeDeclaration, false, null, null));
                     break;
                 case IndexAttributes x:
-                    items.Add(new ListingDataItem(items.Count + 1, ListingDataItemKind.Index, entry.Name, at.Program, at.Line, at.Column,
+                    items.Add(new ListingDataItem(Id(), ListingDataItemKind.Index, entry.Name, at.Program, at.Line, at.Column,
                         null, Item(x.Table), null, null, null, null, null, null, null, [], null, null, null, false, false, false,
                         null, null, null, x.NativeField, x.NativeType, [], x.TypeDeclaration, false, null, null));
                     break;
                 case ConstantAttributes k:
-                    items.Add(new ListingDataItem(items.Count + 1, ListingDataItemKind.Constant, entry.Name, at.Program, at.Line, at.Column,
+                    items.Add(new ListingDataItem(Id(), ListingDataItemKind.Constant, entry.Name, at.Program, at.Line, at.Column,
                         null, null, null, null, null, null, null, null, null, [], null, null, null, k.Global, false, false,
                         null, null, null, null, null, k.Value is { } value ? [value] : [], false, false, null, null));
                     break;
                 case ReportAttributes r:
-                    items.Add(new ListingDataItem(items.Count + 1, ListingDataItemKind.Report, entry.Name, at.Program, at.Line, at.Column,
+                    items.Add(new ListingDataItem(Id(), ListingDataItemKind.Report, entry.Name, at.Program, at.Line, at.Column,
                         null, null, SectionWord(DataSection.Report), null, null, null, null, null, null, [], null, null, null, r.Global,
                         false, false, null, null, null, null, null, [], false, false, null, null));
                     break;
                 case CommunicationAttributes m:
-                    items.Add(new ListingDataItem(items.Count + 1, ListingDataItemKind.CommunicationDescription, entry.Name, at.Program,
+                    items.Add(new ListingDataItem(Id(), ListingDataItemKind.CommunicationDescription, entry.Name, at.Program,
                         at.Line, at.Column, null, null, SectionWord(DataSection.Communication), null, null, null, null, null, null, [], null,
                         null, null, false, false, false, null, null, null, null, null, [m.Initial ? "INITIAL " + m.Mode : m.Mode], false,
                         false, null, null));
@@ -122,7 +131,7 @@ internal static class DataMapBuilder
                     throw new InvalidOperationException($"the symbol table entry '{entry.Name}' has attributes the data map does not know");
             }
         }
-        return new ListingDataMap(items, files);
+        return new DataMap(new ListingDataMap(items, files), itemIds);
     }
 
     /// <summary>Each program entry's attributes, keyed by the <see cref="ListingProgram.Id"/> of the unit its declaration stands

@@ -3,8 +3,14 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904 (review R1-4): the native character set is
+      *> "The implementor-defined character set" (§1985:III.2 p179),
+      *> and a CLASS THRU phrase names "the contiguous characters in
+      *> the native character set" between its two literals
+      *> (§1985:VI.4.5.4 GR10), so only those two end characters are
+      *> in the class for certain and no character is outside it for
+      *> certain. The class tests here read only end characters.
       *> kb/Work PB3153 - the SPECIAL-NAMES words a containing program
       *>   declares, as two contained programs see them (the legal half of
       *>   negative/pb3153-contained-program-paragraph-spells-an-
@@ -14,8 +20,13 @@
       *>   lets it reference a class-name and a symbolic-character the
       *>   containing program declares. PB3153B is the coded character
       *>   at ordinal position 66 of the native alphanumeric set
-      *>   (12.3.7.4 GR11 b; ordinal 1 is X"00"), "A"; "7" is a member of
-      *>   class PB3153D ("0" THRU "9", 12.3.7.4 GR12), so DIGIT.
+      *>   (12.3.7.4 GR11 b), and X holds it after the MOVE, so X =
+      *>   PB3153B: SYMBOLIC (which character it is, is the native set's:
+      *>   "symbolic-character-1 represents the character whose ordinal
+      *>   position in the native character set is specified by
+      *>   integer-1", §1985:VI.4.5.4 GR8, so the test never shows it);
+      *>   "9", an end of class PB3153D ("0" THRU "9", 12.3.7.4 GR12), is
+      *>   a member, so DIGIT.
       *> PB3153P2 declares PB3153B as a data-name and PB3153D as a
       *>   paragraph-name and never uses the class: legal, 8.4.6.1 "each
       *>   source element may use identical user-defined words", and its
@@ -51,8 +62,12 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE PB3153B TO X.
-           DISPLAY X.
-           MOVE "7" TO X.
+           IF X = PB3153B
+               DISPLAY "SYMBOLIC"
+           ELSE
+               DISPLAY "NOT SYMBOLIC"
+           END-IF.
+           MOVE "9" TO X.
            IF X IS PB3153D
                DISPLAY "DIGIT"
            ELSE

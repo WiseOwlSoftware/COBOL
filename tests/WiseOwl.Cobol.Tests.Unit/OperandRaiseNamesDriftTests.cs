@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 

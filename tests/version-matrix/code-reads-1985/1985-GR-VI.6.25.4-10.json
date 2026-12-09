@@ -80,5 +80,17 @@
   "evidence": "Read §1985:VI.6.25.4 GR9-GR10 whole (cite.py: 'OK §1985:VI.6.25.4 GR10 the text is in GR10'; 'OK §1985:VI.6.25.4 GR9 the text is in GR9'). Probes at --std 85 via run_case.py: sp1.cob (ON omitted: 'OVERFLOW'/'NOT OVERFLOW' spellings, DELIMITED without BY) printed '1 NOOVF / 1 [ABC*****]'; subp.cob NOT ON OVERFLOW sees the final pointer and receiver ('1 NOOVF 05 [ABAB****]'), ON OVERFLOW sees pointer 9 after a partial transfer ('3 OVF 09 [**ABCDEF]'); ifst.cob conditional STRING closed by ELSE and by END-IF dispatches correctly ('1 OVF','2 ELSE','3 NOOVF'); dup1/dup2.cob a second ON OVERFLOW / NOT ON OVERFLOW refused COBOL2269. Reader's zero-move NOOVF at pointer 5 of 4 follows GR9's 'Before each move of a character' literally. No counter-example found.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitString",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
+   "digest": "c8af79bd08c93ee4c6e8df96cdd628c94f910844c49969735eb256e864693583"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitOverflow",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitOverflow",
+   "digest": "ad2d9957e70e04c5bfa884783daa261aebc04745bc94add293dd8062d65c9c04"
+  }
+ ]
 }

@@ -16,7 +16,7 @@
       *>     characteristics. N BY CONTENT is passed as 0005, M BY REFERENCE
       *>     as MMMM: "D GOT 0005 MMMM".
       *>  2. G2CAL03D calls G2CAL03C, a COMMON program directly contained in
-      *>     G2CAL03, which contains G2CAL03D: §2002:8.4.5.2 rule 2 lets it
+      *>     G2CAL03, which contains G2CAL03D: §2002:8.4.5.2 SR2 lets it
       *>     be referenced there (SR13 first arm): "C GOT 0042".
       *>  3. D's ADD 1 TO P does not reach N (BY CONTENT), its MOVE reaches M
       *>     (BY REFERENCE): "N=0005 M=DDDD".

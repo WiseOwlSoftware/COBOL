@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION ORD) and fixes none: without a
+      *> PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION ORD returns "the
+      *> ordinal position of argument-1 in the collating sequence for
+      *> the program" (§1989:A.2.31.4 RV1). No portable program
+      *> observes the expected lines, so the test stays out of the
+      *> portable suite and WiseOwl alone runs it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB690FCS.
       *> ISO/IEC 1989:2023 §2023:8.1.2 (the computer's coded character
@@ -94,13 +105,17 @@
        01 FC PIC XX.
        01 RK PIC 9(4).
        01 N  PIC 99.
+       01  WORD1-E PIC ZZZZZZZZ9.
+       01  RK-E PIC ZZZ9.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT SQ.
            MOVE "A€BC" TO SR.
            WRITE SR.
            COMPUTE WORD1 = FUNCTION ORD(SR(2:1))
-           DISPLAY "SQ-EURO=" FS " " WORD1.
+           MOVE WORD1 TO WORD1-E
+           DISPLAY "SQ-EURO=" FS " " WORD1-E.
            MOVE "AéBC" TO SR.
            WRITE SR.
            DISPLAY "SQ-E=" FS.
@@ -109,7 +124,8 @@
            READ SQ AT END CONTINUE END-READ
            .
            COMPUTE WORD1 = FUNCTION ORD(SR(2:1))
-           DISPLAY "SQ-READ=" FS " " WORD1.
+           MOVE WORD1 TO WORD1-E
+           DISPLAY "SQ-READ=" FS " " WORD1-E.
            READ SQ AT END CONTINUE END-READ
            .
            DISPLAY "SQ-READ2=" FS.
@@ -125,7 +141,8 @@
            READ SQ AT END CONTINUE END-READ
            .
            COMPUTE WORD1 = FUNCTION ORD(SR(2:1))
-           DISPLAY "SQ-AGAIN=" FS " " WORD1.
+           MOVE WORD1 TO WORD1-E
+           DISPLAY "SQ-AGAIN=" FS " " WORD1-E.
            CLOSE SQ.
            OPEN OUTPUT RL.
            MOVE 1 TO RK.
@@ -140,7 +157,9 @@
            READ RL NEXT RECORD AT END CONTINUE END-READ
            .
            COMPUTE WORD1 = FUNCTION ORD(RR(2:1))
-           DISPLAY "RL-READ=" FR " " RK " " WORD1.
+           MOVE RK TO RK-E
+           MOVE WORD1 TO WORD1-E
+           DISPLAY "RL-READ=" FR " " RK-E " " WORD1-E.
            READ RL NEXT RECORD AT END DISPLAY "RL-READ2 AT END".
            CLOSE RL.
            OPEN OUTPUT IX.
@@ -176,10 +195,13 @@
                    ADD 1 TO N
                    IF CR NOT = SYM-X0D AND CR NOT = SYM-X0A
                        COMPUTE WORD1 = FUNCTION ORD(CR)
-                       DISPLAY "PR-BYTE " N "=" WORD1
+                       MOVE N TO N-E
+                       MOVE WORD1 TO WORD1-E
+                       DISPLAY "PR-BYTE " N-E "=" WORD1-E
                    END-IF
                END-IF
            END-PERFORM.
-           DISPLAY "PR-END=" FC " " N.
+           MOVE N TO N-E
+           DISPLAY "PR-END=" FC " " N-E.
            CLOSE CK.
            STOP RUN.

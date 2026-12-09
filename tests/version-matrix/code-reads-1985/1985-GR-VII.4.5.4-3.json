@@ -65,5 +65,32 @@
   "evidence": "Read SequentialIoEmitter.EmitRewrite/BeginReleasedRecord/EndReleasedRecord/ReleasedRecordNeedsAlsoAvailable and FileModel.IsOutOfLineRecord. q4sra.cob at --std 85, SAME RECORD AREA FOR FA FB FC FD1 with an alphanumeric record, an elementary numeric DISPLAY record, an elementary COMP-3 record and a group with COMP-3: REWRITE FB-REC (5678) -> FA-REC=5678; REWRITE FC-NUM FROM WS-NUM -> FD-NUM=-7654321; REWRITE FA-REC NEW2 -> FB-REC=NEW2. Without SAME RECORD AREA the 'no longer available' content is undefined, so the kept content cannot overturn. cite.py: OK §1985:VII.4.5.4 GR3 'also available to the program as a record of other files referenced in the same SAME RECORD AREA clause'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRewrite",
+   "digest": "fe90e17cb1d926904624dd6e0fbb8ac62fd7a38a817c6fe74f4899e429876cba"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "digest": "aefea4d19723f9ba75f86317258e33224fc2b67cf9fa09e29f456d286c0bac29"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
+   "digest": "fb7c178d5a292ddc76a9f9077412c8427a8602a148a6d0ef3492fca4b03da302"
+  }
+ ]
 }

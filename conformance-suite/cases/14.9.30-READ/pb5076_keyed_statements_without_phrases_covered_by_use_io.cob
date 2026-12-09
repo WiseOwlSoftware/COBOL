@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.30.4-24, GR-14.9.51.4-29, GR-14.9.35.4-19, GR-14.9.10.4-3, GR-14.9.41.4-5]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5076 - the LEGAL side of the keyed arms of the mandatory-phrase rule (1985:IX.4.5.3 SR7, IX.4.9.3 SR3, IX.4.6.3 SR3,
       *>   IX.4.3.3 SR2, IX.4.7.3 SR3; cite.py: OK). A USE AFTER STANDARD EXCEPTION PROCEDURE ON I-O is applicable to every verb of a file open

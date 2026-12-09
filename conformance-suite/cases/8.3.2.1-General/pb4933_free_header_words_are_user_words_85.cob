@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> SCREEN, LOCAL-STORAGE, REPOSITORY AND OPTIONS ARE USER-DEFINED WORDS AT COBOL-85
       *> (kb/Work PB4933). The COBOL-85 reserved word list has none of them (ISO 8.9 reserves

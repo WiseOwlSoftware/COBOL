@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.19.4-2",
  "rule-digest": "b718511ca98e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs",
  "test-ref": "conformance:cases/14.9.19-IF/l1_if_format1_arms",
  "editions": "85,2002,2014,2023",
- "notes": "Format 1, condition false: the GR2-E1/GR2-E2/GR2-C=1 lines of the same program show statement-2 running in full and the THEN phrase leaving no trace."
+ "notes": "Format 1, condition false: the GR2-E1/GR2-E2/GR2-C=1 lines of the same program show statement-2 running in full and the THEN phrase leaving no trace. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

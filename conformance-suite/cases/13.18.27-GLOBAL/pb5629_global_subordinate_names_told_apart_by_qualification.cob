@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.27.4-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5629 - the data-names subordinate to a GLOBAL record are global names (§2023:13.18.27.4 GR1, cite.py: OK), a
       *>   matter of scope; the item that possesses the global attribute is the record the clause is written on

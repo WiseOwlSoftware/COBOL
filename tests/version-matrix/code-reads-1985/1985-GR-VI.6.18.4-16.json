@@ -2,20 +2,56 @@
  "rule-id": "1985-GR-VI.6.18.4-16",
  "rule-digest": "37cba5b720f9",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-016",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-c",
   "sources": {
-   "reader": "6dc6b8eb09b28ec640187fcede7c10a546cd677794143e60c8224cf9a0afc72c",
-   "refuter": "9c887bf6a45081872b1e706650bd9db321b9bf6a8f99c94f692cbe63350fbcfe"
+   "reader": "f0a94e251f704583c8d453086e43670972a97b39f723e46da46352a7a4734db1",
+   "refuter": "b1f80942caf5a2c52990e153933245b93144b8b1d69f9b8983b44911ea2b2131"
   },
   "imported": {
-   "reader": "55fbe3793401c26585066213b28581835ffe2f98ae8eab4fbe9674782504601f",
-   "refuter": "9c157109d19ed20ee7e90736b981427e19e60b075e50869666ace206914e55a2"
+   "reader": "1e56542c7eb4a6cef193d3d6e446df3c024b3b3de43b89e2b4f8d843614d921e",
+   "refuter": "027868fc311ba4ff7b660eaf7f1741843c013f581b1a267a3c72d3413ed1806d"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.18.4-16",
   "verdict": "CONFORMS",
+  "requirement": "A format 2 (and format 3/4) INSPECT whose identifier-3, -4 or -5 shares storage with identifier-1 is legal source with an undefined result: the compiler must accept and run it (WiseOwl documents a deterministic result, D-INS3: every operand and identifier-1's image read when the REPLACING pass starts, one store at the end); the witness covers ALL with reference-modified and REDEFINES overlap.",
+  "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#ReplaceOperandTexts; src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore; src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#IdentifyOperands; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Replace",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind",
+    "switches": "DialectBehavior.InspectFormat3LengthIdentifiedOnce: whether the REPLACING half of a format 3 re-takes an ODO identifier-1's length (ReplacingTakesLengthAnew at 1985)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
+    "switches": "CiteRule wording of the TRAILING refusal (diagnostic text only; TRAILING is refused at every edition)",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep DialectBehavior|Edition|CobolVersion over InspectEmitter.cs (none); InspectBinder.cs sites listed",
+  "behaviour-differs-by-edition": "no: the read-at-pass-start, single write-back shape is the same at every edition (D-INS3 pins it at 1985 and 2002)",
+  "witnesses-cover": "part: a group identifier-1 with an overlapping subordinate pattern and replacement, an ODO identifier-1 with subscripted operands inside it, a subscripted operand inside identifier-1, format 3 and format 4 overlap, a numeric identifier-1, and LEADING with an overlapping BEFORE delimiter are probed here",
+  "probes": [
+   {
+    "class": "a,b,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p4ovl.cob",
+    "printed": "H1=[BBBB] H2=[BABA] H3=[AB*A] H4=[RZQZ] H5=[AAAA] C1=02 H6=[9292] H7=[CDCD] H8=[QBAB]",
+    "expected": "undefined by GR16; the documented D-INS3 result (operands read at the start of the pass, matched against that image): exactly these"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.18.4 GR16",
+    "check": "OK  §1985:VI.6.18.4 GR16  (6.18.4 General Rules)  the text is in GR16 -- \"occupies the same storage area as identifier-1, the result of the execution of this statement is undefined\""
+   },
+   {
+    "cite": "§1985:VI.6.18.4 GR17",
+    "check": "OK  §1985:VI.6.18.4 GR17  (6.18.4 General Rules)  the text is in GR17 -- \"executed as though two successive INSPECT statements specifying the same identifier-1\""
+   }
+  ],
+  "notes": "The rule leaves the overlapping case undefined; the compiler accepts every probed overlap form at --std 85 and gives the deterministic D-INS3 result (docs/conformance/3.1/D-INS3.md), because operand texts are taken through Once/ReplaceOperandTexts before InspectReplace runs and EmitStore is the only write.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -23,68 +59,36 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "requirement": "For a format 2 INSPECT (or the replacing half of a format 3), when identifier-3 (pattern), identifier-4 (BEFORE/AFTER) or identifier-5 (replacement) shares storage with identifier-1, even through the same entry, the result is undefined at 85: the compiler owes acceptance and a completed run, not a particular result.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#ReplaceOperandTexts; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#EmitStore; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Replace",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhrases",
-    "switches": "DialectBehavior.InspectBeforeFromFirstEligiblePosition (from 2023): at 85 a BEFORE delimiter is located from the leftmost position (BoundInspect.BeforeFromLeftmost = true), at 2023 from the first eligible position",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind",
-    "switches": "DialectBehavior.InspectFormat3LengthIdentifiedOnce (from 2002): a format 3 over an occurs-depending identifier-1 at 85 sets ReplacingTakesLengthAnew (InspectEmitter#EmitBody re-reads identifier-1 for the REPLACING half); from 2002 the DEPENDING ON object is frozen",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "The overlap mechanism itself (InspectEmitter#CounterMayChangeInputs, #CounterMayOverlapTarget, #MayReadStorageOf, StorageOverlap#MayShareStorage, CobolInspect Tally/Replace/Convert) has no edition reference: grep 'Edition|CobolVersion|Std|Dialect|IsAtLeast|Version' over InspectEmitter.cs, CobolInspect.cs and StorageOverlap.cs found only a doc-comment mention of DialectBehavior in CobolInspect.cs; the edition consults are the binder's, listed.",
-  "behaviour-differs-by-edition": "no for the overlap itself: at every edition each operand is read as the call's arguments at the start of the REPLACING pass and the one write-back is the only store (D-INS3); P1..P5 print the same at 85 and 2023.",
-  "witnesses-cover": "part: pb1907_inspect_replacing_overlap covers pattern, replacement and BEFORE overlap through reference modification and REDEFINES. It does not exercise AFTER-delimiter overlap with CHARACTERS, an occurs-depending identifier-1, a signed identifier-1 whose own character is the pattern, or FIRST/LEADING with overlapped operands (probed below).",
-  "probes": [
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-016/gr16.cob",
-    "printed": "P3=[9BCD] (ODO group G REPLACING ALL \"3\" BY \"9\": the count digit is replaced)",
-    "expected": "undefined where identifier-1 includes its DEPENDING ON object; completes"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-016/gr16.cob",
-    "printed": "P1=[ABBB] (CHARACTERS BY X(2:1) AFTER X(1:1)); P2=[BBCA] (ALL X(4:1) BY X(2:1) BEFORE X(3:1)); P5=[BCAA] (FIRST/FIRST/LEADING over Y's own characters); same at 2023",
-    "expected": "undefined (GR16); completes deterministically"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap.cob",
-    "printed": "--std 85: E1=[RQ] E2=[BA] E3=[ZQQZ] E4=[XYXY] E5=[BQBA] (matches the .out)",
-    "expected": "undefined; the documented D-INS3 choice"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-016/gr16.cob",
-    "printed": "P4=[727-] (SN S9(3) SIGN TRAILING SEPARATE VALUE -121, REPLACING ALL SNC BY \"7\", SNC its first character)",
-    "expected": "undefined; the sign is retained per GR3c"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:VI.6.18.4 GR16",
-    "check": "OK  §1985:VI.6.18.4 GR16  (6.18.4 General Rules)  the text is in GR16"
-   },
-   {
-    "cite": "§1985:VI.6.4.5",
-    "check": "OK  §1985:VI.6.4.5  (6.4.5 Overlapping Operands)  the text is in the clause"
-   }
-  ],
-  "notes": "An undefined-result rule. The compiler accepts every overlapped REPLACING form probed at 85 and completes with the D-INS3 snapshot result, identical at 2023. No refusal is owed, because an overlap is legal source (§1985:VI.6.4.5)."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-VI.6.18.4-16",
   "refutation": "UPHELD",
-  "classes": "a,b,d",
-  "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-016/ri13.cob K7: group SG holds subscript J2, INSPECT SG REPLACING ALL \"1\" BY PE(J2) -> [XAAAAX] at 85 and 2023 (identifier-5 PE(J2) does not overlap identifier-1, so GR5 defines it; the replacement is fixed from J2's value before J2 itself is replaced). E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-016/ri16.cob: H1 INSPECT X REPLACING ALL X BY X -> [ABCD]; H2 REPLACING FIRST X BY Y AFTER X -> [ABCD] (identifier-3, -4 both identifier-1); H4 ODO group at count 0 REPLACING CHARACTERS BY \"1\" -> [1 ] (its DEPENDING ON digit replaced; length fixed at the start, GR1); H6 format 3 ODO -> [333 |3]. All compile at 85 and complete; nothing is refused, and nothing is owed. cite.py: 'OK  §1985:VI.6.18.4 GR16  (6.18.4 General Rules)  the text is in GR16'. Also read: §1985:VI.6.18.4 GR5 (subscripts evaluated once, first) and GR17 (format 2 subscripts once, before format 1) bound where GR13/16/19 end, so a re-read mechanism that re-evaluated a subscript would break a DEFINED case. cite.py: 'OK  §1985:VI.6.18.4 GR5  (6.18.4 General Rules)  the text is in GR5'; 'OK  §1985:VI.6.18.4 GR17  (6.18.4 General Rules)  the text is in GR17'.",
+  "classes": "b,d",
+  "evidence": "The rule makes the overlapping case undefined, so the only refutable half is a refusal of legal source. Probe runs/r2insp-002 --std 85 accepted and ran the same-data-description forms the reader did not try: INSPECT W TALLYING C1 FOR ALL W (identifier-3 = identifier-1) -> count 1; INSPECT W REPLACING ALL W BY S -> S's text; REPLACING CHARACTERS BY 'Z' AFTER INITIAL G1 (identifier-4 subordinate to identifier-1) -> ABZZZZZZ; format 3 TALLYING FOR ALL G2 REPLACING FIRST G1 BY G2 (1:2) (identifier-3 and identifier-5 inside identifier-1) -> CDCDEFGH; LEADING W (1:1) BY W (2:1) BEFORE INITIAL W (3:1) -> AAAA. All compile without error and give a deterministic result. cite.py: OK  §1985:VI.6.18.4 GR16 'the result of the execution of this statement is undefined'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+   "digest": "f948cdf96f65a0747790e327b31f8a4ee4dd2db6acbb588c5bd6a2a4b77e08dd"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#ReplaceOperandTexts",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#ReplaceOperandTexts",
+   "digest": "509e0cb3b7c4e4bb773cd52248d8c2488a855ad4bca93d9c6bc2546a204646f3"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitStore",
+   "digest": "9a624baa6a0c62868c5f33e84b7a18e5af71d078e5bc06840018e6bc24a50a18"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#IdentifyOperands",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#IdentifyOperands",
+   "digest": "a7a9551eb01e2af70b497c925c8563840e6f65e77e5f6336f13347cda657284c"
+  }
+ ]
 }

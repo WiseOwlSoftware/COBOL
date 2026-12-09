@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 #nullable enable
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace WiseOwl.Cobol.Tests.Shared.Gate;
@@ -126,21 +127,39 @@ internal sealed class TestWeights
     /// the shards over every assembly a shard job runs.
     /// ONE-LEG FAMILIES (kb/Work PB6592): a class of a family <paramref name="families"/> declares for another leg than
     /// <paramref name="leg"/> is dealt to no shard of this leg, and its weight does not count in this leg's deal, so the
-    /// other classes even out without it; it is absent from the returned map.</summary>
+    /// other classes even out without it; it is absent from the returned map.
+    /// PARTITIONED FAMILIES ARE DEALT BY COUNT (kb/Work PB6613): the partitions of one family (<see cref="PartitionStem"/>:
+    /// <c>X_P0</c>, <c>X_P1</c>, ...) are equal shares of one body of work, and a shard runs its partitions at once on the
+    /// same processors, so a partition's wall follows how many of its family its shard holds (run 46694281132: 195 s
+    /// beside one sibling, 375 to 383 s beside two), and its measured weight records the shard it was measured in, not
+    /// its work. So a partition goes to the lightest of the shards holding the FEWEST of its family so far, and every
+    /// shard holds the floor or the ceiling of the family's partitions over <paramref name="count"/>, whatever the
+    /// weights say; the weights balance the shards only within that.</summary>
     public Dictionary<string, int> Deal(int count, string assemblyKey, IEnumerable<string> present,
         OneLegFamilies families, string leg)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(count, 1);
         var load = new long[count];
-        int Lightest()
+        var held = new Dictionary<(string Assembly, string Stem), int[]>();
+        int Place(string assembly, string cls, long weight)
         {
-            int best = 0;
-            for (int i = 1; i < count; i++)
+            int[]? family = PartitionStem(cls) is { } stem
+                ? CollectionsMarshal.GetValueRefOrAddDefault(held, (assembly, stem), out _) ??= new int[count]
+                : null;
+            int fewest = family?.Min() ?? 0;
+            int best = -1;
+            for (int i = 0; i < count; i++)
             {
-                if (load[i] < load[best])
+                if ((family is null || family[i] == fewest) && (best < 0 || load[i] < load[best]))
                 {
                     best = i;
                 }
+            }
+
+            load[best] += weight;
+            if (family is not null)
+            {
+                family[best]++;
             }
 
             return best;
@@ -153,8 +172,7 @@ internal sealed class TestWeights
                      .ThenBy(e => e.Key.Assembly, StringComparer.Ordinal)
                      .ThenBy(e => e.Key.Class, StringComparer.Ordinal))
         {
-            int i = Lightest();
-            load[i] += w;
+            int i = Place(assembly, cls, w);
             if (assembly == assemblyKey)
             {
                 shardOf[cls] = i + 1;
@@ -165,11 +183,26 @@ internal sealed class TestWeights
                      .Where(c => !shardOf.ContainsKey(c) && !families.IsOffLeg(assemblyKey, c, leg))
                      .Order(StringComparer.Ordinal))
         {
-            int i = Lightest();
-            load[i] += DefaultTenths;
-            shardOf[cls] = i + 1;
+            shardOf[cls] = Place(assemblyKey, cls, DefaultTenths) + 1;
         }
 
         return shardOf;
+    }
+
+    /// <summary>The family stem of a partition class (<c>Ns.X_P12</c> gives <c>Ns.X_P</c>): the name up to a final <c>_P</c>
+    /// followed by one or more digits and nothing more, the one spelling every partitioned family's classes take
+    /// (DESIGN-test-build-ci.md section 3.11.1; <see cref="OneLegFamilies.IsPartitionOf"/> reads the same shape); null for
+    /// any other class.</summary>
+    public static string? PartitionStem(string className)
+    {
+        int digits = className.Length;
+        while (digits > 0 && char.IsAsciiDigit(className[digits - 1]))
+        {
+            digits--;
+        }
+
+        return digits < className.Length && digits >= 2 && className[digits - 2] == '_' && className[digits - 1] == 'P'
+            ? className[..digits]
+            : null;
     }
 }

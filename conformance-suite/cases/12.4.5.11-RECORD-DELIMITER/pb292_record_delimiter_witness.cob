@@ -6,7 +6,6 @@
       *>    DOC-A.1-150, DOC-A.1-151]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 12.4.5.11 RECORD DELIMITER clause - THE INERTNESS HALF of the
       *> kb/Work PB292 witness. The DECLINE half (COBOL1778 on the
@@ -38,7 +37,7 @@
       *> successful execution of a READ or RETURN statement for the file,
       *> the contents of the data item referenced by data-name-1 will
       *> indicate the number of bytes in the record just read." Records
-      *> of 3 and 8 bytes are written, so 03 and 08 are read back.
+      *> of 3 and 8 bytes are written, so lengths 3 and 8 are read back.
       *> THE FOUR FILES COVER THE GENERAL FORMAT AND GR5's ANTECEDENT.
       *> 12.4.5.11.2 is a plain required choice - on the printed page
       *> RECORD, DELIMITER and STANDARD-1 are underlined and IS is not -
@@ -99,6 +98,10 @@
        01 WS-LEN2 PIC 9(2).
        01 WS-LEN3 PIC 9(2).
        01 WS-LEN4 PIC 9(2).
+       01  WS-LEN1-E PIC Z9.
+       01  WS-LEN2-E PIC Z9.
+       01  WS-LEN3-E PIC Z9.
+       01  WS-LEN4-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F1
@@ -139,41 +142,49 @@
            OPEN INPUT F1
            MOVE 99 TO WS-LEN1
            READ F1 AT END CONTINUE END-READ
-           DISPLAY "A1=" WS-ST " LEN=" WS-LEN1 " [" F1-REC(1:WS-LEN1)
+           MOVE WS-LEN1 TO WS-LEN1-E
+           DISPLAY "A1=" WS-ST " LEN=" WS-LEN1-E " [" F1-REC(1:WS-LEN1)
                "]"
            MOVE 99 TO WS-LEN1
            READ F1 AT END CONTINUE END-READ
-           DISPLAY "A2=" WS-ST " LEN=" WS-LEN1 " [" F1-REC(1:WS-LEN1)
+           MOVE WS-LEN1 TO WS-LEN1-E
+           DISPLAY "A2=" WS-ST " LEN=" WS-LEN1-E " [" F1-REC(1:WS-LEN1)
                "]"
            CLOSE F1
            OPEN INPUT F2
            MOVE 99 TO WS-LEN2
            READ F2 AT END CONTINUE END-READ
-           DISPLAY "B1=" WS-ST " LEN=" WS-LEN2 " [" F2-REC(1:WS-LEN2)
+           MOVE WS-LEN2 TO WS-LEN2-E
+           DISPLAY "B1=" WS-ST " LEN=" WS-LEN2-E " [" F2-REC(1:WS-LEN2)
                "]"
            MOVE 99 TO WS-LEN2
            READ F2 AT END CONTINUE END-READ
-           DISPLAY "B2=" WS-ST " LEN=" WS-LEN2 " [" F2-REC(1:WS-LEN2)
+           MOVE WS-LEN2 TO WS-LEN2-E
+           DISPLAY "B2=" WS-ST " LEN=" WS-LEN2-E " [" F2-REC(1:WS-LEN2)
                "]"
            CLOSE F2
            OPEN INPUT F3
            MOVE 99 TO WS-LEN3
            READ F3 AT END CONTINUE END-READ
-           DISPLAY "C1=" WS-ST " LEN=" WS-LEN3 " [" F3-REC(1:WS-LEN3)
+           MOVE WS-LEN3 TO WS-LEN3-E
+           DISPLAY "C1=" WS-ST " LEN=" WS-LEN3-E " [" F3-REC(1:WS-LEN3)
                "]"
            MOVE 99 TO WS-LEN3
            READ F3 AT END CONTINUE END-READ
-           DISPLAY "C2=" WS-ST " LEN=" WS-LEN3 " [" F3-REC(1:WS-LEN3)
+           MOVE WS-LEN3 TO WS-LEN3-E
+           DISPLAY "C2=" WS-ST " LEN=" WS-LEN3-E " [" F3-REC(1:WS-LEN3)
                "]"
            CLOSE F3
            OPEN INPUT F4
            MOVE 99 TO WS-LEN4
            READ F4 AT END CONTINUE END-READ
-           DISPLAY "D1=" WS-ST " LEN=" WS-LEN4 " [" F4-REC(1:WS-LEN4)
+           MOVE WS-LEN4 TO WS-LEN4-E
+           DISPLAY "D1=" WS-ST " LEN=" WS-LEN4-E " [" F4-REC(1:WS-LEN4)
                "]"
            MOVE 99 TO WS-LEN4
            READ F4 AT END CONTINUE END-READ
-           DISPLAY "D2=" WS-ST " LEN=" WS-LEN4 " [" F4-REC(1:WS-LEN4)
+           MOVE WS-LEN4 TO WS-LEN4-E
+           DISPLAY "D2=" WS-ST " LEN=" WS-LEN4-E " [" F4-REC(1:WS-LEN4)
                "]"
            CLOSE F4
            STOP RUN.

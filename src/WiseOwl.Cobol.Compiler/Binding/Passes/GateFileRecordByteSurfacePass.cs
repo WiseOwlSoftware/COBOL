@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The GateFileRecordByteSurface pass: row 24 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
+/// The GateFileRecordByteSurface pass: row 24 of the per-unit resolve pipeline (FilesResolved to FileRecordsScreened).
 /// </summary>
 internal sealed class GateFileRecordByteSurfacePass : IBindPass
 {
@@ -18,10 +18,13 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     public PassPhase Requires => PassPhase.FilesResolved;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.FileRecordsScreened;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Files;
 
     /// <summary>The byte-surface gate for FILE records — the THIRD caller of <see cref="DataBinder.ByteWindowResidueOf"/>
     /// (kb/Work PB327, folding in the instruction PB231 left on that predicate). An FD/SD record area is written

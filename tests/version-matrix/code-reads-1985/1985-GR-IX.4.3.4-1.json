@@ -75,5 +75,12 @@
   "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-093/del3.cob (del3-001), --std 85: indexed sequential file opened EXTEND (a 1985 indexed OPEN form, catalog 1985-FMT-IX.4.4.2): DELETE gives 49 with USE, nothing removed (LEFT 001AAA, 002BBB); random file OPEN I-O then CLOSE then DELETE gives 49 and the record survives (STILL 001AAA 00). Together with the reader's never-opened/INPUT/OUTPUT/failed-OPEN probes, every non-I-O state answers 49. cite.py: OK §1985:IX.4.3.4 GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "digest": "7c6108676da4b5ca833de4b99dd077fefe2e018cbd8f1542457da07b165b854a"
+  }
+ ]
 }

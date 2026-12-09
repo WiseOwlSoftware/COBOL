@@ -23,6 +23,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// interleaves its picture scan with reads of the sender and back-patches earlier positions) and PACKED-DECIMAL
 /// senders (the library's byte copy there is <c>memcpy</c> over overlapping storage, whose result depends on the C
 /// library's implementation, not on a rule).</para></summary>
+[GeneratedCodeCallable]
 public static class OverlappingMove
 {
     /// <summary>A numeric DISPLAY sender into a PACKED-DECIMAL receiver (<c>cob_move_display_to_packed</c>).</summary>
@@ -30,6 +31,7 @@ public static class OverlappingMove
     /// <param name="receiver">The receiver's storage image (its packed bytes).</param>
     /// <param name="receiverAt">The receiver's first byte minus the sender's first byte.</param>
     /// <returns>The receiver's storage image after the store.</returns>
+    [GeneratedCodeCallable]
     public static string DisplayToPacked(string sender, string receiver, int receiverAt, in NumProfile from, in NumProfile to)
     {
         var (m, s0, r0) = Lay(sender, receiver, receiverAt);
@@ -75,6 +77,7 @@ public static class OverlappingMove
 
     /// <summary>A numeric DISPLAY sender into a numeric DISPLAY receiver of a DIFFERENT description
     /// (<c>cob_move_display_to_display</c>; identical descriptions are copied byte for byte and never reach here).</summary>
+    [GeneratedCodeCallable]
     public static string DisplayToDisplay(string sender, string receiver, int receiverAt, in NumProfile from, in NumProfile to)
     {
         var (m, s0, r0) = Lay(sender, receiver, receiverAt);
@@ -91,6 +94,7 @@ public static class OverlappingMove
     /// sender is unpacked to a private buffer before anything is written, so its DIGITS are a snapshot; its SIGN is
     /// read from its last byte AFTER the receiver is stored, so a receiver that covers that byte supplies a sign
     /// nibble of its own (and a sender that was negative reads positive).</summary>
+    [GeneratedCodeCallable]
     public static string PackedToDisplay(string sender, string receiver, int receiverAt, in NumProfile from, in NumProfile to)
     {
         var (m, s0, r0) = Lay(sender, receiver, receiverAt);
@@ -158,6 +162,7 @@ public static class OverlappingMove
     /// numeric DISPLAY receiver (<c>cob_move_alphanum_to_display</c>): the receiver is cleared, then the sender is
     /// scanned for an optional sign, digits and a decimal point and its digits are stored right-aligned on the
     /// receiver's decimal point.</summary>
+    [GeneratedCodeCallable]
     public static string AlphanumericToDisplay(string sender, string receiver, int receiverAt, in NumProfile to,
         bool decimalPointIsComma)
     {
@@ -230,11 +235,14 @@ public static class OverlappingMove
     /// <summary>A numeric DISPLAY operand laid in the arena: where its first stored byte is and what its profile says.</summary>
     private readonly record struct Zoned(int At, NumProfile P)
     {
-        public bool Separate => P.SignKind is NumericSign.LeadingSeparate or NumericSign.TrailingSeparate;
-        public bool Leading => P.SignKind is NumericSign.LeadingSeparate or NumericSign.LeadingOverpunch;
+        /// <summary>The sign's layout (kb/Work PB6556). A binary minus keeps the geometry this lane has always given it (no
+        /// separate character, the sign position last).</summary>
+        private ZonedLayout Layout => new(P.SignKind);
+        public bool Separate => Layout.AlwaysSeparate;
+        public bool Leading => Layout.Leading && P.SignKind is not NumericSign.BinaryMinus;
         public int Size => P.Digits + (Separate ? 1 : 0);
         /// <summary>The first DIGIT byte: past a leading separate sign character.</summary>
-        public int DataAt => At + (P.SignKind == NumericSign.LeadingSeparate ? 1 : 0);
+        public int DataAt => At + (Separate && Leading ? 1 : 0);
         public int SignAt => Leading ? At : At + Size - 1;
         public SignEncoding Encoding => P.SignEncoding;
     }

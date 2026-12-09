@@ -96,7 +96,7 @@ public enum DialectBehavior
     /// procedures access the current values that are contained within the data items at the time the report group is
     /// processed" — so at <c>--std 85</c> the page footing, page heading and OR PAGE control headings of a footing's
     /// page advance, and the TERMINATE page footing, see the CURRENT values (kb/Work PB5128). Both editions are QUOTED
-    /// (VCR row 7.54). The consumer is <c>CobolReport.WithPageGroupControlValues</c>, over the edition the compilation
+    /// (VCR row 7.54). The consumer is <c>ReportControlBreaks.WithPageGroupControlValues</c>, over the edition the compilation
     /// baked into the report (<c>CobolReport.Edition</c>).</summary>
     ControlFootingPageGroupsSeePriorControlValues = 4,
 
@@ -253,7 +253,7 @@ public enum DialectBehavior
     CloseWithLockLocksFileConnector = 19,
     /// <summary>ISO/IEC 1989:2023 §2023:14.7.5 — a size error condition in a statement with no ON SIZE ERROR phrase is a fatal
     /// exception condition, "and processing proceeds as specified in 14.6.13.1.3, Fatal exception conditions"; the 2002 text
-    /// (§2002:14.6.4) words it the same. §1985:VI.6.4.2 GR3 says instead that without the phrase "the values of the affected
+    /// (§2002:14.6.4) words it the same. §1985:VI.6.4.2 p3 says instead that without the phrase "the values of the affected
     /// resultant identifiers are undefined", the others are stored, and "control is transferred to the end of the arithmetic
     /// statement"; the change record §1985:B.2.2 item 45 adds "the program will continue", a zero divisor and an exponentiation
     /// violation included (GR1, GR2). So at <c>--std 85</c> an unphrased arithmetic statement keeps the resultant it cannot form
@@ -299,7 +299,9 @@ public enum DialectBehavior
     /// the 2014 INTEGER function (§2014:15.40.3 RV1) has no equivalent expression and no exception, so its argument is rounded.
     /// §2002:15.34.3 RV1 is that exception at 2002: "When standard arithmetic is specified, argument-1 is not rounded", so at
     /// <c>--std 2002</c> FUNCTION INTEGER (1 - 1 / 10 ** 32) is 0 and from 2014 it is 1 (kb/Work PB5575; VCR row 7.81). Both editions
-    /// are QUOTED. The consumer is <c>IntrinsicRenderer</c>'s argument intake.</summary>
+    /// are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s argument intake and <c>NumericRenderer.DecArithmetic</c>, which hands the
+    /// rounding to the INTEGER that MOD's, REM's, INTEGER-PART's and FRACTION-PART's equivalent arithmetic expressions name
+    /// (<c>DecArithmetic.Integer</c>, kb/Work PB6069).</summary>
     IntegerArgumentRoundedUnderStandardArithmetic = 25,
     /// <summary>§2023:13.18.37.4 GR4a — the integer placed in the save location by an absolute NEXT GROUP lets LINE-COUNTER
     /// be set to FOOTING, "causing a page advance to take place just before any other non-dummy body group is printed for
@@ -308,14 +310,14 @@ public enum DialectBehavior
     /// been presented on the page", and its "If no body group has yet been presented on the page" paragraph reads the save
     /// location. So at <c>--std 85</c> a body group whose trial sum does not pass its lower limit (a control footing of
     /// LINE PLUS 0 after FOOTING was reached) stays on the current page and the save location is left for a later group
-    /// (kb/Work PB5823; VCR row 7.82). Both editions are QUOTED. The consumer is <c>CobolReport.PresentBody</c>.</summary>
+    /// (kb/Work PB5823; VCR row 7.82). Both editions are QUOTED. The consumer is <c>ReportGroupPresentation.PresentBody</c>.</summary>
     SavedNextGroupForcesPageAdvance = 26,
     /// <summary>§2014:13.18.54.3 GR3 and §2023:13.18.54.4 GR3 — "Each addition is tested for size error; if a size error occurs,
     /// the EC-REPORT-SUM-SIZE exception condition is set to exist", at the addition. §2002:13.16.52.3 GR3 says the addition
     /// sets "the associated size error indicator" and nothing else, and its GR4 raises the exception condition when the
     /// item is presented, so at <c>--std 2002</c> a GENERATE whose addition overflows raises nothing and the condition
     /// is raised when the entry is presented (kb/Work PB5643; VCR row 7.83). Both editions are QUOTED; 1985 has no
-    /// exception conditions. The consumer is <c>CobolReport.Accumulate</c>.</summary>
+    /// exception conditions. The consumer is <c>SumCounters.Accumulate</c>.</summary>
     SumSizeErrorRaisedAtAddition = 27,
     /// <summary>§2002:13.16.32.3 GR6 and §2023:13.18.34.4 GR6 — a LINAGE value that violates the two value rules sets EC-I-O-LINAGE, and "the
     /// LINAGE-COUNTER is set to 0 and remains at that value until the file is closed; and all subsequent WRITE statements referencing the file
@@ -339,7 +341,8 @@ public enum DialectBehavior
     /// "a list of the values placed in the I-O status for the previously named conditions" for each module and an implementor's
     /// condition the form 9x. So at <c>--std 85</c> the program's I-O status is the runtime's condition projected onto those
     /// lists (<c>IoStatus1985.Report</c>; kb/Work PB5882; VCR row 7.86; docs/FILES_DESIGN.md D33), and from 2002 it is the
-    /// condition itself. Both editions are QUOTED. The consumer is <c>FileConnector.ProgramStatus</c>.</summary>
+    /// condition itself, less the values 2023 adds (<see cref="IoStatusValuesOutside2002List"/>). Both editions are QUOTED.
+    /// The consumer is <c>FileConnector.ProgramStatus</c>.</summary>
     IoStatusValuesOutside1985Lists = 30,
     /// <summary>§2002:13.16.52.3 GR6 and §2023:13.18.54.4 GR6 — "The additions necessary to compute its value are completed before
     /// the adding of the operand into the current sum counter", so a group's rolled additions run in dependency order, and
@@ -640,7 +643,7 @@ public enum DialectBehavior
     /// operand of a constant entry's LENGTH OF / BYTE-LENGTH OF phrase. COBOL-2002's constant entry has no such rule: its SR3 says
     /// only "Data-name-1 and data-name-2 may be qualified" (§2002:13.9.2 SR3), so at <c>--std 2002</c> the subscripts are ordinary ones
     /// (§2002:8.4.1.2.2) and a data-name or an arithmetic expression may be written (kb/Work PB5709; VCR row 7.124). Both editions are
-    /// QUOTED. The consumer is <c>ConstantEntryBinder.BindConstantLength</c>.</summary>
+    /// QUOTED. The consumer is <c>ConstantLengthOperand.BindConstantLength</c>.</summary>
     ConstantLengthSubscriptsAreLiterals = 68,
     /// <summary>§2014:8.4.2.11.2 SR5 — "If identifier-1 references a strongly-typed group item, identifier-1 shall be defined with a
     /// TYPE clause referencing a type declaration described with the STRONG phrase" (§2002:8.4.2.11.2 SR4 the same), so below 2023
@@ -711,6 +714,91 @@ public enum DialectBehavior
     /// Both editions are QUOTED. The consumers are <c>EcEmitter.VerbDisposes</c> (the SORT/MERGE guard) and
     /// <c>SortEmitter.EmitTransferUse</c> (the implicit transfers).</summary>
     SortMergeStatementDisposesItsFatalConditions = 77,
+    /// <summary>§2014:9.3.6 — "if a method with the method-name specified in the invocation is defined in the class of the
+    /// object and that method is an exact match between the method invocation and the method resolution signature as
+    /// specified below, that method is bound" (§2023:9.3.6 the same), and a method that does not match is not bound: the search
+    /// goes up the INHERITS chain and ends in EC-OO-METHOD. COBOL-2002 resolves by the method-name alone: "if a method with
+    /// the method-name specified in the invocation is defined in the class of the object, that method is bound" (§2002:9.3.5),
+    /// and only a name found nowhere sets EC-OO-METHOD (§2002:14.8.22.3 GR7b); the bound method's formal parameters then owe
+    /// §2002:14.7 conformance (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL; §2002:14.8.22.2 SR5c: refused at compile time for a
+    /// typed receiver) (kb/Work PB5686). The consumers are <c>OoEmitter.EmitCobolInvokeCase</c> (the universal dispatch) and
+    /// <c>OoBinder.ByReferenceArgumentReason</c> (the typed lane).</summary>
+    MethodResolutionBySignatureMatch = 78,
+    /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING
+    /// phrase of the procedure division header on "the presence or absence of the FACTORY phrase" (§2023:14.9.14.3 SR5c and
+    /// §2023:14.9.18.3 SR4c the same). COBOL-2002 asks only that "the class of the object containing the EXIT statement or one
+    /// of the superclasses of that class is specified in the RAISING phrase" (§2002:14.8.13.2 SR5c; GOBACK operates as the EXIT
+    /// statement, §2002:14.8.17.3 GR1, GR3, GR4), and §2002:14.5.12.1.4 turns the FACTORY disagreement into EC-OO-EXCEPTION at run
+    /// time, so below 2014 the statement is accepted and binds as that named raise (kb/Work PB5716). The consumer is
+    /// <c>EcBinder.RaisingObjectMismatch</c>.</summary>
+    ActiveClassRaisingAgreesOnFactory = 79,
+    /// <summary>ISO/IEC 1989:2014 §2014:14.9.35.3 GR2a.1 and GR4a — SET of an index-name to an occurrence number, or UP / DOWN BY,
+    /// outside the table. From 2014 the only range is the implementor index range of §2014:13.18.38.3 GR2 (EC-RANGE-INDEX), and
+    /// the index "is set to a value causing it to refer to the table element that would correspond in occurrence number …, even
+    /// if that occurrence is not a valid occurrence within this table" (GR2a.1c, GR4b), so the value is stored. COBOL-2002 makes
+    /// such a value an invalid subscript: "otherwise the execution of the SET statement is unsuccessful and the content of the
+    /// receiving operand is unchanged" (§2002:14.8.35.3 GR2a.1; GR3b for UP / DOWN BY), the EC-BOUND-SUBSCRIPT condition of
+    /// §2002:8.4.1.2.3 GR2. At <c>--std 2002</c> with checking for that condition enabled the SET raises it and leaves the index
+    /// unchanged (kb/Work PB5674; VCR row 7.136); with checking not enabled the 2002 outcome is implementor-defined and the value
+    /// is stored (D-SET-INDEX-UNCHECKED). The consumer is <c>SetEmitter</c>, which emits <c>SetIndexTableRange.WithinTable</c> /
+    /// <c>AugmentWithinTable</c> only while this is not active.</summary>
+    SetIndexOutsideTableStored = 80,
+    /// <summary>§2023:9.1.13.10 GR1 — "I-O status =71. An attempt was made to rewrite or write a record to a line sequential
+    /// file and the record area contains one or more characters not in the implementor-defined character set for the file" —
+    /// is a value COBOL-2023 adds, as are its '06' and '09' (§2023:9.1.13.2 GR5, GR7) and its '62' (§2023:9.1.13.9 GR2).
+    /// §2002:9.1.12 lists none of the four, nor does §2014:9.1.12 (the same values), and gives a condition the implementor adds
+    /// the form 9x: "This condition shall not duplicate any condition specified by the I-O status values 00 through 61"
+    /// (§2002:9.1.12.9 GR1, §2014:9.1.12.9 item 1). So before 2023 (and from 2002, <see cref="IoStatusValuesOutside1985Lists"/>)
+    /// the program's I-O status is the runtime's condition with those four reported as COBOL-85 reports them, '71' by its
+    /// documented 9x, '99', '62' by '98', '06' by the record length conflict '04' and '09' by '00' (<c>IoStatus2002.Report</c>;
+    /// kb/Work PB5900; VCR row 7.137; docs/FILES_DESIGN.md D33). Both editions are QUOTED. The consumer is
+    /// <c>FileConnector.ProgramStatus</c>.</summary>
+    IoStatusValuesOutside2002List = 81,
+    /// <summary>ISO/IEC 1989:2002 §2002:14.8.24.3 GR4b — the NUMBER a fill whose characters are digits sends to a numeric or
+    /// numeric-edited receiver of a MOVE (a digit-only <c>ALL "literal"</c>, or a HIGH-VALUE or LOW-VALUE a PROGRAM COLLATING
+    /// SEQUENCE makes a digit). From 2002 "the number of digits is the same as the number of digits in the receiving operand",
+    /// both sides of the decimal point counted for a noninteger receiver, so <c>ALL "12"</c> into <c>PIC 9(3)V99</c> holds 121.21
+    /// (kb/Work PB426, PB5351; a figurative constant is an unsigned integer of that many digits, kb/Work PB5677). COBOL-85
+    /// repeats the string "until the size of the resultant string is greater than or equal to the number of character positions
+    /// in the associated data item" (§1985:IV.4.2.2.2.3), a SIGN SEPARATE position and every position of an edited picture
+    /// included, and moves it "as if the sending operand were described as an unsigned numeric integer" (§1985:VI.6.19.4 GR4b),
+    /// so the same MOVE holds 121.00 (kb/Work PB5176; VCR row 7.138). Both editions are QUOTED. Whether a fill sends a number at
+    /// all is the bind-time <c>MoveKind.FillNumber</c> (kb/Work PB6322); the consumer of this row is <c>MoveEmitter.AllLiteralNumber</c>,
+    /// which renders that number.</summary>
+    FillNumberSpansReceiverDigits = 82,
+    /// <summary>§2002:14.8.23.3 GR12b — the as-if WRITE of a MERGE GIVING file: "If an exception condition exists as a result
+    /// of this implicit WRITE statement and there is an applicable USE procedure that completes normally, the MERGE continues
+    /// execution, otherwise the MERGE statement is terminated" (§2014:14.9.23.3 GR12b, §2023:14.9.24.4 GR12b the same), and
+    /// GR7a's nonfatal as-if OPEN of a USING file, terminated "unless there is an applicable USE procedure that completes
+    /// normally". COBOL-85 has neither sentence: §1985:XI.4.1.4 GR11 performs the implicit functions "such that any associated
+    /// USE AFTER EXCEPTION/ERROR procedures are executed" and terminates nothing; an invalid key condition leaves the as-if
+    /// WRITE "unsuccessful and the file is not affected" (§1985:IX.1.3.5), so the MERGE goes on writing the merged records
+    /// (GR11b) and closes the file (GR11c). Below 2002 the two cells continue (kb/Work PB6755; VCR row 7.139;
+    /// D-SORT-IMPLICIT-TRANSFERS (e)). Both editions are QUOTED. The consumer is <c>SortEmitter.RuleFor</c>.</summary>
+    MergeTerminatesOnUnhandledNonfatalTransfer = 83,
+    /// <summary>§2023:13.18.35.4 GR5a — "If in addition the NEXT PAGE phrase is present and the report group is a report footing, the
+    /// first line is printed beginning on a new page" (§2002:13.16.33.3 GR5a and §2014:13.18.35.3 GR5a word for word), whatever the
+    /// current page holds, so the footing always takes a page advance and PAGE-COUNTER grows by one. §1985:XIII.3.10.10 GR3c, the
+    /// report footing's first print line rule for that row of Table 5, states a condition on the page instead: it "directs that the
+    /// report footing report group is presented on a page on which no other report group has been presented", and
+    /// §1985:XIII.3.10.1 makes the tables' rules the interpretation the RWCS gives the LINE NUMBER clause (§1985:XIII.3.15.4 GR5's
+    /// "new page" included), as the body-group counterpart §1985:XIII.3.10.8 GR3c presents an NP body group "on the page to which
+    /// the report is currently positioned" when none is on it. So at <c>--std 85</c> a footing whose current page holds no report
+    /// group (a summary report that presented nothing, §1985:XIII.4.3.4 GR1, or every group SUPPRESSed) is presented on that page
+    /// with no page advance, and PAGE-COUNTER is unchanged (§1985:XIII.3.5.5 GR5); a report heading, page heading, body group or
+    /// page footing already on the page still sends it to a new one (kb/Work PB6778; VCR row 7.140). Both editions are QUOTED.
+    /// The consumer is <c>ReportGroupPresentation.PresentHeadingFooting</c>.</summary>
+    ReportFootingNextPageAlwaysAdvances = 84,
+    /// <summary>§2014:15.64.2 AR1 — the exponent of a NUMVAL-F argument: "n is one, two, three, or four digits representing the
+    /// exponent" (§2023:15.69.3 AR1 the same), and §2014:15.88.3 RV1 NOTE 6 gives TEST-NUMVAL-F a magnitude leg under the standard
+    /// modes: "the magnitude of the numeric value in the argument exceeds the capacity of the standard intermediate data item used
+    /// for that mode of arithmetic, the returned value is the position of the first digit of the exponent". §2002:15.56.2 AR1 says
+    /// "n is one, two, or three digits representing the exponent", and §2002:15.77.3 RV1 NOTE 2 puts the character in error "for the
+    /// exponent of an argument that is greater than 3 digits" at "the position of the 4th digit of the exponent", with no magnitude
+    /// leg. So at <c>--std 2002</c> TEST-NUMVAL-F ("1.5E+1234") is 9 and NUMVAL-F of it raises EC-ARGUMENT-FUNCTION (kb/Work PB5719;
+    /// VCR row 7.141). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
+    /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
+    NumvalFExponentRules = 85,
 }
 
 /// <summary>
@@ -824,7 +912,7 @@ public static class DialectBehaviors
             "a CLOSE WITH LOCK locks the file connector, so another file-name of the same physical file opens it, only from "
             + "COBOL-2002; COBOL-85 locks the physical file and every OPEN of it through any file-name answers 38"),
         new(DialectBehavior.UnphrasedSizeErrorIsFatal, "unphrased-size-error-is-fatal", 2002,
-            "7.71", "14.7.5", "§1985:VI.6.4.2 GR3",
+            "7.71", "14.7.5", "§1985:VI.6.4.2 p3",
             "a size error condition in an arithmetic statement with no ON SIZE ERROR phrase is a fatal exception condition "
             + "only from COBOL-2002; COBOL-85 leaves the affected resultant undefined (unchanged here), stores the others, "
             + "and the program continues"),
@@ -1085,6 +1173,46 @@ public static class DialectBehaviors
             "a fatal exception condition raised by a SORT or MERGE statement itself, or by one of its implicit transfers, is "
             + "disposed of by the verb's rules (the statement terminates, the run unit continues) only from COBOL-2023; "
             + "COBOL-2002 and 2014 run the declarative and then terminate the run unit abnormally"),
+        new(DialectBehavior.MethodResolutionBySignatureMatch, "method-resolution-by-signature-match", 2014,
+            "7.134", "§2014:9.3.6", "§2002:9.3.5",
+            "a method is bound only when the invocation matches its method resolution signature, and no match ends in "
+            + "EC-OO-METHOD, only from COBOL-2014; COBOL-2002 binds the method found by name and asks §2002:14.7 "
+            + "conformance of its formal parameters (EC-OO-UNIVERSAL on a violation)"),
+        new(DialectBehavior.ActiveClassRaisingAgreesOnFactory, "active-class-raising-agrees-on-factory", 2014,
+            "7.135", "§2014:14.9.13.2 SR5c", "§2002:14.8.13.2 SR5c",
+            "an EXIT or GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on "
+            + "the FACTORY phrase only from COBOL-2014; COBOL-2002 accepts the disagreement and the statement raises "
+            + "EC-OO-EXCEPTION instead of the object"),
+        new(DialectBehavior.SetIndexOutsideTableStored, "set-index-outside-table-stored", 2014,
+            "7.136", "§2014:14.9.35.3 GR2a.1", "§2002:14.8.35.3 GR2a.1",
+            "SET index-name TO / UP BY / DOWN BY an occurrence number outside the table stores it (the only range being the "
+            + "implementor index range) only from COBOL-2014; COBOL-2002 makes it the EC-BOUND-SUBSCRIPT condition, the SET "
+            + "unsuccessful and the index unchanged"),
+        new(DialectBehavior.IoStatusValuesOutside2002List, "io-status-values-outside-2002-list", 2023,
+            "7.137", "§2023:9.1.13.10 GR1", "§2002:9.1.12.9 GR1",
+            "the program's I-O status takes the values '06', '09', '62' and '71' (the line sequential conditions and the DELETE FILE "
+            + "sharing conflict) only from COBOL-2023; at COBOL-2002 and COBOL-2014 each is reported as at COBOL-85, '71' by its "
+            + "documented 9x '99', '62' by '98', '06' by '04' and '09' by '00'"),
+        new(DialectBehavior.FillNumberSpansReceiverDigits, "fill-number-spans-receiver-digits", 2002,
+            "7.138", "§2002:14.8.24.3 GR4b", "§1985:IV.4.2.2.2.3",
+            "the number a digit fill (a digit-only ALL literal, or a figurative constant whose character is a digit) sends to a "
+            + "numeric or numeric-edited MOVE receiver has the receiver's digit count, at its scale for an ALL literal, only from "
+            + "COBOL-2002; COBOL-85 repeats the string to the receiver's character positions and moves it as an unsigned integer"),
+        new(DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer, "merge-terminates-on-unhandled-nonfatal-transfer", 2002,
+            "7.139", "§2002:14.8.23.3 GR12b", "§1985:XI.4.1.4 GR11",
+            "a MERGE whose implicit GIVING WRITE (or USING OPEN) fails with a nonfatal status and no applicable USE procedure "
+            + "completes normally is terminated only from COBOL-2002; COBOL-85 terminates nothing, so the MERGE writes the "
+            + "remaining records and closes the GIVING file as if by CLOSE"),
+        new(DialectBehavior.ReportFootingNextPageAlwaysAdvances, "report-footing-next-page-always-advances", 2002,
+            "7.140", "13.18.35.4 GR5a", "§1985:XIII.3.10.10 GR3c",
+            "a report footing whose first LINE clause has NEXT PAGE takes a page advance before it whatever the current page holds "
+            + "only from COBOL-2002; COBOL-85 presents it on the page the report is positioned to when no other report group has "
+            + "been presented on that page, so a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1"),
+        new(DialectBehavior.NumvalFExponentRules, "numval-f-exponent-rules", 2014,
+            "7.141", "§2014:15.64.2 AR1", "§2002:15.56.2 AR1",
+            "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "
+            + "exponent's first digit for a magnitude past the standard intermediate data item, only from COBOL-2014; COBOL-2002 "
+            + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg"),
     ];
 
     static DialectBehaviors()

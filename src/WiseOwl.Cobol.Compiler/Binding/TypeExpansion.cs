@@ -93,7 +93,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // The clause as written names the declaration, in the element whose entry writes it (§2023:11.7.4 GR5; kb/Work PB3192): a
         // pending TypeRefName is the written one (a copy is made only of an expanded entry, CloneItem).
         if (data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause) is not { } template
-            && !(data.BindLaterTypeDeclaration(item, typeName) && (template = data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
+            && !(data.Demand.BindLaterTypeDeclaration(item, typeName) && (template = data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
         {
             data.Edition.Error(DiagnosticCatalog.TypeNameUndefined, $"TYPE '{typeName}' on '{subject}': the type-name is not defined by any "
                 + "TYPEDEF entry (ISO §2023:13.18.57 / §2023:13.18.58)");
@@ -292,7 +292,7 @@ internal sealed class TypeExpansion(DataBinder data)
                 + "with level-number 1 or be subordinate to a type declaration that includes the STRONG phrase (ISO §2023:13.18.57.3 SR6)");
     }
 
-    /// <summary>The composition's copy of the source's entry description (<see cref="CopyClauseDescription"/>) and the screen
+    /// <summary>The composition's copy of the source's entry description (<see cref="DataBinder.CopyClauseDescription"/>) and the screen
     /// a BASED clause the copy brought in owes (<see cref="ScreenComposedBased"/>); <paramref name="via"/> names the clause.</summary>
     private void CopyComposedDescription(DataItem source, DataItem item, DescriptionCopyScope scope, string via)
     {
@@ -521,10 +521,10 @@ internal sealed class TypeExpansion(DataBinder data)
         // A subject expanded AHEAD of the pipeline (CompleteDescriptionAhead, kb/Work PB2465) may name an entry the
         // section walk has not reached: it is bound now, out of source order, as a length phrase's operand is. After
         // the walk nothing is described later and this is a no-op.
-        if (data.IsDescribedLater(targetName))
+        if (data.Demand.IsDescribedLater(targetName))
         {
-            data.BindLaterRecords(targetName);
-            data.BindLaterEntriesOfOpenRecord(targetName);
+            data.Demand.BindLaterRecords(targetName);
+            data.Demand.BindLaterEntriesOfOpenRecord(targetName);
         }
         // In the element whose entry writes the clause (kb/Work PB3192): a METHOD's SAME AS names the method's own item
         // first (§2023:11.7.4 GR5) — it read program scope, so a method's `01 B SAME AS A.` copied its OBJECT's A.
@@ -660,7 +660,7 @@ internal sealed class TypeExpansion(DataBinder data)
                     // entry bind synthesized for the group and its deferred NATIONAL / BIT mark (§2023:13.18.60.4 GR1; the
                     // elementary arm of UsageInheritanceWalk). Without them the subject holds a usage and no picture, which
                     // the walk (it completes only an item with no usage of its own) never repairs (kb/Work PB3682).
-                    if (item.Pic is null && data.PictureAsWrittenOf(p) is var groupProfile
+                    if (item.Pic is null && data.Demand.PictureAsWrittenOf(p) is var groupProfile
                         && (groupProfile.UsageSynthesized || groupProfile.Pending is not PicPending.None))
                         groupProfile.GiveTo(item);
                     // The clause travels WHOLE: its WITH NO SIGN phrase (§2023:13.18.60.2) is not a separate clause,

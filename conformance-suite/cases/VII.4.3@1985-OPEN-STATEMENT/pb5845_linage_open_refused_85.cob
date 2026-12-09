@@ -4,7 +4,18 @@
       *>    1985-GR-VII.4.3.4-1, 1985-GR-VII.4.3.4-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The run unit's status reading
+      *> (wiseowl/status-reads/85.json) is `continues`: the program
+      *> goes on past a critical I-O status (90 on pb5845a-1.prt), and
+      *> its expected lines hold only where the run unit does. "Certain
+      *> classes of I-O status values indicate critical error
+      *> conditions" and "the implementor determines what action is
+      *> taken after the execution of any applicable USE AFTER STANDARD
+      *> EXCEPTION procedure" (§1985:VII.1.3.5; §1985:C.2 item 43), so
+      *> no portable program observes those lines. The test stays out
+      *> of the portable suite and WiseOwl alone runs it.
       *> kb/Work PB5845. An OPEN OUTPUT whose LINAGE values violate the
       *> value rules is refused with the implementor-defined status 90
       *> (docs/conformance/7/DOC-A.1-110.md), and at COBOL-85 that

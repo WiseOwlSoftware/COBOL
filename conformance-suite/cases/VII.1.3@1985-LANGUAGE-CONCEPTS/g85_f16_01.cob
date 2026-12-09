@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.1.3.5-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VII.1.3.5 GR4 - the logic error class of a sequential
       *> file: an input-output statement unsuccessfully executed as a

@@ -12,7 +12,7 @@
       *> The CLOSE here is CLOSE ... WITH LOCK, a 2002 format
       *> alternative later editions removed. EC-REPORT-NOT-TERMINATED is
       *> NF (§2002:14.5.12.1.5 table 14); checking is on, there is no
-      *> declarative, so (§2002:14.5.12.1.3 3) "Execution of the
+      *> declarative, so (§2002:14.5.12.1.3 GR3) "Execution of the
       *> statement continues as specified in the rules for that
       *> statement": the CLOSE completes, status 00 (no I-O error), and
       *> the last exception status names the EC; §2002:15.28.2 RV1: a

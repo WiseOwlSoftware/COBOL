@@ -134,17 +134,17 @@ public sealed class PageLayoutGoldenTests
         try
         {
             File.WriteAllBytes(path, []);
-            Assert.Equal(StoreFormat.Empty, MetaPage.Describes(path, out _));
+            Assert.Equal(StoreFormat.Empty, StoreKit.DescribesAt(path, out _));
 
             var whole = new byte[64];
             "CBNFSTR"u8.CopyTo(whole);
             whole[7] = 5;
             File.WriteAllBytes(path, whole);
-            Assert.Equal(StoreFormat.Foreign, MetaPage.Describes(path, out _));
+            Assert.Equal(StoreFormat.Foreign, StoreKit.DescribesAt(path, out _));
 
             using (var handle = File.OpenHandle(path, FileMode.Create, FileAccess.ReadWrite))
                 Assert.Equal(StoreStatus.Ok, PagedFile.Create(new HandlePageMedium(handle), StoreKind.Of(StoreKit.TwoKeyIndexed), true, HoldingsKeyOrder.RecordNumbers, out _, out _));
-            Assert.Equal(StoreFormat.Described, MetaPage.Describes(path, out var recorded));
+            Assert.Equal(StoreFormat.Described, StoreKit.DescribesAt(path, out var recorded));
             Assert.False(recorded!.Conflicts(StoreKit.TwoKeyIndexed));
 
             using (var fs = new FileStream(path, FileMode.Open, FileAccess.ReadWrite))
@@ -154,7 +154,7 @@ public sealed class PageLayoutGoldenTests
                 fs.Position = PageHeader.PageSize + 100;
                 fs.WriteByte(0xEE);   // page 1 torn
             }
-            Assert.Equal(StoreFormat.Damaged, MetaPage.Describes(path, out _));
+            Assert.Equal(StoreFormat.Damaged, StoreKit.DescribesAt(path, out _));
         }
         finally
         {
@@ -263,7 +263,7 @@ public sealed class PageLayoutGoldenTests
             using (var handle = File.OpenHandle(path, FileMode.Open, FileAccess.ReadWrite))
                 Assert.Equal(StoreStatus.Ok, PagedFile.Create(new HandlePageMedium(handle), StoreKind.Of(StoreKit.Relative), true, HoldingsKeyOrder.RecordNumbers, out _, out _));
             Assert.Equal(3L * PageHeader.PageSize, new FileInfo(path).Length);
-            Assert.Equal(StoreFormat.Described, MetaPage.Describes(path, out _));
+            Assert.Equal(StoreFormat.Described, StoreKit.DescribesAt(path, out _));
         }
         finally
         {

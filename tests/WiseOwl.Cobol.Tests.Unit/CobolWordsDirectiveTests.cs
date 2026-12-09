@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -341,7 +342,7 @@ public sealed class CobolWordsDirectiveTests
             string src = Path.Combine(dir, "cw.cob");
             File.WriteAllText(src, source);
             return CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023, permissive), Path.Combine(dir, "cw.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(2023, permissive), Path.Combine(dir, "cw.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -488,7 +489,7 @@ public sealed class CobolWordsDirectiveTests
         string directive, string dataItem, string statement, string written, string original)
     {
         var refusal = Assert.Single(CompileErrors(WordsProgram(directive, dataItem, statement)), e => e.Contains("COBOL0901"));
-        Assert.Contains(ReservedWordSet.UserWordViolationMessage(written, CobolWordsMap.FromDirectiveText($">>COBOL-WORDS {directive}")!, 2023), refusal);
+        Assert.Contains(ReservedWordSet.UserWordViolationMessage(written, CobolWordsDirectiveProcessor.ReadRecorded($">>COBOL-WORDS {directive}")!, 2023), refusal);
         Assert.Contains($"'{written}' is a synonym for the reserved word {original}", refusal);
     }
 
@@ -509,7 +510,7 @@ public sealed class CobolWordsDirectiveTests
         + "       PROCEDURE DIVISION.\n           STOP RUN.\n";
 
     /// <summary>⛔ kb/Work PB4573 (ISO §2023:7.3.10.4 GR3, GR4): a clause binder that finds the word its clause REQUIRES withdrawn by
-    /// a directive names the directive through the one sentence <see cref="CobolWordsOp.Withdrew"/> builds, and says what is
+    /// a directive names the directive through the one sentence <see cref="WiseOwl.Cobol.Editions.Diagnostics.WithdrawnWordNote"/> builds, and says what is
     /// left of the clause: under UNDEFINE it "shall not be available" (GR3), under SUBSTITUTE it is written with literal-5
     /// (GR4), which is not "not available" (the DECIMAL-POINT arm said so for both). Whatever word follows IS draws the
     /// withdrawal, the cause of every refusal while COMMA is withdrawn.</summary>

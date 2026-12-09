@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -50,6 +51,7 @@ public static partial class CobolIntrinsics
     /// <summary>CHAR (§2023:15.15.4): the character in ORDINAL position <paramref name="n"/> (1-based) of the
     /// alphanumeric program collating sequence — native sequence: position n is char code n−1 (IF105A asserts
     /// CHAR(37) = '$', ASCII 36). Out-of-range ordinal → EC-ARGUMENT default one-space result (§2023:15.3).</summary>
+    [GeneratedCodeCallable]
     public static string Char(long n)
     {
         long c = n - 1;
@@ -78,6 +80,7 @@ public static partial class CobolIntrinsics
     /// domain by the 256-entry block (255 refused, 65,536 admitted — inverted on both ends).
     /// <see cref="AlphanumericCollation.CharAt"/> and <see cref="AlphanumericCollation.Weight"/> are exact
     /// inverses by construction, which is what makes ORD∘CHAR the identity the golden asserts.</remarks>
+    [GeneratedCodeCallable]
     public static string Char(long n, CobolCollation collation)
     {
         int c = collation.CharAt(n - 1);
@@ -98,6 +101,7 @@ public static partial class CobolIntrinsics
     /// An out-of-range ordinal violates §2023:15.16.3 AR2 — EC-ARGUMENT-FUNCTION, with the §2023:15.3 default
     /// one-space result when checking is off. The result is CLASS NATIONAL (§2023:15.16.1) — the catalog row's
     /// National category carries that.</summary>
+    [GeneratedCodeCallable]
     public static string CharNational(long n)
     {
         long c = n - 1;
@@ -112,6 +116,7 @@ public static partial class CobolIntrinsics
     /// <summary>CHAR-NATIONAL under a NON-native national program collating sequence (§2023:15.16.4; the emitted
     /// <c>__COLLATE_NAT</c> table): the character at position n−1 — a shared (ALSO) position returns the FIRST
     /// character defined for it (rule 2, deterministic per implementor item 22).</summary>
+    [GeneratedCodeCallable]
     public static string CharNational(long n, CobolCollation national)
     {
         int c = national.CharAt(n - 1);
@@ -130,6 +135,7 @@ public static partial class CobolIntrinsics
     /// NATIVE, UCS-4 — D-N3 code-unit order); a non-native <c>ALPHABET … FOR NATIONAL</c> sequence routes to
     /// the <see cref="NationalCollation"/> overload below, and the binder never routes a national argument to
     /// the alphanumeric-weights overload (its 256-entry domain would alias national characters).</summary>
+    [GeneratedCodeCallable]
     public static long Ord(string s) => s.Length == 0
         ? Exceptions.ExceptionState.ArgumentError($"ORD argument is empty ({Exceptions.ExceptionState.EditionRule("§1989:A.2.31.3 AR1", "§2023:15.70.3")} — a one-character argument is required)")
         : s[0] + 1;
@@ -140,6 +146,7 @@ public static partial class CobolIntrinsics
     /// + 1. ALSO members share one position; a character past a table's positioned block continues the sequence per
     /// §2023:12.3.7.4 GR7 1.3 (the PB3 arithmetic, living in the ONE <see cref="AlphanumericCollation.Weight"/> reader
     /// beside its exact inverse <see cref="AlphanumericCollation.CharAt"/> — fix-queue PB59).</summary>
+    [GeneratedCodeCallable]
     public static long Ord(string s, CobolCollation collation) => s.Length == 0
         ? Exceptions.ExceptionState.ArgumentError($"ORD argument is empty ({Exceptions.ExceptionState.EditionRule("§1989:A.2.31.3 AR1", "§2023:15.70.3")} — a one-character argument is required)")
         : collation.Weight(s[0]) + 1L;
@@ -148,14 +155,17 @@ public static partial class CobolIntrinsics
     /// length = argument length (the fixed-width field image in carries the width out). A zero-length argument
     /// (an OCCURS DEPENDING ON group at zero occurrences, a zero-length reference modification) violates
     /// §2023:15.97.3 AR1 and sets EC-ARGUMENT-FUNCTION (§2023:15.3 AR14 / §2002:15.2 AR13).</summary>
+    [GeneratedCodeCallable]
     public static string UpperCase(string s) => s.Length == 0 ? CaseArgumentZeroLength("UPPER-CASE", "§1989:A.2.44.3 AR1", "§2023:15.97.3 AR1") : s.ToUpperInvariant();
 
     /// <summary>LOWER-CASE (§2023:15.57.4): every uppercase letter replaced by its lowercase correspondent. A zero-length
     /// argument violates §2023:15.57.3 AR1 (<see cref="UpperCase(string)"/>).</summary>
+    [GeneratedCodeCallable]
     public static string LowerCase(string s) => s.Length == 0 ? CaseArgumentZeroLength("LOWER-CASE", "§1989:A.2.22.3 AR1", "§2023:15.57.3 AR1") : s.ToLowerInvariant();
 
     /// <summary>REVERSE (§2023:15.78.4): the argument's characters in reverse order; same length. A zero-length
     /// argument violates §2023:15.78.3 AR1 (<see cref="UpperCase(string)"/>).</summary>
+    [GeneratedCodeCallable]
     public static string Reverse(string s)
     {
         if (s.Length == 0) return CaseArgumentZeroLength("REVERSE", "§1989:A.2.38.3 AR1", "§2023:15.78.3 AR1");
@@ -181,22 +191,26 @@ public static partial class CobolIntrinsics
     /// character positions of a value only the backend rendered (a nested string-function result, whose padded
     /// fixed-width image length IS its character-position count). Fixed items and literals fold at bind time and
     /// never reach here.</summary>
+    [GeneratedCodeCallable]
     public static long Length(string s) => s.Length;
 
     /// <summary>FUNCTION BYTE-LENGTH's runtime body (§2023:15.14.4 — kb/Work PB61): the length of the argument's
-    /// STORAGE image, which the emitter renders through the ONE byte channel (<c>OperandText.AsStorageImage</c> —
+    /// STORAGE image, which the emitter renders through the ONE byte channel (<c>StorageImage.Of</c> —
     /// char==byte; a national view is its UTF-16BE bytes) for the shapes the compile-time fold cannot size: a
     /// reference-modified view, an ANY LENGTH or DYNAMIC LENGTH item, an OCCURS DEPENDING group's current extent.
     /// FUNCTION LENGTH's §2023:15.50.4 RV6 (a dynamic-length item's current length in BYTES) rides the same body.</summary>
+    [GeneratedCodeCallable]
     public static long ByteLength(string storage) => storage.Length;
 
     /// <summary>BYTE-LENGTH (§2023:15.14.4 RV1) of a NATIONAL function result: the result's string image holds one UTF-16
     /// code unit per national position, and a national position is 2 bytes (D-N1) — kb/Work PB1398.</summary>
+    [GeneratedCodeCallable]
     public static long ByteLengthNational(string image) => 2L * image.Length;
 
     /// <summary>BYTE-LENGTH (§2023:15.14.4 RV1, r4) of a BOOLEAN function result: the result's string image holds one
     /// '0'/'1' character per boolean position, and a boolean function's implicit usage is BIT (§2023:15.2 GR2), 8
     /// positions to the byte — "rounded to the next larger integer value" when they do not fill one (kb/Work PB1398).</summary>
+    [GeneratedCodeCallable]
     public static long ByteLengthBoolean(string image) => (image.Length + 7L) / 8;
 
     /// <summary>CONCAT (§2023:15.18.4, 2023): the characters of all arguments in order — argument-1 followed by each
@@ -204,6 +218,7 @@ public static partial class CobolIntrinsics
     /// included — §2023:15.18.4 RV1 "all of the characters"), so the result length is the sum of the argument
     /// widths. That sum is the one CONCAT length that can pass the §2023:15.4 maximum (<see cref="ReturnedValueMaximum"/>),
     /// so it is measured before the value is built.</summary>
+    [GeneratedCodeCallable]
     public static string Concat(params ReadOnlySpan<string> parts)
     {
         long length = 0;
@@ -230,6 +245,7 @@ public static partial class CobolIntrinsics
     /// CONFORMANCE.md row DOC-A.1-93): past it, EC-ARGUMENT-FUNCTION, which also bounds §2023:15.12.3 AR3's input side
     /// ("neither it nor the returned value would exceed that defined by the implementor for a data item": an input
     /// whose value needs more output digits than the maximum takes the same raise).</para></remarks>
+    [GeneratedCodeCallable]
     public static string BaseConvert(string value, long fromBase, long toBase)
     {
         if (fromBase is < 2 or > 16 || toBase is < 2 or > 16)
@@ -284,7 +300,7 @@ public static partial class CobolIntrinsics
     //       because the spec's model assumes a total serialization, and ours is partial above 0xFF.
     //       National is UTF-16BE, one char/position (D-N1; NationalImage.Bytes is the ONE serializer).
     //       ⛔ Source ANY = the item's RAW STORAGE byte image, emitted by the compiler's storage channel
-    //       (OperandText.AsStorageImage — §2023:15.19.3 AR7 "it is not necessary for the contents to be valid
+    //       (StorageImage.Of — §2023:15.19.3 AR7 "it is not necessary for the contents to be valid
     //       according to the usage"): char==byte, a sub-byte USAGE BIT source arrives PRE-PACKED high-order-
     //       first (CobolBits.Pack), never a display image (PB59 family 5b). Always paired with HEX (SR8).
 
@@ -292,6 +308,7 @@ public static partial class CobolIntrinsics
     /// the destination format (<paramref name="dst"/> + <paramref name="dstHex"/>). The character↔character
     /// pathways are the item-33 identity (no substitution, no EC); only the 8-bit BYTE serialization can
     /// substitute (see the char-set model above). An ANY source receives the raw storage byte image.</summary>
+    [GeneratedCodeCallable]
     public static string Convert(string arg, int src, int dst, bool dstHex)
     {
         const int ANUM = 1, HEX = 2, NAT = 3, BYTE = 4;
@@ -373,12 +390,14 @@ public static partial class CobolIntrinsics
     /// the '?'+EC-DATA-CONVERSION arm (rule 3) are vacuous BY DECLARATION — <paramref name="sub"/> is accepted
     /// (bind screens still enforce §2023:15.26.3 AR2's class and one-position length) and never consumed. Result
     /// length = the argument's character count (rule 4 — one display position per national position).</summary>
+    [GeneratedCodeCallable]
     public static string DisplayOf(string arg, string? sub = null) => Repertoire(arg);
 
     /// <summary>NATIONAL-OF (§2023:15.66.4): each alphanumeric character of argument-1 converted to its corresponding
     /// national character (rule 1 — the item-33 TOTAL IDENTITY, see <see cref="Repertoire"/>). Every character
     /// has a correspondent, so the argument-2 substitution character (rules 2/3) is never consumed — accepted
     /// for §2023:15.66.2 conformance and §2023:15.66.3 AR2 screening, semantically inert BY DECLARATION.</summary>
+    [GeneratedCodeCallable]
     public static string NationalOf(string arg, string? sub = null) => Repertoire(arg);
 
     /// <summary>⛔ THE ONE alphanumeric↔national correspondence (Annex A.1 item 33 — CONFORMANCE.md §7 row 33;
@@ -462,6 +481,7 @@ public static partial class CobolIntrinsics
     /// (rules 3/4 — a substituted argument-3 is never re-scanned; occurrences count over argument-1, non-
     /// overlapping). A zero-length argument-1 or any zero-length argument-2 sets EC-ARGUMENT-FUNCTION and returns
     /// a zero-length value (rule 1). FIRST/LAST target the pair's first/last occurrence in the source.</summary>
+    [GeneratedCodeCallable]
     public static string Substitute(string source, string[] froms, string[] tos, int[] modes, LocaleFacts? classification = null)
     {
         if (source.Length == 0 || froms.Any(f => f.Length == 0))                 // §2023:15.87.4 RV1
@@ -522,6 +542,7 @@ public static partial class CobolIntrinsics
     /// decided here and set EC-ARGUMENT-FUNCTION with a zero-length result: an odd element count (an argument-2 without
     /// its argument-3), a keyword flag on an argument-3 element, or FIRST together with LAST. The substitution itself is
     /// the ONE <see cref="Substitute"/> kernel.</summary>
+    [GeneratedCodeCallable]
     public static string SubstituteFlat(string source, string[][] parts, int[] partFlags, LocaleFacts? classification = null)
     {
         int n = 0;
@@ -581,6 +602,7 @@ public static partial class CobolIntrinsics
     /// where rule 3 requires zero; under <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING ON</c> it terminated the
     /// run unit on conforming source. kb/Work R08 removed the same narrowing ONE LEVEL DOWN (an <c>(int)</c>
     /// cast inside this body) and left the <c>Int128</c>→<c>long</c> one at the intake.</remarks>
+    [GeneratedCodeCallable]
     public static long FindString(string hay, string needle, bool last, Int128 skip, bool anycase,
                                   LocaleFacts? classification = null)
     {
@@ -607,6 +629,7 @@ public static partial class CobolIntrinsics
     /// (0) characters that match the delete set removed. The delete set is each argument-2's single character
     /// (§2023:15.96.3 AR2); with no argument-2 it is a space (rule 3.a). An argument consisting only of delete-set
     /// characters (or of zero length) returns a zero-length string (rule 4).</summary>
+    [GeneratedCodeCallable]
     public static string Trim(string s, long mode, params ReadOnlySpan<string> chars)
     {
         // ⛔ SEQUENTIAL folds, never a set union (§2023:15.96.4 RV5 — "each argument-2 is processed completely in the
@@ -691,6 +714,7 @@ public static partial class CobolIntrinsics
     /// default ordering table names — variable elements (space, punctuation, symbols) ignored through level 3
     /// and weighted at level 4 — so <c>"a-b"</c> and <c>"ab"</c> compare equal at levels 1–3 and differ at 4.</para>
     /// </remarks>
+    [GeneratedCodeCallable]
     public static string StandardCompare(string? a, string? b, string? orderingTable, long? level)
     {
         // ⛔ §2023:15.85.3 AR6 is an ARGUMENT rule, decided on the VALUE of a specified argument-4 (kb/Work PB2631): a data
@@ -706,16 +730,16 @@ public static partial class CobolIntrinsics
         long lvl = level ?? 4;
         CollationTable table;
         if (orderingTable is null)
-            table = CollationTable.Root;                       // r5's default table (each edition's name for it: CollationEngine.DefaultOrderingTableNames)
-        else if (!CollationEngine.TryGetOrderingTable(orderingTable, out table))
+            table = CollationTable.Root;                       // r5's default table (each edition's name for it: LocaleCollationResolver.DefaultOrderingTableNames)
+        else if (!LocaleCollationResolver.TryGetOrderingTable(orderingTable, out table))
             return OrderNotSupported($"the cultural ordering table '{orderingTable}' is not available on this "
-                + "processor (ISO §2023:15.85.4 r2; §2023:12.3.7.4 GR17 leaves literal-9's allowable content to the "
-                + "implementor)" + (CollationEngine.ResolveLocale(orderingTable).Failure is { } failure
+                + "processor (ISO §2023:15.85.4 RV2; §2023:12.3.7.4 GR17 leaves literal-9's allowable content to the "
+                + "implementor)" + (LocaleCollationResolver.ResolveLocale(orderingTable).Failure is { } failure
                     ? $": its site collation data cannot be used ({failure.Message})" : ""));
         if (lvl is < 1 or > 4)
-            return OrderNotSupported($"ordering level {lvl} is not defined in the ordering table "
-                + $"{(orderingTable is null ? "the default ordering table" : $"'{orderingTable}'")}, which defines levels 1..4 "
-                + "(ISO §2023:15.85.4 r2)");
+            return OrderNotSupported($"ordering level {lvl} is not defined in "
+                + $"{(orderingTable is null ? "the default ordering table" : $"the ordering table '{orderingTable}'")}, which defines levels 1..4 "
+                + "(ISO §2023:15.85.4 RV2)");
 
         // The table and level are resolved and cached once per program (kb/Work PB2763); the operands are trimmed as spans,
         // so a space-padded PIC X(n) argument costs no substring per call.
@@ -751,6 +775,7 @@ public static partial class CobolIntrinsics
     /// at 31 digits &lt; 2¹²⁷); bit 127 is the sign bit and a negative value never reaches the walk, so
     /// <c>i &lt; 127</c> covers the whole carrier. This is INTEGER-OF-BOOLEAN's widening (below), mirrored
     /// onto the argument side.</remarks>
+    [GeneratedCodeCallable]
     public static string BooleanOfInteger(Int128 value, long length)
     {
         // ⛔ THREE DIFFERENT RULES, THREE ARMS — never one condition (kb/Work PB383). The three rejections below
@@ -796,6 +821,7 @@ public static partial class CobolIntrinsics
     /// intermediate takes the size-error escape below — LOUD, never a silent cap (§2023:15.45 itself sets no cap).
     /// A zero-length argument (a zero-length hex-boolean literal, §2023:8.3.3.4.3) is value 0 —
     /// the natural reading of an empty configuration (no explicit rule; flagged in the P11 scout notes).</summary>
+    [GeneratedCodeCallable]
     public static Int128 IntegerOfBoolean(string boolean)
     {
         // ⛔ THE ACCUMULATOR IS THE EXACT Int128 CARRIER (fix-queue PB65): §2023:15.45.4 RV1b is "the unsigned
@@ -811,8 +837,8 @@ public static partial class CobolIntrinsics
                 return Exceptions.ExceptionState.ArgumentError(
                     "FUNCTION INTEGER-OF-BOOLEAN argument-1 is not of class boolean (§2023:15.45.3 r1)");
             if (v > Int128.MaxValue >> 1)
-                throw new CobolSizeError("FUNCTION INTEGER-OF-BOOLEAN: the unsigned binary value exceeds "
-                    + "the Int128 intermediate (the D1 escape boundary — EC-SIZE-OVERFLOW)", "EC-SIZE-OVERFLOW");
+                throw CobolSizeError.Overflow("FUNCTION INTEGER-OF-BOOLEAN: the unsigned binary value exceeds "
+                    + "the Int128 intermediate (the D1 escape boundary — EC-SIZE-OVERFLOW)");
             v = (v << 1) | (uint)(c - '0');
         }
         return v;

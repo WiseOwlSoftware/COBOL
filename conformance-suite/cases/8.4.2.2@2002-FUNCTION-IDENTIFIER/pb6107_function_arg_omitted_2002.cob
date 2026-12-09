@@ -19,7 +19,7 @@
       *>   F-CAUGHT 01 - the first activation omits X and G: MOVE X
       *>     references X, so the condition is set to exist; checking
       *>     is on, so the USE procedure H runs
-      *>     (§2002:14.5.12.1.2 item 2) and FUNCTION EXCEPTION-STATUS
+      *>     (§2002:14.5.12.1.2 GR2) and FUNCTION EXCEPTION-STATUS
       *>     there is the condition's name.
       *>   F-CAUGHT 02 - MOVE G1 references the omitted group G.
       *>   RESUME AT NEXT STATEMENT abandons the interrupted MOVE, so R

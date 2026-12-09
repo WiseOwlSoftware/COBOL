@@ -3,7 +3,18 @@
       *> rules: [1985-GR-VIII.4.5.4-16]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The run unit's status reading
+      *> (wiseowl/status-reads/85.json) is `continues`: the program
+      *> goes on past a critical I-O status (39 on reldata.txt), and
+      *> its expected lines hold only where the run unit does. "Certain
+      *> classes of I-O status values indicate critical error
+      *> conditions" and "the implementor determines what action is
+      *> taken after the execution of any applicable USE AFTER STANDARD
+      *> EXCEPTION procedure" (§1985:VII.1.3.5; §1985:C.2 item 43), so
+      *> no portable program observes those lines. The test stays out
+      *> of the portable suite and WiseOwl alone runs it.
       *> Each WRITE carries INVALID KEY: the file has no USE AFTER
       *> STANDARD EXCEPTION procedure, so §1985:VIII.4.9.3 SR3
       *> requires the phrase (kb/Work PB5076).

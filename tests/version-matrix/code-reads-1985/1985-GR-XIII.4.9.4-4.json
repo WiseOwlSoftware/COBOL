@@ -2,38 +2,56 @@
  "rule-id": "1985-GR-XIII.4.9.4-4",
  "rule-digest": "0eada0536fd7",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-041",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-h",
   "sources": {
-   "reader": "8f8ff6373000b0f36ea3f91bbcab7f8744420ff46c192f3a47cd073357236deb",
-   "refuter": "1d45fcf28d956af3fb69e1847bec77be3990ac14d93a294a27e2bfcd9a225549"
+   "reader": "06e7c27a1ec0edddb8e529c6b54b5edf21a531f56e09103a2ddca7d997f5c1c0",
+   "refuter": "81eda4d7664570fa4e770a100ff35898412fd61f09ef147aa89d0733d0edfe3e"
   },
   "imported": {
-   "reader": "a8f63c3157ae60e0353a974bcdc2538942386bae238467b6041d28e8ac6dad5f",
-   "refuter": "16041cbd7cb17c9e910956567cfbf3f29cf0095f889db133b849cfd9fb30040c"
+   "reader": "7156bfe25cc5262001e860d18c4fc728b60d270019c0a7ebbadce54f733b9f18",
+   "refuter": "7e90a5ee1279f14b29ea1aafc1f4759c136d5ee5f54d812dd7a9b82508b45158"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.9.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the USE BEFORE REPORTING procedure for a report group is executed by the RWCS just before that group is produced, for every group type (RH, PH, CH, DE, CF, PF, RF), each time it is produced (page-advance PF/PH included, and the detail processed unprinted under GENERATE report-name per GR11 b).",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#RunUseCall",
-  "edition-consulted": [],
-  "edition-search": "Grepped DialectLevel|Edition.Has|IsActive(|CobolVersion in ReportWriterEmitter.cs and EmitterState.cs (only the engine construction's Edition = DialectLevel) and Edition in ReportWriter.cs: RunBeforeReporting, BeginGroup and EmitSelectors read no edition. USE GLOBAL BEFORE REPORTING is a 1985 IPC level-2 feature (§1985 XVII substantive change 105), so the GLOBAL selector arm is legitimately live at 85.",
+  "requirement": "The RWCS itself must execute the USE BEFORE REPORTING procedures for a group just before it produces that group, at the point the TYPE clause sets for each group type (after crossfooting and rolling for a control footing, after subtotalling for a detail, before formatting, presentation and any page advance), including a GENERATE report-name's detail. The witness covers GLOBAL selection for details and a total.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ProcessWithoutPrinting; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#RunUseCall",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "only the rule cited in the USE BEFORE REPORTING diagnostics (UseReportingRule: §1985:XIII.4.9.3 SR2 at 85, §2023:14.9.49.3 SR9 at 2023)",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep DialectBehavior/Edition in ReportWriterEmitter.cs#EmitBeforeReportingSelectors (none: own element first, then GLOBAL declaratives outward, at every edition), EmitterState.cs#RunUseCall (none), ReportGroupPresentation.cs#RunBeforeReporting and #BeginGroup (none).",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb369 covers DE and CF FINAL declarative selection across nested programs; RH, PH, CH, PF, RF timing and the page-advance interleaving are not exercised",
+  "witnesses-cover": "part: pb369 covers declarative selection across nested programs; not exercised there are each group type's timing relative to its lines and page advance, and the sums a control footing's USE sees",
   "probes": [
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-041/supa.cob",
-    "printed": "USE RH LC=00, USE PH LC=01, USE DE, USE CF LC=11, USE PF LC=12, USE RF LC=18; each printed line carries the tag its own declarative moved (rh, ph, de, cf, pf, rf)",
-    "expected": "each declarative runs before its group's SOURCE items are formatted"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/w_pb369.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "witness golden (A-GLOBAL / A-LOCAL / B-OWN / A-GLOBAL selections)"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-041/usebr.cob",
-    "printed": "sequence counter SOURCEd by every group: report PH 01, CH 02, DE 03-06, CF 07 10, PF 09, PH 10, CH 10, DE 11-12, CF 14 17, PF 15; CH(K=2) declarative (08) runs, then the page advance's PF (09) and PH (10), then the CH; GENERATE R1 runs USE DE 13 without printing",
-    "expected": "USE before each production (§1985:XIII.3.20.4 GR9a/GR10c/GR11b); GR12 lets the page advance intervene after the body group's USE and before its presentation"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p6a_use_every_group.cob",
+    "printed": "USE CF TOT=003 (after subtotals 1+2), TOT=011 at TERMINATE; USE DE LC=07 printed before USE PF and USE PH of the page advance DE 3 caused; GENERATE RPT runs USE DE with no line printed",
+    "expected": "XIII.3.20.4 GR10 a-c: crossfoot and roll, then USE; GR11: subtotal, USE, then formatting and presentation (the page advance is part of presentation)"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p4a_terminate_priors.cob",
+    "printed": "USE CFB, CFA, CFF, RF run in that order during TERMINATE, each before its line",
+    "expected": "declaratives executed by the RWCS just before each group is produced"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p6b_generate_in_use.cob",
+    "printed": "error COBOL2378 (§1985:XIII.4.9.3 SR3)",
+    "expected": "refused"
    }
   ],
   "citations": [
@@ -42,15 +60,15 @@
     "check": "OK  §1985:XIII.4.9.4 GR4  (4.9.4 General Rules)  the text is in GR4"
    },
    {
-    "cite": "§1985:XIII.3.20.4 GR12",
-    "check": "OK  §1985:XIII.3.20.4 GR12  (3.20.4 General Rules)  the text is in GR12"
+    "cite": "§1985:XIII.3.20.4 GR10",
+    "check": "OK  §1985:XIII.3.20.4 GR10  (3.20.4 General Rules)  the text is in GR10"
    },
    {
-    "cite": "§1985:XIII.3.20.4 GR11b",
-    "check": "OK  §1985:XIII.3.20.4 GR11b  (3.20.4 General Rules)  the text is in GR11b"
+    "cite": "§1985:XIII.3.20.4 GR11",
+    "check": "OK  §1985:XIII.3.20.4 GR11  (3.20.4 General Rules)  the text is in GR11"
    }
   ],
-  "notes": "Every presentation path funnels through BeginGroup, which calls RunBeforeReporting after the group's sum additions and before the presence snapshot and lines. The printed CH 10 shows its SOURCE is formatted after the intervening page advance; GR12 permits the interruption, and when the print lines are formatted within GR9c is not this rule's question.",
+  "notes": "BeginGroup applies the group's rolled and crossfooted additions, then RunBeforeReporting, then the presence snapshot; PresentBody's fit test and page advance follow, so a detail's USE precedes the PF and PH of the advance it causes, as XIII.3.20.4 GR11 orders. ProcessWithoutPrinting gives GENERATE report-name's sole detail the same prologue.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -63,9 +81,21 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.4.9.4-4",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "Probe u1_dummy_use.cob (--std 85): nonprintable (no LINE) RH, CH, DE, CF, CF FINAL, RF each with a USE BEFORE REPORTING: printed USE RH-X / USE CH-X K=1 / USE DE-X N=1 / USE CF-X K=1 (prior on the break) / USE CH-X K=2 / USE DE-X N=3 / TERMINATE / USE CF-X K=2 / USE CF-F / USE RF-X, and nothing for a TERMINATE after an INITIATE with no GENERATE: the USE runs each time the group is produced, printable or not (§1985:XIII.3.20.4 GR9a, GR10c, GR11b). Probe u2_orpage.cob (class c): the 2002 OR PAGE control-heading reprint path, which re-enters BeginGroup, is refused at 85 (COBOL0900), so no second USE arm is live. cite.py: OK §1985:XIII.4.9.4 GR4; OK §1985:XIII.3.20.4 GR9a.",
+  "classes": "d",
+  "evidence": "Probe r5_detail_use_sum.cob, SUM WS-AMT UPON DETL: the detail's USE sees TOT already including this GENERATE's value (003, then 007), so subtotalling precedes the USE as XIII.3.20.4 GR11a/b order (cite.py OK). A USE that MOVEs 50 to the SOURCE item changes the printed line (DET 50) but not the sum (CFF 007), which is GR11e formatting after the USE. A GENERATE of DET2, which is not in UPON, adds nothing. r3c shows a detail's PF/PH advance runs after the detail's USE (GR12). cite.py: OK §1985:XIII.4.9.4 GR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "digest": "6ca327da7c2357e559954f49f19db1f57363ef716ec9ac325abd1e5fc544efb7"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#RunUseCall",
+   "to": "src/WiseOwl.Cobol.Lowering/EmitterState.cs#RunUseCall",
+   "digest": "edd47380f4ce1ccb14596f9cfc069a29a92f41303b197724a35ab3967f9eeef6"
+  }
+ ]
 }

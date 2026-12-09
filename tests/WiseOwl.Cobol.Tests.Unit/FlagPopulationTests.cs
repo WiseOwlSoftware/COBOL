@@ -350,6 +350,12 @@ public sealed class FlagPopulationTests
     [InlineData("    EVALUATE FS|        WHEN = \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
     [InlineData("    EVALUATE TRUE|        WHEN FS-DUP CONTINUE|    END-EVALUATE.", "I-O-STATUS-07", 1)]
     [InlineData("    EVALUATE TRUE ALSO TRUE|        WHEN WS = \"00\" ALSO FS = \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
+    // kb/Work PB6679: an omitted subject is the one the condition binder inserted (§2023:8.8.4.12.4 GR1, the LAST stated subject;
+    // §2023:14.9.13.3 SR8, the selection subject), carried on past the partial-expression and not across a parenthesis.
+    [InlineData("    EVALUATE FS|        WHEN = \"00\" OR \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
+    [InlineData("    IF WS = \"00\" OR FS = \"01\" OR \"04\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 1)]
+    [InlineData("    IF FS = \"00\" OR WS = \"01\" OR \"04\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]
+    [InlineData("    IF FS = \"00\" OR (WS = \"01\" OR \"04\")|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]
     [InlineData("    IF WS = \"00\" OR \"04\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]    // not a FILE STATUS item
     [InlineData("    EVALUATE WS|        WHEN \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 0)]
     [InlineData("    EVALUATE FS|        WHEN \"05\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 0)]  // another status

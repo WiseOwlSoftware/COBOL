@@ -25,7 +25,7 @@ public sealed class GroupStoreTargetDriftTests
     [Fact]
     public void EveryPlaceRendererGroupStore_ReceivesThroughGroupTarget()
     {
-        string[] lines = File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "PlaceRenderer.cs"));
+        string[] lines = File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
         var kinds = new HashSet<string>();
         var offenders = new List<string>();
         for (int i = 0; i < lines.Length; i++)

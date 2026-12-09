@@ -64,7 +64,7 @@ public sealed class LocaleFacts
     /// <summary>The root / invariant locale's facts.</summary>
     public static LocaleFacts Root => For("");
 
-    /// <summary>The L1-normalized tag — what LC_COLLATE resolves through <see cref="CollationEngine.ForLocale"/>.</summary>
+    /// <summary>The L1-normalized tag — what LC_COLLATE resolves through <see cref="Collation.Locale.LocaleCollationResolver.ForLocale"/>.</summary>
     public string Collate { get; }
 
     /// <summary>The .NET culture the LC_CTYPE / LC_MONETARY / LC_TIME data comes from (the invariant culture when
@@ -212,7 +212,7 @@ public sealed class LocaleFacts
     private static LocaleFacts Resolve(string tag)
     {
         // The root (the empty tag, or the root with a -u- extension such as und-u-co-phonebk: an empty base) has its
-        // own complete content — the same rule as ResolvedLocaleCollation.IsRecognizedCulture (§2023:8.2.1).
+        // own complete content, as the root counts as a recognized culture in CollationEngine.IsAvailable (§2023:8.2.1).
         string baseTag = LocaleTag.Parse(tag).Base;
         if (baseTag.Length == 0) return new LocaleFacts(tag, CultureInfo.InvariantCulture, hasCultureData: true);
         if (InvariantMode) return new LocaleFacts(tag, CultureInfo.InvariantCulture, hasCultureData: false);

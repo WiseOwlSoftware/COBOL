@@ -71,5 +71,17 @@
   "evidence": "Probe r6supp.cob (--std 85; two control levels K1 K2): SUPPRESS in the RH's USE suppressed the RH (line 1 blank, PH on line 2); a conditional SUPPRESS in CF2's USE suppressed only the first CF2 (GR2), and that suppressed CF2 processed no NEXT GROUP NEXT PAGE (no page advance, LINE-COUNTER 5, PC 1 after the break: GR3c/d) yet its sum was rolled forward into CF1 and reset (the next CF2 printed 005, CF1 printed 042 = 30+5+7: §1985:XIII.3.20.4 GR10b/10f); the unsuppressed second CF2 did advance the page; SUPPRESS in the RF's USE suppressed the RF at TERMINATE. Only the group named in each USE procedure was inhibited (DE and CF1 lines all present). cite.py: OK §1985:XIII.4.6.4 GR1; OK §1985:XIII.4.6.4 GR3; OK §1985:XIII.3.20.4 GR10f.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "digest": "21435a4f17e2932ec122e063fc9f0b23c515655f1dfa02264c1fca43d8986695"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#RunBeforeReporting",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting",
+   "digest": "e43a6b0ff2c64847b23acfd1d847f71a9c78eee117fddcadf003b824aa36267f"
+  }
+ ]
 }

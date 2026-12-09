@@ -4,6 +4,7 @@ using System.Globalization;
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -23,6 +24,7 @@ public enum LocaleCategory
 /// carries choice indicators, so "one or more of the alternatives … each at most once … in any order" per §2023:5.2.6.4;
 /// DESIGN-locale-facility §4.3 — a scalar category would reject legal source). LC_ALL is every category
 /// (§2023:8.2.1's table: WiseOwl COBOL's locale exposes exactly these six).</summary>
+[GeneratedCodeCallable]
 [Flags]
 public enum LocaleCategorySet
 {
@@ -103,7 +105,7 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
 /// identification as WRITTEN (the compiler's <c>LocaleSymbol.SameExternalIdentificationAs</c>, kb/Work PB1166) and
 /// never this normalization.
 /// Availability is a RUN-TIME property (§2023:8.1.5 — the ordering "is determined at runtime"): the compiler never
-/// resolves a tag; <see cref="IsAvailable"/> is the one rule, <see cref="CollationEngine.IsKnownLocale"/>.</para>
+/// resolves a tag; <see cref="IsAvailable"/> is the one rule, <see cref="LocaleCollationResolver.IsKnownLocale"/>.</para>
 /// </summary>
 public static class LocaleIdentification
 {
@@ -115,7 +117,7 @@ public static class LocaleIdentification
     /// literal value compares character for character; an external-locale-name is a COBOL word, and COBOL basic letters
     /// outside a literal are case-insensitive (§2023:8.1.3.2 GR3a), so any pair involving one compares without regard to
     /// case. The ONE copy of the rule: the compiler's <c>LocaleSymbol</c> and the run-time universal-dispatch relation
-    /// (<see cref="ActivationRelations"/>, kb/Work PB480) both ask it.</summary>
+    /// (<see cref="ActivationMatch"/>, <see cref="ActivationSignature"/>, <see cref="ReturningConformance"/>, kb/Work PB480) all ask it.</summary>
     public static bool SameExternalIdentification(string a, bool aFromLiteral, string b, bool bFromLiteral) =>
         aFromLiteral && bFromLiteral ? string.Equals(a, b, StringComparison.Ordinal) : CobolNames.Same(a, b);
 
@@ -152,9 +154,9 @@ public static class LocaleIdentification
 
     /// <summary>Is the locale available in this operating environment (§2023:14.9.39.4 GR24 — "If the locale specified by
     /// locale-name-1 is not available, the EC-LOCALE-MISSING exception condition is set to exist")? The ONE rule
-    /// (<see cref="CollationEngine.IsKnownLocale"/>): the root; a locale with CLDR collation data of its own; a
+    /// (<see cref="LocaleCollationResolver.IsKnownLocale"/>): the root; a locale with CLDR collation data of its own; a
     /// site <c>.tailor</c>; a culture .NET recognizes. A <c>-u-</c> extension is allowed.</summary>
-    public static bool IsAvailable(string? tag) => CollationEngine.IsKnownLocale(Normalize(tag));
+    public static bool IsAvailable(string? tag) => LocaleCollationResolver.IsKnownLocale(Normalize(tag));
 }
 
 /// <summary>
@@ -166,8 +168,8 @@ public static class LocaleIdentification
 /// so a callee's SET is not unwound (the callee restores, per the NOTE). Nothing else may hold current-locale state
 /// (one mechanism; <c>LocaleManager</c> and the <c>IS LOCALE</c> collating sequence read THIS).
 /// <para><b>⚖ DETERMINATION L2 (owner decision Q2, 2026-08-18):</b> the USER default locale is the environment variable
-/// <c>COBOL_USER_LOCALE</c>, else the process's <see cref="CultureInfo.CurrentCulture"/>, else the root; the SYSTEM
-/// default is <c>COBOL_SYSTEM_LOCALE</c>, else <see cref="CultureInfo.InstalledUICulture"/>, else the root. Both are
+/// <c>WISEOWL_COBOL_USER_LOCALE</c>, else the process's <see cref="CultureInfo.CurrentCulture"/>, else the root; the SYSTEM
+/// default is <c>WISEOWL_COBOL_SYSTEM_LOCALE</c>, else <see cref="CultureInfo.InstalledUICulture"/>, else the root. Both are
 /// read ONCE, when the state is created (L3 — a foreign <c>CurrentCulture</c> switch is never observed; §2023:8.2.1:
 /// a default switched by a non-COBOL module "is not utilized by COBOL unless a SET statement is executed"). §2023:8.2.1:
 /// "The capability of setting the system default locale from COBOL is not provided" — <see cref="SystemDefault"/>
@@ -182,18 +184,19 @@ public static class LocaleIdentification
 /// <c>ADDRESS OF</c> pointer or another run unit's handle is EC-LOCALE-INVALID-PTR and the statement is unsuccessful
 /// (GR21). Invariant 1: no address into a byte image.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class LocaleState
 {
     /// <summary>The environment variable naming the user default locale (Q2).</summary>
-    public const string UserDefaultVariable = "COBOL_USER_LOCALE";
+    public const string UserDefaultVariable = "WISEOWL_COBOL_USER_LOCALE";
 
     /// <summary>The environment variable naming the system default locale (Q2).</summary>
-    public const string SystemDefaultVariable = "COBOL_SYSTEM_LOCALE";
+    public const string SystemDefaultVariable = "WISEOWL_COBOL_SYSTEM_LOCALE";
 
     private LocaleValue _current;
     private long _nextHandle = 1;
 
-    /// <summary>The L2 user default as a run unit created NOW would determine it — <c>COBOL_USER_LOCALE</c> when set
+    /// <summary>The L2 user default as a run unit created NOW would determine it — <c>WISEOWL_COBOL_USER_LOCALE</c> when set
     /// (L1-normalized; blank = root), else <see cref="CultureInfo.CurrentCulture"/>'s name, else the root. Read afresh on
     /// each call, so a host that changes the variable before creating a run unit sees the change; a run unit reads it
     /// ONCE, at its creation (determination L3).</summary>
@@ -225,6 +228,7 @@ public sealed class LocaleState
     /// current for the categories. GR24 — an unavailable locale sets EC-LOCALE-MISSING (fatal when checking is on;
     /// the state is unchanged either way). <paramref name="external"/> is the SPECIAL-NAMES locale-name's external
     /// identification (any spelling L1 accepts).</summary>
+    [GeneratedCodeCallable]
     public void SetFromLocale(LocaleCategorySet categories, string external)
     {
         string tag = LocaleIdentification.Normalize(external);
@@ -239,6 +243,7 @@ public sealed class LocaleState
     /// <summary><c>SET LOCALE categories TO identifier</c> (GR23a with identifier-10 — a saved locale): the categories
     /// are taken from the saved snapshot. GR21 — a pointer that does not reference saved locale information of THIS
     /// run unit is EC-LOCALE-INVALID-PTR and the statement is unsuccessful.</summary>
+    [GeneratedCodeCallable]
     public void SetFromSaved(LocaleCategorySet categories, ManagedPointer? pointer)
     {
         if (!TryResolveSaved(pointer, "SET LOCALE", out var saved)) return;
@@ -246,13 +251,16 @@ public sealed class LocaleState
     }
 
     /// <summary><c>SET LOCALE categories TO USER-DEFAULT</c> (GR23b): the categories are taken from the user default.</summary>
+    [GeneratedCodeCallable]
     public void SetFromUserDefault(LocaleCategorySet categories) => _current = _current.With(categories, UserDefault);
 
     /// <summary><c>SET LOCALE categories TO SYSTEM-DEFAULT</c> (GR23c): the categories are taken from the system default.</summary>
+    [GeneratedCodeCallable]
     public void SetFromSystemDefault(LocaleCategorySet categories) => _current = _current.With(categories, SystemDefault);
 
     /// <summary><c>SET LOCALE USER-DEFAULT TO locale-name</c> (GR22): the user default becomes the named locale.
     /// GR24 applies (EC-LOCALE-MISSING; unchanged).</summary>
+    [GeneratedCodeCallable]
     public void SetUserDefaultFromLocale(string external)
     {
         string tag = LocaleIdentification.Normalize(external);
@@ -266,6 +274,7 @@ public sealed class LocaleState
 
     /// <summary><c>SET LOCALE USER-DEFAULT TO identifier</c> (GR22 with a saved locale): the user default becomes the
     /// saved snapshot. GR21 applies.</summary>
+    [GeneratedCodeCallable]
     public void SetUserDefaultFromSaved(ManagedPointer? pointer)
     {
         if (!TryResolveSaved(pointer, "SET LOCALE USER-DEFAULT", out var saved)) return;
@@ -277,6 +286,7 @@ public sealed class LocaleState
     /// <summary><c>SET identifier TO LOCALE LC_ALL</c> (GR26 — "the current locale is saved and a reference to the
     /// saved locale is placed into the pointer data item") / <c>… TO LOCALE USER-DEFAULT</c> (GR27 — the user
     /// default is saved): a NEW handle over an immutable snapshot, owned by this state.</summary>
+    [GeneratedCodeCallable]
     public SavedLocalePointer Save(bool userDefault) =>
         new(this, _nextHandle++, userDefault ? UserDefault : _current);
 

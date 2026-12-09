@@ -2,59 +2,79 @@
  "rule-id": "1985-GR-VI.6.18.4-11",
  "rule-digest": "92494d7b3b23",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-109",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-d",
   "sources": {
-   "reader": "209f5f461b30b1b93dd15bf984c2d9907e18176fc8b201d69d702f16a07dcc4d",
-   "refuter": "2227f3e15da145526ed2347e66efe6397aebd1fd2813553b5f4d24b430147f00"
+   "reader": "ec696539bd0eee406a9c35d555877bc05ae245af9517152f2f03625c364ffc42",
+   "refuter": "4b804f648bc9fcef090b9fa6dd5f61888c6524114411d0dc6f5cbb89c44c3aad"
   },
   "imported": {
-   "reader": "21a5b6a1b4124e7c00ab6f168ea7ad63eff75136d84c029e0f87fbd4732e86d9",
-   "refuter": "5813c181e16f145521e3daa84d0f7350c952b67cff23c2087aa17b0e8ed65a66"
+   "reader": "37910849c20f0ea0541c066fb8a3a9e84334cd3bab71b93d6fa58a706b326f59",
+   "refuter": "83191d976574ef2f80dc47ba4eb1479c74e89ec68d9daccf5d8cd3524447bff1"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.18.4-11",
   "verdict": "CONFORMS",
-  "requirement": "INSPECT TALLYING adds each count to identifier-2's existing value and never clears it first, for any elementary numeric counter (signed, scaled, COMP), with a counter repeated under several FOR items accumulating each count, in formats 1 and 3.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally",
-  "edition-consulted": [],
-  "edition-search": "grep Edition|DialectBehavior|DialectLevel|CobolVersion over the tally store in InspectEmitter.cs#EmitBody and CobolInspect.cs#Tally: none; the store is StoreArith(counter, counter + count) at every edition",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf16_01 C1/C2 use an unsigned PIC 99 counter; not exercised there: negative, scaled and COMP counters, a zero count, one counter under two FOR items, format 3, overflow",
+  "requirement": "At COBOL-85 an INSPECT TALLYING (format 1, and the tallying half of format 3) never initializes the counter identifier-2: each count is added to the counter's existing content (GR12a-c increments), so a counter that matched nothing keeps its value and a counter named under several operands accumulates.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#IdentifyOperands; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind",
+    "switches": "DialectBehavior.InspectFormat3LengthIdentifiedOnce (2002+): at 85 a format 3 over an ODO identifier-1 sets ReplacingTakesLengthAnew instead of freezing the extent; affects only when the REPLACING half re-reads identifier-1, not the counter store",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhrases",
+    "switches": "DialectBehavior.InspectBeforeFromFirstEligiblePosition (2023): BeforeFromLeftmost flag for the BEFORE region; does not touch the counter add",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+    "switches": "nothing edition-keyed on the counter path: every edition emits counter := counter + count through StoreArith",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Dialect|Edition|Version over InspectEmitter.cs, InspectBinder.cs, CobolInspect.cs; the two DialectBehavior flags found change region/length handling only.",
+  "behaviour-differs-by-edition": "no: for this rule the counter is added to at every edition; the edition flags change only the BEFORE region (2023) and the format 3 ODO length reading (85 vs 2002+).",
+  "witnesses-cover": "part: g85_bf16_01 exercises a preloaded counter under ALL/LEADING/CHARACTERS; not a counter with no match, a binary signed counter, a counter named twice, format 3, an ODO or reference-modified identifier-1.",
   "probes": [
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/g85_bf16_01-001",
-    "printed": "C1=07 C2=09 (MATCH)",
-    "expected": "5+2, then +2"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/ins1.cob",
+    "printed": "C1 10 (5 + 5 A's); C2 +0002 (S9(4) COMP -3 + 5); C3 007 (no match, unchanged); C4 0110 (100 + 5 ALL A + 5 CHARACTERS, same counter twice)",
+    "expected": "counter incremented from its prior content, never reset (GR11, GR12a/c)"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/p2rules-002",
-    "printed": "C1=-03 C2=03.5 C3=0009 C4=0009 C5=06 C6=07 [aaB ] C7=1",
-    "expected": "-5+2=-3; 1.5+2=3.5; COMP 7+2=9; a zero count leaves it; 3+2+1=6; format 3 3+4=7; PIC 9 holding 9 plus 2 keeps the low digit (INSPECT has no SIZE ERROR phrase)"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/p2rules-002",
-    "printed": "I7=04",
-    "expected": "counter N2 is also identifier-3's subscript: subscript evaluated once (GR5), 1+3=4"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/ins1.cob",
+    "printed": "ODO 05 (counter 1 + 4 A's in a 4-occurrence ODO group); RM 03 (2 + 1 for X(10:1))",
+    "expected": "1 + 4 = 5; 2 + 1 = 3"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/rfg-002",
-    "printed": "COBOL0847 INSPECT TALLYING counter 'NX' shall be an elementary numeric data item",
-    "expected": "SR6 refusal of a nonnumeric counter"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/ins1.cob",
+    "printed": "C1F3 11 ZBZCZDZEZF (format 3: 10 + 1 LEADING A, then replacement)",
+    "expected": "10 + 1 = 11; tallying half does not initialize"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/ins1.cob",
+    "printed": "C5 08 (PIC 99 at 98 + 10 CHARACTERS keeps low-order digits)",
+    "expected": "98 + 10 added, not initialized; the overflow disposition is not this rule's"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.18.4 GR11",
-    "check": "OK  §1985:VI.6.18.4 GR11  the text is in GR11 (quoted: \"is not initialized by the execution of the INSPECT statement\")"
+    "check": "OK  §1985:VI.6.18.4 GR11  (6.18.4 General Rules)  the text is in GR11"
+   },
+   {
+    "cite": "§1985:VI.6.18.4 GR12",
+    "check": "OK  §1985:VI.6.18.4 GR12  (6.18.4 General Rules)  the text is in GR12"
    }
   ],
-  "notes": "Each operand's count is added by one StoreArith per operand in source order. The C7 overflow result (9+2 gives 1) lies outside GR11; the 1985 text gives INSPECT no size-error rule.",
+  "notes": "EmitBody stores each operand's count as StoreArith(counter, counter + __cnt[k]) in source order; nothing zeroes the counter, and a zero-length identifier-1 skips the body so the counter is untouched. Every probe accumulated onto the prior content, including the format 3 and ODO forms.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,8 +87,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.18.4-11",
   "refutation": "UPHELD",
-  "classes": "b,f",
-  "evidence": "q3.cob (q3-001, --std 85): PIC 9(18) 999999999999999997 plus 2 gave C1=999999999999999999 (no precision loss). S9(4) COMP -10 plus 6 gave C2=-0004. S9(3) SIGN TRAILING SEPARATE -1 plus 2 gave C3=[001+]. A zero count under two FOR items gave C4=00. `TALLYING K FOR ALL \"A\" TC (K) FOR CHARACTERS` with K=1 gave K=3 TC1=09 TC2=07: TC (K) is identified once, before K is stored (GR5), and both counters are added to, not set. src/rg.cob: a numeric-edited counter is refused with COBOL0847. cite.py: OK §1985:VI.6.18.4 GR11 (\"is not initialized by the execution of the INSPECT statement\"); OK §1985:VI.6.18.4 GR5.",
+  "classes": "b,d,f",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/refute-1985-pb6849-d/src/in1.cob at --std 85 (runs/in1-001): AFTER INITIAL with an absent delimiter leaves C1 07; ALL \"A\" plus CHARACTERS BEFORE INITIAL \"C\" accumulate onto SIGN LEADING SEPARATE -10 -> -006 and COMP-3 -1 -> +0000; the same subscripted counter CE(I) named twice (LEADING then ALL) 41 -> 44; three operands with no match leave C4 050; two successive INSPECTs accumulate 7 -> 15; format 3 ALL \"AB\" adds 2 to 50 -> 052. Every value is the prior content plus the count. cite.py: OK §1985:VI.6.18.4 GR11 (6.18.4 General Rules) the text is in GR11.",
   "edition-sites-missed": [],
   "corrected": ""
  }

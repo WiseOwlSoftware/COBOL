@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.40.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4233 - the accepted twin of
       *> pb4233-picture-clause-without-character-string. ISO 13.18.40.2

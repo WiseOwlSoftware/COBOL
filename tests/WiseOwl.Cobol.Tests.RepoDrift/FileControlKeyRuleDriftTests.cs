@@ -17,6 +17,9 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// </summary>
 public sealed class FileControlKeyRuleDriftTests
 {
+    private static readonly string[] ScreenFiles =
+        [nameof(FileControlKeyRules), nameof(FileControlKeyScreen), nameof(FileEntryFormats)];
+
     /// <summary>⭐ THE "NEXT RULE IS A ROW" CLAMP, in both directions.
     /// <list type="bullet">
     /// <item>A rule the inventory says is screened HERE must have a row — otherwise it is enforced somewhere else,
@@ -28,11 +31,13 @@ public sealed class FileControlKeyRuleDriftTests
     /// A table row whose inventory row carries NO code-location yet is legal and deliberate: a rule may be
     /// screened before it has earned a verdict (the two SR2s are screened only in their within-a-record arm, so
     /// neither CONFORMS nor a non-resolving promise would be true of them — see the class's "NOT HERE"
-    /// paragraph). Demanding a verdict here would push the register into recording one it has not earned.</summary>
+    /// paragraph). Demanding a verdict here would push the register into recording one it has not earned.
+    /// "Here" is the screen's three types (kb/Work PB6502): the table (<c>FileControlKeyRules</c>), the driver that
+    /// runs it (<c>FileControlKeyScreen</c>) and the SELECT-entry format table (<c>FileEntryFormats</c>).</summary>
     [Fact]
     public void EveryScreenedRuleInTheInventory_IsARowInTheTable()
     {
-        var claimed = new SortedSet<string>(StringComparer.Ordinal);       // credited to THIS file
+        var claimed = new SortedSet<string>(StringComparer.Ordinal);       // credited to the screen's types
         var locatedElsewhere = new Dictionary<string, string>(StringComparer.Ordinal);
         var allIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in TraceabilityInventory.Rows)
@@ -40,7 +45,7 @@ public sealed class FileControlKeyRuleDriftTests
             string id = row.RuleId;
             allIds.Add(id);
             string where = row.CodeLocation;
-            if (where.Contains("FileControlKeyRules", StringComparison.Ordinal)) claimed.Add(id);
+            if (ScreenFiles.Any(f => where.Contains(f, StringComparison.Ordinal))) claimed.Add(id);
             else if (where.Length > 0) locatedElsewhere[id] = where;
         }
         var inTable = new SortedSet<string>(FileControlKeyRules.Rules.Select(r => r.RuleId), StringComparer.Ordinal)
@@ -51,7 +56,7 @@ public sealed class FileControlKeyRuleDriftTests
         };
 
         Assert.True(claimed.Count > 0,
-            "no inventory row points at FileControlKeyRules — either the batch was never applied or the screen moved.");
+            "no inventory row points at the screen's types — either the batch was never applied or the screen moved.");
         Assert.Empty(claimed.Except(inTable));                             // screened here per the register, no row
         foreach (string id in inTable)
         {

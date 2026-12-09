@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// What the tag MEANS is someone else's: an external identification's POSIX spelling (<c>.codeset</c>, <c>@modifier</c>,
 /// <c>C</c>) is <see cref="LocaleIdentification.Normalize"/>'s (DESIGN-locale-facility L1), the extension's collation keys
 /// are <see cref="Collation.Cldr.CldrLocaleTag"/>'s, and availability is the collation engine's
-/// (<see cref="Collation.CollationEngine.IsKnownLocale"/>). Immutable; <see cref="Parse"/> never throws.
+/// (<see cref="Collation.Locale.LocaleCollationResolver.IsKnownLocale"/>). Immutable; <see cref="Parse"/> never throws.
 /// </summary>
 public sealed class LocaleTag
 {
@@ -92,7 +92,7 @@ public sealed class LocaleTag
 
     /// <summary>The predefined .NET culture of a base tag (never a synthesized one), or null when .NET's culture data does
     /// not know it — the ONE culture probe of the runtime: whether a locale is a culture .NET recognizes
-    /// (<see cref="Collation.CollationEngine.IsKnownLocale"/>) and which culture a locale's LC_CTYPE / LC_MONETARY /
+    /// (<see cref="Collation.Locale.LocaleCollationResolver.IsKnownLocale"/>) and which culture a locale's LC_CTYPE / LC_MONETARY /
     /// LC_TIME facts come from (<see cref="LocaleFacts"/>) both ask it.</summary>
     public static CultureInfo? PredefinedCulture(string baseTag)
     {

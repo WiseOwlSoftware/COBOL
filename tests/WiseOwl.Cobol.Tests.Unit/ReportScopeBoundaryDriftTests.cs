@@ -38,7 +38,7 @@ public sealed class ReportScopeBoundaryDriftTests
         @"\.(?:DeclareSumCounter|InheritReport|RefusePresentWhen)\(|\b\w*(?:[Ss]cope|[Rr]eports)\.(?:Declare|Inherit)\(", RegexOptions.Compiled);
 
     private static IEnumerable<(string File, string Text)> CompilerSources() =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                 && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .Select(f => (Path.GetRelativePath(TestRepo.Root, f).Replace('\\', '/'), File.ReadAllText(f)));
@@ -48,13 +48,15 @@ public sealed class ReportScopeBoundaryDriftTests
     {
         var offenders = new List<string>();
         int found = 0;
+        var reportSection = TestRepo.ReportSectionSources()
+            .Select(f => Path.GetRelativePath(TestRepo.Root, f).Replace('\\', '/')).ToHashSet(StringComparer.Ordinal);
         foreach (var (file, text) in CompilerSources())
         {
             if (file.EndsWith("/Binding/ReportScope.cs", StringComparison.Ordinal)) continue;
             foreach (Match m in Mutation.Matches(text))
             {
                 found++;
-                if (!file.EndsWith("/Binding/ReportSectionBinder.cs", StringComparison.Ordinal)
+                if (!reportSection.Contains(file)
                     && !file.EndsWith("/Binding/NameTables/ReportNames.cs", StringComparison.Ordinal))
                     offenders.Add($"{file}: {m.Value}");
             }

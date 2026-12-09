@@ -15,6 +15,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// exception allocation and a two-pass unwind.</para>
 /// A dispatch frame otherwise returns a program counter, which is never negative, so the value cannot be mistaken for one.
 /// </summary>
+[GeneratedCodeCallable]
 public static class ElementReturn
 {
     /// <summary>The element executed its return to the activator: the frame that receives it returns it in turn.</summary>

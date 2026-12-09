@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.45.4-3]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.45.4 3) b)-e) — SUPPRESS inhibits page advance, NEXT
       *> GROUP and LINE-COUNTER changes, but not control-break
@@ -47,19 +46,19 @@
       *> Main DISPLAYs LINE-COUNTER/PAGE-COUNTER after each GENERATE.
       *> Derivation (INITIATE: LC 0, PC 1):
       *>  G1 grp 1 shown: CH first body group -> line 2 ("CH"); DE fit
-      *>     3<=7, line 3, NEXT GROUP -> LC 4.          G1 LC=04 PC=01
+      *>     3<=7, line 3, NEXT GROUP -> LC 4.          G1 LC= 4 PC= 1
       *>  G2 SUPPRESSED: no LC change (d), no NEXT GROUP (c) -> LC 4
-      *>     (printing it would give 5, +NEXT GROUP 6). G2 LC=04 PC=01
-      *>  G3 shown: fit 5<=7, line 5, NG -> 6.          G3 LC=06 PC=01
-      *>  G4 shown: fit 7<=7, line 7, NG -> 8.          G4 LC=08 PC=01
+      *>     (printing it would give 5, +NEXT GROUP 6). G2 LC= 4 PC= 1
+      *>  G3 shown: fit 5<=7, line 5, NG -> 6.          G3 LC= 6 PC= 1
+      *>  G4 shown: fit 7<=7, line 7, NG -> 8.          G4 LC= 8 PC= 1
       *>  G5 SUPPRESSED: its fit test (9 > 7) would advance the page;
-      *>     (b) inhibits it: PC stays 1, LC stays 8.   G5 LC=08 PC=01
+      *>     (b) inhibits it: PC stays 1, LC stays 8.   G5 LC= 8 PC= 1
       *>  G6 grp 2, SUPPRESSED detail: the break is still sensed and
-      *>     processed (e): CF grp 1 declarative sees LC 8 ("CF LC=08"),
+      *>     processed (e): CF grp 1 declarative sees LC 8 ("CF LC= 8"),
       *>     CF fit 9<=9 prints on line 9; CH grp 2 ("CH") fit 10 > 7 ->
       *>     page advance PC 2, LC 0, CH first body group -> line 2; the
-      *>     suppressed DE leaves LC 2.                 G6 LC=02 PC=02
-      *>  TERMINATE: CF grp 2 declarative sees LC 2 ("CF LC=02").
+      *>     suppressed DE leaves LC 2.                 G6 LC= 2 PC= 2
+      *>  TERMINATE: CF grp 2 declarative sees LC 2 ("CF LC= 2").
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C31D.
        ENVIRONMENT DIVISION.
@@ -76,6 +75,8 @@
        01 W-LC    PIC 99.
        01 W-PC    PIC 99.
        01 W-TAG   PIC XX.
+       01  W-LC-E PIC Z9.
+       01  W-PC-E PIC Z9.
        REPORT SECTION.
        RD R-SUP CONTROL IS WS-GRP
            PAGE LIMIT IS 12 LINES HEADING 1 FIRST DETAIL 2
@@ -105,7 +106,8 @@
            USE BEFORE REPORTING CF-G.
        CF-PARA.
            MOVE LINE-COUNTER TO W-LC.
-           DISPLAY "CF LC=" W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "CF LC=" W-LC-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
@@ -133,4 +135,6 @@
            GENERATE DET-A.
            MOVE LINE-COUNTER TO W-LC.
            MOVE PAGE-COUNTER TO W-PC.
-           DISPLAY W-TAG " LC=" W-LC " PC=" W-PC.
+           MOVE W-LC TO W-LC-E
+           MOVE W-PC TO W-PC-E
+           DISPLAY W-TAG " LC=" W-LC-E " PC=" W-PC-E.

@@ -30,7 +30,7 @@
       *>   en-US edits ("$1") and de-edits (the S- round trip) it; $9
       *>   LOCALE with no locale-name uses the CURRENT locale, which
       *>   the suite harness pins to the invariant locale
-      *>   (COBOL_USER_LOCALE=INVARIANT), whose currency string is
+      *>   (WISEOWL_COBOL_USER_LOCALE=INVARIANT), whose currency string is
       *>   U+00A4: ORD = code point + 1 = 165, never printed. Fails if
       *>   either item used the other's locale.
        IDENTIFICATION DIVISION.

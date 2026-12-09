@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.2.2.1-1, SR-8.4.2.2.3-1, SR-8.4.2.2.3-5]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3347. A SPECIAL-NAMES switch condition-name (8.3.2.2.4: "identifies an on or off status defined in
       *> the SPECIAL-NAMES paragraph") and a level-88 are the SAME type of user-defined word, so one source element

@@ -20,7 +20,7 @@ public sealed class ConstantRecordSeedRecipeDriftTests
 {
     private static string Body(string file, string signature)
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "DataDivision", file));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "DataDivision", file));
         int start = src.IndexOf(signature, StringComparison.Ordinal);
         Assert.True(start >= 0, $"{signature} not found in {file} — the drift test must follow the method");
         int open = src.IndexOf('{', start);
@@ -32,14 +32,14 @@ public sealed class ConstantRecordSeedRecipeDriftTests
     [Fact]
     public void FieldInit_AsksTheChooserFirst()
     {
-        string head = Body("FieldInitializer.cs", "public string FieldInit(");
+        string head = Body("FieldInitializer.cs", "public EmitExpr FieldInit(");
         Assert.Contains("recipe = ValueInitializer.RecipeFor(item, recipe);", head);
     }
 
     [Fact]
     public void ImageInitOf_AsksTheChooserFirst()
     {
-        string head = Body("ImageInitializer.cs", "public string ImageInitOf(");
+        string head = Body("ImageInitializer.cs", "public EmitExpr ImageInitOf(");
         Assert.Contains("recipe = ValueInitializer.RecipeFor(item, recipe);", head);
     }
 
@@ -48,7 +48,7 @@ public sealed class ConstantRecordSeedRecipeDriftTests
     {
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(
-                     TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "DataDivision"), "*.cs"))
+                     TestRepo.Src("WiseOwl.Cobol.Lowering", "DataDivision"), "*.cs"))
         {
             string name = Path.GetFileName(file);
             string[] lines = File.ReadAllLines(file);

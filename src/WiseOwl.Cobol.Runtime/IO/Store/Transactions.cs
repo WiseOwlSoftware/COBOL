@@ -136,6 +136,45 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
         return (index < values.Count ? values[index] : KeyOrders.Ordinal).Compare(left[3..], right[3..]);
     }
 
+    /// <summary>The identity's order's prepared probe (the record's or the alternate key's), behind the kind byte and the
+    /// key number that <see cref="Compare"/> compares first; null when that order has no prepared form.</summary>
+    public PreparedProbe? Prepare(ReadOnlySpan<byte> probe, bool prefix)
+    {
+        if (prefix) throw new NotSupportedException("a holding key is never a partial key");
+        if (probe[0] == TransactionKeys.RecordKind)
+            return records.Prepare(probe[1..], prefix: false) is { } record ? new HoldingProbe(probe[..1].ToArray(), record) : null;
+        int index = BinaryPrimitives.ReadUInt16BigEndian(probe[1..]);
+        return (index < values.Count ? values[index] : KeyOrders.Ordinal).Prepare(probe[3..], prefix: false) is { } value
+            ? new HoldingProbe(probe[..3].ToArray(), value)
+            : null;
+    }
+
+    /// <summary>A holding key prepared: its head (the kind byte, and a value's key number), compared as <see cref="Compare"/>
+    /// compares it, then its identity through the identity's prepared probe.</summary>
+    private sealed class HoldingProbe : PreparedProbe
+    {
+        private readonly byte[] _head;
+        private readonly PreparedProbe _identity;
+
+        public HoldingProbe(byte[] head, PreparedProbe identity)
+        {
+            _head = head;
+            _identity = identity;
+        }
+
+        public override int Against(ReadOnlySpan<byte> stored)
+        {
+            int kinds = stored[0].CompareTo(_head[0]);
+            if (kinds != 0) return kinds;
+            if (_head.Length > 1)
+            {
+                int keys = BinaryPrimitives.ReadUInt16BigEndian(stored[1..]).CompareTo(BinaryPrimitives.ReadUInt16BigEndian(_head.AsSpan(1)));
+                if (keys != 0) return keys;
+            }
+            return _identity.Against(stored[_head.Length..]);
+        }
+    }
+
     /// <summary>A holding is looked up WHOLE: no START takes a partial key of the UNDO or HOLDINGS tree.</summary>
     public bool PrefixNarrows(int prefixLength) => throw new NotSupportedException("a holding key is never a partial key");
 
@@ -192,11 +231,11 @@ internal sealed class TransactionRetirement
     {
         retirement = null;
         if (meta.TransactionsRoot.IsNone) return StoreStatus.Ok;
-        var transactions = new BTree(file, KeyOrders.Ordinal, meta.TransactionsRoot);
+        var transactions = new PagedTree(file, KeyOrders.Ordinal, meta.TransactionsRoot);
         var status = transactions.TryGet(TransactionKeys.Transaction(id), out var entry);
         if (status != StoreStatus.Ok || entry is null) return status;
-        var undo = new BTree(file, file.HoldingsOrder, TransactionKeys.PointerOf(entry));
-        var holdings = new BTree(file, file.HoldingsOrder, meta.HoldingsRoot);
+        var undo = new PagedTree(file, file.HoldingsOrder, TransactionKeys.PointerOf(entry));
+        var holdings = new PagedTree(file, file.HoldingsOrder, meta.HoldingsRoot);
         var keys = new List<byte[]>();
         if ((status = undo.First(out var cursor)) != StoreStatus.Ok) return status;
         while (cursor.HasCurrent)
@@ -242,19 +281,16 @@ internal sealed class TransactionRetirement
 /// organization's, over the roots of the meta the statement starts from. <see cref="Restore"/> writes a before-image
 /// back under its identity — a frame with its OLD ordinals, the alternate trees' composite entries rebuilt from the
 /// frame's ordinal vector, the ABSENT marker a delete — in memory; <see cref="Edited"/> lists every tree it changed with
-/// the meta root it sets (<see cref="PrimeRoot"/>, or an alternate key's index). No uniqueness check and no lock test
+/// the meta root it sets (<see cref="TreeChange"/>). No uniqueness check and no lock test
 /// runs: every identity and unique value a rollback re-inserts is a holding of the transaction, which no writer passed
 /// while its owner lived and none after its death without this rollback having run first (findings R3-1, R4-1).</summary>
 internal interface IRestoringTrees
 {
-    /// <summary>The root code of the prime (relative: record-number) tree.</summary>
-    public const int PrimeRoot = -1;
-
     /// <summary>Re-apply <paramref name="image"/> (null: the record is absent) under <paramref name="identity"/>.</summary>
     StoreStatus Restore(byte[] identity, byte[]? image);
 
     /// <summary>Every data tree a restore changed, with the meta root it sets.</summary>
-    IReadOnlyList<(BTree Tree, int Root)> Edited { get; }
+    IReadOnlyList<TreeChange> Edited { get; }
 }
 
 /// <summary>Makes the organization's <see cref="IRestoringTrees"/> over <paramref name="meta"/>'s roots — handed to the

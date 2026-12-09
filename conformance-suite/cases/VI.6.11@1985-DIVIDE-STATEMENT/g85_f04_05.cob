@@ -15,7 +15,7 @@
       *> 6.7 ("increased by one in the low-order position whenever the most
       *> significant digit of the excess is greater than or equal to
       *> five"); the results for A and C are stored as if no size error
-      *> occurred (§1985:VI.6.4.2 GR3, §1985:VI.6.4.6 GR2 left to right)
+      *> occurred (§1985:VI.6.4.2 p2, §1985:VI.6.4.6 GR2 left to right)
       *> and the ON SIZE ERROR branch runs once after all are done. S1/S2:
       *> END-DIVIDE ends the statement inside an IF (Scope of Statements),
       *> so the DISPLAY after it belongs to the IF: S1 takes NOT ON SIZE

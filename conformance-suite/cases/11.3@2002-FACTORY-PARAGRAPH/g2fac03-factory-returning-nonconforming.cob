@@ -6,7 +6,7 @@
       *>---
       *> §2002:11.3.2 SR2 - refused: the G2F3XI prototype GETV has a
       *> RETURNING phrase and G2F3XC's factory GETV has none;
-      *> §2002:9.3.7.1.2 rule 4: 'The presence or absence of the
+      *> §2002:9.3.7.1.2 GR4: 'The presence or absence of the
       *> procedure division RETURNING phrase is the same in the
       *> corresponding methods'.
        IDENTIFICATION DIVISION.

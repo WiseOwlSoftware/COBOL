@@ -39,14 +39,20 @@ public sealed class EmittedGlobalNameDriftTests
     /// fragment of the string, so a new emitted string in the same file is still read.</summary>
     private static readonly (string File, string Fragment, string Why)[] NotEmittedCSharp =
     [
-        ("CodeGen/AssemblyPackager.cs", "Microsoft.NETCore.App", "the runtimeconfig JSON names the shared framework"),
-        ("CodeGen/AssemblyPackager.cs", "WiseOwl.Cobol.Runtime.dll", "the runtime's FILE name, copied beside the program"),
+        ("Backend/AssemblyPackager.cs", "Microsoft.NETCore.App", "the runtimeconfig JSON names the shared framework"),
+        ("Backend/AssemblyPackager.cs", "WiseOwl.Cobol.Runtime.dll", "the runtime's FILE name, copied beside the program"),
         ("Binding/PictureAnalyzer.cs", "System.Decimal is a different", "a diagnostic message a user reads"),
+        ("Printing/CSharpTypeText.cs", "WiseOwl.Cobol.Runtime", "the namespace the generated file imports, compared with a type's metadata namespace, never written into a program"),
+        ("Printing/CallStyle.cs", "WiseOwl.Cobol.Runtime", "a runtime type's metadata namespace, compared with a call target's, never written into a program"),
+        ("Tree/EmitExpressions.cs", "System.Runtime", "a TypeRef's assembly name (metadata identity); the C# printer spells the type global::System.ReadOnlySpan<T>"),
+        ("Tree/EmitTreeChecker.cs", "WiseOwl.Cobol.Lowering.CheckEmitTree", "an AppContext switch name the test hosts set, never written into a program"),
+        ("Tree/EmitFamilies.cs", "src/WiseOwl.Cobol.Lowering/", "a family source's repository path, a line of Tree/ConvertedFamilySources.txt (FamilySource.TableEntry, kb/Work PB6954); never written into a program"),
+        ("Printing/CSharpTypeText.cs", "WiseOwl.Cobol.Runtime", "the namespace a runtime type's TypeRef is compared with, whose types the generated file names unqualified (its using); never written"),
     ];
 
     private static IEnumerable<(string Rel, string Text)> CompilerStrings()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, f).Replace('\\', '/');
@@ -66,8 +72,8 @@ public sealed class EmittedGlobalNameDriftTests
     public void EveryQualifiedNameTheCompilerWrites_IsGlobalRooted()
     {
         var strings = CompilerStrings().ToList();
-        // The scan reads the strings it guards: the using directives the module header writes.
-        Assert.Contains(strings, s => s.Text.Contains("using global::WiseOwl.Cobol.Runtime;", StringComparison.Ordinal));
+        // The scan reads the strings it guards: the using directive the C# printer writes for each of the module's imports (kb/Work PB6939).
+        Assert.Contains(strings, s => s.Rel == "CSharpPrinter.cs" && s.Text == "global::");
         var unrooted = strings
             .Where(s => UnrootedQualifiedName.IsMatch(s.Text))
             .Where(s => !NotEmittedCSharp.Any(n => n.File == s.Rel && s.Text.Contains(n.Fragment, StringComparison.Ordinal)))

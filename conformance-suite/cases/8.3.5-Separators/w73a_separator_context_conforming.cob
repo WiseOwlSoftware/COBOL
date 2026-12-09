@@ -4,7 +4,6 @@
       *>    1985-SR-IV.2.1.6-p1, 1985-SR-IV.4.2.1-3, 1985-SR-XII.3.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1394 - the conforming separator forms of ISO 8.3.5,
       *>  which the separator screen must admit. Rule 2: a comma or
@@ -13,7 +12,7 @@
       *>  followed by a space ends the sentence. Rule 5: a literal
       *>  opening delimiter preceded by a space or '(' and a closing
       *>  delimiter followed by a space, comma, semicolon, period or
-      *>  ')'. Expected, derived: N=001 M=001, then N=002 M=002, then
+      *>  ')'. Expected, derived: N=  1 M=  1, then N=  2 M=  2, then
       *>  the literals ABCDEF, the IF with a parenthesized literal
       *>  comparison is true (Y), and T(2) is set from a literal that
       *>  sits between '(' ... ')' neighbours.
@@ -26,12 +25,18 @@
        01 A PIC X(2) VALUE "AB".
        01 TT.
           05 T PIC X(2) OCCURS 2.
+       01  N-E PIC ZZ9.
+       01  M-E PIC ZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE 1 TO N, M.
-           DISPLAY "N=" N " M=" M.
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "N=" N-E " M=" M-E.
            MOVE 2 TO N; M.
-           DISPLAY "N=" N " M=" M.
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "N=" N-E " M=" M-E.
            DISPLAY "AB", "CD"; "EF".
            IF (A = "AB") DISPLAY "Y" ELSE DISPLAY "N".
            MOVE "XY" TO T (2).

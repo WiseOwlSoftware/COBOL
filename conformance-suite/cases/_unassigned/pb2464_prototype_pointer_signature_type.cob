@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2464_prototype_pointer_signature_type
 *> rules: []
-*> accept: [2002]
+*> accept: [2014, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

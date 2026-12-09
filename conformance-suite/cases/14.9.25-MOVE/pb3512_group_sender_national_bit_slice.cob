@@ -4,6 +4,7 @@
       *>    GR-13.18.29.4-2]
       *> accept: [2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB3512 (branch review R1-1, R1-2). A GROUP sender into a
       *> national or bit receiver is ISO §2023:14.9.25.4 GR4's group move:

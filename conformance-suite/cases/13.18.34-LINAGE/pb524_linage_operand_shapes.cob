@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.34.3-2, SR-13.18.34.3-3, 1985-SR-VII.3.7.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB524 - ISO 13.18.34.3, the LINAGE clause syntax rules,
       *> witnessed from the LEGAL side: every operand below satisfies them,
@@ -61,6 +60,7 @@
        01 MARGIN-B PIC 99 COMP VALUE 2.
        01 W-LC     PIC 9(3).
        01 W-EOP    PIC X(6).
+       01  W-LC-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PAGE-A PAGE-B.
@@ -70,27 +70,31 @@
                NOT AT END-OF-PAGE MOVE "NO-EOP" TO W-EOP
            END-WRITE.
            MOVE LINAGE-COUNTER OF PAGE-A TO W-LC.
-           DISPLAY "A " W-EOP " " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "A " W-EOP " " W-LC-E.
            MOVE "A2" TO A-REC.
            WRITE A-REC
                AT END-OF-PAGE MOVE "EOP" TO W-EOP
                NOT AT END-OF-PAGE MOVE "NO-EOP" TO W-EOP
            END-WRITE.
            MOVE LINAGE-COUNTER OF PAGE-A TO W-LC.
-           DISPLAY "A " W-EOP " " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "A " W-EOP " " W-LC-E.
            MOVE "B1" TO B-REC.
            WRITE B-REC
                AT END-OF-PAGE MOVE "EOP" TO W-EOP
                NOT AT END-OF-PAGE MOVE "NO-EOP" TO W-EOP
            END-WRITE.
            MOVE LINAGE-COUNTER OF PAGE-B TO W-LC.
-           DISPLAY "B " W-EOP " " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "B " W-EOP " " W-LC-E.
            MOVE "B2" TO B-REC.
            WRITE B-REC
                AT END-OF-PAGE MOVE "EOP" TO W-EOP
                NOT AT END-OF-PAGE MOVE "NO-EOP" TO W-EOP
            END-WRITE.
            MOVE LINAGE-COUNTER OF PAGE-B TO W-LC.
-           DISPLAY "B " W-EOP " " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "B " W-EOP " " W-LC-E.
            CLOSE PAGE-A PAGE-B.
            STOP RUN.

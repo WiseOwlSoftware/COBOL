@@ -3,8 +3,14 @@
       *> rules: [SR-8.3.2.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904 (review R1-4): the native character set is
+      *> "The implementor-defined character set" (§1985:III.2 p179),
+      *> and a CLASS THRU phrase names "the contiguous characters in
+      *> the native character set" between its two literals
+      *> (§1985:VI.4.5.4 GR10), so only those two end characters are
+      *> in the class for certain and no character is outside it for
+      *> certain. The class tests here read only end characters.
       *> ISO 8.9 + 8.3.2.1 1) - words the 2002 reserved-word list ADDED are ordinary
       *> user-defined words in COBOL-85 (kb/Work PB655). GOBACK, NULL, TYPEDEF, SELF,
       *> OBJECT and RETURNING are r85 false in reserved-words.json, yet each is a lexer
@@ -32,7 +38,7 @@
        01  TYPEDEF           PIC X(2) VALUE "TD".
        01  WS-T.
            05  SELF          PIC X OCCURS 3 INDEXED BY OBJECT.
-       01  X                 PIC X(3) VALUE "ABC".
+       01  X                 PIC X(3) VALUE "ACA".
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "P" TO SELF (1)

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.35.4-13]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.35.4 GR13 — REWRITE leaves the file position
       *> indicator where the preceding READ set it (sequential file;

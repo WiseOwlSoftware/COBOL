@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 // that implement them, and its properties [CobolProperty] on the type of their accessors.
 // Every attribute applied here obeys §6's rules: sealed, not inherited, the identity in ONE constructor, every other fact a
 // named property of a primitive, string, one-dimensional array or int-backed enum type, none a System.Type, so a reader
-// decodes them from metadata without loading the assembly; a named argument is present only when the renderer wrote it
+// decodes them from metadata without loading the assembly; a named argument is present only when the writer wrote it
 // (§2023:6.2 rule 2: nullability is presence), and a structured value is flattened into prefixed named arguments (rule 3). The
-// writer is the compiler's RepositoryAttributeRenderer and the reader its RepositoryReader; the compiler's codec
+// writer is the compiler's RepositoryAttributes (spelled as C# by the C# back end's RepositoryAttributeRenderer) and the reader its RepositoryReader; the compiler's codec
 // (RepositoryRecord) is what both transcribe. The two abstract classes are never applied: CobolDescriptionFieldsAttribute
 // states the description fields once for the three sealed attributes that carry a description, CobolFormalFieldsAttribute
 // a formal's for the two that carry a formal.
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 /// <summary>The fields of one data description entry (§2023:6.1 <c>DescriptionRecord</c> and its <c>PicRecord</c>), stated
 /// ONCE for every attribute that carries a description: <see cref="CobolDescriptionAttribute"/> (a formal's or the
 /// returning item's tree), <see cref="CobolTypeDeclarationAttribute"/> and <see cref="CobolPrototypeDescriptionAttribute"/>.
-/// A non-nullable field the renderer does not write reads as its default; a nullable field of the record is written exactly
+/// A non-nullable field the writer does not write reads as its default; a nullable field of the record is written exactly
 /// when the record has a value (<see cref="Occurs"/>, <see cref="OccursDependingEntry"/>, <see cref="DynStructure"/>, <see cref="TypeDeclaration"/>,
 /// <see cref="DigitPositions"/>, <see cref="CurrencyClass"/>, every nullable string); and a structured member exists exactly
 /// when its PRESENCE MARKER is written: <see cref="Category"/> for the elementary entry's PICTURE / USAGE profile,
@@ -207,20 +207,30 @@ public abstract class CobolFormalFieldsAttribute(int position, string name) : At
 /// is the same parameter's <see cref="CobolDescriptionAttribute"/>s (§2023:6.2 "Anchoring").</summary>
 /// <param name="position">The formal's position in the USING phrase.</param>
 /// <param name="name">The formal's data-name (diagnostics and the host surface; never compared).</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Parameter, Inherited = false, AllowMultiple = false)]
 public sealed class CobolFormalAttribute(int position, string name) : CobolFormalFieldsAttribute(position, name);
 
 /// <summary>Marks the host entry's return value as the RETURNING item (ISO §2023:8.13 "the description of the returning item");
 /// its description tree is the return value's <see cref="CobolDescriptionAttribute"/>s.</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.ReturnValue, Inherited = false, AllowMultiple = false)]
-public sealed class CobolReturningAttribute : Attribute;
+public sealed class CobolReturningAttribute : Attribute
+{
+    /// <summary>The mark on a host entry's return value.</summary>
+    [GeneratedCodeCallable]
+    public CobolReturningAttribute() { }
+}
 
 /// <summary>One entry of a formal's or the returning item's description tree, on the parameter or return value that
 /// carries it (§2023:6.2 "Anchoring").</summary>
 /// <param name="ordinal">The entry's preorder index within its tree.</param>
 /// <param name="parent">The preorder index of the entry's parent, -1 at the root.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.ReturnValue, Inherited = false, AllowMultiple = true)]
 public sealed class CobolDescriptionAttribute(int ordinal, int parent) : CobolDescriptionFieldsAttribute(ordinal, parent);
@@ -230,6 +240,8 @@ public sealed class CobolDescriptionAttribute(int ordinal, int parent) : CobolDe
 /// <param name="declaration">The row's index in the record's type declarations.</param>
 /// <param name="ordinal">The entry's preorder index within the declaration's tree.</param>
 /// <param name="parent">The preorder index of the entry's parent, -1 at the root.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Interface, Inherited = false, AllowMultiple = true)]
 public sealed class CobolTypeDeclarationAttribute(int declaration, int ordinal, int parent) : CobolDescriptionFieldsAttribute(ordinal, parent)
@@ -241,6 +253,8 @@ public sealed class CobolTypeDeclarationAttribute(int declaration, int ordinal, 
 /// <summary>A dynamic-length structure the record's descriptions name, by definition (ISO §2023:12.3.7.2; §2023:6.4).</summary>
 /// <param name="index">The row's index in the record's structures.</param>
 /// <param name="name">The structure's name as the publisher wrote it.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Interface, Inherited = false, AllowMultiple = true)]
 public sealed class CobolStructureAttribute(int index, string name) : Attribute
@@ -263,6 +277,8 @@ public sealed class CobolStructureAttribute(int index, string name) : Attribute
 /// <param name="index">The row's index in the record's referenced prototypes.</param>
 /// <param name="kind">A program or a function prototype.</param>
 /// <param name="externalizedName">The prototype's externalized name.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Interface, Inherited = false, AllowMultiple = true)]
 public sealed class CobolPrototypeAttribute(int index, RepositoryUnitKind kind, string externalizedName) : Attribute
@@ -279,6 +295,8 @@ public sealed class CobolPrototypeAttribute(int index, RepositoryUnitKind kind, 
 /// <param name="prototype">The prototype's row index.</param>
 /// <param name="position">The formal's position.</param>
 /// <param name="name">The formal's data-name.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Interface, Inherited = false, AllowMultiple = true)]
 public sealed class CobolPrototypeFormalAttribute(int prototype, int position, string name) : CobolFormalFieldsAttribute(position, name)
@@ -293,6 +311,8 @@ public sealed class CobolPrototypeFormalAttribute(int prototype, int position, s
 /// <see cref="CobolPrototypeFormalAttribute.Position"/>), or <see cref="ReturningItem"/> for the returning item.</param>
 /// <param name="ordinal">The entry's preorder index within its tree.</param>
 /// <param name="parent">The preorder index of the entry's parent, -1 at the root.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Interface, Inherited = false, AllowMultiple = true)]
 public sealed class CobolPrototypeDescriptionAttribute(int prototype, int formal, int ordinal, int parent)
@@ -318,6 +338,8 @@ public sealed class CobolPrototypeDescriptionAttribute(int prototype, int formal
 /// <param name="externalizedName">The method's externalized name (ISO §2023:11.7.4 GR1b); an accessor's is its property's
 /// (ISO §2023:12.3.8.4 GR2: "Literal-5 is the externalized name known to the operating environment for a method that implements
 /// the named property").</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
 public sealed class CobolMethodAttribute(string name, string externalizedName) : Attribute
@@ -352,6 +374,8 @@ public sealed class CobolMethodAttribute(string name, string externalizedName) :
 /// type for a factory property.</summary>
 /// <param name="name">The property-name.</param>
 /// <param name="externalizedName">The property's externalized name, which its accessors carry (ISO §2023:12.3.8.4 GR2).</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Interface, Inherited = false, AllowMultiple = true)]
 public sealed class CobolPropertyAttribute(string name, string externalizedName) : Attribute
@@ -380,6 +404,8 @@ public sealed class CobolPropertyAttribute(string name, string externalizedName)
 /// A structured value is flattened into parallel arrays of one length (§2023:6.2 rule 3).</para>
 /// </summary>
 /// <param name="source">The definition's source text.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
 public sealed class CobolSkeletonAttribute(string source) : Attribute

@@ -506,7 +506,9 @@ public sealed class HandleColumnLockHostDriftTests
     /// (<see cref="RegionLockResult.Unavailable"/> at the first try, <see cref="RegionLockResult.Held"/> only when every one of
     /// its tries collided), and only the second goes on to look at the held columns: with a READ ONLY INPUT holder that
     /// Table 19 refuses a SHARING WITH ALL OTHER I-O request (§2023:14.9.27.4), the exhausted publication is Refused and the
-    /// unlockable handle is Unavailable.</summary>
+    /// unlockable handle is Unavailable. What each failure then answers is the one protocol's
+    /// (<see cref="ColumnLockProtocolTests"/>, kb/Work PB6546); this host tells them apart, and the exhausted one beside a
+    /// held column is refused with real locks in <see cref="APublicationThatEveryTryCollidesInIsRefusedByAHeldColumnTable19Refuses"/>.</summary>
     [Fact]
     public void AHandleThatCarriesNoLockIsUnavailableWhileAnExhaustedPublicationBesideAHolderIsRefused()
     {
@@ -521,23 +523,6 @@ public sealed class HandleColumnLockHostDriftTests
         Assert.Equal(RegionLockResult.Ok, HandleColumnLockHost.Publish(100, candidate => { tried = candidate; return RegionLockResult.Ok; }, out var at));
         Assert.Equal(tried, at);
         Assert.InRange(at, 100L, 100L + HostRegionLocks.ColumnRangeWidth);
-
-        if (!OperatingSystem.IsWindows()) return;   // the rest is Windows byte-range locks
-        var (dir, file) = NewFile();
-        try
-        {
-            var (sharing, mode) = (FileSharing.AllOther, FileOpenMode.IO);
-            var row = Table19.Row(sharing, mode);
-            var refused = Enum.GetValues<ExistingSharingColumn>().Where(column => Table19.Cell(row, column) == OpenSharingOutcome.UnsuccessfulOpen).ToArray();
-            Assert.Equal(RunUnitFileLock.Outcome.Held, RunUnitFileLock.Take(Host, file, FileSharing.ReadOnly, FileOpenMode.Input, out var kept));
-            using (var probe = HostFile.OpenColumnHolder(file))
-            {
-                Assert.Equal(RunUnitFileLock.Outcome.Refused, HandleColumnLockHost.Unpublishable(probe, RegionLockResult.Held, refused, []));
-                Assert.Equal(RunUnitFileLock.Outcome.Unavailable, HandleColumnLockHost.Unpublishable(probe, RegionLockResult.Unavailable, refused, []));
-            }
-            kept!.Dispose();
-        }
-        finally { Clean(dir); }
     }
 
     /// <summary>⛔ AN OWED-WRITES BYTE THAT CANNOT BE PUBLISHED FAILS THE WHOLE REQUEST AND TAKES BACK THE COLUMN BYTE IT ALREADY

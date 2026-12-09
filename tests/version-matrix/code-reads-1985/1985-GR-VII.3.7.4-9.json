@@ -2,99 +2,85 @@
  "rule-id": "1985-GR-VII.3.7.4-9",
  "rule-digest": "5eb8a029486f",
  "read": {
-  "pin": "d6154060822ed60ab891c9200bb97d2d2915558c",
-  "slice": "1985-03",
+  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
+  "slice": "1985-cx02",
   "sources": {
-   "reader": "9790cc467c3b586ac588730bbc505d6fcfb8b0adb29e0f59e38e179b812e39aa",
-   "refuter": "2a3fa4b37a43dcb87419e3ab5080c47f5ce8c630cb6c0d65e69e2ff546abdc45"
+   "reader": "dca81b6e81d7fc4f688d06ff97ae5338c96267accccda609989f512f7d2006a5",
+   "refuter": "63ce3821c52be719d296f20a4970dda99344694d083e1e2e7b287d05baa26b4e"
   },
   "imported": {
-   "reader": "55710c7370bb049f0bcb1f6184342ac567d3b26d26d556d9e242c32671d0c714",
-   "refuter": "a0eec17fd370344bbbd5eac791a54c4fca54891b41e6ef79bf139c448a395484"
+   "reader": "19f4f062a287a403eb08830dea91ebffa2cf8b63586db5b9414d47307a7f7fcb",
+   "refuter": "6d222841628aa21c716f3c0aee23e563211b2484287c4d65cc7c70e0e15f4f7b"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.7.4-9",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, each LINAGE file gets its own LINAGE-COUNTER holding the body line the device is on; it may be referenced only in Procedure Division statements and never as a receiving operand, must be qualified by file-name when the source program has more than one LINAGE file, is set to 1 by OPEN OUTPUT, and is changed by WRITE only: +1 with no ADVANCING, +n for ADVANCING n / identifier, reset to 1 by ADVANCING PAGE and at every move to a succeeding logical page.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#LinageFileOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ReportLinageCounterOutsideProcedure; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginNextLogicalPage",
+  "requirement": "At 1985 each LINAGE file gets its own LINAGE-COUNTER (size of integer-1/data-name-1), referenceable only in Procedure Division statements, never a receiving operand, qualified by file-name when more than one exists; set to 1 at OPEN OUTPUT, incremented by 1 for a plain WRITE and by n for ADVANCING n, and reset to 1 at ADVANCING PAGE and on page overflow.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#Begin; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ReportLinageCounterOutsideProcedure; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#LinageFileOf",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#LinageFileOf",
-    "switches": "below 2014 the unqualified-reference count is the source program's OWN LINAGE FDs (a container's GLOBAL LINAGE file is a second candidate only when the program has none); from 2014 the visible set counts",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ReportLinageCounterOutsideProcedure",
+    "switches": "citation wording only (edition.Edition.Cite)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#LinageCounter",
+    "switches": "citation wording of COBOL2026 only",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RefuseOpenForLinage",
+    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen: OPEN outcome on a GR2/GR3 value violation, not the counter rules of GR9",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition.(Edition|Year|DialectLevel|Is)|IsActive|CobolVersion in CounterResolver.cs and ReceivingOperandForms.cs (one site, Has(2014)); the runtime counter arms in SequentialConnector.cs (BeginLinagePage, PositionOnLogicalPage, BeginNextLogicalPage) carry no edition test.",
-  "behaviour-differs-by-edition": "yes: only the qualification count in a contained program: at 85 a contained program with its own LINAGE file and a container's GLOBAL LINAGE file may write unqualified LINAGE-COUNTER (it names its own file); at 2023 the same source is refused COBOL5997",
-  "witnesses-cover": "part: the witnesses cover the receiving-operand refusal, LINAGE-COUNTER as a LINAGE operand and ADVANCING PAGE as overflow; not exercised: counter values after plain / ADVANCING n / identifier / 0 / BEFORE PAGE writes, the OPEN OUTPUT reset, separate counters per file, the qualification requirement and its 85 contained-program arm",
+  "edition-search": "grep Version/Edition/Dialect in CounterResolver.cs, DataBinder ReportLinageCounterOutsideProcedure, ReceivingOperandForms.cs, LinageControl.cs (none in LinageControl)",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witnesses at the edition; probes cover OPEN, plain, ADVANCING n/0/identifier, BEFORE/AFTER PAGE, overflow, data-name LINAGE re-evaluated at overflow, qualification, receiving-operand and Data Division refusals",
   "probes": [
    {
-    "class": "c,f",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r3/p3a.cob",
-    "printed": "OPEN A=01 / PLAIN A=02 / ADV2 A=04 / BEFN(3) A=07 / ADV0 A=07 / OPEN B=1 A=07 / PAGE A=01 / BPAGE A=01 / subscript T(LINAGE-COUNTER) ok / B4 B=5 / B+3 OVERFLOW B=1 / REOPEN B=1",
-    "expected": "GR9d 1 at OPEN OUTPUT; GR9c3 +1; GR9c2 +n for integer and identifier; GR9c1 PAGE -> 1; GR9c4 overflow -> 1; GR9a separate counters; size of integer-1 (VII.1.3.7: 2 digits for LINAGE 10, 1 for LINAGE 5)"
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/lc1.cob",
+    "printed": "OPEN 1 01 / W1 2 / W2 4 / W3 4 / EOP4 1 / W4 1 / W5 1 / W6 1 / Q2 03 / Q3 01 / Q6 04 / REOPEN 1",
+    "expected": "GR9c/d: 1 at OPEN, +1 plain, +n ADVANCING n, +0, reset to 1 on overflow and PAGE, size of integer-1 or data-name-1; new data-name-1 value applies on next page (GR7b)"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/lc2.cob",
+    "printed": "R1..R7 LC 2,3,4,5,1,2,3 with EOP at R3,R4,R5; R8 AFTER PAGE LC 1",
+    "expected": "GR9c3, c4, c1"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r3/b1.cob (b1..b8)",
-    "printed": "MOVE/ADD/ACCEPT/INITIALIZE/READ INTO/COMPUTE to LINAGE-COUNTER: COBOL2026 receiving operand refused; unqualified with two LINAGE files: COBOL5997; OF a non-LINAGE file: COBOL0863; MOVE LINAGE-COUNTER OF LPA TO W accepted",
-    "expected": "GR9b: only the I-O control system changes it; qualify when more than one exists"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/lc3.cob",
+    "printed": "COBOL2026 on MOVE TO and ADD TO LINAGE-COUNTER OF f; COBOL5997 unqualified LINAGE-COUNTER with two LINAGE files",
+    "expected": "GR9b: only the I-O control system may change it; qualify when necessary"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r3/b9.cob",
-    "printed": "OCCURS DEPENDING ON LINAGE-COUNTER in WORKING-STORAGE: error COBOL2024",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/lc4.cob",
+    "printed": "COBOL2024 OCCURS DEPENDING ON LINAGE-COUNTER refused",
     "expected": "GR9b: referenced only in Procedure Division statements"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r3/b10.cob",
-    "printed": "UNQ=02 / COND OK",
-    "expected": "unqualified reference allowed with a single LINAGE file"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r3/c1.cob",
-    "printed": "--std 85: INNER UNQ=1 / INNER OF LPG=04; --std 2023: error COBOL5997 unqualified LINAGE-COUNTER with more than one LINAGE file",
-    "expected": "85: qualification needed only when more than one LINAGE FD is in the source program; the contained program has one of its own"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/lc5.cob",
+    "printed": "COBOL5997 LINAGE-COUNTER referenced, no LINAGE clause",
+    "expected": "GR9: generated by the presence of a LINAGE clause"
    }
   ],
   "citations": [
    {
-    "cite": "§1985:VII.3.7.4 GR9a",
-    "check": "OK  §1985:VII.3.7.4 GR9a  (║3.7.4 General Rules║)  the text is in GR9a"
+    "cite": "§1985:VII.3.7.4 GR9",
+    "check": "OK  §1985:VII.3.7.4 GR9  (║3.7.4 General Rules║)  the text is in GR9"
    },
    {
-    "cite": "§1985:VII.3.7.4 GR9b",
-    "check": "OK  §1985:VII.3.7.4 GR9b  (║3.7.4 General Rules║)  the text is in GR9b"
-   },
-   {
-    "cite": "§1985:VII.3.7.4 GR9c1",
-    "check": "OK  §1985:VII.3.7.4 GR9c1  (║3.7.4 General Rules║)  the text is in GR9c.1"
-   },
-   {
-    "cite": "§1985:VII.3.7.4 GR9c2",
-    "check": "OK  §1985:VII.3.7.4 GR9c2  (║3.7.4 General Rules║)  the text is in GR9c.2"
-   },
-   {
-    "cite": "§1985:VII.3.7.4 GR9c3",
-    "check": "OK  §1985:VII.3.7.4 GR9c3  (║3.7.4 General Rules║)  the text is in GR9c.3"
-   },
-   {
-    "cite": "§1985:VII.3.7.4 GR9c4",
-    "check": "OK  §1985:VII.3.7.4 GR9c4  (║3.7.4 General Rules║)  the text is in GR9c.4"
-   },
-   {
-    "cite": "§1985:VII.3.7.4 GR9d",
-    "check": "OK  §1985:VII.3.7.4 GR9d  (║3.7.4 General Rules║)  the text is in GR9d"
-   },
-   {
-    "cite": "§1985:VII.1.3.7",
-    "check": "OK  §1985:VII.1.3.7  (║1.3.7 Special Register LINAGE-COUNTER║)  the text is in the clause"
+    "cite": "§1985:VII.4.7.4 GR18",
+    "check": "OK  §1985:VII.4.7.4 GR18  (4.7.4 General Rules)  the text is in GR18"
    }
   ],
-  "notes": "Every counter transition GR9 c/d names printed its required value at --std 85, the receiving and Data Division references are refused, and qualification follows the 85 own-entries count. The refusal diagnostics cite §2023 clauses even at --std 85 (text only, not a conformance defect).",
+  "notes": "The runtime LinageControl has no edition arm; the counter matches every GR9c/d rule at --std 85, and the binder refuses each GR9b violation. The only DialectBehavior switch on the LINAGE path concerns value-rule violations, outside this rule.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -107,8 +93,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.3.7.4-9",
   "refutation": "UPHELD",
-  "classes": "b,c,f",
-  "evidence": "r3/v1..v18 at --std 85: LINAGE-COUNTER as PERFORM VARYING, INSPECT REPLACING, INSPECT TALLYING counter, UNSTRING INTO / COUNT IN / TALLYING IN, STRING INTO / WITH POINTER, SUBTRACT, MULTIPLY BY, DIVIDE REMAINDER, SEARCH VARYING, CALL USING, SET, ACCEPT FROM DATE, ADD GIVING: each refused COBOL2026; LINAGE-COUNTER IN LP (IN qualifier) accepted, 01. r3/w1.cob: EXTERNAL LINAGE file described in two separately compiled programs: WRITE before OPEN 48 leaves LC, OPEN 01, BEFORE ADVANCING 2 -> 03, plain -> 04, callee sees 04 and AFTER 3 -> 07, caller after CALL 07, then 08: one counter per file connector, device position shared. cite.py: 'OK §1985:VII.3.7.4 GR9a', 'OK §1985:VII.3.7.4 GR9b ... the text is in GR9b'. The refusal text cites §2023 clauses at --std 85 (diagnostic wording only).",
+  "classes": "b,c,e,f",
+  "evidence": "Receiving-operand refusal swept beyond the reader's MOVE/ADD: SUBTRACT, COMPUTE, MULTIPLY, DIVIDE, INITIALIZE, ACCEPT, SET, INSPECT TALLYING, UNSTRING COUNT IN / TALLYING IN / WITH POINTER, STRING WITH POINTER, ADD GIVING, PERFORM VARYING, READ INTO, CALL USING (cx02-refuter/lcr1-14, lcr21-24): every one refused COBOL2026 at --std 85; qualified read IF LINAGE-COUNTER OF PRTF = 1 compiles and runs (lcr25). GLOBAL LINAGE file (§1985:X.4.2.4 GR1, global special register): contained program reads and advances the containing program's counter, INNER-A 2 / INNER-B 4 / OUTER 4 (lcg2). Local LINAGE file in the contained program plus a GLOBAL one in the container: unqualified LINAGE-COUNTER resolves to the local file (INNER 4, OUTER 2, lcg3), which is the X.1.3.8.2 GR3a local-wins resolution, so qualification is not 'necessary' under GR9b; the stricter reading of §1985:IV.4.3.8.1 SRL2.8 ('in the source program') belongs to that rule, not this one. Data-name LINAGE PIC 999: counter displays 001 (size of data-name-1), overflow through AFTER ADVANCING n resets to 001 with EOP after, BEFORE ADVANCING n overflow resets to 001, BEFORE PAGE resets to 001, plain WRITE then 002 (lc9). cite.py: OK §1985:VII.3.7.4 GR9; OK §1985:X.1.3.8.2 (GR3a); OK §1985:IV.4.3.8.1 SRL2.8.",
   "edition-sites-missed": [],
   "corrected": ""
  }

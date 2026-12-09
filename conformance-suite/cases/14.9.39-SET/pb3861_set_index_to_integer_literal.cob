@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.39.2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3861 - the positive control of
       *> pb3861-set-index-to-alphanumeric-literal: ISO 14.9.39.2 Format 1

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// next OPEN of a connector on the SAME physical file, which carries it on (<c>KeyedConnector.CarryKeptOver</c>,
 /// <c>InheritKept</c>). It names the file (<see cref="HostPath"/>, <see cref="Physical"/>, <see cref="Store"/>) and the
 /// order its trees restore by (<see cref="Restoring"/>, the declaration of the OPEN that kept it), so it does not depend on
-/// the connector that kept it: a connector that is displaced by its element's next activation (<c>FileRegistry.Retire</c>),
+/// the connector that kept it: a connector that is displaced by its element's next activation (<c>TransactionCoordinator.Retire</c>),
 /// or that an ASSIGN USING (§2023:12.4.5.3 GR3b) associates with ANOTHER physical file, hands it to the registry, which ends it
 /// with the rest at the COMMIT, the ROLLBACK or the run unit's end.
 /// <para><see cref="Handle"/> is null once given back early (a re-OPEN whose share mode it refused and could not be taken

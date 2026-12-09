@@ -101,10 +101,10 @@ public sealed class RelationalOperatorFoldTests
     [Fact]
     public void TheBackendSpelling_IsOneToOne()
     {
-        var spelled = Enum.GetValues<RelationalOperator>().Select(WiseOwl.Cobol.Compiler.CodeGen.Emit.CSharpOperators.Spell).ToList();
+        var spelled = Enum.GetValues<RelationalOperator>().Select(WiseOwl.Cobol.Lowering.Emit.CSharpOperators.Spell).ToList();
         Assert.Equal(["==", "!=", "<", "<=", ">", ">="], spelled);
         var logical = Enum.GetValues<WiseOwl.Cobol.Compiler.Binding.Bound.LogicalOperator>()
-            .Select(WiseOwl.Cobol.Compiler.CodeGen.Emit.CSharpOperators.Spell).ToList();
+            .Select(WiseOwl.Cobol.Lowering.Emit.CSharpOperators.Spell).ToList();
         Assert.Equal(["&&", "||", "^"], logical);
     }
 }

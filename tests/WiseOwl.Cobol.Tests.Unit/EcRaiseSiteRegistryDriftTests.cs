@@ -168,7 +168,7 @@ public sealed class EcRaiseSiteRegistryDriftTests
         var raised = NamesQuotedBy(TestRepo.Src("WiseOwl.Cobol.Runtime"), rel => rel == "Exceptions/ExceptionCatalog.cs", universe);
         // The code generator writes raise sites into the program (SEARCH, STRING, SET … TO ADDRESS OF …). The gate table
         // itself (EcEmitter.FatalAmbientGates) names every FLAGGED name and is a declaration, not a raise.
-        raised.UnionWith(NamesQuotedBy(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen"), rel => rel == "EcEmitter.cs", universe));
+        raised.UnionWith(NamesQuotedBy(TestRepo.Src("WiseOwl.Cobol.Lowering"), rel => rel == "EcEmitter.cs", universe));
         raised.UnionWith(IoRaised().Where(ExceptionCatalog.IoMaskNames.Contains));
         return raised;
     });
