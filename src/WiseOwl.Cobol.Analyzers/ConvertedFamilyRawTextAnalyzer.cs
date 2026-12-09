@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Analyzers;
 /// <summary>⛔ A FIX IN A CONVERTED FAMILY IS WRITTEN WITH <c>EmitBuilder</c>, NEVER AS TEXT (WOCA0006, WOCA0007, WOCA0008; kb/Work PB6857,
 /// PB6954, PB6838 plan section 2.5, docs/rearchitecture/DESIGN-emit-tree.md section 9). A construct family whose emit-tree status is Converted or
 /// Lowered builds nodes only; both printers print every node kind it uses. Raw C# in a MEMBER that family owns would put text back into the tree
-/// the Cecil back end reads, so it is a build error: a call of a text-recording method (any method of <c>CodeWriter</c>, of its writing half
-/// <c>CSharpRecorder</c>, or of a run of text nested in either, such as <c>MemberRun.Close</c>), or a method group of one
+/// the Cecil back end reads, so it is a build error: a call of a text-recording method (any method of <c>CodeWriter</c> but the ones that write a node, <see cref="IsRawText"/>, of its writing half
+/// <c>CSharpRecorder</c>, or the <c>Close</c> of a run of text nested in either, such as <c>MemberRun.Close</c>), or a method group of one
 /// (<c>lines.ForEach(w.Line)</c>, <c>Action&lt;string&gt; e = w.Line</c>), one of the builder's hatch doors (<c>EmitBuilder.Text</c>,
 /// <c>Unconverted</c>, <c>UnconvertedExpr</c>), or a hatch node made by <c>new</c> (<c>UnconvertedStatements</c>, <c>UnconvertedExpr</c>,
 /// <c>UnconvertedMembers</c>). A member of an Unconverted family may write text as before: the ratchet (<c>UnconvertedCSharpRatchetDriftTests</c>)
@@ -59,6 +59,9 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
     /// <summary>The types whose methods record text: the writer today, its writing half after the split (W1-1).</summary>
     private static readonly ImmutableHashSet<string> Recorders = ImmutableHashSet.Create(StringComparer.Ordinal, "CodeWriter", "CSharpRecorder");
 
+    /// <summary>The recorder's members that write no text: a converted node (<c>Node</c>, <c>Member</c>, <c>Declare</c>, <c>DeclareModule</c>) or the recording read back (<c>ToString</c>).</summary>
+    private static readonly ImmutableHashSet<string> NodeWriters = ImmutableHashSet.Create(StringComparer.Ordinal, "Node", "Member", "Declare", "DeclareModule", "ToString");
+
     /// <summary>The builder's members that make a hatch node from text.</summary>
     private static readonly ImmutableHashSet<string> HatchDoors = ImmutableHashSet.Create(StringComparer.Ordinal, "Text", "Unconverted", "UnconvertedExpr");
 
@@ -66,7 +69,7 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
     private static readonly ImmutableHashSet<string> HatchNodes = ImmutableHashSet.Create(StringComparer.Ordinal, "UnconvertedStatements", "UnconvertedExpr", "UnconvertedMembers");
 
     /// <summary>How a member is keyed: the containing types and the member with its parameter types (<c>EcEmitter.EmitChecked(CodeWriter, BoundStatement)</c>),
-    /// the shape of the ratchet's keys in <c>UnconvertedCSharpSites.json</c>.</summary>
+    /// the shape of the keys in <c>UnconvertedCSharpSites.json</c>, which the ratchet writes by <see cref="MemberKey"/> itself (kb/Work PB6957).</summary>
     private static readonly SymbolDisplayFormat MemberFormat = new(
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypes,
         genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
@@ -145,19 +148,8 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
             });
             start.RegisterOperationAction(c =>
             {
-                var call = (IInvocationOperation)c.Operation;
-                if (IsRawText(call.TargetMethod)) Report(c, entries, call.TargetMethod.ContainingType.Name, call.TargetMethod.Name);
-            }, OperationKind.Invocation);
-            start.RegisterOperationAction(c =>
-            {
-                var reference = (IMethodReferenceOperation)c.Operation;
-                if (IsRawText(reference.Method)) Report(c, entries, reference.Method.ContainingType.Name, reference.Method.Name);
-            }, OperationKind.MethodReference);
-            start.RegisterOperationAction(c =>
-            {
-                if (c.Operation.Type is INamedTypeSymbol created && HatchNodes.Contains(created.Name) && Namespace(created) == LoweringNamespace + ".Tree")
-                    Report(c, entries, created.Name, "new");
-            }, OperationKind.ObjectCreation);
+                if (TryRawText(c.Operation, out string type, out string method)) Report(c, entries, type, method);
+            }, OperationKind.Invocation, OperationKind.MethodReference, OperationKind.ObjectCreation);
         });
     }
 
@@ -201,15 +193,41 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
         return symbol is INamedTypeSymbol type ? type.ToDisplayString(MemberFormat) + ".<unnamed>" : symbol.ToDisplayString(MemberFormat);
     }
 
-    /// <summary>Whether <paramref name="method"/> records raw C#: a method of a recorder or of a type nested in one (a run of text), or one of the builder's hatch
-    /// doors, which make a node of text the family did not convert (<c>EmitBuilder.Text</c>, <c>Unconverted</c> and <c>UnconvertedExpr</c>; kb/Work PB6863).</summary>
-    private static bool IsRawText(IMethodSymbol method)
+    /// <summary>⛔ THE ONE DEFINITION OF RAW TEXT (kb/Work PB6957): whether <paramref name="operation"/> writes raw C# as text, and the type and member that name it. It is a
+    /// call (<see cref="IsRawText"/>) or a method group (<c>lines.ForEach(w.Line)</c>) of a text-recording method, or a hatch node made by <c>new</c>. The analyzer judges every
+    /// operation of a Converted member by it, and the ratchet (<c>UnconvertedCSharpRatchetDriftTests</c>) censuses every member of the lowering by the same call, so the two
+    /// cannot disagree on what a site is.</summary>
+    public static bool TryRawText(IOperation operation, out string type, out string method)
+    {
+        switch (operation)
+        {
+            case IInvocationOperation call when IsRawText(call.TargetMethod):
+                (type, method) = (call.TargetMethod.ContainingType.Name, call.TargetMethod.Name);
+                return true;
+            case IMethodReferenceOperation reference when IsRawText(reference.Method):
+                (type, method) = (reference.Method.ContainingType.Name, reference.Method.Name);
+                return true;
+            case IObjectCreationOperation { Type: INamedTypeSymbol created } when HatchNodes.Contains(created.Name) && Namespace(created) == LoweringNamespace + ".Tree":
+                (type, method) = (created.Name, "new");
+                return true;
+            default:
+                (type, method) = ("", "");
+                return false;
+        }
+    }
+
+    /// <summary>Whether <paramref name="method"/> records raw C#: a method of a recorder that writes text (every one but those in <see cref="NodeWriters"/>, which write a converted
+    /// node or read the recording, so a method added to the recorder is text until it is listed there), <c>Close</c> of a run of text nested in a recorder (the door the run
+    /// recorded), or one of the builder's hatch doors, which make a node of text the family did not convert (<c>EmitBuilder.Text</c>, <c>Unconverted</c> and <c>UnconvertedExpr</c>; kb/Work PB6863).
+    /// <c>CodeWriter.Node</c>, <c>Member</c>, <c>Declare</c> and <c>DeclareModule</c> are not raw text: the node they take was built by the builder (kb/Work PB6957, DESIGN-emit-tree.md section 9).</summary>
+    public static bool IsRawText(IMethodSymbol method)
     {
         var type = method.ContainingType;
         if (type is null) return false;
         if (type.Name == "EmitBuilder" && Namespace(type) == LoweringNamespace + ".Tree") return HatchDoors.Contains(method.Name);
-        for (var t = type; t is not null; t = t.ContainingType)
-            if (Recorders.Contains(t.Name) && Namespace(t) == LoweringNamespace) return true;
+        if (Recorders.Contains(type.Name) && Namespace(type) == LoweringNamespace) return !NodeWriters.Contains(method.Name);
+        for (var t = type.ContainingType; t is not null; t = t.ContainingType)
+            if (Recorders.Contains(t.Name) && Namespace(t) == LoweringNamespace) return method.Name == "Close";
         return false;
     }
 
