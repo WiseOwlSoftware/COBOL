@@ -81,7 +81,7 @@ public sealed class StartKeyLengthTests
     [Fact]
     public void EmitStart_CarriesTheCountUnnarrowed()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "KeyedIoEmitter.cs"))
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "KeyedIoEmitter.cs"))
             .Replace("\r\n", "\n");
         Assert.False(EmitStartNarrowsTheLength(src),
             "KeyedIoEmitter.EmitStart must hand the WITH LENGTH count to the connector as a StartKeyLength built from "

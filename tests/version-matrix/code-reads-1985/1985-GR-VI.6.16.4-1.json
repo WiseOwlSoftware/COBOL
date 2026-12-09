@@ -2,68 +2,80 @@
  "rule-id": "1985-GR-VI.6.16.4-1",
  "rule-digest": "f8abb3d1997e",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-107",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-d",
   "sources": {
-   "reader": "01efcfaedc4602347e09b5d2941080b0d15f321cf255864b79af999a90dcbd6d",
-   "refuter": "5205f815a52d506844bf53e67f65136e496de0bcae35f2be9b612921d684782c"
+   "reader": "ac2a6ddcc43756a40a93b69b70a3be4708cf832417168436fa410262ad5cd357",
+   "refuter": "16e9b3427db87c7df746dca5d122ba2aaf12e9495d1e9172b76bf3f52f02d3e2"
   },
   "imported": {
-   "reader": "833eca2b902dfe6926f05240a2c363354524f6ca0e8a17800ebe7cf85cf7adcd",
-   "refuter": "a71178dd97687d30f9eb7fb56160a5c3f97f9a160bcad1f22d9eee1e4d902483"
+   "reader": "74c0f5d181f9277e57adfca73b0ddaa1c9706dd453aa7a0348c91c0c78c8c98a",
+   "refuter": "ec5fd5f835794b38537883d1ca4dd47d5bde5faacd0136029b269ecc36fd696e"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.16.4-1",
   "verdict": "CONFORMS",
-  "requirement": "The scope of an IF ends at the END-IF at its own nesting level, at a separator period, or, when nested, at an ELSE belonging to an enclosing IF, with ELSE and END-IF each matched to the nearest preceding unmatched, unterminated IF (GR3 as amended), and statement-1/statement-2 may be imperative or conditional statements whose own scope the ELSE also ends; the witnesses cover END-IF matching, nested ELSE/END-IF and phrase association.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#sentence; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases; src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#Associates; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#VisitStatementBlock; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindIf",
+  "requirement": "At COBOL-85 an IF statement's scope must end at an END-IF of its own nesting level, at a separator period (which ends every open IF), or, when nested, at an ELSE that belongs to an IF at a higher level of nesting (ELSE and END-IF matched to the nearest preceding unmatched, unterminated IF per GR3 as amended); an ELSE or END-IF with no such IF must be refused.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#sentence; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases; src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#Associates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindIf",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#MayAssociate",
-    "switches": "ConstructRegistry.IsAvailable(edition, format) decides which statement a [NOT] conditional phrase inside statement-1 belongs to; it does not touch ELSE, END-IF or the period",
+    "switches": "ConstructRegistry.IsAvailable of a statement format at the edition decides which open statement a Table-12 [NOT] phrase joins; ELSE, END-IF and the period are not such phrases and end the inner scopes through the grammar alone",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitNextSentenceStatement",
-    "switches": "NEXT SENTENCE archaic warning COBOL0903 at 2023 only; silent at 1985",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitIfStatement",
+    "switches": "85-only SR3 screen (NEXT SENTENCE with END-IF); does not change scope termination",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "ifStatement carries no semantic predicate; grep Edition|DialectLevel in ConditionalPhrases.cs (Associates/MayAssociate only), CobolErrorStrategy.cs (keyword printing and reserved words, not IF scope) and ControlFlowBinder.BindIf (none).",
-  "behaviour-differs-by-edition": "no: IF scope termination is the same greedy parse at every edition",
-  "witnesses-cover": "part: the four witnesses cover END-IF and ELSE matching and phrase association; a three-level IF ended by one ELSE, ELSE ending a conditional ADD inside statement-1, and NEXT SENTENCE inside a nested IF ended by ELSE are probed here",
+  "edition-search": "grep Edition|Version|Year in ConditionalPhrases.cs and the IF grammar; the termination itself is the shared ANTLR rule ifStatement (ELSE statementBlock)? END_IF? inside sentence: statement+ DOT, with no edition predicate.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: witnesses exercise nested ELSE/END-IF matching and phrase association; three-level ELSE climbing, END-IF END-IF closing two levels, ELSE terminating an inner ADD ... ON SIZE ERROR, and the refusals of an unmatched ELSE or END-IF are not all exercised",
   "probes": [
    {
-    "class": "b,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-107/if1.cob",
-    "printed": "W1 W2 Y3 Z3B Q4 W5 V5 X6 W6 SE7 N 9 Y8 W9 T10; EXPECT: MATCH (if1.out)",
-    "expected": "a: END-IF ends the IF and the next statement runs; b: one period ends two nested IFs; c: an outer ELSE ends inner IFs of one and two levels; an ELSE ends ADD ... ON SIZE ERROR inside statement-1; NEXT SENTENCE in a nested IF goes past the period"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c3-scope.cob",
+    "printed": "EXIT 0: 1Y 2Z 3T 4E 4T2 52 63 7AFTER 8U 9U 10P 10U 11E 11S 12AFTER",
+    "expected": "GR1a END-IF ends only the innermost (3T, 4E, 8U, 9U, 10U, 12AFTER); GR1b period ends all (7AFTER); GR1c an outer ELSE ends the inner IF (2Z, 63, 10P) and an inner ADD's SIZE ERROR phrase (11E, then 11S on N=9+5)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-107/ifr1.cob; ifr2.cob; ifr4.cob; ifr5.cob",
-    "printed": "COBOL2269 second ELSE; COBOL0306 END-IF after a period, and a second END-IF, without a matching IF; COBOL2072 ELSE with no statement-1",
-    "expected": "refused: an END-IF or ELSE with no unterminated IF to match"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c3-r1.cob",
+    "printed": "COBOL2269 unexpected 'ELSE'. The IF statement ends before this token",
+    "expected": "refused: a second ELSE with no unmatched IF"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-107/ifr3.cob",
-    "printed": "IF A = 1 NEXT SENTENCE ELSE DISPLAY \"Y\" END-IF. compiles with no diagnostic at --std 85 (exit 0); --std 2023 gives only the COBOL0903 archaic warning",
-    "expected": "§1985:VI.6.16.3 SR3 forbids NEXT SENTENCE with END-IF: a lead for that syntax rule, not for GR1"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c3-r2.cob",
+    "printed": "COBOL0306 unexpected 'END-IF'. END-IF appears without a matching IF statement",
+    "expected": "refused: the period already ended the IF"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c3-r3.cob",
+    "printed": "COBOL2269 unexpected 'ELSE'. The IF statement ends before this token",
+    "expected": "refused: ELSE after the IF's END-IF"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c3-scope.cob",
+    "printed": "T11: ADD 5 TO N (PIC 9, 9) took ON SIZE ERROR -> 11S, the ELSE then belonged to the IF",
+    "expected": "size error inside a terminated-by-ELSE conditional statement"
    }
   ],
   "citations": [
    {
-    "cite": "§1985:VI.6.16.4 GR1a",
-    "check": "OK  §1985:VI.6.16.4 GR1a  (6.16.4 General Rules)  the text is in GR1a"
+    "cite": "§1985:VI.6.16.4 GR1",
+    "check": "OK  §1985:VI.6.16.4 GR1  (6.16.4 General Rules)  the text is in GR1"
    },
    {
-    "cite": "§1985:VI.6.16.4 GR1c",
-    "check": "OK  §1985:VI.6.16.4 GR1c  (6.16.4 General Rules)  the text is in GR1c"
+    "cite": "§1985:VI.6.16.4 GR3",
+    "check": "OK  §1985:VI.6.16.4 GR3  (6.16.4 General Rules)  the text is in GR3"
    }
   ],
-  "notes": "Scope termination is the parse: statementBlock is statement+ and ANTLR binds ELSE and END-IF greedily to the innermost open IF, which is the amended GR3 matching; a period ends every open IF through sentence. LEAD outside this rule: §1985:VI.6.16.3 SR3 (no NEXT SENTENCE with END-IF) is not enforced at --std 85 (ifr3.cob, exit 0); the grammar comment at CobolControlFlow.g4 lines 202-206 records accepting it as a 2023 determination under kb/Work PB396, which does not weigh 1985's explicit SR3.",
+  "notes": "Scope termination is carried by the grammar: ANTLR's greedy optional ELSE binds an ELSE to the nearest IF still lacking one, an IF that already has its ELSE exits so the ELSE climbs to the next level, END_IF? binds the innermost open IF, and sentence ends every open statement at DOT. BindIf splits the arms by the ELSE token. No 1985-specific arm touches termination.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -76,9 +88,26 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.16.4-1",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "refute-1985-107/rif-001 at --std 85, EXPECT: MATCH (rif.out): END-IF ends a conditional ADD ... ON SIZE ERROR in statement-2 and the IF (S1 AFTER1); ELSE ends a SEARCH ... AT END ... WHEN inside statement-1 (F2, and E2B on the false branch); an inner END-IF followed by the outer ELSE and END-IF (Y3, Z3B); inner IF/ELSE/END-IF then outer END-IF and a following statement (Y4 Z4 W4); ELSE matched to the outer IF after NOT ON SIZE ERROR holding a delimited IF (N5 AFTER5 6); three nested IFs, END-IF closing only the innermost, two ELSEs matched to the next unmatched IFs, period ending the rest (Y6 AFTER6). Each is the amended GR3 matching and GR1a/b/c. No later-edition IF phrase exists for 1985 to refuse; the 1985-only reading is the NEXT SENTENCE surrogate, covered by the reader's if1. cite.py: OK §1985:VI.6.16.4 GR1c the text is in GR1c; OK §1985:VI.6.16.4 GR3 the text is in GR3. The reader's lead stands outside this rule: §1985:VI.6.16.3 SR3 (no NEXT SENTENCE with END-IF) is not enforced at --std 85 (ifr3.cob), an under-rejection of SR3, not of GR1's scope termination.",
+  "classes": "b,d,f",
+  "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb6816/out/refute-1985-pb6816-d/src/i3.cob at --std 85 (EXIT 0): (1) IF A=1 ADD 5 TO N ON SIZE ERROR DISPLAY '1S' END-IF: the END-IF ends both the ADD's SIZE ERROR phrase and the IF, giving 1S then 1AFTER (N 8+5 size error); (2)/(3) a SIZE ERROR phrase holding a delimited inner IF ... END-IF and then a DISPLAY, closed by the outer END-IF: 2AFTER9 without a size error, 3X 3Y 3AFTER with one, so the inner END-IF bound the inner IF and the outer END-IF the outer; (4)/(5) a SEARCH ... AT END ... WHEN inside IF statement-1, ended by the outer ELSE (GR1c): 4ELSE/4AFTER and 5W/5AFTER; (6) IF A IF B ... END-IF ELSE ... END-IF: the ELSE matches the outer IF after the inner one ends explicitly (6AFTER only). Everything agrees with GR1a/b/c and the amended GR3 matching. Reader probes covered period termination, ELSE climbing and unmatched ELSE/END-IF refusals. cite.py: 'OK  §1985:VI.6.16.4 GR1  (6.16.4 General Rules)  the text is in GR1'; 'OK  §1985:VI.6.16.4 GR3  (6.16.4 General Rules)  the text is in GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+   "digest": "0971b62d5800ad323cf3562ed8bf5e1399b0ed0fc05613e1944ccd50a1dcafd9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#sentence",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sentence",
+   "digest": "4d9d335e779232331062ee70b3e8dbf4c0e3f21d22ab16ca4e62a2eda28d8aa3"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

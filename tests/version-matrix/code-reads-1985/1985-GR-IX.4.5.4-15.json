@@ -100,5 +100,12 @@
   "evidence": "Probes run at --std 85 through run_case.py under refute-1985-097/. q1keyref-002 (dynamic access, two alternates): READ KEY IS R-U OF R (qualified, SR3) gave Q1=00 02BBu2w2nd. A WRITE in between left R-U as the key of reference: Q2=00 03ZZu3w6th, Q3=00 05BBu5w1st. A REWRITE left it too: Q5=00 09BBu9w3rd. After a failed KEY IS R-U: X1 INV 23, X2=46 (GR12). q2seq-002 (sequential access, START on the alternate): the walk stays on R-ALT. q8mix-001: KEY IS with NEXT or AT END is refused (COBOL2269). q5refuse-001: KEY IS R-DAT, a non-key, is refused (COBOL0864, SR2), and so is KEY on a relative file. IndexedConnector.ReadRandom sets _refKey = keyIndex before the lookup, and SelectSequentialRecord seeks in _refKey's tree. cite.py: OK §1985:IX.4.5.4 GR15; OK §1985:IX.4.5.4 GR12. Side note, not this rule: COBOL0864 cites §2023:14.9.30.3 SR10/SR11 at --std 85.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  }
+ ]
 }

@@ -115,5 +115,12 @@
   "evidence": "Read §1985:IX.4.6.4 GR11 and the scope text it points to (§1985:IV.6.4.3, §1985:IV.4.4.4 item 2). Probes at --std 85 under refute-1985-01/: r3-nest2 (P1: a delimited REWRITE inside a failing READ's INVALID KEY, then a statement and NOT INVALID KEY: prints 'P1 READ INVALID / P1 RW INVALID / P1 IN READ PHRASE', so NOT INVALID KEY went to READ; P2 READ succeeds: only 'P2 READ NOT INVALID', REWRITE skipped; P4 ELSE implicitly ends an unterminated REWRITE: 'P4 RW INVALID / P4 IN PHRASE / P4 AFTER'; P5 delimited REWRITE inside inline PERFORM twice) all as the text says; --std 2023 output identical (md5). r3-nest (no END-REWRITE inside READ INVALID KEY) and r3-condinimp (unterminated REWRITE inside another REWRITE's INVALID KEY) refused COBOL2796: correct, the 1985 phrase operand is imperative-statement-1 and only a delimited scope statement is imperative. r3-seq (class e, ACCESS SEQUENTIAL): REWRITE with no prior READ 'DECL 43 / E1 AFTER 43' (neither phrase runs, statement after END-REWRITE does); changed prime key 'E2 INVALID 21 / E2 AFTER'; REWRITE on a closed file 'DECL 49 / E3 AFTER 49'. cite.py: OK §1985:IX.4.6.4 GR11; OK §1985:IV.6.4.3; OK §1985:IV.4.4.4 (GR2).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

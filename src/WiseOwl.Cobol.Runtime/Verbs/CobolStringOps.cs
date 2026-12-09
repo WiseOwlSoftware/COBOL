@@ -10,6 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// INTO store when the statement has an ALL delimiter) — the emitter unrolls the operand lists and stores the
 /// receivers back through the compiler's established store paths.
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolStringOps
 {
     /// <summary>
@@ -27,6 +28,7 @@ public static class CobolStringOps
     /// statement, not just the current operand. A sending operand with nothing to move performs no pointer check
     /// (GR8 guards each character move — zero moves, zero checks, no overflow).
     /// </summary>
+    [GeneratedCodeCallable]
     public static string StringTransfer(string? dest, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
         dest ??= "";
@@ -79,6 +81,7 @@ public static class CobolStringOps
     /// <para>On return <paramref name="pointer"/> has advanced by every character examined INCLUDING the one
     /// consumed delimiter occurrence (GR13).</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static int UnstringExtract(
         string? source, string[] delimiters, int receiverSize,
         ref long pointer, out string field, out string delimiter, out int matched, bool initiating)
@@ -145,6 +148,7 @@ public static class CobolStringOps
     /// delimiter that is not an ALL delimiter (<paramref name="matched"/> −1, or its flag false) or one that is now
     /// zero-length — an empty delimiter would match without end.
     /// </summary>
+    [GeneratedCodeCallable]
     public static void UnstringSkipRun(string? source, string[] delimiters, bool[] allFlags, int matched, ref long pointer)
     {
         if (matched < 0 || !allFlags[matched]) return;

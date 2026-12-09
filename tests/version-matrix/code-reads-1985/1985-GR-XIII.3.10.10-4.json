@@ -2,57 +2,61 @@
  "rule-id": "1985-GR-XIII.3.10.10-4",
  "rule-digest": "d3224b384c5a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-144",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-d",
   "sources": {
-   "reader": "72264e88926b78dc3b8e0e2892ca0fd3d164afe74e3222cf08a546e41fb1f8d5",
-   "refuter": "152cfc7a214db13ef4263492ec5fde59da5bf728b175ca0fe9b29372aa999b5e"
+   "reader": "a574394eeb6f675df0179fc7cdfd4462c80b4e19c5ddf91e6d69382c69817278",
+   "refuter": "bd49c0646240e4ba21ab0950bb235d678d4a25e1936e27b2a3347511ca6b942b"
   },
   "imported": {
-   "reader": "cef7dba1ca31186b504785ab4884efc35ac8ea6de6ecb85f47d1873a350ca712",
-   "refuter": "ff0643463ccbfbbf9ac42553e57cb27f415f6654175f727a2c652890cc212411"
+   "reader": "443deb7373f80ea67795b9fbc11aac6ba13b42bc6b39cb099da3bce899b00c77",
+   "refuter": "425f946690b491528d2a5470ea5b9b7c12e9d67ae649e496bdf2fac45ad8ee54"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.10.10-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, after a report footing is presented LINE-COUNTER holds the line number of its final print line (paged or unpaged, single or multi-line, on its own page or not), and a nonprintable report footing leaves LINE-COUNTER unchanged.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#LineCounter",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
-    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (LINE-COUNTER restore of a discarded save, latest editions only); the RF's own LINE-COUNTER setting in PresentLine is edition-free",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep DialectBehaviors.IsActive|Edition in ReportWriter.cs; PresentLine sets LineCounter = target for every printed line with no edition test, and BeginGroup's nonprintable return path touches no counter.",
+  "requirement": "After the report footing is presented LINE-COUNTER holds the line of its final print line (a), and a nonprintable report footing leaves LINE-COUNTER as it was (b).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLines; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#LineCounter; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#LineCounter; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
+  "edition-consulted": [],
+  "edition-search": "grep Edition|DialectBehavior|CobolVersion|IsActive in PageAdvance.cs (LineCounter) and ReportGroupPresentation.cs (PresentLine sets LineCounter = target; ApplyNextGroup has no report-footing arm, the binder refuses NEXT GROUP in a report footing): no edition consulted on this path. ReportLinePlacement.FirstLine / SubsequentLine, ReportGroupPresentation.PresentLine / PresentLines / FirstLineTarget / ApplyNextGroup and PageAdvance.Print consult no edition: grep of ReportLinePlacement.cs, ReportGroupPresentation.cs and PageAdvance.cs for Edition|DialectBehavior|CobolVersion finds only the PresentBody SavedNextGroupForcesPageAdvance test.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f29_03 covers an unpaged two-line footing (LC 4) and a nonprintable one (LC 2); not exercised: paged footings, a footing on its own page, a nonprintable footing after a page footing",
+  "witnesses-cover": "part: g85_f29_03 covers a one-line footing; not exercised: a multi-line footing (A R, NP R on its own page, unpaged) and a nonprintable footing after a page footing with NEXT GROUP",
   "probes": [
    {
-    "class": "c,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-144/src/c4rhrf.cob",
-    "printed": "AFTER TERMINATE LC: R-H 19, R-I 20, R-J 04, R-K 06, R-L 18 (MATCH at 85 and 2023)",
-    "expected": "4a: final print line 19, 20, 4 (on the new page), 6; 4b: nonprintable RF leaves the page footing's final setting 18"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/p_rf.cob",
+    "printed": "LC-A 12 (RF lines 10, 12), LC-B 10, LC-C 5 (NP footing page 2 lines 3, 5), LC-U 5 (unpaged), LC-G 9, LC-E 9 (nonprintable footing after PF L8 NEXT GROUP PLUS 1)",
+    "expected": "a: the final print line's number in each case; b: the page footing's final setting 8+1=9 unchanged"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_f29_03.cob",
-    "printed": "R1 LC 04 / RF2 USE LC 02 / R2 LC 02 / LINE 01 [D1] / LINE 03 [RF-A] / LINE 04 [RF-B] (MATCH)",
-    "expected": "as derived in the witness"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/b9_ng_rf.cob",
+    "printed": "COBOL2284 ... the NEXT GROUP clause shall not be specified in a page heading or report footing (§1985:XIII.3.16.3 SR5)",
+    "expected": "a footing cannot carry a NEXT GROUP that would move its final setting"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/runs (witness g85_f29_03)",
+    "printed": "EXPECT: MATCH (g85_f29_03.out)",
+    "expected": "the witness's final LINE-COUNTER"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.10.10 GR4",
     "check": "OK  §1985:XIII.3.10.10 GR4  (3.10.10 Report Footing Presentation Rules)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:XIII.3.10.10 GR4",
+    "check": "OK  §1985:XIII.3.10.10 GR4  (3.10.10 Report Footing Presentation Rules)  the text is in GR4"
    }
   ],
-  "notes": "PresentLine sets LineCounter to each line's target before composing it, so after the last line LINE-COUNTER is the final print line; TerminateCore does not reset it and the value is read after TERMINATE. A report footing with no LINE clause makes BeginGroup return false after its USE procedure, so nothing moves LINE-COUNTER.",
+  "notes": "PresentLine sets LINE-COUNTER to each line's number before composing it, so after the last line it names the final print line; BeginGroup returns false for a group with no present line, so a nonprintable footing moves nothing. Classes a, c (no 1985-only form of this rule), d, e are not applicable beyond the probes listed.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "same output (MATCH)",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -61,8 +65,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.10.10-4",
   "refutation": "UPHELD",
-  "classes": "c,d",
-  "evidence": "LINE-COUNTER after TERMINATE: RF whose last line is LINE PLUS 0 (overprint, §1985:XIII.3.15.4 GR4) -> 15, the shared final line (r4rw R-A); RF after a nonprintable PF -> 16; RF on page 2 of a multi-page report -> 18; NP RF on its own page -> 5 (r4rw R-B, R-C, R-F); RF after a PF NEXT GROUP -> 18 and 19 (r4pfng R-M, R-N); a NONPRINTABLE RF after a PF with NEXT GROUP 17 leaves 17, the PF's final setting (r4pfng R-O, rule 4b); NP RF after a saved CF FINAL NEXT GROUP -> 04 (r4save R-S). cite.py: OK §1985:XIII.3.10.10 GR4 the text is in GR4; OK §1985:XIII.3.15.4 GR4 the text is in GR4.",
+  "classes": "b,f",
+  "evidence": "PresentLine sets LINE-COUNTER before it composes each line. A nonprintable or SUPPRESSed footing returns false from BeginGroup before anything moves. q1.cob RS: LC-S is 3 after TERMINATE (the NP footing's single line at P2 L3). z8: the footing's final line is the overprinted LINE PLUS 0 line 2, and nothing moves past it. cite: OK  §1985:XIII.3.10.10 GR4  (3.10.10 Report Footing Presentation Rules)  the text is in GR4. I found no path that changes LINE-COUNTER after the footing's last line: the binder refuses NEXT GROUP in a report footing (§1985:XIII.3.16.3 SR5).",
   "edition-sites-missed": [],
   "corrected": ""
  }

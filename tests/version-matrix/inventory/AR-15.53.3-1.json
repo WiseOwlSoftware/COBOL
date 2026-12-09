@@ -5,5 +5,7 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
  "test-ref": "conformance-test:LocaleDispositionTests.LocaleDateTime_IntegerArgument_IsAClassViolation",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB64 T4: class alphanumeric/national AND exactly 6 positions (ArgPredicate.ExactWidth(6))."
+ "notes": "kb/Work PB64 T4: class alphanumeric/national AND exactly 6 positions (ArgPredicate.ExactWidth(6)).",
+ "sets-exception": "yes",
+ "sets-exception-by": "6 character positions in length"
 }

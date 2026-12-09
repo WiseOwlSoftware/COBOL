@@ -53,12 +53,13 @@ public sealed class DeclinedFacilityAnnexDriftTests
     /// <summary>The population assertion (feedback_verdict_evidence_invariant). A decline band that parsed to
     /// nothing — a renamed heading, a descriptor set that lost its annex argument — would make every obligation
     /// below vacuously green, which is exactly the failure this class exists to stop. Eleven descriptors carried
-    /// the datum before COBOL1705 retired and ten remain (kb/Work PB5578: the optional module A.4.8 is claimed); the floor is deliberately below that so ADDING one is never a red,
+    /// the datum before COBOL1705 retired (kb/Work PB5578: the optional module A.4.8 is claimed), and seven remain since COBOL0849 retired (kb/Work
+    /// PB5580: multiple class inheritance, A.4.10 item 1, is implemented); the floor is deliberately below that so ADDING one is never a red,
     /// while LOSING the band still is.</summary>
     [Fact]
     public void TheDeclinedBand_AndBothRegisters_AreNonEmpty()
     {
-        Assert.True(Declined().Count >= 8,
+        Assert.True(Declined().Count >= 6,
             $"only {Declined().Count} descriptor(s) carry a DeclinedAnnex — the declined band has lost its annex "
             + "datum and every check in this class would pass without looking at anything");
         Assert.NotEmpty(CodesUnder("A3"));
@@ -141,10 +142,10 @@ public sealed class DeclinedFacilityAnnexDriftTests
     [Fact]
     public void TheGuards_CanFail_AndDoNotFireOnCorrectCitations()
     {
-        var a4CitingA3 = new DiagnosticDescriptor("COBOL9998", "fabricated-a4", EditionSeverity.Error,
+        var a4CitingA3 = new DiagnosticDescriptor("COBOL9998", "fabricated-a4", DiagnosticSeverity.Error,
             "an OPTIONAL element (§2023:4.2.6) that is not supported", "ISO §2023:4.2.6 / Annex A.4.14",
             Annex: DeclinedAnnex.A4);
-        var a3CitingA4 = new DiagnosticDescriptor("COBOL9997", "fabricated-a3", EditionSeverity.Warning,
+        var a3CitingA4 = new DiagnosticDescriptor("COBOL9997", "fabricated-a3", DiagnosticSeverity.Warning,
             "a processor-dependent element (§2023:4.2.7) that is not supported", "ISO §2023:4.2.7 / Annex A.3 item 4",
             Annex: DeclinedAnnex.A3);
         Assert.Matches(Cites("4.2.6"), a4CitingA3.Title + " " + a4CitingA3.IsoSection);
@@ -154,13 +155,13 @@ public sealed class DeclinedFacilityAnnexDriftTests
         Assert.DoesNotMatch(Cites("4.2.6"), a4CitingA3.PostureClause!);   // arm 2 would flag it too
         Assert.DoesNotMatch(Cites("4.2.7"), a3CitingA4.PostureClause!);
 
-        var correct = new DiagnosticDescriptor("COBOL9996", "fabricated-ok", EditionSeverity.Error,
+        var correct = new DiagnosticDescriptor("COBOL9996", "fabricated-ok", DiagnosticSeverity.Error,
             "an OPTIONAL element (§2023:4.2.7; Annex A.4.14), additionally obsolete (§2023:4.2.13) and outside the "
             + "§2023:4.2.16 claim", "ISO §2023:4.2.7 / Annex A.4.1", Annex: DeclinedAnnex.A4);
         Assert.DoesNotMatch(Cites("4.2.6"), correct.Title + " " + correct.IsoSection);
         Assert.Matches(Cites("4.2.7"), correct.IsoSection);
 
-        var both = new DiagnosticDescriptor("COBOL9995", "fabricated-both", EditionSeverity.Warning,
+        var both = new DiagnosticDescriptor("COBOL9995", "fabricated-both", DiagnosticSeverity.Warning,
             "listed in both annexes", "ISO §2023:4.2.6 ¶3 / §2023:4.2.7 / Annex A.3 items 6-7 / Annex A.4.3",
             Annex: DeclinedAnnex.A3 | DeclinedAnnex.A4);
         Assert.Equal("§2023:4.2.6 / §2023:4.2.7", both.PostureClause);
@@ -168,7 +169,7 @@ public sealed class DeclinedFacilityAnnexDriftTests
             Assert.Matches(Cites(clause["§2023:".Length..]), both.IsoSection);
 
         // A descriptor that is not a decline carries no clause at all — the None arm of the derivation.
-        Assert.Null(new DiagnosticDescriptor("COBOL9994", "fabricated-none", EditionSeverity.Error,
+        Assert.Null(new DiagnosticDescriptor("COBOL9994", "fabricated-none", DiagnosticSeverity.Error,
             "not a decline", "ISO §2023:8.1").PostureClause);
     }
 }

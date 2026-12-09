@@ -118,7 +118,7 @@ public sealed class ActiveClassReturningUniversalSenderTests
         }
         Assert.Equal(2, stores);   // FactoryObject and New (§2023:16.2)
 
-        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "OoEmitter.cs"));
+        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs"));
         Assert.Contains("RuntimeApi.ObjCheckActiveClassReturning(", emitter);
     }
 }

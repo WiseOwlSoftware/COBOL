@@ -529,6 +529,9 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             Imported = new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, module.ClrName, hit.Origin.AssemblyName),
             ExternalizedName = hit.Record.ExternalizedName,
             IsFinal = facts.Final,
+            // Set with the symbol, before any record is decoded: a decoded reference to this class is typed by its class
+            // interface when it is carried (RepositoryCodec.Names reads it), whichever record names it first (kb/Work PB6804).
+            IsCarried = facts.Carried,
             Record = hit.Record,
         };
         return new ImportedClass(symbol, () => Complete(symbol, hit, Table));
@@ -597,7 +600,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>The simple name of the assembly this compilation produces (its output file's name, which is what the backend names the
-    /// assembly, <c>ICodeGenBackend</c>), or null for a compilation with no output path.</summary>
+    /// assembly, <c>CodeGenBackend</c>), or null for a compilation with no output path.</summary>
     internal string? OutputAssemblyName => _output is null ? null : Path.GetFileNameWithoutExtension(_output);
 
     /// <summary>The namespace the types of the module whose registrar type is <paramref name="registrar"/> live in (§2023:4.5), or null.</summary>
@@ -682,11 +685,21 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     {
         var facts = hit.Record.Class!;
         string what = $"the repository entry '{hit.Origin.Path}', class \"{hit.Record.ExternalizedName}\", names";
-        if (facts.BaseIdentity is { } baseIdentity)
-        {
-            if (table.Names.ImportClass(baseIdentity) is { } baseSymbol) symbol.Base = baseSymbol;
-            else Unanswered($"{what} its superclass", isInterface: false, baseIdentity);
-        }
+        // Every superclass, in INHERITS order, so the imported class's lineage is the one its module resolved methods by
+        // (§2002:9.3.5 GRL2.2; kb/Work PB5580); a carried class is referenced through its class interfaces.
+        foreach (var identity in facts.Superclasses)
+            if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
+            else Unanswered($"{what} a superclass", isInterface: false, identity);
+        // The superclass the imported class's type derives from, so its copies are where its module emitted them (kb/Work PB5580).
+        // The reader refused a record whose emitted base is none of its superclasses; one that resolved to nothing is reported above.
+        // A resolved superclass keeps its own spelling of its externalized name (a class of this group as written), so the two are
+        // compared by the mapping rule, the Annex C fold (§2023:8.3.2.2; ExternalizedNames.Same), never ordinally.
+        if (facts.EmittedBase is { } emittedBase
+            && symbol.Superclasses.FirstOrDefault(c => ExternalizedNames.Same(c.ExternalizedName, emittedBase)) is { } derived)
+            symbol.DeriveFrom(derived);
+        // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them (kb/Work PB5580).
+        foreach (var name in facts.SuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: false);
+        foreach (var name in facts.FactorySuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: true);
         Implemented(symbol.Implements, facts.Implements);
         Implemented(symbol.FactoryImplements, facts.FactoryImplements);
         if (Decode(hit.Origin.Path, hit.Record, report: true) is not { } decoded) return;
@@ -698,7 +711,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
                     $"{hit.Origin.Path}: the class \"{hit.Record.ExternalizedName}\" records two {(dm.Record.IsFactory ? "factory " : "")}methods "
                     + $"externalized \"{m.ExternalizedName}\" (ISO §2023:8.13)");
             else if (dm.Record.Override)
-                m.OverrideOf = symbol.Base is { } inherited ? MethodRoster.Of(inherited, dm.Record.IsFactory).Find(m.RosterKey) : null;
+                m.OverrideOf = MethodRoster.Of(symbol, dm.Record.IsFactory).FindInherited(m.RosterKey);
         }
 
         void Implemented(List<OoInterfaceSymbol> into, RecordList<string> identities)

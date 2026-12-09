@@ -10,6 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// fourth, which only an ALLOCATEd area has. The reason travels into the EC-BOUND-PTR detail so the diagnostic says
 /// which rule the dangling reference broke.
 /// </summary>
+[GeneratedCodeCallable]
 public enum StorageEnd : byte
 {
     /// <summary>The storage has not ended (never the reason of an <see cref="StorageCell.End"/> call).</summary>

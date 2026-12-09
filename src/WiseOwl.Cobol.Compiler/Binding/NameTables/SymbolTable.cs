@@ -48,7 +48,7 @@ public sealed class SymbolTable
         _data = data;
         // The group's entries (DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids"); a binder outside every compilation
         // group (a unit test's, the parameter-name screen of OoExpansion) is a group of its own.
-        Entries = new ElementEntries(data.OoClasses?.Entries ?? new EntryStore(), this);
+        Entries = new ElementEntries(data.Elements?.Entries ?? new EntryStore(), this);
         Configuration = new ConfigurationNames(Entries);
         Communication = new CommunicationNames(Entries, data.State.Communication);
         DebugRegisters = new DebugRegisterNames(Entries, data.State.Implicit, data.TakeUid);
@@ -327,6 +327,11 @@ public sealed class SymbolTable
         Entries.Record(answer.Entry, written, report);
         return answer;
     }
+
+    /// <summary>Is <paramref name="name"/> a paragraph-name or section-name of the scope a reference is written in (the method's, else the
+    /// program's)? The procedure-names are a disjoint set of their own, so <see cref="Declarations.NearestDeclaration"/> never answers one
+    /// (kb/Work PB6762). A declaration question that chooses between two messages: no symbol answers.</summary>
+    internal bool DeclaresProcedureName(string name) => Procedures.Declares(name, _data.ActiveScope.Method);
 
     /// <summary>The key of a function-prototype-name written as <paramref name="written"/>: the word the &gt;&gt;COBOL-WORDS directive
     /// made of the token (<see cref="FunctionWord.Name"/>; kb/Work PB1372: resolved once, from the token, never from its text a second

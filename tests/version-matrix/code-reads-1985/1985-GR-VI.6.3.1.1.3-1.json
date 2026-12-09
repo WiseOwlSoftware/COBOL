@@ -65,5 +65,12 @@
   "evidence": "refute-1985-020/i1.cob at --std 85: EVALUATE IA WHEN IB (both 3) T; abbreviated IA = IB OR IA2 T; IA2 > IA AND IB T; NOT IA2 = IB T; ODO table index IB 15 > IA2 4 T; nested outer IR 3 = inner ID1 3 T (elements 34 vs 11 bytes), IR 3 > ID1 2 T; after SET IA TO IB, = T; PERFORM VARYING IA UNTIL IA > IR leaves IA = 4 T; IA 2 < IB 9 T. cite.py: OK §1985:VI.6.3.1.1.3 GR1 (the text is in GR1).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderNumericRelational",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderNumericRelational",
+   "digest": "8d439af20c4f5768760a39cec6e6beb83fc25aef10fd4977efed11a1e5b9a091"
+  }
+ ]
 }

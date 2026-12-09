@@ -56,7 +56,7 @@ public abstract class NistDifferentialTestsBase<TSlot>
             var terminated = NistRunner.Run(testName);
             Assert.False(terminated.Ok, $"{testName} is declared to terminate on {ec} but ran clean");
             Assert.Contains("exit non-zero", terminated.Detail);
-            Assert.Contains(ec, terminated.Detail);
+            CorpusManifest.AssertAbnormalEndNames(ec, terminated.Detail);
             AssertWrittenFilesMatch(testName, terminated);
             return;
         }

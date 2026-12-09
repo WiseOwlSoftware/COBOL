@@ -9,13 +9,9 @@
    ],
    "feature": "CREATE A FILE",
    "ansi": "XI-20 4.4.4 GR(12)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XI.4.4.4-12"
-   ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step whose one check is the program's own count of the records it built (UTIL-CTR, counted per SORT-GROUP); its verdict depends on no Sort-Merge rule, and the program's SORT or MERGE units read the file it builds (PB4696)"
   },
   {
    "unit": "SORT-TEST-1",

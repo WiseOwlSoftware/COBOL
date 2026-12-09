@@ -443,10 +443,10 @@ internal static class FileControlKeyRules
 
     /// <summary>The key's window when it reaches past the file's minimum record size (§2023:12.4.5.12.3 SR4 /
     /// §2023:12.4.5.6.3 SR5 — "contained within the first n bytes of the record, where n equals the minimum record size
-    /// specified for the file"; §2023:13.18.43.4 GR9 supplies the minimum a RECORD clause leaves unstated; at --std 85 a format 3 record is sized at its maximum, FileModel.RecordSizeRange, §1985:VII.3.8.4 GR15), else null.
+    /// specified for the file"; §2023:13.18.43.4 GR9 supplies the minimum a RECORD clause leaves unstated; at --std 85 the minimum is the smaller of the format 3 clause's integer-4 and the smallest record described, §1985:VII.3.8.4 GR14 (kb/Work PB6770), never the maximum-sized RecordSizeRange of GR15: FileModel.SpecifiedMinRecordSize), else null.
     /// A key outside this file's records is SR2's to report, and is not measured here.</summary>
     private static FileKeyMatching.KeyWindow? BeyondMinimum(FileModel f, DataItem? key, IReadOnlyList<int> occurrence) =>
-        FileKeyMatching.KeyWindowInFile(f, key, occurrence) is { } w && w.MaxEnd > f.RecordSizeRange.Min ? w : null;
+        FileKeyMatching.KeyWindowInFile(f, key, occurrence) is { } w && w.MaxEnd > f.SpecifiedMinRecordSize ? w : null;
 
     /// <summary>The key — the prime record key, or ANOTHER alternate record key clause — whose leftmost byte
     /// position is the position of <paramref name="op"/>'s item (§2023:12.4.5.6.3 SR4), rendered for the message, else
@@ -478,7 +478,7 @@ internal static class FileControlKeyRules
             null => "is not contained within the minimum record size",
         };
         return $"{op.ClauseFace} {op.Written} {where}, but indexed file '{f.CobolName}' contains variable-length "
-            + $"records with minimum size {f.RecordSizeRange.Min}; the key shall be contained within the first {n} {unit} of the "
+            + $"records with minimum size {f.SpecifiedMinRecordSize}; the key shall be contained within the first {n} {unit} of the "
             + $"record, where {n} equals the minimum record size ({citation})";
     }
 

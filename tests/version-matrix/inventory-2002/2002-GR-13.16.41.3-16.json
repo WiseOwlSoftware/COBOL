@@ -12,7 +12,7 @@
   "answers": {
    "definition-changed": {
     "flag": "zero-length item",
-    "answer": "§2002:4 (4.188) 'An item whose minimum permitted length is zero and whose length at execution time is zero' and §2023:3.177 'element of data whose minimum permitted length is zero and whose length at runtime is zero' are the same. §2002:8.5.4 item 4 lists this case explicitly (a variable-length logical record of zero characters). The scope does not change."
+    "answer": "§2002:4 (4.188) 'An item whose minimum permitted length is zero and whose length at execution time is zero' and §2023:3.177 'element of data whose minimum permitted length is zero and whose length at runtime is zero' are the same. §2002:8.5.4 GR4 lists this case explicitly (a variable-length logical record of zero characters). The scope does not change."
    },
    "pending-clause": {
     "flag": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)",

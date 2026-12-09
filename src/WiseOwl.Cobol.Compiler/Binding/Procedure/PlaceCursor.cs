@@ -44,7 +44,7 @@ internal closed record PlaceCursor(DataItem Item)
     /// <c>CobolDynTable</c> on its <see cref="StoragePath"/>, or, in a cell-backed area, the occurrence's element cell
     /// (<see cref="ViewCursor"/>; kb/Work PB1042). Null when the position has no table path.</summary>
     public virtual PlaceCursor? DynamicElement(Position oneBasedIndex) =>
-        StoragePath is { } table ? new DynElementCursor(table.Add(new DynTableSegment(oneBasedIndex)), Item) : null;
+        StoragePath is { } table ? new DynElementCursor(table.Add(new DynTableSegment(oneBasedIndex, Item)), Item) : null;
 
     /// <summary>⛔ THE ONE READER OF THE OCCURRENCE NUMBERS A RESOLVED PLACE'S OWN REFERENCE PINS, outermost table first (ISO §2023:13.18.63.3 SR20: "one
     /// subscript … for each OCCURS clause for the subject of the entry or superordinate to that entry, specified in the same order as a subscripted
@@ -98,14 +98,14 @@ internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCurso
     {
         if (child.Class is { Tier: RedefinesTier.StringCanonical } cls && child.IsCanonical)
             return new ViewCursor(new PositionConstant(child.ClassOffset), child.ClassOffset, child,
-                new WindowScope(PlaceBuilder.BuildCellPath(cls), Path.Add(new MemberSegment(cls.BackingClrName)), OrdinalBase: null, Entry: null, ScopeTable: null));
+                new WindowScope(PlaceBuilder.BuildCellPath(cls), Path.Add(MemberSegment.Backing(cls)), OrdinalBase: null, Entry: null, ScopeTable: null));
         if (!child.IsPlainMember) return null;
-        return new MemberCursor(Path.Add(new MemberSegment(child.ClrName)), child);
+        return new MemberCursor(Path.Add(new MemberSegment(child)), child);
     }
 
     /// <inheritdoc/>
     public override PlaceCursor Indexed(Position oneBasedIndex) =>
-        this with { Path = Path.Add(new FixedTableSegment(oneBasedIndex)) };
+        this with { Path = Path.Add(new FixedTableSegment(oneBasedIndex, Item)) };
 
     /// <inheritdoc/>
     public override Place ToPlace() => new MemberPlace(Path, Item);
@@ -124,12 +124,12 @@ internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceC
     /// <inheritdoc/>
     public override PlaceCursor? Child(DataItem child) =>
         child.Class is null
-            ? new DynElementCursor(Path.Add(new MemberSegment(child.ClrName)), child)
+            ? new DynElementCursor(Path.Add(new MemberSegment(child)), child)
             : null;
 
     /// <inheritdoc/>
     public override PlaceCursor Indexed(Position oneBasedIndex) =>
-        this with { Path = Path.Add(new FixedTableSegment(oneBasedIndex)) };
+        this with { Path = Path.Add(new FixedTableSegment(oneBasedIndex, Item)) };
 
     /// <inheritdoc/>
     public override Place ToPlace() => new DynTablePlace(Path, Item);
@@ -201,7 +201,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     /// by its identity, so its root is a <see cref="LocalRootSegment"/> (kb/Work PB4380).</summary>
     public static ViewCursor AtElementCell(DataItem table, MethodLocal cellLocal)
     {
-        var cell = new AccessPath([new LocalRootSegment(cellLocal)]);
+        var cell = new AccessPath([LocalRootSegment.ForCell(cellLocal)]);
         return new ViewCursor(new PositionConstant(0), 0, table,
             new WindowScope(cell, cell.Add(CellBackingSegment.Instance), OrdinalBase: null, Entry: null, ScopeTable: table));
     }

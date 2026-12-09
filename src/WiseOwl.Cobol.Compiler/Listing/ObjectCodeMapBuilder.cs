@@ -83,7 +83,7 @@ internal static class ObjectCodeMapBuilder
     /// <summary>Which of <paramref name="lines"/> listing lines of one position each of its points goes to, the points given by their ends
     /// in compiled order. A statement's first point spans the statement, its later ones (its code after a statement nested in it) only its
     /// verb: the first point of a position in compiled order is a first point, and so is every one spanning what it spans. A statement may
-    /// hold two first points (its code begins with a store an optimized build may drop, <c>CodeWriter.MapLine</c>), and each copy of it
+    /// hold two first points (its code begins with a store an optimized build may drop, <c>CSharpDirectiveWriter.MapLine</c>), and each copy of it
     /// compiles to the same code, so when the first points divide evenly among the lines each line takes an equal share in order; when
     /// they do not, the k-th first point goes to the k-th line and every later one to the last. Each later point goes with the first point
     /// before it.</summary>

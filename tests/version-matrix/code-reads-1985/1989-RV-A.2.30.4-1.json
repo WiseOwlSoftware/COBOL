@@ -99,5 +99,12 @@
   "evidence": "q4numval.cob at --std 85: NUMVAL-C(\"1,2,3\") -> 123 (one-digit groups); (\"12,34.5\") -> 1234.5; (\"USD  12\" CS) with CS PIC X(5) 'USD' (trailing spaces in cs) -> 12; (\" $ 7.25\" CS2) with cs ' $ ' -> 7.25; (\"+$.5\") -> 0.5; (\"$9 CR \") -> -9; (\"-1,000\") without cs -> -1000; (\"$1,000.\") -> 1000; (\"XX5\" \"XX\") -> 5. The reader's p5cs85 already covers the 1985-only currency strings and r1/r2 the 2002 keywords. q8nved.cob: a numeric-edited argument-1 refused COBOL1627 (argument rule, category reading as for NUMVAL). cite.py: 'OK  §1989:A.2.30.4 RV1  (2.30.4 Returned Values)  the text is in RV1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderDec",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+   "digest": "7d946496174320dc67987b55f78ea161209b083999992bdb6a8388edc5924f16"
+  }
+ ]
 }

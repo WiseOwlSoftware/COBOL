@@ -18,10 +18,13 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// the statement's EC-SIZE handling), and one that ESCAPES — from a condition, a DISPLAY operand, an argument, a
 /// no-phrase statement — is dispatched by the statement guard like every other fatal EC, or reaches this boundary.</para>
 /// </summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public class CobolFatalException(string ecName, string detail)
     : Exception($"{ecName} (fatal): {detail}")
 {
     /// <summary>The level-3 exception-name (uppercase) that terminated the run unit.</summary>
+    [GeneratedCodeCallable]
     public string EcName { get; } = ecName.ToUpperInvariant();
 
     /// <summary>Set by the statement guard that PROCESSED this condition — the §2023:14.9.49 F3 selection ran (a USE
@@ -30,6 +33,7 @@ public class CobolFatalException(string ecName, string detail)
     /// (<c>when (!Dispatched && …)</c>): the same raise must not be dispatched once per nesting level. Measured
     /// (kb/Work PB75): a fatal raise inside a PERFORM ran the USE declarative twice — once from the raising
     /// statement's guard, once from the PERFORM's — before terminating.</summary>
+    [GeneratedCodeCallable]
     public bool Dispatched { get; set; }
 
     /// <summary>Set by <c>CobolSort</c> when the SORT or MERGE statement's OWN execution raised this condition — its
@@ -40,5 +44,6 @@ public class CobolFatalException(string ecName, string detail)
     /// terminated — and re-throws any other: a condition raised by a statement of an input or output procedure
     /// passes through the SORT's guard unmarked, because THAT statement was the one executed. Only from 2023: below it
     /// the guard ignores the mark (kb/Work PB5612; <c>DialectBehavior.SortMergeStatementDisposesItsFatalConditions</c>).</summary>
+    [GeneratedCodeCallable]
     public bool RaisedBySortMerge { get; set; }
 }

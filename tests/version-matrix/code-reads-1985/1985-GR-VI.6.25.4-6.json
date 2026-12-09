@@ -88,5 +88,12 @@
   "evidence": "Read §1985:VI.6.25.2-4 (GR4-GR10). StringEmitter.EmitString writes 'long ptr = 1;' with no POINTER and runs the shared StringTransfer kernel. Probes (run_case.py, --std 85): t1-001 G: STRING \"AB\" DELIMITED BY \"B\" \"CD\" DELIMITED BY SIZE INTO R (no POINTER) gives [ACD.......], so the implicit pointer carries across sending items and the untouched positions keep '.'. u1-001 line 8: a SIGN LEADING SEPARATE S9(3) -12 sender gives [-012    ] (its content). t1-001 (class c): the zero-length literal \"\" is refused, COBOL0900 'requires COBOL-2014'. The reader's str3 covers the 2002 omitted-DELIMITED refusal. Edition grep of StringEmitter.cs and StringUnstringBinder.cs: only ctx.Edition passed to diagnostics. cite: OK  §1985:VI.6.25.4 GR6  (║6.25.4 General Rules║)  the text is in GR6",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitString",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
+   "digest": "c8af79bd08c93ee4c6e8df96cdd628c94f910844c49969735eb256e864693583"
+  }
+ ]
 }

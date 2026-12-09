@@ -2,76 +2,75 @@
  "rule-id": "1985-GR-VI.5.4.4-1",
  "rule-digest": "ecc83c128a1d",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-013",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-c",
   "sources": {
-   "reader": "f64052ae96c9020ad01804108d1457da1b7b236869a749cad184389bdce06bdf",
-   "refuter": "015806368cfa0f4373336b31370a6209a59cd8786ba576665394502d5e03c616"
+   "reader": "aa1399aaf82becf2578b7c1ab8c1b365f582f7e12a2e7fd21e2701fa8970d5da",
+   "refuter": "37606047efc16014cc99ef423ce02d11b86341b4c24b3d305be6fecac38bdf6d"
   },
   "imported": {
-   "reader": "74277d11323a087eadb66c5249f6b67b5df24f6d10b87ff0c6d774a6fc36a544",
-   "refuter": "d428752275b5f381b05ce1533f230e5b7fa6929e7e8159b18dcb22dd976e693b"
+   "reader": "bbdfbe337e96686146113671c3a50f4de2e90f29bc0c26a77f7001ceafdf671e",
+   "refuter": "4e0170c10305cd6623ef61a3e0bb7a07fa2c7b54c7856caf34019a05dde101af"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-VI.5.4.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At 85, whenever a zero value is stored in a BLANK WHEN ZERO item (numeric picture or numeric edited, signed or not at 85) by any statement (MOVE, arithmetic GIVING/COMPUTE, ROUNDED, truncation to zero, INITIALIZE, MOVE CORRESPONDING), the item holds only spaces; VALUE initialization is exempt (§1985:VI.5.15.4 GR1c).",
-  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Render; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#BwzFlag; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeCharacterString; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#EditedImageOfNumericValue",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "rule-id": "1985-GR-VI.5.4.4-1",
+  "requirement": "At 1985 an item with BLANK WHEN ZERO (numeric or numeric edited, usage DISPLAY, signed or unsigned picture) holds only spaces whenever a store gives it the value zero (MOVE, arithmetic, INITIALIZE, a value that becomes zero by truncation, a negative zero), while VALUE initialization is not edited (VI.5.15.4 GR1c).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeCharacterString; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#BwzFlag; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#EditedImageOfNumericValue; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Render; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#TryFormat",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeCharacterString",
-    "switches": "DialectLevel < 2002 admits a signed numeric picture (S) into the BWZ numeric-edited promotion (S dropped from the mask); from 2002 SR1 bars S",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#EditedImageOfNumericValue",
-    "switches": "figurative ZERO VALUE on a numeric-edited item: below 2023 zero-fill (not blanked), from 2023 the edited image",
+    "switches": "edition.DialectLevel < 2002 promotes a SIGNED numeric picture with BLANK WHEN ZERO to numeric edited (1985 has no bar on S beside the clause); later editions take the unsigned-only promotion",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep BlankWhenZero together with DialectLevel/Edition across Compiler and Runtime; CobolEdit.Render has no edition input.",
-  "behaviour-differs-by-edition": "yes: at 85 a signed numeric picture may carry the clause and blanks on zero; at 85 VALUE ZERO on a BWZ item stores zeros (initialization unaffected), at 2023 the edited (blank) image",
-  "witnesses-cover": "part: pb566 covers MOVE/COMPUTE stores; signed pictures, P scaling, ROUNDED to zero, SIZE ERROR, INITIALIZE, MOVE CORRESPONDING, an alphanumeric sender and the VALUE exemption are added by the probes",
+  "edition-search": "grep Edition|Year|DialectLevel in PictureAnalyzer.cs (that one DialectLevel arm plus citation text), ArithmeticEmitter#BwzFlag and CobolEdit.cs (zero hits: the runtime blanks when every digit is zero, with no edition argument).",
+  "behaviour-differs-by-edition": "yes: at 1985 a signed numeric picture with the clause is promoted to numeric edited and blanks on zero; from 2002 S beside the clause is refused",
+  "witnesses-cover": "part: the witness checks a stored zero value; not signed or SEPARATE pictures, floating/CR/minus/insertion masks, negative zero, truncation to zero, COMPUTE, INITIALIZE, or the VALUE exemption",
   "probes": [
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-013/b1a.cob",
-    "printed": "A1=[  ] A2=[12] A3=[  ] A4(MOVE -0 to S9(3) BWZ)=[   ] A5(0.001 to ZZ9.99)=[      ] A6=[  1.50] A7($$$9)=[    ] A8(50 to 99PP)=[  ] A9=[12] B1..B4 (COMPUTE/ADD GIVING/MULTIPLY/ROUNDED 0.4)=[ ] B5 SIZE ERROR keeps [5] B8 PIC 9(18)=[18 spaces] B9=[999999999999999999] C1(-0.04 to -9.9)=[    ] C2 INITIALIZE=[8 spaces] C3=[  ] C4 MOVE CORR=[8 spaces] C5 DIVIDE=[ ] C6 SUBTRACT=[ ] C7(MOVE \"00\")=[  ]",
-    "expected": "spaces whenever the stored value is zero; digits otherwise; SIZE ERROR leaves the item unchanged"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-c/src/bwz1.cob",
+    "printed": "[     ][    ][      ][         ][    ][       ][      ][000][     ] / [01250][-012][ 12.50][ $12.50CR][ -12][012.50-][000/12][00 12] / NEGZ [     ][      ][       ] / ZERO [     ] / TRUNC [     ] / COMPUTE [      ] / INIT [    ] / DEEDIT [00700]",
+    "expected": "every zero store blanks the whole item (numeric, signed SEPARATE, Z, $ CR, +, trailing -, / and B insertion); non-zero values edit normally; -0.001 and 1000.00 that store zero blank; VALUE ZERO is not affected by the clause (000)"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-013/b2p.cob",
-    "printed": "V1 VALUE \"00\"=[00] V2 VALUE ZERO=[00] V3=[007]; S2 MOVE 0 to S9(3) BWZ=[   ]",
-    "expected": "initialization not affected by BWZ (§1985:VI.5.15.4 GR1c); a zero store blanks"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-c/src/bwz2.cob",
+    "printed": "COBOL1934 '*' beside BLANK WHEN ZERO (§1985:VI.5.9.3 SR7); COBOL2405 alphanumeric item (§1985:VI.5.4.3 SR1); COBOL2405 usage BINARY (§1985:VI.5.4.3 SR2)",
+    "expected": "the clause's syntax rules refuse their violations"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.5.4.4 GR1",
-    "check": "OK  §1985:VI.5.4.4 GR1  (5.4.4 General Rules)  the text is in GR1"
+    "check": "OK  §1985:VI.5.4.4 GR1  the text is in GR1"
+   },
+   {
+    "cite": "§1985:VI.5.4.4 GR2",
+    "check": "OK  §1985:VI.5.4.4 GR2  the text is in GR2"
    },
    {
     "cite": "§1985:VI.5.15.4 GR1c",
-    "check": "OK  §1985:VI.5.15.4 GR1c  (5.15.4 General Rules)  the text is in GR1c"
+    "check": "OK  §1985:VI.5.15.4 GR1c  the text is in GR1c"
    }
   ],
-  "notes": "Every store into a BWZ item reaches the one runtime formatter, whose blank guard reads the digits after the store rescale, so truncation to zero blanks too. The two edition arms (signed picture at 85, VALUE ZERO zero-fill below 2023) are both what the 1985 text asks.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "b1a: same stores; S9(3) BWZ is refused by SR1 at 2023",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "The analyzer promotes the item to numeric edited and the store path passes blankWhenZero: true to CobolEdit, whose Render returns spaces when the truncated digit string has no non-zero digit. The 85-only signed-picture arm was probed (PIC S9(3) SIGN LEADING SEPARATE blanks on zero)."
  },
  "refuter": {
   "rule-id": "1985-GR-VI.5.4.4-1",
   "refutation": "UPHELD",
-  "classes": "b,d,e,f",
-  "evidence": "r1a at 85: DIVIDE ... GIVING Q REMAINDER RM with RM PIC 99 BWZ and remainder 0 -> RM=[  ]; MOVE ALL \"0\" -> [  ]; MOVE of a blanked BWZ sender to a BWZ receiver -> [  ]; MOVE of a numeric edited \"  0.00\" (de-edit) to 9V99 BWZ -> [   ]; PP99 BWZ with 0.0012 -> [12], with 0.00001 (truncated to zero) -> [  ]; COMPUTE W5 W6 = N8 - N8 (two receivers) -> both blank. r1e: READ F INTO W1 (record PIC X(2) \"00\", an elementary alphanumeric-to-numeric-edited move) -> [  ]. Not blanked: MOVE of a group holding \"00\" -> [00], MOVE 0 to a PIC 99 REDEFINES of the BWZ item -> [00], INSPECT REPLACING ALL \"1\" BY \"0\" -> [00]; r1f ACCEPT \"00\" -> [00]. Reading on which these do not overturn: GR1 is applied by the editing of an elementary store; a group move is 'treated exactly as if it were an alphanumeric to alphanumeric elementary move ... no conversion' (cite.py: OK  §1985:VI.6.19.4 GR5 ... the text is in GR5), INSPECT works on the item 'as though it had been redefined as alphanumeric' (OK  §1985:VI.6.18.4 GR3b), and ACCEPT's conversion is implementor-defined (OK  §1985:VI.6.5.4 GR1); each names a path with no editing. cite.py: OK  §1985:VI.5.4.4 GR1  (5.4.4 General Rules)  the text is in GR1. Side observation (not this rule): S9(3) SIGN LEADING SEPARATE BLANK WHEN ZERO is refused at 85 with COBOL2422; §1985 SIGN SR1 wording ('numeric data description entry whose PICTURE contains S') versus the BWZ category change is a question for the SIGN clause's own rule.",
+  "classes": "b,c,d,f",
+  "evidence": "Read §1985:VI.5.4 whole, VI.5.15.4 GR1b/c and MOVE GR3/GR4b (level-2 de-editing). rbwz1-002: alphanumeric literal '000' moved to BWZ PIC 999 (moved as an unsigned integer, GR4b3) -> blank, '012' -> '012'; a 9PP receiver given 50 (truncates to zero) -> blank, 500 -> '5'; VPP9 given 0.0009 -> blank; S99V9 given -0.04 -> blank; COMPUTE and SUBTRACT/MULTIPLY/DIVIDE GIVING yielding zero -> blank; INITIALIZE REPLACING NUMERIC-EDITED BY 0 -> blank. rbwz1-001 (class c): VALUE 0 (a numeric literal) on a BWZ PIC 9(3) refused COBOL0900, which GR2 (category numeric edited) with VI.5.15.4 GR1b requires; VALUE ZERO accepted. rbwz2-002: de-editing a blanked BWZ item into 9(3) -> 000; BWZ to BWZ -> blank; MOVE CORRESPONDING into BWZ items -> '  07'; numeric-edited '000.0' de-edited into a BWZ item -> blank. rbwz2-001: SUBTRACT 5 FROM B1 (BWZ, numeric edited) refused COBOL0844 per VI.6.26.3 SR1. Reading noted, not probed to a verdict: a group (alphanumeric) move of '000' into a BWZ item is a non-elementary move without conversion (MOVE GR5), so the clause, which acts through editing, does not reach it. cite.py: 'OK  §1985:VI.5.4.4 GR1  (5.4.4 General Rules)  the text is in GR1'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

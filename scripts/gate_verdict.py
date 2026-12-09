@@ -128,11 +128,12 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
                                               "MSB3021: a language server or an antivirus scan), a full disk or no .NET "
                                               "SDK to start, or git refused a write of the merge (kb/Work PB3673)"),
     NotRunCause("host-exhausted", ENVIRONMENT, "the host ran out of a resource while the test hosts ran (its commit "
-                                               "limit, or memory): every red case or host shows a host-resource "
-                                               "signature (scripts/host_resources.py SIGNATURES, kb/Work PB5697), so "
-                                               "those cases are UNJUDGED, never passed and never a test red; wait for "
-                                               "the host (`python scripts/gate_slot.py status` shows its free commit) "
-                                               "and gate again: the next gate runs only what this one did not pass"),
+                                               "limit, its memory, or its processor time: kb/Work PB6643): every red "
+                                               "case or host shows a host-resource signature (scripts/host_resources.py "
+                                               "SIGNATURES, kb/Work PB5697), so those cases are UNJUDGED, never passed "
+                                               "and never a test red; wait for the host (the verdict line says what "
+                                               "for: host_resources.wait_hint) and gate again: the next gate runs only "
+                                               "what this one did not pass"),
     NotRunCause("driver", BRANCH, "the gate driver (gate.py, the tree's own) failed"),
     NotRunCause("merge-failed", BRANCH, "the landing's clean merge of main could not be completed because of the "
                                         "merged tree itself: the ABI pin or an owned file the settle writes is "
@@ -281,8 +282,9 @@ class Outcome:
     #: could not be resolved at the end) records nothing.
     keys_end: dict[str, str] = field(default_factory=dict)
     #: THE PROGRAM DIFFERENTIAL (kb/Work PB4333; scripts/gate_differential.py): the harness key, whether a pass set stood
-    #: there, how many Conformance cases it carried and how many ran by which rule, and how many it recorded; empty when
-    #: it was not prepared (Conformance up to date, or no suite) and the whole population ran.
+    #: there, how many Conformance cases it carried, how many it could carry (`digested`, kb/Work PB6938) and how many ran
+    #: by which rule, and how many it recorded; empty when it was not prepared (Conformance up to date, or no suite) and
+    #: the whole population ran.
     differential: dict = field(default_factory=dict)
     #: The targets the store showed UP TO DATE, by assembly: the pass that stands (its worktree, run, counts, evidence).
     up_to_date: dict[str, dict] = field(default_factory=dict)
@@ -303,6 +305,10 @@ class Outcome:
     #: hosts' seconds, its verdict (GREEN or RED) and every red case; empty when no preflight ran (another lane, every
     #: declaring target up to date, or the gate ended before it).
     preflight: dict = field(default_factory=dict)
+    #: THE PRINTER LANES (kb/Work PB6855; scripts/printer_lanes.py, `Host.printer_lanes`): the verdict line's fragment naming
+    #: each lane the change triggered and what it selected (`cecil lane: 0 admitted …`), or that none is; None outside a
+    #: code-lane gate.
+    printer_lanes: str | None = None
 
 
 class Ending(NamedTuple):

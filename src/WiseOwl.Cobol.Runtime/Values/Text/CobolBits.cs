@@ -28,6 +28,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// next-bit-position rule), so the emitter concatenates their carriers and packs ONCE — which is why these take a
 /// whole run's bits rather than one item's.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolBits
 {
     private const int BitsPerByte = 8;
@@ -36,12 +37,14 @@ public static class CobolBits
     /// The shape a REFERENCE-MODIFIED usage-bit operand needs: ISO/IEC 1989:2023 §2023:8.4.3.3.4 GR5c gives the slice
     /// its own position count, which may be a runtime expression, so the caller never has to re-derive it (and
     /// a second evaluation of the slice expression is exactly what this overload avoids).</summary>
+    [GeneratedCodeCallable]
     public static string Pack(string bits) => Pack(bits, bits.Length);
 
     /// <summary>Pack a run's <c>'0'</c>/<c>'1'</c> carrier into its record image — <c>ceil(count / 8)</c>
     /// characters, high-order bit first, trailing filler bits zero. Any character other than <c>'1'</c> reads as
     /// zero, which makes a space-padded or uninitialized carrier decode as the all-zero boolean value §2023:13.18.63
     /// gives it rather than throwing.</summary>
+    [GeneratedCodeCallable]
     public static string Pack(string bits, int count)
     {
         // ⛔ ONE bit-order law, and no extra allocation to get it: the fresh image is all-zero, so blitting only
@@ -57,6 +60,7 @@ public static class CobolBits
     /// <summary>Unpack <paramref name="count"/> boolean positions from a record image back into the
     /// <c>'0'</c>/<c>'1'</c> carrier — the exact inverse of <see cref="Pack"/>. A short image (the pad a short
     /// record legitimately deposits) yields <c>'0'</c> for the missing positions.</summary>
+    [GeneratedCodeCallable]
     public static string Unpack(string image, int count) => ReadWindow(image, 0, count);
 
     /// <summary>
@@ -69,6 +73,7 @@ public static class CobolBits
     /// <para>A position past the end of the image yields <c>'0'</c>, the same benign decode a short record's
     /// pad gets — §2023:13.18.63's all-zero boolean initial state rather than a throw.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static string ReadWindow(string image, int startBit, int count)
     {
         var bits = new char[count];
@@ -89,6 +94,7 @@ public static class CobolBits
     /// bit group item of the same level" is placed "at the next bit position in storage"). A write that would
     /// run past the image stops at its end — the same truncation a short window gets everywhere else.
     /// </summary>
+    [GeneratedCodeCallable]
     public static string WriteWindow(string image, int startBit, string bits)
     {
         var buf = image.ToCharArray();
@@ -103,6 +109,7 @@ public static class CobolBits
     /// buffer (DESIGN-external-repository §4.3), so a bit member is written in place rather than through a new string
     /// per member; the bit-order law is the same <see cref="Blit"/>.
     /// </summary>
+    [GeneratedCodeCallable]
     public static void WriteWindowInto(char[] buffer, int startBit, string bits) => Blit(buffer, startBit, bits, bits.Length);
 
     /// <summary>⛔ THE ONE WRITE-SIDE bit-order law: set/clear <paramref name="count"/> boolean positions of
@@ -125,6 +132,7 @@ public static class CobolBits
 
     /// <summary>The slice of a run's unpacked carrier belonging to one item — the emitter distributes a shared
     /// byte back to the several fields that occupy it.</summary>
+    [GeneratedCodeCallable]
     public static string Slice(string carrier, int offset, int count) =>
         offset >= carrier.Length ? new string('0', count)
         : carrier.Substring(offset, System.Math.Min(count, carrier.Length - offset)).PadRight(count, '0');
@@ -141,6 +149,7 @@ public static class CobolBits
     /// data item"; kb/Work PB3564): <paramref name="pads"/> holds the <c>stride − width</c> positions that follow each
     /// occurrence but the last, one gap after another, as <see cref="StridePads"/> reads them back — so what a group move
     /// wrote there is what the next read of the group gives. A pad string shorter than a gap reads zero beyond its end.</para></summary>
+    [GeneratedCodeCallable]
     public static string Strided(string[] occurrences, int stride, string pads)
     {
         var sb = new System.Text.StringBuilder();
@@ -157,6 +166,7 @@ public static class CobolBits
     /// occurrences of a <paramref name="width"/>-bit table laid <paramref name="stride"/> bits apart, read from the table's
     /// unpacked <paramref name="carrier"/> starting at <paramref name="at"/>, one gap after another — the occurrences'
     /// own positions are <see cref="Slice"/>d out by the caller; this is what lies between them (kb/Work PB3564).</summary>
+    [GeneratedCodeCallable]
     public static string StridePads(string carrier, int at, int width, int stride, int count)
     {
         int pad = stride - width;

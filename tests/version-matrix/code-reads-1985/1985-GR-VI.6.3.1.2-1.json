@@ -76,5 +76,12 @@
   "evidence": "refute-1985-021/numa.cob --std 85 (numa-003): INSPECT REPLACING '2' BY 'A' on 9(3) then NUMERIC F; INSPECT CONVERTING '3' TO ' ' F; CALL BY REFERENCE X(3) 'ABC' to a callee LINKAGE 9(3) F and '456' T; numeric-edited ZZ9 ' 12' F, '012' T; FUNCTION UPPER-CASE('123') T, REVERSE('12A') F, REVERSE('12A')(3:1) T; sequential file written through PIC X(3) record and read through the implicit redefinition PIC 9(3): '1A3' F, '789' T; subscripted TE(K) via table REDEFINES '22' T, 'A3' F. numc.cob (numc-001): 66 RENAMES A THRU B receiving '1A3456': A F, B (S9(3) '456') T; callee LINKAGE group 9(3) 9(3) receiving '1A3BBB': F F; callee writing '12A4 6' over a caller group of two 9(3): F F. numr.cob --compile-only: COBOL6918 at FUNCTION INTEGER(N) NUMERIC and FUNCTION LENGTH(N) NUMERIC. No content test answered wrongly. SIBLING LEAD (another rule, not this one): numb.cob at --std 85 and 2023: INSPECT SN REPLACING ALL '1' BY 'X' on S9(3) VALUE 123 leaves the storage '02C' (DISPLAY SN '+023', a REDEFINES shows '02C'): the 'X' is lost through a numeric round trip, where §1985:VI.6.18.4 GR2 says inspection 'begins at the leftmost character position of the data item referenced by identifier-1, regardless of its class' (cite OK  §1985:VI.6.18.4 GR2), so the replaced content should be 'X2C' and NOT NUMERIC; the NUMERIC test of the stored '02C' is itself right. The unsigned 9(3) case stores the image correctly (numa 01 F). cite: OK  §1985:VI.6.3.1.2 GR1 the text is in GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderClass",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderClass",
+   "digest": "ea73a0de3b5d7403b5e0e5006e0e79c98125c2753eaa4cba83ad545f12dd935a"
+  }
+ ]
 }

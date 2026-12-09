@@ -80,7 +80,7 @@ public sealed partial class FileControlBinder
         var nn = lit.nonNumericLiteral();
         if (nn.figurativeConstant() is { } fig)
         {
-            var form = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(fig.GetText(), includeNull: false);
+            var form = FigurativeConstants.Classify(fig.GetText(), includeNull: false);
             return form.Kind is { } kind ? $"F:{kind}"
                 : form.AllLiteral is { } all ? "ALL:" + Classed(CobolLiteral.ClassOf(all), CobolLiteral.Decode(all))
                 : "F:" + CobolNames.UpperFold(WrittenSource.Of(fig));   // ALL symbolic-character / constant-name: named, compared by name
@@ -139,7 +139,7 @@ public sealed partial class FileControlBinder
                       + "\"cannot be subscripted\"; §1985:IV.4.3.8.2.3 SR4: \"Each table element reference must be subscripted except\" a SEARCH subject, a REDEFINES "
                       + "clause or an OCCURS KEY IS phrase, none of which this is)"
                 : item.Section is not EntrySection.WorkingStorage
-                    ? $"is defined in the {(item.Section is { } s ? DataBinder.SectionWords(s) : "data division")}, not in the "
+                    ? $"is defined in the {(item.Section is { } s ? s.Words() : "data division")}, not in the "
                       + "Working-Storage Section (§1985:VII.3.9.3 SR2: \"Data-name-1 must be in the Working-Storage Section.\")"
                     : null;
             if (fault is null) continue;

@@ -83,5 +83,12 @@
   "evidence": "rfmt1.cob: INTEGER-PART(A - 1) one argument -> -13; nested INTEGER-PART(FUNCTION INTEGER-PART(A)) -> -12 (GR2); 'INTEGER-PART (A)' -> -12; (-.5) -> 0; (FUNCTION LOG10(H)) -> 3. rfmt5.cob: S9(18) -999999999999999999 unchanged; SV9(18) -0.99..9 -> 0. rfmt2.cob refusals: (A -1) is two arguments (signed literal) COBOL1504; (A, A) COBOL1504; INTEGER-PART(A)(1:1) COBOL1629 (right per §1985:IV.4.3.8.3.3 SR2). rfmt3.cob (class c): REPOSITORY FUNCTION ALL INTRINSIC refused COBOL0900 requires COBOL-2002, and INTEGER-PART(A) without the keyword FUNCTION is an undefined name (COBOL1639); rfmt4.cob same without REPOSITORY. cite.py: OK §1985:IV.4.3.8.3.3 SR1, OK SR2; the format quotation is under cite.py's four-word floor (FAIL quote-too-short), clause read at specs line 32091.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  }
+ ]
 }

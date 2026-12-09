@@ -24,4 +24,4 @@ THEN, in order:
 
 Graceful STOP: before EACH step check the two stop files your prompt names; if either exists, checkpoint, write STATUS.md NEXT, and return SPLIT. Turn cap 160.
 
-REPORT: rewrite the branch's report header to `Status: DONE` (or SPLIT / BLOCKED) with the new HEAD, and add a `## Finisher` section: the stop, its root cause, the fix, and the gate's verdict line verbatim. Return the same in at most 25 lines.
+REPORT: rewrite the branch's report header to `Status: DONE` (or SPLIT / BLOCKED) with the new HEAD, keeping its `**account:**` field (the account that owns the branch, kb/Work PB6759), and add a `## Finisher` section: the stop, its root cause, the fix, and the gate's verdict line verbatim. Return the same in at most 25 lines.

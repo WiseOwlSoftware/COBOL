@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.81.3-2",
+ "rule-digest": "a77436002bc8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#Integer",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.81.3 RV2: YEAR-TO-YYYY (10, 50, 1955 + (B * 100 + 9 - B * 100) * 5) has maximum-year 2005 in the 32-digit model, MOD (2005, 100) = 5 < 10, so 10 + 100 * (INTEGER (20.05) - 1) = 1910 (exactly 2010)."
+}

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ ISO §2023:10.7.3's end-marker rules are asked ONCE, by <c>Validation/EndMarkerPass</c>, of every source unit
 /// (kb/Work PB988). Before it the name comparison was written five times — END CLASS and END METHOD twice in
-/// <c>OoClassTable.Build</c>, END INTERFACE there and again for parameterized skeletons in <c>OoExpansion</c> — while
+/// <c>OoClassTableBuilder.Build</c>, END INTERFACE there and again for parameterized skeletons in <c>OoExpansion</c> — while
 /// an interface's method prototypes, every GET/SET PROPERTY method and every PROGRAM / FUNCTION marker were asked by
 /// none of them. No other compiler file may compare an end marker's name, and no other file may report
 /// COBOL2793.
@@ -26,8 +26,8 @@ public sealed class EndMarkerRuleDriftTests
         + @"|interfaceName\(\)\.Length - 1)", RegexOptions.Compiled);
 
     private static IEnumerable<string> CompilerSources() =>
-        Directory.EnumerateFiles(Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Compiler"), "*.cs",
-                SearchOption.AllDirectories)
+        new[] { Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Compiler"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Lowering"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
+            .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                 && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
 

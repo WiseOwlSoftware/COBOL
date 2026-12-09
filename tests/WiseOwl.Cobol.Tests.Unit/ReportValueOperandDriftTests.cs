@@ -76,7 +76,7 @@ public sealed class ReportValueOperandDriftTests
         string g = Grammar;
         Assert.Contains("roundedPhrase", RuleBody(g, "reportSourceClause"));
         Assert.Contains("roundedPhrase", RuleBody(g, "reportSumClause"));
-        // No report-local rounding rule may exist: the phrase is §2023:14.7.4's, defined in CobolParserCore.g4.
+        // No report-local rounding rule may exist: the phrase is §2023:14.7.4's, defined in CobolProcedure.g4.
         Assert.DoesNotContain("reportRoundedPhrase", g);
         Assert.False(Regex.IsMatch(g, @"^\s*roundedPhrase\s*\n\s*:", RegexOptions.Multiline),
             "CobolReportWriter.g4 redefines roundedPhrase — §2023:13.18.53.2 and §2023:13.18.54.2 both say the phrase "
@@ -94,7 +94,7 @@ public sealed class ReportValueOperandDriftTests
     {
         var tierTest = new Regex(@"(multiplicativeExpression|powerExpression|unaryExpression)\(\)\s*(is\s*(not\s*)?\[|\.Length\s*[!=]=\s*1)");
         string[] allowed = [Path.Combine("Parsing", "Cobol85OperandForms.cs")];
-        var copies = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Frontend") }
+        var copies = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Frontend"), TestRepo.Src("WiseOwl.Cobol.Lowering") }
             .SelectMany(root => Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !f.Contains($"{Path.DirectorySeparatorChar}Generated{Path.DirectorySeparatorChar}", StringComparison.Ordinal)

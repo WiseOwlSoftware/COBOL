@@ -10,6 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// image is a string of one character per byte under the storage-byte law (<see cref="StorageByte"/>), the convention
 /// every byte-form codec of the runtime shares.
 /// </summary>
+[GeneratedCodeCallable]
 public static class NationalImage
 {
     /// <summary>The UTF-16BE byte serialization of a NATIONAL string — one char per BYTE, two bytes (high-order
@@ -18,6 +19,7 @@ public static class NationalImage
     /// ANY raw-storage channel (a national leaf's storage bits, §2023:15.19.3 AR7) both ride it — never a second
     /// serializer (fix-queue PB59 family 5b). The char==byte string convention is <see cref="CobolBits.Pack"/>'s, and every byte
     /// becomes a character through <see cref="StorageByte"/>'s law.</summary>
+    [GeneratedCodeCallable]
     public static string Bytes(string s)
     {
         var image = new char[s.Length * BytesPerNational];
@@ -55,6 +57,7 @@ public static class NationalImage
     /// set (§2023:8.1.2 1: every character of the alphanumeric coded character set occupies the same number of bytes, so
     /// the storage image of one that cannot is decided once, DOC-A.1-33) — never the code unit's truncated low-order
     /// byte, which turned U+20AC into U+00AC through a national REDEFINES view (kb/Work PB547).</para></summary>
+    [GeneratedCodeCallable]
     public static string ReadWindow(string image, int startByte, int positions)
     {
         var chars = new char[positions];
@@ -74,6 +77,7 @@ public static class NationalImage
     /// §2023:13.18.44.4 GR1 — the shared area is one storage area and a write through one view must not disturb the
     /// bytes of another). Fitting happens in POSITIONS, before serialization: padding the BYTES with 0x20 would
     /// manufacture U+2020 national characters instead of national spaces.</summary>
+    [GeneratedCodeCallable]
     public static string WriteWindow(string image, int startByte, int positions, string value)
     {
         var buf = image.ToCharArray();
@@ -93,6 +97,7 @@ public static class NationalImage
     /// decodes them; an ODD byte count cannot be whole national content, so its last position is completed with the
     /// alphanumeric space, the fill §2023:14.9.25.4 GR4's elementary-move rules supply and the fixed national receiver
     /// already takes (design D-N8, kb/Work PB546): the three bytes "ABC" become two positions, U+4142 and U+4320.</summary>
+    [GeneratedCodeCallable]
     public static string FromStorage(string image)
     {
         var chars = new char[(image.Length + BytesPerNational - 1) / BytesPerNational];
@@ -103,5 +108,27 @@ public static class NationalImage
             chars[i] = (char)((StorageByte.ImageByte(image[hi]) << 8) | lo);
         }
         return new string(chars);
+    }
+
+    /// <summary>⛔ THE SPACE OF A FIXED-FORM FIELD, in the unit of the item's data (kb/Work PB3441): <paramref name="chars"/>
+    /// image characters of padding for a component whose character positions occupy <paramref name="unit"/> image
+    /// characters each. A national position's space is the national space, the UTF-16BE pair (00, 20), never the byte 0x20
+    /// twice (that pair is U+2020), so a national member is padded and trimmed in WHOLE POSITIONS exactly as an
+    /// alphanumeric one is in characters.</summary>
+    internal static string SpacesFor(long chars, int unit) =>
+        unit == BytesPerNational
+            ? Bytes(new string(' ', (int)Math.Min(int.MaxValue / unit, chars / unit)))
+            : new string(' ', (int)Math.Min(int.MaxValue, chars));
+
+    /// <summary>The inverse of <see cref="SpacesFor"/>: <paramref name="data"/> without the trailing spaces of its own
+    /// unit, whole positions at a time (a national position is a space only as the whole pair).</summary>
+    internal static string TrimTrailingSpaces(string data, int unit)
+    {
+        if (unit != BytesPerNational) return data.TrimEnd(' ');
+        if (data.Length % unit != 0) return data;   // not whole positions: no position of it is padding
+        string space = Bytes(" ");
+        int end = data.Length;
+        while (end >= unit && string.CompareOrdinal(data, end - unit, space, 0, unit) == 0) end -= unit;
+        return data[..end];
     }
 }
