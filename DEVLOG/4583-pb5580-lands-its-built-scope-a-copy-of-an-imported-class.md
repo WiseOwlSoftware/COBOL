@@ -1,4 +1,4 @@
-## PB5580 lands its built scope; a copy of an imported class moves to design note PB6969
+## Entry 4583 — 2026-12-09 12:12 PST — PB5580 lands its built scope; a copy of an imported class moves to design note PB6969
 
 Wave 20262425 group A was the third FINISH-FIRST dispatch of PB5580 (`status: half`) on 2026-12-09. It re-probed the note on
 main 2fe0d5dea5, built 0/0. `ExternalRepositoryClassImportTests` passed 17 of 17, among them
@@ -22,3 +22,4 @@ section no lane reads, and a `blocked` note leaves `work.py next`. So the finish
 `analysis`, allocated by `alloc.py`) owns row 2002-GR-11.2.3-2 and the redesign, and PB5580 goes to `landed` with its
 `closes_rows` as they stand (addendum `kb/Work/PB5580/2026-12-09-addendum-row-moved-to-pb6969.md`). The debt is back in
 `work.py next`, as a design task this time instead of a FINISH of PB5580.
+
