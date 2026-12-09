@@ -991,7 +991,7 @@ public sealed record PicInfo(
         // emitted class derives from it (D2), GR2b defers non-COBOL interop, dispatch sites need no cast,
         // and a non-CobolObject can never leak in). The name mapping matches the ClassUnit emission convention
         // (Sanitize + uppercase — COBOL class names are case-insensitive, §2023:8.3.2.2).
-        PicCategory.ObjectReference => Carrier.ObjectReference(new ClassRef((ObjectRef ?? ObjectRefDescriptor.Universal).ClrTypeName)),
+        PicCategory.ObjectReference => Carrier.ObjectReference((ObjectRef ?? ObjectRefDescriptor.Universal).Class),
         // A data pointer is the runtime ManagedPointer carrier; its COBOL initial state is NULL (the Null
         // singleton), so the field is non-nullable and always at least Null.
         PicCategory.Pointer => Carrier.Pointer,
