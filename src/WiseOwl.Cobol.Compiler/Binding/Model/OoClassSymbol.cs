@@ -114,19 +114,20 @@ public sealed class OoClassSymbol
     /// inheritance"; kb/Work PB5580).</summary>
     public OoClassSymbol? Base => _superclasses.Count > 0 ? _superclasses[0] : null;
 
-    /// <summary>The superclass whose emitted halves this class's emitted halves derive from (null for a root class): the first
-    /// superclass, unless the lineage holds a class this compilation cannot copy (the standard class BASE, an imported class)
-    /// off the first superclass's lineage; then the first superclass whose lineage holds every such class, in the order this
-    /// class's lineage inspects them (<c>OoClassTableBuilder.ChooseEmittedBases</c>; kb/Work PB5580). Every other class of the
-    /// lineage is a copy (<see cref="CopiedSuperclasses"/>).</summary>
+    /// <summary>The class of this class's lineage whose emitted halves this class's emitted halves derive from (null for a root
+    /// class): the first superclass, unless the lineage holds a class this compilation cannot copy (the standard class BASE, an
+    /// imported class) off the first superclass's lineage; then the first class of the lineage, a superclass before any other
+    /// ancestor, whose lineage holds every such class in the order this class's lineage inspects them
+    /// (<c>OoClassTableBuilder.ChooseEmittedBase</c>; kb/Work PB5580). Every other class of the lineage is a copy
+    /// (<see cref="CopiedSuperclasses"/>).</summary>
     public OoClassSymbol? EmittedBase => _emittedBase ?? Base;
     private OoClassSymbol? _emittedBase;
 
-    /// <summary>Derive the emitted halves from <paramref name="superclass"/>, one of <see cref="Superclasses"/> (see
-    /// <see cref="EmittedBase"/>).</summary>
-    internal void DeriveFrom(OoClassSymbol superclass) =>
-        _emittedBase = _superclasses.Contains(superclass) ? superclass
-            : throw new InvalidOperationException($"class '{Name}' cannot derive from '{superclass.Name}', which it does not inherit");
+    /// <summary>Derive the emitted halves from <paramref name="ancestor"/>, a class of <see cref="Lineage"/> other than this one
+    /// (see <see cref="EmittedBase"/>).</summary>
+    internal void DeriveFrom(OoClassSymbol ancestor) =>
+        _emittedBase = !ReferenceEquals(ancestor, this) && Lineage().Contains(ancestor, ReferenceEqualityComparer.Instance) ? ancestor
+            : throw new InvalidOperationException($"class '{Name}' cannot derive from '{ancestor.Name}', which it does not inherit");
 
     /// <summary>The classes whose definitions this class carries as a COPY (§2002:9.3.9 NOTE: "the subclasses are treated as if
     /// their source code had a copy of the superclass definitions"; kb/Work PB5580): every class of <see cref="Lineage"/>, in
@@ -139,6 +140,26 @@ public sealed class OoClassSymbol
         if (_superclasses.Count < 2) return [];
         var derived = new HashSet<OoClassSymbol>(EmittedBase!.Lineage(), ReferenceEqualityComparer.Instance);
         return [.. Lineage().Skip(1).Where(c => !derived.Contains(c))];
+    }
+
+    /// <summary>The copies whose interfaces the type at <paramref name="position"/> of this class's emitted derivation implements
+    /// (0: the class's own type; k: its k-th copy, <see cref="CopiedSuperclasses"/>): the class interface of each copied class and
+    /// the interfaces it IMPLEMENTS, which make an object of this class an object of the copied class (§2023:9.3.9). C# admits an
+    /// interface on a type only when every member is that type's or a base's, so a copy's interfaces stand on the copy itself unless
+    /// a class of its lineage is a copy stacked ABOVE it, which happens when this class derives from an ancestor that is not its
+    /// first superclass (kb/Work PB5580); then on the highest such copy. Copies stack in lineage order, so in every other
+    /// derivation each copy's ancestors stand below it and each copy implements its own.</summary>
+    public IEnumerable<OoClassSymbol> CopiesImplementedAt(int position)
+    {
+        var copies = CopiedSuperclasses();
+        for (int k = 1; k <= copies.Count; k++)
+        {
+            var ancestors = new HashSet<OoClassSymbol>(copies[k - 1].Lineage(), ReferenceEqualityComparer.Instance);
+            int at = k;
+            for (int above = 0; above < k - 1; above++)
+                if (ancestors.Contains(copies[above])) { at = above + 1; break; }
+            if (at == position) yield return copies[k - 1];
+        }
     }
 
     /// <summary>Whether the copy at <paramref name="position"/> (1-based, <see cref="CopiedSuperclasses"/>) renders its class's

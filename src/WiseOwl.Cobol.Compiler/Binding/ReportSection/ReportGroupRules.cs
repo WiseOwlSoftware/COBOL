@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -100,19 +101,19 @@ internal static class ReportGroupRules
     /// ELEMENTARY. The ONE reader of that fact for the flat screens (<c>ReportSectionBinder.ScreenReportEntryClausePresence</c>,
     /// <see cref="DataBinder.ScreenReportSignClauses"/>), over one run of the flat entry array.</summary>
     internal static bool IsReportGroupEntry(Core.ReportGroupEntryContext[] entries, int self) =>
-        int.TryParse(entries[self].levelNumber().GetText(), out int level)
+        entries[self].levelNumber().Value() is { } level
         && self + 1 < entries.Length
-        && int.TryParse(entries[self + 1].levelNumber().GetText(), out int next) && next > level;
+        && entries[self + 1].levelNumber().Value() is { } next && next > level;
 
     /// <summary>True when <paramref name="self"/> "is subordinate to an entry with a LINE clause" — the
     /// qualifier ISO §2023:13.18.38.3 SR25 (the "is subordinate to an entry with a LINE clause" leg) and §2023:13.18.38.4 GR10b/GR12b attach to the COLUMN legs. An ANCESTOR is a
     /// preceding entry with a strictly lower level-number, taken innermost-first (the §2023:13.15 level hierarchy).</summary>
     internal static bool SubordinateToLineClause(Core.ReportGroupEntryContext[] entries, int self)
     {
-        if (!int.TryParse(entries[self].levelNumber().GetText(), out int level)) return false;
+        if (entries[self].levelNumber().Value() is not { } level) return false;
         for (int k = self - 1; k >= 0; k--)
         {
-            if (!int.TryParse(entries[k].levelNumber().GetText(), out int lv) || lv >= level) continue;
+            if (entries[k].levelNumber().Value() is not { } lv || lv >= level) continue;
             level = lv;
             if (entries[k].reportGroupBody().reportGroupClause().Any(c => c.reportLineClause() is not null)) return true;
             if (lv == 1) break;

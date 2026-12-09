@@ -184,27 +184,70 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// ⚠ A claim about control flow is exactly the kind a comment cannot keep true. This asserts it instead: a
     /// binder that grows a new early return, or loses its screen call, fails HERE with the reason.
     /// </para>
+    /// <para>⛔ AND THE SCREEN IS NOW ONE TAIL (kb/Work PB6380): each phrase arm ends in <c>PhraseCall</c>, which screens the
+    /// operands, resolves the §15.x.1 result type and builds the node, so an arm writes neither the screen nor the node. Every
+    /// arm once wrote its own, and the drifts PB12, PB15 (twice) and PB247 were recorded. LENGTH and BYTE-LENGTH fold to a
+    /// literal and build no call, so their arm screens directly.</para>
     /// </remarks>
     [Theory]
+    [InlineData("BindExceptionFileArg")]
+    [InlineData("BindStandardCompare")]
+    [InlineData("BindLocaleFunction")]
+    [InlineData("BindCaseFunctionWithLocale")]
     [InlineData("BindTrim")]
     [InlineData("BindFindString")]
     [InlineData("BindSubstitute")]
     [InlineData("BindConvert")]
+    [InlineData("BindModuleName")]
     [InlineData("BindNumvalCFamily")]
     [InlineData("BindLengthFamily")]
-    [InlineData("BindStandardCompare")]
-    public void EveryBespokeBinder_CallsTheArgumentClassScreenItself(string method)
+    public void EveryPhraseArm_EndsInTheOneTail(string method)
+    {
+        string body = PhraseArmBody(method);
+        if (method == "BindLengthFamily")
+        {
+            Assert.True(body.Contains("CheckArgumentClasses(sig, operands)", StringComparison.Ordinal),
+                "BindLengthFamily folds before any call is built, so it screens its own operand list: add "
+                + "CheckArgumentClasses(sig, operands) after its arity check, or every Verified row for LENGTH is dead (PB12).");
+            return;
+        }
+        Assert.True(body.Contains("PhraseCall(sig, ", StringComparison.Ordinal),
+            $"{method} no longer ends in PhraseCall, the one tail of a phrase-bearing function (kb/Work PB6380): without it "
+            + "the §2023:15.3 screen and the §15.x.1 result type are each this arm's to remember again.");
+        Assert.False(body.Contains("new BoundIntrinsicCall(", StringComparison.Ordinal),
+            $"{method} builds its own BoundIntrinsicCall beside PhraseCall's; add its phrase facts to the tail's node with `with`.");
+        Assert.False(body.Contains("CheckArgumentClasses(", StringComparison.Ordinal),
+            $"{method} screens its operands itself, beside the tail that screens them; delete the second screen.");
+    }
+
+    /// <summary>The LOCALE functions' arity is the catalog row's (kb/Work PB6380: <c>BindLocaleFunction</c> asks
+    /// <c>RowArityRefused</c>), and the row must say what the arm's walk reads: the schema's operands, then one optional
+    /// locale-name (§2023:15.3 argument type 8).</summary>
+    [Theory]
+    [InlineData("LOCALE-COMPARE")]
+    [InlineData("LOCALE-DATE")]
+    [InlineData("LOCALE-TIME")]
+    [InlineData("LOCALE-TIME-FROM-SECONDS")]
+    public void EachLocaleFunctionRow_IsItsOperandsAndOneOptionalLocaleName(string name)
+    {
+        Assert.True(IntrinsicCatalog.TryGet(name, out var sig), $"{name} is no catalog function");
+        var schema = IntrinsicArgumentRules.SchemaOf(sig);
+        Assert.True(schema is { HasLocaleName: true }, $"{name} has no locale-name position");
+        Assert.Equal(schema.OperandCount, sig.MinArgs);
+        Assert.Equal(schema.OperandCount + 1, sig.MaxArgs);
+    }
+
+    /// <summary>The body of <paramref name="method"/> in IntrinsicBinder, to the next <c>private</c> member of the class.</summary>
+    private static string PhraseArmBody(string method)
     {
         string src = BinderSource();
         int at = src.IndexOf($"private BoundExpr {method}(", StringComparison.Ordinal);
         Assert.True(at > 0, $"{method} is gone from IntrinsicBinder — update this guard or restore the binder");
-        // The method body runs to the next `private BoundExpr Bind…(` declaration (or end of file).
-        int next = src.IndexOf("    private BoundExpr Bind", at + 10, StringComparison.Ordinal);
-        string body = next > 0 ? src[at..next] : src[at..];
-        Assert.True(body.Contains("CheckArgumentClasses(sig, operands)", StringComparison.Ordinal),
-            $"{method} returns before the generic §2023:15.3 screen and does not call it on its own operand list, so "
-            + "every IntrinsicArgumentRules.Verified row for that function is DEAD — the 'structurally "
-            + "unreachable' state PB12 recorded. Add CheckArgumentClasses(sig, operands) after its arity check.");
+        // The body ends at the next class member: its doc comment or, for one with none, its declaration.
+        int doc = src.IndexOf("\n    /// ", at + 10, StringComparison.Ordinal);
+        int member = src.IndexOf("\n    private ", at + 10, StringComparison.Ordinal);
+        int next = doc > 0 && (member < 0 || doc < member) ? doc : member;
+        return next > 0 ? src[at..next] : src[at..];
     }
 
     /// <summary>A schema with a cross-argument rule cites the clause that rule came from — the same

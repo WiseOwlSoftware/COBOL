@@ -7,9 +7,9 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Validation;
@@ -222,7 +222,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                               IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
                               string firstIndex, bool[] referenced)
     {
-        if (SoleDataReference(operand) is not { } dref)
+        if (SoleOperand.DataRef(operand.valueOperand()?.arithmeticExpression()) is not { } dref)
             return Key(table, $"the WHEN phrase's receiving operand '{WrittenSource.Of(operand)}' is not a data-name; "
                 + data.Edition.Edition.Cite("each data-name-1, data-name-2 \"must be referenced in the KEY IS phrase in the OCCURS clause "
                         + "referenced by identifier-1\"",
@@ -284,7 +284,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                                         IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
                                         string firstIndex, bool[] referenced)
     {
-        if (SoleDataReference(operand) is not { } dref)
+        if (SoleOperand.DataRef(operand.valueOperand()?.arithmeticExpression()) is not { } dref)
         {
             // A condition-name in parentheses reads as a grouped arithmetic operand, and it is the parenthesis Format 2
             // does not print (§2023:14.9.37.2), so say that rather than that no condition-name was written (kb/Work PB5773).
@@ -542,12 +542,6 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     }
 
     // ── Parse-tree readers ──────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>The reference a comparison operand IS, when the operand is exactly one data reference — Format 2's
-    /// data-name-1 / data-name-2 / condition-name-1 / identifier-3 positions. Null for a literal, a function
-    /// reference, a parenthesized or signed form, or any genuine arithmetic expression.</summary>
-    private static Core.DataReferenceContext? SoleDataReference(Core.ComparisonOperandContext op) =>
-        SoleOperand.DataRef(op.valueOperand()?.arithmeticExpression());
 
     /// <summary>Every <c>dataReference</c> in the subtree — SR10's "identifiers specified in
     /// arithmetic-expression-1". A reference nested in a FUNCTION argument list is not reached: such a list is

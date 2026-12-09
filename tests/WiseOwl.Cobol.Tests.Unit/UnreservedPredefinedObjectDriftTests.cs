@@ -31,8 +31,6 @@ public sealed class UnreservedPredefinedObjectDriftTests
         ["ExpressionBinder.cs"] = "the arithmetic operand's class screen runs AFTER OoBinder.OoBindOoIdentifier, the OO door that guards; "
             + "RefuseNonReceivable asks UnreservedKeywordReference itself (PB655)",
         ["ReceivingOperandForms.cs"] = "the receiving form table: RefuseNonReceivable asks UnreservedKeywordReference.IsFreeAt (PB655)",
-        ["ConditionBinder.cs"] = "SoleOoIdentifier / SolePredefinedObject only reduce an expression to the parse node; their "
-            + "consumers (SetSenders.Classify, OoBinder's INVOKE argument, OoBindOoIdentifier) guard",
         ["OoBinder.InlineInvocation.cs"] = "InvocationArg.IsSoleSelf only recognizes the argument; OoBinder's two arg.Self readers guard; "
             + "the funnel probe ProbedRoster selects through OoBinder.OoPredefinedSearchRoot, which guards (PB4893)",
         ["OoBinder.PropertyObject.cs"] = "selects the accessor through OoBinder.OoPredefinedSearchRoot, which guards",

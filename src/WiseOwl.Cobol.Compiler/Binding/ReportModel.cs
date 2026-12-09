@@ -230,7 +230,7 @@ public sealed record ReportNamedEntry(string Name, IReadOnlyList<string?> Qualif
     }
 
     private static int LevelOf(Core.ReportGroupEntryContext ge) =>
-        int.TryParse(ge.levelNumber().GetText(), out int level) ? level : 0;
+        ge.levelNumber().Value() ?? 0;
 }
 
 /// <summary>The three formats of the report group description entry, numbered as ANSI X3.23-1985 numbers them (§1985:XIII.3.9.2),
