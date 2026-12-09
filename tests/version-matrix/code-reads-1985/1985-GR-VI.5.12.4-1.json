@@ -2,14 +2,14 @@
  "rule-id": "1985-GR-VI.5.12.4-1",
  "rule-digest": "92157f261cbe",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-190",
+  "pin": "da862307ab1c11e6df09a1b9a02e2a2819b3f3f3",
+  "slice": "1985-c12-pb6465",
   "sources": {
-   "reader": "9f84612e1446d04f92a3e05be9d85915c1ae8946ea67fbf9f11ec70e8c6d13a0",
-   "refuter": "d420eaba9d38718a153d905d95f312f4181bc8113eb6a67dba76c88228f581f8"
+   "reader": "7f2b0d2668a3cc7ed3a895c1745c74530481e9bdcc3c7f44823339db8d7b6e00",
+   "refuter": "12a2ce10cb2a1d2e395a9adcefb92bac31f230d76b04be554a78b961b81a8d20"
   },
   "imported": {
-   "reader": "516392c7991cf719d9db81b39a1af8453160c549d655bab5c22d39bf1bfc5286",
+   "reader": "4bf3db59175389ba1a30dc346d0202246083a2320f2fabc4a3930cef59dde3f0",
    "refuter": "4865b53d2f37a0c5ed04951e50b1c12968316587b177d9702e8182297b35933f"
   }
  },
@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VI.5.12.4-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 a SIGN clause must fix the position (LEADING/TRAILING) and mode (embedded or SEPARATE) of the operational sign of the entry it is written on, or of every signed numeric DISPLAY entry subordinate to the group it is written on, at any depth, never touching unsigned numeric entries; the 1985 subject rules (a group needs a signed subordinate, every reached entry DISPLAY) are refused when violated.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/InheritSignClausesPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#WithInheritedSign; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckSignClausesPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckSignClausesPass.cs#GateGroupSignSubordinates; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#FormatDisplaySigned; src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#Punch",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/InheritSignClausesPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#WithInheritedSign; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckSignClausesPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckSignClausesPass.cs#GateGroupSignSubordinates; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#FormatDisplaySigned; src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#Punch",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckSignClausesPass.cs#GateGroupSignSubordinates",
