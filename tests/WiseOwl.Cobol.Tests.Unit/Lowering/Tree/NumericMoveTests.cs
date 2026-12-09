@@ -61,13 +61,13 @@ public sealed class NumericMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The twelve MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the two others stay lines of text.</summary>
+    /// <summary>The thirteen MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the one other stays a line of text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
-        Assert.Equal(12, nodes.Count);
+        Assert.Equal(13, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -79,7 +79,8 @@ public sealed class NumericMoveTests
     /// past 18 digits parsed as one), its scale and the receiver's profile, narrowed back to a <c>long</c> or <c>ulong</c> carrier and left as it is for an <c>Int128</c> one;
     /// a fill that sends a number stores its repeated digits
     /// (§2023:14.9.25.4 GR6d.3.b); an alphanumeric sender is its characters read as an unsigned integer (GR6d.3, checked by GR6d.1, kb/Work PB6886); a floating-point
-    /// item of the receiver's own usage is copied on its carrier without change (GR6c); two run-time identifications keep GR1's order through a local.</summary>
+    /// item of the receiver's own usage is copied on its carrier without change (GR6c); a numeric-edited receiver takes the sender's value edited by its mask (GR6,
+    /// §2023:14.6.8.2 GR5); two run-time identifications keep GR1's order through a local.</summary>
     [Fact]
     public void TheConvertedMoves_PrintAsTheReceiversStore()
     {
@@ -98,6 +99,7 @@ public sealed class NumericMoveTests
             "B = (long)(CobolNum.Store((Int128)(U), 0, _P_",
             "B = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(X), 0, _P_",
             "F2 = F;",
+            "E = CobolEdit.Format((Int128)(A), 2, \"ZZ9.99\");",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -141,13 +143,51 @@ public sealed class NumericMoveTests
         Assert.Contains("GN = (long)(CobolNum.Store((Int128)(LN), 0, _P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 
-    /// <summary>A floating-point receiver of a fixed-point sender and a numeric-edited receiver are not the class: each stays the text its emitter writes (kb/Work
-    /// PB6886 states why).</summary>
+    /// <summary>A floating-point receiver of a fixed-point sender is not the class: it stays the text its emitter writes (kb/Work PB6886 states why).</summary>
     [Fact]
     public void TheOtherMoves_KeepTheirText()
     {
-        var (_, printed) = Lower();
-        Assert.Contains("F = ", printed, StringComparison.Ordinal);
-        Assert.Contains("E = CobolEdit.", printed, StringComparison.Ordinal);
+        var (recorded, _) = Lower();
+        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("F = ", StringComparison.Ordinal));
+    }
+
+    private const string EditedSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMEDIT.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               SPECIAL-NAMES.
+                   CURRENCY SIGN IS "EUR " WITH PICTURE SYMBOL "U"
+                   DECIMAL-POINT IS COMMA.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 A PIC 9(4)V99 VALUE 1234,5.
+               01 M PIC U.UU9,99.
+               01 Z PIC ZZ9 BLANK WHEN ZERO.
+               01 FE PIC +9,99E+99.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE A TO M.
+                   MOVE 0 TO Z.
+                   MOVE A TO FE.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A numeric-edited receiver edited by its fixed-point mask (§2023:14.9.25.4 GR6; §2023:14.6.8.2 GR5) is a Move statement node whose <c>CobolEdit.Format</c> call
+    /// carries the receiver's editing configuration as typed constants: its currency string (§2023:12.3.7.4 GR13), DECIMAL-POINT IS COMMA (GR14) and BLANK WHEN ZERO
+    /// (§2023:13.18.8.4 GR1); the currency symbol is the parameter's default. A floating-point edited receiver (<c>CobolEdit.FormatFloatStore</c>) keeps its text (kb/Work
+    /// PB6886).</summary>
+    [Fact]
+    public void AMaskEditedReceiver_IsAMoveStatementNode_WithItsEditingConfiguration()
+    {
+        var module = EmitTreeLoweringTests.Lowered(EditedSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(2, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        Assert.Contains("M = CobolEdit.Format((Int128)(A), 2, \"$.$$9,99\", false, '$', true, null, \"EUR \");", printed, StringComparison.Ordinal);
+        Assert.Contains("Z = CobolEdit.Format((Int128)(0L), 0, \"ZZ9\", true);", printed, StringComparison.Ordinal);
+        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("FE = CobolEdit.FormatFloatStore(", StringComparison.Ordinal));
     }
 }

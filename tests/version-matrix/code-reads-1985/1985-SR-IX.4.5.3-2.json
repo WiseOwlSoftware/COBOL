@@ -124,5 +124,22 @@
   "evidence": "Read KeyedIoBinder.cs#BindRead (SR2 arm: ScreenKeyOperandShape, RecordKeyNameOf, KeyIndexOfKeyItem on DenotedItem) and RecordLayout.cs#KeyIndexOfKeyItem/KeyIndexAtOffset/SameClassCategoryUsage: no edition switch in the identity test. Probes at --std 85 (E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-c/src): rq-fileq (KEY IS IX-KEY OF IXF, IX-ALT IN IX-REC IN IXF, file-name qualifier of §1985:IV.4.3.8.1 Format 1) compiles and reads R1 TWO / R2 ONE; rq-ren (66 IX-KREN RENAMES IX-KEY in the key's own record) refused COBOL0864 citing §1985:IX.4.5.3 SR2, right since a RENAMES is not specified as a record key and GR3 reaches only OTHER record description entries; rq-grptwin (a GROUP twin of an elementary X(3) alternate key in the second 01) accepted and reads R1 TWO, right by §1985:IX.2.7.4 GR3 / IX.2.5.4 GR4; rq-source (2002 SOURCE-form record-key-name) refused at 85 with COBOL0900 on the clause. cite.py: OK §1985:IX.4.5.3 SR2 (the text is in SR2); OK §1985:IX.2.7.4 GR3; OK §1985:IV.4.3.8.1 (lies in SR3).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem",
+   "digest": "f56e5b842296a265b679d8ab00125a7b6417f003f4c8ef0d131145d3182e2e37"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsInRecordOfFile",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#IsInRecordOfFile",
+   "digest": "dba66619643dc31e5f141176b23493ba8cc88c3ef6b8955a57ee4b5225c04f6b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#SameClassCategoryUsage",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#SameClassCategoryUsage",
+   "digest": "e659668a1c5f818742366a4f659f8c6981bd7b8aed66f0582d517793dd19f8fb"
+  }
+ ]
 }

@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// (<see cref="MarkFormals"/>), so every access path rooted at it renders through the runtime guard
 /// <see cref="OmittedFormal"/> — the raise site.</item>
 /// <item>THE CHECKING SCOPE: every statement of the element queries >>TURN for the kind's name
-/// (the per-element-kind rows of <see cref="AmbientRaises"/>), so the statement's §2023:7.3.25.4 scope sets the flag the raise tests. Before PB971
+/// (the per-element-kind rows of <see cref="StatementRaiseDeclarations.AmbientRaises"/>), so the statement's §2023:7.3.25.4 scope sets the flag the raise tests. Before PB971
 /// the name was queried only for a CALL / CANCEL (as if the ACTIVATOR raised it), so the callee's referencing
 /// statement never enabled it and the condition could not be raised at all, in any of the three kinds.</item>
 /// </list>

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -40,7 +41,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     /// <summary>The relation <paramref name="left"/> <paramref name="op"/> <paramref name="right"/> between two
     /// strongly-typed groups of the same type, as the condition over their elementary items — or null, with
     /// <paramref name="unbuilt"/> naming the member this implementation cannot yet reach.</summary>
-    public BoundCondition? Lower(Place left, Place right, string op, out string? unbuilt)
+    public BoundCondition? Lower(Place left, Place right, RelationalOperator op, out string? unbuilt)
     {
         unbuilt = null;
         if (PlaceCursor.Over(left) is not { } lc || PlaceCursor.Over(right) is not { } rc)
@@ -66,10 +67,10 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         for (int i = 0; i < ll.Count; i++) pairs.Add(new ElementPair(ll[i].Leaf, rl[i].Leaf, ll[i].Present));
         return op switch
         {
-            "==" => AllEqual(pairs),
-            "!=" => new BoundNot(AllEqual(pairs)),
-            "<" or "<=" => Lexicographic(pairs, "<", allEqualAnswer: op == "<="),
-            ">" or ">=" => Lexicographic(pairs, ">", allEqualAnswer: op == ">="),
+            RelationalOperator.Equal => AllEqual(pairs),
+            RelationalOperator.NotEqual => new BoundNot(AllEqual(pairs)),
+            RelationalOperator.Less or RelationalOperator.LessOrEqual => Lexicographic(pairs, RelationalOperator.Less, allEqualAnswer: op == RelationalOperator.LessOrEqual),
+            RelationalOperator.Greater or RelationalOperator.GreaterOrEqual => Lexicographic(pairs, RelationalOperator.Greater, allEqualAnswer: op == RelationalOperator.GreaterOrEqual),
             _ => throw new InvalidOperationException($"relation operator '{op}' is not one §2023:8.8.4.2 defines"),
         };
     }
@@ -141,8 +142,8 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
             if (k > always)
             {
                 // ISO §2023:13.18.38.4 GR8 — occurrence k takes part iff data-name-1 ≥ k.
-                var exists = new BoundRelational(new BoundFieldOperand(count!), ">=", new BoundNumericLiteral(k.ToString()));
-                here = present is null ? exists : new BoundLogical("&&", [present, exists]);
+                var exists = new BoundRelational(new BoundFieldOperand(count!), RelationalOperator.GreaterOrEqual, new BoundNumericLiteral(k.ToString()));
+                here = present is null ? exists : new BoundLogical(LogicalOperator.And, [present, exists]);
             }
             PlaceCursor occurrence = cur.Indexed(new PositionConstant(k));
             bool ok = table.IsGroup ? Walk(occurrence, root, here, leaves, ref unbuilt)
@@ -185,17 +186,17 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
 
     /// <summary>Every pair in [<paramref name="from"/>, <paramref name="to"/>) equal — ONE flat conjunction.</summary>
     private static BoundCondition AllEqual(List<ElementPair> pairs, int from, int to) =>
-        new BoundLogical("&&", [.. pairs.Skip(from).Take(to - from).Select(p => Guarded(p, Relation(p, "=="), whenAbsent: true))]);
+        new BoundLogical(LogicalOperator.And, [.. pairs.Skip(from).Take(to - from).Select(p => Guarded(p, Relation(p, RelationalOperator.Equal), whenAbsent: true))]);
 
     /// <summary>The lexicographic order over <paramref name="pairs"/> with the strict per-pair operator
     /// <paramref name="strict"/> (see the type's summary); <paramref name="allEqualAnswer"/> is the relation's
     /// answer when every pair is equal — true for <c>&lt;=</c> / <c>&gt;=</c> (<c>strict ∨ all-equal</c>), false for
     /// <c>&lt;</c> / <c>&gt;</c>.</summary>
-    private static BoundCondition Lexicographic(List<ElementPair> pairs, string strict, bool allEqualAnswer)
+    private static BoundCondition Lexicographic(List<ElementPair> pairs, RelationalOperator strict, bool allEqualAnswer)
     {
         if (pairs.Count == 0) return Constant(allEqualAnswer);
         BoundCondition before = Before(pairs, 0, pairs.Count, strict);
-        return allEqualAnswer ? new BoundLogical("||", [before, AllEqual(pairs)]) : before;
+        return allEqualAnswer ? new BoundLogical(LogicalOperator.Or, [before, AllEqual(pairs)]) : before;
     }
 
     /// <summary>"The first unequal pair in [<paramref name="from"/>, <paramref name="to"/>) is ordered by
@@ -207,7 +208,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     /// nest only log₂ n deep; <c>equal(L)</c> is one flat conjunction. Evaluation stays short-circuit: the right half
     /// is read only when the left half is wholly equal ("proceeds until a pair of elementary items is
     /// unequal").</para></summary>
-    private static BoundCondition Before(List<ElementPair> pairs, int from, int to, string strict)
+    private static BoundCondition Before(List<ElementPair> pairs, int from, int to, RelationalOperator strict)
     {
         if (to - from == 1)
         {
@@ -217,24 +218,24 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
             return Guarded(p, Relation(p, strict), whenAbsent: false);
         }
         int mid = from + (to - from) / 2;
-        return new BoundLogical("||", [Before(pairs, from, mid, strict),
-            new BoundLogical("&&", [AllEqual(pairs, from, mid), Before(pairs, mid, to, strict)])]);
+        return new BoundLogical(LogicalOperator.Or, [Before(pairs, from, mid, strict),
+            new BoundLogical(LogicalOperator.And, [AllEqual(pairs, from, mid), Before(pairs, mid, to, strict)])]);
     }
 
     /// <summary><paramref name="step"/> when the pair is present; <paramref name="whenAbsent"/> otherwise.</summary>
     private static BoundCondition Guarded(ElementPair p, BoundCondition step, bool whenAbsent) =>
         p.Present is not { } present ? step
-        : whenAbsent ? new BoundLogical("||", [new BoundNot(present), step])
-        : new BoundLogical("&&", [present, step]);
+        : whenAbsent ? new BoundLogical(LogicalOperator.Or, [new BoundNot(present), step])
+        : new BoundLogical(LogicalOperator.And, [present, step]);
 
     /// <summary>The comparison of one corresponding pair "in accordance with the rules for comparison of elementary
     /// items" — the relation between the two leaves, rendered by the same rules as any relation written between
     /// them.</summary>
-    private static BoundRelational Relation(ElementPair p, string op) =>
+    private static BoundRelational Relation(ElementPair p, RelationalOperator op) =>
         new(new BoundFieldOperand(p.Left), op, new BoundFieldOperand(p.Right));
 
     /// <summary>A constant condition — an empty conjunction is TRUE (the EVALUATE ANY convention of
     /// <see cref="BoundLogical"/>), its negation FALSE.</summary>
     private static BoundCondition Constant(bool value) =>
-        value ? new BoundLogical("&&", []) : new BoundNot(new BoundLogical("&&", []));
+        value ? new BoundLogical(LogicalOperator.And, []) : new BoundNot(new BoundLogical(LogicalOperator.And, []));
 }
