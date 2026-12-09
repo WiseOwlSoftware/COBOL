@@ -20,6 +20,9 @@ derivation, WiseOwl-only, none, and the report adds the axes of section 4.1 to e
                        (an FMT row, and an SR row with `restricts: yes` `identified-as` a syntax rule) is counted by which
                        it has (`both`, `accepted-only`, `negative-only`, `neither`), and a row that owes an accepted test alone
                        by whether it has one. Only the rows a program can observe are counted.
+  exception            the rows that owe a test observing the exception condition their rule sets (an AR row with
+                       `sets-exception: yes`, from 2002: `obligations.owed`), by whether an accepted test observes one
+                       (`observed`, `unobserved`).
   newly-measured       the unmet observable rows that a measuring slice added (`measured-scope.json`: S13, S14, S19, S20,
                        decision 16), apart from the regression the other rows measure. A slice's rows are listed there by id
                        when it lands; until one does the axis is empty.
@@ -45,6 +48,8 @@ WISEOWL_ONLY = ("positive-only", "positive-and-negative", "negative-only", "othe
                 "no-reference")
 #: What a row that owes an accepted and a flagged test has of them.
 POLARITY_BOTH = ("both", "accepted-only", "negative-only", "neither")
+#: What a row that owes a test observing its exception condition has of it.
+EXCEPTION = ("observed", "unobserved")
 MEASURED_SCOPE = "measured-scope.json"
 #: The `test-ref` schemes (inventory-schema.json `test-ref.forms`) of an xUnit test.
 XUNIT_SCHEMES = frozenset({"unit", "conformance-test", "repo-drift"})
@@ -84,6 +89,15 @@ def polarity_of(owes: tuple[str, ...], tests: list[Any], diagnostics: dict[str, 
         return "owes-both", ("both" if positive and negative else "accepted-only" if positive
                              else "negative-only" if negative else "neither")
     return "owes-accepted", "witnessed" if positive else "unwitnessed"
+
+
+def exception_of(owes: tuple[str, ...], tests: list[Any], edition: str) -> str | None:
+    """Of a row that owes a test observing the exception condition its rule sets (an AR row, `obligations.owed`): `observed`
+    when a test that accepts at `edition` observes an exception condition (`Case.observes_at`), else `unobserved`; None for
+    a row that owes none."""
+    if "exception" not in owes:
+        return None
+    return "observed" if any(edition in c.accept and c.observes_at is not None for c in tests) else "unobserved"
 
 
 def load_measured(path: Path, row_ids: set[str]) -> tuple[dict[str, tuple[str, ...]], list[tuple[str, str]]]:
@@ -132,6 +146,7 @@ def build(cases: list[Any], inputs: Any) -> dict[str, dict[str, Any]]:
         split = dict.fromkeys(WISEOWL_ONLY, 0)
         polarity: dict[str, dict[str, int]] = {"owes-accepted": {"witnessed": 0, "unwitnessed": 0},
                                               "owes-both": dict.fromkeys(POLARITY_BOTH, 0)}
+        exception = dict.fromkeys(EXCEPTION, 0)
         measured: dict[str, dict[str, int]] = {}
         for rule_id, row in inputs.rows.items():
             # The newest edition's rows, banded: an older edition's rules are counted by its own view (inventory_view.py
@@ -155,8 +170,11 @@ def build(cases: list[Any], inputs: Any) -> dict[str, dict[str, Any]]:
             counts[kind] += 1
             if kind in ("documented-non-support", "derivation"):
                 continue   # no program observes them: no polarity, no scope to measure
-            group, outcome = polarity_of(obligations.owed(row), tests, inputs.diagnostics, e)
+            owes = obligations.owed(row, e)
+            group, outcome = polarity_of(owes, tests, inputs.diagnostics, e)
             polarity[group][outcome] += 1
+            if observed := exception_of(owes, tests, e):
+                exception[observed] += 1
             if rule_id in added and kind not in ("suite", "determination"):
                 slot = measured.setdefault(added[rule_id], {"rows": 0, "unmet": 0})
                 slot["unmet"] += 1
@@ -167,6 +185,7 @@ def build(cases: list[Any], inputs: Any) -> dict[str, dict[str, Any]]:
         counts["observable"] = counts["rows"] - counts["documented-non-support"] - counts["derivation"]
         counts["wiseowl-only-split"] = split
         counts["polarity"] = polarity
+        counts["exception"] = exception
         counts["newly-measured"] = measured
         report[e] = counts
     return report
@@ -196,6 +215,9 @@ def print_report(report: dict[str, dict[str, Any]]) -> None:
         both, one = c["polarity"]["owes-both"], c["polarity"]["owes-accepted"]
         print(f"    polarity: owing accepted and flagged " + ", ".join(f"{k} {v}" for k, v in both.items())
               + f"; owing accepted {one['witnessed']} witnessed, {one['unwitnessed']} not")
+        ex = c["exception"]
+        print(f"    exception condition: {ex['observed'] + ex['unobserved']} rows owe a test observing it, "
+              f"{ex['observed']} observed, {ex['unobserved']} not")
         for name, m in c["newly-measured"].items():
             print(f"    newly measured by {name}: {m['unmet']} of {m['rows']} rows unmet")
 
