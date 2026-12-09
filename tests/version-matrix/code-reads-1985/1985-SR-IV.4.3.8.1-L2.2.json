@@ -2,59 +2,79 @@
  "rule-id": "1985-SR-IV.4.3.8.1-L2.2",
  "rule-digest": "7515fa974d45",
  "read": {
-  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
-  "slice": "1985-sa01",
+  "pin": "f9ece4b18da0d5ba9cc517fd5696f84cd4cdcee4",
+  "slice": "1985-owed",
   "sources": {
-   "reader": "de07a23750433d28f257125d781255da5ba5b7ca24d0a21c1d99848a96e3f733",
-   "refuter": "f619386efc36e71f12f933041b54da12dfcc70a4189cf930f9f899b984a0dc93"
+   "reader": "fb5a3594ab34e187b6d7bc51bcb2eb45bbab8de0cfb41ec698d1566b6c32db00",
+   "refuter": "eaaa1f177c2f85b9d37e70acd305ced32b0a9a88832bfa1926f3fa20c5fc47cb"
   },
   "imported": {
-   "reader": "280949799bac4814e24c0a16abcacb35fd05d996879cd0d00d3be165c6c11155",
-   "refuter": "07537bd72ef2d52d1f5f8f0a20612934aecffe1841a82cf27931eb3b0200b37c"
+   "reader": "4ad0729fa735edc86edb6c9217fc2b3cb6b9d19b5a72b8bcbae5db03743c213b",
+   "refuter": "21f9cacad5c95e3682162918f0ab249dec4ba066c79f0c2ad12a283b02215f4c"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.2",
   "verdict": "CONFORMS",
-  "requirement": "A qualified reference to a name that needs no qualification, and any combination of qualifiers (any subset of the superordinate levels, the record or the file) that singles out one declaration, must be accepted and resolve to that declaration.",
+  "requirement": "At 1985 a reference may carry qualifiers it does not need, and any combination of qualifiers that makes it unique (any subset of its ancestors in inclusive order, a file-name or cd-name level indicator, the conditional variable for a condition-name, a section for a paragraph, a file for LINAGE-COUNTER, a report for PAGE-/LINE-COUNTER and report groups) must be accepted.",
   "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#DataItemNamed",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ConditionNamesShareTheDataNameSet",
-    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at 1985 a level-88 of the same spelling and tier counts as a rival of a data item (ConditionNamesRivalingData, DataItemsRivalingCondition), the 1985 fourth disjoint set",
+    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at 85 condition-names count as rivals of data-names of the same spelling, so a qualifier set must single one out across both classes",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ClauseOperandsTakeImplicitQualifiers",
+    "switches": "DialectBehavior.EntryClauseImplicitQualifiers (from 2002): at 85 a data-entry clause operand gets no implicit qualifiers, every candidate counted",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#DataItemNamed",
+    "switches": "Edition.Cite picks the diagnostic's citation (§1985:IV.4.3.8.1 SRL2.1 at 85)",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep of Edition|CobolVersion|DialectBehavior|ConstructRegistry over Binding/NameTables/SymbolTable.cs, QualifierChains.cs, ProcedureNames.cs, NameResolution.cs, DataBinder.cs#UniqueOrReportAmbiguous and the three passes; EditionInfo.ConditionNamesShareTheDataNameSet traced to src/WiseOwl.Cobol.Editions/EditionInfo.cs (Year < 2002); DialectBehavior.EntryClauseImplicitQualifiers to src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs (from 2002)",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: no witnesses; probes cover over-qualified unique names and alternative qualifier sets",
+  "edition-search": "grep Edition|DialectBehavior|CobolVersion in SymbolTable.cs, QualifierChains.cs, NameResolution.cs; QualifierChains asks no edition.",
+  "behaviour-differs-by-edition": "yes: at 85 a condition-name may share its spelling with a data-name and qualification separates them (refused at 2023 as COBOL2692); clause operands take no implicit qualifiers at 85. The acceptance of unneeded or alternative qualifier sets is the same at every edition.",
+  "witnesses-cover": "part: witnesses cover condition-name qualification and a qualified unique match; file-name and cd-name qualifiers, skipped intermediate levels, paragraph OF section, LINAGE-COUNTER/PAGE-COUNTER/LINE-COUNTER and report-group qualification, and qualified clause operands are not exercised (probed here).",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qpos.cob",
-    "printed": "run qpos-002 EXIT 0: UNIQ / 1 / 3 / 3 / 2 / 2 / 2 / 4 / W / W / W / C1 / NC2 / C3 / ABCGHI / W",
-    "expected": "unique names unqualified, nonunique names qualified (gaps allowed, record and file qualifiers, condition-names via the conditional variable and its groups) resolve to the item the qualifiers name"
+    "file": "E:/COBOL-coord/scratch/coderead-1985-owed-20261209/out/work-1985-owed/src/q2a.cob",
+    "printed": "Q1 ABC DEF / Q2 ABC DEF / Q3 1 1 1 1 (FLAG, FLAG OF MID1, FLAG OF TOP1, FLAG OF MID1 OF TOP1) / Q4 C1..C4 (FLAG-ON qualified by FLAG, MID1, TOP1 combinations) / Q6 LINAGE-COUNTER OF PFILE and unqualified both 02, PLINE OF PREC OF PFILE, PLINE IN PFILE accepted / Q7 PAGE-COUNTER OF RPT = PAGE-COUNTER / Q8 PERFORM P2 OF S1, Q9 GO TO P3 IN S2",
+    "expected": "every unneeded or alternative unique qualifier set accepted and resolved to the same item"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985-owed-20261209/out/work-1985-owed/src/q2b.cob",
+    "printed": "COBOL1639 for LEAF OF TOP1 (2 match), LEAF OF MID1 OF MID2, LEAF OF OTHER1, MID1 OF MID1",
+    "expected": "a non-unique or non-ancestor qualifier set refused (§1985:IV.4.3.8.1 SRL2.1, SRL2.4)"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qfile.cob",
-    "printed": "run qfile-001 EXIT 0: F1-OK / F2-NOT / ABCXYZ",
-    "expected": "record-names, data items and condition-names of two FDs with identical record descriptions resolve through the file-name qualifier"
+    "file": "E:/COBOL-coord/scratch/coderead-1985-owed-20261209/out/work-1985-owed/src/q2c.cob",
+    "printed": "C1 QUEUE2 QUEUE2 (CIN-Q OF CIN-REC OF CIN, CIN-Q IN CIN); GENERATE DL OF RPT ran",
+    "expected": "cd-name and report-name qualifiers accepted"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qvar.cob",
-    "printed": "run qvar-001 EXIT 0: D / ABCDEF|XYZW / XY / XYEF",
-    "expected": "qualified ODO tables, qualified subscripts and reference modification resolve to the qualified item; a subscript the statement follows is read at its new value"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985-owed-20261209/out/work-1985-owed/src/q2d.cob",
+    "printed": "85: D1 Y OF X, D2 Y OF A, D3 Y OF X OF A (condition), D4 Y OF B data 'D', D5 ODO DEPENDING ON N OF G1 OF REC works; 2023: COBOL2692 (condition-name and data-name share Y)",
+    "expected": "85-only form: qualification distinguishes a condition-name from a same-spelled data-name"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.8.1 SRL2.2",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.2  (python scripts/spec/cite.py --check \"§1985:IV.4.3.8.1 SRL2.2\" \"A name can be qualified even though it does not need qualification\")"
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.2  (4.3.8.1 Qualification)  the text is in SRL2.2"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.1 SRL2.4",
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.4  (4.3.8.1 Qualification)  the text is in SRL2.4"
    }
   ],
-  "notes": "Y, Y OF R1 and Y OF G1 OF R1, and W OF R3, W OF R3G and W OF R3H OF R3G OF R3, resolve to the same item; X IN R2 and X OF G1 IN R2 both resolve. The qualifier walk allows gaps, so every uniquifying set works.",
+  "notes": "Every format of 1985 qualification probed accepts unneeded qualifiers and any unique combination, including skipped intermediate groups and level-indicator qualifiers; wrong or insufficient sets are refused with SRL2.1's diagnostic. The 85-only arm (condition-names sharing data-name spellings) also resolves by qualification.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,15 +87,9 @@
  "refuter": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.2",
   "refutation": "UPHELD",
-  "classes": "d,e",
-  "evidence": "runs under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa01/runs, --std 85: qnest (nested groups of one spelling G OF G, condition-names through the variable, the group or the record alone): EXIT 0 '1/1/3/3/2/4/C-R/C-S/C-R2', each qualifier set resolving the one item; sdq (SD records, K OF S1, K IN SR2 IN S2, KF-ON OF S2, KF-ON OF KF OF SR1 OF S1): EXIT 0; cdq (Q1 OF CD1, Q1 IN CD2, Q1 OF CREC2 OF CD2): EXIT 0 'AAA|CCC'; renfdpos (RENAMES operands qualified by record and file): EXIT 0 'AB|BC'. cite.py: OK §1985:IV.4.3.8.1 SRL2.2 'if there is more than one combination of qualifiers that ensures uniqueness, then any such set can be used'.",
+  "classes": "b,c,d",
+  "evidence": "Probe p4a at --std 85 (runs/p4a-002), format 6 (report items, not probed by the reader): a SUM counter TOT in a CONTROL FOOTING FINAL group referenced as TOT, TOT OF TF, TOT IN TF IN RPT and TOT OF RPT all resolve to the same item (T1-T4 0010), LINE-COUNTER OF RPT 0002. Format 3 (text-name OF library-name), p4b (runs/p4b-001): COPY CPYA OF MYLIB refused CBL3620 not found when no library MYLIB is configured; library-name names WHICH library holds the text (an implementor-defined mapping), so the qualifier is not an unneeded one and this is not a breach. cite.py: OK §1985:IV.4.3.8.1 SRL2.2 'any such set can be used'. The reader covered formats 1, 2, 4, 5 and the 85-only condition-name arm.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "adjudication": {
-  "verdict": "PARTIAL",
-  "reason": "A nonunique qualifier is accepted on the data side (A OF G) but refused on the procedure side: PERFORM P2 OF S1, with S1 declared twice and P2 in one of them, is refused COBOL2121, though the reference is unique (SR3, SRL2.1, SRL2.2). Re-probed at the train C head (b2procq: COBOL2121).",
-  "ref": "kb/Work/PB5683/2026-11-29-rulings-symtab-a-rereads.md"
- },
- "work": "PB6498"
+ }
 }

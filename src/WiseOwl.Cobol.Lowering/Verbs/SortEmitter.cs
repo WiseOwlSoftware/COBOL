@@ -61,7 +61,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             else if (so.InputProcedure is { IsEmpty: false } ip)   // an EMPTY procedure releases nothing (kb/Work PB440)
             {
                 w.Line($"{RuntimeApi.SortEnterProcedure(sd, output: false)};   // §2023:14.9.32.4 GR1 — RELEASE is legal from here to the sequence phase");
-                dispatch.EmitDebugCause(w, "SortInput", so.SourceLine, ip);   // X3.23-1985 USE FOR DEBUGGING GR19 c 1
+                dispatch.EmitDebugCause(ctx.Element, w, "SortInput", so.SourceLine, ip);   // X3.23-1985 USE FOR DEBUGGING GR19 c 1
                 statements.EmitProcedureRange(ip,"   // INPUT PROCEDURE (GR11 — the bounded return IS the inserted return mechanism)");
             }
 
@@ -77,7 +77,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             else if (so.OutputProcedure is { IsEmpty: false } op)
             {
                 w.Line($"{RuntimeApi.SortEnterProcedure(sd, output: true)};   // §2023:14.9.34.4 GR1 — RETURN is legal until the statement ends");
-                dispatch.EmitDebugCause(w, "SortOutput", so.SourceLine, op);   // X3.23-1985 USE FOR DEBUGGING GR19 c 2
+                dispatch.EmitDebugCause(ctx.Element, w, "SortOutput", so.SourceLine, op);   // X3.23-1985 USE FOR DEBUGGING GR19 c 2
                 statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR14— RETURNs request the next sorted record)");
             }
 
@@ -236,7 +236,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             else if (mg.OutputProcedure is { IsEmpty: false } op)
             {
                 w.Line($"{RuntimeApi.SortEnterProcedure(sd, output: true)};   // §2023:14.9.34.4 GR1 — RETURN is legal until the statement ends");
-                dispatch.EmitDebugCause(w, "MergeOutput", mg.SourceLine, op);   // X3.23-1985 USE FOR DEBUGGING GR19 c 3
+                dispatch.EmitDebugCause(ctx.Element, w, "MergeOutput", mg.SourceLine, op);   // X3.23-1985 USE FOR DEBUGGING GR19 c 3
                 statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR9)");
             }
             if (closeAfterOutputProcedure)

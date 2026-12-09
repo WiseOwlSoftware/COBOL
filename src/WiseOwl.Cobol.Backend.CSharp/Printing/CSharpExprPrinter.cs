@@ -170,6 +170,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         string callee = n.Receiver is { } receiver ? Receiver(receiver) : StaticQualifier(method.DeclaringType);
         switch (method.Role)
         {
+            // a property of `this` prints by its name alone, as a field of `this` does and as every emitter wrote a program member
+            case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: Load { Place: ThisPlace } }:
+                return PropertyName(method);
             case MethodRole.Getter:
                 return n.Args.IsEmpty ? $"{callee}.{PropertyName(method)}" : $"{callee}[{string.Join(", ", n.Args.Select(Print))}]";
             case MethodRole.Setter:
