@@ -2,44 +2,56 @@
  "rule-id": "1985-GR-VII.4.5.4-7",
  "rule-digest": "07aaecd1025b",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-125",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-007",
   "sources": {
-   "reader": "bc455473fa2de6f1c4fc150fe11ea0c6256448ddaab13f91ff98d875bd743e30",
-   "refuter": "56a1c9193d22777bd10fa0ae78650e0f8a9a3b26f4ead5cf93fb85dbde45e5b5"
+   "reader": "b47c9832aa00618768ca902226f84d6344096891b1b3761be2b06393e8ec43f2",
+   "refuter": "ed213b0e79532334fb1ec6f12845f4ec9aba8f0b7fbfa2cccd183cdd152221dd"
   },
   "imported": {
-   "reader": "b3ed4c5bc5ad5443e26c24235a2a019ff0b7e0b3d5159e43569bb059ffc2cd4d",
-   "refuter": "8dc8ebd9f0aa49edbac92d82abfc42ef9f9fc1d2fb1bcb4543f99d550457187b"
+   "reader": "6aaf494270e04ba43218865b375e475c72021f50e21d3bd4b6b87488a2c99e8a",
+   "refuter": "aca6728ed1fd041e9acc6ba967806693eac8dbc245f900981ae0e96676c0ec40"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.5.4-7",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 every execution of REWRITE, successful or not, updates the I-O status of its file (00, 43, 44, 49 as VII.1.3.5 lists), before any applicable USE procedure, and the FILE STATUS item receives it.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecordSequential; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRewrite",
+  "requirement": "Every REWRITE execution, successful or not, updates the file's I-O status (and the FILE STATUS item) to the 1985 Sequential I-O value of its outcome before any USE procedure runs.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
-    "switches": "the OPEN's default sharing mode read by the REWRITE's lock step; inert at 85 (no LOCK MODE, no '51'/'61' reachable)",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists (from 2002): at 85 the condition is reported through IoStatus1985.Report, which passes the Sequential module's listed values 00/43/44/49 through unchanged and maps only conditions 1985 does not list (e.g. 71 -> 99)",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep of Edition|Dialect over src/WiseOwl.Cobol.Runtime/IO and SequentialIoEmitter.cs#EmitRewrite: the status assignment and EmitStoreFileStatus/EmitUseHook are edition-free.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf26_01 covers 43, 00 over a planted 99, and 49 on an INPUT file; 44 (size), 49 on a closed or EXTEND file are not exercised by it",
+  "edition-search": "grep -n Edition|CobolVersion|DialectBehavior|ConstructRegistry over SequentialConnector.cs (Rewrite..RewriteLine), FileConnector.cs (MutationOpenModeGuard, Status, ProgramStatus), WriteEmitter.cs, ReleasedRecordEmitter.cs, FileControlBinder.IoControl.cs#LinkSameRecordArea and FileModel.cs",
+  "behaviour-differs-by-edition": "no: for the statuses a sequential REWRITE can produce (00, 43, 44, 49, 30, 34) the 85 projection is the identity; only a line-character 71 is reported as the documented 99 at 85",
+  "witnesses-cover": "part: the witness covers 00 and a refusal; 44 from each record form and the status visible inside the USE procedure are not exercised (probed here)",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-125/src/p1gate.cob",
-    "printed": "closed file: USE-F 49 / L0 49; EXTEND file: USE-F 49 / L7 49; 43 and 00 legs as expected, USE ran after the status was set",
-    "expected": "49 for a file not open I-O (VII.1.3.5 h), status set before the USE procedure"
+    "class": "b,e,f",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-007/p1gr1.cob",
+    "printed": "CLOSED-REWRITE=49 OUTPUT-REWRITE=49 EXTEND-REWRITE=49 IO-READ=00 REC1 IO-REWRITE=00 IO-REWRITE-AGAIN=43 IO-READ-EOF=10 IO-REWRITE-AFTER-EOF=43 IN-READ=00 NEW1 IN-READ=00 REC2 G-OPEN=35 G-REWRITE-AFTER-FAILED-OPEN=49",
+    "expected": "49 for a file not open I-O (closed, output, extend, after a failed OPEN I-O); 00 and the record replaced in I-O after a READ (§1985:VII.1.3.5 49; GR2's 43 when the last statement was not a successful READ)"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-125/src/p2vary.cob",
-    "printed": "USE-F 44 / L2 44 AREA 08YYYYYYYY",
-    "expected": "44 for a size change (VII.1.3.5 d 2), record area unaffected (GR10)"
+    "class": "a,b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-007/p3size.cob",
+    "printed": "M short-over-long=44 (USE saw MS=44) area=FROMSHORT1LLLLLLLLLL; M long-over-short=00; M short-over-short=44; M back1=LLLL...(20) back2=ZZZZZZZZZZ; V 12-over-10=44 (USE VS=44); V back=00 VL=10 VVVVVVVVVV; X(ODO, no RECORD clause) 5-over-4=00; K(RECORD CONTAINS 20) short-over-fixed20=44, back KKKK...(20)",
+    "expected": "44 and the record not replaced whenever record-name-1's character positions differ from the replaced record's; files M and X without a RECORD clause are fixed-length by the documented implementor choice (§1985:II.2.1.4.3, DOC-A.1-147: implied format 1 at the largest record, ODO at its maximum), so a 10-position record over a 20-position record is 44 and a 20 over 20 is 00"
+   },
+   {
+    "class": "a,b,f",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-007/p4vary.cob",
+    "printed": "V 16 over max=44 VL=16; V 3 under min=44; V 9-over-10 FROM=44 area=FROMFROMFROM; V back1=00 VL=10 VVVVVVVVVV back2=00 VL=05 VVVVV; W(VARYING no DEPENDING) long-over-short=44 short-over-long=44 short-over-short=00 back OKAY5/LLLLLLLLLLLL; T(RECORD CONTAINS 5 TO 12) long-over-short=44 back TTTTT; every unsuccessful REWRITE ran the USE procedure with the status already stored",
+    "expected": "44 for a size outside the VARYING bounds or unequal to the replaced record; the file record unchanged; the FROM move done (GR4) and the record area otherwise unaffected; data-name-1 unaltered (VII.3.8.4 GR9)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-4/conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_bf26_01.cob",
+    "printed": "EXPECT: MATCH (g85_bf26_01.out)",
+    "expected": "the witness's .out"
    }
   ],
   "citations": [
@@ -50,9 +62,13 @@
    {
     "cite": "§1985:VII.1.3.5",
     "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.4h"
+   },
+   {
+    "cite": "§1985:VII.1.3.5",
+    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.4d.2"
    }
   ],
-  "notes": "Every exit of RewriteRecord assigns Status (the IOException arm too), and the emitted code stores the FILE STATUS item before the USE hook. Every probed outcome set the status the 1985 list requires.",
+  "notes": "The probes pre-set the status item to XX before each REWRITE; every outcome (00, 43, 44, 49) replaced it, and the USE procedure saw the new value.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -65,16 +81,9 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.5.4-7",
   "refutation": "UPHELD",
-  "classes": "a,b,e",
-  "evidence": "q3rw.cob at --std 85 with USE ON F H displaying the status: 44 (size) and 43 shown inside the declarative before the statement after REWRITE; file open INPUT -> USE 49 / T5I 49; file open OUTPUT -> USE H=49 / T5O 49; absent OPTIONAL file -> 43 with FILE STATUS updated; successful REWRITEs 00. q1ext.cob: status of a REWRITE in a separately compiled program on an EXTERNAL connector lands in the EXTERNAL status item (43). cite.py: OK §1985:VII.4.5.4 GR7 'causes the value of the I-O status of the file-name associated with record-name-1 to be updated'; OK §1985:VII.1.3.5 (GRL2.4h) 'The execution of a REWRITE statement is attempted on a file not open in the I-O mode'.",
+  "classes": "a,b,e,f",
+  "evidence": "cite.py: OK §1985:VII.4.5.4 GR7. Every REWRITE outcome I produced replaced the status and the USE procedure saw it: E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r2odo.cob (run E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/runs/r2odo-001): VARYING 3 TO 12 without DEPENDING, ODO record: 8-over-7=44 (USE saw 44), 5-over-5=00, 6-over-7=44, next REWRITE after the failed one=43 (last I-O statement not a successful READ, GR2), read back 05AAAAA/03DDD unchanged; fixed 10-byte FD over a 25-byte file: third READ=04 'PPPPP', REWRITE 10-over-5=44 (USE saw QS=44), file read back 25 P's unchanged (cite.py: OK §1985:VII.3.8.4 GR10; OK §1985:VII.4.5.4 GR10). 44 and 43 are the 1985 listed values and reach the program unchanged at --std 85 (FileConnector.ProgramStatus -> IoStatus1985 identity for 00/43/44/49 confirmed by output).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRewrite",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRewrite",
-   "digest": "fe90e17cb1d926904624dd6e0fbb8ac62fd7a38a817c6fe74f4899e429876cba"
-  }
- ]
+ }
 }

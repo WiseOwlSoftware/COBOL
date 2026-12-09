@@ -2,79 +2,94 @@
  "rule-id": "1985-GR-XIII.4.5.4-8",
  "rule-digest": "f64eddcbab42",
  "read": {
-  "pin": "d6154060822ed60ab891c9200bb97d2d2915558c",
-  "slice": "1985-05",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-014",
   "sources": {
-   "reader": "4e026e4ca8e7d9587b19cd1db70afcd88f5ab39909bcba9e1a0ea09ace9a9597",
-   "refuter": "bf6bcbb4287d4b923e260ed10390cdba27847f0033f73632bad7bedf6ee70498"
+   "reader": "56512bfb8c9d9930e6a1dd5e7bbb56814cccf043a9e934326dac620697143089",
+   "refuter": "c615297aeccef05774f12c421be079fa0938a7c768cecefa716dbf87da079dbe"
   },
   "imported": {
-   "reader": "e1c99ec40bfce24a16df43909676dea81ae0c76f6f85402877202f990b769ce6",
-   "refuter": "7aa1906fe0430d149cb0e15d667dd7e117549d632b81adfff940e7065383274f"
+   "reader": "b95c7981ecae793088aedd7a9226deaa7d79a13d94a730215c7d5a08ed05cda0",
+   "refuter": "506c8ef55c3df4266eefbdaca9c2d683b8932e75ebfc3357ad98ce22c7a212f0"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.5.4-8",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, an OPEN OUTPUT of a report file WITH NO REWIND on a storage medium the phrase does not apply to (every supported medium is non-reel/unit disk) must ignore the phrase: the open proceeds as a normal OUTPUT open (file emptied, report written), is successful, and sets the 1985 Sequential I-O status '07' (VII.1.3.5 1d); an unsuccessful open keeps its own failure status.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenTapePhrase; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenArbitrated; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#NoRewindPhraseEffect",
-  "edition-consulted": [],
-  "edition-search": "Read BindOpen, CheckOpenTapePhrase, EmitOpen, OpenTape/OpenCore/OpenArbitrated/NoRewindPhraseEffect; grep -i 'rewind' over WiseOwl.Cobol.Editions and Binding/Passes (only hits: ConstructRegistry.g.cs open-reversed-removed-2002, which gates REVERSED not NO REWIND, and DiagnosticCatalog descriptors); grep 'edition|std|version|Dialect' in Runtime/IO/FileStatus.cs and FileRegistry.cs (the connector's Edition is read only for CLOSE WITH LOCK and relative WRITE, not on the OPEN tape-phrase path). ctx.Edition in the binder is the diagnostic sink only. No edition switch on this path: 85 and 2023 run the same code.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb317_open_no_rewind_85 exercises a plain sequential file only; no witness opens a REPORT file WITH NO REWIND, nor a failed open with the phrase (covered by probes rw1/rw5)",
+  "requirement": "At 1985 an OPEN OUTPUT of a report file WITH NO REWIND on a storage medium the phrase does not apply to must ignore the phrase: the OPEN proceeds as a plain OPEN OUTPUT (file created or emptied and written from its beginning) and succeeds, with I-O status 07 (§1985:VII.1.3.5 GRL2.1d) for the non-reel/unit medium.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenTapePhrase; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenTape; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenArbitrated; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#NoRewindPhraseEffect",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+    "switches": "passes ctx.Data.DialectLevel (85) into RegisterReport, which stamps FileConnector.Edition; every runtime edition read below keys on it",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the condition is projected through IoStatus1985.Report onto the Sequential I-O module's list; 00/05/07/35/38/41/42 are in that list and pass unchanged",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenTapePhrase",
+    "switches": "citation text only (OpenTapePhraseRule.OpenModeClauseIn picks the 1985 rule); the screen itself is edition-blind",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenFileSpec",
+    "switches": "ConstructRegistry open-reversed-removed-2002: REVERSED accepted (obsolete warning) at 85, refused from 2002",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep -n 'Edition|DialectBehavior' over FileRegistry.NoRewindPhraseEffect/OpenArbitrated and StatementValidation.CheckOpenTapePhrase; VersionConformancePass VisitOpenFileSpec",
+  "behaviour-differs-by-edition": "no: NoRewindPhraseEffect is edition-blind (07 over a successful open on a NonUnit connector) and 07 is in the 1985 Sequential list; at 2023 the same probe prints the same values",
+  "witnesses-cover": "part: pb317_open_no_rewind_85 and pb141_close_forms are non-report sequential files and pin only the status class 0; the report-file OPEN OUTPUT WITH NO REWIND, per-file NO REWIND in a list, and the refusal of NO REWIND under EXTEND are exercised only by the probes",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-05/c1/rw1.cob",
-    "printed": "OPEN-NOREW=07 CLOSE=00 EXTEND=00 CLOSE2=00; rw1.rpt holds 'HELLO 1' and 'HELLO 2' lines",
-    "expected": "phrase ignored (GR8), open successful with status 07 (VII.1.3.5 1d), report written normally; later EXTEND appends"
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwopen1.cob (run rwopen1-001, --std 85)",
+    "printed": "OPEN-NOREW 07; CLOSE 00; OPEN2 00 07; USE-RA 41 RB=99 / OPEN-AGAIN 41; OPEN-EXT 00; OPEN-EXT-OPT-ABSENT 05; OPEN-EXT-OPT-PRESENT 00; USE-RX 35 RA=99 / OPEN-EXT-ABSENT 35 00; USE-RA 41 RB=00 / OPEN-ORDER 00 41",
+    "expected": "each OPEN sets its file's I-O status: 07 for an ignored NO REWIND, 41 for an OPEN of an open file, 05 for EXTEND creating an absent OPTIONAL file, 35 for EXTEND of an absent non-optional file; files opened in written order, each with its own group's mode and its own NO REWIND"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-05/c1/rw5.cob",
-    "printed": "OPEN1=07 OPEN2=30 CLOSE=00; pre-existing 'OLD...' content replaced by the single line 'NEW'",
-    "expected": "ignored phrase = normal OUTPUT open, the file contains no records (GR1 Table 1); the failed open (unreachable directory) keeps its failure status, not 07"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-05/c1/rw2.cob",
-    "printed": "error COBOL1803: OPEN EXTEND 'RPTF' WITH NO REWIND - the phrase may be specified only when the INPUT or OUTPUT phrase is specified",
-    "expected": "refused: the Report Writer general format (XIII.4.5.2) gives NO REWIND only to OUTPUT"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-05/c1/rw3.cob",
-    "printed": "error COBOL2371: OPEN INPUT 'RPTF' - a report file shall not be opened INPUT or I-O",
-    "expected": "refused (XIII.4.5.3 SR1)"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-05/c1/rw4.cob",
-    "printed": "COBOL2604 REPORT clause not a clause of a RELATIVE file's FD; COBOL1802 NO REWIND only for sequential files",
-    "expected": "a report file is sequential; the phrase does not reach a relative organization"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwfail1.cob (run rwfail1-001, --std 85)",
+    "printed": "USE-RX 35 / OPEN-EXT-FAILED 35; USE-RX 42 / CLOSE-AFTER-FAILED-OPEN 42; OPEN-OUT-NOREW 07; CLOSE 00; OPEN-EXT-PRESENT 00; file RWF1X.TXT holds XX XX XX",
+    "expected": "EXTEND of an absent non-optional file is unsuccessful (35); a CLOSE after the failed OPEN is a CLOSE of a file not in open mode (42); NO REWIND ignored on the disk medium (07) with the file written from its beginning, EXTEND appends"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-05/c1/rw1.cob",
-    "printed": "--std 2023: identical output OPEN-NOREW=07 CLOSE=00 EXTEND=00 CLOSE2=00",
-    "expected": "no edition arm; same answer"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwopen2.cob (run rwopen2-001, --std 2023)",
+    "printed": "identical lines to the 85 run",
+    "expected": "same behaviour; no edition-specific arm for these forms"
+   },
+   {
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwref1.cob (run rwref1-001, compile-only, --std 85)",
+    "printed": "error COBOL1803: OPEN EXTEND 'RA' WITH NO REWIND - the phrase may be specified only when the INPUT or OUTPUT phrase is specified",
+    "expected": "the RW OPEN format prints WITH NO REWIND only after OUTPUT file-name-1 (§1985:XIII.4.5.2); refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwref3.cob (run rwref3-001, compile-only, --std 85)",
+    "printed": "warning COBOL0903 (REVERSED obsolete) + error COBOL2211: OPEN OUTPUT 'RA' REVERSED - only with INPUT",
+    "expected": "REVERSED is not in the RW OPEN format; refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.4.5.4 GR8",
-    "check": "OK  §1985:XIII.4.5.4 GR8  (4.5.4 General Rules)  the text is in GR8"
-   },
-   {
-    "cite": "§1985:VII.1.3.5",
-    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.1d"
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.5.4 GR8\" \"The NO REWIND phrase will be ignored if it does not apply to the storage medium\" -> OK §1985:XIII.4.5.4 GR8 (4.5.4 General Rules) the text is in GR8"
    },
    {
     "cite": "§1985:XIII.4.5.4 GR9",
-    "check": "OK  §1985:XIII.4.5.4 GR9  (4.5.4 General Rules)  the text is in GR9"
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.5.4 GR9\" \"When the NO REWIND phrase is specified, execution of the OPEN statement does not cause the file to be repositioned\" -> OK §1985:XIII.4.5.4 GR9 (4.5.4 General Rules) the text is in GR9"
+   },
+   {
+    "cite": "§1985:VII.1.3.5",
+    "check": "python scripts/spec/cite.py --check \"§1985:VII.1.3.5\" \"or for an OPEN statement with the NO REWIND phrase\" -> OK §1985:VII.1.3.5 (1.3.5 I-O Status) the text is in the clause; it lies in GRL2.1d"
    }
   ],
-  "notes": "The binder records the per-file tape phrase and screens mode/organization; the runtime's single NoRewindPhraseEffect overlays '07' on a successful open of a NonUnit connector after a normal open. Report files reach the same OpenTape path as any sequential file; nothing on it switches on the edition. Diagnostics at --std 85 cite §2023 clauses (a presentation matter outside this rule).",
+  "notes": "The phrase is screened at bind (CheckOpenTapePhrase: OUTPUT only for a report file, INPUT being refused by SR1) and its one effect site NoRewindPhraseEffect overlays 07 on a successful open; the report written after OPEN OUTPUT RX WITH NO REWIND starts at the file's beginning, so the phrase changed nothing but the status. Classes a, d and f do not apply: a report file has no record description or record area the OPEN/CLOSE statements touch, and no operand values.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -82,21 +97,14 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "kb/Work PB317 (NO REWIND implementation, consulted after verdict)"
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.4.5.4-8",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "cite.py: OK §1985:XIII.4.5.4 GR8 ('The NO REWIND phrase will be ignored if it does not apply to the storage medium on which the file resides'). Probes at --std 85 under refute-1985-05/c1: n1 'OPEN OUTPUT RPTF WITH NO REWIND RPTG SQ' (two report files and a sequential file in one OPEN, a USE AFTER ERROR declarative on RPTF) -> ST1=07 ST2=00 ST3=00 DCL=N: the phrase is ignored for its own file only, the open is successful and no declarative runs; then 'OPEN OUTPUT RPTF EXTEND RPTG OUTPUT SQ WITH NO REWIND' -> ST1=00 ST2=00 ST3=07, n1a.rpt emptied (OUTPUT: the file contains no records) and n1b.rpt keeps WORLD (EXTEND, normal open). Class c: n2 the 2002 'OPEN OUTPUT SHARING WITH NO OTHER' -> COBOL0900 requires COBOL-2002; n3 'WITH LOCK' on OPEN -> refused (COBOL5506). No hole.",
+  "evidence": "Read FileRegistry#NoRewindPhraseEffect: every SequentialConnector reports PhysicalFileCategory.NonUnit, so '07' over a 0x status; no supported medium permits rewinding. rlabel1-001 (--std 85, 1985-only LABEL RECORDS STANDARD/OMITTED + BLOCK/RECORD CONTAINS on report FDs, COBOL0903 obsolete warning only): OPEN OUTPUT RA WITH NO REWIND RB -> 07 00; CLOSE RA WITH LOCK RB REEL -> 00 07; CLOSE RB UNIT FOR REMOVAL RA -> 07 42; CLOSE RB WITH NO REWIND -> 07; OPEN EXTEND RB RA -> 00 38 (07 under 1985 LABEL RECORDS STANDARD). compile-only at 85: OPEN OUTPUT RETRY 3 TIMES RA -> COBOL0900 (requires 2002); OPEN I-O RA -> COBOL2371; OPEN OUTPUT RA WITH LOCK -> COBOL5506; CLOSE RA FOR REMOVAL -> COBOL2269; CLOSE RA WITH NO REWIND LOCK -> COBOL2269; OPEN EXTEND RA NO REWIND -> COBOL1803 (EXTEND NO REWIND refused). cite.py: OK §1985:XIII.4.5.4 GR8 'The NO REWIND phrase will be ignored if it does not apply to the storage medium'.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitOpen",
-   "digest": "aab6fd1cdc8595b5d7891a753a269092f7460e4e13a808d429eb5eb7e7dd4f4c"
-  }
- ]
+ }
 }

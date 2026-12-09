@@ -2,43 +2,38 @@
  "rule-id": "1985-GR-VII.4.7.4-2",
  "rule-digest": "8eb15e006f6a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-026",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-007",
   "sources": {
-   "reader": "a5dafe8cbf6657655f0147d0fac639f370dc4e2a76f6d0aaf2d89580888b6086",
-   "refuter": "c530e3e3d49cbc1fad9c047f19614425ee8fc3e797bca7ec429af4e4c7e9c7cc"
+   "reader": "b47c9832aa00618768ca902226f84d6344096891b1b3761be2b06393e8ec43f2",
+   "refuter": "ed213b0e79532334fb1ec6f12845f4ec9aba8f0b7fbfa2cccd183cdd152221dd"
   },
   "imported": {
-   "reader": "17cf65a94020dd55c61b8e75b2e1371997cc926ee48879677e51b2e482952948",
-   "refuter": "51c18959745b92da1fd20f2e6f4088726768352c66f732d2cf989fd91d03528b"
+   "reader": "9f22006bca3aa4bb2737631bcd1b85905e3c13364d4f404bafebdc2e44f6c8f4",
+   "refuter": "5609e7728ed603e7e07632d27b28905d2ffc3a2be25eefe4c380aa8e51351c4f"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.7.4-2",
   "verdict": "CONFORMS",
-  "requirement": "After a successful WRITE, when the file is named in a SAME RECORD AREA clause the released logical record must stay available in the record area, through every record description of that file and as a record of every other file of the same clause (without the clause its availability is not defined, so nothing observable is required).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#NamedRecordEntry",
-    "switches": "DialectBehavior.SelectWhenOnlyForFilePhraseStatements (SELECT WHEN record selection); returns before the edition test for a file that does not translate by record, so it is not reached for a 1985 file",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#SameOccurrenceRule",
-    "switches": "the SAME-clause occurrence limits for a REPORT file below 2002; the guard is evaluated only for a report file, never for the data files a WRITE releases",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "Grep 'Edition|DialectBehavior|IsActive' over SequentialIoEmitter.cs, FileControlBinder.IoControl.cs, FileModel.cs: only the two guarded sites listed, neither on the availability store. The area is one storage (SetRedefinition RedefinitionKind.SameRecordArea), so availability is structural at every edition.",
+  "requirement": "After a successful WRITE the record is undefined in the record area unless the file is in a SAME RECORD AREA clause, in which case the released record remains available as a record of the file and of every other file of that clause.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers",
+  "edition-consulted": [],
+  "edition-search": "grep -n Edition|CobolVersion|DialectBehavior|ConstructRegistry over SequentialConnector.cs (Rewrite..RewriteLine), FileConnector.cs (MutationOpenModeGuard, Status, ProgramStatus), WriteEmitter.cs, ReleasedRecordEmitter.cs, FileControlBinder.IoControl.cs#LinkSameRecordArea and FileModel.cs: no edition test on the WRITE released-record store",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers two fixed-length records of two open OUTPUT files; not exercised are a second record description of the written file, a peer file that is not open, a variable-length (OCCURS DEPENDING / RECORD VARYING) released record",
+  "witnesses-cover": "part: the witness covers character-window peers; a WRITE of an OCCURS DEPENDING ON record into a character peer and a WRITE FROM into an ODO peer are not exercised (probed here)",
   "probes": [
    {
     "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-026/sra1-001 (sra1.cob)",
-    "printed": "A1 WRITE R1 (ODO record, RECORD VARYING, L1=6): 00, R1=5ABCDE, R1B (2nd description)=5ABCDE, peer R2-A=5AB, peer R3 (F3 never opened)=5ABCDE; A2 WRITE R2 FROM group: R2, R3 and R1B all show 'PQR01K    '",
-    "expected": "GR2: the released record remains available in its own file's record descriptions and as a record of the other SAME RECORD AREA files"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-007/p2sra.cob",
+    "printed": "W-A ST=00 A=5XYZW12345 BK=5XYZ C=5XYZW1 | W-A WS-A=5XYZW12345 | W-C ST=00 A=4LMNO      BK=4LMN C=4LMNO | R-B ST=00 A=OLD1000001 | RW-B ST=00 A=KEYB654321 BK=KEYB BN=654321 C=K | RW-B WS-B=KEYB654321 | RW2-B ST=00 A=QQQQ999999 | IN1 KEYB654321 IN2 QQQQ999999 C1 4LMNO",
+    "expected": "after a successful WRITE/REWRITE of a file in SAME RECORD AREA A B C the released record is available as A-REC, B-REC and C-REC (an OCCURS DEPENDING ON record included); identifier-1 of FROM keeps its content"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-4/conformance-suite/cases/14.9.51-WRITE/l1c37_write_same_record_area.cob",
+    "printed": "EXPECT: MATCH (l1c37_write_same_record_area.out)",
+    "expected": "the witness's .out"
    }
   ],
   "citations": [
@@ -47,7 +42,7 @@
     "check": "OK  §1985:VII.4.7.4 GR2  (4.7.4 General Rules)  the text is in GR2"
    }
   ],
-  "notes": "SAME RECORD AREA files share one storage at bind time and the emitter adds an explicit store only for out-of-line records, so the released record is visible through every description of every member of the clause, including a member never opened. The 'no longer available' half has no observable obligation.",
+  "notes": "WRITE A-REC FROM WS-A left 5XYZW12345 in A-REC, B-REC's view and the ODO record C-REC (5XYZW1); WRITE C-REC (ODO, 5 positions) made 4LMNO available in A-REC. The store runs only on a successful status.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -60,26 +55,9 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.7.4-2",
   "refutation": "UPHELD",
-  "classes": "d,e",
-  "evidence": "rsra1-001 (--std 85): SAME RECORD AREA FOR a sequential, a second sequential, a RELATIVE random, an INDEXED dynamic and a LINAGE file (organizations and paths the reader did not try: KeyedIoEmitter#EmitWrite, WRITE ADVANCING). WRITE R1 (S9(4) COMP, SIGN LEADING SEPARATE, X(5)) -> peers R2 and R3 show -0123/-045/HELLO; relative WRITE R3 INVALID KEY -> R1 shows +0077/+008/WORLD; indexed WRITE R4 -> R5 = KEY1RESTXYZ and R2-X = STXYZ; WRITE R5 AFTER ADVANCING 2 and BEFORE ADVANCING PAGE -> R4 shows the line. Read SequentialIoEmitter#ReleasedRecordNeedsAlsoAvailable / EmitReleasedRecordAlsoAvailable and FileControlBinder.IoControl#LinkSameRecordArea: one shared storage, an explicit store only for out-of-line records, no edition test. cite.py: OK §1985:VII.4.7.4 GR2 'also available to the program as a record of other files'.",
+  "classes": "c,d,e",
+  "evidence": "cite.py: OK §1985:VII.4.7.4 GR2. 1985 lets a sort file share the record area (§1985:XI.2.5.4 GR1), and the reader did not probe an SD peer, a LINAGE/ADVANCING writer, a failed WRITE or a FROM function-identifier: E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r3sd.cob (run E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/runs/r3sd-001): SAME RECORD AREA FOR A S(SD) L(LINAGE): WRITE A-REC FROM W1 -> ST=00 A=WXYZ1234 S-K=WXYZ L=WXYZ1234; WRITE L-REC FROM 'AB      ' AFTER ADVANCING 2 -> A=[AB      ] S-R=[    ] (trailing spaces kept in the area); WRITE on closed A -> 48, area unchanged QQQQQQQQ (cite.py: OK §1985:VII.4.7.4 GR2; OK §1985:XI.2.5.4 GR1; OK §1985:VII.2.13.4 GR2); E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r1fn.cob (run E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/runs/r1fn-002): W-FN ST=00 A=ABCDEF BK=ABC W=abcdef | W-FN2 ST=00 A=fedcba BN=cba | RW-FN ST=00 A=qrstuv BK=qrs | BACK1 qrstuv BACK2 fedcba; E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r1fnnum.cob --compile-only: COBOL1914 '§1985:VII.4.5.3 SR1 ... this function's result is of category numeric' (cite.py: OK §1985:VII.4.5.3 SR1 the text is in SR1). All of these hold.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitWrite",
-   "digest": "a87e8596cf6e7c9f4f244e33a5663a05b69e54a7bf1bcb41a9e21601993de56d"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
-   "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
-   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
-  }
- ]
+ }
 }

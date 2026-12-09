@@ -2,53 +2,66 @@
  "rule-id": "1985-GR-XI.4.2.4-2",
  "rule-digest": "3d09f176f892",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-201",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-013",
   "sources": {
-   "reader": "936cada97ec16c97b1455d17cf21dde8a45cc6fb78469daa47404beadd64246d",
-   "refuter": "9abe86d702cdfe03e9f5ffb384226eea6c0cd60316199a366e9b94901e7c4f56"
+   "reader": "6010badb754625eb97527b22f1e933e9cc523b7775a207c8aa5b08ef0a793ae4",
+   "refuter": "c47a4aa4199b7800bedc1f294b2b6c010133cf7289ccfb1e9d51933e15d1df22"
   },
   "imported": {
-   "reader": "949ff0a2f6b74b0f2dc5de41a7df4564e2fc5e06f00bbcd36239662059a19708",
-   "refuter": "aadf6b32668d7206fbfc3ade258d40ec220e8bfae61e41ed0e7b302800cd9da2"
+   "reader": "8338056e29fbb6eca19c5ac050722e26fae0287c141afc51d60738e07b6a1b8c",
+   "refuter": "58e9793bac5d02288dd4c62b6565d8fab780e96ee2d829d4fdde3f06c3dbb83e"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XI.4.2.4-2",
   "verdict": "CONFORMS",
-  "requirement": "After RELEASE the released record is no longer available in the record area (contents undefined) unless the SD is named in a SAME RECORD AREA clause; then the record stays in the area and is also available as a record of every other file in that clause (an implicit redefinition aligned leftmost, §1985:XI.2.5.4 GR1), for every record description of the SD, fixed or variable, and for RELEASE with or without FROM.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea",
+  "requirement": "After a RELEASE (with or without FROM), the released record is no longer guaranteed in the record area unless the sort file is named in a SAME RECORD AREA clause, in which case it stays available as the sort file's record and as a record of every other file of that clause, whatever the record layouts (fixed, OCCURS DEPENDING ON, format 3 RECORD clause).",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#SentRecordImage; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#FloorLengthArg; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ReleaseFloor; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease",
-    "switches": "rangeFailsStatement = DialectLevel < 2002: at 85 a varying record outside the record range makes the RELEASE unsuccessful (§1985:VII.3.8.4 GR10); later editions release it. The 'also available' store is gated on that success",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ReleaseFloor",
+    "switches": "at --std 85 a format 3 RECORD CONTAINS clause (BoundsEnforced false) on a sort file sends a shorter ODO record at the floor length x; the also-available store then uses that length; no 2023 counterpart",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+    "switches": "rl.RangeFailsStatement (bound per edition, kb/Work PB5124): at 85 an out-of-range record size makes the RELEASE unsuccessful without raising EC-SORT-MERGE-RELEASE; the store to peers is gated on the RELEASE's success at every edition",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep for Edition/DialectLevel/DialectBehavior in SortEmitter.EmitRelease, SequentialIoEmitter's released-record helpers and FileControlBinder.IoControl's SAME RECORD AREA link: none; the only edition test on the RELEASE path is SortBinder.BindRelease's rangeFailsStatement, which governs an out-of-range varying release, not this rule.",
-  "behaviour-differs-by-edition": "no: the shared area is one redefinition (LinkSameRecordArea) at every edition; the store for out-of-line records cannot arise at 85 (no DYNAMIC LENGTH or pointer records)",
-  "witnesses-cover": "part: l1_release_same_record_area covers one fixed record and one open sequential peer; not exercised: a variable-length (ODO) SD record, a second record description of the SD, a relative peer, a peer not open, RELEASE FROM under the clause",
+  "edition-search": "grep Edition|DialectLevel|BoundsEnforced|RangeFailsStatement over SortEmitter.cs#EmitRelease, ReleasedRecordEmitter.cs, SequentialIoEmitter.cs, FileModel.cs: the availability decision (ReleasedRecordNeedsAlsoAvailable) and the store consult no edition; the two edition arms decide the released length and success only.",
+  "behaviour-differs-by-edition": "no for availability; the released length of a format 3 SD record (85 floor) and the out-of-range failure's exception (none at 85) differ, and both arms were probed or read",
+  "witnesses-cover": "part: the witness releases a fixed record without FROM into one fixed peer; RELEASE FROM (identifier unchanged), ODO records on both sides, a format 3 RECORD clause and more than one peer are not exercised",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-201/src/r2a.cob",
-    "printed": "R1-SRT=[CCC3xxx] R1-OUT=[CCC3xxx] R1-IN=[CCC][3xxx] R2-SH=[AAA0125-] R2-OUT=[AAA0125-] R3-SRT=[BBB2yy] R3-OUT=[BBB2yy] R3-WS=[BBB2yy    ] SORTED=[AAA0] [BBB2] [CCC3] WS=[BBB2yy    ] DONE",
-    "expected": "SAME RECORD AREA FOR SRTF OUTF INF (OUTF relative and open, INF closed): an ODO record, a second signed-separate record description and a RELEASE FROM each stay in the SD area and read the same bytes through OUT-REC and IN-REC; all three reach the sort"
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-013/p7-release.cob",
+    "printed": "SRC BBB2bb S BBB2|bb / O1 BBB|2bb  | / O2 BBB2|bb / S AAA4|WZ / O1 AAA|4WXYZ| / O2 AAA4|WZ / NUM 1231 O1 1231    | / RET 1231    | / RET AAA4WXYZ| / RET BBB2bb  |",
+    "expected": "each released record (FROM a group, without FROM, FROM a numeric item) stays available as S-REC and as the records of OF1 (fixed) and OF2 (ODO); identifier-1 unchanged; sort order 1231, AAA, BBB"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-201/src/wsra.cob",
-    "printed": "witness l1_release_same_record_area at --std 85: MATCH",
-    "expected": "R1/R2 SRT and OUT lines equal, sorted AAA then BBB"
+    "class": "c,a",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-013/p8-release-fmt3.cob",
+    "printed": "identical to p7 (SD SF RECORD CONTAINS 7 TO 8 CHARACTERS, the 85 format 3 floor arm)",
+    "expected": "same availability with the 85-only format 3 RECORD clause"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XI.4.2.4 GR2",
-    "check": "OK  §1985:XI.4.2.4 GR2  (4.2.4 General Rules)  the text is in GR2 -- 'is no longer available in the record area unless'"
+    "check": "OK  §1985:XI.4.2.4 GR2  (4.2.4 General Rules)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:XI.4.2.4 GR4",
+    "check": "OK  §1985:XI.4.2.4 GR4  (4.2.4 General Rules)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:XI.4.2.3 SR3",
+    "check": "OK  §1985:XI.4.2.3 SR3  (4.2.3 Syntax Rules)  the text is in SR3"
    }
   ],
-  "notes": "LinkSameRecordArea makes each peer's record area a redefinition of the anchor's, so character-window records share one backing and the released bytes are visible through every peer with no emitted store; BeginReleasedRecord/EmitReleasedRecordAlsoAvailable add a store only for out-of-line records, which 85 cannot declare. The 'no longer available' half leaves content undefined, so keeping the bytes conforms.",
+  "notes": "Character-window records of the SD and its peers share one backing (LinkSameRecordArea), so availability holds structurally; out-of-line (variable-length) records get the emitted store after a successful RELEASE. The 'no longer available' half (no SAME RECORD AREA) leaves the content undefined and is not observable by a conforming program.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -61,26 +74,9 @@
  "refuter": {
   "rule-id": "1985-GR-XI.4.2.4-2",
   "refutation": "UPHELD",
-  "classes": "a,d,e",
-  "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-201/src/r1.cob (run r1-002, --std 85): SAME RECORD AREA FOR S1 S2 IXF OUTF (two SDs, an INDEXED file and a sequential file, both open OUTPUT). After RELEASE S1-REC the second SD's record shows the bytes ('S2=[KKKABCD0123]'); the indexed record's COMP field equals a WORKING-STORAGE REDEFINES of the same four bytes ('BIN SAME'), its display numeric computes from them ('IX-NUM+1=00124'), and WRITE IX-REC / WRITE OUT-REC with no MOVE write the released record (read back: 'IX READ 00 NUM=0123', 'OUTF REC1=[JJJWXYZ0007]'); RELEASE FROM a WS item shows in OUT-REC ('FROM S2 -> OUT=[AAA2-------]', REC2). All three reach the sort in order. A first run (r1-001) showed 1985's AT END / INVALID KEY syntax rules enforced. LinkSameRecordArea's single redefinition holds for typed native fields too. cite.py: OK §1985:XI.4.2.4 GR2 'is no longer available in the record area unless'; OK §1985:XI.2.5.4 GR1 'The SAME RECORD AREA clause specifies that two or more files'.",
+  "classes": "b,c,d",
+  "evidence": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-013/r4a-relfunc.cob (run r4a-relfunc-001): SD with an elementary PIC 9(6) record (the out-of-line candidate) in SAME RECORD AREA with an alphanumeric peer and a COMP peer; RELEASE FROM FUNCTION REVERSE (the 85 Amendment-1 form), FROM a numeric WS item, and without FROM: the released record is available as S-REC and as OF1's record after each (123456, 004567, 000001), WS-N unchanged, sort order correct. E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-013/r4b-relnumfunc.cob: RELEASE FROM FUNCTION MOD refused (COBOL1914 citing §1985:XI.4.2.3 SR3). cite.py: OK §1985:XI.4.2.4 GR2 'The logical record is also available to the program as a record of other files referenced in the same SAME RECORD AREA clause'; OK §1985:XI.4.2.3 SR3 'If identifier-1 is a function-identifier, it must reference an alphanumeric function'.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitRelease",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
-   "digest": "bbc95733227df484c1943a9f460ab3ded8c25158b82ad4fa6ea9f84b3c306463"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
-   "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
-   "digest": "aefea4d19723f9ba75f86317258e33224fc2b67cf9fa09e29f456d286c0bac29"
-  }
- ]
+ }
 }
