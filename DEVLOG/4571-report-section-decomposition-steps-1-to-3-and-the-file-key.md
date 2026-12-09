@@ -1,4 +1,4 @@
-## Report section decomposition steps 1 to 3 and the file-key matching type (PB6669, PB6673, PB6672 first half, PB6661)
+## Entry 4571 — 2026-12-09 06:33 PST — Report section decomposition steps 1 to 3 and the file-key matching type (PB6669, PB6673, PB6672 first half, PB6661)
 
 Wave 20262310 group A. All four changes are behavior-neutral restructurings from the PB1754 architecture review (R2). The arch
 oracle compared the branch head with base ba0674e7fb and printed `=== ARCH-ORACLE: IDENTICAL — 24124 cases`.
@@ -43,3 +43,4 @@ re-read again.
 
 Targeted tests: `Passed! - Failed: 0, Passed: 708` (unit, report section and name tables); `Passed! - Failed: 0, Passed: 47`
 (unit, file keys and record layout); `Passed! - Failed: 0, Passed: 19` (RepoDrift architecture).
+
