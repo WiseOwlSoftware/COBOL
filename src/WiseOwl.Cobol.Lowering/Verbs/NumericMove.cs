@@ -100,22 +100,16 @@ internal static class NumericMove
             Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: false, LocaleEdit: null, EditMask: not null } pic }
         && pic.EditingRules is null or { Count: 0 };
 
-    /// <summary>The sending value a mask-edited receiver edits (§2023:14.9.25.4 GR6), the scaled value
-    /// <c>NumericRenderer.AsNum</c> gives <c>MoveEmitter.ConvertSource</c>'s numeric-edited arm, as nodes: a fixed-point numeric literal, the figurative constant ZERO, or a fixed-point
-    /// numeric item held in its native carrier. Null for every other sender: a fill that sends a number (<c>MoveEmitter.AllLiteralNumber</c>'s digits), a computed or
-    /// floating-point value, an edited or image-stored item, and a place with no tree.</summary>
-    private static NumValue? EditedSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
-    {
-        if (MoveEmitter.FillNumber(ctx, sender, target) is not null) return null;
-        return sender switch
-        {
-            BoundNumericLiteral literal => Literal(b, literal.Text),
-            BoundFigurative { Kind: 'Z' } => new NumValue(b.Constant(Long, 0L), 0),
-            BoundFieldOperand { Place: MemberPlace or DynTablePlace } field when NativeCarrier(field.Place.Item) is not null =>
-                places.TryRead(field.Place, out var read) ? new NumValue(read, field.Place.Item.Pic!.Scale) : null,
-            _ => null,
-        };
-    }
+    /// <summary>The sending value a mask-edited receiver edits (§2023:14.9.25.4 GR6), the scaled value <c>NumericRenderer.AsNum</c> gives <c>MoveEmitter.ConvertSource</c>'s
+    /// numeric-edited arm: <see cref="Sent"/>'s value of a fixed-point numeric literal, the figurative constant ZERO, or a fixed-point numeric item held in its native carrier.
+    /// Null for every other sender: a fill that sends a number (the text's <c>MoveEmitter.AllLiteralNumber</c> digits), an alphanumeric sender (the text's character move),
+    /// a computed or floating-point value, an edited or image-stored item, and a place with no tree.</summary>
+    private static NumValue? EditedSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
+        sender is BoundNumericLiteral or BoundFigurative { Kind: 'Z' }
+            or BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.Pic.Category: PicCategory.Numeric }
+        && MoveEmitter.FillNumber(ctx, sender, target) is null
+            ? Sent(ctx, b, places, sender, target)
+            : null;
 
     /// <summary>⛔ THE FIXED-POINT MASK EDIT OF A MOVE (§2023:14.9.25.4 GR6, "along with any editing specified for, or de-editing implied by, the receiving data item"):
     /// <c>CobolEdit.Format</c> of the sender's unscaled value at its own scale, whose "further alignment, zero fill or truncation, and transfer of digits take place as described
