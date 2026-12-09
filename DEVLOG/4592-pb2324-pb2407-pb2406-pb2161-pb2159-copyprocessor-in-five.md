@@ -1,4 +1,4 @@
-## PB2324, PB2407, PB2406, PB2161, PB2159: CopyProcessor in five types, two layer moves, one unify, one stay-apart
+## Entry 4592 — 2026-12-09 15:06 PST — PB2324, PB2407, PB2406, PB2161, PB2159: CopyProcessor in five types, two layer moves, one unify, one stay-apart
 
 Wave 20262168 group B ran six notes of the PB2119 restructuring program (behavior-neutral by contract) and left five for a
 successor (PB2334, PB2297, PB2300, PB2303, PB2310). The branch was cut on 2026-11-24 and merged origin/main (169d3e5373) on
@@ -69,3 +69,4 @@ it at zero, and the census of the merged head (77a75a903a) failed its population
 `<RegexGenerator_g>` types the built assemblies do not define, in five projects this branch does not touch; the first census
 since main's dotnet-sdk 11.0.101 bump, kb/Work PB6948). None of the six has inventory rows (`closes_rows: []` with its
 reason). PB5952's Sites name `ReplaceStatementProcessor.cs`.
+
