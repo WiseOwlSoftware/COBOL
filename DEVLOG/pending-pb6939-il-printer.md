@@ -36,7 +36,13 @@ type '_T_n'", a record struct the data emitter declares as text, named by a stat
 **Tests.** `IlPrinterTests` print a hand-built module (a loop over a switch, a try/finally, a return before a dead store,
 a float identity cast) through both writers, verify it with ILVerify, run it, and pin the two carried rules in its IL;
 `IlStackTypeTests` pin one ill-typed body per rule with its well-typed twin. `EmitTreeSamples` reads a `StatementScope` as
-the recording it replaced. Unit filter `Backend.Cil|Lowering.Tree|CodeWriter`: 978 of 978 passed.
+the recording it replaced. The whole unit project then failed one drift test (`DiagnosticCursorColumnDriftTests`: the
+printer's copy of the sequence-point end rule, `Column + 1`); the rule now lives once, `StatementSpan.PointEnd`, which both
+the printer and the interim lowering read (`CilAdmissionCensusPins` pins the new member). Verdicts: unit filter
+`DiagnosticCursorColumnDriftTests|Backend.Cil|Lowering.Tree|CodeWriter` 980 of 980; the whole unit project before the
+dedupe 46010 of 46011 (that one); Conformance outside the two suite theories 9820 of 9820; the conversion oracle against
+the base, `--conversion --families ProgramShell`: CONVERSION, 6807 of 24450 cases moved their tree, 0 their C#, 0 their
+Roslyn IL or diagnostics.
 
 **Self-review.** One mechanism per job: the printer decides nothing the lowering decides; the stack rules live in one
 class the builder calls; the sentence lift is one method on the run. Siblings: the dispatcher is the one caller that

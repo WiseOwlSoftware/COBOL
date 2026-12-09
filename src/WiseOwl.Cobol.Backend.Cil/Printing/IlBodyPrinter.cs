@@ -122,8 +122,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         IlDocument document = _document(span.File);
         _lastDocument = document;
         // The span the binder recorded, its end column exclusive as the portable PDB records it (DESIGN-listing section 6.9).
-        int endLine = Math.Max(span.EndLine, span.Line);
-        int endColumn = endLine == span.Line ? Math.Max(span.EndColumn, span.Column + 1) : Math.Max(span.EndColumn, 2);
+        (int endLine, int endColumn) = span.PointEnd;
         _il.MarkSequencePoint(document, span.Line, span.Column, endLine, endColumn);
     }
 
