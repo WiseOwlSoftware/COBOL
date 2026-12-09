@@ -9,9 +9,24 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.2.2",
+    "1985-GR-XIV.3.2.4-1",
+    "1985-GR-XIV.3.2.4-2",
+    "1985-GR-XIV.3.2.4-6",
+    "1985-GR-XIV.3.2.4-7",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes DISABLE OUTPUT CM-OUTQUE-1: format, GR1-2, GR6 (OUTPUT), GR7 (WITH KEY) (line 301); CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "DISAB-STATUS-TEST-02",
@@ -20,9 +35,24 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.2.2",
+    "1985-GR-XIV.3.2.4-1",
+    "1985-GR-XIV.3.2.4-2",
+    "1985-GR-XIV.3.2.4-6",
+    "1985-GR-XIV.3.2.4-7",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes DISABLE OUTPUT CM-OUTQUE-1: format, GR1-2, GR6 (OUTPUT), GR7 (WITH KEY) (line 319); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "DISAB-STATUS-TEST-03",
@@ -31,9 +61,24 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.2.2",
+    "1985-GR-XIV.3.2.4-1",
+    "1985-GR-XIV.3.2.4-2",
+    "1985-GR-XIV.3.2.4-6",
+    "1985-GR-XIV.3.2.4-7",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes DISABLE OUTPUT CM-OUTQUE-1: format, GR1-2, GR6 (OUTPUT), GR7 (WITH KEY) (line 342); CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "DISAB-STATUS-TEST-04",
@@ -42,9 +87,24 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.2.2",
+    "1985-GR-XIV.3.2.4-1",
+    "1985-GR-XIV.3.2.4-2",
+    "1985-GR-XIV.3.2.4-6",
+    "1985-GR-XIV.3.2.4-7",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes DISABLE OUTPUT CM-OUTQUE-1: format, GR1-2, GR6 (OUTPUT), GR7 (WITH KEY) (line 364); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "DISAB-STATUS-TEST-05",
@@ -53,9 +113,24 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.2.2",
+    "1985-GR-XIV.3.2.4-1",
+    "1985-GR-XIV.3.2.4-2",
+    "1985-GR-XIV.3.2.4-6",
+    "1985-GR-XIV.3.2.4-7",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes DISABLE OUTPUT CM-OUTQUE-1: format, GR1-2, GR6 (OUTPUT), GR7 (WITH KEY) (line 384); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "SEND-STATUS-TEST-01",
@@ -64,9 +139,29 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.6.2",
+    "1985-GR-XIV.3.6.4-3",
+    "1985-GR-XIV.3.6.4-4",
+    "1985-GR-XIV.3.6.4-6",
+    "1985-GR-XIV.3.6.4-8",
+    "1985-GR-XIV.3.6.4-10",
+    "1985-GR-XIV.3.6.4-11",
+    "1985-GR-XIV.3.6.4-12",
+    "1985-GR-XIV.3.6.4-15",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-19",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8, GR10-11 (WITH EMI), GR12, GR15 (ADVANCING) (line 405); SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8, GR10-11 (WITH EMI) (line 408); SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8, GR10-11 (WITH EGI) (line 411); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 text-length set for the statement: GR-XIV.2.2.4-19; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "SEND-STATUS-TEST-02",
@@ -75,9 +170,27 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.6.2",
+    "1985-GR-XIV.3.6.4-3",
+    "1985-GR-XIV.3.6.4-4",
+    "1985-GR-XIV.3.6.4-6",
+    "1985-GR-XIV.3.6.4-8",
+    "1985-GR-XIV.3.6.4-10",
+    "1985-GR-XIV.3.6.4-11",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-19",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8, GR10-11 (WITH EMI) (line 431); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 text-length set for the statement: GR-XIV.2.2.4-19; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ENABL-STATUS-TEST-01",
@@ -86,9 +199,23 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-5",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE OUTPUT CM-OUTQUE-1: format, GR1, GR5 (OUTPUT), GR6 (WITH KEY) (line 447); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ENABL-STATUS-TEST-02",
@@ -97,9 +224,23 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-5",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE OUTPUT CM-OUTQUE-1: format, GR1, GR5 (OUTPUT), GR6 (WITH KEY) (line 470); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ENABL-STATUS-TEST-03",
@@ -108,9 +249,23 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-5",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE OUTPUT CM-OUTQUE-1: format, GR1, GR5 (OUTPUT), GR6 (WITH KEY) (line 492); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ENABL-STATUS-TEST-04",
@@ -119,9 +274,23 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.3.2",
+    "1985-GR-XIV.3.3.4-1",
+    "1985-GR-XIV.3.3.4-5",
+    "1985-GR-XIV.3.3.4-6",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes ENABLE OUTPUT CM-OUTQUE-1: format, GR1, GR5 (OUTPUT), GR6 (WITH KEY) (line 514); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "SEND-STATUS-TEST-03",
@@ -130,9 +299,27 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.6.2",
+    "1985-GR-XIV.3.6.4-3",
+    "1985-GR-XIV.3.6.4-4",
+    "1985-GR-XIV.3.6.4-6",
+    "1985-GR-XIV.3.6.4-8",
+    "1985-GR-XIV.3.6.4-10",
+    "1985-GR-XIV.3.6.4-11",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-19",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8, GR10-11 (WITH EMI) (line 536); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 text-length set for the statement: GR-XIV.2.2.4-19; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "SEND-STATUS-TEST-04",
@@ -141,9 +328,27 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.6.2",
+    "1985-GR-XIV.3.6.4-3",
+    "1985-GR-XIV.3.6.4-4",
+    "1985-GR-XIV.3.6.4-6",
+    "1985-GR-XIV.3.6.4-8",
+    "1985-GR-XIV.3.6.4-10",
+    "1985-GR-XIV.3.6.4-11",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-19",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8, GR10-11 (WITH EMI) (line 560); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 text-length set for the statement: GR-XIV.2.2.4-19; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "SEND-STATUS-TEST-05",
@@ -152,9 +357,27 @@
    ],
    "feature": "MCS STATUS WORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.6.2",
+    "1985-GR-XIV.3.6.4-3",
+    "1985-GR-XIV.3.6.4-4",
+    "1985-GR-XIV.3.6.4-6",
+    "1985-GR-XIV.3.6.4-8",
+    "1985-GR-XIV.3.6.4-10",
+    "1985-GR-XIV.3.6.4-11",
+    "1985-GR-XIV.2.2.4-20",
+    "1985-GR-XIV.2.2.4-17",
+    "1985-GR-XIV.2.2.4-18",
+    "1985-GR-XIV.2.2.4-19",
+    "1985-GR-XIV.2.2.4-21",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-22",
+    "1985-GR-XIV.2.2.6-p1",
+    "1985-GR-XIV.2.2.6-T2"
+   ],
+   "basis": "adjudicated: the unit's test executes SEND CM-OUTQUE-1: format, GR3-4, GR6, GR8, GR10-11 (WITH EMI) (line 583); CM-OUTQUE-1 destination set for the statement: GR-XIV.2.2.4-20; CM-OUTQUE-1 destination-count set for the statement: GR-XIV.2.2.4-17, GR-XIV.2.2.4-18; CM-OUTQUE-1 text-length set for the statement: GR-XIV.2.2.4-19; CM-OUTQUE-1 status read back: GR-XIV.2.2.4-21, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-OUTQUE-1 error-key read back: GR-XIV.2.2.4-22, GR-XIV.2.2.6-p1, GR-XIV.2.2.6-T2; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   }
  ]
 }
