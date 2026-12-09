@@ -15,7 +15,10 @@ it by shape to the families that own it. Measured on base e6e62ffe48.
   `ManagedPointer`, because rule B2 refuses an implicit conversion at a receiver), a GLOBAL formal's presence bridge (over the
   `__outer` chain), and `Activate`'s adaptation of an unbound AREA formal (`CobolArgAdapt.Unbound` over
   `DataEmitter.AreaFormalShape`'s nodes; `RuntimeApi.ArgAdaptUnboundArea` and the unused `INonfatalSelectorNonfatalDispatch`
-  are deleted).
+  are deleted, and so is `RuntimeApi.Access.CharacterClassificationNone`, whose one reader became
+  `RuntimeRefs.CharacterClassification.None`).
+- The witnesses of GR-12.3.6.4-10 and GR-12.3.6.4-12 move from `ObjectComputerEmit.cs#EmitMembers` to `#Members` (a
+  `record_verdicts` batch, a retirement with its reason: rows changed 2, GAP 0 to 0).
 - The C# printer writes an explicit-interface specifier as the interface's simple name when the module imports its
   namespace (`CSharpExprPrinter.InterfaceSpecifier`). C# names the implementing method by the specifier as written, so
   `global::` changed the IL of 503 cases in the first `--conversion` run. It also spells a `ushort` constant.

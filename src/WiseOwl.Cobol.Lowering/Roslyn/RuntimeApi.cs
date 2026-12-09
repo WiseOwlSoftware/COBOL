@@ -3716,7 +3716,6 @@ internal static class RuntimeApi
         public const string AcceptSourceDeviceFloat = $"{nameof(AcceptSource)}.{nameof(AcceptSource.DeviceFloat)}";
         public const string AcceptSourceTime = $"{nameof(AcceptSource)}.{nameof(AcceptSource.Time)}";
 
-        public const string CharacterClassificationNone = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.None)}";
         public const string CharacterClassificationResolve = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.Resolve)}";
 
         public const string DispatchResultHandledNonfatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.HandledNonfatal)}";
