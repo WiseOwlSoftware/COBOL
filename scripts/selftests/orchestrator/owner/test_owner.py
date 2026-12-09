@@ -291,7 +291,7 @@ def case_060_each_accounts_review_lane_reviews_only_its_own(expect):
             r["conflicts"] = True
     t0 = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     land_lane.lane_dir(cdir).mkdir(parents=True, exist_ok=True)
-    coord.write_json(land_lane.lane_dir(cdir) / land_lane.SURVEY, {"at": t0.isoformat(timespec="seconds"), "rows": dicts,
+    coord.write_json(land_lane.survey_path(cdir), {"at": t0.isoformat(timespec="seconds"), "rows": dicts,
                                                                   "landing_order": []})
     said: list[str] = []
     pids = iter(range(51000, 52000))
