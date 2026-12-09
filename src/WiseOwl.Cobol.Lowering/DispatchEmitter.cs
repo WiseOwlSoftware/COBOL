@@ -733,7 +733,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             };
             // The GR3a/GR5 file-name tier and the GR3b/GR6b–e open-mode tier are rendered by the ONE
             // UseTierEmitter that __IoCheckEc and __RunGlobalUse also use. Both tiers are EDITION-INVARIANT —
-            // the determination is written once, on UseTierEmitter itself (kb/Work PB344). Its cases are text (kb/Work PB6906).
+            // the determination is written once, on UseTierEmitter itself (kb/Work PB344). Its cases are nodes (kb/Work PB6908).
             // A case runs its declarative through __RunUse: `return __RunUse(…);` under the EC model, else `__RunUse(…); return true;`. An OO method's __RunUse is a local
             // function, which no node names (kb/Work PB6907), so there the case is a run of its text.
             ImmutableArray<EmitStmt> Run(int i)
