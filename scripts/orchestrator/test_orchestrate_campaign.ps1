@@ -163,7 +163,7 @@ Check 'finished branches in the campaign lane, no lane survey: the enqueue runs 
 $laneDir = Join-Path $lc 'land-lane'
 New-Item -ItemType Directory -Force -Path (Join-Path $laneDir 'attempts') | Out-Null
 function Set-LaneSurvey([object[]]$rows) {
-    Set-Content -Path (Join-Path $laneDir 'survey.json') -Encoding utf8 -Value (@{ at = (Get-Date).ToUniversalTime().ToString('o'); rows = @($rows); landing_order = @() } | ConvertTo-Json -Depth 5 -Compress)
+    Set-Content -Path (Join-Path $laneDir 'survey-mythos.json') -Encoding utf8 -Value (@{ at = (Get-Date).ToUniversalTime().ToString('o'); rows = @($rows); landing_order = @() } | ConvertTo-Json -Depth 5 -Compress)
 }
 Set-LaneSurvey @(@{ name = 'w9a'; state = 'WAITING TO LAND'; tip = 'a1'; worktree = 'x' })
 $l2 = (Next-Unit $lc @('--handoff', $doneHandoff)) | ConvertFrom-Json
