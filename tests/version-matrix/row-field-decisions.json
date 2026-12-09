@@ -1,0 +1,419 @@
+{
+ "$comment": [
+  "The reviewers' word over row_fields.py's lexical seed (DESIGN-conformance-suite.md section 6.1, kb/Work PB6925): one",
+  "entry per rule, the row fields it decides and `why`. It holds the independent refuter's corrections of the seed's",
+  "`restricts` (SR) and `sets-exception` (AR) decisions, and `identified-as` of every SR row the catalog places outside a",
+  "Syntax rules heading, which has no seed. `row_fields.py --check` holds the store to the seed with these over it."
+ ],
+ "decisions": {
+  "AR-15.12.3-3": {
+   "sets-exception": "yes",
+   "sets-exception-by": "would exceed that defined by the implementor",
+   "why": "the returned value's length is a run-time value; a returned value that exceeds the implementor's maximum sets EC-ARGUMENT-FUNCTION (15.4)"
+  },
+  "AR-15.38.3-2": {
+   "sets-exception": "no",
+   "why": "argument-1 shall be a literal (Argument rule 1 of the function), so the content of its format is fixed at compile time: no run-time value can violate it, and no test observes an exception condition for it"
+  },
+  "AR-15.39.3-2": {
+   "sets-exception": "no",
+   "why": "argument-1 shall be a literal (Argument rule 1 of the function), so the content of its format is fixed at compile time: no run-time value can violate it, and no test observes an exception condition for it"
+  },
+  "AR-15.40.3-2": {
+   "sets-exception": "no",
+   "why": "argument-1 shall be a literal (Argument rule 1 of the function), so the content of its format is fixed at compile time: no run-time value can violate it, and no test observes an exception condition for it"
+  },
+  "AR-15.41.3-2": {
+   "sets-exception": "no",
+   "why": "argument-1 shall be a literal (Argument rule 1 of the function), so the content of its format is fixed at compile time: no run-time value can violate it, and no test observes an exception condition for it"
+  },
+  "AR-15.48.3-2": {
+   "sets-exception": "no",
+   "why": "argument-1 shall be a literal (Argument rule 1 of the function), so the content of its format is fixed at compile time: no run-time value can violate it, and no test observes an exception condition for it"
+  },
+  "AR-15.79.3-2": {
+   "sets-exception": "no",
+   "why": "argument-1 shall be a literal (Argument rule 1 of the function), so the content of its format is fixed at compile time: no run-time value can violate it, and no test observes an exception condition for it"
+  },
+  "AR-15.92.3-2": {
+   "sets-exception": "no",
+   "why": "argument-1 shall be a literal (Argument rule 1 of the function), so the content of its format is fixed at compile time: no run-time value can violate it, and no test observes an exception condition for it"
+  },
+  "AR-15.94.3-1": {
+   "sets-exception": "yes",
+   "sets-exception-by": "the same as those specified in 15.68",
+   "why": "the NUMVAL-C argument rules it takes include argument-2's content (at least one non-space character, no digit), a run-time value; argument-1's content is what the function reports, not an argument error"
+  },
+  "SR-12.3.5.3-1": {
+   "restricts": "yes",
+   "restricts-by": "the second period in the general format may be omitted",
+   "why": "a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-12.3.7.3-31": {
+   "restricts": "yes",
+   "restricts-by": "one of the separator periods may be omitted if",
+   "why": "a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-13.15.3-14": {
+   "restricts": "yes",
+   "restricts-by": "the picture clause may be omitted for an elementary item when",
+   "why": "a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-13.16.3-1": {
+   "restricts": "yes",
+   "restricts-by": "may be 77 or 1 through 49",
+   "why": "PB4688's reviewer decision over the seed, upheld by the refuter: the level-numbers permitted; any other is refused"
+  },
+  "SR-13.16.3-9": {
+   "restricts": "yes",
+   "restricts-by": "the picture clause may be omitted for an elementary item when",
+   "why": "a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-13.17.3-10": {
+   "restricts": "yes",
+   "restricts-by": "the picture clause may be omitted when",
+   "why": "a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-13.18.38.3-10": {
+   "restricts": "yes",
+   "restricts-by": "as long as the number of subscripts required does not exceed",
+   "why": "a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-13.18.40.3-3": {
+   "restricts": "no",
+   "why": "PB4688's reviewer decision over the seed, upheld by the refuter: an equivalence; `other than` qualifies the characters it covers"
+  },
+  "SR-13.18.40.3-6": {
+   "restricts": "no",
+   "why": "PB4688's reviewer decision over the seed, upheld by the refuter: defines what a repetition count is and how it is counted toward the maximum 13.18.40.3-4 states; that rule restricts"
+  },
+  "SR-13.18.57.3-16": {
+   "restricts": "yes",
+   "restricts-by": "need not contain a detail",
+   "why": "a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-13.6.3-1": {
+   "restricts": "yes",
+   "restricts-by": "may be specified in a program definition or function definition or in a method definition",
+   "why": "an enumerated permission of the contexts the item may appear in: any other context is not permitted, which a processor checks without running the program"
+  },
+  "SR-13.7.3-1": {
+   "restricts": "yes",
+   "restricts-by": "may be specified in a program definition, function definition, method definition",
+   "why": "an enumerated permission of the contexts the item may appear in: any other context is not permitted, which a processor checks without running the program"
+  },
+  "SR-13.8.6.2.3-1": {
+   "identified-as": "other",
+   "why": "stated under 'Report Items', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.8.6.2.3-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Report Items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.2.2-4": {
+   "restricts": "yes",
+   "restricts-by": "may be specified in a method definition, a program definition, or a program prototype",
+   "why": "an enumerated permission of the contexts the item may appear in: any other context is not permitted, which a processor checks without running the program"
+  },
+  "SR-14.7.7-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Arithmetic statements', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.2.2-1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Group items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.2.2-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Group items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.9.13.3-6": {
+   "restricts": "no",
+   "why": "PB4688's reviewer decision over the seed, upheld by the refuter: a reclassification of operands; `other than` qualifies a case, nothing is refused"
+  },
+  "SR-14.9.19.3-3": {
+   "restricts": "yes",
+   "restricts-by": "may be omitted if",
+   "why": "a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-14.9.25.3-5": {
+   "restricts": "yes",
+   "restricts-by": "is prohibited",
+   "why": "the restriction is the second sentence; the seed cited `is permitted` from the permission that precedes it"
+  },
+  "SR-14.9.30.3-1": {
+   "restricts": "yes",
+   "restricts-by": "the into phrase may be specified in a read statement: a) if",
+   "why": "PB4688's reviewer decided no, and the refuter overturns it: a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-14.9.34.3-2": {
+   "restricts": "yes",
+   "restricts-by": "the into phrase may be specified in a return statement: a) if",
+   "why": "PB4688's reviewer decided no, and the refuter overturns it: a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-14.9.37.3-3": {
+   "restricts": "yes",
+   "restricts-by": "the subscripting is still required",
+   "why": "a requirement on the source the seed's `is required` form misses for the adverb between"
+  },
+  "SR-5.5-1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Integer operands', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-5.5-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Integer operands', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-6.1-3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-6.3.4-1": {
+   "identified-as": "other",
+   "why": "stated under 'Program-text area', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.4-2": {
+   "identified-as": "other",
+   "why": "stated under 'Program-text area', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.4-3": {
+   "identified-as": "other",
+   "why": "stated under 'Program-text area', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.5-1": {
+   "identified-as": "other",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.5-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-7.3.3-5": {
+   "restricts": "yes",
+   "restricts-by": "is composed of",
+   "why": "the composition is a form the directive must have; the seed cited `shall` from `shall be treated as though`, a definition, not the restriction"
+  },
+  "SR-8.3.2.1-1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.1-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.1-3": {
+   "restricts": "no",
+   "identified-as": "other",
+   "why": "PB4688's reviewer decision over the seed, upheld by the refuter: a permission; `other than` names where it applies, not a refused form; stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.1-4": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.1-5": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.2-1": {
+   "identified-as": "other",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.2-2": {
+   "identified-as": "other",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.2-3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.2-L3.1": {
+   "identified-as": "other",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.2-L3.2": {
+   "identified-as": "other",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.2-L3.3": {
+   "identified-as": "other",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.2-L3.4": {
+   "identified-as": "other",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.2-L3.5": {
+   "identified-as": "other",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.2-L3.6": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.4.2-1": {
+   "identified-as": "other",
+   "why": "stated under 'Required words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.4.2-2": {
+   "identified-as": "other",
+   "why": "stated under 'Required words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.3.3.2-1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Fixed-point numeric literals', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.3.3.2-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Fixed-point numeric literals', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.3.3.2-3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Fixed-point numeric literals', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.3.3.3-1": {
+   "restricts": "yes",
+   "restricts-by": "without intervening spaces",
+   "identified-as": "syntax-rule",
+   "why": "PB4688's reviewer decision over the seed, upheld by the refuter: the literal's form, which a processor checks; stated under 'Floating-point numeric literals', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.3.3.3-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Floating-point numeric literals', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.3.3.3-3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Floating-point numeric literals', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.3.3.3-4": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Floating-point numeric literals', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.3.5.3-2": {
+   "restricts": "yes",
+   "restricts-by": "character-1 may be",
+   "why": "an enumeration of the characters character-1 may be: any other is not permitted; the seed cited `is not restricted` from the NOTE, which restricts nothing"
+  },
+  "SR-8.3.5-1": {
+   "identified-as": "other",
+   "why": "stated under 'Separators', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.5-2": {
+   "identified-as": "other",
+   "why": "stated under 'Separators', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.5-3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Separators', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.5-4": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Separators', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.5-5": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Separators', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.5-6": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Separators', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.5-7": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Separators', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.5-8": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Separators', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.5-9": {
+   "restricts": "no",
+   "identified-as": "other",
+   "why": "a space after the opening delimiter of a literal is part of the literal (its second sentence): no program is refused by this rule, which says what a space is, so it restricts nothing; stated under 'Separators', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.4.2.2.1-1": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.4.2.2.1-2": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.4.2.2.1-3": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.4.2.2.1-4": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.4.2.2.1-5": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.4.2.2.1-6": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.4.3.8.3-6": {
+   "restricts": "yes",
+   "restricts-by": "specifies only one object-class-name, object-class-name-1 may be specified",
+   "why": "PB4688's reviewer decided no, and the refuter overturns it: a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-8.4.6.3-1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of program-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.3-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of program-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.3-3": {
+   "identified-as": "other",
+   "why": "stated under 'Scope of program-names', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.5.1.9.1-3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.8.2-1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Boolean expressions', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.8.2-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Boolean expressions', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.8.2-3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Boolean expressions', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.8.2-4": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Boolean expressions', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.8.2-5": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Boolean expressions', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.8.2-6": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Boolean expressions', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.8.4.12.1-1": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.4.12.1-2": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-9.1.16-p6": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Record locking', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-9.1.18.6-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Object orientation', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  }
+ }
+}

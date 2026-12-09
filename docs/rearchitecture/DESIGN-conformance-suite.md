@@ -1007,31 +1007,52 @@ points are PB6050's, so its FMT obligation reads the accepted-test half until `c
 They sit on the inventory row, because the catalog is regenerated from the text and adjudications live in the
 inventory.
 
-**As built (S9, kb/Work PB4688).** The 2023 store holds four fields beside the verdict: `restricts` (`yes` or `no`),
-`restricts-by` (the restricting words cited from the rule's text, empty when `restricts` is `no`), `identified-as`
-(`syntax-rule`, `general-format` or `other`) and `enumerates` (`none`, or the lower-case values the standard enumerates,
-`,`-separated). The schema's `row-fields` object is their one rule: which kinds carry each (`restricts`, `restricts-by` and
-`identified-as` on SR and FMT, `enumerates` on DOC), the legal values and `restricts-by` present exactly when `restricts` is
-`yes`. The inventory view refuses a rule of such a kind whose field is not decided or is illegal (`Schema.row_field_errors`),
-so a regenerated catalog's new row is refused until a `record_verdicts` batch decides it (`row_fields.py --batch`): a record
-that names only row fields is taken on a row with no verdict, which stays a GAP with them decided, and on an adjudicated row
-keeps the row's verdict, notes and witnesses (`ROW_FIELDS` are neither witnesses nor statements). `scripts/spec/row_fields.py`
-proposes the decisions: `restricts` from the first restricting form the rule's text carries (`shall`, `may ... only`,
-`cannot`, `only ... may`, an `except`, `neither`/`none of`/`no ... may`, `mutually exclusive`, a maximum), `identified-as`
-from the heading the rule stands under (an SR outside a Syntax rules heading, 65 of them, is a rule of syntax when it
-restricts), and `enumerates` from `implementor-defined.json`, whose entries the generator now refuses when they disagree
-with their row (S16 deletes the file). Measured on the 2023 catalog: of the 1,375 SR rows 1,151 restrict, all of them
-syntax rules, so 1,151 SR rows and all 322 FMT rows owe a flagged test; 2 of the 222 DOC rows enumerate values. The 1985 and
-2002 catalogs carry no row fields, so their SR rows owe the accepted test alone (`obligations.owed`).
+**As built (S9, kb/Work PB4688; the refuter and the AR field, kb/Work PB6925).** The 2023 store holds six fields beside the
+verdict: `restricts` (`yes` or `no`), `restricts-by` (the restricting words cited from the rule's text, empty when
+`restricts` is `no`), `identified-as` (`syntax-rule`, `general-format` or `other`), `enumerates` (`none`, or the lower-case
+values the standard enumerates, `,`-separated), `sets-exception` (`yes` or `no`) and `sets-exception-by` (the words of the
+constraint, empty when `sets-exception` is `no`). The schema's `row-fields` object is their one rule: which kinds carry each
+(`restricts`, `restricts-by` and `identified-as` on SR and FMT, `enumerates` on DOC, `sets-exception` and
+`sets-exception-by` on AR), the legal values and each cited-words field present exactly when its flag is `yes`. The inventory
+view refuses a rule of such a kind whose field is not decided or is illegal (`Schema.row_field_errors`), so a regenerated
+catalog's new row is refused until a `record_verdicts` batch decides it (`row_fields.py --batch`): a record that names only
+row fields is taken on a row with no verdict, which stays a GAP with them decided, and on an adjudicated row keeps the row's
+verdict, notes and witnesses (`ROW_FIELDS` are neither witnesses nor statements, so a cited-words field may go empty when its
+flag turns to `no`; `inventory_schema.statement_losses` watches statements only).
 
-The seed is the one reviewer pass of the 2023 rows; the independent refuter the design asks of each decision has not read
-them yet, so a count above is the seed's. That refuter, the one-by-one decision of the 65 SR rows outside a Syntax rules
-heading (the seed calls each a syntax rule exactly when it restricts) and the AR rows' exception-condition obligation from
-2002 (`obligations.owed` gives an AR row its accepted test alone) are kb/Work PB6925's (decision PB6924).
+`scripts/spec/row_fields.py` seeds the decisions: `restricts` from the first restricting form the rule's text carries
+(`shall`, `may ... only`, `cannot`, `only ... may`, an `except`, `neither`/`none of`/`no ... may`, `mutually exclusive`, a
+maximum), `identified-as` from the heading the rule stands under, `enumerates` from `implementor-defined.json` (whose entries
+the generator refuses when they disagree with their row; S16 deletes the file), and `sets-exception` from the first
+constraint a run-time value can violate (a value bound, a positive or ranged integer, a date or time form, the content of an
+argument, a digit count, a run-time length, or an exception condition the rule names): such a value sets
+EC-ARGUMENT-FUNCTION (§2023:15.3), while a constraint on class, category, usage or kind of operand, a keyword, a SPECIAL-NAMES
+association or a literal is checked at compile time. The reviewers' word over the seed is
+`tests/version-matrix/row-field-decisions.json`, one entry per rule with its `why`, and the gate audit `ROW FIELDS`
+(`row_fields.py --check`) holds the store to the seed with those decisions over it and every cited word to its rule's text.
+An SR outside a Syntax rules heading has no seed: the 65 are decided there one by one (37 restrict and are rules of syntax,
+28 define, permit or list a condition of another rule and are `other`), and a new one is refused until a decision places it.
 
-**Size.** Until the fields are decided: at least 1,010 of 1,375 SR rows restrict (911 with "shall", plus the 99); all
-322 FMT rows owe flagged tests at every edition in band, plus the must-diagnose points; about 2,300 format alternatives
-are owed before optional words and ellipses. S9 computes the figures. New authoring is the 404 rows no test names, the
+The independent refuter (kb/Work PB6925) read the rows by a second extraction, a clause-level reading of the SR texts that
+shares no pattern with the seed, and by reading every disagreement, every `no` row and every row the seed's weaker forms
+decided (an `except`, a bare `only`, a maximum): it overturned 19 SR decisions (14 conditional or enumerated permissions,
+"may be omitted if", "may be specified in ...", and one requirement, "is still required", that the store held `no`; one
+permission it held `yes`; and three `restricts-by` that cited a definition, a NOTE or a permission in place of the
+restriction). Of the nine decisions PB4688's reviewer had made over the seed it upheld six and overturned three (conditional
+permissions among the 14). It read each of the 219 AR rows: 78 set an exception condition, and nine
+correct the seed (seven FORMATTED- and INTEGER-OF- rules whose format argument is a literal, fixed at compile time; the
+returned value's length of 15.12; TEST-NUMVAL-C's argument-2 rules). Measured on the 2023 catalog: of the 1,375 SR rows 1,165
+restrict, all of them rules of syntax, so 1,165 SR rows and all 322 FMT rows owe a flagged test; 2 of the 222 DOC rows
+enumerate values; 78 of the 219 AR rows owe a test observing the exception condition at 2002, 2014 and 2023
+(`obligations.owed(row, edition)`; EC-ARGUMENT-FUNCTION exists from §2002:15.2, so the 85 row owes its accepted test
+alone), and `completeness.py` counts them on its `exception` axis by whether an accepted test observes an exception
+condition (`Case.observes_at`): 17 of the 78 at 2023, 11 of the 69 at 2014. The 1985 and 2002 catalogs carry no row fields,
+so their SR rows owe the accepted test alone and their AR rows no exception test; the 2002 catalog's own count (`inputs.older`)
+gains the obligation when its rows carry the field.
+
+**Size.** 1,165 of 1,375 SR rows restrict (the decided fields above); all 322 FMT rows owe flagged tests at every edition
+in band, plus the must-diagnose points; about 2,300 format alternatives are owed before optional words and ellipses; 78 AR
+rows owe an exception-condition test from 2002. New authoring is the 404 rows no test names, the
 flagged tests and the points no converted test covers.
 
 **The authoring lane** writes a test for an unmet obligation into its clause's case file from a dossier (the rule's
@@ -1324,7 +1345,7 @@ parse, S14 and S15 cut to 85), PB6054 (the second-compiler denominator: GnuCOBOL
 PB3178; Stage 3's authoring lane is PB4697; Stage 4 is PB4696; Stage 5 is PB4685 (S5b) and PB3179 (S4). The slices
 below that revision 4 did not name are revision 3's, planned with the editions after 85.
 
-**Landed:** S0a-S2 (PB3172-PB3177), S9 (PB4688). **Held:** S4 (PB3179), the release archives, until the owner chooses the license
+**Landed:** S0a-S2 (PB3172-PB3177), S9 (PB4688, and its follow-on PB6925: the refuter, the 65 and the AR field). **Held:** S4 (PB3179), the release archives, until the owner chooses the license
 (PB3159).
 
 **Filed from revision 3** (2026-11-04), in this order; each owns one module or register. Each is blocked by the one before it except where revision 4 moved it: S8
