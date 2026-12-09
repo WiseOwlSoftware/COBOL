@@ -1,9 +1,3 @@
----
-title: "PB6937 addendum - retired: 1985 grants the fixed-or-variable latitude for a file with no RECORD clause (§1985:II.2.1.4.3)"
-kind: adjudication
-filed: 2026-12-09
----
-
 # PB6937 is not a defect, and 1985-GR-VII.4.4.4-13 conforms
 
 **PB6937's premise is contradicted by the 1985 text.** The note says "1985 has no implied-RECORD-clause latitude; the only
