@@ -1342,6 +1342,34 @@ controls 161 of 161 each, and the entries the earlier rule wrote refuted for exa
 2,571, ambiguous 2,354 to 2,285, unmapped 1,919 to 1,823, excluded 215 to 217; the NIST term 5,381 of 6,687 to 5,376 of 6,685, since a `rows` unit stays owed until a cleared test witnesses each row. `--build` keeps 1,682 adjudicated
 entries verbatim, 0 conflicts; `--check` GREEN.
 
+**Stage 4, tenth step: the Sequential I-O module** (kb/Work PB4696). The 484 open units of SQ101M to SQ303M, 407 of them under
+no ANSI-REFERENCE and 6 OBSOLETE flags, are adjudicated: 465 to `rows`, 19 `excluded` (`ccvs-scaffolding`). The reading is the
+ninth step's with the sequential module's chapter (§1985:VII.4): a unit's test executes OPEN, CLOSE, READ, WRITE or REWRITE
+statements on a sequential file (an FD whose file control entry says no ORGANIZATION or ORGANIZATION IS SEQUENTIAL) and checks
+their effect. Its region is narrower than the ninth step's because SQ programs number several tests alike (SQ114A's
+OPEN-TEST-GF-01, WRITE-TEST-GF-01 and READ-TEST-GF-01): the run of paragraphs whose names begin with the unit's first word and
+carry its test number (a sub-unit's own numbers first), with the unnumbered paragraphs between two of them (SQ114A's
+RECORD-CHECK), the run nearest the unit's `PAR-NAME` move; a unit whose first word no paragraph shares (SQ132A's CLOS-TEST-01,
+whose paragraph is CLOSE-TEST-01) takes the paragraphs of its number. The first-check reach-back, the PERFORMed paragraphs and the
+declarative reading are the ninth step's, except that a declarative region's statements on CCVS's report file (the
+declarative's copy of the report routines, DECL-PRINT-DETAIL and DECL-WRITE-LINE, writes it) are CCVS's, not the test's; a
+test's own WRITE of the report file (SQ101M's and SQ201M's ADVANCING and LINAGE tests) is its statement. It maps to each
+statement's format and every general rule of its section, the RECORD clause's format and general rules (§1985:VII.3.8.4) for a file whose
+records vary (RECORD VARYING, RECORD CONTAINS integer-2 TO integer-3, or a record holding an OCCURS DEPENDING ON table:
+§1985:VII.3.8.4 GR10), the PADDING CHARACTER, RECORD DELIMITER, CODE-SET or LINAGE clause of a file of the region
+(§1985:VII.2.7.1, §1985:VII.2.8.1, §1985:VII.3.4.1, §1985:VII.3.7.1), LINAGE-COUNTER when the region reads it (§1985:VII.1.3.7),
+the file control entry for an OPEN of a file SELECTed OPTIONAL (§1985:VII.2.3.4 GR2), the I-O status for a FILE STATUS item
+the region reads (§1985:VII.1.3.5), the USE statement as the ninth step (§1985:VII.4.6.1), and the rows NIST's own reference
+names in chapter VII (SQ125A's and SQ131A's `1.5.3(1)A` names no held section and adds none). The 19 exclusions are setup
+steps that never report and check nothing (SQ144A's SEQ-TEST-OP-01 to RD-06, SQ228A's SEQ-TEST-OP-01 to RD-05, SQ136A to SQ140A's SEQ-TEST-OP-01,
+SQ129A's OPEN-TEST-01, SQ212A's REWRITE-44-1 and 44-2). SQ302M's and SQ303M's six OBSOLETE flags describe sequential files, so
+each takes its element's chapter VII candidates and none of the relative, indexed or report writer modules'. The refuter is a
+second extraction sharing no code with the adjudicator (its own reader, end program cut, file table, test-run reading,
+statement scan, USE and reference reading, rows by locator): 484 checked, 0 refuted; given every proposal's rows swapped for
+another's, one row dropped, or each disposition flipped, it refuted 484 of 484 each time. Mapped 2,571 to 3,036, ambiguous 2,285
+to 2,210, unmapped 1,823 to 1,414, excluded 217 to 236; the NIST term 5,376 of 6,685 to 5,355 of 6,666. `--build` keeps 2,166
+adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
