@@ -42,8 +42,8 @@ NIST axis.
   map gives them SR8 and GR11, rules those reader tests do not exercise. `crosswalk.parse_program` reading a chain file as one
   program is the root (the reader's question, not a tranche's).
 
-**Sites:** `conformance-suite/harness/crosswalk.py` (`EXCLUSIONS`, the module docstring),
-`conformance-suite/harness/selftests/crosswalk/test_crosswalk.py`
-(`case_23_each_exclusion_reason_of_the_design_is_accepted_on_an_adjudicated_entry`), `tests/nist/crosswalk/SM101A.json` to
+**Sites:** `conformance-suite/harness/crosswalk.py` (`EXCLUSIONS`),
+`conformance-suite/harness/selftests/crosswalk/test_crosswalk.py` (`case_23_each_exclusion_reason_of_the_design_is_accepted_on_an_adjudicated_entry`),
+`tests/nist/crosswalk/SM101A.json` to
 `SM208A.json` (13 files), `IX216A.json`, `NC105A.json`, `NC247A.json`, `RL117A.json`, `RL118A.json`, `RL205A.json`,
 `docs/rearchitecture/DESIGN-conformance-suite.md` (section 6.3).
