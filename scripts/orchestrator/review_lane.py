@@ -492,8 +492,11 @@ def claude_argv(claude: list[str], kind: str, mode: str, model: str | None = Non
 
 def conflict_files(worktree: str) -> list[str] | None:
     """The files bringing origin/main into `worktree` leaves in conflict (git_merge.merge_conflicts, the dry run the
-    conflict brief is computed from); None when git cannot say."""
+    conflict brief is computed from); None when git cannot say, a worktree that is gone included (the finisher then runs
+    on the role's own model, and its own start reports the missing worktree)."""
     import git_merge  # noqa: PLC0415  (scripts/: the one dry-run merge)
+    if not pathlib.Path(worktree).is_dir():
+        return None
     return git_merge.merge_conflicts(worktree, land_lane.MAIN)
 
 
