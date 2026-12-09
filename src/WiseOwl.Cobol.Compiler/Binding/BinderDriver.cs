@@ -1210,7 +1210,7 @@ internal sealed class BinderDriver
     /// emitter, P6 Step 5 — a Bind-phase FileModel mutation.)</summary>
     private static void QualifyClassFiles(OoClassUnit cls)
     {
-        // OBJECT (instance) files: one connector per object (§2023:9.1.4). A non-EXTERNAL file keeps a class-qualified
+        // OBJECT (instance) files: one connector per object (§2023:9.3.1). A non-EXTERNAL file keeps a class-qualified
         // BASE key (the seed MintInstanceKey suffixes with a per-object #N) and a minted-key FIELD; an EXTERNAL
         // instance file keys by its run-unit external name like any describer (§2023:13.18.22.4 GR4a — inc 5).
         foreach (var f in cls.Data.Files.Declared)

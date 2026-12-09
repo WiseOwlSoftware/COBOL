@@ -4,6 +4,13 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> kb/Work PB6904 (review R1-4): the native character set is
+      *> "The implementor-defined character set" (§1985:III.2 p179),
+      *> and a CLASS THRU phrase names "the contiguous characters in
+      *> the native character set" between its two literals
+      *> (§1985:VI.4.5.4 GR10), so only those two end characters are
+      *> in the class for certain and no character is outside it for
+      *> certain. The class tests here read only end characters.
       *> The class condition's ONE alternative table (ISO 8.8.4.4.2) and its 8.8.4.4.3 operand rules, at the
       *> edition where the class condition, the SPECIAL-NAMES CLASS clause and the ALPHABET clause all
       *> already exist. Every line here is legal COBOL-85 and every line must be ADMITTED - the rejections
@@ -21,8 +28,8 @@
       *>   A - GR3 n) 1. a: N9 is category numeric, usage display, content "0012", sign absent and the
       *>       description unsigned                                                             => TRUE
       *>   B - GR3 b) 2.: XA is "AB  ", uppercase letters and space, no locale in effect         => TRUE
-      *>   C - GR3 f): DIGIT is "0" THROUGH "9"; XA's content is not all digits                  => FALSE
-      *>   D - GR3 f) over XD "0012", every character listed in DIGIT                            => TRUE
+      *>   C - GR3 f) with NOT: DIGIT is "0" THROUGH "9"; XD "0099" holds only its end characters => FALSE
+      *>   D - GR3 f) over XD "0099", every character an end of the range in DIGIT               => TRUE
       *>   E - the EVALUATE spelling of D                                                        => TRUE
       *> The alphabet-name-1 alternative (GR3 a)) is not tested here: a class condition that tests an
       *> alphabet-name is a COBOL-2002 relaxation (2002 Annex F.2 item 16, kb/Work PB4305), witnessed by
@@ -38,12 +45,12 @@
        WORKING-STORAGE SECTION.
        01 N9 PIC 9(4) VALUE 12.
        01 XA PIC X(4) VALUE "AB".
-       01 XD PIC X(4) VALUE "0012".
+       01 XD PIC X(4) VALUE "0099".
        PROCEDURE DIVISION.
        MAIN.
            IF N9 IS NUMERIC DISPLAY "A=T" ELSE DISPLAY "A=F" END-IF
            IF XA IS ALPHABETIC DISPLAY "B=T" ELSE DISPLAY "B=F" END-IF
-           IF XA IS DIGIT DISPLAY "C=T" ELSE DISPLAY "C=F" END-IF
+           IF XD IS NOT DIGIT DISPLAY "C=T" ELSE DISPLAY "C=F" END-IF
            IF XD IS DIGIT DISPLAY "D=T" ELSE DISPLAY "D=F" END-IF
            EVALUATE XD IS DIGIT
                WHEN TRUE DISPLAY "E=T"

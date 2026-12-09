@@ -182,8 +182,8 @@ public sealed class EmitHoleTests
     {
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var lambda = b.Lambda(null, [], b.Block(), new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Int]), true);
-        var module = new EmitModule([new EmitUnit("u", new UnconvertedStatements([new RecordedOperation(RecordedKind.Statement, Node: b.Do(lambda))], "test")
+        var loop = b.Loop(b.Block());
+        var module = new EmitModule([new EmitUnit("u", new UnconvertedStatements([new RecordedOperation(RecordedKind.Statement, Node: loop)], "test")
             { Origin = EmitFamily.Unconverted })], new ModuleDecl("m", [], []));
         Assert.Throws<NotSupportedException>(() => CSharpPrinter.Print(module));
     }

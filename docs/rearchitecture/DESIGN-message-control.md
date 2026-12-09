@@ -679,7 +679,7 @@ EC-MCS-IMP. The requestor releases the lock, closes and deletes `n/<r>`, and con
 `ServerActivation.Run` does the lock and the second enumeration; `ServerActivation.Launch` does the rest and is the one launch (the conformance suite's `servers` field uses it, Q9).
 `start` is a command line or an array of the program and its arguments; the process gets no standard input, and its standard output and error are drained into the log
 while the start is awaited and for as long as its pipes last. **The wait for the start uses no thread-pool thread (kb/Work PB6793) and has one order (kb/Work PB6828):** each pipe's drain runs on a dedicated thread (`MessagingThreads.Start`), and the calling thread itself waits for the notification (`ServerActivation.AwaitNotification`): it polls the listener in 20 ms slices and takes the connection itself, with no accept thread to race. The command's end is read before the listener's backlog, so a server that connects and ends at once (its connection is already queued when its end is seen) is a started server, and a command that ends with nothing queued is a failed start; the kill is looked at between slices (`ServerActivationTests` start servers while every pool thread is blocked, and kill a requestor whose server never notifies). The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
-`WISEOWL_COBOL_MCS_LOG`, appended (`ServerLog`: every writer positions at the end before each write, which .NET's `FileMode.Append` does not), so a server that outlives its requestor never writes to a closed pipe. A requestor killed during the wait ends the wait (`MessagingPeer.Abort`)
+`WISEOWL_COBOL_MCS_LOG`, appended (`SharedAppendLog`, the runtime's one multi-writer diagnostic log: every writer positions at the end before each write, which .NET's `FileMode.Append` does not), so a server that outlives its requestor never writes to a closed pipe. A requestor killed during the wait ends the wait (`MessagingPeer.Abort`)
 and the launched process is killed; one whose server has published leaves it running.
 
 ### 5.5 The peer, its pumps and partner death
@@ -699,7 +699,7 @@ because the connection says that the listener is published.
 
 The protocol stays single-threaded. Each `PeerLink` runs one read pump on a dedicated thread (`MessagingThreads.Start`), a loop over `McsFrame.Read`
 that polls its socket in 250 ms slices while its peer is silent, and posts a `FrameReceived` per frame and one `LinkLost` when the stream ends,
-to the transport's event queue; each listener's accept loop has a thread of its own too, and `Connect` is the socket's synchronous connect.
+to the transport's event queue; each listener's accept loop has a thread of its own too, and `Connect` is a non-blocking connect that polls in 50 ms slices (no pool thread; a retry after a writable answer that finds the socket unconnected, Linux's answer to a full AF_UNIX backlog, waits out its slice, so no attempt spins), sees the transport's end between slices, and throws an `IOException` once 10 s pass with the listener not taking the connection (kb/Work PB6798: a stopped or hung listener leaves its backlog full).
 **No transport call waits on the thread pool (kb/Work PB6789):** a run unit's own blocking work can hold every pool thread, the pool adds one
 only about every half second, and the runtime completes an asynchronous socket operation on a pool thread, so a pool-based accept or pump made a
 SEND wait for as many injections as threads were blocked ahead of it (a gate's `MessagingPeerTests` SEND that did not return in 2 m 13 s;
@@ -711,7 +711,13 @@ it and then taking, in this order, the answers owed to its own actions, the tran
 protocol completes it; events that arrived between statements are taken before the next begins. The pumps keep a server's
 reply from blocking on a busy requestor, at the price that unreceived replies stay in the requestor's memory. A bell's accept
 loop reads one `Ring` from each connection on its own thread with a five-second limit, so a stalled connection costs a pending
-read and never the accept loop. A run unit started by a requestor connects to `WISEOWL_COBOL_MCS_NOTIFY` after it has
+read and never the accept loop. **A transport thread lets no exception out, and names every one that is not a socket's end (kb/Work PB6887, PB6921):** the thread
+has no caller, so an exception leaving it is the CLR's abort of the whole process (134 on Linux). Each body (pump, accept loop, adoption, bell read, activation drain)
+catches every exception where it arises and recovers as from an end, and hands what it caught to `MessagingThreads.Sort`, the rule's one home: `IOException`, `SocketException`,
+`ObjectDisposedException`, `OperationCanceledException` and `InvalidDataException` are the ways a socket's life ends and stay quiet, and anything else is a fault of
+this implementation, reported as one stderr line with its stack (`SocketTransport.Fault`, and `MessagingPeer.Fault` for the steps of the run unit's end, by default `MessagingThreads.ReportFault`; a requestor-started server's
+stderr is its log). `MessagingThreads.Start` guards each body the same way. `MessagingProcessTests` asserts each process's end with `LiveProcess.ExpectCleanExit`
+(exit 0 and an empty stderr), so a reported fault fails the test carrying its text. A run unit started by a requestor connects to `WISEOWL_COBOL_MCS_NOTIFY` after it has
 published its listener (`SocketTransport.Notify`); the peer runs `Activate`, the requestor's side of §5.4.5, with `ServerActivation.Run` on the run unit's
 thread (the run unit's kill cancels the wait), and a failure that is not the command's own end answers `ActionFailed`, EC-MCS-IMP. The peer reads `mcs.json`'s `servers`
 once when it starts (`ServerDefinitions.Read`, through the one reader of the file, `McsDefinitionsFile.Read`; `MessagingSettings.Definitions` replaces it for a host or a test), and an unusable file is a start failure, EC-MCS-IMP at the first statement.
@@ -743,7 +749,9 @@ attempts to perform the operations of normal termination as specified in 14.6.11
 temporary data item that is the size of the receiving data item in the associated RECEIVE statement for that message-tag"
 (§2023:14.6.11 GR7) that no statement set. It then closes links and listeners, its pending bell among them, and deletes
 their socket files, in that order. A run unit killed without `End` reaches its partners as `LinkEnded`, and the
-refusal rule of §5.4.1 deletes the files it left.
+refusal rule of §5.4.1 deletes the files it left. `End` never throws (kb/Work PB6887): it runs after everything the program delivered, so each of its steps (the answers and closes,
+the deadlines, the transport's close) runs under the fault rule of §5.5, and a fault in one is reported on stderr, as `RunUnit.EndAtProcessExit` reports a failed close,
+and the next step still runs; the run unit's termination status is its own, never the CLR's abort.
 
 ### 5.7 The runtime's public surface
 

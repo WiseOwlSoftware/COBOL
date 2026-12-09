@@ -19,17 +19,17 @@ public enum EmitFamilyStatus
     Lowered,
 }
 
-/// <summary>A source file, or one member of one, that a family owns (<see cref="EmitFamilyRow.Sources"/>).</summary>
+/// <summary>A source file, or one member of one, that a family owns (<see cref="EmitFamilyRow.Sources"/>). A family's ownership is per member (kb/Work PB6954): a file several
+/// families share is partitioned by member, and analyzer WOCA0006 judges each raw-text site by the member that holds it (<c>ConvertedFamilyRawTextAnalyzer</c>, whose
+/// <c>Owns</c> is the one statement of what a member source owns; DESIGN-emit-tree.md section 9).</summary>
 /// <param name="File">The path under <c>src/WiseOwl.Cobol.Lowering</c>, with '/' separators.</param>
-/// <param name="Member">The <c>Type.Member</c> the family owns of a file several families share (a shared renderer is partitioned by member), or null for the whole file. A member
-/// matches every overload and every nested member whose name begins with it.</param>
+/// <param name="Member">The <c>Type.Member</c> the family owns of a file several families share, or null for the whole file. It owns the member keyed
+/// <c>Type.Member(ParameterTypes)</c>, every overload of it, and every member of a nested type of that name; <c>ConvertedFamilySources.txt</c> writes it as
+/// <c>path#Type.Member</c> (<see cref="TableEntry"/>).</param>
 public readonly record struct FamilySource(string File, string? Member = null)
 {
-    /// <summary>Whether the member at <paramref name="file"/>#<paramref name="signature"/> (<c>Type.Member(ParameterTypes)</c>, the key of <c>UnconvertedCSharpSites.json</c>) is this source's.</summary>
-    public bool Owns(string file, string signature) =>
-        string.Equals(File, file, StringComparison.Ordinal)
-        && (Member is null || signature.StartsWith(Member + "(", StringComparison.Ordinal) || signature.StartsWith(Member + ".", StringComparison.Ordinal)
-            || string.Equals(signature, Member, StringComparison.Ordinal));
+    /// <summary>This source as a line of <c>Tree/ConvertedFamilySources.txt</c>, the table analyzer WOCA0006 reads: the repository-relative path, and <c>#Type.Member</c> for a member source.</summary>
+    public string TableEntry => "src/WiseOwl.Cobol.Lowering/" + File + (Member is null ? "" : "#" + Member);
 }
 
 /// <summary>One family's row of <see cref="EmitFamilies"/>.</summary>
@@ -55,16 +55,26 @@ public static class EmitFamilies
     public static ImmutableArray<EmitFamilyRow> All { get; } =
     [
         Unit(EmitFamily.ProgramShell, "program definitions",
-            S("ProgramEmitter.cs"), S("ProgramClassEmitter.cs"), S("DispatchEmitter.cs"), S("HostEntryEmitter.cs"), S("ModuleRegistrarEmitter.cs"), S("UnitEmitters.cs"),
-            S("UseTierEmitter.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs")),
+            [
+                S("ProgramEmitter.cs"), S("ProgramClassEmitter.cs"),
+                // every member but the three doors, EmitDispatcher, EmitDispatchMethod and EmitUseMachinery (kb/Work PB6906 decision 9)
+                .. M("DispatchEmitter.cs", "DispatchEmitter", "Dispatcher", "DispatchBody", "UseMachinery", "EmitDebugRunner", "DebugFields", "RunDebugMethod", "DispatchMethod",
+                    "BoundedDispatch", "LastElementPc", "Param", "AddRun", "This", "UnitSelf", "Field", "Set", "ContainsNextSentence", "HasNextSentence", "UseProcedureExitFilter",
+                    "ProgramDoors", "BodyDoors", "UseDoors", "LocalUseText"),
+                S("HostEntryEmitter.cs"),
+                // every member but the two that declare the module's types in the unit's text, EmitEntryWrapper (the door of a formal the MOVE's record builder writes as text)
+                // and EmitEmptyEntry (kb/Work PB6906 decision 9)
+                .. M("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter", "EmitModuleRegistrar", "RegisterUnit", "Registration", "Call", "EmitMain"),
+                S("UnitEmitters.cs"), S("UseTierEmitter.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs"),
+            ]),
         Unit(EmitFamily.ContainedAndAttributedPrograms, "contained, COMMON, INITIAL and RECURSIVE programs"),
         Unit(EmitFamily.FunctionsAndPrototypes, "function definitions and prototypes"),
         Unit(EmitFamily.ObjectOrientedUnits, "class, interface and method definitions"),
-        Unit(EmitFamily.ParametersAndLinkage, "parameters, RETURNING, LINKAGE and LOCAL-STORAGE data", S("ActivatedFormalEmitter.cs")),
-        Unit(EmitFamily.ZonedIntegerData, "numeric DISPLAY integer data items", S("DataDivision/ValueInitializer.cs")),
+        Unit(EmitFamily.ParametersAndLinkage, "parameters, RETURNING, LINKAGE and LOCAL-STORAGE data", S("ActivatedFormalEmitter.cs"), S("ActivationDescriptionTree.cs")),
+        Unit(EmitFamily.ZonedIntegerData, "numeric DISPLAY integer data items", S("DataDivision/ValueInitializer.cs"), S("DataDivision/NumProfileTree.cs")),
         Unit(EmitFamily.AlphanumericData, "alphanumeric data items", S("DataDivision/FieldInitializer.cs"), S("Roslyn/FigurativeLiterals.cs")),
         Unit(EmitFamily.GroupRecords, "group items and records",
-            S("DataDivision/RecordStructEmitter.cs"), S("DataDivision/GroupImageCodec.cs"), S("DataDivision/PhysicalModel.cs"), S("DataDivision/GroupValueSlicer.cs"),
+            S("DataDivision/RecordStructEmitter.cs"), S("DataDivision/GroupImageCodec.cs"), S("DataDivision/PhysicalModel.cs"), S("DataDivision/GroupValueSlicer.cs"), S("DataDivision/SeedNodes.cs"),
             S("DataDivision/ImageInitializer.cs"), S("DataDivision/InitialStateBackground.cs"), S("DataDivision/DataEmitter.cs"), S("GroupAtomTable.cs"),
             S("Emit/RecordAreaImage.cs"), S("Emit/StorageImage.cs")),
         Unit(EmitFamily.Tables, "tables (OCCURS)", S("DataDivision/OccurrenceRunEmit.cs"), S("Verbs/TableHoldEmitter.cs"), S("Roslyn/PositionRenderer.cs")),
@@ -81,17 +91,19 @@ public static class EmitFamilies
         Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeRenderer.cs")),
 
         Row(EmitFamily.Display, "the DISPLAY statement", [typeof(BoundDisplay)],
-            S("Verbs/AcceptDisplayEmitter.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")),
-        Row(EmitFamily.Accept, "the ACCEPT statement", [typeof(BoundAccept)]),
+            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitDisplay"), S("Verbs/DisplayNodes.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")),
+        Row(EmitFamily.Accept, "the ACCEPT statement", [typeof(BoundAccept)],
+            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAccept"), S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptDevice"),
+            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptTemporal")),
         Row(EmitFamily.Move, "the MOVE statement", [typeof(BoundMove), typeof(BoundCorresponding)],
-            S("Verbs/MoveEmitter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Emit/NumericSending.cs"), S("Verbs/MovedRecordBuilder.cs"), S("Verbs/CorrespondingEmitter.cs")),
+            S("Verbs/MoveEmitter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/MovedRecordBuilder.cs"), S("Verbs/CorrespondingEmitter.cs")),
         Row(EmitFamily.Arithmetic, "the arithmetic statements",
             [typeof(BoundAddTo), typeof(BoundAddGiving), typeof(BoundSubtractFrom), typeof(BoundSubtractGiving),
              typeof(BoundMultiplyBy), typeof(BoundMultiplyGiving), typeof(BoundDivideInto), typeof(BoundDivideGiving),
              typeof(BoundDivideRemainder), typeof(BoundCompute), typeof(BoundComputeBoolean), typeof(BoundPositionValue)],
             S("Verbs/ArithmeticEmitter.cs"), S("Verbs/ConditionalPhrase.cs")),
         Row(EmitFamily.Termination, "the STOP, GOBACK and EXIT PROGRAM statements",
-            [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)]),
+            [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)], S("Verbs/TerminationNodes.cs")),
         Row(EmitFamily.IfAndEvaluate, "the IF and EVALUATE statements",
             [typeof(BoundIf), typeof(BoundEvaluate), typeof(BoundNextSentence), typeof(BoundNop), typeof(BoundContinueAfter), typeof(BoundSequence),
              typeof(BoundImplicitSeries), typeof(BoundReceiverBrackets)],
@@ -162,6 +174,10 @@ public static class EmitFamilies
 
     /// <summary>Every family's source, as (family, source), in table order.</summary>
     public static IEnumerable<(EmitFamily Family, FamilySource Source)> Sources => All.SelectMany(static row => row.Sources.Select(source => (row.Family, source)));
+
+    /// <summary>The members of a file several owners share (kb/Work PB6954) that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as
+    /// a door is (kb/Work PB6906 decision 9: a member that opens the runs of text its unconverted producers write belongs to no family until they convert).</summary>
+    private static IEnumerable<FamilySource> M(string file, string type, params string[] members) => members.Select(member => S(file, type + "." + member));
 
     private static EmitFamilyRow Unit(EmitFamily family, string title, params ImmutableArray<FamilySource> sources) =>
         new(family, title, EmitFamilyStatus.Unconverted, [], sources);

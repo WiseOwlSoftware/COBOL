@@ -56,12 +56,14 @@ public sealed class EcSizeGuardDriftTests
     public void CobolSizeError_IsACobolFatalException_WithItsLevel3Name()
     {
         Assert.True(typeof(CobolFatalException).IsAssignableFrom(typeof(CobolSizeError)));
-        var e = new CobolSizeError("x", "EC-SIZE-ZERO-DIVIDE");
+        var e = CobolSizeError.ZeroDivide();
         Assert.Equal("EC-SIZE-ZERO-DIVIDE", e.EcName);
         // The level-3 name is REQUIRED (kb/Work PB1147): a defaulted EC-SIZE-OVERFLOW is how the outermost-quotient
         // PROHIBITED raise latched OVERFLOW where §2023:14.7.4.3 GR7 names EC-SIZE-TRUNCATION.
-        Assert.False(typeof(CobolSizeError).GetConstructors().Single().GetParameters()
+        // Since kb/Work PB6557 the constructor is private and every raise is a named factory that carries its name.
+        Assert.Empty(typeof(CobolSizeError).GetConstructors());
+        Assert.False(typeof(CobolSizeError).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).Single().GetParameters()
             .Single(p => p.Name == "ecName").HasDefaultValue);
-        Assert.StartsWith("EC-SIZE-ZERO-DIVIDE (fatal): x", e.Message);
+        Assert.StartsWith("EC-SIZE-ZERO-DIVIDE (fatal): a zero divisor", e.Message);
     }
 }

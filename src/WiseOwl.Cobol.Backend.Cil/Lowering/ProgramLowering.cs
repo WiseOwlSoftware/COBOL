@@ -304,7 +304,7 @@ internal sealed class ProgramLowering
     }
 
     /// <summary>The static constructor: each item's <see cref="NumProfile"/>, the facts of its PICTURE and USAGE the
-    /// runtime's numeric store reads (the values <c>PicInfo.ProfileInitializer</c> writes for the C# back end).</summary>
+    /// runtime's numeric store reads (the values <c>NumProfileTree.Of</c> states for the C# back end).</summary>
     private void LowerProfiles(IlTypeDef type)
     {
         IlMethodDef initializer = type.DefineMethod(".cctor",

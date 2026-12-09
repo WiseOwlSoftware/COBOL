@@ -124,6 +124,11 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     {
         // STOP RUN … WITH {NORMAL|ERROR} STATUS [value] (§2023:14.9.42.4 GR5): pass the status to the OS (the process
         // exit code) before unwinding. No status phrase ⇒ no SetExitStatus (exit stays 0 — byte-identical default).
+        if (TerminationNodes.TryStopRun(_ctx, n, out var nodes))
+        {
+            foreach (var node in nodes) _ctx.Writer.Node(node);
+            return true;
+        }
         if (n.Status is { } st) _ctx.Writer.Line(RuntimeApi.SetExitStatus(_num.ExitStatus(st)) + ";");
         _ctx.Writer.Line("throw new StopRun();");
         return true;
@@ -132,6 +137,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundStopLiteral n)
     {
         // X3.23-1985 STOP literal: communicate to the operator (stderr), then continue (BoundTree doc).
+        if (TerminationNodes.TryStopLiteral(_ctx, n, out var node)) { _ctx.Writer.Node(node); return false; }
         _ctx.Writer.Line($"global::System.Console.Error.WriteLine({CSharpLiteral.Format(n.Text, quote: true)});");
         return false;
     }
@@ -423,5 +429,10 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundDebugTriggered n) => _debug.Emit(n, EmitStatement);   // X3.23-1985 USE FOR DEBUGGING general rules 5-8 (D20)
     public bool Visit(BoundRaise n) => _ecEmit.EmitRaise(n);               // RAISE (§2023:14.9.29)
     public bool Visit(BoundResume n) => _ecEmit.EmitResume(n);   // RESUME (§2023:14.9.33) — unwinds, unless GR1 makes it a CONTINUE
-    public bool Visit(BoundSetLastException n) { _ctx.Writer.Line($"{RuntimeApi.Access.ExceptionStateClear}();   // SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 F13)"); return false; }
+    public bool Visit(BoundSetLastException n)
+    {
+        if (SetNodes.TryClearException(_ctx, out var node)) _ctx.Writer.Node(node);
+        else _ctx.Writer.Line($"{RuntimeApi.Access.ExceptionStateClear}();   // SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 F13)");
+        return false;
+    }
 }

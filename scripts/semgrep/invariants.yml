@@ -72,7 +72,7 @@ rules:
         - "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs"
     # A bare `pattern: BigInteger` does not match a TYPE position in semgrep's C# grammar (verified: it matched
     # nothing). Regex is the reliable form for a banned type name.
-    pattern-regex: '(?<![A-Za-z0-9_])BigInteger\b'
+    pattern-regex: '(?m)^(?:[^\n"\x27/@]|/(?!/)|@(?!")|"(?:[^"\\\n]|\\.)*"|@"(?:[^"\n]|"")*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*?(?<![A-Za-z0-9_])BigInteger\b'
 
   # ── Locked invariant 1: no persistent byte-array storage substrate ─────────────────────────────────────────
   - id: wiseowl-cobol-no-persistent-byte-storage
@@ -140,7 +140,7 @@ rules:
     # Semgrep's C# grammar does not expose positional-record parameters to a `record $R(..., string $F, ...)`
     # pattern (verified: matched nothing, including on a deliberate violation). Regex over the declaration header
     # is the form that actually fires.
-    pattern-regex: '(?m)^[^\n]*\brecord\s+(?:struct\s+)?Bound[A-Za-z0-9_]*\s*\([^)]*\bstring\s+[A-Za-z0-9_]*(?:Text|Csharp|CSharp|Rendered|Fragment)\b'
+    pattern-regex: '(?m)^(?:[^\n"\x27/@]|/(?!/)|@(?!")|"(?:[^"\\\n]|\\.)*"|@"(?:[^"\n]|"")*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*?\brecord\s+(?:struct\s+)?Bound[A-Za-z0-9_]*\s*\([^)]*\bstring\s+[A-Za-z0-9_]*(?:Text|Csharp|CSharp|Rendered|Fragment)\b'
   # -- One category reader for a condition operand (ISO 8.8.4.2.1; kb/Work PB728 / PB575) ---------------------
   - id: wiseowl-cobol-condition-category-from-raw-picture
     languages: [csharp]
@@ -166,7 +166,7 @@ rules:
         - "src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs"
     # `Pic` reached as a member, in any of the three C# spellings (`x.Pic?.`, `x.Pic.`, `x.Pic is { ... }`). The
     # negative lookbehind is what keeps `OperandPic` - the CORRECT reader - from matching its own suffix.
-    pattern-regex: '(?<![A-Za-z0-9_])Pic(\?\.|\.|\s+is\s+\{)'
+    pattern-regex: '(?m)^(?:[^\n"\x27/@]|/(?!/)|@(?!")|"(?:[^"\\\n]|\\.)*"|@"(?:[^"\n]|"")*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*?(?<![A-Za-z0-9_])Pic(\?\.|\.|\s+is\s+\{)'
   # -- One integer-n reader in the binder (kb/Work PB1058) ------------------------------------------------------
   - id: wiseowl-cobol-integer-n-parsed-outside-host-value
     languages: [csharp]
@@ -193,7 +193,7 @@ rules:
     # ONE `pattern-regex`, with the level-number exemption a lookahead rather than a `pattern-not-regex` (kb/Work PB4462):
     # a `patterns:` block makes semgrep PARSE the file first, and a file its C# grammar cannot read then gets no result
     # from any rule in it (ReportSectionBinder.cs, a whole-file "Syntax error", was scanned by nothing).
-    pattern-regex: '\b(?:int|long)\.(?:Try)?Parse\((?![^;\n]*levelNumber\(\))[^;\n]*(?:\.GetText\(\)|\.Text\b)'
+    pattern-regex: '(?m)^(?:[^\n"\x27/@]|/(?!/)|@(?!")|"(?:[^"\\\n]|\\.)*"|@"(?:[^"\n]|"")*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*?\b(?:int|long)\.(?:Try)?Parse\((?![^;\n]*levelNumber\(\))[^;\n]*(?:\.GetText\(\)|\.Text\b)'
   # -- One narrowing of a COBOL integer value to a host int / long (kb/Work PB1033) ----------------------------
   - id: wiseowl-cobol-integer-value-cast-narrowed
     languages: [csharp]

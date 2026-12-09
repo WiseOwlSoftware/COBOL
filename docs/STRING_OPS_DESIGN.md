@@ -75,8 +75,8 @@ THREE THINGS A NAIVE "it's all strings" DESIGN GETS WRONG, all handled here: (1)
 
 > **Backend note (G4, SSOT §18 #23).** Everything below is the **RoslynBackend rendering**. Codegen sits behind
 > `CodeGenBackend` over ONE backend-neutral bound tree (three back ends, each its own assembly (DESIGN-backend-abstraction §3)); the RoslynBackend (C# source) is
-> primary/v1; a Cecil/CIL backend is future-additive with its OWN private structure→branch lowering — NO shared
-> lowered IR. ALL semantics live in the binder/bound tree; emitters only RENDER; bound nodes carry no pre-rendered
+> primary/v1; the CIL back ends print the same structured emit tree (kb/Work PB6838) with their OWN private
+> structure→branch lowering — NO shared branch-level IR. ALL semantics live in the binder/bound tree; emitters only RENDER; bound nodes carry no pre-rendered
 > C#-specific fragments where a structured form is feasible: the bound tree carries STRUCTURED operands (operand
 > kinds, patterns, BEFORE/AFTER regions, send/target lists — never pre-rendered C# fragments), and every backend
 > renders the same statement-level calls into the shared `WiseOwl.Cobol.Runtime` entry points

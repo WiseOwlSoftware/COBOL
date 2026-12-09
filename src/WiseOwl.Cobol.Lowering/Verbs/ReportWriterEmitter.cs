@@ -12,6 +12,7 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
 /// The Report Writer half of the Roslyn backend (ISO/IEC 1989:2023 §2023:13.14–§2023:13.18 / §2023:14.9.16/.21/.46;
@@ -36,7 +37,7 @@ internal sealed class ReportWriterEmitter(
     private DataEmitter Data => _data ??= new DataEmitter(ctx);
 
     /// <summary>Emit the per-report class members: the engine field, the NumProfile statics of the numeric
-    /// printable items (synthetic items live outside the storage forest, so <c>FieldEmitter.EmitProfiles</c>
+    /// printable items (synthetic items live outside the storage forest, so <c>RecordStructEmitter.ProfiledItems</c>
     /// never sees them), and the per-line compose methods.</summary>
     public void EmitReportMembers(CodeWriter w)
     {
@@ -47,13 +48,13 @@ internal sealed class ReportWriterEmitter(
             w.Line($"private CobolReport __RPT_{r.CsIndex} = null!;   // RD {r.Name} (ISO §2023:13.14) — constructed in __Activate");
         // The NumProfile of each SUM counter's implicitly-defined register (ISO §2023:13.18.54.4 GR1 — "a conceptual
         // data item that behaves as a data item of the category numeric"). Like a printable item, the register
-        // lives OUTSIDE the storage forest, so FieldEmitter.EmitProfiles never sees it — and unlike a printable
+        // lives OUTSIDE the storage forest, so RecordStructEmitter.ProfiledItems never sees it — and unlike a printable
         // item it is a RECEIVER too (GR12), so the store needs its profile emitted here (kb/Work PB840).
         // ONE profile per SUM ENTRY: a repeating entry's occurrences share the one register (kb/Work PB1271).
         foreach (var r in reports)
             foreach (var family in r.SumFamilies)
                 if (family.Register.Pic is { } rpic)
-                    w.Line($"private static readonly NumProfile {family.Register.ProfileName} = {rpic.ProfileInitializer(ctx.SignEncoding)};"
+                    w.Line($"private static readonly NumProfile {family.Register.ProfileName} = {EmitHole.Text(NumProfileTree.Of(rpic, ctx.SignEncoding))};"
                         + $"   // {r.Name} sum counter {family.BaseId}{(family.Count > 1 ? $"..{family.BaseId + family.Count - 1}" : "")}"
                         + $"{(family.Name is null ? "" : $" '{family.Name}'")} (ISO §2023:13.18.54.4 GR1)");
         // The NumProfile of each report's PAGE-COUNTER register (ISO §2023:8.4.3.15.4 GR1 — a temporary unsigned
@@ -62,7 +63,7 @@ internal sealed class ReportWriterEmitter(
         // (kb/Work PB429).
         foreach (var r in reports)
             if (r.PageCounterRegister.Pic is { } ppic)
-                w.Line($"private static readonly NumProfile {r.PageCounterRegister.ProfileName} = {ppic.ProfileInitializer(ctx.SignEncoding)};"
+                w.Line($"private static readonly NumProfile {r.PageCounterRegister.ProfileName} = {EmitHole.Text(NumProfileTree.Of(ppic, ctx.SignEncoding))};"
                     + $"   // {r.Name} PAGE-COUNTER (ISO §2023:8.4.3.15.4 GR1)");
         foreach (var r in reports)
             foreach (var (group, gi) in r.Groups.Select((g, i) => (g, i)))
@@ -73,7 +74,7 @@ internal sealed class ReportWriterEmitter(
                     // Profiles first (declaration order is irrelevant for statics, but keep them adjacent).
                     foreach (var f in line.Fields)
                         if (f.PrintItem.Pic is { Category: PicCategory.Numeric, IsFloat: false } pic)
-                            w.Line($"private static readonly NumProfile {f.PrintItem.ProfileName} = {pic.ProfileInitializer(ctx.SignEncoding)};");
+                            w.Line($"private static readonly NumProfile {f.PrintItem.ProfileName} = {EmitHole.Text(NumProfileTree.Of(pic, ctx.SignEncoding))};");
                     EmitCompose(r, group, gi, line, li, w);
                 }
             }
@@ -538,7 +539,7 @@ internal sealed class ReportWriterEmitter(
     {
         if (!ecState.Active) return plain;
         string chk = RenderChecked(render);
-        return chk == plain ? plain : $"({RuntimeApi.SizeChecksEnabled} != {nameof(SizeChecks)}.{nameof(SizeChecks.None)} ? {chk} : {plain})";
+        return EmitHole.SameText(chk, plain) ? plain : $"({RuntimeApi.SizeChecksEnabled} != {nameof(SizeChecks)}.{nameof(SizeChecks.None)} ? {chk} : {plain})";
     }
 
     /// <inheritdoc cref="UnderPresentingChecking(string, Func{string})"/>
@@ -767,8 +768,7 @@ internal sealed class ReportWriterEmitter(
                 {
                     string indexKey = $"{num.FieldNum(place).Expr}.ToString(global::System.Globalization.CultureInfo.InvariantCulture)";
                     string indexValue = "long.Parse(__v, global::System.Globalization.CultureInfo.InvariantCulture)";
-                    string indexStore = place.Item.StoreAsImage ? RuntimeApi.NumFormatImage(indexValue, place.Item.ProfileName) : indexValue;
-                    w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {indexKey}, __v => {{ {PlaceRenderer.Write(place, indexStore)} }});"
+                    w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {indexKey}, __v => {{ {PlaceRenderer.WriteCarrier(place, indexValue)} }});"
                         + "   // index data item CONTROL (§1985:XIII.3.7.4 GR3b)");
                     continue;
                 }
@@ -786,9 +786,8 @@ internal sealed class ReportWriterEmitter(
                 {
                     string carrier = NumericRenderer.FloatCarrierRead(place, SendingRef.SameUsageMove);
                     string restored = RuntimeApi.ReportFloatControlValue("__v", fpic.IsSingle);
-                    string store = place.Item.StoreAsImage ? NumericRenderer.ImageOfCarrier(restored, place.Item) : restored;
                     w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {RuntimeApi.ReportFloatControlKey(carrier)}, "
-                        + $"__v => {{ {PlaceRenderer.Write(place, store)} }}, {RuntimeApi.ReportFloatControlEqual});"
+                        + $"__v => {{ {PlaceRenderer.WriteCarrier(place, restored)} }}, {RuntimeApi.ReportFloatControlEqual});"
                         + "   // floating-point CONTROL (§2023:13.18.16.4 GR3/GR4)");
                     continue;
                 }

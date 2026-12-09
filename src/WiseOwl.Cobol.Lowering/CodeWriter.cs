@@ -21,8 +21,22 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 public sealed class CodeWriter
 {
-    private readonly List<RecordedOperation> _operations = [];
+    private List<RecordedOperation> _operations = [];        // inside Record: the nested recording's own list
     private readonly List<(string Name, int Start, string Site, string? SelfType)> _units = [];
+    private readonly List<(int Unit, TypeDecl Type)> _declared = [];   // the module's top-level types, each with the unit that prints it
+    private readonly SortedSet<string> _textRecords = new(StringComparer.Ordinal);   // the record structs written as text (EmitModule.TextRecords)
+    private ModuleDecl? _module;                                      // the module's own declaration (DeclareModule), whose types ToModule fills in
+
+    /// <summary>The record struct <paramref name="name"/> is declared as text, here (<see cref="EmitModule.TextRecords"/>).</summary>
+    public void DeclareTextRecord(string name) => _textRecords.Add(name);
+
+    /// <summary>⛔ DECLARE THE MODULE ITSELF (kb/Work PB6939, the program shell): its namespace, imports and assembly attributes, a node of the family that built it; <see cref="ToModule"/>
+    /// gives it the declared types. A recording that declares none (a fragment of the lowering a test prints) is a module of no namespace, of the hatch's family.</summary>
+    public void DeclareModule(ModuleDecl module)
+    {
+        if (_module is not null) throw new InvalidOperationException("the module is declared twice");
+        _module = module;
+    }
     private readonly List<StatementSpan> _mappings = [];       // the statements being emitted, innermost last (mirrors the printer's)
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
@@ -32,28 +46,175 @@ public sealed class CodeWriter
     /// member are the recording's <see cref="UnconvertedStatements.Site"/>.</summary>
     public void StartUnit(string name, string? selfType = null, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
-        if (_capture is not null) throw new InvalidOperationException($"unit '{name}' started inside a captured text");
+        if (_capture is not null || _runs.Count > 0) throw new InvalidOperationException($"unit '{name}' started inside a captured text or a nested recording");
         _units.Add((name, _operations.Count, SiteName.Of(file, member), selfType));
     }
 
     /// <summary>The recorded program as an emit module: one <see cref="EmitUnit"/> per <see cref="StartUnit(string, string, string)"/>, each one
     /// <see cref="UnconvertedStatements"/> of <see cref="EmitFamily.Unconverted"/>. Operations written before the first unit form a unit named
-    /// <c>module</c>. <paramref name="moduleName"/> names the module's (empty) declaration: the emitted assembly's simple name.</summary>
-    public EmitModule ToModule(string moduleName, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    /// <c>module</c>. <paramref name="moduleName"/> names the module's (empty) declaration: the emitted assembly's simple name; <paramref name="ooTypes"/> are the
+    /// object types a node names that the module does not declare (<see cref="EmitModule.OoTypes"/>).</summary>
+    public EmitModule ToModule(string moduleName, IEnumerable<string>? ooTypes = null, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
         var units = new List<EmitUnit>(_units.Count + 1);
         int first = _units.Count > 0 ? _units[0].Start : _operations.Count;
-        if (first > 0 || _units.Count == 0) units.Add(Unit("module", 0, first, SiteName.Of(file, member), null));
+        if (first > 0 || _units.Count == 0) units.Add(Unit(-1, "module", 0, first, SiteName.Of(file, member), null));
         for (int i = 0; i < _units.Count; i++)
         {
             int end = i + 1 < _units.Count ? _units[i + 1].Start : _operations.Count;
-            units.Add(Unit(_units[i].Name, _units[i].Start, end, _units[i].Site, _units[i].SelfType));
+            units.Add(Unit(i, _units[i].Name, _units[i].Start, end, _units[i].Site, _units[i].SelfType));
         }
-        return new EmitModule(units, new ModuleDecl(moduleName, [], []) { Origin = EmitFamily.Unconverted });
+        ModuleDecl declaration = _module is { } declared
+            ? declared.Name == moduleName ? declared with { Types = [.. _declared.Select(d => d.Type)] }
+                : throw new InvalidOperationException($"the module was declared as '{declared.Name}' and recorded as '{moduleName}'")
+            : new ModuleDecl(moduleName, [.. _declared.Select(d => d.Type)], []) { Origin = EmitFamily.Unconverted };
+        return new EmitModule(units, declaration,
+            ooTypes is null ? [] : [.. ooTypes.Distinct(StringComparer.Ordinal)], [.. _textRecords]);
     }
 
-    private EmitUnit Unit(string name, int start, int end, string site, string? selfType) =>
-        new(name, new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted }, selfType);
+    private EmitUnit Unit(int index, string name, int start, int end, string site, string? selfType)
+    {
+        var types = _declared.Where(d => d.Unit == index).Select(d => d.Type.Name).ToImmutableArray();
+        // a unit that recorded nothing holds no code: its body is the empty block, of the family that declared the module (kb/Work PB6939), which every printer takes
+        EmitStmt body = end == start
+            ? new Block([]) { Origin = _module?.Origin ?? EmitFamily.Unconverted }
+            : new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted };
+        return new(name, body, selfType, types.IsEmpty ? default : types);
+    }
+
+    /// <summary>⛔ DECLARE A TOP-LEVEL TYPE OF THE MODULE (kb/Work PB6902, the program shell): <paramref name="type"/> joins <see cref="ModuleDecl.Types"/> and is printed by the
+    /// current unit after its recording (<see cref="EmitUnit.Types"/>), so it stands where the text around it always stood.</summary>
+    public void Declare(TypeDecl type)
+    {
+        if (_units.Count == 0 || _capture is not null || _runs.Count > 0)
+            throw new InvalidOperationException($"the type '{type.Name}' is declared outside a unit, or inside a captured text or a nested recording");
+        _declared.Add((_units.Count - 1, type));
+    }
+
+    private readonly Stack<(List<RecordedOperation> Outer, RecordedRun Run)> _runs = new();   // the open runs of text, innermost on top
+
+    /// <summary>⛔ OPEN A RUN OF MEMBERS WRITTEN AS TEXT (kb/Work PB6902): until <see cref="MemberRun.Close"/>, what the emitters write is a run of a type's members whose
+    /// emitters are not converted yet, recorded apart from the unit as a class-body door (<see cref="UnconvertedMembers"/>) that stands among the type's declared members, at
+    /// the indentation it is printed at. The caller's file and member are its <see cref="UnconvertedMembers.Site"/>. A caller writes a type's members in order: a run, a
+    /// member node, the next run, so each node stands where its text stood.</summary>
+    public MemberRun OpenMembers([CallerFilePath] string file = "", [CallerMemberName] string member = "") => Open(new MemberRun(this, SiteName.Of(file, member)));
+
+    /// <summary>⛔ OPEN A RUN OF STATEMENTS WRITTEN AS TEXT INSIDE A NODE BODY (kb/Work PB6902): until <see cref="StatementRun.Close"/>, what the emitters write is a run of
+    /// statements whose emitters are not converted yet, recorded apart as the <see cref="UnconvertedStatements"/> that stands among a node body's statements (a converted
+    /// method whose body calls an unconverted producer), at the indentation the body prints it at. The caller's file and member are its site.</summary>
+    public StatementRun OpenStatements([CallerFilePath] string file = "", [CallerMemberName] string member = "") => Open(new StatementRun(this, SiteName.Of(file, member)));
+
+    private T Open<T>(T run) where T : RecordedRun
+    {
+        if (_capture is not null) throw new InvalidOperationException("a run of text cannot be recorded inside a captured text");
+        _runs.Push((_operations, run));
+        _operations = [];
+        return run;
+    }
+
+    /// <summary>An open run of text recorded apart from the unit (<see cref="OpenMembers"/>, <see cref="OpenStatements"/>).</summary>
+    public abstract class RecordedRun
+    {
+        private readonly CodeWriter _writer;
+        private bool _closed;
+
+        private protected RecordedRun(CodeWriter writer, string site) => (_writer, Site) = (writer, site);
+
+        /// <summary>The emitter member that opened the run.</summary>
+        protected string Site { get; }
+
+        /// <summary>End the run and return what was written since it opened. Runs close innermost first.</summary>
+        private protected ImmutableArray<RecordedOperation> Take()
+        {
+            if (_closed || _writer._runs.Count == 0 || !ReferenceEquals(_writer._runs.Peek().Run, this))
+                throw new InvalidOperationException("a run of text is closed twice, or before a run opened inside it");
+            _closed = true;
+            var (outer, _) = _writer._runs.Pop();
+            var recorded = _writer._operations;
+            _writer._operations = outer;
+            return [.. recorded];
+        }
+    }
+
+    /// <summary>An open run of members written as text (<see cref="OpenMembers"/>).</summary>
+    public sealed class MemberRun : RecordedRun
+    {
+        internal MemberRun(CodeWriter writer, string site) : base(writer, site) { }
+
+        /// <summary>⛔ End the run: the members written since it opened, in the order they were written (kb/Work PB6939). Each member node written into it
+        /// (<see cref="CodeWriter.Member"/>) is itself; the text between two of them is the door (<see cref="UnconvertedMembers"/>) that stands where it was written, unless it
+        /// is only blank lines before a member node, which are that member's <see cref="EmitMember.BlankLinesBefore"/>. Empty text is no member.</summary>
+        public ImmutableArray<EmitMember> Close()
+        {
+            ImmutableArray<RecordedOperation> recording = Take();
+            var members = ImmutableArray.CreateBuilder<EmitMember>();
+            int start = 0;
+            for (int i = 0; i <= recording.Length; i++)
+            {
+                if (i < recording.Length && recording[i].Kind != RecordedKind.Member) continue;
+                ImmutableArray<RecordedOperation> text = recording[start..i];
+                EmitMember? member = i < recording.Length ? recording[i].Member : null;
+                if (member is not null && text.All(static op => op is { Kind: RecordedKind.Line, Text: "" }))
+                    member = member with { BlankLinesBefore = member.BlankLinesBefore + text.Length };
+                else if (!text.IsEmpty)
+                    members.Add(new UnconvertedMembers(text, Site) { Origin = EmitFamily.Unconverted });
+                if (member is not null) members.Add(member);
+                start = i + 1;
+            }
+            return members.ToImmutable();
+        }
+    }
+
+    /// <summary>An open run of statements written as text inside a node body (<see cref="OpenStatements"/>).</summary>
+    public sealed class StatementRun : RecordedRun
+    {
+        internal StatementRun(CodeWriter writer, string site) : base(writer, site) { }
+
+        /// <summary>End the run: the statements written since it opened, as the hatch that stands where they were written.</summary>
+        public UnconvertedStatements Close() => new(Take(), Site) { Origin = EmitFamily.Unconverted };
+
+        /// <summary>⛔ End the run as NODES when it holds nothing but nodes (kb/Work PB6939, plan r2 P3): a recording that is only converted statements, each inside the
+        /// statement mappings (<see cref="MapStatement"/>) that enclose it, is those statements, each mapping a <see cref="Tree.StatementScope"/> stamped with
+        /// <paramref name="b"/>'s family, which the C# printer prints exactly as the recording replays (the mapping's begin, the statements, its end) and the IL printer
+        /// can print at all. A recording that holds any text stays the one hatch <see cref="Close"/> returns; an empty one is no statement.</summary>
+        public ImmutableArray<EmitStmt> CloseAsNodes(EmitBuilder b)
+        {
+            UnconvertedStatements run = Close();
+            if (run.Recording.IsEmpty) return [];
+            int at = 0;
+            ImmutableArray<EmitStmt>? nodes = Scoped(b, run.Recording, ref at);
+            return nodes is { } lifted && at == run.Recording.Length ? lifted : [run];
+        }
+
+        /// <summary>The statements from <paramref name="at"/> up to the end of the recording or the <see cref="RecordedKind.EndStatement"/> that closes the scope they stand
+        /// in; null when any operation is text.</summary>
+        private static ImmutableArray<EmitStmt>? Scoped(EmitBuilder b, ImmutableArray<RecordedOperation> recording, ref int at)
+        {
+            var statements = ImmutableArray.CreateBuilder<EmitStmt>();
+            while (at < recording.Length)
+            {
+                RecordedOperation operation = recording[at];
+                switch (operation.Kind)
+                {
+                    case RecordedKind.Statement:
+                        statements.Add(operation.Node!);
+                        at++;
+                        break;
+                    case RecordedKind.BeginStatement:
+                        at++;
+                        if (Scoped(b, recording, ref at) is not { } inner || at == recording.Length) return null;
+                        at++;   // its EndStatement
+                        statements.Add(b.Stamp(new Tree.StatementScope(operation.Span!, b.Block(inner))));
+                        break;
+                    case RecordedKind.EndStatement:
+                        return statements.ToImmutable();
+                    default:
+                        return null;
+                }
+            }
+            return statements.ToImmutable();
+        }
+    }
 
     /// <summary>Increase the indentation level by one (4 spaces).</summary>
     public void Indent()
@@ -102,6 +263,16 @@ public sealed class CodeWriter
             _operations.Add(new RecordedOperation(RecordedKind.Line, resolved, Holes: holes));
         }
         else _operations.Add(new RecordedOperation(RecordedKind.Line, text));
+    }
+
+    /// <summary>⛔ WRITE A CONVERTED MEMBER (kb/Work PB6939): inside a run of members (<see cref="OpenMembers"/>) the node becomes one of the type's members where it was
+    /// written (<see cref="MemberRun.Close"/>); in a unit's text (a type an unconverted emitter still declares as text) the C# printer prints it where the recording stands. A
+    /// member cannot stand inside a captured text or a run of statements.</summary>
+    public void Member(EmitMember member)
+    {
+        if (_capture is not null || _runs.Count > 0 && _runs.Peek().Run is not MemberRun)
+            throw new InvalidOperationException($"a member node ({member.GetType().Name}) is written inside a captured text or a run of statements");
+        _operations.Add(new RecordedOperation(RecordedKind.Member, Member: member));
     }
 
     /// <summary>⛔ WRITE A CONVERTED STATEMENT (kb/Work PB6863): the node is recorded as it is, and the C# printer prints it where the recording stands, at the indentation the
@@ -303,6 +474,8 @@ public enum RecordedKind : byte
     EndStatement,
     /// <summary><see cref="CodeWriter.Node"/>: <see cref="RecordedOperation.Node"/> is a converted statement the printer prints where the recording stands.</summary>
     Statement,
+    /// <summary><see cref="CodeWriter.Member"/>: <see cref="RecordedOperation.Member"/> is a converted member of the type the recording declares.</summary>
+    Member,
 }
 
 /// <summary>One call the emitters made on the <see cref="CodeWriter"/>, in the order they made it.</summary>
@@ -311,5 +484,6 @@ public enum RecordedKind : byte
 /// <param name="Span">The statement's place (<see cref="RecordedKind.BeginStatement"/>).</param>
 /// <param name="Holes">The converted nodes a <see cref="RecordedKind.Line"/>'s text stands for: the marker numbered n in the text is hole n (<see cref="EmitHole"/>); default when none.</param>
 /// <param name="Node">The converted statement of a <see cref="RecordedKind.Statement"/>.</param>
+/// <param name="Member">The converted member of a <see cref="RecordedKind.Member"/>.</param>
 public readonly record struct RecordedOperation(RecordedKind Kind, string? Text = null, StatementSpan? Span = null, ImmutableArray<EmitNode> Holes = default,
-    EmitStmt? Node = null);
+    EmitStmt? Node = null, EmitMember? Member = null);

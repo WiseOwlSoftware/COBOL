@@ -308,7 +308,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
                 throw new InvalidOperationException(
                     $"INSPECT identifier-1 '{p.Item.ClrName}' is a numeric item stored natively; UsageCollectionPass must have promoted it to its character image (PB1128)");
             // ⛔ THE REPLACED IMAGE OF A NUMERIC ITEM IS NOT AN ALPHANUMERIC SENDING OPERAND. The signed arm takes
-            // CobolNum.DigitMagnitude, never the §2023:14.9.25.4 GR6d 3 capped FromAlphanumeric: this image is the ITEM'S
+            // CobolNum.DigitMagnitude, never the §2023:14.9.25.4 GR6d.3 capped FromAlphanumeric: this image is the ITEM'S
             // OWN and its PICTURE already fixes the size, so GR6 d) 3 asks nothing here (kb/Work PB426 split the two
             // decodes for that reason). A replacement that left a non-digit in a SIGNED item decodes by digit
             // positions only — deterministic where the spec leaves the result undefined (§2023:14.6.13.2 incompatible data);

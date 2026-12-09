@@ -64,8 +64,8 @@ public sealed class EmitBuilder
 
     /// <summary>A local as a place.</summary>
     public LocalPlace LocalAt(Local local) => new(local) { Origin = Current };
-    /// <summary>A parameter as a place.</summary>
-    public ParamPlace ParamAt(int index, EmitType type) => new(index, type) { Origin = Current };
+    /// <summary>A parameter as a place: its index and its declared name.</summary>
+    public ParamPlace ParamAt(int index, string name, EmitType type) => new(index, name, type) { Origin = Current };
     /// <summary><c>this</c> as a place.</summary>
     public ThisPlace ThisAt(EmitType self) => new(self) { Origin = Current };
     /// <summary>A field as a place; <paramref name="instance"/> is null for a static field.</summary>
@@ -96,6 +96,8 @@ public sealed class EmitBuilder
     /// <summary>A new array.</summary>
     public NewArray NewArray(EmitType element, EmitExpr length) => new(element, length) { Origin = Current };
     /// <summary>An array of its elements.</summary>
+    public SpanInit SpanInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
+
     public ArrayInit ArrayInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
     /// <summary>A property assignment of an initializer.</summary>
     public PropertyInit PropertyInit(PropertyRef property, EmitExpr value) => new(property, value) { Origin = Current };
@@ -116,15 +118,36 @@ public sealed class EmitBuilder
     public Logical Logical(LogicalOp op, EmitExpr left, EmitExpr right) => new(op, left, right) { Origin = Current };
     /// <summary>A conditional expression.</summary>
     public Conditional Conditional(EmitExpr condition, EmitExpr whenTrue, EmitExpr whenFalse) => new(condition, whenTrue, whenFalse) { Origin = Current };
+    public ArrayLength ArrayLength(EmitExpr array) => new(array) { Origin = Current };
+    public IsPattern IsPattern(EmitExpr operand, EmitPattern pattern, Local? designation = null) => new(operand, pattern, designation) { Origin = Current };
+    public PropertyPattern PropertyPattern(params ImmutableArray<PropertySubpattern> subpatterns) => new(subpatterns) { Origin = Current };
+    public PropertySubpattern Subpattern(PropertyRef property, EmitPattern pattern) => new(property, pattern) { Origin = Current };
+    public NullConditionalGet NullConditionalGet(EmitExpr receiver, MethodRef getter) => new(receiver, getter) { Origin = Current };
+    public Coalesce Coalesce(EmitExpr left, EmitExpr right) => new(left, right) { Origin = Current };
+    public ThrowExpr ThrowExpr(EmitExpr exception, EmitType valueType) => new(exception, valueType) { Origin = Current };
     /// <summary>A type test.</summary>
     public IsType IsType(EmitExpr operand, EmitType tested) => new(operand, tested) { Origin = Current };
+    /// <summary><c>x is null</c>, or <c>x is not null</c> when <paramref name="negated"/>.</summary>
+    public IsNull IsNull(EmitExpr operand, bool negated = false) => new(operand, negated) { Origin = Current };
     /// <summary>A safe cast.</summary>
     public AsType AsType(EmitExpr operand, EmitType target) => new(operand, target) { Origin = Current };
     /// <summary>A string concatenation.</summary>
     public StringConcat Concat(params ImmutableArray<EmitExpr> parts) => new(parts) { Origin = Current };
+    /// <summary>A constant pattern.</summary>
+    public ConstantPattern ConstantPattern(Constant value) => new(value) { Origin = Current };
+    /// <summary>A relational pattern.</summary>
+    public RelationalPattern RelationalPattern(BinaryOp op, Constant bound) => new(op, bound) { Origin = Current };
+    /// <summary>A conjunction of two patterns.</summary>
+    public AndPattern AndPattern(EmitPattern left, EmitPattern right) => new(left, right) { Origin = Current };
+    /// <summary>A switch-expression arm.</summary>
+    public SwitchArm SwitchArm(EmitPattern pattern, EmitExpr value) => new(pattern, value) { Origin = Current };
+    /// <summary>A switch expression.</summary>
+    public SwitchExpr SwitchExpr(EmitExpr subject, ImmutableArray<SwitchArm> arms, EmitExpr @default) => new(subject, arms, @default) { Origin = Current };
     /// <summary>A lambda.</summary>
     public Lambda Lambda(int? environment, ImmutableArray<ParameterDecl> parameters, Block body, EmitType delegateType, bool isStatic) =>
         new(environment, parameters, body, delegateType, isStatic) { Origin = Current };
+    /// <summary>A static method as a delegate (<see cref="Tree.MethodGroup"/>).</summary>
+    public MethodGroup MethodGroup(MethodRef method, EmitType delegateType) => new(method, delegateType) { Origin = Current };
     /// <summary>Text an unconverted emitter wrote as an expression (the hatch). Made by the recorder, never by a converted member.</summary>
     public UnconvertedExpr UnconvertedExpr(ImmutableArray<RecordedOperation> recording, string site, EmitType declaredType) => new(recording, site, declaredType) { Origin = Current };
 
@@ -154,6 +177,7 @@ public sealed class EmitBuilder
     public If If(EmitExpr condition, Block then, Block? otherwise = null) => new(condition, then, otherwise) { Origin = Current };
     /// <summary>A <c>while</c>.</summary>
     public While While(EmitExpr condition, Block body) => new(condition, body) { Origin = Current };
+    public For For(LocalDecl init, EmitExpr condition, EmitExpr step, Block body) => new(init, condition, step, body) { Origin = Current };
     /// <summary>A <c>do … while</c>.</summary>
     public DoWhile DoWhile(Block body, EmitExpr condition) => new(body, condition) { Origin = Current };
     /// <summary>An endless loop.</summary>
@@ -163,7 +187,14 @@ public sealed class EmitBuilder
     /// <summary>An <c>int</c> switch.</summary>
     public Switch Switch(EmitExpr value, ImmutableArray<SwitchSection> sections, Block? otherwise = null) => new(value, sections, otherwise) { Origin = Current };
     /// <summary>A section of a string switch.</summary>
-    public StringSwitchSection StringSection(ImmutableArray<string> values, Block body) => new(values, body) { Origin = Current };
+    public StringSwitchSection StringSection(ImmutableArray<SwitchCase> cases, Block body) => new(cases, body) { Origin = Current };
+    /// <summary>A section of a string switch reached by constant values.</summary>
+    public StringSwitchSection StringSection(ImmutableArray<string> values, Block body) =>
+        StringSection([.. values.Select(v => (SwitchCase)Case(v))], body);
+    /// <summary><c>case "value":</c>.</summary>
+    public ConstantCase Case(string value) => new(Constant(new PrimitiveType(Primitive.String), value)) { Origin = Current };
+    /// <summary><c>case var _ when guard:</c>.</summary>
+    public GuardCase GuardCase(EmitExpr guard) => new(guard) { Origin = Current };
     /// <summary>A string switch.</summary>
     public StringSwitch StringSwitch(EmitExpr value, ImmutableArray<StringSwitchSection> sections, Block? otherwise = null) => new(value, sections, otherwise) { Origin = Current };
     /// <summary>A label.</summary>

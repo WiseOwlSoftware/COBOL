@@ -38,7 +38,7 @@ public static class CobolFloat
     /// EC-ARGUMENT-FUNCTION where §2023:15.10.4 RV1 requires an approximation of the arcsine; <c>CobolDec.ToDouble</c>'s
     /// <c>(double)Sig * Math.Pow(10, Exp)</c> failed independently at other scales. A NEGATIVE scale (a PICTURE-P
     /// trailing-scaled operand, or an SDIDI with a positive exponent) multiplies: 10^(−scale).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double ScaledToDouble(Int128 unscaled, int scale)
     {
         if (scale == 0) return (double)unscaled;
@@ -48,7 +48,7 @@ public static class CobolFloat
         if (CobolDec.UAbs(unscaled) <= (1UL << 53) && scale is >= -22 and <= 22)
         {
             double v = (double)(long)unscaled;                 // exact: |value| ≤ 2^53
-            return scale > 0 ? v / ExactPow10[scale] : v * ExactPow10[-scale];
+            return scale > 0 ? v / ExactPow10(scale) : v * ExactPow10(-scale);
         }
         // The slow path: one correctly-rounded decimal parse of "<unscaled>E<-scale>", formatted on the stack.
         Span<char> text = stackalloc char[ScientificTextCapacity];
@@ -71,7 +71,7 @@ public static class CobolFloat
         if (CobolDec.UAbs(unscaled) <= (1UL << 24) && scale is >= -10 and <= 10)   // unsigned magnitude: MinValue-safe (PB2641)
         {
             float v = (float)(int)unscaled;                    // exact: |value| ≤ 2^24
-            return scale > 0 ? v / ExactPow10Single[scale] : v * ExactPow10Single[-scale];
+            return scale > 0 ? v / ExactPow10Single(scale) : v * ExactPow10Single(-scale);
         }
         Span<char> text = stackalloc char[ScientificTextCapacity];
         return float.Parse(ScientificText(unscaled, scale, text), NumberStyles.Float, CultureInfo.InvariantCulture);
@@ -108,8 +108,13 @@ public static class CobolFloat
         return buffer[..(length + exponentLength)];
     }
 
-    private static readonly float[] ExactPow10Single =
-        [1f, 1e1f, 1e2f, 1e3f, 1e4f, 1e5f, 1e6f, 1e7f, 1e8f, 1e9f, 1e10f];
+    /// <summary>10^<paramref name="n"/> for 0 ≤ n ≤ 10 as a binary32, exact. Switch arms, not an array: an array can be written after its initializer ran, which the [CorrectlyRounded] walk
+    /// refuses (kb/Work PB6898 decision 5), and a span over constant data allocates on every read in unoptimized code.</summary>
+    private static float ExactPow10Single(int n) => n switch
+    {
+        0 => 1f, 1 => 1e1f, 2 => 1e2f, 3 => 1e3f, 4 => 1e4f, 5 => 1e5f, 6 => 1e6f, 7 => 1e7f, 8 => 1e8f, 9 => 1e9f, 10 => 1e10f,
+        _ => throw new ArgumentOutOfRangeException(nameof(n), n, "10^n is exact in binary32 only for 0..10"),
+    };
 
     /// <summary>⛔ THE ONE WAY GENERATED CODE MATERIALIZES A FLOAT FROM ITS INTERCHANGE BITS (ISO §2023:14.9.39.4 rules
     /// 33–35 — the SET Format-15 canonical values; kb/Work PB961). An OPAQUE call, deliberately: a
@@ -131,11 +136,11 @@ public static class CobolFloat
     public static double FromBinary64Bits(ulong bits) => BitConverter.UInt64BitsToDouble(bits);
 
     /// <summary>10^0 … 10^22 — every power of ten a double represents EXACTLY.</summary>
-    private static readonly double[] ExactPow10 =
-    [
-        1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11,
-        1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22,
-    ];
+    private static double ExactPow10(int n) => n switch
+    {
+        0 => 1e0, 1 => 1e1, 2 => 1e2, 3 => 1e3, 4 => 1e4, 5 => 1e5, 6 => 1e6, 7 => 1e7, 8 => 1e8, 9 => 1e9, 10 => 1e10, 11 => 1e11, 12 => 1e12, 13 => 1e13, 14 => 1e14, 15 => 1e15, 16 => 1e16, 17 => 1e17, 18 => 1e18, 19 => 1e19, 20 => 1e20, 21 => 1e21, 22 => 1e22,
+        _ => throw new ArgumentOutOfRangeException(nameof(n), n, "10^n is exact in binary64 only for 0..22"),
+    };
 
     /// <summary>The checked read of a standard-float SENDING operand (ISO §2023:14.6.13.2 GR3): return the value, but
     /// when EC-DATA-NOT-FINITE checking is enabled and the content is NaN or ±Infinity, raise the fatal
@@ -248,18 +253,18 @@ public static class CobolFloat
     /// and its NATIVE latitude is over "the characteristics and representation of the returned value", not over
     /// two different transfers of one representation into one receiver.</para>
     /// <para>THE FAST PATH IS A PREDICATE WITH A PROOF, not a magnitude guess. A finite double is ±man·2^exp
-    /// exactly with man &lt; 2^53 (<see cref="Decompose"/>), so v·10^scale = ±man·5^scale·2^(exp+scale): ONE
+    /// exactly with man &lt; 2^53 (<see cref="CobolBig.SplitBinary64"/>), so v·10^scale = ±man·5^scale·2^(exp+scale): ONE
     /// integer multiply and ONE shift, both exact in the carrier whenever man·5^scale fits it. man &lt; 2^53 and
     /// 5^31 &lt; 2^72 give man·5^scale &lt; 2^125 &lt; 2^127 for every scale ≤ 31 — which covers every PICTURE
     /// fraction, since §2023:13.18.40.3 SR14 caps a PICTURE at 31 digit positions ("For data items of category
     /// numeric, and for fixed-point data items of category numeric-edited, the number of digit positions described
     /// by character-string-1 shall range from 1 through 31", cite.py-verified). A wider scale, a shift
     /// past the carrier, or a negative scale (a trailing-P receiver, whose 5^|scale| is a DIVISOR) falls to the
-    /// same expansion over <see cref="BigInteger"/>. No binary64 multiply is left anywhere in the landing.</para>
+    /// same expansion over arbitrary precision (<see cref="CobolBig.TryLandBinary64"/>). No binary64 multiply is left anywhere in the landing.</para>
     /// <para>ROUNDING MODE PROHIBITED is never landed cut: an inexact value raises
     /// <see cref="CobolSizeError.ProhibitedInexact"/> from <c>RoundDiv</c>'s one rounding decision (§2023:14.7.4.3 GR7 —
     /// the resultant identifier is unchanged; kb/Work PB3990), for the checked, unchecked and intermediate forms alike.
-    /// It is asked of the EXACT ratio (<see cref="ExactRatio"/>, kb/Work PB623), never of a binary64 product, which
+    /// It is asked of the EXACT ratio (<c>CobolBig.TryLandBinary64</c>, kb/Work PB623), never of a binary64 product, which
     /// cannot answer it: the double nearest 0.1 does NOT fit one fraction digit, yet <c>0.1 * 10.0</c> is exactly 1.0
     /// in binary64.</para></summary>
     /// <returns><c>true</c> with the landed value; <c>false</c> when <paramref name="v"/> is not finite or its
@@ -270,7 +275,7 @@ public static class CobolFloat
     {
         landed = Int128.Zero;
         if (!double.IsFinite(v)) return false;
-        var (man, exp, neg) = Decompose(v);
+        var (neg, man, exp) = CobolBig.SplitBinary64(v);
         if (man == 0) return true;                                  // ±0 lands zero at every scale and every mode
         if ((uint)scale <= FastScaleMax)
         {
@@ -291,65 +296,13 @@ public static class CobolFloat
                 return true;
             }
         }
-        BigInteger exact = ExactScaled(v, scale, mode);
-        if (exact < MinWide || exact > MaxWide) return false;
-        landed = (Int128)exact;
-        return true;
+        return CobolBig.TryLandBinary64(v, scale, mode, out landed);
     }
 
     /// <summary>The widest scale <see cref="TryExactScaled"/>'s carrier fast path is PROVEN exact for: 5^31 &lt;
     /// 2^72 and a significand below 2^53 put man·5^scale below 2^125. Raising it needs the proof re-run, not a
     /// bigger number.</summary>
     private const uint FastScaleMax = 31;
-
-    private static readonly BigInteger MaxWide = (BigInteger)Int128.MaxValue;
-    private static readonly BigInteger MinWide = (BigInteger)Int128.MinValue;
-    private static readonly BigInteger Pow10Big38 = BigInteger.Pow(10, 38);
-
-    /// <summary>The EXACT decomposition of a finite binary64: <c>v = (neg ? −1 : +1) × man × 2^exp</c>, with the
-    /// significand's trailing zero bits shifted into the exponent so <c>man</c> is ODD (or zero, for ±0). Every
-    /// exact statement about a double's value in this file is built from this ONE decomposition — the landing, its
-    /// residue past the carrier, and PROHIBITED's exactness question (its rounding decision).</summary>
-    private static (long man, int exp, bool neg) Decompose(double v)
-    {
-        long bits = BitConverter.DoubleToInt64Bits(v);
-        bool neg = bits < 0;
-        int biased = (int)((bits >> 52) & 0x7FF);
-        long man = bits & 0xF_FFFF_FFFF_FFFFL;
-        if (biased == 0) biased = 1; else man |= 1L << 52;          // subnormal / normal significand
-        if (man == 0) return (0, 0, neg);
-        int tz = System.Numerics.BitOperations.TrailingZeroCount(man);
-        return (man >> tz, biased - 1075 + tz, neg);
-    }
-
-    /// <summary>The EXACT value of a finite binary64 at <paramref name="scale"/> fraction digits as a signed
-    /// numerator over a POSITIVE denominator: <c>v·10^scale = ±man·5^scale·2^(exp+scale)</c>, with a negative
-    /// scale's 5^|scale| and a negative exp+scale's 2^|exp+scale| joining the denominator. ⛔ THE ONE PLACE the
-    /// exact value of a binary64 at a decimal scale is written down — the landing ROUNDS this ratio, the
-    /// PROHIBITED rounding asks whether it DIVIDES. <see cref="Decompose"/> leaves the numerator odd in its factor 2,
-    /// so the ratio is already in lowest terms as to 2 and "the denominator is 1" is exactly "the value has no
-    /// digits past this scale".</summary>
-    private static (BigInteger num, BigInteger den) ExactRatio(double v, int scale)
-    {
-        var (man, exp, neg) = Decompose(v);
-        BigInteger num = neg ? -man : man, den = BigInteger.One;
-        if (scale >= 0) num *= BigInteger.Pow(5, scale); else den = BigInteger.Pow(5, -scale);
-        int e2 = exp + scale;
-        if (e2 >= 0) num <<= e2; else den <<= -e2;
-        return (num, den);
-    }
-
-    /// <summary>The EXACT value of a finite binary64 at <paramref name="scale"/> fraction digits, rounded per
-    /// <paramref name="mode"/>, over arbitrary precision — the DEFINITION that <see cref="TryExactScaled"/>'s
-    /// carrier arm is an allocation-free optimization of, and the residue path for a value the carrier cannot
-    /// hold. The quotient rounds through the ONE <c>CobolNum.RoundDiv</c> kernel (its divisor is positive by
-    /// construction), so a mode is never re-implemented here. Cold by construction: the fast path answers every
-    /// PICTURE-shaped scale inside the carrier.</summary>
-    private static BigInteger ExactScaled(double v, int scale, CobolRounding mode)
-    {
-        var (num, den) = ExactRatio(v, scale);
-        return den.IsOne ? num : CobolNum.RoundDiv(num, den, mode);
-    }
 
     /// <summary>The CHECKED landing of a binary64 into a fixed-point receiver (kb/Work PB77): the final transfer of an
     /// arithmetic statement under ON SIZE ERROR / EC-SIZE checking (D16). The value is rounded per
@@ -380,17 +333,10 @@ public static class CobolFloat
     {
         if (double.IsNaN(v)) return Int128.Zero;
         if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
-        throw BeyondCarrier();
+        // §2023:14.7.5 case 3 for a float→fixed FINAL TRANSFER no fixed-point receiver can hold because the carrier
+        // cannot (kb/Work PB2967): the SDIDI lane's CobolDec.ToUnscaledChecked raises the same condition for the same fact.
+        throw CobolSizeError.BeyondCarrier("a float result");
     }
-
-    /// <summary>The §2023:14.7.5 case-3 size error of a float→fixed FINAL TRANSFER whose value no fixed-point receiver can
-    /// hold because the <see cref="Int128"/> carrier cannot (kb/Work PB2967) — the ONE raise
-    /// <see cref="ToScaled"/> and the checked <c>CobolIntrinsics.FromDouble</c> landing share.
-    /// EC-SIZE-TRUNCATION is the condition no-phrase rule 4 names; the SDIDI lane's
-    /// <c>CobolDec.ToUnscaledChecked</c> raises the same one for the same fact.</summary>
-    internal static CobolSizeError BeyondCarrier() =>
-        new("a float result is further from zero than any fixed-point receiver permits "
-            + "(ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION; the receiver is left unchanged)", "EC-SIZE-TRUNCATION");
 
     /// <summary>The INTERMEDIATE landing of a binary64 — for a consumer that has no store and so no capacity check of
     /// its own to refuse a value: an alignment, an argument, a subscript, a count (kb/Work PB77, PB2967, PB3019).
@@ -412,16 +358,14 @@ public static class CobolFloat
     {
         if (double.IsNaN(v)) return Int128.Zero;
         if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
-        throw new CobolSizeError("a float intermediate is further from zero than the native Int128 carrier holds at this scale "
-            + "(ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, A.1 item 179: EC-SIZE-OVERFLOW)",
-            "EC-SIZE-OVERFLOW");
+        throw CobolSizeError.IntermediateOverflow("a float intermediate is further from zero than the native Int128 carrier holds at this scale");
     }
 
     /// <summary>The UNCHECKED landing of a binary64 into a fixed-point receiver (kb/Work PB77) — a MOVE (§2023:14.6.8.2
     /// r1/r2/r4: the value converted to fixed point, aligned by decimal point, "zero fill or truncation on either
     /// end"), the no-phrase arithmetic store, INVOKE BY CONTENT. Within the Int128 carrier it is <see cref="ToScaled"/>
     /// exactly (ONE <see cref="TryExactScaled"/> call, so there is no second rounding rule to diverge); beyond it the
-    /// value's exact decimal expansion keeps supplying the LOW-ORDER digits (<see cref="LowOrderDigits"/>) — never a
+    /// value's exact decimal expansion keeps supplying the LOW-ORDER digits (<see cref="CobolBig.LowOrderDigitsOfBinary64"/>) — never a
     /// saturation sentinel, which has no capacity check downstream to expose it. A non-finite value (NaN, ±Infinity —
     /// EC-DATA-NOT-FINITE at the sending read under checking, §2023:14.6.13.2 GR3; with checking off the receiving
     /// operand's disposition is the implementor's, §2023:14.6.13.1.3 GR8) lands as ZERO: not a number, no digits — the
@@ -430,7 +374,7 @@ public static class CobolFloat
     public static Int128 ToScaledUnchecked(double v, int scale, CobolRounding mode)
     {
         if (!double.IsFinite(v)) return Int128.Zero;
-        return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : LowOrderDigits(v, scale, mode);
+        return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderDigitsOfBinary64(v, scale, mode);
     }
 
     // ── THE APPROXIMATION'S THREE LANDINGS (kb/Work PB4516) ────────────────────────────────────────────────
@@ -466,17 +410,6 @@ public static class CobolFloat
     public static Int128 ToScaledApproximationIntermediate(double v, int scale, CobolRounding mode) =>
         double.IsFinite(v) ? CobolDec.FromApproximation(v).ToUnscaledIntermediate(scale, mode) : ToScaledIntermediate(v, scale, mode);
 
-    /// <summary>The 38 LOW-ORDER digits, sign kept, of a finite binary64's EXACT value at <paramref name="scale"/>
-    /// fraction digits, rounded per <paramref name="mode"/> (kb/Work PB77) — the digits a truncating landing keeps of a
-    /// value the Int128 carrier cannot hold (the receiver's own store then keeps ITS low-order digits of these, so the
-    /// composition is exact whenever the receiver's digit positions fit under 38 minus the landing's excess scale —
-    /// which <c>ReceiverContext.WorkingScale</c>'s cap guarantees). It is <see cref="ExactScaled"/> — the same exact
-    /// expansion the in-carrier landing uses (kb/Work PB623) — taken modulo 10^38, so "past the carrier" changes only
-    /// WHICH digits survive, never WHAT the value is. Cold path: a magnitude at or past 1.7×10^38 at the landing
-    /// scale, so it rides <see cref="BigInteger"/> (as BASECONVERT's digit accumulation does) while the engine's hot
-    /// paths stay native (<c>CobolNum</c>'s design note). Its callers guard non-finite before calling.</summary>
-    public static Int128 LowOrderDigits(double v, int scale, CobolRounding mode) =>
-        (Int128)(ExactScaled(v, scale, mode) % Pow10Big38);         // sign-preserving remainder — the low-order digits
 
     // ── THE binary64 INTERMEDIATE'S RANGE (kb/Work PB1566, PB1581, PB1147) ───────────────────────────────────
     // Under native arithmetic an expression with a floating-point operand — or whose resultants are all
@@ -503,11 +436,11 @@ public static class CobolFloat
     public static double InBinary64Range(double r, bool nonzero, string what, SizeChecks taken)
     {
         if (double.IsInfinity(r) && (taken & SizeChecks.Overflow) != 0)
-            throw new CobolSizeError($"{what}: the result is farther from zero than the binary64 intermediate "
-                + "allows (ISO §2023:14.7.5 case 5; CONFORMANCE.md DOC-A.1-179)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow($"{what}: the result is farther from zero than the binary64 intermediate "
+                + "allows (ISO §2023:14.7.5 case 5; CONFORMANCE.md DOC-A.1-179)");
         if (r == 0 && nonzero && (taken & SizeChecks.Underflow) != 0)
-            throw new CobolSizeError($"{what}: the nonzero result is nearer to zero than the binary64 intermediate "
-                + "allows (ISO §2023:14.7.5 case 5; CONFORMANCE.md DOC-A.1-179)", "EC-SIZE-UNDERFLOW");
+            throw CobolSizeError.Underflow($"{what}: the nonzero result is nearer to zero than the binary64 intermediate "
+                + "allows (ISO §2023:14.7.5 case 5; CONFORMANCE.md DOC-A.1-179)");
         return r;
     }
 

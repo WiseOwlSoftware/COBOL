@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -11,8 +12,8 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// derived from it, and the PACKED image of a §2023:8.5.1.6.3 run inside any other group's <c>AsImage()</c>/<c>FromImage</c>
 /// (<see cref="GroupImageCodec"/> asks it for a run's slice). Every member is placed by <see cref="BitLayout"/>'s one walk,
 /// and the stored implicit filler between and after them (<see cref="BitLayout.FillersOf"/>, kb/Work PB3564) is read and
-/// written here alone. <see cref="BitAreaOf"/> is also the placement the compile-time seed composes over
-/// (<see cref="ImageInitializer"/>), so the seed and the face cannot place a member at two positions.</summary>
+/// written here alone. <see cref="BitAreaOf"/> and the compile-time seed's <see cref="BitAreaNode"/> (<see cref="ImageInitializer"/>)
+/// are one placement walk, so the seed and the face cannot place a member at two positions.</summary>
 internal static class BitImageCodec
 {
     /// <summary>A BIT GROUP's byte face IS its bit face packed (§2023:13.18.29.4 GR1b — "treated as though it were an elementary
@@ -24,8 +25,8 @@ internal static class BitImageCodec
     /// byte-rounded slices cannot state it.</summary>
     internal static void EmitBitGroupFaces(DataItem group, CodeWriter w)
     {
-        w.Line($"public readonly string AsImage() => {RuntimeApi.BitsPack("AsBits()", $"{BitLayout.ExtentBits(group)}")};");
-        w.Line($"public void FromImage(string __s) => FromBits({RuntimeApi.BitsUnpack("__s", $"{BitLayout.ExtentBits(group)}")});");
+        w.Line($"public readonly string {RecordStructMembers.AsImageName}() => {RuntimeApi.BitsPack("AsBits()", $"{BitLayout.ExtentBits(group)}")};");
+        w.Line($"public void {RecordStructMembers.FromImageName}(string __s) => FromBits({RuntimeApi.BitsUnpack("__s", $"{BitLayout.ExtentBits(group)}")});");
         EmitBitMethods(group, w);
     }
 
@@ -46,7 +47,7 @@ internal static class BitImageCodec
     /// group.</para></summary>
     internal static void EmitBitMethods(DataItem group, CodeWriter w)
     {
-        w.Line($"public readonly string AsBits() => {BitAreaOf(group, BitCarrierOf, storedFillers: true)};");
+        w.Line($"public readonly string {RecordStructMembers.AsBitsName}() => {BitAreaOf(group, BitCarrierOf)};");
         using (w.Block("public void FromBits(string __b)"))
         {
             // pad with boolean zeros / truncate to m (§2023:14.6.8.6)
@@ -74,41 +75,52 @@ internal static class BitImageCodec
     /// <summary>⛔ THE ONE §2023:8.5.1.6.3 AREA COMPOSITION for a bit group: each member's boolean carrier placed at
     /// the bit position the walk gives it, with the implicit-filler zeros between and after them, for the
     /// group's whole <see cref="BitLayout.ExtentBits"/> — §2023:13.18.29.4 GR1b's "PICTURE 1(m), where m is the bit
-    /// length of the group". <paramref name="carrierOf"/> is what a member contributes: its FIELD for the
-    /// emitted <c>AsBits()</c> face, its INITIAL value for the compile-time image seed, and the two therefore
-    /// cannot place the same member at two different positions.
+    /// length of the group", on the emitted <c>AsBits()</c> face: <paramref name="carrierOf"/> gives each member's FIELD.
+    /// The compile-time image seed is <see cref="BitAreaNode"/>, the same walk (<c>BitAreaParts</c>) over each member's
+    /// INITIAL value, so the face and the seed cannot place the same member at two different positions.
     ///
     /// <para>The filler positions are §2023:8.5.1.6.3's — "implicit filler bit positions are generated … as needed to
     /// advance alignment to a required natural boundary for the next item within that group" and, at the end,
     /// "as needed to increase the number of bits to fill an integral number of characters". On the emitted face
-    /// (<paramref name="storedFillers"/>) they are the owner's STORED filler fields (<see cref="BitLayout.FillersOf"/>,
+    /// they are the owner's STORED filler fields (<see cref="BitLayout.FillersOf"/>,
     /// kb/Work PB3564), because "the filler bit positions are implicitly described as a filler elementary bit data
-    /// item" and so hold what the last move put there; on the seed's face they are ZEROS, the boolean initial state
-    /// §2023:13.18.63 gives a position no VALUE reaches (the string backing the seed starts stores them itself).</para></summary>
-    internal static string BitAreaOf(DataItem group, Func<DataItem, string> carrierOf, bool storedFillers = false)
+    /// item" and so hold what the last move put there; on the seed's face (<see cref="BitAreaNode"/>) they are ZEROS, the boolean
+    /// initial state §2023:13.18.63 gives a position no VALUE reaches (the string backing the seed starts stores them itself).</para></summary>
+    internal static string BitAreaOf(DataItem group, Func<DataItem, string> carrierOf)
     {
-        var parts = new List<string>();
+        // The gaps between the runs are the owner's STORED filler on the emitted face (kb/Work PB3564).
+        var stored = BitLayout.FillersOf(group).Where(f => f.Kind is BitFillerKind.RunTail).ToDictionary(f => f.StartBit);
+        var parts = BitAreaParts(group, carrierOf, n => EmitText.CsLiteral(new string('0', n)),
+            (at, gap) => stored.TryGetValue(at, out var filler)
+                ? (filler.Bits == gap ? filler.ClrName
+                    : throw new InvalidOperationException($"the implicit filler after bit {at} of '{group.CobolName}' is {filler.Bits} bits, the walk's gap {gap} (kb/Work PB3564)"))
+                : null);
+        return parts.Count > 0 ? string.Join(" + ", parts) : "\"\"";
+    }
+
+    /// <summary>The seed face of <see cref="BitAreaOf"/> as a node: the members' initial carriers placed by the same walk, the gaps zeros (the boolean initial state §2023:13.18.63 gives a position no VALUE reaches).</summary>
+    internal static EmitExpr BitAreaNode(EmitBuilder b, DataItem group, Func<DataItem, EmitExpr> carrierOf)
+    {
+        var parts = BitAreaParts(group, carrierOf, n => SeedNodes.Text(b, new string('0', n)), (_, _) => null);
+        return parts.Count > 0 ? SeedNodes.Concat(b, parts) : SeedNodes.Text(b, "");
+    }
+
+    /// <summary>THE one placement walk of §2023:8.5.1.6.3 over a bit group's run members, in either face: <paramref name="gapAt"/> may supply an explicit part for the gap that starts at a bit, else <paramref name="zeros"/> of its width.</summary>
+    private static List<T> BitAreaParts<T>(DataItem group, Func<DataItem, T> carrierOf, Func<int, T> zeros, Func<int, int, T?> gapAt) where T : class
+    {
+        var parts = new List<T>();
         int at = 0;
-        // The gaps between the runs are the owner's STORED filler on the emitted face (kb/Work PB3564) and the boolean
-        // initial state on the compile-time seed's, which composes a string backing that stores them itself.
-        var stored = storedFillers
-            ? BitLayout.FillersOf(group).Where(f => f.Kind is BitFillerKind.RunTail).ToDictionary(f => f.StartBit)
-            : null;
         foreach (var m in BitMembers(group))
         {
             int start = BitLayout.StartBitWithin(group, m);
             if (start < 0) start = at;      // an unmodelled overlay chain — keep the composition total
-            if (start > at)
-                parts.Add(stored is not null && stored.TryGetValue(at, out var filler)
-                    ? (filler.Bits == start - at ? filler.ClrName
-                        : throw new InvalidOperationException($"the implicit filler after bit {at} of '{group.CobolName}' is {filler.Bits} bits, the walk's gap {start - at} (kb/Work PB3564)"))
-                    : EmitText.CsLiteral(new string('0', start - at)));
+            if (start > at) parts.Add(gapAt(at, start - at) ?? zeros(start - at));
             parts.Add(carrierOf(m));
             at = start + BitLayout.RunBits(m);
         }
         int total = BitLayout.ExtentBits(group);
-        if (total > at) parts.Add(EmitText.CsLiteral(new string('0', total - at)));
-        return parts.Count > 0 ? string.Join(" + ", parts) : "\"\"";
+        if (total > at) parts.Add(zeros(total - at));
+        return parts;
     }
 
     /// <summary>Distribute one run member's slice of an unpacked bit carrier — THE one distributor, ridden by

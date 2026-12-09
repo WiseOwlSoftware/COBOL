@@ -25,7 +25,14 @@ internal static class CarrierTypes
         CarrierKind.Single => new PrimitiveType(Primitive.Single),
         CarrierKind.Decimal => new PrimitiveType(Primitive.Decimal),
         CarrierKind.String => new PrimitiveType(Primitive.String),
-        CarrierKind.ObjectReference => new ModuleType(carrier.Class.TypeName),
+        // the universal object reference is the runtime root every class derives from (D-U1), never a type of the module
+        // the standard class BASE and its factory are the runtime's types too (§2023:16.1; kb/Work PB6947), a group's own class of that name a module type
+        CarrierKind.ObjectReference => carrier.Class.Standard switch
+        {
+            StandardClass.Base => RuntimeRefs.Types.BASE,
+            StandardClass.BaseFactory => RuntimeRefs.Types.__FACTORY_BASE,
+            _ => carrier.Class.TypeName == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject : new ModuleType(carrier.Class.TypeName),
+        },
         CarrierKind.Pointer => RuntimeRefs.Types.ManagedPointer,
         CarrierKind.ProgramPointer => RuntimeRefs.Types.ProgramPointer,
         CarrierKind.FunctionPointer => RuntimeRefs.Types.FunctionPointer,
@@ -41,6 +48,20 @@ internal static class CarrierTypes
 /// under, a table by its element, a cell and a carrier pointer by the runtime's own types.</summary>
 internal static class StorageTypes
 {
+    /// <summary>The tree type of one element of <paramref name="item"/> (a table's element, or the item itself): a group is the record struct it declares, an elementary item its carrier's type. The node twin of
+    /// <c>CSharpTypes.EmitElementType</c>.</summary>
+    public static EmitType ElementTreeType(this DataItem item) =>
+        item.IsGroup ? new ModuleType(item.StructName)
+        : item.Carrier.Kind is CarrierKind.ObjectReference ? new NullableType(CarrierTypes.Of(item.Carrier))   // an object reference is held as possibly null (§2023:13.18.63: its initial state is NULL), as a type argument too
+        : CarrierTypes.Of(item.Carrier);
+
+    /// <summary>The tree type of <paramref name="item"/>'s field (kb/Work PB6939): a DYNAMIC table is a <c>CobolDynTable&lt;T&gt;</c> of its element, a fixed OCCURS table an array of it,
+    /// any other item its element type (<see cref="ElementTreeType"/>). The node twin of <c>CSharpTypes.EmitFieldType</c>.</summary>
+    public static EmitType FieldTreeType(this DataItem item) =>
+        item.IsDynamicTable ? new GenericInstance(RuntimeRefs.Types.CobolDynTable_1, [item.ElementTreeType()])
+        : item.Occurs is not null ? new ArrayType(item.ElementTreeType())
+        : item.ElementTreeType();
+
     /// <summary>The tree type of <paramref name="storage"/>.</summary>
     public static EmitType Of(StorageType storage) => storage switch
     {

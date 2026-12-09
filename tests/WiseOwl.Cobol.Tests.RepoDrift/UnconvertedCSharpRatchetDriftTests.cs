@@ -5,7 +5,6 @@ using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -14,7 +13,9 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>
 /// ⛔ THE MIGRATION HATCH ONLY SHRINKS (kb/Work PB6838 decision 7, PB6848; DESIGN-emit-tree.md §5; the plan's section 2.5). A Roslyn semantic walk over
 /// <c>src/WiseOwl.Cobol.Lowering</c> lists every member that writes raw C# text, that is, that calls a method of the emitters' writer (<c>CodeWriter</c>) or makes an
-/// <c>UnconvertedStatements</c> or <c>UnconvertedExpr</c> node (by <c>new</c> or through <c>EmitBuilder</c>), keyed <c>file#Type.Member(ParameterTypes)</c> by its full
+/// <c>UnconvertedStatements</c>, <c>UnconvertedExpr</c> or <c>UnconvertedMembers</c> node (by <c>new</c>, through <c>EmitBuilder</c>, or by opening or closing a run of text,
+/// <c>CodeWriter.OpenMembers</c>/<c>OpenStatements</c> and the run's <c>Close</c>, kb/Work PB6902 review R1-3: a member that opens a run and hands the writer to an unconverted
+/// producer makes a door though it writes no line itself, so it stays a site until it opens no run), keyed <c>file#Type.Member(ParameterTypes)</c> by its full
 /// signature, so a new overload of a listed member, or a member of a same-named nested type, is a new member. The committed file <c>Architecture/UnconvertedCSharpSites.json</c>
 /// lists the members allowed to, seeded with the members that wrote text when the lowering assembly was made (kb/Work PB6839).
 /// <list type="bullet">
@@ -23,7 +24,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <item>How many raw calls an allowed member makes is not pinned: a fix to an unconverted emitter adds no friction.</item>
 /// </list>
 /// The recorder's own file (<c>CodeWriter.cs</c>) and the builder's (<c>EmitBuilder.cs</c>, whose <c>Unconverted</c> factories are the one door the hatch nodes are made through)
-/// are the mechanism, not its users, and are not read. Once <c>EmitFamilies.Sources</c> exists (PB6838 W1-3), a member of a Converted or Lowered family on the list is red too.
+/// are the mechanism, not its users, and are not read. That a member of a Converted or Lowered family writes no raw text is not judged here: analyzer WOCA0006
+/// (<c>ConvertedFamilyRawTextAnalyzer</c>, kb/Work PB6954) judges it member by member at build time, the one mechanism for that rule.
 /// To prune the list after a conversion run this test class with <c>WISEOWL_WRITE_UNCONVERTED_SITES=1</c>: the file is rewritten as the members still found, and never wider.
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -31,8 +33,10 @@ public sealed class UnconvertedCSharpRatchetDriftTests
 {
     private const string LoweringProject = "WiseOwl.Cobol.Lowering";
     private static readonly string[] Mechanism = ["CodeWriter.cs", "Tree/EmitBuilder.cs"];
-    private static readonly string[] WriterMembers = ["Indent", "Outdent", "Line", "Block", "DeferBlock", "CloseBrace", "HideUnmappedLines", "MapStatement", "CaptureText", "StartUnit", "ToModule"];
-    private static readonly string[] HatchNodes = ["UnconvertedStatements", "UnconvertedExpr"];
+    private static readonly string[] WriterMembers = ["Indent", "Outdent", "Line", "Block", "DeferBlock", "CloseBrace", "HideUnmappedLines", "MapStatement", "CaptureText", "StartUnit", "ToModule",
+        "OpenMembers", "OpenStatements"];
+    private static readonly string[] RunTypes = ["RecordedRun", "MemberRun", "StatementRun"];   // CodeWriter's runs of text: Close() returns the door the run recorded
+    private static readonly string[] HatchNodes = ["UnconvertedStatements", "UnconvertedExpr", "UnconvertedMembers"];
     private static readonly string[] HatchFactories = ["Unconverted", "UnconvertedExpr", "Text"];
 
     private static string SitesFile => TestRepo.Tests("WiseOwl.Cobol.Tests.RepoDrift", "Architecture", "UnconvertedCSharpSites.json");
@@ -89,6 +93,7 @@ public sealed class UnconvertedCSharpRatchetDriftTests
             case InvocationExpressionSyntax invocation when model.GetSymbolInfo(invocation).Symbol is IMethodSymbol method:
                 var owner = method.ContainingType;
                 if (owner.Name == "CodeWriter" && WriterMembers.Contains(method.Name)) return true;
+                if (RunTypes.Contains(owner.Name) && owner.ContainingType?.Name == "CodeWriter" && method.Name == "Close") return true;
                 return owner.Name == "EmitBuilder" && HatchFactories.Contains(method.Name);
             case ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax:
                 return model.GetTypeInfo(node).Type is { } created && HatchNodes.Contains(created.Name);
@@ -149,46 +154,6 @@ public sealed class UnconvertedCSharpRatchetDriftTests
             + "with WISEOWL_WRITE_UNCONVERTED_SITES=1:\n  " + string.Join("\n  ", left));
     }
 
-    /// <summary>The sites of <paramref name="sites"/> (<c>WiseOwl.Cobol.Lowering/File.cs#Type.Member(Params)</c>) that a family whose status in <paramref name="statuses"/> is Converted or Lowered owns,
-    /// each with that family: a member of a family that has left the hatch may not write raw text (<see cref="EmitFamilies.Sources"/>; the plan's section 2.5). A source that names a member beats one that
-    /// names its whole file, so a shared renderer partitioned by member is judged member by member.</summary>
-    internal static List<(string Site, EmitFamily Family)> SitesOfConvertedFamilies(IEnumerable<string> sites, EmitFamilyStatuses statuses)
-    {
-        var found = new List<(string, EmitFamily)>();
-        foreach (string site in sites)
-        {
-            int hash = site.IndexOf('#', StringComparison.Ordinal);
-            string file = site[(LoweringProject.Length + 1)..hash], signature = site[(hash + 1)..];
-            var owners = EmitFamilies.Sources.Where(o => o.Source.Owns(file, signature)).ToList();
-            var specific = owners.Where(o => o.Source.Member is not null).ToList();
-            foreach ((EmitFamily family, _) in specific.Count > 0 ? specific : owners)
-                if (statuses.Of(family) >= EmitFamilyStatus.Converted) found.Add((site, family));
-        }
-        return found;
-    }
-
-    [Fact]
-    public void NoMemberOfAConvertedOrLoweredFamilyWritesRawText()
-    {
-        var offending = SitesOfConvertedFamilies(Current(), EmitFamilyStatuses.Current);
-        Assert.True(offending.Count == 0, "a member of a family whose status is Converted or Lowered (EmitFamilies.Sources) writes raw C# text; build nodes with EmitBuilder:\n  "
-            + string.Join("\n  ", offending.Select(o => $"{o.Family}: {o.Site}")));
-    }
-
-    [Fact]
-    public void TheFamilyRule_SeesAConvertedFamilyAndPrefersTheMemberSourceOverTheFile()
-    {
-        string[] sites =
-        [
-            "WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.Emit(BoundMove, CodeWriter)",
-            "WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.Emit(BoundSetTo, CodeWriter)",
-        ];
-        Assert.Empty(SitesOfConvertedFamilies(sites, EmitFamilyStatuses.Current));
-        var moved = SitesOfConvertedFamilies(sites, EmitFamilyStatuses.Current.With(EmitFamily.Move, EmitFamilyStatus.Converted));
-        Assert.Equal([(sites[0], EmitFamily.Move)], moved);
-        Assert.Empty(SitesOfConvertedFamilies(sites, EmitFamilyStatuses.Current.With(EmitFamily.Arithmetic, EmitFamilyStatus.Lowered)));
-    }
-
     private static void Write(IEnumerable<string> sites)
     {
         var list = sites.Order(StringComparer.Ordinal).ToList();
@@ -222,13 +187,20 @@ public sealed class UnconvertedCSharpRatchetDriftTests
                     public object MakesStatements() => new UnconvertedStatements([], "site");
                     public object MakesThroughTheBuilder(EmitBuilder b) => b.Unconverted([], "site");
                     public object MakesAnExpression() => new UnconvertedExpr([], "site", new PrimitiveType(Primitive.Int32));
+                    public object OpensMembers(CodeWriter w) => Produce(w, w.OpenMembers());
+                    public object OpensStatements(CodeWriter w) { var run = w.OpenStatements(); Hand(w); return run.Close(); }
+                    public object ClosesARun(CodeWriter.MemberRun run) => run.Close();
+                    private static object Produce(CodeWriter w, CodeWriter.MemberRun run) { Hand(w); return run; }
+                    private static void Hand(CodeWriter w) { }
                     public int Converted(EmitBuilder b) { using (b.Family(EmitFamily.Move)) { return b.Constant(new PrimitiveType(Primitive.Int32), 1).Origin.GetHashCode(); } }
                     public int Unrelated(System.Text.StringBuilder sb) { sb.Append("x"); return sb.Length; }
                 }
                 """);
             var sites = Census([file], dir, withLoweringReference: true);
-            Assert.Equal(["Planted.cs#Planted.MakesAnExpression()", "Planted.cs#Planted.MakesStatements()", "Planted.cs#Planted.MakesThroughTheBuilder(EmitBuilder)",
-                "Planted.cs#Planted.Nested.Writes(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter, bool)"], sites);
+            // a member that opens a run of text, or closes one, is a site though it writes no line itself (review R1-3); a member it hands the writer to is not, unless it writes
+            Assert.Equal(["Planted.cs#Planted.ClosesARun(CodeWriter.MemberRun)", "Planted.cs#Planted.MakesAnExpression()", "Planted.cs#Planted.MakesStatements()",
+                "Planted.cs#Planted.MakesThroughTheBuilder(EmitBuilder)", "Planted.cs#Planted.Nested.Writes(CodeWriter)", "Planted.cs#Planted.OpensMembers(CodeWriter)",
+                "Planted.cs#Planted.OpensStatements(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter, bool)"], sites);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -58,9 +58,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// per-receiver identification) and the pointer formats (whose receivers cannot change an identifier-3).</para></summary>
     public BoundStatement OoWrapPropertyOps(BoundStatement core, int mark)
     {
-        var ops = ctx.Data.Procedure.PropertyOps;
-        if (!ops.AnyAfter(mark)) return core;
-        var taken = ops.DrainFrom(mark);
+        if (host.Window.TakePropertyOps(mark) is not { } taken) return core;
 
         List<BoundStatement> pre = [], post = [];
         List<ReceiverBracket> brackets = [];
@@ -168,9 +166,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// store-polarity classification is needed and GR2's SET never arises here.</summary>
     internal List<BoundStatement> OoDrainPropertyGets(int mark)
     {
-        var ops = ctx.Data.Procedure.PropertyOps;
-        if (!ops.AnyAfter(mark)) return [];
-        var taken = ops.DrainFrom(mark);
+        if (host.Window.TakePropertyOps(mark) is not { } taken) return [];
         var gets = new List<BoundStatement>(taken.Count);
         foreach (var op in taken)
         {
@@ -433,7 +429,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (isSuper) cur.RecordSuperSelection(sm, unqualified: selfForm is InvokeForm.Super);   // what the SUPER call must reach (OoClassTable.ResolveSuperCalls; kb/Work PB5580)
             // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
-            var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false);
+            var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false) with { Carried = cur.IsCarried };   // kb/Work PB5580
             // A method of the standard class BASE through SELF/SUPER: the object it runs on is the current object,
             // whose class is the containing class or a subclass of it — exactly the §2023:13.18.60.2 ACTIVE-CLASS
             // description, and exactly what §2023:16.2's `active-class` returning items mean. So New in a factory method

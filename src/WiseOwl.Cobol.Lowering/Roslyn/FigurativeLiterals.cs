@@ -15,14 +15,6 @@ internal static class FigurativeLiterals
     /// <summary>The C# <c>string</c>-literal FRAGMENT of one fill character the binder recorded.</summary>
     public static string TextLiteral(char fill) => CSharpLiteral.Format(fill.ToString(), quote: true);
 
-    /// <summary>The C# <c>char</c>-literal FRAGMENT a figurative kind fills with — <see cref="FigurativeConstants.FillChar"/> rendered through
-    /// Roslyn's <see cref="CSharpLiteral.Format(char, bool)"/>, which escapes the control and noncharacter
-    /// code units the HIGH-/LOW-VALUE extremes are. ONE fill rule: this used to be a second switch that kept the
-    /// retired U+00FF pin's historical escape texts byte-identical, which is exactly a rule written twice.</summary>
-    public static string Fill(char kind, AlphabetDef? collate, PicCategory? cat = null,
-        AlphabetDef? natCollate = null) =>
-        CSharpLiteral.Format(FigurativeConstants.FillChar(kind, collate, cat, natCollate), quote: true);
-
     /// <summary>The C# <c>string</c>-literal FRAGMENT holding ONE occurrence of a figurative kind's fill
     /// character — the SEED a §2023:8.3.3.6.4 GR2 sizing repeats (kb/Work PB297). Same fill computation as
     /// <see cref="FigurativeConstants.FillChar"/>, rendered as a string rather than a char, so the relation renderer can hand the

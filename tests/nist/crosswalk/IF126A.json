@@ -9,9 +9,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -22,8 +21,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-02",
@@ -32,9 +30,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -45,8 +42,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-03",
@@ -55,9 +51,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -68,8 +63,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-04",
@@ -78,9 +72,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -91,8 +84,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-05",
@@ -101,9 +93,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -114,8 +105,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-06",
@@ -124,9 +114,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -137,8 +126,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-07",
@@ -147,9 +135,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -160,8 +147,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-08",
@@ -170,9 +156,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -183,8 +168,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-09",
@@ -193,9 +177,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -206,8 +189,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-10",
@@ -216,9 +198,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -229,8 +210,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-11",
@@ -239,9 +219,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -252,8 +231,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-12",
@@ -262,9 +240,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -275,8 +252,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-13",
@@ -285,9 +261,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -298,8 +273,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-14",
@@ -308,9 +282,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -321,8 +294,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-15",
@@ -331,9 +303,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -344,8 +315,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-16",
@@ -354,9 +324,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -367,8 +336,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-17",
@@ -377,9 +345,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -390,8 +357,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-18",
@@ -400,9 +366,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -413,8 +378,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-20",
@@ -423,9 +387,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -436,8 +399,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-21",
@@ -446,9 +408,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -459,8 +420,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-22",
@@ -469,9 +429,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -482,8 +441,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-23",
@@ -492,9 +450,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -505,8 +462,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-24",
@@ -515,9 +471,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -528,8 +483,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-25",
@@ -538,9 +492,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -551,8 +504,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-26",
@@ -561,9 +513,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -574,8 +525,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-27",
@@ -584,9 +534,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -597,8 +546,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-28",
@@ -607,9 +555,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -620,8 +567,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-29",
@@ -630,9 +576,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -643,8 +588,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-30",
@@ -653,9 +597,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -666,8 +609,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-NUMVALC-31",
@@ -676,9 +618,8 @@
    ],
    "feature": "NUMVAL-C Function",
    "ansi": "See ref. A-59 2.30",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.30.1-p1",
     "1989-FMT-A.2.30.2",
     "1989-AR-A.2.30.3-1",
@@ -689,8 +630,7 @@
     "1989-RV-A.2.30.4-1",
     "1989-RV-A.2.30.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION NUMVAL-C, whose rules are the rows of A.2.30 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

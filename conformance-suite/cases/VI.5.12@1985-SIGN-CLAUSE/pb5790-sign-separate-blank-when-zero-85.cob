@@ -3,8 +3,21 @@
       *> rules: [1985-SR-VI.5.12.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904: portable (review round 2, R2-2). WE is SIGN
+      *> LEADING without SEPARATE, so its leading digit carries the sign
+      *> and "The implementor defines what constitutes valid sign(s) for
+      *> data items" (§1985:VI.5.12.4 GR5c): the character a DISPLAY of
+      *> WE shows is the implementor's, and so is a comparison of it,
+      *> since with BLANK WHEN ZERO "the category of the item is
+      *> considered to be numeric edited" (§1985:VI.5.4.4 GR2) and it
+      *> compares as a nonnumeric operand, "the numeric operand is
+      *> treated as though it were moved to an elementary alphanumeric
+      *> data item of the same size as the numeric data item"
+      *> (§1985:VI.6.3.1.1.2 GR1). So WE is declared and stored but never
+      *> read: its entry still witnesses SR1. Every line shown is a
+      *> SEPARATE sign, "the standard data format characters '+' and
+      *> '-'" (§1985:VI.5.12.4 GR6c), or the spaces of BLANK WHEN ZERO.
       *> kb/Work PB5790. "The SIGN clause may be specified only for a
       *> numeric data description entry whose PICTURE contains the
       *> character 'S', or a group item containing at least one such
@@ -15,10 +28,9 @@
       *> gives the sign its own leading or trailing position
       *> (§1985:VI.5.12.4 GR6a), whether the entry writes the clause or
       *> its group does (GR1); zero is nothing but spaces, the sign
-      *> position too (§1985:VI.5.4.4 GR1). An embedded sign has no
-      *> position in the edited image, so WE edits as the item without
-      *> SIGN does (kb/Work PB5191). COBOL-2002 refuses S beside BLANK
-      *> WHEN ZERO.
+      *> position too (§1985:VI.5.4.4 GR1). WE, the embedded sign, is
+      *> stored, never read (kb/Work PB5191 settled how WiseOwl edits
+      *> it). COBOL-2002 refuses S beside BLANK WHEN ZERO.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5790W.
        DATA DIVISION.
@@ -35,7 +47,7 @@
            MOVE 12 TO WL. DISPLAY "[" WL "]".
            MOVE 0 TO WL. DISPLAY "[" WL "]".
            MOVE -1.5 TO WT. DISPLAY "[" WT "]".
-           MOVE -7 TO WE. DISPLAY "[" WE "]".
+           MOVE -7 TO WE.
            MOVE 12 TO GA. MOVE -5 TO GB. DISPLAY "[" G "]".
            MOVE 0 TO GA. DISPLAY "[" G "]".
            STOP RUN.

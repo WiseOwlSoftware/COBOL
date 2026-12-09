@@ -16,12 +16,14 @@ THE RECORD, per case (a case that compiles several times has one entry per compi
                 {emitter: raw nodes it recorded}, `tree_check` (the checker's findings), `admitted_auto` and
                 `admitted_explicit` (Admission.Decide, the one predicate), `declined` (why not, explicit policy), `moves`
                 (MoveClassifier kind|sending Table 16 position|receiving position -> count, the plan's F5)
-  writers{}[]   per writer (csharp, cecil, srm): `status`, `crash`, `tree_check`, `image`, `verify` {findings, tagged, first}
+  writers{}[]   per writer (csharp, cecil, srm): `status` (the driver's outcome; `CheckOnly` for a verdict with no image, `NoImage` for
+                a reported success that wrote none: neither is `Success`, which always has an image, kb/Work PB6953), `crash`, `tree_check`, `image`, `verify` {findings, tagged, first}
                 (ILVerify), `surface`, `visible_points`, `hidden_points`, `run`
   compare[]     per compile, per IL writer: `d4` (outcome, diagnostics, stdout, stderr, exit code, files), `d5_surface`
-                (types and members with their nullability decoded per member), `d5_visible_points`, `d5_hidden_points`, each
+                (types and members with their nullability decoded per member), `d5_visible_points`, each
                 {status: equal|differs|not-run|not-compared, differences, excused}; or {status: refused, reason} when the writer
-                declined a program csharp compiled; `twin` (cecil's decoded view against srm's); `skeleton` {writer: {status,
+                declined a program csharp compiled; `twin` (cecil's decoded view against srm's, every sequence point with it: item 5's
+                hidden-point equality is the two IL writers', kb/Work PB6877); `skeleton` {writer: {status,
                 statements, hidden_reference, hidden_writer, differences, excused}}, PB6862's statement-skeleton differential.
                 `excused` lists what PB6834 decision 11's rules excuse (a statement after an unconditional STOP RUN or GOBACK)
   nondeterministic  false, or the list of what moved when csharp was run against itself (section 4.5 item 8)
@@ -60,13 +62,20 @@ from standard_streams import ensure_utf8  # noqa: E402
 REPO = capture_oracle.REPO
 RESULTS = REPO / "TestResults" / "cil-census"
 IL_WRITERS = ("cecil", "srm")
+#: The writer outcomes that are no Success (kb/Work PB6953; WriterImage.NoImageStatus): a Success is an image the bar can compare.
+#: CHECK_ONLY is a verdict with no image (the continuity sweep's compiles); NO_IMAGE is a driver that reported success, named an
+#: output and wrote none, which fails the bar for a program the explicit policy admitted.
+CHECK_ONLY = "CheckOnly"
+NO_IMAGE = "NoImage"
 
 #: The bar's items, each a count of the admitted compiles that fail it, in the order the report prints them.
 BLOCKING = ("d4", "tree_check", "failures", "twin", "verify", "d5", "skeleton")
 #: The admitted compiles some column of the bar did not compare: no evidence, never a pass.
 UNCOMPARED = "uncompared"
 #: The comparison columns of one IL writer's entry that the bar reads, by the bar item each feeds.
-COLUMNS = (("d4", "d4"), ("d5_surface", "d5"), ("d5_visible_points", "d5"), ("d5_hidden_points", "d5"))
+#: Hidden sequence points are no column (kb/Work PB6877): they are equal between the two IL writers through the twin, and never
+#: compared with the Roslyn image, whose hidden points are its own branch layout; the counts stay recorded.
+COLUMNS = (("d4", "d4"), ("d5_surface", "d5"), ("d5_visible_points", "d5"))
 
 
 def load(path: Path) -> list[dict]:
@@ -95,6 +104,8 @@ def _writer_failure(record: dict, i: int, entry: dict) -> list[str]:
         w = (record.get("writers", {}).get(writer) or [])
         if i < len(w) and w[i].get("crash"):
             failures.append(f"{writer} crashed: {w[i]['crash']}")
+        if i < len(w) and w[i].get("status") == NO_IMAGE:
+            failures.append(f"{writer} reported success and wrote no image")
     return failures
 
 

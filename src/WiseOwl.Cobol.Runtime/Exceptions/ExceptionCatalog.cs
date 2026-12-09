@@ -63,13 +63,23 @@ public static class ExceptionCatalog
     /// condition was caused by the action in General rule 26b, the EC-I-O-EOP exception condition is set to
     /// exist."</i> (Table 13: both Nonfatal.) Named outright by the rule, like <see cref="IoLinage"/>, and riding a
     /// SUCCESSFUL status ("the WRITE statement is successful"), so §2023:9.1.13.1's correspondence could never reach
-    /// them; spelled once here for the raise site (<c>SequentialConnector.PositionOnLogicalPage</c>), the mask
+    /// them; spelled once here for the raise site (<c>LinageControl.PositionOnLogicalPage</c>), the mask
     /// (<see cref="IoMaskNames"/>) and the hook's END-OF-PAGE suppression (<see cref="IsEndOfPage"/>) — kb/Work
     /// PB854.</summary>
     public const string IoEop = "EC-I-O-EOP";
 
     /// <summary>See <see cref="IoEop"/>.</summary>
     public const string IoEopOverflow = "EC-I-O-EOP-OVERFLOW";
+
+    // ⛔ THE NAMES A SIZE ERROR CARRIES (kb/Work PB6557): spelled once, here, and raised only through the named factories of
+    // CobolSizeError (its constructor is private), so a raise site names the condition and a mistyped EC name does not compile
+    // (the failure mode of kb/Work PB1147).
+    internal const string SizeOverflow = "EC-SIZE-OVERFLOW";
+    internal const string SizeUnderflow = "EC-SIZE-UNDERFLOW";
+    internal const string SizeTruncation = "EC-SIZE-TRUNCATION";
+    internal const string SizeZeroDivide = "EC-SIZE-ZERO-DIVIDE";
+    internal const string SizeExponentiation = "EC-SIZE-EXPONENTIATION";
+    internal const string DataIncompatible = "EC-DATA-INCOMPATIBLE";
 
     // ⛔ THE EC-MCS NAMES THE MESSAGE CONTROL PROTOCOL SPEAKS (docs/rearchitecture/DESIGN-message-control.md design 2.4; kb/Work PB4741). Spelled once, here, so
     // the runtime's frames and results name them by constant: this file is the declaration, which EcRaiseSiteRegistryDriftTests does not count as a raise

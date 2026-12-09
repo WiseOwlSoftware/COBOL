@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ScreenSourceIdentifier",
  "test-ref": "conformance:cases/13.18.53-SOURCE/pb1293-source-variable-length-group",
  "editions": "2014,2023",
- "notes": "(kb/Work PB1293) identifier-1 referencing a variable-length group is refused COBOL2770 (it used to abort at GENERATE with NotImplementedCobolFeatureException); asked of every SOURCE identifier, printable or not."
+ "notes": "(kb/Work PB1293) identifier-1 referencing a variable-length group is refused COBOL2770 (it used to abort at GENERATE with NotImplementedCobolFeatureException); asked of every SOURCE identifier, printable or not.",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }

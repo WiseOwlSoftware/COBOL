@@ -314,12 +314,12 @@ internal sealed class LinkageBinder(DataBinder data)
                 foreach (var idx in IndexDeclaration.Under(anchor))
                     yield return new(idx.Cell, CallBridgeKind.Index, null);
             if (anchor.OmittedGuard is { } ag && !ReferenceEquals(anchor, g))
-                yield return new(ag.Presence.Name, CallBridgeKind.Presence, anchor);
+                yield return new(ag.PresenceName, CallBridgeKind.Presence, anchor);
         }
         // A GLOBAL FORMAL PARAMETER of the container: its guarded references in the contained program read the
         // container's presence member under the same Uid-keyed name (kb/Work PB971).
         if (g.OmittedGuard is { } og)
-            yield return new(og.Presence.Name, CallBridgeKind.Presence, g);
+            yield return new(og.PresenceName, CallBridgeKind.Presence, g);
         foreach (var idx in IndexDeclaration.Under(g))
             yield return new(idx.Cell, CallBridgeKind.Index, null);
     }

@@ -310,6 +310,7 @@ public sealed record ActivationDescription
     /// definition", so whether such a description names the same class as another one is each expansion's question. Only
     /// a skeleton's own binders describe one, and nothing emits a skeleton, so no run-time description carries it; the
     /// pair-mode identity reads it (<see cref="ActivationSignature.SignatureDifference"/>).</summary>
+    [GeneratedCodeCallable]
     public bool ObjectNameIsParameter { get; init; }
 
     /// <summary>The CLASSES an object-reference description's objects belong to, as ISO §2023:14.9.39.3 SR12 a) 2. / b) 2. and
@@ -334,6 +335,7 @@ public sealed record ActivationDescription
 
     /// <summary>A FORMAL parameter specified BY VALUE — never a match for a universal invocation, every argument of
     /// which is BY REFERENCE (§2023:14.9.23.3 SR6; §2023:9.3.6 match rule 3 a)).</summary>
+    [GeneratedCodeCallable]
     public bool ByValue { get; init; }
 
     /// <summary>How the description reads in a refusal — an EC-OO-UNIVERSAL or CALL-lane message at run time and the

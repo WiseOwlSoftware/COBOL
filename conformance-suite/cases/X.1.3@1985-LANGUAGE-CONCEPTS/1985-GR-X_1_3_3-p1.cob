@@ -5,6 +5,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The test DISPLAYs UPON a
+      *> mnemonic-name, a hardware device the implementor defines ("The
+      *> implementor will define, for each hardware device, the size of
+      *> a data transfer", §1985:VI.6.10.4 GR2), not the standard
+      *> display device. No portable program observes the expected
+      *> lines, so the test stays out of the portable suite and WiseOwl
+      *> alone runs it.
       *> §1985:X.1.3.3 p1; §1985:X.1.3.3 p4; §1985:X.1.3.8 GRL5.2;
       *> §1985:X.1.3.8 GRL5.3; §1985:X.1.3.8 GRL5.4; §1985:X.1.3.8
       *> GRL5.6; §1985:X.1.3.8 SRL4.1; §1985:X.1.3.8 SRL4.2;

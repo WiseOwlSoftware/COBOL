@@ -273,7 +273,9 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
                 + "REPOSITORY paragraph (ISO §2023:8.4.3.9.3 SR1; §2023:12.3.8)");
 
         // identifier-3's own evaluation — a view's conformance check, a function's activation, a subscript's — travels
-        // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude).
+        // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude). The one pre-op hand-off outside the
+        // operand-evaluation window (DESIGN-architecture-review §8.3, kb/Work PB6312): it stamps nothing, and these steps
+        // travel with this reference's GET wherever the window or the statement's property wrap places it.
         var prelude = data.Procedure.PendingPreOps.DrainFrom(preOpMark);
 
         // ⛔ THE TEMP TAKES THE ACCESSOR'S WHOLE DESCRIPTION, A GROUP INCLUDED (kb/Work PB1448). §2023:8.4.3.9.4 GR1: "The

@@ -68,7 +68,9 @@ import construct_store  # noqa: E402  (scripts/spec: the construct catalogue, on
 import cobol_source as cobol  # noqa: E402  (this directory's: the program-text facts the refusals need)
 import config  # noqa: E402  (this directory's: the harness's adapter, profile and baseline formats)
 import obligations  # noqa: E402  (this directory's: the held editions' row obligations and witnesses, kb/Work PB6048)
+import completeness  # noqa: E402  (this directory's: the completeness report, kb/Work PB4688)
 import measurements  # noqa: E402  (this directory's: the second compiler's recorded verdicts, kb/Work PB6054)
+import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)
 import inventory_view  # noqa: E402  (the one view of the inventory, kb/Work PB4992)
@@ -250,6 +252,8 @@ class Inputs:
     #: The rules of each OLDER held edition (DESIGN-spec-conformance-review.md §10.2), by id: the edition whose own text
     #: states the rule. Their rows are in `rows` too (the ids cannot collide: an older id opens with its year).
     older: dict[str, inventory_schema.Edition] = field(default_factory=dict)
+    #: measured-scope.json: slice -> the ids of the rows a measuring slice added (completeness.py `newly-measured`).
+    measured: dict[str, tuple[str, ...]] = field(default_factory=dict)
     #: Is the rule one that states the transfer of data from the standard-input device (an ACCEPT statement's rule that
     #: speaks of its device)? Read from the rule catalogs' text on first use, injectable so the self-test plants the answer.
     device_accept_rule: Callable[[str], bool] = lambda rule_id: False
@@ -425,6 +429,7 @@ class Reader:
         self.root = root
         self.inputs = inputs
         self.refusals: list[Refusal] = []
+        self.stale: list[Refusal] = []   # a record naming a test no longer held: reported, never a reason to write nothing
         self.cases: list[Case] = []
         self.sources: dict[str, str] = {}
 
@@ -1285,77 +1290,6 @@ def manifests(cases: list[Case], inputs: Inputs) -> dict[str, dict[str, Any]]:
     return out
 
 
-#: The witness kinds of the completeness report, in the order a row is counted under the first that holds (§4).
-WITNESS_KINDS = ("documented-non-support", "suite", "determination", "derivation", "wiseowl-only", "none")
-NON_SUPPORT = "DOCUMENTED-NON-SUPPORT"
-
-
-def completeness(cases: list[Case], inputs: Inputs) -> dict[str, dict[str, int]]:
-    """Per edition, the inventory rows of that edition counted by witness kind, and the suite's own measure."""
-    suite_rules = {e: set() for e in inputs.editions}
-    wiseowl_rules = {e: set() for e in inputs.editions}
-    for c in cases:
-        for e in set(c.accept) | set(c.flag.at if c.flag else ()):
-            (suite_rules if c.in_suite else wiseowl_rules)[e].update(c.rules)
-    report: dict[str, dict[str, int]] = {}
-    schema = inputs.schema
-    for e in inputs.editions:
-        # An edition whose own text is held is counted on that text's catalog, split by what witnesses each row (§4.1,
-        # obligations.py), never on the newest edition's rows banded at it: the 85 suite is the 1985 rows' (revision 4).
-        catalog = [row for rule_id, row in inputs.rows.items() if rule_id in inputs.older and inputs.older[rule_id].spelling == e]
-        if catalog:
-            report[e] = obligations.counts(obligations.classify(
-                catalog, cases, diagnostics=inputs.diagnostics, determined=inputs.determined, derived=inputs.derived,
-                test_refs=lambda row: schema.split(row.get("test-ref", ""), schema.test_ref_sep), edition=e))
-            continue
-        counts = dict.fromkeys(WITNESS_KINDS, 0)
-        for rule_id, row in inputs.rows.items():
-            # The newest edition's rows, banded: an older edition's rules are counted by its own view (inventory_view.py
-            # --summary), never a second time here beside the newer rules their KEPT records carry into.
-            if rule_id in inputs.older or e not in inputs.band(rule_id):
-                continue
-            if row.get("verdict") == NON_SUPPORT:
-                kind = "documented-non-support"
-            elif rule_id in suite_rules[e]:
-                kind = "suite"
-            elif inputs.determined(row):
-                kind = "determination"
-            elif inputs.derived(row):
-                kind = "derivation"
-            elif rule_id in wiseowl_rules[e] or any(
-                    schema.is_spec_derived(r) for r in schema.split(row.get("test-ref", ""), schema.test_ref_sep)):
-                kind = "wiseowl-only"
-            else:
-                kind = "none"
-            counts[kind] += 1
-        counts["rows"] = sum(counts[k] for k in WITNESS_KINDS)
-        counts["observable"] = counts["rows"] - counts["documented-non-support"] - counts["derivation"]
-        report[e] = counts
-    return report
-
-
-def print_report(report: dict[str, dict[str, int]]) -> None:
-    print("=== COMPLETENESS, by witness kind (DESIGN-conformance-suite.md §4) ===")
-    head = ["edition", "rows", *WITNESS_KINDS]
-    widths = [max(len(h), 5) for h in head]
-    print("  " + "  ".join(f"{h:>{w}}" for h, w in zip(head, widths)))
-    for e, c in report.items():
-        if "unmet" not in c:
-            cells = [e, str(c["rows"]), *(str(c[k]) for k in WITNESS_KINDS)]
-            print("  " + "  ".join(f"{v:>{w}}" for v, w in zip(cells, widths)))
-    for e, c in report.items():
-        if "unmet" in c:  # a held edition's own catalog (obligations.py)
-            print(f"  {e}'s own catalog, {c['rows']} rows, by witness: " + ", ".join(f"{k} {c[k]}" for k in obligations.WITNESS))
-            print(f"  suite measure at {e}: {c['suite'] + c['determination']} of the {c['observable']} observable rows have a "
-                  f"cleared test; {c['unmet']} do not: {c['accepted-uncleared']} only an uncleared accepted test, "
-                  f"{c['wiseowl-tree-only']} only a test of the wiseowl/ tree, {c['refusal-only']} only a refusal test, "
-                  f"{c['header-omits'] + c['shared-test'] + c['no-test']} named by no header")
-            continue
-        print(f"  suite measure at {e}: {c['suite']} of the {c['observable']} rows a program can observe are "
-              f"witnessed by a suite test; documented non-support ({c['documented-non-support']}) is unwitnessed "
-              f"until implemented")
-
-
 # ── inputs from the repository ───────────────────────────────────────────────────────────────────────────────────────
 
 def annex_names(spec_text: str) -> frozenset[str]:
@@ -1419,6 +1353,10 @@ def load_implementor_defined(path: Path, rows: dict[str, dict[str, Any]]) -> tup
         if not entry.get("citation"):
             problems.append((path.name, f"item {key} cites the rule that enumerates its values"))
             continue
+        if rows[row].get("enumerates") != ",".join(values):   # the row field is the one home of the values (kb/Work PB4688)
+            problems.append((path.name, f"item {key}: its inventory row {row} `enumerates` {rows[row].get('enumerates')!r}, "
+                                        f"not {','.join(values)!r}"))
+            continue
         items[int(key)] = tuple(values)
     return items, problems
 
@@ -1474,6 +1412,8 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     diagnostics, bad_diagnostics = load_sidecars(DIAGNOSTICS_DIR)
     options, bad_options = load_sidecars(OPTIONS_DIR)
     problems += bad_diagnostics + bad_options
+    measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
+    problems += bad_measured
     register: set[str] | None = None  # §7's row keys, read on first use: only the completeness report asks (kb/Work PB4453)
 
     def determined(row: dict[str, Any]) -> bool:
@@ -1504,7 +1444,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         schema=schema, rows=rows, constructs=constructs, requirable=annex_names(spec),
         implementor_defined=a1, diagnostics=diagnostics,
         determined=determined, derived=schema.derivation_stands, reserved=reserved_words(), keywords=standard_keywords(spec),
-        options=options, older=older, device_accept_rule=device_accept_rule)
+        options=options, older=older, device_accept_rule=device_accept_rule, measured=measured)
     return inputs, problems
 
 
@@ -1530,16 +1470,26 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     for path, message in problems:
         reader.refuse(path, 1, message)
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
+    held_suites = suite_ids(reader.cases, inputs.editions)
     for rel, message in config.check_tree(root, inputs.editions, inputs.requirable, inputs.implementor_defined,
-                                          suite_ids(reader.cases, inputs.editions)):
+                                          held_suites):
+        reader.refuse(rel, 1, message)
+    for rel, message in config.stale_records(root, held_suites):
+        reader.stale.append(Refusal(rel, 1, message))
+    # The run's own reading of every portable test that declares a file: none may go on past a critical I-O status, which the
+    # implementor determines (§3.3, kb/Work PB6883).
+    for rel, message in critical_status.check_tree(root, reader.cases, inputs.editions):
         reader.refuse(rel, 1, message)
     # A second compiler's measurement of each held edition's catalog rows (§5, kb/Work PB6054).
-    for rel, message in measurements.check_tree(root, measurements.populations(reader.cases, inputs.schema)):
+    held_populations = measurements.populations(reader.cases, inputs.schema)
+    for rel, message in measurements.check_tree(root, held_populations):
         reader.refuse(rel, 1, message)
+    for rel, message in measurements.stale_records(root, held_populations):
+        reader.stale.append(Refusal(rel, 1, message))
+    if echo:
+        for r in sorted(reader.refusals + reader.stale, key=lambda r: (r.path, r.line, r.message)):
+            print(f"  REFUSED {r}")
     if reader.refusals:
-        if echo:
-            for r in sorted(reader.refusals, key=lambda r: (r.path, r.line, r.message)):
-                print(f"  REFUSED {r}")
         print(f"{VERDICT}RED — {len(reader.refusals)} refusal(s) over {len(reader.cases)} test(s) ===")
         return 1, reader
     if out is not None:
@@ -1554,10 +1504,15 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
             (out / name / "manifest.json").write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8",
                                                        newline="\n")
         if report:
-            counts = completeness(reader.cases, inputs)
+            counts = completeness.build(reader.cases, inputs)
             (out / COMPLETENESS_NAME).write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8", newline="\n")
-            print_report(counts)
+            completeness.print_report(counts)
     suites = sum(1 for c in reader.cases if c.in_suite)
+    if reader.stale:
+        print(f"{VERDICT}RED — {len(reader.stale)} record(s) name a test no longer held, over {len(reader.cases)} test(s); "
+              f"{'the suites are written, ' if out is not None else ''}`run.py --record-baseline` and "
+              f"`measurements.py record` bring them up to date ===")
+        return 1, reader
     print(f"{VERDICT}GREEN — {len(reader.cases)} test(s), {suites} in the suites, none refused"
           f"{'' if out is not None else ' (--check: nothing written)'} ===")
     return 0, reader
@@ -1599,7 +1554,7 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         row("SR-2.2.2-2", "2.2.2", "SR", "85,2002,2014,2023", test_ref="conformance:cases/2.2.2-Rule/uncited"),
         row("SR-2.2.2-3", "2.2.2", "SR", "2023", test_ref="conformance:cases/2.2.2-Rule/gate"),
         row("GR-1.1.1-2", "1.1.1", "GR", "2002,2014,2023"),
-        row("GR-1.1.1-3", "1.1.1", "GR", "85,2002,2014,2023", verdict=NON_SUPPORT),
+        row("GR-1.1.1-3", "1.1.1", "GR", "85,2002,2014,2023", verdict=obligations.NON_SUPPORT),
         row("GR-1.1.1-4", "1.1.1", "GR", "85,2002,2014,2023", test_ref="unit:Some.Test_PinnedToSpec"),
         row("GR-1.1.1-5", "1.1.1", "GR", "85,2002,2014,2023", derivation="d"),
         row("DOC-A.1-9", "1.1.1", "DOC", "85,2002,2014,2023"),
@@ -1621,7 +1576,8 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         reserved={"85": frozenset({"IDENTIFICATION", "DIVISION", "PROGRAM-ID", "DATA", "WORKING-STORAGE", "SECTION",
                                    "PIC", "VALUE", "PROCEDURE", "DISPLAY", "STOP", "RUN"})},
         keywords=frozenset({"STOP", "W-E"}), older={older_rule: oldest},
-        device_accept_rule=lambda rule_id: rule_id == "GR-1.1.1-4")
+        device_accept_rule=lambda rule_id: rule_id == "GR-1.1.1-4",
+        measured={"S13": ("SR-2.2.2-1", "GR-1.1.1-2")})
 
 
 def _fixed(header: list[str], body: list[str]) -> str:
@@ -1839,9 +1795,15 @@ def self_test() -> int:
             r85 = report["85"]
             r2002 = report["2002"]
             check("arm: completeness counts each row once under its first witness kind",
-                  {k: r2002[k] for k in WITNESS_KINDS} == {"documented-non-support": 1, "suite": 7, "determination": 1,
+                  {k: r2002[k] for k in completeness.WITNESS_KINDS} == {"documented-non-support": 1, "suite": 7, "determination": 1,
                                                            "derivation": 1, "wiseowl-only": 2, "none": 2}
                   and r2002["rows"] == 14 and r2002["observable"] == 12, r2002)
+            check("arm: the report splits the WiseOwl-only rows, counts what each row owes against its tests, and counts "
+                  "the unmet rows a measuring slice added apart (completeness.py)",
+                  sum(r2002["wiseowl-only-split"].values()) == r2002["wiseowl-only"]
+                  and sum(sum(g.values()) for g in r2002["polarity"].values()) == r2002["observable"]
+                  and r2002["newly-measured"] == {"S13": {"rows": 2, "unmet": 0}}
+                  and any(r.get("newly-measured", {}).get("S13", {}).get("unmet") == 1 for r in report.values()), r2002)
             check("arm: an edition whose own text is held is counted on that catalog's rows, by what witnesses each "
                   "(obligations.py), not on the newest edition's rows banded at it",
                   {k: r85[k] for k in obligations.WITNESS if r85[k]} == {"suite": 1}
@@ -1879,6 +1841,41 @@ def self_test() -> int:
               rc_first == 0 and rc_again == 0 and not (root / "suites" / "85" / "stale.json").exists()
               and json.loads((root / "suites" / "completeness.json").read_text(encoding="utf-8")) != {}
               and (root / "suites" / "wiseowl" / "manifest.json").is_file())
+        # A record naming a test no population holds (a test withdrawn since the record) is reported and the tree is RED,
+        # but the suites are still written: `run.py --record-baseline` needs them to bring the record up to date (kb/Work PB6900).
+        shutil.rmtree(root / "suites")
+        _plant(root, {"measurements/stub.json": json.dumps(
+            {"compiler": "stub", "editions": {"85": {"verdicts": {"nobody": "PASS"}, "failures": {}}}})})
+        rc_stale, stale_reader = generate(root, inputs, [], root / "suites", echo=False)
+        check("arm: a measurement of a test no population holds is a stale record: reported, the tree RED, no refusal",
+              rc_stale == 1 and not stale_reader.refusals
+              and any("85 nobody: no test of the 85 population has this id" in r.message for r in stale_reader.stale),
+              [str(r) for r in stale_reader.refusals + stale_reader.stale][:4])
+        check("arm: ... and the suites are written all the same",
+              (root / "suites" / "85" / "manifest.json").is_file())
+        (root / "measurements" / "stub.json").unlink()
+        # The same for a BASELINE: one naming a test the edition's suite no longer holds is a stale record (config.stale_records),
+        # not a refusal, so `run.py --record-baseline` can still read the suites it brings the record up to date from (kb/Work
+        # PB6903: no arm planted this, so deleting that loop in generate() left every other arm green).
+        shutil.rmtree(root / "suites")
+        _plant(root, {
+            "profiles/stub.json": json.dumps({"compiler": "stub", "editions": ["85"], "implementor-defined": {"9": "one"}}),
+            "adapters/stub.json": json.dumps({
+                "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
+                "source-formats": {"fixed": "fixed", "free": "free"}, "compile": ["stub-compile", "{source}"],
+                "run": ["stub-run"], "flag": ["stub-flag", "{source}"], "diagnostic": "^(?P<line>[0-9]+):"}),
+            "baselines/stub.json": json.dumps({"compiler": "stub", "verdicts": {"85": {"nobody": "PASS"}}})})
+        rc_base, base_reader = generate(root, inputs, [], root / "suites", echo=False)
+        check("arm: a baseline entry of a test no suite holds is a stale record: reported against the baseline, the tree "
+              "RED, no refusal",
+              rc_base == 1 and not base_reader.refusals
+              and [r.path for r in base_reader.stale] == ["baselines/stub.json"]
+              and any("85 nobody: no test of the 85 suite has this id" in r.message for r in base_reader.stale),
+              [str(r) for r in base_reader.refusals + base_reader.stale][:4])
+        check("arm: ... and the suites are written all the same (`run.py --record-baseline` reads them)",
+              (root / "suites" / "85" / "manifest.json").is_file())
+        for stub in ("profiles", "adapters", "baselines"):
+            (root / stub / "stub.json").unlink()
         shutil.rmtree(root / "suites")
         (root / "suites").mkdir()
         rc_empty_dir, _ = generate(root, inputs, [], root / "suites", echo=False)
@@ -2072,10 +2069,6 @@ def self_test() -> int:
         "a baseline of no adapter": (
             "baselines/nobody.json", json.dumps({"compiler": "nobody", "verdicts": {"85": {"ok": "PASS"}}}),
             "a baseline of 'nobody', which has no adapter"),
-        "a measurement of a test no population holds": (
-            "measurements/stub.json",
-            json.dumps({"compiler": "stub", "editions": {"85": {"verdicts": {"nobody": "PASS"}, "failures": {}}}}),
-            "85 nobody: no test of the 85 population has this id"),
         "a measurement failure with no cause": (
             "measurements/silent.json",
             json.dumps({"compiler": "silent", "editions": {"85": {"verdicts": {"nobody": "FAIL"}, "failures": {}}}}),

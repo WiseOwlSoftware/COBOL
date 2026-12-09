@@ -51,7 +51,7 @@ A typed substring over the item's CHARACTER image. DECISION: ref-mod always oper
   • ZERO-LENGTH ref-mod (l=0) is EDITION-VARYING (`VERSION_CHANGE_REFERENCE.md` #30): pre-2023 the result is undefined; at `--std 2023` it is allowed (yields "") ONLY when the REF-MOD-ZERO-LENGTH directive (§2023:7.3.23) is in effect — otherwise EC-BOUND-REF-MOD is raised; FLAG-14 flags the ambiguous case (spec line 4523). Gate the emit by edition + directive state.
 
 == 6. NATIVE NUMERIC MODEL (owner-locked, reaffirm) ==
-Fixed-point = native `long` holding the UNSCALED value; scale is compile-time metadata on PicInfo (already implemented). 19-38 digit pictures → `Int128` (PicInfo gains a `WidePrecision` flag selecting Int128 vs long for ClrType + the runtime overloads; CobolNum must gain Int128 overloads — currently long-only). COMP-1/2 → float/double; COMP-5 → native int by width with binary wrap (PicInfo.StorageWidth already computes the byte width; runtime needs the wrap path, deferred). decimal/BigInteger essentially unused. This is settled; the data-model design only needs to thread `WidePrecision` into ClrType, DefaultInitializer, ProfileInitializer, and the NumX scale-tracking expression type so wide items pick Int128 literals (`123` not `123L`).
+Fixed-point = native `long` holding the UNSCALED value; scale is compile-time metadata on PicInfo (already implemented). 19-38 digit pictures → `Int128` (PicInfo gains a `WidePrecision` flag selecting Int128 vs long for ClrType + the runtime overloads; CobolNum must gain Int128 overloads — currently long-only). COMP-1/2 → float/double; COMP-5 → native int by width with binary wrap (PicInfo.StorageWidth already computes the byte width; runtime needs the wrap path, deferred). decimal/BigInteger essentially unused. This is settled; the data-model design only needs to thread `WidePrecision` into ClrType, DefaultInitializer, ProfileValues, and the NumX scale-tracking expression type so wide items pick Int128 literals (`123` not `123L`).
 
 == 7. LEVELS 66 (RENAMES) and 88 (condition-names) ==
   • 88 condition-name: NOT a storage item — a named boolean predicate over its parent (the conditional variable). DECISION: emit each 88 as a C# `static bool` PROPERTY (or a method) over the parent Place: `private static bool LvlOk => CobolCond.In(Parent.Read(), <value-or-range-set>);` where the value set comes from the (possibly multi-valued, THRU-ranged) VALUE clause. SET cond TO TRUE → assign the parent its first/low value (ISO §2023:14.9.39.4 GR6). The binder captures 88 entries as `Condition88` records on their conditional variable (IMPLEMENTED — the symbol table's condition-name multimap, `DataNames.cs`); ensure the captured VALUE list covers THRU ranges + multiple literals.
@@ -260,7 +260,7 @@ while it evaluates is the reported cycle (`ReportConstantCycle`, SR4 when a leng
 length phrase whose operand is described later waits when reached in order; when its value is DEMANDED, the operand's
 whole record (its 01/77 entry up to the next 01/77/constant entry, 66 and 88 entries included) is bound then through
 the same `BindEntries` walk with `outOfOrder: true` and parked, and the section's own walk places the parked roots at
-their source position (`DataBinder.EntryOrder.cs`), so `Roots`, a file's record list and every post-build pass see
+their source position (`DescriptionDemand.cs`, kb/Work PB6447), so `Roots`, a file's record list and every post-build pass see
 source order. The SR4 cycle is an item whose own description, or an ancestor group's, is open where the constant is
 referenced (`IsBeingDescribed`, `IsDescriptionOpen`). An operand described later INSIDE the record that is still open
 binds ahead at the granularity of its own ENTRY (kb/Work PB1941, `BindLaterEntriesOfOpenRecord`): the entry with its
@@ -284,10 +284,12 @@ that clause's refusal plus COBOL1547.
 specified in" the BYTE-LENGTH / LENGTH intrinsic, which measures the item as described — and four clauses that decide
 an item's size apply only through the description-completion passes of `BindPipeline` (the §2023:13.16.3 SR9 implied
 PICTURE, TYPE / SAME AS composition, §2023:13.18.60.4 GR1 group USAGE, §2023:13.18.52.4 GR1 group SIGN), which run after the
-whole DATA DIVISION is bound, while a constant binds during it. So `DataBinder.DescriptionCompletion.cs#CompleteDescriptionAhead`
-completes the operand's subtree when the length phrase measures it, through those passes' OWN bodies
-(`SynthesizeImpliedPicturesUnder`, `ExpandType` / `ExpandSameAs`, `UsageInheritanceWalk` and `InheritSignWalk` started
-at the operand with what its ancestors hand down — `InheritedUsageAt` folds the walk's own `HandDown`), and records it;
+whole DATA DIVISION is bound, while a constant binds during it. So `DescriptionDemand.CompleteDescriptionAhead`
+completes the operand's subtree when the length phrase measures it, through those passes' OWN bodies: every pass of
+`BindPipeline.Build` that declares `IDescriptionCompletion` (kb/Work PB6447), read out of the pipeline in its order as
+`BindPipeline.DescriptionCompletion` (`SynthesizeImpliedPicturesUnder`, `ExpandType` / `ExpandSameAs`, then
+`UsageInheritanceWalk` and `InheritSignWalk` started at the operand with what its ancestors hand down — `InheritedUsageAt`
+folds the walk's own `HandDown`; composing before inheriting, held at startup by `ValidateDescriptionCompletion`), and records it;
 the pipeline's two walks pass over a recorded subtree, and the other two passes are idempotent. A TYPE or SAME AS
 source described later than the demand is bound on demand like a length operand (`BindLaterTypeDeclaration`,
 `ExpandSameAsEntry`), and §2023:8.4.2.2.1 SR4's "referenced in any TYPE clause" reads the clause as written
@@ -302,7 +304,7 @@ never the bare `integerLiteral`. `IntegerOperandRules.LiteralOnlySlots` is the s
 spell the bare one, each with the argument (an '85 element deleted at 2002, the edition constants first exist; a vendor
 extension; the declined SCREEN SECTION; a "data-name-1 or integer-1" format whose constant-name parses as the data-name
 arm), and `IntegerOperandSlotDriftTests` derives the rules that DO spell it from the generated parser and holds them to
-that list both ways, so the clause added next is either an `integerOperand` or argued. `ConstantEntryBinder.IntegerOperandValue`
+that list both ways, so the clause added next is either an `integerOperand` or argued. `IntegerOperandConstants.IntegerOperandValue`
 is the one reader (`IntegerOperandText` for the full-width DYNAMIC LENGTH LIMIT, which has no host limit): the literal as
 written, or the constant's integer asked what the written literal is asked — §2023:5.5 SR1's unsigned and nonzero default with
 the owning clause's zero permission (`IntegerOperandRules.Slots`, by OWNER, never by the carrier rule), the host limit
@@ -1410,9 +1412,9 @@ group is its record image with no components — with its §2023:8.5.1.12 atoms,
 by the walk that decided it compatible (`GroupCompatibility.Walk`, which compares two corresponding tables' elements
 at the byte lengths it MEASURES for the pair, so an element holding a dynamic-capacity table opposite one holding a
 fixed table counts that table at the fixed one's length, §2023:8.5.1.12.3 sentence 3 — kb/Work PB2689): the MOVE reshapes the sender's carrier into the
-receiver's (`CobolVarGroup.Reshape`, `PlaceRenderer.VarGroupInShape` — kb/Work PB2496: handing it over ordinally put
+receiver's (`VarGroupConversion.Reshape`, `PlaceRenderer.VarGroupInShape` — kb/Work PB2496: handing it over ordinally put
 a dynamic table's occurrences into the receiver's dynamic-length item when the shapes differed), and
-`CobolVarGroup.Compare` walks the corresponding pairs — fixed material and component pairs in order, each a §2023:8.8.4.2.7
+`VarGroupComparison.Compare` walks the corresponding pairs — fixed material and component pairs in order, each a §2023:8.8.4.2.7
 comparison with space extension (a dynamic-length item at its current length, a table element-wise with the larger
 table's remainder against spaces, §2023:14.6.9.3), the material after the last pair as it lies in the contiguous images.
 A USAGE BIT member takes its place in both shapes by the §2023:8.5.1.6.3 bit runs (`BitLayout.RunsOf`): a run that is not
@@ -1494,7 +1496,7 @@ table of variable-length ELEMENTS, in occurrence order, up to the current count 
 lane calls the element's own `CurrentImage`) and for a cell-backed one alike. The carrier takes an OCCURS DEPENDING
 table of such elements (`VarPartKind.OdoTable`, above) - a RUN-TIME multiplicity that is only a parameter, because the
 table is the group's trailing storage - and a DYNAMIC-CAPACITY table of them as ONE NESTED component
-(`VarPartKind.DynGroupTable`; `CobolVarGroup.Elements`, kb/Work PB2496): its occurrence count is a run-time quantity
+(`VarPartKind.DynGroupTable`; `VarComponent.Elements`, kb/Work PB2496): its occurrence count is a run-time quantity
 and each occurrence holds components of its own, so splicing them in would move the ordinal of every later component;
 instead the occurrences ride beside the component as their own carriers, which is exactly what §2023:14.6.9.2 ("Correspondingly
 numbered elements are moved according to the rules of the MOVE statement") and §2023:14.6.9.3 (element by element, the
@@ -2636,7 +2638,7 @@ Model an index-name as a C# `long` holding a 1-BASED OCCURRENCE NUMBER, not a di
 - SET cond-name TO TRUE picks the FIRST value of a THRU range (the low bound) or the first literal (ISO §2023:14.9.39.4 GR6); SET TO FALSE places `Condition88.FalseValue` — literal-4 of the `WHEN SET TO FALSE` phrase (ISO §2023:14.9.39.4 GR7 / §2023:13.18.63.4 GR20) — through the SAME store, selected by `BoundSetConditions.ToTrue`; §2023:14.9.39.3 SR7 refuses the arm when the phrase is absent (COBOL2049).
 - JUSTIFIED RIGHT interacts with ref-mod and with numeric MOVE: JUST only applies to alphanumeric/alphabetic receivers (ISO §2023:13.18.32) — diagnose/ignore on numeric. Already plumbed in CobolString.Store(justifiedRight).
 - COMP-5 / BINARY-* with no PIC: width-bounded native int with TWO'S-COMPLEMENT WRAP on overflow (not digit truncation) — PicInfo.StorageWidth picks the byte width. `CobolNum.Store` WRAPs and `TryStore` range-checks by `NumProfile.StorageLength` (`WrapBinary`/`InBinaryRange`, branching signed vs unsigned; §2023:14.9.25.4 GR6d.2.b magnitude for unsigned). The BINARY-CHAR family synthesizes via `PicInfo.BinaryItem` (PICTURE-less, §2023:13.16.3 SR8 prohibits a picture → COBOL0870).
-- 19-38 digit pictures overflow `long` (max 18 digits) → Int128. PicInfo.Carrier/DefaultInitializer/ProfileInitializer and the NumX literal renderer must branch on WidePrecision; CobolNum needs Int128 overloads. Pictures >38 (NATIONAL/2014) are out of scope for v1.
+- 19-38 digit pictures overflow `long` (max 18 digits) → Int128. PicInfo.Carrier/DefaultInitializer/ProfileValues and the NumX literal renderer must branch on WidePrecision; CobolNum needs Int128 overloads. Pictures >38 (NATIONAL/2014) are out of scope for v1.
 - REDEFINES of a table or by a table; REDEFINES chains (A redefines B redefines C): resolve the ultimate base; the whole chain is ONE redefines class with ONE canonical backing per the 4-tier verdict (A alias / B string canonical / C class-scoped byte canonical / D reject loud — `REDEFINES_DESIGN.md`); never independent stored fields per view.
 - Qualification of an index-name or a LINAGE-COUNTER by file/report name (grammar dataReference alts): index-name qualification is by table name (ISO §2023:8.4.2.2 rule 6) — resolve via the owning table; LINAGE-COUNTER/LINE-COUNTER/PAGE-COUNTER are special registers, not data items — they get dedicated Places.
 

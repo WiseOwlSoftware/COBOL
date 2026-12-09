@@ -1,0 +1,1282 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Backend.Cil.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Lowering.Tree;
+
+namespace WiseOwl.Cobol.Backend.Cil.Printing;
+
+/// <summary>
+/// ⛔ ONE METHOD BODY OF THE EMIT TREE, PRINTED AS IL (kb/Work PB6939; the plan's sections 2.1 to 2.3; DESIGN-emit-tree.md section 2). The tree states structured control,
+/// typed values, places and exact members; this class lowers them privately to the seam's instructions (<see cref="IlBodyBuilder"/>, which chooses every short form,
+/// sizes the branches and types the stack). It makes no code-generation decision of its own: every one is the tree's, so the IL and the C# printers cannot disagree about
+/// one. The rules it carries are the CLI's and C#'s for the same tree:
+/// <list type="bullet">
+/// <item><b>Unreachable statements are not printed</b> (kb/Work PB6867): after a statement that cannot complete (a <see cref="Return"/>, <see cref="Throw"/>, <see cref="Goto"/>, or a
+/// compound statement none of whose paths completes) nothing is printed until the next <see cref="Label"/>, as C# drops unreachable code (CS0162) and emits no IL or
+/// sequence point for it.</item>
+/// <item><b>An identity conversion of a float or a double narrows</b> (kb/Work PB6918): C# compiles <c>(double)x</c> of a <c>double</c> to <c>conv.r8</c> (and <c>(float)</c> to
+/// <c>conv.r4</c>), which drops the extra precision the CLI lets an intermediate hold (ECMA-335 I.12.1.3); every other identity is no instruction.</item>
+/// <item><b>Sequence points come from <see cref="StatementScope"/></b> (the plan's section 2.2; kb/Work PB6877's decision): a scope's first instruction is the statement's point;
+/// code after a nested scope inside an enclosing one resumes the enclosing statement's point; code outside every scope that follows code inside one (the dispatcher's
+/// fall-through and its tests) starts at a hidden point, so a debugger never attributes scaffolding to the statement before it.</item>
+/// <item>A <see cref="Goto"/> or <see cref="Return"/> that leaves a <see cref="Try"/> is a <c>leave</c> (ECMA-335 III.3.46); a return from inside one stores its value and leaves to
+/// the method's one return block, as C# does.</item>
+/// </list>
+/// </summary>
+internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<IlBodyPrinter.Unit>
+{
+    /// <summary>The value an expression arm returns: none (it pushed its value).</summary>
+    internal readonly struct Unit;
+
+    private readonly IlReferences _refs;
+    private readonly IlBodyBuilder _il = new();
+    private readonly bool _isStatic;
+    private readonly ImmutableArray<ParameterDecl> _parameters;
+    private readonly EmitType _returns;
+    private readonly IlLambdaHost _lambdas;
+    private readonly Func<string, IlDocument> _document;
+    private readonly Dictionary<int, IlLocal> _locals = [];
+    private readonly Dictionary<int, IlLabel> _labels = [];
+    private readonly Dictionary<int, ImmutableArray<Block>> _labelRegions;
+    private ImmutableArray<Block> _regions = [];   // the try bodies and handlers the printer is inside, outermost first
+    private readonly Stack<StatementSpan> _scopes = new();
+    private bool _resume;       // the next statement of the innermost scope follows a nested scope: it resumes the scope's point
+    private bool _hidden;       // the next statement outside every scope follows code inside one: it starts at a hidden point
+    private IlLabel? _returnLabel;
+    private IlLocal? _returnLocal;
+
+    private IlBodyPrinter(IlReferences refs, bool isStatic, ImmutableArray<ParameterDecl> parameters, EmitType returns, IlLambdaHost lambdas,
+        Func<string, IlDocument> document, Block body)
+    {
+        _refs = refs;
+        _isStatic = isStatic;
+        _parameters = parameters;
+        _returns = returns;
+        _lambdas = lambdas;
+        _document = document;
+        _labelRegions = LabelRegions.Of(body);
+    }
+
+    /// <summary>The IL of <paramref name="body"/>, a method's whose parameters are <paramref name="parameters"/> and which returns <paramref name="returns"/>.
+    /// <paramref name="prologue"/> prints first, outside every scope (a constructor's field initializers and base call); <paramref name="signature"/> is the method's.</summary>
+    public static IlBody Print(IlReferences refs, IlLambdaHost lambdas, Func<string, IlDocument> document, bool isStatic, ImmutableArray<ParameterDecl> parameters,
+        EmitType returns, Block body, IlMethodSignature signature, Action<IlBodyPrinter>? prologue = null)
+    {
+        var printer = new IlBodyPrinter(refs, isStatic, parameters, returns, lambdas, document, body);
+        prologue?.Invoke(printer);
+        bool completes = printer.Statement(body);
+        if (completes)
+        {
+            if (!EmitTypeText.Is(returns, Primitive.Void))
+                throw new IlModelException("a method that returns a value lets control reach the end of its body");
+            printer.HiddenIfPending();
+            printer._il.Emit(IlOp.Ret);
+        }
+        if (printer._returnLabel is { } label)
+        {
+            printer._il.MarkLabel(label);
+            if (printer._returnLocal is { } local) printer._il.Emit(IlOp.Ldloc, local);
+            printer._il.Emit(IlOp.Ret);
+        }
+        return printer._il.Build(signature);
+    }
+
+    /// <summary>The builder, for a prologue.</summary>
+    internal IlBodyBuilder Builder => _il;
+
+    /// <summary>Push <paramref name="value"/>, for a prologue (a field initializer).</summary>
+    internal void Push(EmitExpr value) => Emit(value);
+
+    // ── statements ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Print <paramref name="statement"/>; true when control can reach its end.</summary>
+    private bool Statement(EmitStmt statement)
+    {
+        if (statement is not StatementScope)
+        {
+            if (_scopes.Count == 0) HiddenIfPending();
+            else if (_resume) Resume();
+        }
+        return statement.Accept(this);
+    }
+
+    private void HiddenIfPending()
+    {
+        if (!_hidden) return;
+        _hidden = false;
+        if (_lastDocument is { } document) _il.MarkHiddenSequencePoint(document);
+    }
+
+    private IlDocument? _lastDocument;
+
+    private void Resume()
+    {
+        _resume = false;
+        Point(_scopes.Peek());
+    }
+
+    private void Point(StatementSpan span)
+    {
+        IlDocument document = _document(span.File);
+        _lastDocument = document;
+        // The span the binder recorded, its end column exclusive as the portable PDB records it (DESIGN-listing section 6.9).
+        (int endLine, int endColumn) = span.PointEnd;
+        _il.MarkSequencePoint(document, span.Line, span.Column, endLine, endColumn);
+    }
+
+    public bool Visit(Block n)
+    {
+        bool reachable = true;
+        foreach (EmitStmt statement in n.Statements)
+        {
+            // An unreachable statement prints nothing (kb/Work PB6867); a label is a jump target, so code from it on is reachable again.
+            if (!reachable && statement is not Label) continue;
+            reachable = Statement(statement);
+        }
+        return reachable;
+    }
+
+    public bool Visit(LocalDecl n)
+    {
+        IlLocal local = LocalOf(n.Local);
+        if (n.Init is { } init)
+        {
+            Emit(init);
+            _il.Emit(IlOp.Stloc, local);
+        }
+        return true;
+    }
+
+    public bool Visit(ExprStmt n)
+    {
+        EmitDiscarded(n.Expr);
+        return true;
+    }
+
+    public bool Visit(If n)
+    {
+        IlLabel otherwise = _il.DefineLabel();
+        Emit(n.Condition);
+        _il.Branch(IlOp.Brfalse, otherwise);
+        bool thenCompletes = Statement(n.Then);
+        if (n.Else is not { } elseBlock)
+        {
+            _il.MarkLabel(otherwise);
+            HiddenAfter(n.Then);
+            return true;
+        }
+        IlLabel end = _il.DefineLabel();
+        if (thenCompletes) _il.Branch(IlOp.Br, end);
+        _il.MarkLabel(otherwise);
+        HiddenAfter(n.Then);
+        bool elseCompletes = Statement(elseBlock);
+        if (thenCompletes || elseCompletes)
+        {
+            _il.MarkLabel(end);
+            HiddenAfter(elseBlock);
+        }
+        return thenCompletes || elseCompletes;
+    }
+
+    public bool Visit(While n)
+    {
+        IlLabel test = _il.DefineLabel(), body = _il.DefineLabel();
+        _il.Branch(IlOp.Br, test);
+        _il.MarkLabel(body);
+        Statement(n.Body);
+        _il.MarkLabel(test);
+        HiddenAfter(n.Body);
+        Emit(n.Condition);
+        _il.Branch(IlOp.Brtrue, body);
+        return !IsTrue(n.Condition);
+    }
+
+    public bool Visit(For n)
+    {
+        Statement(n.Init);
+        IlLabel test = _il.DefineLabel(), body = _il.DefineLabel();
+        _il.Branch(IlOp.Br, test);
+        _il.MarkLabel(body);
+        bool completes = Statement(n.Body);
+        if (completes) EmitDiscarded(n.Step);
+        _il.MarkLabel(test);
+        HiddenAfter(n.Body);
+        Emit(n.Condition);
+        _il.Branch(IlOp.Brtrue, body);
+        return !IsTrue(n.Condition);
+    }
+
+    public bool Visit(DoWhile n)
+    {
+        IlLabel body = _il.MarkNewLabel();
+        Statement(n.Body);
+        HiddenAfter(n.Body);
+        Emit(n.Condition);
+        _il.Branch(IlOp.Brtrue, body);
+        return !IsTrue(n.Condition);
+    }
+
+    public bool Visit(Loop n)
+    {
+        IlLabel body = _il.MarkNewLabel();
+        if (Statement(n.Body)) _il.Branch(IlOp.Br, body);
+        return false;
+    }
+
+    /// <summary>A jump on an <c>int</c>: the CLI's <c>switch</c> over the dense run of the values from the least (ECMA-335 III.3.66), every gap and value beyond it the default.</summary>
+    public bool Visit(Switch n)
+    {
+        var sections = n.Sections.Select(_ => _il.DefineLabel()).ToImmutableArray();
+        IlLabel fallback = _il.DefineLabel(), end = _il.DefineLabel();
+        var targets = new SortedDictionary<int, IlLabel>();
+        for (int s = 0; s < n.Sections.Length; s++)
+            foreach (int value in n.Sections[s].Values)
+                if (!targets.TryAdd(value, sections[s])) throw new IlModelException($"the switch value {value} labels two sections");
+        Emit(n.Value);
+        if (targets.Count == 0) _il.Emit(IlOp.Pop);
+        else
+        {
+            int least = targets.Keys.First(), most = targets.Keys.Last();
+            long span = (long)most - least + 1;
+            if (span <= Math.Max(8, 3L * targets.Count))
+            {
+                if (least != 0)
+                {
+                    _il.Emit(IlOp.Ldc_I4, least);
+                    _il.Emit(IlOp.Sub);
+                }
+                _il.Switch([.. Enumerable.Range(0, (int)span).Select(i => targets.TryGetValue(least + i, out IlLabel l) ? l : fallback)]);
+            }
+            else
+            {
+                IlLocal value = _il.DeclareLocal(_refs.Type(n.Value.Type));
+                _il.Emit(IlOp.Stloc, value);
+                foreach ((int v, IlLabel target) in targets)
+                {
+                    _il.Emit(IlOp.Ldloc, value);
+                    _il.Emit(IlOp.Ldc_I4, v);
+                    _il.Branch(IlOp.Beq, target);
+                }
+            }
+        }
+        return Sections([.. n.Sections.Select(s => s.Body)], sections, n.Default, fallback, end);
+    }
+
+    /// <summary>The sections of a switch, each ending with a jump past the switch when it completes, then the default.</summary>
+    private bool Sections(ImmutableArray<Block> bodies, ImmutableArray<IlLabel> labels, Block? fallbackBody, IlLabel fallback, IlLabel end)
+    {
+        _il.Branch(IlOp.Br, fallback);
+        bool completes = false;
+        for (int s = 0; s < bodies.Length; s++)
+        {
+            _il.MarkLabel(labels[s]);
+            if (Statement(bodies[s]))
+            {
+                completes = true;
+                _il.Branch(IlOp.Br, end);
+            }
+        }
+        _il.MarkLabel(fallback);
+        if (fallbackBody is null) completes = true;
+        else if (Statement(fallbackBody)) completes = true;
+        if (completes)
+        {
+            _il.MarkLabel(end);
+            foreach (Block body in bodies) HiddenAfter(body);
+            if (fallbackBody is not null) HiddenAfter(fallbackBody);
+        }
+        return completes;
+    }
+
+    /// <summary>A jump on a string: each case in the order written, a constant by ordinal equality (<c>string.op_Equality</c>, as C# compares a string switch) and a guard by its
+    /// own value, then the default.</summary>
+    public bool Visit(StringSwitch n)
+    {
+        IlLocal value = _il.DeclareLocal(_refs.Type(n.Value.Type));
+        Emit(n.Value);
+        _il.Emit(IlOp.Stloc, value);
+        var labels = n.Sections.Select(_ => _il.DefineLabel()).ToImmutableArray();
+        IlMethod equality = _refs.Method(new MethodRef(new PrimitiveType(Primitive.String), "op_Equality",
+            [new PrimitiveType(Primitive.String), new PrimitiveType(Primitive.String)], new PrimitiveType(Primitive.Boolean), true, 0));
+        for (int s = 0; s < n.Sections.Length; s++)
+            foreach (SwitchCase c in n.Sections[s].Cases)
+            {
+                switch (c)
+                {
+                    case ConstantCase k:
+                        _il.Emit(IlOp.Ldloc, value);
+                        Emit(k.Value);
+                        _il.Emit(IlOp.Call, equality);
+                        break;
+                    case GuardCase g:
+                        Emit(g.Guard);
+                        break;
+                    default:
+                        throw new IlModelException($"the IL printer prints no {c.GetType().Name} case");
+                }
+                _il.Branch(IlOp.Brtrue, labels[s]);
+            }
+        IlLabel fallback = _il.DefineLabel(), end = _il.DefineLabel();
+        return Sections([.. n.Sections.Select(s => s.Body)], labels, n.Default, fallback, end);
+    }
+
+    public bool Visit(Label n)
+    {
+        _il.MarkLabel(LabelOf(n.Target));
+        if (_scopes.Count == 0 && _lastDocument is not null) _hidden = true;
+        return true;
+    }
+
+    public bool Visit(Goto n)
+    {
+        ImmutableArray<Block> target = _labelRegions.TryGetValue(n.Target.Id, out ImmutableArray<Block> r) ? r
+            : throw new IlModelException($"a goto to the label {n.Target.Name}, which the method body does not place");
+        _il.Branch(Leaves(target) ? IlOp.Leave : IlOp.Br, LabelOf(n.Target));
+        return false;
+    }
+
+    /// <summary>Whether a jump from the current region to one inside <paramref name="target"/> leaves a protected region: the target's regions must be the current ones or an
+    /// outer run of them (a jump into a try body is no C#, CS0159).</summary>
+    private bool Leaves(ImmutableArray<Block> target)
+    {
+        if (target.Length > _regions.Length) throw new IlModelException("a jump into a try block or handler");
+        for (int i = 0; i < target.Length; i++)
+            if (!ReferenceEquals(target[i], _regions[i])) throw new IlModelException("a jump into a try block or handler");
+        return target.Length < _regions.Length;
+    }
+
+    public bool Visit(Return n)
+    {
+        if (n.Value is { } value) Emit(value);
+        if (_regions.IsEmpty)
+        {
+            _il.Emit(IlOp.Ret);
+            return false;
+        }
+        // From inside a protected region: the value waits in the method's return local while every enclosing finally runs (ECMA-335 III.3.46).
+        _returnLabel ??= _il.DefineLabel();
+        if (n.Value is not null)
+        {
+            _returnLocal ??= _il.DeclareLocal(_refs.Type(_returns));
+            _il.Emit(IlOp.Stloc, _returnLocal);
+        }
+        _il.Branch(IlOp.Leave, _returnLabel.Value);
+        return false;
+    }
+
+    public bool Visit(Throw n)
+    {
+        Emit(n.Exception);
+        _il.Emit(IlOp.Throw);
+        return false;
+    }
+
+    public bool Visit(Rethrow n)
+    {
+        _il.Emit(IlOp.Rethrow);
+        return false;
+    }
+
+    /// <summary><c>try</c>, its catches in order, then its finally: a try with both is a try-catch inside a try-finally (ECMA-335 II.19: a protected block has catch handlers
+    /// or one finally, not both), as C# compiles it.</summary>
+    public bool Visit(Try n)
+    {
+        if (n.Finally is not { } final) return TryCatch(n.Body, n.Catches);
+        IlLabel end = _il.DefineLabel();
+        IlLabel tryStart = _il.MarkNewLabel();
+        bool completes = Region(n.Body, () => n.Catches.IsEmpty ? Statement(n.Body) : TryCatch(n.Body, n.Catches));
+        if (completes) _il.Branch(IlOp.Leave, end);
+        IlLabel handler = _il.MarkNewLabel();
+        if (!Region(final, () => Statement(final))) throw new IlModelException("a finally block that does not complete");
+        _il.Emit(IlOp.Endfinally);
+        _il.MarkLabel(end);
+        _il.AddFinally(tryStart, handler, handler, end);
+        return completes;
+    }
+
+    private bool TryCatch(Block body, ImmutableArray<CatchClause> catches)
+    {
+        if (catches.IsEmpty) throw new IlModelException("a try with neither a catch nor a finally");
+        IlLabel end = _il.DefineLabel();
+        IlLabel tryStart = _il.MarkNewLabel();
+        bool completes = Region(body, () => Statement(body));
+        if (completes) _il.Branch(IlOp.Leave, end);
+        var starts = new List<IlLabel>(catches.Length);
+        foreach (CatchClause c in catches)
+        {
+            if (c.Filter is not null) throw new IlModelException("the IL printer prints no catch filter yet: the family that first builds one adds it (kb/Work PB6939)");
+            IlLabel start = _il.MarkNewLabel();
+            starts.Add(start);
+            if (c.Variable is { } variable) _il.Emit(IlOp.Stloc, LocalOf(variable));
+            else _il.Emit(IlOp.Pop);
+            if (Region(c.Body, () => Statement(c.Body)))
+            {
+                completes = true;
+                _il.Branch(IlOp.Leave, end);
+            }
+        }
+        _il.MarkLabel(end);
+        for (int i = 0; i < catches.Length; i++)
+            _il.AddCatch(tryStart, starts[0], starts[i], i + 1 < starts.Count ? starts[i + 1] : end, _refs.Type(catches[i].ExceptionType));
+        HiddenAfter(body);
+        return completes;
+    }
+
+    private bool Region(Block region, Func<bool> print)
+    {
+        ImmutableArray<Block> outer = _regions;
+        _regions = _regions.Add(region);
+        try
+        {
+            return print();
+        }
+        finally
+        {
+            _regions = outer;
+        }
+    }
+
+    /// <summary>A COBOL statement: its point at its first instruction; code after a nested statement resumes this one's point (the plan's section 2.2).</summary>
+    public bool Visit(StatementScope n)
+    {
+        _hidden = false;
+        _resume = false;
+        Point(n.Span);
+        _scopes.Push(n.Span);
+        bool completes;
+        try
+        {
+            completes = Visit(n.Body);
+        }
+        finally
+        {
+            _scopes.Pop();
+        }
+        if (_scopes.Count > 0) _resume = true;
+        else _hidden = true;
+        return completes;
+    }
+
+    /// <summary>Code at a join after <paramref name="body"/>: when the body held a statement, what follows outside every scope starts at a hidden point.</summary>
+    private void HiddenAfter(EmitStmt body)
+    {
+        if (_scopes.Count == 0 && _lastDocument is not null && ContainsScope(body)) _hidden = true;
+    }
+
+    private static bool ContainsScope(EmitStmt statement) => statement switch
+    {
+        StatementScope => true,
+        Block b => b.Statements.Any(ContainsScope),
+        If i => ContainsScope(i.Then) || (i.Else is { } e && ContainsScope(e)),
+        While w => ContainsScope(w.Body),
+        For f => ContainsScope(f.Body),
+        DoWhile d => ContainsScope(d.Body),
+        Loop l => ContainsScope(l.Body),
+        Switch s => s.Sections.Any(x => ContainsScope(x.Body)) || (s.Default is { } d && ContainsScope(d)),
+        StringSwitch s => s.Sections.Any(x => ContainsScope(x.Body)) || (s.Default is { } d && ContainsScope(d)),
+        Try t => ContainsScope(t.Body) || t.Catches.Any(c => ContainsScope(c.Body)) || (t.Finally is { } f && ContainsScope(f)),
+        _ => false,
+    };
+
+    public bool Visit(DisplayClassDecl n) => throw Unprinted(n);
+
+    public bool Visit(UnconvertedStatements n) => throw new IlModelException(
+        $"raw C# text recorded by {n.Site} reached the IL printer: Admission.Decide refuses every recording, so the module was printed without being admitted");
+
+    // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Push the value of <paramref name="expression"/> (nothing for a void call).</summary>
+    private void Emit(EmitExpr expression) => expression.Accept(this);
+
+    /// <summary>Evaluate <paramref name="expression"/> for its effect: a store stores without keeping its value, and any other value is popped.</summary>
+    private void EmitDiscarded(EmitExpr expression)
+    {
+        if (expression is Store store)
+        {
+            StoreTo(store.Place, store.Value, keep: false);
+            return;
+        }
+        Emit(expression);
+        if (!EmitTypeText.Is(expression.Type, Primitive.Void)) _il.Emit(IlOp.Pop);
+    }
+
+    public Unit Visit(Constant n)
+    {
+        EmitConstant(n.ConstantType, n.Value);
+        return default;
+    }
+
+    private void EmitConstant(EmitType type, object? value)
+    {
+        switch (value)
+        {
+            case null when !_refs.Type(type).IsValueType:
+                _il.Emit(IlOp.Ldnull);
+                return;
+            // null of a nullable value type is its default (C#: the HasValue-false Nullable<T>, which Roslyn builds in a temporary: ldloca, initobj, ldloc)
+            case null when type is GenericInstance { Definition: RuntimeType { Type: { Namespace: "System", Name: "Nullable`1" } } }:
+                Visit(new DefaultValue(type));
+                return;
+            case null:
+                throw new IlModelException($"a null constant of the value type {EmitTypeText.Format(type)}");
+            case string s:
+                _il.Emit(IlOp.Ldstr, s);
+                return;
+            case bool b:
+                _il.Emit(IlOp.Ldc_I4, b ? 1 : 0);
+                return;
+            case char c:
+                _il.Emit(IlOp.Ldc_I4, c);
+                return;
+            case sbyte or byte or short or ushort or int:
+                _il.Emit(IlOp.Ldc_I4, Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture));
+                return;
+            case uint u:
+                _il.Emit(IlOp.Ldc_I4, unchecked((int)u));
+                return;
+            case long l:
+                _il.Emit(IlOp.Ldc_I8, l);
+                return;
+            case ulong ul:
+                _il.Emit(IlOp.Ldc_I8, unchecked((long)ul));
+                return;
+            case float f:
+                _il.Emit(IlOp.Ldc_R4, f);
+                return;
+            case double d:
+                _il.Emit(IlOp.Ldc_R8, d);
+                return;
+            default:
+                throw new IlModelException($"the IL printer pushes no constant of {value.GetType().Name} ({EmitTypeText.Format(type)})");
+        }
+    }
+
+    public Unit Visit(DefaultValue n)
+    {
+        IlType type = _refs.Type(n.ValueType);
+        if (!type.IsValueType) _il.Emit(IlOp.Ldnull);
+        else if (n.ValueType is PrimitiveType { Kind: var kind } && Zero(kind)) { }
+        else
+        {
+            IlLocal temp = _il.DeclareLocal(type);
+            _il.Emit(IlOp.Ldloca, temp);
+            _il.Emit(IlOp.Initobj, type);
+            _il.Emit(IlOp.Ldloc, temp);
+        }
+        return default;
+
+        bool Zero(Primitive p)
+        {
+            switch (p)
+            {
+                case Primitive.Boolean or Primitive.Char or Primitive.SByte or Primitive.Byte or Primitive.Int16 or Primitive.UInt16 or Primitive.Int32 or Primitive.UInt32:
+                    _il.Emit(IlOp.Ldc_I4, 0);
+                    return true;
+                case Primitive.Int64 or Primitive.UInt64:
+                    _il.Emit(IlOp.Ldc_I8, 0L);
+                    return true;
+                case Primitive.Single:
+                    _il.Emit(IlOp.Ldc_R4, 0f);
+                    return true;
+                case Primitive.Double:
+                    _il.Emit(IlOp.Ldc_R8, 0d);
+                    return true;
+                default:
+                    return false;
+            }
+        }
+    }
+
+    public Unit Visit(Load n)
+    {
+        LoadFrom(n.Place);
+        return default;
+    }
+
+    public Unit Visit(AddressOf n)
+    {
+        AddressOfPlace(n.Place);
+        return default;
+    }
+
+    public Unit Visit(Store n)
+    {
+        StoreTo(n.Place, n.Value, keep: true);
+        return default;
+    }
+
+    public Unit Visit(Call n)
+    {
+        MethodRef definition = n.Target.Definition;
+        bool viaCall = definition.IsStatic;
+        if (n.Receiver is { } receiver)
+        {
+            if (definition.IsStatic) throw new IlModelException($"a receiver for the static method {definition.Name}");
+            if (IsValueType(receiver.Type) || receiver.Type is ByRefType)
+            {
+                EmitAddress(receiver);
+                viaCall = true;
+            }
+            else
+            {
+                Emit(receiver);
+                // C# calls a method of its own class through `this` directly; any other instance call is callvirt, which also tests the receiver for null.
+                viaCall = receiver is Load { Place: ThisPlace } && definition.DeclaringType is ModuleType;
+            }
+        }
+        else if (!definition.IsStatic) throw new IlModelException($"no receiver for the instance method {definition.Name}");
+        Arguments(definition, n.Args);
+        _il.Emit(viaCall ? IlOp.Call : IlOp.Callvirt, _refs.Method(n.Target));
+        return default;
+    }
+
+    /// <summary>The arguments, positionally against the signature. A <c>params</c> argument given as its elements (<see cref="ArrayInit"/>) is the array; one of a
+    /// <c>ReadOnlySpan&lt;T&gt;</c> parameter is converted to the span by its implicit operator (C# 13's params collections lower the same way when no inline array is used).</summary>
+    private void Arguments(MethodRef method, ImmutableArray<EmitExpr> args)
+    {
+        if (args.Length != method.ParameterTypes.Length)
+            throw new IlModelException($"{method.Name} takes {method.ParameterTypes.Length} argument(s) and the call passes {args.Length}");
+        for (int i = 0; i < args.Length; i++)
+        {
+            Emit(args[i]);
+            if (method.IsParams && i == args.Length - 1 && args[i] is ArrayInit elements
+                && method.ParameterTypes[i] is GenericInstance { Definition: RuntimeType { Type.Name: "ReadOnlySpan`1" } span })
+                _il.Emit(IlOp.Call, _refs.Method(new MethodRef(span, "op_Implicit", [new ArrayType(new GenericParameter(0, GenericOwner.Type))],
+                    new GenericInstance(span, [new GenericParameter(0, GenericOwner.Type)]), true, 0).On(elements.Element)));
+        }
+    }
+
+    public Unit Visit(New n)
+    {
+        IlType type = _refs.Type(n.Ctor.DeclaringType);
+        if (type.IsValueType && n.Args.IsEmpty && _refs.DeclarationOf(n.Ctor.DeclaringType) is null)
+        {
+            // `new S()` of a runtime struct is its default value: a struct declares no parameterless constructor in metadata (ECMA-335 II.10.5.1).
+            IlLocal temp = _il.DeclareLocal(type);
+            _il.Emit(IlOp.Ldloca, temp);
+            _il.Emit(IlOp.Initobj, type);
+            _il.Emit(IlOp.Ldloc, temp);
+            return default;
+        }
+        foreach (EmitExpr arg in n.Args) Emit(arg);
+        _il.Emit(IlOp.Newobj, _refs.Constructor(n.Ctor));
+        return default;
+    }
+
+    public Unit Visit(NewArray n)
+    {
+        Emit(n.Length);
+        _il.Emit(IlOp.Newarr, _refs.Type(n.Element));
+        return default;
+    }
+
+    public Unit Visit(ArrayInit n)
+    {
+        _il.Emit(IlOp.Ldc_I4, n.Elements.Length);
+        _il.Emit(IlOp.Newarr, _refs.Type(n.Element));
+        for (int i = 0; i < n.Elements.Length; i++)
+        {
+            _il.Emit(IlOp.Dup);
+            _il.Emit(IlOp.Ldc_I4, i);
+            Emit(n.Elements[i]);
+            StoreElement(n.Element);
+        }
+        return default;
+    }
+
+    public Unit Visit(SpanInit n) => throw Unprinted(n);
+
+    public Unit Visit(ObjectInit n)
+    {
+        IlType type = _refs.Type(n.Type);
+        if (!type.IsValueType)
+        {
+            Visit(n.New);
+            foreach (MemberInit init in n.Inits)
+            {
+                _il.Emit(IlOp.Dup);
+                Initialize(init, viaAddress: false);
+            }
+            return default;
+        }
+        // A struct is built in a temporary: created, each member set through its address, then read (as C# lowers an object initializer of a struct).
+        IlLocal temp = _il.DeclareLocal(type);
+        _il.Emit(IlOp.Ldloca, temp);
+        if (n.New.Args.IsEmpty && _refs.DeclarationOf(n.New.Ctor.DeclaringType) is null) _il.Emit(IlOp.Initobj, type);
+        else
+        {
+            foreach (EmitExpr arg in n.New.Args) Emit(arg);
+            _il.Emit(IlOp.Call, _refs.Constructor(n.New.Ctor));
+        }
+        foreach (MemberInit init in n.Inits)
+        {
+            _il.Emit(IlOp.Ldloca, temp);
+            Initialize(init, viaAddress: true);
+        }
+        _il.Emit(IlOp.Ldloc, temp);
+        return default;
+    }
+
+    /// <summary>One member initializer, its instance (or the instance's address) on the stack.</summary>
+    private void Initialize(MemberInit init, bool viaAddress)
+    {
+        switch (init)
+        {
+            case PropertyInit p:
+                MethodRef setter = p.Property.Setter ?? throw new IlModelException($"the property {p.Property.Name} is initialized and has no setter");
+                Emit(p.Value);
+                _il.Emit(viaAddress ? IlOp.Call : IlOp.Callvirt, _refs.Method(setter));
+                return;
+            case FieldInit f:
+                Emit(f.Value);
+                _il.Emit(IlOp.Stfld, _refs.Field(f.Field));
+                return;
+            default:
+                throw new IlModelException($"the IL printer prints no {init.GetType().Name}");
+        }
+    }
+
+    public Unit Visit(CloneWith n) => throw Unprinted(n);
+
+    /// <summary>A conversion (the plan's section 2.1: the lowering inserts every one; ECMA-335 III.3.27 to III.3.29 and III.4.1 to III.4.33).</summary>
+    public Unit Visit(Conversion n)
+    {
+        Emit(n.Operand);
+        switch (n.Kind)
+        {
+            case ConversionKind.Identity:
+                // C#'s explicit cast of a float or a double narrows an intermediate the CLI may hold at a higher precision (kb/Work PB6918; ECMA-335 I.12.1.3).
+                if (EmitTypeText.Is(n.To, Primitive.Single)) _il.Emit(IlOp.Conv_R4);
+                else if (EmitTypeText.Is(n.To, Primitive.Double)) _il.Emit(IlOp.Conv_R8);
+                break;
+            case ConversionKind.NumericWiden or ConversionKind.NumericNarrowUnchecked or ConversionKind.NumericNarrowChecked:
+                Numeric(Kind(n.Operand.Type), Kind(n.To), n.Kind == ConversionKind.NumericNarrowChecked);
+                break;
+            case ConversionKind.UserDefined:
+                _il.Emit(IlOp.Call, _refs.Method(n.UserMethod ?? throw new IlModelException("a user-defined conversion that names no operator")));
+                break;
+            case ConversionKind.Box:
+                _il.Emit(IlOp.Box, _refs.Type(n.Operand.Type));
+                break;
+            case ConversionKind.Unbox:
+                _il.Emit(IlOp.Unbox_Any, _refs.Type(n.To));
+                break;
+            case ConversionKind.Reference:
+                if (!Widens(n.Operand.Type, n.To)) _il.Emit(IlOp.Castclass, _refs.Type(n.To));
+                break;
+            default:
+                throw new IlModelException($"the IL printer prints no {n.Kind} conversion");
+        }
+        return default;
+
+        static Primitive Kind(EmitType type) => type is PrimitiveType p ? p.Kind
+            : throw new IlModelException($"a numeric conversion of the non-primitive {EmitTypeText.Format(type)}");
+    }
+
+    /// <summary>Whether a reference conversion from <paramref name="from"/> to <paramref name="to"/> is implicit (to <c>object</c>, or a module type to an interface it lists), and
+    /// so no instruction: C# casts only a conversion that may fail.</summary>
+    private bool Widens(EmitType from, EmitType to) =>
+        EmitTypeText.Is(to, Primitive.Object)
+        || EmitTypeText.Same(from, to)
+        || (_refs.DeclarationOf(from) is { } decl && to is RuntimeType r && decl.Interfaces.Any(i => EmitTypeText.Same(i, r)));
+
+    /// <summary>A numeric conversion between two of the CLI's numeric types (ECMA-334 clause 10.3.2's table, by the CLI's instructions).</summary>
+    private void Numeric(Primitive from, Primitive to, bool @checked)
+    {
+        bool unsignedFrom = from is Primitive.Byte or Primitive.UInt16 or Primitive.Char or Primitive.UInt32 or Primitive.UInt64;
+        bool floatingFrom = from is Primitive.Single or Primitive.Double;
+        if (to is Primitive.Single or Primitive.Double)
+        {
+            if (unsignedFrom) _il.Emit(IlOp.Conv_R_Un);
+            _il.Emit(to == Primitive.Single ? IlOp.Conv_R4 : IlOp.Conv_R8);
+            return;
+        }
+        if (!@checked)
+        {
+            _il.Emit(to switch
+            {
+                Primitive.SByte => IlOp.Conv_I1,
+                Primitive.Byte => IlOp.Conv_U1,
+                Primitive.Int16 => IlOp.Conv_I2,
+                Primitive.UInt16 or Primitive.Char => IlOp.Conv_U2,
+                Primitive.Int32 => IlOp.Conv_I4,
+                Primitive.UInt32 => IlOp.Conv_U4,
+                Primitive.Int64 => unsignedFrom ? IlOp.Conv_U8 : IlOp.Conv_I8,
+                Primitive.UInt64 => unsignedFrom || floatingFrom ? IlOp.Conv_U8 : IlOp.Conv_I8,
+                _ => throw new IlModelException($"no numeric conversion to {to}"),
+            });
+            return;
+        }
+        bool un = unsignedFrom && !floatingFrom;
+        _il.Emit(to switch
+        {
+            Primitive.SByte => un ? IlOp.Conv_Ovf_I1_Un : IlOp.Conv_Ovf_I1,
+            Primitive.Byte => un ? IlOp.Conv_Ovf_U1_Un : IlOp.Conv_Ovf_U1,
+            Primitive.Int16 => un ? IlOp.Conv_Ovf_I2_Un : IlOp.Conv_Ovf_I2,
+            Primitive.UInt16 or Primitive.Char => un ? IlOp.Conv_Ovf_U2_Un : IlOp.Conv_Ovf_U2,
+            Primitive.Int32 => un ? IlOp.Conv_Ovf_I4_Un : IlOp.Conv_Ovf_I4,
+            Primitive.UInt32 => un ? IlOp.Conv_Ovf_U4_Un : IlOp.Conv_Ovf_U4,
+            Primitive.Int64 => un ? IlOp.Conv_Ovf_I8_Un : IlOp.Conv_Ovf_I8,
+            Primitive.UInt64 => un ? IlOp.Conv_Ovf_U8_Un : IlOp.Conv_Ovf_U8,
+            _ => throw new IlModelException($"no checked numeric conversion to {to}"),
+        });
+    }
+
+    public Unit Visit(Unary n)
+    {
+        Emit(n.Operand);
+        switch (n.Op)
+        {
+            case UnaryOp.Negate: _il.Emit(IlOp.Neg); break;
+            case UnaryOp.BitwiseNot: _il.Emit(IlOp.Not); break;
+            case UnaryOp.Not:
+                _il.Emit(IlOp.Ldc_I4, 0);
+                _il.Emit(IlOp.Ceq);
+                break;
+            default: throw new IlModelException($"the IL printer prints no {n.Op}");
+        }
+        return default;
+    }
+
+    /// <summary>A binary operator on two operands of one promoted primitive type, or <c>==</c>/<c>!=</c> of two references (ECMA-335 III.3 and III.1.5's comparison table;
+    /// a float's <c>&lt;=</c> is the negation of an unordered <c>&gt;</c>, so it is false when an operand is NaN, as C#'s).</summary>
+    public Unit Visit(Binary n)
+    {
+        Emit(n.Left);
+        Emit(n.Right);
+        Primitive? kind = n.Left.Type is PrimitiveType p ? EmitOperators.Promoted(p.Kind) : null;
+        bool unsigned = kind is Primitive.UInt32 or Primitive.UInt64;
+        bool floating = kind is Primitive.Single or Primitive.Double;
+        switch (n.Op)
+        {
+            case BinaryOp.Add: _il.Emit(n.Checked && !floating ? (unsigned ? IlOp.Add_Ovf_Un : IlOp.Add_Ovf) : IlOp.Add); break;
+            case BinaryOp.Subtract: _il.Emit(n.Checked && !floating ? (unsigned ? IlOp.Sub_Ovf_Un : IlOp.Sub_Ovf) : IlOp.Sub); break;
+            case BinaryOp.Multiply: _il.Emit(n.Checked && !floating ? (unsigned ? IlOp.Mul_Ovf_Un : IlOp.Mul_Ovf) : IlOp.Mul); break;
+            case BinaryOp.Divide: _il.Emit(unsigned ? IlOp.Div_Un : IlOp.Div); break;
+            case BinaryOp.Remainder: _il.Emit(unsigned ? IlOp.Rem_Un : IlOp.Rem); break;
+            case BinaryOp.And: _il.Emit(IlOp.And); break;
+            case BinaryOp.Or: _il.Emit(IlOp.Or); break;
+            case BinaryOp.Xor: _il.Emit(IlOp.Xor); break;
+            case BinaryOp.ShiftLeft: _il.Emit(IlOp.Shl); break;
+            case BinaryOp.ShiftRight: _il.Emit(unsigned ? IlOp.Shr_Un : IlOp.Shr); break;
+            case BinaryOp.Equal: _il.Emit(IlOp.Ceq); break;
+            case BinaryOp.NotEqual: _il.Emit(IlOp.Ceq); Negate(); break;
+            case BinaryOp.Less: _il.Emit(unsigned ? IlOp.Clt_Un : IlOp.Clt); break;
+            case BinaryOp.Greater: _il.Emit(unsigned ? IlOp.Cgt_Un : IlOp.Cgt); break;
+            case BinaryOp.LessOrEqual: _il.Emit(unsigned || floating ? IlOp.Cgt_Un : IlOp.Cgt); Negate(); break;
+            case BinaryOp.GreaterOrEqual: _il.Emit(unsigned || floating ? IlOp.Clt_Un : IlOp.Clt); Negate(); break;
+            default: throw new IlModelException($"the IL printer prints no {n.Op}");
+        }
+        return default;
+
+        void Negate()
+        {
+            _il.Emit(IlOp.Ldc_I4, 0);
+            _il.Emit(IlOp.Ceq);
+        }
+    }
+
+    public Unit Visit(Logical n)
+    {
+        IlLabel shortCut = _il.DefineLabel(), end = _il.DefineLabel();
+        Emit(n.Left);
+        _il.Branch(n.Op == LogicalOp.AndAlso ? IlOp.Brfalse : IlOp.Brtrue, shortCut);
+        Emit(n.Right);
+        _il.Branch(IlOp.Br, end);
+        _il.MarkLabel(shortCut);
+        _il.Emit(IlOp.Ldc_I4, n.Op == LogicalOp.AndAlso ? 0 : 1);
+        _il.MarkLabel(end);
+        return default;
+    }
+
+    public Unit Visit(Conditional n)
+    {
+        IlLabel otherwise = _il.DefineLabel(), end = _il.DefineLabel();
+        Emit(n.Condition);
+        _il.Branch(IlOp.Brfalse, otherwise);
+        Emit(n.WhenTrue);
+        if (n.WhenTrue is not ThrowExpr) _il.Branch(IlOp.Br, end);
+        _il.MarkLabel(otherwise);
+        Emit(n.WhenFalse);
+        _il.MarkLabel(end);
+        return default;
+    }
+
+    public Unit Visit(ArrayLength n)
+    {
+        Emit(n.Array);
+        _il.Emit(IlOp.Ldlen);
+        _il.Emit(IlOp.Conv_I4);
+        return default;
+    }
+
+    public Unit Visit(Coalesce n)
+    {
+        IlLabel end = _il.DefineLabel();
+        Emit(n.Left);
+        _il.Emit(IlOp.Dup);
+        _il.Branch(IlOp.Brtrue, end);
+        _il.Emit(IlOp.Pop);
+        Emit(n.Right);
+        _il.MarkLabel(end);
+        return default;
+    }
+
+    public Unit Visit(ThrowExpr n)
+    {
+        Emit(n.Exception);
+        _il.Emit(IlOp.Throw);
+        return default;
+    }
+
+    public Unit Visit(IsType n)
+    {
+        Emit(n.Operand);
+        _il.Emit(IlOp.Isinst, _refs.Type(n.Tested));
+        _il.Emit(IlOp.Ldnull);
+        _il.Emit(IlOp.Cgt_Un);
+        return default;
+    }
+
+    public Unit Visit(IsNull n)
+    {
+        Emit(n.Operand);
+        _il.Emit(IlOp.Ldnull);
+        _il.Emit(n.Negated ? IlOp.Cgt_Un : IlOp.Ceq);
+        return default;
+    }
+
+    public Unit Visit(AsType n)
+    {
+        Emit(n.Operand);
+        _il.Emit(IlOp.Isinst, _refs.Type(n.Target));
+        return default;
+    }
+
+    /// <summary>"Concatenate these strings, in order": none is the empty string, one is itself, two to four are <c>string.Concat</c> of that many, more are <c>string.Concat</c>
+    /// of an array of them.</summary>
+    public Unit Visit(StringConcat n)
+    {
+        var text = new PrimitiveType(Primitive.String);
+        switch (n.Parts.Length)
+        {
+            case 0:
+                _il.Emit(IlOp.Ldstr, "");
+                break;
+            case 1:
+                Emit(n.Parts[0]);
+                break;
+            case <= 4:
+                foreach (EmitExpr part in n.Parts) Emit(part);
+                _il.Emit(IlOp.Call, _refs.Method(new MethodRef(text, "Concat", [.. Enumerable.Repeat<EmitType>(text, n.Parts.Length)], text, true, 0)));
+                break;
+            default:
+                Visit(new ArrayInit(text, n.Parts));
+                _il.Emit(IlOp.Call, _refs.Method(new MethodRef(text, "Concat", [new ArrayType(text)], text, true, 0)));
+                break;
+        }
+        return default;
+    }
+
+    public Unit Visit(IsPattern n) => throw Unprinted(n);
+
+    public Unit Visit(NullConditionalGet n) => throw Unprinted(n);
+
+    public Unit Visit(SwitchExpr n) => throw Unprinted(n);
+
+    /// <summary>A lambda: a method the printer adds to the type that holds the body (<see cref="IlLambdaHost"/>), made a delegate by <c>ldftn</c> and the delegate's constructor
+    /// (ECMA-335 II.14.6). A static lambda's delegate is made once and cached in a static field, as C# caches it.</summary>
+    public Unit Visit(Lambda n)
+    {
+        if (n.EnvironmentId is not null) throw Unprinted(n);
+        _lambdas.Emit(_il, n);
+        return default;
+    }
+
+    public Unit Visit(MethodGroup n)
+    {
+        if (!n.Method.IsStatic) throw new IlModelException($"a method group of the instance method {n.Method.Name}");
+        _il.Emit(IlOp.Ldnull);
+        _il.Emit(IlOp.Ldftn, _refs.Method(n.Method));
+        _il.Emit(IlOp.Newobj, _refs.DelegateConstructor(n.DelegateType));
+        return default;
+    }
+
+    public Unit Visit(UnconvertedExpr n) => throw new IlModelException(
+        $"raw C# text recorded by {n.Site} reached the IL printer: Admission.Decide refuses every recording, so the module was printed without being admitted");
+
+    // ── places ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Push the value at <paramref name="place"/>.</summary>
+    private void LoadFrom(EmitPlace place)
+    {
+        switch (place)
+        {
+            case LocalPlace l:
+                _il.Emit(IlOp.Ldloc, LocalOf(l.Local));
+                return;
+            case ParamPlace p:
+                _il.EmitArgument(IlOp.Ldarg, Argument(p));
+                if (IsByRef(p)) LoadIndirect(p.Type);
+                return;
+            case ThisPlace t:
+                _il.EmitArgument(IlOp.Ldarg, 0);
+                if (IsValueType(t.SelfType)) _il.Emit(IlOp.Ldobj, _refs.Type(t.SelfType));
+                return;
+            case FieldPlace { Instance: null } f:
+                _il.Emit(IlOp.Ldsfld, _refs.Field(f.Field));
+                return;
+            case FieldPlace f:
+                Instance(f.Instance!);
+                _il.Emit(IlOp.Ldfld, _refs.Field(f.Field));
+                return;
+            case ElementPlace e:
+                Emit(e.Array);
+                Emit(e.Index);
+                LoadElement(e.Type);
+                return;
+            case DerefPlace d:
+                Emit(d.ByRef);
+                LoadIndirect(d.Type);
+                return;
+            default:
+                throw new IlModelException($"the IL printer reads no {place.GetType().Name}");
+        }
+    }
+
+    /// <summary>Push the address of <paramref name="place"/>.</summary>
+    private void AddressOfPlace(EmitPlace place)
+    {
+        switch (place)
+        {
+            case LocalPlace l:
+                _il.Emit(IlOp.Ldloca, LocalOf(l.Local));
+                return;
+            case ParamPlace p:
+                _il.EmitArgument(IsByRef(p) ? IlOp.Ldarg : IlOp.Ldarga, Argument(p));
+                return;
+            case ThisPlace t:
+                if (!IsValueType(t.SelfType)) throw new IlModelException("the address of `this` of a class");
+                _il.EmitArgument(IlOp.Ldarg, 0);
+                return;
+            case FieldPlace { Instance: null } f:
+                _il.Emit(IlOp.Ldsflda, _refs.Field(f.Field));
+                return;
+            case FieldPlace f:
+                Instance(f.Instance!);
+                _il.Emit(IlOp.Ldflda, _refs.Field(f.Field));
+                return;
+            case ElementPlace e:
+                Emit(e.Array);
+                Emit(e.Index);
+                _il.Emit(IlOp.Ldelema, _refs.Type(e.Type));
+                return;
+            case DerefPlace d:
+                Emit(d.ByRef);
+                return;
+            default:
+                throw new IlModelException($"the IL printer takes the address of no {place.GetType().Name}");
+        }
+    }
+
+    /// <summary>Store <paramref name="value"/> at <paramref name="place"/>; with <paramref name="keep"/> the value stored stays on the stack (an assignment expression).</summary>
+    private void StoreTo(EmitPlace place, EmitExpr value, bool keep)
+    {
+        IlLocal? kept = null;
+        void Value()
+        {
+            Emit(value);
+            if (!keep) return;
+            _il.Emit(IlOp.Dup);
+            kept = _il.DeclareLocal(_refs.Type(place.Type));
+            _il.Emit(IlOp.Stloc, kept);
+        }
+        switch (place)
+        {
+            case LocalPlace l:
+                Value();
+                _il.Emit(IlOp.Stloc, LocalOf(l.Local));
+                break;
+            case ParamPlace p when IsByRef(p):
+                _il.EmitArgument(IlOp.Ldarg, Argument(p));
+                Value();
+                StoreIndirect(p.Type);
+                break;
+            case ParamPlace p:
+                Value();
+                _il.EmitArgument(IlOp.Starg, Argument(p));
+                break;
+            case ThisPlace t:
+                if (!IsValueType(t.SelfType)) throw new IlModelException("a store to `this` of a class");
+                _il.EmitArgument(IlOp.Ldarg, 0);
+                Value();
+                _il.Emit(IlOp.Stobj, _refs.Type(t.SelfType));
+                break;
+            case FieldPlace { Instance: null } f:
+                Value();
+                _il.Emit(IlOp.Stsfld, _refs.Field(f.Field));
+                break;
+            case FieldPlace f:
+                Instance(f.Instance!);
+                Value();
+                _il.Emit(IlOp.Stfld, _refs.Field(f.Field));
+                break;
+            case ElementPlace e:
+                Emit(e.Array);
+                Emit(e.Index);
+                Value();
+                StoreElement(e.Type);
+                break;
+            case DerefPlace d:
+                Emit(d.ByRef);
+                Value();
+                StoreIndirect(d.Type);
+                break;
+            default:
+                throw new IlModelException($"the IL printer stores to no {place.GetType().Name}");
+        }
+        if (kept is not null) _il.Emit(IlOp.Ldloc, kept);
+    }
+
+    /// <summary>Push the instance a field is read through: its address when it is a struct (a field of a struct is reached through the struct's storage, never a copy, so a
+    /// store lands in it), its reference otherwise.</summary>
+    private void Instance(EmitExpr instance)
+    {
+        if (IsValueType(instance.Type)) EmitAddress(instance);
+        else Emit(instance);
+    }
+
+    /// <summary>Push the address of the value <paramref name="expression"/> denotes: of its place when it reads one, else of a temporary holding it.</summary>
+    private void EmitAddress(EmitExpr expression)
+    {
+        switch (expression)
+        {
+            case Load load:
+                AddressOfPlace(load.Place);
+                return;
+            case AddressOf:
+                Emit(expression);
+                return;
+            case var _ when expression.Type is ByRefType:
+                Emit(expression);
+                return;
+            default:
+                IlLocal temp = _il.DeclareLocal(_refs.Type(expression.Type));
+                Emit(expression);
+                _il.Emit(IlOp.Stloc, temp);
+                _il.Emit(IlOp.Ldloca, temp);
+                return;
+        }
+    }
+
+    private void LoadIndirect(EmitType type) => Typed(IndirectOp(type, load: true), IlOp.Ldobj, type);
+
+    private void StoreIndirect(EmitType type) => Typed(IndirectOp(type, load: false), IlOp.Stobj, type);
+
+    private void LoadElement(EmitType type) => Typed(ElementOp(type, load: true), IlOp.Ldelem, type);
+
+    private void StoreElement(EmitType type) => Typed(ElementOp(type, load: false), IlOp.Stelem, type);
+
+    /// <summary>The typed form <paramref name="op"/> when the type has one, else <paramref name="generic"/> with the type as its operand.</summary>
+    private void Typed(IlOp? op, IlOp generic, EmitType type)
+    {
+        if (op is { } typed) _il.Emit(typed);
+        else _il.Emit(generic, _refs.Type(type));
+    }
+
+    /// <summary>The typed <c>ldind.*</c>/<c>stind.*</c> for a primitive or a reference (ECMA-335 III.3.42, III.3.62); null for a struct, which takes <c>ldobj</c>/<c>stobj</c>.</summary>
+    private IlOp? IndirectOp(EmitType type, bool load) => type is PrimitiveType p ? p.Kind switch
+    {
+        Primitive.Boolean or Primitive.Byte => load ? IlOp.Ldind_U1 : IlOp.Stind_I1,
+        Primitive.SByte => load ? IlOp.Ldind_I1 : IlOp.Stind_I1,
+        Primitive.Int16 => load ? IlOp.Ldind_I2 : IlOp.Stind_I2,
+        Primitive.UInt16 or Primitive.Char => load ? IlOp.Ldind_U2 : IlOp.Stind_I2,
+        Primitive.Int32 => load ? IlOp.Ldind_I4 : IlOp.Stind_I4,
+        Primitive.UInt32 => load ? IlOp.Ldind_U4 : IlOp.Stind_I4,
+        Primitive.Int64 or Primitive.UInt64 => load ? IlOp.Ldind_I8 : IlOp.Stind_I8,
+        Primitive.Single => load ? IlOp.Ldind_R4 : IlOp.Stind_R4,
+        Primitive.Double => load ? IlOp.Ldind_R8 : IlOp.Stind_R8,
+        Primitive.String or Primitive.Object => load ? IlOp.Ldind_Ref : IlOp.Stind_Ref,
+        _ => null,
+    } : _refs.Type(type).IsValueType ? null : load ? IlOp.Ldind_Ref : IlOp.Stind_Ref;
+
+    /// <summary>The typed <c>ldelem.*</c>/<c>stelem.*</c> (ECMA-335 III.4.7, III.4.26); null for a struct, which takes <c>ldelem</c>/<c>stelem</c> with its type.</summary>
+    private IlOp? ElementOp(EmitType type, bool load) => type is PrimitiveType p ? p.Kind switch
+    {
+        Primitive.Boolean or Primitive.Byte => load ? IlOp.Ldelem_U1 : IlOp.Stelem_I1,
+        Primitive.SByte => load ? IlOp.Ldelem_I1 : IlOp.Stelem_I1,
+        Primitive.Int16 => load ? IlOp.Ldelem_I2 : IlOp.Stelem_I2,
+        Primitive.UInt16 or Primitive.Char => load ? IlOp.Ldelem_U2 : IlOp.Stelem_I2,
+        Primitive.Int32 => load ? IlOp.Ldelem_I4 : IlOp.Stelem_I4,
+        Primitive.UInt32 => load ? IlOp.Ldelem_U4 : IlOp.Stelem_I4,
+        Primitive.Int64 or Primitive.UInt64 => load ? IlOp.Ldelem_I8 : IlOp.Stelem_I8,
+        Primitive.Single => load ? IlOp.Ldelem_R4 : IlOp.Stelem_R4,
+        Primitive.Double => load ? IlOp.Ldelem_R8 : IlOp.Stelem_R8,
+        Primitive.String or Primitive.Object => load ? IlOp.Ldelem_Ref : IlOp.Stelem_Ref,
+        _ => null,
+    } : _refs.Type(type).IsValueType ? null : load ? IlOp.Ldelem_Ref : IlOp.Stelem_Ref;
+
+    private int Argument(ParamPlace p) => p.Index + (_isStatic ? 0 : 1);
+
+    private bool IsByRef(ParamPlace p) =>
+        p.Index < _parameters.Length ? _parameters[p.Index].RefKind != EmitRefKind.None
+            : throw new IlModelException($"the parameter {p.Name} at {p.Index} of a method with {_parameters.Length}");
+
+    private bool IsValueType(EmitType type) => type is not ByRefType && _refs.Type(type).IsValueType;
+
+    private IlLocal LocalOf(Local local)
+    {
+        if (!_locals.TryGetValue(local.Id, out IlLocal? made))
+            _locals.Add(local.Id, made = _il.DeclareLocal(_refs.Type(local.Type), local.Name));
+        return made;
+    }
+
+    private IlLabel LabelOf(LabelRef label)
+    {
+        if (!_labels.TryGetValue(label.Id, out IlLabel made)) _labels.Add(label.Id, made = _il.DefineLabel());
+        return made;
+    }
+
+    private static bool IsTrue(EmitExpr condition) => condition is Constant { Value: true };
+
+    private static IlModelException Unprinted(EmitNode node) =>
+        new($"the IL printer prints no {node.GetType().Name} yet: the family package that first admits one to an IL writer adds its arm (kb/Work PB6838 plan section 4.3)");
+
+    /// <summary>Where each label of a body stands: the try bodies and handlers that enclose it, outermost first, so a jump knows whether it leaves one.</summary>
+    private static class LabelRegions
+    {
+        public static Dictionary<int, ImmutableArray<Block>> Of(Block body)
+        {
+            var found = new Dictionary<int, ImmutableArray<Block>>();
+            Walk(body, [], found);
+            return found;
+        }
+
+        private static void Walk(EmitStmt statement, ImmutableArray<Block> regions, Dictionary<int, ImmutableArray<Block>> found)
+        {
+            switch (statement)
+            {
+                case Label l: found[l.Target.Id] = regions; break;
+                case Block b: foreach (EmitStmt s in b.Statements) Walk(s, regions, found); break;
+                case If i: Walk(i.Then, regions, found); if (i.Else is { } e) Walk(e, regions, found); break;
+                case While w: Walk(w.Body, regions, found); break;
+                case For f: Walk(f.Body, regions, found); break;
+                case DoWhile d: Walk(d.Body, regions, found); break;
+                case Loop lp: Walk(lp.Body, regions, found); break;
+                case Switch s: foreach (SwitchSection x in s.Sections) Walk(x.Body, regions, found); if (s.Default is { } sd) Walk(sd, regions, found); break;
+                case StringSwitch s: foreach (StringSwitchSection x in s.Sections) Walk(x.Body, regions, found); if (s.Default is { } ssd) Walk(ssd, regions, found); break;
+                case StatementScope sc: Walk(sc.Body, regions, found); break;
+                case Try t:
+                    // a try with a finally and catches is a try-catch inside the try-finally (Visit(Try)): the inner region is the same body
+                    ImmutableArray<Block> inner = t.Finally is not null && !t.Catches.IsEmpty ? regions.Add(t.Body).Add(t.Body) : regions.Add(t.Body);
+                    Walk(t.Body, inner, found);
+                    ImmutableArray<Block> handlerOuter = t.Finally is not null ? regions.Add(t.Body) : regions;
+                    foreach (CatchClause c in t.Catches) Walk(c.Body, handlerOuter.Add(c.Body), found);
+                    if (t.Finally is { } fin) Walk(fin, regions.Add(fin), found);
+                    break;
+            }
+        }
+    }
+}

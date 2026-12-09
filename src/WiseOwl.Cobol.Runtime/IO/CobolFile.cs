@@ -21,7 +21,7 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void Init() => _reg.Reset();
 
-    /// <summary>Mint a UNIQUE per-object connector key for an instance file (M2-OO-1i, ISO §2023:9.1.4).</summary>
+    /// <summary>Mint a UNIQUE per-object connector key for an instance file (M2-OO-1i; one connector per object, ISO §2023:9.3.1).</summary>
     [GeneratedCodeCallable]
     public static string MintInstanceKey(string baseKey) => _reg.MintInstanceKey(baseKey);
 
@@ -211,6 +211,15 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static string Status(string name) => _reg.Status(name);
 
+    /// <summary>The generated I-O hook invokes a USE procedure <paramref name="name"/>'s I-O status selected, inside the returned
+    /// scope: every selection of a file's USE procedure (the file-name and open-mode tiers <c>UseTierEmitter</c> renders for
+    /// <c>__IoCheck</c>, <c>__IoCheckEc</c> and <c>__RunGlobalUse</c>, and the EC-I-O tier behind them in <c>__IoCheckEc</c>). It
+    /// changes nothing: the declarative that starts inside the scope names the file on the I-O status trace's <c>enter</c> event
+    /// (<see cref="IoStatusTrace"/>, kb/Work PB6883), which tells the USE procedure that applies to a status from a later, unrelated one.</summary>
+    [GeneratedCodeCallable]
+    public static UseSelection UseSelected(string name) =>
+        IoStatusTrace.On ? _reg.TraceUseSelected(name) : default;
+
     /// <summary>The EC-I-O level-3 exception-name the file's last I-O operation set to exist, or null — the
     /// generated <c>__IoCheckEc</c> hook's source for the raised name (ISO §2023:9.1.13.1 + the rules that name their
     /// own condition; see <see cref="FileRegistry.IoConditionName"/>).</summary>
@@ -235,7 +244,7 @@ public static class CobolFile
         throw new Exceptions.CobolFatalException(_reg.IoConditionName(name) ?? "EC-I-O", detail) { Dispatched = true };
     }
 
-    /// <summary>The mode a USE open-mode switch selects on (<see cref="FileConnector.UseModeView"/>); <paramref name="declaredModes"/> is
+    /// <summary>The mode a USE open-mode switch selects on (<see cref="OpenModeMachine.UseModeView"/>); <paramref name="declaredModes"/> is
     /// a bit mask of the mode ordinals the unit has a procedure for.</summary>
     [GeneratedCodeCallable]
     public static int UseModeOf(string name, int declaredModes) => _reg.UseModeOf(name, declaredModes);
@@ -255,7 +264,7 @@ public static class CobolFile
     public static void EndModeScope(string name) => _reg.EndModeScope(name);
 
     /// <summary>The open mode of a connector that IS OPEN, null otherwise (ISO §2023:9.1.4) -- the
-    /// §2023:14.9.21.4 GR3 report-file-mode test. See <see cref="FileConnector.OpenModeIfOpen"/> for why this is
+    /// §2023:14.9.21.4 GR3 report-file-mode test. See <see cref="OpenModeMachine.OpenModeIfOpen"/> for why this is
     /// not the USE mode view (<see cref="UseModeOf"/>).</summary>
     public static FileOpenMode? OpenModeIfOpen(string name) => _reg.OpenModeIfOpen(name);
 

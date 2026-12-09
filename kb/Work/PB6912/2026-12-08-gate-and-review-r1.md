@@ -1,0 +1,9 @@
+## 2026-12-08 - the gate's two reds, review round 1, and what the continuation owes
+
+The gate at 2c68cad12b (run 000001-20261208T091125Z) was RED on two drift facts. Every other leg was GREEN, with every case run: Conformance 30,516, RepoDrift 330, Characterization 39, and Unit 45,859 of 45,861 passed.
+- `ThrowArmRatchetDriftTests`: `RepositoryAttributeNodes.Argument` switches over an attribute argument value, which is typed `object`, so it is a partial function. Its default arm refuses a value the schema cannot hold, the same way `RepositoryAttributeRenderer.Value`'s twin arm does. Its pin is 1, with that comment.
+- `CobolNameFoldDriftTests`: the D12 message lowercases an `EmitRefKind` member name. That name is a C# parameter modifier, so the line now carries `// not a COBOL word`.
+
+Review round 1 (`w20262379a-PB6912-findings.jsonl`) was CLEAN at 2c68cad12b with two low leads:
+- R1-2 (docs): `DESIGN-external-repository.md` (two places) and `RepositoryAttributeRenderer`'s class comment called the renderer "the one C# spelling". They now name `RepositoryAttributeNodes` as the node form, and `RepositoryAttributeNodesTests` as the test that holds the two equal.
+- **R1-1 (open, the continuation's first item):** `EmitBodyChecker.cs:886` checks definite assignment of captured variables (CS0165). It treats only the lambda's own closure environment as assigned at the lambda's creation. A lambda that reads an outer environment's variable after that variable is stored is refused, although Roslyn compiles it (`int a; a = 1; int b; b = 2; Func<int> f = () => a + b;` across two environments). Nothing builds a closure environment yet. Steps 3b (`FreshArea`) and 4 (the host entry's closures) will, so the fix comes first. The fix: mark every in-scope environment's stored variables as assigned, and add a planted case held to Roslyn.

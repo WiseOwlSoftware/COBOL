@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
@@ -7,13 +8,26 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// <summary>
 /// ⛔ THE C# PRINTER'S TABLE OF CALL PRESENTATION, KEYED BY MEMBER IDENTITY (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3). The tree states a call by its exact
 /// <see cref="MethodTarget"/> and positional arguments; whether the C# prints its method type arguments, names an argument or leaves a defaulted one out is the printer's, and it
-/// comes from here, never from a flag on the node. Today every call prints its type arguments when the target is a <see cref="MethodInstance"/> and every argument positionally; a
-/// family whose text infers the arguments (<c>Array.ConvertAll</c>, <c>Enumerable.Select</c>) or names one adds its member here with the package that builds the call.
+/// comes from here, never from a flag on the node. Today every call prints its type arguments when the target is a <see cref="MethodInstance"/>, and every argument positionally
+/// but the options <see cref="NamedArguments"/> names; a family whose text infers the arguments (<c>Array.ConvertAll</c>, <c>Enumerable.Select</c>) or names one adds its member
+/// here with the package that builds the call.
 /// </summary>
 internal static class CallStyle
 {
     /// <summary>Whether the call's method type arguments are written (<c>Method&lt;T&gt;(…)</c>) rather than left to inference.</summary>
     public static bool PrintsTypeArguments(MethodTarget target) => target is MethodInstance && !Infers(target.Definition);
+
+    /// <summary>The optional parameters a call of <paramref name="method"/> passes BY NAME, in the order its C# writes them, or empty for a call that passes every argument by
+    /// position. A named argument at its default (a constant equal to it) is left out. The order is IL, not style: C# evaluates named arguments in the order written, and when that
+    /// order is not the parameters' order Roslyn spills each non-constant argument to a temporary before the call (kb/Work PB6902 review round 1: printing
+    /// <c>ProgramRegistry.Register</c> positionally moved the <c>formals</c> array and the <c>returning</c> item out of their temporaries, 190 oracle cases of changed IL). So
+    /// the registrar's call names its options as every module was compiled with them: <c>staticReset</c>, the count facts and checking bit, <c>returning</c> and <c>formals</c>
+    /// before <c>isFunction</c> and <c>externalizedName</c>, though the runtime declares those two first.</summary>
+    public static ImmutableArray<string> NamedArguments(MethodRef method) =>
+        method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "ProgramRegistry" } } && method.Name == "Register" ? RegisterOptions : [];
+
+    private static readonly ImmutableArray<string> RegisterOptions =
+        ["staticReset", "formalCount", "requiredCount", "argMismatchChecking", "returning", "formals", "isFunction", "externalizedName"];
 
     /// <summary>The generic members whose C# call leaves the type argument to inference, by member identity (declaring type and member name): every emitter wrote the table accessor
     /// <c>CobolTable.At</c> and the omitted-formal guards <c>OmittedFormal.Ref</c> and <c>OmittedFormal.Carrier</c> without one (<c>CobolTable.At(table, i)</c>), since the argument is the

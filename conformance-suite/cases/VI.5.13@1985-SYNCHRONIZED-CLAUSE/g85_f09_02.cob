@@ -6,6 +6,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The test shows storage laid out
+      *> by SYNCHRONIZED, whose alignment and slack bytes the
+      *> implementor specifies (§1985:VI.5.13.4 GR2: "The specific
+      *> positioning is, however, determined by the implementor"). No
+      *> portable program observes the expected lines, so the test
+      *> stays out of the portable suite and WiseOwl alone runs it.
       *> §1985:VI.5.13 Format 1 - {SYNCHRONIZED|SYNC} [LEFT|RIGHT]:
       *>   all six forms the format grants are written and accepted:
       *>   SYNCHRONIZED (GN), SYNCHRONIZED LEFT (FL), SYNCHRONIZED

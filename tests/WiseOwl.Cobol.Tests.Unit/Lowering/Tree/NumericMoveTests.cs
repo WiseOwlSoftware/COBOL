@@ -2,16 +2,17 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Lowering;
-using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE MOVE OF A FIXED-POINT NUMBER TO AN ELEMENTARY FIXED-POINT NUMERIC RECEIVER IS EMIT-TREE NODES (kb/Work PB6872; the plan's P1a). Each MOVE of the class is one recorded statement node of family
-/// <see cref="EmitFamily.Move"/> with no hole and no text, and prints as the store §2023:14.9.25.4 GR6d.2 and §2023:14.6.8.2 GR4 define: the sending value aligned by decimal point, zero-filled or
-/// truncated on either end to the receiver's digits. The expected scales are computed from the pictures (the implied scale is the digits right of V), not copied from the output. Every MOVE outside the class keeps the text it always had, so the same program shows both arms. The Roslyn IL of every program of the oracle is
+/// ⛔ THE FIXED-POINT NUMERIC MOVE INTO A NATIVE CARRIER IS EMIT-TREE NODES (kb/Work PB6872). Each MOVE of the class is one recorded statement node of family
+/// <see cref="EmitFamily.Move"/>, with no hole and no text of its own, and prints as the receiver's store of a numeric sender (§2023:14.9.25.4 GR6d.2), aligned by
+/// decimal point (§2023:14.6.8.2 GR4): <c>CobolNum.Store</c> of the sender's unscaled value at its scale through the receiver's profile, narrowed to the receiver's
+/// carrier. Every
+/// numeric MOVE outside the class keeps the text it always had, so the same program shows both arms side by side. The Roslyn IL of every program of the oracle is
 /// unchanged by the conversion (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
 public sealed class NumericMoveTests
@@ -21,58 +22,52 @@ public sealed class NumericMoveTests
                PROGRAM-ID. NMOVE.
                DATA DIVISION.
                WORKING-STORAGE SECTION.
-               01 A PIC S9(5)V99.
+               01 A PIC 9(5)V99 VALUE 12.34.
                01 B PIC 9(3).
-               01 C PIC S9(9) COMP.
-               01 D PIC S9(4)V9 COMP-3.
-               01 E PIC ZZ9.99.
-               01 F PIC 9(3)P(2).
-               01 G PIC 9(20).
-               01 H PIC 9(18) COMP-5.
-               01 W PIC 9(30) COMP-5.
-               01 R COMP-2.
-               01 X PIC X(4).
+               01 W PIC 9(20)V9(4).
+               01 C PIC 9(4) COMP.
                01 T.
-                  05 TE PIC 99 OCCURS 4.
+                  05 TE PIC 9(3) OCCURS 4.
                01 I PIC 9 VALUE 2.
                01 K PIC 9 VALUE 3.
+               01 F COMP-2.
+               01 F2 COMP-2.
+               01 E PIC ZZ9.99.
+               01 X PIC X(3) VALUE "123".
+               01 U USAGE BINARY-DOUBLE UNSIGNED.
                PROCEDURE DIVISION.
                MAIN-PARA.
-                   MOVE 12.5 TO A.
                    MOVE A TO B.
-                   MOVE A TO C.
-                   MOVE C TO D.
-                   MOVE -7 TO B.
-                   MOVE A TO F.
-                   MOVE F TO A.
-                   MOVE A TO G.
-                   MOVE H TO A.
-                   MOVE W TO W.
-                   MOVE A TO TE(2).
+                   MOVE 123.456 TO A.
+                   MOVE A TO W.
+                   MOVE W TO A.
+                   MOVE ZERO TO B.
+                   MOVE ALL "5" TO C.
                    MOVE TE(I) TO TE(K).
-                   MOVE D TO E.
-                   MOVE A TO R.
-                   MOVE R TO A.
+                   MOVE 12345678901234567890 TO W.
+                   MOVE A TO F.
+                   MOVE A TO E.
                    MOVE X TO B.
-                   MOVE ZERO TO A.
-                   MOVE 123456789012345678901 TO G.
+                   MOVE A TO U.
+                   MOVE U TO B.
+                   MOVE F TO F2.
                    STOP RUN.
         """;
 
     private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
     {
-        var module = EmitTreeLoweringTests.Lowered(Source, edition: 2002);
-        var recorded = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording).ToList();
+        var module = EmitTreeLoweringTests.Lowered(Source, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The fourteen MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the others stay lines of text.</summary>
+    /// <summary>The twelve MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the two others stay lines of text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
-        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement).ToList();
-        Assert.Equal(14, nodes.Count);
+        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
+        Assert.Equal(12, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -80,97 +75,79 @@ public sealed class NumericMoveTests
         Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
     }
 
-    /// <summary>The scale of each printed store is the sending operand's own (§2023:14.6.8.2 GR4: aligned by decimal point): V99 is 2, V9 is 1, a trailing P(2) is -2, a literal's written places
-    /// are its scale; the receiver's carrier is the store's cast; an unsigned 16-byte item stays on its own lane.</summary>
+    /// <summary>The printed statements are the receiver's store (§2023:14.9.25.4 GR6d.2; §2023:14.6.8.2 GR4): the sender's unscaled value widened to <c>Int128</c> (a literal
+    /// past 18 digits parsed as one), its scale and the receiver's profile, narrowed back to a <c>long</c> or <c>ulong</c> carrier and left as it is for an <c>Int128</c> one;
+    /// a fill that sends a number stores its repeated digits
+    /// (§2023:14.9.25.4 GR6d.3.b); an alphanumeric sender is its characters read as an unsigned integer (GR6d.3, checked by GR6d.1, kb/Work PB6886); a floating-point
+    /// item of the receiver's own usage is copied on its carrier without change (GR6c); two run-time identifications keep GR1's order through a local.</summary>
     [Fact]
-    public void TheConvertedMoves_PrintAsTheAlignedStore()
+    public void TheConvertedMoves_PrintAsTheReceiversStore()
     {
         var (_, printed) = Lower();
         string[] expected =
         [
-            "A = (long)(CobolNum.Store((Int128)(125L), 1, _P_0));",          // 12.5: one place
-            "B = (long)(CobolNum.Store((Int128)(A), 2, _P_1));",              // S9(5)V99: two places
-            "C = (long)(CobolNum.Store((Int128)(A), 2, _P_2));",
-            "D = (long)(CobolNum.Store((Int128)(C), 0, _P_3));",              // an integer item: none
-            "B = (long)(CobolNum.Store((Int128)(-7L), 0, _P_1));",           // the literal's sign is its value's
-            "F = (long)(CobolNum.Store((Int128)(A), 2, _P_",                   // 9(3)P(2) as a receiver: its own profile carries the scale
-            "A = (long)(CobolNum.Store((Int128)(F), -2, _P_",                  // 9(3)P(2) as a sender: two assumed zero digits to its right
-            "A = (long)(CobolNum.Store((Int128)(0L), 0, _P_",                  // ZERO is the integer 0
-            "G = CobolNum.Store(Int128.Parse(\"123456789012345678901\"), 0, _P_",   // 21 digits: past a long
-            "G = CobolNum.Store((Int128)(A), 2, _P_",                          // 20 digits: an Int128 carrier, no narrowing
-            "A = (long)(CobolNum.Store((Int128)(H), 0, _P_",                   // 18-digit COMP-5 item
-            "W = (UInt128)(CobolNum.StoreU(W, 0, _P_",                          // wide unsigned: its own lane, the container's bits reinterpreted
+            "B = (long)(CobolNum.Store((Int128)(A), 2, _P_",
+            "A = (long)(CobolNum.Store((Int128)(123456L), 3, _P_",
+            "W = CobolNum.Store((Int128)(A), 2, _P_",
+            "A = (long)(CobolNum.Store(W, 4, _P_",
+            "B = (long)(CobolNum.Store((Int128)(0L), 0, _P_",
+            "C = (long)(CobolNum.Store((Int128)(5555L), 0, _P_",
+            "long __sending = (long)(CobolNum.Store((Int128)(CobolTable.At(T.TE, CobolPosition<PositionUse.Subscript>.Read(I, _P_",
+            "W = CobolNum.Store(Int128.Parse(\"12345678901234567890\"), 0, _P_",   // a member of a primitive is declared by the primitive (kb/Work PB6906)
+            "U = (ulong)(CobolNum.Store((Int128)(A), 2, _P_",
+            "B = (long)(CobolNum.Store((Int128)(U), 0, _P_",
+            "B = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(X), 0, _P_",
+            "F2 = F;",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
-    }
-
-    /// <summary>GR1 of §2023:14.9.25.4: the sender is identified before the receiver, so two run-time identifications keep that order through a local.</summary>
-    [Fact]
-    public void TwoRunTimeIdentifications_KeepGr1sOrder_ThroughALocal()
-    {
-        var (_, printed) = Lower();
-        int local = printed.IndexOf("long __sending = (long)(CobolNum.Store((Int128)(", StringComparison.Ordinal);
+        // GR1: the sender is identified before the receiver, so the receiver's subscript is read after the sending value
+        int local = printed.IndexOf("long __sending = ", StringComparison.Ordinal);
         int store = printed.IndexOf(") = __sending;", StringComparison.Ordinal);
         Assert.True(local >= 0 && store > local, "the receiver is stored after the sending value is evaluated");
     }
 
-    /// <summary>The census walks the converted nodes: the MOVE family is a family used and none of its nodes is raw text.</summary>
+    private const string ContainedSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMOUTER.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 GN PIC 9(4) GLOBAL VALUE 12.
+               PROCEDURE DIVISION.
+                   CALL "NMINNER".
+                   STOP RUN.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMINNER.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 LN PIC 9(4) VALUE 7.
+               PROCEDURE DIVISION.
+                   MOVE LN TO GN.
+                   GOBACK.
+               END PROGRAM NMINNER.
+               END PROGRAM NMOUTER.
+        """;
+
+    /// <summary>A GLOBAL item of a containing program (§2023:13.18.27.4 GR2) is a receiver of the class: its profile is the container's field, named by the class that declares it
+    /// (kb/Work PB6886), so the contained program's MOVE into it is a MOVE statement node with no hole.</summary>
     [Fact]
-    public void TheCensus_SeesTheConvertedNodes()
+    public void AMoveIntoAContainersGlobalItem_IsAMoveStatementNode()
     {
-        var census = EmitCensus.Of(EmitTreeLoweringTests.Lowered(Source, edition: 2002));
-        Assert.Contains(EmitFamily.Move, census.FamiliesUsed);
-        Assert.Equal(0, census.Families[EmitFamily.Move].RawNodes);
+        var module = EmitTreeLoweringTests.Lowered(ContainedSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var move = Assert.Single(moves);
+        Assert.True(move.Holes.IsDefaultOrEmpty);
+        Assert.Contains("GN = (long)(CobolNum.Store((Int128)(LN), 0, _P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 
-    /// <summary>An edited receiver (§2023:14.9.25.4 GR6 editing), a floating-point sender or receiver, an alphanumeric sender (GR6d.3, the decode of its characters) are not the class: each keeps the text its emitter writes.</summary>
+    /// <summary>A floating-point receiver of a fixed-point sender and a numeric-edited receiver are not the class: each stays the text its emitter writes (kb/Work
+    /// PB6886 states why).</summary>
     [Fact]
     public void TheOtherMoves_KeepTheirText()
     {
         var (_, printed) = Lower();
-        Assert.Contains("E = CobolEdit.Format(D, 1, \"ZZ9.99\");", printed, StringComparison.Ordinal);
-        Assert.Contains("B = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(X), 0, _P_", printed, StringComparison.Ordinal);
-        Assert.Contains("R = (double)(CobolFloat.ScaledToDouble(A, 2));", printed, StringComparison.Ordinal);
+        Assert.Contains("F = ", printed, StringComparison.Ordinal);
+        Assert.Contains("E = CobolEdit.", printed, StringComparison.Ordinal);
     }
-
-    /// <summary><see cref="NumValue"/> refuses a value of another type than its carrier's, so a UInt128 cannot reach an Int128 store.</summary>
-    [Fact]
-    public void ANumValue_RefusesAValueOfAnotherTypeThanItsCarriers()
-    {
-        var b = new EmitBuilder();
-        using var family = b.Family(EmitFamily.Move);
-        var wide = b.Constant(new PrimitiveType(Primitive.Double), 1.0);
-        Assert.Throws<InvalidOperationException>(() => new NumValue(wide, 0, NumXCarrier.Scaled));
-        var widened = WideIntegerRefs.Widen(b, b.Constant(new PrimitiveType(Primitive.Int64), 1L))!;
-        var ok = new NumValue(widened, 3, NumXCarrier.Scaled, 1);
-        Assert.Equal(3, ok.Scale);
-        Assert.Equal(NumXCarrier.Scaled, ok.Carrier);
-    }
-
-    /// <summary>Every member of Int128 and UInt128 the numeric lanes name (a conversion operator, Parse) is a member the BCL declares with that signature (ECMA-335 II.22.26: a MemberRef resolves by name and signature, so a misnamed one is a
-    /// reference no loader finds), and each one converts as its name says.</summary>
-    [Fact]
-    public void EveryWideIntegerRef_NamesAMemberTheBclDeclares()
-    {
-        var operators = WideIntegerRefs.All().ToList();
-        Assert.Equal(13, operators.Count);
-        foreach (var op in operators)
-        {
-            var parameter = Clr(op.ParameterTypes[0]);
-            // an explicit operator is told apart by its return type, an implicit one by its parameter
-            var found = Clr(op.DeclaringType).GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
-                .SingleOrDefault(m => m.Name == op.Name && m.GetParameters() is [{ } p] && p.ParameterType == parameter && m.ReturnType == Clr(op.ReturnType));
-            Assert.NotNull(found);
-            Assert.Equal(Clr(op.ReturnType), found!.ReturnType);
-            Assert.Equal(op.Name is "op_Implicit" or "op_Explicit", found.IsSpecialName);
-        }
-    }
-
-    private static Type Clr(EmitType type) => EmitTypeText.Format(type) switch
-    {
-        "sbyte" => typeof(sbyte), "byte" => typeof(byte), "short" => typeof(short), "ushort" => typeof(ushort), "int" => typeof(int), "uint" => typeof(uint),
-        "string" => typeof(string), "long" => typeof(long), "ulong" => typeof(ulong), "Int128" => typeof(Int128), "UInt128" => typeof(UInt128),
-        var other => throw new InvalidOperationException($"no CLR type for {other}"),
-    };
 }

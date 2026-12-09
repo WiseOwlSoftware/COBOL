@@ -254,6 +254,34 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// repetition and the VALUE operand.</summary>
     internal ConstantEntryBinder Constants => field ??= new ConstantEntryBinder(this);
 
+    /// <summary>The readers of an INTEGER constant-name where a format specifies an integer (<see cref="IntegerOperandConstants"/>;
+    /// ISO §2023:13.10.3 SR2, kb/Work PB6446): every <c>integer-n</c> position, the LINAGE operand and the PICTURE repetition.</summary>
+    internal IntegerOperandConstants IntegerOperands => field ??= new IntegerOperandConstants(Edition, Symbols);
+
+    /// <summary>What a constant's length phrase, or a TYPE-typed formal, demands ahead of the walk and the pipeline
+    /// (<see cref="DescriptionDemand"/>; kb/Work PB1231, PB1941, PB2465, PB6447): the records bound out of source order, the open
+    /// descriptions, the pending table bounds and the subtrees completed ahead.</summary>
+    internal DescriptionDemand Demand => field ??= new DescriptionDemand(this);
+
+    /// <summary>Bind <paramref name="record"/> now, out of source order (<see cref="DescriptionDemand.BindLaterRecords"/>): the walk
+    /// over its entries in the unit's root name scope, leaving the section walk's last root where it stood.</summary>
+    internal List<DataItem> BindRecordOutOfOrder(IReadOnlyList<Core.DataDescriptionEntryContext> record, EntrySection section)
+    {
+        var lastRoot = _lastRoot;
+        var roots = BindEntries(record, _rootNames, section, outOfOrder: true);
+        _lastRoot = lastRoot;
+        return roots;
+    }
+
+    /// <summary>Bind entries of an OPEN record ahead of its walk under <paramref name="parent"/>
+    /// (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>, kb/Work PB1941).</summary>
+    internal void BindEntriesAheadOfWalk(IReadOnlyList<Core.DataDescriptionEntryContext> entries, EntrySection section, DataItem parent) =>
+        BindEntries(entries, _rootNames, section, aheadOfWalkParent: parent);
+
+    /// <summary>Bind the subordinate entries of a group bound alone ahead of the walk (<see cref="DescriptionDemand.CompletePreboundGroup"/>).</summary>
+    internal void BindSubordinatesOfOpenGroup(IReadOnlyList<Core.DataDescriptionEntryContext> entries, EntrySection section, DataItem group) =>
+        BindEntries(entries, _rootNames, section, openGroup: group);
+
     /// <summary><see cref="IPlaceFacts"/>: the BIND-TIME image-storage query (kb/Work PB2375): true when
     /// <paramref name="item"/> is already known - at THIS point of binding - to store its character image. It reads the
     /// ONE fact set, <see cref="DataBindState.ImageForcedItems"/>, through its mid-bind view (<see cref="IReadsEarly{T}"/>),
@@ -695,13 +723,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// caller (an FD) needs them to model the shared record area. <paramref name="section"/> names the DATA DIVISION
     /// section the run belongs to — consumed by the section-scoped placement rules (CONSTANT RECORD §2023:13.18.15.3 SR1).
     /// <paramref name="outOfOrder"/> marks ONE record bound ahead of its section's walk because a constant's value
-    /// needed its length (<see cref="BindLaterRecords"/>, kb/Work PB1231): its roots are returned but not yet added
+    /// needed its length (<see cref="DescriptionDemand.BindLaterRecords"/>, kb/Work PB1231): its roots are returned but not yet added
     /// to the forest — the section walk places them at their source position (<see cref="TakePreboundRecord"/>).
     /// <paramref name="aheadOfWalkParent"/> marks the run as ONE entry and its subordinates, of a record whose walk is
-    /// in progress, bound ahead of that walk (<see cref="BindLaterEntriesOfOpenRecord"/>, kb/Work PB1941): the run's
-    /// first item links to that parent and the walk attaches it at its source position (<see cref="TakePreboundEntry"/>).
+    /// in progress, bound ahead of that walk (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>, kb/Work PB1941): the run's
+    /// first item links to that parent and the walk attaches it at its source position (<see cref="DescriptionDemand.TakePreboundEntry"/>).
     /// <paramref name="openGroup"/> marks the run as the remaining subordinate entries of a group bound ahead alone,
-    /// attached under it (<see cref="CompletePreboundGroup"/>).</summary>
+    /// attached under it (<see cref="DescriptionDemand.CompletePreboundGroup"/>).</summary>
     internal List<DataItem> BindEntries(IEnumerable<Core.DataDescriptionEntryContext> entries, CsNameScope rootNames,
         EntrySection section = EntrySection.WorkingStorage, bool outOfOrder = false, DataItem? aheadOfWalkParent = null,
         DataItem? openGroup = null)
@@ -744,7 +772,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // PB1941): its item was bound then, its Parent already linked, and it ATTACHES here, at its source
             // position, through the same nesting tail as an entry bound now. An entry inside a parked subtree was
             // bound with its subtree and is skipped.
-            if (TakePreboundEntry(entry, out var preboundItem) && preboundItem is null) continue;
+            if (Demand.TakePreboundEntry(entry, out var preboundItem) && preboundItem is null) continue;
             if (preboundItem is { } early)
             {
                 using var __ = Edition.At(entry);
@@ -757,7 +785,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // take their place HERE, in source order, and its entries are not bound twice. Its whole extent (its
             // level-66 entries included) was bound with it, so the walk resumes with nothing on the level stack and
             // the prebound root as the open record.
-            if (TakePreboundRecord(entry, out var parked))
+            if (Demand.TakePreboundRecord(entry, out var parked))
             {
                 foreach (var root in parked ?? [])
                 {
@@ -768,7 +796,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 CloseRecord(newRoots.Count > 0 ? newRoots[^1] : null);
                 continue;
             }
-            _entriesBound.Add(entry);
+            Demand.Begin(entry);
             using var _ = Edition.At(entry);   // the entry cursor (kb/Work PB82): every diagnostic below names this entry
             // A CONSTANT entry (ISO §2023:13.10; the constantEntryBody alternative) is a COMPILE-TIME substitution,
             // not storage: fold it into the constant table and produce NO DataItem. Checked BEFORE the 66/88
@@ -848,15 +876,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // While BindEntry reads this entry, its own description and its ancestors' (the stack items of a lower
             // level) are OPEN: a constant it references that measures one of them is the §2023:13.10.3 SR4 cycle
             // (kb/Work PB1231 — IsBeingDescribed / IsDescriptionOpen).
-            var description = new OpenDescription(entry, stack, lvl == 77 ? 1 : lvl);
-            _openDescriptions.Add(description);
+            var description = Demand.Open(entry, stack, lvl == 77 ? 1 : lvl);
             DataItem? bound;
             try
             {
                 bound = BindEntry(entry, section);
                 if (bound is { } placed)
                 {
-                    _entryItems[entry] = placed;
+                    Demand.Placed(entry, placed);
                     if (placed.Level is 1 or 77) placed.RootSection = section;   // DataItem.Section — a subordinate reads its root's
                     // The root of a run bound AHEAD of its record's walk (kb/Work PB1941) links to the parent the walk
                     // will attach it to — so qualification, the OCCURS depth and every ancestor screen below see its
@@ -872,7 +899,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             }
             finally
             {
-                _openDescriptions.Remove(description);
+                Demand.Close(description);
             }
             if (bound is not { } item) { lastDescribed = null; continue; }
             // CONSTANT RECORD placement (P10 Step 15). §2023:13.18.15.3 SR1: the clause may be specified only in the
@@ -1584,10 +1611,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// when a constant's length phrase completed <paramref name="from"/> ahead of the pipeline
     /// (<see cref="CopyClauseDescription"/>, kb/Work PB2465, PB3682); null reads the entry as it is.</param>
     private static void CopyEntryDescription(DataItem from, DataItem to, DescriptionCopyScope scope,
-        PictureAsWritten? picAsWritten = null)
+        DescriptionDemand.PictureAsWritten? picAsWritten = null)
     {
         bool entryCopy = scope is not DescriptionCopyScope.CompilerTemp;
-        var pictureSide = picAsWritten ?? new PictureAsWritten(from.Pic, from.PicIsUsageSynthesized, from.Pending);
+        var pictureSide = picAsWritten ?? new DescriptionDemand.PictureAsWritten(from.Pic, from.PicIsUsageSynthesized, from.Pending);
         bool takesPicture = to.Pic is null && pictureSide.Pic is not null;
         pictureSide.GiveTo(to);
         if (takesPicture) to.PicIsValueImplied = from.PicIsValueImplied;   // … written or SR9-implied (§2023:13.18.57.4 GR3; PB1300)
@@ -2425,8 +2452,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         // asks the value the §2023:5.5 SR1 questions: a ZERO or over-limit literal was reported pre-bind by
                         // the one integer-n screen (Validation/IntegerOperandPass, COBOL2386 — kb/Work PB859), a
                         // constant is judged here (kb/Work PB1948).
-                        int size = Constants.IntegerOperandValue(lp.integerOperand(),
-                            $"data item '{cobolName ?? "FILLER"}' PICTURE … LOCALE SIZE") ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                        int size = IntegerOperands.IntegerOperandValue(lp.integerOperand(),
+                            $"data item '{cobolName ?? "FILLER"}' PICTURE … LOCALE SIZE") ?? IntegerOperandConstants.RecoveredIntegerOperand;
                         pictureLocale = new LocaleEditSpec(locale, Math.Max(1, size), "");
                     }
                 }
@@ -2462,7 +2489,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // is not also judged against an invented bound.
                     if (dl.integerOperand() is { } lim)
                     {
-                        string? limText = Constants.IntegerOperandText(lim, $"data item '{cobolName ?? "FILLER"}' DYNAMIC LENGTH LIMIT");
+                        string? limText = IntegerOperands.IntegerOperandText(lim, $"data item '{cobolName ?? "FILLER"}' DYNAMIC LENGTH LIMIT");
                         if (limText is not null)
                         {
                             dynLengthLimitText = limText;
@@ -2690,7 +2717,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // sentence → §2023:13.18.40): expand `PIC X(K)` to `PIC X(5)` BEFORE Analyze reads the string. Guarded on the
         // unit actually defining constants, so a constant-free program's PICTURE pipeline is untouched.
         if (pictureText is not null && Symbols.Constants.UnitHasConstants)
-            pictureText = Constants.ExpandPicConstants(pictureToken!, entryWhere);
+            pictureText = IntegerOperands.ExpandPicConstants(pictureToken!, entryWhere);
         // The WRITTEN character-string, kept for the screens that cannot run until the forest is complete
         // (§2023:13.18.60.4 GR1's inherited usage — DataItem.PictureText). Captured HERE, before the §2023:13.16.3 SR8
         // recovery below clears `pictureText`.
@@ -3055,7 +3082,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (occursClause is not null)
         {
             item.DeferTableBounds();
-            _pendingTableBounds[item] = occursClause;
+            Demand.DeferTableBounds(item, occursClause);
         }
         // §2023:13.18.52.3 SR1/SR2 speak about the entry that WROTE the SIGN clause — screened post-forest by
         // CheckSignClauses (DataBinder.SignClause.cs), where group-ness and the inherited usage are known.
@@ -3449,7 +3476,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // ExpressionBinder.LiteralAliasOf): a symbolic-character a CONTAINING element declares yields to the
             // element's own constant-name of the spelling (§2023:8.4.6.1; kb/Work PB3153), and its resolution records
             // a §2023:8.3.2.2 use. In one element the two cannot coexist (COBOL2692), so the order decides nothing there.
-            : Constants.ConstantValueRawText(op) is { } constantRaw ? SpecialNames.NormalizeIfNumericLiteral(constantRaw)
+            : ConstantValueRawText(op) is { } constantRaw ? SpecialNames.NormalizeIfNumericLiteral(constantRaw)
             : SymbolicValueRawText(op) is { } rawBare ? rawBare
             : SpecialNames.NormalizeIfNumericLiteral(op.GetText());
     }
@@ -3510,7 +3537,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <para>An operand whose trailing <c>IN alphabet-name-1</c> the parser took as a qualifier answers with the
     /// reference WITHOUT that suffix (<see cref="_alphabetPeeledOperands"/>, kb/Work PB983), so every reader sees
     /// the word the symbol decided.</para></summary>
-    internal Core.DataReferenceContext? BareValueOperandWord(Core.ValueClauseOperandContext op) =>
+    private Core.DataReferenceContext? BareValueOperandWord(Core.ValueClauseOperandContext op) =>
         _alphabetPeeledOperands.TryGetValue(op, out var peeled) ? peeled : WrittenValueOperandWord(op);
 
     /// <summary>The sole-child walk <see cref="BareValueOperandWord"/> answers with when no phrase was peeled.</summary>
@@ -3609,8 +3636,20 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + "reference-modified reference do not.");
     }
 
+    /// <summary>The RAW literal text a VALUE-clause constant-name operand substitutes (§2023:13.10.3 SR2 — a VALUE
+    /// operand is a literal position; §2023:13.10.4 GR1 — "as if [the] literal were written"), or null when the
+    /// operand is not a bare constant-name reference. The raw-text form feeds the existing VALUE data path
+    /// (ValidateValueCategory → FieldEmitter → ValueInitializer), which stores raw literal text and decodes at
+    /// emit time — the ConcatFolder RawText precedent.</summary>
+    private string? ConstantValueRawText(Core.ValueClauseOperandContext op) =>
+        // A word operand parses through the unaryExpression spine to a bare dataReference —
+        // BareValueOperandWord is the ONE walk (any operator or suffix makes the operand a
+        // non-constant shape, and returns null); it is the SAME accessor IsLiteralValueOperand's word arm
+        // consults, so the screen and this substitution cannot disagree (kb/Work PB732).
+        BareValueOperandWord(op) is { } dref ? Constants.ConstantOf(dref)?.RawText : null;
+
     /// <summary>The raw <c>ALL"c"</c> text a symbolic-character VALUE operand substitutes (bare-word form), or
-    /// null when the operand names no symbolic character (kb/Work PB110; the ConstantValueRawText shape).</summary>
+    /// null when the operand names no symbolic character (kb/Work PB110; the <see cref="ConstantValueRawText"/> shape).</summary>
     private string? SymbolicValueRawText(Core.ValueClauseOperandContext op) =>
         BareValueOperandWord(op) is { } dref ? SymbolicRaw(dref) : null;
 
@@ -3868,7 +3907,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         // A subtree a constant's length phrase completed ahead of the pipeline was walked then, with the usage its
         // ancestors hand down (CompleteDescriptionAhead, kb/Work PB2465): walking it again would screen it twice.
-        if (_completedAhead.Contains(item)) return;
+        if (Demand.IsCompletedAhead(item)) return;
         using var _ = Edition.At(item);
 
         // ⛔ A copy's facts are its declaration's (kb/Work PB3682): the screens below are asked of the entry only when
@@ -3943,10 +3982,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     }
 
     /// <summary>The usage <paramref name="item"/>'s ancestors hand down to it — what <see cref="UsageInheritanceWalk"/>
-    /// would pass it, computed before the walk reaches it, for <see cref="CompleteDescriptionAhead"/> (kb/Work
+    /// would pass it, computed before the walk reaches it, for <see cref="DescriptionDemand.CompleteDescriptionAhead"/> (kb/Work
     /// PB2465). <see cref="HandDown"/> folded from the root, with each enclosing GROUP-USAGE implied on its subordinate
     /// groups first, exactly as the group arm implies it (<see cref="ImplyGroupUsage"/>).</summary>
-    private static InheritedUsage InheritedUsageAt(DataItem item)
+    internal static InheritedUsage InheritedUsageAt(DataItem item)
     {
         var ancestors = new List<DataItem>();
         for (var a = item.Parent; a is not null; a = a.Parent) ancestors.Add(a);
@@ -4240,11 +4279,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             : pic?.WithBlankWhenZeroSeparateSign(sign);
 
     /// <summary>One entry of the §2023:13.18.52.4 GR1 walk: the nearest enclosing clause, unless the entry wrote its own.
-    /// A subtree completed ahead of the pipeline (<see cref="CompleteDescriptionAhead"/>, kb/Work PB2465) took its
+    /// A subtree completed ahead of the pipeline (<see cref="DescriptionDemand.CompleteDescriptionAhead"/>, kb/Work PB2465) took its
     /// clause then and is passed over.</summary>
     internal void InheritSignWalk(DataItem item, SignSpec? inherited)
     {
-        if (_completedAhead.Contains(item)) return;
+        if (Demand.IsCompletedAhead(item)) return;
         SignSpec? effective = item.OwnSign ?? inherited;
         // GR1 applies a group's clause to "each numeric item subordinate to the group", with no usage
         // condition of its own; ApplyEffectiveSign holds the §2023:13.18.52.3 SR2 usage pair, once.
@@ -4280,7 +4319,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The SIGN clause <paramref name="item"/>'s ancestors hand down to it — the nearest enclosing one,
     /// what <see cref="InheritSignWalk"/> would pass it (kb/Work PB2465).</summary>
-    private static SignSpec? InheritedSignAt(DataItem item)
+    internal static SignSpec? InheritedSignAt(DataItem item)
     {
         for (var a = item.Parent; a is not null; a = a.Parent)
             if (a.OwnSign is { } sign) return sign;

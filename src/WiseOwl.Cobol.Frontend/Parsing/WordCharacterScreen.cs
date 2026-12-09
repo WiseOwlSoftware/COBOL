@@ -300,7 +300,7 @@ public static class WordCharacterScreen
             ConstructRegistry.Check(edition, sink, Constructs.UserWordCharacterRemoved2023, character);
         else
             sink.Report(new EditionDiagnostic(DiagnosticCatalog.WordCharacterNotPermitted.Code,
-                EditionSeverity.Error, DiagnosticCatalog.WordCharacterNotPermitted.Id, character, "",
+                DiagnosticSeverity.Error, DiagnosticCatalog.WordCharacterNotPermitted.Id, character, "",
                 "ISO §2023:8.3.2.1; Annex B.3"));
     }
 

@@ -28,24 +28,29 @@ internal sealed class PeerLink
     private readonly Socket _socket;
     private readonly NetworkStream _stream;
     private readonly Action<TransportEvent> _post;
+    private readonly Action<string, Exception> _fault;
     private readonly CancellationTokenSource _stop = new();
     private readonly Func<Memory<byte>, int> _readSome;
     private int _ended;
 
-    /// <summary>A link over the connected <paramref name="socket"/>; the pump starts with <see cref="StartPump"/>, after the transport has posted what must precede the first frame.</summary>
-    internal PeerLink(PeerLinkId id, Socket socket, Action<TransportEvent> post)
+    /// <summary>A link over the connected <paramref name="socket"/>; the pump starts with <see cref="StartPump"/>, after the transport has posted what must precede the first frame.
+    /// <paramref name="fault"/> is told of every exception that is not a stream's end (<see cref="MessagingThreads"/>' fault rule).</summary>
+    internal PeerLink(PeerLinkId id, Socket socket, Action<TransportEvent> post, Action<string, Exception> fault)
     {
         Id = id;
         _socket = socket;
         _stream = new NetworkStream(socket, ownsSocket: true);
         _post = post;
+        _fault = fault;
         _readSome = ReadWhenReadable;
     }
 
     internal PeerLinkId Id { get; }
 
     /// <summary>Starts the read pump. Frames are posted in arrival order: the pump takes each frame before the next.</summary>
-    internal void StartPump() => MessagingThreads.Start($"messaging link {Id.Value}", Pump);
+    internal void StartPump() => MessagingThreads.Start(PumpName, Pump, _fault);
+
+    private string PumpName => $"messaging link {Id.Value}";
 
     private void Pump()
     {
@@ -56,14 +61,22 @@ internal sealed class PeerLink
                 _post(new FrameReceived(Id, frame.Kind, frame.Payload));
             }
         }
-        catch (Exception)
+        catch (Exception e)
         {
-            // Any fault ends the link: an abnormal end (IOException, SocketException, ObjectDisposedException, OperationCanceledException), an unreadable frame
-            // (InvalidDataException) or a legal length that cannot be allocated (OutOfMemoryException). The LinkLost below is posted for every one.
+            // Every exception ends the link, and the LinkLost below is posted for every one. A stream's end (an abnormal end, this side's close, an unreadable frame) is quiet;
+            // anything else, a legal length that cannot be allocated (OutOfMemoryException) among them, is reported too, so it names itself (MessagingThreads' fault rule, kb/Work PB6921).
+            MessagingThreads.Sort(e, PumpName, _fault);
         }
         if (Interlocked.Exchange(ref _ended, 1) == 0)
         {
-            Dispose();
+            // The pump's thread has no caller: a stream that throws as it is dropped must still post the end, and nothing here may leave the thread (kb/Work PB6887).
+            try { Dispose(); }
+            catch (Exception e)
+            {
+                // The link is over either way; the LinkLost below is the protocol's one report of it. A stream that throws a socket's end as it is dropped is that
+                // end and stays quiet, anything else is reported (MessagingThreads' fault rule).
+                MessagingThreads.Sort(e, PumpName, _fault);
+            }
             _post(new LinkLost(Id));
         }
     }

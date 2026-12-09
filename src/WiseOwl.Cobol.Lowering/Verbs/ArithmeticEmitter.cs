@@ -11,6 +11,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
+/// <summary>How a store's <c>Int128</c> result reaches a receiver's carrier (<see cref="ArithmeticEmitter.NarrowingOf"/>): the explicit narrowing to <c>long</c>
+/// (at most <see cref="ArithmeticEmitter.LongDigits"/> digits), none for a wide signed item, to <c>ulong</c> for an unsigned 8-byte binary item, and the
+/// <c>unchecked</c> reinterpretation as <c>UInt128</c> for an unsigned 16-byte one.</summary>
+internal enum StoreNarrowing { Long, Wide, UnsignedLong, UnsignedWide }
+
 /// <summary>The arithmetic emitter (P7 Step 9h — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>, extracted from the orchestrator partial): ADD/SUBTRACT/MULTIPLY/DIVIDE/COMPUTE
 /// bodies plus the shared services every numeric-storing verb consumes — the <c>EmitArith</c> ON SIZE ERROR /
@@ -447,8 +452,17 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             int width = t is RefModPlace ? -1 : t.Item.OperandPic?.Length ?? 0;
             // A SOLE positionless RHS — figurative ZERO, or a B-NOT fold of one (`COMPUTE B = B-NOT ZERO`,
             // reachable since kb/Work PB157 un-conflated ZERO from the ALL literal) — REPLICATES its pattern
-            // to the receiver's width (§2023:8.3.3.6.4 GR2 "repeated as necessary"); the '0'-padding store would
-            // turn all-ones into 100…0.
+            // over every position of the receiver, the whole item and a reference-modified slice alike
+            // (§2023:8.3.3.6.4 "the string of characters is repeated character by character until the size of the
+            // resultant string is greater than or equal to the number of character positions in the associated
+            // data item"); the '0'-padding store would turn all-ones into 100…0. A slice's length is a run-time
+            // value, so its repetition is the runtime's, through the one figurative slice fill MOVE also uses
+            // (PlaceRenderer.WriteFill; kb/Work PB6374).
+            if (cb.Rhs is BoundBoolAll fill && t is RefModPlace slice)
+            {
+                ctx.Writer.Line(PlaceRenderer.WriteFill(slice, EmitText.CsLiteral(fill.Bits)));
+                continue;
+            }
             string store = cb.Rhs is BoundBoolAll all && width > 0
                 ? EmitText.CsLiteral(ReplicateBits(all.Bits, width))
                 : width < 0
@@ -906,22 +920,16 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             // A WINDOWED float receiver (Tier-B / image-stored — the Step D arm-1 dissolution) re-encodes the
             // landed value as its IEEE window bytes; a native receiver keeps the bare cast (the scout's pre-loaded
             // CS1503: a float expression assigned into a string window).
-            string Encode(string landed)
-            {
-                string algebraic = $"({floatPic.EmitType()})({landed})";
-                return target.Item.StoreAsImage
-                    ? RuntimeApi.NumFormatImageFloat(algebraic, target.Item.ProfileName, floatPic.IsSingle)
-                    : algebraic;
-            }
+            string Store(string landed) => PlaceRenderer.WriteCarrier(target, $"({floatPic.EmitType()})({landed})");
             if (ecState.SizeErrLandingVar is { } fflag)
             {
                 string tmp = $"__sv{ctx.Names.NextStoreTmp()}";
                 string onFail = ecState.SizeErrEcVar is { } fecn ? $"{{ {fflag} = true; {fecn} = \"EC-SIZE-TRUNCATION\"; }}" : $"{fflag} = true;";
                 w.Line($"if (!{RuntimeApi.FloatResultantStore(value, mode, floatPic.IsSingle, tmp)}) {onFail}");
-                w.Line($"else {PlaceRenderer.Write(target, Encode(tmp))}");
+                w.Line($"else {Store(tmp)}");
                 return;
             }
-            w.Line(PlaceRenderer.Write(target, Encode(RuntimeApi.FloatResultantStore(value, mode, floatPic.IsSingle))));
+            w.Line(Store(RuntimeApi.FloatResultantStore(value, mode, floatPic.IsSingle)));
             return;
         }
         if (target.Item.Pic is not { Category: PicCategory.Numeric, IsFloat: false })
@@ -953,11 +961,11 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             // and a float or SDIDI value's landing raises it inside the statement's catch (kb/Work PB3990).
             w.Line($"if (!{RuntimeApi.NumTryStore(args, mode, tmp, value.U)}) {onFail}");
             // On success store the value (a whole-group-aliased numeric-DISPLAY receiver stores its character image).
-            w.Line($"else {PlaceRenderer.Write(target, target.Item.StoreAsImage ? RuntimeApi.NumFormatImage(tmp, profile) : Narrow(tmp, target.Item))}");
+            w.Line($"else {PlaceRenderer.WriteCarrier(target, tmp, native: Narrow(tmp, target.Item))}");
             return;
         }
         string stored = RuntimeApi.NumStoreRounded(args, mode, value.U);
-        w.Line(PlaceRenderer.Write(target, target.Item.StoreAsImage ? RuntimeApi.NumFormatImage(stored, profile) : Narrow(stored, target.Item)));
+        w.Line(PlaceRenderer.WriteCarrier(target, stored, native: Narrow(stored, target.Item)));
     }
 
     /// <summary>Wrap a wide (Int128) stored value for assignment into the receiver's CARRIER type: a ≤18-digit
@@ -967,12 +975,26 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// container BITS as <c>UInt128</c> (<c>CobolNum.WrapBinary</c>'s documented 16-byte contract — kb/Work R10);
     /// a signed 19+-digit item (the 2002+ wide tier) stores the Int128 directly. Keyed on the CARRIER, never the
     /// digit count — the digit-count key is exactly how the F75 fold/storage disagreement shipped.</summary>
-    public static string Narrow(string expr, DataItem item) => item.Pic switch
+    public static string Narrow(string expr, DataItem item) => NarrowingOf(item.Pic) switch
     {
-        { IsUnsignedWideBinary: true } => $"unchecked((UInt128)({expr}))",
-        { IsUnsignedLongBinary: true } => $"(ulong)({expr})",
-        { Digits: > 18 } => expr,
+        StoreNarrowing.UnsignedWide => $"unchecked((UInt128)({expr}))",
+        StoreNarrowing.UnsignedLong => $"(ulong)({expr})",
+        StoreNarrowing.Wide => expr,
         _ => $"(long)({expr})",
+    };
+
+    /// <summary>The most digits a fixed-point value held in a native <c>long</c> has: a store's narrowing (<see cref="NarrowingOf"/>) and a fill's
+    /// <c>long</c> constant (<c>MoveEmitter.AllLiteralNumber</c>, <c>NumericMove</c>) read it.</summary>
+    public const int LongDigits = 18;
+
+    /// <summary>⛔ THE ONE rule for how the <c>Int128</c> a store returns reaches the receiver's carrier, read by <see cref="Narrow"/>'s text and by
+    /// <c>NumericMove</c>'s nodes (kb/Work PB6872), so the two cannot narrow differently.</summary>
+    public static StoreNarrowing NarrowingOf(PicInfo? pic) => pic switch
+    {
+        { IsUnsignedWideBinary: true } => StoreNarrowing.UnsignedWide,
+        { IsUnsignedLongBinary: true } => StoreNarrowing.UnsignedLong,
+        { Digits: > LongDigits } => StoreNarrowing.Wide,
+        _ => StoreNarrowing.Long,
     };
 
     /// <summary>The receiver's working scale: a masked edited receiver's is its MASK's fraction scale (a `.`-pointed
