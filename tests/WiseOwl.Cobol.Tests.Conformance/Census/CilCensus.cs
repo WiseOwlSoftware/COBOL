@@ -115,8 +115,13 @@ internal sealed record TreeFacts(EmitTreeCensus Census, string Hash, IReadOnlyLi
 /// <c>admitted_explicit</c> (<see cref="Admission.Decide"/>, the one predicate), and the MOVE classifier's kind by category coverage (the plan's F5).</item>
 /// <item><b>Each writer</b> (csharp, cecil, srm; the plan's section 12 compares both IL writers wherever the IL image is compared): the driver's outcome, ILVerify's findings, the public
 /// metadata surface, the visible and hidden sequence-point sets, and the program's run (<see cref="WriterImage"/>).</item>
-/// <item><b>The comparisons</b>, per compile: D4 (outcome, diagnostics, standard output and error, exit code, files written) of each IL writer against csharp; D5 (surface, visible points,
-/// hidden points, apart from <see cref="PointRules"/>) likewise; the twin (cecil's decoded view against srm's); and the <c>skeleton</c> column (<see cref="StatementSkeleton"/>). A column that could compare nothing says <c>not-compared</c>.</item>
+/// <item><b>The comparisons</b>, per compile: D4 (outcome, diagnostics, standard output and error, exit code, files written) of each IL writer against csharp; D5 (surface and visible
+/// points, apart from <see cref="PointRules"/>) likewise; the twin (cecil's decoded view against srm's, which holds every sequence point, hidden ones by instruction index); and the
+/// <c>skeleton</c> column (<see cref="StatementSkeleton"/>). A column that could compare nothing says <c>not-compared</c>.</item>
+/// <item><b>Hidden points</b> (kb/Work PB6877, section 4.5 item 5): equal between the two IL writers, through the twin, and never compared with the Roslyn image. A hidden point has no
+/// span, so its only datum is its offset, which is the printer's own layout of a branch target (Roslyn places one at each branch target its C# lowering makes, the IL printer one per
+/// dispatcher case boundary); the stepping a user sees is the visible points', compared above. The counts stay recorded (<c>hidden_points</c>, the skeleton's
+/// <c>hidden_reference</c> and <c>hidden_writer</c>).</item>
 /// <item><b>The nondeterminism control</b> (4.5 item 8): a case with any difference is compiled and run by csharp a second time and compared with itself; one that differs from itself is listed.</item>
 /// </list>
 /// Nothing here refuses a case: a writer that crashes, a program that cannot be run and a difference are all RECORDED, because the promotion bar counts them. The census is a nightly and
@@ -167,15 +172,13 @@ internal static class CilCensus
                     // PB6834 decision 11's second rule: a writer-only point of a statement after an unconditional end is excused, by name (PointRules).
                     var excused = visible.Where(d => d.StartsWith("+ ", StringComparison.Ordinal) && dead.Statements.Contains(PointRules.StartOf(d))).ToList();
                     visible.RemoveAll(excused.Contains);
-                    var hidden = SetDifferences(head.HiddenPoints, other.HiddenPoints);
-                    anyDifference |= d4.Count + surface.Count + visible.Count + hidden.Count > 0;
+                    anyDifference |= d4.Count + surface.Count + visible.Count > 0;
                     bool bothImages = head.HasImage && other.HasImage, points = head.Pdb is not null && other.Pdb is not null;
                     entry[writer] = new JsonObject
                     {
                         ["d4"] = Column(d4, head, other),
                         ["d5_surface"] = bothImages ? Column(surface) : NotCompared("an image is missing"),
                         ["d5_visible_points"] = points ? Column(visible, excused: [.. excused.Select(d => $"{PointRules.AfterUnconditionalEnd}: {d}")]) : NotCompared("an image has no PDB"),
-                        ["d5_hidden_points"] = points ? Column(hidden) : NotCompared("an image has no PDB"),
                     };
                     SkeletonColumn column = points ? options.Skeleton(head, other, dead) : SkeletonColumn.NotCompared;
                     anyDifference |= column.Differences.Count > 0;

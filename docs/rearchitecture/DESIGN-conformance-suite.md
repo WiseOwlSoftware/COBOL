@@ -1122,9 +1122,13 @@ expected flag of the 31 flagging programs (40 OBSOLETE, 177 NON-CONFORMING STAND
 names no literal (a table-driven name: 7 sites in DB105A, NC107A, NC210A, OBIC1A, OBIC3A) is listed `unenumerated` and counted
 owed. The `ANSI-REFERENCE` in effect at a unit is the last one its program moved before the unit, read as page and section
 tokens (`VI-106 6.19.4 GR1`; `V1`, `1V` are typing for `VI`, `IV`; `GR1-5`, `(5)`, `6.15.3/4`) and resolved by the cited
-section's locator (`§1985:VI.6.19.4`) to the catalog's rows. **NIST's numbering is not the held text's after the ENTER
-statement** (NC's MULTIPLY units cite 6.19.4, which the held text gives to MOVE; its MULTIPLY is 6.20.4), so a literal
-resolution is believed only when it also names every rule it cites and the cited section's subject begins or continues a word
+section's locator to the catalog's rows. **NIST's numbering is not the held text's after the ENTER statement** (NC's
+MULTIPLY units cite 6.19.4, which the held text gives to MOVE; its MULTIPLY is 6.20.4): CCVS85 numbers chapter VI's
+Nucleus statements without ENTER, which the held text prints as VI.6.12, so the renumbering table (`crosswalk.RENUMBERED`,
+applied by `held` before a section is resolved) carries NIST's VI 6.n, for n of 12 or more, to the held 6.(n+1). It is
+measured, not assumed: of the units citing VI 6.n from 12, 696 have words naming the held 6.(n+1) and none the held 6.n
+(four INSPECT units citing 6.17 seem to, since their phrase INITIAL begins INITIALIZE); below 6.12, and in every other
+chapter, a unit's words name the section it cites. A literal resolution, in the held numbering, is believed only when it also names every rule it cites and the cited section's subject begins or continues a word
 of the unit's FEATURE or paragraph name. A unit that passes is `rows` (350 at landing; a format-keyed name adds the
 statement's FMT row); any other is `open`, `ambiguous` when the literal reference or the one section of the cited chapter
 whose subject names the unit (`by-name`: NIST's rule numbers applied to it) offers candidate rows (4,126), `unmapped`
@@ -1151,6 +1155,13 @@ argument rules and returned-value rules): the overclaim side, since a unit is su
 was wrong in 3 programs (COS cites ATAN's 2.8, SUM cites SQRT's 2.40, RANGE cites 2.65), so the function the source applies
 decides, never the reference. The refuter is a second reading by a different extraction (the block from the previous unit's `PAR-NAME` move to its own,
 the headings read line by line, the rows from the catalog's locators): 732 checked, 0 refuted. IF units owed fell from 732 to 0 open.
+
+**Stage 4, second step: the renumbering table** (kb/Work PB4696). The table above is a mechanical fact about NIST's references, so
+it is the map's and not an adjudication: with it the map resolves 511 more units (mapped 1,093 to 1,604; ambiguous 3,399 to 2,888;
+the NIST term 6,341 to 5,852), and 665 units that stay `ambiguous` now carry the held section's rows as `literal` (a GO TO unit,
+whose words are too short to agree; a COMPARE unit, whose IF the subject does not name). Most of NC's remaining ambiguous units
+cite a section whose subject is a chapter heading (VI.6.4's common rules for statements, IV.4.3's language concepts, VI.5.3's data
+description entry), which no unit's words can name: they are adjudicated, not mapped.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
@@ -1349,8 +1360,9 @@ below that revision 4 did not name are revision 3's, planned with the editions a
 (PB3159).
 
 **Filed from revision 3** (2026-11-04), in this order; each owns one module or register. Each is blocked by the one before it except where revision 4 moved it: S8
-(PB4684) waits on the pilot (PB3178), and S5 (PB4683) and S5b (PB4685) on Stage 4 (PB4696): S5b is §8's Stage 5, the
-whole-tree migration that packages the 85 suite once its content stages are done.
+(PB4684) waits on the pilot (PB3178), and S5 (PB4683), S5b (PB4685) and S10 (PB4689) on Stage 4 (PB4696): S5b is §8's Stage 5, the
+whole-tree migration that packages the 85 suite once its content stages are done, and S5 and S10 are cross-edition slices §8
+plans after the 85 suite (a 1985 row's test runs at 85 alone, §12.1), so S11 to S13, which wait on S10, follow it.
 - **S5 — the edition schema (§3.5).** (PB4683) Band start and optional end in schema, validator and C# twin; per-edition clause
   locators; `@<edition>` ids and folders; `{from: <edition>}`.
 - **S8 — the free-to-fixed converter (§6).** (PB4684) `reformat.py`, ahead of S5b, which uses it. The converter exists

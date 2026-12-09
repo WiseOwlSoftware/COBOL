@@ -18,6 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 public sealed class PlaceTreeTests
 {
     private static readonly IReadOnlySet<string> None = new HashSet<string>();
+    private static readonly IReadOnlyDictionary<string, string> NoProfiles = new Dictionary<string, string>();
     private static readonly StorageType Long = new StorageType.Scalar(Carrier.Int64);
     private static readonly StorageType Str = new StorageType.Scalar(Carrier.String);
 
@@ -76,6 +77,16 @@ public sealed class PlaceTreeTests
         Assert.Throws<InvalidOperationException>(() => CarrierTypes.Of(default));
     }
 
+    /// <summary>⛔ A REFERENCE TO THE STANDARD CLASS BASE IS THE RUNTIME'S TYPE, NEVER A TYPE OF THE MODULE (§2023:16.1; kb/Work PB6947): the module declares no BASE, so an IL printer could not
+    /// resolve a <see cref="ModuleType"/> of that name. A group's own class that shadows the name stays a module type, and so does every other class.</summary>
+    [Fact]
+    public void AReferenceToTheStandardClassBase_IsTheRuntimesType()
+    {
+        Assert.Same(RuntimeRefs.Types.BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE", StandardClass.Base))));
+        Assert.Same(RuntimeRefs.Types.__FACTORY_BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("__FACTORY_BASE", StandardClass.BaseFactory))));
+        Assert.Equal(new ModuleType("BASE"), CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE"))));   // the group's own BASE shadows the standard one
+    }
+
     [Fact]
     public void AStorageType_IsTheTypeOfTheFieldTheDataDivisionDeclares()
     {
@@ -87,21 +98,22 @@ public sealed class PlaceTreeTests
     }
 
     private static (PlaceTree Tree, EmitBuilder Builder, CSharpExprPrinter Printer, EmitBuilder.FamilyScope Scope) Make(params string[] staticRoots) =>
-        MakeDeclaring(None, staticRoots);
+        MakeDeclaring(NoProfiles, staticRoots);
 
-    /// <summary><see cref="Make"/> for a class that declares the profiles <paramref name="ownProfiles"/>.</summary>
-    private static (PlaceTree Tree, EmitBuilder Builder, CSharpExprPrinter Printer, EmitBuilder.FamilyScope Scope) MakeDeclaring(IReadOnlySet<string> ownProfiles, params string[] staticRoots)
+    /// <summary><see cref="Make"/> for a unit whose code may name the profiles <paramref name="profileOwners"/>, each mapped to the class that declares it.</summary>
+    private static (PlaceTree Tree, EmitBuilder Builder, CSharpExprPrinter Printer, EmitBuilder.FamilyScope Scope) MakeDeclaring(IReadOnlyDictionary<string, string> profileOwners,
+        params string[] staticRoots)
     {
         var b = new EmitBuilder();
         var scope = b.Family(EmitFamily.Move);
-        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots), None, ownProfiles), b, new CSharpExprPrinter("P"), scope);
+        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots), None, profileOwners), b, new CSharpExprPrinter("P"), scope);
     }
 
-    /// <summary>A profile is a static field of the class only when the class declares it (kb/Work PB6872): a GLOBAL item of a containing program (§2023:13.18.27.4 GR2) has its
-    /// profile in the container's class, which the text reaches by C#'s lookup through the enclosing class and the tree cannot name yet, so it is refused by name and the
-    /// caller keeps its text; a declared one prints as the bare field.</summary>
+    /// <summary>A profile is a static field of the class that declares it (kb/Work PB6872, PB6886): the unit's own class, or for a GLOBAL item of a containing program
+    /// (§2023:13.18.27.4 GR2) the container's, which the text reaches by C#'s lookup through the enclosing class and the tree names by its declaring type; a profile no class of
+    /// the chain declares is refused by name and the caller keeps its text.</summary>
     [Fact]
-    public void AProfileTheClassDoesNotDeclare_IsRefused_AndADeclaredOneIsTheField()
+    public void AProfileIsTheFieldOfItsDeclaringClass_AndAnUndeclaredOneIsRefused()
     {
         var item = new DataItem { Level = 1, CobolName = "N", ClrName = "N", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
         var (foreign, _, _, foreignScope) = Make();
@@ -110,7 +122,7 @@ public sealed class PlaceTreeTests
             Assert.False(foreign.TryProfile(item, out _));
             Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => foreign.Profile(item));
         }
-        var (own, _, _, ownScope) = MakeDeclaring(new HashSet<string> { item.ProfileName });
+        var (own, _, _, ownScope) = MakeDeclaring(new Dictionary<string, string> { [item.ProfileName] = "P" });
         using (ownScope)
         {
             Assert.True(own.TryProfile(item, out var profile));
@@ -119,6 +131,13 @@ public sealed class PlaceTreeTests
             var field = Assert.IsType<FieldPlace>(address.Place);
             Assert.Null(field.Instance);
             Assert.Equal((item.ProfileName, "P", true), (field.Field.Name, ((ModuleType)field.Field.DeclaringType).QualifiedName, field.Field.IsStatic));
+        }
+        var (contained, _, _, containedScope) = MakeDeclaring(new Dictionary<string, string> { [item.ProfileName] = "Outer" });
+        using (containedScope)
+        {
+            var address = Assert.IsType<AddressOf>(contained.Profile(item));
+            var field = Assert.IsType<FieldPlace>(address.Place);
+            Assert.Equal((item.ProfileName, "Outer", true), (field.Field.Name, ((ModuleType)field.Field.DeclaringType).QualifiedName, field.Field.IsStatic));
         }
     }
 
@@ -148,7 +167,7 @@ public sealed class PlaceTreeTests
     public void AnOccursDependingElement_AndADynamicElement_PrintAsTheTextDoes()
     {
         var depending = new DataItem { Level = 1, CobolName = "N", ClrName = "N", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
-        var (tree, b, printer, scope) = MakeDeclaring(new HashSet<string> { depending.ProfileName }, "T");
+        var (tree, b, printer, scope) = MakeDeclaring(new Dictionary<string, string> { [depending.ProfileName] = "P" }, "T");
         using var scoped = scope;
         var dependingPlace = new MemberPlace(new AccessPath([TestSegments.RootField("N", StorageType.OfField(depending))]), depending);
         var odo = new AccessPath([

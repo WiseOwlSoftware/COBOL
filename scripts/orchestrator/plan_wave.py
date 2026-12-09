@@ -448,8 +448,12 @@ def plan_held(s: PlanState) -> None:
             # now would re-run the same gate at the same head (wave 1150 group A).
             waiting[nid] = (f"its gate is still running (run {r.gate_run}): the wave that dispatched {r.slug} awaits "
                             f"the verdict; a GREEN one finishes the report, any other end plans a finisher")
-        elif (r.status in FINISH_STATUSES or r.gate_state == "ENDED" or (cls in LANDED_CLASSES and r.not_started)
-              or s.findings(r, cls)):
+        # A FINISHED report whose branch LANDED (a READY or DONE one naming notes it did not start) is no finisher's
+        # (kb/Work PB6952): nothing of those notes is on a branch to continue, so they are the cluster arms' to plan, by
+        # their blocked_by depth. As one finisher group, never split, wave 20262394's group A held nine notes of four
+        # depths of the PB3160 chain, and the chain planned nothing: PB4686 in it waited on PB4685 outside it, which
+        # waited on PB4696 inside it.
+        elif r.status in FINISH_STATUSES or r.gate_state == "ENDED" or s.findings(r, cls):
             if (not s.findings(r, cls) and cls not in LANDED_CLASSES and not s.carrier(r.branch or "")
                     and (rp := s.replay(r.branch or "")) and rp.carrier):
                 # THE BRANCH'S WORK IS REPLAYED ELSEWHERE (kb/Work PB3170): a SPLIT successor cherry-picks its

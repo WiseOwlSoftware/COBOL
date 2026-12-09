@@ -38,7 +38,7 @@ def _entry(*, d4: str = "equal", d5: str = "equal", twin: str = "equal", skeleto
         if refused:
             return {"status": "refused", "reason": "not covered"}
         return {"d4": _column(d4, ["standard output differs"] if d4 == "differs" else []), "d5_surface": _column(d5, ["- a"] if d5 == "differs" else []),
-                "d5_visible_points": _column(), "d5_hidden_points": _column()}
+                "d5_visible_points": _column()}
     return {"cecil": per_writer(), "srm": per_writer(),
             "skeleton": {w: {"status": skeleton, "statements": 2, "hidden_reference": 3, "hidden_writer": 2,
                              "differences": ["range"] if skeleton == "differs" else [], "excused": []} for w in ("cecil", "srm")},
@@ -93,6 +93,22 @@ def case_a_compile_count_that_disagrees_is_a_writer_failure(expect) -> None:
     row = _row([_record("a", _tree({"Move": (4, 0)}, True), entry)])
     expect.equal("the disagreement is a failure of the bar, not a crash of the report", row["failures"], 1)
     expect("the report names it", any("against csharp" in line for line in row["detail"]["failures"]))
+
+
+def case_a_compile_that_wrote_no_image_is_no_writer_success(expect) -> None:
+    """kb/Work PB6953: a check-only compile (the continuity sweep's) has no tree and no image; the census counts it as its own outcome, never as Success."""
+    no_tree = {"id": "nist-continuity/IC101A@2014", "population": "p", "compiles": 1, "tree": [None], "compare": [{}],
+               "writers": {w: [_writer(status="CheckOnly") | {"image": False}] for w in ("csharp", "cecil", "srm")}, "nondeterministic": False}
+    ok = _record("a", _tree({"Move": (4, 0)}, True), _entry())
+    result = cc.evaluate([no_tree, ok])
+    expect.equal("cecil's Success counts only the compile that wrote an image", result["outcomes"]["cecil"], {"CheckOnly": 1, "Success": 1})
+    expect("the report prints the outcome apart", "CheckOnly 1, Success 1" in cc.render(result), cc.render(result))
+    expect("a check-only compile is no failure", not cc.red(result))
+    # A driver that reported success, named an output and wrote none fails the bar for an admitted program.
+    broken = {"csharp": [_writer()], "cecil": [_writer(status="NoImage")], "srm": [_writer()]}
+    row = _row([_record("a", _tree({"Move": (4, 0)}, True), _entry(), writers=broken)])
+    expect.equal("the missing image is a failure of the bar", row["failures"], 1)
+    expect("the report names it", any("wrote no image" in line for line in row["detail"]["failures"]))
 
 
 def case_a_crash_of_an_admitted_program_is_a_writer_failure(expect) -> None:
