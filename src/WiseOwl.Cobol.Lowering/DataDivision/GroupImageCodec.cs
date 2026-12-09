@@ -649,8 +649,8 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         // m — the as-if PICTURE N(m) length, THE ONE reader of it (DataItem.AsIfPic reads the same ImageWidth,
         // which stays the CARRIER width: national leaves contribute character positions to it, never bytes).
         int m = group.ImageWidth;
-        w.Line($"public readonly string AsNat() => {RuntimeApi.NatReadWindow("AsImage()", "0", $"{m}")};");
-        w.Line($"public void FromNat(string __n) => FromImage({RuntimeApi.NatBytes(RuntimeApi.StrStore("__n", $"{m}"))});");
+        w.Line($"public readonly string {RecordStructMembers.AsNatName}() => {RuntimeApi.NatReadWindow($"{RecordStructMembers.AsImageName}()", "0", $"{m}")};");
+        w.Line($"public void {RecordStructMembers.FromNatName}(string __n) => {RecordStructMembers.FromImageName}({RuntimeApi.NatBytes(RuntimeApi.StrStore("__n", $"{m}"))});");
     }
 
     /// <summary>One member's AsImage sub-expression: a scalar string field directly, a nested group's

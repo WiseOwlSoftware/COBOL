@@ -297,7 +297,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // class imported from another assembly, its full CLR name (DESIGN-external-repository §6.4, §10.1).
         var cls = resolved.Class!;
         return ObjectRefDescriptor.ObjectClass(cls.Name, factory, only)
-            .Resolved(cls.ExternalizedName, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null) with { Carried = cls.IsCarried };
+            .Resolved(cls.ExternalizedName, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null) with { Carried = cls.IsCarried, Standard = cls.Origin is OoSymbolOrigin.Standard };
     }
 
     /// <summary>

@@ -26,7 +26,7 @@ internal static class BitImageCodec
     internal static void EmitBitGroupFaces(DataItem group, CodeWriter w)
     {
         w.Line($"public readonly string {RecordStructMembers.AsImageName}() => {RuntimeApi.BitsPack("AsBits()", $"{BitLayout.ExtentBits(group)}")};");
-        w.Line($"public void {RecordStructMembers.FromImageName}(string __s) => FromBits({RuntimeApi.BitsUnpack("__s", $"{BitLayout.ExtentBits(group)}")});");
+        w.Line($"public void {RecordStructMembers.FromImageName}(string __s) => {RecordStructMembers.FromBitsName}({RuntimeApi.BitsUnpack("__s", $"{BitLayout.ExtentBits(group)}")});");
         EmitBitMethods(group, w);
     }
 
@@ -47,8 +47,8 @@ internal static class BitImageCodec
     /// group.</para></summary>
     internal static void EmitBitMethods(DataItem group, CodeWriter w)
     {
-        w.Line($"public readonly string AsBits() => {BitAreaOf(group, BitCarrierOf)};");
-        using (w.Block("public void FromBits(string __b)"))
+        w.Line($"public readonly string {RecordStructMembers.AsBitsName}() => {BitAreaOf(group, BitCarrierOf)};");
+        using (w.Block($"public void {RecordStructMembers.FromBitsName}(string __b)"))
         {
             // pad with boolean zeros / truncate to m (§2023:14.6.8.6)
             w.Line($"__b = {RuntimeApi.StrStoreBoolean("__b", $"{BitLayout.ExtentBits(group)}", justifiedRight: false)};");
@@ -145,7 +145,7 @@ internal static class BitImageCodec
             int stride = BitLayout.StrideBits(m);
             using (w.Block($"for (int __i = 0; __i < {o}; __i++)"))
                 w.Line(m.IsGroup
-                    ? $"{m.ClrName}[__i].FromBits({RuntimeApi.BitsSlice(carrier, $"{at} + __i * {stride}", $"{per}")});"
+                    ? $"{m.ClrName}[__i].{RecordStructMembers.FromBitsName}({RuntimeApi.BitsSlice(carrier, $"{at} + __i * {stride}", $"{per}")});"
                     : $"{m.ClrName}[__i] = {RuntimeApi.BitsSlice(carrier, $"{at} + __i * {stride}", $"{per}")};");
             // The stored filler BETWEEN the occurrences (§2023:8.5.1.6.3, kb/Work PB3564) takes what the carrier holds there.
             if (BitLayout.TablePadOf(m) is { } pad)
@@ -154,7 +154,7 @@ internal static class BitImageCodec
         else
         {
             w.Line(m.IsGroup
-                ? $"{m.ClrName}.FromBits({RuntimeApi.BitsSlice(carrier, $"{at}", $"{per}")});"
+                ? $"{m.ClrName}.{RecordStructMembers.FromBitsName}({RuntimeApi.BitsSlice(carrier, $"{at}", $"{per}")});"
                 : $"{m.ClrName} = {RuntimeApi.BitsSlice(carrier, $"{at}", $"{per}")};");
         }
     }

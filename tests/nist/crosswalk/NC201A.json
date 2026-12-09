@@ -9,16 +9,11 @@
    ],
    "feature": "PERFORM UNTIL",
    "ansi": "VI-112 6.20.4 GR10(d)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 3,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -29,16 +24,11 @@
    ],
    "feature": "PERFORM UNTIL",
    "ansi": "VI-112 6.20.4 GR10(d)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 3,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -49,16 +39,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-112 6.20.4 GR10(d)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -73,16 +58,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-112 6.20.4 GR10(d)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -103,16 +83,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-112 6.20.4 GR10(d)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -135,16 +110,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-112 6.20.4 GR10(d)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -155,16 +125,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-122 6.20.4 GR10(C)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 3,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -175,16 +140,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-122 6.20.4 GR10(C)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -195,16 +155,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-122 6.20.4 GR10(C)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -215,16 +170,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-122 6.20.4 GR10(C)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -235,16 +185,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-122 6.20.4 GR10(C)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -255,16 +200,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-122 6.20.4 GR10(C)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -275,16 +215,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-122 6.20.4 GR10(C)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -295,16 +230,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-122 6.20.4 GR10(C)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -315,16 +245,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-122 6.20.4 GR10(C)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -335,13 +260,10 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-112 6.20.2 GR10",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.20.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 3,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
     "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
@@ -353,13 +275,10 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-112 6.20.2 GR10",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.20.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 3,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
     "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
@@ -371,13 +290,10 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-112 6.20.2 GR10",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.20.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 3,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
     "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
@@ -389,16 +305,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-112 6.20.4 GR10(C)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 3,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -409,13 +320,10 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-112 6.20.2 GR10",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.20.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 3,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
     "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
@@ -427,13 +335,10 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-112 6.20.2 GR10",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.20.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 3,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
     "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
@@ -455,16 +360,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-114 6.20.4 GR10(d)1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -475,16 +375,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-117/8 6.20.4 GR10(d)2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -495,16 +390,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-117/8 6.20.4 GR10(d)2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -515,16 +405,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-117/8 6.20.4 GR10(d)2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -535,16 +420,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-117/8 6.20.4 GR10(d)2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -555,27 +435,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-110 6.20.3 SR12",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.6.20.3-1",
-    "1985-SR-VI.6.20.3-2",
-    "1985-SR-VI.6.20.3-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-SR-VI.6.21.3-1",
-    "1985-SR-VI.6.21.3-2",
-    "1985-SR-VI.6.21.3-3",
-    "1985-SR-VI.6.21.3-4",
-    "1985-SR-VI.6.21.3-5",
-    "1985-SR-VI.6.21.3-6",
-    "1985-SR-VI.6.21.3-7",
-    "1985-SR-VI.6.21.3-8",
-    "1985-SR-VI.6.21.3-9",
-    "1985-SR-VI.6.21.3-10",
-    "1985-SR-VI.6.21.3-11",
-    "1985-SR-VI.6.21.3-12"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-VI.6.21.3-12",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -586,16 +450,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-114 6.20.4 GR10(d)2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -606,16 +465,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-119 6.20.4 GR10(d)2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -626,16 +480,11 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": "VI-119 6.20.4 GR10(d)2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-GR-VI.6.21.4-10"
+   "format": 4,
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
    "basis": "mechanical"
   },
@@ -649,9 +498,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
+    "1985-GR-VI.6.21.4-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -666,9 +513,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
+    "1985-GR-VI.6.21.4-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -684,9 +529,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
+    "1985-GR-VI.6.21.4-5"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -701,9 +544,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
+    "1985-GR-VI.6.21.4-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -720,9 +561,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-GR-VI.6.20.4-1",
-    "1985-GR-VI.6.20.4-2",
-    "1985-GR-VI.6.20.4-3"
+    "1985-GR-VI.6.21.4-10"
    ],
    "literal-agrees": false,
    "basis": "mechanical"

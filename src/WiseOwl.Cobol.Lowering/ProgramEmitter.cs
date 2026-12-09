@@ -72,7 +72,15 @@ internal sealed class ProgramEmitter
     /// containers' (<see cref="RangeCollationFields"/>).</summary>
     internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container, string? selfType = null, string? unitType = null)
         => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _callState, _oo,
-            _whenCompiledStamp, RangeCollationFields.Of(data, container), selfType, unitType);
+            _whenCompiledStamp, RangeCollationFields.Of(data, container), Containers(container), selfType, unitType);
+
+    /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
+    /// classes that declare the profiles of the GLOBAL items the unit references (<see cref="TreeEmission.ProfileOwners"/>).</summary>
+    private static IEnumerable<(DataBindResult Data, string Class)> Containers(BoundUnit? container)
+    {
+        for (var c = container; c is not null; c = c.Parent)
+            yield return (c.Data, ProgramClassEmitter.QualifiedClassName(c));
+    }
 
     /// <summary>The EMIT half (rearch PHASE-03 Step 14a / PHASE-06 Step 2): lower the run unit to its <see cref="EmitModule"/> from an
     /// already-bound immutable <see cref="BoundCompilation"/> — reached ONLY after the driver confirmed the edition
@@ -192,11 +200,10 @@ internal sealed class ProgramEmitter
         _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
         // A record's object-reference field names them too (kb/Work PB6939), by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
         // a carried class's class and factory interfaces, which the OO emitter declares as text), and so do the imported classes and interfaces, which live in another
-        // assembly and reserve no name here (kb/Work PB6927; an imported carried class by its library's interfaces), and the standard class BASE, which the runtime
-        // declares unless the group declares its own (Runtime/Control/BASE.cs). Interim until kb/Work PB6947 types a reference to a type of another assembly by that assembly.
+        // assembly and reserve no name here (kb/Work PB6927; an imported carried class by its library's interfaces). The standard class BASE is no entry: a reference to it is the
+        // runtime's type (CarrierTypes, kb/Work PB6947), so a ModuleType naming BASE that no group class declares is refused. Interim until the imported ones are typed by their assembly.
         return w.ToModule(assemblySimpleName, textTypes
             .Concat(classes.SelectMany(c => c.Symbol.ReferenceClrNames))
-            .Concat([OoStandardClasses.BaseName, OoStandardClasses.BaseFactoryClrName])
             .Concat(comp.Imported.Classes.SelectMany(c => c.ReferenceClrNames))
             .Concat(comp.Imported.Interfaces.Select(i => i.ClrName)));
     }

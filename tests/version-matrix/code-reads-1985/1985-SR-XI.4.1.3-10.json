@@ -105,5 +105,12 @@
   "evidence": "Read SortMergePhraseBinder.cs#ScreenIndexedGivingKey: it compares direction and the byte window only, with no category test, as SR10 asks ('occupy the same character positions'). Probes at --std 85: mg-num (first key PIC 9(4) qualified S-KEY OF S-REC OF SRT at the X(4) prime key's positions 3..6) is accepted and the indexed GIVING file reads back in prime key order P10001/P30002/P20003/P40004; mg-prime2 (the prime key described in the indexed file's SECOND 01, first key a group in the SD's second 01) is accepted and reads back in order; mg-prime2-short (an ASCENDING X(2) first key at the prime key's leftmost position) is refused COBOL1757 'bytes 3..4 ... occupies bytes 3..6 (§1985:XI.4.1.3 SR10)'. cite.py: OK §1985:XI.4.1.3 SR10 (the text is in SR10).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+   "digest": "b477ee5e5786465cc9a2df7012649608bcbc5eaae6aecc0ad22e7a2665f1a86c"
+  }
+ ]
 }

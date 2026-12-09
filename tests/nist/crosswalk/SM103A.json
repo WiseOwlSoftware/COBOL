@@ -10,9 +10,17 @@
    ],
    "feature": "DEC POINT IS COMMA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-IV.7.2.4-p1"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 (format, GR1-3, GR8-9): DECIMAL-POINT IS COMMA governs S-N-1, S-N-2; the test of SM104A holds COPY only on comment lines (line 890), which serve as documentation only and are not processed (IV.7.2.4) (PB4696)"
   },
   {
    "unit": "COPY-TEST-2",
@@ -22,9 +30,17 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-IV.7.2.4-p1"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 (format, GR1-3, GR8-9): DECIMAL-POINT IS COMMA governs S-N-2; COPY K3FCA at line 87 (format, GR1-3, GR8-9): the region uses TEST-FILE, TEST-FILE2; COPY K3IOA at line 100 (format, GR1-3, GR8-9): the region uses TEST-FILE, TEST-FILE2; the test of SM104A holds COPY only on comment lines (line 904), which serve as documentation only and are not processed (IV.7.2.4) (PB4696)"
   },
   {
    "unit": "COPY-TEST-3",
@@ -34,21 +50,10 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 SR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
-    "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10"
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-XII.2.3-8"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -59,22 +64,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -84,22 +78,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -109,22 +92,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -134,22 +106,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -159,22 +120,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -184,22 +134,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -209,22 +148,11 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": true,
    "basis": "mechanical"
   },
   {
@@ -234,23 +162,18 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
     "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
     "1985-GR-XII.2.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where DECIMAL-POINT IS COMMA governs S-N-2; COPY K3FCA at line 87 (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2; COPY K3IOA at line 100 (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2; the rows its ANSI-REFERENCE names: SR-XII.2.3-8, GR-XII.2.4-11 (PB4696)"
   }
  ]
 }

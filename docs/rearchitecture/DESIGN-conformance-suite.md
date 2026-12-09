@@ -1098,8 +1098,9 @@ unheld 1985 text.
 - `unit`: a unit of a facility no held text describes (Segmentation, the Debug units 2002 removed, ALTER and the other
   F.1 item 1 elements). The unit is the obligation; its entry names the 85 test reproducing it, which names
   `construct:<id>` and derives its output from the unit's own expectation. Reported as unit-level coverage.
-- `excluded`, with a reason: `fips-pub-21-1` (decision 11) or `ccvs-scaffolding` (CCVS's own machinery, such as the
-  X-card parameters). A CCVS check a later edition's text contradicts is not excluded: RL118A's REL-TEST-2 holds at
+- `excluded`, with a reason: `fips-pub-21-1` (decision 11), `ccvs-scaffolding` (CCVS's own machinery, such as the
+  X-card parameters) or `nist-deleted` (a test NIST ships deleted: its golden reports it TEST DELETED, or control never
+  reaches it, so it checks no statement; the rules it was written for stay owed through their own rows). A CCVS check a later edition's text contradicts is not excluded: RL118A's REL-TEST-2 holds at
   85 (a key of 0 is the invalid key condition '24', §1985:VIII.1.3.4) and fails from 2014 (§2014:14.9.47.3 GR26b
   answers '34', a permanent error; kb/Work PB5125), so it maps as `rows`, its 2014 report a per-edition golden.
 - `open`: not yet mapped.
@@ -1121,10 +1122,15 @@ trimmed (6,884 units in 389 programs, fewer than §2's 6,929, which counted spac
 expected flag of the 31 flagging programs (40 OBSOLETE, 177 NON-CONFORMING STANDARD): 7,101 units. A PAR-NAME move that
 names no literal (a table-driven name: 7 sites in DB105A, NC107A, NC210A, OBIC1A, OBIC3A) is listed `unenumerated` and counted
 owed. The `ANSI-REFERENCE` in effect at a unit is the last one its program moved before the unit, read as page and section
-tokens (`VI-106 6.19.4 GR1`; `V1`, `1V` are typing for `VI`, `IV`; `GR1-5`, `(5)`, `6.15.3/4`) and resolved by the cited
-section's locator (`§1985:VI.6.19.4`) to the catalog's rows. **NIST's numbering is not the held text's after the ENTER
-statement** (NC's MULTIPLY units cite 6.19.4, which the held text gives to MOVE; its MULTIPLY is 6.20.4), so a literal
-resolution is believed only when it also names every rule it cites and the cited section's subject begins or continues a word
+tokens (`VI-106 6.19.4 GR1`; `V1`, `1V` are typing for `VI`, `IV`; `GR1-5`, `GR1,2`, `GR 5 & 5B`, `SR5&6`, `(5)`, `(3,4)`,
+`6.15.3/4`) and resolved by the cited
+section's locator to the catalog's rows. **NIST's numbering is not the held text's after the ENTER statement** (NC's
+MULTIPLY units cite 6.19.4, which the held text gives to MOVE; its MULTIPLY is 6.20.4): CCVS85 numbers chapter VI's
+Nucleus statements without ENTER, which the held text prints as VI.6.12, so the renumbering table (`crosswalk.RENUMBERED`,
+applied by `held` before a section is resolved) carries NIST's VI 6.n, for n of 12 or more, to the held 6.(n+1). It is
+measured, not assumed: of the units citing VI 6.n from 12, 696 have words naming the held 6.(n+1) and none the held 6.n
+(four INSPECT units citing 6.17 seem to, since their phrase INITIAL begins INITIALIZE); below 6.12, and in every other
+chapter, a unit's words name the section it cites. A literal resolution, in the held numbering, is believed only when it also names every rule it cites and the cited section's subject begins or continues a word
 of the unit's FEATURE or paragraph name. A unit that passes is `rows` (350 at landing; a format-keyed name adds the
 statement's FMT row); any other is `open`, `ambiguous` when the literal reference or the one section of the cited chapter
 whose subject names the unit (`by-name`: NIST's rule numbers applied to it) offers candidate rows (4,126), `unmapped`
@@ -1151,6 +1157,129 @@ argument rules and returned-value rules): the overclaim side, since a unit is su
 was wrong in 3 programs (COS cites ATAN's 2.8, SUM cites SQRT's 2.40, RANGE cites 2.65), so the function the source applies
 decides, never the reference. The refuter is a second reading by a different extraction (the block from the previous unit's `PAR-NAME` move to its own,
 the headings read line by line, the rows from the catalog's locators): 732 checked, 0 refuted. IF units owed fell from 732 to 0 open.
+
+**Stage 4, second step: the renumbering table** (kb/Work PB4696). The table above is a mechanical fact about NIST's references, so
+it is the map's and not an adjudication: with it the map resolves 511 more units (mapped 1,093 to 1,604; ambiguous 3,399 to 2,888;
+the NIST term 6,341 to 5,852), and 665 units that stay `ambiguous` now carry the held section's rows as `literal` (a GO TO unit,
+whose words are too short to agree; a COMPARE unit, whose IF the subject does not name). Most of NC's remaining ambiguous units
+cite a section whose subject is a chapter heading (VI.6.4's common rules for statements, IV.4.3's language concepts, VI.5.3's data
+description entry), which no unit's words can name: they are adjudicated, not mapped.
+
+**Stage 4, third step: a rule is read with its kind** (kb/Work PB4696). The reader knew only `GR n` and `(n)`, so NIST's syntax
+rules (`5.10.3 SR6`, `2.3 (SR8)`) and the later members of a list (`GR1,2`, `GR9, 10`, `(SR5&6)`, `(3,4)`) went unread, and a
+general rule NIST typed on the format subsection (`6.16.2 GR2`, `6.20.2 GR10`, `4.7.2 (GR7)`) was looked for among the format's
+rows. A rule token now carries its kind and every number of its list; a kinded rule on a subsection holding none of its kind is
+the same statement's rule of that kind (`.3` for SR, `.4` for GR), and a parenthesised number keeps the subsection's kind. It is
+a fact about NIST's references, checked on the page NIST names: INITIALIZE's GR2 is on VI-92 (NIST: VI-91/2), its GR5 on VI-93
+(NIST: VI-92), PERFORM's GR10 on VI-112 (NIST: VI-112), START's GR7 on VIII-34 (NIST: VIII-33). With it the map resolves 102
+more units (mapped 1,604 to 1,706; ambiguous 2,888 to 2,786; the NIST term 5,852 to 5,752); 6 SUBTRACT units gain the GR2 NIST
+named beside GR1, and 200 open units carry the narrower literal and by-name rows their reference names.
+
+**Stage 4, fourth step: the units whose words name what NIST cites** (kb/Work PB4696). 334 open units had a reference whose held
+section the unit's words name but which named no single rule (`VI-133 6.25`, the SUBTRACT section; `IV-21 4.3.8.2`,
+subscripting) or only a page (`VII-44`, where READ begins). They are adjudicated to `rows`: a cite with a section gives every row
+it names; a page that holds rows of the section the words name gives every row of that section (a page is no rule boundary: a
+READ ... AT END unit cites the page READ begins on, its AT END rule is two pages on); a page whose subject the words do not name
+(the I-O status page VII-3) gives the page's rows. The unit is adjudicated only when its own test applies each statement the
+words name, read in the unit's window (from the other units' last `PAR-NAME` move before its own to their first after it,
+since CCVS moves `PAR-NAME` before a check in some programs and after it in others) or, for a sub-unit checking a further
+result of one statement (`SUB-TEST-F3-10-2`), in its test group's windows; for a clause, when the program declares it. The
+refuter is a second extraction sharing no code with the first (its own reading of the moves and the windows, a statement's
+verb outside literals, a clause carried by the data description of a data-name the window names or of a group holding it, and
+every row's page or section named by the reference): 332 checked, 0 refuted; given every proposal's rows swapped for another
+subject's, it refuted 332 of 332. Two units (NC108M, `5.3`, the data description entry) stay open. Mapped 1,706 to 2,038,
+ambiguous 2,786 to 2,454; the NIST term 5,752 to 5,734, since a `rows` unit stays owed until a cleared test witnesses each row.
+
+**Stage 4, fifth step: the Sort-Merge module** (kb/Work PB4696). The 313 open units of ST101A to ST147A, 266 of them in programs
+that set no ANSI-REFERENCE, are adjudicated. A unit's test examines the records one SORT or MERGE statement made available: its
+PAR-NAME move lies in that statement's output procedure, or its window READs the statement's GIVING file or RETURNs its sort file
+(directly or through a paragraph it PERFORMs), or the program sorts once; a program of a chain that sorts nothing (ST103A, ST107A,
+ST111A, ST114M, ST117A, ST121A, ST124A) checks the GIVING file of the chain's program before it, read from the file that
+concatenates the chain (ST101A.cob holds ST101A, ST102A and ST103A, so its unit `SORT-TEST-1` names both programs' tests). The unit
+maps to the rows that statement, as written, invokes: SORT's format, GR2 (the keys), GR5 (the collating sequence) and GR6 (the three
+phases), with GR3 for DUPLICATES, GR7 and GR8 for an input procedure, GR9 for USING, GR10 and GR11 for an output procedure and GR12
+for GIVING (§1985:XI.4.4.4); MERGE's format, GR1, GR3, GR4, GR5 and GR7, with GR8 and GR9 for an output procedure and GR11 for
+GIVING (§1985:XI.4.1.4); the RELEASE statements of the input procedure (format, GR1; GR3 and GR4 with FROM; GR2 under a SAME
+RECORD AREA naming the sort file) and the RETURN statements of the output procedure (format, GR2; GR3 with NOT AT END, GR4 with
+END-RETURN, GR6 with INTO); the SAME RECORD/SORT/SORT-MERGE AREA clause naming the sort file (§1985:XI.2.5.4 GR1 or GR2); and every
+chapter XI row the unit's own reference names (ST119A's procedure-range units, ST127A's DUPLICATES, ST147A's MERGE GIVING). A rule a
+statement's phrases do not invoke (SORT GR1 and GR13, the padding of a shorter record; GR14, Segmentation) and the syntax rules are
+not the unit's. 22 units are `excluded`, `ccvs-scaffolding`: the file-building step whose one check is the program's own count of
+the records it wrote or released (`WRITE-COUNTER`, `XRECORD-NUMBER`, `UTIL-CTR`), or that checks nothing (ST115A's FILE-CREATE),
+and the USE AFTER STANDARD ERROR or EXCEPTION declarative that reports any I-O error of an open mode and stops the run; neither
+checks a statement's result, and the SORT units of the same program read the file the build wrote. The refuter is a second
+extraction sharing no code with the first (its own fixed-form reading, PAR-NAME moves, procedure ranges, phrase reading, SAME
+clauses and rule table read from the catalog by locator), and it refutes a proposal whose statement is not tied to every move of
+the unit as well as one whose rows differ: 313 checked, 0 refuted; given every proposal's rows swapped for another statement's, it
+refuted 313 of 313, and given another program's statement with its own rows, 313 of 313. Mapped 2,038 to 2,329, ambiguous 2,454 to
+2,407, unmapped 2,432 to 2,166, excluded 177 to 199; the NIST term 5,734 of 6,931 to 5,632 of 6,909.
+
+**Stage 4, sixth step: the Communication and Report Writer modules** (kb/Work PB4696). The 84 open units of CM101M to CM303M and
+RW101A to RW302M, none in a program that sets an ANSI-REFERENCE, are adjudicated to `rows`. A CM unit's test executes Communication
+statements and reads back data items of a communication description entry; its statements are those between the previous unit's
+`PAR-NAME` move and its own (CCVS names the test after running it) or, when there are none, between its own move and the next
+(CM202M's RECEIVE tests name the test first), with each paragraph that region PERFORMs. It maps to the rules each statement, as
+written, invokes (ACCEPT MESSAGE COUNT GR1-2; ENABLE and DISABLE by their INPUT, INPUT TERMINAL, I-O TERMINAL or OUTPUT phrase and
+WITH KEY, §1985:XIV.3.3.4 GR6, §1985:XIV.3.2.4 GR7; RECEIVE by its CD's kind and its MESSAGE or SEGMENT phrase, §1985:XIV.3.5.4 GR8;
+SEND by its indicator, identifier-2, ADVANCING and REPLACING phrases, §1985:XIV.3.6.4 GR9), the rules of each CD item the test sets
+for the statement to interpret (the queue names, §1985:XIV.2.2.4 GR4; an output CD's destination count, text length and symbolic
+destination, §1985:XIV.2.2.4 GR17), and the rules of each CD item it reads back: a status key adds its CD kind's rule
+(§1985:XIV.2.2.4 GR13, GR21 or GR34) with §1985:XIV.2.2.5 and its table, an error key §1985:XIV.2.2.4 GR22 with §1985:XIV.2.2.6 and
+its table. A CD item is read by its clause or, for a record described under the CD, by its character positions in the CD's area.
+An RW unit's test reads LINE-COUNTER or PAGE-COUNTER after INITIATE or GENERATE statements, or inspects the report a TERMINATE ends;
+its region also covers the unit's CCVS sub-tests (`MOVE 2 TO REC-CT`), and a test with no statement of its own reads the state the
+previous unit's statements left. INITIATE maps to its format and §1985:XIII.4.4.4 GR1; GENERATE to its format, GR2 (GR1 for a
+report-name), GR4 (§1985:XIII.4.3.4 GR4: page heading and footing on a page advance), GR5 and GR6, the TYPE clause's processing of
+each group it may present (§1985:XIII.3.20.4 GR11 and GR12 for the detail group), each group's presentation rules table with the
+rules of its table row (§1985:XIII.3.10.8 GR6, §1985:XIII.3.10.7 GR4, §1985:XIII.3.10.9 GR5 among them), the LINE NUMBER rules its
+groups use (§1985:XIII.3.15.4 GR4 for a relative line) and the PAGE clause rules (§1985:XIII.3.8.4 GR2 when a phrase is omitted);
+TERMINATE to its format, GR1 and §1985:XIII.4.7.4 GR3 with the same presentation and the COLUMN NUMBER, SOURCE and VALUE rules of the
+printed items. A LINE-COUNTER read adds §1985:XIII.3.5.6 GR1, GR4 and GR6, a PAGE-COUNTER read §1985:XIII.3.5.5 GR1, GR4 and GR5.
+A run test's rows hold no syntax rule. The five OBSOLETE flags are `rows` too: CM303M's two WITH KEY flags take every row of their element,
+all of it the flagged statement's; RW302M's three flags describe TFIL, a sequential file, so each takes its element's chapter VII
+candidates (the relative and indexed chapters' rows describe their own modules' files; §1985:IX.2.8.3 GR1 shows how such a row
+points back at chapter VII). Each tranche's refuter is a second extraction sharing no code with its adjudicator (its own line reader,
+CD layout, report-section reading and rule table looked up in the catalog by locator): CM 53 checked, 0 refuted; RW 31 checked, 0
+refuted; given every proposal's rows swapped for another's, or with one row dropped, each refuted every proposal. Mapped 2,329 to
+2,413, ambiguous 2,407 to 2,402, unmapped 2,166 to 2,087; the NIST term 5,632 to 5,627, since a `rows` unit stays owed until a
+cleared test witnesses each row.
+
+**Stage 4, seventh step: the Source Text Manipulation module** (kb/Work PB4696). The 109 open units of SM101A to SM208A are
+adjudicated: 103 to `rows`, 6 `excluded` (`nist-deleted`). A unit's test checks text a COPY or REPLACE statement placed: a data
+item a copied entry describes, a value copied procedure text stores, a record of a file a copied entry describes. Its region is
+the CCVS paragraphs of its test number (COPY-TEST-3, COPY-DELETE-3, COPY-FAIL-3, COPY-WRITE-3; REP-INIT-2, REP-TEST-2-0) in the
+program holding its `PAR-NAME` move, with the paragraphs they PERFORM; a COPY whose library text opens with a numbered CCVS
+paragraph (SM206A's KP004 begins PST-INIT-004) starts that paragraph where it stands. Its statements are a COPY or REPLACE in
+the region; a COPY before the Procedure Division whose resulting text (library text after REPLACING, with the entry it completes,
+`77 RCD-1 COPY K1W01`) holds a name the region uses (`DATA RECORD IS TST-TEST`, `SAME AREA FOR TEST-FILE`), or whose text is
+DECIMAL-POINT IS COMMA when the region uses an item described with the comma; copied procedure text no test's region holds (the
+paragraphs of SM101A's `COPY K1SEA`, which the program falls through) when it stores into a name the region uses; and, for a test
+of a file the chain's earlier program wrote (SM102A reads SM101A's output, SM104A SM103A's, SM202A SM201A's, SM204A SM203A's),
+the statements of the writer's tests that WRITE it. Each COPY maps to its format and §1985:XII.2.4 GR1, GR2, GR3, GR8 and GR9;
+REPLACING adds GR5, GR6, GR10 and GR11, and GR4 when an operand to the left of BY is an identifier, word or literal
+(§1985:XII.2.4 GR4); comment or blank lines in the library text add GR6 (its last sentence holds without REPLACING); a debugging
+line in the library text or the pseudo-text adds GR7; OF or IN library-name adds §1985:XII.2.3 SR1, the one syntax rule that
+says what the phrase does. Each format 1 REPLACE maps to its format and §1985:XII.3.4 GR1, GR3, GR6, GR9 and GR10, with GR2 when
+the region's text after its REPLACE OFF holds a pseudo-text-1, GR4 a COPY in its scope (§1985:XII.3.4 GR4), GR7 comment or
+blank lines in its scope or pseudo-text, GR8 debugging lines there, and GR11 a pseudo-text-2 that introduces lines
+(§1985:XII.3.4 GR11); the rows the unit's own reference names join them (SM208A's SR4, SR5 and SR6, SM206A's SR8). A test
+whose region holds COPY only on comment lines (CCVS's COPY WITHIN NOTE, SM104A's COPY-TEST-1 and 2) checks that the line is not
+processed: §1985:IV.7.2.4. A unit of a chain file names both programs' tests (SM103A's COPY-TEST-1 is SM103A's DECIMAL-POINT
+test and SM104A's comment-line test) and maps to both, the overclaim side. Six units are `excluded`, `nist-deleted`: SM206A's
+PST-TEST-008 and PST-TEST-11 and SM208A's REP-TEST-7, which their goldens report TEST DELETED, and PST-TEST-11-1 to 11-3, which
+follow PST-DELETE-11's GO TO CCVS-EXIT and which no statement names. The refuter is a second extraction sharing no code with the
+adjudicator (its own column reader, statement reader, operand pairs, numbered-paragraph regions, writer chains and phrase
+table), and it refutes a proposal that omits a statement its own reading ties to the unit as well as one whose rows differ: 109
+checked, 0 refuted; given every proposal's rows swapped for another's, one row dropped, one claimed statement dropped or swapped
+for another program's, or the unit called deleted, it refuted 103 of 103 each time. Mapped 2,413 to 2,516, ambiguous 2,402 to
+2,387, unmapped 2,087 to 1,993, excluded 199 to 205; the NIST term 5,627 of 6,909 to 5,518 of 6,903. The same reason swept over
+every golden: ten more whole units NIST ships deleted, their source reaching the DE-LETE paragraph unconditionally (IX216A's
+WRITE-TEST-GF-04, NC105A's MOVE-TEST-176 to 178, NC247A's MOV-TEST-F1-5, RL117A's REL-TEST-1 and 2, RL118A's REL-TEST-1 and 4,
+RL205A's REL-8X-TEST-1; the four NC units had mapped mechanically by their reference), are `nist-deleted`, the refuter's
+golden and reachability reading agreeing on all ten. NC174A's SWH-TEST-7 is not: its checks are NIST optional-code lines (`A`
+in the indicator area), so an X-card selection, not the shipped source, decides whether it runs; nor are a deleted sub-test
+of a unit that otherwise runs (SQ106A, IC227A). Mapped 2,516 to 2,512, ambiguous 2,387 to 2,383, unmapped 1,993 to 1,991,
+excluded 205 to 215; the NIST term 5,518 of 6,903 to 5,512 of 6,893.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
@@ -1349,8 +1478,9 @@ below that revision 4 did not name are revision 3's, planned with the editions a
 (PB3159).
 
 **Filed from revision 3** (2026-11-04), in this order; each owns one module or register. Each is blocked by the one before it except where revision 4 moved it: S8
-(PB4684) waits on the pilot (PB3178), and S5 (PB4683) and S5b (PB4685) on Stage 4 (PB4696): S5b is §8's Stage 5, the
-whole-tree migration that packages the 85 suite once its content stages are done.
+(PB4684) waits on the pilot (PB3178), and S5 (PB4683), S5b (PB4685) and S10 (PB4689) on Stage 4 (PB4696): S5b is §8's Stage 5, the
+whole-tree migration that packages the 85 suite once its content stages are done, and S5 and S10 are cross-edition slices §8
+plans after the 85 suite (a 1985 row's test runs at 85 alone, §12.1), so S11 to S13, which wait on S10, follow it.
 - **S5 — the edition schema (§3.5).** (PB4683) Band start and optional end in schema, validator and C# twin; per-edition clause
   locators; `@<edition>` ids and folders; `{from: <edition>}`.
 - **S8 — the free-to-fixed converter (§6).** (PB4684) `reformat.py`, ahead of S5b, which uses it. The converter exists

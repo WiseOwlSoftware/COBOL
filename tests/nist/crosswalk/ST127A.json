@@ -477,13 +477,23 @@
    ],
    "feature": "DUPLICATE KEYS",
    "ansi": "XI-18 4.4.4 GR(3)b",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XI.4.4.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-3",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1H at line 248 of ST127A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR3 DUPLICATES; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.4.4-3; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "CHK-TEST-2",
@@ -492,13 +502,23 @@
    ],
    "feature": "DUPLICATE KEYS",
    "ansi": "XI-18 4.4.4 GR(3)b",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XI.4.4.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-3",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1H at line 248 of ST127A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR3 DUPLICATES; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.4.4-3; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "CHK-TEST-3",
@@ -507,13 +527,23 @@
    ],
    "feature": "DUPLICATE KEYS",
    "ansi": "XI-18 4.4.4 GR(3)b",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XI.4.4.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-3",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1H at line 248 of ST127A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR3 DUPLICATES; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.4.4-3; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "CHK-TEST-4",
@@ -522,13 +552,23 @@
    ],
    "feature": "DUPLICATE KEYS",
    "ansi": "XI-18 4.4.4 GR(3)b",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XI.4.4.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-3",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1H at line 248 of ST127A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR3 DUPLICATES; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.4.4-3; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "CHK-TEST-5",
@@ -537,13 +577,23 @@
    ],
    "feature": "DUPLICATE KEYS",
    "ansi": "XI-18 4.4.4 GR(3)b",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XI.4.4.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-3",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1H at line 248 of ST127A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR3 DUPLICATES; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.4.4-3; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "CHK-TEST-6",
@@ -552,13 +602,23 @@
    ],
    "feature": "DUPLICATE KEYS",
    "ansi": "XI-18 4.4.4 GR(3)b",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XI.4.4.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-3",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1H at line 248 of ST127A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR3 DUPLICATES; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.4.4-3; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "CHK-TEST-7",
@@ -567,13 +627,23 @@
    ],
    "feature": "DUPLICATE KEYS",
    "ansi": "XI-18 4.4.4 GR(3)b",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XI.4.4.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-3",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1H at line 248 of ST127A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR3 DUPLICATES; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.4.4-3; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "CHK-TEST-8",
@@ -582,13 +652,23 @@
    ],
    "feature": "DUPLICATE KEYS",
    "ansi": "XI-18 4.4.4 GR(3)b",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XI.4.4.4-3"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-3",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1H at line 248 of ST127A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR3 DUPLICATES; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.4.4-3; its rows are the rules that statement, as written, invokes (PB4696)"
   }
  ]
 }

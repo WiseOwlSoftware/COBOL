@@ -10,19 +10,34 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary><see cref="ConvertedFamilyRawTextAnalyzer"/> (WOCA0006, WOCA0007, WOCA0008; kb/Work PB6857) refuses a call or a method group of a
-/// text-recording type in a file the table lists as a Converted emit family's, accepts the same call in any other file and every
-/// non-recording call in a listed one, refuses the lowering compilation without the table (and no other), and refuses a table entry that
-/// names no source file. The analyzer runs over the real compilation of every <c>src/</c> project at build time against
+/// <summary><see cref="ConvertedFamilyRawTextAnalyzer"/> (WOCA0006, WOCA0007, WOCA0008; kb/Work PB6857, PB6954) refuses a call or a method group of a
+/// text-recording type, a hatch door and a hatch node in a member the table lists as a Converted emit family's (a whole file, or a member of a
+/// shared one), accepts the same code in any other file and in the members of a shared file no entry owns, and every non-recording call in a
+/// listed member, refuses the lowering compilation without the table (and no other), and refuses a table entry that names no source file or
+/// owns no member of its file. The analyzer runs over the real compilation of every <c>src/</c> project at build time against
 /// <c>ConvertedFamilySources.txt</c>, an additional file of the lowering project alone; these tests plant each shape over a test-only table.</summary>
 public sealed class ConvertedFamilyRawTextAnalyzerTests
 {
     private const string Writer = """
         namespace WiseOwl.Cobol.Lowering
         {
-            public sealed class CodeWriter { public void Line(string text) { } public static void Helper() { } }
+            public sealed class CodeWriter
+            {
+                public void Line(string text) { }
+                public static void Helper() { }
+                public void Node(object statement) { }
+                public void Member(object member) { }
+                public void Declare(object type) { }
+                public void DeclareModule(object module) { }
+                public sealed class MemberRun { public int Close() => 0; }
+            }
             public sealed class CSharpRecorder { public void Line(string text) { } }
             public sealed class EmitBuilder { public void Line(string text) { } }
+        }
+        namespace WiseOwl.Cobol.Lowering.Tree
+        {
+            public sealed class EmitBuilder { public object Text(string text) => text; public object Constant(int value) => value; }
+            public sealed record UnconvertedStatements(string Site);
         }
         """;
 
@@ -46,8 +61,8 @@ public sealed class ConvertedFamilyRawTextAnalyzerTests
             .Select(d => $"{d.Id} {System.IO.Path.GetFileName(d.Location.GetLineSpan().Path)}:{d.Location.GetLineSpan().StartLinePosition.Line + 1}: {d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)}")];
     }
 
-    private static string Message(string id, string file, int line, string type, string method) =>
-        $"{id} {file}:{line}: '{type}.{method}' records raw C# in a file of a Converted emit family; build the nodes with EmitBuilder instead "
+    private static string Message(string id, string file, int line, string type, string method, string member = "Move.Emit(CodeWriter, CSharpRecorder, EmitBuilder)") =>
+        $"{id} {file}:{line}: '{type}.{method}' records raw C# in '{member}', a member of a Converted emit family; build the nodes with EmitBuilder instead "
         + "(kb/Work PB6857, docs/rearchitecture/DESIGN-emit-tree.md section 9)";
 
     private const string Caller = """
@@ -103,18 +118,20 @@ public sealed class ConvertedFamilyRawTextAnalyzerTests
         }
         """;
 
+    private const string MethodGroupMember = "Move.Emit(CodeWriter, CSharpRecorder, EmitBuilder, List<string>)";
+
     /// <summary>A recorder method taken as a method group (passed to a call, assigned to a delegate, an instance or a static one) in a listed
     /// file is refused like a call: the later call targets the delegate's Invoke, so only the method reference names the recorder.</summary>
     [Fact]
     public void ARecorderMethodGroupInAConvertedFile_IsRefused() =>
         Assert.Equal(
-            [Message("WOCA0006", "MoveEmitter.cs", 8, "CodeWriter", "Line"), Message("WOCA0006", "MoveEmitter.cs", 9, "CSharpRecorder", "Line"),
-             Message("WOCA0006", "MoveEmitter.cs", 10, "CodeWriter", "Helper")],
+            [Message("WOCA0006", "MoveEmitter.cs", 8, "CodeWriter", "Line", MethodGroupMember), Message("WOCA0006", "MoveEmitter.cs", 9, "CSharpRecorder", "Line", MethodGroupMember),
+             Message("WOCA0006", "MoveEmitter.cs", 10, "CodeWriter", "Helper", MethodGroupMember)],
             Analyze("src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", MethodGroups)));
 
-    private static string Stale(int line, string entry) =>
-        $"WOCA0008 ConvertedFamilySources.txt:{line}: '{entry}' in ConvertedFamilySources.txt names no source file of this compilation (renamed, "
-        + "moved, or a letter-case difference), so WOCA0006 checks nothing for it; correct the entry (kb/Work PB6857, PB6855)";
+    private static string Stale(int line, string entry, string what = "no source file of this compilation") =>
+        $"WOCA0008 ConvertedFamilySources.txt:{line}: '{entry}' in ConvertedFamilySources.txt names {what} (renamed, "
+        + "moved, or a letter-case difference), so WOCA0006 checks nothing for it; correct the entry (kb/Work PB6857, PB6855, PB6954)";
 
     /// <summary>An entry that names no source file of the compilation (the file renamed or moved) is refused at its line of the table, and the
     /// entries that do name one are not. The planted paths lie under a root no repository file has (the BUILD TARGETS audit reads a
@@ -140,13 +157,109 @@ public sealed class ConvertedFamilyRawTextAnalyzerTests
     /// <summary>The lowering compilation with no table is refused, not read as "nothing converted".</summary>
     [Fact]
     public void TheLoweringCompilationWithoutTheTable_IsRefused() =>
-        Assert.Equal(["WOCA0007 : The compilation has no additional file 'ConvertedFamilySources.txt', so WOCA0006 cannot tell which files are Converted; add it to the project (kb/Work PB6857)"],
+        Assert.Equal(["WOCA0007 : The compilation has no additional file 'ConvertedFamilySources.txt', so WOCA0006 cannot tell which members are Converted; add it to the project (kb/Work PB6857)"],
             Analyze(null, ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", Caller)).Select(m => m.Replace(":1: ", ": ")).ToList());
 
     /// <summary>Any other compilation (the runtime, the back ends) holds no emit family and carries no table, and is not refused for it.</summary>
     [Fact]
     public void AnotherCompilationWithoutTheTable_IsAccepted() =>
         Assert.Empty(AnalyzeAs("WiseOwl.Cobol.Runtime", null, ("/repo/src/WiseOwl.Cobol.Runtime/Move.cs", Caller)));
+
+    private const string Shared = """
+        using System;
+        using WiseOwl.Cobol.Lowering;
+        class AcceptDisplay
+        {
+            void EmitDisplay(CodeWriter w) => w.Line("d");
+            void EmitDisplay(CodeWriter w, int n) { Action a = () => w.Line("o"); a(); }
+            void EmitDisplayDevice(CodeWriter w) => w.Line("x");
+            void EmitAccept(CodeWriter w) => w.Line("a");
+            string Shown { get { new CodeWriter().Line("p"); return ""; } }
+            sealed class Parts { void Part(CodeWriter w) { Local(); void Local() => w.Line("n"); } }
+        }
+        """;
+
+    private const string SharedFile = "/repo/planted/Lowering/Verbs/AcceptDisplay.cs";
+
+    /// <summary>⛔ THE UNIT IS THE MEMBER (kb/Work PB6954). A file several families share is partitioned by member: a member entry owns the member, every overload
+    /// of it and every member of a nested type it names, and a raw-text site is judged by the member that holds it (a lambda's and a local function's by their
+    /// member, an accessor's by its property). The members of the same file no entry owns (another family's, Unconverted; a member whose name only begins with
+    /// an owned one's) write text as before.</summary>
+    [Fact]
+    public void AMemberEntry_RefusesTheMembersItOwns_AndNoOtherMemberOfTheFile() =>
+        Assert.Equal(
+            [Message("WOCA0006", "AcceptDisplay.cs", 5, "CodeWriter", "Line", "AcceptDisplay.EmitDisplay(CodeWriter)"),
+             Message("WOCA0006", "AcceptDisplay.cs", 6, "CodeWriter", "Line", "AcceptDisplay.EmitDisplay(CodeWriter, int)"),
+             Message("WOCA0006", "AcceptDisplay.cs", 9, "CodeWriter", "Line", "AcceptDisplay.Shown"),
+             Message("WOCA0006", "AcceptDisplay.cs", 10, "CodeWriter", "Line", "AcceptDisplay.Parts.Part(CodeWriter)")],
+            Analyze("planted/Lowering/Verbs/AcceptDisplay.cs#AcceptDisplay.EmitDisplay\nplanted/Lowering/Verbs/AcceptDisplay.cs#AcceptDisplay.Shown\n"
+                + "planted/Lowering/Verbs/AcceptDisplay.cs#AcceptDisplay.Parts\n", (SharedFile, Shared)));
+
+    /// <summary>What a member entry owns, stated once (<see cref="ConvertedFamilyRawTextAnalyzer.Owns"/>): the member, its overloads and its nested type's members,
+    /// never a member whose name only begins with it.</summary>
+    [Fact]
+    public void AMemberEntry_OwnsTheMemberItsOverloadsAndItsNestedMembers()
+    {
+        Assert.True(ConvertedFamilyRawTextAnalyzer.Owns("PlaceRenderer.Index", "PlaceRenderer.Index(Place, int)"));
+        Assert.True(ConvertedFamilyRawTextAnalyzer.Owns("PlaceRenderer.Index", "PlaceRenderer.Index.Nested(int)"));
+        Assert.True(ConvertedFamilyRawTextAnalyzer.Owns("PlaceRenderer.Shown", "PlaceRenderer.Shown"));
+        Assert.False(ConvertedFamilyRawTextAnalyzer.Owns("PlaceRenderer.Index", "PlaceRenderer.IndexOf(Place)"));
+    }
+
+    private const string Hatch = """
+        using WiseOwl.Cobol.Lowering;
+        using WiseOwl.Cobol.Lowering.Tree;
+        class Move
+        {
+            object Emit(CodeWriter.MemberRun run, WiseOwl.Cobol.Lowering.Tree.EmitBuilder b)
+            {
+                run.Close();
+                b.Text("t");
+                b.Constant(1);
+                return new UnconvertedStatements("s");
+            }
+        }
+        """;
+
+    /// <summary>Every way the ratchet counts as writing raw text is refused in a Converted member: closing a run of text (a method of a type nested in the writer),
+    /// a hatch door of the builder, and a hatch node made by <c>new</c>; the builder's node-making methods are not.</summary>
+    [Fact]
+    public void ARunCloseAHatchDoorAndAHatchNode_AreRefused() =>
+        Assert.Equal(
+            [Message("WOCA0006", "MoveEmitter.cs", 7, "MemberRun", "Close", HatchMember), Message("WOCA0006", "MoveEmitter.cs", 8, "EmitBuilder", "Text", HatchMember),
+             Message("WOCA0006", "MoveEmitter.cs", 10, "UnconvertedStatements", "new", HatchMember)],
+            Analyze("src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", Hatch)));
+
+    private const string NodeWriting = """
+        using WiseOwl.Cobol.Lowering;
+        class Move
+        {
+            void Emit(CodeWriter w)
+            {
+                w.Node("s");
+                w.Member("m");
+                w.Declare("t");
+                w.DeclareModule("m");
+                w.Line("text");
+            }
+        }
+        """;
+
+    /// <summary>The writer's members that take a node the builder made (<c>Node</c>, <c>Member</c>, <c>Declare</c>, <c>DeclareModule</c>) write no text, so a Converted member may call them
+    /// (kb/Work PB6957, DESIGN-emit-tree.md section 9): only <c>Line</c> is refused.</summary>
+    [Fact]
+    public void TheWritersNodeMembers_AreNotRawText() =>
+        Assert.Equal([Message("WOCA0006", "MoveEmitter.cs", 10, "CodeWriter", "Line", "Move.Emit(CodeWriter)")],
+            Analyze("src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", NodeWriting)));
+
+    private const string HatchMember = "Move.Emit(CodeWriter.MemberRun, EmitBuilder)";
+
+    /// <summary>A member entry whose file exists but which owns no member of it (the member renamed) is refused at its line; one that owns a member is not.</summary>
+    [Fact]
+    public void AMemberEntryOwningNoMember_IsRefused() =>
+        Assert.Equal([Stale(2, "planted/Lowering/Verbs/SetEmitter.cs#Set.Renamed", "no member of its file")],
+            Analyze("planted/Lowering/Verbs/SetEmitter.cs#Set.Emit\nplanted/Lowering/Verbs/SetEmitter.cs#Set.Renamed\n",
+                ("/repo/planted/Lowering/Verbs/SetEmitter.cs", "class Set { void Emit() { } }")));
 
     /// <summary>The rules are errors that no configuration lowers.</summary>
     [Fact]

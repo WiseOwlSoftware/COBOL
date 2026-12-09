@@ -159,7 +159,6 @@ class Report:
     lead: str
     status: str
     notes: list[str]   # the notes the report ANSWERS: its lead, then its dispatch group's (answered_notes), never its prose's
-    not_started: bool
     branch: str | None
     worktree: str | None
     head: str | None   # the commit the report describes: the header's HEAD, else the head its review stamp names (parse_report)
@@ -267,7 +266,7 @@ def parse_report(p: pathlib.Path) -> Report | None:
     head = header_sha(HEAD, unstamped) or (review.sha if review else None)
     return Report(p, int(m.group("wave")), f"w{m.group('wave')}{m.group('letter')}", m.group("lead"), status,
                   [m.group("lead")],
-                  bool(re.search(r"(?i)not\s+started", text)), b.group(1) if b else None, w.group(1) if w else None,
+                  b.group(1) if b else None, w.group(1) if w else None,
                   head, review, header_sha(BASE, unstamped),
                   (g.group(1) if (g := GATE_RUN.search(unstamped)) else None),
                   (a.group(1) if (a := ACCOUNT_FIELD.search(unstamped)) else None),

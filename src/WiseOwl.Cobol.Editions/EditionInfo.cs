@@ -223,6 +223,14 @@ public readonly record struct EditionInfo
     /// <summary>The rule <see cref="CiteByChain"/> chooses, as a message prints it (through <see cref="Designated"/>).</summary>
     public string CiteRuleByChain(string rule2023) => Designated(CiteByChain(rule2023));
 
+    /// <summary>⛔ THE ONE CITATION OF THE RULE THAT BARS A RESERVED WORD FROM A USER-DEFINED WORD OR SYSTEM-NAME (kb/Work PB6423):
+    /// §2023:8.3.2.1 SR1, "Reserved words shall not be used as user-defined words or system-names", and its counterpart at each
+    /// edition. The COBOL0901 sentence (<see cref="ReservedWordSet.UserWordViolationMessage"/>) and the diagnostic's Citation
+    /// field (<c>VersionConformancePass.ReportReservedWord</c>) both print it, so one report names one clause. §2023:8.9 is the
+    /// LIST of reserved words, which says which word is reserved, not the prohibition.</summary>
+    public string ReservedWordProhibitionRule =>
+        CiteRule("§1985:IV.4.2.2.1.3", "§2023:8.3.2.1 SR1", y2002: "§2002:8.3.1.1", y2014: "§2014:8.3.1.1");
+
     /// <summary>⛔ THE RULE OF A CONSTRUCT COBOL-85 LACKS (kb/Work PB6175): the rule as <see cref="CiteRule"/> prints it, where the
     /// construct came with COBOL-2002, so COBOL-85 has no rule of its own to cite. At COBOL-85 its construct gate refuses the
     /// construct (COBOL0876/0879/0880, COBOL0900), and a message that also speaks there sends the reader to the rule of the

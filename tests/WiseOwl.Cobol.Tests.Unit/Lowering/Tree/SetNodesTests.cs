@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
 /// ⛔ THE SET STATEMENT IS EMIT-TREE NODES WHERE ITS OPERANDS HAVE A TREE (kb/Work PB6874; the plan's P1a-4). An index-name or index-data-item SET with an integer-literal,
-/// index-name or index-data-item amount, an external-switch SET, and a pointer copy are recorded statement nodes with no hole and no text of their own: the amount is
+/// index-name, index-data-item or fixed-point numeric-item amount, an external-switch SET, and a pointer copy are recorded statement nodes with no hole and no text of their own: the amount is
 /// landed ONCE through <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1 and GR3: a value that is not an integer, or lies outside the implementor range, is the unsuccessful
-/// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg. A SET whose amount is a numeric data item, an arithmetic expression, or whose
+/// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg. A SET whose amount is an arithmetic expression, or whose
 /// receiver is a numeric data item keeps the text <c>SetEmitter</c> writes, so one program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
 /// (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
@@ -60,7 +60,7 @@ public sealed class SetNodesTests
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement).ToList();
-        Assert.Equal(4, nodes.Count(o => o.Node!.Origin == EmitFamily.Set && o.Node is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
+        Assert.Equal(6, nodes.Count(o => o.Node!.Origin == EmitFamily.Set && o.Node is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
         Assert.Contains(nodes, o => o.Node!.Origin == EmitFamily.Set && o.Node is ExprStmt);
         Assert.Equal(4, nodes.Count(o => o.Node!.Origin == EmitFamily.PointersAndAllocation));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
@@ -94,12 +94,89 @@ public sealed class SetNodesTests
         Assert.Equal(2, printed.Split("(Int128)(__set1), false, 5L", StringSplitOptions.None).Length - 1);
     }
 
-    /// <summary>An amount that is a numeric data item (read through its PICTURE) is not a literal or an index: the statement keeps its text, landing it exactly as before.</summary>
+    /// <summary>An amount that is a fixed-point numeric data item is its value at its picture's scale, widened to the landing's <c>Int128</c> (B2), and landed once like a
+    /// literal (§2023:14.9.39.4 GR2a.1; kb/Work PB6874).</summary>
     [Fact]
-    public void ASetWithANumericItemAmount_KeepsItsText()
+    public void ASetWithANumericItemAmount_LandsItsValueAsNodes()
     {
         var (_, printed) = Lower();
         Assert.Contains("Int128 __amt4 = (Int128)(N);", printed, StringComparison.Ordinal);
-        Assert.Contains("out long __set4)", printed, StringComparison.Ordinal);
+        Assert.Contains("SetAmountRule.IndexBy, \"SET index-name DOWN BY\", out __set4)", printed, StringComparison.Ordinal);
+        Assert.Contains("SetAmountRule.IndexTo, \"SET index-name TO\", out __set5)", printed, StringComparison.Ordinal);
+    }
+
+    private const string ConditionSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SCONDS.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 X PIC X(3).
+                  88 X-B VALUE "BBB" FALSE "CCC".
+               01 N PIC 9(3).
+                  88 N-SEVEN VALUE 7 8 FALSE 1.
+               01 G.
+                  88 G-SET VALUE "AB12".
+                  05 G1 PIC X(2).
+                  05 G2 PIC 9(2).
+               01 BG GROUP-USAGE BIT.
+                  88 BG-ON VALUE B"11110000".
+                  05 B1 PIC 1(4) USAGE BIT.
+                  05 B2 PIC 1(4) USAGE BIT.
+               01 NG GROUP-USAGE NATIONAL.
+                  88 NG-AB VALUE N"AB".
+                  05 N1 PIC N.
+                  05 N2 PIC N.
+               01 T.
+                  05 TV PIC X OCCURS 3.
+                     88 TV-Y VALUE "Y".
+               01 CNT PIC 9 VALUE 2.
+               01 OG.
+                  88 OG-SET VALUE "ABCD".
+                  05 OE PIC X OCCURS 1 TO 4 DEPENDING ON CNT.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   SET X-B TO TRUE.
+                   SET X-B TO FALSE N-SEVEN TO TRUE.
+                   SET N-SEVEN TO FALSE.
+                   SET G-SET TO TRUE.
+                   SET BG-ON TO TRUE.
+                   SET NG-AB TO TRUE.
+                   SET TV-Y (CNT) TO TRUE.
+                   SET OG-SET TO TRUE.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ SET condition-name TO TRUE or FALSE (§2023:14.9.39 Format 4) is the VALUE recipe's node stored into the conditional variable (GR6: the first VALUE literal;
+    /// GR7: the FALSE literal), "according to the rules for the VALUE clause": an elementary variable by its store, an ordinary group by its image (<c>FromImage</c>), a bit
+    /// group by its boolean positions (<c>FromBits</c>, §2023:13.18.29.4 GR1b) and a national group by its national positions (<c>FromNat</c>, GR2b), each a Set statement
+    /// node with no hole and no text. The record structs declare the members the nodes call. An occurs-depending group's store splices its current extent
+    /// (§2023:13.18.38.4 GR8), a decorator the place tree has no store for, so that SET keeps its text.</summary>
+    [Fact]
+    public void ASetOfConditionNames_IsTheValueRecipeStoredAsNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ConditionSource, 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
+        Assert.Equal(8, sets.Count);
+        Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string dump = string.Join("\n", sets.Select(o => EmitTreeDump.Dump(o.Node!)));
+        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
+        string[] expected =
+        [
+            "X = CobolString.Store(\"BBB\", 3);",
+            "X = CobolString.Store(\"CCC\", 3);",
+            "N = 7L;",
+            "N = 1L;",
+            "G.FromImage(CobolString.Store(\"AB12\", 4));",
+            "BG.FromBits(CobolBool.Store(\"11110000\", 8, false));",
+            "NG.FromNat(CobolString.Store(\"AB\", 2));",
+            "public void FromBits(string __b)",
+            "public void FromNat(string __n) =>",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+        // the occurs-depending group's GR8 splice keeps the text SetEmitter writes
+        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("OG.FromImage(", StringComparison.Ordinal));
     }
 }

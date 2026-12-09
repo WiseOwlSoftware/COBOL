@@ -25,7 +25,7 @@ driver's `review` step runs this tick right after its `land` step, again within 
 this lane's own finisher rules (`conflict_cause`, `plan_conflict`, `plan_findings`) to know a finisher is due.
 
 THE TICK follows the landing lane's (the landing driver runs it right after its `land` step), because it reads
-the survey that tick wrote (`<coord>/land-lane/survey.json`; a survey older than land_lane.SURVEY_MAX_AGE_MIN launches nothing)
+the survey that tick wrote (`<coord>/land-lane/survey-<this account's lane>.json`, kb/Work PB6956; a survey older than land_lane.SURVEY_MAX_AGE_MIN launches nothing)
 and no second survey is taken. In order:
   1. REAP: a run whose runner is gone without an rc is DIED. Every finished run is JUDGED once: a CONFLICT finisher
      that ended with its branch's head unchanged is a HOLD (the enqueue unit decides: a stop resolved with no commit is
@@ -822,7 +822,7 @@ def self_test() -> int:
 
     def survey(c: pathlib.Path, rows: list[dict[str, Any]], at: dt.datetime = t0) -> None:
         land_lane.lane_dir(c).mkdir(parents=True, exist_ok=True)
-        coord.write_json(land_lane.lane_dir(c) / land_lane.SURVEY, {"at": at.isoformat(timespec="seconds"), "rows": rows,
+        coord.write_json(land_lane.survey_path(c), {"at": at.isoformat(timespec="seconds"), "rows": rows,
                                                                   "landing_order": []})
 
     class Fake:

@@ -9,9 +9,18 @@
    ],
    "feature": "QUALIFIED LIBRY NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-6",
+    "1985-SR-XII.2.3-1"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY ALTLB at line 320 (format, GR1-3, GR8-9; GR6 (comment or blank lines in the library text); SR1 (OF library-name)): in the region (PB4696)"
   },
   {
    "unit": "QUAL-TEST-02",
@@ -20,9 +29,18 @@
    ],
    "feature": "QUALIFIED LIBRY NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-6",
+    "1985-SR-XII.2.3-1"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY ALTLB at line 339 (format, GR1-3, GR8-9; GR6 (comment or blank lines in the library text); SR1 (IN library-name)): in the region (PB4696)"
   }
  ]
 }
