@@ -1213,6 +1213,36 @@ the unit as well as one whose rows differ: 313 checked, 0 refuted; given every p
 refuted 313 of 313, and given another program's statement with its own rows, 313 of 313. Mapped 2,038 to 2,329, ambiguous 2,454 to
 2,407, unmapped 2,432 to 2,166, excluded 177 to 199; the NIST term 5,734 of 6,931 to 5,632 of 6,909.
 
+**Stage 4, sixth step: the Communication and Report Writer modules** (kb/Work PB4696). The 84 open units of CM101M to CM303M and
+RW101A to RW302M, none in a program that sets an ANSI-REFERENCE, are adjudicated to `rows`. A CM unit's test executes Communication
+statements and reads back data items of a communication description entry; its statements are those between the previous unit's
+`PAR-NAME` move and its own (CCVS names the test after running it) or, when there are none, between its own move and the next
+(CM202M's RECEIVE tests name the test first), with each paragraph that region PERFORMs. It maps to the rules each statement, as
+written, invokes (ACCEPT MESSAGE COUNT GR1-2; ENABLE and DISABLE by their INPUT, INPUT TERMINAL, I-O TERMINAL or OUTPUT phrase and
+WITH KEY, §1985:XIV.3.3.4 GR6, §1985:XIV.3.2.4 GR7; RECEIVE by its CD's kind and its MESSAGE or SEGMENT phrase, §1985:XIV.3.5.4 GR8;
+SEND by its indicator, identifier-2, ADVANCING and REPLACING phrases, §1985:XIV.3.6.4 GR9), the rules of each CD item the test sets
+for the statement to interpret (the queue names, §1985:XIV.2.2.4 GR4; an output CD's destination count, text length and symbolic
+destination, §1985:XIV.2.2.4 GR17), and the rules of each CD item it reads back: a status key adds its CD kind's rule
+(§1985:XIV.2.2.4 GR13, GR21 or GR34) with §1985:XIV.2.2.5 and its table, an error key §1985:XIV.2.2.4 GR22 with §1985:XIV.2.2.6 and
+its table. A CD item is read by its clause or, for a record described under the CD, by its character positions in the CD's area.
+An RW unit's test reads LINE-COUNTER or PAGE-COUNTER after INITIATE or GENERATE statements, or inspects the report a TERMINATE ends;
+its region also covers the unit's CCVS sub-tests (`MOVE 2 TO REC-CT`), and a test with no statement of its own reads the state the
+previous unit's statements left. INITIATE maps to its format and §1985:XIII.4.4.4 GR1; GENERATE to its format, GR2 (GR1 for a
+report-name), GR4 (§1985:XIII.4.3.4 GR4: page heading and footing on a page advance), GR5 and GR6, the TYPE clause's processing of
+each group it may present (§1985:XIII.3.20.4 GR11 and GR12 for the detail group), each group's presentation rules table with the
+rules of its table row (§1985:XIII.3.10.8 GR6, §1985:XIII.3.10.7 GR4, §1985:XIII.3.10.9 GR5 among them), the LINE NUMBER rules its
+groups use (§1985:XIII.3.15.4 GR4 for a relative line) and the PAGE clause rules (§1985:XIII.3.8.4 GR2 when a phrase is omitted);
+TERMINATE to its format, GR1 and §1985:XIII.4.7.4 GR3 with the same presentation and the COLUMN NUMBER, SOURCE and VALUE rules of the
+printed items. A LINE-COUNTER read adds §1985:XIII.3.5.6 GR1, GR4 and GR6, a PAGE-COUNTER read §1985:XIII.3.5.5 GR1, GR4 and GR5.
+A run test's rows hold no syntax rule. The five OBSOLETE flags are `rows` too: CM303M's two WITH KEY flags take every row of their element,
+all of it the flagged statement's; RW302M's three flags describe TFIL, a sequential file, so each takes its element's chapter VII
+candidates (the relative and indexed chapters' rows describe their own modules' files; §1985:IX.2.8.3 GR1 shows how such a row
+points back at chapter VII). Each tranche's refuter is a second extraction sharing no code with its adjudicator (its own line reader,
+CD layout, report-section reading and rule table looked up in the catalog by locator): CM 53 checked, 0 refuted; RW 31 checked, 0
+refuted; given every proposal's rows swapped for another's, or with one row dropped, each refuted every proposal. Mapped 2,329 to
+2,413, ambiguous 2,407 to 2,402, unmapped 2,166 to 2,087; the NIST term 5,632 to 5,627, since a `rows` unit stays owed until a
+cleared test witnesses each row.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
