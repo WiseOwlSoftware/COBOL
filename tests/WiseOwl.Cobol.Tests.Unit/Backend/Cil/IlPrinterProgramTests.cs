@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Reflection.Metadata;
 using WiseOwl.Cobol.Backend.Cil.Printing;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
@@ -76,5 +77,31 @@ public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
         var (ok, stdout, detail) = RunAssembly(dll);
         Assert.True(ok, detail);
         Assert.Equal(expected, stdout);
+    }
+
+    /// <summary>The printer's sequence points (DESIGN-listing section 6.9; the plan's section 2.2; review lead R1-2 of wave 20262399): with a PDB, each reachable
+    /// statement of the pilot (its <c>StatementScope</c>) has exactly one visible point, at its own source line, and nothing else is visible. The lines are the
+    /// statements' lines in <see cref="Source"/> (MOVE, MOVE, MOVE, DISPLAY, STOP RUN: lines 10 to 14); the DISPLAY after STOP RUN prints no IL (kb/Work PB6867) and so
+    /// no point. A printer whose <c>Visit(StatementScope)</c> stops marking its point leaves this list empty.</summary>
+    [Theory]
+    [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
+    public void ThePrintedProgramsPdb_HasOneVisiblePointPerReachableStatement_AtItsLine(string writer)
+    {
+        string dir = Path.Combine(TempDir, writer + "-pdb");
+        Directory.CreateDirectory(dir);
+        EmitModule module = EmitTreeLoweringTests.Lowered(Source, 2023);
+        Emitted emitted = Emitted.Write(Writers.Of(writer), IlPrinter.Print(module, new BackendOptions(Path.Combine(dir, "PILOT.dll"), "PILOT", EditionInfo.Of(2023), EmitPdb: true)));
+        Assert.NotEmpty(emitted.Pdb);
+        using var provider = MetadataReaderProvider.FromPortablePdbStream(new MemoryStream(emitted.Pdb));
+        MetadataReader md = provider.GetMetadataReader();
+        var visible = new List<(string Document, int Line, int Column, int EndLine, int EndColumn)>();
+        foreach (MethodDebugInformationHandle h in md.MethodDebugInformation)
+            foreach (SequencePoint point in md.GetMethodDebugInformation(h).GetSequencePoints())
+                if (!point.IsHidden)
+                    visible.Add((md.GetString(md.GetDocument(point.Document).Name), point.StartLine, point.StartColumn, point.EndLine, point.EndColumn));
+        Assert.Equal([10, 11, 12, 13, 14], visible.Select(p => p.Line).Order());
+        Assert.Single(visible.Select(p => p.Document).Distinct());   // one source document (the test's bind names it as EditionContext.SourceFile leaves it)
+        // each point spans its own statement on its own line, the period excluded or not, never a zero-width point
+        Assert.All(visible, p => Assert.True(p.EndLine == p.Line && p.EndColumn > p.Column, $"line {p.Line}: ({p.Column})-({p.EndLine},{p.EndColumn})"));
     }
 }

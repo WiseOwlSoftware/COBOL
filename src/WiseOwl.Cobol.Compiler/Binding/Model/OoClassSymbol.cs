@@ -310,6 +310,15 @@ public sealed class OoClassSymbol
     /// narrow in <c>OoEmitter.EmitSetObjectRef</c> is instance-only for exactly that reason).</summary>
     public IReadOnlyList<string> FactoryOrInstanceClrNames => [ClrName, FactoryClrName];
 
+    /// <summary>Every CLR type an object reference to this class may be typed by (<c>ObjectRefDescriptor.ClrTypeName</c>): its two halves
+    /// (<see cref="FactoryOrInstanceClrNames"/>), and, when the class is <see cref="IsCarried"/>, its class and factory INTERFACES
+    /// (<see cref="NamingConvention.ClassInterfaceName"/>, <see cref="NamingConvention.FactoryInterfaceName"/>), which a reference that admits a
+    /// subclass names (kb/Work PB5580). The ONE census of them, for a class of the group and an imported one alike (kb/Work PB6947: an imported
+    /// carried class's reference is its library's interface, which the emit tree must admit as it admits the class).</summary>
+    public IReadOnlyList<string> ReferenceClrNames => IsCarried
+        ? [ClrName, FactoryClrName, NamingConvention.ClassInterfaceName(ClrName), NamingConvention.FactoryInterfaceName(ClrName)]
+        : FactoryOrInstanceClrNames;
+
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _factoryMethods = [];
 
     /// <summary>The FACTORY methods in declaration order (§2023:11.4 — a SEPARATE interface from the instance

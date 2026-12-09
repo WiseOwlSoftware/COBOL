@@ -190,14 +190,14 @@ internal sealed class ProgramEmitter
         ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
         w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
         _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
-        // and the imported ones, which live in another assembly and reserve no name here (kb/Work PB6927)
-        // a record's object-reference field names them too (kb/Work PB6939): a carried class by its class and factory interfaces, which the OO emitter declares as text
-        // (NamingConvention.ClassInterfaceName), and the standard class BASE, which the runtime declares unless the group declares its own (Runtime/Control/BASE.cs)
+        // A record's object-reference field names them too (kb/Work PB6939), by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
+        // a carried class's class and factory interfaces, which the OO emitter declares as text), and so do the imported classes and interfaces, which live in another
+        // assembly and reserve no name here (kb/Work PB6927; an imported carried class by its library's interfaces), and the standard class BASE, which the runtime
+        // declares unless the group declares its own (Runtime/Control/BASE.cs). Interim until kb/Work PB6947 types a reference to a type of another assembly by that assembly.
         return w.ToModule(assemblySimpleName, textTypes
-            .Concat(classes.Where(c => c.Symbol.IsCarried)
-                .SelectMany(c => new[] { NamingConvention.ClassInterfaceName(c.Symbol.ClrName), NamingConvention.FactoryInterfaceName(c.Symbol.ClrName) }))
+            .Concat(classes.SelectMany(c => c.Symbol.ReferenceClrNames))
             .Concat([OoStandardClasses.BaseName, OoStandardClasses.BaseFactoryClrName])
-            .Concat(comp.Imported.Classes.SelectMany(c => c.FactoryOrInstanceClrNames))
+            .Concat(comp.Imported.Classes.SelectMany(c => c.ReferenceClrNames))
             .Concat(comp.Imported.Interfaces.Select(i => i.ClrName)));
     }
 
