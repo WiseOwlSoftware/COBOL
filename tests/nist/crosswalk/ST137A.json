@@ -9,9 +9,9 @@
    ],
    "feature": "ERROR ON OUTPUT DECL.",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a declarative (USE AFTER STANDARD ERROR PROCEDURE ON OUTPUT) that reports any I-O error of a file open in that mode and stops the run: CCVS machinery, no test of a statement's result (PB4696)"
   },
   {
    "unit": "SRT-TEST-001",
@@ -20,9 +20,9 @@
    ],
    "feature": "CREATE FILE SQ-FS1",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step whose one check is the program's own count of the records it built (XRECORD-NUMBER, counted per SQ-FS1R1-F-G-132); its verdict depends on no Sort-Merge rule, and the program's SORT or MERGE units read the file it builds (PB4696)"
   },
   {
    "unit": "SRT-TEST-002",
@@ -31,9 +31,9 @@
    ],
    "feature": "CREATE FILE SQ-FS2",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step whose one check is the program's own count of the records it built (XRECORD-NUMBER, counted per SQ-FS2R1-F-G-132); its verdict depends on no Sort-Merge rule, and the program's SORT or MERGE units read the file it builds (PB4696)"
   },
   {
    "unit": "SRT-TEST-003",
@@ -42,9 +42,16 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT ST-FS1 at line 636 of ST137A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SRT-TEST-004",
@@ -53,9 +60,16 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT ST-FS1 at line 636 of ST137A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SRT-TEST-005",
@@ -64,9 +78,16 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT ST-FS1 at line 636 of ST137A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SRT-TEST-006",
@@ -75,9 +96,16 @@
    ],
    "feature": "EOF CHECK SQ-FS2",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT ST-FS1 at line 636 of ST137A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   }
  ]
 }
