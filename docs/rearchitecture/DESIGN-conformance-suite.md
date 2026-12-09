@@ -1296,7 +1296,9 @@ RL208A REL-TEST-014) were held to the leader's ANSI-REFERENCE, which the followe
 units stay open. The 15 joined units keep the leader's line and lose the clauses naming the follower's statements, with
 the rows only those clauses gave: ST101A's ten and ST119A's BAD-FILE lose the follower's USING and GIVING rules
 (§1985:XI.4.4.4 GR9, GR12), SM103A's COPY-TEST-1 and 2 the COPY-on-comment-lines row of SM104A's tests, SM201A's
-COPY-TEST-11 the REPLACING GR4 of SM202A's, and SM101A's COPY-TEST-8 only the clauses. Units 7,101 to 6,896; mapped 2,512 to
+COPY-TEST-11 the REPLACING GR4 of SM202A's, and SM101A's COPY-TEST-8 only the clauses. A follower's basis that named its
+predecessor's GIVING sort by a line of the leader's file (48 entries of six followers: `at line 646 of ST101A`) names the
+statement's own program and line (`at line 70 of ST102A`). Units 7,101 to 6,896; mapped 2,512 to
 2,408, ambiguous 2,383 to 2,354, unmapped 1,991 to 1,919, excluded 215, unenumerated sites 7 to 6; the NIST term 5,512 of
 6,893 to 5,381 of 6,687 (`suite_status.py --edition 85`: `NIST 5381`). `--build` keeps 1,517 adjudicated entries verbatim, 0
 conflicts; `--check` GREEN.
