@@ -398,6 +398,16 @@ def case_22_a_basis_neither_mechanical_nor_adjudicated_with_a_reason_is_refused_
     expect.equal("the legal forms", [T.basis_problems("w", {"basis": b}) for b in ("mechanical", "adjudicated: why")], [[], []])
 
 
+def case_23_each_exclusion_reason_of_the_design_is_accepted_on_an_adjudicated_entry(expect):
+    expect.equal("the reasons are the design's three", sorted(T.EXCLUSIONS), ["ccvs-scaffolding", "fips-pub-21-1", "nist-deleted"])
+    programs = {"A": _program(*_SIGN)}
+    for reason in sorted(T.EXCLUSIONS):
+        catalog, directory = _world(programs)
+        _edit(directory, "A", lambda o, r=reason: o["units"][0].update(disposition="excluded", reason=r,
+                                                                       basis="adjudicated: planted (selftest)"))
+        expect.equal(f"reason {reason}: the audit accepts it", T.audit(catalog, programs, directory), [])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
