@@ -333,7 +333,7 @@ public sealed class CompileTimeExpressionEvaluator
             // A bare (unqualified, unsubscripted) NAME substitutes its stored value — of ANY category (numeric /
             // alphanumeric / national / boolean; §2023:7.3.11.4 GR6-GR8). Only a genuine arithmetic EXPRESSION (or a
             // numeric literal) runs through the §2023:7.3.6 numeric core.
-            if (SoleDataRef(ae) is { } dref && dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
+            if (SoleOperand.DataRef(ae) is { } dref && dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
             {
                 if (_resolveName(w) is { } cv) return cv;
                 if (IsRefusedName(w)) return null;   // its DEFINE was reported (PB3119)
@@ -414,7 +414,7 @@ public sealed class CompileTimeExpressionEvaluator
         }
         // A bare data-name substitutes a previously-defined BOOLEAN compilation variable (§2023:7.3.7 — its value is a
         // boolean literal). Any other arithmetic operand is not a boolean operand.
-        if (vo.arithmeticExpression() is { } expr && SoleDataRef(expr) is { } dref
+        if (vo.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref
             && dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
         {
             if (_resolveName(w) is { Category: CtCategory.Boolean, Bits: { } b }) return b;
@@ -471,7 +471,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// by 1.</summary>
     private CtNumber? ShiftCount(Core.ArithmeticExpressionContext count, string where)
     {
-        if (SoleDataRef(count) is not { } dref) return EvaluateDirectiveArithmetic(count, where);
+        if (SoleOperand.DataRef(count) is not { } dref) return EvaluateDirectiveArithmetic(count, where);
         if (dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
         {
             if (_resolveName(w) is { Category: CtCategory.Numeric } cv)
@@ -650,14 +650,6 @@ public sealed class CompileTimeExpressionEvaluator
     /// (<c>isRefusedName</c> of the constructor). Asked at every site that would otherwise report an undefined or
     /// wrong-category name, so the cascade is cut at the one place a name is read (kb/Work PB3119).</summary>
     private bool IsRefusedName(Core.CobolWordContext name) => _isRefusedName?.Invoke(name.GetText()) == true && _resolveName(name) is null;
-
-    /// <summary>The sole (unqualified, unsubscripted) data reference an arithmetic expression consists of, or null
-    /// — through <see cref="SoleOperand"/>, THE ONE single-child descent (kb/Work PB224). It was the last
-    /// surviving copy of that walk and it survived the PB172 collapse only because the other five lived in
-    /// <c>WiseOwl.Cobol.Compiler</c>, which this assembly cannot reference; the shared body therefore moved HERE,
-    /// where the parse trees are defined.</summary>
-    private static Core.DataReferenceContext? SoleDataRef(Core.ArithmeticExpressionContext expr) =>
-        SoleOperand.DataRef(expr);
 
     /// <summary>True when the subtree contains a terminal of the given token <paramref name="type"/> — the §2023:7.3.3
     /// SR10 float/figurative scan over a directive arithmetic operand.</summary>

@@ -1344,7 +1344,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     // ⛔ WHETHER AN ARGUMENT IS A NUMERIC LITERAL IS THE BINDER'S STATEMENT, NEVER A RECOVERY FROM A BOUND EXPRESSION (kb/Work
     // PB165, PB3760): the emitted carrier and the §2023:14.8.2.3.3 conformance verdict must agree about what §2023:14.9.4.4 GR8 says an
     // argument IS, and both read the operand's kind. A literal's sign is inside it (§2023:8.3.3.3.2 SR2), and the parse-tree
-    // reduction that says so (ConditionBinder.SoleNumLiteral) also sees what the bound tree cannot: `-1.234E-5` (a lexer
+    // reduction that says so (SoleOperand.NumericLiteralOrZero) also sees what the bound tree cannot: `-1.234E-5` (a lexer
     // spelling the expression binder takes as BoundNegate(BoundNumLiteral)) is one literal, and `(3)` is an expression.
 
     /// <summary>⛔ THE ONE numeric-LITERAL argument carrier build, for every notation and every pass mode

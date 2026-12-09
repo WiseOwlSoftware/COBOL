@@ -1584,7 +1584,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// arithmetic positions (SET amounts, VARYING FROM/BY, subscripts) AND relation / EVALUATE comparands, where a
     /// SOLE alphanumeric identifier is a legal §2023:8.8.4.2.1 operand (`IF FUNCTION LOWER-CASE(X) = Y`). The boundary
     /// is SOLE-vs-COMPOUND, not statement-vs-statement, so the comparand binders short-circuit the sole forms
-    /// before the spine — <c>ConditionBinder.SoleFunctionCall</c> / <c>SoleInlineInvocation</c> in
+    /// before the spine — <c>SoleOperand.FunctionCall</c> / <c>SoleOperand.OoIdentifier</c> in
     /// <c>ConditionBinder.ComparisonOperandOf</c>, which EVALUATE's operands also bind through — and this screen keys on the RULE
     /// (<c>Rules().NumericClassScreen</c>). ⛔ THE VERDICT READS THE CLASS, NOT ResultCategory (PB124 wave 5b):
     /// the storage model folds §2023:15.2 GR6's INDEX functions into category numeric.
