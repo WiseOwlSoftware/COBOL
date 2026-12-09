@@ -56,3 +56,18 @@ record-size members, and their text had changed since they were read, so a reade
 96f98902ee: 4 CONFORMS, 4 UPHELD, imported with `--replace`. One more read moved without a change and was re-sited.
 `compare_oracle.py` against main printed `=== ARCH-ORACLE: DIFFERENT — 10 of 24451 cases differ (baseline 169d3e53738c, new
 96f98902ee2d) ===`. Those ten are the same EXTERNAL programs as before the merge, whose `Describe` constructor PB6605 renamed.
+`compare_oracle.py --diff` on the same two captures shows 38 removed and 38 added C# lines, and each added line is its
+removed line with `new ExternalDescriptor("record", ` written `new ExternalRecordDescriptor(` or `new ExternalDescriptor("file", `
+written `new ExternalFileDescriptor(`. The run time's `ExternalTable.Describe` buckets, compares and words its three
+EC-EXTERNAL conditions as before, so no run of a program changes.
+
+**Merged with main again at d6cfc21717.** Main's PB6661 had moved the key windows (`KeyWindow`, `KeyWindowOf`) from
+`RecordLayout` to `FileKeyMatching`, and main's PB5761 had moved the communication description's implicit redefinition into
+`LinkImplicitRecordAreasPass`. The merge keeps both moves. The record-size members and the out-of-line predicate that this
+branch moved into `RecordLayout` stay there, and main's new caller of `IsOutOfLineRecord` now calls `RecordLayout` too.
+After the merge the registers followed the moves: the runtime member-name pin (`ExternalDescriptor.New` became the two leaves'
+constructors and types), the unconverted-sites ratchet (`DispatchState.EmitDebugCause` takes the element), and nine
+inventory witnesses re-sited with `record_verdicts.py` (`RecordDelimitersAgree` in `ExternalDescriptor.cs`;
+`WholeFormalProbe`, `InGlobalDeclarativeRangeTest` and `PdRaisingObjectCsTypes` in `ElementEmissionScope.cs`). The gate's
+fourth red, NIST OBSQ5A, was a harness non-observation on a busy host. It passes alone at the branch head, and its generated
+program is unchanged, so it is filed as a sighting under PB4398.
