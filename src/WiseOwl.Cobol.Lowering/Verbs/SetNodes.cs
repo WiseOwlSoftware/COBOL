@@ -309,13 +309,14 @@ internal static class SetNodes
         return new Landing([b.LocalDecl(raw, amount.Value), b.LocalDecl(value)], succeeded, value);
     }
 
-    /// <summary>The amount as the scaled <c>Int128</c> the landing takes and its scale, or null when it is not an integer literal, an index-name or an index data item.
-    /// A literal is <c>EmitText.UnscaledLit</c>'s: its digits at its own scale, as a <c>long</c> constant while they are eighteen or fewer.</summary>
+    /// <summary>The amount as the scaled <c>Int128</c> the landing takes and its scale, or null when it is not an integer literal, an index-name, an index data item or a
+    /// fixed-point numeric data item held in its native carrier. A literal is <c>EmitText.UnscaledLit</c>'s: its digits at its own scale, as a <c>long</c> constant while they
+    /// are eighteen or fewer.</summary>
     private static (EmitExpr Value, int Scale)? Amount(EmitBuilder b, PlaceTree places, BoundExpr e) => e switch
     {
         BoundNumLiteral { Text: var t } => Literal(b, t),
         BoundIndexRef ix => (Widen(b, b.Load(places.IndexCellPlace(ix.IndexField))), 0),
-        BoundNumRef { Place: var p } => IndexItem(b, places, p),
+        BoundNumRef { Place: var p } => IndexItem(b, places, p) ?? NumericItem(b, places, p),
         _ => null,
     };
 
@@ -323,6 +324,25 @@ internal static class SetNodes
         p.Item is { StoreAsImage: false, Pic.Usage: Usage.Index } && places.TryRead(p, out var read) && EmitTypeText.Is(read.Type, Primitive.Int64)
             ? (Widen(b, read), 0)
             : null;
+
+    /// <summary>A fixed-point numeric data item's value at its picture's scale (<c>NumericRenderer.FieldNumCore</c>'s native arm, which <c>SetEmitter.LandAmount</c> lands
+    /// unchanged): its <c>long</c> or <c>ulong</c> carrier widened to <c>Int128</c> through <c>Int128</c>'s implicit operator, an <c>Int128</c> carrier as it is. The landing
+    /// then applies §2023:14.9.39.4 GR2a.1's integrality and range rules to the scaled value (kb/Work PB6874). An item stored as its image, a floating-point item and an
+    /// unsigned 16-byte binary item (the unsigned-wide lane) are refused.</summary>
+    private static (EmitExpr Value, int Scale)? NumericItem(EmitBuilder b, PlaceTree places, Place p)
+    {
+        if (p is not (MemberPlace or DynTablePlace)
+            || p.Item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.Numeric, IsFloat: false, IsUnsignedWideBinary: false } pic }
+            || !places.TryRead(p, out var read)) return null;
+        EmitExpr? value = read.Type switch
+        {
+            PrimitiveType { Kind: Primitive.Int64 } => Widen(b, read),
+            PrimitiveType { Kind: Primitive.UInt64 } => b.Convert(read, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_UInt64),
+            PrimitiveType { Kind: Primitive.Int128 } => read,
+            _ => null,
+        };
+        return value is null ? null : (value, pic.Scale);
+    }
 
     private static (EmitExpr Value, int Scale)? Literal(EmitBuilder b, string text)
     {
