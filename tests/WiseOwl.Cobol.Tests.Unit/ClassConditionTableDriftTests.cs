@@ -77,7 +77,7 @@ public sealed class ClassConditionTableDriftTests
             + $"({string.Join(", ", keywords)}) — the scan itself is broken, not the grammar");
 
         string binder = File.ReadAllText(TestRepo.Src(Path.Combine(
-            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ConditionBinder.cs")));
+            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ClassConditionBinder.cs")));
         var missing = keywords.Where(k => !binder.Contains($"cls.{k}() is not null", StringComparison.Ordinal)).ToList();
         Assert.True(missing.Count == 0,
             $"classConditionName offers keyword alternative(s) the class-condition binder never decodes: "
@@ -105,7 +105,7 @@ public sealed class ClassConditionTableDriftTests
             $"the model scan found only {rendered.Count} renderable kind constant(s) — the scan is broken");
 
         string renderer = File.ReadAllText(TestRepo.Src(Path.Combine(
-            "WiseOwl.Cobol.Lowering", "Emit", "ConditionRenderer.cs")));
+            "WiseOwl.Cobol.Lowering", "Emit", "ClassConditionRenderer.cs")));
         int switchAt = renderer.IndexOf("string test = c.ClassKind switch", StringComparison.Ordinal);
         Assert.True(switchAt >= 0, "RenderClass's ClassKind switch was not found — the scan is broken");
         string body = renderer[switchAt..renderer.IndexOf("};", switchAt, StringComparison.Ordinal)];

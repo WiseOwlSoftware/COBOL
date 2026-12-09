@@ -192,7 +192,9 @@ public sealed class ActivationConformanceDriftTests
                 $"{file} no longer asks BooleanExpressionBinder.ReduceArgument — its arguments would be reduced by a private copy "
                 + "of §2023:14.9.4.4 GR8 the other activating statement does not share (kb/Work PB613).");
         var offenders = Directory.EnumerateFiles(VerbsDir, "*.cs", SearchOption.AllDirectories)
-            .Where(f => Path.GetFileName(f) != "ConditionBinder.cs")
+            // The condition binder family owns the unwrapping: the boolean part writes it, the dispatch's bare-operand reader
+            // (ConditionBinder.BareOperandOf) asks it (kb/Work PB2313 split the one file that held both).
+            .Where(f => Path.GetFileName(f) is not ("BooleanExpressionBinder.cs" or "ConditionBinder.cs"))
             .Where(f => Regex.IsMatch(CodeOf(f), @"\bUnwrapBareBool\s*\(|\bGr8Classify\b"))
             .Select(Path.GetFileName)
             .ToList();

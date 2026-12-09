@@ -55,7 +55,7 @@ public sealed class CloseSequenceDriftTests
     {
         var sites = Sites(member);
         Assert.True(sites.Count > 0, $"no code-generator source calls RuntimeApi.{member}; re-point this drift test.");
-        var offenders = sites.Where(s => s is not { File: "SequentialIoEmitter.cs", Member: "EmitCloseStatement" }).ToList();
+        var offenders = sites.Where(s => s is not { File: "OpenCloseEmitter.cs", Member: "EmitCloseStatement" }).ToList();
         Assert.True(offenders.Count == 0,
             $"RuntimeApi.{member} is rendered outside OpenCloseEmitter.EmitCloseStatement, THE ONE CLOSE, from: "
             + string.Join(", ", offenders.Select(o => $"{o.File}#{o.Member}"))
@@ -67,14 +67,14 @@ public sealed class CloseSequenceDriftTests
     public void OnlyTheImplicitClose_RendersTheOpenGuard()
     {
         var sites = Sites("FileIsOpen");
-        Assert.Equal([new Site("SequentialIoEmitter.cs", "EmitImplicitClose")], sites);
+        Assert.Equal([new Site("OpenCloseEmitter.cs", "EmitImplicitClose")], sites);
     }
 
     [Fact]
     public void TheOneClose_StoresTheStatus_AndTheImplicitCloseUsesIt_WithNoUseHook()
     {
         var root = CSharpSyntaxTree.ParseText(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SequentialIoEmitter.cs"))).GetCompilationUnitRoot();
+            TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "OpenCloseEmitter.cs"))).GetCompilationUnitRoot();
         MethodDeclarationSyntax Method(string name) =>
             root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == name);
         static IEnumerable<string> Called(SyntaxNode body) =>

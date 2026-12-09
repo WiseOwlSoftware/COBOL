@@ -382,7 +382,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ConstantOperandEvaluator",
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.ExpressionBinder",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.BooleanExpressionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.OoBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
@@ -581,6 +581,7 @@
       "WiseOwl.Cobol.Compiler.Binding.LiteralEnvironment",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.Declarations",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.ExpressionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ClassConditionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.InspectBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.IntrinsicBinder",
@@ -642,8 +643,9 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.ExpressionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.ProcedureTableBuilder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.SendingValueTemp",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AbbreviatedConditionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.EcBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.EcNameSetBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.IntrinsicBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.MoveBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ReportWriterBinder",
@@ -1073,7 +1075,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder::IsLocaleAlphabet": [
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder"
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ClassConditionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder::IsSymbolicCharacterName": [
       "WiseOwl.Cobol.Compiler.Binding.LiteralEnvironment"

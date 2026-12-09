@@ -65,10 +65,10 @@ public sealed class CallArgumentFormatDriftTests
     private static string ExpressionArgumentReduction()
     {
         string source = StripComments(File.ReadAllText(TestRepo.Src(
-            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ConditionBinder.cs")));
+            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "BooleanExpressionBinder.cs")));
         string reduction = Regex.Match(source,
             @"internal static ArgumentOperand ReduceArgument\(Core\.ExpressionArgumentContext\?[^;]*;").Value;
-        Assert.True(reduction.Length > 0, "ConditionBinder no longer reduces the expressionArgument brace in one "
+        Assert.True(reduction.Length > 0, "BooleanExpressionBinder no longer reduces the expressionArgument brace in one "
             + "`ReduceArgument(Core.ExpressionArgumentContext? …) => …;` member — re-point this test rather than deleting it.");
         return reduction;
     }
@@ -93,7 +93,7 @@ public sealed class CallArgumentFormatDriftTests
         string source = CallBinderSource();
         // The expressionArgument brace's boolean, literal and arithmetic alternatives reach the classifier through the ONE
         // reduction (BooleanExpressionBinder.ReduceArgument, ISO §2023:14.9.4.4 GR8): its call and its body are what name them.
-        string reduction = Regex.Match(source, @"var bareArg = ConditionBinder\.ReduceArgument\([^;]*;").Value;
+        string reduction = Regex.Match(source, @"var bareArg = BooleanExpressionBinder\.ReduceArgument\([^;]*;").Value;
         Assert.True(reduction.Length > 0, "BindCall no longer reduces the keyword-less argument through "
             + "BooleanExpressionBinder.ReduceArgument as `var bareArg = …;` — re-point this test rather than deleting it.");
         string read = MethodBody(source, Classifier) + reduction + ExpressionArgumentReduction();
