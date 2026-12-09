@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
 using System.Collections.Immutable;
+using System.Globalization;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
@@ -24,7 +25,7 @@ internal static class EmitDeclarationChecker
     [
         new("D1", "two types of the module have one qualified name", "CS0101, CS0102", "II.22.37 (no duplicate TypeDef by name and enclosing type)"),
         new("D2", "a top-level type is private", "CS1527", "II.23.1.15 (a non-nested type is public or not public)"),
-        new("D3", "a declared name is no C# identifier (a letter or _ then letters, digits or _, and no keyword)", "CS1001, CS1041", "(C# only: metadata takes any name)"),
+        new("D3", "a declared name is no C# identifier (a Unicode letter or _ then letters, digits, connectors, combining marks or format characters, and no keyword)", "CS1001, CS1041", "(C# only: metadata takes any name)"),
         new("D4", "an interface is a generic runtime type (named without its arguments) or listed twice, or a static class lists one", "CS0305, CS0528, CS0714", "II.22.23 (no duplicate InterfaceImpl)"),
         new("D5", "a static class declares an instance field, method or property", "CS0708", "(C# only: metadata has no static class)"),
         new("D6", "two members (a constant, field, property, nested type, or a method name against any other) share a name; a member has its type's name; a method is named get_P for a property P, or get_P or set_P for an auto-implemented property P", "CS0102, CS0542, CS0082", "(C# only)"),
@@ -308,8 +309,17 @@ internal static class EmitDeclarationChecker
     }
 
     /// <summary>Whether <paramref name="name"/> is a C# identifier and no keyword: D3's test, which B8 asks of a label's name.</summary>
+    /// <remarks>The C# grammar's identifier (the C# specification, Lexical structure, Identifiers): a letter character (Unicode Lu, Ll, Lt, Lm, Lo or Nl) or <c>_</c>, then letter,
+    /// decimal-digit (Nd), connecting (Pc), combining (Mn, Mc) or formatting (Cf) characters. A COBOL word of extended letters keeps its letters (a Roman numeral is Nl, a
+    /// decomposed accent Mn), as the C# text has always spelled it.</remarks>
     internal static bool IsIdentifier(string name) =>
-        name.Length > 0 && (char.IsLetter(name[0]) || name[0] == '_') && name.All(c => char.IsLetterOrDigit(c) || c == '_') && !Keywords.Contains(name);   // not a COBOL character: a C# identifier the emit tree declares
+        name.Length > 0 && (IsLetterCharacter(name[0]) || name[0] == '_') && name.All(IsPartCharacter) && !Keywords.Contains(name);
+
+    private static bool IsLetterCharacter(char c) => char.GetUnicodeCategory(c) is UnicodeCategory.UppercaseLetter or UnicodeCategory.LowercaseLetter
+        or UnicodeCategory.TitlecaseLetter or UnicodeCategory.ModifierLetter or UnicodeCategory.OtherLetter or UnicodeCategory.LetterNumber;
+
+    private static bool IsPartCharacter(char c) => IsLetterCharacter(c) || char.GetUnicodeCategory(c) is UnicodeCategory.DecimalDigitNumber
+        or UnicodeCategory.ConnectorPunctuation or UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.Format;
 
     /// <summary>⛔ D17's most-specific-implementation rule (C# CS8705; review r2 R2-2 and PB6882 review R1-6), apart from the runtime's metadata so it is testable: for each base
     /// member (<c>Base|Member(parameters)</c>) that two or more interfaces of the set give a default body, the pairs of givers neither of which inherits the other, unless
