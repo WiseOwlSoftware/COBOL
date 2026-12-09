@@ -1,4 +1,4 @@
-## PB6712: every run-time message citing §2023 alone is proven or read, and the three a COBOL-85 run reaches cite 1985
+## Entry 4593 — 2026-12-09 15:16 PST — PB6712: every run-time message citing §2023 alone is proven or read, and the three a COBOL-85 run reaches cite 1985
 
 PB6712's open half was 280 runtime source lines that build a message citing §2023 alone, counted per file by a text scan that
 could not tell a message a COBOL-85 run prints from one it never reaches. Wave 20262381 had classified them by a five-line
@@ -33,3 +33,4 @@ by hand. Duplication: the 85 CALL rule text is the one `CallEmitter.SiteRulesTex
 **Tests.** RepoDrift `RuntimeMessageEditionRatchetDriftTests` 2/2; Unit (ActivationContext, ModuleRegistration, ModuleStack,
 RunUnit filters) 977/977; Conformance (RunTimeMessageEditionCitation, RunTimeLocateFault, InterProgramFileDifferential,
 EditionCitationNetDrift) 56/56.
+
