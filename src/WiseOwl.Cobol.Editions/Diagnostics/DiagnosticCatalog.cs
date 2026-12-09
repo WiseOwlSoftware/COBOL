@@ -2477,7 +2477,7 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ReportLineCounterReceiving = new(
         "COBOL2197", "report-line-counter-receiving", DiagnosticSeverity.Error,
         "LINE-COUNTER shall not be referenced as a receiving operand.", "ISO §2023:8.4.3.15.3 SR3",
-        Rule1985: "§1985:VII.1.3.7 / §1985:XIII.1.2.3");
+        Rule1985: "§1985:XIII.3.5.6 SR2");
     // ⛔ `ReportCounterQualifierNotReport` (`report-counter-qualifier-not-report`) AND `ReportCounterNoReport`
     // (`report-counter-no-report`) LIVED HERE AND ARE GONE (kb/Work PB1049, PB1456), and this comment stands where
     // they did so neither is re-added. Both reported a PROGRAM that breaks a qualification rule under the
@@ -3401,7 +3401,7 @@ public static class DiagnosticCatalog
         + "of the clause's class; 4) each literal of a THROUGH phrase shall be one character; 5) the characters "
         + "specified shall not outnumber that set. (A LOCALE alphabet under IN is COBOL1669 — SR17 d.)",
         "ISO §2023:12.3.7.3 SR17",
-        Rule1985: "§1985:VI.4.5.3 SR11a / §1985:VI.4.5.3 SR11b / §1985:VI.4.5.3 SR5");
+        Rule1985: "§1985:VI.4.5.3 SR11a / §1985:VI.4.5.3 SR11b / §1985:VI.4.5.3 SR5 / §1985:VI.4.5.4 GR10");
     public static readonly DiagnosticDescriptor CodeSetClauseViolation = new(
         "COBOL1672", "code-set-clause", DiagnosticSeverity.Error,
         "An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2 — "
@@ -8581,18 +8581,18 @@ public static class DiagnosticCatalog
     //    (kb/Work PB5580; the copy model, docs/OO_DESIGN.md "multiple inheritance").
 
     /// <summary>COBOL8989 — a shape of multiple class inheritance this implementation does not build (kb/Work PB5580, decision
-    /// 2026-12-03 and its 2026-12-05 addendum): a class of several superclasses derives from one of them and carries every other
-    /// class of its lineage as a COPY made from that class's bound source (§2002:9.3.9 NOTE: "as if their source code had a copy
-    /// of the superclass definitions"), so the superclass it derives from must hold every class the compilation has no source
-    /// for (the standard class BASE, implemented by the runtime, ISO §2023:16.1; a class imported from the external repository)
-    /// in the order the subclass's lineage inspects them. Refused when no superclass does: chiefly two imported classes on two
-    /// lineages, or BASE reached only through a superclass whose own lineage orders a shared class differently.</summary>
+    /// 2026-12-03 and its 2026-12-05 addendum): a class of several superclasses derives from one class of its lineage and carries
+    /// every other class of its lineage as a COPY made from that class's bound source (§2002:9.3.9 NOTE: "as if their source code
+    /// had a copy of the superclass definitions"), so the class it derives from must hold every class the compilation has no
+    /// source for (the standard class BASE, implemented by the runtime, ISO §2023:16.1; a class imported from the external
+    /// repository) in the order the subclass's lineage inspects them. Refused when no class of the lineage does, which takes an
+    /// imported class (BASE alone always serves as the class derived from): chiefly two imported classes on two lineages.</summary>
     public static readonly DiagnosticDescriptor InheritedCopyUnavailable = new(
         "COBOL8989", "inherited-copy-unavailable", DiagnosticSeverity.Error,
-        "A class that inherits from more than one class derives from one superclass and carries every other class of its "
-        + "lineage as a copy made from that class's source; the standard class BASE and a class imported from the external "
-        + "repository have no source in the compilation, so one superclass's lineage must hold every such class, in the order "
-        + "the subclass's lineage inspects them.",
+        "A class that inherits from more than one class derives from one class of its lineage and carries every other class of "
+        + "its lineage as a copy made from that class's source; the standard class BASE and a class imported from the external "
+        + "repository have no source in the compilation, so the lineage of one class of the lineage must hold every such class, "
+        + "in the order the subclass's lineage inspects them.",
         "§2002:9.3.9 / §2023:11.3.2", No1985Rule: No1985Oo);
 
     // ⛔ COBOL8991 ("super-through-copy-unsupported") is RETIRED — NEVER REALLOCATE IT. It refused a SUPER of a class with several

@@ -9,9 +9,16 @@
    ],
    "feature": "COPY SORT DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDA at line 58 (format, GR1-3, GR8-9): the region uses S-RECORD, SORTFILE-1E; COPY K501A at line 72 (format, GR1-3, GR8-9): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-2",
@@ -20,9 +27,16 @@
    ],
    "feature": "COPY SORT DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDA at line 58 (format, GR1-3, GR8-9): the region uses S-RECORD, SORTFILE-1E; COPY K501A at line 72 (format, GR1-3, GR8-9): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-3",
@@ -31,9 +45,16 @@
    ],
    "feature": "COPY SORT DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDA at line 58 (format, GR1-3, GR8-9): the region uses S-RECORD, SORTFILE-1E; COPY K501A at line 72 (format, GR1-3, GR8-9): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-4",
@@ -42,9 +63,16 @@
    ],
    "feature": "COPY SORT DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDA at line 58 (format, GR1-3, GR8-9): the region uses S-RECORD, SORTFILE-1E; COPY K501A at line 72 (format, GR1-3, GR8-9): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-5",
@@ -53,9 +81,16 @@
    ],
    "feature": "COPY SORT DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDA at line 58 (format, GR1-3, GR8-9): the region uses S-RECORD, SORTFILE-1E; COPY K501A at line 72 (format, GR1-3, GR8-9): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-6",
@@ -64,9 +99,16 @@
    ],
    "feature": "COPY SORT DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDA at line 58 (format, GR1-3, GR8-9): the region uses S-RECORD, SORTFILE-1E; COPY K501A at line 72 (format, GR1-3, GR8-9): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-7",
@@ -75,9 +117,16 @@
    ],
    "feature": "COPY SORT DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDA at line 58 (format, GR1-3, GR8-9): the region uses S-RECORD, SORTFILE-1E; COPY K501A at line 72 (format, GR1-3, GR8-9): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-8",
@@ -86,9 +135,16 @@
    ],
    "feature": "COPY SORT DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDA at line 58 (format, GR1-3, GR8-9): the region uses S-RECORD, SORTFILE-1E; COPY K501A at line 72 (format, GR1-3, GR8-9): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-9",
@@ -97,9 +153,16 @@
    ],
    "feature": "COPY SORT DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDA at line 58 (format, GR1-3, GR8-9): the region uses SORTFILE-1E; COPY K501A at line 72 (format, GR1-3, GR8-9): the region uses RDF-KEYS (PB4696)"
   },
   {
    "unit": "BAD-FILE",
@@ -108,9 +171,16 @@
    ],
    "feature": "COPY SORT DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDA at line 58 (format, GR1-3, GR8-9): the region uses S-RECORD, SORTFILE-1E; COPY K501A at line 72 (format, GR1-3, GR8-9): the region uses S-RECORD (PB4696)"
   }
  ]
 }

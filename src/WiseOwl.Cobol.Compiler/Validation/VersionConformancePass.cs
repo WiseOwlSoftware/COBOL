@@ -75,9 +75,11 @@ internal sealed class VersionConformancePass
     private readonly EditionInfo _edition;
     private readonly IDiagnosticSink _sink;
 
-    /// <summary>The group's programs a CALL reaches from an input or output procedure's range (<see cref="CalledFromRange"/>), read by
-    /// <see cref="GateReleaseReturnRange"/>; empty at COBOL-2002 and later, where that gate is not asked.</summary>
-    private Dictionary<BoundProgram, HashSet<(FileModel File, bool Release)>> _calledFromRange = [];
+    /// <summary>The procedure-region rules of the group (<see cref="ProcedureRangeRules"/>, kb/Work PB6391): the statement-placement rules
+    /// of a SORT or MERGE procedure and of a USE BEFORE REPORTING procedure's PERFORM range, which read a whole-program procedure analysis
+    /// rather than a construct's edition. Built once per group in <see cref="Run"/>, so the call-graph closure and each program's
+    /// sort-merge procedures are computed once (kb/Work PB6393).</summary>
+    private ProcedureRangeRules _procedureRanges = null!;
 
     private VersionConformancePass(EditionInfo edition, IDiagnosticSink sink)
     {
@@ -118,7 +120,8 @@ internal sealed class VersionConformancePass
         // ── BOUND-tree arm: the genuinely-SEMANTIC gates (MOVE figurative-category; the file-org / USAGE /
         //    pointer-category conditioned STATEMENT gates) + the DATA-attribute gates (Step 14g — every
         //    source-declared DataItem's resolved USAGE / PICTURE category), which need a resolved bound fact. ──
-        if (edition.Year < 2002) pass._calledFromRange = CalledFromRange(group.Units);
+        // The RELEASE / RETURN range crosses a CALL at COBOL-85 only (§1985:XI.4.4.4 GR7, GR10), so only there is the group's call graph read.
+        pass._procedureRanges = new ProcedureRangeRules(edition, sink, edition.Year < 2002 ? group.Units : null);
         foreach (var unit in group.Units)
         {
             pass.WalkProgram(unit.Bound);
@@ -179,11 +182,12 @@ internal sealed class VersionConformancePass
     /// <summary>⛔ THE ONE REPORT OF A RESERVED WORD WRITTEN AS A USER-DEFINED WORD OR A SYSTEM-NAME (§2023:8.9; COBOL0901): the code, the severity (the
     /// word's own reservation interval through the one edition policy) and the clause, whichever stage found the word — a tree walk's word
     /// (<c>ParseArm.FlagReservedUserWord</c>) or a COPY statement's name (<see cref="FlagCopyNameReservedWords"/>). The caller has asked
-    /// <see cref="ReservedWordSet.RejectsAt"/> and the once-per-word question, and owns the sentence.</summary>
+    /// <see cref="ReservedWordSet.RejectsAt"/> and the once-per-word question, and owns the sentence; the Citation is the edition's one
+    /// citation of the prohibition, <see cref="EditionInfo.ReservedWordProhibitionRule"/>, which the sentence prints too (kb/Work PB6423).</summary>
     private void ReportReservedWord(ReservedWordSet reserved, string word, string message) =>
         _sink.Report(new EditionDiagnostic(EditionCodes.ReservedWord,
             EditionSeverityPolicy.For(reserved.UserWordVerdictAt(word, _edition.Year), _edition),
-            "edition-reserved-word", message, "", _edition.CiteRule("§1985:IV.4.2.2.1.3", "§2023:8.9")));
+            "edition-reserved-word", message, "", _edition.ReservedWordProhibitionRule));
 
     private void WalkProgram(BoundProgram? prog)
     {
@@ -191,329 +195,14 @@ internal sealed class VersionConformancePass
         foreach (var para in prog.Paragraphs)
             foreach (var stmt in para.Statements)
                 WalkStatement(stmt);
-        GateSortMergeProcedures(prog);
-        if (_edition.Year < 2002) GateReleaseReturnRange(prog);
-        if (_edition.Year < 2002) GateBeforeReportingPerformRange(prog);
-    }
-
-    /// <summary>⛔ §1985:XI.4.2.3 SR2 AND §1985:XI.4.3.3 SR3 — A RELEASE STATEMENT IS WITHIN THE RANGE OF AN INPUT PROCEDURE OF A SORT NAMING
-    /// ITS SORT FILE, A RETURN WITHIN THE RANGE OF AN OUTPUT PROCEDURE OF A SORT OR MERGE NAMING ITS FILE (kb/Work PB5104; COBOL7081, COBOL-85).
-    /// The RANGE is the procedure's paragraphs and every statement executed as the result of a transfer of control in it
-    /// (§1985:XI.4.4.4 GR7, GR10), so it is the execution model <see cref="ProcedureReach.Closure{TOrigin}"/> with a GO TO followed, seeded from the
-    /// procedures of the statements that name this file — not the lexical span the "shall not appear in" rules of
-    /// <see cref="GateSortMergeProcedures"/> ask. ⚖ A STATEMENT OF THE DECLARATIVES is in the range when it is one of "all statements in
-    /// declarative procedures that are executed as a result of" the range's statements (§1985:XI.4.4.4 GR7 for an input procedure,
-    /// GR10 for an output one). WHETHER a statement of the range executes the declarative is a run-time fact, but whether one CAN is
-    /// decidable (kb/Work PB5768, <see cref="DeclarativeExecutableFromRange"/>): where the program has no input (output) procedure for
-    /// the file the range is empty (kb/Work PB5572), and where no statement of the range could cause the declarative's USE to apply,
-    /// no declarative can run inside it either; in both the statement is outside every range at compile time, so it is refused like
-    /// any other. At COBOL-2002 and later the same misuse is the run-time exception EC-SORT-MERGE-RELEASE / EC-SORT-MERGE-RETURN
-    /// (kb/Work PB1036).
-    /// <para>⛔ THE RANGE CROSSES A CALL (kb/Work PB5628): "The range includes all statements that are executed as the result of a transfer of
-    /// control by CALL" (§1985:XI.4.4.4 GR7, GR10), so a RELEASE in a contained program a CALL in an input procedure's range activates is in that
-    /// range (the program names the SD's record through the record's own GLOBAL clause, §1985:X.4.6.3 SR1). That reach is a property of the
-    /// whole compilation group, not of one program: <see cref="CalledFromRange"/> computes it once per group before any program is walked.</para></summary>
-    private void GateReleaseReturnRange(BoundProgram prog)
-    {
-        var procedures = SortMergeProcedures.Of(prog);
-        if (procedures.Uses.Count == 0) return;
-
-        var ranges = new Dictionary<(FileModel File, bool Release), Dictionary<int, FileModel>>();
-        foreach (var (node, file, release, pc) in procedures.Uses)
+        // The SORT / MERGE / COMMIT / ROLLBACK placement syntax rules are COBOL-2023's (ProcedureRangeRules.GateSortMergeProcedures); the
+        // two range rules are COBOL-85's, replaced from COBOL-2002 by the run-time EC-SORT-MERGE-RELEASE / -RETURN and EC-FLOW-REPORT.
+        _procedureRanges.GateSortMergeProcedures(prog, placementRulesApply: _edition.Year >= 2023);
+        if (_edition.Year < 2002)
         {
-            if (!ranges.TryGetValue((file, release), out var range))
-                ranges[(file, release)] = range = procedures.Range(prog, file, release);
-            if (range.ContainsKey(pc)) continue;
-            if (procedures.Unresolved.Contains((file, release))) continue;   // a refused statement's phrase for this file names no procedure: the range the use stands in is unknown, so it is no cascade of ours (kb/Work PB5496, PB6068)
-            if (pc < prog.EntryPc && DeclarativeExecutableFromRange(prog, range, pc)) continue;   // a declarative the range may execute: GR7/GR10
-            if (_calledFromRange.TryGetValue(prog, out var reached) && reached.Contains((file, release))) continue;   // a CALLed program's statements
-            using var _ = _sink.At(node.At);
-            string verb = release ? "RELEASE" : "RETURN";
-            _sink.Report(new EditionDiagnostic(DiagnosticCatalog.ReleaseReturnPlacement.Code, DiagnosticSeverity.Error,
-                DiagnosticCatalog.ReleaseReturnPlacement.Id,
-                release
-                    ? $"a RELEASE statement of the record of '{file.CobolName}' stands outside the range of every input procedure of a SORT "
-                        + $"statement for '{file.CobolName}' (§1985:XI.4.2.3 SR2: \"A RELEASE statement may be used only within the range of an input "
-                        + "procedure associated with a SORT statement for the file-name whose sort-merge file description entry contains record-name-1.\")"
-                    : $"a RETURN statement of '{file.CobolName}' stands outside the range of every output procedure of a SORT or MERGE "
-                        + $"statement for '{file.CobolName}' (§1985:XI.4.3.3 SR3: \"A RETURN statement may only be used within the range of an output "
-                        + "procedure associated with a SORT or MERGE statement for file-name-1.\")",
-                verb, release ? "§1985:XI.4.2.3 SR2" : "§1985:XI.4.3.3 SR3"));
+            _procedureRanges.GateReleaseReturnRange(prog);
+            _procedureRanges.GateBeforeReportingPerformRange(prog);
         }
-    }
-
-    /// <summary>⛔ CAN A STATEMENT OF THE RANGE EXECUTE THE DECLARATIVE THAT HOLDS <paramref name="pc"/> (kb/Work PB5768)? §1985:XI.4.4.4
-    /// GR7 (GR10 for an output procedure) puts in the range "all statements in declarative procedures that are executed as a result of
-    /// the execution of statements in the range", so a declarative RELEASE or RETURN is in the range only if some statement there can
-    /// cause its USE procedure to run. For a USE AFTER STANDARD ERROR/EXCEPTION procedure that is an input-output statement on a file
-    /// the USE names (any file, for an open-mode USE, whose mode is the run time's), or a CALL (the called program's statements are in
-    /// the range, §1985:XI.4.4.4 GR7, and what it does is not this program's to know). A range that holds neither cannot execute it.
-    /// Any other declarative (USE BEFORE REPORTING, USE FOR DEBUGGING) keeps the run-time latitude: the range may execute it whenever
-    /// the range is not empty.</summary>
-    private static bool DeclarativeExecutableFromRange(BoundProgram prog, Dictionary<int, FileModel> range, int pc)
-    {
-        if (range.Count == 0) return false;
-        if (prog.Declaratives?.FirstOrDefault(d => d.Contains(pc)) is not { ReportGroup: null } use
-            || (use.Files.Count == 0 && use.ModeIndex is null))
-            return true;
-        bool Triggers(BoundStatement s) =>
-            s is BoundCallProgram
-            || UseTriggeringFiles(s).Any(f => use.ModeIndex is not null || use.Files.Contains(f, ReferenceEqualityComparer.Instance))
-            || s.StatementChildren().Any(Triggers);
-        return range.Keys.Any(rangePc => prog.Paragraphs[rangePc].Statements.Any(Triggers));
-    }
-
-    /// <summary>The files an input-output statement references whose unsuccessful execution can apply a USE AFTER STANDARD
-    /// ERROR/EXCEPTION procedure: OPEN, CLOSE, READ, WRITE, REWRITE, DELETE and START, in every organization. RELEASE and RETURN
-    /// reference a sort-merge file, which no USE AFTER STANDARD ERROR procedure names.</summary>
-    private static IEnumerable<FileModel> UseTriggeringFiles(BoundStatement s) => s switch
-    {
-        BoundOpen o => o.Files.Select(f => f.File),
-        BoundClose c => c.Files.Select(f => f.File),
-        BoundRead r => [r.File],
-        BoundWrite w => [w.File],
-        BoundRewrite rw => [rw.File],
-        BoundKeyedRead kr => [kr.File],
-        BoundKeyedWrite kw => [kw.File],
-        BoundKeyedRewrite krw => [krw.File],
-        BoundKeyedDelete kd => [kd.File],
-        BoundKeyedStart ks => [ks.File],
-        _ => [],
-    };
-
-    /// <summary>A program's SORT and MERGE procedures and its RELEASE and RETURN statements, each with the pc of its paragraph: what
-    /// <see cref="GateReleaseReturnRange"/> and <see cref="CalledFromRange"/> both read, collected by one walk. A refused SORT or MERGE contributes the ranges its phrases name
-    /// to <see cref="Inputs"/> and <see cref="Outputs"/> like a bound one (kb/Work PB5496), so a RELEASE or RETURN written there is no cascade of ours and
-    /// one written elsewhere is still judged (kb/Work PB6068); <see cref="Unresolved"/> holds the (file, RELEASE) direction of every refused phrase whose
-    /// names resolve to no procedure, the one case where the range of a use is unknown.</summary>
-    private sealed record SortMergeProcedures(
-        List<(PcRange Range, FileModel File)> Inputs,
-        List<(PcRange Range, FileModel File)> Outputs,
-        List<(BoundStatement Node, FileModel File, bool Release, int Pc)> Uses,
-        HashSet<(FileModel File, bool Release)> Unresolved)
-    {
-        public static SortMergeProcedures Of(BoundProgram prog)
-        {
-            var procedures = new SortMergeProcedures([], [], [], []);
-            void Collect(BoundStatement s, int pc)
-            {
-                switch (s)
-                {
-                    case BoundRejected { RefusedSortMerge: { } rf }:
-                        if (rf.Input is { } rip) procedures.Inputs.Add((rip, rf.File));
-                        if (rf.Output is { } rop) procedures.Outputs.Add((rop, rf.File));
-                        if (rf.InputUnresolved) procedures.Unresolved.Add((rf.File, true));
-                        if (rf.OutputUnresolved) procedures.Unresolved.Add((rf.File, false));
-                        break;
-                    case BoundSort so:
-                        if (so.InputProcedure is { } ip) procedures.Inputs.Add((ip, so.File));
-                        if (so.OutputProcedure is { } op) procedures.Outputs.Add((op, so.File));
-                        break;
-                    case BoundMerge mg:
-                        if (mg.OutputProcedure is { } mop) procedures.Outputs.Add((mop, mg.File));
-                        break;
-                    case BoundRelease rl: procedures.Uses.Add((rl, rl.File, true, pc)); break;
-                    case BoundReturn rt: procedures.Uses.Add((rt, rt.File, false, pc)); break;
-                }
-                foreach (var c in s.StatementChildren()) Collect(c, pc);
-            }
-            for (int i = 0; i < prog.Paragraphs.Count; i++)
-                foreach (var stmt in prog.Paragraphs[i].Statements) Collect(stmt, i);
-            return procedures;
-        }
-
-        /// <summary>The pcs of the range of every input procedure (<paramref name="release"/>) or output procedure of a statement for
-        /// <paramref name="file"/>: the procedures and every paragraph they transfer to, a GO TO followed (§1985:XI.4.4.4 GR7, GR10).</summary>
-        public Dictionary<int, FileModel> Range(BoundProgram prog, FileModel file, bool release) =>
-            ProcedureReach.Closure(prog.Paragraphs,
-                (release ? Inputs : Outputs).Where(p => ReferenceEquals(p.File, file)).Select(p => (p.Range, p.File)), followGoTo: true);
-    }
-
-    /// <summary>The programs of the group a CALL activates from within the range of an input or output procedure, each with the (file, RELEASE)
-    /// pairs whose range reaches it (§1985:XI.4.4.4 GR7, GR10: "all statements that are executed as the result of a transfer of control by
-    /// CALL"; kb/Work PB5628). A called program runs whole, so every CALL in it extends the same ranges to its own callees. A CALL by literal
-    /// reaches the programs whose externalized name it is; a CALL by identifier names no program the compiler can know, so it reaches every
-    /// program of the group (a RELEASE it may activate is legal source and never refused here).</summary>
-    private static Dictionary<BoundProgram, HashSet<(FileModel File, bool Release)>> CalledFromRange(IReadOnlyList<BoundUnit> units)
-    {
-        var reached = new Dictionary<BoundProgram, HashSet<(FileModel File, bool Release)>>(ReferenceEqualityComparer.Instance);
-        var work = new Queue<(BoundUnit Callee, (FileModel File, bool Release) Key)>();
-        IEnumerable<BoundUnit> Targets(BoundCallProgram call) =>
-            call.LiteralName is { } name ? units.Where(u => CobolNames.Same(u.ExternalizedName, name)) : units;
-        static IEnumerable<BoundCallProgram> CallsIn(IEnumerable<BoundStatement> statements)
-        {
-            foreach (var s in statements)
-            {
-                if (s is BoundCallProgram call) yield return call;
-                foreach (var c in CallsIn(s.StatementChildren())) yield return c;
-            }
-        }
-        foreach (var unit in units)
-        {
-            var prog = unit.Bound;
-            var procedures = SortMergeProcedures.Of(prog);
-            foreach (var key in procedures.Inputs.Select(p => (p.File, true)).Concat(procedures.Outputs.Select(p => (p.File, false))).Distinct())
-                foreach (int pc in procedures.Range(prog, key.Item1, key.Item2).Keys)
-                    foreach (var call in CallsIn(prog.Paragraphs[pc].Statements))
-                        foreach (var callee in Targets(call)) work.Enqueue((callee, key));
-        }
-        while (work.TryDequeue(out var item))
-        {
-            var callee = item.Callee.Bound;
-            if (!reached.TryGetValue(callee, out var keys)) reached[callee] = keys = [];
-            if (!keys.Add(item.Key)) continue;
-            foreach (var call in CallsIn(callee.Paragraphs.SelectMany(p => p.Statements)))
-                foreach (var next in Targets(call)) work.Enqueue((next, item.Key));
-        }
-        return reached;
-    }
-
-    /// <summary>⛔ §1985:XIII.4.9.3 SR3, SECOND SENTENCE — "A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE,
-    /// INITIATE, or TERMINATE statements in its range." (kb/Work PB5254; COBOL7234, COBOL-85 only: §2002:14.8.45.2 and later keep the first
-    /// sentence, which <c>ReportWriterBinder.RejectInBeforeReporting</c> asks lexically, and replace this one by the run-time EC-FLOW-REPORT of
-    /// §2023:14.9.49.4 GR10, kb/Work PB326). The range (§1985:VI.6.21.4 GR11) is the static range <see cref="ProcedureReach.Closure{TOrigin}"/> models — the performed
-    /// paragraphs and every procedure they transfer to and return from — read once per PERFORM, so a statement is reported at the
-    /// PERFORM that reaches it. A report statement written in a USE BEFORE REPORTING paragraph itself is the first sentence's and is not
-    /// asked here; a GO TO is not followed (where it leads after leaving the range is a run-time fact, as
-    /// <see cref="GateSortMergeProcedures"/> reasons).</summary>
-    private void GateBeforeReportingPerformRange(BoundProgram prog)
-    {
-        if (prog.Declaratives is not { Count: > 0 } declaratives) return;
-        var beforeReporting = declaratives.Where(d => d.ReportGroup is not null).ToList();
-        if (beforeReporting.Count == 0) return;
-
-        static BoundStatement? FirstReportStatement(IEnumerable<BoundStatement> statements)
-        {
-            foreach (var s in statements)
-            {
-                if (s is BoundGenerate or BoundInitiate or BoundTerminate) return s;
-                if (FirstReportStatement(s.StatementChildren()) is { } nested) return nested;
-            }
-            return null;
-        }
-        var performs = new List<BoundOutOfLinePerform>();
-        void Collect(BoundStatement s)
-        {
-            if (s is BoundOutOfLinePerform p) performs.Add(p);
-            foreach (var c in s.StatementChildren()) Collect(c);
-        }
-        foreach (var d in beforeReporting)
-        {
-            performs.Clear();
-            foreach (int pc in d.Range.SpannedPcs())
-                foreach (var stmt in prog.Paragraphs[pc].Statements) Collect(stmt);
-            foreach (var perform in performs)
-            {
-                var range = ProcedureReach.Closure(prog.Paragraphs, [(perform.Range, 0)]);
-                foreach (int pc in range.Keys.Order())
-                {
-                    if (beforeReporting.Any(b => b.Contains(pc))) continue;   // the first sentence's, reported where it is written
-                    if (FirstReportStatement(prog.Paragraphs[pc].Statements) is not { } reported) continue;
-                    using var _ = _sink.At(perform.At);
-                    string verb = reported switch { BoundGenerate => "GENERATE", BoundInitiate => "INITIATE", _ => "TERMINATE" };
-                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.BeforeReportingPerformRange.Code, DiagnosticSeverity.Error,
-                        DiagnosticCatalog.BeforeReportingPerformRange.Id,
-                        $"a PERFORM in USE BEFORE REPORTING declarative section '{d.SectionName}' has a {verb} statement in its range "
-                        + $"(paragraph '{prog.Paragraphs[pc].CobolName}'; §1985:XIII.4.9.3 SR3: \"A PERFORM statement in a USE BEFORE REPORTING "
-                        + "procedure must not have GENERATE, INITIATE, or TERMINATE statements in its range.\")",
-                        "PERFORM", "§1985:XIII.4.9.3 SR3"));
-                    break;   // one report per PERFORM
-                }
-            }
-        }
-    }
-
-    /// <summary>⛔ THE SORT/MERGE-PROCEDURE LEG OF THE PLACEMENT RULES — ONE region and ONE membership test for every
-    /// statement that is barred from it (kb/Work PB1139). The region is the input and output procedures of every
-    /// file-format SORT and the output procedure of every MERGE (a SORT/MERGE with only USING/GIVING files contributes
-    /// none), and four arms ask whether a statement lies in it:
-    /// <list type="bullet">
-    ///   <item>a file-format SORT — "shall not appear … in an input or output procedure" (§2023:14.9.40.3 SR3), from
-    ///     COBOL-2023 only — COBOL2700, an error. The earlier editions place a SORT "anywhere in the procedure division
-    ///     except" the declarative portion (§2014:14.9.36.2 SR1, §2002:14.8.36.2 SR1, §1985:XI.4.4.3 SR1) and forbid only
-    ///     that the procedure's range "cause the execution of" one (§1985:XI.4.4.4 GR7): a run-time rule with the MERGE
-    ///     arm's dynamic net below, so a SORT written on a path that never runs is legal there (kb/Work PB5274);</item>
-    ///   <item>a MERGE — "in an output procedure of another MERGE statement, or an input or output procedure of a file
-    ///     format SORT statement" (§2023:14.9.24.3 SR1). VCR 27 (Annex E.2 item 20): the 2014 standard allowed it with
-    ///     conflicting rules, so at COBOL-2023 it is a REMOVAL — COBOL1572, an Error under strict and a Warning under
-    ///     --permissive (EditionSeverityPolicy), matching the version matrix's RemovedConstruct_CompilesPermissive
-    ///     contract. Below 2023 the runtime EC-SORT-MERGE-ACTIVE raise (CobolSort.Init, when checking is enabled —
-    ///     kb/Work PB1036) is the dynamic net;</item>
-    ///   <item>COMMIT and ROLLBACK — §2023:14.9.7.3 SR2 / §2023:14.9.36.3 SR2 (kb/Work PB137), from 2023 as before.</item>
-    /// </list>
-    /// A bind-time cross-pass over the paragraph-pc ranges — a paragraph's pc IS its index in
-    /// <see cref="BoundProgram.Paragraphs"/>, the same pc space as the SORT/MERGE procedure ranges
-    /// (<c>SortRange</c> → the ProcedureTable). The membership test is <see cref="PcRange.Spans"/>, the LEXICAL reading
-    /// the SYNTAX rules ask ("shall not appear in", "shall not be specified in"), written once so the four arms cannot
-    /// disagree. ⚖ The region is the procedure AS WRITTEN, never the set of paragraphs control can reach from it
-    /// (kb/Work PB812): §2023:14.9.40.4 GR10 and GR13 define the procedure's RANGE dynamically ("all statements that are
-    /// executed as the result of a transfer of control in the range") and give a MERGE, RETURN/RELEASE or file SORT
-    /// executed through that range its OWN consequence — the EC-SORT-MERGE-ACTIVE exception condition, raised by
-    /// <c>CobolSort.Init</c> and the RELEASE/RETURN statements (kb/Work PB1036). A paragraph PERFORMed out of the
-    /// procedure is not written in it, so a static reachability walk here would refuse a MERGE that the syntax rules
-    /// permit wherever that paragraph is also reached from outside the procedure. Each diagnostic is positioned at its
-    /// statement through the cursor the binder captured on the node. The other two regions of the same rules are the
-    /// exception-checking PERFORM's (<c>EcBinder.CheckCrossStatementBans</c>) and the declarative procedure's
-    /// (<c>SortMergePhraseBinder.ScreenDeclarativePlacement</c>).</summary>
-    private void GateSortMergeProcedures(BoundProgram prog)
-    {
-        // Pass A — the prohibited paragraph-pc ranges.
-        var prohibited = new List<PcRange>();
-        void Collect(BoundStatement s)
-        {
-            if (s is BoundSort { InputProcedure: { } ip }) prohibited.Add(ip);
-            if (s is BoundSort { OutputProcedure: { } op }) prohibited.Add(op);
-            if (s is BoundMerge { OutputProcedure: { } mop }) prohibited.Add(mop);
-            foreach (var c in s.StatementChildren()) Collect(c);
-        }
-        foreach (var para in prog.Paragraphs)
-            foreach (var stmt in para.Statements) Collect(stmt);
-        if (prohibited.Count == 0) return;
-
-        // Pass B — flag every barred statement whose ENCLOSING paragraph pc falls within a prohibited range (a statement
-        // nested in an IF/inline-PERFORM is still in that paragraph). The owning SORT/MERGE's own paragraph is never in
-        // its own procedure range (a distinct named procedure), so a statement never false-flags itself.
-        bool InProcedure(int paraPc) => prohibited.Any(r => r.Spans(paraPc));
-        void Flag(BoundStatement s, int paraPc)
-        {
-            using var _ = _sink.At(s.At);   // each diagnostic below is at its statement (kb/Work PB812, PB1925)
-            if (_edition.Year >= 2023)
-            {
-                if (s is BoundSort so && InProcedure(paraPc))
-                {
-                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.SortMergePlacement.Code, DiagnosticSeverity.Error,
-                        "sort-merge-placement",
-                        $"a file SORT of '{so.File.CobolName}' shall not appear in an input or output procedure of a SORT "
-                        + "or MERGE statement (ISO §2023:14.9.40.3 SR3)",
-                        $"SORT '{so.File.CobolName}'", "ISO §2023:14.9.40.3 SR3"));
-                }
-                // A removal the construct registry pins (its row's code, COBOL1572): the code, the severity and the edition flag are
-                // the registry's one verdict (ConstructRegistry.VerdictAt), so the listing's table of flagged constructs lists it
-                // (DESIGN-listing.md section 6.11; listing step pb5947's review lead R1-2, fixed by kb/Work PB5951's lead sweep).
-                if (s is BoundMerge m && InProcedure(paraPc)
-                    && ConstructRegistry.VerdictAt(_edition, Constructs.MergeInSortMergeProcRemoved2023) is { } removed)
-                {
-                    _sink.Report(new EditionDiagnostic(removed.Code, removed.Severity, Constructs.MergeInSortMergeProcRemoved2023,
-                        $"MERGE '{m.File.CobolName}' is prohibited in the output procedure of another MERGE or the input "
-                        + "or output procedure of a file SORT (ISO §2023:14.9.24; COBOL-2023, Annex E.2 item 20)",
-                        $"MERGE '{m.File.CobolName}'", "ISO §2023:14.9.24; Annex E.2 item 20", removed.Flag));
-                }
-                // kb/Work PB137 — the batch-8 finding verbatim: this pass implemented exactly the SR2 ban with a
-                // MERGE-only predicate; COMMIT (§2023:14.9.7.3 SR2) and ROLLBACK (§2023:14.9.36.3 SR2) are its siblings,
-                // reachable only now that the bind produces an identity-bearing node.
-                if (s is BoundCommitRollback cr && InProcedure(paraPc))
-                {
-                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.CommitRollbackContext.Code,
-                        DiagnosticSeverity.Error, "commit-rollback-context",
-                        $"{(cr.IsCommit ? "COMMIT" : "ROLLBACK")} shall not be specified in the input or output "
-                        + $"procedure of a MERGE or file SORT statement ({EditionInfo.Designated((cr.IsCommit ? "§2023:14.9.7.3" : "§2023:14.9.36.3"))} SR2)",
-                        cr.IsCommit ? "COMMIT" : "ROLLBACK", "ISO §2023:14.9.7.3 SR2 / §2023:14.9.36.3 SR2"));
-                }
-            }
-            foreach (var c in s.StatementChildren()) Flag(c, paraPc);
-        }
-        for (int i = 0; i < prog.Paragraphs.Count; i++)
-            foreach (var stmt in prog.Paragraphs[i].Statements) Flag(stmt, i);
     }
 
     /// <summary>⛔ EVERY BOUND-ARM GATE REPORTS AT ITS STATEMENT (kb/Work PB1925): the walk positions the sink's cursor at
@@ -777,7 +466,7 @@ internal sealed class VersionConformancePass
 
     /// <summary>The 2002-introduction USAGE / PICTURE-category of a resolved item, or null when version-invariant.
     /// Keyed on the resolved <c>(OwnUsage, Pic.Category, Pic.Usage)</c>: <see cref="DataItem.OwnUsage"/> is mandatory
-    /// because a group-header USAGE sheds <c>Pic</c> to null (<c>DataBinder.UsageInheritanceWalk</c>), leaving only the
+    /// because a group-header USAGE sheds <c>Pic</c> to null (<c>DescriptionInheritance.UsageInheritanceWalk</c>), leaving only the
     /// own keyword; the <c>Pic.Usage</c> member (never <c>IsFloat</c>/<c>Carrier</c>) carries the identity for the
     /// picture-less usages — <c>FloatLong</c>/<c>FloatExtended</c> share a <c>double</c> Carrier with COMP-2.</summary>
     private static string? UsageConstructId(DataItem item)
@@ -1904,7 +1593,7 @@ internal sealed class VersionConformancePass
                 _level01External.Clear();
                 _inExternalRecord = false;
             }
-            if (LevelOf(ctx) is int level and (1 or 77))
+            if (ctx.levelNumber().Value() is int level and (1 or 77))
             {
                 _inExternalRecord = HasClause(ctx, c => c.externalClause() is not null)
                     || (level == 1
@@ -1925,10 +1614,6 @@ internal sealed class VersionConformancePass
                 if (a is CobolParserCore.DataDescriptionEntryContext e) return e;
             return null;
         }
-
-        private static int? LevelOf(CobolParserCore.DataDescriptionEntryContext e) =>
-            int.TryParse(e.levelNumber()?.GetText(), System.Globalization.NumberStyles.None,
-                System.Globalization.CultureInfo.InvariantCulture, out int level) ? level : null;
 
         /// <summary>The one sibling scan over an entry's <c>dataDescriptionClauses</c> list.</summary>
         private static bool HasClause(CobolParserCore.DataDescriptionEntryContext e, Func<CobolParserCore.DataDescriptionClauseContext, bool> test) =>
@@ -2236,7 +1921,7 @@ internal sealed class VersionConformancePass
         {
             for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                 if (a is CobolParserCore.DataDescriptionEntryContext e)
-                    return e.levelNumber()?.GetText() is not ("66" or "88");
+                    return e.levelNumber().Value() is not (66 or 88);   // the value, as the binder reads it: `088` is a condition-name to both (kb/Work PB6392)
             return false;   // no dataDescriptionEntry ancestor — a report-group / screen-section clause the binder never gated
         }
 

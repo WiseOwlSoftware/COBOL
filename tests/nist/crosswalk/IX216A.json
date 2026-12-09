@@ -53,9 +53,9 @@
    ],
    "feature": "OP EXT STATUS EXP:00",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED: the source reaches its DE-LETE paragraph unconditionally, its checks commented out or bypassed), so it checks no statement (PB4696)"
   },
   {
    "unit": "WRITE-TEST-GF-05",

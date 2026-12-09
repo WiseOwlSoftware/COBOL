@@ -1020,7 +1020,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
   `CobolSort.EnterProcedure`, `Sort` ends the input phase, and an output-procedure at-end sets the GR3 latch. The
   program's RELEASE and RETURN STATEMENTS render the checked entries `ReleaseStatement` / `ReturnStatement`, which
   test that phase before acting — §2023:14.9.32.4 GR1 EC-FLOW-RELEASE, §2023:14.9.34.4 GR1 EC-FLOW-RETURN, §2023:14.9.34.4 GR3
-  EC-SORT-MERGE-RETURN, each a `FatalAmbientGates` row whose `EcBinder.NodeKindRaises` row is the bound RELEASE / RETURN node —
+  EC-SORT-MERGE-RETURN, each a `FatalAmbientGates` row whose `StatementRaiseDeclarations.NodeKindRaises` row is the bound RELEASE / RETURN node —
   while the implicit USING release and GIVING return keep the unchecked `Release` / `Return` primitives, because
   each verb's GR1 governs the statement the program writes. With checking off nothing is raised and the statement
   proceeds (a RELEASE with no SORT executing has no store to release to).
@@ -1038,7 +1038,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
   §2023:14.9.24.4 GR7b — the READ size against the SD's range, min 0 for a fixed SD). EC-SORT-MERGE-SEQUENCE is a
   per-stream scan in `Merge` over the SAME key columns the merge compares with, run only while enabled
   (§2023:14.9.24.4 GR6). The statement's body after `Init` is a `try … finally { Close }`, so every way out — including
-  a raise the guard disposes of after the unwind — releases the store. `EcBinder.NodeKindRaises`' SORT/MERGE rows ask
+  a raise the guard disposes of after the unwind — releases the store. `StatementRaiseDeclarations.NodeKindRaises`' SORT/MERGE rows ask
   these names AND the EC-I-O family per USING/GIVING file, which is what arms the implicit transfers'
   `__IoCheckEc` hooks. The disposition is `EcEmitter.VerbDisposes`: a condition the SORT/MERGE statement itself
   raised is disposed of by the verb (§2023:14.6.13.1.3 GR2 — declarative, then the statement ends, the run unit
@@ -2182,7 +2182,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
       position in the collating sequence that is greater than that of the highest character specified in this
       literal phrase. The relative order within the set of these unspecified characters is unchanged from the
       native collating sequence."), built in `SpecialNamesBinder` (`Alphabets`/`Collating`), rendered as
-      the generated `__COLLATE` field (declared by `ObjectComputerEmit.EmitMembers` for EVERY runtime-module
+      the generated `__COLLATE` field (declared by `ObjectComputerEmit.Members` for EVERY runtime-module
       type — a program class and a CLASS-ID's instance/factory classes alike, kb/Work PB111, beside the
       `__COLLATE_NAT` and `__CLASSIFY` members), consumed by the settled seam `CobolString.Compare(a,b,weights)` at every
       relation/condition-name comparison site (§2023:12.3.6.4 GR11), by CHAR/ORD (H5 flag), and by the PCS-aware

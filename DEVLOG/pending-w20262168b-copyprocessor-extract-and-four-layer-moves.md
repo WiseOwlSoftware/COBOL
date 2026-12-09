@@ -38,7 +38,8 @@ the contract already reads. The four tolerated rows into `WiseOwl.Cobol.Frontend
 ### PB2406: cursor records, EC-EXTERNAL names and the compile clock move out of the procedure binder
 
 The four cursor records moved to `Binding/Model/PlaceCursor.cs` (`BuildCellPath` was already the model's).
-`EcBinder.ExternalNames` became `Model.EcActivationFamilies.ExternalNames`. The design put the compile clock on
+`EcBinder.ExternalNames` moved to the model; main's PB6536 had moved the same trio to `Model.ExternalConditions`, so at
+the merge the branch's copy was deleted and every reader asks that one table. The design put the compile clock on
 `BoundCompilation` as a value read at bind time. That would read the clock for every compilation, where today only one that
 renders WHEN-COMPILED reads it (PB985 cacheability). The seam also cannot sit in `Binding.Model`, because a delegate on the
 backend input fails `BackendContractDriftTests`. So it moved unchanged to `CompilationInputs.CompileClock`, beside the read it

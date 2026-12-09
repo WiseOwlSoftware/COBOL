@@ -63,5 +63,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/pfsup.cob: in R1 run 1 (PF last line 17 via LINE PLUS 2, NEXT GROUP PLUS 1) the output is 'BEFORE RF1 LC 18' with RF1 on line 19 (5b with relative lines after the absolute ones). In run 2 the PF is SUPPRESSed and the output is 'BEFORE RF1 LC 05', the detail's line, unchanged (5d and XIII.3.5.6 GR5), with RF1 on 13. The reader's pf1 covers 5a, 5c and the nonprintable case of 5d. The SUPPRESS path takes the same early return in BeginGroup as the nonprintable path, and PageFootingOnThisPage stays false, so the report footing does not treat the stale LC as the page footing's setting. cite.py: OK §1985:XIII.3.10.9 GR5; OK §1985:XIII.3.5.6 GR5; OK §1985:XIII.3.10.10 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#Cobol85FinalLineCounter",
+   "digest": "0f30ce65e611971b4560210d3d6cfebbead618629589cdc7d920f2fe3c8f2148"
+  }
+ ]
 }

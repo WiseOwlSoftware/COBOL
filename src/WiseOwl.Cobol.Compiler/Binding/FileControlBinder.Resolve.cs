@@ -435,7 +435,7 @@ public sealed partial class FileControlBinder
         // "shall not be subordinate to the file description entry for file-name-1" — subordinate means anywhere
         // under one of THIS file's record descriptions (a record description entry is subordinate to the FD), which is
         // the one record-of-file predicate asked of the item's root.
-        if (RecordLayout.IsInRecordOfFile(file, item))
+        if (FileKeyMatching.IsInRecordOfFile(file, item))
         {
             Edition.Error(DiagnosticCatalog.AssignUsingInOwnRecord,
                 $"file '{file.SelectName}': ASSIGN … USING '{dynName}' shall not be subordinate to the file "

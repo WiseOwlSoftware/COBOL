@@ -38,9 +38,21 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// <c>__EcDispatch</c> only on no-match. Otherwise the historical funnel: <c>__EcDispatch</c> when the unit has
     /// F3 declaratives, else the no-declarative constant. A non-F3-PERFORM unit emits byte-identical text.</summary>
     public string EcDispatchExpr(string ecNameExpr, string fileExpr) =>
-        ecState.UnitHasF3Perform ? $"__EcPerform({ecNameExpr}, {fileExpr})"
-        : ecState.UnitHasF3       ? $"__EcDispatch({ecNameExpr}, {fileExpr})"
-        :                           $"{RuntimeApi.Access.DispatchResultNoHandler}";
+        Selector is { } selector ? $"{selector}({ecNameExpr}, {fileExpr})" : $"{RuntimeApi.Access.DispatchResultNoHandler}";
+
+    /// <summary>⛔ THE NODE TWIN OF <see cref="EcDispatchExpr"/> (kb/Work PB6902): the same selection, over the unit's own class <paramref name="self"/>, for a member the
+    /// program shell declares as a node (<c>INonfatalSelector.NonfatalDispatch</c>). The two read the one choice (<see cref="Selector"/>), so they cannot disagree.</summary>
+    public EmitExpr EcDispatchNode(EmitBuilder b, ModuleType self, EmitExpr ecName, EmitExpr file) =>
+        Selector is { } selector
+            ? b.Call(new MethodRef(self, selector, [SelectorText, SelectorText], SelectorResult, false, 0), b.Load(b.ThisAt(self)), ecName, file)
+            : b.Constant(SelectorResult, DispatchResult.NoHandler);
+
+    /// <summary>The selector method the unit's raise sites call (<c>__EcPerform</c> under a Format-3 PERFORM, else <c>__EcDispatch</c> under Format-3 declaratives), or null
+    /// when it has neither and the answer is the no-declarative constant: the one choice <see cref="EcDispatchExpr"/> and <see cref="EcDispatchNode"/> state.</summary>
+    private string? Selector => ecState.UnitHasF3Perform ? "__EcPerform" : ecState.UnitHasF3 ? "__EcDispatch" : null;
+
+    private static readonly PrimitiveType SelectorText = new(Primitive.String);
+    private static readonly PrimitiveType SelectorResult = new(Primitive.Int32);
 
     /// <summary>Does <see cref="EcDispatchExpr"/> render a real selector for this unit (rather than the
     /// no-declarative constant)? Asked by the two emissions that must AGREE with it and with each other: the
@@ -595,11 +607,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// activating and activated" (§2023:14.8.4.1 for the EC-EXTERNAL trio, §2023:14.9.23.4 GR7c for EC-OO-UNIVERSAL), so the
     /// flag is read by an ACTIVATION BOUNDARY — <c>ExceptionEngine.ExternalActivatingMask</c> at the CALL boundary and
     /// a method prologue, a generated <c>__CobolInvoke</c> — and never by an <c>ExceptionEngine …Error</c> helper.
-    /// Derived from <see cref="Binding.Model.EcActivationFamilies.ExternalNames"/> so a fourth checkable EC-EXTERNAL name
+    /// Derived from <see cref="Binding.Model.ExternalConditions.Names"/> so a fourth checkable EC-EXTERNAL name
     /// joins by construction; <c>ExceptionRaiseHelperDriftTests</c> exempts exactly these from the helper census and
     /// asserts the EC-EXTERNAL flags' boundary reader instead (kb/Work PB1138).</summary>
     internal static readonly IReadOnlySet<string> ActivatingHalfGates =
-        new HashSet<string>([.. Binding.Model.EcActivationFamilies.ExternalNames, "EC-OO-UNIVERSAL"], StringComparer.Ordinal);
+        new HashSet<string>([.. Binding.Model.ExternalConditions.Names, "EC-OO-UNIVERSAL"], StringComparer.Ordinal);
 
     /// <summary>The inner EC dispatch of a checked statement: the fatal ambient gates enabled at it (with USE F3
     /// dispatch on the raise) or, when none is enabled, a plain statement emission. Wrapped by

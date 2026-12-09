@@ -94,7 +94,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     private void Property(PropertyDecl p)
     {
         string head = p.ExplicitInterface is { } via
-            ? $"{TypeText(p.Type, p.Nullability)} {CSharpTypeText.Of(via)}.{p.Name}"
+            ? $"{TypeText(p.Type, p.Nullability)} {expressions.InterfaceSpecifier(via)}.{p.Name}"
             : $"{Access(p.Visibility)} {(p.IsStatic ? "static " : "")}{TypeText(p.Type, p.Nullability)} {p.Name}";
         writer.Line(head);
         writer.Line("{");
@@ -112,7 +112,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         string parameters = string.Join(", ", m.Parameters.Select(Parameter));
         string result = TypeText(m.Return, m.ReturnNullability);
         writer.Line(m.ExplicitInterface is { } via
-            ? $"{result} {CSharpTypeText.Of(via)}.{m.Name}({parameters})"
+            ? $"{result} {expressions.InterfaceSpecifier(via)}.{m.Name}({parameters})"
             : $"{Access(m.Visibility)} {(m.IsStatic ? "static " : "")}{(m.IsReadOnly ? "readonly " : "")}{result} {m.Name}({parameters})");
         CSharpStmtPrinter.Print(m.Body, writer, expressions);
     }

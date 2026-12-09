@@ -64,10 +64,20 @@ internal sealed class DataEmitter
     /// table). Before kb/Work PB2671 a fixed-shape area formal took a SPACE-filled cell, which an omitted national or
     /// numeric formal read as byte pairs and invalid data — the record image is the one composition its own codec
     /// reads.</summary>
-    public (string Shape, string Fresh) AreaFormalShape(DataItem formal) =>
+    public (string Shape, string Fresh) AreaFormalShape(DataItem formal)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.GroupRecords);
+        var (shape, fresh) = AreaFormalShape(b, formal);
+        return (EmitHole.Text(shape), EmitHole.Text(fresh));
+    }
+
+    /// <summary>The nodes of <see cref="AreaFormalShape(DataItem)"/> (kb/Work PB6902: the program class's main-program entry states the adaptation as a node): the formal's
+    /// atoms, or a null <c>GroupAtom[]</c>, and the factory of its fresh cell. The text form above is these nodes' holes, so the choice is made once.</summary>
+    public (EmitExpr Shape, EmitExpr Fresh) AreaFormalShape(EmitBuilder b, DataItem formal) =>
         (VarGroupWindow.Applies(formal) && VariableLengthCompatibility.GroupAtoms(formal) is { } atoms
-                ? _ctx.Atoms.Ref(atoms) : "null",
-            EmitHole.Text(FreshArea(formal, formal.Class!.Width)));
+                ? _ctx.Atoms.RefNode(b, atoms) : b.Constant(new ArrayType(RuntimeRefs.Types.GroupAtom), null),
+            FreshArea(formal, formal.Class!.Width));
 
     /// <summary>⛔ THE FACTORY OF A FORMAL'S FRESH CELL (<c>static () =&gt; new StorageCell …</c>): the description's
     /// category-default record image of <paramref name="width"/> positions (<see cref="UnboundFormalRecord"/>) with every
@@ -106,12 +116,19 @@ internal sealed class DataEmitter
     /// <see cref="UnboundFormalRecord"/>): an elementary carrier holds the item's own field string with no VALUE applied, which
     /// is the linkage item's category baseline (<see cref="ValueInitializer.InitializerFrom"/>); a group carrier holds
     /// its record image.</summary>
-    public string UnboundFormalCarrier(DataItem formal, int width) =>
-        formal.IsElementary ? EmitHole.Text(_values.InitializerFrom(formal, effRaw: null)) : UnboundFormalRecord(formal, width);
+    public string UnboundFormalCarrier(DataItem formal, int width) => EmitHole.Text(UnboundFormalCarrierNode(formal, width));
+
+    /// <summary>The node of <see cref="UnboundFormalCarrier"/> (kb/Work PB6902: the program class declares the carrier field as a node): the item's own field string with
+    /// no VALUE applied for an elementary carrier, the record image (<see cref="UnboundFormalRecord"/>'s) for a group carrier.</summary>
+    public EmitExpr UnboundFormalCarrierNode(DataItem formal, int width) =>
+        formal.IsElementary ? _values.InitializerFrom(formal, effRaw: null) : _images.AreaImage(formal, width, useValues: false);
 
     /// <summary>See <see cref="ValueInitializer.InitializerFrom"/> — the §2023:13.18.63 VALUE recipe over an operand
     /// the caller supplies (the report section's format-4 lane; kb/Work PB506).</summary>
-    public string ValueImageOf(DataItem item, string raw) => EmitHole.Text(_values.InitializerFrom(item, raw));
+    public string ValueImageOf(DataItem item, string raw) => EmitHole.Text(ValueOf(item, raw));
+
+    /// <summary><see cref="ValueImageOf"/> as the node a converted family stores (SET condition-name TO TRUE or FALSE, kb/Work PB6874).</summary>
+    public EmitExpr ValueOf(DataItem item, string raw) => _values.InitializerFrom(item, raw);
 
     /// <summary>The SEED image of one EXTERNAL record's run-unit cell — the expression handed to
     /// <c>ExternalStore.Cell(name, seed)</c>. ⛔ THE ONE COMPOSER, because there are TWO call sites that must

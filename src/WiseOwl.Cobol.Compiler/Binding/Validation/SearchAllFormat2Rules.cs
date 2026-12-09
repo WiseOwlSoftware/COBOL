@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
@@ -221,7 +222,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                               IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
                               string firstIndex, bool[] referenced)
     {
-        if (SoleDataReference(operand) is not { } dref)
+        if (SoleOperand.DataRef(operand.valueOperand()?.arithmeticExpression()) is not { } dref)
             return Key(table, $"the WHEN phrase's receiving operand '{WrittenSource.Of(operand)}' is not a data-name; "
                 + data.Edition.Edition.Cite("each data-name-1, data-name-2 \"must be referenced in the KEY IS phrase in the OCCURS clause "
                         + "referenced by identifier-1\"",
@@ -283,7 +284,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                                         IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
                                         string firstIndex, bool[] referenced)
     {
-        if (SoleDataReference(operand) is not { } dref)
+        if (SoleOperand.DataRef(operand.valueOperand()?.arithmeticExpression()) is not { } dref)
         {
             // A condition-name in parentheses reads as a grouped arithmetic operand, and it is the parenthesis Format 2
             // does not print (§2023:14.9.37.2), so say that rather than that no condition-name was written (kb/Work PB5773).
@@ -375,7 +376,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                     $"\"neither literal-1 nor literal-2 shall be zero-length literals\" ({Rule("SR13")})"));
 
         if (operand.valueOperand()?.arithmeticExpression() is not { } ae) return true;
-        if (SoleDataReference(ae) is { } sole)
+        if (SoleOperand.DataRef(ae) is { } sole)
         {
             // ONE resolution for both rules on this operand — Probe is a full name resolution, not a field read.
             var item = refs.Probe(sole)?.Item;
@@ -541,28 +542,6 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     }
 
     // ── Parse-tree readers ──────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>The reference a comparison operand IS, when the operand is exactly one data reference — Format 2's
-    /// data-name-1 / data-name-2 / condition-name-1 / identifier-3 positions. Null for a literal, a function
-    /// reference, a parenthesized or signed form, or any genuine arithmetic expression.</summary>
-    private static Core.DataReferenceContext? SoleDataReference(Core.ComparisonOperandContext op) =>
-        op.valueOperand()?.arithmeticExpression() is { } ae ? SoleDataReference(ae) : null;
-
-    private static Core.DataReferenceContext? SoleDataReference(Core.ArithmeticExpressionContext ae)
-    {
-        if (ae.additiveExpression() is not { } add || add.multiplicativeExpression().Length != 1) return null;
-        var mul = add.multiplicativeExpression()[0];
-        if (mul.powerExpression().Length != 1) return null;
-        var pow = mul.powerExpression()[0];
-        if (pow.unaryExpression().Length != 1) return null;
-        var un = pow.unaryExpression()[0];
-        if (un.addOp() is not null || un.primaryExpression() is not { } prim) return null;
-        // GROUPING-PAREN-ONLY: the `LPAREN arithmeticExpression RPAREN` ALTERNATIVE of primaryExpression, read
-        // through its own context accessor. `FUNCTION name (…)` is the sibling functionCall alternative and
-        // carries the FNARG twin; a function reference is not a sole data reference either way, so both
-        // alternatives answer null here and there is no twin arm to miss.
-        return prim.LPAREN() is not null ? null : prim.dataReference();
-    }
 
     /// <summary>Every <c>dataReference</c> in the subtree — SR10's "identifiers specified in
     /// arithmetic-expression-1". A reference nested in a FUNCTION argument list is not reached: such a list is

@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Expressions;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;              // DiagnosticCursorAt.At(sink, ctx)
 using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / Condition88
-using WiseOwl.Cobol.Compiler.Binding.Procedure;    // ConditionBinder.SoleDataRef (the canonical bare-operand unwrap)
 using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral / LiteralClass
 using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore
 using WiseOwl.Cobol.Frontend.Preprocessor;// FlagOption
@@ -182,7 +182,7 @@ internal sealed partial class FlagConformancePass
     }
 
     /// <summary>The data item a SOLE data reference operand resolved to (the canonical
-    /// <see cref="ConditionBinder.SoleDataRef"/> unwrap — non-null only when the arithmetic operand is a lone
+    /// <see cref="SoleOperand.DataRef"/> unwrap — non-null only when the arithmetic operand is a lone
     /// reference, not an expression), else null. Qualifiers are honoured (<c>FS OF G1</c>); subscripts and a
     /// reference modifier select within the described item and do not change it.</summary>
     private DataItem? BareItem(CobolParserCore.ValueOperandContext? operand)
@@ -194,7 +194,7 @@ internal sealed partial class FlagConformancePass
         => SoleReference(operand) is { } dref ? _resolved.ConditionOf(dref) : null;
 
     private static CobolParserCore.DataReferenceContext? SoleReference(CobolParserCore.ValueOperandContext? operand)
-        => operand?.arithmeticExpression() is { } arithmetic ? ConditionBinder.SoleDataRef(arithmetic) : null;
+        => operand?.arithmeticExpression() is { } arithmetic ? SoleOperand.DataRef(arithmetic) : null;
 
     /// <summary>The VALUE of a SOLE alphanumeric (plain or hexadecimal) or national literal operand (§2023:8.3.3.2, §2023:8.3.3.5) —
     /// decoded once, by the one literal decoder — else null.</summary>

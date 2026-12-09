@@ -1098,8 +1098,9 @@ unheld 1985 text.
 - `unit`: a unit of a facility no held text describes (Segmentation, the Debug units 2002 removed, ALTER and the other
   F.1 item 1 elements). The unit is the obligation; its entry names the 85 test reproducing it, which names
   `construct:<id>` and derives its output from the unit's own expectation. Reported as unit-level coverage.
-- `excluded`, with a reason: `fips-pub-21-1` (decision 11) or `ccvs-scaffolding` (CCVS's own machinery, such as the
-  X-card parameters). A CCVS check a later edition's text contradicts is not excluded: RL118A's REL-TEST-2 holds at
+- `excluded`, with a reason: `fips-pub-21-1` (decision 11), `ccvs-scaffolding` (CCVS's own machinery, such as the
+  X-card parameters) or `nist-deleted` (a test NIST ships deleted: its golden reports it TEST DELETED, or control never
+  reaches it, so it checks no statement; the rules it was written for stay owed through their own rows). A CCVS check a later edition's text contradicts is not excluded: RL118A's REL-TEST-2 holds at
   85 (a key of 0 is the invalid key condition '24', §1985:VIII.1.3.4) and fails from 2014 (§2014:14.9.47.3 GR26b
   answers '34', a permanent error; kb/Work PB5125), so it maps as `rows`, its 2014 report a per-edition golden.
 - `open`: not yet mapped.
@@ -1116,10 +1117,15 @@ its test cites that §'s row and derives its expected section from it.
 shows what 2023 removed, such as ALTER at 92 sites (`nist85_probe_2023.json`).
 
 **The mechanical map** (`harness/crosswalk.py`, landed at Stage 0, kb/Work PB6049; `tests/nist/crosswalk/<program>.json`,
-`--build` writes it, `--check` audits it). The unit is a distinct `MOVE "<name>" TO PAR-NAME` literal of a program, blanks
-trimmed (6,884 units in 389 programs, fewer than §2's 6,929, which counted spacing variants of one name apart), and each
-expected flag of the 31 flagging programs (40 OBSOLETE, 177 NON-CONFORMING STANDARD): 7,101 units. A PAR-NAME move that
-names no literal (a table-driven name: 7 sites in DB105A, NC107A, NC210A, OBIC1A, OBIC3A) is listed `unenumerated` and counted
+`--build` writes it, `--check` audits it). The program is the file's own: a NIST file may be a sequence of separately
+compiled programs, each but the last ended by the end program header naming it (§1985:VI.2.3.3 GR2), and in 38 files (a
+chain, ST101A.cob holding ST101A, ST102A and ST103A; a caller, IC101A.cob holding the IC102A it calls) every later program
+is also a corpus file of its own, so `crosswalk.own_program` reads a file's first program with only the later programs the
+corpus holds no file of (IC222A's IC222A-1, in 7 files), and a program one contains is part of it (IC228A's IC228A-1).
+Reading a chain file whole listed each follower's units twice and joined a name both programs use into one unit. The unit is a distinct `MOVE "<name>" TO PAR-NAME` literal of a program, blanks
+trimmed (6,679 units in 386 programs, fewer than §2's 6,929, which counted spacing variants of one name apart), and each
+expected flag of the 31 flagging programs (40 OBSOLETE, 177 NON-CONFORMING STANDARD): 6,896 units. A PAR-NAME move that
+names no literal (a table-driven name: 6 sites in DB105A, NC107A, NC210A, OBIC3A) is listed `unenumerated` and counted
 owed. The `ANSI-REFERENCE` in effect at a unit is the last one its program moved before the unit, read as page and section
 tokens (`VI-106 6.19.4 GR1`; `V1`, `1V` are typing for `VI`, `IV`; `GR1-5`, `GR1,2`, `GR 5 & 5B`, `SR5&6`, `(5)`, `(3,4)`,
 `6.15.3/4`) and resolved by the cited
@@ -1212,6 +1218,90 @@ clauses and rule table read from the catalog by locator), and it refutes a propo
 the unit as well as one whose rows differ: 313 checked, 0 refuted; given every proposal's rows swapped for another statement's, it
 refuted 313 of 313, and given another program's statement with its own rows, 313 of 313. Mapped 2,038 to 2,329, ambiguous 2,454 to
 2,407, unmapped 2,432 to 2,166, excluded 177 to 199; the NIST term 5,734 of 6,931 to 5,632 of 6,909.
+
+**Stage 4, sixth step: the Communication and Report Writer modules** (kb/Work PB4696). The 84 open units of CM101M to CM303M and
+RW101A to RW302M, none in a program that sets an ANSI-REFERENCE, are adjudicated to `rows`. A CM unit's test executes Communication
+statements and reads back data items of a communication description entry; its statements are those between the previous unit's
+`PAR-NAME` move and its own (CCVS names the test after running it) or, when there are none, between its own move and the next
+(CM202M's RECEIVE tests name the test first), with each paragraph that region PERFORMs. It maps to the rules each statement, as
+written, invokes (ACCEPT MESSAGE COUNT GR1-2; ENABLE and DISABLE by their INPUT, INPUT TERMINAL, I-O TERMINAL or OUTPUT phrase and
+WITH KEY, §1985:XIV.3.3.4 GR6, §1985:XIV.3.2.4 GR7; RECEIVE by its CD's kind and its MESSAGE or SEGMENT phrase, §1985:XIV.3.5.4 GR8;
+SEND by its indicator, identifier-2, ADVANCING and REPLACING phrases, §1985:XIV.3.6.4 GR9), the rules of each CD item the test sets
+for the statement to interpret (the queue names, §1985:XIV.2.2.4 GR4; an output CD's destination count, text length and symbolic
+destination, §1985:XIV.2.2.4 GR17), and the rules of each CD item it reads back: a status key adds its CD kind's rule
+(§1985:XIV.2.2.4 GR13, GR21 or GR34) with §1985:XIV.2.2.5 and its table, an error key §1985:XIV.2.2.4 GR22 with §1985:XIV.2.2.6 and
+its table. A CD item is read by its clause or, for a record described under the CD, by its character positions in the CD's area.
+An RW unit's test reads LINE-COUNTER or PAGE-COUNTER after INITIATE or GENERATE statements, or inspects the report a TERMINATE ends;
+its region also covers the unit's CCVS sub-tests (`MOVE 2 TO REC-CT`), and a test with no statement of its own reads the state the
+previous unit's statements left. INITIATE maps to its format and §1985:XIII.4.4.4 GR1; GENERATE to its format, GR2 (GR1 for a
+report-name), GR4 (§1985:XIII.4.3.4 GR4: page heading and footing on a page advance), GR5 and GR6, the TYPE clause's processing of
+each group it may present (§1985:XIII.3.20.4 GR11 and GR12 for the detail group), each group's presentation rules table with the
+rules of its table row (§1985:XIII.3.10.8 GR6, §1985:XIII.3.10.7 GR4, §1985:XIII.3.10.9 GR5 among them), the LINE NUMBER rules its
+groups use (§1985:XIII.3.15.4 GR4 for a relative line) and the PAGE clause rules (§1985:XIII.3.8.4 GR2 when a phrase is omitted);
+TERMINATE to its format, GR1 and §1985:XIII.4.7.4 GR3 with the same presentation and the COLUMN NUMBER, SOURCE and VALUE rules of the
+printed items. A LINE-COUNTER read adds §1985:XIII.3.5.6 GR1, GR4 and GR6, a PAGE-COUNTER read §1985:XIII.3.5.5 GR1, GR4 and GR5.
+A run test's rows hold no syntax rule. The five OBSOLETE flags are `rows` too: CM303M's two WITH KEY flags take every row of their element,
+all of it the flagged statement's; RW302M's three flags describe TFIL, a sequential file, so each takes its element's chapter VII
+candidates (the relative and indexed chapters' rows describe their own modules' files; §1985:IX.2.8.3 GR1 shows how such a row
+points back at chapter VII). Each tranche's refuter is a second extraction sharing no code with its adjudicator (its own line reader,
+CD layout, report-section reading and rule table looked up in the catalog by locator): CM 53 checked, 0 refuted; RW 31 checked, 0
+refuted; given every proposal's rows swapped for another's, or with one row dropped, each refuted every proposal. Mapped 2,329 to
+2,413, ambiguous 2,407 to 2,402, unmapped 2,166 to 2,087; the NIST term 5,632 to 5,627, since a `rows` unit stays owed until a
+cleared test witnesses each row.
+
+**Stage 4, seventh step: the Source Text Manipulation module** (kb/Work PB4696). The 109 open units of SM101A to SM208A are
+adjudicated: 103 to `rows`, 6 `excluded` (`nist-deleted`). A unit's test checks text a COPY or REPLACE statement placed: a data
+item a copied entry describes, a value copied procedure text stores, a record of a file a copied entry describes. Its region is
+the CCVS paragraphs of its test number (COPY-TEST-3, COPY-DELETE-3, COPY-FAIL-3, COPY-WRITE-3; REP-INIT-2, REP-TEST-2-0) in the
+program holding its `PAR-NAME` move, with the paragraphs they PERFORM; a COPY whose library text opens with a numbered CCVS
+paragraph (SM206A's KP004 begins PST-INIT-004) starts that paragraph where it stands. Its statements are a COPY or REPLACE in
+the region; a COPY before the Procedure Division whose resulting text (library text after REPLACING, with the entry it completes,
+`77 RCD-1 COPY K1W01`) holds a name the region uses (`DATA RECORD IS TST-TEST`, `SAME AREA FOR TEST-FILE`), or whose text is
+DECIMAL-POINT IS COMMA when the region uses an item described with the comma; copied procedure text no test's region holds (the
+paragraphs of SM101A's `COPY K1SEA`, which the program falls through) when it stores into a name the region uses; and, for a test
+of a file the chain's earlier program wrote (SM102A reads SM101A's output, SM104A SM103A's, SM202A SM201A's, SM204A SM203A's),
+the statements of the writer's tests that WRITE it. Each COPY maps to its format and §1985:XII.2.4 GR1, GR2, GR3, GR8 and GR9;
+REPLACING adds GR5, GR6, GR10 and GR11, and GR4 when an operand to the left of BY is an identifier, word or literal
+(§1985:XII.2.4 GR4); comment or blank lines in the library text add GR6 (its last sentence holds without REPLACING); a debugging
+line in the library text or the pseudo-text adds GR7; OF or IN library-name adds §1985:XII.2.3 SR1, the one syntax rule that
+says what the phrase does. Each format 1 REPLACE maps to its format and §1985:XII.3.4 GR1, GR3, GR6, GR9 and GR10, with GR2 when
+the region's text after its REPLACE OFF holds a pseudo-text-1, GR4 a COPY in its scope (§1985:XII.3.4 GR4), GR7 comment or
+blank lines in its scope or pseudo-text, GR8 debugging lines there, and GR11 a pseudo-text-2 that introduces lines
+(§1985:XII.3.4 GR11); the rows the unit's own reference names join them (SM208A's SR4, SR5 and SR6, SM206A's SR8). A test
+whose region holds COPY only on comment lines (CCVS's COPY WITHIN NOTE, SM104A's COPY-TEST-1 and 2) checks that the line is not
+processed: §1985:IV.7.2.4. A unit of a chain file names both programs' tests (SM103A's COPY-TEST-1 is SM103A's DECIMAL-POINT
+test and SM104A's comment-line test) and maps to both, the overclaim side. Six units are `excluded`, `nist-deleted`: SM206A's
+PST-TEST-008 and PST-TEST-11 and SM208A's REP-TEST-7, which their goldens report TEST DELETED, and PST-TEST-11-1 to 11-3, which
+follow PST-DELETE-11's GO TO CCVS-EXIT and which no statement names. The refuter is a second extraction sharing no code with the
+adjudicator (its own column reader, statement reader, operand pairs, numbered-paragraph regions, writer chains and phrase
+table), and it refutes a proposal that omits a statement its own reading ties to the unit as well as one whose rows differ: 109
+checked, 0 refuted; given every proposal's rows swapped for another's, one row dropped, one claimed statement dropped or swapped
+for another program's, or the unit called deleted, it refuted 103 of 103 each time. Mapped 2,413 to 2,516, ambiguous 2,402 to
+2,387, unmapped 2,087 to 1,993, excluded 199 to 205; the NIST term 5,627 of 6,909 to 5,518 of 6,903. The same reason swept over
+every golden: ten more whole units NIST ships deleted, their source reaching the DE-LETE paragraph unconditionally (IX216A's
+WRITE-TEST-GF-04, NC105A's MOVE-TEST-176 to 178, NC247A's MOV-TEST-F1-5, RL117A's REL-TEST-1 and 2, RL118A's REL-TEST-1 and 4,
+RL205A's REL-8X-TEST-1; the four NC units had mapped mechanically by their reference), are `nist-deleted`, the refuter's
+golden and reachability reading agreeing on all ten. NC174A's SWH-TEST-7 is not: its checks are NIST optional-code lines (`A`
+in the indicator area), so an X-card selection, not the shipped source, decides whether it runs; nor are a deleted sub-test
+of a unit that otherwise runs (SQ106A, IC227A). Mapped 2,516 to 2,512, ambiguous 2,387 to 2,383, unmapped 1,993 to 1,991,
+excluded 205 to 215; the NIST term 5,518 of 6,903 to 5,512 of 6,893.
+
+**Stage 4, eighth step: each file's own program** (kb/Work PB4696). The reader read a chain file whole, so the 38 files
+whose later programs are corpus files of their own listed those programs' units a second time and joined a paragraph name
+both programs use (ST101A's SORT-TEST-1 with ST103A's) into one unit with both programs' lines; the Sort-Merge and Source
+Text Manipulation tranches had adjudicated such units to both programs' statements. `crosswalk.own_program` now reads each
+file's own program (the mechanical map above). Of the 89 adjudicated entries this moved, 74 were the follower's units in its
+leader's file and are gone: 72 repeat the follower's own adjudicated entry with the same rows, and two (RL109A REL-TEST-003,
+RL208A REL-TEST-014) were held to the leader's ANSI-REFERENCE, which the follower's text never moves, so their own files'
+units stay open. The 15 joined units keep the leader's line and lose the clauses naming the follower's statements, with
+the rows only those clauses gave: ST101A's ten and ST119A's BAD-FILE lose the follower's USING and GIVING rules
+(§1985:XI.4.4.4 GR9, GR12), SM103A's COPY-TEST-1 and 2 the COPY-on-comment-lines row of SM104A's tests, SM201A's
+COPY-TEST-11 the REPLACING GR4 of SM202A's, and SM101A's COPY-TEST-8 only the clauses. A follower's basis that named its
+predecessor's GIVING sort by a line of the leader's file (48 entries of six followers: `at line 646 of ST101A`) names the
+statement's own program and line (`at line 70 of ST102A`). Units 7,101 to 6,896; mapped 2,512 to
+2,408, ambiguous 2,383 to 2,354, unmapped 1,991 to 1,919, excluded 215, unenumerated sites 7 to 6; the NIST term 5,512 of
+6,893 to 5,381 of 6,687 (`suite_status.py --edition 85`: `NIST 5381`). `--build` keeps 1,517 adjudicated entries verbatim, 0
+conflicts; `--check` GREEN.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
