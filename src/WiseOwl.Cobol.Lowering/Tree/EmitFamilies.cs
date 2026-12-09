@@ -175,8 +175,18 @@ public static class EmitFamilies
     /// <summary>Every family's source, as (family, source), in table order.</summary>
     public static IEnumerable<(EmitFamily Family, FamilySource Source)> Sources => All.SelectMany(static row => row.Sources.Select(source => (row.Family, source)));
 
+    /// <summary>⛔ THE DOORS (kb/Work PB6906 decision 9, PB6958): the raw-text members of a file the table splits by member that NO family owns, each one a member that opens the runs of
+    /// text its unconverted producers write and hands them to a converted family's builders; it leaves this list when its producers convert. A member of a split file that writes raw text
+    /// is a family's (a row names it) or a door (named here): <c>EmitFamiliesDriftTests</c> holds that every raw-text member of a split file is exactly one of the two, so a
+    /// split that leaves a raw-text member out cannot let it escape conversion unseen.</summary>
+    public static ImmutableArray<FamilySource> Doors { get; } =
+    [
+        S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatcher"), S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatchMethod"), S("DispatchEmitter.cs", "DispatchEmitter.EmitUseMachinery"),
+        S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"), S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEmptyEntry"),
+    ];
+
     /// <summary>The members of a file several owners share (kb/Work PB6954) that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as
-    /// a door is (kb/Work PB6906 decision 9: a member that opens the runs of text its unconverted producers write belongs to no family until they convert).</summary>
+    /// a door is (kb/Work PB6906 decision 9: a member that opens the runs of text its unconverted producers write belongs to no family until they convert; <see cref="Doors"/> lists them).</summary>
     private static IEnumerable<FamilySource> M(string file, string type, params string[] members) => members.Select(member => S(file, type + "." + member));
 
     private static EmitFamilyRow Unit(EmitFamily family, string title, params ImmutableArray<FamilySource> sources) =>
