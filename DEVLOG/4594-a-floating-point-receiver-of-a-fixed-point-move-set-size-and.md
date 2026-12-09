@@ -1,4 +1,4 @@
-## A floating-point receiver of a fixed-point MOVE, SET SIZE and DISPLAY LINAGE-COUNTER are emit-tree nodes; PB6969's design is drafted
+## Entry 4594 — 2026-12-09 15:17 PST — A floating-point receiver of a fixed-point MOVE, SET SIZE and DISPLAY LINAGE-COUNTER are emit-tree nodes; PB6969's design is drafted
 
 kb/Work PB6886, PB6874, PB6895 (one shape each), PB6969 (design), wave 20262430 group A. The branch carries the PB6337 group's work
 (`worktree-wf_09aad042-ae4-2`, merged unchanged, its entry is DEVLOG 4586).
@@ -25,3 +25,4 @@ kb/Work PB6886, PB6874, PB6895 (one shape each), PB6969 (design), wave 20262430 
 - **Tests.** `NumericMoveTests` (three new float receivers, and the fixed-point receiver of a float sender as the text witness), `SetNodesTests.ASetSizeOnTheScaledLane_IsOneSetStatementNode`,
   `DisplayNodesTests.TheLinageCounter_IsShownAsAnUnsignedIntegerItem_InADisplayNode`: Passed 14/14.
 - **Docs.** DESIGN-emit-tree (SET, the numeric MOVE, DISPLAY) and OO_DESIGN. The landings are recorded as addenda beside PB6886, PB6874, PB6895 and PB6969.
+
