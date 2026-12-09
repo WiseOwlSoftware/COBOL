@@ -60,7 +60,7 @@ public static class EditionCitationNet
             StringComparer.Ordinal);
 
     /// <summary>The lines whose code's descriptors record their 1985 rule and that cite a 1985 rule but none of those: the catalog
-    /// says one rule and the message another (kb/Work PB5993).</summary>
+    /// says one rule and the message another.</summary>
     public static IReadOnlyList<string> MisRecorded(IEnumerable<string> diagnostics) =>
         [.. diagnostics.Where(d => Cobol85Citation.IsMatch(d) && CodeOf(d) is { } code
             && Rules1985.TryGetValue(code, out var rules) && !rules.Any(r => d.Contains(r, StringComparison.Ordinal)))];
@@ -102,7 +102,7 @@ public static class EditionCitationNet
         _ => throw new ArgumentOutOfRangeException(nameof(edition), edition, "the net's 2002 and 2014 arm asks only those editions"),
     };
 
-    /// <summary>⛔ THE OPEN SWEEP AT 2002 AND 2014 (kb/Work PB6118): the codes whose message, at that edition, still cites only a later
+    /// <summary>⛔ THE OPEN SWEEP AT 2002 AND 2014: the codes whose message, at that edition, still cites only a later
     /// edition's rule in some refusal of the wiseowl manifest. A RATCHET, never an allowance: a code leaves when its sites cite their
     /// edition's rule, and no code joins (a new descriptor, or a code that already cites its edition, fails here). Read from
     /// <c>tests/WiseOwl.Cobol.Tests.Conformance/edition-citation-sweep.json</c>.</summary>
@@ -116,7 +116,7 @@ public static class EditionCitationNet
             StringComparer.Ordinal);
     }
 
-    /// <summary>The MEASURE of the open sweep (kb/Work PB6118): with this variable naming a directory, the 2002 and 2014 arm writes each
+    /// <summary>The MEASURE of the open sweep: with this variable naming a directory, the 2002 and 2014 arm writes each
     /// offence to <c>&lt;directory&gt;/&lt;edition&gt;.txt</c> (the refusal, a tab, the line) and asserts nothing, so one run of the
     /// manifest's refusals lists every site the sweep has left. Never set in a gate.</summary>
     public const string RecordVariable = "WISEOWL_COBOL_RECORD_CITATION_SWEEP";
@@ -133,7 +133,7 @@ public static class EditionCitationNet
             .Where(d => CodeOf(d) is not { } code || !OpenSweep.TryGetValue(edition, out var open) || !open.Contains(code))];
 
     /// <summary>Assert the rule for one refusal: at <c>--std 85</c> its diagnostics cite the 1985 rule (kb/Work PB4950), at
-    /// <c>--std 2002</c> and <c>--std 2014</c> their own edition's (kb/Work PB5922); nothing is asked at 2023.</summary>
+    /// <c>--std 2002</c> and <c>--std 2014</c> their own edition's; nothing is asked at 2023.</summary>
     public static void AssertCitesTheEditionInForce(IEnumerable<string> diagnostics, string edition, string subject)
     {
         if (edition is "2002" or "2014")

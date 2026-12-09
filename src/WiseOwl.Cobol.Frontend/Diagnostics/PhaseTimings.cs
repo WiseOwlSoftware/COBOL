@@ -7,7 +7,7 @@ using System.Text;
 
 namespace WiseOwl.Cobol.Frontend.Diagnostics;
 
-/// <summary>The compile pipeline's phases, in the order the driver runs them (kb/Work PB6810). The list is the contract of
+/// <summary>The compile pipeline's phases, in the order the driver runs them. The list is the contract of
 /// <c>cobol --timings</c>: a phase is added here and spanned at the one place its work runs.</summary>
 public enum CompilePhase
 {

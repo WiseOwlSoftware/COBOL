@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Annex B and Annex C tables from the ISO text (kb/Work PB1402).
+"""Generate the Annex B and Annex C tables from the ISO text.
 
 The ISO standard is the authority for two compile-time tables (CLAUDE.md rule 1):
 
@@ -130,7 +130,7 @@ TABLE_SECTIONS = [
     # §2014 Annex B.3.1 labels its combining rows; 2002 Annex C does not, and cites TR 10176:2001 Annex A for them.
     ("B2014Combining", 2014, "##### B.3.1 Characters from TR 10176:2003, Annex A", "##### B.3.2 Additional characters",
      lambda label: "ombining" in label),
-    # §2014 Annex B is COBOL 2014's OWN repertoire (kb/Work PB6221): B.3.1's rows by label (letters and digits permitted
+    # §2014 Annex B is COBOL 2014's OWN repertoire: B.3.1's rows by label (letters and digits permitted
     # anywhere; the special and the combining rows barred from the first and last place by §2014:8.1.2.1 GR4b) and B.3.2's
     # MIDDLE DOT, a special character.
     ("B2014Letters", 2014, "##### B.3.1 Characters from TR 10176:2003, Annex A", "##### B.3.2 Additional characters",

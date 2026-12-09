@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ISO §2023:10.6 — the prototype source-unit rules, over EVERY prototype kind (kb/Work PB894). §2023:10.6.2 SR4 says its
+/// ISO §2023:10.6 — the prototype source-unit rules, over EVERY prototype kind. §2023:10.6.2 SR4 says its
 /// six restrictions "apply to program prototypes, function prototypes, and method prototypes", so each restriction
 /// is asserted on a PROGRAM prototype AND on a FUNCTION prototype: a screen that one arm reaches and the other
 /// does not is exactly the two-arm shape this repository keeps producing. Each program carries ONE violation, and
@@ -173,7 +173,7 @@ public sealed class PrototypeUnitRulesTests
 
         """;
 
-    /// <summary>⛔ ONE ERROR PER MISPLACED PART OF A METHOD PROTOTYPE (kb/Work PB6239). A method prototype is a method definition
+    /// <summary>⛔ ONE ERROR PER MISPLACED PART OF A METHOD PROTOTYPE. A method prototype is a method definition
     /// (§2023:9.3.7), so the method-definition rule refuses each of these parts (§2023:12.3.3 SR2, §2023:12.4.3 SR1, §2023:13.4.3 /
     /// §2023:13.5.3 / §2023:13.8.3 / §2023:13.9.3 SR1), and §2023:10.6.2 SR4b, SR4d and SR4e restate the restriction; the part drew
     /// both COBOL2644 or COBOL1519 and COBOL2272. LOCAL-STORAGE is a method's own section, so SR4 e) alone refuses it (COBOL2272).

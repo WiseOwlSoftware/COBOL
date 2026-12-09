@@ -47,13 +47,13 @@ public static class CobolPtr
         }
         if (w.Generation != w.Cell.Generation)
         {
-            // The storage this pointer named has ENDED (kb/Work PB1216): FREE, the end of the activation that owned it,
+            // The storage this pointer named has ENDED: FREE, the end of the activation that owned it,
             // or a CANCEL — §2023:13.18.5.4 GR4's "not a valid address of storage", with §2023:8.6.5 naming the ways the
             // association ceases ("the actual data no longer exists, as specified 8.6.4 … and in 14.9.3").
             string ended = DanglingDetail(w.Cell.LastEnd);
             throw ExceptionState.BoundPtrViolation(ended);
         }
-        // ⛔ THE SUBTRACTION IS ON THE CELL SIDE, and that is the whole point (kb/Work PB465). The obvious
+        // ⛔ THE SUBTRACTION IS ON THE CELL SIDE, and that is the whole point. The obvious
         // `w.Offset + classWidth > w.Cell.Ref.Length` WRAPS at 2^63 — and an offset that high is now a REACHABLE
         // pointer value, because DOC-A.1-216 makes every representable address a legal data-pointer VALUE and
         // defers the failure to exactly this test. Measured before the fix: two `SET P UP BY 9223372036854775807`s
@@ -124,7 +124,7 @@ public static class CobolPtr
     /// DEREFERENCED. A cell-bounds test here would reject conforming programs (DOC-A.1-216).</para></summary>
     /// <param name="by">The displacement, as an <see cref="Int128"/>: arithmetic-expression-3 may be a
     /// 31-digit integer item, and narrowing it at the emitter would WRAP it before this guard could see it —
-    /// measured, <c>SET P UP BY 18446744073709551618</c> moved the pointer by 2 (kb/Work PB465).</param>
+    /// measured, <c>SET P UP BY 18446744073709551618</c> moved the pointer by 2.</param>
     /// <param name="down">DOWN BY — negated HERE, after the span test, so the negation itself cannot overflow.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer UpBy(ManagedPointer? p, Int128 by, bool down = false)
@@ -150,7 +150,7 @@ public static class CobolPtr
         if (by >= -AddressSpan && by <= AddressSpan)
         {
             Int128 r = (Int128)w.Offset + (down ? -by : by);
-            if (r >= MinAddress && r <= MaxAddress) return new CellPointer(w.Cell, (long)r, w.Generation);   // the SAME life of the storage (kb/Work PB1216)
+            if (r >= MinAddress && r <= MaxAddress) return new CellPointer(w.Cell, (long)r, w.Generation);   // the SAME life of the storage
         }
         return Unrepresentable(p);
     }
@@ -159,7 +159,7 @@ public static class CobolPtr
     /// implementor data-pointer range, so EC-RANGE-PTR is set to exist (Table 13 Fatal) and the operand is
     /// unchanged. ⛔ This is NOT GR19's condition — GR19 is about whether the AMOUNT is an integer, and
     /// answering a magnitude question with EC-SIZE-ADDRESS reported a condition whose antecedent was false and
-    /// aborted run units on legal COBOL (kb/Work PB465).</summary>
+    /// aborted run units on legal COBOL.</summary>
     private static ManagedPointer Unrepresentable(ManagedPointer? p)
     {
         ExceptionState.RangePtrError(
@@ -169,7 +169,7 @@ public static class CobolPtr
     }
 
     /// <summary>SET pointer UP/DOWN BY with an EXACT scaled fixed-point amount — §2023:14.9.39.4's two rules as TWO
-    /// checks with TWO outcomes (kb/Work PB465):
+    /// checks with TWO outcomes:
     /// <list type="number">
     /// <item>GR19, on the AMOUNT: "if arithmetic-expression-3 does not evaluate to an integer, the
     /// EC-SIZE-ADDRESS exception condition is set to exist, the execution of the SET statement is unsuccessful,
@@ -186,13 +186,13 @@ public static class CobolPtr
     public static ManagedPointer UpByAmount(ManagedPointer? p, Int128 scaledBy, int scale, bool down) =>
         Displace(p, SetAmount.Land(scaledBy, scale, out Int128 whole), whole, down);
 
-    /// <summary>The NATIVE-FLOAT lane of <see cref="UpByAmount"/> (kb/Work PB151): GR19's integrality test runs
+    /// <summary>The NATIVE-FLOAT lane of <see cref="UpByAmount"/>: GR19's integrality test runs
     /// on the DOUBLE — an emitter-side <c>(long)(double)</c> truncation bypasses the raise entirely.</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer UpByAmountReal(ManagedPointer? p, double by, bool down) =>
         Displace(p, SetAmount.Land(by, out Int128 whole), whole, down);
 
-    /// <summary>The STANDARD-DECIMAL lane of <see cref="UpByAmount"/> (kb/Work PB5619): GR19's integrality test runs on the
+    /// <summary>The STANDARD-DECIMAL lane of <see cref="UpByAmount"/>: GR19's integrality test runs on the
     /// SDIDI's own exponent, and an integral amount past the carrier is GR20's.</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer UpByAmountDec(ManagedPointer? p, CobolDec by, bool down) =>
@@ -232,7 +232,7 @@ public static class CobolPtr
     /// choice).</summary>
     /// <param name="nullImageAt">The positions of the area's class-pointer members (a based item's
     /// <c>SlotWindow.TokenImageOffsetsOf</c>), each seeded with <see cref="PointerImage.NullImage"/> rather than
-    /// <paramref name="fill"/> - GR9's null initial state as the member's byte view sees it (kb/Work PB1071). Empty
+    /// <paramref name="fill"/> - GR9's null initial state as the member's byte view sees it. Empty
     /// for the CHARACTERS form, which has no members.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer Allocate(Int128 size, char fill, out bool notAvail, ReadOnlySpan<int> nullImageAt = default)
@@ -250,7 +250,7 @@ public static class CobolPtr
 
     /// <summary>The allocated area's initial image: <paramref name="size"/> positions of <paramref name="fill"/>,
     /// except that each of the 8-position runs at <paramref name="nullImageAt"/> holds
-    /// <see cref="PointerImage.NullImage"/> (kb/Work PB1071) - a data item of class pointer in the allocated
+    /// <see cref="PointerImage.NullImage"/> - a data item of class pointer in the allocated
     /// storage is initialized to null (ISO 14.9.3.4 GR9), and DOC-A.1-216 gives NULL the zero image, so the byte
     /// view of an unwritten pointer member agrees with its slot.</summary>
     private static string Seeded(int size, char fill, ReadOnlySpan<int> nullImageAt)
@@ -263,7 +263,7 @@ public static class CobolPtr
         });
     }
 
-    /// <summary>ALLOCATE with a NATIVE-FLOAT arithmetic-expression-1 (kb/Work PB151): GR1's "rounded up to
+    /// <summary>ALLOCATE with a NATIVE-FLOAT arithmetic-expression-1: GR1's "rounded up to
     /// the next whole number" happens HERE, on the double — the old emitter's <c>(long)(double)</c>
     /// truncated 2.5 to 2, a silently undersized cell. A NaN request is "not available".</summary>
     [GeneratedCodeCallable]
@@ -276,7 +276,7 @@ public static class CobolPtr
         return Allocate((Int128)up, fill, out notAvail);
     }
 
-    /// <summary>The SDIDI lane of ALLOCATE (kb/Work PB5619): GR1's "rounded up to the next whole number" on the value's own
+    /// <summary>The SDIDI lane of ALLOCATE: GR1's "rounded up to the next whole number" on the value's own
     /// exponent, so a fraction of 1E-20 still rounds up; GR2's result at or below zero is NULL with no exception; an integral
     /// request past <see cref="Int128"/> (or past what a cell can hold) is GR5's storage-not-available, never a size error.</summary>
     [GeneratedCodeCallable]
@@ -337,7 +337,7 @@ public static class CobolPtr
         cell.SlotAt(byteOffset) is T v ? v : nullState;
 
     /// <summary>Store a managed slot — the receiving twin of <see cref="SlotRead{T}"/> — AND the member's
-    /// storage IMAGE (kb/Work PB1071). The area is ONE storage area in two halves, and a pointer member's 8
+    /// storage IMAGE. The area is ONE storage area in two halves, and a pointer member's 8
     /// storage positions hold the image <see cref="PointerImage"/> defines for its value (<c>docs/CONFORMANCE.md</c>
     /// §7 DOC-A.1-216: the address in the implementation's binary order, NULL as zero), so a byte window over those
     /// positions — a BASED <c>X(8)</c>, an <c>ADDRESS OF</c> alias, a group MOVE — reads the same thing the CALL

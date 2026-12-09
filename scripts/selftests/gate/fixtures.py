@@ -38,7 +38,7 @@ def world():
 
 def hosted_once(host: FakeHost) -> bool:
     """Every gated assembly ran in exactly ONE host of the gate: its population's, or, for an assembly the planted
-    preflight runs whole, its preflight's (kb/Work PB5872); and no planted case ran twice."""
+    preflight runs whole, its preflight's; and no planted case ran twice."""
     from test_population import GATED_ASSEMBLIES  # noqa: PLC0415
     whole = host.planted_preflight_whole()
     population = sorted(n for n in host.hosts_run if not n.startswith("preflight-"))

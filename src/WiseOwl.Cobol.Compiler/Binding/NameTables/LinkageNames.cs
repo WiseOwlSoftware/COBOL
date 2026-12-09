@@ -42,7 +42,7 @@ internal static class LinkageNames
 /// <summary>The data-names an element's ADDRESS OF operands write (<see cref="LinkageNames.AddressedBy"/>).</summary>
 internal sealed class AddressedNames(HashSet<CobolName> names)
 {
-    /// <summary>None: a header with no formal to classify asks nothing (kb/Work PB4302).</summary>
+    /// <summary>None: a header with no formal to classify asks nothing.</summary>
     public static readonly AddressedNames None = new([]);
 
     /// <summary>Does an ADDRESS OF operand write the data-name of <paramref name="item"/>?</summary>

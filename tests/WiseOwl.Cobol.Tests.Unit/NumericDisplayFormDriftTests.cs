@@ -84,7 +84,7 @@ public sealed class NumericDisplayFormDriftTests
     [Fact]
     public void EveryNonDefaultValueOfTheOption_IsPinnedByAWiseOwlConformanceTest()
     {
-        // wiseowl/options/ holds one file per test (or build step): {"<option>": "<value>"} (kb/Work PB4147).
+        // wiseowl/options/ holds one file per test (or build step): {"<option>": "<value>"}.
         var pinned = Directory.EnumerateFiles(TestRepo.Suite("wiseowl", "options"), "*.json")
             .Select(file =>
             {

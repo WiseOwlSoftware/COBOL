@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ <b>A REFERENCE-MODIFIED MOVE RECEIVER IS CLASSIFIED BY THE SENDER'S CATEGORY, NEVER SHORT-CIRCUITED BY ITS PLACE
-/// SHAPE, AND EVERY CHARACTER RECEIVER TAKES THE ONE §2023:14.9.25.4 GR6a SENDING CHARACTERS</b> (kb/Work PB3512).
+/// SHAPE, AND EVERY CHARACTER RECEIVER TAKES THE ONE §2023:14.9.25.4 GR6a SENDING CHARACTERS</b>.
 /// <c>MoveClassifier.Kind</c> used to open with <c>if (target is RefModPlace) return MoveKind.RefModSlice;</c>, so every
 /// slice took one arm before the sender's category was asked, and that arm stored the sender's raw text: a signed
 /// numeric sender moved its operational sign into the slice (<c>MOVE</c> of a PIC S9(4) 2468 into <c>X5(1:5)</c>

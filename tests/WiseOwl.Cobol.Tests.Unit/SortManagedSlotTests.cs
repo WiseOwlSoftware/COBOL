@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SORT RECORD'S MANAGED SLOTS TRAVEL WITH ITS CHARACTERS (kb/Work PB4772). ISO §2023:14.9.32.4 GR2: "The execution of a
+/// ⛔ A SORT RECORD'S MANAGED SLOTS TRAVEL WITH ITS CHARACTERS. ISO §2023:14.9.32.4 GR2: "The execution of a
 /// RELEASE statement causes the record named by record-name-1 to be released to the initial phase of a sort operation",
 /// and §2023:14.9.34.4 GR3: the RETURN makes "the next existing record ... in the record area". A strongly-typed record's
 /// message-tag, object-reference or pointer leaf (§2023:13.18.60.3 SR14) has no byte form, so <c>CobolSort.ReleaseStatement</c>

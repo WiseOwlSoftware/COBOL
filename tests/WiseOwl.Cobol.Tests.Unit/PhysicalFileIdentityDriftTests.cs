@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A PHYSICAL FILE'S IDENTITY TO THE RUN UNIT IS ITS ABSOLUTE HOST PATH UNDER THE HOST'S CASE RULE (kb/Work PB2748).
+/// ⛔ A PHYSICAL FILE'S IDENTITY TO THE RUN UNIT IS ITS ABSOLUTE HOST PATH UNDER THE HOST'S CASE RULE.
 /// Table 19's arbitration (§2023:9.1.15: <i>"the sharing mode and the open mode of that OPEN statement shall be allowed by
 /// all other file connectors that are currently associated with the physical file"</i>) and the keyed record stores
 /// are keyed on the physical file. They were keyed on the verbatim ASSIGN text compared case-insensitively, so two
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// against a file it never shared, and a keyed one killed the run unit in the shared store table.
 /// <see cref="CobolFile.ResolveHostPath"/> now makes the path absolute and <see cref="HostFile.PhysicalFileComparer"/>
 /// carries the case rule; the structural half keeps every table keyed on the physical file on that comparer.
-/// <para>A path names a physical file only at the instant it is asked (kb/Work PB3533): a file removed or renamed away and
+/// <para>A path names a physical file only at the instant it is asked: a file removed or renamed away and
 /// another made at its path outside the run unit is another physical file under the same path, which a host that unlinks a file
 /// under an open handle (Linux) permits. The host's own identity (<see cref="HostFile.IdentityOf"/>, <see cref="HostFile.IdentityAt"/>)
 /// tells them apart where a handle holds the first one: the run unit's store table and the state a CLOSE under commit control
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class PhysicalFileIdentityDriftTests
 {
-    /// <summary>The host identity answers the question the path cannot (kb/Work PB3533): a handle and the path it was opened through
+    /// <summary>The host identity answers the question the path cannot: a handle and the path it was opened through
     /// name one file, two files are two, a path that names nothing has no identity — and, where the host lets a file be taken
     /// away under an open handle, the file made at the path since is another file than the one the handle still holds.</summary>
     [Fact]

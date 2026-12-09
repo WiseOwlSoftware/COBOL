@@ -153,7 +153,7 @@ public sealed class CilIlVerifyTests
     }
 
     /// <summary>An <c>initobj</c> THROUGH the address of a readonly static is not the address-of class: the address is written
-    /// through, so the <c>ldsflda</c> stays a finding (R1-2).</summary>
+    /// through, so the <c>ldsflda</c> stays a finding.</summary>
     [Fact]
     public void AWriteThroughTheAddressOfAnInitOnlyField_IsNotTheTaggedClass()
     {
@@ -162,7 +162,7 @@ public sealed class CilIlVerifyTests
     }
 
     /// <summary>The address of a readonly static passed to a plain <c>ref</c> parameter (a callee free to write through it) is
-    /// not the address-of class, which passes it to an <c>in</c> parameter (R1-2).</summary>
+    /// not the address-of class, which passes it to an <c>in</c> parameter.</summary>
     [Fact]
     public void TheAddressOfAnInitOnlyFieldPassedByRef_IsNotTheTaggedClass()
     {
@@ -257,7 +257,7 @@ public sealed class CilIlVerifyTests
     }
 
     /// <summary>A native int stored into an ordinary <c>object</c> local (a reference forged from an integer) is not the unpin
-    /// idiom (R1-1), zero or not.</summary>
+    /// idiom, zero or not.</summary>
     [Theory]
     [InlineData(0)]   // the idiom's own value: only the local differs
     [InlineData(1234)]
@@ -267,7 +267,7 @@ public sealed class CilIlVerifyTests
         AssertUntaggedInDispatcher(planted, "StackUnexpected");
     }
 
-    /// <summary>A native int stored into an UNPINNED by-ref local is not the unpin idiom (R1-1), zero or not.</summary>
+    /// <summary>A native int stored into an UNPINNED by-ref local is not the unpin idiom, zero or not.</summary>
     [Theory]
     [InlineData(0)]   // the idiom's own value: only the local differs
     [InlineData(1234)]
@@ -277,7 +277,7 @@ public sealed class CilIlVerifyTests
         AssertUntaggedInDispatcher(planted, "StackUnexpected");
     }
 
-    /// <summary>A NON-ZERO native int stored into a pinned by-ref local is not the unpin idiom, which stores zero (R1-1).</summary>
+    /// <summary>A NON-ZERO native int stored into a pinned by-ref local is not the unpin idiom, which stores zero.</summary>
     [Fact]
     public void ANonZeroStoredIntoAPinnedLocal_IsNotTheUnpinIdiom()
     {

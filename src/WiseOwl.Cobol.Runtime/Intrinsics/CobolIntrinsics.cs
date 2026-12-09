@@ -39,7 +39,7 @@ public static partial class CobolIntrinsics
             : Exceptions.ExceptionState.ArgumentError(
                 $"the intrinsic integer argument {v} is outside the range the function can represent ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
 
-    // ── THE §2023:15.3 TYPE-6 INTEGRALITY RULE — ONE PREDICATE, ONE RAISE SITE, EVERY CARRIER (kb/Work PB1526) ──────
+    // ── THE §2023:15.3 TYPE-6 INTEGRALITY RULE — ONE PREDICATE, ONE RAISE SITE, EVERY CARRIER ──────
     // §2023:15.3 type 6: "An arithmetic expression that will always result in an integer value or an integer data item
     // shall be specified", and the closing paragraph of §2023:15.3 makes a value the function's argument rules do not
     // admit an "incorrect value for that argument": the EC-ARGUMENT-FUNCTION exception condition is set to exist,
@@ -116,7 +116,7 @@ public static partial class CobolIntrinsics
     // the Correction Amendment's clarification "allows an implementation of amended third Standard COBOL to terminate processing"
     // (§1993:p.B-46), so there the run unit is terminated (docs/conformance D-INTEGER-ARGUMENT-SCREEN). Which of the two a breach
     // takes is not this check's to decide: it is the activation's edition, read by the one answer to every broken argument rule,
-    // ExceptionEngine.ArgumentError (kb/Work PB6019). The emitter renders the check only for an undecided argument
+    // ExceptionEngine.ArgumentError. The emitter renders the check only for an undecided argument
     // (IntrinsicArgumentRules.NeedsRunTimeIntegerCheck), so a proven or literal argument carries no test it cannot fail.
 
     /// <summary>The check of an undecided fixed-point integer argument at its own scale; the value is returned unchanged.</summary>
@@ -177,7 +177,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>⛔ THE ONE RAISE SITE OF THE CHECK: the message names the function, the argument and its value, and the breach takes the
-    /// one path every broken argument rule takes, <see cref="Exceptions.ExceptionState.ArgumentError"/> (kb/Work PB6019): at COBOL-85
+    /// one path every broken argument rule takes, <see cref="Exceptions.ExceptionState.ArgumentError"/>: at COBOL-85
     /// the run unit is terminated; from COBOL-2002 it is EC-ARGUMENT-FUNCTION (fatal when checking is enabled, otherwise the intake
     /// that follows truncates). The rule the message cites is the activation's edition's: §1989:A.2.2 AR4 ("An arithmetic expression
     /// which will always result in an integer value must be specified") at COBOL-85, §2023:15.3 AR6 and AR14 after it.</summary>
@@ -221,7 +221,7 @@ public static partial class CobolIntrinsics
     /// <c>double</c>, so an overload pair would make <c>FUNCTION FACTORIAL(5)</c> a CS0121 ambiguity. That exact
     /// collision is documented in <c>CobolIntrinsics.RealArgs.cs</c> and it broke six corpus programs once.
     /// <para>Reached by every bounded integer argument whose operand is floating-point — the §2023:15.3 type-6
-    /// integrality test applies to it like any other carrier's (kb/Work PB1526).</para></summary>
+    /// integrality test applies to it like any other carrier's.</para></summary>
     [GeneratedCodeCallable]
     public static long IntegerArgReal(double v)
     {
@@ -293,7 +293,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>
     /// The EC-ARGUMENT-FUNCTION screen for a float-family result that is NOT quantized — the receiver-less and
-    /// float-receiver arms of <c>IntrinsicRenderer.RenderFloat</c>, which keep the value in binary64 (PB13).
+    /// float-receiver arms of <c>IntrinsicRenderer.RenderFloat</c>, which keep the value in binary64.
     /// <para>
     /// ⛔ THIS EXISTS BECAUSE PB13 MOVED THE RAISE SITE OUT FROM UNDER THOSE ARMS. <see cref="FromDouble"/> is
     /// where an out-of-domain NaN became the §2023:15.3 default result (or the raise, under checking), and keeping a
@@ -325,7 +325,7 @@ public static partial class CobolIntrinsics
     /// <summary>THE one place a variadic intrinsic body asserts that its argument list is NOT EMPTY — the §2023:15.3
     /// invariant every statistical body silently depends on when it indexes <c>xs[0]</c> or divides by
     /// <c>xs.Length</c>.</summary>
-    /// <remarks><para>⛔ ONE MECHANISM, NOT TWO ANSWERS (kb/Work PB257). The two VARIANCE carriers DISAGREED
+    /// <remarks><para>⛔ ONE MECHANISM, NOT TWO ANSWERS. The two VARIANCE carriers DISAGREED
     /// about this case: <c>CobolIntrinsics.Variance</c> answered a silent <c>0</c> where no value is defined,
     /// while <c>VarianceDec</c> had no guard at all and would die inside <c>SumDec</c>'s <c>xs[0]</c> with an
     /// <c>IndexOutOfRangeException</c> — the two-arm dispatch, with neither arm right. Both now assert the
@@ -343,7 +343,7 @@ public static partial class CobolIntrinsics
         if (n != 0) return;
         string why = $"FUNCTION {function} was evaluated over an EMPTY argument list — the evaluation of an ALL "
             + $"subscript shall result in at least one argument ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3")})";
-        throw Exceptions.ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal), else a stop that raises none (PB6298)
+        throw Exceptions.ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal), else a stop that raises none
     }
 
     /// <summary>
@@ -354,7 +354,7 @@ public static partial class CobolIntrinsics
     /// for a nested intermediate.
     /// <para>⛔ IT USED TO ROUND NEAREST-AWAY-FROM-ZERO UNCONDITIONALLY, ON THE RATIONALE THAT ROUNDING IS THE
     /// BETTER APPROXIMATION (numeric-design hazard H2 — truncation turns the double artifact
-    /// LOG10(1000) = 2.9999999999999996 into 2.999999999). THAT RATIONALE IS RETIRED (kb/Work PB647). It is a
+    /// LOG10(1000) = 2.9999999999999996 into 2.999999999). THAT RATIONALE IS RETIRED. It is a
     /// statement about the returned VALUE, which §2023:15.4.1's last paragraph does leave to the implementor; the
     /// rounding of the TRANSFER into a resultant identifier is not left to the implementor — §2023:14.7.4.1 puts it
     /// "relative to the size provided for the resultant identifier" and §2023:14.7.4.3 GR2 makes a no-phrase store
@@ -372,7 +372,7 @@ public static partial class CobolIntrinsics
     /// <para>
     /// ⛔ <b><paramref name="scale"/> IS NOT FREE — IT MUST BE THE RECEIVER'S OWN SCALE (<c>ReceiverContext.FloatLanding</c>,
     /// kb/Work PB3829).</b> Landing AT the receiver's scale keeps a value that FITS the receiver inside the
-    /// <see cref="Int128"/> carrier, so the checked landing's raise past the carrier (kb/Work PB2967) is exactly "does
+    /// <see cref="Int128"/> carrier, so the checked landing's raise past the carrier is exactly "does
     /// not fit any receiver". That is a property of the CALLER, not of this function — it cannot be checked here,
     /// because a scaled unscaled-value carries no receiver; a landing at a WORKING scale above the receiver's, and a
     /// later rescale down, is what used to hide the saturation sentinel this landing no longer produces.
@@ -460,8 +460,8 @@ public static partial class CobolIntrinsics
     /// LOW-ORDER digits of the result, the documented disposition), where the sentinel had no check to expose it and
     /// its low digits were stored as the answer (<c>COMPUTE X = FUNCTION EXP10(40)</c> stored 03715 in PIC 9(5)). An
     /// unchecked ±∞ lands as zero (no digits), exactly as the MOVE landing does. The §2023:14.7.4.3 GR7 PROHIBITED
-    /// raise does not depend on it (kb/Work PB3990).</param>
-    /// <param name="mode">⛔ THE STATEMENT'S ROUNDING DECISION, AND IT HAS NO DEFAULT ON PURPOSE (kb/Work PB647).
+    /// raise does not depend on it.</param>
+    /// <param name="mode">⛔ THE STATEMENT'S ROUNDING DECISION, AND IT HAS NO DEFAULT ON PURPOSE.
     /// This quantizer is the ARITHMETIC channel's float→fixed landing; <c>CobolFloat.ToScaledUnchecked</c> is the
     /// MOVE channel's, and it has always taken the receiver's mode. While this one hard-coded
     /// <see cref="CobolRounding.NearestAwayFromZero"/>, ONE returned value landed TWO ways in ONE receiver —
@@ -476,14 +476,14 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static Int128 FromDouble(double d, int scale, CobolRounding mode, bool checkedLanding = false)
     {
-        // ⛔ NO NaN SCREEN HERE (kb/Work PB6042). A NaN reaching this landing is a VALUE: a NaN argument the body carried
+        // ⛔ NO NaN SCREEN HERE. A NaN reaching this landing is a VALUE: a NaN argument the body carried
         // through (§2023:14.6.13.2 GR3 raised EC-DATA-NOT-FINITE at the argument's reference, or checking for it is off), and a
         // non-finite binary64 in a fixed-point landing stores zero (DOC-A.1-70), the CobolFloat.ToScaled* disposition below.
         // An argument-domain violation never arrives as a NaN: the renderer lands a domain row's result through RealResult
         // first, which turns the screen's NaN into the §2023:15.3 default (IntrinsicRenderer.DomainScreenedResult). Reading
         // every NaN as EC-ARGUMENT-FUNCTION here raised that condition for `COMPUTE N = FUNCTION ABS (X)`, X a NaN float item.
         //
-        // ⛔ THE VALUE IS THE APPROXIMATION'S, AND ITS LANDING IS THE ONE EVERY OTHER CHANNEL TAKES (kb/Work PB4516). The
+        // ⛔ THE VALUE IS THE APPROXIMATION'S, AND ITS LANDING IS THE ONE EVERY OTHER CHANNEL TAKES. The
         // binary64 this family returns is an engine-produced APPROXIMATION, not a float item's content, so it lands by its
         // shortest round-trip decimal (CobolFloat.ToScaledApproximation*: CobolDec.FromApproximation, then the decimal
         // lane's one rounding and past-the-carrier disposition) - the value the operand lift beside an operator
@@ -492,7 +492,7 @@ public static partial class CobolIntrinsics
         // truncated at six places) where `COMPUTE R = 0 + FUNCTION EXP10(-6)` stored 0.000001, one returned value
         // (§2023:15.4 - "a returned value in a temporary elementary data item") landing two ways.
         //
-        // The form of the landing is still the STATEMENT's (kb/Work PB77): checked raises past the carrier (never a saturated
+        // The form of the landing is still the STATEMENT's: checked raises past the carrier (never a saturated
         // sentinel, kb/Work PB2967), unchecked keeps the low-order digits. An infinity has no decimal and keeps the binary64
         // disposition (unchecked zero, checked the EC-SIZE-TRUNCATION raise).
         //

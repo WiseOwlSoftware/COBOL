@@ -130,10 +130,10 @@ internal static class VersionMatrixCatalogue
                 e.TryGetProperty("copybooks", out var cb)
                     ? cb.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!, StringComparer.Ordinal)
                     : null,
-                // A DECLINED row (kb/Work PB5007): the code that refuses the construct at and after its introduction,
+                // A DECLINED row: the code that refuses the construct at and after its introduction,
                 // because WiseOwl COBOL does not claim the optional element it belongs to (Annex A.4.1).
                 e.TryGetProperty("declined", out var dc) ? dc.GetString() : null,
-                // The reference format the row's program is written in (kb/Work PB1757, PB6033): free form unless the row
+                // The reference format the row's program is written in (kb/Work PB6033): free form unless the row
                 // says "fixed" — a row that exercises a fixed-form rule. Never the detector.
                 e.TryGetProperty("sourceFormat", out var sf) ? StatedFormat(e.GetProperty("id").GetString()!, sf.GetString()) : TestSourceFormat.Inline));
         }
@@ -207,12 +207,12 @@ public abstract class VersionMatrixTestsBase<TSlot>
             // the two edges: expectDiagnosticBelow (0900 not-yet-introduced) below introducedIn,
             // expectDiagnostic (0902 removed) at/after removedIn (the exit-method-window reactivation
             // contract, landed with OO slice 2). A DECLINED row names its decline from its introduction
-            // (kb/Work PB5007). ExpectedRejection is the one statement of that choice.
+            //. ExpectedRejection is the one statement of that choice.
             if (VersionMatrixCatalogue.ExpectedRejection(c, edition) is { } code)
             {
                 EditionHarness.AssertHasDiagnostic(diagnostics, code);
             }
-            // ⛔ ONE STATEMENT, ONE ERROR (kb/Work PB5538): a declined row the edition then removes is refused by the
+            // ⛔ ONE STATEMENT, ONE ERROR: a declined row the edition then removes is refused by the
             // gate from its removal on, and the binder's own decline must stay silent there, or the statement draws both.
             if (c.Declined is { } declined && c.RemovedIn is { } removedIn && edition >= removedIn)
             {

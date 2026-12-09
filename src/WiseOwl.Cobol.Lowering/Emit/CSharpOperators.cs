@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ THE ROSLYN BACKEND'S SPELLING OF A BOUND RELATION AND A BOUND LOGICAL OPERATION (kb/Work PB6490). The bound tree carries the
+/// ⛔ THE ROSLYN BACKEND'S SPELLING OF A BOUND RELATION AND A BOUND LOGICAL OPERATION. The bound tree carries the
 /// relation (<see cref="RelationalOperator"/>) and the operation (<see cref="LogicalOperator"/>), never C# text; this backend
 /// spells them here, once, for the condition renderer and for the run-time START call, whose relation argument is the same
 /// spelling (<c>RelativeConnector.Start</c>, <c>IndexedConnector.Start</c>). A member added to either enum is an exception here,

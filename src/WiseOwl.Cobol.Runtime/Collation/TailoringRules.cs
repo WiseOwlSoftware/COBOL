@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// A locale (or user) TAILORING of the derived collation table: a set of code point → collation element overrides read
 /// from a <c>.tailor</c> file. Applying the rules to a table (<see cref="Apply"/> / <see cref="CollationTable.WithTailoring"/>)
 /// yields a NEW table; the base is never mutated. A file that cannot be read or parsed raises <see cref="LocaleCollationException"/>
-/// naming the file and line (kb/Work PB2773).
+/// naming the file and line.
 /// <para><b>File format</b> — one mapping per line, <c>#</c> starts a comment, blank lines are ignored, every number is
 /// HEXADECIMAL and every weight is in the DERIVED scale the table reports (<see cref="CollationTable.Lookup"/> —
 /// a root primary is the source value shifted left by <see cref="CollationTable.PrimaryShift"/>, so the values strictly
@@ -90,7 +90,7 @@ public sealed class TailoringRules
     // ---- loading -------------------------------------------------------------------------------------------------
 
     /// <summary>Read a <c>.tailor</c> file from disk. A file that cannot be read is the same
-    /// <see cref="LocaleCollationException"/> as one that cannot be parsed (kb/Work PB2773).</summary>
+    /// <see cref="LocaleCollationException"/> as one that cannot be parsed.</summary>
     public static TailoringRules Load(string path)
     {
         try

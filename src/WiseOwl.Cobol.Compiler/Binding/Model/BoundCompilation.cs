@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="Units">Program units in emission order (containers precede containees).</param>
 /// <param name="ClassUnits">CLASS-ID units (each carrying its OBJECT + FACTORY halves).</param>
 /// <param name="Interfaces">The interfaces the group defines (the pass-1 class table's, OO deep-dive D1), in definition order;
-/// each is emitted where its expansion lives. The table itself stays with the binder (kb/Work PB2403): every answer the backend
+/// each is emitted where its expansion lives. The table itself stays with the binder: every answer the backend
 /// reads of it is written into this record or the nodes it carries.</param>
 /// <param name="InterfaceData">What each interface's data binding hands a backend (its prototype LINKAGE formals;
 /// <see cref="DataBindResult"/>, kb/Work PB2361) for interface emission.</param>
@@ -40,7 +40,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="PublishesSignatures">Whether the compilation updates the external repository (<c>--repository-update on</c>,
 /// DESIGN-external-repository §9.1) and bound without an error (a refused group is never emitted): the module states <c>HasSignatures</c>, every skeleton carries its <c>[CobolSkeleton]</c>, and
 /// every published unit carries its record (<see cref="BoundUnit.Record"/>, <see cref="OoClassUnit.Record"/>,
-/// <paramref name="InterfaceRecords"/>), written at bind time (kb/Work PB4319).</param>
+/// <paramref name="InterfaceRecords"/>), written at bind time.</param>
 /// <param name="InterfaceRecords">The record of each interface this module emits (ISO §2023:8.13), under
 /// <paramref name="PublishesSignatures"/>; empty otherwise.</param>
 internal sealed record BoundCompilation(

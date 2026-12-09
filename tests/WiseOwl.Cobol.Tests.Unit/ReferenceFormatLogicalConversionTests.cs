@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The ISO §2023:6.5 logical conversion as ONE pass (kb/Work PB1491, PB1493): a fixed-form continuation joins the LATEST
+/// The ISO §2023:6.5 logical conversion as ONE pass: a fixed-form continuation joins the LATEST
 /// LOGICAL line, comment and blank lines are logically discarded without touching a continued literal, an inline
 /// comment is removed on every line, the program-text area runs to margin R whatever the record length, and the
 /// floating comment indicator is recognized — with its §2023:6.2.3.2 syntax rules and its 2002 introduction gate — here and
@@ -45,7 +45,7 @@ public sealed class ReferenceFormatLogicalConversionTests
     // line is read FREE (from column 1); otherwise the next line is read FIXED (from column 8).
     [InlineData("SEQ001 >>SOURCE FORMAT FREE\nDISPLAY \"F\".\n", "", "DISPLAY \"F\".")]               // letters in cols 1-6
     // program text before `>>`: not a directive (the next line is read FIXED), and §2023:7.3.3 SR2 names it — COBOL2691 —
-    // cutting the directive text (kb/Work PB1690)
+    // cutting the directive text
     [InlineData("       12 >>SOURCE FORMAT FREE\n       DISPLAY \"F\".\n", "12", "DISPLAY \"F\".")]
     [InlineData("      *>>SOURCE FORMAT FREE\n     X DISPLAY \"F\".\n", "", "DISPLAY \"F\".")]           // a comment line
     public void FixedFormDirective_IsRecognizedInTheProgramTextArea(string src, string first, string second)
@@ -71,7 +71,7 @@ public sealed class ReferenceFormatLogicalConversionTests
     [InlineData('X', false, true, "DISPLAY \"L\".")]
     [InlineData('E', true, false, "")]                 // CCVS: an excluded alternate line (discarded)
     [InlineData('X', true, false, "DISPLAY \"L\".")]   // CCVS: a primary-configuration line
-    [InlineData('B', true, false, "")]                 // CCVS: the switches-not-implemented alternate of the A/B pair (kb/Work PB3347)
+    [InlineData('B', true, false, "")]                 // CCVS: the switches-not-implemented alternate of the A/B pair
     [InlineData('A', true, false, "DISPLAY \"L\".")]   // CCVS: its primary configuration, switches implemented
     [InlineData('D', false, false, "<debug>DISPLAY \"L\".")]   // COBOL-85's debugging line, with or without --nist
     public void IndicatorArea_OnlyFixedIndicators_OutsideNist(char indicator, bool ccvs, bool diagnosed, string line)
@@ -97,7 +97,7 @@ public sealed class ReferenceFormatLogicalConversionTests
                    + "000700     DISPLAY \"IN-REMARKS\".\n";
         string[] lines = Convert(src).Text.Text.Split('\n');
         // the comment-entry is commentary, discarded; the paragraph HEADER stays program text, its terminating period
-        // written explicitly (kb/Work PB1494, PB1758), so the parser and the removal gate see the paragraph
+        // written explicitly, so the parser and the removal gate see the paragraph
         Assert.Equal(["AUTHOR. .", ""], lines[2..4]);
         Assert.Equal("REMARKS.", lines[5]);                            // a procedure paragraph is program text
         Assert.Equal("DISPLAY \"IN-REMARKS\".", lines[6].Trim());
@@ -251,11 +251,11 @@ public sealed class ReferenceFormatLogicalConversionTests
     public void FloatingIndicator_SplitAcrossTheJoin_IsDiagnosed(string src, bool diagnosed)
         => Assert.Equal(diagnosed, Codes(Convert(src).Bag).Contains("COBOL2496"));
 
-    [Theory] // The 2002 introduction (floating-comment-indicator-2002) is a fixed-form edition fact (kb/Work PB5470): the conversion
+    [Theory] // The 2002 introduction (floating-comment-indicator-2002) is a fixed-form edition fact: the conversion
     // removes the comment from 2002 on, and below it leaves `*>` in the text as the text-word COBOL-85 has (§1985:III).
     [InlineData("000100     MOVE A TO X. *> c\n", 85, InitialReferenceFormat.Fixed, "MOVE A TO X. *> c")]
     [InlineData("000100     MOVE A TO X. *> c\n", 2002, InitialReferenceFormat.Fixed, "MOVE A TO X.")]
-    // free form selected by --source-format has no comment but the floating one, so it reads it at every edition (PB1362)
+    // free form selected by --source-format has no comment but the floating one, so it reads it at every edition
     [InlineData("MOVE A TO X. *> c\n", 85, InitialReferenceFormat.Free, "MOVE A TO X.")]
     public void FloatingComment_IsACommentOfFixedFormFromTheEditionThatIntroducedIt(string src, int std, InitialReferenceFormat initial,
         string expectedLine)

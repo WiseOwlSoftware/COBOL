@@ -9,14 +9,14 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// ⛔ A LOCALE-BASED WEIGHTED KEY ORDER IS THE DECODED ORDER, COMPUTED WITH NO STRING PER COMPARISON AND ITS PROBE PREPARED
-/// ONCE PER SEARCH (kb/Work PB6552). Under a locale sequence (§2023:8.8.4.2.11) <see cref="WeightedKeyOrder"/> decodes a key
+/// ONCE PER SEARCH. Under a locale sequence (§2023:8.8.4.2.11) <see cref="WeightedKeyOrder"/> decodes a key
 /// into a buffer and finds its collation key by its characters, and <see cref="IKeyOrder.Prepare"/> keys a search's probe
 /// once. Its answer must be the one its rule states: the channel bytes decoded (<see cref="FileCharacterSet.FromChannel"/>)
 /// and compared by the sequence's own <see cref="CobolCollation.Compare"/>, the expected sign here computed on strings
 /// independently of the buffer, the table and the cache. The prepared probe of every order that composes this one (an
 /// alternate tree's, a transaction's holdings) must answer what the order's <see cref="IKeyOrder.Compare"/> answers.
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR
 public sealed class WeightedKeyOrderLocaleTests
 {
     private const int KeyLength = 6;

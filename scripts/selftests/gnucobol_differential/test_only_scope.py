@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A run of the GnuCOBOL differential filtered by `--only` judges only the wrappers it selected (kb/Work PB5673): a
+"""A run of the GnuCOBOL differential filtered by `--only` judges only the wrappers it selected: a
 selection that selects no case is refused and names what exists; the per-case diff compares against the manifest rows of
 the selected wrappers alone and says the run is filtered; `--write-baseline` is refused beside `--only`, and the manifest
 stays as it was."""

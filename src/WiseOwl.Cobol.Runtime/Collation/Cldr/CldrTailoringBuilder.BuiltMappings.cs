@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 
-/// <summary>The mappings the tailoring rules have built so far (kb/Work PB6424), the overlay a reset, an extension
+/// <summary>The mappings the tailoring rules have built so far, the overlay a reset, an extension
 /// and a prefix read their current elements from.</summary>
 public static partial class CldrTailoringBuilder
 {

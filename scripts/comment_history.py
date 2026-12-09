@@ -164,6 +164,7 @@ def same(ref: str, paths: list[str]) -> int:
 
 
 _ITEM = r"(?:kb/Work )?(?:PB\d{2,5}|R\d+-\d+|wave \d+)"
+STRANDED = re.compile(r"^(?P<lead>\s*(?:(?:#:?|///?|\*)\s+)?)(?P<p>[.,;:])[ \t]?(?P<rest>.*)$")
 POINTER_LIST = re.compile(r" ?\(" + _ITEM + r"(?:(?:, ?| and |; ?)" + _ITEM + r")*\)")
 
 
@@ -184,6 +185,11 @@ def strip(paths: list[str]) -> int:
             continue
         lines = text.split("\n")
         new = [POINTER_LIST.sub(_pointer_list, l) if n in marks else l for n, l in enumerate(lines, 1)]
+        for k in range(1, len(new)):   # a list that opened a line strands its sentence's punctuation: join it upward
+            if new[k] != lines[k] and k in marks and (m := STRANDED.match(new[k])) and new[k - 1].strip():
+                new[k - 1] = new[k - 1].rstrip() + m.group("p")
+                rest = m.group("lead") + m.group("rest")
+                new[k] = rest if rest.strip(" \t#:/*") else rest.rstrip()
         if new == lines:
             continue
         out = "\n".join(new)

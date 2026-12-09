@@ -40,7 +40,7 @@ public readonly record struct EcInfo(string Name, int Level, string? Level2Paren
 /// concept (the singular-pattern rule). The implementor-defined <c>EC-IMP-*suffix</c> family is CLOSED: §2023:14.6.13.1.1
 /// leaves "the implementor [to define] the action to be taken, the fatality, and when any of these exceptions are
 /// raised", and this implementation defines none (docs/CONFORMANCE.md DOC-A.1-99), so no EC-IMP-suffix name exists
-/// to resolve (kb/Work PB1531). Compile-time consumers
+/// to resolve. Compile-time consumers
 /// (TURN expansion, RAISE/USE-F3 validation, edition gating) and the runtime (last-exception state, the generated
 /// <c>__EcDispatch</c> selector's level-2 matching) share THIS table.
 /// </summary>
@@ -71,7 +71,7 @@ public static class ExceptionCatalog
     /// <summary>See <see cref="IoEop"/>.</summary>
     public const string IoEopOverflow = "EC-I-O-EOP-OVERFLOW";
 
-    // ⛔ THE NAMES A SIZE ERROR CARRIES (kb/Work PB6557): spelled once, here, and raised only through the named factories of
+    // ⛔ THE NAMES A SIZE ERROR CARRIES: spelled once, here, and raised only through the named factories of
     // CobolSizeError (its constructor is private), so a raise site names the condition and a mistyped EC name does not compile
     // (the failure mode of kb/Work PB1147).
     internal const string SizeOverflow = "EC-SIZE-OVERFLOW";
@@ -274,7 +274,7 @@ public static class ExceptionCatalog
     /// exception-name may be specified") with a valid suffix (basic letters/digits/hyphen/underscore, not ending in
     /// hyphen or underscore) resolves to a synthesized level-3 row. ⛔ An <c>EC-IMP-suffix</c> does NOT: it is
     /// defined by the IMPLEMENTOR, this implementation defines none (DOC-A.1-99), so it names no exception condition
-    /// and returns false like any other unknown name (kb/Work PB1531). Unknown names return false.</summary>
+    /// and returns false like any other unknown name. Unknown names return false.</summary>
     public static bool TryGet(string name, out EcInfo info)
     {
         if (Table.TryGetValue(name, out info)) return true;
@@ -335,7 +335,7 @@ public static class ExceptionCatalog
     /// the compile-time one (a statement whose raised name is known at bind) and the run-time one
     /// (<see cref="EcCheckingProfile"/> — §2023:14.9.18.4 GR1b) asks the ACTIVATING element about a name a callee
     /// chooses at run time). Two copies of an expansion rule is how the two answers would come to disagree
-    /// (kb/Work PB408).</para></summary>
+    ///.</para></summary>
     public static bool DirectiveCovers(string directiveName, string level3)
     {
         if (CobolNames.Same(directiveName, level3)) return true;
@@ -383,7 +383,7 @@ public static class ExceptionCatalog
     /// "any that begin with the digit 3, 4, or 7, and any that begin with the digit 9 that the implementor
     /// defines as fatal"). Every 9x the runtime produces itself ('90', '91') is fatal, the loud-failure doctrine; the 9x
     /// values a COBOL-85 program is told for a condition 1985 does not list, and a COBOL-2002 or COBOL-2014 program for a
-    /// condition only 2023 lists (kb/Work PB5900), are fatal exactly when that condition is (§1985:VII.1.3.5's "any that
+    /// condition only 2023 lists, are fatal exactly when that condition is (§1985:VII.1.3.5's "any that
     /// begin with the digit 9 that the implementor defines as critical"; <c>IO.IoStatus1985.IsCritical</c>, kb/Work PB5882),
     /// so a '5x' or '6x' reported as '93' to '98' stays continuable.</summary>
     [GeneratedCodeCallable]

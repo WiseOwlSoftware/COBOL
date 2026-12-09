@@ -59,7 +59,7 @@ public sealed class CurrentDateOffsetPinTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ A PIN THE RUNTIME CANNOT READ STOPS THE RUN (kb/Work PB5839): it used to fall back to the real clock with no
+    /// <summary>⛔ A PIN THE RUNTIME CANNOT READ STOPS THE RUN: it used to fall back to the real clock with no
     /// message, so a test that mistyped its pin ran against wall time. The run fails, and its message names the variable and
     /// the value.</summary>
     [Fact]

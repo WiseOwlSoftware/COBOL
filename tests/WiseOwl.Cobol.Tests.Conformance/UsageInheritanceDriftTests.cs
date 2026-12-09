@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE §2023:13.18.60.4 GR1 EQUIVALENCE, over the WHOLE <see cref="Usage"/> enum (kb/Work PB495).
+/// ⛔ THE §2023:13.18.60.4 GR1 EQUIVALENCE, over the WHOLE <see cref="Usage"/> enum.
 ///
 /// <para>GR1: <i>"If the USAGE clause is specified or implied at a group level, it applies only to each
 /// elementary item in the group."</i> It does not say the group's clause INFLUENCES its leaves; it says the
@@ -45,7 +45,7 @@ public sealed class UsageInheritanceDriftTests
     /// screen's presence). The SECOND assertion is not circular and is the one that earns its keep: a usage the
     /// set calls picture-less must have a synthesized profile in <c>BindEntry</c>'s picture-less chain, or
     /// <c>05 A USAGE u.</c> binds an item with NO PicInfo — the zero-length cell whose MOVE receiver crashed the
-    /// emitter (kb/Work PB495). The table and that chain are two different hand-written places, and this is what
+    /// emitter. The table and that chain are two different hand-written places, and this is what
     /// holds them together.
     ///
     /// <para>Some members are excluded because the compiler refuses the KEYWORD before any picture rule is
@@ -187,7 +187,7 @@ public sealed class UsageInheritanceDriftTests
         Assert.Equal("A=2 B=2 C=2 G=6", stdout);
     }
 
-    /// <summary>⛔ A DECLARATION'S DEFECT IS REPORTED ONCE, WHERE IT IS WRITTEN (kb/Work PB3682). A TYPE or SAME AS copy
+    /// <summary>⛔ A DECLARATION'S DEFECT IS REPORTED ONCE, WHERE IT IS WRITTEN. A TYPE or SAME AS copy
     /// reproduces a description "as though … coded in place" (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1), so a defect INSIDE the
     /// copy is the declaration's. The usage walk applies the clause to every copy but screens only what is the copy's own or
     /// its placement's, so a TYPEDEF referenced twice reports its contradiction once and names the declaration — not once per
@@ -232,7 +232,7 @@ public sealed class UsageInheritanceDriftTests
         Assert.Single(detail2.Split('\n'), l => l.Contains("COBOL1927"));
     }
 
-    /// <summary>⛔ A DESCRIPTION COPIED BEFORE THE USAGE WALK STILL HAS ITS SUBORDINATES (kb/Work PB3682). Entry bind answers
+    /// <summary>⛔ A DESCRIPTION COPIED BEFORE THE USAGE WALK STILL HAS ITS SUBORDINATES. Entry bind answers
     /// a picture-less usage with a PICTURE profile on the entry, before its subordinates are parsed, and
     /// <c>UsageInheritancePass</c> sheds it from a group header (§2023:13.18.60.4 GR1, "and not to the group itself"). TYPE and
     /// SAME AS copy first, so a copy that asked <c>DataItem.IsGroup</c> ("no PICTURE") of `01 G USAGE BINARY-LONG. 05 A.
@@ -323,7 +323,7 @@ public sealed class UsageInheritanceDriftTests
     /// <summary>The classifier a pass that precedes the usage walk asks about an ANCESTOR (the SAME AS expansion's
     /// §2023:13.18.49.4 GR3 / GR5 transfer reads the groups data-name-1 is subordinate to) answers from the entry's own form
     /// (<c>DataItem.IsGroupEntry</c>): the group header still holds the profile entry bind synthesized for its usage, so
-    /// the completed form (<c>IsGroup</c>) read it as no group at all and the clause never crossed (kb/Work PB3682).</summary>
+    /// the completed form (<c>IsGroup</c>) read it as no group at all and the clause never crossed.</summary>
     [Fact]
     public void TheGroupKindClassifier_AsksTheEntryForm_NotTheCompletedForm()
     {
@@ -339,7 +339,7 @@ public sealed class UsageInheritanceDriftTests
 }
 
 /// <summary>
-/// The §2023:13.18.60.4 GR1 equivalence, SHARED by the classes that run it (kb/Work PB4325): the usages and the pictures the
+/// The §2023:13.18.60.4 GR1 equivalence, SHARED by the classes that run it: the usages and the pictures the
 /// clause is written beside, the compile verdict reduced to what GR1 makes comparable, and the one comparison
 /// (<see cref="AssertGr1Equivalence"/>). Held once so that the equivalence over the usages and over the usage phrases,
 /// which are separate classes so that they run in parallel, cannot drift apart.
@@ -359,7 +359,7 @@ internal static class UsageInheritanceEquivalence
     /// <para>The signed representative is not decoration: §2023:13.18.40.3 SR31 ("The symbol 'S' shall not be
     /// specified in character-string-1 when the NO SIGN phrase of the USAGE Clause is specified for the subject
     /// of the entry") is written over exactly that distinction, and with only an UNSIGNED numeric cell the
-    /// matrix could not see it on either arm (kb/Work PB570).</para></summary>
+    /// matrix could not see it on either arm.</para></summary>
     internal static readonly string[] Pictures =
         ["", "PIC 9(4)", "PIC S9(4)", "PIC X(3)", "PIC N(2)", "PIC 1(3)", "PIC ZZ9"];
 
@@ -443,7 +443,7 @@ internal static class UsageInheritanceEquivalence
 
             Assert.Equal($"{label} → {dv}", $"{label} → {iv}");
 
-            // ⛔ THE THIRD SPELLING (kb/Work PB3682): the same group written in a TYPE DECLARATION, which is "as though
+            // ⛔ THE THIRD SPELLING: the same group written in a TYPE DECLARATION, which is "as though
             // … coded in place" (§2023:13.18.57.4 GR1). A subject typed by it is the same item (same verdict, same width), and
             // the declaration answers for itself whether or not anything references it — the usage walk used to run over
             // the storage roots only, so every refusal above was silent for an unreferenced declaration.
@@ -471,8 +471,8 @@ internal static class UsageInheritanceEquivalence
          """;
 }
 
-/// <summary>The §2023:13.18.60.4 GR1 equivalence over every <see cref="Usage"/> member (kb/Work PB495); its own class so
-/// that it runs beside the phrase equivalence and the other witnesses (kb/Work PB4325).</summary>
+/// <summary>The §2023:13.18.60.4 GR1 equivalence over every <see cref="Usage"/> member; its own class so
+/// that it runs beside the phrase equivalence and the other witnesses.</summary>
 public sealed class UsageInheritanceUsageDriftTests
 {
     [Theory]
@@ -481,8 +481,8 @@ public sealed class UsageInheritanceUsageDriftTests
         UsageInheritanceEquivalence.AssertGr1Equivalence(UsageFamilies.UsageWord(usage), "");
 }
 
-/// <summary>The §2023:13.18.60.4 GR1 equivalence over the USAGE clause's optional phrases (kb/Work PB570); its own class so
-/// that it runs beside the usage equivalence and the other witnesses (kb/Work PB4325).</summary>
+/// <summary>The §2023:13.18.60.4 GR1 equivalence over the USAGE clause's optional phrases; its own class so
+/// that it runs beside the usage equivalence and the other witnesses.</summary>
 public sealed class UsageInheritancePhraseDriftTests
 {
     /// <summary>The SAME equivalence over the USAGE clause's optional PHRASES (<see cref="UsageInheritanceEquivalence.UsageClausePhrases"/>).

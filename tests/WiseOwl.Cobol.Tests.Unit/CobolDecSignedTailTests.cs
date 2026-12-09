@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DISCARDED TAIL OF AN SDIDI ADDITION IS A SIGNED QUANTITY (kb/Work PB1510).
+/// ⛔ THE DISCARDED TAIL OF AN SDIDI ADDITION IS A SIGNED QUANTITY.
 /// <para><c>CobolDec.AddSigned</c> aligns the operand with the smaller magnitude by shifting it DOWN; C# division
 /// truncates toward zero, so the shifted operand is a little closer to zero than the exact one and the dropped tail
 /// has ITS sign. The tail used to be folded into an unsigned sticky bit that <c>Round34Wide</c> reads as excess in the

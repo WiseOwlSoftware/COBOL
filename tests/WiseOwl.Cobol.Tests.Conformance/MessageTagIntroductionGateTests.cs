@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ USAGE MESSAGE-TAG ANSWERS TO ONE ROW PER EDITION (kb/Work PB916): below COBOL-2023 the COBOL0900 introduction
+/// ⛔ USAGE MESSAGE-TAG ANSWERS TO ONE ROW PER EDITION: below COBOL-2023 the COBOL0900 introduction
 /// gate (<c>usage-message-tag-2023</c>) is the whole edition answer; at 2023 the usage binds (kb/Work PB4740 retired
 /// the Annex A.3 decline COBOL1943). The conformance harness's refusal files check that a code is REPORTED, not that
 /// another is NOT, so the absence of the gate at 2023 is asserted here, over BOTH spellings of the clause (§2023:13.18.60.2

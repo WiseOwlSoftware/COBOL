@@ -39,7 +39,7 @@ FIRED names the levers still open, never the differential (PB4333 built it and P
 the PROGRAM DIFFERENTIAL line `status` prints next, then carry more cases (the families no digest covers) or move fewer
 gates' keys (a runtime change keeps the key `everything`).
 
-THE CARRIED FRACTION (kb/Work PB6938). The differential that the trigger built carries only from a pass recorded at the
+THE CARRIED FRACTION. The differential that the trigger built carries only from a pass recorded at the
 same HARNESS KEY, so a key that stops recurring makes it carry nothing while every gate still looks healthy (it carried 0
 cases in 29 of 35 gates before PB6938). Every gate whose differential made a selection therefore writes one more file,
 `<git common dir>/cobol-gate-growth/differential/<stamp>-<worktree>-<run>.json`: its harness key (12 characters),
@@ -83,7 +83,7 @@ POPULATION_LIMIT = int(POPULATION_BASIS * POPULATION_FACTOR)
 #: A sample is kept this long (twice the window, so a pause in landing never empties the window it is judged over).
 RETAIN_DAYS = 2 * WINDOW_DAYS
 #: What FIRED tells the reader to do next. The program differential of PB4333 is built (it is the thing whose carried
-#: fraction the next status line reports), so the text names the levers still open and no landed work (PB6941).
+#: fraction the next status line reports), so the text names the levers still open and no landed work.
 NEXT_STEP = ("the program differential is built (kb/Work PB4333, PB6938): read the PROGRAM DIFFERENTIAL line of "
              "`python scripts/gate_growth.py status` for what it carries, then raise it: put the cases of a family no "
              "digest covers under a digest, or keep fewer gates' harness keys moving (a runtime change keeps the key "
@@ -94,7 +94,7 @@ _RUN_STAMP = re.compile(r"(\d{8}T\d{6}Z)")
 #: The same stamp leading a sample file's name (`Sample.filename`).
 _NAME_STAMP = re.compile(r"^(\d{8}T\d{6}Z)-")
 VERDICT_PREFIX = "=== GATE GROWTH: "
-#: The differential samples (kb/Work PB6938), under the growth directory, and their line.
+#: The differential samples, under the growth directory, and their line.
 DIFFERENTIAL_DIR = "differential"
 CARRIED_PREFIX = "=== PROGRAM DIFFERENTIAL: "
 
@@ -118,7 +118,7 @@ class Sample:
 
 @dataclass(frozen=True)
 class Carried:
-    """One gate's program differential (kb/Work PB6938): what it could carry and what it did."""
+    """One gate's program differential: what it could carry and what it did."""
     stamp: dt.datetime
     run: str
     worktree: str
@@ -353,7 +353,7 @@ def self_test() -> int:
         expect("show lists the sample, the verdict and the carried line, exit 0",
                (report("show", d, now, said.append), len(said), "000009-20261125T000000Z" in said[0],
                 said[-1].startswith(CARRIED_PREFIX + "NOT MEASURED")), (0, 3, True, True))
-        # THE CARRIED FRACTION (kb/Work PB6938): one file per run, pruned like the growth samples, and the line counts
+        # THE CARRIED FRACTION: one file per run, pruned like the growth samples, and the line counts
         # the carried cases against the carriable ones, the gates that carried none and the distinct harness keys.
         late = dt.datetime(2026, 11, 25, 12, 0, tzinfo=dt.timezone.utc)
         record_differential(d, Path("000001-20261101T000000Z"), "wt1", "a" * 64, False, 0, 100)

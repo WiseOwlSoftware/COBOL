@@ -79,7 +79,7 @@ public sealed class ProcessObservationDriftTests
     public void Observe_ReportsATimeoutWithoutThrowing()
     {
         var obs = ProcessObserver.Observe(RunsForever(), null, OneSecond);
-        // Which of the two killed outcomes a real child gets is the host's, not the observer's (kb/Work PB6707): its exit
+        // Which of the two killed outcomes a real child gets is the host's, not the observer's: its exit
         // seen within KillWaitMs of the kill is TimedOut, seen later is SurvivedKill, which carries the process so the retry
         // waits for it. On a host 100 % busy a killed child outlived the 5 s wait, and this test went red with no
         // regression. The arms are each pinned deterministically by the stand-ins below; here the kill must have ended
@@ -95,7 +95,7 @@ public sealed class ProcessObservationDriftTests
         Assert.Equal("", obs.Stdout);
     }
 
-    // ── A killed process that has not exited (kb/Work PB4388) ──────────────────────────────────────────────
+    // ── A killed process that has not exited ──────────────────────────────────────────────
     //
     // The observer reads the result of its wait after the kill. The three arms are driven by an in-process stand-in whose
     // exit is chosen by the test (no child, no clock decides which arm runs): the process exits within the wait after its
@@ -116,7 +116,7 @@ public sealed class ProcessObservationDriftTests
         Assert.Contains("did not exit within 1000 ms and was killed; measured", obs.Detail, StringComparison.Ordinal);
     }
 
-    /// <summary>A killed process's output goes to the observation log as its tail (kb/Work PB6641): the last
+    /// <summary>A killed process's output goes to the observation log as its tail: the last
     /// <see cref="ProcessObserver.TailLines"/> non-blank lines of each stream, counted, a long line cut, so a hung build
     /// names the target it stood in.</summary>
     [Fact]
@@ -235,7 +235,7 @@ public sealed class ProcessObservationDriftTests
         Assert.True(SurvivingProcess.WaitForExitById(id, ObservationBudget.UnitMs));
     }
 
-    /// <summary>⛔ A child the host started dies with the host (kb/Work PB5057). The host's death closes every handle it held;
+    /// <summary>⛔ A child the host started dies with the host. The host's death closes every handle it held;
     /// closing the job's last handle here is that event, so a sleeper in the job must exit, its own child (cmd's ping) with it.
     /// It ran for ever before the job existed: NIST DB205A busy-looped five hours after its host and worktree were gone. On
     /// a host that is not Windows the job does not exist (the decision in <see cref="HostBoundChildren"/>), and says so.</summary>
@@ -261,7 +261,7 @@ public sealed class ProcessObservationDriftTests
         finally { if (!sleeper.HasExited) sleeper.Kill(entireProcessTree: true); }
     }
 
-    /// <summary>⛔ The host is in its kill-on-close job before its first child starts (kb/Work PB6117), so a child is born
+    /// <summary>⛔ The host is in its kill-on-close job before its first child starts, so a child is born
     /// in it and nothing the child does first can keep it out. The binding used to assign each child after
     /// <c>Process.Start</c>, a race a node child won five times in gates; under that shape the host was never in the job
     /// and this fact was false on every run.</summary>
@@ -278,7 +278,7 @@ public sealed class ProcessObservationDriftTests
             "the test host is not in its own kill-on-close job: a child bound after its start can join a job of its own first");
     }
 
-    /// <summary>⛔ A child that joins a job of its own as its first act is still in the host's job (kb/Work PB6117), and
+    /// <summary>⛔ A child that joins a job of its own as its first act is still in the host's job, and
     /// the race the old shape lost is reproduced without a clock. The child (python, through the same Win32 call libuv makes
     /// for node's first spawn) creates a job and joins it, then says so on stdout; only then does the test act, so the
     /// order is a message, never a delay. The host's job holds the child, because the child was born in it. And a job
@@ -319,11 +319,11 @@ public sealed class ProcessObservationDriftTests
         finally { if (!sleeper.HasExited) sleeper.Kill(entireProcessTree: true); }
     }
 
-    // ── The retry of a program that WRITES (kb/Work PB3388)────────────────────────────────────────────────
+    // ── The retry of a program that WRITES────────────────────────────────────────────────
     //
     // The retry policy is exercised through ProcessObserver.ObserveWithRetry with an IN-PROCESS attempt, not a child
     // process under a short budget: a real child killed at a literal 1 s budget makes WHICH attempt a test observes a
-    // function of host load (kb/Work PB1590, PB3022). The first attempt here does what a killed COBOL program leaves
+    // function of host load (kb/Work PB3022). The first attempt here does what a killed COBOL program leaves
     // behind (writes into the run directory, then reports TimedOut); the second reports the run directory it found.
     // That is NIST IX216A's failure in miniature: its OPEN EXTEND of an absent OPTIONAL file answered 00 on the retry,
     // because the killed attempt had created the file (ISO/IEC 1989:2023 §2023:14.9.27.4 GR17: an absent OPTIONAL file is
@@ -458,7 +458,7 @@ public sealed class ProcessObservationDriftTests
         finally { ScratchDirectory.Remove(outer); }
     }
 
-    // ── The budget rule (kb/Work PB3108) ─────────────────────────────────────────────────────────────────────
+    // ── The budget rule ─────────────────────────────────────────────────────────────────────
     //
     // The budget scales with the work a process was started to do: one unit for the process, one per serial round of
     // its children. The two observation tests below put ONE slow child (it sleeps about 3 s) under a 1 s unit: as one
@@ -576,7 +576,7 @@ public sealed class ProcessObservationDriftTests
     }
 
     /// <summary>The flush line's arithmetic (the median and the worst of the probes, in milliseconds) and its honest arms:
-    /// no probes, and a directory that cannot be probed, say so instead of reporting a number (kb/Work PB5147).</summary>
+    /// no probes, and a directory that cannot be probed, say so instead of reporting a number.</summary>
     [Fact]
     public void TheDurableFlushLine_IsTheMedianAndWorstOfTheProbes_OrSaysItWasNotProbed()
     {

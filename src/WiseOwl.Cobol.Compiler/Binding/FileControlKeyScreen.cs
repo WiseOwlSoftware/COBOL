@@ -30,14 +30,14 @@ internal static class FileControlKeyScreen
         // ⛔ A SORT-MERGE FILE IS SCREENED, and the rules that speak about it say so in their own ScreenedOn set.
         // This method used to open with `if (file.IsSortMerge) return;` and a comment observing that an SD whose
         // SELECT writes ORGANIZATION INDEXED breaks §2023:12.4.5.2 SR8 — a rule the table did not then carry. It does
-        // now, so a global veto here would silence exactly the two rows written for the case (kb/Work PB742).
+        // now, so a global veto here would silence exactly the two rows written for the case.
         // The kind is computed ONCE per entry; every row's set is tested against it.
         var kind = KindOf(file);
         var rules = RulesFor(edition.Edition);
         // The clauses an entry may not write after ASSIGN at all come first (the 1985 sort-merge entry, §1985:XI.2.3.3 SR2): the
         // program hears which clauses its entry may not have before anything about the one it may.
         ScreenRole(file, edition, rules, kind, FileKeyRole.ClauseBeyondAssign);
-        // ⛔ THE ASSIGN CLAUSE'S FORMAT-LEVEL REFUSALS (kb/Work PB5587, PB5565): a figurative constant or a numeric literal as
+        // ⛔ THE ASSIGN CLAUSE'S FORMAT-LEVEL REFUSALS: a figurative constant or a numeric literal as
         // literal-1 (the two arms of §2023:12.4.5.2 SR4, COBOL2645) and a list the SR5 determination does not allow
         // (COBOL2256) are 2023 rules. An entry that may write nothing after ASSIGN — the 1985 sort-merge entry, whose row is in
         // force exactly there — has none of them (§1985:XI.2.3.2 prints `ASSIGN TO {implementor-name-1 | literal-1} …`,
@@ -78,7 +78,7 @@ internal static class FileControlKeyScreen
                 if (rule.Role != role || (rule.ScreenedOn & kind) == 0 || !rule.Applies(file) || !rule.Violated(file, op)) continue;
                 using var _ = edition.At(file.ClauseOrEntryAt(op.At));
                 edition.Error(rule.Diagnostic, rule.Message(file, op));
-                // A refused RELATIVE KEY item is no key the file's statements may be judged against (kb/Work PB6041):
+                // A refused RELATIVE KEY item is no key the file's statements may be judged against:
                 // START's SR4/SR5 identity would otherwise tell the program to name the very item this rule refuses.
                 if (role == FileKeyRole.RelativeKey && op.Name is not null) file.RelativeKeyRefused = true;
             }

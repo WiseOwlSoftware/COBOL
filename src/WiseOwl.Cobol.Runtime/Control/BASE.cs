@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 // imported one) — the same precedence the symbol table's class names (ObjectClassNames) give a group definition over the standard class.
 //
 // ⛔ BASE AND __FACTORY_BASE ARE CONCRETE, AND __FACTORY_BASE HAS THE SAME __Instance SINGLETON EVERY GENERATED
-// FACTORY HAS (kb/Work PB2489). §2023:16.2.1.2 GR1 makes New on BASE's own factory create "an object" — an instance of
+// FACTORY HAS. §2023:16.2.1.2 GR1 makes New on BASE's own factory create "an object" — an instance of
 // BASE itself — so `INVOKE BASE "NEW"` and `SET f TO FACTORY OF BASE` are legal source, and the emitter reaches them
 // as `__FACTORY_BASE.__Instance`, exactly as it reaches `__FACTORY_CLS.__Instance` for any class: one shape for every
 // factory, so no emit site has a BASE arm. A generated factory that inherits this one hides the accessor with `new`.
@@ -47,7 +47,7 @@ public class BASE : CobolObject
     /// determines the class of the object and returns a reference to the factory object associated with that
     /// class." Virtual, because BaseInterface's method is not FINAL — a COBOL subclass may override it
     /// (<c>METHOD-ID. FactoryObject OVERRIDE.</c>), and its emitted C# member then overrides this one by name. The name
-    /// is one no class-name spells, so a class named FactoryObject can declare that override (kb/Work PB3342).</summary>
+    /// is one no class-name spells, so a class named FactoryObject can declare that override.</summary>
     [GeneratedCodeCallable]
     public virtual CobolObject? __FactoryObject() => __SUPER_4_BASE___FactoryObject();
 
@@ -63,11 +63,11 @@ public class BASE : CobolObject
     [GeneratedCodeCallable]
     public override void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {
-        if (CobolNames.Same(name, "FACTORYOBJECT")   // the normalized key is the Annex C fold (PB1402)
+        if (CobolNames.Same(name, "FACTORYOBJECT")   // the normalized key is the Annex C fold
             && StandardMethodCrossing.Matches(args, returning, StandardMethodCrossing.FactoryObjectReturning))
         {
             CheckActiveClassReturning(true, "INVOKE 'FactoryObject'", returning!.Description,
-                StandardMethodCrossing.FactoryObjectReturning);   // §2023:14.8.3.3 rule 2 b) 4. (kb/Work PB2985)
+                StandardMethodCrossing.FactoryObjectReturning);   // §2023:14.8.3.3 rule 2 b) 4.
             returning!.Value = __FactoryObject();
             return;
         }
@@ -148,11 +148,11 @@ public class __FACTORY_BASE : CobolObject
     [GeneratedCodeCallable]
     public override void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {
-        if (CobolNames.Same(name, "NEW")   // the normalized key is the Annex C fold (PB1402)
+        if (CobolNames.Same(name, "NEW")   // the normalized key is the Annex C fold
             && StandardMethodCrossing.Matches(args, returning, StandardMethodCrossing.NewReturning))
         {
             CheckActiveClassReturning(true, "INVOKE 'New'", returning!.Description,
-                StandardMethodCrossing.NewReturning);   // §2023:14.8.3.3 rule 2 b) 4. (kb/Work PB2985)
+                StandardMethodCrossing.NewReturning);   // §2023:14.8.3.3 rule 2 b) 4.
             returning!.Value = __New();
             return;
         }
@@ -160,13 +160,13 @@ public class __FACTORY_BASE : CobolObject
     }
 }
 
-/// <summary>ISO §2023:9.3.6's MATCH for a universal invocation of a BASE method (kb/Work PB480). Both §2023:16.2 methods take no
+/// <summary>ISO §2023:9.3.6's MATCH for a universal invocation of a BASE method. Both §2023:16.2 methods take no
 /// parameters and return an object reference described ACTIVE-CLASS, so an invocation with an argument (match rule 1:
 /// "The number of invocation parameters shall be equal"), without a RETURNING item (rule 1: "if there is a returning item
 /// in the invoked method …"), or whose RETURNING item a SET cannot receive the method's returning item into (rule 6) does
 /// not match: the search goes on up the chain and ends in EC-OO-METHOD (§2023:9.3.6 resolution step 6), exactly as for a
 /// method written in COBOL — it used to raise EC-OO-UNIVERSAL, which §2023:14.9.23.4 GR7c reserves for a BOUND method.
-/// Rule 6 is the §2023:14.9.39.3 table over the two descriptions (kb/Work PB2463): an ACTIVE-CLASS sender's class is "the
+/// Rule 6 is the §2023:14.9.39.3 table over the two descriptions: an ACTIVE-CLASS sender's class is "the
 /// class containing the data item" (SR12 b) 2.), here the standard class BASE, so New and FactoryObject match a
 /// universal receiving item, one described with BASE (FACTORY OF BASE for FactoryObject) and an ACTIVE-CLASS one of the
 /// same FACTORY presence (SR14 a)). The bound method's conformance is §2023:14.8.3.3 rule 2 b) 4.: invoked through a universal

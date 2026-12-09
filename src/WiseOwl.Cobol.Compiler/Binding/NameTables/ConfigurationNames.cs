@@ -57,7 +57,7 @@ internal sealed class ConfigurationNames(ElementEntries entries)
     /// nearest declaration winning); null for an outermost element.</summary>
     private ConfigurationNames? _configurationContainer;
 
-    // ---- the typed answers the nine tokens of NameClasses resolve through (kb/Work PB6274) ---------------------------------
+    // ---- the typed answers the nine tokens of NameClasses resolve through ---------------------------------
 
     internal (SwitchStatusName? Symbol, SymbolId Id) SwitchConditionNamed(CobolName key) => Answer(_switchConditions.DeclarationOf(key));
 
@@ -177,7 +177,7 @@ internal sealed class ConfigurationNames(ElementEntries entries)
 
     /// <summary>The symbolic-character names of the SPECIAL-NAMES paragraph being bound, read syntactically before any clause
     /// binds: the clauses are order-free, so an ALPHABET clause may precede the SYMBOLIC CHARACTERS clause that declares a name it
-    /// writes, and §2023:12.3.7.3 SR11 must still recognize it (kb/Work PB226).</summary>
+    /// writes, and §2023:12.3.7.3 SR11 must still recognize it.</summary>
     private HashSet<CobolName> _symbolicCharactersAhead = [];
 
     /// <summary>The inherited symbolic-characters a nearer declaration hides (§2023:8.4.6.1; kb/Work PB3154 review R1-1). Such a one

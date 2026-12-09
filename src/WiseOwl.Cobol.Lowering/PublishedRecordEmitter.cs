@@ -153,7 +153,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         Char = new(Primitive.Char), VoidT = new(Primitive.Void), Int128T = new(Primitive.Int128), UInt128T = new(Primitive.UInt128);
     private static readonly ArrayType CharArray = new(Char), StrArray = new(Str);
     private static readonly EmitType Cell = RuntimeRefs.Types.StorageCell, VarGroup = RuntimeRefs.Types.CobolVarGroup, Profile = RuntimeRefs.Types.NumProfile;
-    /// <summary><c>VarComponent[]</c>: a carrier's one list of components (kb/Work PB6534), each its content and, for a table of variable-length elements, its
+    /// <summary><c>VarComponent[]</c>: a carrier's one list of components, each its content and, for a table of variable-length elements, its
     /// occurrences' carriers.</summary>
     private static readonly ArrayType Components = new(RuntimeRefs.Types.VarComponent);
     private static readonly EmitType FormatError = RuntimeRefs.Types.FormatException;
@@ -252,7 +252,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     private TypeDecl Emit(DataItem root, DataItem group, string qualified, string name)
     {
         var scope = CsNameScope.RecordStruct();
-        // a member never spells its enclosing type (CS0542); the host entry class needs no reservation: the printer roots a nested type's static access at the module namespace (PB6919)
+        // a member never spells its enclosing type (CS0542); the host entry class needs no reservation: the printer roots a nested type's static access at the module namespace
         scope.Reserve([name]);
         var members = new List<Member>();
         foreach (var m in MembersOf(group))
@@ -314,7 +314,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         if (HoldsSlots(group))
         {
             // A record whose pointer or object-reference members ride managed slots (§2023:4.3's last table row): its storage is the CALL lane's cell area (kb/Work
-            // PB2087): the image, each reference in its slot and, for a variable-length record, its components in the cell's component slots (kb/Work PB3273).
+            // PB2087): the image, each reference in its slot and, for a variable-length record, its components in the cell's component slots.
             if (ReferenceEquals(group, root))
                 foreach (var method in EmitArea(r, self, group, variable, width))
                     decl.Add(method);
@@ -544,7 +544,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         if (m.Item is { IsElementary: true, IsDynamicLength: true })
         {
             // The carrier's component is the item's IMAGE (GroupImageCodec.CurrentMemberImage): a NATIONAL item's landed text rides it as its UTF-16BE bytes, the form
-            // its cell's slot holds (kb/Work PB3441).
+            // its cell's slot holds.
             EmitExpr landed = b.Call(RuntimeRefs.HostLanding.LandVariable, null, Get(r, m, me), I(m.Item.DynMaxSize), Flag(m.Item.Pic!.Category is PicCategory.Boolean),
                 p["__parameter"], Name(path));
             yield return b.Do(b.Store(b.ElementAt(p["__d"], at), Component(m.Item.ImageUnit > 1 ? b.Call(RuntimeRefs.NationalImage.Bytes, null, landed) : landed)));
@@ -620,7 +620,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
                     : b.Call(RuntimeRefs.CobolVarGroup.Occurrences, null, b.Call(RuntimeRefs.CobolVarGroup.Dyn, p["__v"], At()), I(m.Item.ByteWidth))),
                 Set(r, m, result, b.NewArray(m.ArrayElement, b.ArrayLength(Ld(o)))),
             };
-            // An element holding references is read from its ELEMENT CELL (a scope of its own): the carrier holds no reference (kb/Work PB3273).
+            // An element holding references is read from its ELEMENT CELL (a scope of its own): the carrier holds no reference.
             bool cells = HoldsSlots(m.Item);
             Local? ec = null;
             if (cells)
@@ -818,7 +818,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
 
     /// <summary>One elementary member decoded from the image <paramref name="image"/> at bit position <paramref name="at"/>: a numeric item by the one validity rule (a failure
     /// clears <c>__ok</c>), every other item as its storage holds it. <paramref name="cell"/> holds a pointer or object reference: the record's scope, or an element cell of a
-    /// dynamic-capacity table of references (kb/Work PB3273).</summary>
+    /// dynamic-capacity table of references.</summary>
     private IEnumerable<EmitStmt> GetLeaf(DataItem leaf, HostType type, Func<EmitExpr, EmitStmt> assign, EmitExpr at, EmitExpr name, EmitExpr cell, EmitExpr image,
         EmitPlace bad, Local ok)
     {

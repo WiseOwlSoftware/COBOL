@@ -43,7 +43,7 @@ def rules(path: pathlib.Path | None = None) -> dict[str, Any]:
 
 @dataclasses.dataclass(frozen=True)
 class CampaignDomain:
-    """model_rules.json `campaign`, parsed ONCE (kb/Work PB3203): the code roots a note's sites may name
+    """model_rules.json `campaign`, parsed ONCE: the code roots a note's sites may name
     (work.note_sites reads a site path only under one of them), the extensions, and the directories that hold corpora
     or generated output. `partitioned` is the file-set partition's domain (landing_check.py): a CODE file under a
     root (an extension but `.md`: a document both sides edit is a text merge) outside every excluded directory."""
@@ -122,7 +122,7 @@ def reports_dir(override: str | None = None) -> pathlib.Path:
     return coord_path(override) / "scratch" / "reports"
 
 
-# THE TURN CAP OF A ROLE (kb/Work PB3701). The harness ENFORCES one number per role, the `maxTurns` of its frontmatter in
+# THE TURN CAP OF A ROLE. The harness ENFORCES one number per role, the `maxTurns` of its frontmatter in
 # `.claude/agents/<role>.md`, so that field is the one home; every other statement of a cap (a rendered spec's `Turn cap`
 # line, MANDATORY-PRACTICES P5 and O4, the cost-law table, the workstream skill, the finisher brief) is read from it or
 # checked against it by check_practices.py (`turn_cap_copies`). The implementer cap was written two ways for three weeks
@@ -159,7 +159,7 @@ def agent_model(role: str, agents_dir: pathlib.Path | None = None) -> str:
 
 #: A fix-lane report's file name, `w<wave><letter>-PB<lead>-report.md` (in reports_dir): the wave number, the group
 #: letter and the lead note. THE one definition: plan_wave parses reports by it, and alloc.py's `wave` kind reads the
-#: highest wave number taken from the names in the directory (kb/Work PB3700).
+#: highest wave number taken from the names in the directory.
 REPORT_NAME = re.compile(r"^w(?P<wave>\d+)(?P<letter>[a-z0-9]*)-(?P<lead>PB\d+)-report\.md$")
 
 #: The dispatch ledger's file name in the coordination directory.
@@ -168,7 +168,7 @@ DISPATCH_LEDGER = "inflight-groups.json"
 
 def ledger_groups(coord_dir: pathlib.Path) -> list[dict[str, Any]]:
     """THE reader of the dispatch ledger (<coord>/inflight-groups.json): its wave GROUPS, each keyed by (wave, letter),
-    written only by dispatch_ledger.record_dispatch from a planned or rendered wave (kb/Work PB3186). An entry with
+    written only by dispatch_ledger.record_dispatch from a planned or rendered wave. An entry with
     `hand: true` or a wave that is not a number is no dispatch: the retired guard hook wrote it from a scrape of every note id a prompt
     mentioned, with the union of their file sets (six entries of 303-910 files on 2026-10-15). Every reader ignores
     such an entry, and the next record_dispatch drops it."""
@@ -184,7 +184,7 @@ def fleet_stop(scratch: pathlib.Path | str, scope: str) -> pathlib.Path:
     return pathlib.Path(scratch) / f"STOP-{scope}"
 
 
-# THE FLEET PATHS A DISPATCH WRITES OR NAMES (kb/Work PB3114): the wave's scratch directory and its own stop file. Git
+# THE FLEET PATHS A DISPATCH WRITES OR NAMES: the wave's scratch directory and its own stop file. Git
 # Bash drops the backslashes of an UNQUOTED Windows path, so `--scratch E:\COBOL-coord\scratch` arrives as the
 # DRIVE-RELATIVE `E:COBOL-coordscratch` (`pathlib.Path("E:x").is_absolute()` is False), which Windows resolves against
 # drive E:'s current directory: three wave units wrote their specs into a folder inside the main checkout and named a
@@ -202,7 +202,7 @@ def absolute_problem(path: pathlib.Path | str, what: str) -> str | None:
 def main_checkout(checkout: pathlib.Path) -> pathlib.Path | None:
     """The main checkout `checkout` is an agent worktree of (`<main>/.claude/worktrees/<name>`), or None when it is
     not one. Read from the path's PARTS, never from its parents by index: a checkout at a drive's top level
-    (`E:\\COBOL`) has a single parent, and indexing a second one crashed every wave plan run there (kb/Work PB3451)."""
+    (`E:\\COBOL`) has a single parent, and indexing a second one crashed every wave plan run there."""
     return checkout.parents[2] if checkout.parts[-3:-1] == (".claude", "worktrees") else None
 
 
@@ -220,7 +220,7 @@ def scratch_problem(scratch: pathlib.Path | str, checkout: pathlib.Path = REPO) 
 
 
 def fleet_stop_problem(stop: pathlib.Path | str) -> str | None:
-    """Why `stop` cannot be a fleet's own graceful-stop file, or None (kb/Work PB2483, PB3114): absolute and named
+    """Why `stop` cannot be a fleet's own graceful-stop file, or None: absolute and named
     `STOP-<scope>` (fleet_stop's name), so never the owner's global `STOP` (global_stop)."""
     if why := absolute_problem(stop, "the fleet stop file"):
         return why
@@ -295,7 +295,7 @@ def stop_unit(override: str | None = None) -> pathlib.Path:
     return coord_path(override) / "STOP-UNIT"
 
 
-# THE STOP SIGNALS PRESENT, AND WHICH ARE STALE (kb/Work PB6058). A stop is a file whose mere existence halts what reads
+# THE STOP SIGNALS PRESENT, AND WHICH ARE STALE. A stop is a file whose mere existence halts what reads
 # it, so one nobody lifts halts that reader silently and for good: the loop's STOP, STOP-UNIT and scratch\STOP-loop of
 # 2026-11-16 were still present on 2026-11-22 ("We should have no STOP files from 6 days ago", the owner), with no line
 # anywhere showing them. A stop lives for one wind-down, so one older than STALE_STOP_S was forgotten. The session probe
@@ -344,7 +344,7 @@ def stop_report(override: str | None = None, now: float | None = None) -> tuple[
                         "stop nobody lifted halts whatever reads it: remove it, or ask the owner if it is theirs (kb/Work PB6058)"]
 
 
-#: THE paths a worktree's dirt or diff never counts as work, one list for every reader (kb/Work PB3465): the harness's
+#: THE paths a worktree's dirt or diff never counts as work, one list for every reader: the harness's
 #: local settings, modified in every agent's worktree; the checkpoint file (gitignored; excluded as well in case a tree
 #: tracks one); and the gate's results directory (an entry ending in `/` is a directory: everything under it). Six
 #: readers carried their own copy, and the planner's (`plan_wave._NOT_PRODUCT`) lacked the settings file, so every
@@ -401,7 +401,7 @@ def process_name(pid: int) -> str | None:
     """The image name of the RUNNING process `pid`, or None when no running process has that id (read-only; no psutil
     here). Running is the operating system's answer (`detached.pid_alive`), never the listing's: a Windows snapshot can
     still name an exited process whose object another handle keeps, and a Linux zombie keeps its /proc entry, so a dead
-    worker once read as a live Python (kb/Work PB4008)."""
+    worker once read as a live Python."""
     if not pid_alive(pid):
         return None
     if os.name == "nt":
@@ -414,7 +414,7 @@ def process_name(pid: int) -> str | None:
 
 def process_start_time(pid: int) -> datetime.datetime | None:
     """When the live process `pid` started (UTC), or None when no process has that id or its start time cannot be read
-    (read-only). It tells a lock's writer from a REUSED process id (kb/Work PB6564): the writer started before it wrote
+    (read-only). It tells a lock's writer from a REUSED process id: the writer started before it wrote
     the lock; a process that started after the lock was written holds a recycled id."""
     if process_name(pid) is None:
         return None
@@ -483,7 +483,7 @@ def process_command(pid: int) -> str | None:
 def runs_python(pid: int, mark: str) -> bool:
     """`pid` is a running Python process whose command line names `mark`: THE one rule by which a lane tells its own
     detached process (`land_lane.runner_alive`) from a dead one and from a stranger on a
-    reused pid (kb/Work PB3113), its liveness asked of the operating system (`process_name`, kb/Work PB4008). An
+    reused pid, its liveness asked of the operating system (`process_name`, kb/Work PB4008). An
     UNREADABLE command line (a process not ours to open, which `detached.pid_alive` reads as running on both systems)
     cannot tell the two apart, and calling a live one dead would start a second beside it, so it reads as alive."""
     name = process_name(pid)
@@ -498,7 +498,7 @@ def runs_python(pid: int, mark: str) -> bool:
 def _nt_snapshot() -> list[dict[str, Any]]:
     """Every live Windows process as {pid, ppid, name}, from ONE Toolhelp32 snapshot through the kernel (about 0.1 s).
     It replaced `tasklist` and a PowerShell CIM query of Win32_Process, which took 6 to 12 s on a loaded host: too slow
-    for a check that runs at every attended turn's end (kb/Work PB3387)."""
+    for a check that runs at every attended turn's end."""
     import ctypes  # noqa: PLC0415
     from ctypes import wintypes  # noqa: PLC0415
 
@@ -660,7 +660,7 @@ def _self_test() -> int:
             got, why = loop_state(d)
             if got != want:
                 fails.append(f"lock {content!r}: want {want}, got {got} ({why})")
-        # the fleet paths (kb/Work PB3114): what Git Bash makes of an unquoted Windows path is refused, on any host
+        # the fleet paths: what Git Bash makes of an unquoted Windows path is refused, on any host
         tmp = pathlib.Path(d).resolve()
         top = pathlib.Path(tmp.anchor) / "COBOL"
         top_wt = top / ".claude" / "worktrees" / "selftest-wt"
@@ -674,7 +674,7 @@ def _self_test() -> int:
                 (scratch_problem(REPO / "COBOL-coordscratch"), True, "a scratch inside the repository checkout"),
                 (scratch_problem((main_checkout(REPO.resolve()) or REPO) / "COBOL-coordscratch"),
                  True, "a scratch inside the main checkout, from one of its worktrees"),
-                # a checkout at a drive's top level has ONE parent (kb/Work PB3451): the main checkout `E:\COBOL`
+                # a checkout at a drive's top level has ONE parent: the main checkout `E:\COBOL`
                 (scratch_problem(tmp / "scratch", top), False, "an outside scratch, from a drive-top checkout"),
                 (scratch_problem(top / "COBOL-coordscratch", top), True, "a scratch inside a drive-top checkout"),
                 (scratch_problem(tmp / "scratch", top_wt), False, "an outside scratch, from a drive-top checkout's worktree"),
@@ -694,7 +694,7 @@ def _self_test() -> int:
             pass
         if coord_path(str(tmp)) != tmp:
             fails.append(f"coord_path: an absolute --coord reads {coord_path(str(tmp))}, want {tmp}")
-    # the turn cap (kb/Work PB3701): the frontmatter's `maxTurns` only, LF or CRLF, and a role without one is refused
+    # the turn cap: the frontmatter's `maxTurns` only, LF or CRLF, and a role without one is refused
     with tempfile.TemporaryDirectory() as d:
         agents = pathlib.Path(d)
         for name, body, want in (("lf", "---\nname: x\nmaxTurns: 321\n---\nmaxTurns: 9\n", 321),
@@ -722,7 +722,7 @@ def _self_test() -> int:
     if not runs_python(os.getpid(), "coord.py") or runs_python(os.getpid(), "not-this-script.py"):
         fails.append("runs_python: this process must run coord.py and must not run not-this-script.py")
     fails += _exited_but_listed_arm()
-    # the stop signals (kb/Work PB6058): every stop name in its place is found and aged; other names (a different case
+    # the stop signals: every stop name in its place is found and aged; other names (a different case
     # included) and a directory deeper than one below scratch are not; a stop past STALE_STOP_S is stale
     with tempfile.TemporaryDirectory() as d:
         root = pathlib.Path(d)
@@ -760,7 +760,7 @@ if __name__ == "__main__":
         state, why = loop_state()
         print(f"LOOP STATE: {state} ({why})")
         sys.exit(0)
-    if sys.argv[1:] == ["stops"]:   # the session probe's `stops` line (kb/Work PB6058); exit 1 when one is stale
+    if sys.argv[1:] == ["stops"]:   # the session probe's `stops` line; exit 1 when one is stale
         stale, lines = stop_report()
         print("\n".join(lines))
         sys.exit(1 if stale else 0)

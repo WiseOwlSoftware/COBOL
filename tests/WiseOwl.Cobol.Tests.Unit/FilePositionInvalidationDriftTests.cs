@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY UNSUCCESSFUL READ AND START INVALIDATES THE FILE POSITION INDICATOR THROUGH ONE TERMINAL,
-/// <c>FileConnector.Unsuccessful</c>, AND NO READ OR START ENTRY ASSIGNS <c>Status</c> ITSELF (kb/Work PB359).
+/// <c>FileConnector.Unsuccessful</c>, AND NO READ OR START ENTRY ASSIGNS <c>Status</c> ITSELF.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -60,7 +60,7 @@ public sealed class FilePositionInvalidationDriftTests
         ("SequentialConnector.cs", ["Read", "ReadRecord", "ReadFailed", "StartFirstLast", "StartFirstLastRecord", "StartFail"]),
         ("RelativeConnector.cs", ["ReadSequential", "ReadRandom", "Start", "StartFirstLast", "StartAt"]),
         ("IndexedConnector.cs", ["ReadSequential", "ReadRandom", "Start", "StartFirstLast", "StartSucceeded"]),
-        // The keyed organizations' one lifecycle (kb/Work PB2753) carries their shared START failure.
+        // The keyed organizations' one lifecycle carries their shared START failure.
         ("KeyedConnector.cs", ["StartFail"]),
     ];
 
@@ -216,7 +216,7 @@ public sealed class FilePositionInvalidationDriftTests
             "A keyed connector clears FpiValid outside its InvalidateFilePosition override, so the base flag the "
             + "'46' reads is not set with it — return Unsuccessful(status):\n" + string.Join("\n", offenders));
         // The sweep measures something only while the keyed override exists (feedback_measure_the_selectors_complement):
-        // ONE, on the keyed base both organizations share (kb/Work PB2753).
+        // ONE, on the keyed base both organizations share.
         Assert.Contains(IoSources(), s => s.File == "KeyedConnector.cs"
             && s.Source.Contains("protected sealed override void InvalidateFilePosition()", StringComparison.Ordinal)
             && s.Source.Contains("FpiValid = false", StringComparison.Ordinal));

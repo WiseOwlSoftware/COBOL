@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>Which uniqueness rule a procedure-name reference broke. The two are separated because their
 /// REPAIRS differ, and a diagnostic that cannot tell them apart tells the user to do something impossible
-/// (kb/Work PB466).</summary>
+///.</summary>
 internal enum ProcedureAmbiguityRule
 {
     /// <summary>ISO §2023:8.4.2.2.1 SR1 is false and no rule 2-6 excuse applies, so §2023:8.4.2.2.3 SR1 requires
@@ -20,7 +20,7 @@ internal enum ProcedureAmbiguityRule
     InSectionDuplicate,
 
     /// <summary>ISO §2023:8.4.2.2.3 SR1 / §1985:IV.4.3.8.1 SRL2.1 — a paragraph reference written WITH a section-name qualifier
-    /// still matches paragraphs of two or more sections that carry that section-name (kb/Work PB6498). The candidates are the
+    /// still matches paragraphs of two or more sections that carry that section-name. The candidates are the
     /// PARAGRAPHS; no qualifier separates them, since the only one a paragraph-name takes is the section-name they all share.</summary>
     QualifiedParagraph,
 }
@@ -31,7 +31,7 @@ internal enum ProcedureAmbiguityRule
 /// in a RESUME statement") lets a RESUME reach OUT of a declarative, and SR4 ("Procedure-names within a
 /// declarative section may be referenced in a different declarative section or in a nondeclarative procedure only
 /// with a PERFORM statement") lets a PERFORM reach IN.
-/// <para>⛔ <see cref="Other"/> IS THE DEFAULT, AND THAT IS THE RULE (kb/Work PB362): every statement except those
+/// <para>⛔ <see cref="Other"/> IS THE DEFAULT, AND THAT IS THE RULE: every statement except those
 /// two is restricted, so a verb added later that takes a procedure-name inherits both restrictions without being
 /// taught them. Only the two exempt verbs have to say who they are.</para></summary>
 internal enum ProcedureReferenceKind
@@ -68,7 +68,7 @@ internal readonly record struct ProcedureAmbiguity(
 /// paragraph written outside every section). <paramref name="IsSection"/> says the name denoted a SECTION: a
 /// one-paragraph section and its paragraph denote the same pcs, and X3.23-1985 USE FOR DEBUGGING (§1985:XV.3.2.4 GR3)
 /// executes its section per execution of the SECTION, which the pc pair cannot tell.
-/// <para>⛔ THE SECTION TRAVELS WITH THE RESOLUTION (kb/Work PB433). A pc pair has already discarded which
+/// <para>⛔ THE SECTION TRAVELS WITH THE RESOLUTION. A pc pair has already discarded which
 /// section the name came from, and several rules are written about exactly that — ISO §2023:14.9.28.3 SR11 ("When
 /// procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the
 /// declaratives portion of the procedure division, both shall be procedure-names in the same declarative

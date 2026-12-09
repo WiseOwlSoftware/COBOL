@@ -4,7 +4,7 @@ using Antlr4.Runtime.Tree;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ THE ONE DEPTH-FIRST WALK OF A PARSE SUBTREE THE BINDER ASKS FOR BY NODE (kb/Work PB4302). A recursive
+/// <summary>⛔ THE ONE DEPTH-FIRST WALK OF A PARSE SUBTREE THE BINDER ASKS FOR BY NODE. A recursive
 /// <c>yield</c> iterator (<c>foreach (var d in Walk(child)) yield return d;</c>) hands every node up through one
 /// <c>MoveNext</c> per level above it and allocates one iterator per interior node: O(nodes x depth) calls and, over the
 /// corpus, a fifth of the binder's allocation (the former pointer-scan walk, <c>PtrDescendants</c>, alone was 22.7%). This walk keeps its own

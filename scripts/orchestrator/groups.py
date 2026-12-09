@@ -68,7 +68,7 @@ class Group:
     joins: dict[str, tuple[Report, list[str]]] = dataclasses.field(default_factory=dict)   # {branch: (its finished
     #   report, the files it shares with the group)}: the finished branches the group is planned ONTO. The planner
     #   records them and close_pred states them in ONE continuation_pred once the group is final, because a clause
-    #   rendered per group would be rendered twice by the group that absorbs another (kb/Work PB4419)
+    #   rendered per group would be rendered twice by the group that absorbs another
 
     def join(self, report: Report, shared: list[str]) -> None:
         """Plan the group ONTO `report`'s finished branch, which shares `shared` files with it (kb/Work PB4396)."""
@@ -170,10 +170,10 @@ def landing_cost(rules: dict[str, Any]) -> float:
     return c["landing_tokens"] / rules["calibration"]["tokens_per_point"][c["landing_model"]]
 
 
-#: THE SHARED RULES (kb/Work PB4419). A pred is two kinds of sentence: FACTS that name a branch, a note or a report, and
+#: THE SHARED RULES. A pred is two kinds of sentence: FACTS that name a branch, a note or a report, and
 #: RULES the builder writes the same for every branch. When one group takes in another (Group.absorb, kb/Work PB4396) its
 #: pred is joined with the other's, and a rule written once per pred is then written twice, which check_practices.py's
-#: once-check refuses (kb/Work PB3777). So a builder declares a rule with `shared_rule`, and join_preds states each
+#: once-check refuses. So a builder declares a rule with `shared_rule`, and join_preds states each
 #: declared rule ONCE, at the end, after every branch's facts; a rule so declared needs no second list, and the next
 #: builder's rule is stated once the day it is declared. A sentence a builder repeats WITHOUT declaring it is still
 #: stated once (join_preds drops a later copy), and the planner's drift test absorbs every kind of pred into every
@@ -236,7 +236,7 @@ DRAIN_CLAUSE = shared_rule(
 
 def join_preds(*preds: str) -> str:
     """Several preds as ONE instruction (Group.absorb, Group.close_pred): the facts of each in order, then every shared
-    rule any of them carries, once, in declaration order (kb/Work PB4419); a sentence stated twice that no builder
+    rule any of them carries, once, in declaration order; a sentence stated twice that no builder
     declared is stated once (once_rule.without_repeats)."""
     body = " ".join(p for p in preds if p)
     rules = [r for r in _SHARED if r in body]
@@ -246,7 +246,7 @@ def join_preds(*preds: str) -> str:
 
 
 def replay_clause(replay: "Replay | None") -> str:
-    """What a finisher is told when OTHER unlanded branches replay some of the branch's commits (kb/Work PB3170): take
+    """What a finisher is told when OTHER unlanded branches replay some of the branch's commits: take
     only the commits no outranking branch holds, because the branches that hold the rest are planned from and land them,
     and a second copy would land twice. Empty when nothing is replayed."""
     if not replay or not replay.by:
@@ -301,7 +301,7 @@ def title_of(g: Group) -> str:
 
 
 #: The heading of the section of a CAMPAIGN LEAD note that holds the requirements every group of the campaign must meet
-#: (kb/Work PB3359): the owner's standing instructions for the campaign, one bullet each. A prose section, not a
+#:: the owner's standing instructions for the campaign, one bullet each. A prose section, not a
 #: frontmatter list: a requirement is a sentence with commas, which the frontmatter list grammar (work._split_list,
 #: with its C# parity twin) splits on.
 REQUIREMENTS_HEADING = "## Standing requirements"
@@ -366,7 +366,7 @@ def group_requirements(groups: Sequence[Group], cluster_of: Mapping[str, Any], n
 
 
 def unpartitioned(g: Group) -> str:
-    """The plan table's and the spec's naming of a group whose set is EMPTY (kb/Work PB3263, PB3670): no silence, and
+    """The plan table's and the spec's naming of a group whose set is EMPTY: no silence, and
     no hold either way."""
     return ("⚠ UNPARTITIONED (kb/Work PB3263, PB3670): no note of this group declares a file the partition covers (a "
             "site block's path under a campaign root) and no primary file was located, so it holds nothing and nothing "
@@ -425,7 +425,7 @@ def as_group_json(g: Group, wave: str, notes: dict[str, Note], codes: str,
            "files": ", ".join(f"`kb/Work/{i}.md`" for i in g.notes), "body": body_of(g, notes, requirements),
            # the standing requirements of the campaigns this group's notes belong to: {campaign lead: [requirement]}
            "requirements": {k: list(v) for k, v in requirements.items()},
-           # the group's file set as a LIST, which make_dispatch_specs.py records in the dispatch ledger (kb/Work PB3186),
+           # the group's file set as a LIST, which make_dispatch_specs.py records in the dispatch ledger,
            # and the members it claims in them, {file: [names]} (a file absent is claimed whole; kb/Work PB3670)
            "file_set": sorted(g.files), "member_set": g.claim.member_lists()}
     if g.pred:

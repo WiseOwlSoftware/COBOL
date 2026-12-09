@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Runtime;
 public static partial class CobolIntrinsics
 {
     /// <summary>NUMVAL-C LOCALE's §2023:15.68.4 RV1 value as an SDIDI, exact at the parsed scale (the same lift as
-    /// <see cref="NumvalCDec"/>) — the projection EVERY arithmetic mode uses (kb/Work PB251); the omitted
+    /// <see cref="NumvalCDec"/>) — the projection EVERY arithmetic mode uses; the omitted
     /// <paramref name="digitCap"/> is the family's one convention, the NATIVE §2023:15.67.3 AR3 cap.</summary>
     [GeneratedCodeCallable]
     public static CobolDec NumvalCLocaleDec(string text, string? localeTag, bool anycase = false, int digitCap = 31)

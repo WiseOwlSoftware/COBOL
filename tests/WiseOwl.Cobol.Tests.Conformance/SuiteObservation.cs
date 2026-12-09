@@ -16,7 +16,7 @@ internal enum ObservedOutcome { Done, Crashed, Hung }
 /// <summary>
 /// One operation the in-process runner performed for a test, in the terms of the WiseOwl adapter's operations (<c>compile</c>,
 /// <c>flag</c>, <c>run</c>): what <c>run.py</c> would read of the same operation done by the <c>cobol</c> command or the program's
-/// own process (kb/Work PB6829).
+/// own process.
 /// </summary>
 /// <param name="Id">The test whose source the operation compiled or ran: a flagged test's control compile is the CONTROL's.</param>
 /// <param name="Operation"><c>compile</c>, <c>flag</c> or <c>run</c>.</param>
@@ -77,7 +77,7 @@ internal sealed class SuiteObservation
 internal sealed record JudgedTest(SuiteResult Result, SuiteObservation Observation);
 
 /// <summary>
-/// ⛔ THE IN-PROCESS JUDGEMENT OF A MANIFEST TEST, MADE ONCE PER TEST AND HOST (kb/Work PB6829). The suite's tests are judged for
+/// ⛔ THE IN-PROCESS JUDGEMENT OF A MANIFEST TEST, MADE ONCE PER TEST AND HOST. The suite's tests are judged for
 /// <c>ConformanceSuiteTests</c> and again by the runner-drift comparison; each judgement compiles (through the compiled-program cache)
 /// and runs a program, and the second used to repeat the first in the same host. Both read the one judgement here, whichever asks first
 /// making it and the other waiting for it, so a host judges a test at most once.

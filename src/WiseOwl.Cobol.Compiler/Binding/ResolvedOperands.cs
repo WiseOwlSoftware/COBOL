@@ -159,7 +159,7 @@ internal sealed class ResolvedOperands
     public ProcedureElement? ElementOf(ParserRuleContext element) => _elements.GetValueOrDefault(element);
 }
 
-/// <summary>A source element's effective procedure state, as its procedure binder bound it (kb/Work PB6388): the files its
+/// <summary>A source element's effective procedure state, as its procedure binder bound it: the files its
 /// statements reach (its own and its containers', <see cref="FileNames.FilesOfContainingChain"/>; a method's are its FACTORY
 /// or OBJECT half's), its configuration (CURRENCY SIGN, DECIMAL-POINT IS COMMA), the OPTIONS paragraph in effect for its
 /// body (a method's own, §2023:11.9.4 GR1, else its definition's), and its own USE declaratives (a contained program's and

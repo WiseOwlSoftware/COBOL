@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE GUARD THAT KEEPS "ONE MODEL, SEVEN PREDICATES" TRUE (kb/Work PB445). ISO §2023:14.9.37.3 carries SEVEN
+/// ⛔ THE GUARD THAT KEEPS "ONE MODEL, SEVEN PREDICATES" TRUE. ISO §2023:14.9.37.3 carries SEVEN
 /// consecutive FORMAT-2 syntax rules — SR7 through SR13 — and every one of them was unenforced, TOGETHER, for one
 /// structural reason: they all read either the OCCURS KEY phrase of identifier-1 or the WHEN phrase decomposed
 /// into its Format-2 operands, and neither existed as a model. <see cref="WiseOwl.Cobol.Compiler.Binding.Validation"/>'s

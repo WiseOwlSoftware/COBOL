@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ A CHILD'S PHYSICAL ADVANCE IS DECIDED ONCE (kb/Work PB3256). <c>RecordLayout</c> is the one offset/width authority, and the
+/// ⛔ A CHILD'S PHYSICAL ADVANCE IS DECIDED ONCE. <c>RecordLayout</c> is the one offset/width authority, and the
 /// bytes a child adds to its parent's running position — a Tier-B class backing at its canonical, nothing at a forwarded Tier-A
 /// view or any other redefiner (§2023:13.18.44.4 GR1, "Storage association for the subject of the entry starts at the first bit
 /// of the data item referenced by data-name-2"), otherwise one occurrence times its OCCURS count — is

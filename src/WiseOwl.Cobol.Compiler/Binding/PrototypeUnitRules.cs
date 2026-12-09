@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE HOME OF THE PROTOTYPE SOURCE-UNIT RULES (kb/Work PB894). ISO §2023:10.6 writes the rules once for all
+/// ⛔ THE ONE HOME OF THE PROTOTYPE SOURCE-UNIT RULES. ISO §2023:10.6 writes the rules once for all
 /// three prototype kinds — "The following restrictions apply to program prototypes, function prototypes, and
 /// method prototypes" (§2023:10.6.2 SR4) — so they are screened once here and every prototype-bearing construct asks:
 /// <list type="bullet">
@@ -33,7 +33,7 @@ internal static class PrototypeUnitRules
 {
     /// <summary>§2023:10.6.2 SR4 a)–f) over the four parts a prototype may carry. <paramref name="what"/> names the
     /// prototype in the message (<c>PROGRAM-ID 'P' IS PROTOTYPE</c>, <c>interface 'I', method 'M'</c>).
-    /// <para>⛔ ONE DIAGNOSTIC PER MISPLACED PART OF A METHOD PROTOTYPE (kb/Work PB6239). A method prototype is a method
+    /// <para>⛔ ONE DIAGNOSTIC PER MISPLACED PART OF A METHOD PROTOTYPE. A method prototype is a method
     /// definition (§2023:9.3.7: "Method definitions within an interface definition define method prototypes"), so the
     /// method-definition placement tables screen it as they screen every method (<c>OoDataBinder.BindMethodData</c>):
     /// <see cref="OoEnvironmentRules"/> refuses its CONFIGURATION SECTION (§2023:12.3.3 SR2) and INPUT-OUTPUT SECTION

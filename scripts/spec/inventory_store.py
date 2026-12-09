@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The traceability inventory's STORE: one JSON file per ADJUDICATED rule, per edition, and the only code that reads or
-writes them (kb/Work PB4148, PB4992).
+writes them.
 
     python scripts/spec/inventory_store.py --self-test
 
@@ -16,7 +16,7 @@ the view and never this module: the store and the view are two modules because t
 WHY ONE FILE PER RULE. The inventory was one 7.6 MB JSON list of 4,214 rows. A fix that closes a row edits that file, and
 two branches that closed different rows could merge only through a merge driver the merge queue cannot run (kb/Work
 PB3642), so `enqueue.py` admitted one such pull request at a time: the second-largest cause of landing holds after the
-refusal registry (PB4147). The adjudications now live where two different rules never share a file:
+refusal registry. The adjudications now live where two different rules never share a file:
 
     tests/version-matrix/inventory/<rule-id>.json            2023
     tests/version-matrix/inventory-<edition>/<rule-id>.json  an older edition (kb/Work PB4991)

@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A FILE CONTROL OR FILE DESCRIPTION CLAUSE OPERAND REFUSED WHERE IT IS WRITTEN IS NOT JUDGED AGAIN BY ITS USERS (kb/Work PB6041).
+/// ⛔ A FILE CONTROL OR FILE DESCRIPTION CLAUSE OPERAND REFUSED WHERE IT IS WRITTEN IS NOT JUDGED AGAIN BY ITS USERS.
 /// <para>The code read of 1985-SR-VIII.2.4.3-1 found that every refused RELATIVE KEY (an ambiguous name, a qualifier off the
 /// item's hierarchy, a subscript, an item of the file's own record) also drew COBOL0862 on the file's START, "data-name-1 shall
 /// be the RELATIVE KEY item '(none)'" (§1985:VIII.4.7.3 SR4, §2023:14.9.41.3 SR5): a second verdict about an operand already

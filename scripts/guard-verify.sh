@@ -3,7 +3,7 @@
 # EVIDENCE-RULE WITNESSES — synthetic runs through the REAL scripts/guard-run-group.sh, each built so that exactly one
 # evidence rule (or the run-directory isolation) decides its verdict. No corpus, no compiler.
 # Last, the PARITY WITNESS: guard_normalize_into against every case of tests/nist/normalization-cases.json, the
-# table its C# twin NistRunner.Normalize is held to as well (kb/Work PB5460).
+# table its C# twin NistRunner.Normalize is held to as well.
 #   bash scripts/guard-verify.sh --self-test
 # Exit 0 iff every witness holds. scripts/self_tests.py discovers it (every gate and CI's audits run it), and
 # scripts/guard-fast.sh and scripts/battery.sh run it before they measure.
@@ -11,7 +11,7 @@
 # ⛔ "TWO GUARDS AGREE" WAS NEVER EVIDENCE THAT EITHER IS RIGHT. This script also ran an EQUIVALENCE PROOF that diffed
 # the retired serial guard's verdicts with guard-fast.sh's. Both shared every hole kb/Work/PB473 found in the COMPARE
 # arm, so the proof was green while a lost observation was scored `DIFF — REGRESSION!` on both sides; and it went red
-# for the serial guard's own shared directory, not for a difference in what a verdict means (kb/Work PB3383). What a
+# for the serial guard's own shared directory, not for a difference in what a verdict means. What a
 # verdict MEANS is asserted here, one rule at a time; what each program's verdict must BE is asserted against the
 # committed manifest by scripts/guard-nist-audit.sh. Every case below was proved RED against the pre-fix runner
 # before it was made green (`feedback_green_gates_arent_evidence` — reproduce with
@@ -48,7 +48,7 @@ witnesses() {
     mkdir -p "$FR/tests/nist/output" "$FR/tests/nist/valid" "$FR/tests/nist/data" \
              "$FR/$(dirname "$GUARD_RUNTIME_DLL")" "$BIN"
     printf 'stub\n' > "$FR/$GUARD_RUNTIME_DLL"
-    # The NIST run environment the runner reads (kb/Work PB3199): the REAL file, so the witness below holds it.
+    # The NIST run environment the runner reads: the REAL file, so the witness below holds it.
     cp "$ROOT/tests/nist/run-environment.tsv" "$FR/tests/nist/run-environment.tsv"
 
     # The golden: a CCVS-shaped report with a clean footer.
@@ -185,7 +185,7 @@ SHIM
     want "a CORRECT report from a run that timed out is not a MATCH" \
          "WT001A: RUN NO-VERDICT (timeout/kill" "$(run_case correct 124 '' '')"
 
-    # ── THE RUN ENVIRONMENT IS tests/nist/run-environment.tsv (kb/Work PB3199): every variable it declares reaches the
+    # ── THE RUN ENVIRONMENT IS tests/nist/run-environment.tsv: every variable it declares reaches the
     #    program, {run-directory} as the program's own run directory; NistRunEnvironmentTests holds the C# leg to it. ──
     local envdump="$d/env.txt" ename evalue erun emiss=""
     rm -f "$envdump"
@@ -216,7 +216,7 @@ SHIM
     want "a matching report with FAIL* lines is a MATCH that SAYS SO, and names what the golden allows" \
          "WT001A: MATCH (1 FAIL*, golden allows 0)" "$(run_case correct 0 '' '')"
     printf 'FEATURE 1                PASS\n 001 TEST(S) FAILED\n' > "$FR/tests/nist/valid/WT001A.txt"
-    # ⛔ THE ALLOWANCE COMES FROM THE GOLDEN (kb/Work PB436). This arm is reached only after a candidate
+    # ⛔ THE ALLOWANCE COMES FROM THE GOLDEN. This arm is reached only after a candidate
     # matched the golden, so comparing its footer to the CONSTANT 0 was auditing the BASELINE and not the run,
     # and it turned a CONFORMING compiler red on NC201A. What stops a FAILING report from being baselined as
     # the golden — the IX108A false green — is the baseline audit below, which is now the only place that
@@ -226,7 +226,7 @@ SHIM
     printf 'FEATURE 1                PASS\nFEATURE 2                PASS\n NO TEST(S) FAILED\n' \
         > "$FR/tests/nist/valid/WT001A.txt"
 
-    # ── THE WRITTEN-FILES ARM (kb/Work PB804). The report is ONE file of the run; every other file the program
+    # ── THE WRITTEN-FILES ARM. The report is ONE file of the run; every other file the program
     #    WRITES — created or modified since just before it ran — is compared byte-for-byte with
     #    tests/nist/valid-files/<TEST>/, and the two sets must be equal. Each case below is one way that can be wrong,
     #    and the first is the control that proves the arm does not turn every program red. NistWrittenFilesTests is
@@ -306,7 +306,7 @@ SHIM
          "$(WITNESS_GROUP="WT001A WT002A" WITNESS_FILES="tf021.txt=AB" run_case correct 0 '' '')"
     gold
 
-    # ── THE RUN DIRECTORY (kb/Work PB3383, PB3334). A program reads exactly what its DECLARED predecessors wrote: never
+    # ── THE RUN DIRECTORY. A program reads exactly what its DECLARED predecessors wrote: never
     #    a file a program it does not declare left behind, and its predecessors' files even when it is run alone. The
     #    serial guard this replaced ran every program in one shared directory, so IX115A read the tf024.txt IX114A had
     #    fenced. The discriminator proves WT002A really depends on the file, so the controls cannot pass vacuously. ──
@@ -319,7 +319,7 @@ SHIM
          "$(WITNESS_CORPUS="$FR/tests/nist/corpus-nochain.tsv" WITNESS_GROUP="WT002A" run_case chain 0 '' '')"
     rm -f "$FR/tests/nist/valid/WT002A.txt" "$FR/tests/nist/valid/WT003A.txt"
 
-    # ── THE CHAIN PREDECESSOR ARM (kb/Work PB3385). NistRunner fails a consumer whose declared predecessor does not
+    # ── THE CHAIN PREDECESSOR ARM. NistRunner fails a consumer whose declared predecessor does not
     #    run to a normal end (`[chain p] run exit non-zero`); the group runner used to drop the predecessor's status
     #    and grade the consumer over whatever the predecessor left. The group here is the CONSUMER ALONE — the shape
     #    of a GUARD_TESTS subset naming only it, where the predecessor is not graded as a member and so cannot be
@@ -409,11 +409,11 @@ SHIM
     want "no .dll with rc!=0 AND a diagnostic is a COMPILE FAILURE" \
          "COMPILE FAILED — REGRESSION! (rc=1: syntax error at line 4)" "$(compile_case 1 'syntax error at line 4')"
 
-    # ── THE TERMINATION ARM (kb/Work PB1955). A row corpus.tsv declares `TERMINATES EC-…` is scored on how its
+    # ── THE TERMINATION ARM. A row corpus.tsv declares `TERMINATES EC-…` is scored on how its
     #    run unit ENDS. CI run 37217227958 scored PB322's two such rows as `RUN NO-VERDICT (produced no report)` and
     #    `DIFF — REGRESSION! (run exited 1: …EC-I-O-LOGIC-ERROR…)` — the two shapes the first two cases fix.
-    #    The guard runs at COBOL-85, whose report names the I-O status and no exception (kb/Work PB6783); the declared
-    #    condition is pinned by its COBOL-85 status class (kb/Work PB6787): ST146A's 47 is EC-I-O-LOGIC-ERROR's 4x,
+    #    The guard runs at COBOL-85, whose report names the I-O status and no exception; the declared
+    #    condition is pinned by its COBOL-85 status class: ST146A's 47 is EC-I-O-LOGIC-ERROR's 4x,
     #    NC401M's 35 EC-I-O-PERMANENT-ERROR's 3x. These two lines are those programs' reports, byte for byte. ──
     local abend="abnormal run-unit termination: I-O status 47 on SQ-FS1 (READ); the file has no FILE STATUS clause and no USE procedure applies (§1985:VII.1.3.5 p3)"
     local abend35="abnormal run-unit termination: I-O status 35 on TFIL (OPEN); the file has no FILE STATUS clause and no USE procedure applies (§1985:VII.1.3.5 p3)"
@@ -559,7 +559,7 @@ SHIM
         echo "  WITNESS FAILED: $f has grown its own copy of the verdict rules (feedback_one_rule_one_place)"
         rc=1
     fi
-    # ⛔ ONE RUNNER OF NIST PROGRAMS (kb/Work PB3383): a second script that runs them carries its own run directory and
+    # ⛔ ONE RUNNER OF NIST PROGRAMS: a second script that runs them carries its own run directory and
     # its own order, which is how the retired serial guard came to grade IX115A over files IX114A left behind.
     local runners
     runners="$(grep -l -E '^[^#]*dotnet "\$[A-Za-z_]+\.dll"' scripts/guard*.sh | grep -v -x 'scripts/guard-run-group.sh')"
@@ -578,7 +578,7 @@ SHIM
     return $rc
 }
 
-# ── THE ACCEPTANCE BASIS IS ONE RULE IN TWO LANGUAGES (kb/Work PB5460). guard_normalize_into and its C# twin,
+# ── THE ACCEPTANCE BASIS IS ONE RULE IN TWO LANGUAGES. guard_normalize_into and its C# twin,
 #    NistRunner.Normalize, are each held to every case of tests/nist/normalization-cases.json (the C# arm by
 #    NistWrittenFilesTests). The two had disagreed on a form feed, so SQ101M was a false red here for nine nights
 #    while the in-process gate compared a page eject equal to a line advance. The library under test is overridable,

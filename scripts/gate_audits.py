@@ -17,10 +17,10 @@ REPO = Path(__file__).resolve().parents[1]
 #: PB4326, step 3 of PB4323: they were a serial valley ahead of the slot): a red one STOPS the test hosts and ends the gate
 #: RED, and a full lane that finds one before the slot, the build or a leg has started never starts it (kb/Work PB2523 —
 #: four of wave 1034's eight first-run reds were audit-only, each found after a whole ~6-min population). They run
-#: OUTSIDE the gate slot (kb/Work PB2524): the slot rations builds and test hosts, not reading the tree.
-#: They run CONCURRENTLY, each its own process with its output captured and printed whole (kb/Work PB2563), so the
+#: OUTSIDE the gate slot: the slot rations builds and test hosts, not reading the tree.
+#: They run CONCURRENTLY, each its own process with its output captured and printed whole, so the
 #: phase costs its slowest audit, not their sum.
-#: ⛔ AND THE FIRST RED STOPS THE REST (kb/Work PB3061): the moment one audit exits non-zero, every audit still running
+#: ⛔ AND THE FIRST RED STOPS THE REST: the moment one audit exits non-zero, every audit still running
 #: is stopped — its whole process tree, so the self-test runner's children go with it — and reported STOPPED, never
 #: RED. Wave 1062's agents A and B each had CITATIONS RED at 23 s and their verdict 5–7 min later, after the
 #: self-tests. A stopped self-test run loses nothing: every self-test that finished has recorded its PASS, which the
@@ -46,7 +46,7 @@ AUDITS = (
     ("LINEAGE CANDIDATES", ["scripts/spec/lineage.py", "--candidates", "--check"]),
     # kb/Work PB5589: every held edition with a lineage-screen trigger table has its screen current (the pending-clause
     # diff, the definitions, each trigger's flags) and the regression fixture's caught DIFFERENT pairs are all flagged.
-    # What the table owes, and each stored record a flag now asks a new question (kb/Work PB5597), is printed, never red.
+    # What the table owes, and each stored record a flag now asks a new question, is printed, never red.
     ("LINEAGE SCREEN", ["scripts/spec/lineage_screen.py", "--check"]),
     # kb/Work PB5597: every read record of an older edition's rules interprets (the one normalization), every stored
     # change record whose source names one is that read's decision (a SAME its refuter upheld), and, at every older held
@@ -125,7 +125,7 @@ AUDITS = (
     # kb/Work PB3022, PB4395: the gate has ONE shape, so no live line names a mode; a question over the committed tree.
     ("ONE SHAPE", ["scripts/gate.py", "--audit-shape"]),
     # kb/Work PB3575: every diagnostic code is COBOL####; the rename's own rules, asked as a question over the committed
-    # tree, an audit for the reason CONFLICT MARKERS is one (PB2878).
+    # tree, an audit for the reason CONFLICT MARKERS is one.
     ("DIAGNOSTIC PREFIX", ["scripts/rename_diagnostic_prefix.py", "--check"]),
     # kb/Work PB3837: the code carries the product's name; the rename's own audit over the committed tree, for the same reason.
     ("RETIRED NAMES", ["scripts/rename_retired_names.py", "--check"]),
@@ -134,14 +134,14 @@ AUDITS = (
     # PR 9 went RED in CI on a `blocked: true` the work register refuses, behind a GREEN gate.
     ("WORK REGISTER", ["scripts/spec/work.py", "check"]),
     ("FLEET PRACTICES", [".claude/skills/workstream/check_practices.py"]),
-    # DESIGN-conformance-suite.md §9 (kb/Work PB3174): the conformance suite's generator refuses a malformed test
+    # DESIGN-conformance-suite.md §9: the conformance suite's generator refuses a malformed test
     # (its header, its rules, its control, its expected outputs, the portability lint) reading only the tree, so a
     # refused test is red here in a fraction of a second, long before the test hosts end.
     ("CONFORMANCE SUITE", ["conformance-suite/harness/generate.py", "--check"]),
 )
 
 
-#: ⛔ CI's `audits` JOB IS A MATRIX OF THESE GROUPS (kb/Work PB6581): one serial job of every audit was 14-15 minutes of the merge
+#: ⛔ CI's `audits` JOB IS A MATRIX OF THESE GROUPS: one serial job of every audit was 14-15 minutes of the merge
 #: group's 16, so each group is one matrix leg (`matrix.group`) with its own runner, and no leg runs past about six minutes.
 #: A partition of `AUDITS` by name: every audit is in exactly one group, and `ci_audit_group_findings` holds CI's steps to it, so a
 #: new audit lands in exactly one leg and a step cannot run in a leg its audit is not in. Each audit is placed by the time it took in
@@ -171,7 +171,7 @@ AUDITS_VERDICT = "=== GATE AUDITS: "
 #: The rest of the population is CI's: the merge group's `audits` job runs every Linux self-test whatever the change (a
 #: declared population reader and the DEVLOG/kb corpora are the named residue, lane_classification.py) and `windows-self-tests`
 #: the Windows ones whenever the change touches a script or that data (`Lane.reads_tooling`). The recorded-inputs
-#: reuse (PB2914) still lets a script change re-run exactly the self-tests that read it.
+#: reuse still lets a script change re-run exactly the self-tests that read it.
 TOOLING_ONLY = ("SELF-TESTS",)
 
 
@@ -183,7 +183,7 @@ TOOLING_ONLY = ("SELF-TESTS",)
 CHANGE_SCOPED = ("LINE ENDINGS",)
 
 
-#: THE AUDITS THAT JUDGE THE CHANGE FROM THE GATE'S BASE (kb/Work PB6401): each is handed `--base <base>` (it reads the
+#: THE AUDITS THAT JUDGE THE CHANGE FROM THE GATE'S BASE: each is handed `--base <base>` (it reads the
 #: committed revisions, never the measured tree). Without a base the script's own default (origin/main) stands.
 BASE_SCOPED = ("CODE READ LANDING",)
 
@@ -262,7 +262,7 @@ CI_MATRIX_RE = re.compile(r"^\s*group:\s*\[([^\]]*)\]", re.MULTILINE)
 
 def ci_audit_group_findings(workflow: str, audits=AUDITS, groups: dict[str, tuple[str, ...]] = AUDIT_GROUPS,
                             elsewhere_groups: dict[str, str] = CI_ELSEWHERE_GROUPS) -> list[str]:
-    """THE PARTITION OF CI's `audits` MATRIX (kb/Work PB6581): `groups` partitions the names of `audits` (each in exactly one
+    """THE PARTITION OF CI's `audits` MATRIX: `groups` partitions the names of `audits` (each in exactly one
     group, none unknown), the job's `matrix.group` list is exactly the groups, and every step that runs a `python3 <script>`
     carries `matrix.group == '<g>'` in its `if` for a group `g` that holds that script's audit (or, for a script no audit
     names, `elsewhere_groups`' leg), so each audit runs in exactly the leg that owns it."""

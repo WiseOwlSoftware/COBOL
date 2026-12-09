@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A WRITTEN SEND HAS ONE FORMAT, AND THE BINDER ASSIGNS IT ONCE (kb/Work PB4090, PB4085).
+/// ⛔ A WRITTEN SEND HAS ONE FORMAT, AND THE BINDER ASSIGNS IT ONCE.
 /// <para>ISO §2023:14.9.38.2 prints Format 1 (to-message-server) as <c>SEND TO { literal-1 | message-server-name-1 } FROM
 /// identifier-1 RETURNING data-name-1</c> and Format 2 (message-server-response) as <c>SEND TO data-name-2 FROM
 /// identifier-1 [ RAISING … ]</c>. The name after TO is a bare word in both, so which format a statement is depends on
@@ -112,7 +112,7 @@ public sealed class SendFormatClassificationTests
         EditionHarness.AssertNoDiagnostic(diagnostics, FormatRequiredPhraseOmitted);
     }
 
-    /// <summary>⛔ A NAME OPERAND IS ASKED HOW IT WAS WRITTEN (kb/Work PB4118). The operand after TO is
+    /// <summary>⛔ A NAME OPERAND IS ASKED HOW IT WAS WRITTEN. The operand after TO is
     /// message-server-name-1 or data-name-2 (§2023:14.9.38.2), RETURNING prints data-name-1 and RECEIVE prints data-name-1 and
     /// data-name-2 (§2023:14.9.31.2): names, so a subscript, a reference modifier or a special register is refused
     /// (COBOL2024) whatever format the rest of the statement is. The refusal is ONE diagnostic: a refused TO operand
@@ -158,7 +158,7 @@ public sealed class SendFormatClassificationTests
     }
 
     /// <summary>Below 2023 the facility is not part of the edition (§2023:E.3.2 item 1): the introduction gate answers
-    /// before any format is asked, as for every SEND (kb/Work PB374).</summary>
+    /// before any format is asked, as for every SEND.</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]

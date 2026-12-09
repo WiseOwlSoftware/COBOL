@@ -46,7 +46,7 @@ public static partial class ConstructRegistry
     /// the severity <see cref="EditionSeverityPolicy"/> dictates, the code (NotYetIntroduced: the 0900 band for a row whose
     /// availability is a WINDOW, whose <see cref="ConstructDialectStatus.DiagnosticCode"/> names the removal edge, else the row's
     /// pinned code; Removed: the row's code; Obsolete: COBOL0903), and the edition flag of an obsolete or removed construct
-    /// (DESIGN-listing.md section 6.11), all decided by the row's <see cref="EditionWindow.VerdictAt"/> (kb/Work PB2620). <see cref="Check"/>
+    /// (DESIGN-listing.md section 6.11), all decided by the row's <see cref="EditionWindow.VerdictAt"/>. <see cref="Check"/>
     /// reports it, and a stage that reports the construct with words of its own (the reference-format, COPY and directive-word
     /// stages) takes its severity, code and flag from here, so no stage spells a flag code of its own.</summary>
     public static EditionVerdict? VerdictAt(EditionInfo edition, string id)

@@ -1,4 +1,4 @@
-"""THE ONCE RULE: a dispatch spec states each rule once (kb/Work PB3777, PB4419).
+"""THE ONCE RULE: a dispatch spec states each rule once.
 
 The implementer's instruction file is read on every turn, so a sentence it states twice is paid for twice and can
 drift from its twin. `check_practices.py` holds every rendered spec to it (a SENTENCE of SENTENCE_MIN characters or

@@ -36,7 +36,7 @@ public sealed record CollationRuntimeStatus(bool Initialized, string UcaVersion,
 /// configuration and returns only once <see cref="IsInitialized"/> is true, kb/Work PB380); every run-unit activation
 /// boundary calls it first (<c>ProgramTable.RunOnThisThread</c> for a COBOL main, <c>ProgramTable.CallFromHost</c> for a
 /// .NET host), INSIDE the boundary, so a setting it cannot read ends the run unit through the abnormal-termination surface
-/// (kb/Work PB5918) instead of escaping a <see cref="RunUnit"/> constructor that no boundary encloses: reads the
+/// instead of escaping a <see cref="RunUnit"/> constructor that no boundary encloses: reads the
 /// environment's cache configuration (<see cref="CacheConfig.FromEnvironment"/>)
 /// into <see cref="CollationKeyCache.DefaultConfig"/> unless a host already set one, and — only when
 /// <c>WISEOWL_COBOL_COLLATION_WARMUP</c> is on — warms up. Nothing else is loaded eagerly: the derived tables decode
@@ -60,7 +60,7 @@ public static class CollationRuntime
     /// activation boundary; unset or off, they load lazily; any other value stops the run.</summary>
     public const string WarmupVariable = "WISEOWL_COBOL_COLLATION_WARMUP";
 
-    // Guards the one-shot's WORK (kb/Work PB380): the latch s_initialized is published only after the cache
+    // Guards the one-shot's WORK: the latch s_initialized is published only after the cache
     // configuration is in place, and a concurrent caller blocks here until the winner has done it — a caller that
     // returns from Initialize, or that reads IsInitialized true, therefore never sees the compiled-in default.
     private static readonly object s_initLock = new();

@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// <c>&gt;&gt;PROPAGATE ON</c>'s automatic propagation (kb/Work PB1119) on the arms the corpus golden
+/// <c>&gt;&gt;PROPAGATE ON</c>'s automatic propagation on the arms the corpus golden
 /// <c>2002/w73d2_pb1119_propagate_on</c> cannot hold — a golden must exit 0, and two arms here end in abnormal
 /// termination — plus the METHOD, I-O and exception-OBJECT arms.
 /// <list type="bullet">

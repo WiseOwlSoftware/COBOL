@@ -198,7 +198,7 @@ public sealed class MessagingProtocolTests
         var badParty = PeerFrameCodec.Encode(new GrantFrame(1, 1, new MessageBody("TOKEN-01", null, [new MessageSlot("TOKEN-01", new MessageTag(Mcs, MessageParty.Server, "S", 1))])));
         badParty[badParty.Length - 8 - 7 - 1] = 9;                                                                        // the party byte
         Assert.Throws<InvalidDataException>(() => PeerFrameCodec.Decode(McsFrameKind.Grant, badParty));
-        // A slot's token is the 8 positions a message tag occupies (DOC-A.1-212), on the way out and on the way in (kb/Work PB4957).
+        // A slot's token is the 8 positions a message tag occupies (DOC-A.1-212), on the way out and on the way in.
         Assert.Throws<ArgumentException>(() => PeerFrameCodec.Encode(new GrantFrame(1, 1, new MessageBody("", null, [new MessageSlot("SHORT", MessageTag.Null)]))));
         var shortToken = PeerFrameCodec.Encode(new GrantFrame(1, 1, new MessageBody("abcdefgh", null, [new MessageSlot("TOKEN-01", MessageTag.Null)])));   // the image holds no 'T': the first one is the slot token's
         int tokenCount = Array.IndexOf(shortToken, (byte)'T', 0) - 4;                                                    // the token's count precedes its first unit

@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// </summary>
 public sealed class EmitFamiliesSplitFileDriftTests
 {
-    /// <summary>⛔ A SPLIT FILE IS PARTITIONED COMPLETELY (kb/Work PB6958): in a file the table owns member by member, every member that writes raw text (the members the hatch ratchet
+    /// <summary>⛔ A SPLIT FILE IS PARTITIONED COMPLETELY: in a file the table owns member by member, every member that writes raw text (the members the hatch ratchet
     /// lists, <c>Architecture/UnconvertedCSharpSites.json</c>, which that ratchet holds equal to the code) is named by exactly one family's row, or is a door
     /// (<see cref="EmitFamilies.Doors"/>) no family owns, never both and never neither. A raw-text member no row names would never be Converted, counted against a family or refused by
     /// WOCA0006, and could keep writing text after every family that touches its file converts. Ownership is the analyzer's (<see cref="ConvertedFamilyRawTextAnalyzer.Owns"/>).

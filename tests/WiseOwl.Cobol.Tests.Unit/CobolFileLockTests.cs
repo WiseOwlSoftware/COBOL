@@ -115,7 +115,7 @@ public sealed class CobolFileLockTests : IDisposable
     // ⛔ The Table-19 open-conflict matrix is NOT tested here any more. It used to be a six-row [InlineData]
     // theory labelled '(a)'–'(e)' against a table of 35 cells, with NO row whose incoming mode was OUTPUT —
     // so §2023:9.1.13.9 GR1e had neither an implementation nor a failing test, and the theory was GREEN while an
-    // incoming OPEN OUTPUT truncated files another connector held open (kb/Work PB321). Its replacement is
+    // incoming OPEN OUTPUT truncated files another connector held open. Its replacement is
     // `OpenTable19Tests`, which transcribes all 35 printed cells and enumerates all 144 connector pairs, so
     // it cannot be green for want of a row. The facade delegation is exercised there through FileRegistry.
 
@@ -219,7 +219,7 @@ public sealed class CobolFileLockTests : IDisposable
         Assert.Equal(expectedCalls, calls);
     }
 
-    /// <summary>§2023:14.7.9.3 GR3 against a holder OUTSIDE the run unit (kb/Work PB1163): <i>"If the FOREVER phrase is
+    /// <summary>§2023:14.7.9.3 GR3 against a holder OUTSIDE the run unit: <i>"If the FOREVER phrase is
     /// specified, the mass storage control system shall attempt to gain access to a locked resource until the
     /// input-output operation has been completed"</i>. Such a holder can release while the statement waits, so
     /// FOREVER keeps attempting — pausing <see cref="FileRegistry.RetryInterval"/> before each re-attempt (A.1 item
@@ -244,7 +244,7 @@ public sealed class CobolFileLockTests : IDisposable
         Assert.Equal(25, pauses);   // one interval before each re-attempt
     }
 
-    /// <summary>The same discipline's other arms against an outside holder (kb/Work PB1163): n TIMES pauses before
+    /// <summary>The same discipline's other arms against an outside holder: n TIMES pauses before
     /// each of its n re-attempts (GR1, A.1 item 165) and then lands the conflict's own status; FOREVER stops waiting
     /// the moment the holder is one of this run unit's own connectors, which cannot release while the statement
     /// executes (the A.1 item 109 deadlock); and a re-attempt against an in-run-unit holder never pauses.</summary>
@@ -277,7 +277,7 @@ public sealed class CobolFileLockTests : IDisposable
     }
 
     /// <summary>⛔ THE §2023:14.9.30.4 GR9 DRIFT TEST — the READ's OWN binding to §2023:14.7.9, on BOTH read formats
-    /// (kb/Work PB346). GR9 is three sentences and the last two are delegations: <i>"If the RETRY phrase is
+    ///. GR9 is three sentences and the last two are delegations: <i>"If the RETRY phrase is
     /// specified, additional attempts may be made to read the record as specified in the rules in 14.7.9,
     /// RETRY phrase"</i> and <i>"The I-O status is set in accordance with the rules for the RETRY phrase"</i>.
     /// Every other RETRY test in this file reaches <c>RetryLoop</c> through DELETE FILE, REWRITE or DELETE
@@ -405,7 +405,7 @@ public sealed class CobolFileLockTests : IDisposable
     }
 
     /// <summary>⛔ THE RECORD-LOCK CEILING IS A RECORD OPERATION CONFLICT, SO THE STATEMENT'S RETRY PHRASE GOVERNS IT
-    /// ON EVERY VERB THAT CAN REQUEST A NEW LOCK (kb/Work PB707). §2023:12.4.5.9.4 GR7 refuses the statement that would
+    /// ON EVERY VERB THAT CAN REQUEST A NEW LOCK. §2023:12.4.5.9.4 GR7 refuses the statement that would
     /// exceed a limit (<c>cite.py --check 12.4.5.9.4 "Any I-O statement that attempts to obtain a record lock that
     /// would exceed either limit is unsuccessful"</c> → OK), §2023:9.1.13.8 GR4 names the status '54' under the
     /// heading "Record operation conflict condition with unsuccessful completion", and §2023:14.7.9.3 GR4 engages on any
@@ -491,7 +491,7 @@ public sealed class CobolFileLockTests : IDisposable
     }
 
     /// <summary>
-    /// ⛔ §2023:14.9.30.4 GR22 IS A FORMAT-1 RULE, NOT A SEQUENTIAL-ORGANIZATION ONE (kb/Work PB340). The skip-scan
+    /// ⛔ §2023:14.9.30.4 GR22 IS A FORMAT-1 RULE, NOT A SEQUENTIAL-ORGANIZATION ONE. The skip-scan
     /// loop lived only inside the sequential arm of the governed read, so a RELATIVE or INDEXED
     /// <c>READ … NEXT ADVANCING ON LOCK</c> answered '51' — the one status GR22 says cannot arise ("A record
     /// operation conflict condition does not exist"). Both organizations now enter the SAME
@@ -543,7 +543,7 @@ public sealed class CobolFileLockTests : IDisposable
     }
 
     /// <summary>
-    /// THE COMBINATION A SINGLE ENUM COULD NOT SAY (kb/Work PB331): IGNORING LOCK and WITH NO LOCK are
+    /// THE COMBINATION A SINGLE ENUM COULD NOT SAY: IGNORING LOCK and WITH NO LOCK are
     /// alternatives of two DIFFERENT printed brackets of ISO 14.9.30.2, and 5.2.6.1 selects "a unique
     /// combination of possibilities from a series of brackets", so one READ may write both. The runtime now
     /// takes them as two arguments, and this drives BOTH of the rules that then apply, each with the control
@@ -617,7 +617,7 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.Write("DA", "HELLO", -1, page: null);
         // §2023:9.1.13.9 GR2 / §2023:14.9.10.4 GR15 — the physical file is open by ANOTHER connector → 62 (not deleted).
         // EVERY retry form exhausts to 62: §2023:14.7.9.3's closing paragraph lands the conflict's own §2023:9.1.13 status
-        // and §2023:9.1.13.9 defines no deadlock value for a FILE SHARING conflict (kb/Work PB142).
+        // and §2023:9.1.13.9 defines no deadlock value for a FILE SHARING conflict.
         Assert.Equal(FileStatusCode.DeleteFileSharing, CobolFile.DeleteFile("DB"));
         Assert.Equal(FileStatusCode.DeleteFileSharing, CobolFile.DeleteFile("DB", FileRetryKind.Times, 2));
         Assert.Equal(FileStatusCode.DeleteFileSharing, CobolFile.DeleteFile("DB", FileRetryKind.Forever, 0));
@@ -633,7 +633,7 @@ public sealed class CobolFileLockTests : IDisposable
     /// §2023:9.1.15 GR1 makes that mode <i>"exclusive access to a physical file"</i>. The exclusive half is not
     /// observable from a single-threaded COBOL program — no statement of the program's runs between the implicit
     /// OPEN and the implicit CLOSE — so it is pinned HERE, on the very call
-    /// <c>SortEmitter.EmitImplicitOpen</c> renders (kb/Work PB714).
+    /// <c>SortEmitter.EmitImplicitOpen</c> renders.
     /// <para>The CONTROL arm is what the emitter used to render: a plain <c>OpenOutput</c>, which leaves the
     /// connector's sharing mode at §2023:9.1.15's undetermined implementor default, under which
     /// <see cref="FileRegistry.Conflicts"/> finds a Table 19 <i>Normal open</i> candidate and lets the second
@@ -685,7 +685,7 @@ public sealed class CobolFileLockTests : IDisposable
 
     /// <summary>ISO §2023:14.9.40.4 GR12a / §2023:14.9.24.4 GR7a — the USING arm's override, at the same layer. The
     /// conformance goldens drive this end to end; this pins the two renderings against each other so the
-    /// CONTROL arm cannot quietly become the subject again (kb/Work PB714).</summary>
+    /// CONTROL arm cannot quietly become the subject again.</summary>
     [Fact]
     public void SortUsingImplicitOpen_ReadOnlyOverride_RefusedAgainstNonInputConnector_GR12a()
     {
@@ -718,7 +718,7 @@ public sealed class CobolFileLockTests : IDisposable
     }
 
     /// <summary>
-    /// ⛔ THE CROSS-CONNECTOR MATRIX (kb/Work PB669): a locked record is inaccessible to a file connector
+    /// ⛔ THE CROSS-CONNECTOR MATRIX: a locked record is inaccessible to a file connector
     /// that declared NO SHARING clause and NO LOCK MODE clause, because ISO §2023:9.1.16 states the rule over the
     /// RECORD and the OTHER connector with no qualification on the reading connector at all — <i>"While locked
     /// by a given file connector, a record is not accessible to another file connector in the same or a

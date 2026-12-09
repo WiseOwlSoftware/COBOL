@@ -7,14 +7,14 @@ differs is printed with its id (which names the program, or construct, and the e
 capture has and the other lacks. Exit 0 only when the two are identical; a wave's DEVLOG entry either shows the
 IDENTICAL line or explains every difference (a renamed runtime helper is the only expected class).
 
-THE BASELINE IS THE CHANGE'S OWN BASE COMMIT, CAPTURED (kb/Work PB3107). A capture is a pure function of its commit
+THE BASELINE IS THE CHANGE'S OWN BASE COMMIT, CAPTURED. A capture is a pure function of its commit
 (DESIGN-architecture-review.md §4.1: two captures of one commit are identical), so nothing is committed: the baseline
 is the capture of the commit the change departs from, by default the merge base of HEAD and origin/main, made on
 demand by that commit's OWN capture_oracle.py in a detached worktree of it and kept under
 TestResults/arch-oracle/<commit12>/ (blobs and manifest), where a later comparison against the same base finds it.
 A committed baseline could describe only the tree it was recorded on, and GitHub's merge queue lands each pull
 request on a tree no branch ever recorded (its group is built on every group queued ahead of it): two input-changing
-landings queued together left two baselines, or one behind the other's inputs, and bounced (PB3107).
+landings queued together left two baselines, or one behind the other's inputs, and bounced.
 
 THE PARSE KIND (--parse; kb/Work PB2350; DESIGN-architecture-review.md §4.2, §4 item 3) compares the token streams
 and parse-tree shapes of the same population instead: the oracle of every grammar and lexer wave, which shows its

@@ -62,7 +62,7 @@ public sealed class BareVerbSentenceEvidenceTests
         return (parser, tokens);
     }
 
-    /// <summary>The references gathered in one pass stay true for the next while the token stream is as it was (kb/Work PB6813): the SLL
+    /// <summary>The references gathered in one pass stay true for the next while the token stream is as it was: the SLL
     /// pass and the LL pass after it, and a gate round that changes nothing, each reset the parser and parse the same tokens, and a
     /// rescan of the whole program per pass is what the memo kept across <c>Reset</c> removes.</summary>
     [Fact]
@@ -95,7 +95,7 @@ public sealed class BareVerbSentenceEvidenceTests
         Assert.True(parser.ProcedureNameReadsMade > firstPass, $"a changed stream must not be answered from the earlier pass memo: {firstPass} then {parser.ProcedureNameReadsMade}");
     }
 
-    /// <summary>Every speculative reading predicts through the one DFA (kb/Work PB6813): two parsers' readings predict through the SAME
+    /// <summary>Every speculative reading predicts through the one DFA: two parsers' readings predict through the SAME
     /// DFA instance, which holds what the first learned. Read through each parser's own <c>LastReadingDfa</c>, so a parallel test
     /// class's parse cannot move what is asserted.</summary>
     [Fact]

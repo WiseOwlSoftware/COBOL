@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The preflight command's verdict on planted hosts (kb/Work PB6889): a declared class that fails is RED and named, all
+"""The preflight command's verdict on planted hosts: a declared class that fails is RED and named, all
 passing is GREEN, an empty declaration and a declared class that ran no case fail loudly, a failed build is RED, and the host
 environment is the gate's own, so a WISEOWL_COBOL_UPDATE_* switch in the caller's environment can never make it GREEN. The
 hosts are planted runners that write a trx, so no dotnet runs. A change the Conformance target reads also runs its classes outside the
-two suite theories, read from the listing after the build (kb/Work PB6936)."""
+two suite theories, read from the listing after the build."""
 import os
 import sys
 

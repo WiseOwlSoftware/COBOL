@@ -46,7 +46,7 @@ heading, a group label). A line with no sentence longer than `MIN_SENTENCE` is a
 excluded: it is text of the unit it follows (text_units.INFORMATIVE), and leaves the count only by that unit's
 disposition.
 
-NO PARAGRAPH IS DISCOUNTED WITHOUT A DISPOSITION AND ITS RECORD (kb/Work PB6001). The dispositions are the ONE store,
+NO PARAGRAPH IS DISCOUNTED WITHOUT A DISPOSITION AND ITS RECORD. The dispositions are the ONE store,
 the content-keyed manifest (extract_rule_catalog.UNHARVESTED_OF), read through the ONE segmentation (the reader's units,
 text_units) and the ONE test of a record (text_units.record_refusal, text_units.block_refusal). A printed paragraph in no
 row is COVERED, and leaves the count, when the unit whose text holds its line (`Unit.lines`) is disposed `restates` or
@@ -89,7 +89,7 @@ import text_units  # noqa: E402  (the dispositions and the one test of their rec
 from spec_pdf import BOX_SIDE  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
-#: What covers a printed paragraph in no row (kb/Work PB6001): the causes `Holes.discounted` counts.
+#: What covers a printed paragraph in no row: the causes `Holes.discounted` counts.
 COVERS = ("row", text_units.RESTATES, text_units.NOT_A_RULE, "not-rules block")
 #: The printed section title a page repeats under the walk's own heading ("<u>SECTION VI: NUCLEUS MODULE</u>"): a heading.
 SECTION_TITLE = re.compile(r"^(?:<u>|\*\*)?SECTION (?:[IVX]+|[A-Z]):\s.*?(?:</u>|\*\*)?$")
@@ -100,7 +100,7 @@ NORMATIVE = re.compile(
     r"each (compiler|implementation)|implementor (shall|will|must|is required|defines|specifies|determines)|"
     r"(is|are) undefined|unpredictable)\b", re.IGNORECASE)
 
-#: THE NORMATIVE REGION of 1985 (kb/Work PB479): a paragraph's section (an appendix of Section XVII is outside it, and its
+#: THE NORMATIVE REGION of 1985: a paragraph's section (an appendix of Section XVII is outside it, and its
 #: letter is no section: Appendix A is not Amendment 1's Section A).
 REGION_1985 = frozenset({"IV", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "A"})
 #: A sentence this short is a fragment, never a rule.
@@ -412,7 +412,7 @@ class Reader:
         return extract_rule_catalog.catalog_path(self.edition).relative_to(REPO)
 
 
-#: THE PER-EDITION TABLE (kb/Work PB6775): the editions this measure reads. A new edition is one row here.
+#: THE PER-EDITION TABLE: the editions this measure reads. A new edition is one row here.
 READERS: dict[int, Reader] = {
     1985: Reader(1985, walk_1985, "locator", ("blank", "heading", "table", "comment", "tag", "section title", "label")),
     2002: Reader(2002, walk_iso(2002), "section", ("blank", "heading", "table", "comment", "tag", "caption")),

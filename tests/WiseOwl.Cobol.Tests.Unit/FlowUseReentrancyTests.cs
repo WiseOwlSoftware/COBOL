@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ISO §2023:14.9.49.4 GR2 — THE USE-PROCEDURE RE-ENTRANCY CONDITION, EVERY ARM (kb/Work PB368).
+/// ⛔ ISO §2023:14.9.49.4 GR2 — THE USE-PROCEDURE RE-ENTRANCY CONDITION, EVERY ARM.
 ///
 /// <para>GR2 reads "During the execution of a USE procedure, if a statement raises an exception condition that
 /// would cause the execution of a USE procedure that had previously been activated and had not yet returned

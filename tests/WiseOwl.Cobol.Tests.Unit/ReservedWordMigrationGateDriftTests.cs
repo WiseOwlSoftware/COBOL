@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE MIGRATION MODE IS NOT A BLANKET EXEMPTION FROM THE §2023:8.9 RESERVATION GATE (kb/Work PB792).
+/// ⛔ THE MIGRATION MODE IS NOT A BLANKET EXEMPTION FROM THE §2023:8.9 RESERVATION GATE.
 /// <para><c>--permissive</c> "accepts constructs the targeted edition REMOVED, warning instead of rejecting", so
 /// it restores the pre-removal reading of a spelling ISO §2023:8.9 TOOK AWAY (<c>ConstructAvailability.Removed</c> —
 /// an existing program legitimately contains the word as a name). A spelling reserved at the compile edition AND

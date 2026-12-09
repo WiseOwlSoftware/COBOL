@@ -20,7 +20,7 @@ internal readonly record struct AddressTarget(WrittenQualifiedName Written);
 /// operand or RETURNING receiver claimed only when its values ride managed slots).</summary>
 internal readonly record struct ByReferenceOperand(WrittenQualifiedName Written, bool Invoke, bool SlotsOnly);
 
-/// <summary>⛔ THE ONE WALK OF A COMPILATION'S PARSE TREE FOR THE STORAGE-CLAIM OPERANDS (kb/Work PB4302). The pointer pass
+/// <summary>⛔ THE ONE WALK OF A COMPILATION'S PARSE TREE FOR THE STORAGE-CLAIM OPERANDS. The pointer pass
 /// (<c>PtrBindBasedAndAddressablesPass</c>) and the linkage pass (<c>LinkageBinder.CallBindLinkage</c>) ask, of each source
 /// element, which data-names a data-address-identifier (<c>ADDRESS OF x</c>, ISO §2023:8.4.3.11) takes and which operands an
 /// activation may pass BY REFERENCE (§2023:14.9.4.4 GR5, §2023:14.9.23.4 GR6) — and a CONTAINING element asks the same of every
@@ -40,7 +40,7 @@ internal sealed class StorageClaimScan
 
     /// <summary>The data-address-identifier heads under <paramref name="region"/> — a <c>procedureDivision</c> or a
     /// <c>nestedProgram</c> (a contained program's whole subtree) — in document order. ⛔ A <c>setAddressReceiver</c> (SET Format 7's
-    /// receiving <c>ADDRESS OF data-name-1</c>) is a different rule and is never yielded: it names a BASED item (kb/Work PB450).</summary>
+    /// receiving <c>ADDRESS OF data-name-1</c>) is a different rule and is never yielded: it names a BASED item.</summary>
     public IEnumerable<AddressTarget> AddressTargets(IParseTree region)
     {
         var scan = ScanOf(region, out var span);
@@ -54,11 +54,11 @@ internal sealed class StorageClaimScan
     /// its formal is — a fact of the function's header, not of the reference, so every one is a candidate. Only an operand that IS
     /// one identifier (§2023:14.9.4.4 GR8, <see cref="ActivationArguments.Reduce"/>) is recorded: a subscript, a reference
     /// modifier's operands or an arithmetic expression's terms are SENDING operands of the reference, never passed, and an expression
-    /// argument is passed by content. Also recorded, <see cref="ByReferenceOperand.SlotsOnly"/> (kb/Work PB1940): each CALL USING
+    /// argument is passed by content. Also recorded, <see cref="ByReferenceOperand.SlotsOnly"/>: each CALL USING
     /// operand passed BY CONTENT and each CALL RETURNING receiver — claimed only when it is a group whose values ride managed slots,
     /// which crosses only as an area.
     /// <para>⛔ A CALL'S FORMAT 2 FORMALS ARE BOUND AFTER THIS CLAIM, so a keyword-less identifier of a Format-2 CALL is claimed as
-    /// GR9 a) 1. passes it to a BY REFERENCE formal, whatever phrase an earlier argument wrote (kb/Work PB3227): a claim the formal
+    /// GR9 a) 1. passes it to a BY REFERENCE formal, whatever phrase an earlier argument wrote: a claim the formal
     /// turns out not to need costs a cell, a missing one breaks §2023:14.2.3 GR8's one storage area.</para>
     /// <para>Two facts are the ASKING element's, which is why the walk records the operands they decide untested: whether a function
     /// name is a user-defined function (<paramref name="isUserFunction"/>, §2023:8.4.6.6: a prototype name or the containing

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The row fields of the 2023 inventory: `restricts`, `restricts-by`, `identified-as`, `enumerates`, `sets-exception`,
-`sets-exception-by` (kb/Work PB4688, PB6925).
+`sets-exception-by`.
 
     python scripts/spec/row_fields.py --batch <out.json>   # the seed with the decisions over it, as a record_verdicts batch
     python scripts/spec/row_fields.py --check              # the store holds exactly that (a gate audit)
@@ -22,7 +22,7 @@ and `obligations.py` derives each row's obligations from them. The schema's `row
                            EC-ARGUMENT-FUNCTION (§2023:15.3), so the row owes a test observing it from 2002.
 
 The passes are SEEDS. DECISIONS (`tests/version-matrix/row-field-decisions.json`) is the reviewers' word over them, one
-entry per rule with its `why`: the independent refuter's corrections (kb/Work PB6925) and the decided SR rows outside a
+entry per rule with its `why`: the independent refuter's corrections and the decided SR rows outside a
 Syntax rules heading. A row a pass gets wrong is corrected there, never by loosening a pattern around one row.
 """
 from __future__ import annotations

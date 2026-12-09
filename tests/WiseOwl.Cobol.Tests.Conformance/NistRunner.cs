@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 internal sealed record NistRunResult(bool Ok, string Report, string Detail, IReadOnlyDictionary<string, byte[]> Written);
 
 /// <summary>Compiles a NIST CCVS program (with its X-card preprocessing) and runs it in an isolated temp directory,
-/// predecessors of its chain first, collecting EVERYTHING it wrote (kb/Work PB804).</summary>
+/// predecessors of its chain first, collecting EVERYTHING it wrote.</summary>
 internal static partial class NistRunner
 {
     /// <summary>Compile and run <paramref name="testName"/>; a program with chain predecessors in
@@ -34,7 +34,7 @@ internal static partial class NistRunner
             string dll = Path.Combine(dir, testName + ".dll");
 
             // The NIST run environment, tests/nist/run-environment.tsv, which scripts/guard-run-group.sh reads too
-            // (kb/Work PB3199): external SWITCH-1 ON for the CCVS-85 switch programs, the pinned default locales and
+            //: external SWITCH-1 ON for the CCVS-85 switch programs, the pinned default locales and
             // this run directory as the MCS directory, for every predecessor and the program alike.
             var env = NistRunEnvironment.For(dir);
 
@@ -58,14 +58,14 @@ internal static partial class NistRunner
             if (!result.Success)
                 return Failed($"[compile] {result.Status}: {string.Join("\n", result.Errors)}");
 
-            // ⛔ WHAT THE PROGRAM WROTE IS WHAT CHANGED SINCE HERE (kb/Work PB804). The snapshot is taken after every
+            // ⛔ WHAT THE PROGRAM WROTE IS WHAT CHANGED SINCE HERE. The snapshot is taken after every
             // compile and every predecessor, so the compiler's artefacts and a predecessor's files are never
             // mistaken for this program's output — and a shared TF### file the program REWRITES still is its.
             var before = NistOutputs.Snapshot(dir);
             string dat = TestRepo.Nist("data", testName + ".dat");
             var (runOk, stdout, runDetail) = CutRunner.Run(dll, dir, File.Exists(dat) ? dat : null, env);
             // ⛔ THE EXIT STATUS DECIDES BEFORE THE REPORT DOES: a run that did not exit zero is no match, however its
-            // report reads; scripts/guard-verdict.sh#guard_output_verdict scores it the same way (kb/Work PB3199).
+            // report reads; scripts/guard-verdict.sh#guard_output_verdict scores it the same way.
             if (!runOk)
             {
                 // ⛔ A RUN THAT ENDED ABNORMALLY STILL LEFT FILES (kb/Work PB804; the owner's PB3353 requirement that the
@@ -103,13 +103,13 @@ internal static partial class NistRunner
     /// <c>guard_normalize_into</c> is the same rule in the shell, and both are held to every case of
     /// <c>tests/nist/normalization-cases.json</c> (<see cref="NistWrittenFilesTests"/> this arm,
     /// <c>scripts/guard-verify.sh --self-test</c> that one; kb/Work PB5460).
-    /// <para>⛔ THE SPACES BEFORE A CR ARE TRAILING SPACES OF AN OVERPRINT SEGMENT (kb/Work PB2509). A record sequential
+    /// <para>⛔ THE SPACES BEFORE A CR ARE TRAILING SPACES OF AN OVERPRINT SEGMENT. A record sequential
     /// print stream writes each record whole, so an overprinted line reads <c>marker␠␠␠\rtext</c>; the spaces after
     /// <c>marker</c> strike nothing, exactly the trailing spaces the per-line strip drops from a line that is not
     /// overprinted, and the basis compares listing TEXT. A WRITE … ADVANCING 0 is an OVERPRINT written as a carriage
     /// return (docs/CONFORMANCE.md "ADVANCING 0"; kb/Work PB1667), and the NIST print programs (SQ101M, SQ207M) check
     /// that the overprinted line follows its marker on the same line, so a lone CR is dropped, never a line break.</para>
-    /// <para>⛔ A FORM FEED IS A PAGE EJECT, NOT A LINE BREAK (kb/Work PB5460). The padding of the whole record before
+    /// <para>⛔ A FORM FEED IS A PAGE EJECT, NOT A LINE BREAK. The padding of the whole record before
     /// the page eject a WRITE … ADVANCING PAGE writes strikes nothing, as before a CR, so it goes; the form feed stays.
     /// <c>String.ReplaceLineEndings</c>, which this used to call, reads a form feed (and NEL, LS and PS) as a line end,
     /// so a runtime that wrote a line advance where a page eject is owed compared equal here.</para></summary>
@@ -134,7 +134,7 @@ internal static partial class NistRunner
 }
 
 /// <summary>
-/// ⛔ THE EVIDENCE BASE OF THE NIST DIFFERENTIAL IS EVERYTHING A PROGRAM WRITES, NOT ONE FILE OF IT (kb/Work PB804).
+/// ⛔ THE EVIDENCE BASE OF THE NIST DIFFERENTIAL IS EVERYTHING A PROGRAM WRITES, NOT ONE FILE OF IT.
 /// <para>The harness used to read exactly ONE string per program (the print file, else the first <c>*.txt</c>, else
 /// stdout), normalize it and delete the run directory, so a CCVS program that writes a SECOND file — RW104A's report
 /// to <c>xxxxx049.txt</c>, a SORT/MERGE or sequential/relative/indexed file's contents, the console output beside a

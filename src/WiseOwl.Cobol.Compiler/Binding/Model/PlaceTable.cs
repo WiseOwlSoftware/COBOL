@@ -46,7 +46,7 @@ internal sealed class PlaceTable
                 $"no Place was built for data item '{item.CobolName ?? item.ClrName}' when binding finished — the pass that "
                 + "fills the PlaceTable did not see it (kb/Work PB2375)");
 
-    /// <summary>⛔ THE PLACE OF A DATA-NAME-n CLAUSE OPERAND AS WRITTEN (kb/Work PB5602): <paramref name="item"/> with the
+    /// <summary>⛔ THE PLACE OF A DATA-NAME-n CLAUSE OPERAND AS WRITTEN: <paramref name="item"/> with the
     /// integer-literal <paramref name="subscripts"/> the clause wrote on it, outermost first — a COBOL-2002 clause operand
     /// <c>K(2)</c> is ONE occurrence, fixed when the program is compiled. No subscript is the item's own place
     /// (<see cref="Of"/>). Null when the item has none (a table element, a view the builder does not place), or the count is
@@ -63,7 +63,7 @@ internal sealed class PlaceTable
     public Place? RelativeKeyOf(FileModel file) =>
         file.RelativeKeyItem is { } item ? OccurrenceOf(item, file.RelativeKeySubscripts) : null;
 
-    /// <summary>⛔ THE ONE RESOLUTION OF AN FD/SD's RECORD AREA (kb/Work PB355). ISO §2023:13.18.33.4 GR3 — "Multiple level 1
+    /// <summary>⛔ THE ONE RESOLUTION OF AN FD/SD's RECORD AREA. ISO §2023:13.18.33.4 GR3 — "Multiple level 1
     /// entries subordinate to a FD or SD entry represent implicit redefinitions of the same area" — so the area is ONE
     /// place, and it is the LARGEST description's view (<see cref="FileModel.AreaRecord"/>). Null only for a file whose
     /// record area could not be resolved at all.</summary>
@@ -71,7 +71,7 @@ internal sealed class PlaceTable
 
     /// <summary>The <see cref="Place"/> of ONE OCCURRENCE of <paramref name="item"/> — one typed occurrence position per
     /// OCCURS level of its path, outermost first. The Format-2 table SORT of a table in shared storage windows its
-    /// elements and keys at the element numbers of its own comparator (kb/Work PB599, PB1175): the positions are the
+    /// elements and keys at the element numbers of its own comparator: the positions are the
     /// statement's run-time locals, so they are not known when binding finishes, and the one builder answers them over
     /// the same frozen facts.</summary>
     public Place? Window(DataItem item, IReadOnlyList<Position> occurrence) => _builder.ResolveItemAt(item, occurrence);

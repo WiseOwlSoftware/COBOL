@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// — the record-struct lane (<see cref="FieldInitializer.ComposedInit"/>) and the character-image lane
 /// (<see cref="ImageInitializer.ImageInitOf"/>) — must never disagree about it. Restating "is this a bit group?"
 /// at a call site is how <c>ImageInitializer.ImageInitOfOne</c> came to carry a NARROWER copy of the previous
-/// exclusion (kb/Work PB207); one producer, one answer.</para>
-/// <para>⛔ <b>The area is never materialized at its full width</b> (kb/Work PB1722): it is
+/// exclusion; one producer, one answer.</para>
+/// <para>⛔ <b>The area is never materialized at its full width</b>: it is
 /// <paramref name="Head"/> (the literal's own positions) followed by <paramref name="Unit"/> repeated to
 /// <paramref name="Width"/> — the figurative's one character, the ALL literal, or the GR7 pad — so a group VALUE
 /// over a table of a hundred million positions is a few characters at compile time, its windows are compared by
@@ -107,7 +107,7 @@ internal readonly record struct GroupArea(string Head, string Unit, int Width, b
 
 /// <summary>The group-VALUE positional distributor (P7 Step 9l; ISO §2023:13.18.63): a GROUP-level VALUE
 /// initializes the whole area as ONE value of the group's own category, sliced positionally over EVERY physical
-/// field of the subtree at compile time — typed members and Tier-B backings alike (kb/Work PB5851); a group with no
+/// field of the subtree at compile time — typed members and Tier-B backings alike; a group with no
 /// VALUE takes the member-wise composed initializer. Wired by <see cref="DataEmitter"/>.</summary>
 internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
 {
@@ -116,7 +116,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     /// group VALUE, or a recipe other than the initial state) and the members compose one by one
     /// (<see cref="FieldInitializer.ComposedInit"/>). The ONE area rule lives in <see cref="AreaOf"/>, which also says which
     /// UNIT the area is measured in.
-    /// <para>⛔ WHEN AN AREA EXISTS THE DISTRIBUTION IS TOTAL (kb/Work PB5851). It used to be taken only when the subtree
+    /// <para>⛔ WHEN AN AREA EXISTS THE DISTRIBUTION IS TOTAL. It used to be taken only when the subtree
     /// held no shared-storage member, and every other subtree fell to the member-wise default — each member initialized
     /// from its OWN description as though the group carried no VALUE. A REDEFINES anywhere under the group
     /// (`01 G VALUE "ABCD". 05 A PIC X(4). 05 B REDEFINES A PIC X(4).`, or one pair a level down) lost the VALUE for EVERY
@@ -179,7 +179,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
         // ⛔ BOTH VALUE CARRIERS, through the ONE reader (DataItem.ValueAt): a group entry may carry a FORMAT 2
         // (table) VALUE just as it may carry a format 1 — §2023:13.18.63.3 SR16 pulls SR13 onto it and §2023:13.18.63.4 GR5
         // still says the GROUP AREA is what gets initialized, per occurrence. Reading RawValue alone silently
-        // discarded `05 GT OCCURS 2 VALUE "ABCD" FROM (1) TO (2).` at every edition (kb/Work PB505).
+        // discarded `05 GT OCCURS 2 VALUE "ABCD" FROM (1) TO (2).` at every edition.
         if (group.ValueAt(subs) is not { } raw) return null;
         // ⛔ THE UNIT AND THE WIDTH, in one place. A GROUP-USAGE BIT group's area is its §2023:13.18.29.4 GR1b
         // as-if PICTURE 1(m) — m BOOLEAN POSITIONS from the §2023:8.5.1.6.3 walk; every other group's is its
@@ -197,7 +197,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
         if (!bits && group.HasBitDescendant) return null;
         int width = bits ? group.AsIfPic!.Length : group.ImageWidth;
         if (width <= 0) return null;
-        // THE one §2023:8.3.3.6.2 operand classifier decides which format this text is (kb/Work PB461): Formats 1-5
+        // THE one §2023:8.3.3.6.2 operand classifier decides which format this text is: Formats 1-5
         // (ALL optional) fill the area, Format 6 (ALL literal-1) repeats literal-1 into it — both by §2023:8.3.3.6.4
         // GR2, and both spellings the parse tree can produce.
         // GR7 sends the literal through §2023:14.6.8, whose arm is chosen by the RECEIVING item's category: a
@@ -205,7 +205,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
         // truncation to the right" (§2023:14.6.8.6 — the boolean zero, not the space that would not be a boolean
         // position at all), every other category with space fill (§2023:14.6.8.5). GR7's own exception applies to
         // both: initialization is not affected by JUSTIFIED and no editing takes place. The repeat is the area's
-        // UNIT, never a full-width string (kb/Work PB1722).
+        // UNIT, never a full-width string.
         string pad = bits ? "0" : " ";
         var op = FigurativeConstants.Classify(raw);
         if (op.Kind is { } kind)
@@ -216,7 +216,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
         return CobolLiteral.IsStringLiteral(raw) ? GroupArea.Of(CobolLiteral.Decode(raw), pad, width, bits) : null;
     }
 
-    /// <summary>⛔ THE ONE PLACEMENT OF A GROUP'S AREA OVER ITS PHYSICAL FIELDS (kb/Work PB5851): what a member that is
+    /// <summary>⛔ THE ONE PLACEMENT OF A GROUP'S AREA OVER ITS PHYSICAL FIELDS: what a member that is
     /// NOT a nested record struct makes of the positions under it, or the internal error that names it. It is
     /// asked of every member both slice walks reach, so no member under a group VALUE is ever initialized
     /// without its slice.
@@ -278,7 +278,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
             int w = c.ImageWidth;
             if (c.Occurs is { } n)
             {
-                // One element composed per run of windows that repeat (kb/Work PB1722): a figurative fill makes the
+                // One element composed per run of windows that repeat: a figurative fill makes the
                 // whole table one run and an ALL literal a periodic one, so the text no longer grows with the
                 // element count.
                 int at = off;
@@ -358,7 +358,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
                 continue;
             }
             // The pads between the occurrences of a strided table: one gap after another, composed once per run of gaps
-            // that repeat so the text does not grow with the occurrence count (kb/Work PB1722).
+            // that repeat so the text does not grow with the occurrence count.
             var table = filler.Subject;
             int n = table.Occurs!.Value, per = BitLayout.WidthBits(table), stride = BitLayout.StrideBits(table), pad = stride - per;
             int first = filler.StartBit;

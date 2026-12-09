@@ -56,7 +56,7 @@ def case_001_a_live_python_process_whose_command_line_cannot(expect):
     rec10b = {"id": "000001-x", "branch": "w10b", "_path": str(c10b / "attempts" / "000001-x.json")}
     # Each sleeper says `ready` once Python runs, and the check waits for it: Popen returns when execve closes the
     # child's close-on-exec pipe, before Linux has set the new image's argument area, so /proc/<pid>/cmdline can still
-    # read EMPTY (kb/Work PB3973), and an unreadable command line reads as alive: the stranger would look like a runner.
+    # read EMPTY, and an unreadable command line reads as alive: the stranger would look like a runner.
     sleeper = "import time; print('ready', flush=True); time.sleep(600)"
     stranger = subprocess.Popen([sys.executable, "-c", sleeper], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 text=True)

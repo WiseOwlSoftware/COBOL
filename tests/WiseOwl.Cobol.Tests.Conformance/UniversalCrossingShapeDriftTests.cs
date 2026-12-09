@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A UNIVERSAL INVOKE CROSSES EVERY CARRIED SHAPE EXACTLY AS THE TYPED INVOKE DOES (kb/Work PB1781).
+/// ⛔ A UNIVERSAL INVOKE CROSSES EVERY CARRIED SHAPE EXACTLY AS THE TYPED INVOKE DOES.
 ///
 /// <para>ISO §2023:14.9.23.3 SR6: through a universal object reference "neither the BY CONTENT nor the BY VALUE phrase shall
 /// be specified and the BY REFERENCE phrase, if not specified explicitly, is assumed implicitly", and §2023:14.8.2.2 / §2023:14.8.3.2

@@ -60,7 +60,7 @@ public sealed class IntegerOperandZeroTests
         Assert.True(ok, $"[{pid}] must compile: {string.Join(" | ", errors)}");
     }
 
-    /// <summary>The SIGN half of the same rule (kb/Work PB6021): no rule of any format permits a sign on an integer-n —
+    /// <summary>The SIGN half of the same rule: no rule of any format permits a sign on an integer-n —
     /// §1985:III.2 p142 "it must be neither signed nor zero unless explicitly allowed by the rules for that format";
     /// §2023:5.5 SR1 "shall be unsigned and nonzero unless otherwise specified in the associated rules" — so a signed one
     /// is refused ONCE, by that rule, wherever it stands: at the positions whose rules permit ZERO too (an OCCURS lower

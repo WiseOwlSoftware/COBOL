@@ -97,7 +97,7 @@ public sealed class MarginRCutTokenTests : IDisposable
         Assert.Contains("'Y.' (positions 73 to 74)", warning);
     }
 
-    /// <summary>An AUTHOR entry whose word ends at position 72 with text at 73 (kb/Work PB5024).</summary>
+    /// <summary>An AUTHOR entry whose word ends at position 72 with text at 73.</summary>
     private static readonly string[] CutAuthor =
     [
         "       IDENTIFICATION DIVISION.",

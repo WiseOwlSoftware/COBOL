@@ -10,12 +10,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT TEST for the SET-family AMOUNT landing and the guarded index store (kb/Work PB459).
+/// ⛔ THE DRIFT TEST for the SET-family AMOUNT landing and the guarded index store.
 /// <para>§2023:14.9.39.4 states the SAME integrality guard once per amount-taking format — GR2 a) 1. a (Format 1),
 /// GR3 (Format 2), GR19 (Format 10, the data pointer) and GR29 (Format 14, the dynamic capacity) — each time
 /// with the same three consequents (the condition is set to exist · the SET is unsuccessful · the receiving
 /// operand is unchanged) and only the exception-condition NAME differing. Exactly ONE of the four was
-/// implemented: the pointer arm kept its amount's fraction alive into <c>CobolPtr</c> (kb/Work PB151), while the
+/// implemented: the pointer arm kept its amount's fraction alive into <c>CobolPtr</c>, while the
 /// other three each rendered a bare <c>long __x = (long)(NumericRenderer.Align(…, 0))</c> at the emitter — a cast
 /// that TRUNCATES the fraction the guard tests for and WRAPS a magnitude the carrier cannot hold, so neither
 /// consequent could ever be reached. Measured: <c>SET IX UP BY 1.5</c> moved IX by 1; <c>SET CAP TO -3</c>

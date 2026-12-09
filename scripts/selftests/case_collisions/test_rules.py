@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The case-collision rule on planted path sets and a planted repository (kb/Work PB5694): two files or two directories
+"""The case-collision rule on planted path sets and a planted repository: two files or two directories
 whose names differ only in letter case are one finding at the shortest prefix, the simple one-to-one case mapping
 decides what collides, and the audit is RED on an index that holds both spellings (the shape that got in) and on a
 broken enumeration, and GREEN on a clean tree."""

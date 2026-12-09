@@ -20,7 +20,7 @@ using Core = CobolParserCore;
 internal readonly record struct SetAmountBound(
     System.Int128 Min, System.Int128? Max, string MinWhat, string MaxWhat, string Operand, string Rule);
 
-/// <summary>⛔ THE ONE COMPILE-TIME SCREEN FOR A SET AMOUNT WRITTEN AS A LITERAL (kb/Work PB458).
+/// <summary>⛔ THE ONE COMPILE-TIME SCREEN FOR A SET AMOUNT WRITTEN AS A LITERAL.
 /// <para>§2023:14.9.39.2 writes each amount-taking SET format as a CHOICE between a literal and an arithmetic
 /// expression, and puts a SYNTAX rule on the literal alternative (§2023:14.9.39.3 SR30 for Format 14's integer-1,
 /// SR34 for Format 16's integer-2) beside a GENERAL rule on the expression alternative (§2023:14.9.39.4 GR29/GR30,
@@ -50,7 +50,7 @@ internal static class SetLiteralAmount
     /// of the literal (so <c>TO -1</c> IS integer-1 and violates "shall be nonnegative"), while a separated
     /// <c>TO - 1</c> is a unary operator over a literal — an arithmetic expression, which the format's general
     /// rule screens at run time. A second contiguity test here is exactly how one spelling becomes a literal on
-    /// one path and an expression on another (kb/Work PB400).</para></summary>
+    /// one path and an expression on another.</para></summary>
     public static System.Int128? Of(Core.ArithmeticExpressionContext? amount)
     {
         if (SoleOperand.NumericLiteral(amount) is not { } text) return null;

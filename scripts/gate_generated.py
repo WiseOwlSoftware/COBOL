@@ -12,7 +12,7 @@ from typing import Callable
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
+import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from gate_verdict import Ending, Outcome  # noqa: E402
 from gate_host import Host  # noqa: E402
 
@@ -101,7 +101,7 @@ class Generations:
         return stale
 
     def all_up_to_date(self, out: Outcome, run: Path, started: float) -> Ending:
-        """EVERY TARGET IS UP TO DATE (kb/Work PB5207, PB5218): the store holds a pass at each target's key, so no corpus
+        """EVERY TARGET IS UP TO DATE (kb/Work PB5207): the store holds a pass at each target's key, so no corpus
         fetch, slot, build or test host runs, and the change touches no script, so no post-build self-test is owed. The
         audits, which read THIS tree, ran now and were joined GREEN. The line names, per target, the run and worktree
         whose pass stands, and what ran now. Returns the gate's verdict as a value (`Ending`); `Gate._finish` writes it."""

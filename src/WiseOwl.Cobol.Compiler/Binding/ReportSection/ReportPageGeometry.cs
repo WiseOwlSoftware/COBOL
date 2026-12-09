@@ -232,8 +232,8 @@ internal static class ReportPageGeometry
     /// places them), the widest region the group's own PRESENT WHEN clauses leave open. The screen is a syntax-rule
     /// screen: a line outside the widest region is outside every presentation's. A heading's last line is walked
     /// from the last line of the nearest OR PAGE heading ABOVE it (every page advance prints those first, GR6 c)),
-    /// so the d) 2./3./4. limits of a group below two OR PAGE headings sit below both of them (kb/Work PB2513).</para>
-    /// <para>⚖ EDITION (kb/Work PB5244): at COBOL-85 the report footing's f)/g) upper limit is "one greater than the final
+    /// so the d) 2./3./4. limits of a group below two OR PAGE headings sit below both of them.</para>
+    /// <para>⚖ EDITION: at COBOL-85 the report footing's f)/g) upper limit is "one greater than the final
     /// LINE-COUNTER setting established by the page footing report group" (§1985:XIII.3.10.10 GR1 a.), and the page
     /// footing's NEXT GROUP clause sets that LINE-COUNTER (<see cref="Cobol85FinalLineCounter"/>); from COBOL-2002 it is
     /// the line after the page footing's last line (§2002:13.16.55.3 GR7g), the NEXT GROUP clause reaching only a report
@@ -276,7 +276,7 @@ internal static class ReportPageGeometry
             case ReportGroupKindModel.ReportHeading:
             {
                 if (g.NextGroup?.Kind == WiseOwl.Cobol.Runtime.IO.ReportNextGroupKind.NextPage) return (model.Heading, model.PageLimit);
-                // ⚖ EDITION (kb/Work PB5981): COBOL-85 bounds a report heading not on a page by itself by FIRST DETAIL
+                // ⚖ EDITION: COBOL-85 bounds a report heading not on a page by itself by FIRST DETAIL
                 // alone — "The last line number on which the report heading report group can be presented is the line
                 // number that is obtained by subtracting 1 from the value of integer-3 of the FIRST DETAIL phrase"
                 // (§1985:XIII.3.10.6 GR2a; §1985:XIII.3.8.3 SR8a, "to the line number specified by integer-3 minus 1").

@@ -91,7 +91,7 @@ internal sealed class TypeReferenceWalk
     /// (a type nested in it is one member, read wherever it or any of its members is named), with the outermost types
     /// OTHER than the owner whose code names it — an IL operand token, a type in a signature, or an attribute
     /// constructor. A member no other type names maps to an empty set, so a member wider than its readers need is
-    /// visible (kb/Work PB2361). What the C# compiler synthesized (<c>[CompilerGenerated]</c>) is not authored and is
+    /// visible. What the C# compiler synthesized (<c>[CompilerGenerated]</c>) is not authored and is
     /// left out, and so is a member that overrides or implements one, whose reader is a virtual call through its
     /// declaration (<c>AssemblyReader.DeclareMembers</c> lists the rest).
     /// </summary>

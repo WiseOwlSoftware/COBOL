@@ -319,7 +319,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.True(ImplicitFormatOps.None.Equals(ImplicitFormatOps.Place([Push(2), Pop(4)], origins, formats)));
     }
 
-    // ── the one pairing (kb/Work PB6441) ─────────────────────────────────────────────────────────────────────
+    // ── the one pairing ─────────────────────────────────────────────────────────────────────
 
     /// <summary>The ops nest, so each POP closes the latest open PUSH: an inner PERFORM's pair inside an outer one's
     /// pairs inner first, in the order the POPs stand.</summary>

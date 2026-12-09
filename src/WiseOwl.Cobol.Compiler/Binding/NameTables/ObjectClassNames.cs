@@ -175,7 +175,7 @@ internal sealed class ObjectClassNames
 
     // ---- a written name ------------------------------------------------------------------------------------------------
 
-    /// <summary>⛔ THE ONE STATEMENT OF WHY A PARAMETERIZED NAME IS REFUSED OUTSIDE THE REPOSITORY PARAGRAPH (kb/Work PB759, PB5676),
+    /// <summary>⛔ THE ONE STATEMENT OF WHY A PARAMETERIZED NAME IS REFUSED OUTSIDE THE REPOSITORY PARAGRAPH,
     /// or null when <paramref name="name"/> names no parameterized definition. A parameterized definition is a skeleton, never a
     /// class or interface, so a reference to it can never resolve, and the message says which rule rather than "not defined":
     /// §2023:12.3.8.4 GR1 (class) and GR7 (interface), §2014:12.3.7.3 GR1 and GR7, confine the name to the REPOSITORY paragraph;
@@ -267,7 +267,7 @@ internal sealed class ObjectClassNames
         return default;
     }
 
-    /// <summary>⛔ THE ONE WORD-TO-SYMBOL RULE OF A REPOSITORY SPECIFIER (kb/Work PB6293): the class a class-specifier declaring
+    /// <summary>⛔ THE ONE WORD-TO-SYMBOL RULE OF A REPOSITORY SPECIFIER: the class a class-specifier declaring
     /// <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces). With the AS phrase
     /// (<paramref name="externalized"/>, its literal-1 or literal-2) it is the definition whose EXTERNALIZED name is the literal
     /// (§2023:12.3.8.4 GR2: "literal-1, literal-2 … is the externalized name by which the class, interface … is known to the

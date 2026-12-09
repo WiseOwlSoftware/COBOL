@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of train_lane.py (kb/Work PB6398): the loop's train cycle over planted effects (plan, build, the one gate, release
+"""Cases of train_lane.py: the loop's train cycle over planted effects (plan, build, the one gate, release
 on GREEN, the bisection of a RED train down to its red member, a gate with no verdict, the hold), the train files it
 writes through train.py (a live train carries its members, a shelved one none, a red member's report turns SPLIT), the
 landing lane's tick stepping it, and the drift test: every command a loop refusal, wait or train report tells an operator
@@ -27,7 +27,7 @@ import train  # noqa: E402
 
 ORCH = Path(tl.__file__).resolve().parent
 
-#: Every planted report is account lane `operator`'s, and so is the reading account (kb/Work PB6759).
+#: Every planted report is account lane `operator`'s, and so is the reading account.
 ACCOUNTS = owner.Accounts("operator", (), {}.get)
 
 
@@ -67,7 +67,7 @@ class World:
         self.said: list[str] = []
         self.verdicts: list[str] = []        # planted outcomes, consumed first; then RED/GREEN by membership
         self.refuse_release = False
-        self.hangs: list[dict] = []          # the `hung` records a HUNG gate's record carries (kb/Work PB6487)
+        self.hangs: list[dict] = []          # the `hung` records a HUNG gate's record carries
         self.members: dict[str, list[str]] = {}
 
     def effects(self) -> "tl.Effects":

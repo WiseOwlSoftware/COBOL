@@ -483,7 +483,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         Assert.Equal(expected, new FileRegistry().KeyCheck);
     }
 
-    /// <summary>A value outside the vocabulary stops the run, naming the variable (kb/Work PB5918): it used to leave the
+    /// <summary>A value outside the vocabulary stops the run, naming the variable: it used to leave the
     /// check on with no message, so a mistyped opt-out (<c>OF</c>) ran the job with the check it meant to remove. Read
     /// through the value, never the process environment, which every concurrent run unit reads.</summary>
     [Theory]
@@ -672,7 +672,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     /// the positions of 'A' and 'B' exchanged — two sequences that order key values differently.</summary>
     private static AlphanumericCollation OrdinalSequence(bool swapAB)
     {
-        // The SPARSE §2023:12.3.7.4 GR7 k table (kb/Work PB770): specify codes 0..255 at their own positions, so the
+        // The SPARSE §2023:12.3.7.4 GR7 k table: specify codes 0..255 at their own positions, so the
         // sequence IS the native order except for the optional 'A'/'B' exchange; everything above follows natively.
         var codes = Enumerable.Range(0, 256).Select(c => (ushort)c).ToArray();
         var positions = Enumerable.Range(0, 256).Select(c => (ushort)c).ToArray();

@@ -21,7 +21,7 @@ using Core = CobolParserCore;
 /// yields a refusal node, never a half-built one.
 /// <para>⛔ A SEND'S FORMAT IS ASSIGNED ONCE (<see cref="ClassifySend"/>, kb/Work PB4090): §2023:14.9.38.2 prints the formats apart only by their operands and
 /// their tail, and the grammar keeps one rule for both because which one a <c>SEND TO name FROM x</c> is depends on the declaration of <c>name</c>, which
-/// no parse alternative reads (kb/Work PB4085).</para>
+/// no parse alternative reads.</para>
 /// </summary>
 internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 {
@@ -65,13 +65,13 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Bind <c>SEND [TO] { literal-1 | message-server-name-1 | data-name-2 } FROM identifier-1 [RETURNING data-name-1 | RAISING …] [ON EXCEPTION …]
     /// [NOT ON EXCEPTION …] END-SEND</c> (ISO §2023:14.9.38.2) as the format <see cref="ClassifySend"/> assigns.
-    /// <para>⛔ THE TO OPERAND IS READ BY THE STATEMENT'S FORMAT (kb/Work PB4090). A name after TO is <i>message-server-name-1</i> in Format 1 — "the name of
+    /// <para>⛔ THE TO OPERAND IS READ BY THE STATEMENT'S FORMAT. A name after TO is <i>message-server-name-1</i> in Format 1 — "the name of
     /// a message server run unit" (§2023:14.9.38.3 SR2), a processor-defined name that is no data item, so it is NOT resolved and an undefined one is no error — or
     /// <i>data-name-2</i> in Format 2, a message-tag data item (SR4), a data reference like any other.</para></summary>
     internal BoundStatement BindSend(Core.MessagingSendStatementContext s)
     {
         var to = DataReferencesAfter(s, Core.SEND, Core.TO).FirstOrDefault();
-        // ⛔ THE TO OPERAND IS A NAME IN BOTH FORMATS (kb/Work PB4118): ask how it was WRITTEN before ClassifySend reads what it is. A subscripted,
+        // ⛔ THE TO OPERAND IS A NAME IN BOTH FORMATS: ask how it was WRITTEN before ClassifySend reads what it is. A subscripted,
         // reference-modified or special-register operand is neither a message-server-name-1 nor a data-name-2 (ScreenName); it was reported once and is read
         // no further.
         bool toIsName = to is null || ScreenName(to, "SEND TO operand", SendClause);
@@ -272,14 +272,14 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// per-format rule is asked of it.</summary>
     private enum SendFormat { ToMessageServer, MessageServerResponse, Unclassified }
 
-    /// <summary>⛔ THE ONE PLACE A WRITTEN SEND IS ASSIGNED ITS FORMAT (kb/Work PB4090). §2023:14.9.38.2 prints the two formats apart only by their operands and
+    /// <summary>⛔ THE ONE PLACE A WRITTEN SEND IS ASSIGNED ITS FORMAT. §2023:14.9.38.2 prints the two formats apart only by their operands and
     /// their tail: Format 1 is <c>TO { literal-1 | message-server-name-1 } FROM identifier-1 RETURNING data-name-1</c>, Format 2 <c>TO data-name-2 FROM
     /// identifier-1 [RAISING …]</c>. So the evidence of Format 1 is a literal-1 operand and a RETURNING phrase, and of Format 2 a RAISING phrase and a TO name
     /// that is a message-tag data item (§2023:14.9.38.3 SR4: data-name-2 "shall be the name of a message-tag data item"). Evidence for both is COBOL5488; evidence
     /// for neither is Format 1 — a bare name after TO that is no message-tag item can only be message-server-name-1 (SR2), whose statement then lacks its
     /// RETURNING phrase (<see cref="ScreenSendRequiredPhrases"/>). The name is read SILENTLY (<see cref="ReferenceResolver.ProbeDeclaration"/>): as
     /// message-server-name-1 it is no data item, and reporting it undefined would refuse legal source.
-    /// <para>⛔ THE OPERAND'S WRITTEN SHAPE COMES BEFORE ITS DECLARATION (kb/Work PB4118). A message-server-name-1 is a bare name, so a TO operand written with
+    /// <para>⛔ THE OPERAND'S WRITTEN SHAPE COMES BEFORE ITS DECLARATION. A message-server-name-1 is a bare name, so a TO operand written with
     /// a qualifier (<c>C OF B</c>) cannot be one: it is a data-name-2, the one reading on which §2023:8.4.2.2.2 Format 1 admits a qualifier, and is Format 2's
     /// evidence exactly as a message-tag item is. An operand <paramref name="toIsName"/> refused (a subscript, a reference modifier, a special register:
     /// neither format prints one) says nothing about the format; if nothing else does, the statement is <see cref="SendFormat.Unclassified"/> and is not also
@@ -311,14 +311,14 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         return format2.Count > 0 ? SendFormat.MessageServerResponse : SendFormat.ToMessageServer;
     }
 
-    /// <summary>⛔ A NAME OPERAND OF SEND OR RECEIVE IS ASKED ITS WRITTEN SHAPE BEFORE IT IS READ (kb/Work PB4118). SEND's TO operand (message-server-name-1 or
+    /// <summary>⛔ A NAME OPERAND OF SEND OR RECEIVE IS ASKED ITS WRITTEN SHAPE BEFORE IT IS READ. SEND's TO operand (message-server-name-1 or
     /// data-name-2, §2023:14.9.38.2), its RETURNING data-name-1 and RECEIVE's data-name-1 and data-name-2 (§2023:14.9.31.2) are all printed as NAMES: no subscript
     /// (§2023:8.4.2.3.1), no reference modification (§2023:8.4.3.3.3 NOTE) and no special register (§2023:8.4.3.1.2 Format 10 / 11 are identifiers). The grammar's one
     /// <c>dataReference</c> alternative parses every such shape. The question is the ONE data-name-n shape screen, <see cref="DataBinder.ScreenDataNameShape"/>
     /// (COBOL2024), the same one the SORT and MERGE keys and the file clauses ask; a qualifier is a name's own form (§2023:8.4.2.2.2 Format 1) and passes.</summary>
     /// <returns>true when the operand is written as a name; false after reporting it.</returns>
     /// <param name="clause">the ONE clause whose general format prints this operand — <see cref="SendClause"/> or <see cref="ReceiveClause"/> — quoted in the
-    /// refusal, so a RECEIVE operand is never told SEND's format and a SEND operand never RECEIVE's (kb/Work PB4169).</param>
+    /// refusal, so a RECEIVE operand is never told SEND's format and a SEND operand never RECEIVE's.</param>
     private bool ScreenName(Core.DataReferenceContext dref, string face, string clause) =>
         DataBinder.ScreenDataNameShape(dref, face, ctx.Edition,
             $"a name is what the statement's general format prints here ({clause})");
@@ -327,8 +327,8 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// while it brackets the exception phrases around them (PDF page 756, printed folio 726). Brackets are the only convention that makes a portion omissible
     /// (§2023:5.2.6.2), so both are required wherever their format is written. The grammar keeps them optional so the omission is NAMED here (COBOL1850, the one
     /// screen of an unbracketed phrase, <see cref="StatementValidation.ScreenOmittedRequiredPhrase"/>); its rule's <c>audit:required-word</c> line names this
-    /// member (kb/Work PB2024). RETURNING is required wherever the statement IS Format 1 (<see cref="ClassifySend"/>): a literal-1 operand, and a name after TO
-    /// that is no message-tag data item — message-server-name-1 (§2023:14.9.38.3 SR2) — neither of which Format 2 prints (kb/Work PB4090). An
+    /// member. RETURNING is required wherever the statement IS Format 1 (<see cref="ClassifySend"/>): a literal-1 operand, and a name after TO
+    /// that is no message-tag data item — message-server-name-1 (§2023:14.9.38.3 SR2) — neither of which Format 2 prints. An
     /// <see cref="SendFormat.Unclassified"/> statement has drawn its refusal and is asked no more.</summary>
     /// <returns>true when a required phrase is omitted, after reporting it.</returns>
     private bool ScreenSendRequiredPhrases(Core.MessagingSendStatementContext s, SendFormat format, bool literalWritten)

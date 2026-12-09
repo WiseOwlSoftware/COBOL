@@ -13,7 +13,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE OO DATA-DIVISION PLACEMENT TABLE IS TOTAL AND IS THE ONLY JUDGE (kb/Work PB1251). Which sections of a data
+/// ⛔ THE OO DATA-DIVISION PLACEMENT TABLE IS TOTAL AND IS THE ONLY JUDGE. Which sections of a data
 /// division a method, factory or instance definition may carry is <c>OoDefinitionRules</c>'s one table; this pins its
 /// shape: (1) every (data-bearing definition kind × data-division section) cell answers — admitted, or the clause that
 /// refuses it — so a section added to the grammar or a definition kind added to the table cannot leave a silent cell;
@@ -148,7 +148,7 @@ public sealed class OoDefinitionRulesDriftTests
         Assert.Equal(["a)", "b)", "c)", "d)", "e)"], OoDefinitionRules.GlobalClauseSites.Select(s => s.Sr1Item).Order(StringComparer.Ordinal));
     }
 
-    /// <summary>The GLOBAL clause's SR4 refusal has ONE reporter (kb/Work PB1045): the class arm in <c>OoDriver</c> and
+    /// <summary>The GLOBAL clause's SR4 refusal has ONE reporter: the class arm in <c>OoDriver</c> and
     /// the method arm in <c>OoDataBinder.BindMethodData</c> each spelled it, and each missed a different entry kind.</summary>
     [Fact]
     public void NoSiteSpellsTheGlobalRefusalOfItsOwn()

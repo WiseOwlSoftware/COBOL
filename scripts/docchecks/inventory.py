@@ -1,4 +1,4 @@
-"""docchecks/inventory.py — the traceability inventory's anchors INTO Markdown documents (kb/Work PB4453).
+"""docchecks/inventory.py — the traceability inventory's anchors INTO Markdown documents.
 
 A row's `code-location` may be `docs/CONFORMANCE.md#DOC-A.1-19` (the §7 determination its evidence is) and its `notes` may
 spell `path#Symbol` for a document too (346 such anchors today, every one into docs/CONFORMANCE.md). The Unit test

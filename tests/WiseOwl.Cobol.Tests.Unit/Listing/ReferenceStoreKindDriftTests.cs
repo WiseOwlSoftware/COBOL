@@ -107,7 +107,7 @@ public sealed class ReferenceStoreKindDriftTests : WiseOwlCobolTestBase
     /// <summary>No listing asked, no listing work (section 9): an identification funnel records through <c>SymbolTable.RecordData</c>, which
     /// asks the entry of a data-name or condition-name candidate (<c>DataEntryOf</c>, which fails loudly for a candidate with none) only
     /// when the group records references. Red on a call of <c>DataEntryOf</c> in the table's files outside the guard and the entry's own
-    /// declaration (R1-3).</summary>
+    /// declaration.</summary>
     [Fact]
     public void NoFunnelAsksADataEntry_ExceptThroughTheGuardedRecord()
     {

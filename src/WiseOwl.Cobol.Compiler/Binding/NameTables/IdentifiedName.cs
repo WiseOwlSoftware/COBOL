@@ -101,7 +101,7 @@ internal readonly record struct WrittenQualifiedName
     /// <summary>A <c>dataReference</c>'s name and the words of its qualifications (its subscripts and reference modifiers are not
     /// read), or null when the reference writes no name: a LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER register, whose
     /// <c>cobolWord</c> is its file-name or report-name QUALIFIER (§2023:8.4.2.2.2 Formats 7 and 8), and a recovery node with no word.
-    /// The name is never the reference's glued text (kb/Work PB2040).</summary>
+    /// The name is never the reference's glued text.</summary>
     public static WrittenQualifiedName? Of(Frontend.Parsing.CobolParserCore.DataReferenceContext dref)
     {
         if (dref.LINAGE_COUNTER() is not null || dref.LINE_COUNTER() is not null || dref.PAGE_COUNTER() is not null

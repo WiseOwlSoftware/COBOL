@@ -3,7 +3,7 @@
 """census.py — the architecture review's R0 census (kb/Work PB2115; docs/rearchitecture/DESIGN-architecture-review.md §3 R0).
 
 Opinions come after measurements. This is the measuring instrument: it records, at one commit, what the product code
-IS — so R1 designs the target from numbers, and every R3 wave and Delete wave (kb/Work PB2119) starts from a measured
+IS — so R1 designs the target from numbers, and every R3 wave and Delete wave starts from a measured
 site instead of a remembered one.
 
 What it measures (the facts come from a Roslyn semantic model, never from grep):
@@ -71,7 +71,7 @@ RECORD_DIR = Path("docs/rearchitecture/evidence/arch-census")
 # The frozen evidence tree (owner decision kb/Work/PB785; its own README states the directory rule): a record there
 # is written once, when its experiment or measurement ends, and kept as that evidence; a later result supersedes it
 # with a `superseded_by` marker, never a deletion. Its reader is the decision or report it serves, never a caller, so
-# the caller query cannot measure a record dead and the census does not judge one (kb/Work PB2231, PB2232). The census
+# the caller query cannot measure a record dead and the census does not judge one. The census
 # records themselves live inside it.
 EVIDENCE_DIR = Path("docs/rearchitecture/evidence")
 HOST = Path("tools/ArchCensus")
@@ -88,7 +88,7 @@ FROZEN_BANNER = (
 #   census   — a product project: under src/, named WiseOwl.Cobol.*;
 #   reader   — a test or benchmark project under tests/, named WiseOwl.Cobol.*: its uses count as test uses, its
 #              scaffolds and drift tests are measured, its own size is not;
-# There is no third, excluded role (kb/Work PB2683): a project left out of the walk still USES product members, and
+# There is no third, excluded role: a project left out of the walk still USES product members, and
 # its uses kept them alive (census 79a4b6c58 counted 141 DiagnosticDescriptors members used whose only callers were the
 # legacy engine, PB2194). A project that is neither census nor reader is refused, so nothing is ever measured short.
 CENSUS_PREFIX = "WiseOwl.Cobol."
@@ -169,7 +169,7 @@ def scope_of(projects: list[tuple[str, str]]) -> dict[str, list[str]]:
     return {k: sorted(v) for k, v in scope.items()} | {"emittedSurface": list(EMITTED_SURFACE)}
 
 
-# ── THE WALK BOUNDARY (kb/Work PB3201) ─────────────────────────────────────────────────────────────────────────
+# ── THE WALK BOUNDARY ─────────────────────────────────────────────────────────────────────────
 # The census and the member index walk the solution's projects, and nothing else. A C# compilation outside them that
 # binds a solution type is a consumer the walk cannot see: a rename wave edits every file the index lists, every gate
 # stays green, and the consumer breaks far from the change (tools/impact/ImpactTestFramework.cs derived
@@ -369,7 +369,7 @@ class Corpus:
 def note_is_open(text: str) -> bool:
     """Whether a kb/ file's mention is an OPEN register mention: every file but a note whose status is DONE.
 
-    ONE reader and ONE vocabulary (kb/Work PB3196): the note is read by `work.parse_frontmatter` and DONE is
+    ONE reader and ONE vocabulary: the note is read by `work.parse_frontmatter` and DONE is
     `work.TERMINAL_STATUSES`. This used its own regex and its own six closed statuses, four of which `work.py check`
     rejects, so the next terminal status added to the register would have kept a note's mentions open here and hidden
     every dead artifact only that note still named. A kb/ file that is not a note (no frontmatter) stays open."""
@@ -935,7 +935,7 @@ def self_test() -> int:
     folder = 'Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{X}"\n'
     arm("a solution folder is not a project", solution_projects(folder) == [])
 
-    # THE WALK BOUNDARY (kb/Work PB3201): the real tree passes, and each way to compile C# outside the walk refuses.
+    # THE WALK BOUNDARY: the real tree passes, and each way to compile C# outside the walk refuses.
     arm("the walk boundary passes the real tree (no C# compiled outside the solution's projects)",
         walk_scope(REPO) == scope, failure_of(lambda: walk_scope(REPO)))
     host = HOST_PROJECT
@@ -1082,7 +1082,7 @@ def self_test() -> int:
             and got["scripts/rr/rr-README.txt"] == "conventional"
             and got["scripts/rr/LICENSE/NOTES.txt"] == "conventional", str(got))
 
-    # DONE is the register's own vocabulary, read by its own reader (kb/Work PB3196): every status of
+    # DONE is the register's own vocabulary, read by its own reader: every status of
     # work.TERMINAL_STATUSES closes a note, quoted or bare, and nothing else does (a status outside work.STATUSES
     # included, the census's old private `superseded`); a kb/ file that is not a note stays an open mention.
     def note(status: str) -> str:
@@ -1093,7 +1093,7 @@ def self_test() -> int:
         and all(note_is_open(note(s)) for s in live) and note_is_open("# kb/Search/README\nnames hist.py\n"),
         f"terminal {work.TERMINAL_STATUSES}, live {live}")
 
-    # The analyzer reference the workspace resolves at its pinned configuration (kb/Work PB2744).
+    # The analyzer reference the workspace resolves at its pinned configuration.
     arm("the census builds the product's analyzer at the configuration src/Directory.Build.props pins",
         analyzer_reference(REPO) == ("src/WiseOwl.Cobol.Analyzers/WiseOwl.Cobol.Analyzers.csproj", "Release"),
         failure_of(lambda: analyzer_reference(REPO)))

@@ -64,7 +64,7 @@ public static partial class CobolIntrinsics
         return ReduceQuarterTurns([(long)(sig % LimbBase), (long)(sig / LimbBase % LimbBase), (long)(sig / LimbBase / LimbBase)], x.Exp);
     }
 
-    /// <summary>⛔ THE EXACT WIDE ARGUMENT'S REDUCTION (kb/Work PB4075): <paramref name="x"/> at <paramref name="scale"/> is the
+    /// <summary>⛔ THE EXACT WIDE ARGUMENT'S REDUCTION: <paramref name="x"/> at <paramref name="scale"/> is the
     /// 256-bit magnitude <see cref="CobolWide.WideLimbs"/> base-10^18 limbs long, and the same fixed-point reduction reads it —
     /// <c>SIN (BIG * BIG * K3)</c> of a 39-digit product is reduced as the 39-digit angle it is, not as the 34-digit image the
     /// SDIDI holds, which stands about 999 radians away.</summary>

@@ -65,7 +65,7 @@ public sealed class RuntimeApiGuardTests
         Assert.True(over.Count == 0, string.Join("\n", over));
     }
 
-    /// <summary>The runtime's public type names, read from the runtime assembly itself (kb/Work PB6373): the set a bare
+    /// <summary>The runtime's public type names, read from the runtime assembly itself: the set a bare
     /// runtime name in emitted text can spell, whatever its prefix. <see cref="Bare"/> sees only the <c>Cobol</c>-prefixed
     /// ones; <c>AcceptSource</c>, <c>ExceptionState</c>, <c>DispatchResult</c> and the rest are runtime types too, and an
     /// emitted fragment that spells one breaks every compiled program, not the compiler, when the type is renamed.</summary>

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Runtime;
 using Core = CobolParserCore;
 
-/// <summary>Where every data description entry of a section stands, declared before any of it binds (kb/Work PB1231), and the
+/// <summary>Where every data description entry of a section stands, declared before any of it binds, and the
 /// level and record-boundary facts of an entry; the order in which the records then bind is <see cref="DescriptionDemand"/>'s.
 /// </summary>
 public sealed partial class DataBinder
@@ -99,7 +99,7 @@ public sealed partial class DataBinder
     internal static int ReportEntryLevel(Core.ReportGroupEntryContext e) =>
         e.levelNumber().Value() ?? -1;
 
-    /// <summary>⛔ AN ENTRY'S TABLE BOUNDS BIND AFTER ITS ITEM EXISTS (kb/Work PB1941). <c>05 A3 OCCURS K3. 10 W3 PIC
+    /// <summary>⛔ AN ENTRY'S TABLE BOUNDS BIND AFTER ITS ITEM EXISTS. <c>05 A3 OCCURS K3. 10 W3 PIC
     /// X(4).</c> with <c>01 K3 CONSTANT AS LENGTH OF W3 (1).</c>: A3's OCCURS bound demands K3, and K3 measures W3, an
     /// entry subordinate to A3. §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent,
     /// directly or indirectly, upon the value of constant-name-1") is not violated — an element's length does not

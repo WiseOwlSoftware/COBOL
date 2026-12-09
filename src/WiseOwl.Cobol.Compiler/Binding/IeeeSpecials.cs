@@ -17,7 +17,7 @@ public enum IeeeSpecial
 
 /// <summary>⛔ THE ONE PLACE the ISO/IEC 60559:2020 Clause 3 canonical encodings are written down, and the
 /// implementing site of the Annex A.1 item 176 determination published in <c>docs/CONFORMANCE.md</c> §7 under
-/// <c>DOC-A.1-176</c> (kb/Work PB452). ISO §2023:14.9.39.4 GR34/GR35 leave the NaN PAYLOAD to the implementor and
+/// <c>DOC-A.1-176</c>. ISO §2023:14.9.39.4 GR34/GR35 leave the NaN PAYLOAD to the implementor and
 /// A.1 item 176 makes documenting the choice mandatory, so the values below are a published conformance claim,
 /// not an incidental encoding — which is why they live in one testable function rather than inline in the
 /// emitter, and why <c>IeeeSpecialsTests</c> asserts what each one decodes to.
@@ -31,7 +31,7 @@ public enum IeeeSpecial
 /// 0xFFF8000000000000 — its sign bit is SET — so GR34's "otherwise the sign is positive" would have to be
 /// written <c>-double.NaN</c> and would then depend on how a constant negation folds; and the CLR has no
 /// signaling-NaN constant at all, because every managed arithmetic path quiets one.</para>
-/// <para>⛔ AND A BIT PATTERN IS NOT ENOUGH ON ITS OWN (kb/Work PB961). This class used to emit an inline
+/// <para>⛔ AND A BIT PATTERN IS NOT ENOUGH ON ITS OWN. This class used to emit an inline
 /// <c>BitConverter.Int32BitsToSingle(unchecked((int)0x7F800001))</c> on the premise that "a reinterpretation
 /// performs no arithmetic, and so cannot quiet the value". The EXPRESSION cannot; the PIPELINE did, twice: the
 /// JIT folds an inline reinterpretation of a constant into a floating constant, which it carries as a

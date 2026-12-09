@@ -11,7 +11,7 @@ text it was decided against, and the adjudicated fields that say something; no c
 
     python scripts/spec/record_verdicts.py <batch.json> [<batch.json> ...]
     python scripts/spec/record_verdicts.py --dry-run <batch.json>     # validate + report, write nothing
-    python scripts/spec/record_verdicts.py --edition 1985 <batch.json> # an older edition's change records (kb/Work PB4993)
+    python scripts/spec/record_verdicts.py --edition 1985 <batch.json> # an older edition's change records
 
 The view refuses a store record decided against text the catalog no longer has (`rule-digest`, kb/Work PB698); so does
 this writer, except for a rule the batch re-adjudicates (a record with a verdict or a change record), whose new record
@@ -28,7 +28,7 @@ A batch file is a JSON list of records, or an object with a "records" list (and 
         "editions": "85,2002,2014,2023",
         "notes": ""}]}
 
-WITNESSES MERGE; STATEMENTS ARE RESTATED (kb/Work PB959). `code-location` and `test-ref` are SETS of witnesses
+WITNESSES MERGE; STATEMENTS ARE RESTATED. `code-location` and `test-ref` are SETS of witnesses
 (`inventory_schema.WITNESS_FIELDS`): a record's values are UNIONED with the row's, in the row's order, so a batch
 that names one new witness adds it and a batch that omits the field keeps what the row had. Every other field —
 `verdict`, `editions`, `notes`, `derivation` — is one statement (`inventory_schema.STATEMENT_FIELDS`): a record
@@ -47,7 +47,7 @@ Each retired ref must be on the row today and must not be re-named by the same r
 appends `retired-witness: <ref> (<reason>)` to the row's `notes`, which is what lets
 `audit_witness_loss.py --check` tell a deliberate retirement from a silent loss after the batch file is gone. A
 retirement is printed apart from `rows changed`, and a write that would lose a witness any OTHER way is refused.
-A retirement also obliges the row's PROSE (kb/Work PB762): the mark is history and the prose is the present, so a
+A retirement also obliges the row's PROSE: the mark is history and the prose is the present, so a
 record that retires a symbol the row's notes (before the first mark) still name, and the row no longer cites
 anywhere else, is refused until it rewrites that sentence; a witness-only record restates nothing, so it can retire
 only a symbol the prose does not name (`inventory_schema.retired_symbols_left_in_prose`).
@@ -60,7 +60,7 @@ edition's row, the change record is an adjudication too: a CHANGED or REMOVED ru
 
 A WITHDRAWAL — `{"rule-id": "...", "withdraw": "<why>"}` — takes out of the store a record the view refuses because
 its rule is gone (an amendment deleted it) or moved (its id now names another rule, or no rule): a renumbered rule's
-adjudication moves as a record on its new id plus the withdrawal of the old one (kb/Work PB5045). A record the view
+adjudication moves as a record on its new id plus the withdrawal of the old one. A record the view
 accepts is never withdrawn, and a withdrawn id takes no other record in the same run.
 
 A MOVE — `{"rule-id": "<new id>", "move-from": "<old id>"}` — and a SPLIT — `{"rule-id": "<parent>", "split":
@@ -117,7 +117,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 RETIRE, RETIRE_REASON = "retire-witnesses", "retire-reason"
 CONTROL = (RETIRE, RETIRE_REASON)
 #: A WITHDRAWAL, `{"rule-id": "<id>", "withdraw": "<why>"}`: a store record the view refuses because its rule is gone
-#: or renumbered (kb/Work PB5045) leaves the store: the record of a rule the catalog no longer has (a rule an amendment
+#: or renumbered leaves the store: the record of a rule the catalog no longer has (a rule an amendment
 #: deleted, or one whose id changed), or the record a catalog id holds of OTHER text (its rule moved to another id and
 #: the id now names a different rule, which stays unadjudicated until a record decides it). It names nothing else; a
 #: renumbered rule's adjudication moves by a record on its NEW id restating it (decided against the text it has now), so
@@ -148,12 +148,12 @@ def withdrawal_errors(records: list[tuple[pathlib.Path, int, dict]], catalog: di
             bad.append(f"{where}: the store holds no record of '{rid}': a withdrawal of nothing")
     return bad
 
-# ⛔ THE PRINTED GATE CARRIES ITS OWN POPULATION GUARD (kb/Work PB751). This constant is never executed here —
+# ⛔ THE PRINTED GATE CARRIES ITS OWN POPULATION GUARD. This constant is never executed here —
 # it is an instruction handed to a HUMAN — but the hazard travels with the text: vstest answers a filter that
 # matches nothing with a PASSING run of zero tests, so if `SpecTraceabilityInventoryDriftTests` is renamed or
 # partitioned, the operator who pastes this line sees a green that proves nothing about the rows just recorded.
 # The guard is the same one the two regenerators and the CI legs call — one rule, one
-# place — so the two lines below fail loudly instead. The run itself is SCRUBBED (kb/Work PB1718): a gate leg
+# place — so the two lines below fail loudly instead. The run itself is SCRUBBED: a gate leg
 # handshake or a VSTest*/RunSettingsFilePath variable left in the operator's shell would narrow it further.
 GATE_FILTER = "FullyQualifiedName~SpecTraceabilityInventory"
 GATE_PROJECT = "tests/WiseOwl.Cobol.Tests.RepoDrift"   # SpecTraceabilityInventoryDriftTests (kb/Work PB5230)
@@ -378,14 +378,14 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
             continue
 
         # ⚖ The EVIDENCE rules below are asked of the row AS IT WILL BE WRITTEN (`merged`), not of the record: a
-        # record that names only a new test-ref still leaves the row's code-locations in place (kb/Work PB959),
+        # record that names only a new test-ref still leaves the row's code-locations in place,
         # so requiring the record to restate them would be requiring the very re-typing that used to lose them.
         # The per-reference SYNTAX checks further down stay on the record's own values — those are its claims.
         after = merged(row, rec, schema, ed)
-        # A record that names a row field leaves the rule's row fields whole (kb/Work PB4688): decided for its kind, legal.
+        # A record that names a row field leaves the rule's row fields whole: decided for its kind, legal.
         if any(f in rec for f in ed.row_fields):
             bad += [f"{where}: {why}" for why in schema.row_field_errors(catalog.get(rid, ""), {**row, **after}, ed.row_fields)]
-        # ⛔ A STATEMENT IS NEVER ERASED, AND A RE-ADJUDICATION RESTATES ITS PROSE (kb/Work PB3795, PB3375). An
+        # ⛔ A STATEMENT IS NEVER ERASED, AND A RE-ADJUDICATION RESTATES ITS PROSE. An
         # omitted statement field keeps the row's value (`merged`), so the only way left to blank one is to WRITE it
         # empty — `inventory_schema.statement_losses` is the one definition of that, which the auditor asks of the
         # diff as well. And a record that CHANGES the verdict while keeping `notes` would leave the old verdict's
@@ -409,7 +409,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
                            f"typo that would read as work done")
             if any(ref in schema.split(rec.get(f, ""), _sep(f, schema)) for f in WITNESS_FIELDS):
                 bad.append(f"{where}: '{ref}' is both retired and named as a witness by the same record")
-        # ⛔ A RETIREMENT OBLIGES THE PROSE (kb/Work PB762). PB338 renamed `ReadLockGovern`, re-pointed the
+        # ⛔ A RETIREMENT OBLIGES THE PROSE. PB338 renamed `ReadLockGovern`, re-pointed the
         # code-location and appended an erratum; the prose above it kept narrating the method and five rows
         # contradicted themselves for six weeks, because nothing asked the writer to look at what the notes SAY.
         # The shape rule is decidable from the record and the row: once a symbol is retired the PROSE may not name
@@ -420,7 +420,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
             bad.append(f"{where}: retiring '{ref}' leaves the row's notes naming '{ref.partition('#')[2]}' — the "
                        f"prose describes the code as it is now, so rewrite the sentence (restate `notes`, with the "
                        f"verdict and editions) and put the history in '{RETIRE_REASON}'")
-        # ⛔ A RE-SITE KEEPS EVERY SITE THE PROSE STILL NAMES (kb/Work PB6066): `merged` replaces the code-location of a
+        # ⛔ A RE-SITE KEEPS EVERY SITE THE PROSE STILL NAMES: `merged` replaces the code-location of a
         # re-adjudication with the record's, so the sites the record does not restate leave the field while the prose
         # above still sends the reader to them.
         for ref in dropped_sites_named_in_prose(schema.split(row.get("code-location", "") or "", _sep("code-location", schema)),
@@ -434,7 +434,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
             if not after.get(field):
                 bad.append(f"{where}: verdict {verdict} requires a non-empty '{field}'")
 
-        # The one validator of the field (`Schema.editions_error`): the one spelling (kb/Work PB3172), never
+        # The one validator of the field (`Schema.editions_error`): the one spelling, never
         # empty and a run through the newest edition (kb/Work PB3173). Asked of the row AS WRITTEN, like the
         # evidence rules above: a witness-only record restates no editions and keeps the row's.
         if "editions" in fields and (err := schema.editions_error(after["editions"])):
@@ -459,7 +459,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
         # a spec-derived test-ref, for a rule that carries no observable obligation — and its second stated cost
         # is that the determination be CHECKABLE, "or the GAP metric becomes cheaper to move than the work it
         # stands for". The bounds live in ONE predicate (`Derivation.refusals`) that `Schema.state_for` also
-        # asks, so the writer and the drift gate cannot come to read one rule differently (kb/Work PB315).
+        # asks, so the writer and the drift gate cannot come to read one rule differently.
         if schema.derivation is not None:
             bad += _derivation_errors(schema.derivation.refusals(probe, schema), rec, where, schema)
 
@@ -512,7 +512,7 @@ def main() -> int:
     stored = read_store(inventory_dir(ed))
     texts = {r["id"]: r["text"] for r in ed.rules()}
     # Each applied batch that holds a move or a split is copied, in the same operation, to the edition's tracked moves
-    # (kb/Work PB6002, PB6020): the WITNESS LOSS audit reads a split there, never a scratch file a hand step had to copy,
+    #: the WITNESS LOSS audit reads a split there, never a scratch file a hand step had to copy,
     # and each move names the read records that read its old id, which `lineage_reads.load` then reads under the new id.
     read_slices = {}
     if any(rule_moves.is_move(rec) for _, _, rec in records):
@@ -583,7 +583,7 @@ def main() -> int:
             rewritten.append(f"{rec['rule-id']}: {had} → {verdict}")
         if any(row.get(k, "") != before.get(k, "") for k in ed.adjudicated):
             changed += 1
-        # ⛔ THE WITNESS COUNT IS WATCHED, NOT ONLY THE FIELDS (kb/Work PB959): a narrowing and a widening both
+        # ⛔ THE WITNESS COUNT IS WATCHED, NOT ONLY THE FIELDS: a narrowing and a widening both
         # increment `changed`, so it cannot be the number anyone reads to learn that evidence left a row.
         for loss in witness_losses(before, row, schema):
             (retired if loss.retired else resited if loss.resited else lost).append(loss)
