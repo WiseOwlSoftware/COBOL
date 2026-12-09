@@ -38,7 +38,7 @@ internal static class BackendContract
             "Model.IntrinsicCarrierFacts.Name",
             "Model.ApplyCommitModel.Identifiers",
             "Model.ItemCategory.CategoryName()", "Model.ItemCategory.Spell()", "Model.ItemCategory.Sr14PhraseOf()",
-            "Model.ItemCategory.Sr4PhraseOf()", "Model.RecordLayout.CategoryOfItem()",
+            "Model.ItemCategory.Sr4PhraseOf()", "Model.FileKeyMatching.CategoryOfItem()",
             "Model.StrongTypeModel.DeclaredTypeName()", "Model.StrongTypeModel+TypeRestriction.Name",
             "Model.UsageFamilies.HyphenateEnumName()", "Model.UsageFamilies.UsageWord()",
             // a data division clause's data-name-n operand as written (kb/Work PB5932, listing step 6b remainder slice 2)

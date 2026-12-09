@@ -10,3 +10,8 @@
 # applies CA1062's code fix. Whether a flagged member should be public at all is a separate visibility question (kb/Work PB2750).
 [*.cs]
 dotnet_diagnostic.CA1062.severity = none
+
+# Every regex of a product assembly is a [GeneratedRegex] partial method, so no pattern is parsed, interpreted or compiled (Reflection.Emit)
+# when a process starts or a program compiles (kb/Work PB6815). SYSLIB1045 flags a Regex built from a constant pattern, and the
+# new Regex(...) / RegexOptions.Compiled that would bring the cost back is a build error.
+dotnet_diagnostic.SYSLIB1045.severity = error

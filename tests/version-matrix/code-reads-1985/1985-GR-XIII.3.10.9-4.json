@@ -94,5 +94,12 @@
   "evidence": "Probes, each with FOOTING 15, PAGE LIMIT 20 and PF LINE 16: E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/dflng0.cob (NEXT GROUP 0) gives COBOL2386 (III.2: an integer must not be zero) and COBOL2284 'integer-1 0 shall be greater than the minimum last line number of the page footing (16)' (GR4a). E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/dflng1000.cob (NEXT GROUP 1000) gives COBOL2284 for three significant digits (XIII.3.16.3 SR2) and 'greater than the page limit 20' (GR4a). E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/dflngp1k.cob (NEXT GROUP PLUS 1000) gives SR2 and GR4b. E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/dflp0.cob (NEXT GROUP PLUS 0) gives COBOL2386: III.2 says an integer is 'neither signed nor zero unless explicitly allowed', and XIII.3.16 allows no zero, unlike XIII.3.15.3 SR1 for LINE. A 1985 PF's last line is fixed (no PRESENT WHEN, and Table 4 allows A R only), so the binder's MinimumLastLine is the exact last line. cite.py: OK §1985:XIII.3.10.9 GR4; OK §1985:XIII.3.16.3 SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+   "digest": "04cbd699b131828bcf0f481b51bc45a512a099d0ee076e24e4f7387bfddebf33"
+  }
+ ]
 }
