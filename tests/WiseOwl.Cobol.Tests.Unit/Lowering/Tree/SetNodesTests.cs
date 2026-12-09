@@ -179,4 +179,45 @@ public sealed class SetNodesTests
         // the occurs-depending group's GR8 splice keeps the text SetEmitter writes
         Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("OG.FromImage(", StringComparison.Ordinal));
     }
+
+    private const string SizeSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SSIZE.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 D PIC X DYNAMIC LENGTH LIMIT 10 VALUE "ABC".
+               01 N PIC 9(2) VALUE 5.
+               01 P PIC 9V9 VALUE 2.5.
+               01 F COMP-2 VALUE 3.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   SET SIZE OF D TO 6.
+                   SET SIZE OF D TO N.
+                   SET SIZE OF D TO P.
+                   SET SIZE OF D TO F.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ SET SIZE OF a dynamic-length item (§2023:14.9.39 Format 16) with an amount on the scaled lane, a literal or a fixed-point item in its native carrier, is one Set
+    /// statement node with no hole: the item takes <c>CobolDynString.SetSize</c> of its current content, the amount's exact unscaled value and scale, and its LIMIT, the runtime
+    /// holding GR37 to GR39. A floating-point amount is the binary64 lane, which keeps its text (kb/Work PB6874).</summary>
+    [Fact]
+    public void ASetSizeOnTheScaledLane_IsOneSetStatementNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(SizeSource, 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
+        Assert.Equal(3, sets.Count);
+        Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string[] expected =
+        [
+            "D = CobolDynString.SetSize(D, (Int128)(6L), 0, 10);",
+            "D = CobolDynString.SetSize(D, (Int128)(N), 0, 10);",
+            "D = CobolDynString.SetSize(D, (Int128)(P), 1, 10);",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("D = CobolDynString.SetSize(D, F", StringComparison.Ordinal));
+    }
 }

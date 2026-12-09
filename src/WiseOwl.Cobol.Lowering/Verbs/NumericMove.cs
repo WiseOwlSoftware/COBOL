@@ -61,9 +61,16 @@ internal static class NumericMove
                 v => tree.Places.TryWrite(target, v, out var store) ? store : null);
             return statement is not null;
         }
+        if (FloatReceiverCarrier(target) is { } floatReceiver)
+        {
+            if (FixedPointSender(ctx, b, tree.Places, sender, target.Item) is not { } fixedPoint || FloatOf(b, fixedPoint, sender, floatReceiver) is not { } converted) return false;
+            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, converted, floatReceiver,
+                v => tree.Places.TryWrite(target, v, out var store) ? store : null);
+            return statement is not null;
+        }
         if (IsMaskEditedReceiver(target))
         {
-            if (EditedSender(ctx, b, tree.Places, sender, target.Item) is not { } edited) return false;
+            if (FixedPointSender(ctx, b, tree.Places, sender, target.Item) is not { } edited) return false;
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, Edited(b, edited, target.Item), Text,
                 v => tree.Places.TryWrite(target, v, out var store) ? store : null);
             return statement is not null;
@@ -91,6 +98,38 @@ internal static class NumericMove
             ? (field.Place, carrier)
             : null;
 
+    /// <summary>The carrier of a floating-point receiver held in its native carrier (<c>float</c> or <c>double</c>), which <c>MoveEmitter.ConvertSource</c>'s floating-point
+    /// arm stores into from a fixed-point sender (<see cref="FloatOf"/>); null for any other receiver, and for one stored as its image (its IEEE window bytes,
+    /// <c>NumericRenderer.StorageFormOf</c>).</summary>
+    private static PrimitiveType? FloatReceiverCarrier(Place target) =>
+        target is MemberPlace or DynTablePlace
+        && target.Item is { IsGroup: false, StoreAsImage: false, Pic.IsFloat: true }
+        && CarrierTypes.Of(target.Item.Carrier) is PrimitiveType { Kind: Primitive.Single or Primitive.Double } carrier
+            ? carrier
+            : null;
+
+    /// <summary>⛔ A FIXED-POINT VALUE STORED INTO A FLOATING-POINT RECEIVER (§2023:14.9.25.4 GR6d.4: the receiving item holds the sending operand's algebraic value
+    /// in its floating-point form), <c>MoveEmitter.ConvertSource</c>'s floating-point arm for a fixed-point sender, as nodes. A binary64 receiver takes the value through
+    /// <c>NumericRenderer.Real</c>'s scaled arm: an integer (scale 0) carrier converted by C#'s numeric conversion, and otherwise
+    /// <c>CobolFloat.ScaledToDouble(unscaled, scale)</c>, the correctly rounded conversion (kb/Work PB115). A binary32 receiver takes it in ONE rounding,
+    /// <c>CobolFloat.ScaledToSingle</c>, never a binary64 narrowed (kb/Work PB1110), checked by <c>CobolFloat.StoreScaledSingleChecked</c>, whose infinite result is
+    /// GR6d.4.a's EC-DATA-OVERFLOW. No fixed-point value exceeds binary64, so the binary64 store is unchecked, as the text's is. Null, and the text kept, for an <c>Int128</c>
+    /// at scale 0 (its conversion is <c>Int128</c>'s explicit operator, no member of the tree's catalogue yet) and for a literal past 18 digits (the text renders it on the
+    /// wide lane, <c>NumericRenderer.LiteralNum</c>).</summary>
+    private static EmitExpr? FloatOf(EmitBuilder b, NumValue value, BoundOperand sender, PrimitiveType carrier)
+    {
+        if (sender is BoundNumericLiteral && value.Unscaled.Type is not PrimitiveType { Kind: Primitive.Int64 }) return null;
+        if (carrier.Kind == Primitive.Double && value.Scale == 0)
+            return value.Unscaled.Type is PrimitiveType { Kind: Primitive.Int64 or Primitive.UInt64 }
+                ? b.Convert(value.Unscaled, carrier, ConversionKind.NumericWiden)
+                : null;
+        if (NumValue.Widened(b, value.Unscaled) is not { } unscaled) return null;
+        var scale = b.Constant(Int, value.Scale);
+        return carrier.Kind == Primitive.Double
+            ? b.Call(RuntimeRefs.CobolFloat.ScaledToDouble, null, unscaled, scale)
+            : b.Call(RuntimeRefs.CobolFloat.StoreScaledSingleChecked, null, b.Call(RuntimeRefs.CobolFloat.ScaledToSingle, null, unscaled, scale));
+    }
+
     /// <summary>A numeric-edited receiver edited by its fixed-point mask (<c>RuntimeApi.EditFormatFor</c>'s <c>CobolEdit.Format</c> arm): an elementary item held in its own string
     /// field, not floating-point edited (<c>FormatFloatStore</c>), not LOCALE edited (<c>CobolLocaleEdit</c>), and with no PICTURE EDITING rules (their
     /// <c>EditRule[]</c> argument has no node form yet, kb/Work PB6886).</summary>
@@ -100,11 +139,12 @@ internal static class NumericMove
             Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: false, LocaleEdit: null, EditMask: not null } pic }
         && pic.EditingRules is null or { Count: 0 };
 
-    /// <summary>The sending value a mask-edited receiver edits (§2023:14.9.25.4 GR6), the scaled value <c>NumericRenderer.AsNum</c> gives <c>MoveEmitter.ConvertSource</c>'s
-    /// numeric-edited arm: <see cref="Sent"/>'s value of a fixed-point numeric literal, the figurative constant ZERO, or a fixed-point numeric item held in its native carrier.
-    /// Null for every other sender: a fill that sends a number (the text's <c>MoveEmitter.AllLiteralNumber</c> digits), an alphanumeric sender (the text's character move),
-    /// a computed or floating-point value, an edited or image-stored item, and a place with no tree.</summary>
-    private static NumValue? EditedSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
+    /// <summary>The sending value a mask-edited receiver edits (§2023:14.9.25.4 GR6) and a floating-point receiver converts (GR6d.4), the scaled value
+    /// <c>NumericRenderer.AsNum</c> gives <c>MoveEmitter.ConvertSource</c>'s numeric-edited and floating-point arms: <see cref="Sent"/>'s value of a fixed-point numeric literal,
+    /// the figurative constant ZERO, or a fixed-point numeric item held in its native carrier. Null for every other sender: a fill that sends a number (the text's
+    /// <c>MoveEmitter.AllLiteralNumber</c> digits), an alphanumeric sender (the text's character move or <c>AlnumNum</c>), a computed or floating-point value, an edited or
+    /// image-stored item, and a place with no tree.</summary>
+    private static NumValue? FixedPointSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
         sender is BoundNumericLiteral or BoundFigurative { Kind: 'Z' }
             or BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.Pic.Category: PicCategory.Numeric }
         && MoveEmitter.FillNumber(ctx, sender, target) is null
