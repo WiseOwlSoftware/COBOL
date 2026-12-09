@@ -53,7 +53,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// PB1195.) The rule is the SAME RECORD AREA clause's: <i>"The logical record is also available as a record of
     /// other file-names referenced in the same SAME RECORD AREA clause ... as well as the file associated with
     /// record-name-1"</i>. Character-window records share one backing, so among them it holds for free; it needs
-    /// an emitted store exactly where an OUT-OF-LINE record (D-FRA, <see cref="FileModel.IsOutOfLineRecord"/>) is on
+    /// an emitted store exactly where an OUT-OF-LINE record (D-FRA, <see cref="RecordLayout.IsOutOfLineRecord"/>) is on
     /// either side — the released record is out of line (the shared character area must be told), or some other
     /// record of the area is (<see cref="FileModel.OutOfLineRecordsOfArea"/>). Decided at compile time, so a
     /// program with no such pair renders byte-for-byte as before.</summary>

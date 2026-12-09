@@ -130,7 +130,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                 return new UseHookResult(notNormalLabel is not null, $"__ior{id} == {RuntimeApi.Access.DispatchResultNormal}",
                     Uncovered(verbDisposes ? $"{noHandler} && {notEnabled}" : noHandler));
             }
-            if (!dispatch.UseDecls)
+            if (!ctx.Element.UseDecls)
             {
                 EmitItem8Rollback(Item8Question());   // no declarative: the question and the ROLLBACK are adjacent
                 Completed("false");
@@ -312,7 +312,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         if (ec.IoMaskFor(named) is not (not 0 and var mask))
         {
             string item8 = EmitItem8Question(fileKeyExpr, "false");
-            if (!dispatch.UseDecls)
+            if (!ctx.Element.UseDecls)
             {
                 EmitItem8Rollback(item8);   // no declarative: question and ROLLBACK adjacent
                 return null;
@@ -520,7 +520,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         bool fixedForm = file.FixedFormRecords;
         if (area is not null)
         {
-            if (FileModel.IsOutOfLineRecord(area.Item))
+            if (RecordLayout.IsOutOfLineRecord(area.Item))
             {
                 Read.EmitOutOfLineInto(area, currentRecord, currentExtents, fixedForm);
                 // A file whose every record is out of line has no character window of its own, but a file of its
@@ -546,11 +546,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         // ⛔ A released record that is one of the area's own character-window records IS the shared backing. The FROM operand of a
         // WRITE / REWRITE with the FILE phrase is not one (it is the implicit record, §2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9; kb/Work PB5579),
         // so, like an out-of-line record, it has to be stored into the area for the files of a SAME RECORD AREA clause to see it.
-        if (!FileModel.IsOutOfLineRecord(released) && file.AreaFiles.Any(f => f.HoldsRecord(released))) return null;
+        if (!RecordLayout.IsOutOfLineRecord(released) && file.AreaFiles.Any(f => f.HoldsRecord(released))) return null;
         Place? widest = null;
         int width = -1;
         foreach (var f in file.AreaFiles)
-            if (places.RecordArea(f) is { } view && !FileModel.IsOutOfLineRecord(view.Item)
+            if (places.RecordArea(f) is { } view && !RecordLayout.IsOutOfLineRecord(view.Item)
                 && RecordLayout.PhysicalWidth(view.Item) > width)
                 (widest, width) = (view, RecordLayout.PhysicalWidth(view.Item));
         return widest;

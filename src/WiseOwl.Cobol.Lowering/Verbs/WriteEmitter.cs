@@ -131,12 +131,12 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// record sends no character image); and −1 on a variable-length file without DEPENDING, whose image is the
     /// record at its current length (GR13 b)/c)).
     /// <para>⛔ A VARIABLE-LENGTH record-name-1 in a FIXED-length file (D-FRA (vi), <see cref="FileModel.FixedFormRecords"/>)
-    /// is the size it occupies in the fixed form — every member at its maximum, <see cref="FileModel.MaxRecordSize"/>
+    /// is the size it occupies in the fixed form — every member at its maximum, <see cref="RecordLayout.MaxRecordSize"/>
     /// (the sum §2023:13.18.43.4 GR8b states) — never <see cref="RecordLayout.PhysicalWidth"/>, which is only the record's FIXED run:
     /// a REWRITE of a record that exactly fills the file's integer-1 bytes was refused '44' as "3 bytes".</para></summary>
     private static string RewriteLengthArg(BoundRewrite rw, string? dependingArg) =>
         dependingArg ?? (rw.File.RecordSizeVaries ? "-1"
-            : (RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? FileModel.MaxRecordSize(rw.Record.Item)
+            : (RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
                 : RecordLayout.PhysicalWidth(rw.Record.Item)).ToString());
 
     public void EmitRewrite(BoundRewrite rw)

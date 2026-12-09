@@ -82,5 +82,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter: the 1985 file's organization becomes LineSequential, which is why the external-connector identity reports a method difference as an organization difference at 85"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#RecordDelimitersAgree",
+   "to": "src/WiseOwl.Cobol.Runtime/Control/ExternalDescriptor.cs#RecordDelimitersAgree",
+   "digest": "01a05e45e1f3433ef658e13c3499bc0daac3c3d85061c8bc80adf36062753c49"
+  }
+ ]
 }

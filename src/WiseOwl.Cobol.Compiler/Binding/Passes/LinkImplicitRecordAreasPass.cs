@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// The LinkImplicitRecordAreas pass of the per-unit resolve pipeline (TypesExpanded to TypesExpanded): every IMPLICITLY shared record
 /// area is linked once the records are composed. The level-1 entries of one FD or SD (§2023:13.18.33.4 GR3), the files of one
 /// record-area SAME clause (§2023:12.4.6.4.4 GR2) and the records of one CD (§2002:A.1.2.2 SR9) are implicit redefinitions of one area,
-/// and a record with no character window (<see cref="Model.FileModel.IsOutOfLineRecord"/>, determination D-FRA) is linked into none.
+/// and a record with no character window (<see cref="Model.RecordLayout.IsOutOfLineRecord"/>, determination D-FRA) is linked into none.
 /// </summary>
 /// <remarks>
 /// <para><b>Why after ExpandTypes</b> (kb/Work PB5761). Whether a record has a character window is a fact of its COMPOSED description:
