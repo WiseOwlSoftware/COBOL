@@ -1,4 +1,4 @@
-## NIST-85 crosswalk Stage 4: the Communication and Report Writer modules' units read through their statements
+## Entry 4572 — 2026-12-09 06:53 PST — NIST-85 crosswalk Stage 4: the Communication and Report Writer modules' units read through their statements
 
 **What.** kb/Work PB4696's sixth Stage 4 step (wave 20262417, group A). The 84 open units of the Communication programs
 (CM101M, CM102M, CM105M, CM202M, CM303M) and the Report Writer programs (RW101A to RW104A, RW302M) are adjudicated to `rows` in
@@ -35,3 +35,4 @@ In 14 of them a relative or indexed chapter's row only points at the sequential 
 **Not landed.** PB4696 stays open (4,489 units: NC 2,400, IX 572, SQ 488, SG 345, DB 219, RL 213, SM 109, IC 92, OB 51; the 16
 `nist:` test-refs and the NIST axis). PB4683, PB4685, PB4686, PB4687, PB4689, PB4690, PB4691, PB4692 and PB4697 wait on it through
 their `blocked_by` chains and were not started.
+
