@@ -31,6 +31,7 @@ public sealed class NumericMoveTests
                01 I PIC 9 VALUE 2.
                01 K PIC 9 VALUE 3.
                01 F COMP-2.
+               01 F2 COMP-2.
                01 E PIC ZZ9.99.
                01 X PIC X(3) VALUE "123".
                01 U USAGE BINARY-DOUBLE UNSIGNED.
@@ -49,6 +50,7 @@ public sealed class NumericMoveTests
                    MOVE X TO B.
                    MOVE A TO U.
                    MOVE U TO B.
+                   MOVE F TO F2.
                    STOP RUN.
         """;
 
@@ -59,13 +61,13 @@ public sealed class NumericMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The ten MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the three others stay lines of text.</summary>
+    /// <summary>The twelve MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the two others stay lines of text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
-        Assert.Equal(10, nodes.Count);
+        Assert.Equal(12, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -76,7 +78,8 @@ public sealed class NumericMoveTests
     /// <summary>The printed statements are the receiver's store (§2023:14.9.25.4 GR6d.2; §2023:14.6.8.2 GR4): the sender's unscaled value widened to <c>Int128</c> (a literal
     /// past 18 digits parsed as one), its scale and the receiver's profile, narrowed back to a <c>long</c> or <c>ulong</c> carrier and left as it is for an <c>Int128</c> one;
     /// a fill that sends a number stores its repeated digits
-    /// (§2023:14.9.25.4 GR6d.3.b); two run-time identifications keep GR1's order through a local.</summary>
+    /// (§2023:14.9.25.4 GR6d.3.b); an alphanumeric sender is its characters read as an unsigned integer (GR6d.3, checked by GR6d.1, kb/Work PB6886); a floating-point
+    /// item of the receiver's own usage is copied on its carrier without change (GR6c); two run-time identifications keep GR1's order through a local.</summary>
     [Fact]
     public void TheConvertedMoves_PrintAsTheReceiversStore()
     {
@@ -93,6 +96,8 @@ public sealed class NumericMoveTests
             "W = CobolNum.Store(Int128.Parse(\"12345678901234567890\"), 0, _P_",   // a member of a primitive is declared by the primitive (kb/Work PB6906)
             "U = (ulong)(CobolNum.Store((Int128)(A), 2, _P_",
             "B = (long)(CobolNum.Store((Int128)(U), 0, _P_",
+            "B = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(X), 0, _P_",
+            "F2 = F;",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -102,14 +107,47 @@ public sealed class NumericMoveTests
         Assert.True(local >= 0 && store > local, "the receiver is stored after the sending value is evaluated");
     }
 
-    /// <summary>A floating-point receiver, a numeric-edited receiver and an alphanumeric sender are not the class: each stays the text its emitter writes (kb/Work
+    private const string ContainedSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMOUTER.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 GN PIC 9(4) GLOBAL VALUE 12.
+               PROCEDURE DIVISION.
+                   CALL "NMINNER".
+                   STOP RUN.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMINNER.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 LN PIC 9(4) VALUE 7.
+               PROCEDURE DIVISION.
+                   MOVE LN TO GN.
+                   GOBACK.
+               END PROGRAM NMINNER.
+               END PROGRAM NMOUTER.
+        """;
+
+    /// <summary>A GLOBAL item of a containing program (§2023:13.18.27.4 GR2) is a receiver of the class: its profile is the container's field, named by the class that declares it
+    /// (kb/Work PB6886), so the contained program's MOVE into it is a MOVE statement node with no hole.</summary>
+    [Fact]
+    public void AMoveIntoAContainersGlobalItem_IsAMoveStatementNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ContainedSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var move = Assert.Single(moves);
+        Assert.True(move.Holes.IsDefaultOrEmpty);
+        Assert.Contains("GN = (long)(CobolNum.Store((Int128)(LN), 0, _P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
+    }
+
+    /// <summary>A floating-point receiver of a fixed-point sender and a numeric-edited receiver are not the class: each stays the text its emitter writes (kb/Work
     /// PB6886 states why).</summary>
     [Fact]
     public void TheOtherMoves_KeepTheirText()
     {
         var (_, printed) = Lower();
         Assert.Contains("F = ", printed, StringComparison.Ordinal);
-        Assert.Contains("CobolNum.FromAlphanumericSending(X)", printed, StringComparison.Ordinal);
         Assert.Contains("E = CobolEdit.", printed, StringComparison.Ordinal);
     }
 }
