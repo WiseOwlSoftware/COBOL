@@ -99,7 +99,7 @@ internal static class ConfigurationStep
     /// unit NUMVAL("123,45") valued 0 while NUMVAL("123.45") valued 123.45 — the exact inversion of §2023:15.67.3 AR5, with no
     /// diagnostic (AR-15.67.3-5). The SYMBOLIC CHARACTERS figurative constants (§2023:12.3.7.4 GR11 a; §2023:8.4.6.1 lists
     /// symbolic-character among the names a configuration section declares for "any source element contained within that
-    /// source element") carry their containment distance (<see cref="SymbolTable.InheritedSymbolicDepths"/>), so a nearer
+    /// source element") carry their containment distance (<see cref="ConfigurationNames.InheritedSymbolicDepths"/>), so a nearer
     /// declaration of the spelling hides them (<c>InheritStep.DropShadowed</c>; kb/Work PB3154 review R1-1). The names a
     /// configuration section declares are the symbol table's, inherited beside this call (<see cref="SymbolTable.InheritConfigurationNames"/>).
     /// §2023:11.9.4 GR1's OPTIONS inheritance rides the same call: the container's model is the baseline the unit's own OPTIONS

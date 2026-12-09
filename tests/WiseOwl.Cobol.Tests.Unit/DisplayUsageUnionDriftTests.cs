@@ -116,13 +116,13 @@ public sealed class DisplayUsageUnionDriftTests
             // inheritance, each asking "is this leaf still at the default DISPLAY usage?" beside its own
             // hand-written set of inheritable usages, which is the WRONG question (GR1 applies a group's clause
             // to EVERY elementary item under it); they became ONE derivation feeding ONE screen
-            // (DataBinder.ApplyEffectiveUsage → PictureAnalyzer.ScreenUsageAgainstPicture), drift-tested over
+            // (DescriptionInheritance.ApplyEffectiveUsage → PictureAnalyzer.ScreenUsageAgainstPicture), drift-tested over
             // the whole Usage enum by UsageInheritanceDriftTests. ⛔ THE FOURTH WENT THE SAME WAY with PB646:
             // ExpandSameAs carried a SECOND copy of the SIGN transform and kept a DISPLAY-only guard after the
             // pair landed, so `01 TN USAGE NATIONAL SIGN IS LEADING SEPARATE. 05 TNE PIC S9(3). 01 SNX SAME AS
             // TNE.` MEASURED LENGTH 3 / BYTE-LENGTH 6 / [04N] against the inheritance route's 4 / 8 / [-045].
             // One method (WithInheritedSign), one guard, and that is the remaining PAIR count below.
-            ["Binding/DataBinder.cs"] = (0, 1),
+            ["Binding/DescriptionInheritance.cs"] = (0, 1),   // WithInheritedSign moved here with the walks (kb/Work PB6465)
             ["Binding/Passes/MarkFileRecordImageLeavesPass.cs"] = (1, 0),
             ["Binding/Passes/ClassifyRedefinesClassesPass.cs"] = (1, 0),
 
