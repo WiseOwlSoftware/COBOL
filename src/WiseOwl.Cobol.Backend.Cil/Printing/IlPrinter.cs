@@ -1,0 +1,375 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using System.Reflection;
+using WiseOwl.Cobol.Backend.Cil.Catalog;
+using WiseOwl.Cobol.Backend.Cil.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+
+namespace WiseOwl.Cobol.Backend.Cil.Printing;
+
+/// <summary>
+/// ⛔ THE IL PRINTER (kb/Work PB6939, plan r2 P3; the plan's section 1; DESIGN-emit-tree.md section 1; DESIGN-backend-abstraction section 3): the emit tree the C# printer prints,
+/// printed instead as the writer-neutral <see cref="IlModule"/> both CIL writers (Cecil, SRM) write. It reads only the tree: every code-generation decision is the lowering's, made
+/// once, so the two back ends agree by construction. It has no refusal logic: <see cref="Admission.Decide"/> decides, before it runs, whether the module is one it prints, and a node
+/// no admitted family builds is a defect that throws (the back end reports it as <c>CIL0003</c>).
+/// <para>It prints in three passes, so a body may name a type or member declared after it: the types (nested ones inside their declarers), then every member's definition in the order
+/// the declaration holds them (<see cref="TypeDecl.Members"/>), then the bodies. What C# synthesizes it synthesizes the same way: a sealed class that declares no constructor gets a
+/// public parameterless one; instance field initializers run at the start of every instance constructor, before <c>object</c>'s; static field initializers make the static
+/// constructor; an interface member a public method matches by name and signature is implemented by it (a virtual final new-slot method, ECMA-335 II.12.2); the assembly carries
+/// <c>RuntimeCompatibility(WrapNonExceptionThrows = true)</c>; and the entry point is the module's one static <c>Main</c>.</para>
+/// <para>What the seam does not state, the IL printer cannot write, and each is a named deviation from the Roslyn image (DESIGN-backend-abstraction section 3.6): a constant
+/// (<see cref="ConstDecl"/>) is no literal field, since a body uses the <see cref="Constant"/> itself; a property is its getter method with no Property row; a parameter's default
+/// value is no Constant row. A parameter or return-value attribute is refused, loudly.</para>
+/// </summary>
+internal static class IlPrinter
+{
+    /// <summary>Print <paramref name="tree"/>, an admitted module, as the IL of the assembly <paramref name="options"/> names.</summary>
+    public static IlModule Print(EmitModule tree, BackendOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(tree);
+        ArgumentNullException.ThrowIfNull(options);
+        foreach (EmitUnit unit in tree.Units)
+            if (unit.Body is not Block { Statements.IsEmpty: true })
+                throw new IlModelException($"the unit {unit.Name} holds code outside every declaration, which has no place in IL");
+
+        MethodDecl? main = EntryPoint(tree.Declaration);
+        var module = new IlModule(options.AssemblyName, main is null ? IlModuleKind.Library : IlModuleKind.ConsoleApplication);
+        var imports = new ReferenceImporter(module);
+        var refs = new IlReferences(module, imports, CsNames.ModuleNamespaceOf(options.AssemblyName).ClrName);
+        IlDocument Document(string file) => module.Document(SourceDocuments.NameOf(file, options.DocumentRoot));
+        var printer = new Printer(refs, Document);
+
+        // What the C# compiler adds to every assembly it builds and the IL printer adds the same way: non-exception throws are wrapped (ECMA-335 I.10.5).
+        module.AddAssemblyAttribute(new IlAttribute(imports.Method(RuntimeMembers.RuntimeCompatibilityAttribute.New), [],
+            [new IlAttributeNamedArgument(false, nameof(System.Runtime.CompilerServices.RuntimeCompatibilityAttribute.WrapNonExceptionThrows),
+                new IlAttributePrimitive(IlPrimitive.Boolean, true))]));
+        foreach (AttributeUse attribute in tree.Declaration.AssemblyAttributes) module.AddAssemblyAttribute(printer.Attribute(attribute));
+
+        var types = new List<(TypeDecl Decl, IlTypeDef Def)>();
+        foreach (TypeDecl type in tree.Declaration.Types) printer.DefineType(type, null, "", types);
+        foreach ((TypeDecl decl, IlTypeDef def) in types) printer.DefineMembers(decl, def);
+        foreach ((TypeDecl decl, IlTypeDef def) in types) printer.PrintBodies(decl, def);
+        if (main is not null) module.EntryPoint = printer.MethodOf(main);
+        return module;
+    }
+
+    /// <summary>The entry point by C#'s rule: the one static method named <c>Main</c> of a type, returning <c>void</c> or <c>int</c>, with no parameter or one <c>string[]</c>.</summary>
+    private static MethodDecl? EntryPoint(ModuleDecl module)
+    {
+        MethodDecl[] found = [.. AllTypes(module.Types).SelectMany(t => t.Methods).Where(m => m.IsStatic && m.Name == "Main"
+            && (EmitTypeText.Is(m.Return, Primitive.Void) || EmitTypeText.Is(m.Return, Primitive.Int32))
+            && (m.Parameters.IsEmpty || m.Parameters is [{ Type: ArrayType { Element: PrimitiveType { Kind: Primitive.String } } }]))];
+        return found.Length switch
+        {
+            0 => null,
+            1 => found[0],
+            _ => throw new IlModelException($"the module declares {found.Length} entry points (static Main)"),
+        };
+
+        static IEnumerable<TypeDecl> AllTypes(IEnumerable<TypeDecl> types) => types.SelectMany(t => AllTypes(t.Nested).Prepend(t));
+    }
+
+    /// <summary>The printer's state across the passes.</summary>
+    private sealed class Printer(IlReferences refs, Func<string, IlDocument> document)
+    {
+        private readonly Dictionary<MethodDecl, IlMethodDef> _methods = new(ReferenceEqualityComparer.Instance);
+        private readonly Dictionary<PropertyDecl, IlMethodDef> _getters = new(ReferenceEqualityComparer.Instance);
+        private readonly Dictionary<ConstructorDecl, IlMethodDef> _constructors = new(ReferenceEqualityComparer.Instance);
+        private readonly Dictionary<IlTypeDef, IlMethodDef> _defaultConstructors = [];
+        private readonly Dictionary<IlTypeDef, IlMethodDef> _staticConstructors = [];
+        private readonly Dictionary<FieldDecl, IlFieldDef> _fields = new(ReferenceEqualityComparer.Instance);
+
+        public IlMethodDef MethodOf(MethodDecl method) => _methods[method];
+
+        // ── pass 1: the types ────────────────────────────────────────────────────────────────────────────────────────
+
+        public void DefineType(TypeDecl type, IlTypeDef? outer, string outerName, List<(TypeDecl, IlTypeDef)> made)
+        {
+            TypeAttributes kind = type.Kind switch
+            {
+                TypeDeclKind.SealedClass => TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit,
+                TypeDeclKind.StaticClass => TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit,
+                _ => throw new IlModelException($"the IL printer prints no {type.Kind} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)"),
+            };
+            TypeAttributes visibility = (outer, type.Visibility) switch
+            {
+                (null, Visibility.Public) => TypeAttributes.Public,
+                (null, _) => TypeAttributes.NotPublic,
+                (_, Visibility.Public) => TypeAttributes.NestedPublic,
+                (_, Visibility.Internal) => TypeAttributes.NestedAssembly,
+                _ => TypeAttributes.NestedPrivate,
+            };
+            IlType objectType = refs.Imports.Type(RuntimeMembers.Types.Object);
+            IlTypeDef def = outer is null
+                ? refs.Module.DefineType(refs.Namespace, type.Name, kind | visibility, objectType)
+                : outer.DefineNestedType(type.Name, kind | visibility, objectType);
+            string qualified = outerName.Length == 0 ? type.Name : outerName + "." + type.Name;
+            refs.Declare(qualified, type, def);
+            made.Add((type, def));
+            foreach (TypeDecl nested in type.Nested) DefineType(nested, def, qualified, made);
+        }
+
+        // ── pass 2: the members' definitions ─────────────────────────────────────────────────────────────────────────
+
+        public void DefineMembers(TypeDecl type, IlTypeDef def)
+        {
+            foreach (RuntimeType face in type.Interfaces) def.AddInterface(refs.Type(face));
+            foreach (AttributeUse attribute in type.Attributes) def.AddAttribute(Attribute(attribute));
+            foreach (EmitMember member in type.Members)
+                switch (member)
+                {
+                    case FieldDecl f:
+                        IlFieldDef field = def.DefineField(f.Name, Access(f.Visibility) | (f.IsStatic ? FieldAttributes.Static : 0) | (f.IsReadOnly ? FieldAttributes.InitOnly : 0),
+                            refs.Type(f.Type));
+                        foreach (AttributeUse attribute in f.Attributes) field.AddAttribute(Attribute(attribute));
+                        refs.Declare(def, field);
+                        _fields.Add(f, field);
+                        break;
+                    case ConstDecl:
+                        break;   // no storage: a body uses the Constant itself (the class remarks)
+                    case MethodDecl m:
+                        _methods.Add(m, DefineMethod(type, def, m));
+                        break;
+                    case PropertyDecl p:
+                        _getters.Add(p, DefineGetter(type, def, p));
+                        break;
+                    case ConstructorDecl c:
+                        if (type.Kind == TypeDeclKind.StaticClass) throw new IlModelException($"the static class {type.Name} declares an instance constructor");
+                        IlMethodDef ctor = def.DefineMethod(ConstructorDecl.MetadataName, MethodAccess(c.Visibility) | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName,
+                            new IlMethodSignature(true, Void, [.. c.Parameters.Select(p => refs.Type(p.SignatureType))]), [.. c.Parameters.Select(p => p.Name)]);
+                        NoParameterAttributes(c.Parameters, $"{type.Name}..ctor");
+                        refs.Declare(def, ConstructorDecl.MetadataName, [.. c.Parameters.Select(p => p.SignatureType)], ctor);
+                        _constructors.Add(c, ctor);
+                        break;
+                    case TypeDecl:
+                        break;   // pass 1 defined it
+                    case AutoPropertyDecl or UnconvertedMembers:
+                        throw new IlModelException($"the IL printer prints no {member.GetType().Name} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)");
+                    default:
+                        throw new IlModelException($"the IL printer prints no {member.GetType().Name}");
+                }
+            // What C# gives a class that declares no constructor (ECMA-334 clause 15.11.5) and a type whose static fields have initializers (clause 15.12).
+            if (type.Kind == TypeDeclKind.SealedClass && type.Constructors.IsEmpty)
+            {
+                IlMethodDef ctor = def.DefineMethod(ConstructorDecl.MetadataName,
+                    MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName, new IlMethodSignature(true, Void, []), []);
+                refs.Declare(def, ConstructorDecl.MetadataName, [], ctor);
+                _defaultConstructors.Add(def, ctor);
+            }
+            if (type.Fields.Any(f => f.IsStatic && f.Initializer is not null))
+                _staticConstructors.Add(def, def.DefineMethod(".cctor",
+                    MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName,
+                    new IlMethodSignature(false, Void, []), []));
+        }
+
+        private IlMethodDef DefineMethod(TypeDecl type, IlTypeDef def, MethodDecl m)
+        {
+            NoParameterAttributes(m.Parameters, $"{type.Name}.{m.Name}");
+            if (!m.ReturnAttributes.IsEmpty)
+                throw new IlModelException($"{type.Name}.{m.Name} carries a return-value attribute, which the seam cannot state (a Param row of sequence 0)");
+            var signature = new IlMethodSignature(!m.IsStatic, refs.Type(m.Return), [.. m.Parameters.Select(p => refs.Type(p.SignatureType))]);
+            ImmutableArray<EmitType> parameters = [.. m.Parameters.Select(p => p.SignatureType)];
+            IlMethodDef made;
+            if (m.ExplicitInterface is { } face)
+            {
+                made = def.DefineMethod(InterfaceName(face) + "." + m.Name, ExplicitFlags, signature, [.. m.Parameters.Select(p => p.Name)]);
+                def.AddOverride(made, refs.Method(new MethodRef(face, m.Name, parameters, m.Return, false, 0)));
+            }
+            else
+            {
+                MethodAttributes flags = MethodAccess(m.Visibility) | MethodAttributes.HideBySig | (m.IsStatic ? MethodAttributes.Static : 0);
+                if (!m.IsStatic && Implements(type, m.Name, parameters, m.Return))
+                    flags |= MethodAttributes.Virtual | MethodAttributes.Final | MethodAttributes.NewSlot;
+                made = def.DefineMethod(m.Name, flags, signature, [.. m.Parameters.Select(p => p.Name)]);
+                refs.Declare(def, m.Name, parameters, made);
+            }
+            foreach (AttributeUse attribute in m.Attributes) made.AddAttribute(Attribute(attribute));
+            return made;
+        }
+
+        private IlMethodDef DefineGetter(TypeDecl type, IlTypeDef def, PropertyDecl p)
+        {
+            var signature = new IlMethodSignature(!p.IsStatic, refs.Type(p.Type), []);
+            if (p.ExplicitInterface is { } face)
+            {
+                IlMethodDef getter = def.DefineMethod(InterfaceName(face) + "." + p.GetterName, ExplicitFlags | MethodAttributes.SpecialName, signature, []);
+                def.AddOverride(getter, refs.Method(new MethodRef(face, p.GetterName, [], p.Type, false, 0)));
+                return getter;
+            }
+            MethodAttributes flags = MethodAccess(p.Visibility) | MethodAttributes.HideBySig | MethodAttributes.SpecialName | (p.IsStatic ? MethodAttributes.Static : 0);
+            if (!p.IsStatic && Implements(type, p.GetterName, [], p.Type))
+                flags |= MethodAttributes.Virtual | MethodAttributes.Final | MethodAttributes.NewSlot;
+            IlMethodDef made = def.DefineMethod(p.GetterName, flags, signature, []);
+            refs.Declare(def, p.GetterName, [], made);
+            return made;
+        }
+
+        /// <summary>Whether an instance member of <paramref name="type"/> implements a member of one of its interfaces implicitly: the interface declares an instance method of the
+        /// name and signature (ECMA-334 clause 18.6.5, interface mapping).</summary>
+        private static bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
+            type.Interfaces.Any(face => IlReferences.Catalogues(face, name, parameters, returns));
+
+        private static void NoParameterAttributes(ImmutableArray<ParameterDecl> parameters, string where)
+        {
+            if (parameters.Any(p => !p.Attributes.IsEmpty))
+                throw new IlModelException($"{where} carries a parameter attribute, which the seam cannot state (a Param row's custom attribute)");
+        }
+
+        private static string InterfaceName(RuntimeType face) => (face.Type.Namespace.Length == 0 ? "" : face.Type.Namespace + ".") + face.Type.Name.Replace('+', '.');
+
+        private const MethodAttributes ExplicitFlags =
+            MethodAttributes.Private | MethodAttributes.HideBySig | MethodAttributes.NewSlot | MethodAttributes.Virtual | MethodAttributes.Final;
+
+        private static IlType Void => IlPrimitiveType.Of(IlPrimitive.Void);
+
+        private static FieldAttributes Access(Visibility visibility) => visibility switch
+        {
+            Visibility.Public => FieldAttributes.Public,
+            Visibility.Internal => FieldAttributes.Assembly,
+            _ => FieldAttributes.Private,
+        };
+
+        private static MethodAttributes MethodAccess(Visibility visibility) => visibility switch
+        {
+            Visibility.Public => MethodAttributes.Public,
+            Visibility.Internal => MethodAttributes.Assembly,
+            _ => MethodAttributes.Private,
+        };
+
+        // ── pass 3: the bodies ───────────────────────────────────────────────────────────────────────────────────────
+
+        public void PrintBodies(TypeDecl type, IlTypeDef def)
+        {
+            var lambdas = new IlLambdaHost(refs, def, document);
+            FieldDecl[] instanceInits = [.. type.Fields.Where(f => !f.IsStatic && f.Initializer is not null)];
+            foreach (EmitMember member in type.Members)
+                switch (member)
+                {
+                    case MethodDecl m:
+                        IlMethodDef method = _methods[m];
+                        lambdas.Member = m.Name;
+                        method.Body = IlBodyPrinter.Print(refs, lambdas, document, m.IsStatic, m.Parameters, m.Return, m.Body, method.Signature);
+                        break;
+                    case PropertyDecl p:
+                        IlMethodDef getter = _getters[p];
+                        lambdas.Member = p.GetterName;
+                        getter.Body = IlBodyPrinter.Print(refs, lambdas, document, p.IsStatic, [], p.Type, p.Getter, getter.Signature);
+                        break;
+                    case ConstructorDecl c:
+                        IlMethodDef ctor = _constructors[c];
+                        lambdas.Member = ConstructorDecl.MetadataName;
+                        ctor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, c.Parameters, Void(), c.Body, ctor.Signature, p => InstancePrologue(p, instanceInits));
+                        break;
+                }
+            if (_defaultConstructors.TryGetValue(def, out IlMethodDef? implicitCtor))
+            {
+                lambdas.Member = ConstructorDecl.MetadataName;
+                implicitCtor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, [], Void(), new Block([]), implicitCtor.Signature, p => InstancePrologue(p, instanceInits));
+            }
+            if (_staticConstructors.TryGetValue(def, out IlMethodDef? cctor))
+            {
+                lambdas.Member = ".cctor";
+                cctor.Body = IlBodyPrinter.Print(refs, lambdas, document, true, [], Void(), new Block([]), cctor.Signature, p =>
+                {
+                    foreach (FieldDecl f in type.Fields.Where(f => f.IsStatic && f.Initializer is not null))
+                    {
+                        p.Push(f.Initializer!);
+                        p.Builder.Emit(IlOp.Stsfld, _fields[f]);
+                    }
+                });
+            }
+
+            static EmitType Void() => new PrimitiveType(Primitive.Void);
+        }
+
+        /// <summary>What every instance constructor of a class runs before its body (ECMA-334 clause 15.11.3): the instance field initializers in textual order, then
+        /// <c>object</c>'s constructor.</summary>
+        private void InstancePrologue(IlBodyPrinter printer, FieldDecl[] initialized)
+        {
+            foreach (FieldDecl f in initialized)
+            {
+                printer.Builder.EmitArgument(IlOp.Ldarg, 0);
+                printer.Push(f.Initializer!);
+                printer.Builder.Emit(IlOp.Stfld, _fields[f]);
+            }
+            printer.Builder.EmitArgument(IlOp.Ldarg, 0);
+            printer.Builder.Emit(IlOp.Call, refs.Imports.Method(RuntimeMembers.Object.New));
+        }
+
+        // ── attributes ───────────────────────────────────────────────────────────────────────────────────────────────
+
+        /// <summary>A custom attribute: its constructor, and each argument a constant or a one-dimensional array of them (ECMA-335 II.23.3).</summary>
+        public IlAttribute Attribute(AttributeUse attribute) =>
+            new(refs.Constructor(attribute.Ctor), [.. attribute.PositionalArgs.Select(Value)],
+                [.. attribute.NamedArgs.Select(n => new IlAttributeNamedArgument(n.IsField, n.Name, Value(n.Value)))]);
+
+        private IlAttributeValue Value(EmitExpr argument) => argument switch
+        {
+            Constant { ConstantType: RuntimeType enumType, Value: { } underlying } => Enum(enumType, underlying),
+            Constant { ConstantType: PrimitiveType p, Value: var value } => new IlAttributePrimitive(PrimitiveOf(p.Kind), value),
+            ArrayInit array => new IlAttributeArray(Prototype(array.Element), [.. array.Elements.Select(Value)]),
+            _ => throw new IlModelException($"an attribute argument that is a {argument.GetType().Name}, neither a constant nor an array of constants"),
+        };
+
+        private IlAttributeValue Prototype(EmitType element) => element switch
+        {
+            RuntimeType enumType => Enum(enumType, 0),
+            PrimitiveType p => new IlAttributePrimitive(PrimitiveOf(p.Kind), ZeroOf(p.Kind)),
+            _ => throw new IlModelException($"an attribute array of {EmitTypeText.Format(element)}"),
+        };
+
+        /// <summary>The element prototype's value: the kind's zero, boxed as its own type, which the validator holds every primitive value to; null only for a string.</summary>
+        private static object? ZeroOf(Primitive kind) => kind switch
+        {
+            Primitive.Boolean => false,
+            Primitive.Char => '\0',
+            Primitive.SByte => (sbyte)0,
+            Primitive.Byte => (byte)0,
+            Primitive.Int16 => (short)0,
+            Primitive.UInt16 => (ushort)0,
+            Primitive.Int32 => 0,
+            Primitive.UInt32 => 0u,
+            Primitive.Int64 => 0L,
+            Primitive.UInt64 => 0UL,
+            Primitive.Single => 0f,
+            Primitive.Double => 0d,
+            _ => null,
+        };
+
+        private IlAttributeEnum Enum(RuntimeType type, object underlying) =>
+            new(refs.Type(type) as IlNamedType ?? throw new IlModelException($"{EmitTypeText.Format(type)} is no named type"), underlying switch
+            {
+                sbyte => IlPrimitive.SByte,
+                byte => IlPrimitive.Byte,
+                short => IlPrimitive.Int16,
+                ushort => IlPrimitive.UInt16,
+                int => IlPrimitive.Int32,
+                uint => IlPrimitive.UInt32,
+                long => IlPrimitive.Int64,
+                ulong => IlPrimitive.UInt64,
+                _ => throw new IlModelException($"the enum constant of {EmitTypeText.Format(type)} holds a {underlying.GetType().Name}"),
+            }, Convert.ToInt64(underlying, System.Globalization.CultureInfo.InvariantCulture));
+
+        private static IlPrimitive PrimitiveOf(Primitive kind) => kind switch
+        {
+            Primitive.Boolean => IlPrimitive.Boolean,
+            Primitive.Char => IlPrimitive.Char,
+            Primitive.SByte => IlPrimitive.SByte,
+            Primitive.Byte => IlPrimitive.Byte,
+            Primitive.Int16 => IlPrimitive.Int16,
+            Primitive.UInt16 => IlPrimitive.UInt16,
+            Primitive.Int32 => IlPrimitive.Int32,
+            Primitive.UInt32 => IlPrimitive.UInt32,
+            Primitive.Int64 => IlPrimitive.Int64,
+            Primitive.UInt64 => IlPrimitive.UInt64,
+            Primitive.Single => IlPrimitive.Single,
+            Primitive.Double => IlPrimitive.Double,
+            Primitive.String => IlPrimitive.String,
+            _ => throw new IlModelException($"an attribute argument of {kind}"),
+        };
+    }
+}

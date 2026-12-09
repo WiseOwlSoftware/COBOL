@@ -28,7 +28,20 @@ public abstract record EmitNode
 public abstract record EmitDecl : EmitNode;
 
 /// <summary>The assembly's one module: its types and its assembly attributes.</summary>
-public sealed record ModuleDecl(string Name, ImmutableArray<TypeDecl> Types, ImmutableArray<AttributeUse> AssemblyAttributes) : EmitDecl;
+public sealed record ModuleDecl(string Name, ImmutableArray<TypeDecl> Types, ImmutableArray<AttributeUse> AssemblyAttributes) : EmitDecl
+{
+    /// <summary>⛔ THE NAMESPACE THE MODULE'S TYPES ARE DECLARED IN (kb/Work PB6939; DESIGN-external-repository §4.5: <c>Cobol.&lt;S&gt;</c>, <c>ModuleNamespace.ClrName</c>), or null for a module that
+    /// is no program's file (a fragment of the lowering a test prints alone). The C# printer writes the file's header and <c>namespace</c> declaration for a module that states one.</summary>
+    public string? Namespace { get; init; }
+
+    /// <summary>The namespaces and types the program's names are spelled against inside <see cref="Namespace"/> (C#: its <c>using</c> directives; a portable PDB's import scope), in
+    /// order (kb/Work PB6939). A runtime or base-library type a node names is a <see cref="RuntimeType"/>, which needs none; the text the unconverted emitters still write does.</summary>
+    public ImmutableArray<ImportDecl> Imports { get; init; } = [];
+}
+
+/// <summary>One import of a module (<see cref="ModuleDecl.Imports"/>; kb/Work PB6939): the namespace <paramref name="Namespace"/>, whose types are named by their simple names, or, with
+/// <paramref name="Alias"/>, the one type <paramref name="Type"/> of it named by the alias (an expansion that lives in another assembly, DESIGN-external-repository §10.5).</summary>
+public sealed record ImportDecl(string Namespace, string? Alias = null, string? Type = null) : EmitDecl;
 
 /// <summary>Which kind of type a <see cref="TypeDecl"/> declares: the three the pilot's families declare (kb/Work PB6848, the narrowing decision; DESIGN-emit-tree.md
 /// §6). A kind is one value, not a kind plus modifier flags, so an abstract struct, a sealed static class or a record interface cannot be stated. A family that needs
@@ -59,7 +72,16 @@ public enum Visibility
 /// <summary>A member of a type (<see cref="TypeDecl.Members"/>): a constant, a field, a constructor, a method, a property, an auto-implemented property, a nested type, or a run of members still written as text
 /// (<see cref="UnconvertedMembers"/>).</summary>
 [EmitNode]
-public abstract record EmitMember : EmitDecl;
+public abstract record EmitMember : EmitDecl
+{
+    /// <summary>Trivia: the comments printed with the member (a field's <see cref="CommentPlacement.EndOfLine"/> comment names the COBOL item it holds). The C# printer
+    /// prints them, the IL printer ignores them, and they never change the member's meaning (kb/Work PB6939).</summary>
+    public ImmutableArray<Comment> Comments { get; init; } = [];
+
+    /// <summary>Trivia: the blank lines the C# printer writes before the member, where the text it replaced wrote them (<see cref="Lowering.CodeWriter.Member"/>). No metadata
+    /// or IL states it (kb/Work PB6939).</summary>
+    public int BlankLinesBefore { get; init; }
+}
 
 /// <summary>A type this module declares. Its qualified name is the nesting of its <see cref="Name"/>s (<c>Outer.Inner</c>). Its interfaces are runtime interfaces
 /// (the module declares none), each a non-generic <see cref="RuntimeType"/>.</summary>
