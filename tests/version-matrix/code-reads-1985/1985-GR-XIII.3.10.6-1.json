@@ -103,5 +103,12 @@
   "evidence": "GroupLimits returns HEADING as the RH upper limit on the NEXT PAGE row and on every other row, and RelativeFirstLineFloor returns HEADING for an RH. x10_rh_rel_np_below_fd (row R / NEXT PAGE, rule 3b: 15 + 1 - 1) printed on line 15. x06 (row A / NEXT PAGE) printed on line 10. x14 shows the empty region when FIRST DETAIL defaults to HEADING. No conforming RH form was placed above HEADING, and none was refused. OK  §1985:XIII.3.10.6 GR1  the text is in GR1 ['the line number specified by the HEADING phrase of the PAGE clause']; OK  §1985:XIII.3.10.6 GR2  the text is in GR2 ['is the line number specified by integer-1 of the PAGE clause']",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
+   "digest": "706efc78c5f818bfa78187094dd1a40060687dd92d00270d3aaa0f5270cfe579"
+  }
+ ]
 }

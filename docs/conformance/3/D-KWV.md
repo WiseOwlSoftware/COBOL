@@ -19,7 +19,7 @@
   AREA (a WRITE / REWRITE, a random READ, a START, a DELETE) is located by the area's own table the same way.
   **Rejected readings:** refusing the key by name (the previous posture — it rejected legal source); slicing it at
   its fixed-run offset (the previous indexed behaviour — a READ … KEY returned a different record); a length-
-  prefixed image (rejected under D-FRA). Implemented once — `RecordLayout.KeyWindowOf`, `CobolContiguousLayout`
+  prefixed image (rejected under D-FRA). Implemented once — `FileKeyMatching.KeyWindowOf`, `CobolContiguousLayout`
   (FILES_DESIGN D27); witnessed by `conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1025_key_after_dynamic_member`,
   `conformance:cases/12.4.5.12-RECORD-KEY/pb1025-indexed-key-beyond-minimum` and
   `conformance:cases/14.9.24-MERGE/pb1025-sort-key-after-dynamic-beyond-minimum`.
