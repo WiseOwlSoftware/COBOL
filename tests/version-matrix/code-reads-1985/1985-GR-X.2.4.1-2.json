@@ -79,5 +79,12 @@
   "evidence": "Probe refute-1985-pb6849-b/src/rinit.cob at --std 85 (runs/rinit-001): INEX, an INITIAL program with an EXTERNAL file, called twice -> 'INEX OPEN 00' then 'INEX OPEN 41' (an external connector is not the program's internal connector, so its INITIAL re-entry leaves it open); PA contains PB contains PC (sequential file in PC): CALL PA twice -> PC OPEN 00, 41 (last-used state), CANCEL PA (INDIRECT container of PC, 2.4.2(2)) then CALL PA -> PC OPEN 00; OI INITIAL contains OM contains O3 (relative file in O3, two levels deep): CALL OI twice -> O3 OPEN 00 both times (2.4.2(4), indirect containment by an INITIAL program); INITD, an INITIAL program that leaves through EXIT PROGRAM inside a USE AFTER STANDARD ERROR declarative after READ on an OUTPUT file (status 47), called twice -> 'INITD OPEN 00' both times (the abnormal-path return still closes its internal file). Every initial state found its internal files not in the open mode and the external one untouched. cite.py: OK §1985:X.2.4.1 GR2 (the text is in GR2); OK §1985:X.2.4.2 GR2 (the text is in GR2); OK §1985:X.2.4.2 GR4 (the text is in GR4).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitImplicitClose",
+   "digest": "5b260f86df76c2da99e85014cb199842f62d0ce9eb3e3ec6e43104a8f45e63d8"
+  }
+ ]
 }
