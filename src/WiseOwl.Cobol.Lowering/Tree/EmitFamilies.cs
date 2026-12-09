@@ -19,17 +19,17 @@ public enum EmitFamilyStatus
     Lowered,
 }
 
-/// <summary>A source file, or one member of one, that a family owns (<see cref="EmitFamilyRow.Sources"/>).</summary>
+/// <summary>A source file, or one member of one, that a family owns (<see cref="EmitFamilyRow.Sources"/>). A family's ownership is per member (kb/Work PB6954): a file several
+/// families share is partitioned by member, and analyzer WOCA0006 judges each raw-text site by the member that holds it (<c>ConvertedFamilyRawTextAnalyzer</c>, whose
+/// <c>Owns</c> is the one statement of what a member source owns; DESIGN-emit-tree.md section 9).</summary>
 /// <param name="File">The path under <c>src/WiseOwl.Cobol.Lowering</c>, with '/' separators.</param>
-/// <param name="Member">The <c>Type.Member</c> the family owns of a file several families share (a shared renderer is partitioned by member), or null for the whole file. A member
-/// matches every overload and every nested member whose name begins with it.</param>
+/// <param name="Member">The <c>Type.Member</c> the family owns of a file several families share, or null for the whole file. It owns the member keyed
+/// <c>Type.Member(ParameterTypes)</c>, every overload of it, and every member of a nested type of that name; <c>ConvertedFamilySources.txt</c> writes it as
+/// <c>path#Type.Member</c> (<see cref="TableEntry"/>).</param>
 public readonly record struct FamilySource(string File, string? Member = null)
 {
-    /// <summary>Whether the member at <paramref name="file"/>#<paramref name="signature"/> (<c>Type.Member(ParameterTypes)</c>, the key of <c>UnconvertedCSharpSites.json</c>) is this source's.</summary>
-    public bool Owns(string file, string signature) =>
-        string.Equals(File, file, StringComparison.Ordinal)
-        && (Member is null || signature.StartsWith(Member + "(", StringComparison.Ordinal) || signature.StartsWith(Member + ".", StringComparison.Ordinal)
-            || string.Equals(signature, Member, StringComparison.Ordinal));
+    /// <summary>This source as a line of <c>Tree/ConvertedFamilySources.txt</c>, the table analyzer WOCA0006 reads: the repository-relative path, and <c>#Type.Member</c> for a member source.</summary>
+    public string TableEntry => "src/WiseOwl.Cobol.Lowering/" + File + (Member is null ? "" : "#" + Member);
 }
 
 /// <summary>One family's row of <see cref="EmitFamilies"/>.</summary>
@@ -81,8 +81,10 @@ public static class EmitFamilies
         Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeRenderer.cs")),
 
         Row(EmitFamily.Display, "the DISPLAY statement", [typeof(BoundDisplay)],
-            S("Verbs/AcceptDisplayEmitter.cs"), S("Verbs/DisplayNodes.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")),
-        Row(EmitFamily.Accept, "the ACCEPT statement", [typeof(BoundAccept)]),
+            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitDisplay"), S("Verbs/DisplayNodes.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")),
+        Row(EmitFamily.Accept, "the ACCEPT statement", [typeof(BoundAccept)],
+            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAccept"), S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptDevice"),
+            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptTemporal")),
         Row(EmitFamily.Move, "the MOVE statement", [typeof(BoundMove), typeof(BoundCorresponding)],
             S("Verbs/MoveEmitter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/MovedRecordBuilder.cs"), S("Verbs/CorrespondingEmitter.cs")),
         Row(EmitFamily.Arithmetic, "the arithmetic statements",

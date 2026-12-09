@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -9,34 +10,44 @@ using Microsoft.CodeAnalysis.Text;
 namespace WiseOwl.Cobol.Analyzers;
 
 /// <summary>⛔ A FIX IN A CONVERTED FAMILY IS WRITTEN WITH <c>EmitBuilder</c>, NEVER AS TEXT (WOCA0006, WOCA0007, WOCA0008; kb/Work PB6857,
-/// PB6838 plan section 2.5, docs/rearchitecture/DESIGN-emit-tree.md section 9). A construct family whose emit-tree status is Converted or Lowered
-/// builds nodes only; both printers print every node kind it uses. A call of a text-recording method (<c>CodeWriter</c>, which W1-1 splits so
-/// its writing half is <c>CSharpRecorder</c>), or a method group of one (<c>lines.ForEach(w.Line)</c>, <c>Action&lt;string&gt; e = w.Line</c>),
-/// in a source file that family owns would put raw C# back into the tree the Cecil back end reads, so it is a build error. A file of an
-/// Unconverted family may call the recorder as before: the ratchet (<c>UnconvertedCSharpRatchetDriftTests</c>) holds that set, and this rule
-/// holds the converted side of the same line.
+/// PB6954, PB6838 plan section 2.5, docs/rearchitecture/DESIGN-emit-tree.md section 9). A construct family whose emit-tree status is Converted or
+/// Lowered builds nodes only; both printers print every node kind it uses. Raw C# in a MEMBER that family owns would put text back into the tree
+/// the Cecil back end reads, so it is a build error: a call of a text-recording method (any method of <c>CodeWriter</c>, of its writing half
+/// <c>CSharpRecorder</c>, or of a run of text nested in either, such as <c>MemberRun.Close</c>), or a method group of one
+/// (<c>lines.ForEach(w.Line)</c>, <c>Action&lt;string&gt; e = w.Line</c>), one of the builder's hatch doors (<c>EmitBuilder.Text</c>,
+/// <c>Unconverted</c>, <c>UnconvertedExpr</c>), or a hatch node made by <c>new</c> (<c>UnconvertedStatements</c>, <c>UnconvertedExpr</c>,
+/// <c>UnconvertedMembers</c>). A member of an Unconverted family may write text as before: the ratchet (<c>UnconvertedCSharpRatchetDriftTests</c>)
+/// holds that set, and this rule holds the converted side of the same line.
+/// <para><b>THE UNIT IS THE MEMBER (PB6954).</b> A family owns a whole file or, in a file several families share, members of it
+/// (<c>FamilySource.Member</c>). The rule judges each raw-text site by the member that holds it, keyed <c>Type.Member(ParameterTypes)</c>
+/// (<see cref="MemberKey"/>: a lambda or a local function belongs to the member that holds it, an accessor to its property or event), so one
+/// file can hold a Converted family's members beside an Unconverted family's. There is no second enforcement at test time: this analyzer is the
+/// one mechanism.</para>
 /// <para><b>WHERE IT APPLIES.</b> The emit families are the code of the lowering project (<c>EmitFamilies.Sources</c> names files under
 /// <c>src/WiseOwl.Cobol.Lowering/</c>), so the table is an additional file of that project alone and the compilation whose assembly is
 /// <see cref="LoweringAssembly"/> must carry it: without it that compilation is refused (WOCA0007) instead of read as "no family converted", so
 /// the project cannot silently stop being checked. Any other compilation holds no family and needs no table.</para>
-/// <para><b>THE TABLE.</b> The files of Converted and Lowered families are read from the additional file <see cref="TableFileName"/>: one
-/// repository-relative path (forward slashes) per line, <c>#</c> comments and blank lines ignored. An entry that names no source file of the
-/// compilation (a file renamed or moved, a letter-case difference) is refused (WOCA0008): a stale entry would otherwise switch WOCA0006 off for
-/// its family without a word. The table is written from the family-source table (<c>EmitFamilies.Sources</c>, PB6838 W1-3) and held equal to
-/// it by that table's own drift test (kb/Work PB6855); an analyzer cannot reference the product it judges.</para></summary>
+/// <para><b>THE TABLE.</b> The sources of Converted and Lowered families are read from the additional file <see cref="TableFileName"/>: one
+/// entry per line, <c>#</c> comments and blank lines ignored. An entry is a repository-relative path (forward slashes), which owns every member
+/// of the file, or <c>path#Type.Member</c>, which owns the members whose key is <c>Type.Member</c>, begins with <c>Type.Member(</c> (every
+/// overload) or with <c>Type.Member.</c> (a nested type's members) (<see cref="Owns"/>). An entry that names no source file of the compilation
+/// (a file renamed or moved, a letter-case difference), or a member entry that owns no member of its file (a member renamed), is refused
+/// (WOCA0008): a stale entry would otherwise switch WOCA0006 off for its family without a word. The table is written from the family-source
+/// table (<c>EmitFamilies.Sources</c>, PB6838 W1-3) and held equal to it by that table's own drift test (kb/Work PB6855); an analyzer cannot
+/// reference the product it judges.</para></summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
 {
-    /// <summary>A text-recording call or method group in a file of a Converted family.</summary>
+    /// <summary>A text-recording call, method group or hatch node in a member of a Converted family.</summary>
     public const string RawTextId = "WOCA0006";
 
-    /// <summary>The table of converted files is absent from the lowering compilation.</summary>
+    /// <summary>The table of converted sources is absent from the lowering compilation.</summary>
     public const string MissingTableId = "WOCA0007";
 
-    /// <summary>A table entry names no source file of the compilation.</summary>
+    /// <summary>A table entry names no source file, or no member, of the compilation.</summary>
     public const string StaleEntryId = "WOCA0008";
 
-    /// <summary>The additional file that lists the converted families' files.</summary>
+    /// <summary>The additional file that lists the converted families' sources.</summary>
     public const string TableFileName = "ConvertedFamilySources.txt";
 
     /// <summary>The namespace of the recorder types.</summary>
@@ -51,22 +62,43 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
     /// <summary>The builder's members that make a hatch node from text.</summary>
     private static readonly ImmutableHashSet<string> HatchDoors = ImmutableHashSet.Create(StringComparer.Ordinal, "Text", "Unconverted", "UnconvertedExpr");
 
+    /// <summary>The hatch nodes: a node that carries recorded text.</summary>
+    private static readonly ImmutableHashSet<string> HatchNodes = ImmutableHashSet.Create(StringComparer.Ordinal, "UnconvertedStatements", "UnconvertedExpr", "UnconvertedMembers");
+
+    /// <summary>How a member is keyed: the containing types and the member with its parameter types (<c>EcEmitter.EmitChecked(CodeWriter, BoundStatement)</c>),
+    /// the shape of the ratchet's keys in <c>UnconvertedCSharpSites.json</c>.</summary>
+    private static readonly SymbolDisplayFormat MemberFormat = new(
+        typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypes,
+        genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
+        memberOptions: SymbolDisplayMemberOptions.IncludeContainingType | SymbolDisplayMemberOptions.IncludeParameters,
+        parameterOptions: SymbolDisplayParameterOptions.IncludeType | SymbolDisplayParameterOptions.IncludeParamsRefOut,
+        miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes);
+
     private static readonly DiagnosticDescriptor RawText = new(RawTextId,
-        "A text-recording call in a file of a Converted emit family",
-        "'{0}.{1}' records raw C# in a file of a Converted emit family; build the nodes with EmitBuilder instead (kb/Work PB6857, docs/rearchitecture/DESIGN-emit-tree.md section 9)",
+        "A text-recording call in a member of a Converted emit family",
+        "'{0}.{1}' records raw C# in '{2}', a member of a Converted emit family; build the nodes with EmitBuilder instead (kb/Work PB6857, docs/rearchitecture/DESIGN-emit-tree.md section 9)",
         "WiseOwl.Emit", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.NotConfigurable]);
 
     private static readonly DiagnosticDescriptor MissingTable = new(MissingTableId,
-        "The table of Converted emit families' files is missing",
-        "The compilation has no additional file '" + TableFileName + "', so WOCA0006 cannot tell which files are Converted; add it to the project (kb/Work PB6857)",
+        "The table of Converted emit families' sources is missing",
+        "The compilation has no additional file '" + TableFileName + "', so WOCA0006 cannot tell which members are Converted; add it to the project (kb/Work PB6857)",
         "WiseOwl.Emit", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.NotConfigurable]);
 
     private static readonly DiagnosticDescriptor StaleEntry = new(StaleEntryId,
-        "A table entry of the Converted emit families names no source file",
-        "'{0}' in " + TableFileName + " names no source file of this compilation (renamed, moved, or a letter-case difference), so WOCA0006 checks nothing for it; correct the entry (kb/Work PB6857, PB6855)",
+        "A table entry of the Converted emit families names no source file or member",
+        "'{0}' in " + TableFileName + " names {1} (renamed, moved, or a letter-case difference), so WOCA0006 checks nothing for it; correct the entry (kb/Work PB6857, PB6855, PB6954)",
         "WiseOwl.Emit", DiagnosticSeverity.Error, isEnabledByDefault: true, customTags: [WellKnownDiagnosticTags.NotConfigurable]);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [RawText, MissingTable, StaleEntry];
+
+    /// <summary>One table entry: the file it names, the member prefix it owns of that file (null: the whole file), and its line in the table.</summary>
+    private sealed class Entry(string text, string file, string? member, int line)
+    {
+        public string Text { get; } = text;
+        public string File { get; } = file;
+        public string? Member { get; } = member;
+        public int Line { get; } = line;
+    }
 
     public override void Initialize(AnalysisContext context)
     {
@@ -83,71 +115,120 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
             }
             var text = table.GetText(start.CancellationToken);
             if (text is null) return;
-            var converted = Read(text);
-            if (converted.Length == 0) return;
+            var entries = Read(text);
+            if (entries.Length == 0) return;
             var files = start.Compilation.SyntaxTrees.Select(t => Normalize(t.FilePath)).ToImmutableArray();
+            var owning = new ConcurrentDictionary<int, bool>();     // the member entries that own a declared member of their file
+            start.RegisterSymbolAction(c =>
+            {
+                if (c.Symbol.IsImplicitlyDeclared) return;
+                string key = MemberKey(c.Symbol);
+                foreach (var reference in c.Symbol.DeclaringSyntaxReferences)
+                {
+                    string file = Normalize(reference.SyntaxTree.FilePath);
+                    for (int i = 0; i < entries.Length; i++)
+                        if (entries[i].Member is { } member && Names(file, entries[i].File) && Owns(member, key)) owning[i] = true;
+                }
+            }, SymbolKind.Method, SymbolKind.Property, SymbolKind.Field, SymbolKind.Event);
             start.RegisterCompilationEndAction(end =>
             {
-                foreach (var (entry, line) in converted)
+                for (int i = 0; i < entries.Length; i++)
                 {
-                    if (files.Any(f => Names(f, entry))) continue;
-                    var span = text.Lines[line].Span;
-                    end.ReportDiagnostic(Diagnostic.Create(StaleEntry, Location.Create(table.Path, span, text.Lines.GetLinePositionSpan(span)), entry));
+                    var entry = entries[i];
+                    string? missing = !files.Any(f => Names(f, entry.File)) ? "no source file of this compilation"
+                        : entry.Member is not null && !owning.ContainsKey(i) ? "no member of its file"
+                        : null;
+                    if (missing is null) continue;
+                    var span = text.Lines[entry.Line].Span;
+                    end.ReportDiagnostic(Diagnostic.Create(StaleEntry, Location.Create(table.Path, span, text.Lines.GetLinePositionSpan(span)), entry.Text, missing));
                 }
             });
             start.RegisterOperationAction(c =>
             {
                 var call = (IInvocationOperation)c.Operation;
-                Analyze(c, converted, call.TargetMethod, call.Syntax);
+                if (IsRawText(call.TargetMethod)) Report(c, entries, call.TargetMethod.ContainingType.Name, call.TargetMethod.Name);
             }, OperationKind.Invocation);
             start.RegisterOperationAction(c =>
             {
                 var reference = (IMethodReferenceOperation)c.Operation;
-                Analyze(c, converted, reference.Method, reference.Syntax);
+                if (IsRawText(reference.Method)) Report(c, entries, reference.Method.ContainingType.Name, reference.Method.Name);
             }, OperationKind.MethodReference);
+            start.RegisterOperationAction(c =>
+            {
+                if (c.Operation.Type is INamedTypeSymbol created && HatchNodes.Contains(created.Name) && Namespace(created) == LoweringNamespace + ".Tree")
+                    Report(c, entries, created.Name, "new");
+            }, OperationKind.ObjectCreation);
         });
     }
 
-    /// <summary>The paths of the table, normalised to forward slashes, each with its line number in the table.</summary>
-    private static ImmutableArray<(string Entry, int Line)> Read(SourceText text)
+    /// <summary>The entries of the table, each with its line number in the table.</summary>
+    private static ImmutableArray<Entry> Read(SourceText text)
     {
-        var paths = ImmutableArray.CreateBuilder<(string, int)>();
+        var entries = ImmutableArray.CreateBuilder<Entry>();
         foreach (var line in text.Lines)
         {
             string entry = line.ToString().Trim();
             if (entry.Length == 0 || entry[0] == '#') continue;
-            paths.Add((Normalize(entry), line.LineNumber));
+            int hash = entry.IndexOf('#');
+            entries.Add(hash < 0
+                ? new Entry(entry, Normalize(entry), null, line.LineNumber)
+                : new Entry(entry, Normalize(entry.Substring(0, hash)), entry.Substring(hash + 1), line.LineNumber));
         }
-        return paths.ToImmutable();
+        return entries.ToImmutable();
     }
 
     private static string Normalize(string? path) => (path ?? string.Empty).Replace('\\', '/');
 
-    /// <summary>Whether the source file <paramref name="file"/> is the one the table entry <paramref name="entry"/> names: the same path, or one
+    private static string Namespace(ISymbol symbol) => symbol.ContainingNamespace?.ToDisplayString() ?? "";
+
+    /// <summary>Whether the source file <paramref name="file"/> is the one the table entry's path <paramref name="entry"/> names: the same path, or one
     /// whose repository-relative tail it is, at a whole path component (so <c>OldMoveEmitter.cs</c> is not <c>MoveEmitter.cs</c>).</summary>
     private static bool Names(string file, string entry) => file == entry || file.EndsWith("/" + entry, StringComparison.Ordinal);
 
-    /// <summary>Whether <paramref name="method"/> records raw C#: a method of a recorder, or one of the builder's hatch doors, which make a node of text the family did not convert
-    /// (<c>EmitBuilder.Text</c>, <c>Unconverted</c> and <c>UnconvertedExpr</c>; kb/Work PB6863).</summary>
-    private static bool IsRawText(INamedTypeSymbol type, IMethodSymbol method)
+    /// <summary>Whether the member keyed <paramref name="key"/> is one the member entry <paramref name="member"/> owns: the member itself, every overload of it,
+    /// and every member of a nested type it names (so <c>PlaceRenderer.Index</c> owns <c>PlaceRenderer.Index(Place, int)</c> and not <c>PlaceRenderer.IndexOf(Place)</c>).</summary>
+    public static bool Owns(string member, string key) =>
+        string.Equals(key, member, StringComparison.Ordinal)
+        || key.StartsWith(member + "(", StringComparison.Ordinal) || key.StartsWith(member + ".", StringComparison.Ordinal);
+
+    /// <summary>The key of the member <paramref name="symbol"/> is, or lies in: a lambda or a local function belongs to the member that holds it, an accessor to its
+    /// property or event, and code a type holds outside every member (an attribute's argument) is <c>Type.&lt;unnamed&gt;</c>.</summary>
+    public static string MemberKey(ISymbol symbol)
     {
-        string ns = type.ContainingNamespace?.ToDisplayString() ?? "";
-        if (Recorders.Contains(type.Name) && ns == LoweringNamespace) return true;
-        return type.Name == "EmitBuilder" && ns == LoweringNamespace + ".Tree" && HatchDoors.Contains(method.Name);
+        while (symbol is IMethodSymbol { MethodKind: MethodKind.LocalFunction or MethodKind.AnonymousFunction } inner && inner.ContainingSymbol is { } outer)
+            symbol = outer;
+        if (symbol is IMethodSymbol { AssociatedSymbol: { } associated }) symbol = associated;
+        return symbol is INamedTypeSymbol type ? type.ToDisplayString(MemberFormat) + ".<unnamed>" : symbol.ToDisplayString(MemberFormat);
     }
 
-    /// <summary>Refuses <paramref name="method"/>, called or taken as a method group at <paramref name="syntax"/>, when a recorder declares it
-    /// and the file is a Converted family's.</summary>
-    private static void Analyze(OperationAnalysisContext context, ImmutableArray<(string Entry, int Line)> converted, IMethodSymbol method, SyntaxNode syntax)
+    /// <summary>Whether <paramref name="method"/> records raw C#: a method of a recorder or of a type nested in one (a run of text), or one of the builder's hatch
+    /// doors, which make a node of text the family did not convert (<c>EmitBuilder.Text</c>, <c>Unconverted</c> and <c>UnconvertedExpr</c>; kb/Work PB6863).</summary>
+    private static bool IsRawText(IMethodSymbol method)
     {
         var type = method.ContainingType;
-        if (type is null || !IsRawText(type, method)) return;
+        if (type is null) return false;
+        if (type.Name == "EmitBuilder" && Namespace(type) == LoweringNamespace + ".Tree") return HatchDoors.Contains(method.Name);
+        for (var t = type; t is not null; t = t.ContainingType)
+            if (Recorders.Contains(t.Name) && Namespace(t) == LoweringNamespace) return true;
+        return false;
+    }
+
+    /// <summary>Refuses the raw-text site at <paramref name="context"/>'s operation when the member that holds it is a Converted family's: its file is listed whole,
+    /// or a member entry of its file owns the member.</summary>
+    private static void Report(OperationAnalysisContext context, ImmutableArray<Entry> entries, string type, string method)
+    {
+        var syntax = context.Operation.Syntax;
         string file = Normalize(syntax.SyntaxTree.FilePath);
-        foreach (var (entry, _) in converted)
-            if (Names(file, entry))
+        string? key = null;
+        foreach (var entry in entries)
+        {
+            if (!Names(file, entry.File)) continue;
+            key ??= MemberKey(context.ContainingSymbol);
+            if (entry.Member is null || Owns(entry.Member, key))
             {
-                context.ReportDiagnostic(Diagnostic.Create(RawText, syntax.GetLocation(), type.Name, method.Name));
+                context.ReportDiagnostic(Diagnostic.Create(RawText, syntax.GetLocation(), type, method, key));
                 return;
             }
+        }
     }
 }
