@@ -25,6 +25,14 @@ internal static class RecordStructMembers
     /// <summary>The name of <c>public readonly T WithLeaves(object?[])</c>: the struct with every field made from a leaf vector (kb/Work PB1116, PB3139).</summary>
     public const string WithLeavesName = "WithLeaves";
 
+    /// <summary>The name of a bit group's <c>public readonly string AsBits()</c>: its value, the m boolean positions of "an elementary data item of usage bit … described
+    /// with PICTURE 1(m)" (§2023:13.18.29.4 GR1b).</summary>
+    public const string AsBitsName = "AsBits";
+
+    /// <summary>The name of a national group's <c>public readonly string AsNat()</c>: its value, the m national character positions of "an elementary data item of usage
+    /// national … described with PICTURE N(m)" (§2023:13.18.29.4 GR2b).</summary>
+    public const string AsNatName = "AsNat";
+
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Void = new(Primitive.Void);
     private static readonly ArrayType Leaves = new(new PrimitiveType(Primitive.Object));
@@ -37,6 +45,12 @@ internal static class RecordStructMembers
 
     /// <summary><c>AsLeaves()</c> of the record struct <paramref name="structType"/>.</summary>
     public static MethodRef AsLeaves(ModuleType structType) => new(structType, AsLeavesName, [], Leaves, false, 0);
+
+    /// <summary><c>AsBits()</c> of the bit group's record struct <paramref name="structType"/>.</summary>
+    public static MethodRef AsBits(ModuleType structType) => new(structType, AsBitsName, [], Text, false, 0);
+
+    /// <summary><c>AsNat()</c> of the national group's record struct <paramref name="structType"/>.</summary>
+    public static MethodRef AsNat(ModuleType structType) => new(structType, AsNatName, [], Text, false, 0);
 
     /// <summary><c>WithLeaves(object?[])</c> of the record struct <paramref name="structType"/>, which returns the struct.</summary>
     public static MethodRef WithLeaves(ModuleType structType) => new(structType, WithLeavesName, [Leaves], structType, false, 0);
