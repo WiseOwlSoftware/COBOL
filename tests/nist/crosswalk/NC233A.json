@@ -152,9 +152,8 @@
    ],
    "feature": "MULTIPLE SEARCH STMT",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -172,8 +171,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the search statement and its own test applies it; NIST's reference, in the held numbering (VI.6.22), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   }
  ]
 }
