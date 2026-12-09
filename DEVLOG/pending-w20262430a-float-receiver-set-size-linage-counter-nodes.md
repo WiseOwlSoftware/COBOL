@@ -16,7 +16,8 @@ kb/Work PB6886, PB6874, PB6895 (one shape each), PB6969 (design), wave 20262430 
   enforces GR37 to GR39. An amount on the binary64, SDIDI or unsigned-wide lane stays text.
 - **LINAGE-COUNTER (PB6895).** `DisplayNodes.LinageCounter` shows the register as "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1):
   `FormatUnsignedDisplay((Int128)(CobolFile.LinageCounter(name)), digits)`. LINE-COUNTER and PAGE-COUNTER (the report engine's field) stay text, and so does a file
-  keyed by an instance field.
+  keyed by an instance field. Preflight's `ArchitectureEdgesDriftTests` caught a new `Lowering.Verbs -> Binding.AlgebraicRanges` pair; the digits are now read through
+  `OperandText.CounterRegisterDigits`, the Lowering layer's one reader of them (kb/Work PB4766), which `AsString`'s arm uses too.
 - **PB6969's design.** It is drafted in OO_DESIGN, Hard problems, and still needs its adversarial review. A copy of an imported class needs two things. Its bodies
   come from a carried definition, the skeleton's source, resolutions and `CompileState` (DESIGN-external-repository §10.5), extracted as `CarriedDefinition` and
   re-bound as a copy unit. Its conformance comes from referencing every published non-FINAL class through its class interface. That means repository schema 5.
