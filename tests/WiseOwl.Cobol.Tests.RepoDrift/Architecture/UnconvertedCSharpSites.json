@@ -38,7 +38,7 @@
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EnterCheckingBaseline()",
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.OpenGateFlags(IReadOnlyList<string>)",
     "WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#EmitContext.SendOnce(string, int, string)",
-    "WiseOwl.Cobol.Lowering/EmitterState.cs#DispatchState.EmitDebugCause(CodeWriter, string, int, PcRange?)",
+    "WiseOwl.Cobol.Lowering/EmitterState.cs#DispatchState.EmitDebugCause(ElementEmissionScope, CodeWriter, string, int, PcRange?)",
     "WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.EmitEntryWrapper(IReadOnlyList<BoundUnit>, BoundUnit, CodeWriter, bool, ModuleNamespace, CallEmitter)",
     "WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.EmitProgramClass(BoundUnit, CodeWriter)",
     "WiseOwl.Cobol.Lowering/ProgramEmitter.cs#ProgramEmitter.Emit(BoundCompilation, string)",
