@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <para><b>What it refuses, and keeps as text.</b> The statement is built whole or not at all: one operand of another shape keeps the whole statement on
 /// <see cref="AcceptDisplayEmitter"/>'s text. Refused, with the owner kb/Work PB6895 names: a numeric function's returned value that is no folded literal (<see cref="FunctionDeviceText"/>: those arms read
 /// their value from <see cref="NumericRenderer"/>'s text lanes), a counter register, an arithmetic or boolean expression, a variable-length group, the current record, a reference-modified
-/// item, a REDEFINES view and an item stored as its image (window places, kb/Work PB6878), a GLOBAL item of a containing program (its profile is the container's), and a place
+/// item, a REDEFINES view and an item stored as its image (window places, kb/Work PB6878), and a place
 /// <see cref="PlaceTree"/> has no tree for.</para>
 /// </summary>
 internal static class DisplayNodes

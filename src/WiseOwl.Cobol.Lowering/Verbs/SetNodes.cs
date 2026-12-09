@@ -327,7 +327,7 @@ internal static class SetNodes
 
     /// <summary>A fixed-point numeric data item's value at its picture's scale (<c>NumericRenderer.FieldNumCore</c>'s native arm, which <c>SetEmitter.LandAmount</c> lands
     /// unchanged): its <c>long</c> or <c>ulong</c> carrier widened to <c>Int128</c> through <c>Int128</c>'s implicit operator, an <c>Int128</c> carrier as it is. The landing
-    /// then applies §2023:14.9.39.4 GR2a.1's integrality and range rules to the scaled value (kb/Work PB6874). An item stored as its image, a floating-point item and an
+    /// then applies §2023:14.9.39.4 GR2a.1's and GR3's integrality and range rules to the scaled value (kb/Work PB6874). An item stored as its image, a floating-point item and an
     /// unsigned 16-byte binary item (the unsigned-wide lane) are refused.</summary>
     private static (EmitExpr Value, int Scale)? NumericItem(EmitBuilder b, PlaceTree places, Place p)
     {
