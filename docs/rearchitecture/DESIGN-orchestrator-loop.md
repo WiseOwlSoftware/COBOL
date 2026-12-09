@@ -846,8 +846,9 @@ the ENQUEUED one, whose leads and landing record stay the unit's); the landing l
 bounces to it. A finisher that ends with the head unchanged is a HOLD. The finisher's commits make the branch
 WAITING FOR REVIEW, so the same lane reviews the new tip and the landing lane lands it. Its model follows the conflict
 (`conflict_model`, kb/Work PB6970): when the dry merge leaves at most `LIGHT_CONFLICT_MAX` (3) files to resolve by hand,
-not counting the files a tool regenerates (`TOOL_RESOLVED`), it runs with `--model sonnet`; a larger conflict, or one
-git cannot list, runs on the role's own model.
+not counting the files a tool regenerates (`TOOL_RESOLVED`), it runs with `--model sonnet`. It is measured against what the
+brief is (`land_lane.conflict_target`: a foreseen conflict against the queued entry ahead). A larger conflict, or one
+git cannot list or whose dry merge finds nothing, runs on the role's own model.
 
 **What stays with the enqueue unit.** `review_lane.agent_work` is `next_unit.py`'s second reader (rule 5): the lane's
 uncollected HOLDS (each names the findings file a hand-dispatched reviewer records in), and, while the lane has not ticked in 30 minutes, the branches that wait for it (the unit ticks it
