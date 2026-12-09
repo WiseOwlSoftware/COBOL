@@ -1,4 +1,4 @@
-## Wave 20262249 group B: PB6598's INITIALIZE refusal, and five PB1754 restructurings (PB6506, PB6465, PB6451, PB6536, PB6490)
+## Entry 4574 — 2026-12-09 07:29 PST — Wave 20262249 group B: PB6598's INITIALIZE refusal, and five PB1754 restructurings (PB6506, PB6465, PB6451, PB6536, PB6490)
 
 **PB6598, an adjudication and a refusal.** The re-probe at 56172dc27b compiled `INITIALIZE WS-ROW` over `05 WS-ROW OCCURS DYNAMIC
 CAPACITY IN WS-CAP FROM 2` (EXIT 0) while the same statement over `OCCURS 2` drew COBOL2270. §2023:8.4.2.3.3 SR5 ("Each table
@@ -48,3 +48,4 @@ PB6383 (one address-identifier binder), PB6382 (one READ phrase binder), PB6319 
 golden filters for INITIALIZE/dynamic tables (147, then 8/8), the usage/sign/TYPE/SAME AS/report-group/LOCALE goldens (679/679),
 the EC raise registry and traceability set (41 RepoDrift, 185 Unit, 80 Conformance), the relational goldens and classes (1012
 Conformance, 19 RepoDrift); the final verdict lines are in the branch's report.
+
