@@ -39,7 +39,8 @@ internal static class EmitTreeSamples
         var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
         foreach (var unit in module.Units)
         {
-            foreach (var op in Expanded(((UnconvertedStatements)unit.Body).Recording)) yield return (op, unit.SelfType);
+            // a unit that recorded nothing is the empty block (kb/Work PB6939)
+            foreach (var op in unit.Body is UnconvertedStatements recorded ? Expanded(recorded.Recording) : RunsIn(unit.Body)) yield return (op, unit.SelfType);
             if (unit.Types.IsDefaultOrEmpty) continue;
             foreach (string name in unit.Types)
                 foreach (var op in RunsIn(types[name])) yield return (op, name);
@@ -48,7 +49,7 @@ internal static class EmitTreeSamples
 
     /// <summary>The operations of <paramref name="recording"/>, each followed by the runs of text inside the node it records.</summary>
     private static IEnumerable<RecordedOperation> Expanded(IEnumerable<RecordedOperation> recording) =>
-        recording.SelectMany(op => new[] { op }.Concat(op.Node is { } node ? RunsIn(node) : []));
+        recording.SelectMany(op => new[] { op }.Concat(op.Node is { } node ? RunsIn(node) : op.Member is { } member ? RunsIn(member) : []));
 
     /// <summary>The operations of every run of text in <paramref name="node"/>, in the order of its positional state (the printer's order).</summary>
     private static IEnumerable<RecordedOperation> RunsIn(object? node) => node switch

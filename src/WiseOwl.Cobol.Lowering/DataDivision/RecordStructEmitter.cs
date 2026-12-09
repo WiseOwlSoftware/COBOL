@@ -60,7 +60,10 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     {
         var b = new EmitBuilder();
         using var family = b.Family(initializer.Origin);
-        var field = b.Stamp(new FieldDecl(name, type, Nullability.Oblivious, isStatic, isReadOnly, visibility, [], initializer));
+        // an object reference held as possibly null (StorageTypes.ElementTreeType) is a nullable declaration of its class: the annotation stands on the
+        // declaration, and inside a type only as a type argument (rule D10)
+        var (declared, nullability) = type is NullableType { Inner: var reference } ? (reference, Nullability.Nullable) : (type, Nullability.Oblivious);
+        var field = b.Stamp(new FieldDecl(name, declared, nullability, isStatic, isReadOnly, visibility, [], initializer));
         return comment is null ? field : field with { Comments = [b.Stamp(new Comment(comment, CommentPlacement.EndOfLine))] };
     }
 
