@@ -1349,7 +1349,8 @@ below that revision 4 did not name are revision 3's, planned with the editions a
 (PB3159).
 
 **Filed from revision 3** (2026-11-04), in this order; each owns one module or register. Each is blocked by the one before it except where revision 4 moved it: S8
-(PB4684) waits on the pilot (PB3178) and S5 (PB4683) on Stage 4 (PB4696).
+(PB4684) waits on the pilot (PB3178), and S5 (PB4683) and S5b (PB4685) on Stage 4 (PB4696): S5b is §8's Stage 5, the
+whole-tree migration that packages the 85 suite once its content stages are done.
 - **S5 — the edition schema (§3.5).** (PB4683) Band start and optional end in schema, validator and C# twin; per-edition clause
   locators; `@<edition>` ids and folders; `{from: <edition>}`.
 - **S8 — the free-to-fixed converter (§6).** (PB4684) `reformat.py`, ahead of S5b, which uses it. The converter exists
