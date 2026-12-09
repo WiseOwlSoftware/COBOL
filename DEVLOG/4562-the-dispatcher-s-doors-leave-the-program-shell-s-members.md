@@ -1,4 +1,4 @@
-## The dispatcher's doors leave the program shell's members (PB6906 decision 9)
+## Entry 4562 — 2026-12-09 02:08 PST — The dispatcher's doors leave the program shell's members (PB6906 decision 9)
 
 Wave 20262410 group A (account operator) took up PB6906's open half. PB6939's addendum of 2026-12-08 gives it package (1) of the P3 wiring's prerequisites, moving the hatch's door out of the shell, and the dispatcher's share of package (2).
 
@@ -29,3 +29,4 @@ Wave 20262410 group A (account operator) took up PB6906's open half. PB6939's ad
 - Unit (`EmitFamiliesDriftTests`, `CilCoverageDriftTests`, `ConvertedFamilyRawTextAnalyzerTests`, `DispatcherPrinterTests`, `EmitDeclarationRulesTests`, `Lowering.Tree`): Passed 429 of 429.
 - `EmittedCSharpSnapshotTests`: Passed 14 of 14.
 - The drift tests that name the changed files: Unit Passed 39 of 39, RepoDrift Passed 12 of 12.
+
