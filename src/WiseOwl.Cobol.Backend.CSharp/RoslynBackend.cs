@@ -49,7 +49,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     {
         string csharp;
         using (PhaseTimings.Begin(CompilePhase.PrintCSharp))
-            csharp = CSharpPrinter.Print(module);
+            csharp = CSharpPrinter.Print(module, options.DocumentRoot);
         var writeSpan = PhaseTimings.Begin(CompilePhase.Write);
         var written = new List<string>();
 
@@ -95,7 +95,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// The one composition the back end and every test that reads the generated text share.</summary>
     internal static string Render(Binding.Model.BoundCompilation program, string assemblyName, WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? inputs = null,
         string? documentRoot = null)
-        => CSharpPrinter.Print(Lowerer.Lower(program, assemblyName, inputs, documentRoot));
+        => CSharpPrinter.Print(Lowerer.Lower(program, assemblyName, inputs), documentRoot);
 
     /// <summary>Roslyn's diagnostics as the seam's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s (kb/Work PB4272; DESIGN-listing.md section 6.3: one diagnostic record for every phase), each rendering the
     /// line Roslyn's own <see cref="Diagnostic.ToString"/> renders (its <c>DiagnosticFormatter</c>): the mapped source

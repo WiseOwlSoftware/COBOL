@@ -196,11 +196,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     private static ParameterDecl Param(EmitBuilder b, string name, EmitType type, Constant? defaultValue = null, bool isParams = false) =>
         b.Stamp(new ParameterDecl(name, type, Nullability.Oblivious, defaultValue, isParams));
 
-    /// <summary>A run of members recorded as text joins the type where it stands; an empty one is no member.</summary>
-    private static void AddRun(ImmutableArray<EmitMember>.Builder members, UnconvertedMembers run)
-    {
-        if (!run.Recording.IsEmpty) members.Add(run);
-    }
+    /// <summary>A run of members joins the type where it stands (<see cref="CodeWriter.MemberRun.Close"/>: its text, and the member nodes written into it).</summary>
+    private static void AddRun(ImmutableArray<EmitMember>.Builder members, ImmutableArray<EmitMember> run) => members.AddRange(run);
 
     /// <summary>A run of statements recorded as text joins a body where it stands; an empty one is no statement.</summary>
     private static void AddRun(List<EmitStmt> body, UnconvertedStatements run)
@@ -429,7 +426,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 if (terminated && !needLabels) break;
                 var sentence = w.OpenStatements();
                 terminated = statements.EmitStatementList(sentences[k]);
-                AddRun(body, sentence.Close());
+                body.AddRange(sentence.CloseAsNodes(b));
                 if (label is not null) body.Add(b.Label(b.NewLabel(label)));
             }
             dispatchState.SentenceEndLabel = null;

@@ -61,8 +61,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
         {
             if (!_documents.TryGetValue(span.File, out IlDocument? document))
                 _documents.Add(span.File, document = _module.Document(SourceDocuments.NameOf(span.File, _options.DocumentRoot)));
-            int endLine = Math.Max(span.EndLine, span.Line);
-            int endColumn = endLine == span.Line ? Math.Max(span.EndColumn, span.Column + 1) : Math.Max(span.EndColumn, 2);
+            (int endLine, int endColumn) = span.PointEnd;
             _il.MarkSequencePoint(document, span.Line, span.Column, endLine, endColumn);
         }
         return statement.Accept(this);

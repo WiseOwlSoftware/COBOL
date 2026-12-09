@@ -127,6 +127,7 @@ public class __FACTORY_BASE : CobolObject
     /// <see cref="__New"/>), NON-virtual: a SUPER that selects BASE's New where a class's derivation reaches a NEW OVERRIDE first
     /// (multiple inheritance, §2023:8.4.3.8.4 GR3/GR4) runs this (kb/Work PB5580; DESIGN-external-repository §6.2, the SUPER
     /// contract).</summary>
+    [GeneratedCodeCallable]
     public CobolObject? __SUPER_4_BASE___New()
     {
         try
