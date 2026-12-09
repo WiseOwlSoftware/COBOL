@@ -9,9 +9,21 @@
    ],
    "feature": "QUEUE SERIES PPPP",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 426); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "QUEUE-TEST-02",
@@ -20,9 +32,21 @@
    ],
    "feature": "QUEUE SERIES PPPS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 426); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "QUEUE-TEST-03",
@@ -31,9 +55,21 @@
    ],
    "feature": "QUEUE SERIES PPSP",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 426); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "QUEUE-TEST-04",
@@ -42,9 +78,21 @@
    ],
    "feature": "QUEUE SERIES PSPP",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 426); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "QUEUE-TEST-05",
@@ -53,9 +101,21 @@
    ],
    "feature": "QUEUE SERIES P",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 426); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "QUEUE-TEST-06",
@@ -64,9 +124,21 @@
    ],
    "feature": "QUEUE SERIES PP",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 426); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "QUEUE-TEST-07",
@@ -75,9 +147,21 @@
    ],
    "feature": "QUEUE SERIES PPP",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 426); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "QUEUE-TEST-08",
@@ -86,9 +170,21 @@
    ],
    "feature": "QUEUE SERIES PS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 426); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "QUEUE-TEST-09",
@@ -97,9 +193,21 @@
    ],
    "feature": "QUEUE SERIES PSP",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 426); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "QUEUE-TEST-10",
@@ -108,9 +216,21 @@
    ],
    "feature": "QUEUE SERIES PPS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.5.2",
+    "1985-GR-XIV.3.5.4-1",
+    "1985-GR-XIV.3.5.4-3",
+    "1985-GR-XIV.3.5.4-4",
+    "1985-GR-XIV.3.5.4-5",
+    "1985-GR-XIV.3.5.4-6",
+    "1985-GR-XIV.3.5.4-7",
+    "1985-GR-XIV.3.5.4-8",
+    "1985-GR-XIV.3.5.4-10",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4"
+   ],
+   "basis": "adjudicated: the unit's test executes RECEIVE CM-INQUE-1 (INPUT CD): format, GR1, GR3-7, GR8 (MESSAGE), GR10 (line 426); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   },
   {
    "unit": "ACCEPT-TEST-01",
@@ -119,9 +239,19 @@
    ],
    "feature": "ACCEPT GROUP QUEUE",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XIV.3.1.2",
+    "1985-GR-XIV.3.1.4-1",
+    "1985-GR-XIV.3.1.4-2",
+    "1985-GR-XIV.2.2.4-3",
+    "1985-GR-XIV.2.2.4-4",
+    "1985-GR-XIV.2.2.4-13",
+    "1985-GR-XIV.2.2.5-p1",
+    "1985-GR-XIV.2.2.5-T1",
+    "1985-GR-XIV.2.2.4-14"
+   ],
+   "basis": "adjudicated: the unit's test executes ACCEPT CM-INQUE-1 MESSAGE COUNT: format, GR1-2 (lines 326, 335, 344, 353, 362, 371, 380, 389, 398, 407); CM-INQUE-1 queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 sub-queue set for the statement: GR-XIV.2.2.4-3, GR-XIV.2.2.4-4; CM-INQUE-1 status read back: GR-XIV.2.2.4-13, GR-XIV.2.2.5-p1, GR-XIV.2.2.5-T1; CM-INQUE-1 count read back: GR-XIV.2.2.4-14; its rows are the rules those statements invoke and the rules of the CD items it sets and reads (PB4696)"
   }
  ]
 }
