@@ -200,7 +200,7 @@ internal static class ReplacingOperandReader
                     PseudoTextDelimiterRule2002), mapped.LocateAt(at), default);
 
         private const string PseudoTextDelimiterRule2002 =
-            "§2023:8.3.5 6): \"An opening pseudo-text delimiter shall be immediately preceded by a space; a closing pseudo-text "
+            "§2023:8.3.5 SR6: \"An opening pseudo-text delimiter shall be immediately preceded by a space; a closing pseudo-text "
             + "delimiter shall be immediately followed by one of the separators space, comma, semicolon, or period\"";
     }
 
