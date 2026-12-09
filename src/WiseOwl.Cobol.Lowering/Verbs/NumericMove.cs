@@ -152,9 +152,7 @@ internal static class NumericMove
     /// explicit as an argument (B2).</summary>
     private static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier)
     {
-        var unscaled = value.Unscaled.Type is PrimitiveType { Kind: Primitive.Int64 or Primitive.UInt64 } narrow
-            ? b.Convert(value.Unscaled, Wide, ConversionKind.UserDefined, false, narrow.Kind == Primitive.Int64 ? RuntimeRefs.Int128.op_Implicit_Int64 : RuntimeRefs.Int128.op_Implicit_UInt64)
-            : value.Unscaled;
+        var unscaled = NumValue.Widened(b, value.Unscaled) ?? value.Unscaled;
         var store = b.Call(Store, null, unscaled, b.Constant(Int, value.Scale), profile,
             b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation));
         return carrier.Kind switch

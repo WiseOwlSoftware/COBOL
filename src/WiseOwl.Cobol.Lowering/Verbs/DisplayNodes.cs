@@ -33,7 +33,6 @@ internal static class DisplayNodes
     private static readonly PrimitiveType Char = new(Primitive.Char);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
-    private static readonly PrimitiveType Wide = new(Primitive.Int128);
     private static readonly CtorRef StringOfFill = new(Text, [Char, Int]);
 
     /// <summary>The DISPLAY statement <paramref name="d"/> as one node, or false when any operand is refused.</summary>
@@ -97,9 +96,7 @@ internal static class DisplayNodes
     private static EmitExpr? FoldedFunction(EmitBuilder b, BoundNumericLiteral literal, bool comma)
     {
         if (NumericMove.Literal(b, literal.Text) is not { } value) return null;
-        var unscaled = value.Unscaled.Type is PrimitiveType { Kind: Primitive.Int64 }
-            ? b.Convert(value.Unscaled, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64)
-            : value.Unscaled;
+        var unscaled = NumValue.Widened(b, value.Unscaled) ?? value.Unscaled;
         return b.Call(RuntimeRefs.CobolNum.DeviceFunctionText_Int128_Int32_Boolean, null, unscaled, b.Constant(Int, value.Scale), b.Constant(Bool, comma));
     }
 
@@ -137,14 +134,7 @@ internal static class DisplayNodes
                 ? b.Call(RuntimeRefs.CobolNum.DisplayDecimalU, null, read, profile, b.Constant(Bool, comma))
                 : b.Call(RuntimeRefs.CobolNum.FormatDisplayU, null, read, profile);
         }
-        EmitExpr? unscaled = read.Type switch
-        {
-            PrimitiveType { Kind: Primitive.Int128 } => read,
-            PrimitiveType { Kind: Primitive.Int64 } => b.Convert(read, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64),
-            PrimitiveType { Kind: Primitive.UInt64 } => b.Convert(read, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_UInt64),
-            _ => null,
-        };
-        if (unscaled is null) return null;
+        if (NumValue.Widened(b, read) is not { } unscaled) return null;
         return decimalForm
             ? b.Call(RuntimeRefs.CobolNum.DisplayDecimal_Int128_RefNumProfile_Boolean, null, unscaled, profile, b.Constant(Bool, comma))
             : b.Call(RuntimeRefs.CobolNum.FormatDisplay_Int128_RefNumProfile, null, unscaled, profile);
