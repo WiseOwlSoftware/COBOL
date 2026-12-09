@@ -1,4 +1,4 @@
-## PB6939: the IL printer over the emit module, a typed evaluation stack, and the first COBOL program printed as IL
+## Entry 4547 — 2026-12-08 21:01 PST — PB6939: the IL printer over the emit module, a typed evaluation stack, and the first COBOL program printed as IL
 
 Plan r2 P3 (kb/Work PB6939, with PB6918, PB6867 and PB6877 riding it) reworks the interim CIL lowering into an IL
 printer over the `EmitModule` the C# printer prints. This branch lands the printer and the builder's stack typing; the
@@ -108,3 +108,4 @@ outside the runtime catalogue (PB6947's addendum of 2026-12-08), so PB6947 stays
 section of DESIGN-backend-abstraction.md now states the shell is nodes and the next package is wire, promote and delete;
 `IlPrinterProgramTests` reads the pilot's PDB from both writers (one visible point per reachable statement at its line, lines
 10 to 14), which a printer that stops marking `StatementScope` points fails (measured by removing the call: 2 red).
+
