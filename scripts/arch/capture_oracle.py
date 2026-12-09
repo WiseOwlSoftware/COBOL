@@ -57,6 +57,7 @@ import time
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971, PB6951)
 
 REPO = Path(__file__).resolve().parents[2]
 HOST_PROJECT = REPO / "tests" / "WiseOwl.Cobol.ArchOracle" / "WiseOwl.Cobol.ArchOracle.csproj"
@@ -87,11 +88,12 @@ def commit_state() -> tuple[str, bool]:
 
 
 def host_dll(configuration: str) -> Path:
-    found = sorted((HOST_PROJECT.parent / "bin" / configuration).glob("*/WiseOwl.Cobol.ArchOracle.dll"))
-    if len(found) != 1:
-        sys.exit(f"capture_oracle: expected exactly one built WiseOwl.Cobol.ArchOracle.dll under "
-                 f"{HOST_PROJECT.parent / 'bin' / configuration}, found {len(found)} (build it, or drop --no-build)")
-    return found[0]
+    """The built host at this tree's one target framework (never a glob over `bin/<configuration>/*`: kb/Work PB6951)."""
+    dll = HOST_PROJECT.parent / "bin" / configuration / toolchain.target_framework(REPO / "Directory.Build.props") / "WiseOwl.Cobol.ArchOracle.dll"
+    if not dll.is_file():
+        sys.exit(f"capture_oracle: expected a built WiseOwl.Cobol.ArchOracle.dll at {dll}, found none "
+                 f"(build it, or drop --no-build)")
+    return dll
 
 
 def oracle_environment() -> dict[str, str]:
