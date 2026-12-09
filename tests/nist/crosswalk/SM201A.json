@@ -9,9 +9,21 @@
    ],
    "feature": "REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1WKA REPLACING at line 119 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses WSTR999 (PB4696)"
   },
   {
    "unit": "COPY-TEST-2",
@@ -20,9 +32,16 @@
    ],
    "feature": "(NO REPLACING)",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1WKA at line 134 (format, GR1-3, GR8-9): the region uses WSTR-2A (PB4696)"
   },
   {
    "unit": "COPY-TEST-3",
@@ -31,9 +50,21 @@
    ],
    "feature": "REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1WKB REPLACING at line 150 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses WSTR91 (PB4696)"
   },
   {
    "unit": "COPY-TEST-4",
@@ -42,9 +73,21 @@
    ],
    "feature": "REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1WKB REPLACING at line 150 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses WSTR92 (PB4696)"
   },
   {
    "unit": "COPY-TEST-5",
@@ -53,9 +96,21 @@
    ],
    "feature": "REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1WKB REPLACING at line 150 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses WSTR93 (PB4696)"
   },
   {
    "unit": "COPY-TEST-6",
@@ -64,9 +119,16 @@
    ],
    "feature": "(NOT REPLACING)",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1WKB at line 166 (format, GR1-3, GR8-9): the region uses WSTR4A (PB4696)"
   },
   {
    "unit": "COPY-TEST-7",
@@ -75,9 +137,16 @@
    ],
    "feature": "(NOT REPLACING)",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1WKB at line 166 (format, GR1-3, GR8-9): the region uses WSTR4B (PB4696)"
   },
   {
    "unit": "COPY-TEST-8",
@@ -86,9 +155,16 @@
    ],
    "feature": "(NOT REPLACING)",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1WKB at line 166 (format, GR1-3, GR8-9): the region uses WSTR4C (PB4696)"
   },
   {
    "unit": "COPY-TEST-9",
@@ -97,9 +173,21 @@
    ],
    "feature": "COPY PARA REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1WKB REPLACING at line 150 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses WSTR-4; COPY K1WKB at line 166 (format, GR1-3, GR8-9): the region uses WSTR4B, WSTR4C; COPY K1PRB REPLACING at line 573 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): in the region (PB4696)"
   },
   {
    "unit": "COPY-TEST-10",
@@ -108,98 +196,43 @@
    ],
    "feature": "COPY FD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses TEST-FILE, TST-TEST; COPY K101A REPLACING at line 76 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses TF-1, TST-TEST (PB4696)"
   },
   {
    "unit": "COPY-TEST-11",
    "lines": [
-    630,
-    1000
+    630
    ],
    "feature": "PSEUDO TEXT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-12",
-   "lines": [
-    1015
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
    ],
-   "feature": "COPY FD REPLACING",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-13",
-   "lines": [
-    1030
-   ],
-   "feature": "COPY FD REPLACING",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-14",
-   "lines": [
-    1045
-   ],
-   "feature": "COPY FD REPLACING",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-15",
-   "lines": [
-    1075
-   ],
-   "feature": "PARAGRAPH-NAMES",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-16",
-   "lines": [
-    1113
-   ],
-   "feature": "BY LITERALS",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-17",
-   "lines": [
-    1149
-   ],
-   "feature": "BY LITERALS",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "BAD-FILE",
-   "lines": [
-    1157
-   ],
-   "feature": "BY LITERALS",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K101A REPLACING at line 98 (format, GR1-3, GR8-9; GR5-6, GR10-11 (REPLACING)): the region uses TEXT-TEST-1, TXT-FLD-1 (PB4696)"
   }
  ]
 }

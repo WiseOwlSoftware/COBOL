@@ -83,6 +83,7 @@ public sealed class ArchCensusDriftTests
             "a constant, a counter field, a computed count and another type's table size are not a table's size",
             "the closed modifier is read from the declaration, and only a closed root carries it",
             "a type's direct bases are its base class and the interfaces it names",
+            "a file-local type, and a type nested in one, is left out of the census",
         });
         Assert.True(File.ReadAllText(TestRepo.Scripts("arch", "census.py")).Contains("\"--self-test\"], REPO", StringComparison.Ordinal),
             "census.py must run the host's rule fixtures (`ArchCensus.dll --self-test`) before it measures");

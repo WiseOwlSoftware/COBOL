@@ -18,7 +18,7 @@
     "1985-GR-XI.4.4.4-9",
     "1985-GR-XI.4.4.4-12"
    ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT ST-FS1 at line 697 of ST115A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT ST-FS1 at line 178 of ST116A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   }
  ]
 }
