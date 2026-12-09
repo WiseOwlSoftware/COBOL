@@ -1121,7 +1121,8 @@ trimmed (6,884 units in 389 programs, fewer than §2's 6,929, which counted spac
 expected flag of the 31 flagging programs (40 OBSOLETE, 177 NON-CONFORMING STANDARD): 7,101 units. A PAR-NAME move that
 names no literal (a table-driven name: 7 sites in DB105A, NC107A, NC210A, OBIC1A, OBIC3A) is listed `unenumerated` and counted
 owed. The `ANSI-REFERENCE` in effect at a unit is the last one its program moved before the unit, read as page and section
-tokens (`VI-106 6.19.4 GR1`; `V1`, `1V` are typing for `VI`, `IV`; `GR1-5`, `(5)`, `6.15.3/4`) and resolved by the cited
+tokens (`VI-106 6.19.4 GR1`; `V1`, `1V` are typing for `VI`, `IV`; `GR1-5`, `GR1,2`, `GR 5 & 5B`, `SR5&6`, `(5)`, `(3,4)`,
+`6.15.3/4`) and resolved by the cited
 section's locator to the catalog's rows. **NIST's numbering is not the held text's after the ENTER statement** (NC's
 MULTIPLY units cite 6.19.4, which the held text gives to MOVE; its MULTIPLY is 6.20.4): CCVS85 numbers chapter VI's
 Nucleus statements without ENTER, which the held text prints as VI.6.12, so the renumbering table (`crosswalk.RENUMBERED`,
@@ -1162,6 +1163,31 @@ the NIST term 6,341 to 5,852), and 665 units that stay `ambiguous` now carry the
 whose words are too short to agree; a COMPARE unit, whose IF the subject does not name). Most of NC's remaining ambiguous units
 cite a section whose subject is a chapter heading (VI.6.4's common rules for statements, IV.4.3's language concepts, VI.5.3's data
 description entry), which no unit's words can name: they are adjudicated, not mapped.
+
+**Stage 4, third step: a rule is read with its kind** (kb/Work PB4696). The reader knew only `GR n` and `(n)`, so NIST's syntax
+rules (`5.10.3 SR6`, `2.3 (SR8)`) and the later members of a list (`GR1,2`, `GR9, 10`, `(SR5&6)`, `(3,4)`) went unread, and a
+general rule NIST typed on the format subsection (`6.16.2 GR2`, `6.20.2 GR10`, `4.7.2 (GR7)`) was looked for among the format's
+rows. A rule token now carries its kind and every number of its list; a kinded rule on a subsection holding none of its kind is
+the same statement's rule of that kind (`.3` for SR, `.4` for GR), and a parenthesised number keeps the subsection's kind. It is
+a fact about NIST's references, checked on the page NIST names: INITIALIZE's GR2 is on VI-92 (NIST: VI-91/2), its GR5 on VI-93
+(NIST: VI-92), PERFORM's GR10 on VI-112 (NIST: VI-112), START's GR7 on VIII-34 (NIST: VIII-33). With it the map resolves 102
+more units (mapped 1,604 to 1,706; ambiguous 2,888 to 2,786; the NIST term 5,852 to 5,752); 6 SUBTRACT units gain the GR2 NIST
+named beside GR1, and 200 open units carry the narrower literal and by-name rows their reference names.
+
+**Stage 4, fourth step: the units whose words name what NIST cites** (kb/Work PB4696). 334 open units had a reference whose held
+section the unit's words name but which named no single rule (`VI-133 6.25`, the SUBTRACT section; `IV-21 4.3.8.2`,
+subscripting) or only a page (`VII-44`, where READ begins). They are adjudicated to `rows`: a cite with a section gives every row
+it names; a page that holds rows of the section the words name gives every row of that section (a page is no rule boundary: a
+READ ... AT END unit cites the page READ begins on, its AT END rule is two pages on); a page whose subject the words do not name
+(the I-O status page VII-3) gives the page's rows. The unit is adjudicated only when its own test applies each statement the
+words name, read in the unit's window (from the other units' last `PAR-NAME` move before its own to their first after it,
+since CCVS moves `PAR-NAME` before a check in some programs and after it in others) or, for a sub-unit checking a further
+result of one statement (`SUB-TEST-F3-10-2`), in its test group's windows; for a clause, when the program declares it. The
+refuter is a second extraction sharing no code with the first (its own reading of the moves and the windows, a statement's
+verb outside literals, a clause carried by the data description of a data-name the window names or of a group holding it, and
+every row's page or section named by the reference): 332 checked, 0 refuted; given every proposal's rows swapped for another
+subject's, it refuted 332 of 332. Two units (NC108M, `5.3`, the data description entry) stay open. Mapped 1,706 to 2,038,
+ambiguous 2,786 to 2,454; the NIST term 5,752 to 5,734, since a `rows` unit stays owed until a cleared test witnesses each row.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
