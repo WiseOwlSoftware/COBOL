@@ -22,6 +22,9 @@ rested on the leader's ANSI-REFERENCE, which the follower's own text never moves
 unit of both programs. Each keeps the leader's line and loses the follower's clauses, along with the rows only those clauses
 gave. ST101A's ten and ST119A's BAD-FILE lose SORT GR9 and GR12, since their own SORT uses INPUT and OUTPUT PROCEDURE. SM103A
 COPY-TEST-1 and 2 lose the IV.7.2.4 row, and SM201A COPY-TEST-11 loses COPY GR4.
+The sweep for the same mistake in the followers' own entries found 48 bases in six followers that named their
+predecessor's GIVING sort by a line of the leader's file (`at line 646 of ST101A`, a line of ST102A). Each now names the
+statement's own program and its line there (`at line 70 of ST102A`), with the line's text checked identical in both files.
 
 **Result.** Units fell from 7,101 to 6,896. Mapped went from 2,512 to 2,408, ambiguous from 2,383 to 2,354 and unmapped from
 1,991 to 1,919. The NIST term fell from 5,512 of 6,893 to 5,381 of 6,687 (`=== SUITE 85: INCOMPLETE — rows 777 · points 1006 ·

@@ -29,6 +29,11 @@ loses `1985-GR-XII.2.4-4` (SM202A's COPY K1FDA REPLACING); SM101A COPY-TEST-8 lo
 script is `E:\COBOL-coord\scratch\w20262424a\reshape.py` (scratch), with `orphans.py` and `compare.py` that classified the
 conflicts.
 
+**The followers' bases.** 48 adjudicated entries of six chain followers (ST103A, ST111A, ST114M, ST117A, ST121A, ST124A)
+named their chain predecessor's GIVING sort by its line in the leader's file (`SORT SORTFILE-1B at line 646 of ST101A`), a
+line of ST102A; each now names the statement's own program and its line there (`at line 70 of ST102A`), the line's text
+checked identical in both files (`relocate.py`, scratch). Rows unchanged.
+
 **Result** (`crosswalk.py`): units 7,101 to 6,896; mapped 2,512 to 2,408, ambiguous 2,383 to 2,354, unmapped 1,991 to
 1,919, excluded 215; unenumerated 7 to 6 (OBIC1A's was OBIC3A's); the NIST term 5,512 of 6,893 to 5,381 of 6,687
 (`=== SUITE 85: INCOMPLETE — rows 777 · points 1006 · NIST 5381 · second compiler 0 · transcription 0 ===`). `--build` keeps
@@ -41,4 +46,4 @@ NIST axis.
 `build_all`), `conformance-suite/harness/selftests/crosswalk/test_crosswalk.py` (`_parse`, `case_24_a_chain_file_holds_its_first_programs_units_and_flags_and_the_programs_it_contains`, and the call sites of
 cases 1-3, 10, 16-18, 21), `tests/nist/crosswalk/` (the 25 chain leaders' files: IX101A, IX109A, IX113A, IX201A, OBIC1A,
 OBSQ3A, RL101A, RL108A, RL201A, RL206A, RL212A, SM101A, SM103A, SM201A, SM203A, SQ202A, ST101A, ST104A, ST106A, ST109A,
-ST112M, ST115A, ST119A, ST122A, ST125A), `docs/rearchitecture/DESIGN-conformance-suite.md` (section 6.3).
+ST112M, ST115A, ST119A, ST122A, ST125A, and the six followers' ST103A, ST111A, ST114M, ST117A, ST121A, ST124A), `docs/rearchitecture/DESIGN-conformance-suite.md` (section 6.3).
