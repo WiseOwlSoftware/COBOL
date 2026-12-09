@@ -1,4 +1,4 @@
-## PB6960: the architecture census counts file-local types on one side only
+## Entry 4580 — 2026-12-09 10:54 PST — PB6960: the architecture census counts file-local types on one side only
 
 `python scripts/arch/census.py` failed its population check on every project declaring a `[GeneratedRegex]`: the source side
 (`TypeInventory`) listed the regex generator's `file`-local helper types, metadata-named `<RegexGenerator_g>F<hash>__Name`, and the
@@ -18,3 +18,4 @@ record and findings for 82e9f7a6aa, and `architecture-edges.json`.
 
 Sibling sweep: the other arm is the compiled side's `[CompilerGenerated]` rule, which the source side already mirrors through
 generated documents; no other `<` name is declarable in source except `file` types.
+
