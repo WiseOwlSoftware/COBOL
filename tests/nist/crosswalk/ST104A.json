@@ -9,9 +9,9 @@
    ],
    "feature": "TAPE BEING BUILT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step whose one check is the program's own count of the records it built (WRITE-COUNTER, counted per SORTOUT-REC); its verdict depends on no Sort-Merge rule, and the program's SORT or MERGE units read the file it builds (PB4696)"
   },
   {
    "unit": "SORT-TEST-1",
@@ -20,9 +20,20 @@
    ],
    "feature": "SORT, USING-OUTPROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1E at line 589 of ST104A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR10-11 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-2",
@@ -31,9 +42,20 @@
    ],
    "feature": "LAST SORTED RECORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1E at line 589 of ST104A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR10-11 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-3",
@@ -42,9 +64,20 @@
    ],
    "feature": "LAST SORTED RECORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1E at line 589 of ST104A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR10-11 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO); its rows are the rules that statement, as written, invokes (PB4696)"
   }
  ]
 }
