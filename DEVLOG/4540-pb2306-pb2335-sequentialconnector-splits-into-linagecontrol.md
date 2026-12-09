@@ -1,4 +1,4 @@
-## PB2306, PB2335: SequentialConnector splits into LinageControl and RecordCodec, FileConnector into OpenModeMachine and RecordArea
+## Entry 4540 — 2026-12-08 16:13 PST — PB2306, PB2335: SequentialConnector splits into LinageControl and RecordCodec, FileConnector into OpenModeMachine and RecordArea
 
 Wave 20262168 group C (PB2306, PB2335, PB2248-PB2256, the kb/Work PB2119 architecture cluster). This branch carries the
 first mechanism of the group, the LINAGE half of the `SequentialConnector` extract that
@@ -178,3 +178,4 @@ went 40 -> 41 (`abi_pin.py bump --runtime-major`), the citation baseline re-reso
 `OpenModeMachineBoundaryDriftTests` allowance follows PB6525's rename, and three stored 1985 code reads that are pure moves
 were re-sited (`code_reads.py resite`: 1985-GR-VII.3.8.4-11, 1985-GR-IX.4.8.4-4, 1985-GR-XIII.4.8.4-4). The other 31
 stored 1985 code reads the change moves are owed a reader's and a refuter's re-read on this branch (CODE READ LANDING).
+
