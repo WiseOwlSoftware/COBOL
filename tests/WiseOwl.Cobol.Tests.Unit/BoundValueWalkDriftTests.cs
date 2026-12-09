@@ -213,7 +213,7 @@ public sealed class BoundValueWalkDriftTests
     [MemberData(nameof(Positions))]
     public void AFunctionReferenceInAnyOperandPositionDeclaresEcArgumentFunction(string position, Func<BoundStatement> build)
     {
-        var names = EcBinder.OperandRaisableNames(build()).ToList();
+        var names = StatementRaiseDeclarations.OperandRaisableNames(build()).ToList();
         Assert.True(names.Contains("EC-ARGUMENT-FUNCTION"), $"{position}: the statement declares {string.Join(",", names)} but not EC-ARGUMENT-FUNCTION");
     }
 }

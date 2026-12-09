@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// <c>TurnState.Enabled</c>; nothing else computes a statement's names. <c>EcRaiseSiteRegistryDriftTests</c> ties every
 /// catalogued level-3 name to a declaration here and a raise site in the runtime or the emitters.
 /// </summary>
-internal sealed partial class EcBinder
+internal static class StatementRaiseDeclarations
 {
     /// <summary>What a statement's ambient declarations depend on besides the statement itself: the kind of the
     /// ACTIVATED element that owns it (the *-ARG-OMITTED rule is one rule per element kind, kb/Work PB971) and whether

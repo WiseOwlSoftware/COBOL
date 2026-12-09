@@ -178,7 +178,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
             // raised — so a RESUME AT procedure-name (§2023:14.9.33.4 GR3) leaves the file closed, a declarative sees
             // the updated status, and a RESUME NEXT STATEMENT falls straight to the next implicit CLOSE. Raising
             // it before the close (the pre-PB893 shape) let a RESUME AT transfer out with the file still open.
-            // The checking state is the statement's enabled set (EcBinder.NodeKindRaises declares the name on BoundClose).
+            // The checking state is the statement's enabled set (StatementRaiseDeclarations.NodeKindRaises declares the name on BoundClose).
             string? active = ec.Enabled("EC-REPORT-NOT-TERMINATED") ? ActiveReportOf(file, $"__rptAct{ctx.Names.NextEc()}") : null;
             EmitCloseStatement(file, kind, useProcedures: () => io.EmitUseHook(file, "CLOSE"));
             if (active is not null)
