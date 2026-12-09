@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1217 - the positive twin (compile-only).  ISO 13.18.10.3 SR1: with integer-1 specified, integer-2 shall be greater than integer-1.
       *> BLOCK CONTAINS 10 TO 100 CHARACTERS and the one-integer form BLOCK CONTAINS 5 RECORDS are both legal.

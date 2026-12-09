@@ -100,5 +100,12 @@
   "evidence": "trigx-001 at --std 85: ACOS(SV9(18) -.999999999999999999)=3.1415926521755795 and ACOS(.999999999999999999)=0.0000000014142135 (pi - sqrt(2E-18), sqrt(2E-18): 18-digit arguments keep their precision); SIGN LEADING SEPARATE -1 and COMP-3 -1 give 3.1415926535897930 (binary64 pi, below true pi); scaled SVPP9 .005 gives 1.5657963059613290; ACOS(FUNCTION ASIN(1) - 1)=0.9633209590730629; ACOS(0) into S9V9(4) truncates 1.5707, ROUNDED 1.5708. Every value lies in [0, pi]. rndmode-001: ROUNDED MODE refused at 85 (COBOL0803). lit19-001: 19-digit literal argument refused (COBOL0802). cite.py: OK §1989:A.2.5.4 RV1 ('greater than or equal to zero and less than or equal to pi').",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  }
+ ]
 }

@@ -36,7 +36,7 @@
 ## 0. How to use this document
 
 - **Process (unchanged project discipline):** implement **one item at a time on `main`**; build all layers
-  together (preprocess/parse → binder/bound tree [ALL semantics live here] → backend render via `ICodeGenBackend`,
+  together (preprocess/parse → binder/bound tree [ALL semantics live here] → backend render via `CodeGenBackend`,
   Roslyn C# primary → runtime → **output-verifying test**); run
   `bash scripts/guard.sh` after each (must stay **ALL GREEN**, 0 NIST FAIL); commit with a **DEVLOG** entry; then
   tick the item here.
@@ -65,7 +65,7 @@
 
 > ⛔ **OBSOLETE — do NOT execute anything in this section.** It describes the legacy byte-engine → typed-fields
 > migration. The greenfield WiseOwl COBOL (`src/WiseOwl.Cobol.*`) is born typed-native (no byte substrate, no migration);
-> the Roslyn C# backend is PRIMARY with a Cecil/CIL backend future-additive behind `ICodeGenBackend`
+> the Roslyn C# backend is PRIMARY with a Cecil/CIL backend future-additive behind `CodeGenBackend`
 > (`docs/DESIGN.md`). Its supporting docs (`DATA_MODEL_ARCHITECTURE.md`, `DATA_MODEL_REVIEW.md`,
 > `RECORD_STRUCT_STORAGE_DESIGN.md`, `OO_IMPLEMENTATION_DESIGN.md`) were DELETED (DEVLOG 523–524).
 
@@ -81,8 +81,9 @@ was the **#1 work item of the pre-PIVOT byte-engine era. Do NOT do it now:** the
     file records, and a few hot loops (an inline value type embedded in the typed record — never a heap `byte[]`);
     pointers → managed references; OO → .NET classes; in-memory representation is decoupled from external encoding
     (`CODE-SET` is a boundary concern). ~~Cecil/CIL stays primary~~ **[SUPERSEDED — per the PIVOT the Roslyn C#
-    backend is PRIMARY; a Cecil/CIL backend is future-additive behind `ICodeGenBackend` with its own private
-    structure-to-branch lowering (no shared lowered IR).]**
+    backend is PRIMARY; a Cecil/CIL backend is future-additive behind `CodeGenBackend` with its own private
+    structure-to-branch lowering (no shared branch-level IR; since kb/Work PB6838 both back ends print one
+    structured emit tree).]**
   - `docs/DATA_MODEL_REVIEW.md` — a ~57-agent adversarial review; verdict **proceed-with-changes**; all 4 high + 6
     medium findings already folded into the ADR.
 - **Execute the migration in the ADR's 7 stages (§10), guard-green at EVERY step, one rule at a time:** Stage 0
@@ -759,7 +760,7 @@ A commercial compiler needs more than spec checkboxes. Track these in parallel:
   second obligation of every feature (owner, 2026-06-10), owned by the version test matrix
   (`docs/VERSION_TEST_MATRIX_DESIGN.md` over `docs/VERSION_CHANGE_REFERENCE.md`).
 - **Performance** — parse/compile throughput on large programs; runtime efficiency of the generated C# as compiled
-  by Roslyn (the primary backend; a future Cecil/CIL backend behind `ICodeGenBackend` gets its own perf track).
+  by Roslyn (the primary backend; a future Cecil/CIL backend behind `CodeGenBackend` gets its own perf track).
 - **Tooling & packaging** — CLI UX, `--help`, listing output, single-exe packaging, NuGet/runtime deployment.
 
 ---

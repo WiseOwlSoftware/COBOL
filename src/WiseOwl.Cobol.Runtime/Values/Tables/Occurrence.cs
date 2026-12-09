@@ -27,6 +27,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// allocation. The name is the subscript's, the first consumer: a reference modifier's position is an ordinal position
 /// of the same kind, and a second carrier type would be a second copy of this rule.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public readonly struct Occurrence
 {
     private readonly string? _exact;
@@ -58,9 +59,11 @@ public readonly struct Occurrence
     internal Occurrence AtLeast(long floor) => Value >= floor ? this : new Occurrence(floor, ToString());
 
     /// <summary>A native <c>long</c> subscript, as the occurrence it is.</summary>
+    [GeneratedCodeCallable]
     public static implicit operator Occurrence(long value) => new(value);
 
     /// <summary>The position every non-raising consumer takes (saturated if the value left <c>long</c>).</summary>
+    [GeneratedCodeCallable]
     public static implicit operator long(Occurrence occurrence) => occurrence.Value;
 
     /// <summary>The occurrence number the program holds — the exact value even past <c>long</c> — for a diagnostic.</summary>
@@ -69,6 +72,7 @@ public readonly struct Occurrence
     /// <summary>The same position as an <see cref="Int128"/> — the host narrowings (<c>CobolNum.Position32</c>) take one,
     /// and <c>long</c> → <see cref="Int128"/> is itself a user-defined conversion, which C# does not chain after the
     /// conversion to <c>long</c> above.</summary>
+    [GeneratedCodeCallable]
     public static implicit operator Int128(Occurrence occurrence) => occurrence.Value;
 
     /// <summary>The occurrence <paramref name="unscaled"/> at <paramref name="scale"/> denotes
@@ -88,6 +92,7 @@ public readonly struct Occurrence
     /// <paramref name="integer"/> — optional sign and decimal digits (at most 38: the compiler saturates a longer literal at
     /// <see cref="Int128.MaxValue"/>), which is what the program wrote. Saturated like every other carrier, and carrying
     /// the literal's value for the diagnostic.</summary>
+    [GeneratedCodeCallable]
     public static Occurrence OfLiteral(string integer)
     {
         Int128 value = Int128.Parse(integer, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);

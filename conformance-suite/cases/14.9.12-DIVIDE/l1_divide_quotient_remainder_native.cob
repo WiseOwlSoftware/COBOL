@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.12.4 GR1 — "When native arithmetic is in effect, the quotient is the result of dividing
       *> the dividend by the divisor."
@@ -19,19 +18,19 @@
       *> "derived from THE QUOTIENT by truncation of digits at the least significant end", with the same
       *> number of digits and the same decimal point location as identifier-3; §2023:14.7.7 GR3 NOTE 1
       *> confines ROUNDED to the final TRANSFER. Each line is hand-derived from those rules alone.
-      *>   A=3333  10 / 3 = 3.33333…, truncated at PIC 9V999's three fraction digits -> 3.333.
+      *>   A= 3.333  10 / 3 = 3.33333…, truncated at PIC 9V999's three fraction digits -> 3.333.
       *>   B=13    100 / 8 = 12.5 exactly; ROUNDED with no MODE is nearest-away-from-zero -> 13
       *>           (truncation would give 12, which is what a receiver-mode mix-up prints).
-      *>   C=014 002   100 / 7 = 14.2857…; identifier-3 PIC 9(3) takes 014, the subsidiary quotient is 14,
+      *>   C= 14   2   100 / 7 = 14.2857…; identifier-3 PIC 9(3) takes 014, the subsidiary quotient is 14,
       *>           remainder = 100 − 14 × 7 = 2.
-      *>   D=333 001   10 / 3 with PIC 9V99 receivers: quotient 3.33, subsidiary quotient 3.33,
-      *>           remainder = 10 − 3.33 × 3 = 10 − 9.99 = 0.01 (the display of a V-scaled item carries no
-      *>           point, so 3.33 prints 333 and 0.01 prints 001).
-      *>   E=67 020    ⛔ THE DISCRIMINATOR FOR GR6c/GR7. 20 / 3 = 6.66666…; identifier-3 is PIC 9V9 with
+      *>   D= 3.33  0.01   10 / 3 with PIC 9V99 receivers: quotient 3.33, subsidiary quotient 3.33,
+      *>           remainder = 10 − 3.33 × 3 = 10 − 9.99 = 0.01 (each shown through an edited item
+      *>           that inserts the point: 3.33 and 0.01).
+      *>   E= 6.7  0.20    ⛔ THE DISCRIMINATOR FOR GR6c/GR7. 20 / 3 = 6.66666…; identifier-3 is PIC 9V9 with
       *>           ROUNDED, so the STORED quotient is 6.7 — but the subsidiary quotient is derived from
       *>           the QUOTIENT by TRUNCATION, i.e. 6.6, so the remainder is 20 − 6.6 × 3 = 0.20. An
       *>           implementation that back-multiplied the ROUNDED stored value would compute
-      *>           20 − 6.7 × 3 = −0.10 and print 010 into the unsigned receiver.
+      *>           20 − 6.7 × 3 = −0.10 and print 0.10 into the unsigned receiver.
       *>   F=SIZEERR 777   §2023:14.7.5 case 2 — division by zero raises the size error condition; with the ON
       *>           SIZE ERROR phrase present, identifier-3 is left with its previous content (777).
       *>
@@ -56,19 +55,38 @@
        01 W-RE PIC 9V99.
        01 W-QF PIC 9(3) VALUE 777.
        01 W-ZZ PIC 9 VALUE 0.
+       01  W-QA-E PIC Z9.999.
+       01  W-QB-E PIC Z9.
+       01  W-QC-E PIC ZZ9.
+       01  W-RC-E PIC ZZ9.
+       01  W-QD-E PIC Z9.99.
+       01  W-RD-E PIC Z9.99.
+       01  W-QE-E PIC Z9.9.
+       01  W-RE-E PIC Z9.99.
+       01  W-QF-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            DIVIDE 3 INTO 10 GIVING W-QA
-           DISPLAY "A=" W-QA
+           MOVE W-QA TO W-QA-E
+           DISPLAY "A=" W-QA-E
            DIVIDE 8 INTO 100 GIVING W-QB ROUNDED
-           DISPLAY "B=" W-QB
+           MOVE W-QB TO W-QB-E
+           DISPLAY "B=" W-QB-E
            DIVIDE 7 INTO 100 GIVING W-QC REMAINDER W-RC
-           DISPLAY "C=" W-QC " " W-RC
+           MOVE W-QC TO W-QC-E
+           MOVE W-RC TO W-RC-E
+           DISPLAY "C=" W-QC-E " " W-RC-E
            DIVIDE 3 INTO 10 GIVING W-QD REMAINDER W-RD
-           DISPLAY "D=" W-QD " " W-RD
+           MOVE W-QD TO W-QD-E
+           MOVE W-RD TO W-RD-E
+           DISPLAY "D=" W-QD-E " " W-RD-E
            DIVIDE 3 INTO 20 GIVING W-QE ROUNDED REMAINDER W-RE
-           DISPLAY "E=" W-QE " " W-RE
+           MOVE W-QE TO W-QE-E
+           MOVE W-RE TO W-RE-E
+           DISPLAY "E=" W-QE-E " " W-RE-E
            DIVIDE W-ZZ INTO 5 GIVING W-QF
-               ON SIZE ERROR DISPLAY "F=SIZEERR " W-QF
+               ON SIZE ERROR
+               MOVE W-QF TO W-QF-E
+               DISPLAY "F=SIZEERR " W-QF-E
            END-DIVIDE
            STOP RUN.

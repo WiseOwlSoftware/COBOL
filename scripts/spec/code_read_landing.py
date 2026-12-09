@@ -114,8 +114,10 @@ def refusal(year: int, rows: list[code_reads.ReRead], staled: list[tuple[str, st
         pure = [r.rule_id for r in rows if options.get(r.rule_id) and all(o.to for o in options[r.rule_id])]
         if pure:
             out.append(f"  RE-SITE, no re-read ({len(pure)} row(s): every moved entry is one member whose text is unchanged, "
-                       "kb/Work PB6614):")
-            out += [f"    {rid}: " + "; ".join(f"{o.entry} -> {o.to}" for o in options[rid]) for rid in pure]
+                       "kb/Work PB6614, or a member this change did not touch in a file it renamed, kb/Work PB6832, or one whose "
+                       "text differs only by declarations this change renamed, named, kb/Work PB6839):")
+            out += [f"    {rid}: " + "; ".join(f"{o.entry} -> {o.to}{code_reads.renames_text(o.renames)}" for o in options[rid])
+                    for rid in pure]
             out.append("    run per row `python scripts/spec/code_reads.py resite --edition "
                        f"{year} RULE-ID` (it checks the text at the read's pin against the new site) and commit the store")
         rest = [r.rule_id for r in rows if r.rule_id not in pure]
@@ -151,20 +153,22 @@ def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = 
                 raise NotRun(f"{ref} is no commit of the repository at {root}")
         head, before = pins.at(rev), pins.at(base)
         files = None
+        renamed = code_reads.renamed_paths(root, base, rev)
+        change = code_reads.Change(before, renamed, code_reads.DeclaredRenames(root, base, rev, before, head, renamed))
         # The re-sites main already holds landed with their move proven; only the ones this change records are asked it again
         # (kb/Work PB6614 review R1-1).
         base_records = {c.ed.year: r for c, r in reads(root, base)}
         for ctx, records in reads(root, rev):
             moved = code_reads.moved_by(ctx, records, head, before)
             staled = code_reads.staled_by(ctx, context(ctx.ed.year, root, base), records)
-            broken = code_reads.resited_wrong(ctx, records, head, base_records.get(ctx.ed.year, {}))
+            broken = code_reads.resited_wrong(ctx, records, head, base_records.get(ctx.ed.year, {}), change)
             options: dict[str, list[code_reads.SiteOption]] = {}
             if moved:
                 files = code_reads.changed_paths(root, base, rev) if files is None else files
                 for r in moved:
                     record = records[r.rule_id]
                     moving = [e for e, _, _ in code_reads.moved_entries(ctx, record, head, before)]
-                    options[r.rule_id] = code_reads.resite_options(ctx, record, moving, head, pins.at(record["read"]["pin"]), files)
+                    options[r.rule_id] = code_reads.resite_options(ctx, record, moving, head, pins.at(record["read"]["pin"]), files, change)
             if moved or staled or broken:
                 found[ctx.ed.year] = (moved, staled, options, broken)
     for year, (moved, staled, options, broken) in found.items():

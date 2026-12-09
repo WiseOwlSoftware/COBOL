@@ -12,7 +12,7 @@ import threading
 import time
 from collections import Counter
 from pathlib import Path
-from typing import Callable
+from typing import Callable, NamedTuple
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
@@ -34,6 +34,39 @@ def in_classes(name: str, classes: tuple[str, ...] | list[str]) -> bool:
     """Whether the case `name` (a listed or trx display name, `<namespace>.<class>.<method>(…)`) is a case of one of the
     fully qualified `classes`."""
     return any(name.startswith(c + ".") for c in classes)
+
+
+class PreflightReading(NamedTuple):
+    """What one assembly's preflight host's trx says (`read_preflight`)."""
+    ran: int                  #: the cases it ran
+    failed: list[str]         #: its failed cases, by name
+    reds: list[str]           #: the RED reasons, each naming the assembly; empty when it is GREEN
+    red_classes: list[str]    #: the declared classes with a failed case or no case
+
+
+def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool, hung: bool, log: str) -> PreflightReading:
+    """THE PREFLIGHT'S RED RULES, in one place (kb/Work PB5872, PB6889): the gate (`Legs.preflight`) and `scripts/preflight.py`
+    both read a host's trx through it. RED is a failed case, a host red with no failed case, a trx that cannot be read, or a
+    declared class that ran no case (a stale declaration fails loudly). A HUNG host with no failed case is no red of the
+    preflight: what it did not run it did not refuse (kb/Work PB6487). `log`: the host's log name, for the reason."""
+    try:
+        ran = read_trx(trx).definitions if trx.is_file() else Counter()
+        failed = sorted(red_cases([trx])) if trx.is_file() else []
+    except UnreadableTrx as e:
+        return PreflightReading(0, [], [f"{asm}: its preflight trx cannot be read ({e})"], [])
+    reds: list[str] = []
+    red_classes = [c for c in classes if any(in_classes(n, (c,)) for n in failed)]
+    if failed:
+        reds.append(f"{asm} {', '.join(failed[:3])}" + (f" and {len(failed) - 3} more" if len(failed) > 3 else ""))
+    elif hung:
+        return PreflightReading(sum(ran.values()), failed, [], [])
+    elif host_red:
+        reds.append(f"{asm}: its preflight host ended red with no red case ({log})")
+    if missing := [c for c in classes if not any(in_classes(n, (c,)) for n in ran)]:
+        reds.append(f"{asm}: declared class(es) {', '.join(missing)} ran no case (scripts/build_targets.json "
+                    "declares a class this assembly does not run)")
+        red_classes += missing
+    return PreflightReading(sum(ran.values()), failed, reds, red_classes)
 
 
 class Legs:
@@ -262,23 +295,11 @@ class Legs:
         for asm, classes in declared.items():
             trx = run / f"{PREFLIGHT_PREFIX}{asm}.trx"
             host = next((r for r in runs if r.asm == asm), None)
-            try:
-                ran = read_trx(trx).definitions if trx.is_file() else Counter()
-                failed = sorted(red_cases([trx])) if trx.is_file() else []
-            except UnreadableTrx as e:
-                reds.append(f"{asm}: its preflight trx cannot be read ({e})")
-                continue
-            record["cases"][asm] = sum(ran.values())
-            record["red"] += [f"{asm}: {c}" for c in failed]
-            if failed:
-                reds.append(f"{asm} {', '.join(failed[:3])}" + (f" and {len(failed) - 3} more" if len(failed) > 3 else ""))
-            elif host is not None and host.hung:
-                continue   # HUNG, no red of the preflight: what it did not run it did not refuse; `Gate._tested` ends HUNG (kb/Work PB6487)
-            elif host is None or host.red:
-                reds.append(f"{asm}: its preflight host ended red with no red case ({PREFLIGHT_PREFIX}{asm}.log)")
-            if missing := [c for c in classes if not any(in_classes(n, (c,)) for n in ran)]:
-                reds.append(f"{asm}: declared class(es) {', '.join(missing)} ran no case (scripts/build_targets.json "
-                            "declares a class this assembly does not run)")
+            read = read_preflight(asm, classes, trx, host is None or host.red, host is not None and bool(host.hung),
+                                  f"{PREFLIGHT_PREFIX}{asm}.log")
+            record["cases"][asm] = read.ran
+            record["red"] += [f"{asm}: {c}" for c in read.failed]
+            reds += read.reds
         record["verdict"], record["reasons"] = ("RED" if reds else "HUNG" if out.hung else "GREEN"), reds
         out.preflight = record
         if reds:

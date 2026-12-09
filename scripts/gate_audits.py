@@ -82,13 +82,15 @@ AUDITS = (
     ("SPEC CORRECTIONS", ["scripts/spec/verify_publishable.py"]),
     # kb/Work PB4850: the 1985 transcription is publishable and agrees with its reconciliation ledger (LEDGER-1985.json).
     ("SPEC CORRECTIONS 1985", ["scripts/spec/verify_publishable.py", "--edition", "1985"]),
-    # kb/Work PB6135: the committed PDF text-layer diff of that transcription (TEXT-LAYER-DIFF-1985.json) was measured from
-    # the Markdown, the ledger and the script as they are; a change of any of them without a re-run is RED, naming the command.
-    # It reads no PDF. What the result holds unexplained is printed (`--require-zero` is PB6051's close), never red here.
-    # LOCAL GATE ONLY: CI's `audits` job does not run it (no PDF there to re-measure after a 1985 Markdown edit; the re-run
-    # needs the private submodule and tesseract), so a merge cannot turn CI red on it; a branch editing that Markdown
-    # re-runs `text_layer_diff.py --arbitrate` before its gate.
-    ("TEXT LAYER DIFF 1985", ["scripts/spec/text_layer_diff.py", "--check"]),
+    # kb/Work PB6135: the committed PDF text-layer diff of each paged transcription (TEXT-LAYER-DIFF-<edition>.json) was
+    # measured from the Markdown, the ledger, the readers' verdicts (TEXT-LAYER-RESIDUAL-VERDICTS.json), the script and, for
+    # 2002, the converter's reader (text_layer.py) as they are; a change of any of them without a re-run is RED,
+    # naming the command. It reads no PDF. What the result leaves for a reader is printed (`--require-zero` is PB6051's
+    # close), never red here. LOCAL GATE ONLY: CI's `audits` job does not run it (no PDF there to re-measure after a
+    # Markdown edit; the re-run needs the private submodule and tesseract), so a merge cannot turn CI red on it; a branch
+    # editing that Markdown re-runs `text_layer_diff.py --edition <edition> --arbitrate` before its gate.
+    ("TEXT LAYER DIFF 1985", ["scripts/spec/text_layer_diff.py", "--edition", "1985", "--check"]),
+    ("TEXT LAYER DIFF 2002", ["scripts/spec/text_layer_diff.py", "--edition", "2002", "--check"]),
     ("LINE ENDINGS", ["scripts/line_endings.py", "--check"]),
     # kb/Work PB735, PB2878: a byte-level fact about the committed tree, an audit so that no test reads every path.
     ("CONFLICT MARKERS", ["scripts/conflict_markers.py", "--check"]),
@@ -108,6 +110,9 @@ AUDITS = (
     ("DERIVATION REGISTER", ["scripts/spec/audit_derivations.py", "--check"]),
     # kb/Work PB6049: the committed NIST-85 crosswalk files agree with the NIST programs, the catalog and the mechanical map.
     ("NIST-85 CROSSWALK", ["conformance-suite/harness/crosswalk.py", "--check"]),
+    # kb/Work PB6925: the 2023 store's row fields are the seed of row_fields.py with the reviewers' decisions over it, and each
+    # cites words its rule's text carries; a row decided outside the decisions file, or a new catalog rule, is named here.
+    ("ROW FIELDS", ["scripts/spec/row_fields.py", "--check"]),
     # kb/Work PB5052: every 1985 figure verdict names the block of the transcription its page and ordinal say; it reads no
     # PDF, so the gate runs it where `sweep_figures.py --edition 1985 --check` (which measures the scan) cannot.
     ("FIGURE VERDICTS 1985", ["scripts/spec/sweep_figures.py", "--edition", "1985", "--identity"]),
@@ -148,9 +153,9 @@ AUDIT_GROUPS = {
                   "FLEET PRACTICES", "CONFORMANCE SUITE"),
     "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS", "CODE READ LANDING",
                 "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "RULE CHAINS", "POINTS RECORD 85"),
-    "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "LINE ENDINGS", "CONFLICT MARKERS",
-             "CASE COLLISIONS", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER",
-             "NIST-85 CROSSWALK", "FIGURE VERDICTS 1985"),
+    "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "TEXT LAYER DIFF 2002", "LINE ENDINGS",
+             "CONFLICT MARKERS", "CASE COLLISIONS", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER",
+             "NIST-85 CROSSWALK", "ROW FIELDS", "FIGURE VERDICTS 1985"),
 }
 
 

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5083. X3.23-1985 USE FOR DEBUGGING general rule 19: "If
       *> reference to procedure-name-1 in the INPUT or OUTPUT phrase of a

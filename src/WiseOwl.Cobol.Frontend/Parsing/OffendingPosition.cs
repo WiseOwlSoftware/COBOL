@@ -331,22 +331,41 @@ internal sealed class OffendingPosition
 
     /// <summary>⛔ IS THE SEPARATOR PERIOD BEFORE AN AREA-A OPENING MISSING (kb/Work PB6011)? The token begins its line in
     /// area A (<see cref="OpensAreaA"/>) and a period lets the sentence that starts at it follow
-    /// (<see cref="APeriodLetsTheSentenceFollow"/>). The parse refuses such a token as an operand
-    /// (<c>CobolParserCoreBase.nextEntryOpensHere</c>), so <c>01 A PIC X VALUE "A"</c> then <c>01 B PIC X.</c> fails a
-    /// prediction AT the 01, whose expected set (predicate-blind) still holds the integer the predicate refused: the
-    /// expected-set reading of hint 14 cannot see the period there, and the area says it is missing. Where the token is
-    /// the one the parse itself yielded to (<see cref="OpensTheNextEntry"/>) no walk is asked: the reference format has
-    /// already said the entry or sentence before it ends there, so its period is missing whatever state the statement
-    /// before it was left in (<c>GO TO P2</c> then <c>P1.</c> fails inside GO TO's Format 2, kb/Work PB6018).</summary>
+    /// (<see cref="APeriodLetsTheSentenceFollow"/>). The token stream already holds the period before an opening of the
+    /// shapes <c>MissingPeriodStream</c> knows (kb/Work PB6811), so a fault AT an opening is one the stream did not name: the
+    /// expected-set reading of hint 14 cannot see the period there, and the area says it is missing. Where the token is one
+    /// the reference format puts after a separator period (<see cref="OpensTheNextEntry"/>) no walk is asked: the entry or
+    /// sentence before it ends there, so its period is missing whatever state the statement before it was left in
+    /// (<c>GO TO P2</c> then <c>P1.</c> fails inside GO TO's Format 2, kb/Work PB6018).</summary>
     public bool PeriodIsMissingBeforeAnAreaAOpening => OpensAreaA && (OpensTheNextEntry || APeriodLetsTheSentenceFollow());
 
     /// <summary>⛔ IS THE TOKEN THE NEXT ENTRY'S LEVEL-NUMBER OR THE NEXT PROCEDURE HEADER'S NAME (kb/Work PB6011, PB6018)?
-    /// The very fact the parse's left-edge predicate yields to (<see cref="CobolParserCoreBase.OpensTheNextEntry"/>,
-    /// <c>nextEntryOpensHere</c>): an integer that begins its line in area A in the data division, or a token that begins
+    /// The fact the token stream's virtual period stands for (<see cref="CobolParserCoreBase.OpensTheNextEntry"/>,
+    /// <c>MissingPeriodStream</c>), read where the parse stands: an integer that begins its line in area A in the data division, or a token that begins
     /// its line in area A in a sentence and writes a header (§1985:IV.7.3.3, §1985:IV.7.3.2). The kind-refusal (hint 0i)
     /// and the ended-statement diagnosis yield to it: what the position expected is no fault of a token the reference
     /// format puts after a separator period.</summary>
     public bool OpensTheNextEntry => _recognizer is CobolParserCoreBase parser && parser.OpensTheNextEntry(Token);
+
+    /// <summary>⛔ IS THE TOKEN WHAT FOLLOWS A WORD THAT ENDS IN A HYPHEN (kb/Work PB6714)? §1985:IV.4.2.2.1: "the hyphen may not
+    /// appear as the first or last character in such words", and the lexer cuts <c>A-</c> into the word <c>A</c> and a MINUS that
+    /// touches it (<see cref="WordCharacterScreen"/> joins them back and refuses the word, COBOL2773). The parse then takes that
+    /// MINUS for an operator or a clause word and dies at the token after it (<c>SOURCE-COMPUTER. A-.</c> dies at the period): a
+    /// consequence of the one fault the word screen reports, never a second one. True when the token is such a MINUS or comes
+    /// right after one, the MINUS touching the word-character token before it and no word character after it.</summary>
+    public bool FollowsAHyphenEdgeWord
+    {
+        get
+        {
+            var stream = (ITokenStream)_recognizer.InputStream;
+            var minus = Token.Type == CobolLexer.MINUS ? Token : TokenSpan.PreviousDefault(stream, Token.TokenIndex);
+            if (minus is not { Type: CobolLexer.MINUS } || TokenSpan.PreviousDefault(stream, minus.TokenIndex) is not { } word
+                || word.StopIndex + 1 != minus.StartIndex || !WordCharacterScreen.IsWordCharacters(word))
+                return false;
+            var after = TokenSpan.NextDefault(stream, minus.TokenIndex);
+            return after is null || after.StartIndex != minus.StopIndex + 1 || !WordCharacterScreen.IsWordCharacters(after);
+        }
+    }
 
     /// <summary>Is the token the first word after the level-number of an entry that has written no name? The parser
     /// stands inside the entry (its context holds the level-number, <see cref="ClosedFormats.EntryAwaitingItsName"/>), or

@@ -2,67 +2,67 @@
  "rule-id": "1985-SR-VIII.4.8.3-4",
  "rule-digest": "524e352c4942",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-163",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-d",
   "sources": {
-   "reader": "4b088dead2719e1fc593abf6e485ec7a48bf6bcc65261226c2ca26427d8bbf3e",
-   "refuter": "c21732898f741fa02834aa321ab3abb1732b605ad488443c012cc311b90ba757"
+   "reader": "aa3972e4090dba41802a7802429e9ffaee5d4bb2e5e2f34b86ade1cfe9a29170",
+   "refuter": "a9aee612613702d251df7f6c0a97fc8bbe568d52c2969025f9e4a60d55a235f7"
   },
   "imported": {
-   "reader": "2e9d50785c387e0d2a063c30559b53875f7fba7ee2968fd3862b6dde5ebbc9c2",
-   "refuter": "7d0fceed07002bfd49acab3770913b2ba32bd71e300b2ece0374fd18cc830e46"
+   "reader": "e30c3ed36404b65ba869334a53a05f51e86445a26668d1c58621ae6ed6f0133f",
+   "refuter": "614d560fbc2d6ddce0b6f19ec8485955e9fd4379d3a9aec5199c618d1e2e372e"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VIII.4.8.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At 85 USE AFTER STANDARD ERROR PROCEDURE and USE AFTER STANDARD EXCEPTION PROCEDURE must be accepted and bound identically for every operand form (file-name list, INPUT, OUTPUT, I-O, EXTEND), so that the two spellings select the same declarative and count as the same statement for SR3 (one file-name per USE) and SR6 (one USE per open mode).",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+  "requirement": "At 85 the compiler must accept ERROR and EXCEPTION interchangeably in the Format-1 USE statement, over every target the format allows (file-names, INPUT, OUTPUT, I-O, EXTEND) and every file of the module, binding the same declarative scope and selecting the same procedure either way.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useOnTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
-    "switches": "below 2002 refuses Format 1 without AFTER or without PROCEDURE (COBOL0900) and Formats 3/4 (EXCEPTION CONDITION, EXCEPTION OBJECT); both ERROR and EXCEPTION spellings pass untouched",
+    "switches": "refuses at 85 a Format-1 USE that omits AFTER or PROCEDURE (use-without-after-2002, use-without-procedure-2002) and Formats 3/4 (EXCEPTION CONDITION / EXCEPTION OBJECT); the ERROR/EXCEPTION choice, the target kind and the organization are not switched",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
-    "switches": "DialectLevel >= 2002 adds the SORT GR17 exit filter; 85 emits the plain try/finally body for every Format 1 declarative whatever its spelling",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "the diagnostic's citation only (EditionCite.At(year, organization): §1985:VII/VIII/IX.4.x.3 at 85, §2023:14.9.49.3 at 2023); the SR7/SR8 registers and the bound scope are the same code at every edition",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of Edition/DialectLevel in ProcedureTableBuilder.DeclBindUse (only ctx.Edition.Error/At reporting), the useStatement grammar alternative (EXCEPTION | ERROR) with no predicate, VisitUseStatement in VersionConformancePass, DialectLevel in DispatchEmitter/EcEmitter",
-  "behaviour-differs-by-edition": "no: the grammar's (EXCEPTION | ERROR) alternative and DeclBindUse never read which word was written, at any edition",
-  "witnesses-cover": "part: g85_bf27_05 shows each spelling on an explicit file-name; the mode operands and the synonymy's effect on SR3/SR6 duplicate checks are not exercised",
+  "edition-search": "grep -n 'Edition|Version|Year|Dialect' over UseTierEmitter.cs, DispatchEmitter.cs, OpenModeOperand.cs and ProcedureTableBuilder.cs DeclCollectSection: the only hits are ctx.Edition diagnostic sinks (Error/At), never a branch on the edition; the run-time tier selection is edition-invariant",
+  "behaviour-differs-by-edition": "no for the synonymy itself; the surrounding format differs: at 85 the version pass refuses a Format-1 USE that omits AFTER or PROCEDURE (optional from 2002) and refuses Format 3 (EXCEPTION CONDITION)",
+  "witnesses-cover": "part: g85_bf27_05 covers ERROR and EXCEPTION on relative file-names; open-mode targets and the refusal arms are not exercised",
   "probes": [
    {
+    "class": "b,d,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-d/src/p1syn.cob",
+    "printed": "REL-VIA-ERROR=22 / AFTER-REL-DUP=22 / IDX-VIA-EXCEPTION=22 / AFTER-IDX-DUP=22 / INPUT-VIA-ERROR=35 / AFTER-OPEN-FS=35 / AFTER-CLOSE-FS2=42 / DONE",
+    "expected": "ERROR on a relative file-name, EXCEPTION on an indexed file-name and ERROR on INPUT each select their procedure alike; a CLOSE of an unopened file is in no open mode, so no OUTPUT procedure"
+   },
+   {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-163/p3use.cob",
-    "printed": "D1-ERROR S=35 (OPEN INPUT FS) / D2-EXCEPTION-INPUT M=35, M=35 N=35 (OPEN INPUT FM FN) / D3-ERROR-IO twice (OPEN I-O FM FN) / D1-ERROR R=23, X=23 (random READs) / AFTER R=23 X=23",
-    "expected": "ERROR ON file-names, EXCEPTION ON INPUT and ERROR ON I-O each fire for their files (§1985:VIII.4.8.4 GR5 a, b, d); explicit file-name takes precedence over INPUT (GR4)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-163/p4dupfile.cob",
-    "printed": "error COBOL0897: declarative section 'DB': file 'F1' already has a USE procedure in this procedure division",
-    "expected": "USE ... ERROR ON F1 plus USE ... EXCEPTION ON F1 is the same file-name in two USE AFTER EXCEPTION statements: refused (§1985:VIII.4.8.3 SR3 read with SR4)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-163/p4dupmix.cob",
-    "printed": "error COBOL0897: declarative section 'DB': this open mode already has a USE procedure",
-    "expected": "ERROR ON INPUT plus EXCEPTION ON INPUT is INPUT twice: refused (SR6 read with SR4)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-d/src/p1synb.cob",
+    "printed": "... OUTPUT-VIA-EXCEPTION=41 (twice) / AFTER-CLOSE-FS2=41 / DONE",
+    "expected": "USE AFTER EXCEPTION PROCEDURE OUTPUT fires for an OPEN OUTPUT of a file already open output (status 41)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-163/p4noproc.cob",
-    "printed": "error COBOL0900: a USE AFTER STANDARD EXCEPTION/ERROR statement without the word PROCEDURE requires COBOL-2002",
-    "expected": "PROCEDURE is underlined in the 1985 format (§1985:VIII.4.8.2), so its omission is refused at 85"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-d/src/r1noproc.cob",
+    "printed": "error COBOL0900: a USE AFTER STANDARD EXCEPTION/ERROR statement without the word PROCEDURE requires COBOL-2002 (targeting COBOL-85); at --std 2023 the same file compiles and prints RAN",
+    "expected": "§1985:VII.4.6.2 underlines PROCEDURE: refused at 85"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-163/p4ec.cob",
-    "printed": "error COBOL0878: exception-name EC-I-O was introduced by ISO/IEC 1989:2002; error COBOL0877: USE AFTER EXCEPTION CONDITION requires COBOL-2002",
-    "expected": "the 2002 Format 3 is not in the 1985 USE format: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-d/src/r2fmt3.cob",
+    "printed": "error COBOL0877: USE AFTER EXCEPTION CONDITION requires COBOL-2002 (targeting COBOL-85); COBOL0878 on EC-I-O",
+    "expected": "the 2002 Format 3 is no 1985 form: refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-d/src/r3neither.cob",
+    "printed": "error COBOL5506: missing token before 'PROCEDURE' ... expected ERROR or EXCEPTION",
+    "expected": "one of ERROR/EXCEPTION is required by the format's brace"
    }
   ],
   "citations": [
@@ -71,7 +71,7 @@
     "check": "OK  §1985:VIII.4.8.3 SR4  (4.8.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "The synonymy is structural: the grammar alternative (EXCEPTION | ERROR) carries no label and DeclBindUse reads only GLOBAL, the operand and its mode, so both spellings bind to the same DeclScope and share the SR3/SR6 registries (_useFiles, _useModes). Probes show each spelling dispatching and the two spellings colliding as duplicates.",
+  "notes": "The grammar's Format-1 arm takes (EXCEPTION | ERROR) as one alternative set and nothing downstream reads which token was written (DeclBindUse never inspects ERROR() or EXCEPTION()), so the two spellings bind identical scopes by construction. Probes over relative (22), indexed (22), sequential INPUT (35) and OUTPUT (41) conditions printed the handler and fell through to the next statement under both spellings; the 85-only refusals of omitted PROCEDURE and of Format 3 held.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -84,9 +84,21 @@
  "refuter": {
   "rule-id": "1985-SR-VIII.4.8.3-4",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "Attacked the synonymy where the word is consulted indirectly: the 1985 rules that require INVALID KEY / AT END 'if no applicable USE AFTER STANDARD EXCEPTION procedure' (§1985:VIII.4.7.3 SR3 etc.) must be satisfied by an ERROR spelling. r3err-001 (USE AFTER STANDARD ERROR on OUTPUT, INPUT, I-O, EXTEND; WRITE, START, READ, DELETE, REWRITE on relative dynamic and sequential files with no INVALID KEY) compiled and printed DO 22 / DI 23 / DI 23 / DIO 23 / DIO 23 / END; r3exc-001 (same with EXCEPTION) printed identical output. Class c (the IPC-module GLOBAL form §1985:X.5.5.2): r3glob-001 (USE GLOBAL ... ERROR ON INPUT in container, failed OPEN in contained program) and r3glox-001 (EXCEPTION) both print OUTER-GLOBAL 35 / INNER 35 / BACK. r5glob2-001: USE GLOBAL ERROR ON INPUT plus USE EXCEPTION ON INPUT in one Procedure Division refused COBOL0897, so the spellings also collide across GLOBAL. cite.py: OK §1985:VIII.4.8.3 SR4; OK §1985:VIII.4.7.3 SR3.",
+  "classes": "b,c,d,e",
+  "evidence": "Read §1985:VII/VIII/IX USE format (4.6.2/4.8.2) and X.5.5.2 (USE [GLOBAL] AFTER STANDARD ...). UseStatementBinder.DeclBindUse never reads ERROR() or EXCEPTION(); the file register (_useFiles) and mode register (_useModes) key the FileModel and mode index, never the word. Probes at --std 85 (run_probe.py): E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x1forms-002 (USE GLOBAL AFTER ERROR PROCEDURE FA with STANDARD and ON omitted, indexed; USE AFTER EXCEPTION PROCEDURE ON FB relative; USE GLOBAL AFTER STANDARD EXCEPTION PROCEDURE I-O) printed DA-GLOBAL-ERROR-NOSTD-NOON SA=35 / DB-EXCEPTION-NOSTD SB=35 / DC-GLOBAL-EXC-IO SC=35 / DONE; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x2dupfile-002 (relative FB in USE AFTER ERROR and USE AFTER EXCEPTION) refused COBOL0897 '(§1985:VIII.4.8.3 SR3)', so the two words are one for SR3; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x3globmode-001 (USE GLOBAL ... ERROR ON EXTEND then USE ... EXCEPTION ON EXTEND) refused COBOL0897; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x7noafter-001 (USE STANDARD ERROR without AFTER, a later edition's form) refused COBOL0900. cite.py: 'OK  §1985:VII.4.6.3 SR4  (4.6.3 Syntax Rules)  the text is in SR4'; 'OK  §1985:VIII.4.8.3 SR4 ... the text is in SR4'; 'OK  §1985:IX.4.8.3 SR4 ... the text is in SR4'; 'OK  §1985:VIII.4.8.3 SR3 ... the text is in SR3'; 'OK  §1985:X.5.5.2  (5.5.2 General Format)  the text is in the clause'. No edition arm switches on the word; no refutation found.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> THE 85 COMPLEMENT of the A.4.14 / A.4.3 declines: every word the new declined-facility grammar
       *> tokenizes is a legal USER-DEFINED WORD at COBOL-85, and adding a lexer token for it must not change

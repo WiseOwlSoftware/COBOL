@@ -23,14 +23,13 @@ public sealed class CollationCarrierNameDriftTests
     [Fact]
     public void CollationCarrierNames_AreSpelledOnlyByObjectComputerEmit()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        string owner = Path.Combine("CodeGen", "Roslyn", "ObjectComputerEmit.cs");
+        string owner = Path.Combine("WiseOwl.Cobol.Lowering", "Roslyn", "ObjectComputerEmit.cs");
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }
+                     .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
-            string rel = Path.GetRelativePath(root, file);
-            if (rel.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                || rel.StartsWith($"obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            string rel = Path.GetRelativePath(TestRepo.Src(), file);
+            if (rel.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
                 continue;
             string[] lines = File.ReadAllLines(file);
             for (int i = 0; i < lines.Length; i++)

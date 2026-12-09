@@ -2,12 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -76,12 +76,17 @@ public sealed class ElementReturnProtocolDriftTests
             var diags = new DiagnosticBag();
             var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            return new CSharpEmitter().EmitBound(new BinderDriver().Bind(tree!, new EditionContext(2002)), "RETDRIFT");
+            return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2002)), "RETDRIFT");
         }
         finally { FileHarness.TryDelete(path); }
     }
 
     private const string Direct = "if (__direct) return ElementReturn.Returned; throw new ProgramReturn();";
+
+    /// <summary>The same return as the converted termination statements print it (kb/Work PB6893, <c>DispatchState.ReturnToActivatorNodes</c>), flattened: the constant
+    /// <c>ElementReturn.Returned</c> is its value, named by its comment.</summary>
+    private static readonly Regex DirectNodes = new(
+        @"if \(__direct\) \{ return -2147483648; // ElementReturn\.Returned: [^}]*\} throw new ProgramReturn\(\);", RegexOptions.Compiled);
 
     /// <summary>A dispatch call: the method, its argument list (no nested parentheses in either shape the emitter writes).</summary>
     private static readonly Regex DispatchCall = new(@"__M?Dispatch\((?<args>[^()]*)\)", RegexOptions.Compiled);
@@ -120,12 +125,14 @@ public sealed class ElementReturnProtocolDriftTests
     public void ReturnsAreRenderedInBothFormsAndTheDeclarativeRunsBelowADirectFalseFrame()
     {
         string cs = Flat(Emit(Src));
-        // GOBACK in M2 and in the declarative's D2, EXIT PROGRAM in M2, and the dispatcher's implicit GOBACK.
-        int returns = Regex.Matches(cs, Regex.Escape(Direct)).Count;
+        // GOBACK in M2 and in the declarative's D2 and EXIT PROGRAM in M2 (as nodes, kb/Work PB6893), and the dispatcher's implicit GOBACK (as text).
+        int nodes = DirectNodes.Matches(cs).Count;
+        Assert.True(nodes >= 3, $"expected the GOBACKs and the EXIT PROGRAM as the converted return, found {nodes}");
+        int returns = Regex.Matches(cs, Regex.Escape(Direct)).Count + nodes;
         Assert.True(returns >= 4, $"expected the GOBACKs, the EXIT PROGRAM and the implicit GOBACK in the one form, found {returns}");
         Assert.Equal(returns, Regex.Matches(cs, Regex.Escape("throw new ProgramReturn();")).Count);   // no bare throw left behind
         // The declarative's bounded run passes no __direct, so its GOBACK throws through the GR17 filter.
-        Assert.Matches(new Regex(@"try \{ __Dispatch\(__startPc, __endPc\); \}"), cs);
+        Assert.Matches(new Regex(@"try \{ this\.__Dispatch\(__startPc, __endPc\); \}"), cs);   // the dispatcher is nodes (kb/Work PB6906)
         Assert.Contains("catch (ProgramReturn) when (", cs, StringComparison.Ordinal);
     }
 
@@ -143,7 +150,7 @@ public sealed class ElementReturnProtocolDriftTests
 
         var allowedThrow = new HashSet<string>(StringComparer.Ordinal) { "EmitterState.cs", "EcEmitter.cs" };
         var bad = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             string name = Path.GetFileName(file);

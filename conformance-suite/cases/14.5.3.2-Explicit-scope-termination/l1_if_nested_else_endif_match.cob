@@ -3,7 +3,6 @@
       *> rules: [GR-14.5.3.2-1, GR-14.5.3.3-2, SR-14.9.19.3-2]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.19.3 SR2a — "any ELSE encountered is matched with
       *> the nearest preceding IF that either has not been already

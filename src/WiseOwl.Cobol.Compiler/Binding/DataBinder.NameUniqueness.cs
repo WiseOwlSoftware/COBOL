@@ -53,7 +53,7 @@ public sealed partial class DataBinder
                 {
                     using var _ = Edition.At(item.ReferenceSite);
                     Edition.Error(DiagnosticCatalog.GlobalDataNameNotUnique, $"data-name '{name}' names {(global ? "this GLOBAL item" : "this item")} "
-                        + $"and also {(global && firstGlobal is null ? "another data item" : "a GLOBAL item")} described in the same source element{ViaReference(item)}; "
+                        + $"and also {(global && firstGlobal is null ? "another data item" : "a GLOBAL item")} described in the same source element{item.ViaReference}; "
                         + (Edition.Edition.Cite(
                             "the same data-name must not name an item possessing the global attribute and any other data item (§1985:IV.4.3.8.1), "
                                 + "and no two data items of a Data Division with the same data-name may include the GLOBAL clause (§1985:X.4.6.3 SR2)",

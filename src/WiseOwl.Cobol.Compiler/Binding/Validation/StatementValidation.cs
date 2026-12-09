@@ -393,6 +393,31 @@ internal sealed class StatementValidation(DataBinder data)
                     + "both declarations carry the same one — rename one of the paragraphs."));
             return false;
         }
+        if (ambiguity.Rule == Procedure.ProcedureAmbiguityRule.QualifiedParagraph)
+        {
+            data.Edition.Error(DiagnosticCatalog.AmbiguousProcedureName,
+                $"{verb} '{ambiguity.Name} OF {ambiguity.Section}': the paragraph reference is not unique — "
+                + $"{ambiguity.Candidates.Count} paragraphs named '{ambiguity.Name}' lie in sections named '{ambiguity.Section}' "
+                + $"({candidates}) — so it identifies no one paragraph ({data.Edition.Edition.Quoted()}). "
+                + data.Edition.Edition.Cite(
+                    "§1985:IV.4.3.8.1 SRL2.1 requires that \"uniqueness must be established through a sequence of qualifiers which "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: the only "
+                    + "qualifier a paragraph-name takes is its section-name (§1985:IV.4.3.8.1 format 2), and every candidate carries it. "
+                    + "Rename one of the paragraphs or one of the sections.",
+                    "§2023:8.4.2.2.3 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2023:8.4.2.2.2 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections.",
+                    y2002: "§2002:8.4.1.1.2 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2002:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections.",
+                    y2014: "§2014:8.4.1.1.2 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2014:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections."));
+            return false;
+        }
         data.Edition.Error(DiagnosticCatalog.AmbiguousProcedureName,
             $"{verb} '{ambiguity.Name}': the reference is not unique — this source element declares that name "
             + $"{ambiguity.Candidates.Count} times ({candidates}) — so it identifies no one procedure ({data.Edition.Edition.Quoted()}). "
@@ -697,7 +722,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// the resolved item: a reference modifier rides on the <see cref="RefModPlace"/> DECORATOR and
     /// <c>PlaceDecorator.Item</c> answers with the INNER item, so a ref-modified group passed the group test
     /// and the prohibition went unchecked — the same blindness kb/Work PB347 measured at RELEASE. What caught
-    /// it instead was an accident of the access-path factory (<c>CorrAccess.Create</c>'s default arm), under a
+    /// it instead was an accident of the access-path factory (<c>CorrOperand.Create</c>'s default arm), under a
     /// storage-shape message naming neither the rule nor reference modification; and once that factory started
     /// switching on <c>Place.Undecorated</c> (kb/Work PB393) the accident stopped catching it at all, so
     /// <c>MOVE CORRESPONDING G1(1:3) TO G2</c> silently moved the WHOLE group with the modifier discarded. The
@@ -1454,7 +1479,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckComposite(string verb, IEnumerable<BoundExpr> operands, IEnumerable<Receiver> receivers,
         CompositeMembers members = CompositeMembers.AllOperands)
     {
-        if (data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic != ArithmeticMode.Native) return true;   // §2023:14.7.7 SR2 applies to native only
+        if (data.Procedure.InForce(data.State.Configuration.Options).Arithmetic != ArithmeticMode.Native) return true;   // §2023:14.7.7 SR2 applies only where native arithmetic is in force for the statement (§2002:8.8.1.3; kb/Work PB5648)
         int maxInt = 0, maxFrac = 0;
         void Shape(int digits, int scale)
         {
@@ -1488,7 +1513,7 @@ internal sealed class StatementValidation(DataBinder data)
                 // §2023:14.7.7 rule 2a/2b: a FLOATING-POINT literal is excluded from the composite — counting the
                 // E-form's characters here rejected legal `ADD 1.5E+3 TO <PIC 9(28)>` (kb/Work PB155). The exclusion is
                 // COBOL-2014's (§2014:14.7.6 rule 2, a floating-point literal among the operands rule 2b leaves out; the
-                // 2014 Annex lists it as the change from the previous standard): §2002:14.6.6 rule 2 excludes only intrinsic
+                // 2014 Annex lists it as the change from the previous standard): §2002:14.6.6 SR2 excludes only intrinsic
                 // functions and the binary and floating-point usages, so at COBOL-2002 a floating-point literal counts,
                 // by the digits of its significand (kb/Work PB5642).
                 case BoundNumLiteral lit when data.Edition.DialectLevel < 2014

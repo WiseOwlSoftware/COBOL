@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.30.4-26, GR-14.9.35.4-24]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2693 (and PB701) - EVERY ALTERNATE KEY'S DUPLICATE ORDER
       *> SURVIVES THE CLOSE, even when no single order of the records could

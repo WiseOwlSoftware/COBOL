@@ -10,6 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// both numeric pipelines coexist (the byte path keyed off the int constant, the typed path keyed off
 /// this enum). The mapping is therefore the identity cast; see <c>PicRuntime.RoundTruncation</c> et al.
 /// </summary>
+[GeneratedCodeCallable]
 public enum CobolRounding
 {
     /// <summary>TRUNCATION — drop the excess fraction toward zero (no rounding). COBOL default when no

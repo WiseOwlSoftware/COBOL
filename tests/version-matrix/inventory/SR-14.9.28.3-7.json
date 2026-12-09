@@ -5,5 +5,7 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs",
  "test-ref": "conformance:cases/8.7.5-Relational-operators/l1_perform_until_condition_forms",
  "editions": "85,2002,2014,2023",
- "notes": "Ten 8.8.4 conditional-expression forms in UNTIL slots (condition-1 and condition-2), each value derived from that form's own rules."
+ "notes": "Ten 8.8.4 conditional-expression forms in UNTIL slots (condition-1 and condition-2), each value derived from that form's own rules.",
+ "restricts": "no",
+ "identified-as": "syntax-rule"
 }

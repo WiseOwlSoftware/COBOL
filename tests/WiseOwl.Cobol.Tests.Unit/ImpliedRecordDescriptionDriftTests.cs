@@ -74,7 +74,7 @@ public sealed class ImpliedRecordDescriptionDriftTests
     public void KeyedRegistration_HasNoRecordLessArmOfItsOwn()
     {
         string keyed = File.ReadAllText(TestRepo.Src(Path.Combine(
-            "WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "KeyedIoEmitter.cs")));
+            "WiseOwl.Cobol.Lowering", "Verbs", "KeyedIoEmitter.cs")));
         int start = keyed.IndexOf("public void EmitRegistration", StringComparison.Ordinal);
         Assert.True(start > 0, "KeyedIoEmitter.EmitRegistration was renamed — re-point this drift test.");
         int end = keyed.IndexOf("\n    /// <summary>", start, StringComparison.Ordinal);

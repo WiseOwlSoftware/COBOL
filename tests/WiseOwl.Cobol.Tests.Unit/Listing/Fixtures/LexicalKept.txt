@@ -1,0 +1,87 @@
+f
+bool f = false;
+try
+{
+f = true;
+}
+%%
+f
+bool f = false;
+try
+{
+f = true;
+if (g) h = 1;
+}
+catch { f = false; }
+%%
+f
+bool f = false;
+for (int i = 0; i < n; i++) { f = true; }
+%%
+f
+bool f = false;
+o->f = 1;
+try { x = f2; }
+%%
+f
+bool f = false;
+try { p->f = 1; }
+%%
+f
+bool f = false;
+Run(() => { f = true; });
+%%
+f
+bool f = false;
+Run(() => f = true);
+%%
+f
+bool f = false;
+var t = new T { f = true };
+try { y = 1; }
+%%
+f
+bool f = false;
+try { (f) = true; }
+%%
+f
+bool f = false;
+try { f = f = true; }
+%%
+f
+bool f = false;
+try { g = f = true; }
+%%
+f
+bool f = false;
+try { @f = true; x = @f; }
+%%
+f
+bool f = false;
+try { x = "f"; f = true; }
+%%
+f,g
+bool f = false, g = true;
+try { g = true; f = true; }
+%%
+f
+bool f = false;
+try { F(f: true); }
+%%
+f
+bool f = false;
+try { f
+= true; }
+%%
+f
+bool f = false;
+try { f/**/= true; }
+%%
+f
+bool f = false;
+try { x = f; }
+%%
+f
+bool f = false;
+try { f
+; }

@@ -244,7 +244,7 @@ internal sealed class OoDriver(BindSession session)
     }
 
     /// <summary>A DataBinder for one OO source element (§2023:10.5): <paramref name="element"/> is the parse node whose
-    /// §2023:8.3.2.2 census the binder declares into (<see cref="OoClassTable.CensusOf"/>, the census the element's
+    /// §2023:8.3.2.2 census the binder declares into (<see cref="Binding.SourceElementScopes.CensusOf"/>, the census the element's
     /// class-name references record into too; a null node, an absent FACTORY or OBJECT paragraph, gets a census of
     /// its own), <paramref name="definition"/> the class or interface definition whose first line decides the
     /// >>LEAP-SECOND state, and <paramref name="ownerClassName"/> what USAGE OBJECT REFERENCE [FACTORY OF]

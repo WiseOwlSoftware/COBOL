@@ -7,6 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// describing element's activation entry. The family is CLOSED (DESIGN-architecture-review §8.5; kb/Work PB6605): the kind
 /// of external object a description is of is its type, never a string, so <see cref="ExternalTable.Describe"/> switches over
 /// the two leaves exhaustively and a description that names no kind cannot be written.</summary>
+[GeneratedCodeCallable]
 public closed record ExternalDescriptor;
 
 /// <summary>The description of an EXTERNAL data record (§2023:14.8.4.3: "For external data items, the rules specified in
@@ -24,6 +25,8 @@ public closed record ExternalDescriptor;
 /// time's EC-EXTERNAL-FORMAT-CONFLICT check (<see cref="ExternalTable.Describe"/>) and the compile-time agreement of one
 /// compilation group's describers (<c>ExternalRecordDescriptionRules</c>, COBOL7735) both ask; each names the facts its
 /// edition's rule compares.</para></summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed record ExternalRecordDescriptor(
     int? ByteCount = null,
     string? ValueImage = null,
@@ -57,6 +60,8 @@ public sealed record ExternalRecordDescriptor(
 /// the RECORD DELIMITER clause's written arm (STANDARD-1 or the implementor-name), null when the entry writes no such clause.
 /// GR1 c) is the one item whose agreement is not an equality, so it travels beside the fingerprint and is compared by
 /// <see cref="RecordDelimitersAgree"/> (kb/Work PB5844).</summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed record ExternalFileDescriptor(
     string? FileStatusRef = null,
     string? RelativeKeyRef = null,

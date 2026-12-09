@@ -39,9 +39,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// enclosing CALL site read it as its own GR3h failure (kb/Work PB133). <see cref="ControlTransferred"/> is the
 /// general form of that distinction.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class CobolCallException(string message, string ecName = "EC-PROGRAM-IMP") : Exception(message)
 {
     /// <summary>The Table 13 level-3 exception-name of this failure (uppercase).</summary>
+    [GeneratedCodeCallable]
     public string EcName { get; } = ecName;
 
     /// <summary>ISO §2023:14.9.4.4 GR3i — "If the program was successfully called, after control is returned from
@@ -52,6 +54,7 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
     /// that actually failed, control HAD been transferred, so those sites leave the condition to §2023:14.6.13.1
     /// instead of running their own imperative-statement-1. Without it a nested failure ran — and was
     /// swallowed by — every enclosing CALL's ON EXCEPTION phrase (kb/Work PB233).</summary>
+    [GeneratedCodeCallable]
     public bool ControlTransferred { get; set; }
 
     /// <summary>ISO §2023:14.9.4.4 GR3d — a §2023:14.8.2 conformance violation detected while the ACTIVATED element adopts
@@ -70,6 +73,7 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
     /// EC-FUNCTION-PTR-NULL, §2023:8.4.3.2.4 GR6b/GR6c)
     /// takes GR3h item 2's second disjunct instead — the applicable exception processing statements, never
     /// imperative-statement-1.</summary>
+    [GeneratedCodeCallable]
     public static bool IsProgramOrExternal(string ec) =>
         ec.StartsWith("EC-PROGRAM-", StringComparison.Ordinal)
         || ec.StartsWith("EC-EXTERNAL-", StringComparison.Ordinal);
@@ -113,19 +117,23 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
 /// decodes every result by its description (docs/CONFORMANCE.md DOC-A.1-141). Each member runs on
 /// <c>RunUnit.Current.Programs</c>; <see cref="Reset"/> is the run-unit lifecycle's BEGIN (<see cref="RunUnit.Begin"/>).
 /// </summary>
+[GeneratedCodeCallable]
 [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
 public static class ProgramRegistry
 {
     /// <summary>Run-unit start — the emitted driver's first statement: begin a NEW run unit and make it the ambient
     /// one (<see cref="RunUnit.Begin"/>; kb/Work PB1069). Every piece of run-unit state is fresh because the run
     /// unit is a new object, not because a list of members was cleared.</summary>
+    [GeneratedCodeCallable]
     public static void Reset() => RunUnit.Begin();
 
     /// <inheritdoc cref="ProgramTable.RegisterModule"/>
+    [GeneratedCodeCallable]
     public static void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register)
         => RunUnit.Current.Programs.RegisterModule(registrar, runtimeVersion, callAbi, register);
 
     /// <inheritdoc cref="ProgramTable.Register"/>
+    [GeneratedCodeCallable]
     public static void Register(
         string path, string name, string? parentPath,
         bool initial, bool common, bool recursive,
@@ -141,24 +149,30 @@ public static class ProgramRegistry
     public static void RunMain(string path) => RunUnit.Current.Programs.RunMain(path);
 
     /// <inheritdoc cref="ProgramTable.RunModule"/>
+    [GeneratedCodeCallable]
     public static void RunModule(Action ensureRegistered, string mainPath)
         => RunUnit.Current.Programs.RunModule(ensureRegistered, mainPath);
 
     /// <inheritdoc cref="ProgramTable.CallProgram"/>
+    [GeneratedCodeCallable]
     public static void CallProgram(string name, string? callerPath, CobolArg[] args, CobolArg? returning,
         string notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string[]? programSpecifiers = null,
-        bool siteSizeTruncationChecking = false, bool asFunction = false)
+        bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null, string? resourcesRule = null,
+        string? recursiveCallRule = null)
         => RunUnit.Current.Programs.CallProgram(name, callerPath, args, returning, notFoundEc, siteArgMismatchChecking,
-            programSpecifiers, siteSizeTruncationChecking, asFunction);
+            programSpecifiers, siteSizeTruncationChecking, asFunction, notFoundRule, resourcesRule, recursiveCallRule);
 
     /// <inheritdoc cref="ProgramTable.Cancel"/>
+    [GeneratedCodeCallable]
     public static void Cancel(string name, string? callerPath, bool refusesEveryActiveProgram)
         => RunUnit.Current.Programs.Cancel(name, callerPath, refusesEveryActiveProgram);
 
     /// <inheritdoc cref="ProgramTable.NoteReportNotTerminated"/>
+    [GeneratedCodeCallable]
     public static void NoteReportNotTerminated() => RunUnit.Current.Programs.NoteReportNotTerminated();
 
     /// <inheritdoc cref="ProgramTable.EntryOf"/>
+    [GeneratedCodeCallable]
     public static ProgramPointer EntryOf(string name, out bool notFound)
         => RunUnit.Current.Programs.EntryOf(name, out notFound);
 
@@ -171,6 +185,7 @@ public static class ProgramRegistry
     /// argument array is built, before the registry is entered, so the CALL site's GR3h arms take it exactly as
     /// they take its locate failure. Unchecked, the condition is not raised (§2023:14.6.13.1.4) and the argument is
     /// GR4's predefined address NULL.</summary>
+    [GeneratedCodeCallable]
     public static ProgramPointer EntryOfArgument(string name, bool checkNotFound)
     {
         var p = EntryOf(name, out bool notFound);
@@ -190,6 +205,7 @@ public static class ProgramRegistry
     /// last-exception status set, then the fatal throw the statement guard selects a USE declarative for. Unchecked,
     /// the condition is not raised (§2023:14.6.13.1.4) and the value is GR4's NULL. The CALL argument has its own
     /// <see cref="EntryOfArgument"/>, because §2023:14.9.4.4 GR3a/GR3h make the miss the CALL's pre-transfer failure.</summary>
+    [GeneratedCodeCallable]
     public static ProgramPointer EntryOfOperand(string name, bool checkNotFound)
     {
         var p = EntryOf(name, out bool notFound);
@@ -205,25 +221,31 @@ public static class ProgramRegistry
     /// <summary>The one wording of a miss on an address-identifier, probe reason included (kb/Work PB2847): the emitted
     /// <c>SET … TO ENTRY</c> / <c>ADDRESS OF FUNCTION</c> raise sites build their fatal reason from it, exactly as the
     /// CALL-argument and operand arms above do.</summary>
+    [GeneratedCodeCallable]
     public static string AddressNotLocated(string name, bool function)
-        => RunUnit.Current.Programs.AddressNotLocated(name, function);
+        => RunUnit.Current.Programs.Probe.AddressNotLocated(name, function);
 
     /// <inheritdoc cref="ProgramTable.FunctionAddressOf"/>
+    [GeneratedCodeCallable]
     public static FunctionPointer FunctionAddressOf(string name, out bool notFound)
         => RunUnit.Current.Programs.FunctionAddressOf(name, out notFound);
 
     /// <inheritdoc cref="ProgramTable.FunctionSignatureMatches"/>
+    [GeneratedCodeCallable]
     public static bool FunctionSignatureMatches(FunctionPointer p, int expectedFormals)
         => RunUnit.Current.Programs.FunctionSignatureMatches(p, expectedFormals);
 
     /// <inheritdoc cref="ProgramTable.CallPointer"/>
+    [GeneratedCodeCallable]
     public static void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false, string[]? programSpecifiers = null,
-        bool siteSizeTruncationChecking = false)
+        bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null,
+        string? recursiveCallRule = null, string? pointerNullRule = null)
         => RunUnit.Current.Programs.CallPointer(target, callerPath, args, returning, siteArgMismatchChecking,
-            programSpecifiers, siteSizeTruncationChecking);
+            programSpecifiers, siteSizeTruncationChecking, notFoundRule, resourcesRule, recursiveCallRule, pointerNullRule);
 
     /// <inheritdoc cref="ProgramTable.CallFunctionPointer"/>
+    [GeneratedCodeCallable]
     public static void CallFunctionPointer(FunctionPointer target, string callerPath, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false)
         => RunUnit.Current.Programs.CallFunctionPointer(target, callerPath, args, returning, siteArgMismatchChecking);

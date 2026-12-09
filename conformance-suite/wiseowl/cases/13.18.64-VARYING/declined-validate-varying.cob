@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: declined-validate-varying
-*> rules: [GR-13.18.64.4-2, GR-13.18.64.4-6]
+*> rules: [GR-13.18.64.4-2, GR-13.18.64.4-6, GR-13.18.18.4-5]
 *> source-format: free
 *> portable: unverified
 *>---

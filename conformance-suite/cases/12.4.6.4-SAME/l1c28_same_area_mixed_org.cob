@@ -5,7 +5,6 @@
       *>    1985-SR-XI.2.5.3-6, 1985-GR-XIII.2.4.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.6.4.3 SR4 / §2023:12.4.6.4.4 GR1 — one file-area SAME
       *> clause over SEQUENTIAL, RELATIVE and INDEXED files with three

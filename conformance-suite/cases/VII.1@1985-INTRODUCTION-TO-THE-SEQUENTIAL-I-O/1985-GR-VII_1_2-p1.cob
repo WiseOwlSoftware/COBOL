@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.1.2-p1, 1985-GR-VII.1.2-p2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VII.1.2 p1; §1985:VII.1.2 p2 (INTRODUCTION TO THE
       *> SEQUENTIAL I-O MODULE). An output test: the program must

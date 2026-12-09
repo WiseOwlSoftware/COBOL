@@ -80,6 +80,7 @@ BRIEFS = {
                                      r'\{linux_gate\}',
                                      # PB6357 item 1: the implementer runs no whole-population gate; it reports READY for a train
                                      r'THE GATE IS A TRAIN\'S, NOT YOURS', r'report `READY`',
+                                     r'scripts/preflight\.py',  # PB6889: the gate's preflight classes, run before READY
                                      # PB6357 item 4: the standing rules live ONCE, in the agent definition
                                      r'\.claude/agents/cobol-implementer\.md'],
     # PB6357 item 4: the implementer's STANDING rules, stated once in its agent definition (a rendered spec carries only the group's own)
@@ -95,7 +96,9 @@ BRIEFS = {
                              # I11: the owner's SORT and file I/O exception-path test rule (2026-10-17), as a POINTER to its one home
                              r'MANDATORY-PRACTICES I11', r'the I11 row of',
                              # PB6357 items 1 and 4: the whole-population gate is a train's; the skills are read by need
-                             r'you do NOT run the whole-population gate', r'`READY`', r'READ THE SKILLS YOUR GROUP NEEDS'],
+                             r'you do NOT run the whole-population gate', r'`READY`',
+                             r'scripts/preflight\.py', r'PREFLIGHT: GREEN',
+                             r'READ THE SKILLS YOUR GROUP NEEDS'],   # PB6889: the preflight, LAST, on the committed head
     # O2: the standard fix-lane dispatch — rolling pool, dependency successors (no hold), the graceful STOP, and the explicit
     # final StructuredOutput reminder (three agents in waves 65-67 ended without it and stranded finished branches).
     # PB1703 / PB1704: a dead agent (rejection) and a hung agent (ceiling) must not hold the wave.

@@ -3,8 +3,14 @@
       *> rules: [GR-13.18.44.4-1, GR-13.18.44.4-2, 1985-GR-VI.5.10.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904: L7 expected GA(1,1), a Working-Storage item with no
+      *> VALUE clause, to hold spaces before anything was stored in it, and
+      *> "The initial value of any index data item or any data item not
+      *> associated with a VALUE clause is undefined" (§1985:VI.5.2.4 p1):
+      *> GnuCOBOL 3.2.0 left it NUL. The program now stores spaces in U first
+      *> (MOVE SPACES TO U, the first statement), so the blank GA(1,1) of L7
+      *> is what the program put there; no other line of the test changes.
       *> kb/Work PB1279 - an item REDEFINED inside a table. ISO/IEC 1989:2023 section 13.18.44.3 SR5: "However,
       *> data-name-2 may be subordinate to an item whose data description entry contains an OCCURS clause."
       *>   cite.py: OK  13.18.44.3 5)  (Syntax rules)
@@ -53,11 +59,15 @@
           05 RV OCCURS 1 TO 3 DEPENDING ON N.
              10 VA PIC X(2) VALUE "ab".
              10 VB REDEFINES VA PIC 99.
+       01  B2-E1 PIC Z9.
+       01  VB-E1 PIC Z9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
+           MOVE SPACES TO U.
            DISPLAY "L1=" A(1, 1) "|" A(2, 3).
            MOVE "ab12" TO A(2, 3).
-           DISPLAY "L2=" B1(2, 3) " " B2(2, 3) " " A(2, 3) " " A(1, 3).
+           MOVE B2 (2, 3) TO B2-E1
+           DISPLAY "L2=" B1(2, 3) " " B2-E1 " " A(2, 3) " " A(1, 3).
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2
                PERFORM VARYING J FROM 1 BY 1 UNTIL J > 3
                    MOVE I TO B2(I, J)
@@ -78,5 +88,6 @@
            DISPLAY "L8=" GB1(1).
            DISPLAY "L9a=" VA(1) VA(2).
            MOVE 7 TO VB(2).
-           DISPLAY "L9b=" VA(2) VB(2).
+           MOVE VB (2) TO VB-E1
+           DISPLAY "L9b=" VA(2) VB-E1.
            STOP RUN.

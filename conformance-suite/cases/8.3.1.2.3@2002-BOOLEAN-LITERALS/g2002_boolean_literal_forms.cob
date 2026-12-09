@@ -19,7 +19,7 @@
       *> 160-bit item holds 80 ones (20 x F), 76 zeros (19 x 0) and
       *> 4 ones (a final F), so position 1 is 1, positions 80-81 are 10
       *> and position 160 is 1. A boolean receiver is zero-filled on
-      *> the right (§2002:14.5.8 rule 6), so position 160 is 1 only if
+      *> the right (§2002:14.5.8 GR6), so position 160 is 1 only if
       *> all 160 positions of the literal reach the item.
       *> EXPECTED, DERIVED: 1[1010][1] 2[10100101][00001111]
       *> 3[1][10][1].

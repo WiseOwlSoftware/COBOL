@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.3-2, 1985-GR-II.6.5.1-3, 1985-GR-IV.4.4.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.6.3 GR2 — SORT and MERGE transfer control implicitly to
       *> their input and output procedures.

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5497 - §1985:IV.7.3.3: "The paragraph header or
       *> paragraph-name starts in area A of any line following the first

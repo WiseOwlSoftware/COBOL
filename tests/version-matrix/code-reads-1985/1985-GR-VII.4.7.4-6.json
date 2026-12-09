@@ -73,5 +73,12 @@
   "evidence": "rst1-001 (--std 85), status preset 99 before each relative WRITE: relative SEQUENTIAL access, RELATIVE KEY PIC 9, ten WRITEs -> 00 x9 (KR 1..9), tenth 24 (the sequential-WRITE key-overflow arm of §1985:VIII.1.3.4 c, not probed by the reader); indexed with ALTERNATE KEY WITH DUPLICATES -> 02, unique alternate duplicate -> 22, prime duplicate -> 22; relative random RECORD VARYING 2..5 DEPENDING: 1 -> 44, 6 -> 44, 5 -> 00; indexed sequential RECORD VARYING 3..6: 2 -> 44, 7 -> 44, 6 -> 00. cite.py: OK §1985:VII.4.7.4 GR6; OK §1985:VIII.1.3.4 (key digits larger than relative key, GRL2.2b/2.3c); OK §1985:IX.1.3.4 '02 ... duplicate key is detected'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "digest": "a87e8596cf6e7c9f4f244e33a5663a05b69e54a7bf1bcb41a9e21601993de56d"
+  }
+ ]
 }

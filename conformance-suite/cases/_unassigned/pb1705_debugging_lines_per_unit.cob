@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1705 (owner decision R56), PB1088 - the clause
       *> belongs to a SOURCE UNIT. ISO 12.3.5.4 GR1: all clauses of

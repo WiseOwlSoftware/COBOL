@@ -65,5 +65,12 @@
   "evidence": "rs3.cob --std 85 (runs/rs3-001): after RANDOM (11) in the main program, a SEPARATELY compiled program RS2SUB (not nested) takes the 2nd number and the caller's next reference the 3rd (SEPARATE=CONTINUES). rs1.cob (runs/rs1-002): RANDOM (5) - RANDOM in one expression = A1 - A2 (SEED-NEXT=OK), so the references are evaluated left to right. RANDOM - RANDOM = +0.021455805 against the truncated A2 - A3 = +0.021455806; the sign and magnitude match, and the 1-ulp difference comes from truncating each operand. cite.py: OK §1989:A.2.35.3 AR4 the text is in AR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#FloatBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#FloatBody",
+   "digest": "b182a0e566fcc219b6bfb708e0950122ce15df6d1128f329f83b259eabc27817"
+  }
+ ]
 }

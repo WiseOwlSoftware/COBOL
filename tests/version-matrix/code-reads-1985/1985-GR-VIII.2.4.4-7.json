@@ -75,5 +75,12 @@
   "evidence": "keyglob_a.cob / keyglob_b.cob: a contained program that declares its own 01 RK executes READ and READ NEXT on the container's GLOBAL dynamic file: the random READ uses the container's RK (5 -> GG05, local RK untouched), READ NEXT stores 5 into the container's RK (M1 005) and not the local one. keyglob.cob: START ... KEY IS NOT LESS THAN RK with the contained program's local RK refused COBOL0862 (§1985:VIII.4.7.3 SR4). keyalias.cob: two same-named KA items, the file uses KA OF GA only. fd_ext.cob: external file with external key used from two programs. cite.py: OK §1985:VIII.2.4.4 GR7; OK §1985:VIII.4.7.3 SR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#Rrn",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#Rrn",
+   "digest": "b8bc8362a2630854d215f74320f903c3fb9c20edabeb3bff9f743b3a67b24e4a"
+  }
+ ]
 }

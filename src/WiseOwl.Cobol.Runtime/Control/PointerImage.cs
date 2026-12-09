@@ -52,6 +52,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// admits BY CONTENT into a same-length item); the decoders exist for the one consumer that must restore a reference from those
 /// bytes, the file record codec.
 /// </summary>
+[GeneratedCodeCallable]
 public static class PointerImage
 {
     /// <summary>The storage size of every class-pointer item — the 8 positions <c>FUNCTION BYTE-LENGTH</c>
@@ -169,6 +170,7 @@ public static class PointerImage
     internal sealed record Identity(ManagedPointer Pointer) : ImagedEntry;
 
     /// <summary>The storage image of a data-pointer VALUE (null or NULL → <see cref="NullImage"/>).</summary>
+    [GeneratedCodeCallable]
     public static string Of(ManagedPointer? p) => p switch
     {
         null or { IsNull: true } => NullImage,
@@ -179,11 +181,13 @@ public static class PointerImage
     };
 
     /// <summary>The storage image of a program-pointer VALUE.</summary>
+    [GeneratedCodeCallable]
     public static string Of(ProgramPointer p) => p.IsNull ? NullImage
         : p.Name!.StartsWith(ForeignName, StringComparison.Ordinal) ? p.Name[ForeignName.Length..]
         : Render(NameBase('P', p.Name));
 
     /// <summary>The storage image of a function-pointer VALUE.</summary>
+    [GeneratedCodeCallable]
     public static string Of(FunctionPointer p) => p.IsNull ? NullImage
         : p.Name!.StartsWith(ForeignName, StringComparison.Ordinal) ? p.Name[ForeignName.Length..]
         : Render(NameBase('F', p.Name));
@@ -191,6 +195,7 @@ public static class PointerImage
     /// <summary>The data-pointer VALUE an image stands for — the inverse of <see cref="Of(ManagedPointer?)"/> (kb/Work PB4838).
     /// The zero address is NULL; a token this run unit imaged is the same address again (the same cell life and displacement,
     /// or the same identity); any other eight positions are a <see cref="ForeignAddress"/> that keeps them.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer DataPointerOf(string image)
     {
         if (image == NullImage) return ManagedPointer.Null;
@@ -212,11 +217,13 @@ public static class PointerImage
     }
 
     /// <summary>The program-pointer VALUE an image stands for — the inverse of <see cref="Of(ProgramPointer)"/>.</summary>
+    [GeneratedCodeCallable]
     public static ProgramPointer ProgramPointerOf(string image) =>
         image == NullImage ? ProgramPointer.Null
         : new ProgramPointer(NamedOf('P', image) ?? ForeignName + image);
 
     /// <summary>The function-pointer VALUE an image stands for — the inverse of <see cref="Of(FunctionPointer)"/>.</summary>
+    [GeneratedCodeCallable]
     public static FunctionPointer FunctionPointerOf(string image) =>
         image == NullImage ? FunctionPointer.Null
         : new FunctionPointer(NamedOf('F', image) ?? ForeignName + image);

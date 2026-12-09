@@ -12,7 +12,7 @@
       *> set to exist, all files associated with the MERGE statement
       *> are closed". EC-SORT-MERGE-SEQUENCE is Fatal and checking is
       *> on, so the fatal exception procedure decides
-      *> (§2002:14.5.12.1.2 item 2, cite.py --check): "If execution of
+      *> (§2002:14.5.12.1.2 GR2, cite.py --check): "If execution of
       *> the declarative completes normally the execution of the run
       *> unit is terminated abnormally"; the 2002 text has no item for
       *> a SORT or MERGE statement. D-SM ends with no RESUME, so it

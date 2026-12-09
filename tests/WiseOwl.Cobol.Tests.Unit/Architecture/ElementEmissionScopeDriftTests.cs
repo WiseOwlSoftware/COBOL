@@ -18,17 +18,17 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 public sealed class ElementEmissionScopeDriftTests
 {
     private static readonly string[] ElementFacts =
-        ["UseDecls", "OuterGlobalUse", "DeclCount", "F3HandlerBasePc", "UnitHasResume", "GlobalDeclIds", "DispatchName",
+        ["UseDecls", "OuterGlobalUse", "OuterClass", "DeclCount", "F3HandlerBasePc", "UnitHasResume", "GlobalDeclIds", "DispatchName",
          "DebugActive", "DebugByPc", "DebugUseProcedure", "DebugSectionRanges", "UnitHasF3", "UnitHasF3Perform", "UnitHasF4",
          "Propagation", "PdRaisingObjectCsTypes", "SelfPath", "ReturningPlace", "Formals", "MethodFormals"];
 
-    private static string CodeGen => Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "CodeGen");
+    private static string Lowering => TestRepo.Src("WiseOwl.Cobol.Lowering");
 
     /// <summary>Structure: the run-unit states declare no element fact, and the third state type is gone.</summary>
     [Fact]
     public void TheRunUnitStates_DeclareNoElementFact()
     {
-        string states = File.ReadAllText(Path.Combine(CodeGen, "EmitterState.cs"));
+        string states = File.ReadAllText(Path.Combine(Lowering, "EmitterState.cs"));
         Assert.DoesNotContain("class CallUnitState", states, StringComparison.Ordinal);
         foreach (string fact in ElementFacts)
             Assert.False(new Regex(@"\bpublic\s+[\w.?<>,()\s]+\s" + fact + @"\s*\{\s*get;", RegexOptions.CultureInvariant).IsMatch(states),
@@ -41,7 +41,7 @@ public sealed class ElementEmissionScopeDriftTests
     {
         var made = new Regex(@"new\s+ElementEmissionScope\s*\(|\bElement\s+with\s*\{|ElementEmissionScope\s+\w+\s*=\s*\w+\s+with\s*\{",
             RegexOptions.CultureInvariant);
-        var offenders = Directory.EnumerateFiles(CodeGen, "*.cs", SearchOption.AllDirectories)
+        var offenders = Directory.EnumerateFiles(Lowering, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.EndsWith("ElementEmissionScope.cs", StringComparison.Ordinal))
             .SelectMany(f => File.ReadLines(f).Select((line, i) => (f, line, i)))
             .Where(x => made.IsMatch(x.line))

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-19]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5119 review R1-1 - every FORM of a format 3 INSPECT's identifier-1 whose length depends on an OCCURS
       *> DEPENDING ON object that its own TALLYING counter changes, at COBOL-85.
@@ -36,31 +35,37 @@
                10  EG OCCURS 1 TO 3 TIMES DEPENDING ON N.
                    15  EA PIC X.
                    15  EB PIC X.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 6 TO N. MOVE "HABABAB" TO R. MOVE 3 TO N.
            INSPECT G (2:) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
-           DISPLAY "L1 " N.
+           MOVE N TO N-E
+           DISPLAY "L1 " N-E.
            MOVE 6 TO N. DISPLAY "L1 " R.
            MOVE "HABABAB" TO R. MOVE 3 TO N.
            INSPECT R (2:) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
-           DISPLAY "L2 " N.
+           MOVE N TO N-E
+           DISPLAY "L2 " N-E.
            MOVE 6 TO N. DISPLAY "L2 " R.
            MOVE 3 TO N. MOVE "HABABAB" TO R2. MOVE 1 TO N.
            INSPECT T2 (1:) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
-           DISPLAY "L3 " N.
+           MOVE N TO N-E
+           DISPLAY "L3 " N-E.
            MOVE 3 TO N. DISPLAY "L3 " R2.
            MOVE 6 TO N. MOVE "HABABAB" TO R. MOVE 3 TO N.
            INSPECT G (2:2) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
-           DISPLAY "L4 " N.
+           MOVE N TO N-E
+           DISPLAY "L4 " N-E.
            MOVE 6 TO N. DISPLAY "L4 " R.
            MOVE 3 TO N. MOVE "HABABAB" TO R2. MOVE 1 TO N.
            INSPECT EG (1) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
-           DISPLAY "L5 " N.
+           MOVE N TO N-E
+           DISPLAY "L5 " N-E.
            MOVE 3 TO N. DISPLAY "L5 " R2.
            STOP RUN.

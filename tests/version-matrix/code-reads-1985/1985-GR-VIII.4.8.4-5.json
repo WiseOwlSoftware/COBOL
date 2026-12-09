@@ -2,75 +2,53 @@
  "rule-id": "1985-GR-VIII.4.8.4-5",
  "rule-digest": "635a5d323660",
  "read": {
-  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
-  "slice": "1985-232",
+  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
+  "slice": "1985-cx03",
   "sources": {
-   "reader": "cf8681bc145484779ce9f0982ab21570945da69ac24767a7d14fca700f8c6174",
-   "refuter": "0909c661edb5a95d13731204d31a3269aaf920b55ee57278af641637447929de"
+   "reader": "92ecf562c2af788c008ad6864ecfbf193f990061e6b566ac876a4bd907021b00",
+   "refuter": "563817448a00ccf467459d57980321f42dc25d7215683aa4a2588a1858e9640b"
   },
   "imported": {
-   "reader": "ccfaf8d617052f5d60bb215f3caaea4a1a37a4d8feceada83b9561d159c930e3",
-   "refuter": "8ed31012edd899c742a4167f1c3b1713c0e110549647ed39161870e1efee821b"
+   "reader": "bd9efc502e37dbd7320de8e573f7b3bf6e39a226c0e3a800321cf51dac83fc3b",
+   "refuter": "f22873db9eb855a1a5357b5c3470d2d2d2fd3b89974d8b4dca27ccbfa12f84f1"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-VIII.4.8.4-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a USE procedure runs after an unsuccessful relative I-O operation unless an AT END or INVALID KEY phrase on the statement takes precedence: a file-name USE for its file; INPUT/OUTPUT/I-O/EXTEND for a file open in, or being opened in, that mode, except files named in another USE.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenedModeView; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#UseModeOf",
+  "rule-id": "1985-GR-VIII.4.8.4-5",
+  "requirement": "A USE procedure runs after an unsuccessful relative I-O operation unless AT END or INVALID KEY takes precedence: a file-name USE for that file; else the INPUT, OUTPUT, I-O or EXTEND USE matching the mode the file is open in or being opened in; files named in a file-name USE are excluded from the mode USE.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#UseModeOf; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenedModeView",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
-    "switches": "DialectLevel >= 2002 adds the SORT GR17 return filter; selection unchanged",
+    "site": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+    "switches": "DialectLevel >= 2002: the declarative body's try gets the EC-model exit filter; a 1985 program keeps the plain try/finally",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition/DialectLevel/DialectBehavior in UseTierEmitter.cs, the EmitUseHook body and FileConnector.UseModeView: none; UseTierEmitter's remarks record the open-mode tier as edition-invariant (kb/Work PB344, NIST SQ137A at 1985)",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: witnesses are mostly sequential files and a DELETE invalid key; not exercised on relative files: OUTPUT, I-O, EXTEND tiers, being-opened in extend mode, AT END precedence then 46",
+  "edition-search": "grep Edition|Dialect|DialectLevel in DispatchEmitter.cs, UseTierEmitter.cs, SequentialIoEmitter.EmitUseHook, FileRegistry.UseModeOf, OpenModeMachine.cs",
+  "behaviour-differs-by-edition": "yes: the 1985 arm has no EC-model exit filter (GR17 of 2023 arrives with 2002), which does not touch which procedure is selected",
+  "witnesses-cover": "part: no witnesses at the edition; probes cover a, b, c, d, e and the AT END and INVALID KEY precedence",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p5_use2.cob",
-    "printed": "4 READ RB in output mode: '  U-OUT 47'",
-    "expected": "GR5c: OUTPUT declarative for a file open in output mode"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/usemode-001",
+    "printed": "OPEN INPUT missing -> DECL-INPUT 35; RELX with file-name USE -> DECL-RELX 35 only; OUTPUT WRITE 44 and dup 22 -> DECL-OUTPUT; INVALID KEY phrase -> INVKEY-PHRASE only; INPUT random miss -> DECL-INPUT 23; AT END -> AE only; I-O REWRITE 44 and DELETE 23 -> DECL-IO; EXTEND WRITE 44 -> DECL-EXTEND; CLOSE not open -> no declarative",
+    "expected": "GR5 a-e and the precedence clause"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p5_use2.cob",
-    "printed": "5 READ RC key 7 with INVALID KEY: '  INVALID KEY 23' and no USE; 6 same READ with no phrase: '  U-IO 23'",
-    "expected": "INVALID KEY takes precedence; without it the I-O declarative runs (GR5d)"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p5_use2.cob",
-    "printed": "7 OPEN EXTEND of an absent relative file: '  U-EXT 35'; 8 READ on a file open EXTEND: '  U-EXT 35 47'",
-    "expected": "GR5e: in the process of being opened in, and open in, the extend mode"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p5_use2.cob",
-    "printed": "9 READ x2 with AT END: '  AT END 10' and no USE; third READ no phrase: '  U-IN 35 46 00', after 46",
-    "expected": "AT END takes precedence; the 46 READ reaches the INPUT declarative (GR5b)"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p5_use2.cob",
-    "printed": "1 OPEN INPUT RA (absent, RA has its own USE): '  U-RA 35' only; 2 OPEN INPUT RB: '  U-IN 35 35'",
-    "expected": "GR5a and the 'except those files referenced by file-name-1' clause of GR5b"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/e_usecond-001; e_usetwice-001",
+    "printed": "COBOL0877/0878 USE AFTER EXCEPTION CONDITION requires 2002; COBOL0897 second INPUT USE refused (§1985:VII.4.6.3 SR6)",
+    "expected": "2002 Format 3 refused; SR6 one per mode"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.4.8.4 GR5",
-    "check": "OK  §1985:VIII.4.8.4 GR5  (4.8.4 General Rules)  the text is in GR5"
-   },
-   {
-    "cite": "§1985:VIII.4.8.4 GR5e",
-    "check": "OK  §1985:VIII.4.8.4 GR5e  (4.8.4 General Rules)  the text is in GR5e"
+    "check": "OK  §1985:VIII.4.8.4 GR5  the text is in the rule ('unless an AT END or INVALID KEY phrase takes precedence')"
    }
   ],
-  "notes": "Every lettered item a-e plus the AT END and INVALID KEY precedence was probed on relative files at 85 and each selected the declarative the text names. The open-mode view answers the attempted mode during an OPEN ('being opened') and the open mode otherwise.",
+  "notes": "Each mode USE fires only for files open or being opened in that mode, the file-name USE wins for its file, and AT END and INVALID KEY take precedence. A CLOSE of a file in no mode runs no declarative, which matches the rule because no mode applies. The COBOL0877 text cites §2023 rather than §1985, a diagnostic-wording point outside this rule.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -84,8 +62,10 @@
   "rule-id": "1985-GR-VIII.4.8.4-5",
   "refutation": "UPHELD",
   "classes": "b,e",
-  "evidence": "Attacked what the reader's probes left out: a phrase that is present but does NOT take precedence, a file in no mode, and successful statuses. Probe r5_use.cob at --std 85 (runs/r5_use-001), relative files: READ NEXT AT END on a file open OUTPUT -> '  U-OUT 47', AT END not run; random READ INVALID KEY in output mode -> '  U-OUT 47', INVALID KEY not run; WRITE INVALID KEY in input mode -> '  U-IN 48'; DELETE and REWRITE INVALID KEY in input mode -> '  U-IN 49' each; START with no phrase in I-O mode -> '  U-IO 23'; OPEN INPUT of an absent OPTIONAL file -> 05, no USE, then READ AT END 10 with the AT END taken; CLOSE of a never-opened file -> 42 and no mode declarative; READ AT END of a file opened OUTPUT and closed -> 47, neither AT END nor any mode declarative (the file is open in no mode). Each matches GR5 a-d and the precedence clause. cite.py: 'OK  §1985:VIII.4.8.4 GR5  (4.8.4 General Rules)  the text is in GR5'; 'OK  §1985:VIII.4.8.4 GR5b  (4.8.4 General Rules)  the text is in GR5b'.",
-  "edition-sites-missed": [],
+  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-refuter/runs/useatk-001: READ on a file open OUTPUT -> 47 runs the OUTPUT USE; WRITE with INVALID KEY on a file open INPUT -> 48 runs the INPUT USE (INVALID KEY not taken); READ random miss with only NOT INVALID KEY -> USE runs (23); READ NEXT at end with only NOT AT END -> USE runs (10); READ NEXT after end with AT END phrase -> 46 runs USE, AT END not taken; OPEN INPUT of an open file -> 41 INPUT USE; OPEN I-O and OPEN EXTEND of a missing file -> 35 to DECL-IO and DECL-EXTEND (being opened in that mode); READ with AT END on a never-opened file with a file-name USE -> 47 to that USE. FileRegistry USE selection follows a-e. cite.py: OK §1985:VIII.4.8.4 GR4.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus: DialectBehavior.IoStatusValuesOutside1985Lists, at --std 85 the status the program sees goes through IoStatus1985.Report (a different arm from 2023); observed values are the 1985 ones, so no effect on the verdict"
+  ],
   "corrected": ""
  }
 }

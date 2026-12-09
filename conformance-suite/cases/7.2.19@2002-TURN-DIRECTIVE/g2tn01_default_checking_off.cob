@@ -23,7 +23,7 @@
       *>   which EXCEPTION-STATUS returns 31 spaces (§2002:15.28.2 RV1).
       *> M2 is the control: after >>TURN EC-OVERFLOW-STRING CHECKING ON
       *>   (§2002:7.2.19.3 GR4) the same STRING, with no ON OVERFLOW,
-      *>   executes the declarative (§2002:14.5.12.1.3 item 2), which
+      *>   executes the declarative (§2002:14.5.12.1.3 GR2), which
       *>   sees EXCEPTION-STATUS = EC-OVERFLOW-STRING, and then execution
       *>   continues. It shows the declarative and the status can be
       *>   reached, so the default-off legs can fail.

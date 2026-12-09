@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.27.4 GR13b: with no DELIMITED BY the number of
       *> characters examined is the size of the current receiving
@@ -21,9 +20,11 @@
        01 R1 PIC X(3).
        01 S PIC X(9) VALUE "ABCDEFGHI".
        01 P PIC 99.
+       01  P-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE 1 TO P.
            UNSTRING S INTO OH R1 WITH POINTER P.
-           DISPLAY "OH=[" OH "] R1=[" R1 "] P=" P.
+           MOVE P TO P-E
+           DISPLAY "OH=[" OH "] R1=[" R1 "] P=" P-E.
            STOP RUN.

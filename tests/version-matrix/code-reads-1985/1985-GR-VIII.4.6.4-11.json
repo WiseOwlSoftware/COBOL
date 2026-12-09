@@ -106,5 +106,12 @@
   "evidence": "Probe r11scope.cob (r11scope-001): the Amendment 1 form REWRITE A-REC FROM FUNCTION UPPER-CASE (W) INVALID KEY ... END-REWRITE compiles at 85, status 00, and reads back 'LOWER'; END-REWRITE inside READ ... NOT AT END ... END-READ hands the next DISPLAY to NOT AT END. Probe r11assoc.cob (r11assoc-001): REWRITE A INVALID KEY DISPLAY .. REWRITE B NOT INVALID KEY DISPLAY .. END-REWRITE DISPLAY ..: per §1985:IV.6.4.3 NOT INVALID KEY belongs to the inner unterminated REWRITE B and END-REWRITE closes that inner one, making it a delimited (imperative) statement inside the outer INVALID KEY; outer success printed nothing from inside (C1 00 00), outer failure ran OUTER IK, inner 23 with no INVALID KEY went to the USE procedure ('USE 2323') and the trailing DISPLAY ran in the outer phrase. The reader's p6neg* already cover the 2002 elements refused at 85. cite.py: OK  §1985:VIII.4.6.4 GR11 (the text is in GR11); OK  §1985:IV.6.4.3 (the text is in the clause); OK  §1985:VIII.4.6.3 SR1 (the text is in SR1).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

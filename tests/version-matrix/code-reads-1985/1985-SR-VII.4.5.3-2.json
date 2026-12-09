@@ -2,86 +2,107 @@
  "rule-id": "1985-SR-VII.4.5.3-2",
  "rule-digest": "439e82672dd2",
  "read": {
-  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
-  "slice": "1985-223",
+  "pin": "7dc0bab046fea13a355139e5acb02cfcca217c6f",
+  "slice": "1985-pb6752-a",
   "sources": {
-   "reader": "84716e4119386c189ba9d3e72cbd7112564a9de256d94eb36424ba20cec228e7",
-   "refuter": "71aa1d520b40d70e8bd38f10f4c2067a0bd1de296f5285cdafc3ec0dbdaf19b0"
+   "reader": "fe379ae38ea8b748b16810b72e573bde4fc24522fbcc8175eee1b6a560507f13",
+   "refuter": "e97c2b3f49b566a04f7219e9221a91907cbaae88085cf66909a1e374dc6b4c46"
   },
   "imported": {
-   "reader": "b0a27c5fa2d18b689c1c38339498094cd18803985fdcd78d55c1a55124273d0d",
-   "refuter": "49e07e907637e042059fefbf4fc6b4449f7d389d5d1b5459aae52a667c135eb0"
+   "reader": "4067ae5a0e2bbfdb47f50db381d1483915b0d29a046ecf7fbedb25d5833acb26",
+   "refuter": "d9613a02119e66ca9882c54ade437a101e3f6d2e9446186d374a3448fde6dc72"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VII.4.5.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the REWRITE operand record-name-1 must be the name of a level-01 logical record of a file description entry in the File Section, written alone or qualified (e.g. by file-name), so a working-storage item, a subordinate item of a record, a reference-modified record, a sort-merge record, a file-name, an ambiguous unqualified name, and the 2002 FILE file-name-1 and RECORD-word forms are refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ResolveRewriteRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#FileWhoseRecordIs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#rewriteStatement; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRewriteStatement",
+  "requirement": "At --std 85 the compiler must accept as record-name-1 of a sequential REWRITE exactly the name of a level-01 record described under an FD of the File Section (elementary or group, any of the FD's records, the record of a containing program's file when the record-name is global by its own or its FD's GLOBAL clause), unqualified when unique or qualified by its file-name, and must refuse every other operand (Working-Storage or Linkage item, subordinate, 66 or 88 item, reference-modified or subscripted name, undefined, ambiguous or wrongly qualified name).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ResolveRewriteRecord; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#FileWhoseRecordIs; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#HoldsRecord; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#GlobalOperandRoots",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName",
+    "switches": "data.Edition.DialectLevel < 2002: a record-name made global by its own GLOBAL clause under a containing program's non-GLOBAL FD (InheritedGlobals.ContainerLocalFiles) resolves to that container's file below 2002 (no containing-program rule in 1985; §1985:X.4.6.4 GR2) and is refused by §2023:14.9.51.3 SR21 / 14.9.35.3 SR3 from 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName",
+    "switches": "Edition.Cite on the reference-modification refusal: message citation text only, same predicate",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ResolveRewriteRecord",
+    "switches": "Edition.CiteRule picks the 1985 or 2023 citation of the SR quoted in COBOL1757: message text only",
+    "same-arm-as-latest": true
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRewriteStatement",
-    "switches": "GateFilePhrase: REWRITE FILE file-name-1 (construct write-rewrite-file-phrase-2002) and the word RECORD after record-name (rewrite-record-word-2002) refused below 2002",
+    "switches": "GateFilePhrase: the FILE file-name-1 alternative is refused below 2002 (COBOL0900); Constructs.RewriteRecordWord2002: the word RECORD after record-name-1 is refused below 2002",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "yes: the FILE file-name-1 alternative and the RECORD word are 2002 forms, refused at 85 (COBOL0900) and legal at 2023; the record-name identity check itself is the same code at every edition",
-  "witnesses-cover": "part: pb347_record_name_identity is a RELEASE case sharing ResolveRecordName; REWRITE's own refusal arms (working-storage, subordinate, ref-modified, sort record, file-name, qualification) and the 85 edition arms are not exercised by it",
+  "edition-search": "grepped DialectLevel, Edition, CobolVersion, Constructs in StatementValidation.cs, SequentialIoBinder.cs, KeyedIoBinder.cs (BindWrite/BindRewrite), FileNames.cs, FileModel.cs#HoldsRecord, DataBinder.cs#GlobalOperandRoots, VersionConformancePass.cs; FileWhoseRecordIs, HoldsRecord and GlobalOperandRoots consult no edition",
+  "behaviour-differs-by-edition": "yes: at 1985 a contained program may WRITE/REWRITE a container's record that is global by its own GLOBAL clause under a non-GLOBAL FD (accepted and run, p6nest); from 2002 that is refused by the containing-program rule; the FILE file-name-1 format and REWRITE's RECORD word are refused at 85 and accepted from 2002",
+  "witnesses-cover": "part: the witness (cases/14.9.32-RELEASE/pb347_record_name_identity) exercises only accepted qualified/unqualified sequential WRITE and REWRITE; it does not exercise the refusal half, the sequential organization, contained-program global records, or variable-length records",
   "probes": [
    {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6752/out/work-1985-pb6752-a/src/p4ref.cob",
+    "printed": "COBOL1757 for WRITE/REWRITE WS-REC, a subordinate item (SA-KEY, SA-DATA, RR-KEY, RR-DATA, XR-KEY, XR-DATA), FA-ALT (1:3), LK-REC; COBOL1639 for an ambiguous unqualified SAME-REC, for SAME-REC OF RLF (wrong file qualifier), a level-88 name and an undefined name; COBOL1692 for an SD record (§1985:XI.3.2.3 SR3)",
+    "expected": "every operand that is not a level-01 record of an FD in the File Section, uniquely named, is refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6752/out/work-1985-pb6752-a/src/p7nestref.cob",
+    "printed": "COBOL1757 for a 66 RENAMES item of an FD record; COBOL1639 in a contained program for a container's non-global record; COBOL1757 for a contained program's own WS item hiding the container's GLOBAL record-name (§1985:X.1.3.8.2 GR3a)",
+    "expected": "refused: none of the three names a logical record of a file visible there"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6752/out/work-1985-pb6752-a/src/p8sub.cob",
+    "printed": "COBOL2096 for WRITE FA-REC (WS-I) and REWRITE FA-REC (1): a subscript on an item with no OCCURS",
+    "expected": "refused: a record (level 01) cannot carry OCCURS; zero / largest value / size error do not apply to a record-name operand"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6752/out/work-1985-pb6752-a/src/p5ed.cob",
+    "printed": "COBOL0900 for WRITE FILE FA, REWRITE FILE FA and REWRITE FA-REC RECORD at --std 85",
+    "expected": "refused: 1985 prints record-name-1 alone (§1985:VII.4.7.2, VII.4.5.2)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6752/out/work-1985-pb6752-a/src/p6nest.cob",
+    "printed": "--std 85: contained programs WRITE/REWRITE FA-REC (GLOBAL FD) and FB-REC (GLOBAL record, non-GLOBAL FD); readback FA FAREWRIT / FA FATWO222 / FB FBREWRIT / FB FBTWO222. --std 2023: COBOL1757 on the FB-REC statements (§2023:14.9.51.3 SR21)",
+    "expected": "1985: both accepted (a global record-name is a logical record of the File Section, §1985:II.6.2.1, §1985:X.4.6.4 GR2)"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6752/out/work-1985-pb6752-a/src/p9nestvar.cob",
+    "printed": "ST AFTER WRITE 00 / LEN1 5 ABCDE / ST AFTER REWRITE 00 / LEN2 5 XY / R1 5 QRSTU",
+    "expected": "a contained program's WRITE/REWRITE of the GLOBAL record of a non-GLOBAL RECORD VARYING DEPENDING ON FD with FILE STATUS writes 5-character records and sets the container's status (the PB6752 shape)"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6752/out/work-1985-pb6752-a/src/p1seq.cob",
+    "printed": "FA1 ZZZ11111 / FA2 QQQQQQQQ / FB1 BBB33333 / FC1 3 3XXX / FC2 1 1Y",
+    "expected": "qualified (OF, IN) and unqualified record-names, two FDs sharing an 01 name, a second (elementary) record of one FD, and an ODO record under RECORD VARYING, all written / rewritten and read back as moved"
+   },
+   {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-223/src/rw1.cob",
-    "printed": "AAAXYZ NEWVAL",
-    "expected": "REWRITE REC OF F1 (sequential) and REWRITE REC IN F2 FROM WS (relative, sequential access) with the same record-name under two FDs, each qualified by its file-name, replace the records read"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6752/out/work-1985-pb6752-a/src/p1seq.cob",
+    "printed": "as above (sequential OUTPUT then I-O)",
+    "expected": "sequential WRITE and REWRITE of record-name-1"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-223/src/rwbad1.cob",
-    "printed": "error COBOL1757: REWRITE 'WS' ... 'WS' is not a logical record of any file description entry",
-    "expected": "working-storage item refused"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6752/out/work-1985-pb6752-a/src/p2rel.cob",
+    "printed": "RW ST 00 / R1 R0100001 / R2 NEW00002 / RS ST 00 / CLOSED WRITE ST 48",
+    "expected": "relative random and sequential access WRITE/REWRITE of record-name-1 (qualified and not); a WRITE on the closed file gets status 48"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-223/src/rwbad2.cob",
-    "printed": "error COBOL1757: ... 'KOFRECOFF1' is subordinate to 'REC', which is the logical record of 'F1'",
-    "expected": "subordinate item refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-223/src/rwbad3.cob",
-    "printed": "error COBOL1757: ... record-name-1 is a record-name, not an identifier, so it shall not be reference-modified",
-    "expected": "reference-modified record refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-223/src/rwbad4.cob",
-    "printed": "error COBOL1692: REWRITE may not name the sort-merge file 'S1'",
-    "expected": "SD record refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-223/src/rwbad7.cob",
-    "printed": "error COBOL1639: 'REC' does not uniquely identify a data item",
-    "expected": "ambiguous record-name must be qualified"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-223/src/rwbad8.cob",
-    "printed": "error COBOL1639: 'F1' is declared as a file-name ... not as a data item",
-    "expected": "file-name in the record-name position refused"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-223/src/rwbad5.cob",
-    "printed": "error COBOL0900: the FILE phrase of a WRITE or REWRITE statement requires COBOL-2002 (targeting COBOL-85)",
-    "expected": "REWRITE FILE F1 is not a 1985 format"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-223/src/rwbad6.cob",
-    "printed": "error COBOL0900: the word RECORD after the record-name of a REWRITE statement requires COBOL-2002",
-    "expected": "REWRITE REC OF F1 RECORD is not a 1985 format"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6752/out/work-1985-pb6752-a/src/p4ref.cob",
+    "printed": "an elementary 01 record (FA-ALT) is accepted in p1seq; its level-88 name, a 66 item and a refmod of it are refused",
+    "expected": "a record may be elementary or group (§1985:III.2); condition-names, RENAMES items and refmods are not records"
    }
   ],
   "citations": [
@@ -90,11 +111,27 @@
     "check": "OK  §1985:VII.4.5.3 SR2  (4.5.3 Syntax Rules)  the text is in SR2"
    },
    {
-    "cite": "§1985:VII.4.5.2",
-    "check": "OK  §1985:VII.4.5.2  (4.5.2 General Format)  the text is in the clause"
+    "cite": "§1985:III.2",
+    "check": "OK  §1985:III.2  (2. DEFINITIONS)  the text is in the clause (Logical Record: the level-number for a record is 01)"
+   },
+   {
+    "cite": "§1985:II.6.2.1",
+    "check": "OK  §1985:II.6.2.1  (6.2.1 Names)  the text is in the clause (a record-name is global if ... GLOBAL clause ... in the record description entry)"
+   },
+   {
+    "cite": "§1985:X.4.6.3 SR1",
+    "check": "OK  §1985:X.4.6.3 SR1  the text is in SR1 (GLOBAL on level-01 entries in the File Section)"
+   },
+   {
+    "cite": "§1985:X.4.6.4 GR2",
+    "check": "OK  §1985:X.4.6.4 GR2  the text is in GR2 (may reference that name without describing it again)"
+   },
+   {
+    "cite": "§1985:X.1.3.8.2 GR3a",
+    "check": "OK  §1985:X.1.3.8.2 GR3a  the text is in GR3a"
    }
   ],
-  "notes": "ResolveRewriteRecord resolves the (qualified) reference and asks ResolveRecordName, whose identity test is FileModel.Records containment (level-01 of an FD, inherited GLOBAL FDs included), before the organization reroute, so sequential, relative and indexed REWRITE share it. Cosmetic: the subordinate-item message prints the qualified name without spaces ('KOFRECOFF1', rn.GetText()).",
+  "notes": "ResolveRecordName decides record-name-1 by identity (FileModel.HoldsRecord via FileNames.FileWhoseRecordIs), before the sequential/keyed reroute, so the sequential arm is under the same check; the only edition fork on the record-name arm is the <2002 acceptance of a global record of a container's non-GLOBAL FD, which is what 1985 requires and which now runs correctly with container-local FILE STATUS and RECORD VARYING operands (PB6752 landed; p9nestvar, p10nestkey). Every refusal and acceptance probe at --std 85 matched the 1985 text.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -102,13 +139,13 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "none open; kb/Work PB6752 (landed) is the contained-program FILE STATUS crash this re-read follows"
  },
  "refuter": {
   "rule-id": "1985-SR-VII.4.5.3-2",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "Probes at --std 85: rw1 REWRITE R1 OF F2 (R1 belongs to F1) -> COBOL1639 not under qualifier F2; rw2 nested program REWRITE of a non-GLOBAL FD record of the container -> COBOL1639 not defined; rw3 CD record (Communication Section, a 1985-only section) -> COBOL1757 not a logical record of any FD; rw4 Linkage 01 -> COBOL1757; rw6 66 RENAMES RK THRU RV under an FD record -> COBOL1757 subordinate to R1; rw5 positive: second 01 of an FD (implicit redefinition) and REWRITE R1 IN F1 replace the records read, printed AAAXYZ / QQQQQQ. Reader's 2002 FILE/RECORD arms re-read in VersionConformancePass. cite.py: OK  §1985:VII.4.5.3 SR2  (4.5.3 Syntax Rules)  the text is in SR2.",
+  "classes": "b,c,d,e",
+  "evidence": "Sequential REWRITE: q4wsdup, q6deep (FB), q3wrongq. Read StatementValidation.ResolveRecordName, SequentialIoBinder.ResolveWriteRecord/ResolveRewriteRecord and DataBinder.GlobalOperandRoots at 7dc0bab046. Edition sites: the reader's list is complete for the record-name arm (the DialectLevel<2002 ContainerLocalFiles arm; message-only Cite/CiteRule; VersionConformancePass FILE/RECORD gates); GlobalOperandRoots bridges the clause operands and record roots of a non-GLOBAL FD with a global record at EVERY edition (no edition test), which is storage only and changes no acceptance. Reading taken for the 1985 global-record arm: §1985:X.4.6.3 SR1 lets a File Section 01 carry GLOBAL, §1985:X.4.6.4 GR2 lets a contained program reference it, and the 1985 SR2 asks only that the operand be a logical record of the File Section, so acceptance is what the text requires. Probes at --std 85 (runs under E:/COBOL-coord/scratch/reread-1985-pb6752/out/refute-1985-pb6752-a/runs/): q1qualhid-001 contained WRITE FB-REC OF FB with FB a non-global container file -> COBOL1639 (qualifier not visible; refused); q2localhide-001 contained program's own FD record XREC hides the container's GLOBAL-FD XREC -> FL1 INNERBBB / FA1 OUTERAAA / FA EOF2 (each WRITE went to its own file); q3wrongq-001 WRITE FA-REC OF FB and REWRITE FA-REC IN FB (unique record, wrong file qualifier) -> COBOL1639 x2; q4wsdup-001 FD with 1985-only LABEL RECORDS / VALUE OF / DATA RECORDS clauses, record REC-A also a WS name: WRITE REC-A IN FA, WRITE REC-B OF FA, REWRITE REC-A OF FA -> R1 REWRITTN / R2 BBBB2222 / WS WSWSWSWS (COBOL0903 obsolete warnings only); q5wsdupunq-001 unqualified WRITE REC-A with a WS REC-A -> COBOL1639 ambiguity; q6deep-001 grandchild (two levels down) WRITE/REWRITE of a sequential and a RELATIVE record, each global by its own clause under a non-GLOBAL FD -> LEAF W ST 00 / LEAF RW ST 00 / FB LEAFREWR / FR LEAFREL2 00; q7cd-001 WRITE of a 1985 Communication Section CD record -> COBOL1757 'not a logical record of any file description entry'; q8ext-001 INDEXED EXTERNAL FD record WRITE unqualified and OF FX, REWRITE IN FX -> W ST 00 / RW ST 00 / X K002ZZZZ; q9samefn-001 contained program has its own FD also named FB; WRITE of the container's global FB-REC went to the container's file, its own FBL-REC to its own -> IN1 TOINNER1 / OUT1 TOOUTER1; q10rep2-001 WRITE of a report group name -> COBOL5092 refused; q11sib-001 sibling program WRITE of a GLOBAL-FD record declared in another (non-containing) sibling -> COBOL1639 not defined; q12mixrec-001 contained WRITE of the global FB-R1 after the container moved to the implicitly redefining non-global FB-R2 -> R1 OUTRREC2 (one area, one connector); q13nonglob-001 contained WRITE of the non-global sibling record FB-R2 -> COBOL1639 not defined. cite.py: OK §1985:VII.4.5.3 SR2 (the text is in SR2) 'Record-name-1 is the name of a logical record in the File Section of the Data Division and may be qualified'; OK §1985:X.4.6.3 SR1 'in the File Section or the Working-Storage Section'; OK §1985:X.4.6.4 GR2 'A statement in a program contained directly or indirectly within a program which describes a global name may reference that name without describing it again'. No probe refused a legal operand or admitted an illegal one; no output differed from the 1985 text.",
   "edition-sites-missed": [],
   "corrected": ""
  }

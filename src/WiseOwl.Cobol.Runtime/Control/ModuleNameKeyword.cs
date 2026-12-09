@@ -9,6 +9,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// encoded and the runtime decoded with a single-space default arm, so a reordered switch on one side compiled and answered another
 /// keyword's value.
 /// </summary>
+[GeneratedCodeCallable]
 public enum ModuleNameKeyword
 {
     /// <summary>CURRENT: the outermost program of the currently running compilation unit (§2023:15.65.4 RV7).</summary>

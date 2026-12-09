@@ -411,8 +411,12 @@ SHIM
 
     # ── THE TERMINATION ARM (kb/Work PB1955). A row corpus.tsv declares `TERMINATES EC-…` is scored on how its
     #    run unit ENDS. CI run 37217227958 scored PB322's two such rows as `RUN NO-VERDICT (produced no report)` and
-    #    `DIFF — REGRESSION! (run exited 1: …EC-I-O-LOGIC-ERROR…)` — the two shapes the first two cases fix. ──
-    local abend="abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal): I-O status 47 on SQ-FS1 (READ)"
+    #    `DIFF — REGRESSION! (run exited 1: …EC-I-O-LOGIC-ERROR…)` — the two shapes the first two cases fix.
+    #    The guard runs at COBOL-85, whose report names the I-O status and no exception (kb/Work PB6783); the declared
+    #    condition is pinned by its COBOL-85 status class (kb/Work PB6787): ST146A's 47 is EC-I-O-LOGIC-ERROR's 4x,
+    #    NC401M's 35 EC-I-O-PERMANENT-ERROR's 3x. These two lines are those programs' reports, byte for byte. ──
+    local abend="abnormal run-unit termination: I-O status 47 on SQ-FS1 (READ); the file has no FILE STATUS clause and no USE procedure applies (§1985:VII.1.3.5 p3)"
+    local abend35="abnormal run-unit termination: I-O status 35 on TFIL (OPEN); the file has no FILE STATUS clause and no USE procedure applies (§1985:VII.1.3.5 p3)"
     want "a declared termination with no report (NC401M's CI shape) is TERMINATES" \
          "WT001A: TERMINATES EC-I-O-LOGIC-ERROR (run exited 1" \
          "$(GUARD_TERMINATES="WT001A=EC-I-O-LOGIC-ERROR" run_case absent 1 "$abend" '')"
@@ -457,11 +461,23 @@ SHIM
     want "a declared termination that ran to a normal end is a REGRESSION, even with the golden's report" \
          "DIFF — REGRESSION! (ran to a normal end; corpus.tsv declares it TERMINATES on EC-I-O-LOGIC-ERROR)" \
          "$(GUARD_TERMINATES="WT001A=EC-I-O-LOGIC-ERROR" run_case correct 0 '' '')"
-    want "ending on a DIFFERENT exception is a REGRESSION" \
-         "but not on the declared EC-I-O-PERMANENT-ERROR" \
+    want "a declared EC-I-O-PERMANENT-ERROR on a 3x status (NC401M's report) is TERMINATES" \
+         "WT001A: TERMINATES EC-I-O-PERMANENT-ERROR (run exited 1 on a 3x I-O status" \
+         "$(GUARD_TERMINATES="WT001A=EC-I-O-PERMANENT-ERROR" run_case wrong 1 "$abend35" '')"
+    want "ending on a status of a DIFFERENT class (a 4x for a declared 3x) is a REGRESSION" \
+         "but not on a 3x I-O status, the COBOL-85 class of the declared EC-I-O-PERMANENT-ERROR" \
          "$(GUARD_TERMINATES="WT001A=EC-I-O-PERMANENT-ERROR" run_case absent 1 "$abend" '')"
-    want "the declared name matches WHOLE: EC-I-O is not satisfied by EC-I-O-LOGIC-ERROR" \
-         "but not on the declared EC-I-O:" \
+    want "ending on a 3x for a declared 4x is a REGRESSION" \
+         "but not on a 4x I-O status, the COBOL-85 class of the declared EC-I-O-LOGIC-ERROR" \
+         "$(GUARD_TERMINATES="WT001A=EC-I-O-LOGIC-ERROR" run_case absent 1 "$abend35" '')"
+    want "an I-O status is two characters: a 470 is not a 4x" \
+         "but not on a 4x I-O status" \
+         "$(GUARD_TERMINATES="WT001A=EC-I-O-LOGIC-ERROR" run_case absent 1 "abnormal run-unit termination: I-O status 470 on F (READ)" '')"
+    want "a COBOL-85 report that names an EC- exception (another edition's report) is a REGRESSION" \
+         "but a COBOL-85 report names an EC- exception" \
+         "$(GUARD_TERMINATES="WT001A=EC-I-O-LOGIC-ERROR" run_case absent 1 "abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal): I-O status 47 on SQ-FS1 (READ)" '')"
+    want "a declared condition with no COBOL-85 status class (EC-I-O, a level-2 name) is a REGRESSION" \
+         "corpus.tsv declares EC-I-O, which corresponds to no critical COBOL-85 I-O status class" \
          "$(GUARD_TERMINATES="WT001A=EC-I-O" run_case absent 1 "$abend" '')"
     want "a declared termination with an EMPTY stderr is NOT scored" \
          "RUN NO-VERDICT (rc=1 with NO diagnostic" \

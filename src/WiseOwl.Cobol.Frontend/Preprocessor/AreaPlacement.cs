@@ -3,6 +3,7 @@
 using System.Collections.Frozen;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -102,7 +103,7 @@ public sealed class FixedFormAreas(SourceLineMap lineMap, IReadOnlyDictionary<st
         int previousLine = 0;
         foreach (var token in tokens)
         {
-            if (token.Channel != TokenConstants.DefaultChannel || token.Type == TokenConstants.EOF) continue;
+            if (token.Channel != TokenConstants.DefaultChannel || token.Type == TokenConstants.EOF || MissingPeriodStream.IsVirtual(token)) continue;
             bool beginsLine = token.Line != previousLine;
             previousLine = LastLineOf(token);
             if (beginsLine && PlacementAt(token.Line, token.Column, beginsLine: true, out _) == AreaPlacement.BeginsLineInAreaA)

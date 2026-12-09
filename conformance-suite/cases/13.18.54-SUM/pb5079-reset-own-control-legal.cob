@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.54.3-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 review R1-2 - RESET ON the control of the footing that holds the SUM: legal at COBOL-85 (1985:XIII.3.19.3 SR4 refuses
       *> only a LOWER level control), refused at COBOL-2002 and later (2023:13.18.54.3 SR8: the footing's level shall be lower than data-name-3's).

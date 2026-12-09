@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoEnvironmentRules.cs#Screen; src/WiseOwl.Cobol.Compiler/Oo/OoDriver.cs",
  "test-ref": "conformance-test:OoEnvironmentPlacementTests.EnvironmentPlacement_FollowsTheOneTable",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1076: an interface SPECIAL-NAMES admits ALPHABET, CURRENCY, DECIMAL-POINT and LOCALE only."
+ "notes": "kb/Work PB1076: an interface SPECIAL-NAMES admits ALPHABET, CURRENCY, DECIMAL-POINT and LOCALE only.",
+ "restricts": "yes",
+ "restricts-by": "only",
+ "identified-as": "syntax-rule"
 }

@@ -4,7 +4,6 @@
       *>    GR-13.18.54.4-12]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ⛔ A SUM COUNTER'S IDENTITY IS ITS ENTRY, AND ITS DATA-NAME IS A NAME THE PROCEDURE DIVISION MAY USE
       *> (kb/Work PB882 × PB840).  Two rules of one clause, and both of them used to be wrong.
@@ -32,7 +31,7 @@
       *>   CF-U at COLUMN 13 SUM WS-A  — altered to 500 after the INITIATE (GR12), + 11       => 0511
       *> WS-SEEN is CF-U read AFTER the TERMINATE.  GR2's second sentence resets a counter "at the end of the
       *> processing of the report group in which it is printed", and that group was just produced, so the counter
-      *> reads 00 — a value the rule fixes, not a measurement.
+      *> reads 0 (shown " 0") — a value the rule fixes, not a measurement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB882SCI.
        ENVIRONMENT DIVISION.
@@ -56,6 +55,7 @@
        01  WS-SEEN  PIC 99    VALUE 99.
        01  WS-I     PIC 99    VALUE 0.
        01  WS-LINE  PIC X(30) VALUE SPACES.
+       01  WS-SEEN-E PIC Z9.
        REPORT SECTION.
        RD  R-SCI CONTROL IS FINAL PAGE LIMIT 20 LINES.
        01  DET TYPE DE LINE PLUS 1.
@@ -83,7 +83,8 @@
            END-PERFORM.
            CLOSE CHK.
            PERFORM SHOW-LINE.
-           DISPLAY "SEEN=[" WS-SEEN "]".
+           MOVE WS-SEEN TO WS-SEEN-E
+           DISPLAY "SEEN=[" WS-SEEN-E "]".
            STOP RUN.
        TAKE-BYTE.
            IF CHK-REC = SYM-X0A

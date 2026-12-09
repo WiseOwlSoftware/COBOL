@@ -13,6 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// INITIALIZE recipe when it is written (§2023:8.5.1.9.5; kb/Work PB1267). Element access returns <c>ref T</c> so a subscripted write goes through the
 /// single ref every <c>Place.Write</c> relies on; <c>T</c> is the element value type (a record struct) or string.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class CobolDynTable<T>
 {
     private T[] _store;
@@ -39,6 +40,7 @@ public sealed class CobolDynTable<T>
     /// occurrence a STATEMENT creates later, or null exactly when INITIALIZED is absent: those contents are then
     /// undefined and <paramref name="seed"/> creates them (kb/Work PB1267). It is passed even when it composes the
     /// same element as <paramref name="seed"/>, because it also says the phrase is written (<see cref="CreatedAs(Func{T, CobolVarGroup})"/>).</param>
+    [GeneratedCodeCallable]
     public CobolDynTable(Func<T> seed, int min, int? expected, Func<T>? initializedSeed)
         : this((Func<int, T>)(_ => seed()), min, expected,
                initializedSeed is null ? null : (Func<int, T>)(_ => initializedSeed()), min) { }
@@ -49,6 +51,7 @@ public sealed class CobolDynTable<T>
     /// <paramref name="initializedSeedAt"/> when INITIALIZED is written, else through the same
     /// <paramref name="seedAt"/> (occurrences outside the VALUE range yield the element default);
     /// <paramref name="initializedSeedAt"/> is null exactly when INITIALIZED is absent, as for the other overload.</summary>
+    [GeneratedCodeCallable]
     public CobolDynTable(Func<int, T> seedAt, int min, int? expected, Func<int, T>? initializedSeedAt, int initialCapacity)
     {
         _seedAt = seedAt;
@@ -64,6 +67,7 @@ public sealed class CobolDynTable<T>
 
     /// <summary>The current capacity — the number of occurrences allocated now (§2023:8.5.1.9.1). The source-level
     /// CAPACITY register reads this; SEARCH/PERFORM VARYING bound to it.</summary>
+    [GeneratedCodeCallable]
     public long Capacity => _count;
 
     /// <summary>The occurrences that exist now — 1..current capacity — as one span over the store, for an operation
@@ -71,6 +75,7 @@ public sealed class CobolDynTable<T>
     /// "number of occurrences … determined by the rules in the OCCURS clause" is the current capacity for a
     /// dynamic-capacity table, §2023:8.5.1.9.1; kb/Work PB1174). Never past the capacity: the store's spare slots are
     /// not occurrences.</summary>
+    [GeneratedCodeCallable]
     public Span<T> CurrentOccurrences => _store.AsSpan(0, _count);
 
     /// <summary>A SENDING element reference (§2023:8.5.1.9.2): a 1-based occurrence in 1..current-capacity — "the result
@@ -81,6 +86,7 @@ public sealed class CobolDynTable<T>
     /// benignly through a fresh scratch slot, the same policy. The subscript is an <see cref="Occurrence"/> (kb/Work
     /// PB2695), as <see cref="CobolTable.At{T}"/>'s is: the detail names the value the program holds even when it
     /// left <c>long</c>'s range.</summary>
+    [GeneratedCodeCallable]
     public ref T RefSending(Occurrence occurrence)
     {
         long occ = occurrence.Value;
@@ -107,6 +113,7 @@ public sealed class CobolDynTable<T>
     /// the growth proceeds regardless, a declarative's RESUME AT NEXT STATEMENT included (kb/Work PB1269). Every
     /// detail text names the subscript's value as the program holds it, even past <c>long</c> (<see cref="Occurrence"/>,
     /// kb/Work PB2695).</summary>
+    [GeneratedCodeCallable]
     public ref T RefReceiving(Occurrence occurrence)
     {
         long occ = occurrence.Value;
@@ -220,6 +227,7 @@ public sealed class CobolDynTable<T>
     /// <summary>SET Format 14 <c>… TO n</c> (§2023:14.9.39.4 GR29): set the current capacity to n (raise OR lower), clamped
     /// to ≥ the minimum. Lowering frees the highest occurrences. Illegal during a SEARCH of this same table
     /// (EC-FLOW-SEARCH, GR31). Growth beyond the implementor max raises EC-BOUND-TABLE-LIMIT (capacity unchanged).</summary>
+    [GeneratedCodeCallable]
     public void SetCapacity(Int128 n)
     {
         if (_searching > 0)
@@ -270,9 +278,11 @@ public sealed class CobolDynTable<T>
     }
 
     /// <summary>SET Format 14 <c>… UP BY n</c> (§2023:14.9.39.4 GR30b): raise the current capacity by n.</summary>
+    [GeneratedCodeCallable]
     public void CapacityUpBy(long n) => SetCapacity((Int128)_count + n);
 
     /// <summary>SET Format 14 <c>… DOWN BY n</c> (§2023:14.9.39.4 GR30c): lower the current capacity by n.</summary>
+    [GeneratedCodeCallable]
     public void CapacityDownBy(long n) => SetCapacity((Int128)_count - n);
 
     /// <summary>⛔ A DETACHED COPY OF THE TABLE (kb/Work PB3139): the same description — its FROM minimum, its TO expected
@@ -295,6 +305,7 @@ public sealed class CobolDynTable<T>
     /// ISO §2023:14.6.9.2), leaving this one unchanged — the dynamic-capacity table member of a strongly-typed group's leaf
     /// vector stored into a record struct (kb/Work PB3139), whose store builds a new value rather than mutating the
     /// storage it was read from.</summary>
+    [GeneratedCodeCallable]
     public CobolDynTable<T> Recreated<TPart>(IReadOnlyList<TPart> parts, TPart blank, Func<T, TPart, T> store)
     {
         var copy = CopyOf(static e => e);
@@ -306,6 +317,7 @@ public sealed class CobolDynTable<T>
     /// rendered by <paramref name="imageOf"/> and concatenated in occurrence order (kb/Work PB164 — the
     /// §2023:14.9.11.4 GR7 documented DISPLAY format for a variable-length group renders each dynamic-capacity
     /// table "at its current capacity", the same extent §2023:15.50.4 RV7c counts for FUNCTION LENGTH).</summary>
+    [GeneratedCodeCallable]
     public string CurrentImage(Func<T, string> imageOf)
     {
         var sb = new System.Text.StringBuilder();
@@ -317,6 +329,7 @@ public sealed class CobolDynTable<T>
     /// occurrence carriers of a table whose elements are variable-length groups (kb/Work PB2496; ISO §2023:14.6.9.2 moves it
     /// "Correspondingly numbered elements … according to the rules of the MOVE statement", so each occurrence travels as
     /// its own §2023:8.5.1.12 carrier).</summary>
+    [GeneratedCodeCallable]
     public TOut[] CurrentOccurrencesAs<TOut>(Func<T, TOut> map)
     {
         var outp = new TOut[_count];
@@ -328,18 +341,20 @@ public sealed class CobolDynTable<T>
     /// <paramref name="carrierOf"/> makes of it, when §2023:8.5.1.9.5 DEFINES that element (the table writes INITIALIZED, whose
     /// recipe is the seed <see cref="RefReceiving"/> grows with), else null: "Otherwise, the content of any unreferenced
     /// locations in the new table element and the content of the other new occurrences are undefined". It is what a
-    /// variable-length group carrier of this table's storage states as its creation (<see cref="CobolVarGroup.Created"/>,
+    /// variable-length group carrier of this table's storage states as its creation (<see cref="VarComponent.Created"/>,
     /// kb/Work PB2690), so a BY REFERENCE formal whose FIXED table reaches past the current capacity sees and creates the
     /// occurrences this table would. ⛔ Null without the phrase is not an economy: the formal then sees those occurrences
     /// as the MOVE's space fill, and the write-back recognises a store there by any image but spaces, so a store of the
     /// element's VALUE (a numeric zero) still raises the capacity to its subscript, which a view of the initial state
-    /// could not tell from no store at all (<c>CobolVarGroup.OverlaidTable</c>'s determination; kb/Work PB2690 review
+    /// could not tell from no store at all (<c>VarGroupConversion.OverlaidTable</c>'s determination; kb/Work PB2690 review
     /// finding R1-1). A table whose elements are variable-length groups maps each to its own carrier.</summary>
+    [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, CobolVarGroup> carrierOf) =>
         _initialized ? occurrence => carrierOf(_createdAt(occurrence)) : null;
 
     /// <summary><see cref="CreatedAs(Func{T, CobolVarGroup})"/> for a table of fixed-length elements, each rendered by
     /// <paramref name="imageOf"/> (the lambda <see cref="CurrentImage"/> concatenates) and carried as its image.</summary>
+    [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, string> imageOf) =>
         _initialized ? occurrence => CobolVarGroup.OfImage(imageOf(_createdAt(occurrence))) : null;
 
@@ -374,6 +389,7 @@ public sealed class CobolDynTable<T>
     /// elements are variable-length groups recreates from each occurrence's own §2023:8.5.1.12 carrier, because "Correspondingly
     /// numbered elements are moved according to the rules of the MOVE statement" — a group MOVE per element. See
     /// <see cref="FromCurrentImage"/>'s remarks for why this is a recreation and not a SET.</summary>
+    [GeneratedCodeCallable]
     public void Recreate<TPart>(IReadOnlyList<TPart> parts, TPart blank, Func<T, TPart, T> store)
     {
         int target = Math.Max(parts.Count, _min);   // §2023:14.6.9.2: the minimum-capacity fill
@@ -416,8 +432,10 @@ public sealed class CobolDynTable<T>
 
     /// <summary>Mark the start of a SEARCH of this table (a SET Format 14 on it while active raises EC-FLOW-SEARCH,
     /// §2023:14.9.39.4 GR31). Nestable (re-entrant SEARCH).</summary>
+    [GeneratedCodeCallable]
     public void EnterSearch() => _searching++;
 
     /// <inheritdoc cref="EnterSearch"/>
+    [GeneratedCodeCallable]
     public void ExitSearch() { if (_searching > 0) _searching--; }
 }

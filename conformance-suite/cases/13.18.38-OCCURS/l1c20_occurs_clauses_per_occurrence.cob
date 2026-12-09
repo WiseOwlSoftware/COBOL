@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-1, GR-13.18.38.4-4, 1985-GR-VI.5.8.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.38.4 GR1, GR4 — every data description clause of an
       *> OCCURS entry applies to each occurrence (formats 1 and 2); a

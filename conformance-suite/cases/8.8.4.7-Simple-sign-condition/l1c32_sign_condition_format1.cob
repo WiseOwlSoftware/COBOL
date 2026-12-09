@@ -3,7 +3,6 @@
       *> rules: [FMT-8.8.4.7.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.8.4.7.2 Format 1 — every path of the sign-condition diagram (IS, NOT, 3 keywords)
       *>

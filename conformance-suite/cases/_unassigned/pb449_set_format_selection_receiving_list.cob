@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.39.2 Formats 1 and 2 - the format is selected from the WHOLE receiving list, and every legal
       *> list still binds. Format 1's receiving brace is { index-name-1 | identifier-1 } ... and 14.9.39.3 SR1
