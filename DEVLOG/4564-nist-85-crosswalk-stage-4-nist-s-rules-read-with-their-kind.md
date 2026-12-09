@@ -1,4 +1,4 @@
-## NIST-85 crosswalk, Stage 4: NIST's rules read with their kind, and 332 units whose words name what NIST cites adjudicated
+## Entry 4564 — 2026-12-09 02:51 PST — NIST-85 crosswalk, Stage 4: NIST's rules read with their kind, and 332 units whose words name what NIST cites adjudicated
 
 kb/Work PB4696 (S17), wave 20262413 group A. The group's other notes (PB4683, PB4685, PB4686, PB4687, PB4689, PB4690, PB4691,
 PB4692, PB4697) all wait on PB4696 by their `blocked_by` chains and were not started. The group's named root,
@@ -34,3 +34,4 @@ duplication (the second rule filter in `by_name` removed). The design's section 
 
 Verdicts: self-test `test_crosswalk.py` 24 cases, 105 expectations PASS; `crosswalk.py --check`
 `=== CROSSWALK 85: GREEN: 0 problem(s) over 459 programs ===`; `--build` 1,075 adjudicated entries kept, 0 conflicts.
+
