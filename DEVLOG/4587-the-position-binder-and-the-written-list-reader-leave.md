@@ -1,4 +1,4 @@
-## The position binder and the written-list reader leave SubscriptBinder; one failure payload for every bound error node; one image edit for the string carrier
+## Entry 4587 — 2026-12-09 13:15 PST — The position binder and the written-list reader leave SubscriptBinder; one failure payload for every bound error node; one image edit for the string carrier
 
 Wave 20262184 group F, six of the eleven notes of the PB1754 review cluster it was handed, each a behavior-neutral
 restructuring (or, for PB6251, an allocation change with the same characters in the same positions).
@@ -53,3 +53,4 @@ citations, the name tables' `NameClasses`, `UserWordDeclarations`, `Prototypes`,
 `PositionBinder`, `WrittenListReader` and the section helpers; main's new callers of the moved members and of the old error
 node factories were renamed in the same sweep; `StringTransfer` keeps main's `[GeneratedCodeCallable]` with the `void`
 signature, and the runtime major was re-bumped over main's (43 to 44).
+
