@@ -273,13 +273,9 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8.3 SR5",
-   "format": 1,
-   "disposition": "rows",
-   "rows": [
-    "1985-SR-VI.5.8.3-5",
-    "1985-FMT-VI.5.8.2"
-   ],
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED: the source reaches its DE-LETE paragraph unconditionally, its checks commented out or bypassed), so it checks no statement (PB4696)"
   },
   {
    "unit": "MOV-TEST-F1-6",
