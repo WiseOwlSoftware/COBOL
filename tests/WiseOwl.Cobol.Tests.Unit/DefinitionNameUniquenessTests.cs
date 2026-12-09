@@ -10,8 +10,8 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONE NAME, ONE DEFINITION — AND THE COMPLEMENT, WHICH IS WHERE THE DAMAGE FROM OVER-CHECKING WOULD BE
-///.
+/// ⛔ ONE NAME, ONE DEFINITION — AND THE COMPLEMENT, WHICH IS WHERE THE DAMAGE FROM OVER-CHECKING WOULD BE.
+///
 /// </summary>
 /// <remarks>
 /// <para>

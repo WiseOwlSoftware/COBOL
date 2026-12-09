@@ -125,8 +125,8 @@ RULE_KINDS = ("SR", "GR", "AR", "RV")
 NUMBERED_RULE = re.compile(rf"({'|'.join(RULE_KINDS)}) ?(\d+)")
 #: The rule designator, after one space. Its glued sub-item path is `[a-z0-9.]` ending in a letter or digit, so a
 #: sentence's full stop is never part of it.
-#: A rule of a RESTARTED NUMBERED LIST inside its block names its list: `GRL2.1` is rule 1 of the block's second list
-#:, where `GR1` is rule 1 of the first. The catalog's ids write it `-L2.1` (DESIGN-spec-conformance-review.md
+#: A rule of a RESTARTED NUMBERED LIST inside its block names its list: `GRL2.1` is rule 1 of the block's second list,
+#: where `GR1` is rule 1 of the first. The catalog's ids write it `-L2.1` (DESIGN-spec-conformance-review.md
 #: §2); `rule_designator` is the one writer of the citation form.
 SUBLIST_RULE = re.compile(rf"({'|'.join(RULE_KINDS)}) ?L(\d+)\.(\d+)")
 #: ⛔ THE ONE GRAMMAR OF A TABLE'S PRINTED NUMBER: a body table's `12`, an annex table's `A.1` (§2002:A.1.2.4's caption

@@ -413,8 +413,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// group's own subscripts, as a separate MOVE does, §1985:VI.6.19.4 GR1); elsewhere §2023:14.7.6 requires all item
     /// identification (including the group's subscripts) at statement START, so the group is anchored exactly once — a
     /// member-path group by a <c>ref var</c> local, a Tier-B REDEFINES view group by a <c>long</c> local pinning its window
-    /// offset, each hoisted lazily on first use so no unused local is emitted. WHERE a pair item lives is not its own
-    ///: the anchor is a <see cref="PlaceCursor"/> over the group — re-anchored on the hoisted local — and
+    /// offset, each hoisted lazily on first use so no unused local is emitted. WHERE a pair item lives is not its own:
+    /// the anchor is a <see cref="PlaceCursor"/> over the group — re-anchored on the hoisted local — and
     /// a pair item is that cursor walked down the relative chain, the ONE walk INITIALIZE, VALIDATE, the group MOVE and the
     /// strong-group comparison take, so a member path, a view's class-offset delta and its cell scope and component
     /// ordinal are read from one layout law. The chain never crosses an OCCURS level (rules 4/5 exclude

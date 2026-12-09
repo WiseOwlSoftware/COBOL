@@ -516,8 +516,8 @@ public sealed class CopyProcessor(
     /// <para><paramref name="rule"/> screens what each replacing action produces (§2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9, kb/Work
     /// PB1356): a forbidden result is reported (COBOL2574, once per operand pair per call) and still produced, so the
     /// downstream parse stays coherent — the diagnostic is the verdict.</para>
-    /// <para>A whole replacement's lines carry the debugging-line indicator <see cref="IntroducedText"/> gives them
-    ///, decided by the line the match begins on: <paramref name="firstLineIsDebugging"/> says whether the
+    /// <para>A whole replacement's lines carry the debugging-line indicator <see cref="IntroducedText"/> gives them,
+    /// decided by the line the match begins on: <paramref name="firstLineIsDebugging"/> says whether the
     /// text's first line is (the rest of) a debugging line, for a slice that begins inside a line. When the replacement
     /// ends on a debugging line the replaced line is not, the text after the match starts a line of its own, so it keeps
     /// its own line's indicator. <paramref name="edition"/> decides whether the resultant text is laid out in fixed-form

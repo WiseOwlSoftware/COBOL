@@ -24,8 +24,8 @@ public interface IClock
 /// date-time, e.g. <c>2026-06-10T14:30:45.67</c>, optionally carrying an explicit UTC offset,
 /// <c>2026-06-10T14:30:45.67+02:30</c> — without one the machine-local offset is assumed) so a test run can
 /// pin the clock ACROSS PROCESSES — the deterministic-clock path the temporal conformance goldens use —
-/// and reads the local system clock when the variable is unset or empty. ⛔ A PIN THAT DOES NOT PARSE STOPS THE RUN
-///: it is an input the runtime cannot resolve, and answering with the real clock let a test whose pin
+/// and reads the local system clock when the variable is unset or empty. ⛔ A PIN THAT DOES NOT PARSE STOPS THE RUN:
+/// it is an input the runtime cannot resolve, and answering with the real clock let a test whose pin
 /// was mistyped run against wall time with no message, a false green or a flake by the hour it ran.</summary>
 public sealed class SystemClock : IClock
 {

@@ -129,8 +129,8 @@ public sealed class OoClassTable
     /// Never in <see cref="Classes"/>: it has no source, binds nothing and emits nothing.</summary>
     public OoClassSymbol StandardBase { get; } = OoStandardClasses.BuildBase();
 
-    /// <summary>True when <paramref name="name"/> names a PARAMETERIZED class or interface definition of the group
-    ///. Such a definition is a skeleton (§2023:9.3.12 / §2023:9.3.13) and is deliberately NOT in this table
+    /// <summary>True when <paramref name="name"/> names a PARAMETERIZED class or interface definition of the group.
+    /// Such a definition is a skeleton (§2023:9.3.12 / §2023:9.3.13) and is deliberately NOT in this table
     /// — <see cref="OoExpansion"/> puts its EXPANSIONS here instead — so a lookup of its name misses; this is what
     /// lets <see cref="OoNameResolution.Resolve"/> say WHY (ISO §2023:12.3.8.4 GR1: "If object-class-name-1 is a class
     /// described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY

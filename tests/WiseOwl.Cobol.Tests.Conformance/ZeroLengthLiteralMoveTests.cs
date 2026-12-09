@@ -5,8 +5,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ <b>THE ZERO-LENGTH-LITERAL SUBSTITUTION — ISO §2023:14.9.25.4 GR2, GR3 and GR1's zero-length-ITEM clause</b>
-///. GR2: "If literal-1 is an alphanumeric or national zero-length literal and the receiving
+/// ⛔ <b>THE ZERO-LENGTH-LITERAL SUBSTITUTION — ISO §2023:14.9.25.4 GR2, GR3 and GR1's zero-length-ITEM clause</b>.
+/// GR2: "If literal-1 is an alphanumeric or national zero-length literal and the receiving
 /// operand is other than a dynamic-length elementary item, literal-1 is treated as if it were the figurative
 /// constant SPACE." GR3 says the same for "a boolean zero-length literal" and the figurative constant ZERO.
 /// GR1: "If identifier-1 is a zero-length item, it is as if literal-1 were specified as a zero-length literal."

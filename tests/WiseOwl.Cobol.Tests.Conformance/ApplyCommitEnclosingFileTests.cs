@@ -5,8 +5,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A FILE OF A CONTAINING ELEMENT IN AN APPLY COMMIT CLAUSE IS SR1's OR SR11's VIOLATION, NEVER AN UNDEFINED DATA-NAME
-///. ISO §2023:12.4.6.3.3 SR1: <i>"File-name-1 shall be specified in the FILE-CONTROL paragraph of the source
+/// ⛔ A FILE OF A CONTAINING ELEMENT IN AN APPLY COMMIT CLAUSE IS SR1's OR SR11's VIOLATION, NEVER AN UNDEFINED DATA-NAME.
+/// ISO §2023:12.4.6.3.3 SR1: <i>"File-name-1 shall be specified in the FILE-CONTROL paragraph of the source
 /// element that contains this clause"</i>; SR11: <i>"Where a file or record area is declared with the GLOBAL clause, it
 /// may only be specified in the APPLY COMMIT clause of the same source element."</i> The clause's bare word is file-name-1
 /// only when this element selects it; every other word is identifier-1, so the container's file used to resolve as a

@@ -33,8 +33,8 @@ internal static partial class NistRunner
             if (!File.Exists(src)) return Failed($"source not found: {src}");
             string dll = Path.Combine(dir, testName + ".dll");
 
-            // The NIST run environment, tests/nist/run-environment.tsv, which scripts/guard-run-group.sh reads too
-            //: external SWITCH-1 ON for the CCVS-85 switch programs, the pinned default locales and
+            // The NIST run environment, tests/nist/run-environment.tsv, which scripts/guard-run-group.sh reads too:
+            // external SWITCH-1 ON for the CCVS-85 switch programs, the pinned default locales and
             // this run directory as the MCS directory, for every predecessor and the program alike.
             var env = NistRunEnvironment.For(dir);
 

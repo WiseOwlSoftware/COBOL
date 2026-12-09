@@ -421,8 +421,8 @@ public sealed class IndexedConnector : KeyedConnector
     {
         found = null;
         duplicateFollows = false;
-        // ⛔ WHICH RULE GOVERNS THIS WALK IS DECIDED BY THE PREVIOUS OPERATION, NOT BY A STORED POSITION
-        //. §2023:14.9.30.4 GR21 rule d) applies when the previous operation was an OPEN or a START:
+        // ⛔ WHICH RULE GOVERNS THIS WALK IS DECIDED BY THE PREVIOUS OPERATION, NOT BY A STORED POSITION.
+        // §2023:14.9.30.4 GR21 rule d) applies when the previous operation was an OPEN or a START:
         // the FPI then holds a KEY VALUE and nothing else (§2023:14.9.41.4 GR17e.1), so the comparison is on the
         // key ALONE and a duplicate set is entered at the end §2023:14.9.30.4 GR26 names for the direction —
         // first-released going forward, last-released going backward: a seek on the KEY PART of the entries. Rules
@@ -965,8 +965,8 @@ public sealed class IndexedConnector : KeyedConnector
         // A record shorter than the key's span (a RECORD VARYING record, or an area image taken as composed) is
         // extended with the RECORD AREA's own space — §2023:14.9.30.4 GR15: a trailing space "is defined to be the
         // national space character" for a national record area — through the ONE pad, FitRecord. A byte-level
-        // PadRight(' ') here manufactured U+2020 positions in a national key window, which no stored key equals
-        //. The two defensive pads that note named were this one site after PB325 rewrote the
+        // PadRight(' ') here manufactured U+2020 positions in a national key window, which no stored key equals.
+        // The two defensive pads that note named were this one site after PB325 rewrote the
         // keyed connectors' base; the START operand and the stored key both come through here, so they cannot
         // be padded differently.
         if (image.Length < off + len) image = RecordArea.FitRecord(image, off + len, Area.National);

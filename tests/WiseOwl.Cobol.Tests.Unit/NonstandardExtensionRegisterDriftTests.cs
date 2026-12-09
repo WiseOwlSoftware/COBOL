@@ -156,8 +156,8 @@ public sealed class NonstandardExtensionRegisterDriftTests
     public void TheDocumentation_ListsExactlyTheRegisterRows()
     {
         // §2023:3.2 is held to the facts file's nonstandardExtensionIds by scripts/docchecks/facts.py
-        // (extension_register_findings); the file is held to the register here, so no compiler test opens the Markdown
-        //.
+        // (extension_register_findings); the file is held to the register here, so no compiler test opens the Markdown.
+        //
         var documented = DocFacts.Load("compiler-facts.json").GetProperty("nonstandardExtensionIds").EnumerateArray()
             .Select(e => e.GetString()!).ToList();
         Assert.Equal(documented.Count, documented.Distinct(StringComparer.Ordinal).Count());

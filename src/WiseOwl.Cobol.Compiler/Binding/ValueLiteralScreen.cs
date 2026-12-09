@@ -192,8 +192,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// figurative constant that is permitted in a MOVE statement to a receiving item of that category" — is
     /// those same three rules restated for it. Writing it twice is how the two answers drift.</para>
     ///
-    /// <para>⚠ <b>Reached through <see cref="ScreenValueLiteral"/></b> for the item VALUE of formats 1 and 2
-    ///, the level-88 literals of format 3 and the report-section literals of format 4 (kb/Work
+    /// <para>⚠ <b>Reached through <see cref="ScreenValueLiteral"/></b> for the item VALUE of formats 1 and 2,
+    /// the level-88 literals of format 3 and the report-section literals of format 4 (kb/Work
     /// PB586 — the first called here directly and the second not at all, and that is how SR2's range half never
     /// reached either), and directly by exactly one other kind of site: the
     /// group-level VALUE (<c>CheckGroupValueDeclarationsPass</c>). A NEW direct caller inherits only ONE of SR2's

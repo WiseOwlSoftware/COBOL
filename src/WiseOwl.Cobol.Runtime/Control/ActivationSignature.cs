@@ -41,8 +41,8 @@ public static class ActivationSignature
     /// <item>A restricted class pointer's USAGE clause carries its TO phrase, which rules 3 and 6 ("the same … USAGE
     /// clauses") compare by the prototype or type it NAMES (<see cref="ActivationDescription.Clauses"/>) — the reading the
     /// group-member arm (rule 7, §2023:8.5.3.1) and the activation rules take (docs/CONFORMANCE.md D-RP1), so an override
-    /// <c>USING TO Q2</c> over a base <c>USING TO Q1</c> is refused whatever the two prototypes' signatures
-    ///. The signature graph asks the same of a prototype's formal: §2023:13.7.3 SR2 and §2023:10.6.2 SR2 compare two
+    /// <c>USING TO Q2</c> over a base <c>USING TO Q1</c> is refused whatever the two prototypes' signatures.
+    /// The signature graph asks the same of a prototype's formal: §2023:13.7.3 SR2 and §2023:10.6.2 SR2 compare two
     /// prototypes' formals through this relation, and a pointer formal's description is its USAGE clause.
     /// What a pointer may CONTAIN (<see cref="ActivationDescription.ContentRestriction"/>) is the SET relation's question
     /// (<see cref="ActivationClauses.MaySet"/>), never this one's.</item>

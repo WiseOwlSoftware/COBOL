@@ -24,8 +24,8 @@ internal sealed class SectionInfo(string name, int startPc, int headerLine, bool
 {
     public string Name { get; } = name;
 
-    /// <summary>The source line of the section header — where a diagnostic that names this declaration points
-    ///. Not its first paragraph's line: a section of no paragraphs has none.</summary>
+    /// <summary>The source line of the section header — where a diagnostic that names this declaration points.
+    /// Not its first paragraph's line: a section of no paragraphs has none.</summary>
     public int HeaderLine { get; } = headerLine;
 
     /// <summary>The section's segment-number (§1985:XVI.3.2.4 GR1: "All sections which have the same segment-number constitute a

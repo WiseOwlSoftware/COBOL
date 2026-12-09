@@ -95,8 +95,8 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         return table is not null && table.TryGetValue(NameKeys.Key(template.CobolName!), out var own) && ReferenceEquals(own, template);
     }
 
-    /// <summary>⛔ THE ONE TYPE-NAME LOOKUP, in the binder's active scope: a METHOD's own declaration first
-    ///, and none of its object's when the method declares the word as anything else, since "the declaration in
+    /// <summary>⛔ THE ONE TYPE-NAME LOOKUP, in the binder's active scope: a METHOD's own declaration first,
+    /// and none of its object's when the method declares the word as anything else, since "the declaration in
     /// the containing object definition is inaccessible to this method" (§2023:11.7.4 GR5); then this element's own, else the
     /// nearest containing program's GLOBAL one.</summary>
     internal DataItem? TypeDeclarationNamed(CobolName key) => TypeDeclarationNamed(key, activeScope());

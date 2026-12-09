@@ -818,8 +818,8 @@ def not_queued(row: Row, pr: PullRequest, lane: Lane | None, now: dt.datetime) -
     except ValueError:
         waited = 'an unknown time'
     # The watch's reading is the one of the last lane tick (it reads after the survey): a pull request this survey finds
-    # OUT of the queue under a QUEUED reading left it since, and the next tick reads that; said, never shown as current
-    #.
+    # OUT of the queue under a QUEUED reading left it since, and the next tick reads that; said, never shown as current.
+    #
     stale = (' (that reading is from before this survey: the pull request is out of the queue now, and the next lane '
              'tick reads it)' if att and (att.get('watch') or {}).get('state') == land_lane.IN_QUEUE else '')
     return 'NOT QUEUED', (f'pull request #{pr.number} ({pr.url}) was handed to the merge queue {waited} ago '
@@ -1830,8 +1830,8 @@ def main(argv=None):
     if a.holds:
         print('\n'.join(hold_lines(worktrees())) or 'no worktree is held')
         return 0
-    # The origin fetch (~2.5 s of network) and the landing order's register read (~1.5 s) run beside the survey's own reads
-    #; nothing in the survey reads a ref until the fetch is done.
+    # The origin fetch (~2.5 s of network) and the landing order's register read (~1.5 s) run beside the survey's own reads;
+    # nothing in the survey reads a ref until the fetch is done.
     with ThreadPoolExecutor(max_workers=2) as side:
         fetching = None if a.no_fetch else side.submit(fetch_origin)
         ranking = side.submit(note_rank)

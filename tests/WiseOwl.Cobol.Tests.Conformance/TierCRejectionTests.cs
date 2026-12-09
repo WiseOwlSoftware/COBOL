@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <c>DisplayPointerGroup_RendersPlaceholderPositions</c>/<c>MovePointerGroup_SendsPlaceholderPositions</c> pin it WORKING). DISPLAY of a COMPOSABLE variable-length group is NOT here: it renders the documented A.1 item-57
 /// format (<c>2023/pb164_vlg_display</c>, and kb/Work PB244's tables of variable-length elements, struct-resident or
 /// cell-backed). A file or sort RECORD holding an OCCURS DEPENDING table of them is written and read back too (kb/Work
-/// PB2497, <c>2014/pb2497_vlg_record_odo_element_tables</c>), and a DYNAMIC-CAPACITY table of them moves and compares
-///; the variable-length loud that remains is a fixed-length group opposite such a dynamic-capacity
+/// PB2497, <c>2014/pb2497_vlg_record_odo_element_tables</c>), and a DYNAMIC-CAPACITY table of them moves and compares;
+/// the variable-length loud that remains is a fixed-length group opposite such a dynamic-capacity
 /// table across an activation boundary. ACCEPT/STRING receivers and INSPECT's identifier-1
 /// are BIND-screened by their own syntax rules (§2023:14.9.1.3 SR6 / §2023:14.9.43.3 SR11 / §2023:14.9.22.3 SR1) and pinned as such.
 /// </summary>

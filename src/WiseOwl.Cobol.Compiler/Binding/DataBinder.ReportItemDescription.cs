@@ -106,8 +106,8 @@ public sealed partial class DataBinder
                 blankWhenZero = true;
             // Format 4 (report-section), ISO §2023:13.18.63.2 — `{literal-1}…`, an operand LIST; the same ONE literal-position
             // reader as Format 1 per operand, so a non-literal operand is reported here too (kb/Work PB732: an undefined
-            // word used to be written into the report as its own spelling, exit 0) and the operands are never glued
-            //.
+            // word used to be written into the report as its own spelling, exit 0) and the operands are never glued.
+            //
             else if (clause.valueClause() is { } value && ExtractValueOperandList(value, where) is { } raws)
                 valueRaws.AddRange(raws);
         }

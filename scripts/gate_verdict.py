@@ -60,8 +60,8 @@ HUNG = "HUNG"
 
 
 #: A gate that MEASURED NOTHING about the change prints `NOT RUN [<cause>]`, the cause's TAG naming one row of
-#: NOT_RUN_CAUSES, which classifies it ONCE (kb/Work PB3526; review R2-1 of wave 1150). One cause, `host-exhausted`
-#:, is a gate whose hosts ran but whose every red is the host running out (scripts/host_resources.py):
+#: NOT_RUN_CAUSES, which classifies it ONCE (kb/Work PB3526; review R2-1 of wave 1150). One cause, `host-exhausted`,
+#: is a gate whose hosts ran but whose every red is the host running out (scripts/host_resources.py):
 #: what it could not judge it did not measure, so it is a NOT RUN of those cases, never GREEN (nothing unjudged counts as
 #: passed) and never RED (no defect is claimed); a gate with a test red beside them is RED and names them apart. The landing's merge of main into
 #: the branch (git_merge.merge: a clean merge, then the merge commit) is

@@ -265,8 +265,8 @@ public sealed partial class DataBinder
         return refused;
     }
 
-    /// <summary>⛔ §2023:13.16.3 SR12 and SR14 — THE REFERENCE-COMPOSITION SCREEN, the twin pair over the WRITTEN clause set
-    ///: a SAME AS or TYPE clause shall share its entry with only the clauses
+    /// <summary>⛔ §2023:13.16.3 SR12 and SR14 — THE REFERENCE-COMPOSITION SCREEN, the twin pair over the WRITTEN clause set:
+    /// a SAME AS or TYPE clause shall share its entry with only the clauses
     /// <see cref="DataClauseKinds.SameAsCoPermitted"/> / <see cref="DataClauseKinds.TypeCoPermitted"/> name. Returns
     /// the clauses REFUSED, one diagnostic per violated rule, and the caller DROPS each refused clause's effect
     /// (the <see cref="ScreenClausePlacement"/> discipline).
@@ -346,8 +346,8 @@ public sealed partial class DataBinder
 }
 
 /// <summary>
-/// ⛔ <b>THE CLAUSE-SUBJECT RULES — what a clause's SUBJECT must be, asked of its analyzed PICTURE and usage profile</b>
-///. Each rule is a function of a <see cref="PicInfo"/> and the edition and reads no binder state, so it is
+/// ⛔ <b>THE CLAUSE-SUBJECT RULES — what a clause's SUBJECT must be, asked of its analyzed PICTURE and usage profile</b>.
+/// Each rule is a function of a <see cref="PicInfo"/> and the edition and reads no binder state, so it is
 /// a static type of its own and every asker reaches it without the data binder: the data description entry's post-forest
 /// screen (<see cref="Passes.CheckClauseSubjectsPass"/>, <see cref="Passes.CheckSignClausesPass"/>) and the report group
 /// description entry's walk (<c>ReportSectionBinder.BindReportEntry</c>) ask the same function, so the two entry kinds

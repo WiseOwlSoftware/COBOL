@@ -451,8 +451,8 @@ public sealed class FileRegistry
         // Table 14's 'N/A' cells are the non-sequential × phrase combinations §2023:14.9.6.3 SR1 forbids at BIND
         // time ("The NO REWIND, REEL, and UNIT phrases may be used only with files that are of sequential
         // organization"), so reaching one is a COMPILER defect, never a program error — the old guard's
-        // pattern-match miss silently skipped the status assignment and left the FILE STATUS item stale
-        //.
+        // pattern-match miss silently skipped the status assignment and left the FILE STATUS item stale.
+        //
         if (cell.HasFlag(CloseSymbol.NotApplicable))
             throw new InvalidOperationException(
                 $"CLOSE {format} reached a {c.Category} connector '{name}' — Table 14 marks that cell N/A and "
@@ -1154,8 +1154,8 @@ public sealed class FileRegistry
 
     /// <summary>True when a file connector OTHER than <paramref name="name"/> currently has open the physical file that
     /// <paramref name="target"/>'s path names now (§2023:9.1.13.9 GR2 — the DELETE FILE sharing conflict is defined over "another
-    /// file connector" plainly, so a non-sharing-registered open connector counts too). ⛔ THE PHYSICAL FILE, NOT THE PATH
-    ///: a connector open on a file since removed or renamed away outside the run unit is open on ANOTHER
+    /// file connector" plainly, so a non-sharing-registered open connector counts too). ⛔ THE PHYSICAL FILE, NOT THE PATH:
+    /// a connector open on a file since removed or renamed away outside the run unit is open on ANOTHER
     /// file than the one the path names, and refuses nobody's DELETE FILE of it. Every successful OPEN is in its file's state
     /// (<see cref="PhysicalFileTable.State.Open"/>) until its CLOSE, so the file's state answers.</summary>
     private bool OpenByAnotherConnector(string name, FileConnector target)
@@ -1471,8 +1471,8 @@ public sealed class FileRegistry
     /// <para><paramref name="tape"/> carries the statement's WITH NO REWIND phrase, applied by
     /// <see cref="NoRewindPhraseEffect"/> AFTER the arbitrated open. It rides here rather than at either entry
     /// point because SHARING/RETRY and NO REWIND are independent phrases of one general format (§2023:14.9.27.2), so
-    /// an OPEN may write both and the '07' overlay has to reach the arbitrated path as well as the plain one
-    ///. The overlay is self-guarding: §2023:14.9.27.4 GR25a owns an unsuccessful open's status, so
+    /// an OPEN may write both and the '07' overlay has to reach the arbitrated path as well as the plain one.
+    /// The overlay is self-guarding: §2023:14.9.27.4 GR25a owns an unsuccessful open's status, so
     /// <see cref="NoRewindPhraseEffect"/> writes '07' only over a status whose first digit is '0'.</para></summary>
     private void OpenCore(string name, FileOpenMode mode, FileSharing? sharingOverride,
         FileRetryKind retryKind, long retryAmount, OpenTapePhrase tape, string assign, bool assignDynamic,
@@ -2433,8 +2433,8 @@ public sealed class FileRegistry
         _ = records;
         var c = Require(name);
         if (c.Modes.Transition(FileOperation.Unlock) is { } notOpen) { c.SetStatus(notOpen); return; }
-        // §2023:9.1.13.1 — a permanent error in effect makes UNLOCK unsuccessful too, with the status that began it
-        //; it releases nothing, like every statement the condition holds.
+        // §2023:9.1.13.1 — a permanent error in effect makes UNLOCK unsuccessful too, with the status that began it;
+        // it releases nothing, like every statement the condition holds.
         if (c.PermanentErrorInEffect is { } stuck) { c.SetStatus(stuck); return; }
         PhysicalFileTable.ReleaseAllForConnector(PhysicalOf(c), name);
         c.SetStatus(FileStatusCode.Success);

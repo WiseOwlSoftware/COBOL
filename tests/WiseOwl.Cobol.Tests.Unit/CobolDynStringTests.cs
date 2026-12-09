@@ -202,8 +202,8 @@ public sealed class CobolDynStringTests
         });
     }
 
-    /// <summary>The standard-decimal and the unsigned-wide carriers take the same legs as the scaled one
-    ///: the SDIDI sign is the significand's and its whole part the saturating truncation, so 10^40 is
+    /// <summary>The standard-decimal and the unsigned-wide carriers take the same legs as the scaled one:
+    /// the SDIDI sign is the significand's and its whole part the saturating truncation, so 10^40 is
     /// above every maximum size and not the zero its 38 low-order digits make; an unsigned-wide value at 2^128 − 1 is
     /// above the maximum and never negative.</summary>
     [Fact]

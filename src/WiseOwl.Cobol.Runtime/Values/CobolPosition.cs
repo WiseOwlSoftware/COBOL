@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>Which ordinal-position rule a position read answers to: the Table 13 exception condition a non-integer
 /// position sets. The integrality test is one rule in two clauses: §2023:8.4.2.3.4 GR1b names EC-BOUND-SUBSCRIPT
-/// for a subscript, §2023:8.4.3.3.4 GR5 names EC-BOUND-REF-MOD for a reference-modifier leftmost-position or length
-///. The use is a TYPE argument of <see cref="CobolPosition{TUse}"/>, so the one read is specialized per
+/// for a subscript, §2023:8.4.3.3.4 GR5 names EC-BOUND-REF-MOD for a reference-modifier leftmost-position or length.
+/// The use is a TYPE argument of <see cref="CobolPosition{TUse}"/>, so the one read is specialized per
 /// use at JIT time and raises its own condition with no runtime dispatch.</summary>
 public interface IPositionUse
 {
