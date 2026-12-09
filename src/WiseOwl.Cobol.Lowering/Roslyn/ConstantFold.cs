@@ -1,0 +1,189 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Globalization;
+using System.Numerics;
+using System.Reflection;
+
+using WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Lowering.Roslyn;
+
+/// <summary>
+/// ⛔ THE ONE COMPILE-TIME FOLD OF AN INTRINSIC-FUNCTION CALL (kb/Work PB6898; owner 2026-12-07: "the compiler should fold anything it can at
+/// compile time, rather than do it at runtime"; <c>docs/INTRINSICS_DESIGN.md</c> section "Compile-time fold").
+/// <para>The renderer has already decided everything about a call: which runtime body, at which argument carrier, with which arguments. The text
+/// it writes for the call (<see cref="RuntimeApi.Intrinsic"/>, <see cref="RuntimeApi.DateFn"/>) is parsed (<see cref="ConstantExpressionParser"/>),
+/// and when every part of it is a constant it is EVALUATED BY THE RUNTIME BODY ITSELF, by reflection over the runtime assembly the program will
+/// run against, and the call is replaced by the literal of the same static type. There is no second implementation of any function in the
+/// compiler, and a function added to the runtime folds with no edit here.</para>
+/// <para>What keeps a fold the run-time behaviour, not an approximation of it:
+/// (1) the body runs with NO ambient run unit (<see cref="RunUnit.TryRunAmbientFree"/>), so a body that reads the clock, the random sequence, the
+/// locale, the last-exception register, the activation's edition or the exception-checking flags an argument error consults, is seen to have
+/// touched it and keeps its run-time call; (2) a body that throws (a size error, a domain breach under COBOL-85) is not folded and raises at run
+/// time as it always did, so SQRT(-1), CHAR out of range and the other argument errors keep their EC-ARGUMENT-FUNCTION behaviour exactly, whatever
+/// the statement's checking turns out to be; (3) the body runs under three cultures and a result that differs is not folded; (4) a call or
+/// argument typed <c>double</c> or <c>float</c> is never folded (a transcendental function is the C library's of the machine that runs it, and the
+/// compiling machine need not be that one); (5) the literal carries the call's declared C# type, so every consumer sees the type it saw before.
+/// Any construct this fold does not recognise leaves the call as it is.</para>
+/// <para>The switch <c>WISEOWL_COBOL_FOLD</c> is <c>off</c> (no fold: the differential test's baseline) or <c>trace</c> (every decision to standard error).</para>
+/// </summary>
+internal static class ConstantFold
+{
+    private enum Mode { On, Off, Trace }
+
+    /// <summary>A fold switched off for the current async flow only (<see cref="Disabled"/>), so a test that compiles a program both ways does not
+    /// change what a parallel test compiles.</summary>
+    private static readonly AsyncLocal<bool> s_disabledHere = new();
+
+    private static readonly Mode s_mode = Environment.GetEnvironmentVariable("WISEOWL_COBOL_FOLD")?.Trim().ToLowerInvariant() switch   // not a compilation input: a developer switch (off, trace) that exists to diff the fold; // not a COBOL word: a switch value
+    {
+        "off" or "0" => Mode.Off,
+        "trace" => Mode.Trace,
+        _ => Mode.On,
+    };
+
+    private static readonly string[] s_cultures = ["", "tr-TR", "th-TH"];
+
+    private static long s_folded;
+    private static long s_declined;
+
+    /// <summary>The number of calls folded in this process.</summary>
+    internal static long Folded => Interlocked.Read(ref s_folded);
+
+    /// <summary>The number of calls examined and left as run-time calls in this process.</summary>
+    internal static long Declined => Interlocked.Read(ref s_declined);
+
+    /// <summary>Is the fold on? (Not under <c>WISEOWL_COBOL_FOLD=off</c>, nor inside <see cref="Disabled"/>.)</summary>
+    internal static bool Enabled => s_mode != Mode.Off && !s_disabledHere.Value;
+
+    /// <summary>The scope inside which this async flow compiles without the fold: the baseline of the differential test
+    /// (<c>ConstantFoldDifferentialTests</c>).</summary>
+    internal static IDisposable Disabled()
+    {
+        bool prior = s_disabledHere.Value;
+        s_disabledHere.Value = true;
+        return new Restore(prior);
+    }
+
+    private sealed class Restore(bool prior) : IDisposable
+    {
+        public void Dispose() => s_disabledHere.Value = prior;
+    }
+
+    /// <summary>The text of <paramref name="callText"/>, a runtime call the renderer wrote, folded to its literal when it is a constant call;
+    /// otherwise <paramref name="callText"/> itself.</summary>
+    public static string Call(string callText)
+    {
+        if (!Enabled) return callText;
+        string? folded = null;
+        string? reason = null;
+        try
+        {
+            var node = ConstantExpressionParser.Parse(callText);
+            bool constant = RunUnit.TryRunAmbientFree(() =>
+            {
+                try { folded = EvaluateAcrossCultures(node); }
+                catch (FoldDeclined d) { reason = d.Message; throw; }
+            });
+            if (!constant && reason is null) reason = "the body touched the run unit or raised";
+        }
+        catch (FoldDeclined d)
+        {
+            reason = d.Message;
+        }
+        if (folded is not null && reason is null)
+        {
+            Interlocked.Increment(ref s_folded);
+            if (s_mode == Mode.Trace) Console.Error.WriteLine($"FOLD   {callText} => {folded}");
+            return folded;
+        }
+        Interlocked.Increment(ref s_declined);
+        if (s_mode == Mode.Trace) Console.Error.WriteLine($"KEEP   {callText}   ({reason})");
+        return callText;
+    }
+
+    private static string EvaluateAcrossCultures(ConstantNode node)
+    {
+        var thread = Thread.CurrentThread;
+        var culture = thread.CurrentCulture;
+        var uiCulture = thread.CurrentUICulture;
+        string? first = null;
+        try
+        {
+            foreach (string name in s_cultures)
+            {
+                CultureInfo c;
+                try { c = CultureInfo.GetCultureInfo(name); }
+                catch (CultureNotFoundException) { continue; }
+                thread.CurrentCulture = c;
+                thread.CurrentUICulture = c;
+                var (value, type) = ConstantEvaluator.Evaluate(node);
+                string text = Render(value, type) ?? throw new FoldDeclined($"result type {type?.Name} has no literal");
+                if (first is null) first = text;
+                else if (first != text) throw new FoldDeclined("the value depends on the culture");
+            }
+        }
+        finally
+        {
+            thread.CurrentCulture = culture;
+            thread.CurrentUICulture = uiCulture;
+        }
+        return first ?? throw new FoldDeclined("no culture");
+    }
+
+    /// <summary>The longest string result written as a literal into the program.</summary>
+    private const int MaxStringLiteral = 8192;
+
+    /// <summary>The literal of <paramref name="value"/> in the static type <paramref name="type"/> the call declared, or null when the type has
+    /// no literal this fold writes. A literal of the type is a text the parser reads back, so a folded call can be the argument of the next.</summary>
+    private static string? Render(object? value, Type? type)
+    {
+        if (value is null || type is null) return null;
+        if (type == typeof(long)) return Long((long)value);
+        if (type == typeof(int)) return Int((int)value);
+        if (type == typeof(bool)) return (bool)value ? "true" : "false";
+        if (type == typeof(string)) return ((string)value).Length <= MaxStringLiteral ? CSharpLiteral.Format((string)value, quote: true) : null;
+        if (type == typeof(Int128)) return Wide((Int128)value);
+        if (type == typeof(CobolDec))
+        {
+            var d = (CobolDec)value;
+            return RuntimeApi.DecFrom(Wide(d.Sig), Int(-d.Exp));
+        }
+        if (type == typeof(double)) return Binary64((double)value);
+        return null;
+    }
+
+    /// <summary>The literal of a binary64 value: the shortest round-trip text ("R") with the <c>D</c> suffix, read back through the parser and compared by bits, so the literal is the value
+    /// exactly or no literal. A NaN, an infinity and a negative zero have no such literal and keep the call.</summary>
+    private static string Binary64(double v)
+    {
+        if (!double.IsFinite(v) || (v == 0 && double.IsNegative(v))) throw new FoldDeclined("a binary64 NaN, infinity or negative zero has no literal");
+        string digits = Math.Abs(v).ToString("R", CultureInfo.InvariantCulture);
+        string text = (v < 0 ? "(-" : "(") + digits + "D)";
+        var (back, _) = ConstantEvaluator.Evaluate(ConstantExpressionParser.Parse(text));
+        if (back is not double d || BitConverter.DoubleToInt64Bits(d) != BitConverter.DoubleToInt64Bits(v))
+            throw new FoldDeclined("a binary64 literal does not read back to the same bits");
+        return text;
+    }
+
+    private static string Long(long v) => v switch
+    {
+        long.MinValue => throw new FoldDeclined("long.MinValue has no literal"),
+        < 0 => $"({v.ToString(CultureInfo.InvariantCulture)}L)",
+        _ => $"{v.ToString(CultureInfo.InvariantCulture)}L",
+    };
+
+    private static string Int(int v) => v switch
+    {
+        int.MinValue => throw new FoldDeclined("int.MinValue has no literal"),
+        < 0 => $"({v.ToString(CultureInfo.InvariantCulture)})",
+        _ => v.ToString(CultureInfo.InvariantCulture),
+    };
+
+    private static string Wide(Int128 v)
+    {
+        if (v >= long.MinValue + 1 && v <= long.MaxValue) return $"((global::System.Int128){Long((long)v)})";
+        var bits = (UInt128)v;
+        return $"new global::System.Int128(0x{(ulong)(bits >> 64):X16}UL, 0x{(ulong)bits:X16}UL)";
+    }
+}

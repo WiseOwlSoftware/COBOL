@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.6.2.1-p1, 1985-GR-IV.6.2.2-p2, 1985-GR-IV.6.2.2-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.2.1 p1; §1985:IV.6.2.2 p2; §1985:IV.6.2.2 p3
       *> (ENVIRONMENT DIVISION). An output test: the program must
@@ -18,6 +17,8 @@
       * alphabet-name and a class-name; FILE-CONTROL associates a file
       * and I-O-CONTROL names a control technique (SAME RECORD AREA:
       * F2-REC shares F1's record area, so it shows the record read).
+      * kb/Work PB6844: AMT is DISPLAYed with no UPON phrase, whose device is the
+      * implementor's (§1985:VI.6.10.4 GR7); SYSOUT IS OUT-DEV stays declared.
       * Expect: AMT=1.234,50 / CUR=$ / SYM=YES / CLS=YES / ALF=YES /
       *         FILE=REC1 / ENV OK
        IDENTIFICATION DIVISION.
@@ -56,7 +57,7 @@
        PROCEDURE DIVISION.
        P0.
            MOVE 1234,50 TO AMT.
-           DISPLAY "AMT=" AMT UPON OUT-DEV.
+           DISPLAY "AMT=" AMT.
            MOVE 0 TO CUR.
            DISPLAY "CUR=" CUR(1:1).
            IF S = STAR DISPLAY "SYM=YES" ELSE DISPLAY "SYM=NO".

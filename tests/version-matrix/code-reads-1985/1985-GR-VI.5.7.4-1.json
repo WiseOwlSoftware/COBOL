@@ -2,77 +2,125 @@
  "rule-id": "1985-GR-VI.5.7.4-1",
  "rule-digest": "138dfbc21ac7",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-014",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-a",
   "sources": {
-   "reader": "033c718f66fa8327f6c6097812f1d6775bf39f1061001634aaebd3db3ff0ac86",
-   "refuter": "4e2defe6b916e6fb79a025d09c8420aa472c43d66af8d98ecc224e3e85cee037"
+   "reader": "28d3dcc59b0a8317dc69a8d5ad56767aa67be8bf3e07b8d8a7d63e4863d7861a",
+   "refuter": "53fbabb57d97b7b50f7ceaaa337609d3c22db9c4ab52e6406fee6aa20d086db8"
   },
   "imported": {
-   "reader": "d6be09b59586fc3fc10b62e15345dbf39d090d532aa3faa5f5511d1c90ea6ef4",
-   "refuter": "bcb1603529bc3c204dd8abffd6fb71693b221a772c15a968b4ed591af2cb2d22"
+   "reader": "7780c2f299ae9e6c124db220aa057fb72780eb3302972cf0e926c2e4bffbda27",
+   "refuter": "7c96dc7b1306e15cebe0c913c2633cfcc71eaf0c53d702a73f6703fb2ef88b80"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.5.7.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, the first entry of every record description (FD, SD, Working-Storage, Linkage, and a report group in an RD) must be level 01 (written 01 or 1); an entry of level 02-49 that opens a record, or follows a 77, is refused, and each 01 begins a new record.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#VisitLevelNumber",
-  "edition-consulted": [],
-  "edition-search": "DataBinder.BindEntries' local AttachToHierarchy reports COBOL2771 through EditionContext.Error, which is a diagnostic sink with no edition switch (read EditionContext.cs). LevelNumberPass.cs grepped for DialectLevel|Edition.|Year|CobolVersion|Construct: only a comment stating the level sets are the same at all four editions.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb1246_level_hierarchy_legal and pb485_level_number_legal_forms are positive; the refusal half (pb1246-fd-first-entry-not-level-1) carries no 85 accept tag, and SD, Linkage, after-77 and RD forms are not witnessed at 85.",
+  "requirement": "At COBOL-85 a record description (under FD, SD, CD, in Working-Storage or Linkage, and a report group under RD) begins with a level-number 01 entry (01 or 1), each later 01 begins a new record, and an entry 02-49 (or 66/88) that would open a record, including one written after a level-77 item, is refused; the witnesses cover the legal hierarchy forms, not the refusals in each section kind.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries",
+    "switches": "only the cited rule text in COBOL2771 (Edition.Edition.CiteRule: §1985:VI.5.7.4 GR1 vs §2023:13.11.1); the check itself is edition-blind",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportEntry",
+    "switches": "only the citation text of COBOL2772 (Edition.Edition.Cite)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
+    "switches": "the per-edition level-number range rows and their 1985 citations (SR2/SR3), not the first-entry rule",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the first-entry-is-01 rule is the same check at every edition; only the citation differs.",
+  "witnesses-cover": "part: the witnesses exercise legal hierarchies only; the refusal in each section kind (WS, Linkage, FD, SD, RD, after a 77) is not exercised",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/lvl_FD.cob",
-    "printed": "COBOL2771 'FR': level-number 5 opens no record",
-    "expected": "refused: FD record begins at 05"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_legal.cob",
+    "printed": "WXYZ WX CCC 7 12 / ABCD CD",
+    "expected": "1 and 01 open records; 01 C after A's group is a new record; two FD 01 records share the area (GR3)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/lvl_WS.cob",
-    "printed": "COBOL2771 'W1': level-number 5 opens no record",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/lvl_A77.cob",
-    "printed": "COBOL2771 'W2': level-number 5 opens no record",
-    "expected": "refused: 05 after a 77"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/lvl_LK.cob",
-    "printed": "COBOL2771 'L1': level-number 10 opens no record",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/lvl_SD.cob",
-    "printed": "COBOL2771 'SR': level-number 3 opens no record",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/lvlr05.cob",
-    "printed": "COBOL2772 RD 'RPT': report group entry before any 01-level entry",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_ws_first05.cob",
+    "printed": "error COBOL2771 'A': level-number 5 opens no record ... (§1985:VI.5.7.4 GR1)",
     "expected": "refused"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/lvl1.cob",
-    "printed": "WABVHH / AB/ABCD",
-    "expected": "level 1 written as '1', 77/01 alternation, two 01 records of one FD share the area"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_fd_first05.cob",
+    "printed": "error COBOL2771 'R': level-number 5 opens no record",
+    "expected": "refused: the FD's record description must begin at 01"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_sd_first03.cob",
+    "printed": "error COBOL2771 'SR': level-number 3 opens no record",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_link_first02.cob",
+    "printed": "error COBOL2771 'L': level-number 2 opens no record",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_after77.cob",
+    "printed": "error COBOL2771 'A': level-number 5 opens no record",
+    "expected": "refused: a 77 is not subdivided, so 05 would open a record"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_first88.cob",
+    "printed": "error COBOL1977 level-88 entry does not immediately follow a data description entry",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_first66.cob",
+    "printed": "error COBOL2740 the RENAMES entry follows no record description entry",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_rd_first02.cob",
+    "printed": "error COBOL2772 RD 'RPT': report group entry before any 01-level entry (plus COBOL2247, COBOL2199, COBOL0899)",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_rd_legal.cob",
+    "printed": "exit 0; report file holds ABC",
+    "expected": "01 report group accepted and produced"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c2_notsub.cob",
+    "printed": "error COBOL1639 'C OF A' ... not under the given qualifier",
+    "expected": "the second 01 begins a new record, so C is not subordinate to A"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.5.7.4 GR1",
     "check": "OK  §1985:VI.5.7.4 GR1  (5.7.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:VI.5.7.4 GR3",
+    "check": "OK  §1985:VI.5.7.4 GR3  (5.7.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:VI.5.7.3 SR3",
+    "check": "OK  §1985:VI.5.7.3 SR3  (5.7.3 Syntax Rules)  the text is in SR3"
    }
   ],
-  "notes": "The hierarchy walk refuses any record-opening entry that is not 01 or 77 in every 1985 section probed, and the report binder refuses a report group that does not begin at 01. The diagnostics cite §2023 at --std 85.",
+  "notes": "DataBinder.BindEntries' AttachToHierarchy roots an entry only at level 1 or 77 and refuses any other level that finds no open item (COBOL2771), in every data section; the report section refuses a group entry before its 01 (COBOL2772). Each 01 starts a new record (qualification across records refused, FD records share their area). The check is edition-blind; only citations switch.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -85,8 +133,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.5.7.4-1",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "At --std 85: rl1.cob CD CIN FOR INPUT with first entry 05 -> COBOL2771 (a 1985-only Communication Section record); rl2.cob the same with 01 compiles and runs (OK); rl3.cob a 66 as first FD entry -> COBOL2740; rl4.cob 77 + 88 then 10 -> COBOL2771; rl6.cob Linkage first entry 02 -> COBOL2771; rl5.cob 01 / 01 with 49 / level written '1' -> runs, QC. cite.py: OK §1985:VI.5.7.4 GR1.",
+  "classes": "b,c,d,e",
+  "evidence": "The reader did not probe the 1985-only COMMUNICATION SECTION. c2_cd2_first05 (a CD followed by a 05 entry) was refused with COBOL2771 citing §1985:VI.5.7.4 GR1, plus COBOL6169 for the 87-character CD record. c2_cd2_legal (a CD with an 01 record) RAN. c2_ws_lvl1x (1 / 01 / 77 / 1 in sequence) RAN and printed ABCD. c2_fd_77 was refused with COBOL1746 (VI.5.7.3 SR2). The check is edition-blind, which matches a rule whose meaning does not change between editions. cite.py: OK  §1985:VI.5.7.4 GR1  (5.7.4 General Rules)  the text is in GR1",
   "edition-sites-missed": [],
   "corrected": ""
  }

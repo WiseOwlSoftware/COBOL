@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.17.2, 1985-GR-VI.6.15.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB412 — EVERY SPELLING §2023:14.9.17.2's TWO GENERAL FORMATS ADMIT, end to end. The grammar rule
       *> `goToStatement` used to be the UNION of both formats with every element optional, so narrowing it to one

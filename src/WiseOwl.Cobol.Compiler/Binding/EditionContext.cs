@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using Diagnostic = WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic;
-using DiagnosticSeverity = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity;
+using DiagnosticSeverity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity;
 using WarningSuppression = WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression;
 using WiseOwl.Cobol.Runtime;
 
@@ -242,6 +242,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// once (<see cref="RecordErrorOnce"/>).</summary>
     private void AddError(Diagnostic record)
     {
+        if (DeferTo is { } lane) { lane.Entries.Add((record, true, Cursor)); return; }
         ErrorsRecorded++;
         if (_muted == 0 && _gathered is { } gathered) gathered.Add(record);
         else RecordErrorOnce(record);
@@ -255,6 +256,24 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
             _records.Add(record);
             _errorCount++;
         }
+    }
+
+    /// <summary>⛔ The lane a fused parse-tree walk is reporting into (<see cref="FusedRuleWalk"/>, kb/Work PB6816): while set,
+    /// every error and warning is held in the lane WITH its cursor instead of reaching the log, so the screens that share one walk can
+    /// be replayed (<see cref="Replay"/>) in the order their separate walks reported in. Null outside such a walk.</summary>
+    internal DeferredDiagnostics? DeferTo { get; set; }
+
+    /// <summary>Replay the lane's diagnostics through the ordinary recording path (error counting, once-only keys, suppression, gathering),
+    /// each under the cursor it was reported at, exactly as if the screen had reported them in a walk of its own at this point.</summary>
+    internal void Replay(DeferredDiagnostics lane)
+    {
+        var saved = Cursor;
+        foreach (var (record, isError, cursor) in lane.Entries)
+        {
+            Cursor = cursor;
+            if (isError) AddError(record); else AddWarningOnce(record);
+        }
+        Cursor = saved;
     }
 
     /// <summary>The records the innermost open <see cref="Gather"/> holds back, or null when none is open.</summary>
@@ -422,6 +441,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// it is located at the region's EXPANDS entry with the expansion's name (<see cref="Record"/>), which no other text's is.</summary>
     private void AddWarningOnce(Diagnostic record)
     {
+        if (DeferTo is { } lane) { lane.Entries.Add((record, false, Cursor)); return; }
         if (_muted != 0 || Suppression.Mutes(record)) return;
         if (_gathered is { } gathered) { gathered.Add(record); return; }
         string key = KeyOf(record.ToString());
@@ -556,12 +576,12 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// facility this implementation does not claim is named through here, at bind, once per occurrence.
     /// <para>The DESCRIPTOR's <see cref="DiagnosticDescriptor.Severity"/> chooses the disposition, so the
     /// policy lives in the catalogue (where it is documented and drift-tested) and never in a local test at
-    /// the site: <see cref="EditionSeverity.Warning"/> ⇒ ACCEPT-INERT (the facility is additive — the program
+    /// the site: <see cref="DiagnosticSeverity.Warning"/> ⇒ ACCEPT-INERT (the facility is additive — the program
     /// compiles, runs, and the facility does nothing: COBOL1778, satisfying §2023:4.2.6 ¶3's
     /// mandatory compile-time warning mechanism for their Annex A.3 elements, and COBOL1580, whose A.4.14
     /// VALIDATE is instead a §2023:4.2.7 element this implementation documents rather than is obliged to warn about
     /// — kb/Work PB709; the descriptor's <c>Annex</c> datum is what tells the two apart);
-    /// <see cref="EditionSeverity.Error"/> ⇒ REFUSE (an inert
+    /// <see cref="DiagnosticSeverity.Error"/> ⇒ REFUSE (an inert
     /// compile would change the ANSWER, so Annex A.4.1's "shall accept the syntax … only when support … is
     /// claimed" applies to an optional element, and §2023:4.2.6 ¶3's "The implementor is not required to produce
     /// executable code when unsupported processor-dependent language elements are used" to a
@@ -611,28 +631,34 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     }
 
     /// <summary>⛔ THE ONE REFUSE RULE for a declined element, under THIS compile's options: an
-    /// <see cref="EditionSeverity.Error"/> descriptor refuses, unless it is
+    /// <see cref="DiagnosticSeverity.Error"/> descriptor refuses, unless it is
     /// <see cref="DiagnosticDescriptor.PermissiveInert"/> and the compile is <see cref="Permissive"/>, in which case
-    /// the element is accepted inert like a <see cref="EditionSeverity.Warning"/> row. <see cref="Declined"/>
+    /// the element is accepted inert like a <see cref="DiagnosticSeverity.Warning"/> row. <see cref="Declined"/>
     /// reports by it, and a site that must also BIND by the posture (EcNameResolution.Advise: an accepted
     /// exception-name resolves, a refused one does not) reads it here. A local
     /// <c>descriptor.Severity == …</c> test drops the permissive half: under <c>--permissive</c> the name was
     /// warned as accepted and then dropped, and the RAISE that wrote it died as COBOL2362, a refusal with no
     /// rule-naming diagnostic (kb/Work PB374 review R1-1).</summary>
     public bool Refuses(DiagnosticDescriptor descriptor) =>
-        descriptor.Severity == EditionSeverity.Error && !(descriptor.PermissiveInert && Permissive);
+        descriptor.Severity == DiagnosticSeverity.Error && !(descriptor.PermissiveInert && Permissive);
 
     /// <summary>The <see cref="IDiagnosticSink"/> bridge: render a structured <see cref="EditionDiagnostic"/>
-    /// back onto the legacy string channels with byte-identical text — an <see cref="EditionSeverity.Error"/>
-    /// goes to <see cref="Error"/> (fails the compile), a <see cref="EditionSeverity.Warning"/> to
+    /// back onto the legacy string channels with byte-identical text — an <see cref="DiagnosticSeverity.Error"/>
+    /// goes to <see cref="Error"/> (fails the compile), a <see cref="DiagnosticSeverity.Warning"/> to
     /// <see cref="Warning"/>. This is how the layer-neutral <see cref="Editions.ConstructRegistry.Check"/>
     /// produces exactly the diagnostics the old direct <c>edition.Error/Removed/Warning</c> calls did, each carrying the edition
     /// flag the verdict made (<see cref="EditionDiagnostic.Flag"/>; DESIGN-listing.md section 6.11).</summary>
     public void Report(in EditionDiagnostic d)
     {
-        if (d.Severity == EditionSeverity.Error) Error(d.Code, d.Message, d.Flag);
-        else if (d.Flag is { } flag) Warning(d.Code, d.Message, flag);
-        else Warning(d.Code, d.Message);
+        switch (d.Severity)
+        {
+            case DiagnosticSeverity.Error: Error(d.Code, d.Message, d.Flag); break;
+            case DiagnosticSeverity.Warning: AddWarningOnce(Record(DiagnosticSeverity.Warning, d.Code, d.Message, d.Flag)); break;
+            default:
+                // The binder's records have the two failing / non-failing channels only; EditionSeverityPolicy produces no
+                // other severity, so an informational edition diagnostic is a new policy row that must name its channel here.
+                throw new System.Diagnostics.UnreachableException($"EditionContext.Report: {d.Code} has severity {d.Severity}, which no binder channel carries");
+        }
     }
 
     /// <summary>⛔ THE ONE HOME OF SR14's RANGE, BOTH ENDS (ISO §2023:13.18.40.3 SR14: "the number of digit positions

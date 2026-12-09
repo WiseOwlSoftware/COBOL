@@ -4,6 +4,7 @@ using System.Diagnostics;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Tests.Shared;                             // ProcessObserver — the ONE child-process observer
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -36,7 +37,7 @@ public abstract class WiseOwlCobolTestBase : IDisposable
         string dllPath = Path.Combine(TempDir, "prog.dll");
         File.WriteAllText(srcPath, source);
 
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), dllPath, SourceFormat: TestSourceFormat.Inline));
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), dllPath, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         if (!result.Success)
             return (false, "", $"{result.Status}: {string.Join("\n", result.Errors)}");
         return RunAssembly(dllPath);

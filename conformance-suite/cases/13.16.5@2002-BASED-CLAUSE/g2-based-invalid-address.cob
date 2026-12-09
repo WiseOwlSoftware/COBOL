@@ -18,7 +18,7 @@
       *> actual data no longer exists").
       *> Checking is enabled by >>TURN (§2002:7.2.19.3 GR4); Table 14
       *> makes EC-BOUND-PTR Fatal: the statement is interrupted, the
-      *> USE declarative runs (§2002:14.5.12.1.2 rule 2), and RESUME AT
+      *> USE declarative runs (§2002:14.5.12.1.2 GR2), and RESUME AT
       *> NEXT STATEMENT (§2002:14.8.31.3 GR2) continues after it.
       *> Derivation:
       *>  H1: MOVE B TO W4 raises; W4 stays "....".

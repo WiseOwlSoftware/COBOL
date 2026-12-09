@@ -111,13 +111,11 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.14.3-1",
-    "1985-GR-VI.6.14.4-1"
+    "1985-SR-VI.6.15.3-3",
+    "1985-GR-VI.6.15.4-2"
    ],
    "literal-agrees": false,
    "by-name": [
-    "1985-SR-VI.6.24.3-1",
-    "1985-SR-VI.6.24.3-2",
     "1985-SR-VI.6.24.3-3",
     "1985-GR-VI.6.24.4-2"
    ],
@@ -133,13 +131,11 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.14.3-1",
-    "1985-GR-VI.6.14.4-1"
+    "1985-SR-VI.6.15.3-3",
+    "1985-GR-VI.6.15.4-2"
    ],
    "literal-agrees": false,
    "by-name": [
-    "1985-SR-VI.6.24.3-1",
-    "1985-SR-VI.6.24.3-2",
     "1985-SR-VI.6.24.3-3",
     "1985-GR-VI.6.24.4-2"
    ],
@@ -155,13 +151,11 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.14.3-1",
-    "1985-GR-VI.6.14.4-1"
+    "1985-SR-VI.6.15.3-3",
+    "1985-GR-VI.6.15.4-2"
    ],
    "literal-agrees": false,
    "by-name": [
-    "1985-SR-VI.6.24.3-1",
-    "1985-SR-VI.6.24.3-2",
     "1985-SR-VI.6.24.3-3",
     "1985-GR-VI.6.24.4-2"
    ],
@@ -177,13 +171,11 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-SR-VI.6.14.3-1",
-    "1985-GR-VI.6.14.4-1"
+    "1985-SR-VI.6.15.3-3",
+    "1985-GR-VI.6.15.4-2"
    ],
    "literal-agrees": false,
    "by-name": [
-    "1985-SR-VI.6.24.3-1",
-    "1985-SR-VI.6.24.3-2",
     "1985-SR-VI.6.24.3-3",
     "1985-GR-VI.6.24.4-2"
    ],
@@ -207,26 +199,14 @@
    ],
    "feature": "STOP LITERAL",
    "ansi": "VI-129 6.23.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.23.4-1",
-    "1985-GR-VI.6.23.4-2",
-    "1985-GR-VI.6.23.4-3",
-    "1985-GR-VI.6.23.4-4",
-    "1985-GR-VI.6.23.4-5",
-    "1985-GR-VI.6.23.4-6",
-    "1985-GR-VI.6.23.4-7",
-    "1985-GR-VI.6.23.4-8"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.24.4-1",
     "1985-GR-VI.6.24.4-2",
     "1985-GR-VI.6.24.4-3",
     "1985-GR-VI.6.24.4-4"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the stop statement and its own test applies it; NIST's reference, in the held numbering (VI.6.24.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "STOP-TEST-GF-7",
@@ -235,26 +215,14 @@
    ],
    "feature": "STOP LITERAL",
    "ansi": "VI-129 6.23.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.23.4-1",
-    "1985-GR-VI.6.23.4-2",
-    "1985-GR-VI.6.23.4-3",
-    "1985-GR-VI.6.23.4-4",
-    "1985-GR-VI.6.23.4-5",
-    "1985-GR-VI.6.23.4-6",
-    "1985-GR-VI.6.23.4-7",
-    "1985-GR-VI.6.23.4-8"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.24.4-1",
     "1985-GR-VI.6.24.4-2",
     "1985-GR-VI.6.24.4-3",
     "1985-GR-VI.6.24.4-4"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the stop statement and its own test applies it; NIST's reference, in the held numbering (VI.6.24.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "STOP-TEST-GF-8",
@@ -263,26 +231,14 @@
    ],
    "feature": "STOP LITERAL",
    "ansi": "VI-129 6.23.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.23.4-1",
-    "1985-GR-VI.6.23.4-2",
-    "1985-GR-VI.6.23.4-3",
-    "1985-GR-VI.6.23.4-4",
-    "1985-GR-VI.6.23.4-5",
-    "1985-GR-VI.6.23.4-6",
-    "1985-GR-VI.6.23.4-7",
-    "1985-GR-VI.6.23.4-8"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.24.4-1",
     "1985-GR-VI.6.24.4-2",
     "1985-GR-VI.6.24.4-3",
     "1985-GR-VI.6.24.4-4"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the stop statement and its own test applies it; NIST's reference, in the held numbering (VI.6.24.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "STOP-GF-9-TEST",
@@ -291,26 +247,14 @@
    ],
    "feature": "STOP LITERAL",
    "ansi": "VI-129 6.23.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.23.4-1",
-    "1985-GR-VI.6.23.4-2",
-    "1985-GR-VI.6.23.4-3",
-    "1985-GR-VI.6.23.4-4",
-    "1985-GR-VI.6.23.4-5",
-    "1985-GR-VI.6.23.4-6",
-    "1985-GR-VI.6.23.4-7",
-    "1985-GR-VI.6.23.4-8"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.6.24.4-1",
     "1985-GR-VI.6.24.4-2",
     "1985-GR-VI.6.24.4-3",
     "1985-GR-VI.6.24.4-4"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the stop statement and its own test applies it; NIST's reference, in the held numbering (VI.6.24.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   }
  ]
 }

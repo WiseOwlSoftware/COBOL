@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2553 - A SUM COUNTER KEEPS THE CHARACTERS STORED IN IT.
       *>

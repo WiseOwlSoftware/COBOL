@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoEnvironmentRules.cs#Screen",
  "test-ref": "conformance-test:OoEnvironmentPlacementTests.EnvironmentPlacement_FollowsTheOneTable",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1076: a factory or instance SPECIAL-NAMES admits CURSOR and CRT STATUS only."
+ "notes": "kb/Work PB1076: a factory or instance SPECIAL-NAMES admits CURSOR and CRT STATUS only.",
+ "restricts": "yes",
+ "restricts-by": "only clauses that may",
+ "identified-as": "syntax-rule"
 }

@@ -65,5 +65,12 @@
   "evidence": "The implementor seed is OS entropy on RunUnit, recorded as determination DOC-A.1-144, which satisfies 'defined by the implementor'. No edition site found in RandomSequence.cs or RunUnit.cs beyond the reader's. The reader's rnd_runit/rnd_neg probes show the unseeded first reference draws from a run-unit sequence that later unseeded references continue. My probes found no shape that breaks it. cite.py: OK §1989:A.2.35.3 AR3 the text is in AR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#FloatBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#FloatBody",
+   "digest": "b182a0e566fcc219b6bfb708e0950122ce15df6d1128f329f83b259eabc27817"
+  }
+ ]
 }

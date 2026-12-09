@@ -39,13 +39,14 @@
           "type": "string"
         },
         "outcome": {
-          "description": "How far the compilation got. Success: The assembly was written. FrontendError: The text stages or the parser refused the source. BindError: The binder refused the program. BackendError: The backend could not produce the assembly. OutputNotWritable: The source compiled, but the host refused to write the assembly.",
+          "description": "How far the compilation got. Success: The assembly was written. FrontendError: The text stages or the parser refused the source. BindError: The binder refused the program. BackendError: The backend could not produce the assembly. OutputNotWritable: The source compiled, but the host refused to write the assembly. BackendRefused: The selected back end does not compile a construct the program uses, and refused it by name.",
           "enum": [
             "Success",
             "FrontendError",
             "BindError",
             "BackendError",
-            "OutputNotWritable"
+            "OutputNotWritable",
+            "BackendRefused"
           ]
         },
         "parse": {
@@ -54,6 +55,20 @@
             "NotParsed",
             "Parsed",
             "Recovered"
+          ]
+        },
+        "backend": {
+          "description": "The back end that produced the assembly when a composite back end (auto) chose one, by the name --backend spells; null when none chose (kb/Work PB6855).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "backendReason": {
+          "description": "Why auto did not choose the IL writer (a declined admission is a reason, never a diagnostic); null when it chose IL or did not decline.",
+          "type": [
+            "string",
+            "null"
           ]
         }
       },

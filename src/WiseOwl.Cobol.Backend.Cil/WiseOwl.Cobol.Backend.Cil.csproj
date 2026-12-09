@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WiseOwl.Cobol.Backend.Cil — the shared CIL lowering and the writer seam (kb/Work PB6834;
+    docs/rearchitecture/DESIGN-backend-abstraction.md section 3). It lowers the bound compilation to a writer-neutral IL
+    model (Model/), fixes every instruction form, max stack, clause order and scope order ONCE (Model/IlBodyBuilder),
+    and hands the finished module to an IIlWriter. It is not itself a back end: WiseOwl.Cobol.Backend.Cil.Srm and
+    WiseOwl.Cobol.Backend.Cil.Cecil each supply a writer and derive their CodeGenBackend from CilBackend.
+    It references NO writer library: no Mono.Cecil and no System.Reflection.Metadata type (ArchitectureEdgesDriftTests
+    reads this assembly's AssemblyRef table), so a writer's model can never leak into the lowering.
+    RootNamespace is the project name and every namespace is it plus the folder path, as in every src project.
+  -->
+  <PropertyGroup>
+    <RootNamespace>WiseOwl.Cobol.Backend.Cil</RootNamespace>
+    <AssemblyName>WiseOwl.Cobol.Backend.Cil</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.RepoDrift" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The bound tree and the back-end contract. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <!-- The construct families (EmitFamilies) the refusals name and the emit tree the IL printer will print (kb/Work PB6838, PB6855). -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Lowering\WiseOwl.Cobol.Lowering.csproj" />
+    <!-- Build-time source generator: emits RuntimeMembers (the catalogue every CIL reference is imported from, kb/Work PB6850)
+         from the runtime's [GeneratedCodeCallable] members and Catalog/base-library.members.txt. Analyzer-only. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="Catalog\base-library.members.txt" />
+  </ItemGroup>
+
+</Project>

@@ -86,5 +86,22 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-126/src/rw11.cob (run rw11-001, --std 85): (A) outer WRITE AT EOP with an inner WRITE ... END-WRITE and a NOT AT EOP after the inner END-WRITE, ended by one outer END-WRITE: N 71 (the NOT AT EOP attached to the outer WRITE and was not run; the inner END-WRITE closed only the inner WRITE, §1985:IV.6.4.3); (B) WRITE AT EOP ... NOT AT EOP ... END-WRITE ADD 4 -> M 06; (C) a WRITE ... END-OF-PAGE ... NOT END-OF-PAGE ... END-WRITE inside READ ... AT END, followed by ADD 10 still in the AT END phrase and a NOT AT END of the READ: K 12; (D) WRITE EOP ... END-WRITE inside IF before ELSE: K 20. The 2002 lock phrase and the 2002 FROM literal are refused at 85 (reader probes wrgr11c, wrgr7). cite.py: OK §1985:VII.4.7.4 GR11; OK §1985:IV.6.4.3 (reader).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrase",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrase",
+   "digest": "d1b58621b11e10b03ffa87528a029e522623911d17afd138d52877d216c6edf7"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+   "digest": "0971b62d5800ad323cf3562ed8bf5e1399b0ed0fc05613e1944ccd50a1dcafd9"
+  }
+ ]
 }

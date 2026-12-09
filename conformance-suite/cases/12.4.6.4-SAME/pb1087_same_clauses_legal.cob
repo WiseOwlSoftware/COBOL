@@ -5,7 +5,6 @@
       *>    SR-12.4.6.4.3-10, FMT-12.4.6.4.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1087 - THE LEGAL SPELLINGS NEXT TO THE SAME-CLAUSE RULES (negatives pb1087-same-*, pb1242-same-*).
       *>   12.4.6.4.3 SR7: a file other than a report/sort/merge file may be in one file-area, one record-area and one

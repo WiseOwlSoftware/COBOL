@@ -215,6 +215,12 @@ internal sealed partial class EcBinder
         new(s => s is BoundInvoke or BoundInvokeUniversal, [.. OoInvokeNames, .. ExternalNames]),
         // §2023:14.9.23.4 GR5 — INVOKE NULL activates nothing (kb/Work PB1136): its one raise is EC-OO-NULL.
         new(s => s is BoundInvokeNull, ["EC-OO-NULL"]),
+        // SET typed TO EXCEPTION-OBJECT (kb/Work PB6353's sweep). PRECISE: EXCEPTION-OBJECT is a universal object reference, and
+        // the runtime type check of each TYPED target (CobolObject.NarrowUniversal) is EC-OO-UNIVERSAL, "A runtime type check
+        // failed" (§2023:14.6.13.1.6 Table 13), raised only when the SET enables it (§2023:14.6.13.1.1). Without this row the
+        // statement had no guard, so the flag the narrowing reads was never set and an enabled check raised nothing.
+        new(s => s is BoundSetObjectRef { FromExceptionObject: true } set
+            && set.Targets.Any(t => t.Item.Pic?.ObjectRef is { IsUniversal: false }), ["EC-OO-UNIVERSAL"]),
         // CA37 is PRECISE: EC-FLOW-SEARCH can only arise from a capacity SET (§2023:14.9.39.4 GR31), which is one bound
         // node. Its twin EC-BOUND-TABLE-LIMIT is NOT precise — growth also happens on IMPLICIT receiving-reference
         // growth, which renders inline — so it is ambient. The two are deliberately not merged.

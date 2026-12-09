@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.19.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.19.4 GR1 (THE MOVE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -22,10 +21,12 @@
            05  B    PIC 9(5) VALUE 0.
            05  D    PIC X(2) VALUE "QQ".
            05  A    PIC X(3) VALUE SPACES.
+       01  B-E1 PIC ZZZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE CORRESPONDING SRC TO DST.
            DISPLAY A OF DST.
-           DISPLAY B OF DST.
+           MOVE B OF DST TO B-E1
+           DISPLAY B-E1.
            DISPLAY D OF DST.
            STOP RUN.

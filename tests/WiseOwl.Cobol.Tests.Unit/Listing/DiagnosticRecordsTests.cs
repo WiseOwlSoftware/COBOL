@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Compiler.Listing;
 using WiseOwl.Cobol.Listing.Text;
 using Xunit;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 

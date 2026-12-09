@@ -12,6 +12,7 @@ using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -190,7 +191,23 @@ public sealed class StandardCompareTests
             Assert.Equal("EC-ORDER-NOT-SUPPORTED", ex.EcName);
             Assert.Equal("EC-ORDER-NOT-SUPPORTED", ExceptionState.LastName);
             Assert.True(ExceptionState.LastFatal);
-            Assert.Contains("15.85.4 r2", ex.Message);
+            Assert.Contains("15.85.4 RV2", ex.Message);
+        }));
+    }
+
+    /// <summary>kb/Work PB6512: the level-out-of-range message names its table once in each arm — "the default ordering
+    /// table" when no ordering-name is given, "the ordering table '&lt;name&gt;'" when one is — never both nouns.</summary>
+    [Theory]
+    [InlineData(null, 5L, "FUNCTION STANDARD-COMPARE: ordering level 5 is not defined in the default ordering table, which defines levels 1..4 (ISO §2023:15.85.4 RV2)")]
+    [InlineData("ISO 14651_2020_TABLE1", 9L, "FUNCTION STANDARD-COMPARE: ordering level 9 is not defined in the ordering table 'ISO 14651_2020_TABLE1', which defines levels 1..4 (ISO §2023:15.85.4 RV2)")]
+    public void UndefinedLevel_MessageNamesTheTableOnce(string? table, long level, string expected)
+    {
+        RunUnit.Run(_ => UnderChecking(() =>
+        {
+            ExceptionState.Clear();
+            var ex = Assert.Throws<CobolFatalException>(
+                () => CobolIntrinsics.StandardCompare("a", "b", table, level));
+            Assert.EndsWith(expected, ex.Message);
         }));
     }
 
@@ -270,7 +287,7 @@ public sealed class StandardCompareTests
                 + "       MAIN.\n" + body
                 + "           STOP RUN.\n");
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "sc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "sc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             return (r.Success, r.Errors, r.Warnings);
         }
         finally { ScratchDirectory.Remove(dir); }

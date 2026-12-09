@@ -35,13 +35,15 @@ public sealed class ReportItemOperandDriftTests
 
     private static readonly Regex Call = new(@"\bReportEntryReferenceRefused\(", RegexOptions.Compiled);
 
+    private static readonly string[] Roots = [TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp")];
+
     private static IEnumerable<string> CompilerSources() =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        Roots.SelectMany(root => Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
 
     private static string Relative(string path) => ReportSectionFiles.Contains(path) ? ReportSection :
-        Path.GetRelativePath(TestRepo.Src("WiseOwl.Cobol.Compiler"), path).Replace('\\', '/');
+        Path.GetRelativePath(Roots.First(root => path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal)), path).Replace('\\', '/');
 
     private static IEnumerable<string> CodeLinesWithCall(string path) =>
         File.ReadLines(path).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal) && Call.IsMatch(l));

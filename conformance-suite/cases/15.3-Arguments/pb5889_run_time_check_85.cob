@@ -25,7 +25,7 @@
       *> (docs/conformance D-INTEGER-ARGUMENT-SCREEN).
       *> EXPECTED: ORD ("A") is 66 in the native collating sequence,
       *> so the first argument is 33 and MOD (33, 7) = 5 (INTEGER
-      *> 0005); then ORD ("B") / 2 is 33.5, the run ends after BEFORE
+      *> 5); then ORD ("B") / 2 is 33.5, the run ends after BEFORE
       *> and AFTER is never shown.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5889T.
@@ -33,12 +33,15 @@
        WORKING-STORAGE SECTION.
        01  A  PIC X VALUE "A".
        01  R  PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A) / 2, 7).
-           DISPLAY "INTEGER " R.
+           MOVE R TO R-E
+           DISPLAY "INTEGER " R-E.
            MOVE "B" TO A.
            DISPLAY "BEFORE".
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A) / 2, 7).
-           DISPLAY "AFTER " R.
+           MOVE R TO R-E
+           DISPLAY "AFTER " R-E.
            STOP RUN.

@@ -572,7 +572,7 @@ parent's in parentheses. Allocated bytes per full compile:
 Reading them: two probe runs of the branch split the `None` cost (temporary switches, reverted): with neither the directives nor
 the PDB the full compile is the parent's (IX113A 170.30, NC218A 97.05 MB); the directives alone are most of it (IX113A 185.06,
 NC218A 112.60 MB: Roslyn's handling of a directive pair per statement), and the PDB the rest. Reading each line's first sequence
-point without a parse (`CodeWriter.SimpleStatement`) did not move the `None` row, so the cost is Roslyn's, not the classifier's.
+point without a parse (`CodeWriter.SimpleStatement`, now `LexicalLine`) did not move the `None` row, so the cost is Roslyn's, not the classifier's.
 Both are the design's decided mechanism (section 6.9: every compilation carries COBOL sequence points and a PDB, which a debugger
 needs whether or not a listing is asked), so section 9's `None` budget now names them with this measurement. The `All` row is over
 its 25 % budget: kb/Work PB5941 (the IL instructions of the object-code section); the first build of the section decoded each

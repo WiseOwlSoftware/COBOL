@@ -9,17 +9,15 @@
    ],
    "feature": "WHEN-COMPILED",
    "ansi": "See ref. A-75 2.46",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.46.1-p1",
     "1989-FMT-A.2.46.2",
     "1989-RV-A.2.46.3-1",
     "1989-RV-A.2.46.3-2",
     "1989-RV-A.2.46.3-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION WHEN-COMPILED, whose rules are the rows of A.2.46 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-WHENCOMP-02",
@@ -28,17 +26,15 @@
    ],
    "feature": "WHEN-COMPILED",
    "ansi": "See ref. A-75 2.46",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.46.1-p1",
     "1989-FMT-A.2.46.2",
     "1989-RV-A.2.46.3-1",
     "1989-RV-A.2.46.3-2",
     "1989-RV-A.2.46.3-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION WHEN-COMPILED, whose rules are the rows of A.2.46 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

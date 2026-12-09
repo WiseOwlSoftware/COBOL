@@ -760,7 +760,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             if (host.Params.CountViolated(calleeFormals, args.Count, f => f.Optional))
                 ctx.Edition.Error(DiagnosticCatalog.CallArgumentCount,
                     $"{calleeWhere} supplies {args.Count} argument(s) where the program declares "
-                    + $"{calleeFormals.Count} formal parameter(s); {EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:14.7.1", "§2023:14.8.2.1", y2002: "§2002:14.7.1", y2014: "§2014:14.8.1"))} requires the counts to be "
+                    + $"{calleeFormals.Count} formal parameter(s); {EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount)} requires the counts to be "
                     + "equal, except for trailing formal parameters declared OPTIONAL and omitted");
             for (int i = 0; i < args.Count && i < calleeFormals.Count; i++)
             {
@@ -845,7 +845,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                           + $"division header declares none ({ReturningGeneral})");
             else if (returning is { } rr && calleeSig.Returning is { } cr
                      && (host.Params.ReturningConformanceReason(cr, rr.Item)
-                         ?? ParameterConformance.ReturningCarrierResidue(cr, rr)) is { } rwhy)   // kb/Work PB1116, PB1940
+                         ?? ParameterConformance.ReturningCarrierResidue(cr, rr, ctx.Edition.Edition)) is { } rwhy)   // kb/Work PB1116, PB1940
                 ctx.Edition.Error(DiagnosticCatalog.CallReturningConformance,
                     $"{calleeWhere} RETURNING '{rr.Item.CobolName}' does not conform to the activated "
                     + $"program's returning item '{cr.CobolName}': {rwhy} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition, returning: true))} via {CallSyntaxRules.Clause(ctx.Edition.Edition, 25)})");
@@ -1096,9 +1096,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     $"CALL {written} AS {named.Name}: '{written}' is a "
                     + $"restricted program-pointer declared with program-prototype '{held}', and the signature of "
                     + $"'{held}' is not the same as the signature of program-prototype-name-1 '{named.Name}' ("
-                    // The rule is no COBOL-2002 or COBOL-85 rule (the predicate above), so its 2023 text stands at both.
-                    + ctx.Edition.Edition.CiteRule("§2023:14.9.4.3 SR14", "§2023:14.9.4.3 SR14", y2014: "§2014:14.9.4.2 SR14") + "; "
-                    + ctx.Edition.Edition.Cite("§2023:13.18.60.4 GR25", "§2023:13.18.60.4 GR25", y2014: "§2014:13.18.60.3 GR24") + ")");
+                    // The rule is no COBOL-2002 or COBOL-85 rule (the predicate above), so its 2014 text, the first to state it, stands at both.
+                    + ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.4.2 SR14", "§2023:14.9.4.3 SR14") + "; "
+                    + ctx.Edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR24", "§2023:13.18.60.4 GR25") + ")");
             }
             return null;
         }
@@ -1420,9 +1420,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // program and the method arm read — and not at either arm.
         if (g.dataReference() is not null) ctx.Edition.Extension(ExtensionIds.GobackReturning, "GOBACK RETURNING");
         return new(g.dataReference(),
-            ChoiceIndicators.AtMostOnce(ctx.Edition, g.raisingPhrase(), "GOBACK", "the RAISING phrase", "14.9.18.2"),
+            ChoiceIndicators.AtMostOnce(ctx.Edition, g.raisingPhrase(), "GOBACK", "the RAISING phrase", "14.9.18.2", clause1985: null, ConstructRegistry.Row(Constructs.StatementRaising2002)),
             host.ControlFlow.BindTerminationStatus(
-                ChoiceIndicators.AtMostOnce(ctx.Edition, g.statusPhrase(), "GOBACK", "the status phrase", "14.9.18.2")));
+                ChoiceIndicators.AtMostOnce(ctx.Edition, g.statusPhrase(), "GOBACK", "the status phrase", "14.9.18.2", clause1985: null, ConstructRegistry.Row(Constructs.GobackStatus2023))));
     }
 
     /// <summary>The phrases of ONE <c>gobackStatement</c>, decoded once by <see cref="DecodeGobackPhrases"/> and
@@ -1490,8 +1490,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The general rule of the returning-item conformance clause, "A returning item shall be specified in the activating
     /// statement if and only if a returning item is specified in the procedure division header of the activated element", as the
     /// edition in force numbers it: §2023:14.8.3.1, §2014:14.8.2, §2002:14.7.2.</summary>
-    private string ReturningGeneral =>
-        EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:14.7.2", "§2023:14.8.3.1", y2002: "§2002:14.7.2", y2014: "§2014:14.8.2"));
+    private string ReturningGeneral => EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningGeneral);
 
     /// <summary>The <see cref="Sr23LiteralIsNumeric"/> twin for a literal-alias argument (kb/Work PB1544). A
     /// constant-name is literal-2 by substitution (§2023:13.10.4 GR1) with the SUBSTITUTED literal's class and category
@@ -1616,8 +1615,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (item.IsAnyLength && anyLengthBanned)
             ctx.Edition.Error(DiagnosticCatalog.AnyLengthCallArgument, $"CALL {role} '{name}' is described with the ANY LENGTH clause ("
                 // COBOL-85 has no ANY LENGTH clause; the first edition to state the rule is cited there.
-                + ctx.Edition.Edition.CiteRule("§2002:14.8.4.2 SR10", formatTwo ? "§2023:14.9.4.3 SR18" : "§2023:14.9.4.3 SR11",
-                    y2002: "§2002:14.8.4.2 SR10", y2014: formatTwo ? "§2014:14.9.4.2 SR18" : "§2014:14.9.4.2 SR11") + ")");
+                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.4.2 SR10", formatTwo ? "§2023:14.9.4.3 SR18" : "§2023:14.9.4.3 SR11", y2014: formatTwo ? "§2014:14.9.4.2 SR18" : "§2014:14.9.4.2 SR11") + ")");
 
         // SR3 sentence 2: BY REFERENCE (specified or implied) shall not carry factory/instance object data.
         if (!isReturning && mode is CobolPassMode.Reference && ctx.Data.Oo.IsObjectData(item))

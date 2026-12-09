@@ -3,7 +3,6 @@
       *> rules: [RV-15.36.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.36.4 RV1 — the same three lettered arms of FACTORIAL's equivalent arithmetic
       *> expression under NATIVE arithmetic, at the EARLIEST edition that has the function.

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4577 - the spelling of a nested table's SEARCH that is legal at EVERY edition: identifier-1 BARE. The
       *> 2002 text, the 2009 committee draft and the 2014 FCD 1.0 say "Identifier-1 shall not be subscripted or reference modified", which
@@ -24,6 +23,7 @@
            05  G OCCURS 2 TIMES INDEXED BY GI.
                10  H PIC 9 OCCURS 3 TIMES ASCENDING KEY IS H
                    INDEXED BY HI.
+       01  H-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET GI TO 2.
@@ -31,11 +31,13 @@
            SEARCH H
                AT END DISPLAY "NOT FOUND"
                WHEN H (GI, HI) > 7
-                   DISPLAY "FOUND " H (GI, HI)
+                   MOVE H (GI, HI) TO H-E1
+                   DISPLAY "FOUND " H-E1
            END-SEARCH.
            SEARCH ALL H
                AT END DISPLAY "NOT FOUND"
                WHEN H (GI, HI) = 9
-                   DISPLAY "FOUND " H (GI, HI)
+                   MOVE H (GI, HI) TO H-E1
+                   DISPLAY "FOUND " H-E1
            END-SEARCH.
            STOP RUN.

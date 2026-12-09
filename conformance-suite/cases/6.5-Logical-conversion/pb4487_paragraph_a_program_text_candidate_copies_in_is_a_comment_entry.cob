@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [PB4487IB.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 6.5: the logical conversion happens "before the
       *> application of replacing and conditional compilation actions",
@@ -29,10 +28,12 @@
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
 000500 01 PB4487-V PIC 9 VALUE 1.
+       01  PB4487-V-E PIC X.
 000600 PROCEDURE DIVISION.
 000700 REPLACE ==DIVISION== BY ==DIVISION==.
 000800 MAIN-PARA.
-000900     DISPLAY PB4487-V.
+           MOVE PB4487-V TO PB4487-V-E
+000900     DISPLAY PB4487-V-E.
 001000     CALL "PB4487I".
 001100     GO TO REMARKS.
 001200 REMARKS.

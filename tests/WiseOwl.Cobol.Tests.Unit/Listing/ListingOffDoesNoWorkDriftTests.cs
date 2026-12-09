@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Compiler.Listing;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
@@ -74,7 +75,7 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
     public void WithoutAListing_TheCompilationReturnsAndWritesNone()
     {
         var (options, _) = Write(listing: null);
-        var result = CompilerDriver.Compile(options);
+        var result = CompilerDriver.Compile(options, new RoslynBackend());
         Assert.True(result.Success, string.Join("\n", result.Errors));
         Assert.Null(result.Listing);
         Assert.DoesNotContain(result.OutputFiles, f => f.EndsWith(ListingOutput.Extension(ListingFormats.Text), StringComparison.Ordinal));

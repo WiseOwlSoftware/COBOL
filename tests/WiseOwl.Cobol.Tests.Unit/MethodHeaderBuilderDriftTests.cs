@@ -30,8 +30,8 @@ public sealed class MethodHeaderBuilderDriftTests
     [Fact]
     public void EachMethodSymbolOrigin_IsBuiltAtOneSite()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
         var counts = new Dictionary<string, int>();
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, file);

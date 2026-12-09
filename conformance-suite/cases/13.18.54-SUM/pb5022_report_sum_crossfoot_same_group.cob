@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.54.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5022 - the LEGAL side of the COBOL-85 crossfoot: 1985:XIII.3.19.3 SR1 admits, in a SUM clause written without UPON, a
       *> sum counter "defined ... in the same report group that contains this SUM clause", and 1985:XIII.3.19.4 GR9 a) names the
@@ -36,6 +35,7 @@
        01  WS-LINE PIC X(40) VALUE SPACES.
        01  WS-A PIC 9 VALUE 2.
        01  WS-B PIC 9 VALUE 3.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R1 CONTROLS ARE FINAL PAGE LIMIT IS 10 LINES.
        01  DET TYPE DETAIL LINE PLUS 1.
@@ -84,7 +84,8 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "LINE " WS-LN " [" WS-LINE(1:11) "]"
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:11) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

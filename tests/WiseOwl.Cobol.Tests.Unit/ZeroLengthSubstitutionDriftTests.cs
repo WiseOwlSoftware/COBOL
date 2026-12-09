@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ZeroLengthSubstitutionDriftTests
 {
     private static string MoveEmitter() => StripComments(File.ReadAllText(
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "MoveEmitter.cs")));
+        TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs")));
 
     /// <summary>The MOVE renderer reads the per-target SENDER, never the statement's scalar written source.
     /// <c>m.Source</c> is the operand the programmer wrote; <c>m.Stores[i].Sender</c> is the operand

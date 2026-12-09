@@ -4,7 +4,6 @@
       *>    SR-14.9.39.3-2, SR-14.9.39.3-3, SR-14.9.39.3-4]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.17.3 SR1, 14.9.37.3 SR5, 14.9.39.3 SR1-SR4 and 14.9.28.3
       *> SR2: the LEGAL shape of every class-closed operand position the
@@ -30,6 +29,10 @@
        01 IXD  USAGE INDEX.
        01 IXD2 USAGE INDEX.
        01 PV   PIC 9V9.
+       01  VI-E PIC Z9.
+       01  N-E PIC ZZZ9.
+       01  E2-E1 PIC X.
+       01  PV-E PIC Z9.9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "ABCDE" TO T1.
@@ -57,7 +60,9 @@
            MOVE 0 TO VI.
            SEARCH E1 VARYING VI
                AT END DISPLAY "S1-END"
-               WHEN E1 (IX1) = "C" DISPLAY "S1-HIT " VI
+               WHEN E1 (IX1) = "C"
+               MOVE VI TO VI-E
+               DISPLAY "S1-HIT " VI-E
            END-SEARCH.
            SET IX1 TO 1.
            SET IXD TO IX1.
@@ -70,16 +75,20 @@
            DISPLAY "S2-HIT " E1 (IX1).
            SET IX2 TO 4.
            SET N TO IX2.
-           DISPLAY "SET-N " N.
+           MOVE N TO N-E
+           DISPLAY "SET-N " N-E.
            SET IXD2 TO IX2.
            SET IXD TO IXD2.
            SET IX2 TO 1.
            SET IX2 TO IXD.
-           DISPLAY "SET-IXD " E2 (IX2).
+           MOVE E2 (IX2) TO E2-E1
+           DISPLAY "SET-IXD " E2-E1.
            MOVE 2 TO N.
            SET IX2 TO N.
-           DISPLAY "SET-IXN " E2 (IX2).
+           MOVE E2 (IX2) TO E2-E1
+           DISPLAY "SET-IXN " E2-E1.
            PERFORM VARYING PV FROM 0.5 BY 0.5 UNTIL PV > 1.2
-               DISPLAY "PV " PV
+               MOVE PV TO PV-E
+               DISPLAY "PV " PV-E
            END-PERFORM.
            STOP RUN.

@@ -173,7 +173,7 @@ The design names the structures each part reads. Every claim is from the tree at
 | Offsets and lengths | `RecordLayout.OffsetInRootWithEveryIndexOne`, `RecordLayout.FirstOccurrenceOffsetOf`, `RecordLayout.OccupiedBytes`, `ItemLength.Positions` |
 | Data references of a statement | `BoundReferences.Of` returns `Reach` (the `Place`s a bound statement references, in source order) and a `Place` carries NO source position; `BoundStores.StoreKindOf(BoundStatement, DataItem)` answers per ITEM per statement (`StoreKind.Write`, `ReadWrite`, `WriteInPart`), not per occurrence; a written name reaches its symbol along many paths (section 6.7.2), none of which records the use: `ReferenceResolver.ResolveImpl` is one of them, not a funnel every reference passes |
 | Statement position | `BoundStatement.At` (a resultant `DiagnosticCursor`, stamped by `StatementBinder.BindStatement`) |
-| The object code | The backend behind the `ICodeGenBackend` seam writes the assembly; (before step 8) today's Roslyn backend (`RoslynBackend.Emit`, `RoslynBackend.Compile`) emitted no PDB and no `#line` directive, and DESIGN.md plans a CIL backend behind the same seam. (Step 8:) it writes `<out>.pdb` with one sequence point per COBOL statement at `BoundStatement.Span`. The listing reads neither backend's internals: it reads the produced assembly and its portable PDB (section 6.9) |
+| The object code | The backend behind the `CodeGenBackend` seam writes the assembly; (before step 8) today's Roslyn backend (`RoslynBackend.Emit`, `RoslynBackend.Compile`) emitted no PDB and no `#line` directive, and DESIGN.md plans a CIL backend behind the same seam. (Step 8:) it writes `<out>.pdb` with one sequence point per COBOL statement at `BoundStatement.Span`. The listing reads neither backend's internals: it reads the produced assembly and its portable PDB (section 6.9) |
 | The compile timestamp | `IntrinsicBinder.CompileClock` (the clock seam), read through `CompilationInputs.ReadCompilationTime`, captured lazily once per emit in `ProgramEmitter._whenCompiledStamp` and baked as WHEN-COMPILED's constant (`IntrinsicRenderer`); `CompilationInputs.ReadsCompilationTime` records that the output depends on it. CURRENT-DATE reads the run-time clock (`WiseOwl.Cobol.Runtime.IO.Clock`), not the compile timestamp |
 | The CLI | `Program.BuildParser` (System.CommandLine options), `CliOptions`, `Program.RunCompile`; the library entry `CompilerDriver.Compile(CompilerDriver.Options)` returns `CompilerDriver.Result` on every outcome |
 
@@ -670,6 +670,13 @@ did not read the source cleanly (`LexAndParse`'s `parsed` is false: a syntax err
 section 6.5, and the statistics' programs, statements and verbs, section 6.8) is read off a recovered tree too, and the
 recovery may skip source, so after a recovery those parts hold only what it kept; each says so (below), from this one fact.
 
+(kb/Work PB6855:) the header also carries `Backend` and `BackendReason` (JSON `backend` and `backendReason`, HTML the "Back end" term; absent
+when null, and the text heading is unchanged): under the default `--backend auto`, the back end that produced the assembly (`csharp` or an IL
+writer, by the spelling `--backend` uses) and, when `auto` did not choose the IL writer, why (no family is lowered to IL yet, or the admission
+predicate's first decline). A decline is information, never a diagnostic. They are null when the back end is a named one (`csharp`, `srm`,
+`cecil`), which chose nothing. `CompilerDriver.Result.Backend` and `.BackendReason` carry them from `BackendArtifact.Chosen` and
+`.ChosenReason`; no existing text listing golden changed.
+
 ### 6.2 Source
 
 One row per listed line, at the default width 132:
@@ -883,9 +890,9 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   (minimum, maximum, the DEPENDING ON object), `Indexes`, `RedefinesTarget`, `Renames`, GLOBAL, EXTERNAL, BASED, the offset
   (`RecordLayout.OffsetInRootWithEveryIndexOne`: the first occurrence's, none in a table of dynamic capacity), the length
   (`ItemLength.Positions`) and the bytes (`RecordLayout.OccupiedBytes`).
-- **The .NET type has one spelling already (correction).** It is `DataItem.ElementType` (over `DataItem.IsStringCarrier`
-  and `PicInfo.ClrType`, the one carrier decision, kb/Work PB3255), which `DataItem.FieldType` wraps for a table; the data
-  map prints `DataItem.ClrName` and `FieldType`, and an index-name's cell `long`, the type the record struct's field and a
+- **The .NET type has one spelling already (correction).** It is `DataItem.Carrier` (over `DataItem.IsStringCarrier`
+  and `PicInfo.Carrier`, the one carrier decision, kb/Work PB3255), which `DataItem.ListedFieldType` composes for a table (a binder-owned `Carrier`, kb/Work PB6849); the data
+  map prints `DataItem.ClrName` and `ListedFieldType`, and an index-name's cell `long`, the type the record struct's field and a
   method's per-activation local are declared with (`SymbolTableFinish.IndexCellNativeType`). Both are the binder's decision,
   the same for every backend; `StorageForm` carries no spelling of its own.
 - **What the table holds.** Every name a source element declared, in definition order: each record's entries in the order
@@ -2208,7 +2215,7 @@ restore and declares no binder member) gives the paths into those tables today:
 | `PlaceBuilder.WholeTable` (place of a whole table, after the table operand was identified) | `InitializeBinder.BindInitializeTarget`, `SearchBinder.WrittenTable`, `SortBinder.SortBindTable` | takes the `IdentifiedName` (links the place) |
 | `NameResolution.FindReportedItem` | `IntrinsicBinder.TryBindAllArgument`, `ReferenceResolver.ResolveTableOperand` | deleted; both through `Identify` (since step 6b's remainder slice 1, kept: `FindReportedItem(dref, WrittenQualifiedName)` over `DataItemNamed`, as the row above says) |
 | `ReferenceResolver.ResolveByName` -> `NameResolution.FindItem` | `IntrinsicBinder.TryBindAllArgument` | replaced by `PlaceBuilder.PlaceForItem(IdentifiedName, ...)` on the name `TryBindAllArgument` already identified (since step 6b's remainder slice 1, kept as `ResolveByName(WrittenQualifiedName, ...)` over `DataItemNamed`; the `IdentifiedName` comes with the entry ids, part D) |
-| `NameResolution.FindItem` | `ConstantEntryBinder.LengthOperandItem`, `ReportLengthOperand`; `DataBinder.ReportEntryLocation`; `PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead`; `ReferenceResolver.ProbeDeclaration`, `ResolveByName`; `NameResolution.FindReportedItem` | private to `SymbolTable`; the data-division callers (a CONSTANT LENGTH OF operand, a BASED claim) call `Identify` and record a data-division use (since step 6b's remainder slice 1, deleted: `NameResolution.DataItemNamed(WrittenQualifiedName)` over `SymbolTable.IdentifyDataName`; the CONSTANT LENGTH OF operand and the storage-claim scan hand their written name) |
+| `NameResolution.FindItem` | `ConstantLengthOperand.LengthOperandItem`, `ReportLengthOperand`; `DataBinder.ReportEntryLocation`; `PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead`; `ReferenceResolver.ProbeDeclaration`, `ResolveByName`; `NameResolution.FindReportedItem` | private to `SymbolTable`; the data-division callers (a CONSTANT LENGTH OF operand, a BASED claim) call `Identify` and record a data-division use (since step 6b's remainder slice 1, deleted: `NameResolution.DataItemNamed(WrittenQualifiedName)` over `SymbolTable.IdentifyDataName`; the CONSTANT LENGTH OF operand and the storage-claim scan hand their written name) |
 | `NameResolution.ResolveQualified` / `ResolveUnqualified` | `ReferenceResolver.Identify`; `NameResolution.FindItem`, `DeclarationOf`; `SubscriptBinder.ResolveSubscriptName`, `CannotBeSubscripted`; `ObjectPropertyResolver.ViewSubjectChain`, `IsObjectPropertyReference`; `CounterResolver.SumCounterFamilyFor` | private to `SymbolTable`; `ResolveSubscriptName` (a subscript naming a data item) and `SumCounterFamilyFor` call `Identify`; the two object-property predicates and `CannotBeSubscripted` are probes (`report: false`) (since step 6b's remainder slice 1, deleted: both arms are `SymbolTable.IdentifyDataName`'s; `SumCounterFamilyFor` still asked `DataBinder.QualifiedCandidates`, part B; since step 6b's remainder slice 3 it asks `SymbolTable.IdentifyDataName`, the ordinary lookup's own method) |
 | `NameResolution.ResolveIndexName` | `ExpressionBinder.IndexFieldOf`; `SubscriptBinder.SubscriptNamesIndex`, `ResolveSubscriptName`; `SearchAllFormat2Rules.CheckKeySubscript` | `Identify(..., NameClass.Index, ...)` (since step 6b's data-name lane, first slice, `SymbolTable.IdentifyIndexName`, the typed index-name identification) |
 | `DataNames.TryResolve` | `DataBinder.ResolveClauseOperand`, `QualifiedCandidates`, `NonDataDeclarationOf`; `InspectBinder.BindPhraseOperands`; `IntrinsicBinder.TypeNameArgument`, `KeywordWordOf`, `KeywordOmittedFunction`; `PtrBinder.PtrResolveBased`; `SortBinder.SortBindTable`; `SubscriptBinder.IsFunctionBearing`; `StatementValidation.RejectProcedureName`; `NameResolution.ReportUnidentified`, `DeclarationOf`; `SymbolTable.TryResolveUnqualified`, `TryResolveCondition` | becomes private inside the grown `SymbolTable`: `DataBinder.ResolveClauseOperand` (a clause operand such as DEPENDING ON) and `InspectBinder.BindPhraseOperands` call `Identify`; `QualifiedCandidates` asks for symbols, so its callers (RECORD KEY, ASSIGN USING, the KEY phrases) call `Identify` and record; only `NonDataDeclarationOf`, a declaration question, calls `SymbolTable.Declarations` and gets a `DeclarationFact`; the word-class probes (`KeywordWordOf`, `KeywordOmittedFunction`, `TypeNameArgument`, `IsFunctionBearing`, `RejectProcedureName`) pass `report: false` (after step 6b's remainder slice 1 none of this is built: every caller named here still asks it by text, part B; since step 6b's remainder slice 3 `TryResolve` is private to the table, and the callers outside it ask `IdentifyDataName`, `IdentifyEntryClauseOperand`, `IdentifyRegionOperand`, `IdentifyWithin`, or, for a word-class probe, `DeclaresDataName`) |
@@ -2285,10 +2292,10 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   `standard` and on in `all`.
 - **Backend neutrality is a test.** `ListingBackendNeutralityDriftTests` (RepoDrift): the built `WiseOwl.Cobol.Listing`
   assembly references no `Microsoft.CodeAnalysis*` assembly, and the documents of the `WiseOwl.Cobol.Compiler.Listing`
-  namespace in the Compiler (the builder) reference no type from `Microsoft.CodeAnalysis*` or `WiseOwl.Cobol.Compiler.CodeGen*` (a Roslyn
+  namespace in the Compiler (the builder) reference no type from `Microsoft.CodeAnalysis*` or `WiseOwl.Cobol.Backend.CSharp*` (a Roslyn
   semantic check of every referenced symbol) and contain no `.g.cs` path. It holds because backend diagnostics reach the
   builder as the front end's `Diagnostic`, which (step 3) is the seam's own diagnostic type (section 6.3). The Roslyn backend's `#line` writing lives in
-  `WiseOwl.Cobol.Compiler.CodeGen`, behind the seam; the listing never sees it.
+  `WiseOwl.Cobol.Backend.CSharp`, behind the seam; the listing never sees it.
 
 **As built (step 8), with the corrections the code proved:**
 
@@ -2303,14 +2310,14 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   skeleton read from the repository have no span; both backends read the same span.
 - **One sequence point per statement, and no other (correction of the granularity).** A `#line` before each statement's C# maps
   every following line by line delta, so a statement compiled to several lines, two statements on one line and a lambda's body
-  gave points at columns no statement begins at, and a debugger stopped several times on one statement. `CodeWriter` therefore
+  gave points at columns no statement begins at, and a debugger stopped several times on one statement. `CSharpDirectiveWriter` therefore
   writes `#line hidden` once after the file's header (`HideUnmappedLines`, called by `ProgramEmitter.Emit`) and, while a statement
   is open (`MapStatement`, called by `StatementEmitter.EmitStatement`), writes the span form `#line (line, column) - (endLine,
   endColumn) offset "file"` only before the statement's first line whose code Roslyn gives a sequence point in an optimized build
-  (`CodeWriter.FirstSequencePoint`, read with Roslyn's own parser: an expression statement, a jump, an if, while, switch, lock or
+  (`CSharpDirectiveWriter.FirstSequencePoint`, answered as Roslyn's parser answers it: by `LexicalLine`, the keyword a line begins with, the close of its header, the first semicolon outside a string, a declaration's initializer, for the shapes the emitters write, and by Roslyn's own parser for any other line (kb/Work PB6822; `CSharpDirectiveWriterTests` holds the two equal on every shape and on real programs' generated source): an expression statement, a jump, an if, while, switch, lock or
   using header, a for statement's declaration, a declaration whose initializer is not a constant; a line that continues a
   statement an earlier line began, `else if (...)`, `else x = y;`, a catch clause, `} while (...);`, a switch section, parsed inside
-  the head that makes it a statement and read as that clause, `CodeWriter.Continuation`), with `offset` the column that code
+  the head that makes it a statement and read as that clause, `CSharpDirectiveWriter.Continuation`), with `offset` the column that code
   starts at; whatever follows that code on the line (a second statement, the body of a lambda, an arm of a switch
   expression) is moved onto a hidden line of its own; every other line is hidden. A statement nested in another maps its own
   first line; the enclosing statement's next code after it (an inline PERFORM's step and test after its body) takes ONE more
@@ -2319,16 +2326,16 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   after the first WHEN's body, which the first reading took for no statement, so its test fell into the first WHEN's range; and
   the brace that ends a try, catch, finally, lock or using block is a point of an optimized build (the leave, the release, the
   dispose) that no reading of the line `}` can tell from an if's. The continuation reading takes the first; the writer keeps the
-  blocks its lines opened (`CodeWriter.ClosingPoint`) for the second. Both are held to what Roslyn writes, read back from a PDB
-  of its own compilation (`CodeWriterTests`), and the EVALUATE on a real compilation (`ListingObjectCodeTests`). (Correction,
+  blocks its lines opened (`CSharpDirectiveWriter.ClosingPoint`) for the second. Both are held to what Roslyn writes, read back from a PDB
+  of its own compilation (`CSharpDirectiveWriterTests`), and the EVALUATE on a real compilation (`ListingObjectCodeTests`). (Correction,
   review round 2:) the first reading also hid a line whose code is not certain, a local declared with a constant (an ADD ON SIZE
   ERROR's `bool __sizeErr0 = false;`, a CALL ON EXCEPTION's `bool __callErr0 = false;`, a PERFORM n TIMES's count), because an
   optimized build drops that store when nothing reads the local, and its point with it; but when the build keeps it, the store is
   code before the statement's first point, and it fell into the range of the statement before (an EVALUATE's last WHEN, a STRING's
   ON OVERFLOW DISPLAY). Roslyn keeps one sequence point per IL offset, the last one written, so the writer now gives such a line
-  (`CodeWriter.PointOf`, `LinePoint.Droppable`) the statement's span too, and again the statement's next line that certainly carries
+  (`CSharpDirectiveWriter.PointOf`, `LinePoint.Droppable`) the statement's span too, and again the statement's next line that certainly carries
   a point: if the store was dropped, the second point stands alone at the same offset; if it was kept, both stand. At the statement's
-  end the writer settles the pair (`CodeWriter.Settle`): when it can show the store kept (`CodeWriter.Kept`: the local is read, and
+  end the writer settles the pair (`CSharpDirectiveWriter.Settle`): when it can show the store kept (`CSharpDirectiveWriter.Kept`, which settles a local no line reads without a parse, `LexicalLine.MayBeRead`: the local is read, and
   used where the evaluation stack cannot carry it, inside a try, catch or finally block, a lambda or local function, an if's body or
   a switch section, or a loop, or passed by reference; Roslyn drops a store only of a local nothing reads or one it keeps on the
   stack), the second directive becomes `#line hidden` and a debugger stops once. When it cannot show it, both points stay and a
@@ -2745,7 +2752,8 @@ the line's program id selects), so a method's CALL or CANCEL never prints `-`.
   is the moment kb/Work PB5925's lead `2026-11-18-schema-version-bump` names for the surface record. (PB5951:) its members
   (`ListingMethod.regions`, `ListingObjectRange.regions` and `depth`, and the three enums) join 1.0 by the same reasoning: `git tag
   --contains` of step 2's commit still lists no release, so no reader holds a 1.0 document a minor bump would protect, and a 1.1
-  would name a version no document of 1.0 was ever written at.
+  would name a version no document of 1.0 was ever written at. (PB6834:) the outcome
+  `BackendRefused` (a CIL back end refused the program by family) joins 1.0 by the same reasoning.
 
 **Versioning and compatibility policy.** The major version changes only when a property is removed, renamed, or changes
 meaning; the minor version changes when a property or an enum value is added. Within a major version every addition is

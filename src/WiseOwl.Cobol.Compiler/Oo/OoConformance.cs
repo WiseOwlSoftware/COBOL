@@ -45,6 +45,65 @@ public static class OoConformance
             }
     }
 
+    /// <summary>⛔ THE RULES OF A CLASS WITH SEVERAL SUPERCLASSES (kb/Work PB5580), asked of each half (§2023:11.4) of every class
+    /// whose INHERITS clause names more than one class, once every formal has resolved. For each method-name, the methods it
+    /// is inherited as are the DISTINCT methods each superclass resolves it to (§2023:9.3.6 over that superclass's lineage):
+    /// one method reached through two intermediate superclasses (a diamond) is one method.
+    /// <list type="bullet">
+    /// <item>§2023:11.3.3 SR6: "If two or more different methods with the same name are inherited, none of them may be specified
+    /// with the FINAL clause."</item>
+    /// <item>§2002:11.2.2 SR7: when no one of them conforms to all the others (the §2023:9.3.8.2.3 rule set,
+    /// <see cref="MethodConformanceMismatches"/>), "a method with the same method-name shall be declared in this class". 2014
+    /// and 2023 dropped the syntax rule and keep its ground, §2023:9.3.9: "The interface of a subclass shall always conform to
+    /// the interface of the inherited classes".</item>
+    /// <item>§2002:11.6.2 SR9 (§2023:11.7.3 SR9): a method the class declares under that name conforms to EACH inherited method
+    /// (<see cref="ValidateOverrideSignatures"/> asks it of the one <c>OverrideOf</c> names, the first in lineage order).</item>
+    /// </list></summary>
+    internal static void ValidateMultipleInheritance(OoClassTable table, SourceMap sources, EditionContext edition)
+    {
+        foreach (var cls in table.ClassDefinitions)
+        {
+            if (cls.Superclasses.Count < 2) continue;
+            foreach (bool factory in new[] { false, true })
+            {
+                var keys = cls.Lineage().Skip(1).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey).Distinct();
+                foreach (var key in keys)
+                {
+                    var inherited = cls.Superclasses.Select(s => MethodRoster.Of(s, factory).Find(key)).OfType<OoMethodSymbol>()
+                        .Distinct(ReferenceEqualityComparer.Instance).Cast<OoMethodSymbol>().ToList();
+                    if (inherited.Count < 2) continue;
+                    var own = MethodRoster.Of(cls, factory).FindOwn(key);
+                    using var at = edition.At(own is not null ? sources.Of(own) : sources.Of(cls).classIdParagraph().className(1));
+                    string kind = factory ? "factory method" : "method";
+                    string owners = string.Join(" and ", inherited.Select(m => $"'{m.Owner.Name}'.'{m.Name}'"));
+                    if (inherited.Any(m => m.IsFinal))
+                        edition.Error(DiagnosticCatalog.InheritsClauseRule,
+                            $"class '{cls.Name}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
+                            + "methods with the same name are inherited, none of them may be specified with the FINAL clause ("
+                            + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2014: "§2014:11.3.2 SR6"))
+                            + ")");
+                    if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption (kb/Work PB6127)
+                    if (own is null)
+                    {
+                        if (!inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
+                                || !MethodConformanceMismatches(table, one, other, $"'{other.Owner.Name}'.'{other.Name}'", cls.Name, other.Owner.Name).Any())))
+                            edition.Error(DiagnosticCatalog.InheritsClauseRule,
+                                $"class '{cls.Name}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
+                                + "method with the same method-name shall be declared in this class ("
+                                + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR7", "§2023:9.3.9", y2014: "§2014:9.3.9"))
+                                + ")");
+                        continue;
+                    }
+                    foreach (var baseM in inherited.Where(m => !ReferenceEquals(m, own.OverrideOf)))
+                        foreach (var err in MethodConformanceMismatches(table, own, baseM,
+                                     $"the overridden method of class '{baseM.Owner.Name}'", cls.Name, baseM.Owner.Name))
+                            edition.Error(DiagnosticCatalog.OverrideSignatureMismatch,
+                                $"class '{cls.Name}', method '{own.Name}' overriding '{baseM.Owner.Name}'.'{baseM.Name}': {err}; ISO §2023:11.7.3 SR9");
+                }
+            }
+        }
+    }
+
     /// <summary>⛔ ISO §2023:8.4.3.9.3 SR7 — THE TWO ACCESSORS OF ONE PROPERTY DESCRIBE IT THE SAME (kb/Work PB1450): "The
     /// data description of the item specified in the RETURNING phrase of the get property method shall be the same as
     /// the data description of the item specified as the USING parameter of the set property method." Nothing
@@ -152,7 +211,7 @@ public static class OoConformance
                         && !table.IsSkeleton(cls)   // nothing emits a skeleton, so it has no adapter to emit
                         && impl.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
                         && proto.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } prp
-                        && rp.ClrType != prp.ClrType)
+                        && rp.Carrier != prp.Carrier)
                         adapters.Add(new AdapterPair(iface, proto, impl, factory));
                 }
         }
@@ -588,5 +647,5 @@ public static class OoConformance
     /// §2014:14.9.35.2, §2002:14.8.35.2, whose rules SR8 to SR14 and their items are numbered alike. COBOL-85 has no object
     /// reference; its 2002 number stands there.</summary>
     public static string SetRules(EditionInfo edition) =>
-        edition.Cite("§2002:14.8.35.2", ObjectReferenceSet.Rules2023, "§2002:14.8.35.2", "§2014:14.9.35.2");
+        edition.CiteFrom2002(ObjectReferenceSet.Rules2002, ObjectReferenceSet.Rules2023, ObjectReferenceSet.Rules2014);
 }

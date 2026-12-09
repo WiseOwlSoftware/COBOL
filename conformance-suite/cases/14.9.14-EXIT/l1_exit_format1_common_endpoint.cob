@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.14.4-1]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.14.4 GR1 — "An EXIT statement serves only to enable
       *> the user to assign a procedure-name to a given point in a

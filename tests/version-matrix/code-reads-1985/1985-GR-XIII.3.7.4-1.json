@@ -87,5 +87,17 @@
   "evidence": "Read §1985:XIII.3.7.4 GR1-GR4 and ReportWriter.cs GenerateCore/DetectBreakLevel/ProcessControlFootings (levels = index in _controls, FINAL index 0 and skipped by DetectBreakLevel). Probes at --std 85 under refute-1985-151/runs: r1fin (CONTROLS ARE FINAL KA KB KC with CH only for FINAL and KC, CF only for KB and FINAL; plus RD S CONTROL IS FINAL alone): minor change -> CHC only; major change -> CFB (prior values AAB, SUM 003) then CHC; intermediate change -> CFB then CHC; TERMINATE CFB, CFF 010; report S: SCH, SDT x4, SCF 010 - all as derived. r1grp (group control KG with a fixed OCCURS 3 subordinate, minor to KM): change of KE(2) breaks at KG only; KM change -> CFG CFM CHM CHG. r1finord (CONTROLS ARE KA FINAL ...) refused COBOL2421; r1finsub (subscripted operand) refused COBOL1699. cite: OK  §1985:XIII.3.7.4 GR1  (3.7.4 General Rules)  the text is in GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "48cf95d037e0bab4cca8be2d8b59ec9431997301a76e9640424d3e0ea44a52b1"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
+   "digest": "d36bb1f971ec1e275bbb946beb458fb1843bc893d93e12732a39dcba515b7189"
+  }
+ ]
 }

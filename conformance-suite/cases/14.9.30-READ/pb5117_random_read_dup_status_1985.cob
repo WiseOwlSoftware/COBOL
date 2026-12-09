@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.30.4-27]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5117 - a RANDOM READ of an alternate key that has duplicates, at COBOL-85: I-O status 02.
       *>

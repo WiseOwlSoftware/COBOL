@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.60.3-10, DOC-A.1-194]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> THE TWO INDEX CLAUSES LIST DIFFERENT CONTEXTS (kb/Work PB215), and this
       *> program uses every legal side of the difference at once.
@@ -22,7 +21,7 @@
       *>   E(IX + 1) is occurrence 4 of "ABCDE"         -> SUB=D
       *>   14.9.28.4 GR12: the initialization value of FROM IX is "the occurrence
       *>   number corresponding to the value of the index" = 3; BY 1 augments;
-      *>   UNTIL V > 4 stops after 4                    -> V=03, V=04
+      *>   UNTIL V > 4 stops after 4                    -> V= 3, V= 4
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB215P.
        DATA DIVISION.
@@ -31,6 +30,7 @@
        01 V PIC 99.
        01 T.
           05 E PIC X OCCURS 5 TIMES INDEXED BY IX.
+       01  V-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "ABCDE" TO T
@@ -45,6 +45,7 @@
            END-IF
            DISPLAY "SUB=" E(IX + 1)
            PERFORM VARYING V FROM IX BY 1 UNTIL V > 4
-               DISPLAY "V=" V
+               MOVE V TO V-E
+               DISPLAY "V=" V-E
            END-PERFORM
            STOP RUN.

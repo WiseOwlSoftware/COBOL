@@ -16,7 +16,10 @@
 *> is 1. At 2002 the argument "is not rounded" (§2002:15.34.3 RV1) and the
 *> value is 0 (8.8.1.3@2002-STANDARD-ARITHMETIC/
 *> pb5575-std-arith-function-values). INTEGER-PART has an equivalent
-*> arithmetic expression, so its argument keeps all 32 digits: 0. A
+*> arithmetic expression, so its own argument keeps all 32 digits, but
+*> that expression is (FUNCTION SIGN (argument-1) * FUNCTION INTEGER
+*> (FUNCTION ABS (argument-1))) (§2014:15.45.3 RV1), and the argument of
+*> its INTEGER is rounded as above: 1 (kb/Work PB6069). A
 *> comparison among the arguments of MAX is not rounded either
 *> (situation 1): MAX (1 / K * K, .9999999999999999999999999999999) is the
 *> 32 nines, which less the 31 nines is 9E-32, so 9 after * 10 ** 32

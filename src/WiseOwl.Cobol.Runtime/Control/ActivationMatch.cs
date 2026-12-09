@@ -20,6 +20,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// description half) and <see cref="ArgumentConformance.ParameterViolation"/> without GR7 c)'s universal-only ANY LENGTH
 /// ban — one relation, read at two times, so the two lanes cannot answer one argument differently.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class ActivationMatch
 {
     /// <summary>ISO §2023:9.3.6 match rule 3, for one BY REFERENCE parameter of the invocation: does
@@ -28,6 +29,7 @@ public static class ActivationMatch
     /// an ACTIVE-CLASS formal 3 d) 4./5., a condition on the argument's VALUE — "the corresponding parameter shall
     /// evaluate to an object reference of the same class specified in the invocation" / "to the factory of the class
     /// specified in the invocation" (kb/Work PB1112's universal leg).</summary>
+    [GeneratedCodeCallable]
     public static bool Matches(ActivationDescription argument, object? value, ActivationDescription formal,
         CobolObject receiver) =>
         MatchViolation(argument, formal) is null
@@ -79,7 +81,7 @@ public static class ActivationMatch
             ? null
             : $"the argument ({argument}) and the formal parameter ({formal}) are not described with the same ALIGNED, "
               + "ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses (ISO §2023:9.3.6 "
-              + "match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal);
+              + "match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal, ConformanceClauses.Iso2023);
     }
 
     /// <summary>ISO §2023:9.3.6 match rule 3 d) 4./5. evaluated on the argument's VALUE: the class "specified in the
@@ -106,6 +108,7 @@ public static class ActivationMatch
     /// applies: a method returning <c>PIC 9V99</c> does not match an invocation returning <c>PIC X(4)</c> (Table 16:
     /// Numeric Noninteger → Alphanumeric is "No"), so the search goes on up the INHERITS chain and ends in EC-OO-METHOD
     /// (§2023:9.3.6 6)) rather than binding the method and failing its §2023:14.8.3 conformance (kb/Work PB2076).</summary>
+    [GeneratedCodeCallable]
     public static bool ReturningMatches(ActivationDescription receiving, ActivationDescription sending) =>
         ActivationClauses.SetClass(receiving) is { } setClass
             ? ActivationClauses.MaySet(setClass, receiving, sending)

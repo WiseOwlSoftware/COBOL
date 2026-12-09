@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.49.3-11]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5424 - 1985:XIII.3.20.3 SR5 (cite.py: OK) bars, in a control footing, a reference to a group holding a
       *> control data item, an item subordinate to one, or a redefinition or renaming of part of one; only page heading and

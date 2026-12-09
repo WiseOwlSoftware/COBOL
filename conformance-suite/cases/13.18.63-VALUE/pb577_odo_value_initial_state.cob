@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.63.4-6, GR-13.18.63.4-9, 1985-GR-VI.5.15.6-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB577 — ISO 13.18.63.4 GR6 and GR9 at the INITIAL-STATE occasion (GR4c first bullet), which is
       *> the only occasion COBOL-85 has for them: the TO VALUE phrase of INITIALIZE is COBOL-2002 (the sibling
@@ -54,17 +53,27 @@
           05 G9 OCCURS 3.
              10 A9 PIC X(2) VALUE "XY".
              10 B9 PIC 9 VALUE 7.
+       01  N4-E PIC X.
+       01  B2-E1 PIC X.
+       01  B2-E2 PIC X.
+       01  B9-E1 PIC X.
+       01  B9-E2 PIC X.
        PROCEDURE DIVISION.
        PB4305-LEAD.
-           DISPLAY "G6O N4=" N4.
+           MOVE N4 TO N4-E
+           DISPLAY "G6O N4=" N4-E.
            MOVE 5 TO N1.
            MOVE 5 TO N2.
            MOVE 5 TO N3.
            MOVE 5 TO N4.
            DISPLAY "G6B 1=[" T1(1) "] 3=[" T1(3) "] 5=[" T1(5) "]".
-           DISPLAY "G6C 1=[" A2(1) B2(1) "] 5=[" A2(5) B2(5) "]".
+           MOVE B2 (1) TO B2-E1
+           MOVE B2 (5) TO B2-E2
+           DISPLAY "G6C 1=[" A2(1) B2-E1 "] 5=[" A2(5) B2-E2 "]".
            DISPLAY "G6A 1=[" T3(1) "] 5=[" T3(5) "]".
            DISPLAY "G6O 1=[" T4(1) "] 5=[" T4(5) "]".
            DISPLAY "G91 1=[" E9(1) "] 3=[" E9(3) "]".
-           DISPLAY "G92 1=[" A9(1) B9(1) "] 3=[" A9(3) B9(3) "]".
+           MOVE B9 (1) TO B9-E1
+           MOVE B9 (3) TO B9-E2
+           DISPLAY "G92 1=[" A9(1) B9-E1 "] 3=[" A9(3) B9-E2 "]".
            STOP RUN.

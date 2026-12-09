@@ -25,7 +25,7 @@
       *>   "ABC", "X Y" stays "X Y", " 12.5" stays " 12.5"; LEN-NUM-ED is 5.
       *> Not of class national, and refused beside this case (not the
       *>   closing witness): PIC 999 USAGE NATIONAL, class numeric in 2002
-      *>   (§2002:8.5.2.9 item 1; kb/Work PB5625 reading B),
+      *>   (§2002:8.5.2.9 GR1; kb/Work PB5625 reading B),
       *>   g2dof02-argument-numeric-national; and an alphanumeric literal,
       *>   g2dof03-argument-alphanumeric.
       *> A compiler that refused any form above fails to compile the case;

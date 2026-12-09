@@ -5,5 +5,7 @@
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time",
  "test-ref": "unit:CobolLocaleTests.Time_RendersPerTheLocalesLongTimePattern_WithItsOwnRanges",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB64 T4: HHMMSS digits; a non-digit / wrong-length value is EC-ARGUMENT-FUNCTION."
+ "notes": "kb/Work PB64 T4: HHMMSS digits; a non-digit / wrong-length value is EC-ARGUMENT-FUNCTION.",
+ "sets-exception": "yes",
+ "sets-exception-by": "content of argument-1 shall be in the same"
 }

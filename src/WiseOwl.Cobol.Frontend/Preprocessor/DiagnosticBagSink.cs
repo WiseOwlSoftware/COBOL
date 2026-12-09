@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -14,7 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// LEAP-SECOND and REF-MOD-ZERO-LENGTH directive processors — because each of those stages ran its own copy of
 /// the edition gate. kb/Work PB725 moved the gate to the single point where a <c>&gt;&gt;</c> word is recognized,
 /// which left one caller and one adapter. The severity mapping is the registry's, never a local decision: an
-/// <see cref="EditionSeverity.Error"/> verdict is an error and anything else a warning, with the strict/permissive
+/// <see cref="DiagnosticSeverity.Error"/> verdict is an error and anything else a warning, with the strict/permissive
 /// choice already made by <see cref="EditionSeverityPolicy"/> upstream.</para>
 ///
 /// <para>The CURSORED form (kb/Work PB3845) serves a stage that reports at MANY positions: it keeps the diagnostic
@@ -45,7 +46,5 @@ internal sealed class BagSink : IDiagnosticSink
 
     public DiagnosticCursor Cursor { get; set; }
 
-    public void Report(in EditionDiagnostic d) => _bag.Report(d.Code,
-        d.Severity == EditionSeverity.Error ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning,
-        d.Message, _locate is null ? _loc : _locate(Cursor.Line, Cursor.Column), default, d.Flag);
+    public void Report(in EditionDiagnostic d) => _bag.Report(d.Code, d.Severity, d.Message, _locate is null ? _loc : _locate(Cursor.Line, Cursor.Column), default, d.Flag);
 }

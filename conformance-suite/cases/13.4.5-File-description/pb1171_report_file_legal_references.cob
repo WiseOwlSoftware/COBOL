@@ -3,7 +3,6 @@
       *> rules: [SR-13.4.5.3-8, SR-13.4.5.3-9, SR-13.18.46.3-3]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1171 - the procedure-division references a REPORT
       *> file admits: the USE statement, OPEN OUTPUT and CLOSE (and the

@@ -4,7 +4,6 @@
       *>    SR-14.9.28.3-13, SR-14.9.39.3-6, FMT-8.4.4.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB390 - the LEGAL half of the operand rules whose violations used to be delivered as a
       *> run-time "not implemented" abort. Everything here is admitted by the rule that refuses its

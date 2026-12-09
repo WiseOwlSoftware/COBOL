@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -62,13 +63,25 @@ public sealed class OoClassTablePositionTests
             """ },
         { "MULTIPLE-BASES", """
             IDENTIFICATION DIVISION.
-            CLASS-ID. PB1.
+            CLASS-ID. PBZ.
+            END CLASS PBZ.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. PB1 INHERITS PBZ.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS PBZ.
             END CLASS PB1.
             IDENTIFICATION DIVISION.
-            CLASS-ID. PB2.
+            CLASS-ID. PB2 INHERITS PBZ BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS PBZ
+                CLASS BASE.
             END CLASS PB2.
             IDENTIFICATION DIVISION.
-            CLASS-ID. PT5 INHERITS PB1 PB2. *> @0849
+            CLASS-ID. PT5 INHERITS PB1 PB2. *> @8989
             ENVIRONMENT DIVISION.
             CONFIGURATION SECTION.
             REPOSITORY.
@@ -296,7 +309,7 @@ public sealed class OoClassTablePositionTests
         {
             string path = Path.Combine(dir, "PT" + label + ".cob");
             File.WriteAllText(path, source);
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success, $"{label}: expected a rejection");
             string all = string.Join("\n", r.Errors);
             var unpositioned = r.Errors.Where(e => e.Contains("error COBOL", StringComparison.Ordinal)

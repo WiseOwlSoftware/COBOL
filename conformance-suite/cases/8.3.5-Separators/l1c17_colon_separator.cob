@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.5-7, 1985-SR-IV.4.2.1-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.3.5 SR7 — the colon is a separator, required when shown
       *> "The COBOL character colon, except as part of the invocation

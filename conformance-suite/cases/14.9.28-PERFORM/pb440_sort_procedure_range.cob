@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.28.4-6, GR-14.9.40.4-11, GR-14.9.40.4-14]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB440 (sibling) - a SORT INPUT PROCEDURE range is resolved by the SAME procedure resolver
       *> as PERFORM, so it inherited the same defect: the emitter decoded "is this range empty?" as
@@ -40,6 +39,7 @@
        WORKING-STORAGE SECTION.
        01  W-EOF PIC X VALUE "N".
        01  W-CNT PIC 9 VALUE 0.
+       01  W-CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-SECT SECTION.
        MAIN.
@@ -50,7 +50,8 @@
            SORT S-FILE ON ASCENDING KEY S-KEY
                INPUT PROCEDURE IS EMPTY-IN
                OUTPUT PROCEDURE IS COUNT-P.
-           DISPLAY "EMPTYIN CNT=" W-CNT
+           MOVE W-CNT TO W-CNT-E
+           DISPLAY "EMPTYIN CNT=" W-CNT-E
            STOP RUN.
        IN-SECT SECTION.
        IN-A.

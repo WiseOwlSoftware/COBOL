@@ -39,6 +39,9 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.ConstantRecord;
+
     /// <summary>The subordinate screens of a CONSTANT RECORD, ONE walk. The record item itself is asked only SR33
     /// ("described with the CONSTANT RECORD clause or any data item subordinate to" one); every rule that says
     /// "subordinate" is asked of the descendants.</summary>
@@ -46,7 +49,7 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
     {
         foreach (var item in binder.CompositionForest())
         {
-            if (!binder.IsConstantRecordItem(item)) continue;
+            if (!item.IsWithinConstantRecord) continue;
             bool subordinate = !item.IsConstantRecord;
             using var _ = binder.Edition.At(item);
             string name = item.CobolName ?? "FILLER";

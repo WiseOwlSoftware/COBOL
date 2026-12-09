@@ -4,7 +4,6 @@
       *>    1985-SR-VI.6.13.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The EVALUATE selection-set shapes ISO §2023:14.9.13.3 admits, pinned so the SR2 / SR4 / SR9 screens
       *> (kb/Work PB399) reject only what the standard rejects.

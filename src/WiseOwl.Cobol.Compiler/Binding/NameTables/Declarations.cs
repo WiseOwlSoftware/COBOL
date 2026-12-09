@@ -83,7 +83,7 @@ internal sealed class Declarations
         _table.NameSet.NearestInNameSet(name, qualifiers, NameSetClass.All, referencedIn: null);
 
     /// <summary>Does the data description entry <paramref name="entry"/> declare <paramref name="word"/> (its own data-name, never a
-    /// subordinate's)? Asked of the entry whose description is being bound (<c>DataBinder.IsBeingDescribed</c>, §2023:13.10.3 SR4).</summary>
+    /// subordinate's)? Asked of the entry whose description is being bound (<c>DescriptionDemand.IsBeingDescribed</c>, §2023:13.10.3 SR4).</summary>
     public bool EntryDeclares(Core.DataDescriptionEntryContext entry, string word) =>
         entry.dataName()?.GetText() is { } own && NameKeys.Key(own) == NameKeys.Key(word);
 

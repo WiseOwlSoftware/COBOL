@@ -87,5 +87,12 @@
   "evidence": "Attack: no RECORD clause, 01s of 8 and 3 chars; r8cur.cob at 85 and 2023 (runs/r8cur-001/002) gives READ INTO W10 = [ABCZZZZZ  ] for a record written through the 3-char 01: the sender is the 8-char area, not 3 chars. Not a refutation: the file is fixed-length 8 by the documented implementor choice docs/conformance/7/DOC-A.1-147.md citing §1985:II.2.1.4.3 (OK, 'it is implementor defined whether fixed length or variable length records are obtained'), so the current record IS 8 characters and WRITE sent the whole area. GR7 refusal holds: READ INTO numeric N6 with four 01s refused COBOL1994 (runs/r6area-002). READ INTO group SAVE-B moves the whole record (r6area-003 R4). cites: OK §1985:VIII.4.5.4 GR8; OK §1985:VIII.4.5.4 GR7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  }
+ ]
 }

@@ -6,7 +6,6 @@
       *>    1985-GR-VI.6.21.4-6, 1985-GR-VI.6.21.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB440 - PERFORM of an EMPTY procedure range, at --std 85. The full derivation and both
       *> measured arms are in conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_2023.cob; this is the 85
@@ -33,19 +32,26 @@
        01 C PIC 9 VALUE 7.
        01 D PIC 9 VALUE 7.
        01 N PIC 9 VALUE 0.
+       01  A-E PIC X.
+       01  B-E PIC X.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN SECTION.
        MAIN-P.
            PERFORM EMPTY-SEC
                    VARYING A FROM 1 BY 1 UNTIL A > 3
                      AFTER B FROM 1 BY 1 UNTIL B > 3
-           DISPLAY "OUTOFLINE A=" A " B=" B
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "OUTOFLINE A=" A-E " B=" B-E
            MOVE 0 TO N
            PERFORM EMPTY-SEC THRU EMPTY-SEC
-           DISPLAY "THRUBASIC N=" N
+           MOVE N TO N-E
+           DISPLAY "THRUBASIC N=" N-E
            MOVE 0 TO N
            PERFORM EMPTY-SEC THRU EMPTY-SEC 3 TIMES
-           DISPLAY "THRUTIMES N=" N
+           MOVE N TO N-E
+           DISPLAY "THRUTIMES N=" N-E
            STOP RUN.
        EMPTY-SEC SECTION.
        TAIL-SEC SECTION.

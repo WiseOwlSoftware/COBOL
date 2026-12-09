@@ -90,10 +90,10 @@ internal static class ExternalFileConnectorRules
                 if (f.Organization == FileOrganization.Relative && f.RelativeKeyOperand is not null && !f.RelativeKeyRefused
                     && f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts) is null)
                     NotExternal(edition, externalName, f.ClauseOrEntryAt(f.RelativeKeyAt), "RELATIVE KEY", f.RelativeKeyOperand.Value.Name,
-                        EditionSeverity.Error, edition.Edition.CiteRule("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i"));
+                        DiagnosticSeverity.Error, edition.Edition.CiteRule("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i"));
                 if (f.Padding is { DataName: { } pad, Item: not null } p && p.Item.ExternalItemIdentity() is null)
                     NotExternal(edition, externalName, p.At, "PADDING CHARACTER", pad.Name,
-                        EditionSeverity.Error, edition.Edition.CiteRule("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h"));
+                        DiagnosticSeverity.Error, edition.Edition.CiteRuleRemoved2014("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h", "§2014:E.2 item 19"));
                 // The 1985 text has the rule too (§1985:VII.3.7.4 GR11c, kb/Work PB5982), an error as the PADDING screen above is. The
                 // 2002 and 2014 texts carry it (§2002:13.3.4.3 GR2c.2, §2014:13.4.4.3 GR2c.2) and neither is screened here: 2002 is frozen
                 // and 2014 waits for the other editions (kb/Work PB5982).
@@ -101,7 +101,7 @@ internal static class ExternalFileConnectorRules
                     foreach (var op in lin.Operands)
                         if (op.DataName is { } opName && op.Item is { } linageItem && linageItem.ExternalItemIdentity() is null)   // literal operands are exempt
                             NotExternal(edition, externalName, f.ClauseOrEntryAt(op.At), "LINAGE", opName.Name,
-                                is2023 ? newIn2023 : EditionSeverity.Error,
+                                is2023 ? newIn2023 : DiagnosticSeverity.Error,
                                 edition.Edition.CiteRule("§1985:VII.3.7.4 GR11c", "§2023:14.8.4.2; Annex E.2 item 9"));
             }
             // The agreement rules relate two describers; one has nothing to agree with (a lone program's external file
@@ -119,21 +119,21 @@ internal static class ExternalFileConnectorRules
                 SameItem(edition, [.. conns.Where(f => !f.FileStatusRefused)], f => f.FileStatusItem?.ExternalItemIdentity(f.FileStatusSubscripts), f => f.ClauseOrEntryAt(f.FileStatusAt),
                     DiagnosticCatalog.ExternalFileStatusConsistency, newIn2023,
                     $"external file '{externalName}': all corresponding SELECT statements in the run unit shall "
-                    + "specify FILE STATUS naming the same corresponding external data item, the same name at the same "
-                    + "character positions of the external record "
+                    + "specify FILE STATUS naming the same corresponding external data item, the same storage: the same "
+                    + "character positions of the same external record, whatever the item is named "
                     + "(ISO §2023:12.4.5.3 GR1(i); Annex E.2 item 12)",
                     "ISO §2023:12.4.5.3 GR1(i) / §2023:14.8.4.2 / Annex E.2 item 12", externalName);
 
             // RELATIVE KEY: for an external RELATIVE file, every corresponding SELECT names the same external data item, which is
             // the same storage (§2023:14.8.4.2 "shall refer to the same corresponding storage"): ExternalItemIdentity carries the
-            // item's character positions in the external record beside the record and the item's own name (kb/Work PB5857), and
-            // never the names of the groups between them (kb/Work PB5888).
+            // item's character positions in the external record (kb/Work PB5857), and never a name below the record: not the
+            // groups between (kb/Work PB5888), not the item's own (kb/Work PB6771).
             if (conns.Any(f => f.Organization == FileOrganization.Relative) && conns.Any(f => f.RelativeKeyOperand is not null))
                 SameItem(edition, [.. conns.Where(f => !f.RelativeKeyRefused)], f => f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts), f => f.ClauseOrEntryAt(f.RelativeKeyAt),
-                    DiagnosticCatalog.ExternalRelativeKeyConsistency, EditionSeverity.Error,
+                    DiagnosticCatalog.ExternalRelativeKeyConsistency, DiagnosticSeverity.Error,
                     $"external relative file '{externalName}': all corresponding SELECT statements in the run unit "
-                    + "shall specify RELATIVE KEY naming the same external data item, the same name at the same character "
-                    + "positions of the external record ("
+                    + "shall specify RELATIVE KEY naming the same external data item, the same storage: the same character "
+                    + "positions of the same external record, whatever the item is named ("
                     + edition.Edition.CiteRule("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i") + ")",
                     edition.Edition.Cite("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i"), externalName);
 
@@ -229,7 +229,7 @@ internal static class ExternalFileConnectorRules
     }
 
     private static void NotExternal(EditionContext edition, string ext, Editions.DiagnosticCursor at, string clause, string name,
-        EditionSeverity severity, string cite)
+        DiagnosticSeverity severity, string cite)
     {
         using (edition.At(at))
             edition.Report(new EditionDiagnostic(DiagnosticCatalog.ExternalFileItemNotExternal.Code, severity,
@@ -241,7 +241,7 @@ internal static class ExternalFileConnectorRules
     /// <summary>"If any specifies it, all shall, naming the same item": report the first describer that names no external
     /// item, else the first whose item differs from the first describer's.</summary>
     private static void SameItem(EditionContext edition, List<FileModel> conns, Func<FileModel, ExternalDataItemIdentity?> identity,
-        Func<FileModel, Editions.DiagnosticCursor> at, DiagnosticDescriptor code, EditionSeverity severity, string message,
+        Func<FileModel, Editions.DiagnosticCursor> at, DiagnosticDescriptor code, DiagnosticSeverity severity, string message,
         string cite, string externalName)
     {
         // The identities are values compared part by part (record equality of ExternalDataItemIdentity, kb/Work PB5888 R1-1).

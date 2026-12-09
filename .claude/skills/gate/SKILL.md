@@ -38,8 +38,8 @@ pwsh scripts/build-local.ps1 -Priority BelowNormal *> <log>
 
 The driver, `scripts/gate.py` (DESIGN-test-build-ci.md §3.13, §3.14; kb/Work PB4328), holds the worktree's GATE LOCK (a
 second gate in the same worktree is refused), decides the change's LANE (`python scripts/inert_lane.py classify --base
-<rev>`: a change no test reads is the INERT LANE, which runs the audits alone, kb/Work PB2878 — `docs/`, `kb/`, `DEVLOG/` and EVERY `*.md` since kb/Work PB4453: what a document says is the DOC AUDITS audit, never a test; a change whose every other path
-is tooling in `scripts/`, `.github/`, `tools/` or `.claude/` that no compiler test or the build reads — not under
+<rev>`: a change no test reads is the INERT LANE, which runs the audits alone, kb/Work PB2878 — `docs/`, `kb/`, `DEVLOG/` and EVERY `*.md` since kb/Work PB4453, except a path a script self-test reads (kb/Work PB6899: a skill, an agent definition, a brief, the `docs/` data in `TOOLING_READS`): what a document says is the DOC AUDITS audit, never a test; a change whose every other path
+is tooling in `scripts/`, `.github/`, `tools/` or `.claude/` (or a self-test's data under an inert entry) that no compiler test or the build reads — not under
 `lane_classification.py`'s `CODE_READS` — is the TOOLING LANE, which runs the audits with the script self-tests and no slot, build or
 test host, its verdict `TOOLING LANE (kb/Work PB4395)`), starts the audits BESIDE
 everything after them (outside the slot; FAIL-FAST: a red audit known before the slot or the hosts ends the gate in
@@ -57,7 +57,7 @@ first step and its refusal is `=== SELF-TESTS: RED — layout: … ===`, and `py
 runs one by hand, DESIGN-orchestrator-loop.md §16.2, kb/Work PB5428) and
 fetches the per-worktree GnuCOBOL corpus when absent, then takes a GATE SLOT (`scripts/gate_slot.py`: at most N gates
 build or test at once, repository-wide — `gate-slot: waiting, k ahead` is the cap working), builds the solution, runs
-the PREFLIGHT and then the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one `dotnet test --no-build` host each at once (Server GC,
+the PREFLIGHT and then the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one `dotnet test` host each, started on the built dll (no MSBuild evaluation, kb/Work PB6824), at once (Server GC,
 kb/Work PB2526), each population then checked by name against its `--list-tests` (`scripts/test_population.py check`).
 
 - ⭐ **THE PREFLIGHT** (owner 2026-11-16, kb/Work PB5872; DESIGN-test-build-ci.md §3.14.15): after the build, inside the
@@ -71,6 +71,19 @@ kb/Work PB2526), each population then checked by name against its `--list-tests`
   BUILD TARGETS audit refuses a class no source declares, no weight measures or the budget does not hold. A re-gate of an
   unchanged key after a preflight red carries its passes and retries only its red case. CI's merge group has no preflight:
   it runs every target.
+
+- ⭐ **THE PRINTER LANES** (kb/Work PB6855, PB6838 plan r2 F6; DESIGN-test-build-ci.md §3.14.17; `printer_lanes` of
+  `scripts/build_targets.json`, `scripts/printer_lanes.py`): a code-lane gate triggers a lane for each printer whose own code
+  the change touches: `cecil` for `src/WiseOwl.Cobol.Backend.Cil*` (explicit cecil over every program admitted at the
+  Converted floor), `csharp` for `src/WiseOwl.Cobol.Backend.CSharp/` (csharp over the programs auto prints by IL) and `auto`
+  for `src/WiseOwl.Cobol.Lowering/` (the population, which the gate's hosts run under auto). What each selected ends every
+  code-lane verdict line: `… · printer lanes: cecil lane: 0 admitted under cecil (no family is converted; …) ===` — zero
+  while no family is at the lane's floor, a static fact read from `tests/doc-facts/compiler-facts.json`
+  (`emitFamilyStatuses`). An `admitted` lane is also triggered by a change of the families at or above its floor (the
+  facts at the base against the tree's), so the branch that flips a status meets the lane itself. Once a family reaches a
+  floor, a gate that triggers that lane ends `RED — PRINTER LANE RED — …
+  PB6838 P3's …` before the slot until P3 builds the per-program run: never a silently empty lane. Regenerate the facts
+  after a status flip (`WISEOWL_COBOL_WRITE_DOC_FACTS=1 dotnet test --filter DocumentedFactsDriftTests`).
 
 - ⭐ **THE POPULATION IS THE SELECTION** (owner decision 1 of PB4323, 2026-10-31; kb/Work PB4328). There is no plan, no
   tier, no impact map and no leg 2: the gate runs every case and is done on `=== BUILD-LOCAL GATE: GREEN — Conformance

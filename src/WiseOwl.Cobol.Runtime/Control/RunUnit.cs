@@ -22,16 +22,43 @@ namespace WiseOwl.Cobol.Runtime;
 /// survived into the next run unit a host began in the same process). The §2023:14.6.11 implicit CloseAll and the
 /// §2023:14.6.12 abnormal-termination surface are runtime-side — <see cref="ProgramTable.RunMain"/> and <see cref="Terminate"/>.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class RunUnit
 {
     private static readonly AsyncLocal<RunUnit?> _current = new();
 
     /// <summary>The ambient current run unit — lazily established if none (the delegating static facades reach
     /// state through this, so a plain generated <c>Main</c> works without ever naming <see cref="RunUnit"/>).</summary>
+    [GeneratedCodeCallable]
     public static RunUnit Current => _current.Value ??= new RunUnit();
 
     /// <summary>The ambient current run unit, or null when none has been established (diagnostic/host use).</summary>
     internal static RunUnit? TryCurrent => _current.Value;
+
+    /// <summary>⛔ THE ONE QUESTION A COMPILE-TIME FOLD ASKS OF A RUNTIME BODY (kb/Work PB6898): does it complete from its arguments
+    /// alone? <paramref name="body"/> runs with NO ambient run unit established; if it reads <see cref="Current"/> at all (the clock,
+    /// the random sequence, the locale, the last-exception register, the checking flags an argument error consults, the activation's
+    /// edition) the lazily created run unit shows it, and a body that throws is not constant either. Either answers false and the
+    /// caller keeps the run-time call, so a call that can raise an exception condition, or whose value is run-unit state, keeps exactly
+    /// its run-time behaviour: the same body, not a second implementation, decides. The prior ambient run unit is restored.</summary>
+    public static bool TryRunAmbientFree(Action body)
+    {
+        var prior = _current.Value;
+        _current.Value = null;
+        try
+        {
+            body();
+            return _current.Value is null;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+        finally
+        {
+            _current.Value = prior;
+        }
+    }
 
     public RunUnit()
     {
@@ -106,6 +133,7 @@ public sealed class RunUnit
     /// <summary>The run unit's LOCALE state (ISO §2023:8.2.1 / §2023:14.6.6; DESIGN-locale-facility §4.3): the two implementor
     /// defaults (determination L2) and the locale current per category — what a LOCALE-based collating sequence
     /// resolves at each use (<see cref="LocaleCollation"/>).</summary>
+    [GeneratedCodeCallable]
     public LocaleState Locale { get; } = new();
 
     /// <summary>The X3.23-1985 OBJECT-TIME (run-time) debug switch (the '85 debug module — deleted 2002, absent 2023;
@@ -119,6 +147,7 @@ public sealed class RunUnit
     /// CCVS posture), so a user of a built program turns it either way with no recompilation (kb/Work PB4997). A value
     /// that is neither stops the run (an input the runtime cannot resolve; kb/Work PB5839's rule for the clock pin).
     /// HOST CONFIGURATION like <see cref="Clock"/> (<see cref="HostConfiguration"/>).</summary>
+    [GeneratedCodeCallable]
     public bool DebugMode
     {
         get => _debugMode ??= DebugSwitchFromEnvironment();
@@ -172,6 +201,7 @@ public sealed class RunUnit
     /// whose type initializer throws is a class whose method cannot be executed, so it is EC-OO-METHOD here — never the
     /// raw <see cref="TypeInitializationException"/> the CLR would hand an unchecked program (kb/Work PB1422). The CLR
     /// remembers the failure, so every later reference to that class raises it again.</para></summary>
+    [GeneratedCodeCallable]
     public T FactoryObject<T>() where T : CobolObject, new()
     {
         if (_factoryObjects.TryGetValue(typeof(T), out var existing)) return (T)existing;
@@ -195,8 +225,11 @@ public sealed class RunUnit
         return created;
     }
 
-    private static CobolFatalException InitializationFailure(Type factory, TypeInitializationException failure) =>
-        new("EC-OO-METHOD",
+    /// <summary>The class could not be initialized (§2023:14.9.23.4 GR7b, the resource this implementation checks; DOC-A.1-102).
+    /// EC-OO-METHOD is raised when checking for it is enabled in this run unit's current statement; otherwise the run unit
+    /// terminates with no condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>; kb/Work PB6353). Returns the stop to throw.</summary>
+    private CobolImplementorFatalException InitializationFailure(Type factory, TypeInitializationException failure) =>
+        Exceptions.OoMethodViolation(
             $"INVOKE: the class '{factory.Name}' could not be initialized, so its method cannot be executed "
             + $"({failure.InnerException?.GetType().Name ?? failure.GetType().Name}; ISO §2023:14.9.23.4 GR7b)");
 
@@ -235,6 +268,7 @@ public sealed class RunUnit
     public void Terminate()
     {
         lock (_openRunUnits) _openRunUnits.Remove(this);
+        IoStatusTrace.End(Exceptions);   // the I-O status trace's last event (kb/Work PB6883)
         try
         {
             // §2023:14.6.12: "If commit and rollback is in effect, a rollback is executed. This rollback differs from user
@@ -349,6 +383,7 @@ public sealed class RunUnit
     /// mirroring the <see cref="ExceptionState"/>/<see cref="ProgramRegistry"/> facades): set the ambient run unit's
     /// termination status (ISO §2023:14.9.42.4 GR5 / §2023:14.9.18.4 GR10). Every module of the run unit shares that one run
     /// unit, so the status crosses assembly boundaries.</summary>
+    [GeneratedCodeCallable]
     public static void SetExitStatus(long status) => Current.ExitStatus = status;
 
     /// <summary>Establish a FRESH ambient run unit for the duration of <paramref name="body"/> — the host's

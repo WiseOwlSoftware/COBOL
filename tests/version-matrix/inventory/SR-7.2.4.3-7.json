@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplaceStatements",
  "test-ref": "conformance:cases/7.2.4-REPLACE/replace-literal-partial-word; unit:TextManipulationStatementTests.ReplaceOperandContent_IsScreened",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1353 (w68x): 'An alphanumeric, boolean, or national literal shall not be specified as partial-word-1 or partial-word-2' (cite.py OK 7.2.4.3 7)): the pseudo-text half (=='AB'== under LEADING/TRAILING) is now COBOL2572; the bare-literal half stays COBOL1641 (R39)."
+ "notes": "kb/Work PB1353 (w68x): 'An alphanumeric, boolean, or national literal shall not be specified as partial-word-1 or partial-word-2' (cite.py OK 7.2.4.3 7)): the pseudo-text half (=='AB'== under LEADING/TRAILING) is now COBOL2572; the bare-literal half stays COBOL1641 (R39).",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }

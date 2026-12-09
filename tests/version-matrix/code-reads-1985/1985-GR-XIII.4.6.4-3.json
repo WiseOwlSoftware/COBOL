@@ -2,38 +2,50 @@
  "rule-id": "1985-GR-XIII.4.6.4-3",
  "rule-digest": "3a08ac8dae77",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-041",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-h",
   "sources": {
-   "reader": "8f8ff6373000b0f36ea3f91bbcab7f8744420ff46c192f3a47cd073357236deb",
-   "refuter": "1d45fcf28d956af3fb69e1847bec77be3990ac14d93a294a27e2bfcd9a225549"
+   "reader": "06e7c27a1ec0edddb8e529c6b54b5edf21a531f56e09103a2ddca7d997f5c1c0",
+   "refuter": "81eda4d7664570fa4e770a100ff35898412fd61f09ef147aa89d0733d0edfe3e"
   },
   "imported": {
-   "reader": "2ab492209f3064cd1af4131ec25ee43173d87a5f190eddc01b0546216ffb7a09",
-   "refuter": "b56413b109f5e0d1642bc10e02a461c5b3aab589e687dcf80ee7bbfec9f96953"
+   "reader": "72dda3284979bd1fe4be1c6f5ce17f24a6b261ec890374f9f6caa9a5f8551a96",
+   "refuter": "82ae5615a6b0ece3a17ca40bb5a60f67bed4f27a58ba94d63103515463275676"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.6.4-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 an executed SUPPRESS inhibits, for that instance of its group, (a) the print lines, (b) all LINE clause processing (no page-fit test, no page advance, including LINE integer ON NEXT PAGE), (c) the NEXT GROUP clause (including NEXT GROUP NEXT PAGE) and (d) any change to LINE-COUNTER, for every group type; sum processing (crossfoot, roll-forward, reset) is not among the inhibited functions (§1985:XIII.3.20.4 GR10 d/f).",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SuppressPrinting",
-  "edition-consulted": [],
-  "edition-search": "Same greps as GR2: BeginGroup returns false on a suppressed group before any page-fit, line placement or ApplyNextGroup, with no edition read; the engine Edition DialectBehaviors (SumSizeErrorBlanksPrintableItem, GroupIndicateConsumedByIssuedGenerate, TerminateDiscardsSavedNextGroup, ControlFootingPageGroupsSeePriorControlValues) are not on the suppressed-group branch.",
-  "behaviour-differs-by-edition": "no (2023 adds item e, control-break sensing unaffected, which the 1985 GR10/GR11 order gives too)",
-  "witnesses-cover": "part: l1c31 covers a suppressed DE (LC, NEXT GROUP PLUS, fit-test advance) and l1m8 a suppressed group's counters; RH NEXT GROUP NEXT PAGE, CH LINE n ON NEXT PAGE and CF NEXT GROUP NEXT PAGE suppressed are not exercised",
+  "requirement": "When SUPPRESS executes for a group instance, the RWCS must not present its print lines, must not process its LINE clauses (so no page-fit test and no page advance, including LINE ... ON NEXT PAGE), must not process its NEXT GROUP clause (absolute, relative or NEXT PAGE) and must not change LINE-COUNTER, for every group type. The witnesses cover relative-line details with NEXT GROUP PLUS and the counters of a suppressed group.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#SuppressPrinting",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSuppress",
+    "switches": "only the rule cited in the SR1 refusal message (CiteRuleByChain: §1985:XIII.4.6.3 SR1 at 85, §2023:14.9.45.3 SR1 at 2023); the refusal itself is the same arm",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep DialectBehavior/Edition/CobolVersion in ReportGroupPresentation.cs (SuppressPrinting, RunBeforeReporting, BeginGroup: none), ReportWriterEmitter.cs#EmitSuppress (none) and ReportWriterBinder.cs#BindSuppress (citation only). PresentBody's DialectBehavior.SavedNextGroupForcesPageAdvance test is after BeginGroup's early return, so a suppressed group never reaches it.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: l1c31 and l1m8 cover relative-line details, NEXT GROUP PLUS and the counters; not exercised there are an absolute LINE ... ON NEXT PAGE detail, NEXT GROUP NEXT PAGE, a report heading with NEXT GROUP NEXT PAGE and a control footing at TERMINATE",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-041/supb.cob",
-    "printed": "AFTER 1 LC=03 PC=01 / AFTER 2 LC=06 PC=01 / AFTER 3 LC=06 PC=01 (suppressed DE whose fit 6+3>8 would advance) / AFTER 4 LC=06 PC=02; page 1 has no RH and no RH NEXT PAGE, no advance for suppressed CH LINE 3 ON NEXT PAGE, no NEXT GROUP NEXT PAGE for suppressed CF(1); page 2 PH 02, CH 2, DE 4, CF 2, PF 02",
-    "expected": "GR3 a-d: no print lines, no LINE processing (no page advance), no NEXT GROUP, LINE-COUNTER unchanged"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/w_l1c31.cob",
+    "printed": "G1 LC=04 / G2 LC=04 / ... / G5 LC=08 PC=01 ... (EXPECT: MATCH)",
+    "expected": "suppressed groups change neither LINE-COUNTER nor PAGE-COUNTER and take no NEXT GROUP"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-041/supa.cob",
-    "printed": "suppressed DE with NEXT GROUP PLUS 2 leaves LC 05 and 08 unchanged; printed DE moves LC +3",
-    "expected": "LINE-COUNTER not adjusted, NEXT GROUP not processed"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p3a_suppress_functions.cob",
+    "printed": "LC=02 PC=01 after each of D2 (PLUS 1 NEXT GROUP NEXT PAGE), D3 (NEXT GROUP PLUS 4), D1 (LINE 5 ON NEXT PAGE), D4 (LINE 9) twice; file: [] [PH 1] 8 blanks [RF 11 1]; RH (NEXT GROUP NEXT PAGE) and CF (NEXT GROUP NEXT PAGE, at TERMINATE) printed nothing and took no page feed",
+    "expected": "GR3 a-d: no lines, no LINE clause processing (no page advance), no NEXT GROUP, LINE-COUNTER unchanged"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p3b_nosuppress_control.cob",
+    "printed": "LC=10 PC=02 / LC=07 PC=03 / LC=05 PC=04 / LC=09 PC=04 / LC=09 PC=05; RH, four form feeds, D2 D3 D1 D4 D4 CF RF printed",
+    "expected": "control: the same groups unsuppressed do advance pages and move LINE-COUNTER, so the p3a result is the suppression's effect"
    }
   ],
   "citations": [
@@ -42,19 +54,11 @@
     "check": "OK  §1985:XIII.4.6.4 GR3  (4.6.4 General Rules)  the text is in GR3"
    },
    {
-    "cite": "§1985:XIII.4.6.4 GR3b",
-    "check": "OK  §1985:XIII.4.6.4 GR3b  (4.6.4 General Rules)  the text is in GR3b"
-   },
-   {
-    "cite": "§1985:XIII.4.6.4 GR3d",
-    "check": "OK  §1985:XIII.4.6.4 GR3d  (4.6.4 General Rules)  the text is in GR3d"
-   },
-   {
-    "cite": "§1985:XIII.3.20.4 GR9b",
-    "check": "OK  §1985:XIII.3.20.4 GR9b  (3.20.4 General Rules)  the text is in GR9b"
+    "cite": "§1985:XIII.3.20.4 GR10",
+    "check": "OK  §1985:XIII.3.20.4 GR10  (3.20.4 General Rules)  the text is in GR10"
    }
   ],
-  "notes": "BeginGroup runs the sum additions, the declarative, then returns false for a suppressed group after only the end-of-group sum reset, matching the 1985 GR10 a-f order (reset step f still runs). Every presentation path (body, PH, PF, RH/RF) funnels through BeginGroup.",
+  "notes": "BeginGroup returns false when RunBeforeReporting reports a SUPPRESS, before the page-fit test, PresentLines, ApplyNextGroup and every LINE-COUNTER store; it still runs the end-of-group sum reset, which XIII.3.20.4 GR10 d/f requires (a SUPPRESS skips step e, not f). The same early return covers PresentHeadingFooting, PresentPageHeading and PresentPageFooting.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,8 +71,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.4.6.4-3",
   "refutation": "UPHELD",
-  "classes": "b,d",
-  "evidence": "Read ReportWriter.cs#BeginGroup (returns false for a suppressed group after the end-of-group sum reset, before any page fit, line or ApplyNextGroup), #PresentBody (the saved absolute NEXT GROUP location is consulted only after BeginGroup returns true), #PlaceAfterSavedNextGroup. Probe s3_save_suppress.cob (--std 85): DE-A NEXT GROUP 5 at LC 6 fills the save location (LC=18); a suppressed DE-B then leaves LC=18 PC=01 and the save location intact (no LINE processing, no page advance, no LINE-COUNTER change); the next unsuppressed DE-B advances and prints at line 6 of page 2 (LC=06 PC=02), i.e. the suppressed group did not consume the saved NEXT GROUP. Probe u1_dummy_use.cob shows suppressed/nonprintable groups still run their USE (GR9a/GR10c/GR11b). cite.py: OK §1985:XIII.4.6.4 GR3d; OK §1985:XIII.3.20.4 GR10f (reset still runs).",
+  "classes": "d,c",
+  "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-h/r6_suppress_save.cob: D1 NEXT GROUP 3 leaves LINE-COUNTER 4 >= 3, so the save location is 3 and LINE-COUNTER becomes 11. A suppressed D2 leaves LINE-COUNTER 11 (GR3d), neither consumes nor changes the save (GR3c), and takes no fit test or page advance (GR3b). The next D3 takes the 85 arm: fit test fails, PH 2 is presented, and D3 lands on line 4 = saved 3 + 1 (XIII.3.10.8 GR3b). BeginGroup returns before PresentBody's fit test, PresentLines and ApplyNextGroup; the end-of-group reset is the one XIII.3.20.4 GR10f still requires. cite.py: OK §1985:XIII.4.6.4 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
  }

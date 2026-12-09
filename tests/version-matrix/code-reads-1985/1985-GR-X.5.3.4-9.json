@@ -71,5 +71,22 @@
   "evidence": "r9a.cob at --std 85 uses separately compiled describers W1 and W2. W1 is non-INITIAL. W2 IS INITIAL, with the record EXTERNAL and GLOBAL, and a contained W2C changes it through GLOBAL. The record has an ODO table ET OCCURS 1 TO 5 DEPENDING ON EN inside it and a signed COMP item. CANCEL and CALL go by identifier. Output: W1 CNT=1 EN=3 EC=-007 ET=ABC / W1 CNT=1 (initial) with the record unchanged / W2 CNT=1 EN=4 EC=+003 ET=ABCZ / W2 CNT=1 EN=5 EC=+013 ET=ABCZZ / W1 CNT=2 ... ABCZZ / after CANCEL W1 CNT=1 ... ABCZZ. The variable-length external record and its ODO object survive explicit and implicit cancels, while internal data restarts. cite.py: OK §1985:X.5.3.4 GR9.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalBackings",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitExternalBackings",
+   "digest": "2fef460de5707166be3c61972126ab5256f39f0e84608e5279db2b758cfee179"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/DataEmitter.cs#ExternalCellSeed",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/DataEmitter.cs#ExternalCellSeed",
+   "digest": "d6d122b723119f34c083197189f4a18350e9387a064452f04c874293faf9f11c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "digest": "8cbb781234482b091e797f567fada9d5a47e53a39a133e3afdb812305232ab39"
+  }
+ ]
 }

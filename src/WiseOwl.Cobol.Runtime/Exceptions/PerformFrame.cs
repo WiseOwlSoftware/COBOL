@@ -11,8 +11,13 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// (§2023:14.9.49.4 GR3c–g) and runs the matching imp-2 (+ WHEN COMMON imp-4) as bounded pc-ranges, returning the
 /// per-statement dispatch action the raise site consumes.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class PerformFrame
 {
+    /// <summary>The parameterless constructor generated code calls (kb/Work PB6850).</summary>
+    [GeneratedCodeCallable]
+    public PerformFrame() { }
+
     /// <summary>The tier-ordered WHEN selector the emitted PERFORM installs. Given the raised exception-name and
     /// (for EC-I-O) the file-connector key, it returns the per-statement dispatch-result action —
     /// <see cref="DispatchResult.Normal"/> handled/continue, <see cref="DispatchResult.ResumeNext"/> RESUME AT NEXT STATEMENT, or a pc <c>&gt;= 0</c> (the last is
@@ -22,6 +27,7 @@ public sealed class PerformFrame
     /// <see cref="DispatchResult.RanAHandler"/>; kb/Work PB2723). <c>file</c> is null for a
     /// non-I-O condition. <c>fatal</c> is deliberately NOT a parameter: the fatal-vs-nonfatal split (GR20) is
     /// realized by each raise site's own throw idiom, not by the matcher.</summary>
+    [GeneratedCodeCallable]
     public required Func<string /*ec*/, string? /*file*/, int> Matcher { get; init; }
 
     /// <summary>GR21 transparency: set while this frame is the one whose handler bodies (imp-2..5) are running, so

@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.3.2-2, 1985-SR-IV.4.2.2.2.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 8.3.3.3.2 2): "A literal shall not contain more than one sign character. If a sign is
       *> used, it shall appear as the leftmost character of the literal." A literal is ONE

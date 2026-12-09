@@ -4,7 +4,6 @@
       *>    1985-GR-VIII.4.9.4-5, 1985-GR-IX.4.9.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.51.4 GR2 — WRITE does not affect the file position
       *>   indicator (relative file, dynamic access, I-O mode)
@@ -27,7 +26,7 @@
       *> it: 2, then 3, then the newly written 10, then AT END. An
       *> implementation that moved the indicator to the written record
       *> would print REL END first.
-      *>   REL W 00 / REL N 0002 R02 / REL N 0003 R03 / REL N 0010 R10 /
+      *>   REL W 00 / REL N    2 R02 / REL N    3 R03 / REL N   10 R10 /
       *>   REL END
       *> No indexed leg: §2023:14.9.30.4's indexed READ NEXT rules key on
       *> "the previous operation on the file", which the intervening
@@ -51,6 +50,7 @@
        01 RK PIC 9(4).
        01 RFS PIC XX.
        01 N PIC 9.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        M1.
            OPEN OUTPUT RELF
@@ -72,7 +72,9 @@
            PERFORM 4 TIMES
                READ RELF NEXT RECORD
                    AT END DISPLAY "REL END"
-                   NOT AT END DISPLAY "REL N " RK " " RDATA
+                   NOT AT END
+                   MOVE RK TO RK-E
+                   DISPLAY "REL N " RK-E " " RDATA
                END-READ
            END-PERFORM
            CLOSE RELF

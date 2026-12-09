@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5786, the legal side of the refusals beside it - ISO 8.4.6.2.1 3) a): PB5786E declares the data item FX IS
       *> GLOBAL; PB5786F, contained in it, declares its own file FX and uses it as a file-name only (OPEN, CLOSE: a file-name is

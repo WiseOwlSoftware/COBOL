@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB693 - THE OTHER HALF OF THE RESERVATION GATE: at an
       *> edition where ISO 8.9 does NOT reserve the word, it stays an

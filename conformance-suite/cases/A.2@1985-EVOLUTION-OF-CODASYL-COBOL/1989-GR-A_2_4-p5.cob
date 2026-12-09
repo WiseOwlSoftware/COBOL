@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.4-p5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.4 p5 (THE EVOLUTION OF CODASYL COBOL). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -20,18 +19,24 @@
        01 WN   PIC S9(4)V99.
        01 WX   PIC X(4).
        01 OK-COUNT PIC 9 VALUE 0.
+       01  WI-E PIC +9999.99.
+       01  WN-E PIC +9999.99.
        PROCEDURE DIVISION.
        P0.
       * INTEGER is type I: an integer value.
            COMPUTE WI = FUNCTION INTEGER (3.7) + 0.
            IF WI = 3 ADD 1 TO OK-COUNT
                DISPLAY "I-OK"
-           ELSE DISPLAY "I-BAD " WI.
+           ELSE
+           MOVE WI TO WI-E
+           DISPLAY "I-BAD " WI-E.
       * SQRT is type N: a numeric value with a fraction.
            COMPUTE WN = FUNCTION SQRT (2.25).
            IF WN = 1.5 ADD 1 TO OK-COUNT
                DISPLAY "N-OK"
-           ELSE DISPLAY "N-BAD " WN.
+           ELSE
+           MOVE WN TO WN-E
+           DISPLAY "N-BAD " WN-E.
       * UPPER-CASE is type X: an alphanumeric value.
            MOVE FUNCTION UPPER-CASE ("abcd") TO WX.
            IF WX = "ABCD" ADD 1 TO OK-COUNT

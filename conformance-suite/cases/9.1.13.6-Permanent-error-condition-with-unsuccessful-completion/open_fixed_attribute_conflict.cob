@@ -179,6 +179,7 @@
        01 HV-LEN PIC 9(4).
        01 JV-ST PIC XX.
        01 JV-LEN PIC 9(4).
+       01  HV-LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
       *> 1. Create PART A's subject. GR18: the OPEN OUTPUT creates the
@@ -334,7 +335,8 @@
            READ H-VARY
                AT END DISPLAY "S15-UNEXPECTED-AT-END"
            END-READ
-           DISPLAY "S15-VARY-READ=" HV-ST " LEN=" HV-LEN
+           MOVE HV-LEN TO HV-LEN-E
+           DISPLAY "S15-VARY-READ=" HV-ST " LEN=" HV-LEN-E
            CLOSE H-VARY
       *> 16. THE BOUNDARY OF THE RULE. The same file through a
       *>     description whose MINIMUM is 30: the prefix still PARSES

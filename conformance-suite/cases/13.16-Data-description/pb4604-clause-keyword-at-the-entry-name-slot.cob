@@ -3,7 +3,6 @@
       *> rules: [SR-13.16.3-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4604, the OVER-REJECTION GUARD for the entry-name slot.  A reserved word at the slot is refused as a
       *> name only when it is no clause: 13.16.3 SR4 makes the entry-name clause optional (cite.py --check 13.16.3

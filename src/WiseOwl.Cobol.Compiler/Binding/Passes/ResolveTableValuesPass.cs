@@ -50,6 +50,9 @@ internal sealed class ResolveTableValuesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.TableValues;
+
     /// <summary>The §2023:13.18.63.3 SR18–SR23 screen plus the §2023:13.18.63.4 GR12–GR16 resolution, once per COMPOSED
     /// entry carrying a Format-2 (table) VALUE.
     ///
