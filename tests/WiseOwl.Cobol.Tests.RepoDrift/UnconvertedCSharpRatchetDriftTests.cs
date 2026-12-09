@@ -5,7 +5,6 @@ using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -25,7 +24,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <item>How many raw calls an allowed member makes is not pinned: a fix to an unconverted emitter adds no friction.</item>
 /// </list>
 /// The recorder's own file (<c>CodeWriter.cs</c>) and the builder's (<c>EmitBuilder.cs</c>, whose <c>Unconverted</c> factories are the one door the hatch nodes are made through)
-/// are the mechanism, not its users, and are not read. Once <c>EmitFamilies.Sources</c> exists (PB6838 W1-3), a member of a Converted or Lowered family on the list is red too.
+/// are the mechanism, not its users, and are not read. That a member of a Converted or Lowered family writes no raw text is not judged here: analyzer WOCA0006
+/// (<c>ConvertedFamilyRawTextAnalyzer</c>, kb/Work PB6954) judges it member by member at build time, the one mechanism for that rule.
 /// To prune the list after a conversion run this test class with <c>WISEOWL_WRITE_UNCONVERTED_SITES=1</c>: the file is rewritten as the members still found, and never wider.
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -152,46 +152,6 @@ public sealed class UnconvertedCSharpRatchetDriftTests
             + "Write the node with EmitBuilder (DESIGN-emit-tree.md §4):\n  " + string.Join("\n  ", joined));
         Assert.True(left.Count == 0, "A member on Architecture/UnconvertedCSharpSites.json no longer writes raw text (it was converted, or moved): prune it by running this test "
             + "with WISEOWL_WRITE_UNCONVERTED_SITES=1:\n  " + string.Join("\n  ", left));
-    }
-
-    /// <summary>The sites of <paramref name="sites"/> (<c>WiseOwl.Cobol.Lowering/File.cs#Type.Member(Params)</c>) that a family whose status in <paramref name="statuses"/> is Converted or Lowered owns,
-    /// each with that family: a member of a family that has left the hatch may not write raw text (<see cref="EmitFamilies.Sources"/>; the plan's section 2.5). A source that names a member beats one that
-    /// names its whole file, so a shared renderer partitioned by member is judged member by member.</summary>
-    internal static List<(string Site, EmitFamily Family)> SitesOfConvertedFamilies(IEnumerable<string> sites, EmitFamilyStatuses statuses)
-    {
-        var found = new List<(string, EmitFamily)>();
-        foreach (string site in sites)
-        {
-            int hash = site.IndexOf('#', StringComparison.Ordinal);
-            string file = site[(LoweringProject.Length + 1)..hash], signature = site[(hash + 1)..];
-            var owners = EmitFamilies.Sources.Where(o => o.Source.Owns(file, signature)).ToList();
-            var specific = owners.Where(o => o.Source.Member is not null).ToList();
-            foreach ((EmitFamily family, _) in specific.Count > 0 ? specific : owners)
-                if (statuses.Of(family) >= EmitFamilyStatus.Converted) found.Add((site, family));
-        }
-        return found;
-    }
-
-    [Fact]
-    public void NoMemberOfAConvertedOrLoweredFamilyWritesRawText()
-    {
-        var offending = SitesOfConvertedFamilies(Current(), EmitFamilyStatuses.Current);
-        Assert.True(offending.Count == 0, "a member of a family whose status is Converted or Lowered (EmitFamilies.Sources) writes raw C# text; build nodes with EmitBuilder:\n  "
-            + string.Join("\n  ", offending.Select(o => $"{o.Family}: {o.Site}")));
-    }
-
-    [Fact]
-    public void TheFamilyRule_SeesAConvertedFamilyAndPrefersTheMemberSourceOverTheFile()
-    {
-        string[] sites =
-        [
-            "WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.Emit(BoundMove, CodeWriter)",
-            "WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.Emit(BoundSetTo, CodeWriter)",
-        ];
-        Assert.Empty(SitesOfConvertedFamilies(sites, EmitFamilyStatuses.Current));
-        var moved = SitesOfConvertedFamilies(sites, EmitFamilyStatuses.Current.With(EmitFamily.Move, EmitFamilyStatus.Converted));
-        Assert.Equal([(sites[0], EmitFamily.Move)], moved);
-        Assert.Empty(SitesOfConvertedFamilies(sites, EmitFamilyStatuses.Current.With(EmitFamily.Arithmetic, EmitFamilyStatus.Lowered)));
     }
 
     private static void Write(IEnumerable<string> sites)
