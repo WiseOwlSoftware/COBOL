@@ -31,6 +31,12 @@ internal sealed class LinkImplicitRecordAreasPass : IBindPass
     public PassViews Views => PassViews.None;
 
     /// <inheritdoc/>
+    /// <remarks>Its subjects are two facilities, the files (FD, SD, SAME RECORD AREA) and the communication descriptions, and a
+    /// pass declares exactly one (<c>PassFacilityDriftTests</c>), so it serves <see cref="PassFacility.Always"/>; its body is
+    /// two short loops over the declared files and CDs, which visit nothing in a unit that has neither.</remarks>
+    public PassFacility Serves => PassFacility.Always;
+
+    /// <inheritdoc/>
     public void Run(DataBinder binder)
     {
         binder.FileControl.LinkRecordAreas();
