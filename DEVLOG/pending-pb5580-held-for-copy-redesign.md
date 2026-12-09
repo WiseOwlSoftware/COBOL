@@ -1,4 +1,4 @@
-## PB5580 held `blocked`: a copy of an imported class waits on a design note
+## PB5580 lands its built scope; a copy of an imported class moves to design note PB6969
 
 Wave 20262425 group A was the third FINISH-FIRST dispatch of PB5580 (`status: half`) on 2026-12-09. It re-probed the note on
 main 2fe0d5dea5, built 0/0. `ExternalRepositoryClassImportTests` passed 17 of 17, among them
@@ -16,3 +16,9 @@ The fix is to the register: PB5580 now carries `status: blocked`, the hold `wait
 `kb/Work/PB5580/2026-12-09-decision-held-for-the-copy-redesign.md` records why, and when the hold lifts: once a design note
 owns row 2002-GR-11.2.3-2, PB5580 lands with its `closes_rows` as they stand. No code, golden or inventory row changed.
 `work.py check`: `✓ 5960 work items, all well-formed`.
+
+The branch review (finding R1-1) found that hold waiting on a design note nothing would file: the request sat in a report
+section no lane reads, and a `blocked` note leaves `work.py next`. So the finisher filed the note itself. PB6969 (kind
+`analysis`, allocated by `alloc.py`) owns row 2002-GR-11.2.3-2 and the redesign, and PB5580 goes to `landed` with its
+`closes_rows` as they stand (addendum `kb/Work/PB5580/2026-12-09-addendum-row-moved-to-pb6969.md`). The debt is back in
+`work.py next`, as a design task this time instead of a FINISH of PB5580.
