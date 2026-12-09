@@ -3,7 +3,6 @@
       *> rules: [SR-13.14.3-2, GR-13.18.16.4-2, FMT-13.18.16.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.16.2 (CONTROL clause general format, rendered from the PDF): the second operand form is
       *> FINAL [ data-name-1 ] ... - FINAL is written ONCE, FIRST, and the ellipsis applies only to the bracket

@@ -16,6 +16,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// observed.</remarks>
 public sealed class Pow10RangeTests
 {
+    [Fact]
+    public void EveryTableEntry_IsTheExactPower_ByBigIntegerPow()
+    {
+        for (int n = 0; n <= 38; n++) Assert.Equal((Int128)BigInteger.Pow(10, n), Pow10.AsWide(n));
+        for (int n = 0; n <= 54; n++) Assert.Equal((Int128)BigInteger.Pow(5, n), Pow10.FiveAsWide(n));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]

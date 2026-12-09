@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION ORD-MIN) and fixes none: without
+      *> a PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION ORD-MIN compares
+      *> "according to the rules for simple conditions" (§1989:A.2.33.4
+      *> RV2). No portable program observes the expected lines, so the
+      *> test stays out of the portable suite and WiseOwl alone runs
+      *> it.
       *> §1989:A.2.33.4 RV2 - ORD-MIN compares by the rules for simple
       *> conditions; §1989:A.2.33.4 RV3 - of equal least values the
       *> position of the leftmost is returned. §1985:VI.6.3.1.1.1 -
@@ -28,14 +39,19 @@
        01 I PIC 9.
        01 A1 PIC X(4) VALUE "AZZZ".
        01 A2 PIC X(1) VALUE "B".
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        P1.
            COMPUTE I = FUNCTION ORD-MIN (9 10.5 NEG20).
-           DISPLAY "OMIN1 " I.
+           MOVE I TO I-E
+           DISPLAY "OMIN1 " I-E.
            COMPUTE I = FUNCTION ORD-MIN (A2 A1 A2).
-           DISPLAY "OMIN2 " I.
+           MOVE I TO I-E
+           DISPLAY "OMIN2 " I-E.
            COMPUTE I = FUNCTION ORD-MIN (5 2 7 2).
-           DISPLAY "OMIN3 " I.
+           MOVE I TO I-E
+           DISPLAY "OMIN3 " I-E.
            COMPUTE I = FUNCTION ORD-MIN ("AB " "AB" "B").
-           DISPLAY "OMIN4 " I.
+           MOVE I TO I-E
+           DISPLAY "OMIN4 " I-E.
            STOP RUN.

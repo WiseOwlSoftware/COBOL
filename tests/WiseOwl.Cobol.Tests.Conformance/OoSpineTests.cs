@@ -60,7 +60,7 @@ public sealed class OoSpineTests
             string src = Path.Combine(dir, "prog.cob");
             src = CompiledProgramCache.StageSource(src, source);
             string dll = Path.Combine(dir, "prog.dll");
-            var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.CompilerDriver.Options(
+            var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(
                 src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, "must compile strict: " + string.Join("\n", r.Errors));
             return CutRunner.Run(dll, dir);
@@ -2191,14 +2191,19 @@ public sealed class OoSpineTests
         Assert.Contains("AFTER 7234", stdout);
     }
 
-    /// <summary>§2023:11.3.2 permits several INHERITS bases; WiseOwl COBOL v1 restricts to SINGLE inheritance and
-    /// rejects 2+ LOUDLY (SSOT §18 #18 / A.4.10 — the R9 fix: the repetition PARSES per the superset-parse
-    /// doctrine, then pass-1 raises 0849; previously the 2nd base was a bare syntax error).</summary>
+    /// <summary>§2023:11.3.2 permits several INHERITS bases, and multiple class inheritance is implemented (kb/Work
+    /// PB5580; it retired the A.4.10 decline COBOL0849): two superclasses that share no BASE compile clean at 2002.</summary>
     [Fact]
-    public void Class_MultiBaseInherits_0849()
-        => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
+    public void Class_MultiBaseInherits_Compiles()
+    {
+        var (ok, errors, _) = EditionHarness.CompileFull("""
             IDENTIFICATION DIVISION.
             CLASS-ID. MBSPK60 INHERITS FROM MBBASEA MBBASEB.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS MBBASEA
+                CLASS MBBASEB.
             END CLASS MBSPK60.
             IDENTIFICATION DIVISION.
             CLASS-ID. MBBASEA.
@@ -2206,7 +2211,9 @@ public sealed class OoSpineTests
             IDENTIFICATION DIVISION.
             CLASS-ID. MBBASEB.
             END CLASS MBBASEB.
-            """), "COBOL0849");
+            """, 2002);
+        Assert.True(ok, string.Join('\n', errors));
+    }
 
     /// <summary>§2023:10.7.3 SR6 — END INTERFACE names its interface (Validation.EndMarkerPass; kb/Work PB988).</summary>
     [Fact]
@@ -2589,7 +2596,7 @@ public sealed class OoSpineTests
         var (ok, stdout, detail) = CompileAndRun(UnivHazard("OOUV10", """
             INVOKE CUH8B "NEW" RETURNING U.
             INVOKE U "BUMP" USING N4.
-        """));
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
         Assert.False(ok, "a non-matching universal INVOKE must FAIL: " + stdout);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
@@ -2614,7 +2621,7 @@ public sealed class OoSpineTests
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUV12", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "BUMP".
-        """));
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
@@ -2628,7 +2635,7 @@ public sealed class OoSpineTests
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUV13", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "BUMP" USING N4 RETURNING N8.
-        """));
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
@@ -2656,7 +2663,7 @@ public sealed class OoSpineTests
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUVRC", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "RD4" RETURNING U.
-        """));
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
     }
@@ -2910,15 +2917,29 @@ public sealed class OoSpineTests
         Assert.Equal("AFTER", CutRunner.Normalize(stdout));
     }
 
-    /// <summary>§2023:9.3.8.2 :12291 — SET typed TO EXCEPTION-OBJECT narrows at RUNTIME; a wrong-class object
-    /// raises EC-OO-UNIVERSAL.</summary>
+    /// <summary>SET typed TO EXCEPTION-OBJECT narrows at RUNTIME (EXCEPTION-OBJECT is a universal object reference): with
+    /// EC-OO-UNIVERSAL checking enabled at the SET, a wrong-class object raises EC-OO-UNIVERSAL (§2023:14.6.13.1.6 Table 13,
+    /// "A runtime type check failed").</summary>
     [Fact]
-    public void SetTypedFromExceptionObject_WrongClass_EcOoUniversal()
+    public void SetTypedFromExceptionObject_WrongClass_Checked_EcOoUniversal()
     {
-        var (ok, _, detail) = CompileAndRun(EcOoDriver("OOEC12", "",
+        var (ok, _, detail) = CompileAndRun(">>TURN EC-OO-UNIVERSAL CHECKING ON\n" + EcOoDriver("OOEC12", "",
             "    RAISE E.\n    SET X2 TO EXCEPTION-OBJECT."));
         Assert.False(ok);
         Assert.Contains("EC-OO-UNIVERSAL", detail);
+    }
+
+    /// <summary>The unchecked twin (kb/Work PB6353's sweep): with EC-OO-UNIVERSAL checking off (the default), no condition is
+    /// raised (§2023:14.6.13.1.1), and a typed receiver cannot hold an object of another class, so the run unit ends with no
+    /// condition named.</summary>
+    [Fact]
+    public void SetTypedFromExceptionObject_WrongClass_Unchecked_EndsWithNoCondition()
+    {
+        var (ok, _, detail) = CompileAndRun(EcOoDriver("OOEC12U", "",
+            "    RAISE E.\n    SET X2 TO EXCEPTION-OBJECT."));
+        Assert.False(ok);
+        Assert.Contains("SET X2 TO EXCEPTION-OBJECT", detail);
+        Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
     }
 
     /// <summary>The 0848 band: RAISE NULL (SR2), RAISE of a non-object item (SR2), and EXCEPTION-OBJECT as
@@ -3000,4 +3021,94 @@ public sealed class OoSpineTests
             CLASS-ID. CUV18.
             END CLASS CUV18.
             """), "COBOL0868");
+
+    /// <summary>kb/Work PB5580 (round-2 review lead 2): a PROPERTY SUPER on a diamond's second arm dispatches on the runtime class like
+    /// any unqualified SUPER (§2023:8.4.3.8.4 GR3: the search ignores only the containing class and its subclasses). <c>P OF SUPER</c> in
+    /// QC's N reads QA's P (1) in a QC object, and in a QD object, whose lineage is QD QB QA QC, QB's override (2).</summary>
+    [Fact]
+    public void PropertySuperOnASecondArm_ReadsTheRuntimeClassesProperty()
+    {
+        var (ok, stdout, detail) = CompileAndRun("""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QA INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS BASE.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. GET PROPERTY P.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            PROCEDURE DIVISION RETURNING R.
+            MOVE 1 TO R.
+            END METHOD.
+            END OBJECT.
+            END CLASS QA.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QB INHERITS FROM QA.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QA.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. GET PROPERTY P OVERRIDE.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            PROCEDURE DIVISION RETURNING R.
+            MOVE 2 TO R.
+            END METHOD.
+            END OBJECT.
+            END CLASS QB.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QC INHERITS FROM QA.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QA
+            PROPERTY P.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. N.
+            PROCEDURE DIVISION.
+            DISPLAY P OF SUPER.
+            END METHOD N.
+            END OBJECT.
+            END CLASS QC.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QD INHERITS FROM QB QC.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QB
+            CLASS QC.
+            END CLASS QD.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. P3.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QD
+            CLASS QC.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 O USAGE OBJECT REFERENCE QD.
+            01 C USAGE OBJECT REFERENCE QC.
+            PROCEDURE DIVISION.
+            INVOKE QC "NEW" RETURNING C
+            INVOKE C "N"
+            INVOKE QD "NEW" RETURNING O
+            INVOKE O "N"
+            STOP RUN.
+            END PROGRAM P3.
+            """);
+        Assert.True(ok, detail);
+        Assert.Equal("1\n2", CutRunner.Normalize(stdout));
+    }
 }

@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [gl2m2sp.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.2.3.4 GR11 - COPY REPLACING adds no space between
       *>   text-words that had none: the 85 TWIN of
@@ -39,8 +38,11 @@
       *> DERIVATION of every .out line:
       *>   A=[ABC]   "ABCDEFG" moved to X(3) keeps the leftmost 3
       *>             characters.
-      *>   B=123456  123.456 moved to 9(3)V9(3) is stored as the six
-      *>             digits 123456 (implied point, no character).
+      *>   B=123.456 123.456 moved to 9(3)V9(3) is stored as the six
+      *>             digits 123456 (implied point, no character); the
+      *>             numeric-edited item 999.999 shows them with the point
+      *>             (kb/Work PB6844: a DISPLAY of the unedited item is the
+      *>             implementor's, §1985:VI.6.10.4 GR1).
       *> 85 dir: GR11 and pseudo-text REPLACING are COBOL-85; the
       *>   LEADING / TRAILING legs stay in the 2023 golden only, since
       *>   their introducing edition is not derivable from specs/.
@@ -49,10 +51,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        COPY gl2m2sp REPLACING ==L1G2N== BY ==3==.
+       01 L1G2-E PIC 999.999.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "ABCDEFG" TO L1G2-A
            DISPLAY "A=[" L1G2-A "]"
            MOVE 123.456 TO L1G2-B
-           DISPLAY "B=" L1G2-B
+           MOVE L1G2-B TO L1G2-E
+           DISPLAY "B=" L1G2-E
            STOP RUN.

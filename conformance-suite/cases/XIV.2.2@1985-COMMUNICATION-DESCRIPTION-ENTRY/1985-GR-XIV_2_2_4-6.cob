@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR6 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -17,6 +16,8 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDGR6.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CD-DATE-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CDIN FOR INITIAL INPUT.
        01  CDIN-REC.
@@ -33,5 +34,6 @@
                DISPLAY "QUEUE NAMES SPACES"
            ELSE
                DISPLAY "QUEUE NAMES NOT SPACES".
-           DISPLAY "DATE " CD-DATE.
+           MOVE CD-DATE TO CD-DATE-E
+           DISPLAY "DATE " CD-DATE-E.
            STOP RUN.

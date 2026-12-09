@@ -207,7 +207,19 @@ internal sealed class SidecarRegionLocks : RegionLocks
                             return RegionLockResult.Unavailable;
                     }
                 }
-                switch (Look(offset, exclusive, holder!.Name))
+                // ⛔ A HOLDER PUBLISHED IS HELD OR GIVEN BACK ON EVERY PATH (kb/Work PB6548): a look that throws (a listing that fails
+                // mid-enumeration, a sharing or network error) must not leave the published, locked file in neither _holds nor
+                // _parked, where nothing could release it and every other run unit would see a live holder until this process
+                // ended; the shape SidecarColumnLockHost.Establish gives its own publication. The failure still reaches the
+                // catches below, which answer Unavailable.
+                Conflict seen;
+                try { seen = Look(offset, exclusive, holder!.Name); }
+                catch
+                {
+                    GiveBack(offset, holder!, published);
+                    throw;
+                }
+                switch (seen)
                 {
                     case Conflict.None:
                         _holds[offset] = new Held(holder, exclusive, published);
@@ -260,6 +272,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// A dead holder's file is swept on the way and conflicts with nothing.</summary>
     private Conflict Look(long offset, bool exclusive, string? ownName)
     {
+        ListingObserver.Value?.Invoke(ownName);
         string prefix = Prefix(offset);
         IEnumerable<string> entries;
         try { entries = Directory.EnumerateFileSystemEntries(_directory!, prefix + "*").ToList(); }
@@ -294,4 +307,10 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// <see cref="SidecarLockFiles.PauseObserver"/>, kb/Work PB3676). An <see cref="AsyncLocal{T}"/>: only the calling test's
     /// own flow observes.</summary>
     internal static readonly AsyncLocal<Action<int>?> BackoffObserver = new();
+
+    /// <summary>Test seam: when set, every <see cref="Look"/> first REPORTS the name of the holder file it excludes (null for a look
+    /// before any file of ours is published) and the action may throw, as a listing that fails mid-enumeration does, so a test
+    /// drives the post-publication look failing without a host that fails a directory listing on demand (kb/Work PB6548). An
+    /// <see cref="AsyncLocal{T}"/>: only the calling test's own flow observes.</summary>
+    internal static readonly AsyncLocal<Action<string?>?> ListingObserver = new();
 }

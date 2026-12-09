@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.19.3-2, 1989-RV-A.2.19.4-1, 1989-RV-A.2.19.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.19.3 AR2 - the DEPENDING item's contents at the
       *> time LENGTH is evaluated are used: REC is measured with
@@ -31,18 +30,24 @@
            05  K   PIC 9 VALUE 2.
            05  T2  PIC X(6) OCCURS 1 TO 5 TIMES DEPENDING ON K.
        01  L    PIC 999.
+       01  L-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE L = FUNCTION LENGTH (HDR).
-           DISPLAY L.
+           MOVE L TO L-E
+           DISPLAY L-E.
            COMPUTE L = FUNCTION LENGTH (REC).
-           DISPLAY L.
+           MOVE L TO L-E
+           DISPLAY L-E.
            MOVE 7 TO CNT.
            COMPUTE L = FUNCTION LENGTH (REC).
-           DISPLAY L.
+           MOVE L TO L-E
+           DISPLAY L-E.
            COMPUTE L = FUNCTION LENGTH (REC2).
-           DISPLAY L.
+           MOVE L TO L-E
+           DISPLAY L-E.
            MOVE 5 TO K.
            COMPUTE L = FUNCTION LENGTH (REC2).
-           DISPLAY L.
+           MOVE L TO L-E
+           DISPLAY L-E.
            STOP RUN.

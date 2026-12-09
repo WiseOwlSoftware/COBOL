@@ -90,5 +90,12 @@
   "verdict": "CONFORMS",
   "reason": "Read again in slice 1985-247 after kb/Work PB5890 landed: every storing form refused, legal stores run. The doubt (a store through a PERFORM into another declarative section) is rejected: SR3 reaches a PERFORM's range and SR4 does not, so SR4 constrains the procedure's own statements.",
   "ref": "kb/Work/PB5683/2026-11-16-rulings-code-reads-batch-20.md"
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#SameStorageLine",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/StorageExtent.cs#SameStorageLine",
+   "digest": "fb0d5d6f9bae1625009d3938a1f224b1171cfa3b9cff088ccaeb8f77cebd8477"
+  }
+ ]
 }

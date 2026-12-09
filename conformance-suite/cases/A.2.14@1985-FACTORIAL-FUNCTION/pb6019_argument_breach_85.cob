@@ -12,9 +12,10 @@
       *>
       *> §1989:A.2.14.3 AR1 (cite.py --check): "Argument-1 must be
       *> an integer greater than or equal to zero." N - 5 is -4.
-      *> §1989:A.2.2 p3: if the arguments "do not have values that
-      *> comply with the specified constraints" the returned value
-      *> is undefined, and the Correction Amendment's clarification
+      *> §1989:A.2.2 p5: if the arguments do not comply with their
+      *> constraints "the result of the reference to the
+      *> function-identifier is undefined" (as Amendment 2 corrects
+      *> it, kb/Work PB5045), and the Correction Amendment's clarification
       *> "allows an implementation of amended third Standard COBOL
       *> to terminate processing" (§1993:p.B-46). The run unit is
       *> terminated with a message naming the function and the
@@ -31,11 +32,15 @@
        01  Q  PIC 9 VALUE 4.
        01  S  PIC 9.
        01  R  PIC 9(4).
+       01  S-E PIC X.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE S = FUNCTION SQRT (Q).
-           DISPLAY "SQRT " S.
+           MOVE S TO S-E
+           DISPLAY "SQRT " S-E.
            DISPLAY "BEFORE".
            COMPUTE R = FUNCTION FACTORIAL (N - 5).
-           DISPLAY "AFTER " R.
+           MOVE R TO R-E
+           DISPLAY "AFTER " R-E.
            STOP RUN.

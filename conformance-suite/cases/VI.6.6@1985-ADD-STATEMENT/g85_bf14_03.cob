@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.6.4-1, 1985-GR-VI.6.6.4-2, 1985-GR-VI.6.6.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.6.4 GR1 - format 1: the operands before TO are summed
       *> once into a temporary, which is added to each identifier-2 left to
@@ -40,18 +39,32 @@
        01 G2 PIC 9(17) VALUE 99999999999999999.
        01 G3 PIC 9(18) VALUE 0.
        01 EV PIC 9.99.
+       01  C-E PIC Z9.
+       01  D-E PIC Z9.
+       01  X-E PIC Z9.
+       01  Y-E PIC Z9.
+       01  G3-E PIC ZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        P1.
            ADD A B C TO C D.
-           DISPLAY "L1 " C " " D.
+           MOVE C TO C-E
+           MOVE D TO D-E
+           DISPLAY "L1 " C-E " " D-E.
            ADD 5 TO X Y.
-           DISPLAY "L2 " X " " Y.
+           MOVE X TO X-E
+           MOVE Y TO Y-E
+           DISPLAY "L2 " X-E " " Y-E.
            ADD A B TO C GIVING X Y.
-           DISPLAY "L3 " X " " Y " " C.
+           MOVE X TO X-E
+           MOVE Y TO Y-E
+           MOVE C TO C-E
+           DISPLAY "L3 " X-E " " Y-E " " C-E.
            ADD 4 5 TO 6 GIVING ED.
            DISPLAY "L4 " ED.
            ADD A B TO D GIVING D X.
-           DISPLAY "L5 " D " " X.
+           MOVE D TO D-E
+           MOVE X TO X-E
+           DISPLAY "L5 " D-E " " X-E.
            ADD F1 TO F2 GIVING F3.
            MOVE F3 TO EV.
            DISPLAY "L6 " EV.
@@ -62,5 +75,6 @@
            MOVE H TO EV.
            DISPLAY "L8 " EV.
            ADD G1 TO G2 GIVING G3.
-           DISPLAY "L9 " G3.
+           MOVE G3 TO G3-E
+           DISPLAY "L9 " G3-E.
            STOP RUN.

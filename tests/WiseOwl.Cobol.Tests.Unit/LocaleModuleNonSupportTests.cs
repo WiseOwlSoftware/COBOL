@@ -5,11 +5,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -43,7 +44,7 @@ public sealed class LocaleModuleNonSupportTests
                 + "       01 R PIC X(20).\n       01 S PIC 9(8) VALUE 3600.\n"
                 + "       PROCEDURE DIVISION.\n       MAIN.\n" + procedureBody + "           STOP RUN.\n");
             return CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "a49.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline)).Errors;
+                src, EditionInfo.Of(edition), Path.Combine(dir, "a49.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend()).Errors;
         }
         finally { ScratchDirectory.Remove(dir); }
     }

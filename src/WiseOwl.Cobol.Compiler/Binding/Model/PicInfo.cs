@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The data category a PICTURE describes (ISO/IEC 1989:2023 §2023:8.4.2).</summary>
 public enum PicCategory
@@ -307,7 +307,7 @@ public static class UsageFamilies
         Usage.FunctionPointer or Usage.MessageTag or Usage.ObjectReference or Usage.ProgramPointer
             => "ISO §2023:13.18.63.3 SR9; §2023:13.16.3 SR10",
         // COBOL-85 states the index exclusion in the USAGE clause's own rules (kb/Work PB4950).
-        Usage.Index => "a data item of class index — " + edition.CiteRule("§1985:VI.5.14.3 SR6", "§2023:13.16.3 SR10"),
+        Usage.Index => "a data item of class index — " + edition.CiteRuleByChain("§2023:13.16.3 SR10"),
         _ => "a data item of class pointer — ISO §2023:13.16.3 SR10",
     };
 
@@ -368,12 +368,22 @@ public sealed record PicInfo(
     bool Signed)
 {
     /// <summary>
-    /// The runtime <c>NumericSign</c> member name describing how a signed item presents its sign in its DISPLAY
-    /// image (only meaningful when <see cref="Signed"/>): over-punch for USAGE DISPLAY (trailing by default, leading
+    /// Where a signed item presents its sign in its DISPLAY image (only meaningful when <see cref="Signed"/>), in the
+    /// runtime's own <see cref="NumericSign"/> vocabulary: over-punch for USAGE DISPLAY (trailing by default, leading
     /// under SIGN LEADING), a separate <c>+</c>/<c>-</c> under SIGN SEPARATE, or a binary leading minus for
-    /// COMP/COMP-3/COMP-5. Emitted verbatim into the item's <c>NumProfile</c> (DESIGN §6.4).
+    /// COMP/COMP-3/COMP-5 (DESIGN §6.4). A typed fact, never the member's name as text (kb/Work PB3252): every
+    /// screen reads it as the enum, and only a renderer spells it.
     /// </summary>
-    public string SignKind { get; init; } = "TrailingOverpunch";
+    public NumericSign SignKind { get; init; } = NumericSign.TrailingOverpunch;
+
+    /// <summary>The item is signed and its sign occupies a character position of its own (SIGN ... SEPARATE:
+    /// "this character position is not a digit position", ISO §2023:13.18.52.4 GR6a). The ONE statement of the
+    /// separate-sign rule every width and screen reads (kb/Work PB3252).</summary>
+    public bool HasSeparateSign => Signed && SignKind is NumericSign.LeadingSeparate or NumericSign.TrailingSeparate;
+
+    /// <summary>The character positions of a numeric item's zoned (character-form) image: its digit positions
+    /// plus the separate sign's own position (<see cref="HasSeparateSign"/>).</summary>
+    public int ZonedWidth => Digits + (HasSeparateSign ? 1 : 0);
 
     /// <summary>This profile is <see cref="Recovery"/>'s — a placeholder for an entry whose PICTURE has ALREADY
     /// been rejected, kept only so the doomed emit stays crash-free (the DEVLOG-597 discipline). It is not an
@@ -486,7 +496,7 @@ public sealed record PicInfo(
     /// merge at the single call site and screens the phrase's applicability (COBOL1716/1717/1718). Always
     /// <c>false</c> for the implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED,
     /// GR13/GR21 — pinned big-endian; GR19c scopes the clause AND the phrase to the standard usages). Rides
-    /// <see cref="ProfileInitializer"/> into the runtime's <c>NumProfile.FloatLittleEndian</c>, the one switch the
+    /// <see cref="ProfileValues"/> into the runtime's <c>NumProfile.FloatLittleEndian</c>, the one switch the
     /// IEEE image lanes read — so §2023:14.9.25.4 GR6 item 2c ("When the usage specifications of the receiving data
     /// item differ from those of the sending operand only in endianness specifications, the data … is transferred
     /// … in the endianness of the receiving operand, but without any other change") is satisfied structurally by
@@ -503,6 +513,22 @@ public sealed record PicInfo(
     /// — never at a call site. The mask's structure is <c>CobolEdit.FloatMask.Parse(EditMask, commaMode)</c>, the ONE
     /// parser (the analyzer validated the form; consumers read it through the runtime type).</summary>
     public bool IsFloatEdited { get; init; }
+
+    /// <summary>The 2002-introduction gate this PICTURE's SHAPE carries, or null when the shape is version-invariant: the
+    /// ONE answer every Analyze site asks (the forest and report printable items, <c>VersionConformancePass.GateDataItem</c>,
+    /// and the report SUM counter's scale picture, <c>ReportSumModel.SkeletonGate</c>, whose PicInfo is otherwise
+    /// discarded). The floating-point numeric-edited form (symbol E, data-model design D21, kb/Work PB66) keys on
+    /// <see cref="IsFloatEdited"/>; NATIONAL-EDITED (§2023:8.5.2.11, §2023:13.18.40.4 GR10, kb/Work PB492) on the
+    /// category-national picture's edit mask, which is what the category IS in this model (the same
+    /// <c>{ Category, EditMask: not null }</c> pair alphanumeric-edited uses). A fact of the analysed picture, so it
+    /// lives on the picture, and the binder asks it without reading the validation layer (kb/Work PB2421). A METHOD, never a
+    /// property: a property must be classified in <c>StrongTypeModel.AnalyzedProfile</c> (whose slots the type-identity
+    /// key compiled into the program renders) or <c>StrongTypeModel.NotEssentialProfileMembers</c> (kb/Work PB6369), and
+    /// this derived fact is neither compared nor keyed.</summary>
+    public string? ConstructId() =>
+        IsFloatEdited ? Constructs.PicExternalFloat2002
+        : this is { Category: PicCategory.National, EditMask: not null } ? Constructs.NationalEdited2002
+        : null;
 
     /// <summary>The digit positions of a FLOATING-POINT numeric-edited item's significand (<c>CobolEdit.FloatMask.SigDigits</c>,
     /// §2023:13.18.40.3 SR15); 0 for every other item. The compile-time reader of the ONE mask parser, so a final-transfer
@@ -614,7 +640,7 @@ public sealed record PicInfo(
 
     /// <summary>The most decimal digits a scaled fixed-point value holds on the <see cref="Int128"/> carrier
     /// (<c>Int128.MaxValue</c> ≈ 1.7×10³⁸, so every 38-digit magnitude fits) — the numeric engine's intermediate
-    /// width (<c>ReceiverContext.IntermediateDigits</c>) and the widest item a compiler-synthesized intermediate may
+    /// width (the native renderer's Int128 lane, <c>NumericLanes.Additive</c> and its siblings) and the widest item a compiler-synthesized intermediate may
     /// be described as (<c>SendingValueTemp</c>). One number, so an intermediate item and the engine that stores
     /// into it cannot disagree about where the carrier ends.</summary>
     public const int ScaledCarrierDigits = 38;
@@ -793,7 +819,7 @@ public sealed record PicInfo(
     /// <see cref="Scale"/> is 0); everything else <see cref="Scale"/>. ⛔ A FLOATING-POINT edited receiver rides the
     /// mask arm too, and what it answers is a WORKING-SCALE HINT, not a decimal point location: the item has no fixed
     /// scale (its <see cref="Scale"/> is 0), its value is a significand at its own exponent, and the hint only sizes an
-    /// intermediate's landing (<see cref="WiseOwl.Cobol.CodeGen.ReceiverContext.FloatEdited"/>). A rule that needs the item's
+    /// intermediate's landing (<c>Roslyn.ReceiverContext.FloatEdited</c> (the C# back end)). A rule that needs the item's
     /// SHAPE - DIVIDE ... REMAINDER's subsidiary quotient, §2023:14.9.12.4 GR6c - asks the form first
     /// (<c>ArithmeticEmitter.SubsidiaryShapeOf</c>), never this scale (kb/Work PB2923).</summary>
     public int ReceiverScale() =>
@@ -900,7 +926,7 @@ public sealed record PicInfo(
     /// 4,294,967,295. The standard gives the counters no size and no usage, so CLAUDE.md rule 1's latitude order takes
     /// GnuCOBOL's, which declares both <c>CB_USAGE_UNSIGNED_INT</c> (cobc/tree.c <c>build_report</c>, surveyed with
     /// cobc 3.2.0). <c>AlgebraicRanges.DescribeCounter</c> reads this profile for the extremes, the character image,
-    /// the byte length and the usage screens; <c>CobolReport.CounterModulus</c> is the runtime's twin of its 32 bits
+    /// the byte length and the usage screens; <c>PageAdvance.CounterModulus</c> is the runtime's twin of its 32 bits
     /// and <c>ReportCounterDescriptionDriftTests</c> pins the two together.</para>
     /// <para>⚠ THE SHAPE IS NOT A USAGE CLAUSE. The profile reuses <see cref="Usage.BinaryLong"/> for its width, but a
     /// register is not "a data item described with usage binary-long": the usage-keyed rules that read an implicit
@@ -929,7 +955,7 @@ public sealed record PicInfo(
     /// separate, so the last digit carries the sign in the processor's overpunch convention — and the capacity is
     /// the PICTURE's digit count (<see cref="NumericTruncation.DigitCount"/>), as it was under BINARY.</para>
     /// <para>⛔ THE DIGIT COUNT IS THE PICTURE'S, NOT A CARRIER'S (kb/Work PB1666). The engine accumulates in an
-    /// <c>Int128</c> (<c>CobolReport.SumEntry</c>), the carrier <see cref="ClrType"/> gives any 19–38-digit
+    /// <c>Int128</c> (<c>SumCounters.SumEntry</c>), the carrier <see cref="Carrier"/> gives any 19–38-digit
     /// numeric item, so every counter a numeric or numeric-edited PICTURE can describe (≤ 31 digit positions,
     /// §2023:13.18.40.3 SR14) keeps its full GR1 digit count. This used to clamp at 18 — the old <c>long</c> carrier's
     /// ceiling — so a PIC 9(20) SUM entry reported a false size error past 9.2·10^18 and printed spaces. The only
@@ -943,54 +969,61 @@ public sealed record PicInfo(
             { SignKind = SignKindFor(Usage.Display, signed: true, sign: null) };
     }
 
-    /// <summary>The C# type used to store this item's value.</summary>
-    public string ClrType => Category switch
+    /// <summary>⛔ THE CATEGORY HALF OF THE ONE CARRIER DECISION (kb/Work PB3255): true when an item of this PICTURE/USAGE is
+    /// held in a C# <see cref="string"/> — alphanumeric, numeric-edited, national (one UTF-16 char per position, D-N1) and
+    /// boolean (one '0'/'1' char per position, D-B1). <see cref="Carrier"/> answers <see cref="CarrierKind.String"/> exactly for these, by
+    /// reading this predicate; the item half (a numeric leaf the binder stores as its character image) is
+    /// <see cref="DataItem.IsStringCarrier"/>. Every consumer that asks "is this leaf string-carried" reads one of the two,
+    /// never a category list of its own, so a change of carrier (a packed boolean, say) is made here and nowhere else
+    /// (<c>StringCarrierDriftTests</c>).</summary>
+    public bool IsStringCarrier => Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
+        or PicCategory.National or PicCategory.Boolean;
+
+    /// <summary>The carrier this item's value is held in (kb/Work PB6849): the typed fact the printers spell and the type-identity
+    /// key reads through <see cref="Model.Carrier.KeyText"/>.</summary>
+    public Carrier Carrier => Category switch
     {
-        // A typed object reference is the class's emitted C# type (nullable — COBOL initial state is NULL,
+        // National (one UTF-16 char per national position, D-N1) and boolean (one '0'/'1' char per boolean
+        // position, D-B1) ride the same fixed-width string substrate as alphanumeric: the ONE category list.
+        _ when IsStringCarrier => Carrier.String,
+        // A typed object reference is the class's emitted type (nullable — COBOL initial state is NULL,
         // §2023:13.18.63); universal → CobolObject? (D-U1: CobolObject IS the runtime universal type — every
         // emitted class derives from it (D2), GR2b defers non-COBOL interop, dispatch sites need no cast,
         // and a non-CobolObject can never leak in). The name mapping matches the ClassUnit emission convention
         // (Sanitize + uppercase — COBOL class names are case-insensitive, §2023:8.3.2.2).
-        PicCategory.ObjectReference => (ObjectRef ?? ObjectRefDescriptor.Universal).ClrTypeName + "?",
+        PicCategory.ObjectReference => Carrier.ObjectReference((ObjectRef ?? ObjectRefDescriptor.Universal).Class),
         // A data pointer is the runtime ManagedPointer carrier; its COBOL initial state is NULL (the Null
         // singleton), so the field is non-nullable and always at least Null.
-        PicCategory.Pointer => "ManagedPointer",
+        PicCategory.Pointer => Carrier.Pointer,
         // A program pointer is the runtime ProgramPointer carrier (§2023:13.18.60.4 GR24 — the address of an
         // outermost program; a readonly identity struct whose default IS the NULL program address).
-        PicCategory.ProgramPointer => "ProgramPointer",
+        PicCategory.ProgramPointer => Carrier.ProgramPointer,
         // A function pointer is the runtime FunctionPointer carrier (§2023:13.18.60.4 GR26 — the address of a
-        // function; the ProgramPointer twin, a SEPARATE readonly identity struct so the generated C# cannot
+        // function; the ProgramPointer twin, a SEPARATE readonly identity struct so the generated code cannot
         // make the two categories assignment-compatible behind the binder's screens).
-        PicCategory.FunctionPointer => "FunctionPointer",
+        PicCategory.FunctionPointer => Carrier.FunctionPointer,
         // A message tag is the runtime MessageTag carrier (§2023:13.18.60.4 GR9 — a readonly struct whose default IS the
         // null content, §2023:8.4.3.10.4 GR4; DOC-A.1-212).
-        PicCategory.MessageTag => "MessageTag",
-        // National (one UTF-16 char per national position, D-N1) and boolean (one '0'/'1' char per boolean
-        // position, D-B1 — §2023:13.18.40.4 GR14 R14) ride the same fixed-width string substrate as alphanumeric.
-        PicCategory.Alphanumeric or PicCategory.NumericEdited
-            or PicCategory.National or PicCategory.Boolean => "string",
+        PicCategory.MessageTag => Carrier.MessageTag,
         // Fixed-point numerics (DISPLAY/COMP/COMP-3/COMP-5) are stored as a native integer holding the UNSCALED
-        // value (all digits; the decimal point is implied by Scale, compile-time metadata) — long up to 18 digits,
+        // value (all digits; the decimal point is implied by Scale, compile-time metadata) — Int64 up to 18 digits,
         // Int128 for the 19–31-digit 2002+ tier. COMP-1/COMP-2 are hardware floats. (No decimal/BigInteger.)
         // ⛔ An UNSIGNED BinaryCapacity item owns its full container range (§2023:13.18.60.4 GR12 / DOC-A.1-208; kb/Work R10,
-        // owner decision 2026-08-07), so its carrier is the container's own unsigned CLR type wherever a signed
-        // carrier cannot hold that range: an 8-byte container holds [0, 2^64) → ulong (long tops out at 2^63−1 —
+        // owner decision 2026-08-07), so its carrier is the container's own unsigned type wherever a signed
+        // carrier cannot hold that range: an 8-byte container holds [0, 2^64) → UInt64 (Int64 tops out at 2^63−1 —
         // the F75 fold/storage disagreement), a 16-byte container holds [0, 2^128) → UInt128. Containers of
-        // 4 bytes and below fit long exactly and keep the common carrier.
+        // 4 bytes and below fit Int64 exactly and keep the common carrier.
         PicCategory.Numeric => Usage switch
         {
-            Usage.Float or Usage.FloatShort or Usage.FloatBinary32 => "float",   // COMP-1 / FLOAT-SHORT / IEEE binary32
-            Usage.Double or Usage.FloatLong or Usage.FloatExtended => "double",
-            // FLOAT-BINARY-64 = IEEE binary64 (double). FLOAT-BINARY-128 / FLOAT-DECIMAL-16/34 are processor-
-            // dependent NON-support (rejected at ParseUsage, COBOL1564) — these fallback maps are unreached in a
-            // valid compile (never emit a non-conforming double/decimal for a pinned IEEE format).
-            Usage.FloatBinary64 or Usage.FloatBinary128 => "double",
-            Usage.FloatDecimal16 or Usage.FloatDecimal34 => "decimal",
-            _ when IsUnsignedWideBinary => "UInt128",
-            _ when IsUnsignedLongBinary => "ulong",
-            _ => Digits > 18 ? "Int128" : "long",
+            _ when IsBinaryFloat => IsSingle ? Carrier.Single : Carrier.Double,   // binary32 / binary64 (IsBinaryFloat)
+            // FLOAT-DECIMAL-16/34 are processor-dependent NON-support (rejected at ParseUsage, COBOL1564) — this
+            // fallback map is unreached in a valid compile (never emit a non-conforming decimal for a pinned IEEE format).
+            Usage.FloatDecimal16 or Usage.FloatDecimal34 => Carrier.Decimal,
+            _ when IsUnsignedWideBinary => Carrier.UInt128,
+            _ when IsUnsignedLongBinary => Carrier.UInt64,
+            _ => Digits > 18 ? Carrier.Int128 : Carrier.Int64,
         },
-        _ => "object", // Group: never stored as a scalar (emitted as a record struct).
+        _ => Carrier.Unstored, // Group: never stored as a scalar (emitted as a record struct).
     };
 
     /// <summary>True for a floating-point usage (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED and the 2014
@@ -1004,6 +1037,13 @@ public sealed record PicInfo(
     /// <summary>True for a SINGLE-precision float usage (COMP-1 / FLOAT-SHORT / FLOAT-BINARY-32 = IEEE binary32) —
     /// drives the <c>f</c> literal suffix and the <c>(float)</c> store cast; every other float usage is double.</summary>
     public bool IsSingle => Usage is Usage.Float or Usage.FloatShort or Usage.FloatBinary32;
+
+    /// <summary>A numeric item held as an IEEE BINARY float: binary32 when <see cref="IsSingle"/> (COMP-1 / FLOAT-SHORT /
+    /// FLOAT-BINARY-32), else binary64 (COMP-2 / FLOAT-LONG / FLOAT-BINARY-64, and FLOAT-EXTENDED, whose representation
+    /// "is implementor-defined", §2023:13.18.60.4 GR21, and has no .NET quad). FLOAT-BINARY-128 is processor-dependent non-support (rejected at ParseUsage, COBOL1564)
+    /// and maps to binary64 only so a doomed emit stays crash-free. The FLOAT-DECIMAL usages are not binary. The typed
+    /// fact the binder asks (kb/Work PB3252), never the backend's carrier type name.</summary>
+    public bool IsBinaryFloat => Category is PicCategory.Numeric && IsFloat && Usage is not (Usage.FloatDecimal16 or Usage.FloatDecimal34);
 
     /// <summary>The default C# initializer for an item with no VALUE clause (COBOL initial state, ISO §2023:13.18.63).</summary>
     public string DefaultInitializer => Category switch
@@ -1044,7 +1084,7 @@ public sealed record PicInfo(
     /// <see cref="NumericTruncation.DigitCount"/> yet occupy entirely different bytes.</para>
     /// <para>Consulted only where a <c>NumProfile</c> is emitted (every numeric item, floats included since
     /// kb/Work PB164 wave 2 and USAGE INDEX since the R40 owner decision — see
-    /// <c>RecordStructEmitter.EmitProfiles</c>); <see cref="NumericByteForm.None"/> remains only for the
+    /// <c>RecordStructEmitter.ProfiledItems</c>); <see cref="NumericByteForm.None"/> remains only for the
     /// usages that carry no profile at all. <c>NumericByteFormDriftTests</c> pins the whole table.</para>
     /// </summary>
     public NumericByteForm ByteForm => Usage switch
@@ -1161,7 +1201,7 @@ public sealed record PicInfo(
         // computer storage shall be allocated by the implementor to contain the maximum range of values implied
         // by the associated decimal picture character-string." 1-2-4-8 covers 1..18 digits exactly (a signed
         // 18-digit max 10^18−1 fits 2^63−1; a signed 19-digit 10^19−1 does NOT), so a 19–38-digit picture — legal
-        // at COBOL-2002+ and already stored as Int128 (IsWide/ClrType) — takes the 16-byte tier. Before this the
+        // at COBOL-2002+ and already stored as Int128 (IsWide/Carrier) — takes the 16-byte tier. Before this the
         // table answered 8 for every picture ≥ 10 digits, so PIC S9(31) COMP claimed a width that cannot hold it.
         // The ladder is SIGN-INDEPENDENT — an unsigned 19-digit value would fit 8 bytes, but GR12 pins SIGNED and
         // UNSIGNED to one width for the fixed-width binary usages and every surveyed compiler follows that, so
@@ -1181,28 +1221,29 @@ public sealed record PicInfo(
         _ => 0,
     };
 
-    /// <summary>
-    /// The C# initializer text for this item's runtime <c>NumProfile</c> (threaded into every numeric store so
-    /// arithmetic obeys the receiver's PICTURE+USAGE). Emitted once per numeric item as a static readonly field.
-    /// <para>⛔ A METHOD, NOT A PROPERTY, BECAUSE THE PROFILE CARRIES A COMPILE OPTION (kb/Work PB803): the
-    /// over-punch convention (<c>--sign-encoding</c>, Annex A.1 items 177/178) is a property of the COMPILED
-    /// PROGRAM, and this is the ONE place a <c>NumProfile</c> is written, so a required parameter here is what
-    /// makes every emitted profile state the program's convention — a settable field on <c>PicInfo</c> would have
-    /// to be remembered at every one of its construction sites instead.</para>
-    /// </summary>
-    /// <param name="signEncoding">The compilation's over-punch convention (<c>EmitContext.SignEncoding</c>).</param>
-    public string ProfileInitializer(SignEncoding signEncoding) =>
-        $"new NumProfile {{ Digits = {Digits}, FractionDigits = {Scale}, " +
-        $"Signed = {(Signed ? "true" : "false")}, SignKind = NumericSign.{SignKind}, " +
-        $"Truncation = NumericTruncation.{Truncation}, ByteForm = NumericByteForm.{ByteForm}, " +
-        // HIGH-ORDER-RIGHT (§2023:13.18.60.4 GR19b via §2023:11.9.8, kb/Work PB164 wave 2) — stated only when set, so
-        // the emitted profile of every big-endian item (the documented default) is byte-identical to before.
-        $"StorageLength = {StorageWidth}{(FloatLittleEndian ? ", FloatLittleEndian = true" : "")}" +
-        // Likewise the over-punch convention: SignEncoding.Ibm is the documented default (kb/Work PB803), so an
-        // ordinary compile's emitted profiles are byte-identical to those from before the option existed.
-        $"{(signEncoding is SignEncoding.Ibm ? "" : $", SignEncoding = SignEncoding.{signEncoding}")} }}";
+    /// <summary>⛔ THE ONE STATEMENT OF AN ITEM'S RUNTIME <c>NumProfile</c> (kb/Work PB6834, review R1-1), threaded into every numeric store so arithmetic obeys the receiver's PICTURE+USAGE. A METHOD, NOT A PROPERTY, because the profile
+    /// carries a compile option (kb/Work PB803): the over-punch convention (<c>--sign-encoding</c>, Annex A.1 items 177/178) is a property of the COMPILED PROGRAM, so a required parameter makes every emitted profile state it. Each member the
+    /// profile states and its value (an <see cref="int"/>, a <see cref="bool"/> or one of the runtime's enums), in the
+    /// order written. The C# back end builds them as <c>NumProfileTree.Of</c>'s node (printed <c>new NumProfile { … }</c>); a CIL back end calls each member's init setter
+    /// with the value. A member is absent when the runtime's default is the value:
+    /// HIGH-ORDER-RIGHT (§2023:13.18.60.4 GR19b via §2023:11.9.8, kb/Work PB164 wave 2) is stated only when set, and the
+    /// over-punch convention only when it is not <c>SignEncoding.Ibm</c>, the documented default (kb/Work PB803), so an
+    /// ordinary compile's profiles are those from before either existed. <c>NumProfileStatementDriftTests</c> holds
+    /// every init member of <c>NumProfile</c> to this list.</summary>
+    public IEnumerable<(string Member, object Value)> ProfileValues(SignEncoding signEncoding)
+    {
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Digits), Digits);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.FractionDigits), Scale);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Signed), Signed);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.SignKind), SignKind);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Truncation), Truncation);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.ByteForm), ByteForm);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.StorageLength), StorageWidth);
+        if (FloatLittleEndian) yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.FloatLittleEndian), true);
+        if (signEncoding is not SignEncoding.Ibm) yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.SignEncoding), signEncoding);
+    }
 
-    /// <summary>The runtime <c>NumericSign</c> member name for a numeric item (DESIGN §6.4): binary/packed
+    /// <summary>The runtime <see cref="NumericSign"/> of a numeric item (DESIGN §6.4): binary/packed
     /// usages use a leading minus; the CHARACTER-FORM usages use over-punch (trailing by default, leading under
     /// SIGN LEADING) or a separate <c>+</c>/<c>-</c> character under SIGN SEPARATE (ISO §2023:13.18.52.4 GR5/GR6). The ONE
     /// computation of SignKind — also called by the binder's group-SIGN inheritance pass with the nearest-ancestor
@@ -1215,12 +1256,12 @@ public sealed record PicInfo(
     /// signed item to BinaryMinus, which dropped that position from every width the model derives from
     /// SignKind: <c>PIC S9(3) USAGE NATIONAL SIGN IS LEADING SEPARATE</c> measured FUNCTION LENGTH 3 and
     /// BYTE-LENGTH 6 where the item is 4 national positions and 8 bytes, while its DISPLAY twin measured 4.</para></summary>
-    public static string SignKindFor(Usage usage, bool signed, SignSpec? sign)
+    public static NumericSign SignKindFor(Usage usage, bool signed, SignSpec? sign)
     {
-        if (!signed) return "TrailingOverpunch";                        // unused for an unsigned item
-        if (!UsageFamilies.IsDisplayOrNational(usage)) return "BinaryMinus";   // COMP / COMP-3 / COMP-5
-        if (sign is { Separate: true }) return sign.Leading ? "LeadingSeparate" : "TrailingSeparate";
-        return sign is { Leading: true } ? "LeadingOverpunch" : "TrailingOverpunch";
+        if (!signed) return NumericSign.TrailingOverpunch;                        // unused for an unsigned item
+        if (!UsageFamilies.IsDisplayOrNational(usage)) return NumericSign.BinaryMinus;   // COMP / COMP-3 / COMP-5
+        if (sign is { Separate: true }) return sign.Leading ? NumericSign.LeadingSeparate : NumericSign.TrailingSeparate;
+        return sign is { Leading: true } ? NumericSign.LeadingOverpunch : NumericSign.TrailingOverpunch;
     }
 
     /// <summary>The RECOVERY shape for an entry whose declaration has already FAILED to bind (an invalid

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.2.4-7, 1985-GR-XIV.3.3.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.2.4 GR7 and §1985:XIV.3.3.4 GR6 (THE DISABLE and ENABLE STATEMENTS). An output test.
       * X3.23-1985 XIV 3.2.4 general rule 7 and 3.3.4 general rule 6:

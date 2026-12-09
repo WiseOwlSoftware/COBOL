@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XII.3.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XII.3.4 GR10 (cite.py --check: OK): text words a REPLACE
       *> inserts "are placed in the source program according to the rules

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ <b>THE ONE PRESENCE FACT OF A FORMAL PARAMETER</b> — how the activated element learns whether the
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Binding.Model;
 /// by CALL and by INVOKE — reads THIS record, so a third activation ABI is one new case here and a compile error
 /// at every consumer's switch rather than a silently missing arm.</para>
 /// </summary>
-public abstract record OmittedProbe
+public closed record OmittedProbe
 {
     private OmittedProbe() { }
 

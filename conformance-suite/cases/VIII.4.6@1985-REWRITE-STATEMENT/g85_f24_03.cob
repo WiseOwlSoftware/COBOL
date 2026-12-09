@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.6.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.6.4 GR2 - in sequential access, a REWRITE that
       *> follows a successful READ replaces the record that READ

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.8.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.8.4 GR1 - "Declarative procedures may be included in any
       *> COBOL source program irrespective of whether the program contains or is

@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Microsoft.CodeAnalysis;
@@ -83,7 +83,7 @@ public sealed class NationalUnitDriftTests
 
     private static IEnumerable<(string Rel, int Line, SyntaxNode Node)> CompilerNodes()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, f);
@@ -108,7 +108,7 @@ public sealed class NationalUnitDriftTests
         var nodes = CompilerNodes().ToList();
         var sites = nodes.Select(n => (n.Rel, n.Line, n.Node, Op: UnitOperationOf(n.Node))).Where(s => s.Op is not null).ToList();
         // The walk finds what it guards — a walk that matched nothing would pass vacuously.
-        Assert.Contains(sites, s => s.Op == "NatBytes" && s.Rel.EndsWith("OperandText.cs", StringComparison.Ordinal));
+        Assert.Contains(sites, s => s.Op == "NatBytes" && s.Rel.EndsWith("StorageImage.cs", StringComparison.Ordinal));
         Assert.Contains(sites, s => s.Op == "NatFromStorage" && s.Rel.EndsWith("ReceivingStore.cs", StringComparison.Ordinal));
         Assert.Contains(sites, s => s.Op == "BytesPerNational" && s.Rel.EndsWith("PicInfo.cs", StringComparison.Ordinal));
         var categoryKeyed = sites

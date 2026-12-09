@@ -1,8 +1,9 @@
 using System.Collections;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -42,7 +43,7 @@ public sealed class DataNameResolutionDriftTests
     public void TheFirstDeclaredSurvivor_IsReadOnlyByTheOneAmbiguityVerdict()
     {
         var root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var files = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        var files = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                      && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
             .ToList();

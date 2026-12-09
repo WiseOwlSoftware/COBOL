@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.3.1.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.3.1.3 SR3 - "The optional COMMON clause may be used
       *>   only if the program is contained within another program."
@@ -37,10 +36,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  A-CNT PIC 9 VALUE 0.
+       01  A-CNT-E PIC X.
        PROCEDURE DIVISION.
        A-PARA.
            ADD 1 TO A-CNT.
-           DISPLAY "A RUNS " A-CNT.
+           MOVE A-CNT TO A-CNT-E
+           DISPLAY "A RUNS " A-CNT-E.
            EXIT PROGRAM.
        END PROGRAM G85F2601A.
        IDENTIFICATION DIVISION.

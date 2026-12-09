@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Collation;
@@ -11,6 +11,8 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -22,10 +24,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>⚖ Conformance statement, verbatim (owner decision Q4): "Implements collation behavior consistent with
 /// ISO/IEC 14651 through derived tables and CLDR/UCA data."</para>
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read COBOL_CLDR_DIR / COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
 public sealed class StandardCompareTests
 {
-    private const string Default = CollationEngine.DefaultOrderingTableName;   // "ISO 14651_2020_TABLE1"
+    private const string Default = LocaleCollationResolver.DefaultOrderingTableName;   // "ISO 14651_2020_TABLE1"
 
     /// <summary>Run <paramref name="body"/> with EC-ORDER-NOT-SUPPORTED checking forced on, restoring it after —
     /// the flag is ambient run-unit state, so a leak would silently arm every later test in this class.</summary>
@@ -189,7 +191,23 @@ public sealed class StandardCompareTests
             Assert.Equal("EC-ORDER-NOT-SUPPORTED", ex.EcName);
             Assert.Equal("EC-ORDER-NOT-SUPPORTED", ExceptionState.LastName);
             Assert.True(ExceptionState.LastFatal);
-            Assert.Contains("15.85.4 r2", ex.Message);
+            Assert.Contains("15.85.4 RV2", ex.Message);
+        }));
+    }
+
+    /// <summary>kb/Work PB6512: the level-out-of-range message names its table once in each arm — "the default ordering
+    /// table" when no ordering-name is given, "the ordering table '&lt;name&gt;'" when one is — never both nouns.</summary>
+    [Theory]
+    [InlineData(null, 5L, "FUNCTION STANDARD-COMPARE: ordering level 5 is not defined in the default ordering table, which defines levels 1..4 (ISO §2023:15.85.4 RV2)")]
+    [InlineData("ISO 14651_2020_TABLE1", 9L, "FUNCTION STANDARD-COMPARE: ordering level 9 is not defined in the ordering table 'ISO 14651_2020_TABLE1', which defines levels 1..4 (ISO §2023:15.85.4 RV2)")]
+    public void UndefinedLevel_MessageNamesTheTableOnce(string? table, long level, string expected)
+    {
+        RunUnit.Run(_ => UnderChecking(() =>
+        {
+            ExceptionState.Clear();
+            var ex = Assert.Throws<CobolFatalException>(
+                () => CobolIntrinsics.StandardCompare("a", "b", table, level));
+            Assert.EndsWith(expected, ex.Message);
         }));
     }
 
@@ -269,7 +287,7 @@ public sealed class StandardCompareTests
                 + "       MAIN.\n" + body
                 + "           STOP RUN.\n");
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "sc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "sc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             return (r.Success, r.Errors, r.Warnings);
         }
         finally { ScratchDirectory.Remove(dir); }

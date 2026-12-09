@@ -4,7 +4,6 @@
       *>    1985-GR-XIII.3.10.8-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6025. ANSI X3.23-1985 bounds a relative NEXT GROUP
       *> integer only by 1985:XIII.3.16.3 SR2, "Integer-1 and integer-2
@@ -38,6 +37,8 @@
        WORKING-STORAGE SECTION.
        01  W-LC PIC 9(3).
        01  W-PC PIC 9(3).
+       01  W-LC-E PIC ZZ9.
+       01  W-PC-E PIC ZZ9.
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES FIRST DETAIL 2.
        01  D1 TYPE DETAIL LINE PLUS 1 NEXT GROUP PLUS 50.
@@ -49,11 +50,15 @@
            GENERATE D1.
            MOVE LINE-COUNTER TO W-LC.
            MOVE PAGE-COUNTER TO W-PC.
-           DISPLAY "LC1 " W-LC " PC1 " W-PC.
+           MOVE W-LC TO W-LC-E
+           MOVE W-PC TO W-PC-E
+           DISPLAY "LC1 " W-LC-E " PC1 " W-PC-E.
            GENERATE D1.
            MOVE LINE-COUNTER TO W-LC.
            MOVE PAGE-COUNTER TO W-PC.
-           DISPLAY "LC2 " W-LC " PC2 " W-PC.
+           MOVE W-LC TO W-LC-E
+           MOVE W-PC TO W-PC-E
+           DISPLAY "LC2 " W-LC-E " PC2 " W-PC-E.
            TERMINATE R1.
            CLOSE PRTF.
            STOP RUN.

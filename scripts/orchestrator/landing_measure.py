@@ -6,6 +6,7 @@
         [--pre-queue-reds N] [--ci-wall-s S] [--local-gate-s S] [--local-gate-runs N] [--note TEXT]
     python scripts/orchestrator/landing_measure.py complete [--pr N]
     python scripts/orchestrator/landing_measure.py summary [--since ISO] [--before PATH]
+    python scripts/orchestrator/landing_measure.py gaps [--since ISO]   # the landing driver's waits between steps
     python scripts/orchestrator/landing_measure.py freeze
     python scripts/orchestrator/landing_measure.py --self-test
 
@@ -75,6 +76,7 @@ import json
 import os
 import pathlib
 import re
+import statistics
 import subprocess
 import sys
 from typing import Callable
@@ -82,6 +84,7 @@ from typing import Callable
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import coord  # noqa: E402
+import measured_params  # noqa: E402  (the measured train size and group cap these records feed, kb/Work PB6357)
 import ruleset  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -291,7 +294,144 @@ def record_red(path: pathlib.Path, pr: int, branch: str, run: int, cls: str, why
     return record(path, patch)
 
 
+# ── trains and groups (kb/Work PB6357) ────────────────────────────────────────────────────────────────────────────
+
+def _upsert(path: pathlib.Path, key: str, rec: dict) -> dict:
+    """The record of `path` keyed on `key` with `rec`'s non-None fields laid over it (a list field that only grows is the
+    caller's to merge), written whole."""
+    recs = measured_params.read(path)
+    old = next((r for r in recs if r.get(key) == rec[key]), None)
+    new = {**(old or {}), **{k: v for k, v in rec.items() if v is not None}}
+    _write_all(path, [*(r for r in recs if r is not old), new])
+    return new
+
+
+def record_train(cdir: pathlib.Path, train: str, *, n_cap: int | None = None, size: int | None = None,
+                 fixes: int | None = None, members: list[str] | None = None, outcome: str | None = None,
+                 bisect_gates: int | None = None, dropped: list[str] | None = None, tokens: int | None = None,
+                 at: str | None = None, own_gates: int | None = None) -> dict:
+    """One TRAIN of the fix lane (kb/Work PB6357 item 1) in `<coord>/train-runs.jsonl`, an upsert on its id: `build` writes
+    it with the N in force (`n_cap`), the members built (`size`), the fixes they carry and the branches dropped; the gate's
+    outcome (`green`|`red`), the `bisect_gates` a red cost and the implementers' `tokens` are patched in later. Its `gates`
+    are the whole-population gates the train took, `own_gates` (the gate runs its own worktree recorded,
+    `train.counted_gates`: a red fixed on the train branch and gated again is a gate too, kb/Work PB6398) + bisect_gates,
+    `own_gates` 1 when not counted, so `train_summary` states gates per fix."""
+    if outcome not in (None, "green", "red"):
+        raise ValueError(f"--outcome {outcome!r} is not green or red")
+    for k, v in (("size", size), ("fixes", fixes), ("bisect_gates", bisect_gates), ("tokens", tokens),
+                 ("own_gates", own_gates)):
+        if v is not None and v < 0:
+            raise ValueError(f"{k} {v} is negative")
+    path = cdir / measured_params.TRAIN_FILE
+    old = next((r for r in measured_params.read(path) if r.get("train") == train), {})
+    own = own_gates if own_gates is not None else old.get("own_gates", 1)
+    gates = own + (bisect_gates if bisect_gates is not None else old.get("bisect_gates", 0))
+    if not old and (n_cap is None or size is None or fixes is None):
+        raise ValueError(f"train {train}: the first record names n_cap, size and fixes")
+    return _upsert(path, "train", {"train": train, "at": at or now_iso(), "n_cap": n_cap, "size": size, "fixes": fixes,
+                                   "members": members, "outcome": outcome, "bisect_gates": bisect_gates,
+                                   "dropped": dropped, "tokens": tokens, "own_gates": own_gates,
+                                   "gates": gates if (old or outcome) else None})
+
+
+def record_group(cdir: pathlib.Path, group: str, notes: int, files: int, tokens: int, cap: int,
+                 at: str | None = None) -> dict:
+    """One DISPATCHED GROUP that returned (kb/Work PB6357 item 2) in `<coord>/group-fixes.jsonl`, an upsert on its slug: the
+    notes it fixed, the files it changed, the implementer's counted tokens and the pack cap in force when it was planned.
+    `measured_params.pack_cap` reads tokens per fix by size from these."""
+    for k, v in (("notes", notes), ("files", files), ("tokens", tokens), ("cap", cap)):
+        if v < 1:
+            raise ValueError(f"{k} {v} must be at least 1")
+    return _upsert(cdir / measured_params.GROUP_FILE, "group",
+                   {"group": group, "at": at or now_iso(), "notes": notes, "files": files, "tokens": tokens, "cap": cap})
+
+
+def train_summary(cdir: pathlib.Path, rules: dict, limit: int) -> list[str]:
+    """The lines `summary` prints for trains and groups: the trains by size (count, red rate, gates per fix), the train size
+    N in force and why, and tokens per fix by group size with the pack cap in force and why."""
+    trains = measured_params.read(cdir / measured_params.TRAIN_FILE)
+    groups = measured_params.read(cdir / measured_params.GROUP_FILE)
+    out = [f"trains: {len(trains)} recorded"]
+    for size in sorted({t.get("size", 0) for t in trains}):
+        at = [t for t in trains if t.get("size", 0) == size and t.get("outcome")]
+        if at:
+            out.append(f"  size {size}: {len(at)} train(s), {sum(1 for t in at if t['outcome'] == 'red')} red, "
+                       f"{measured_params.gates_per_fix(at):.2f} gates per fix, "
+                       f"{sum(t.get('bisect_gates', 0) for t in at)} bisect gate(s)")
+    n, why = measured_params.train_n(rules["train"], trains)
+    out.append(f"train size N in force: {n} ({why})")
+    by = measured_params.tokens_per_fix_by_size(groups)
+    out.append(f"groups: {len(groups)} recorded; tokens per fix by group size")
+    for size in sorted(by):
+        out.append(f"  {size} note(s): {len(by[size])} group(s), median {statistics.median(by[size]):.0f} tokens per fix")
+    cap, why = measured_params.pack_cap(rules["wave"], groups, limit)
+    out.append(f"group pack cap in force: {cap} ({why})")
+    return out
+
+
 # ── the figures ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+# ── the landing driver's steps (kb/Work PB6580) ──────────────────────────────────────────────────────────────────
+#: The landing driver (landing_driver.py) records the start and the end of every step it runs, one JSON line each
+#: ({at, step, event: start|end, rc}), in `<coord>/landing-driver/steps.jsonl`: the measure of the owner's rule that each
+#: step of a path to main starts when the previous one ends (kb/Work PB6579). Its writer and its reader live HERE, beside
+#: the landing records, so `summary` prints the waits with the landings (landing_driver imports this; never the reverse).
+DRIVER_DIR = "landing-driver"
+DRIVER_STEPS = "steps.jsonl"
+#: The driver's cycle, in order (landing_driver.cycle_steps names exactly these): a wait is measured only from one step
+#: to the next of ONE cycle; between cycles the driver waits by design (FAST_S, IDLE_S).
+DRIVER_STEP_NAMES = ("land", "review")
+#: A wait between one step's end and the next step's start above this many minutes is a defect.
+GAP_MIN = 1.0
+
+
+def record_step(cdir: pathlib.Path, name: str, event: str, **fields: object) -> None:
+    """Append one driver step record (`event` start or end) to `<coord>/landing-driver/steps.jsonl`."""
+    d = cdir / DRIVER_DIR
+    d.mkdir(parents=True, exist_ok=True)
+    with (d / DRIVER_STEPS).open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps({"at": now_iso(), "step": name, "event": event, **fields}) + "\n")
+
+
+def read_steps(cdir: pathlib.Path) -> list[dict]:
+    """The driver's step records, oldest first; an unreadable line is skipped (a record caught mid-append)."""
+    path = cdir / DRIVER_DIR / DRIVER_STEPS
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(rec, dict):
+            out.append(rec)
+    return out
+
+
+def step_gaps(recs: list[dict], since: dt.datetime | None = None, limit_min: float = GAP_MIN) -> list[str]:
+    """Each wait between a step's end and the NEXT step of its cycle's start above `limit_min`: a DEFECT line each."""
+    lines = []
+    for a, b in zip(recs, recs[1:]):
+        if a.get("event") != "end" or b.get("event") != "start" or a.get("step") not in DRIVER_STEP_NAMES \
+                or b.get("step") not in DRIVER_STEP_NAMES \
+                or DRIVER_STEP_NAMES.index(b["step"]) != DRIVER_STEP_NAMES.index(a["step"]) + 1 \
+                or (since and iso_time(a["at"]) < since):
+            continue
+        minutes = _minutes(a["at"], b["at"])
+        if minutes > limit_min:
+            lines.append(f"DEFECT: {minutes:.1f} min between the end of {a['step']} ({a['at']}) and the start of {b['step']}")
+    return lines
+
+
+def driver_summary(cdir: pathlib.Path, since: dt.datetime | None = None) -> list[str]:
+    """The lines `summary` prints for the landing driver: its steps measured, and each wait above GAP_MIN as a DEFECT."""
+    recs = [r for r in read_steps(cdir) if not since or iso_time(str(r.get("at"))) >= since]
+    starts = sum(1 for r in recs if r.get("event") == "start")
+    if not starts:
+        return ["landing driver: no step recorded (UNMEASURED)"]
+    gaps = step_gaps(recs)
+    return [f"landing driver: {starts} step(s) recorded; {len(gaps)} wait(s) between two steps of a cycle above "
+            f"{GAP_MIN:g} min", *gaps]
+
 
 def percentile(values: list[float], p: float) -> float:
     """Nearest-rank percentile (p in 0..100) of a non-empty list."""
@@ -882,6 +1022,23 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--since", help="only landings enqueued at or after this ISO time")
     s.add_argument("--before", help="the train records to compare against (default: the frozen copy, else the "
                                     "coordination directory's)")
+    gp = sub.add_parser("gaps", help="the landing driver's waits between two steps of one cycle above a minute (kb/Work PB6580)")
+    gp.add_argument("--since", help="only steps at or after this ISO time")
+    t = sub.add_parser("train", help="record one train (kb/Work PB6357): build writes it, the gate's outcome patches it")
+    t.add_argument("train")
+    t.add_argument("--n-cap", type=int)
+    t.add_argument("--size", type=int)
+    t.add_argument("--fixes", type=int)
+    t.add_argument("--outcome", choices=("green", "red"))
+    t.add_argument("--bisect-gates", type=int)
+    t.add_argument("--tokens", type=int)
+    g = sub.add_parser("group", help="record one returned group's tokens by size (kb/Work PB6357 item 2)")
+    g.add_argument("group", help="the group's slug, w<wave><letter>")
+    g.add_argument("--notes", type=int, required=True)
+    g.add_argument("--files", type=int, required=True)
+    g.add_argument("--tokens", type=int, help="the implementer's counted tokens")
+    g.add_argument("--transcript", help="or its agent transcript, whose counted tokens are read (r2_cost.transcript_tokens)")
+    g.add_argument("--cap", type=int, required=True, help="the pack cap in force when the group was planned")
     sub.add_parser("freeze", help="freeze the retired train records and the first after-summary under the evidence directory")
     return ap
 
@@ -927,13 +1084,15 @@ ARMS = ("a record is a patch: later calls fill fields, the first enqueue time st
         "unfixed (the lane holds its next red) until a merged fix-first landing names one of its runs, and each "
         "fix-first attempt is "
         "recorded once with its cause, a jump counted, and the landings its named runs hit first (kb/Work PB5483); an "
-        "attempt that names no red, and a hold with no cause, are refused")
+        "attempt that names no red, and a hold with no cause, are refused",
+        "the landing driver's steps are recorded start and end, a wait between two steps of one cycle above a minute is "
+        "a DEFECT line and a wait between cycles is none, and summary prints them or says UNMEASURED (kb/Work PB6580)")
 
 
 def _self_test(tmp: pathlib.Path) -> list[str]:
     fails: list[str] = []
     (patch_arm, refuse_arm, done_arm, gate_arm, complete_arm, summary_arm, freeze_arm, prequeue_arm,
-     stall_arm, stage_arm, red_arm, fix_arm) = ARMS
+     stall_arm, stage_arm, red_arm, fix_arm, driver_arm) = ARMS
     path = tmp / FILE
     z = "2026-10-12T"
 
@@ -1335,6 +1494,31 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
     if not (waits == 2 and first == 0 and again == 2 and differs == 2 and not fa.exists() and not quotes_missing
             and bytes([13]) not in fz.read_bytes() and "AFTER (merge queue" in written):
         fails.append(f"{freeze_arm}: waited={waits} first={first} again={again} differs={differs} missing={quotes_missing} {lines}")
+
+    # the landing driver's steps (kb/Work PB6580)
+    dd = tmp / "driver-coord"
+    dd.mkdir()
+    unmeasured = driver_summary(dd)
+    record_step(dd, "land", "start")
+    record_step(dd, "land", "end", rc=0)
+    if [(r["step"], r["event"]) for r in read_steps(dd)] != [("land", "start"), ("land", "end")] \
+            or read_steps(dd)[1].get("rc") != 0:
+        fails.append(f"{driver_arm}: the records written: {read_steps(dd)}")
+    steps = [{"at": f"{z}10:00:00+00:00", "step": "land", "event": "end"},
+             {"at": f"{z}10:00:20+00:00", "step": "review", "event": "start"},     # 20 s: fine
+             {"at": f"{z}10:01:00+00:00", "step": "review", "event": "end"},
+             {"at": f"{z}10:06:00+00:00", "step": "land", "event": "start"},       # 5 min between cycles: by design
+             {"at": f"{z}10:06:30+00:00", "step": "land", "event": "end"},
+             {"at": f"{z}10:09:00+00:00", "step": "review", "event": "start"}]     # 2.5 min inside a cycle: a defect
+    got = step_gaps(steps)
+    late = step_gaps(steps, since=iso_time(f"{z}10:07:00+00:00"))
+    (dd / DRIVER_DIR / DRIVER_STEPS).write_text("".join(json.dumps(r) + "\n" for r in steps) + "{torn", encoding="utf-8",
+                                                newline="\n")
+    summ = driver_summary(dd)
+    if not (len(got) == 1 and "2.5 min between the end of land" in got[0] and "start of review" in got[0] and late == []
+            and unmeasured == ["landing driver: no step recorded (UNMEASURED)"]
+            and summ[0].startswith("landing driver: 3 step(s) recorded; 1 wait(s)") and summ[1:] == got):
+        fails.append(f"{driver_arm}: gaps={got} since={late} unmeasured={unmeasured} summary={summ}")
     return fails
 
 
@@ -1369,9 +1553,35 @@ def main(argv: list[str]) -> int:
             before = pathlib.Path(a.before) if a.before else before_path(d)
             for line in summarize(read_all(d / FILE), read_all(before), iso_time(a.since) if a.since else None):
                 print(line)
+            rules = coord.rules()
+            from clusters import notes_cap  # noqa: PLC0415  (the planner's group size, the pack cap's ceiling)
+            for line in train_summary(d, rules, notes_cap(rules)):
+                print(line)
+            for line in driver_summary(d, iso_time(a.since) if a.since else None):
+                print(line)
             return 0
+        if a.action == "gaps":
+            lines = step_gaps(read_steps(coord.coord_path(a.coord)), iso_time(a.since) if a.since else None)
+            print("\n".join(lines) or "landing driver: no step waited more than a minute for the next")
+            return 1 if lines else 0
         if a.action == "freeze":
             return freeze(coord.coord_dir(a.coord))
+        if a.action == "train":
+            rec = record_train(coord.coord_dir(a.coord), a.train, n_cap=a.n_cap, size=a.size, fixes=a.fixes,
+                               outcome=a.outcome, bisect_gates=a.bisect_gates, tokens=a.tokens)
+            print(f"landing-measure: train {rec['train']}: {rec.get('outcome') or 'built'}, {rec.get('gates')} gate(s)")
+            return 0
+        if a.action == "group":
+            tokens = a.tokens
+            if a.transcript:
+                sys.path.insert(0, str(REPO / "scripts" / "arch"))
+                import r2_cost  # noqa: PLC0415  (the one transcript token counter)
+                tokens = r2_cost.transcript_tokens(pathlib.Path(a.transcript))
+            if not tokens:
+                raise ValueError("--tokens or --transcript is required")
+            rec = record_group(coord.coord_dir(a.coord), a.group, a.notes, a.files, tokens, a.cap)
+            print(f"landing-measure: group {rec['group']}: {rec['notes']} note(s), {rec['tokens'] // rec['notes']} tokens per fix")
+            return 0
     except (ValueError, ruleset.Unobserved) as e:
         print(f"landing_measure.py: {e}", file=sys.stderr)
         return 2

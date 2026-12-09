@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.6.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.6.4 GR9 - "The execution of the REWRITE statement
       *> releases a logical record to the operating system." An indexed

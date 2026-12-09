@@ -3,7 +3,6 @@
       *> rules: [GR-6.5-6]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 6.5 6) b) (kb/Work PB4241): "otherwise, the
       *> content of the program-text area, beginning with the first

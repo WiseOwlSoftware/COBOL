@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.1.3.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.1.3.4 GR1 - "Successful Completion. The input-output
       *> statement was successfully executed." Every OPEN, WRITE, CLOSE,
@@ -42,6 +41,7 @@
        WORKING-STORAGE SECTION.
        01  IX-ST PIC XX.
        01  USE-COUNT PIC 9 VALUE 0.
+       01  USE-COUNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        IX-ERR SECTION.
@@ -89,10 +89,12 @@
            DISPLAY "NEXT-2 " IX-ST " " IX-REC.
            READ IX NEXT RECORD AT END DISPLAY "N3 AT END".
            DISPLAY "NEXT-3 " IX-ST " " IX-REC.
-           DISPLAY "USE-COUNT " USE-COUNT.
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE-COUNT " USE-COUNT-E.
            READ IX NEXT RECORD.
            DISPLAY "NEXT-4 " IX-ST.
-           DISPLAY "USE-COUNT " USE-COUNT.
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE-COUNT " USE-COUNT-E.
            CLOSE IX.
            DISPLAY "CLOSE-2 " IX-ST.
            STOP RUN.

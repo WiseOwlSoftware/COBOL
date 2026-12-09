@@ -52,27 +52,17 @@ public sealed record ConditionalCompilationResult(MappedText Text, IReadOnlyList
         var keyed = new KeyedDirectiveOp[ops.Count];
         for (int i = 0; i < ops.Count; i++) keyed[i] = new KeyedDirectiveOp(FirstEncounterAfter(ops[i].Line), ops[i]);
 
-        // Pair each POP with its PUSH (the ops nest: every exception-checking PERFORM contributes a PUSH then a POP,
-        // in token order) and keep the pair only when a state-changing directive lies between them.
+        // Keep a pair (ExceptionPerformDirectiveScope.Pairs) only when a state-changing directive lies between them.
         // changesBefore[k] = how many of the first k encounters changed the driver's state (one pass, so every
         // pair's test below is O(1)).
         var changesBefore = new int[Encounters.Count + 1];
         for (int k = 0; k < Encounters.Count; k++) changesBefore[k + 1] = changesBefore[k] + (Encounters[k].ChangesState ? 1 : 0);
         var keep = new bool[keyed.Length];
-        var open = new Stack<int>();
-        for (int i = 0; i < keyed.Length; i++)
+        foreach (var (push, pop) in ExceptionPerformDirectiveScope.Pairs(ops))
         {
-            if (keyed[i].Op.Kind == DirectiveStackKind.Push) { open.Push(i); continue; }
-            if (open.Count == 0)
-                throw new InvalidOperationException(
-                    "§2023:14.9.28.4 GR14 implicit POP ALL without its PUSH ALL — ExceptionPerformDirectiveScope emits them in pairs");
-            int push = open.Pop();
-            if (changesBefore[keyed[i].BeforeEncounter] > changesBefore[keyed[push].BeforeEncounter])
-                keep[push] = keep[i] = true;
+            if (changesBefore[keyed[pop].BeforeEncounter] > changesBefore[keyed[push].BeforeEncounter])
+                keep[push] = keep[pop] = true;
         }
-        if (open.Count > 0)
-            throw new InvalidOperationException(
-                "§2023:14.9.28.4 GR14 implicit PUSH ALL without its POP ALL — ExceptionPerformDirectiveScope emits them in pairs");
         return [.. keyed.Where((_, i) => keep[i])];
     }
 

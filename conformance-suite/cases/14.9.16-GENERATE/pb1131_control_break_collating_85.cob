@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.16.4-3]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1131 - a CONTROL break is sensed by the program's own
       *> comparison: under a PROGRAM COLLATING SEQUENCE whose alphabet

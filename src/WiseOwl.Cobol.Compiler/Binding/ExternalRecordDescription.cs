@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE ONE DEFINITION OF WHAT A SOURCE ELEMENT SAYS OF AN EXTERNAL RECORD, as the run unit compares it (kb/Work PB5996): the
@@ -35,11 +35,11 @@ internal static class ExternalRecordDescription
         ConstantRecord: backing.Record.IsConstantRecord);
 
     /// <summary>Whether the record's description defines its size. A variable-length record, one holding a dynamic-length item or
-    /// a dynamic-capacity table (<see cref="FileModel.IsVariableLengthRecord"/>, §2014:8.5.1.9), has its number of bytes set at
+    /// a dynamic-capacity table (<see cref="RecordLayout.IsVariableLengthRecord"/>, §2014:8.5.1.9), has its number of bytes set at
     /// run time, so its <see cref="ExternalDescriptor.ByteCount"/> is not a size its description defines, and a description of
     /// its table that does not agree with the table's internal format is the run time's EC-DATA-INCOMPATIBLE (§2014:14.6.12.2,
     /// its rule 6).</summary>
-    public static bool DefinesItsSize(CallExternalBacking backing) => !FileModel.IsVariableLengthRecord(backing.Record);
+    public static bool DefinesItsSize(CallExternalBacking backing) => !RecordLayout.IsVariableLengthRecord(backing.Record);
 
     /// <summary>⛔ THE VALUE-IDENTITY KEY OF A RECORD NAME'S VALUE CLAUSE (kb/Work PB1236). §2023:13.18.22.4 GR6 compares the
     /// specification, and a literal's CHARACTERS are its content: "ABCD" and "abcd" are two different VALUE clauses. Only the

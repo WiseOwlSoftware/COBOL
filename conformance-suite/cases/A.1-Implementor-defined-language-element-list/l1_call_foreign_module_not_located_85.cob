@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-16]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.4.4 GR3 b)/h) (Annex A.1 item 16) — CALL of a
       *> non-COBOL program at COBOL-85: not located, ON EXCEPTION runs.

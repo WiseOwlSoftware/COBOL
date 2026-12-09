@@ -2,85 +2,127 @@
  "rule-id": "1985-GR-XIII.3.8.4-2",
  "rule-digest": "376ae6ddb89f",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-039",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-a",
   "sources": {
-   "reader": "7a4457796b771bc74879f8bf7120fb8fc9c0556a64cdcccfa7b290aef2c357e3",
-   "refuter": "5b5e7dacf5d6d220560d67c9a706beed8e27c9d357e0559d6b013433940dd628"
+   "reader": "99e3beb24679cc08ed66c8c810b7b0a4d48825ca6996c542f5fe661f1fc14ede",
+   "refuter": "600d46afe9f256cc7fe88f4ecf70cf4f2eba7fdf0b74ad99a020470a762b05ac"
   },
   "imported": {
-   "reader": "bd4d0847c92c4899183228d11f8d50d12b81489a61e4294300736c76b7ae5e41",
-   "refuter": "4a61a192d6af56669beb3d428afcf553956799e113a2cb22ed12881024cb2ad0"
+   "reader": "652fc3e4fd359882243e79366885a7c8f339d7cbba0a7b30f14bd678055bcb45",
+   "refuter": "4010cb02e32dfc0dce51b1a59cea9466d59e6ecde96d00b41890c47cdcc7dcad"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-XIII.3.8.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, when a PAGE clause is written, an omitted HEADING gives integer-2 = 1, an omitted FIRST DETAIL gives integer-3 = integer-2, LAST DETAIL and FOOTING both omitted give integer-4 = integer-5 = integer-1, FOOTING alone gives integer-4 = integer-5, LAST DETAIL alone gives integer-5 = integer-4; the 1985 clause has no LAST CONTROL HEADING phrase (control headings are bounded by integer-4), so that 2002 phrase must be refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportPageIntegers; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportPageSubclause; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "rule-id": "1985-GR-XIII.3.8.4-2",
+  "requirement": "When a PAGE clause is written at 1985, each omitted phrase takes its implicit value (HEADING 1; FIRST DETAIL = HEADING; LAST DETAIL and FOOTING both = integer-1 when both omitted; LAST DETAIL = FOOTING when only FOOTING written; FOOTING = LAST DETAIL when only LAST DETAIL written), and every compile-time region screen and every run-time placement and page-fit test uses those values.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportPageIntegers; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportPageSubclause",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportPageSubclause",
-    "switches": "Constructs.ReportPageForms2002: refuses LAST CONTROL HEADING, the DE abbreviation and IS before a phrase integer below 2002",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportPageIntegers",
+    "switches": "ExceedsThreeSignificantDigits85 at 85 vs the 9999 limit (2023 SR5); the ordering check is shared",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportPageIntegers",
-    "switches": "ExceedsThreeSignificantDigits85 (DialectLevel < 2002): integer-1 > 999 refused at 85; 9999 at 2002+",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportPageSubclause",
+    "switches": "refuses the 2002 LAST CONTROL HEADING phrase (and the DE and IS forms) at 85 (COBOL0900)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportDescriptionClauses",
+    "switches": "none for the defaults: one GR3 default block for every edition (LAST CONTROL HEADING, a 2002 phrase, defaults from LAST DETAIL/FOOTING/limit and is refused at 85 by VersionConformancePass)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits: report heading lower limit (FIRST DETAIL - 1 at 85; the page heading's first absolute line from 2002) and report footing upper limit (page footing's final LINE-COUNTER via Cobol85FinalLineCounter at 85; the page footing's last line from 2002); the PH, PF and RF lower limits and the RH and PF upper limits are one arm",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "The defaults themselves (BindReportDescriptionClauses lines 259-265) have no edition arm; at 85 the LAST CONTROL HEADING default reduces to LAST DETAIL / FOOTING / integer-1, which is 1985's integer-4 per GR2c-e, and GroupLimits bounds CH by it.",
-  "behaviour-differs-by-edition": "yes: 1985 has no LAST CONTROL HEADING phrase (refused) and integer-1 is limited to three digits; the defaults for the five 1985 integers are the same code at every edition",
-  "witnesses-cover": "part: l1c20 covers a, b with HEADING = 1, c, d, e via body-group fit; b with HEADING written, and the page footing's region after a defaulted integer-5, were not exercised",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no for the five 1985 defaults (same code); 2002 and later add the LAST CONTROL HEADING default, a phrase 85 refuses",
+  "witnesses-cover": "part: l1c20_page_clause_defaults covers the defaults with a run; the derived defaults' effect on the compile-time region screens (refusals) and the run-time fit test are not exercised there",
   "probes": [
    {
-    "class": "a",
-    "file": "conformance-suite/cases/13.18.39-PAGE/l1c20_page_clause_defaults.cob",
-    "printed": "EXPECT: MATCH",
-    "expected": "the witness's golden (arms a-e)"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-039/r2pg.cob",
-    "printed": "MATCH: R1 1/003 1/004 1/005 2/003 2/004; R2 1/002 1/003 1/004; R3 1/001..1/004 2/001 2/002",
-    "expected": "R1 HEADING 3 FOOTING 5: FIRST DETAIL = 3, LAST DETAIL = 5; R2 PAGE LIMITS ARE 999: HEADING 1; R3 PAGE 4: all defaults (LD = FOOTING = 4)"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-039/r2pf.cob",
-    "printed": "page 1: D on 1-4, PF on line 5; FF; page 2: D on 1, PF on 5",
-    "expected": "LAST DETAIL 4, FOOTING omitted -> integer-5 = 4: PF LINE 5 is legal and placed there"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-039/r2pf4.cob",
-    "printed": "error COBOL2199: the absolute line LINE 4 of page footing report group 'PF1' lies above the upper limit 5",
-    "expected": "PF region is integer-5 + 1 = 5 to integer-1 (§1985:XIII.3.8.3 SR8e), so LINE 4 refused"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-039/r2lch.cob",
-    "printed": "error COBOL0900: a 2002 form of the PAGE clause ... the LAST CONTROL HEADING phrase",
-    "expected": "refused: §1985:XIII.3.8.2 has no LAST CONTROL HEADING"
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/p02a_defaults_all.cob",
+    "printed": "PAGE LIMIT 10 only: DE PLUS 1 x11 -> LC 1..10 on page 1, 11th LC 001 on page 2",
+    "expected": "integer-2=1, integer-3=1, integer-4=integer-5=10 (GR2a,b,c)"
    },
    {
     "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-039/r2big.cob",
-    "printed": "error COBOL2744: the page limit 1000 has more than three significant digits",
-    "expected": "refused (§1985:XIII.3.8.3 SR2); r2max.cob PAGE LIMIT 999 compiles and runs: R1 1/001 1/002 1/003"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/p02b_default_fd.cob",
+    "printed": "PAGE LIMIT 10 HEADING 3: first DE LC 003, 8th LC 010, 9th LC 003 on page 2",
+    "expected": "integer-3 = integer-2 = 3 (GR2b)"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/p02c_default_ld.cob",
+    "printed": "PAGE LIMIT 20 FOOTING 8: 8th DE LC 008, 9th advances (LC 001); PF LINE 9 accepted and printed",
+    "expected": "integer-4 = integer-5 = 8 (GR2d)"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/p02d_default_f.cob",
+    "printed": "PAGE LIMIT 20 LAST DETAIL 7: CF FINAL PLUS 1 after 7 details advances to page 2 line 1; PF LINE 8 accepted",
+    "expected": "integer-5 = integer-4 = 7 (GR2e)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-039/r2order.cob",
-    "printed": "error COBOL2744: the HEADING integer 5 is greater than the FIRST DETAIL integer 3",
-    "expected": "refused (§1985:XIII.3.8.3 SR4)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/r01_ld_default_from_f.cob",
+    "printed": "COBOL2199 LINE 9 of detail below the lower limit 8",
+    "expected": "LAST DETAIL defaults to FOOTING 8, so DE LINE 9 is outside SR8c"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-039/r2h0.cob",
-    "printed": "error COBOL2386: HEADING 0: the integer operand 0 shall be nonzero",
-    "expected": "refused (§1985:XIII.3.8.3 SR3)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/r02_f_default_from_ld.cob",
+    "printed": "COBOL2199 PF LINE 7 above the upper limit 8",
+    "expected": "FOOTING defaults to LAST DETAIL 7, PF region 8..20"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/r03_fd_default_from_h.cob",
+    "printed": "COBOL2199 DE LINE 2 above the upper limit 3",
+    "expected": "FIRST DETAIL defaults to HEADING 3"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/r04_f_default_limit.cob",
+    "printed": "COBOL2199 PF LINE 20 above the upper limit 21",
+    "expected": "FOOTING defaults to 20 when both omitted; PF region empty"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/r05_ph_fd_default.cob",
+    "printed": "COBOL2199 PH LINE 3 below the lower limit 2",
+    "expected": "FIRST DETAIL = HEADING 3; PH region 3..2"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/r07_h_default_rh_line1.cob",
+    "printed": "PAGE LIMIT 20 FIRST DETAIL 5, RH LINE 1: compiles (EXIT 0)",
+    "expected": "HEADING defaults to 1 (GR2a)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/r06_lch_at_85.cob",
+    "printed": "COBOL0900 the LAST CONTROL HEADING phrase requires COBOL-2002",
+    "expected": "1985's format has no LAST CONTROL HEADING phrase"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/f3_limit_1000.cob",
+    "printed": "COBOL2744 page limit 1000 has more than three significant digits",
+    "expected": "1985 XIII.3.8.3 SR2"
    }
   ],
   "citations": [
@@ -89,26 +131,25 @@
     "check": "OK  §1985:XIII.3.8.4 GR2  (3.8.4 General Rules)  the text is in GR2"
    },
    {
-    "cite": "§1985:XIII.3.8.4 GR2e",
-    "check": "OK  §1985:XIII.3.8.4 GR2e  (3.8.4 General Rules)  the text is in GR2e"
+    "cite": "§1985:XIII.3.8.4 GR2",
+    "check": "OK  §1985:XIII.3.8.4 GR2  (3.8.4 General Rules)  the text is in GR2"
    }
   ],
-  "notes": "The defaults are computed once in BindReportDescriptionClauses and emitted into the runtime's constructor. The order and range diagnostics cite §2023 clause numbers and name LAST CONTROL HEADING even at 85, which is only a wording matter.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "The default block in BindReportDescriptionClauses sets Heading 1, FirstDetail=Heading, LastDetail=Footing or PageLimit, Footing=LastDetail or PageLimit before any screen reads the model, and EmitReportConstruction hands the defaulted integers to the engine. Each lettered default was probed at run time (placement and page advance) and through a refusal that only the defaulted value explains. Probe classes a, d and e do not apply to page-region integers."
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.3.8.4-2",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "Attacked the consequences of each default at --std 85 (refute-1985-039): p2ph (PAGE 10 HEADING 2, FIRST DETAIL omitted -> integer-3 = integer-2 = 2, so the PH region 2..1 is empty, SR8b) -> PH LINE 2 refused COBOL2199; p2pf and p2rf (LAST DETAIL and FOOTING omitted -> integer-4 = integer-5 = integer-1 = 10, so the PF/RF region 11..10 is empty, SR8e/f) -> PF LINE 10 and a relative RF both refused COBOL2199; p2cf (LAST DETAIL 6 alone -> integer-5 = 6, GR2e) -> CF LINE 7 refused, p2cf6 CF LINE 6 compiles and prints on line 6 of the last page; p2de (FOOTING 8 alone -> integer-4 = 8, GR2d) -> DE LINE 8 legal, presented on line 8 of each page; p2run (PAGE 6 HEADING 2, nothing else) -> details on lines 2-6, five per page, form feed after each fifth. Reader already refused LAST CONTROL HEADING (r2lch) and integer-1 > 999. cite.py: OK §1985:XIII.3.8.4 GR2c 'the value of integer-1 is given to both integer-4 and integer-5'.",
+  "classes": "b,c,f",
+  "evidence": "Read the default block of BindReportDescriptionClauses: Heading 1; FirstDetail = Heading; LastDetail = Footing or the limit; Footing = LastDetail or the limit. LastControlHeading reduces to LastDetail at 85 because 85 refuses that phrase. Read ScreenReportPageIntegers, which checks written integers only. Under 1985 SR3-SR7 and the defaults, a default can break the order only through a zero integer, and COBOL2386 refuses zero at 85: x04 PAGE LIMIT 0 and x05 FIRST DETAIL 0 are both refused. x08_cf_ld_only (only LAST DETAIL 7; CF LINE 8): COBOL2199 below the lower limit 7, because FOOTING defaults from LAST DETAIL (GR2e). x14_limits_are_line_ok (HEADING 2, FIRST DETAIL omitted): PH PLUS 1 is refused because FIRST DETAIL defaults to HEADING (GR2b), which leaves the PH region 2..1 empty. x15_limits_are_line_ok (the 1985-only 'PAGE LIMITS ARE 12 LINE', HEADING 2 FIRST DETAIL 4 FOOTING 9, LAST DETAIL omitted): PH on 2, DE on 4..9 (LAST DETAIL defaults to 9, GR2d), PF on 10, and page 2 the same. x11 (2002's 'LIMITS ARE 20 LINE 80 COLUMNS') is refused COBOL0900. Runs are under E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-a/runs/. OK  §1985:XIII.3.8.4 GR2  the text is in GR2 ['If the LAST DETAIL and the FOOTING phrases are both omitted, the value of integer-1 is given to both integer-4 and integer-5']",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "8bb725a1b1777f7c0585870b4d4f76f22be553880e031619efc7bdbc79f36074"
+  }
+ ]
 }

@@ -211,7 +211,6 @@ public sealed class MappedText
 {
     public string Text { get; }
     public LineOrigin[] Lines { get; }
-    private int[]? _lineStarts;
 
     public MappedText(string text, LineOrigin[] lines)
     {
@@ -283,7 +282,7 @@ public sealed class MappedText
     /// <summary>The character position where 0-based line piece <paramref name="piece"/> begins.</summary>
     public int LineStart(int piece) => LineStarts[piece];
 
-    private int[] LineStarts => _lineStarts ??= BuildLineStarts(Text);
+    private int[] LineStarts => field ??= BuildLineStarts(Text);
 
     private static int[] BuildLineStarts(string text)
     {

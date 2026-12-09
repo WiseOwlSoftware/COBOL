@@ -12,7 +12,7 @@
 #
 # The "traditional" Spanish variant (ch and ll as separate letters, CLDR type="traditional") is NOT this file.
 #
-# Since the CLDR locale loader (Collation/CLDR/) derives this very order from es.xml mechanically, this file is a
+# Since the CLDR locale loader (Collation/Cldr/) derives this very order from es.xml mechanically, this file is a
 # SITE-OVERRIDE example layered on top of that derivation; CldrLocaleLoaderTests keeps the two in agreement.
 @version 17.0.0
 @locale es-ES

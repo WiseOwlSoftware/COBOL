@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.23.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.23.4 GR1 - "Index-names are associated with a given
       *> table by being specified in the INDEXED BY phrase of the OCCURS

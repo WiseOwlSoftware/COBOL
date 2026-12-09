@@ -102,7 +102,7 @@ import sys
 from collections import Counter
 
 from inventory_schema import (NEWEST, RETIRED_WITNESS_MARK, WITNESS_FIELDS, Edition, edition, load_schema, prose_of,
-                              resites, retired_symbols_left_in_prose, statement_losses, witness_losses, witness_shape_error)
+                              dropped_sites_named_in_prose, resites, retired_symbols_left_in_prose, statement_losses, witness_losses, witness_shape_error)
 from inventory_store import REPO, inventory_dir, read_store, record_of, write_store
 import inventory_view  # noqa: E402  (THE view: the rows a batch is validated against and written from; kb/Work PB4992)
 import lineage  # noqa: E402  (THE definition of an older edition's change record and its state; kb/Work PB4993)
@@ -204,6 +204,13 @@ def is_witness_only(rec: dict, ed: Edition = NEWEST) -> bool:
     return not any(f in rec for f in ed.statements)
 
 
+def is_row_fields_only(rec: dict, ed: Edition = NEWEST) -> bool:
+    """Whether `rec` names its rule and row fields (the schema's `row-fields`, kb/Work PB4688) and nothing else: the one
+    record a rule with no verdict may take short of an adjudication (`validate`, branch review R1-1 of PB4688)."""
+    named = set(rec) - {"rule-id"}
+    return bool(named) and named <= set(ed.row_fields)
+
+
 def merged(row: dict, rec: dict, schema, ed: Edition = NEWEST) -> dict:
     """The adjudicated fields `row` carries after `rec` is applied — THE write rule, read by `validate` too.
 
@@ -224,7 +231,7 @@ def merged(row: dict, rec: dict, schema, ed: Edition = NEWEST) -> dict:
     """
     blank = ed.blank()
     retire = set(schema.split(rec.get(RETIRE, ""), schema.test_ref_sep))
-    out = {f: (rec[f] if f in rec else row.get(f)) or blank[f] for f in ed.statements}
+    out = {f: (rec[f] if f in rec else row.get(f)) or blank[f] for f in ed.statements + ed.row_fields}
     for field in WITNESS_FIELDS:
         sep = _sep(field, schema)
         given = schema.split(rec.get(field, ""), sep)
@@ -347,10 +354,18 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
                     bad += _reference_errors(rec, where, schema)
                     continue
         if is_witness_only(rec, ed):
-            if not (rec.get("code-location") or rec.get("test-ref") or rec.get(RETIRE)):
+            if not (rec.get("code-location") or rec.get("test-ref") or rec.get(RETIRE) or any(f in rec for f in ed.row_fields)):
                 bad.append(f"{where}: no verdict and no witness — the record says nothing")
                 continue
             verdict = row.get("verdict") or ""
+            if not verdict and is_row_fields_only(rec, ed):
+                # THE ROW FIELDS OF A RULE NOT YET ADJUDICATED (kb/Work PB4688, branch review R1-1): facts of the rule's
+                # text, decided apart from its verdict, so a rule a regenerated catalog adds is given them before it is
+                # adjudicated (`row_fields.py --batch`) and the view's row-field refusal of it is cured; the row stays a GAP.
+                bad += [f"{where}: {why}" for why in schema.row_field_errors(catalog.get(rid, ""),
+                                                                            {**row, **merged(row, rec, schema, ed)},
+                                                                            ed.row_fields)]
+                continue
             if not verdict:
                 bad.append(f"{where}: a witness-only record (no verdict, no statement field) needs a row that "
                            f"is already adjudicated — '{rid}' has no verdict")
@@ -367,6 +382,9 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
         # so requiring the record to restate them would be requiring the very re-typing that used to lose them.
         # The per-reference SYNTAX checks further down stay on the record's own values — those are its claims.
         after = merged(row, rec, schema, ed)
+        # A record that names a row field leaves the rule's row fields whole (kb/Work PB4688): decided for its kind, legal.
+        if any(f in rec for f in ed.row_fields):
+            bad += [f"{where}: {why}" for why in schema.row_field_errors(catalog.get(rid, ""), {**row, **after}, ed.row_fields)]
         # ⛔ A STATEMENT IS NEVER ERASED, AND A RE-ADJUDICATION RESTATES ITS PROSE (kb/Work PB3795, PB3375). An
         # omitted statement field keeps the row's value (`merged`), so the only way left to blank one is to WRITE it
         # empty — `inventory_schema.statement_losses` is the one definition of that, which the auditor asks of the
@@ -402,6 +420,15 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
             bad.append(f"{where}: retiring '{ref}' leaves the row's notes naming '{ref.partition('#')[2]}' — the "
                        f"prose describes the code as it is now, so rewrite the sentence (restate `notes`, with the "
                        f"verdict and editions) and put the history in '{RETIRE_REASON}'")
+        # ⛔ A RE-SITE KEEPS EVERY SITE THE PROSE STILL NAMES (kb/Work PB6066): `merged` replaces the code-location of a
+        # re-adjudication with the record's, so the sites the record does not restate leave the field while the prose
+        # above still sends the reader to them.
+        for ref in dropped_sites_named_in_prose(schema.split(row.get("code-location", "") or "", _sep("code-location", schema)),
+                                                schema.split(after["code-location"], _sep("code-location", schema)),
+                                                after["notes"], retire):
+            bad.append(f"{where}: the record leaves '{ref}' out of the code-location, and the row's notes still name "
+                       f"'{ref.partition('#')[2]}' — list it again with the new site (the union), or rewrite the "
+                       f"sentence (restate `notes`)")
 
         for field in schema.requires(verdict):
             if not after.get(field):
@@ -501,7 +528,9 @@ def main() -> int:
         for b in bad:
             print(f"   {b}")
         return 1
+    row_decided = {rec["rule-id"] for _, _, rec in records if any(f in rec for f in ed.row_fields)}   # validated above
     inventory_view.refuse(ed.year, [p for p in view.problems if not (p.drifted and p.rule_id in readjudicated)
+                                    and not (p.row_field and p.rule_id in row_decided)
                                     and p.rule_id not in withdrawn and p.rule_id not in rule_moves.answered(ops)])
     for rid in withdrawn.keys() & by_id.keys():
         by_id[rid].update(ed.blank())
@@ -562,7 +591,8 @@ def main() -> int:
             added[f] += len(set(schema.split(row.get(f, ""), _sep(f, schema)))
                             - set(schema.split(before.get(f, "") or "", _sep(f, schema))))
         # A chained (KEPT) row of an older edition holds no verdict of its own: it is counted under its change record.
-        verdicts[verdict or f"next {(row.get('next') or {}).get('kind')}"] += 1
+        # A rule given its row fields alone (`is_row_fields_only`) holds no verdict either, and is counted as that.
+        verdicts[verdict or (f"next {row['next'].get('kind')}" if row.get("next") else "row fields only")] += 1
         if row["state"] == "OK":
             closed[verdict] += 1
             if row.get("derivation"):

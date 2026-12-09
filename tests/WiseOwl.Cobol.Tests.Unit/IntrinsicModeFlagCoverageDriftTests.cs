@@ -3,6 +3,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -53,59 +54,62 @@ public sealed class IntrinsicModeFlagCoverageDriftTests
             new Regex(@"DECIMAL-POINT\s+IS\s+COMMA", RegexOptions.IgnoreCase)),
         ("DigitCapFlag", "ARITHMETIC IS STANDARD[-DECIMAL]", "§2023:15.93.4 / §2023:15.94.4 / §2023:15.95.4 r1 b) 2-4",
             new Regex(@"ARITHMETIC\s+IS\s+STANDARD", RegexOptions.IgnoreCase)),
+        // kb/Work PB5719: TEST-NUMVAL-F's magnitude leg under a standard mode (§2014:15.88.3 RV1 NOTE 6). The sibling
+        // ExponentDigitsFlag is keyed on the EDITION, not on a source construct, so it is not a row here; its witness is
+        // conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/pb5719_numval_f_three_exponent_digits (accepted at 2002 alone).
+        ("CapacityExponentFlag", "ARITHMETIC IS STANDARD[-DECIMAL]", "§2014:15.88.3 RV1 NOTE 6",
+            new Regex(@"ARITHMETIC\s+IS\s+STANDARD", RegexOptions.IgnoreCase)),
         ("AnycaseFlag", "ANYCASE", "§2023:15.68.3 r4 f",
             new Regex(@"\bANYCASE\b", RegexOptions.IgnoreCase)),
     ];
 
-    /// <summary>RuntimeMethod → COBOL function name, read out of the ONE catalog table's rows
-    /// (<c>Add(new("NUMVAL-C", …, "ss", "NumvalC", IntrinsicBind.…))</c>). ⛔ The detailed scan must reach EVERY
-    /// row the file declares, not merely many of them: a row shape this regex cannot see is a function this gate
-    /// is blind to, which is the same under-count that let the arms go untested in the first place. The
-    /// <see cref="IntrinsicBind"/>-fold rows carry an EMPTY RuntimeMethod (they emit no runtime call at all) and
-    /// are counted but not mapped.</summary>
-    private static Dictionary<string, string> CobolNameByRuntimeMethod()
+    /// <summary>The COBOL function names, read out of the ONE catalog table's rows (<c>Add(new("NUMVAL-C", …))</c>): the renderer's
+    /// arms are labelled with them (kb/Work PB2627), so a label names its function directly. Each is held to the catalog's own lookup.</summary>
+    private static HashSet<string> CatalogNames()
     {
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
         var declared = Regex.Matches(src, @"Add\(new\(""(?<cobol>[A-Z0-9\-]+)""")
             .Select(m => m.Groups["cobol"].Value).ToHashSet(StringComparer.Ordinal);
         Assert.True(declared.Count > 80, $"only {declared.Count} IntrinsicCatalog rows found — this guard is blind");
-
-        var map = new Dictionary<string, string>(StringComparer.Ordinal);
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (Match m in Regex.Matches(src,
-            @"Add\(new\(""(?<cobol>[A-Z0-9\-]+)""[^;]*?""(?<spec>[a-zA-Z]*)""\s*,\s*""(?<rt>[A-Za-z0-9]*)""\s*,\s*IntrinsicBind"))
-        {
-            seen.Add(m.Groups["cobol"].Value);
-            if (m.Groups["rt"].Value.Length > 0) map[m.Groups["rt"].Value] = m.Groups["cobol"].Value;
-        }
-        Assert.Equal(declared.OrderBy(x => x, StringComparer.Ordinal),
-                     seen.OrderBy(x => x, StringComparer.Ordinal));
-        return map;
+        foreach (string name in declared)
+            Assert.Equal(name, IntrinsicCarrierRuleKeyDriftTests.KeyOf(name));
+        return declared;
     }
 
     /// <summary>Every (COBOL function, flag) pair the renderer can emit, attributed by walking the renderer's
     /// source and remembering the LAST arm label seen before each flag interpolation. Arm labels come in three
     /// spellings — <c>case "X":</c>, <c>"X" =&gt;</c> and <c>"X" when … =&gt;</c> — and a token only counts as a
-    /// label when its name is a catalogued RuntimeMethod, so an unrelated string literal cannot claim a flag.</summary>
+    /// label when its name is a catalogued function, so an unrelated string literal cannot claim a flag.</summary>
     private static SortedSet<(string Fn, string Flag)> RenderedFlagPairs()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
-        var byMethod = CobolNameByRuntimeMethod();
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
+        var functions = CatalogNames();
         string flagAlt = string.Join("|", Flags.Select(f => f.Flag));
+        // ⛔ AN SDIDI BODY'S ARGUMENT LIST IS AN ARM OVER ITS INTAKE, NOT OVER ITS FUNCTION (kb/Work PB6267): the walk also reads the
+        // `IntrinsicCarrierBodies.SdidiIntake.X =>` heads, and a flag under one belongs to every function whose row names that intake.
         var rx = new Regex(
-            @"(?<label>(?:case\s+)?""(?<n>[A-Za-z0-9]+)""(?:\s+or\s+""[A-Za-z0-9]+"")*\s*(?::|=>|when\b))"
+            @"(?<label>(?:case\s+)?""(?<n>[A-Z0-9-]+)""(?:\s+or\s+""[A-Z0-9-]+"")*\s*(?::|=>|when\b))"
+            + @"|(?<intake>IntrinsicCarrierBodies\.SdidiIntake\.(?<i>\w+)\b[^\n]*?=>)"
             + @"|(?<flag>\{(?<f>" + flagAlt + @")(?:\(ic\))?\})");
         var pairs = new SortedSet<(string, string)>();
-        string? current = null;
+        string[]? current = null;
         foreach (Match m in rx.Matches(src))
         {
             if (m.Groups["label"].Success)
             {
-                if (byMethod.TryGetValue(m.Groups["n"].Value, out string? cobol)) current = cobol;
+                if (functions.Contains(m.Groups["n"].Value)) current = [m.Groups["n"].Value];
+                continue;
+            }
+            if (m.Groups["intake"].Success)
+            {
+                string intake = m.Groups["i"].Value;
+                current = [.. IntrinsicCarrierBodies.Rows
+                    .Where(r => new[] { r.Value.SdidiFor(standard: false), r.Value.SdidiFor(standard: true) }.Any(b => b?.Intake.ToString() == intake))
+                    .Select(r => r.Key)];
                 continue;
             }
             Assert.NotNull(current);      // a flag before any arm label would mean the walk lost its anchor
-            pairs.Add((current!, m.Groups["f"].Value));
+            foreach (string fn in current!) pairs.Add((fn, m.Groups["f"].Value));
         }
         Assert.True(pairs.Count >= 10,
             $"only {pairs.Count} (function, flag) pairs found in IntrinsicRenderer — the arm walk is blind");

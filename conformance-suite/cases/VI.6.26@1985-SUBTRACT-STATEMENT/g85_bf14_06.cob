@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.26.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.26.4 GR2 - format 2: the operands before FROM are summed,
       *> the sum is subtracted from identifier-2 or literal-2, and the
@@ -22,14 +21,23 @@
        01 X PIC 99 VALUE 0.
        01 Y PIC 99 VALUE 0.
        01 ED PIC -9.
+       01  X-E PIC Z9.
+       01  Y-E PIC Z9.
+       01  C-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            SUBTRACT A B FROM C GIVING X Y.
-           DISPLAY "L1 " X " " Y " " C.
+           MOVE X TO X-E
+           MOVE Y TO Y-E
+           MOVE C TO C-E
+           DISPLAY "L1 " X-E " " Y-E " " C-E.
            SUBTRACT 1 2 3 FROM 20 GIVING X.
-           DISPLAY "L2 " X.
+           MOVE X TO X-E
+           DISPLAY "L2 " X-E.
            SUBTRACT A B FROM C GIVING C Y.
-           DISPLAY "L3 " C " " Y.
+           MOVE C TO C-E
+           MOVE Y TO Y-E
+           DISPLAY "L3 " C-E " " Y-E.
            SUBTRACT 5 FROM 3 GIVING ED.
            DISPLAY "L4 " ED.
            STOP RUN.

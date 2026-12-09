@@ -5,7 +5,6 @@
       *>    FMT-13.18.37.2, 1985-GR-XIII.3.10.2-p10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> THE NEXT GROUP CLAUSE AT A CONTROL BREAK, ON A REPORT HEADING ALONE ON ITS PAGE, AND BEFORE A
       *> TERMINATE (kb/Work PB957 — the clause was refused by name, COBOL0899, at every edition).
@@ -75,6 +74,7 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R-CT CONTROLS ARE WS-MAJ WS-MIN
                 PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 3
@@ -141,6 +141,7 @@
            END-EVALUATE.
        SHOW-LINE.
            ADD 1 TO WS-LN.
-           DISPLAY "LINE " WS-LN " [" WS-LINE(1:4) "]".
+           MOVE WS-LN TO WS-LN-E
+           DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:4) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

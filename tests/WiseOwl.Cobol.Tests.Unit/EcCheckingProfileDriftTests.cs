@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -52,7 +52,7 @@ public sealed class EcCheckingProfileDriftTests
     }
 
     /// <summary>(2) Every activating node carries the profile and round-trips it, so the one stamping site
-    /// (<c>EcNameSetBinder.EcWrap</c>, the exit every statement funnels through) can reach a new one through the
+    /// (<c>EcBinder.EcWrap</c>, the exit every statement funnels through) can reach a new one through the
     /// interface alone.</summary>
     [Fact]
     public void EveryActivatingStatement_RoundTripsItsProfile()
@@ -114,8 +114,8 @@ public sealed class EcCheckingProfileDriftTests
     [Fact]
     public void NoPropagationPickupIsEmittedWithoutItsActivatingStatement()
     {
-        var bare = Directory
-            .EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var bare = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }
+            .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                      && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(f => File.ReadAllLines(f).Select((l, i) => (File: f, Line: i + 1, Text: l)))

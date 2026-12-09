@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.2.1-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.2.1 GR3 - the special level-numbers: 66 regroups
       *> items by RENAMES (line 1), 77 describes a noncontiguous item
@@ -24,10 +23,12 @@
            05  F-B PIC X VALUE "2".
            05  F-C PIC X VALUE "3".
        66  AB RENAMES F-A THRU F-B.
+       01  N77-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            DISPLAY AB.
-           DISPLAY N77.
+           MOVE N77 TO N77-E
+           DISPLAY N77-E.
            IF SW-ON
                DISPLAY "ON"
            ELSE

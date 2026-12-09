@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.1.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.1.4 GR1 - MERGE merges all records contained on
       *> file-name-2 and every file-name-3: three ordered input files
@@ -39,6 +38,7 @@
        WORKING-STORAGE SECTION.
        01  EOF-SW        PIC X VALUE "N".
        01  REC-COUNT     PIC 9 VALUE 0.
+       01  REC-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT F1.
@@ -66,5 +66,6 @@
                END-READ
            END-PERFORM.
            CLOSE F4.
-           DISPLAY "COUNT " REC-COUNT.
+           MOVE REC-COUNT TO REC-COUNT-E
+           DISPLAY "COUNT " REC-COUNT-E.
            STOP RUN.

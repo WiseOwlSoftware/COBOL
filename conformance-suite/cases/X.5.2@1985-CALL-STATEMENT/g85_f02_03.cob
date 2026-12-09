@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.2.4-5, 1985-GR-X.5.2.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.2.4 GR5 - G85F02SB (not initial) and its contained
       *> G85F02NB keep state between calls (S2 N2) and are both initial
@@ -28,10 +27,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-SB.
            ADD 1 TO N.
-           DISPLAY "S" N.
+           MOVE N TO N-E
+           DISPLAY "S" N-E.
            CALL "G85F02NB".
            EXIT PROGRAM.
        IDENTIFICATION DIVISION.
@@ -39,10 +40,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-NB.
            ADD 1 TO N.
-           DISPLAY "N" N.
+           MOVE N TO N-E
+           DISPLAY "N" N-E.
            EXIT PROGRAM.
        END PROGRAM G85F02NB.
        END PROGRAM G85F02SB.
@@ -51,10 +54,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-IB.
            ADD 1 TO N.
-           DISPLAY "I" N.
+           MOVE N TO N-E
+           DISPLAY "I" N-E.
            CALL "G85F02NC".
            EXIT PROGRAM.
        IDENTIFICATION DIVISION.
@@ -62,10 +67,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-NC.
            ADD 1 TO N.
-           DISPLAY "M" N.
+           MOVE N TO N-E
+           DISPLAY "M" N-E.
            EXIT PROGRAM.
        END PROGRAM G85F02NC.
        END PROGRAM G85F02IB.

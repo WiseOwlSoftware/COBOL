@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.4.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.4.4 GR2 (THE EXIT PROGRAM STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -15,12 +14,15 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-X PIC 9 VALUE 0.
+       01  WS-X-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            CALL "SUBP" USING WS-X.
-           DISPLAY "BACK " WS-X.
+           MOVE WS-X TO WS-X-E
+           DISPLAY "BACK " WS-X-E.
            CALL "SUBP" USING WS-X.
-           DISPLAY "BACK " WS-X.
+           MOVE WS-X TO WS-X-E
+           DISPLAY "BACK " WS-X-E.
            STOP RUN.
        END PROGRAM MAINP.
        IDENTIFICATION DIVISION.
@@ -28,6 +30,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-CNT PIC 9 VALUE 0.
+       01  W-CNT-E PIC X.
        LINKAGE SECTION.
        01  L-X PIC 9.
        PROCEDURE DIVISION USING L-X.
@@ -38,7 +41,8 @@
                PERFORM S-P1
                DISPLAY "NOT REACHED".
        S-P1.
-           DISPLAY "IN SUB " W-CNT.
+           MOVE W-CNT TO W-CNT-E
+           DISPLAY "IN SUB " W-CNT-E.
            IF W-CNT = 1
                EXIT PROGRAM.
        S-P2.

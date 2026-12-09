@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * kb/Work PB1935 - a parenthesized relation operand is an
       * arithmetic expression, never the item or literal it encloses.

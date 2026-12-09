@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.CommandLine;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -18,16 +19,26 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class CliParserTests
 {
-    private static CliOptions Resolve(params string[] args)
+    /// <summary>No environment variable is set: a test states the one it reads (<see cref="Under"/>), so the host's own environment never decides a case.</summary>
+    private static string? Unset(string name) => null;
+
+    private static CliOptions Resolve(params string[] args) => ResolveUnder(Unset, args);
+
+    private static CliOptions ResolveUnder(Func<string, string?> environment, params string[] args)
     {
-        var (command, resolve) = Program.BuildParser();
+        var (command, resolve) = Program.BuildParser(environment);
         var parse = command.Parse(args);
         Assert.True(parse.Errors.Count == 0, string.Join("; ", parse.Errors.Select(e => e.Message)));
         return resolve(parse);
     }
 
-    private static IReadOnlyList<string> Errors(params string[] args)
-        => Program.BuildParser().Command.Parse(args).Errors.Select(e => e.Message).ToList();
+    private static IReadOnlyList<string> Errors(params string[] args) => ErrorsUnder(Unset, args);
+
+    private static IReadOnlyList<string> ErrorsUnder(Func<string, string?> environment, params string[] args)
+        => Program.BuildParser(environment).Command.Parse(args).Errors.Select(e => e.Message).ToList();
+
+    /// <summary>An environment in which <c>WISEOWL_COBOL_BACKEND</c> is <paramref name="value"/> and nothing else is set.</summary>
+    private static Func<string, string?> Under(string value) => name => name == BackendSelection.EnvironmentVariable ? value : null;
 
     private static string HelpOf(params string[] args)
     {
@@ -209,10 +220,10 @@ public sealed class CliParserTests
     [Fact]
     public void NumericDisplay_DefaultsToDecimal_SelectsDigits_AndRejectsAnythingElse()
     {
-        Assert.Equal(WiseOwl.Cobol.Binding.NumericDisplayForm.Decimal, Resolve("a.cob").NumericDisplay);
-        Assert.Equal(WiseOwl.Cobol.Binding.NumericDisplayForm.Decimal, Resolve("a.cob", "--numeric-display", "decimal").NumericDisplay);
-        Assert.Equal(WiseOwl.Cobol.Binding.NumericDisplayForm.Digits, Resolve("a.cob", "--numeric-display=digits").NumericDisplay);
-        Assert.Equal(WiseOwl.Cobol.Binding.NumericDisplayForm.Digits, Resolve("a.cob", "--numeric-display", "DIGITS").NumericDisplay);
+        Assert.Equal(WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Decimal, Resolve("a.cob").NumericDisplay);
+        Assert.Equal(WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Decimal, Resolve("a.cob", "--numeric-display", "decimal").NumericDisplay);
+        Assert.Equal(WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Digits, Resolve("a.cob", "--numeric-display=digits").NumericDisplay);
+        Assert.Equal(WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Digits, Resolve("a.cob", "--numeric-display", "DIGITS").NumericDisplay);
         Assert.Contains(Errors("a.cob", "--numeric-display", "1"), m => m.Contains("--numeric-display must be one of"));
         Assert.Contains(Errors("a.cob", "--numeric-display", "ebcdic"), m => m.Contains("--numeric-display must be one of"));
         Assert.NotEmpty(Errors("a.cob", "--numeric-display", "--run"));
@@ -253,6 +264,64 @@ public sealed class CliParserTests
         Assert.NotEmpty(Errors("a.cob", "--source-format", "--run"));
     }
 
+    /// <summary>kb/Work PB6834 — <c>--backend</c>: absent is auto (kb/Work PB6855; the variable <c>WISEOWL_COBOL_BACKEND</c> is read only when it is set); each name <see cref="BackendNames"/> spells selects
+    /// its back end, and <see cref="Backends.Create"/> constructs that one and no other; any other spelling (a wrong case, an
+    /// enum member's name, an option token) is a CLI argument error naming every shipped back end. The help names the option
+    /// and every back end.</summary>
+    [Fact]
+    public void Backend_DefaultsToAuto_SelectsEachNamedBackEnd_AndRejectsAnythingElse()
+    {
+        Assert.Equal(BackendId.Auto, Resolve("a.cob").Backend);
+        Assert.Equal(BackendId.Auto, Backends.Default);
+        Assert.Equal(["auto", "csharp", "srm", "cecil"], BackendNames.All);
+        foreach (BackendId id in Enum.GetValues<BackendId>())
+        {
+            CliOptions options = Resolve("a.cob", "--backend", BackendNames.Of(id));
+            Assert.Equal(id, options.Backend);
+            Assert.Equal(id, Backends.Create(options.Backend).Id);
+        }
+
+        Assert.Equal(BackendId.CilCecil, Resolve("a.cob", "--backend=cecil").Backend);
+        foreach (string wrong in new[] { "SRM", "CilSrm", "roslyn", "" })
+        {
+            Assert.Contains(Errors("a.cob", "--backend", wrong),
+                m => m.Contains("--backend must be one of auto, csharp, srm, cecil", StringComparison.Ordinal));
+        }
+
+        Assert.NotEmpty(Errors("a.cob", "--backend", "--run"));
+        Assert.NotEmpty(Errors("a.cob", "--backend"));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Backends.Create((BackendId)99));
+        string help = HelpOf("--help");
+        Assert.Contains("--backend <auto|csharp|srm|cecil>", help);
+    }
+
+    /// <summary>kb/Work PB6855 — the variable <c>WISEOWL_COBOL_BACKEND</c>: without <c>--backend</c> it selects each back end <see cref="BackendNames"/> spells; a value that is no
+    /// back end is a CLI argument error naming the VARIABLE (never a silent auto), with or without another option that reads the selection; <c>--backend</c> wins over it, a valid
+    /// option over an invalid variable too, and an empty variable is unset.</summary>
+    [Fact]
+    public void BackendVariable_SelectsWithoutTheOption_FailsLoudlyWhenInvalid_AndTheOptionWins()
+    {
+        foreach (BackendId id in Enum.GetValues<BackendId>())
+            Assert.Equal(id, ResolveUnder(Under(BackendNames.Of(id)), "a.cob").Backend);
+        Assert.Equal(BackendId.Auto, ResolveUnder(Under(""), "a.cob").Backend);
+
+        foreach (string[] args in new[] { new[] { "a.cob" }, ["a.cob", "--emit-csharp"], ["a.cob", "--run"] })
+        {
+            Assert.Contains(ErrorsUnder(Under("bogus"), args),
+                m => m.Contains("WISEOWL_COBOL_BACKEND must be one of auto, csharp, srm, cecil (got bogus)", StringComparison.Ordinal));
+        }
+        Assert.Throws<InvalidOperationException>(() => Program.BuildParser(Under("bogus")).Resolve(Program.BuildParser(Under("bogus")).Command.Parse(["a.cob"])));
+
+        Assert.Equal(BackendId.CSharp, ResolveUnder(Under("cecil"), "a.cob", "--backend", "csharp").Backend);
+        Assert.Equal(BackendId.CilSrm, ResolveUnder(Under("bogus"), "a.cob", "--backend", "srm").Backend);
+        Assert.Contains(ErrorsUnder(Under("csharp"), "a.cob", "--backend", "bogus"),
+            m => m.Contains("--backend must be one of auto, csharp, srm, cecil (got bogus)", StringComparison.Ordinal));
+        Assert.DoesNotContain(ErrorsUnder(Under("csharp"), "a.cob", "--backend", "bogus"), m => m.Contains("WISEOWL_COBOL_BACKEND", StringComparison.Ordinal));
+        // The variable's selection is judged as the option's is: --emit-csharp needs auto or csharp, whichever names the back end.
+        Assert.NotEmpty(ErrorsUnder(Under("cecil"), "a.cob", "--emit-csharp"));
+        Assert.Empty(ErrorsUnder(Under("cecil"), "a.cob", "--emit-csharp", "--backend", "auto"));
+    }
+
     /// <summary>ISO §2023:4.2.10's warning mechanism is an OPT-IN: absent, a compile asks for nothing new; present
     /// (<c>--flag-extensions</c>, a bare switch that never swallows the token after it) it is carried to the driver
     /// (kb/Work PB1525).</summary>
@@ -278,6 +347,19 @@ public sealed class CliParserTests
         Assert.Contains(Errors("a.cob", "--suppress", "COBOL9999X"), m => m.Contains("--suppress: 'COBOL9999X' is not a diagnostic"));
     }
 
+    /// <summary><c>--conformance-checking on|off</c> (kb/Work PB6127; ISO §2023:4.2.2's suboption for the conformance rules) is on by
+    /// default, takes one value, and refuses any other as an argument error.</summary>
+    [Fact]
+    public void ConformanceChecking_IsOnByDefault_AndTakesOnOrOff()
+    {
+        Assert.True(Resolve("a.cob").ConformanceChecking);
+        Assert.True(Resolve("a.cob", "--conformance-checking", "on").ConformanceChecking);
+        var off = Resolve("--conformance-checking", "off", "a.cob");
+        Assert.False(off.ConformanceChecking);
+        Assert.Equal("a.cob", off.SourcePath);
+        Assert.Contains(Errors("a.cob", "--conformance-checking", "maybe"), m => m.Contains("--conformance-checking must be one of on, off"));
+    }
+
     [Fact]
     public void Flags_And_Full_Sweep_Pattern()
     {
@@ -301,6 +383,7 @@ public sealed class CliParserTests
     [InlineData(CompilerDriver.Outcome.FrontendError, 65)]
     [InlineData(CompilerDriver.Outcome.BindError, 65)]
     [InlineData(CompilerDriver.Outcome.BackendError, 70)]
+    [InlineData(CompilerDriver.Outcome.BackendRefused, 69)]
     public void EveryCompileOutcome_HasItsSysexitsCode(CompilerDriver.Outcome outcome, int code)
         => Assert.Equal(code, Program.ExitCode(outcome));
 
@@ -311,5 +394,65 @@ public sealed class CliParserTests
     {
         foreach (var outcome in Enum.GetValues<CompilerDriver.Outcome>())
             Assert.InRange(Program.ExitCode(outcome), 0, 73);
+    }
+
+    /// <summary>kb/Work PB6060: an exception a compiler pass throws reaches the user as a named internal error with the whole exception
+    /// text and status 70, never the runtime's raw unhandled-exception output, and never the 65 of a refused program. The throw
+    /// is made inside a command's action, the route <c>Parse(args).Invoke()</c> takes, so the test also holds that
+    /// <c>System.CommandLine</c> does not swallow it first.</summary>
+    [Fact]
+    public void AnExceptionInsideACommand_IsReportedAsAnInternalCompilerError_WithStatus70()
+    {
+        var root = new RootCommand("probe");
+        root.SetAction(new Func<ParseResult, int>(_ => throw new InvalidOperationException("the pass fell over")));
+        var error = new StringWriter();
+
+        int status = Program.RunGuarded(["x.cob", "--std", "2023"], () => root.Parse([]).Invoke(Program.InvocationWithoutDefaultHandler), error);
+
+        Assert.Equal(70, status);
+        Assert.Equal(Program.InternalErrorExitCode, status);
+        string text = error.ToString();
+        Assert.Contains("internal compiler error", text);
+        Assert.Contains("cobol x.cob --std 2023", text);
+        Assert.Contains("WiseOwl.Cobol.Tests.Unit.CliParserTests", text);   // the pass: the innermost compiler type that threw
+        Assert.Contains("InvalidOperationException: the pass fell over", text);
+        Assert.Contains(" at ", text);   // the stack is printed, not hidden
+    }
+
+    /// <summary>kb/Work PB6060: the batch verbs run their entries in a parallel loop, which wraps a throw in an
+    /// <see cref="AggregateException"/>; the pass named is the one that threw, not the loop's wrapper.</summary>
+    [Fact]
+    public void AnExceptionInAParallelEntry_NamesThePassThatThrew()
+    {
+        var error = new StringWriter();
+
+        int status = Program.RunGuarded(["check-batch", "m.tsv"], () =>
+        {
+            ThrowWrapped();
+            return 0;
+        }, error);
+
+        Assert.Equal(70, status);
+        Assert.Contains("WiseOwl.Cobol.Tests.Unit.CliParserTests", error.ToString());
+    }
+
+    /// <summary>What a parallel loop does with an entry's throw: it surfaces as the one inner exception of an <see cref="AggregateException"/>.</summary>
+    private static void ThrowWrapped()
+    {
+        try { throw new InvalidOperationException("entry fault"); }
+        catch (InvalidOperationException e) { throw new AggregateException(e); }
+    }
+
+    /// <summary>kb/Work PB6060: a command that finishes passes its own status through the guard unchanged.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(65)]
+    [InlineData(73)]
+    public void ACommandThatReturns_KeepsItsStatus(int status)
+    {
+        var error = new StringWriter();
+
+        Assert.Equal(status, Program.RunGuarded(["x.cob"], () => status, error));
+        Assert.Equal("", error.ToString());
     }
 }

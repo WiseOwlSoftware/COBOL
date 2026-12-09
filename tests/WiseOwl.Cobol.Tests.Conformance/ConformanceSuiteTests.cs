@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -54,7 +55,7 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
     public void SuiteTest_IsNoWorseThanItsVerdictAllows(string edition, string id)
     {
         SuiteTest test = SuiteManifest.Manifest.Editions[edition][id];
-        SuiteResult result = ConformanceSuiteRunner.Judge(edition, test);
+        SuiteResult result = JudgedSuite.Of(edition, test).Result;   // once per host: the runner-drift comparison reads the same judgement (kb/Work PB6829)
         Assert.True(result.Verdict is ConformanceSuiteRunner.Pass or ConformanceSuiteRunner.NotApplicable,
             $"[{edition}/{test.Clause}/{id}] {result.Verdict}: {result.Reason}");
     }

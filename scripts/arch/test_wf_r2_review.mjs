@@ -64,7 +64,7 @@ function makeWorld(plan = {}) {
   const agent = async (prompt, opts) => {
     live++; peak = Math.max(peak, live)
     await new Promise(r => setTimeout(r, 1))
-    calls.push({ label: opts.label, agentType: opts.agentType, prompt })
+    calls.push({ label: opts.label, agentType: opts.agentType, model: opts.model, prompt })
     try { return act(prompt, opts.label) } finally { live-- }
   }
   function act(prompt, label) {
@@ -93,12 +93,20 @@ function makeWorld(plan = {}) {
       const lens = label.split(':').pop()
       const ids = prompt.match(/FINDINGS: ([^\n]*)/)[1].split(', ')
       let budget = plan.skepticBudget ? plan.skepticBudget(label) : 99
+      const verdicts = []
       for (const id of ids) {
         if (pairState(pair).decided[lens].includes(id)) continue
-        if (budget-- <= 0) return { verdicts: [], stopped: true }   // the stop file appeared: graceful stop
-        ap(ck, { type: 'verdict', finding: id, lens, refuted: false })
+        if (budget-- <= 0) return { verdicts, stopped: true }   // the stop file appeared: graceful stop
+        const refuted = plan.refutes ? !!plan.refutes(pair, id, lens) : false
+        ap(ck, { type: 'verdict', finding: id, lens, refuted })
+        verdicts.push({ finding: id, refuted, why: 'w' })
       }
-      return { verdicts: [], stopped: false }
+      return { verdicts, stopped: false }
+    }
+    if (kind === 'refute') {   // the Opus refuter of split verdicts (PB6357 item 5)
+      const ids = prompt.match(/FINDINGS: ([^\n]*)/)[1].split(', ')
+      for (const id of ids) ap(ck, { type: 'adjudication', finding: id, upheld: true, why: 'w' })
+      return { adjudicated: ids.map(finding => ({ finding, upheld: true, why: 'w' })), stopped: false }
     }
     throw new Error('unexpected agent ' + label)
   }
@@ -106,11 +114,11 @@ function makeWorld(plan = {}) {
   const logs = []
   let launchBytes = 0
   // THE OPERATOR'S LAUNCH: the disk and the batch args to the batch directory, `r2_collect.py --launch`, then launch.js
-  const launch = async args => {
+  const launch = async (args, mix = 'new') => {
     calls.length = 0
     writeFileSync(path.join(OUT, 'batch-args.json'), JSON.stringify({ ...args, outDir: OUT }))
     for (const [name, recs] of disk) writeFileSync(path.join(OUT, name), recs.map(r => JSON.stringify(r) + '\n').join(''))
-    const r = spawnSync(python, [path.join(repo, 'scripts', 'arch', 'r2_collect.py'), '--out', OUT, '--launch', '--budget-json', roomy],
+    const r = spawnSync(python, [path.join(repo, 'scripts', 'arch', 'r2_collect.py'), '--out', OUT, '--launch', '--budget-json', roomy, '--mix', mix],
       { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } })
     const js = path.join(OUT, 'launch.js')
     if (r.status !== 0) throw new Error(`r2_collect.py --launch failed (${r.status}): ${r.stdout}${r.stderr}`)
@@ -159,6 +167,9 @@ const findingAt = (pair, f) => (finds[pair.split('--')[0]] || []).includes(f)
     L.filter(l => l.startsWith('skeptic:small')).length === 3 && L.filter(l => l.startsWith('skeptic:big')).length === 6)
   arm('no skeptic for a null that stands', !L.some(l => l.startsWith('skeptic:empty')))
   arm('every agent runs as the cobol-reviewer role', W.calls.every(c => c.agentType === 'cobol-reviewer'))
+  arm('PB6357 item 5: finders, finishers, null examiners and lens skeptics run on Sonnet',
+    W.calls.length > 0 && W.calls.every(c => c.model === 'sonnet'))
+  arm('PB6357 item 5: no split verdict, so no Opus refuter starts', !L.some(l => l.startsWith('refute:')))
   arm('never more agents at once than the width', W.peak() <= 3)
   arm('every prompt names both stop files, its own checkpoint file and the one checkpoint tool',
     W.calls.every(c => c.prompt.includes('S-r2') && c.prompt.includes(' and S') &&
@@ -228,6 +239,42 @@ const findingAt = (pair, f) => (finds[pair.split('--')[0]] || []).includes(f)
   const b = W2.audit('big--architecture')
   arm('a silent finder whose files another finder saw read still has its findings verified (a finisher with an empty list)',
     W2.calls.some(c => c.label.startsWith('finish:big') && c.prompt.includes('YOUR FILES (0)')) && b.s.findings.length === 6 && b.unverified.length === 0)
+}
+{ // ── PB6357 item 5: the model per role, the adjudication of a split verdict, the A/B mix ──
+  // F0 and F2 each yield one finding; the rule lens refutes the first finding only: a 2-1 split on it, unanimous on the other
+  const refutes = (pair, id, lens) => id.endsWith('#1') && lens === 'rule'
+  const W = makeWorld({ findingAt, refutes })
+  const r = await W.launch({ ...base, shards: [base.shards[0]] })
+  const R = W.calls.filter(c => c.label.startsWith('refute:'))
+  arm('a finding the lens skeptics split on goes to ONE Opus refuter, the unanimous one to none',
+    R.length === 1 && R[0].model === 'opus' && R[0].prompt.includes('FINDINGS: small--architecture--f1#1') && !R[0].prompt.includes('#2'))
+  arm('every other role of that launch is Sonnet', W.calls.filter(c => !c.label.startsWith('refute:')).every(c => c.model === 'sonnet'))
+  arm('the adjudication is on disk where r2_collect.py reads it, and the return counts it',
+    [...W.disk.keys()].some(k => k === 'adjudicate-small--architecture--c1.jsonl') &&
+    r.pairs[0].split === 1 && r.pairs[0].refuters === 1)
+  // a relaunch: the split finding is adjudicated on disk, so it is decided and nothing starts
+  const again = await W.launch({ ...base, shards: [base.shards[0]] })
+  arm('an adjudicated pair is decided: a relaunch starts nothing', W.calls.length === 0 && again.nothing === true)
+  // the refuter crashed after the skeptics decided: the relaunch finds the split from disk and starts only the refuter
+  const W2 = makeWorld({ findingAt, refutes })
+  W2.disk.set('review-small--architecture--f1.jsonl', [{ type: 'read', file: 'src/F0.cs' }, { type: 'read', file: 'src/F1.cs' },
+    { type: 'read', file: 'src/F2.cs' }, { type: 'finding', id: 'small--architecture--f1#1' }, { type: 'done' }])
+  for (const lens of LENSES)
+    W2.disk.set(`refute-small--architecture--c1--${lens}.jsonl`, [{ type: 'verdict', finding: 'small--architecture--f1#1', lens, refuted: lens === 'rule' }])
+  await W2.launch({ ...base, shards: [base.shards[0]] })
+  arm('a split left on disk is adjudicated by a relaunch, and by the refuter alone',
+    W2.calls.map(c => c.label).join() === 'refute:small--architecture:c1')
+  // the old mix: every role on Opus, no adjudication
+  const W3 = makeWorld({ findingAt, refutes })
+  await W3.launch({ ...base, shards: [base.shards[0]] }, 'old')
+  arm('mix old: every agent is Opus and nothing is adjudicated', W3.calls.length > 0 && W3.calls.every(c => c.model === 'opus') &&
+    !W3.calls.some(c => c.label.startsWith('refute:')))
+  // the A/B: two pairs, the first new, the second old
+  const W4 = makeWorld({ findingAt })
+  await W4.launch({ ...base, dimensions: ['architecture', 'code'], shards: [base.shards[0]] }, 'ab')
+  const by = slug => W4.calls.filter(c => c.label.includes(slug)).map(c => c.model)
+  arm('mix ab: the first pair runs the new mix and the second the old', by('small--architecture').every(m => m === 'sonnet') &&
+    by('small--code').length > 0 && by('small--code').every(m => m === 'opus'))
 }
 {
   const W = makeWorld({ findingAt })

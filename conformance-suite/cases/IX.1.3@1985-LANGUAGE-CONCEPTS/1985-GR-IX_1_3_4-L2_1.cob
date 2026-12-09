@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.1.3.4-L2.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.1.3.4 GRL2.1 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

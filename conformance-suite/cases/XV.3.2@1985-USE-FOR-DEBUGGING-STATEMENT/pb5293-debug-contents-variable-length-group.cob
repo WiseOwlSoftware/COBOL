@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5293. §1985:XV.3.2.4 GR11 moves DEBUG-CONTENTS "as if
       *> it was an alphanumeric to alphanumeric elementary move" and GR24

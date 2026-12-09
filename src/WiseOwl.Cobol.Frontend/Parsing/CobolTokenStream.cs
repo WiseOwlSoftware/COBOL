@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using Antlr4.Runtime.Atn;
+using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Generated;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -27,6 +28,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// A reading chooses WHICH debugging-line step, whether ZERO is rewritten and which retype applies — each an explicit
 /// argument, never a default, because the fragment copies that once inherited an answer by omission were both defects
 /// (PB50, PB54; <see cref="FragmentParse"/>) — but it never chooses the order.
+/// <para>Because every reading passes here, the token-stream and parse-tree differential observes them here
+/// (<see cref="IReadingObserver"/>, kb/Work PB2350): each lexer's errors, each prepared stream and each parser's trees.</para>
 /// </summary>
 public static class CobolTokenStream
 {
@@ -69,6 +72,7 @@ public static class CobolTokenStream
         setup?.Invoke(lexer);
         lexer.RemoveErrorListeners();
         lexer.AddErrorListener(errors);
+        if (IReadingObserver.Current.Value is { } observer) lexer.AddErrorListener(observer.LexerErrors(lexer));
         return lexer;
     }
 
@@ -90,6 +94,7 @@ public static class CobolTokenStream
         if (rewriteZero) ZeroTokenRewriter.Rewrite(tokens);
         if (retype == Retype.WholeText) retypes.Rewrite(tokens);
         else retypes.RewriteSlice(tokens);
+        IReadingObserver.Current.Value?.Prepared(tokens, (CobolLexer)tokens.TokenSource);
         return (tokens, text);
     }
 
@@ -102,7 +107,53 @@ public static class CobolTokenStream
         var parser = new CobolParserCore(tokens) { Edition = edition, CobolWords = words };
         parser.RemoveErrorListeners();
         if (errors is not null) parser.AddErrorListener(errors);
+        if (IReadingObserver.Current.Value is { } observer) parser.AddParseListener(observer.ParseListener(parser));
         return parser;
+    }
+
+    /// <summary>⭐ THE ONE WHOLE-GROUP PARSE PASS (kb/Work PB6253): one parse of the whole stream from token 0, the pass every
+    /// round of the §2023:8.9 gate loop runs (<see cref="ReservationGateRewriter.ParseToFixpoint"/>, its only caller), so the
+    /// group's own parse, its copies (an EXEC's classification, a debugging-line direction) and a recorded skeleton's re-parse
+    /// (<see cref="FragmentParse.ParseUnit"/>) recover from an error the same way and feed the gate the same offenders. When the
+    /// pass was written per caller, the skeleton's copy recovered under ANTLR's default strategy and so could free a different
+    /// word than the defining group's parse did. Fast SLL prediction first, with a <see cref="BailErrorStrategy"/> so an
+    /// ambiguity throws rather than hangs; on failure full LL prediction under <see cref="CobolErrorStrategy"/>, the
+    /// AUTHORITATIVE pass, which alone reports to <paramref name="listener"/> and <paramref name="witness"/>.</summary>
+    /// <param name="listener">The reading's diagnosing listener, or null for a reading that only asks whether the text parses.</param>
+    /// <param name="witness">The gate's offender witness for this pass.</param>
+    internal static CobolParserCore.CompilationUnitContext ParsePass(CobolParserCore parser, ITokenStream tokens,
+        IAntlrErrorListener<IToken>? listener, IAntlrErrorListener<IToken> witness)
+    {
+        tokens.Seek(0);
+        parser.Reset();
+        parser.RemoveErrorListeners();
+        // ⛔ THE SLL PASS IS SPECULATIVE AND MUST NOT DIAGNOSE (kb/Work PB396). SLL is an APPROXIMATION of LL:
+        // it can fail on input full LL prediction accepts, and when it fails the LL pass below re-derives every
+        // diagnostic from token 0 — so a listener attached across both passes reported each real syntax error
+        // TWICE (once with ANTLR's own wording from BailErrorStrategy's inherited ReportError, once with
+        // CobolErrorStrategy's), and reported a FALSE error whenever SLL was merely the weaker predictor. The
+        // listeners are therefore attached to the AUTHORITATIVE pass only. Measured on `IF X = 1 END-IF`: two
+        // errors at the same (8,12) before, one after.
+        try
+        {
+            parser.Interpreter.PredictionMode = PredictionMode.SLL;
+            parser.ErrorHandler = new BailErrorStrategy();
+            return parser.compilationUnit();
+        }
+        catch (Exception e) when (e is ParseCanceledException or RecognitionException)
+        {
+            // SLL bailed on a genuine parse ambiguity/mismatch (BailErrorStrategy throws ParseCanceledException,
+            // wrapping a RecognitionException): retry with full LL prediction and the diagnostic-collecting error
+            // strategy. A NON-parse exception (a predicate/lexer-action bug) propagates instead of being silently
+            // retried under LL, where it would surface as a misleading generic syntax error. (Rearch P1.)
+            tokens.Seek(0);
+            parser.Reset();
+            parser.Interpreter.PredictionMode = PredictionMode.LL;
+            parser.ErrorHandler = new CobolErrorStrategy();
+            if (listener is not null) parser.AddErrorListener(listener);
+            parser.AddErrorListener(witness);
+            return parser.compilationUnit();
+        }
     }
 
     /// <summary>The re-lex loop (kb/Work PB1669): a '(' after a reserved word opens a subscript only if the program declares the

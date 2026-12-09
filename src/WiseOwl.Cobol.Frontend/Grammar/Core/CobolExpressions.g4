@@ -110,8 +110,8 @@ residueItem
 // The literal shapes that begin with an unsigned integer: the integer itself and the integer-led comma decimal
 // (numericLiteralCore's two INTEGERLIT-led alternatives). Only `unrecognizedClause` holds them.
 residueInteger
-    : {tokensAreContiguous(3) && !nextEntryOpensHere()}? INTEGERLIT COMMA INTEGERLIT
-    | {!nextEntryOpensHere()}? INTEGERLIT
+    : {tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT
+    | INTEGERLIT
     ;
 
 // Every literal that is ONE token by itself except the unsigned integer: the quoted literals (quotedLiteral) and the
@@ -158,7 +158,7 @@ valueClauseOperand
 // settle (§2023:8.3.2.2: "a given user-defined word may be used as only one type of user-defined word", so an
 // alphabet-name is never a data-name, record-name or file-name qualifier), and it is NOT settled here: flipping the
 // grammar's preference would make the opposite legal reading — a genuinely qualified identifier-4 — unreachable
-// instead. EvaluateBinder.BindRangeHigh settles it by symbol (kb/Work PB843): a LAST `IN word` suffix that names a
+// instead. WhenPhraseBinder.BindRangeHigh settles it by symbol (kb/Work PB843): a LAST `IN word` suffix that names a
 // declared alphabet is the phrase, and the reference is bound without it (ReferenceResolver.WithoutTrailingSuffix).
 // The LITERAL-operand spelling the printed figure shows never meets the ambiguity, since a literal takes no
 // qualifier.
@@ -166,7 +166,7 @@ valueClauseOperand
 // bracket (PDF p649 / folio 619 — "[ IN alphabet-name-1 ]" is plain type), so §2023:5.2.3 makes `WHEN "M" THRU "A" AL`
 // conforming. With IN omitted the word is unambiguous HERE: after a complete right-hand operand only ALSO, WHEN or
 // the imperative statement's verb (all reserved) may follow a selection object, so a bare user-defined word can be
-// nothing but alphabet-name-1 — whose TYPE the binder still checks (EvaluateBinder.RangeAlphabet). The VALUE
+// nothing but alphabet-name-1 — whose TYPE the binder still checks (WhenPhraseBinder.RangeAlphabet). The VALUE
 // clause's identical phrase cannot be decided by position (see CobolData.g4 valueClause); its binder peels it by
 // symbol instead, and TrailingInPhraseDriftTests pins both formats together.
 valueRange
@@ -258,7 +258,7 @@ succeedingCondition
 // comparisonOperator alternatives that open on NOT. The grammar is the superset, and the node has two shapes with two
 // edition histories, told apart by the one reader NegatedAbbreviationForms.Of: NOT before an IS-led simple relational
 // operator with no NOT of its own (`NOT IS > C`), which 2002 keeps with the NOT read as part of the operator
-// (§2002:8.8.4.2.4.3 GR2b; AbbreviatedConditionBinder.BindNegatedAbbreviatedRelation) and 2014 drops (construct
+// (§2002:8.8.4.2.4.3 GR2b; ConditionBinder.BindNegatedAbbreviatedRelation) and 2014 drops (construct
 // abbreviated-not-is-simple-operator-removed-2014), and every other shape, which 2002 prohibits (§2002:F.1 item 22:
 // "The word NOT is prohibited before the relational operators meaning"; §2002:8.8.4.2.4.2 SR3) (construct
 // abbreviated-not-logical-removed-2002, COBOL0902). VersionConformancePass.VisitNegatedAbbreviatedRelation asks the
@@ -360,7 +360,7 @@ primaryCondition
 // FORMAT 9 makes an address-identifier an identifier; §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 make each arm "a unique
 // data item of class pointer", which is exactly what §2023:8.8.4.2.3 SR5 asks of identifier-3 and identifier-4. With
 // only valueOperand here `IF P = ADDRESS OF X` was a bare COBOL0001 on conforming source. It is the ONE
-// `addressIdentifier` rule PB239 gave the CALL argument (CobolParserCore.g4), so the §2023:8.4.3.11 storage forcing
+// `addressIdentifier` rule PB239 gave the CALL argument (below, among the identifiers), so the §2023:8.4.3.11 storage forcing
 // (PtrBindBasedAndAddressablesPass.PtrScanAddressOfTargets walks that rule's nodes) and the 2002 introduction gate
 // (VersionConformancePass.VisitAddressIdentifier) reach this surface with no change of their own. ADDRESS is a
 // reserved word that heads no valueOperand, so the new arm is unambiguous and every relation that parsed before
@@ -423,14 +423,14 @@ comparisonExpression
 // page 224 / printed 194, rendered): identifier-1 IS [NOT] followed by a brace group of FOURTEEN alternatives
 // with no choice indicator — exactly one is selected. `IS` is NOT underlined there, so it is optional (IS?);
 // every keyword alternative IS underlined, and alphabet-name-1 / class-name-1 are the two user-defined names,
-// both served by the cobolWord alternative and told apart at bind (ClassConditionBinder.BindClassConditionOn).
+// both served by the cobolWord alternative and told apart at bind (ConditionBinder.BindClassConditionOn).
 //   It was written down TWICE (kb/Work PB590): a second rule `classCondition` served `evaluateSubject` with
 // NUMERIC / ALPHABETIC / ALPHABETIC-LOWER / ALPHABETIC-UPPER / ALPHANUMERIC — an ALPHANUMERIC alternative the
 // general format does not print at all, and no BOOLEAN, class-name-1 or alphabet-name-1 — so the same class
 // test meant different things depending on whether it was written in an IF or as an EVALUATE subject. That
 // rule is DELETED and evaluateSubject now names this one.
 //   ALL FOURTEEN ARE OFFERED. Each keyword alternative is one line here plus one ClassConditionModel row plus
-// one ClassConditionRenderer.RenderClass arm, and ClassConditionTableDriftTests fails if any of the three is missed
+// one ConditionRenderer.RenderClass arm, and ClassConditionTableDriftTests fails if any of the three is missed
 // (the seven COBOL-2014 numeric-content alternatives landed together — kb/Work PB225).
 //   ⛔ BOOLEAN AND THE SEVEN 2014 WORDS ARE KEYWORDS HERE ONLY WHERE §2023:8.9 RESERVES THEM (kb/Work PB655). BOOLEAN
 // is a COBOL-2002 reserved word (not reserved at 85), the seven numeric-content words are reserved from 2014, and
@@ -844,23 +844,45 @@ argumentList
 // brace group — rendered from the canonical PDF page 163, printed folio 133 — is
 // `{ arithmetic-expression-1 | boolean-expression-1 | identifier-2 | literal-2 | OMITTED }`, with OMITTED the
 // only underlined word. This rule read `arithmeticExpression | literal | dataReference`, which is the shape the
-// misnamed `id(args)` statement needed; boolean-expression-1 and OMITTED had no surface at all.
-// ⛔ THE ORDER IS THE `invokeArgument` BY-CONTENT ORDER, AND FOR THE SAME MEASURED REASON (CobolOO.g4's PB46
-// note): `arithmeticExpression` SUBSUMES `dataReference` and every numeric literal, so identifier-2 is NOT a
-// separate alternative here — it is recovered IN THE BINDER from a sole-dataReference expression
-// (ConditionBinder.SoleDataReference, the reduction InvocationArg.OfInvokeArgument also asks), because the grammar cannot
-// express "a reference, unless it is part of an expression" without the ambiguity that caused PB46. `literal`
-// precedes it so a non-numeric literal-2 keeps the literal arm — and a numeric literal that is the LEFT OPERAND of an
-// operator does not (`{!numericLiteralIsLeftOperand()}?`, kb/Work PB1135 / decision R59: `O :: "M" (5 + 1)` is ONE
-// argument, like the INVOKE statement's `USING 5 + 1`) — and `booleanExpression` takes the proven
-// {boolExprAhead()}? gate because its leaf `valueOperand` matches everything the other two arms match.
+// misnamed `id(args)` statement needed; boolean-expression-1 and OMITTED had no surface at all. The four operand
+// forms are the one `expressionArgument` (below), the INVOKE statement's own operand brace.
 // ⚠ OMITTED IS FIRST AND IS A RESERVED WORD (§2023:8.9), so it can never be a data-name and shadows nothing.
-// ⛔ THE ADDRESS-IDENTIFIER JOINS AS identifier-2 (kb/Work PB1021): §2023:8.4.3.4.4 GR1 makes these the arguments of
-// `INVOKE … USING`, whose §2023:14.9.23.3 SR9 names the address-identifier outright — the SAME `addressIdentifier` rule
-// the INVOKE statement's own invokeArgument takes. ADDRESS is reserved and heads no other alternative.
 argument
     : OMITTED
-    | addressIdentifier   // §2023:14.9.23.3 SR9 / SR19 via §2023:8.4.3.4.4 GR1 (kb/Work PB1021)
+    | expressionArgument   // §2023:8.4.3.4.4 GR1: the arguments of the equivalent INVOKE … USING
+    ;
+
+// ⛔ THE ONE OPERAND BRACE OF AN ACTIVATION ARGUMENT, WRITTEN ONCE (kb/Work PB6437). CALL Format 2's keyword-less and
+// BY CONTENT operand (§2023:14.9.4.2: arithmetic-expression-1 | boolean-expression-1 | identifier-4 | literal-2), the
+// INVOKE statement's keyword-less and BY CONTENT operand (§2023:14.9.23.2: arithmetic-expression-1 |
+// boolean-expression-1 | identifier-5 | literal-2) and the inline method invocation's argument (§2023:8.4.3.4.2, whose
+// arguments §2023:8.4.3.4.4 GR1 makes those of INVOKE … USING) are the same brace; callArgument, callByContent,
+// invokeArgument (its BY CONTENT and keyword-less arms) and argument each reference this rule, so the order and the two
+// predicates below cannot drift apart between them (ExpressionArgumentDriftTests). BY VALUE is NOT this brace (no
+// boolean-expression-1, and the opposite order for `literal`'s reach — see callByValue).
+// ⛔ THE ORDER IS LOAD-BEARING, MEASURED (fix-queue PB46). `arithmeticExpression` SUBSUMES `dataReference` and every
+// numeric literal, so the identifier is NOT a separate alternative: it arrives inside an expression node and the binder
+// recovers it (§2023:14.9.4.4 GR8, the one reduction ConditionBinder.ReduceArgument over ConditionBinder.SoleDataReference),
+// because the grammar cannot express "a reference, unless it is part of an expression" without the ambiguity that read
+// `N + 1` as the two arguments N and +1 (ANTLR resolves an ambiguity to the lower alternative; kb/Work PB1135, decision
+// R59: a keyword-less or BY CONTENT `N + 1` is ONE argument). A first cut wrote `(nonNumericLiteral |
+// arithmeticExpression)` and silently destroyed the identifier path: `BY CONTENT A` matched the expression arm, losing
+// the §2023:14.9.23.3 SR9/SR10 object-data rules, and `BY CONTENT "XY"` stopped binding. `literal` precedes the expression so a non-numeric
+// literal-2, a figurative constant, NULL and a lone numeric literal keep the literal arm — and a numeric literal that is
+// the LEFT OPERAND of an operator does not (`{!numericLiteralIsLeftOperand()}?`: `5 + 1` is the expression).
+// `booleanExpression` is a separate value channel (D-B1: a '0'/'1' bit-string world), and it takes the proven
+// {boolExprAhead()}? gate — the predicate `primaryCondition` uses — because its leaf `valueOperand` is
+// `arithmeticExpression | nonNumericLiteral` and matches every operand the other arms match. The gate's scan is
+// condition-shaped and runs to the statement's period, so in `USING BY CONTENT N + 1 BY CONTENT B1 B-AND B2` the FIRST
+// argument already takes this arm. That is harmless by construction: the binder reduces an operator-free boolean node
+// to its bare operand (ConditionBinder.ReduceArgument, kb/Work PB3760), so the predicate decides which NODE an operand
+// parses into, never what it MEANS; narrowing a SHARED condition predicate for a local reason is the DEVLOG-621 lesson.
+// ⛔ THE ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier FORMAT 9) IS identifier-4 / identifier-5 HERE (kb/Work PB239 for
+// CALL, §2023:14.9.4.3 SR3/SR4; PB1021 for INVOKE, §2023:14.9.23.3 SR9/SR19): a sending operand whatever the mode.
+// ADDRESS is reserved and heads no other alternative, so the arm is unambiguous.
+// Every boolean operator written here meets its introduction gate in VersionConformancePass.VisitExpressionArgument.
+expressionArgument
+    : addressIdentifier
     | {boolExprAhead()}? booleanExpression
     | {!numericLiteralIsLeftOperand()}? literal
     | arithmeticExpression
@@ -971,9 +993,9 @@ numericLiteralCore
     | DECIMALLIT                           // 123.45 or .45 (dot decimal from lexer)
     | SIGNED_DECIMALLIT                    // -15.6, -1,5 (sign-adjacent literal — list regions only, P7 Step 12)
     | SIGNED_INTEGERLIT                    // -4 (sign-adjacent literal — FUNCTION-argument regions only)
-    | {tokensAreContiguous(3) && !nextEntryOpensHere()}? INTEGERLIT COMMA INTEGERLIT  // 123,45 (comma decimal — DECIMAL-POINT IS COMMA)
+    | {tokensAreContiguous(3)}? INTEGERLIT COMMA INTEGERLIT  // 123,45 (comma decimal — DECIMAL-POINT IS COMMA)
     | {tokensAreContiguous(2)}? COMMA INTEGERLIT             // ,45 (leading comma decimal)
-    | {!nextEntryOpensHere()}? INTEGERLIT  // 123 (integer)
+    | INTEGERLIT  // 123 (integer)
     ;
 
 // ⛔ TWO SLOTS, AND THE DIFFERENCE IS THE SIGN — NOT ONE RULE WITH A HOLE IN IT (kb/Work PB553).
@@ -1000,7 +1022,7 @@ numericLiteralCore
 // its digits, which §2023:8.3.3.3.2 forbids because a literal is one character-string — also parses, and
 // DataBinder reports it BY NAME (COBOL2155) instead of leaving it to the ANTLR error reporter.
 integerLiteral
-    : {!nextEntryOpensHere()}? ({signedIntegerAhead()}? (PLUS | MINUS))? INTEGERLIT
+    : ({signedIntegerAhead()}? (PLUS | MINUS))? INTEGERLIT
     ;
 
 // ⛔ THE ONE SPELLING OF AN `integer-n` POSITION THAT MAY BE WRITTEN AS AN INTEGER CONSTANT-NAME (kb/Work PB1947).
@@ -1020,7 +1042,7 @@ integerOperand
     ;
 
 signedIntegerLiteral
-    : {!nextEntryOpensHere()}? (PLUS | MINUS)? INTEGERLIT
+    : (PLUS | MINUS)? INTEGERLIT
     ;
 
 // The literal-1 of the ALL figurative (§2023:8.3.3.6.3 SR2): "an alphanumeric, boolean, or national literal, any of which
@@ -1064,4 +1086,288 @@ figurativeConstant
                       // tell the two words apart, so ConcatFolder.FoldAllLiteral resolves a constant-name first and
                       // the Format 7 readers take the rest. LAST so the keyword forms and ALL literal-1 win; the bare
                       // form is a word reference (the constant-name substitution seams)
+    ;
+
+// ==========================================
+// IDENTIFIERS
+// ==========================================
+// "Additional forms of reference are identifiers and condition-names" (§2023:8.4.1): the data reference with its
+// qualifiers, subscripts and reference modifier, the address-identifiers, the receiving-position identifier
+// forms and the object-reference operand with its object-view and predefined object references. The
+// function-identifier (functionCall; "A function-identifier references the unique data item that results from the
+// evaluation of a function", §2023:8.4.3.2.1) is above; the inline method invocation is the OO facility's (CobolOO.g4).
+
+dataReferenceList
+    : refDataReference1=dataReference (COMMA? refDataReference2=dataReference)*
+    ;
+
+dataReference
+    // LINAGE-COUNTER special register (ISO §2023:8.4.3.14): a read-only unsigned integer holding the
+    // current line within the page body of a LINAGE file, optionally qualified by file-name when more
+    // than one LINAGE file exists. Listed first so the distinct LINAGE_COUNTER token is recognized as
+    // the register rather than a data name.
+    : LINAGE_COUNTER ((OF | IN) qualCobolWord1=cobolWord)?
+    // LINE-COUNTER / PAGE-COUNTER special registers (ISO §2023:8.4.3.15/§13.x): read-only counters the Report
+    // Writer Control System maintains per report, optionally qualified by report-name. Listed before the
+    // generic data-name alternative so the distinct tokens are recognized as registers, not data names.
+    | LINE_COUNTER ((OF | IN) qualCobolWord2=cobolWord)?
+    | PAGE_COUNTER ((OF | IN) qualCobolWord3=cobolWord)?
+    | refCobolWord1=cobolWord dataReferenceSuffix*
+    ;
+
+// ⚠ THE SUFFIX ORDER IS A SUPERSET PARSE (kb/Work PB1455, PB1426). The standard prints every qualifier BEFORE the
+// subscripts (§2023:8.4.2.3.2 Format 1 `qualified-data-name-1 [ ( subscript … ) ]`) and the reference modifier after the
+// whole identifier (§2023:8.4.3.1.2 Format 3), but this loop and `qualification`'s own tail admit `E (1) OF T` too, so
+// the refusal can NAME the rule: ExpressionFormationPass.VisitDataReference refuses it (COBOL2776) at every
+// edition — no edition prints it. A grammar that refused it would leave `OF T` dangling as a bare parse error.
+dataReferenceSuffix
+    : subscriptPart
+    | refModPart
+    | qualification
+    | propertyObject
+    ;
+
+qualification
+    : (OF | IN) qualCobolWord1=cobolWord (subscriptPart | refModPart)*
+    ;
+
+// ⛔ THE OBJECT OF AN OBJECT PROPERTY WHEN IT IS NOT A DATA NAME (kb/Work PB1425, PB1783). §2023:8.4.3.1.2 Format 7 is
+// `property-name-1 OF identifier-3`, and §2023:8.4.3.1.3 SR1 makes identifier-3 "any of the formats for an identifier":
+// a qualified, subscripted data name and a chained property are word chains `qualification` already parses, so they
+// stay ONE reference whose qualifier chain the resolver splits by symbol (ReferenceResolver.ResolveObjectProperty —
+// a property-name is not a qualifier, and only the declared names tell the two apart). What a word chain cannot spell
+// is THIS suffix: SELF, SUPER (§2023:8.4.3.8.3 SR3 names "the object in an object-property identifier" as one of SUPER's
+// two homes, and `object-class-name-1 OF SUPER` is the chain `name OF SUPER`), an object-view (§2023:8.4.3.1.4 GR1c
+// applies a view before d) applies OF, so `P OF U AS C` is P of the view), a function-identifier, and NULL — refused
+// by §2023:8.4.3.9.3 SR2 by name, the P3 superset parse. It FOLLOWS `qualification` so ANTLR's lowest-alternative choice
+// keeps `P OF A OF U AS C` a property of `U AS C` (the view binds to the identifier on its left, §2023:8.4.3.1.4 GR1c).
+propertyObject
+    : OF (objectView | SELF | SUPER | predefinedNull | functionCall)
+    ;
+
+// ⛔ A REFERENCE'S PARENTHESIZED TAIL IS PARSED, NOT CAPTURED (kb/Work PB2113, owner ruling D10; DESIGN-frontend-grammar
+// §9). The lexer types the '(' after a data-name-capable word REF_LPAREN and its ')' REF_RPAREN (CobolLexer.g4,
+// OnDefaultLParen), and between them sit the ordinary DEFAULT-mode tokens — so the subscripts ARE parse nodes. Before
+// PB2113 the paren pushed a SUBSCRIPT lexer mode whose SUB_* tokens the grammar kept as one flat uninterpreted run,
+// and the binder re-parsed that run by hand (split it on spaces and commas, found the depth-0 colon, rendered each
+// segment); none of that exists now.
+// ISO §2023:8.4.2.3.2: `qualified-data-name-1 [ ( subscript … ) ]`, a subscript being ALL, arithmetic-expression-1 or
+// `index-name-1 [{+|-} integer-1]` (the last is an arithmetic expression too). §2023:8.3.5 SR1/SR2 make the space, and the
+// comma or semicolon followed by a space, the separators between them — the lexer keeps the second as FNARG_SEPARATOR
+// inside the list region and the first is juxtaposition, exactly the shape functionArgList has. A sign touching its
+// digits after a separator is a signed literal (the list region's SIGNED_* retype), so `T (I -1)` is two subscripts and
+// `T (I - 1)` one (§2023:8.7.1).
+// The SAME paren also carries the keyword-omitted function-identifier's argument list (§2023:8.4.3.2.3 SR2 — only the
+// resolved symbol says whether the word before it names a function or a table), so an item is ALL or any
+// functionArgument: the superset parse. The binder decides which the reference is and screens the items against that
+// reading — a subscript must be an arithmetic expression or ALL (ReferenceResolver), an argument whatever its function
+// admits (IntrinsicBinder) — and a bare COMMA (no space after it, so no separator: §2023:8.3.5 SR2) parses so SeparatorRule
+// can name it (COBOL2631) instead of a raw parse error.
+// ⛔ THE GROUP MAY BE EMPTY (kb/Work PB969). §2023:8.4.3.2.2 prints the argument list `[ ( [ {argument-1 | OMITTED} ] … ) ]`
+// — the arguments bracketed INSIDE the parentheses, so `F()` is the zero-argument spelling, and for a function-pointer
+// §2023:8.4.3.2.3 SR5 ("If function-pointer-name-1 is specified, the parentheses shall be specified") makes it the ONLY one.
+// A DATA reference with empty parentheses is still illegal (§2023:8.4.2.3.2 writes `( subscript … )`, §2023:8.4.3.3.2 a required
+// leftmost-position) and is refused BY NAME in the resolver (ReferenceResolver.ScreenEmptyParentheses), never here.
+// ⚠ A REFERENCE MODIFIER written straight after the name opens with the same REF_LPAREN (the lexer cannot see the
+// colon coming), so refModPart accepts that paren too; the two alternatives are disjoint on refModSpec's COLON.
+subscriptPart
+    : REF_LPAREN subscriptList? REF_RPAREN
+    ;
+
+subscriptList
+    : subscriptItem ((FNARG_SEPARATOR | COMMA)? subscriptItem)*
+    ;
+
+// ALL is §2023:8.4.2.3.3 SR6's subscript (an intrinsic argument's `table (ALL)`, a SORT table's rightmost subscript); the
+// binder screens it where SR6 does not admit it.
+subscriptItem
+    : ALL
+    | functionArgument
+    ;
+
+// ⛔ THREE PAREN FLAVOURS. REF_LPAREN is a reference modifier written straight after a data name (`X (1:4)`, kb/Work
+// PB2113 — the lexer types that paren before it can see the colon); LPAREN one written after a ')' (`X (I) (1:4)`).
+// ⛔ AND THE FNARG ONE IS NOT AN OVERSIGHT (fix-queue PB48). The lexer types a '(' that
+// immediately follows `FUNCTION <name>` as FNARG_LPAREN, but §2023:8.4.3.2.3 SR6 hands that paren to the argument list
+// only "if a function's definition PERMITS arguments" — a CATALOG question no lexer or grammar can answer. So for
+// a zero-argument function the very same token is the reference modifier: `FUNCTION CURRENT-DATE (1:8)` is the
+// standard's own shape (D.14.3.6) and `FUNCTION PI (1:2)` is the SR2 negative case. Accepting either flavour here
+// keeps the two alternatives disjoint on the COLON exactly as before — the superset parse — and leaves SR6's
+// catalog half to IntrinsicBinder, which reads `functionCall.FNARG_LPAREN()` (a DIRECT child, so an argument list
+// that actually parsed) to tell `FUNCTION RANDOM (1:4)` from `FUNCTION UPPER-CASE("x") (1:2)`.
+refModPart
+    : (LPAREN | FNARG_LPAREN | REF_LPAREN) refModSpec (RPAREN | FNARG_RPAREN | REF_RPAREN)
+    ;
+
+// ISO §2023:8.4.3.3.2: `( leftmost-position : [ length ] )` — only the length is bracketed. The leftmost position is
+// OPTIONAL HERE so that `X (:2)` reaches ReferenceResolver.ReadRefMod, which refuses it by name (COBOL2876, kb/Work
+// PB1407 / PB1458), instead of dying as a raw parse error: the superset parse. The labels are what every reader uses.
+// Each position is the SAME superset operand a subscript is (`functionArgument`, as in subscriptItem), not
+// arithmeticExpression: §2023:8.4.3.3.3 SR4 makes both positions arithmetic expressions, and a position that is not one
+// (`X ("A" : 1)`) must reach ReadRefMod's segment renderer and be refused by name (COBOL2363, kb/Work PB1030)
+// rather than die as a raw parse error. The binder adjudicates; the grammar only delimits.
+refModSpec
+    : leftmost=functionArgument? COLON length=functionArgument?
+    ;
+
+fileName
+    : nameCobolWord1=cobolWord
+    ;
+
+// §2023:8.4.3.1.2 identifier FORMAT 9 — "address-identifier": `{ data-address-identifier-1 |
+// program-address-identifier-1 }` (§2023:8.4.3.1.3 SR10: "Address-identifiers are defined by 8.4.3.11,
+// Data-address-identifier and 8.4.3.13, Program-address-identifier"). ⚠ The function-address-identifier of
+// §2023:8.4.3.12 is NOT a member: Format 9 prints two arms, and §2023:8.4.3.1.2 lists no identifier format for the
+// FUNCTION twin, so it is reachable only where a general format names it (SET Format 8). PROGRAM is a
+// reserved token that can never head a dataReference, so the program arm cannot be claimed by the data arm.
+addressIdentifier
+    : programAddressIdentifier
+    | dataAddressIdentifier
+    ;
+
+// §2023:8.4.3.11.2 DATA-ADDRESS-IDENTIFIER: `ADDRESS OF identifier-1`, with ADDRESS the whole underline roster
+// (rendered, folio 140 — kb/Work PB695), so OF is optional. ONE rule for every surface that takes it: the SET
+// Format-7 sender and the CALL argument (kb/Work PB239); the data pass forces each named record onto cell
+// storage by walking THESE nodes, so a new surface that uses the rule is storage-forced automatically.
+dataAddressIdentifier
+    : ADDRESS OF? refDataReference1=dataReference
+    ;
+
+// §2023:8.4.3.12.2 FUNCTION-ADDRESS-IDENTIFIER — `ADDRESS OF FUNCTION { function-prototype-name-1 | identifier-1 }`
+// (see setFunctionAddressStatement, CobolProcedure.g4, for the optional OF and the one-dataReference-covers-both-arms reading).
+// The function-identifier / inline-invocation alternatives PRECEDE dataReference because an inline invocation's own
+// first element IS a dataReference (ANTLR takes the first matching alternative — feedback_grammar_precedence).
+functionAddressIdentifier
+    : ADDRESS OF? FUNCTION (functionCall | inlineMethodInvocation | refDataReference1=dataReference)
+    ;
+
+// §2023:8.4.3.13.2 PROGRAM-ADDRESS-IDENTIFIER — its OWN rule, because it is an IDENTIFIER format (§2023:8.4.3), not a
+// statement phrase. The printed general format (PDF p172/folio 142, RENDERED at 300 dpi) is
+//     ADDRESS OF PROGRAM { identifier-1 | literal-1 | program-prototype-name-1 }
+// with ADDRESS and PROGRAM underlined and OF NOT underlined, so §2023:8.3.2.4.3 makes `ADDRESS PROGRAM "X"`
+// conforming source too (the kb/Work PB695 family — the same evidence the §2023:8.4.3.11 and §2023:8.4.3.12 twins take
+// their optional OF from). The braces are a plain required choice: exactly one operand.
+// ⚠ ONE dataReference COVERS TWO OF THE THREE BRACED ARMS, as it does in setFunctionAddressStatement:
+// program-prototype-name-1 is a user-defined word and identifier-1 is a data item reference, and the two are
+// told apart at BIND (§2023:8.4.3.13.3 SR1 vs SR3), where the REPOSITORY program-specifier table and the item's
+// category are both facts. There IS a literal-1 arm here and the FUNCTION twin has none — that asymmetry is
+// the standard's, measured on both printed figures, not an omission.
+// ⛔ §2023:8.4.3.13.3 SR4 ("This identifier format shall not be specified as a receiving operand") is why the rule
+// appears only in the SENDER slot below.
+// ⛔ identifier-1 IS ANY IDENTIFIER FORMAT (§2023:8.4.3.1.3 SR1), so a function-identifier and an inline method
+// invocation stand beside the data reference (kb/Work PB1452) — both are references to a data item (§2023:8.4.3.2.1,
+// §2023:8.4.3.4.4 GR1) and §2023:8.4.3.13.3 SR1 asks only its category. Ahead of dataReference, which an invocation's own first
+// element is; the nonNumericLiteral arm stays first and cannot overlap (a literal heads no identifier).
+programAddressIdentifier
+    : ADDRESS OF? PROGRAM (nonNumericLiteral | functionCall | inlineMethodInvocation | refDataReference1=dataReference)
+    ;
+
+// ⛔ THE RECEIVING IDENTIFIER: EVERY RECEIVING POSITION PARSES EVERY IDENTIFIER FORMAT THAT IS NEVER A RECEIVING
+// OPERAND, SO THE BINDER REFUSES IT BY ITS OWN RULE (kb/Work PB1551, PB1782 step 1). ISO §2023:8.4.3 writes the exclusion
+// into each identifier format, not into the statements: §2023:8.4.3.5.3 SR2 "An object-view shall not be specified as a
+// receiving operand", §2023:8.4.3.7.3 SR1 "NULL shall not be specified as a receiving operand", §2023:8.4.3.8.3 SR2 (SELF and
+// SUPER), §2023:8.4.3.11.3 SR5, §2023:8.4.3.12.3 SR3 and §2023:8.4.3.13.3 SR4 (the three address-identifiers) "This identifier
+// format shall not be specified as a receiving operand". A receiving slot that took only `dataReference` refused them
+// as a parse error re-coded to §2023:8.9 (COBOL0901 "'SELF' is a reserved word … cannot be used as a user-defined
+// word") — the right verdict for a rule the program did not break, and one that would turn into SILENT ACCEPTANCE the
+// moment the identifier tier is widened (PB1782). The P3 superset parse lets ExpressionBinder.ResolveReceiving — the
+// ONE receiving chokepoint — name the rule from ONE table keyed by the identifier's form (ReceivingOperandForms).
+// The two computed formats (§2023:8.4.3.2.3 SR1 function-identifier, §2023:8.4.3.4.3 SR1 inline invocation) stay out: their
+// exclusion is structural (InlineMethodInvocationOperandDriftTests), and the mixed arithmetic rules name them.
+receivingIdentifier
+    : refDataReference1=dataReference
+    | nonReceivableIdentifier
+    | dataAddressIdentifier      // §2023:8.4.3.11.3 SR5 — every receiving position but SET's (setReceivingIdentifier)
+    ;
+
+// SET's receiving identifier — receivingIdentifier less the data-address-identifier. SET Format 7 prints `ADDRESS OF
+// data-name-1` as a receiver of its OWN (setToReceiver; Annex D: "the ADDRESS OF phrase in the receiving operand of
+// a SET statement is not considered a data-address-identifier"), and the formats that use this rule print no ADDRESS
+// receiver at all.
+setReceivingIdentifier
+    : refDataReference1=dataReference
+    | nonReceivableIdentifier
+    ;
+
+// The identifier formats that are never a receiving operand, as a receiving position writes them. An object-view of a
+// data reference, and SELF / SUPER / NULL with or without a view (a view of one is an object-view, §2023:8.4.3.5.3 SR2),
+// then the function- and program-address-identifiers (FUNCTION / PROGRAM after ADDRESS OF tell them from Format 7's
+// receiver, so SET takes them too). Its identifier-1 is never the sending `objectReferenceTerm`, which would let a
+// function-identifier or an inline invocation in.
+nonReceivableIdentifier
+    : refDataReference1=dataReference objectViewPhrase+
+    | selfAndSuper objectViewPhrase*
+    | predefinedNull objectViewPhrase*
+    | functionAddressIdentifier
+    | programAddressIdentifier
+    ;
+
+// ⛔ SELF AND SUPER ARE ONE RULE, `selfAndSuper`, AND THE QUALIFIED SUPER IS A WORD CHAIN (kb/Work PB1425). §2023:8.4.3.8.2
+// prints `{ SELF | [ object-class-name-1 OF ] SUPER }` (SELF, OF and SUPER underlined): the qualifier names the class of
+// the containing class's INHERITS clause whose methods GR4 restricts the search to (SR4; SR6 makes it optional with one
+// INHERITS class, SR5 required with several — a multiple-INHERITS class is declined, Annex A.4.10 item 1). But
+// `K OF SUPER` is ALSO §2023:8.4.3.1.2 Format 7 — the property K of SUPER (§2023:8.4.3.8.3 SR3) — and only the declared names
+// tell the two apart, so the grammar has ONE spelling for both: `dataReference` with the `propertyObject` suffix, and
+// the resolver decides by symbol (ReferenceResolver.QualifiedSuperClass: a class-name is the qualified SUPER, anything
+// else the property). Its one legal home is the invocation receiver (OoBinder.OoBindByReceiver); everywhere else
+// §2023:8.4.3.8.3 SR3 refuses it (COBOL2900), exactly as it refuses a bare SUPER.
+//
+// ⛔ AN OBJECT-REFERENCE POSITION TAKES EVERY IDENTIFIER FORMAT THAT CAN YIELD AN OBJECT REFERENCE (kb/Work PB1425,
+// PB1197). §2023:14.9.23.3 SR1 ("Identifier-1 shall be an object reference"), §2023:14.9.29.3 SR2 and §2023:14.9.39.3 SR9 ask the
+// identifier's CLASS, never its spelling, and §2023:8.4.3.1.3 SR1 makes an identifier "any of the formats for an
+// identifier": a function-identifier (§2023:8.4.3.1.2 Format 1 — a user function may RETURN an object reference) and an
+// inline method invocation (Format 4 — §2023:8.4.3.4.4 GR1's temporary has the method's RETURNING description) are object
+// references exactly when the item they reference is one. So `INVOKE A1 :: "ME" "GETNAME"`, `RAISE A1 :: "ME"` and
+// `INVOKE FUNCTION FOBJ (1) "M"` are conforming, and were parse errors. ONE rule serves INVOKE's receiver, SET Format
+// 5's sender and RAISE, so a position cannot admit a format another refuses. `objectReferenceAtom` is the receiver an
+// inline invocation applies its `::` segments to; the inline form itself cannot be an alternative of the atom
+// (indirect left recursion), and needs not be: the segment REPEATS (`O :: "A" :: "B"`, §2023:8.4.3.1.3 SR1's recursion).
+objectReference
+    : inlineMethodInvocation
+    | objectReferenceAtom
+    ;
+
+// ⛔ AN ATOM IS AN OBJECT-VIEW OR A TERM, AND THE VIEW IS AN ATOM BECAUSE OF §2023:8.4.3.1.4 GR1's ORDER (kb/Work PB1425).
+// Identifier Format 5 (§2023:8.4.3.1.3 SR6, "Object-view-1 is defined by 8.4.3.5, Object-view.") is `identifier-1 AS
+// { [FACTORY OF] object-class-name-1 [ONLY] | interface-name-1 | UNIVERSAL }`, and GR1 applies its components in a
+// fixed order: a) a data name, a predefined-object reference, a function-identifier; c) "an object-view applies to the
+// identifier on the left"; e) the inline invocation operator. So the view binds TIGHTER than `::` — `U AS C :: "M"`
+// invokes M on the view — which is exactly where the atom sits: it is what an inline invocation's segments apply to.
+// The view's own identifier-1 is a TERM (the four formats GR1 a) applies first), and the phrase REPEATS because a view
+// is itself an identifier (§2023:8.4.3.1.3 SR1), the inline segment's precedent. NULL and SUPER are terms although §2023:8.4.3.5.3
+// SR1 forbids them as identifier-1: the P3 superset parse, so OoBinder.OoBindObjectView refuses them by that rule.
+// The TERM is the first alternative (kb/Work PB1425, Format 7): `P OF U AS C` reads both as a view of `P OF U` and as
+// the property P of `U AS C`, and §2023:8.4.3.1.4 GR1 applies c) the view before d) OF, so the data reference — which
+// reads it as the property of the view — wins the tie; when the chain is a qualified DATA name instead (`A OF G AS
+// C`), the resolver re-reads it as the view of that item (ReferenceResolver.ResolveObjectProperty). A view of a plain
+// name or of a predefined object (`U AS C`, `SELF AS C`) is no term at all, so it still reaches `objectView`.
+objectReferenceAtom
+    : objectReferenceTerm
+    | objectView
+    ;
+
+objectReferenceTerm
+    : functionCall
+    | selfAndSuper
+    | refDataReference1=dataReference
+    | predefinedNull
+    ;
+
+objectView
+    : objectReferenceTerm objectViewPhrase+
+    ;
+
+// §2023:8.4.3.5.2, rendered from the canonical PDF (printed page 134): ONE brace of three alternatives; AS, FACTORY, ONLY and
+// UNIVERSAL underlined, OF not (an optional word,
+// §2023:5.2.3 — the `objectReferenceUsage` precedent). interface-name-1 and object-class-name-1 are both one word, so the
+// `className` arm is the superset (the USAGE OBJECT REFERENCE precedent, CobolOO.g4#objectReferenceUsage) and the binder
+// refuses FACTORY / ONLY on an interface-name once the name resolves.
+objectViewPhrase
+    : AS UNIVERSAL
+    | AS (FACTORY OF?)? refClassName1=className ONLY?
+    ;
+
+selfAndSuper
+    : SELF
+    | SUPER
     ;

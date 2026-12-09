@@ -44,6 +44,7 @@ public sealed class ArchCensusDriftTests
                  {
                      "a NEW src/WiseOwl.Cobol.* project joins the census by the rule",
                      "a project the rule does not classify REFUSES the run",
+                     "a project outside both roles REFUSES the run, never excluded",
                      "a compiled type the census did not see FAILS the run",
                      "a census type the assembly lacks FAILS the run",
                      "an EMPTY built assembly FAILS the run",
@@ -56,6 +57,11 @@ public sealed class ArchCensusDriftTests
                      "a source linked into a walked project from outside the walked roots REFUSES the walk",
                      "a Compile path the boundary cannot resolve REFUSES the walk",
                      "a host that references a project REFUSES the walk",
+                     "rule 2: a second public type outside the file's family is a multi-type file",
+                     "rule 2: a closed root's leaves in the root's own file, or in a family file of a root declared elsewhere, are its family",
+                     "rule 3: a file named for none of its types is misnamed",
+                     "each rule-2 and rule-3 file is one finding of the kind a design record's claims name",
+                     "the type table carries files, publicTypesInFile and fileNameMatches",
                  });
     }
 
@@ -75,6 +81,8 @@ public sealed class ArchCensusDriftTests
             "a *Count that is the Length, Count or *Count of its own type's member is a table-enumeration",
             "a string, a writable field, a method with arguments and an instance collection are not",
             "a constant, a counter field, a computed count and another type's table size are not a table's size",
+            "the closed modifier is read from the declaration, and only a closed root carries it",
+            "a type's direct bases are its base class and the interfaces it names",
         });
         Assert.True(File.ReadAllText(TestRepo.Scripts("arch", "census.py")).Contains("\"--self-test\"], REPO", StringComparison.Ordinal),
             "census.py must run the host's rule fixtures (`ArchCensus.dll --self-test`) before it measures");
@@ -114,6 +122,47 @@ public sealed class ArchCensusDriftTests
         Assert.True(failures.Count == 0,
             $"the census record disagrees with the architecture edges file ({failures.Count}):\n  " + string.Join("\n  ", failures)
             + "\n" + ArchitectureEdgesDriftTests.NewDependencyAdvice);
+    }
+
+    /// <summary>
+    /// THE CENSUS COMPUTES THE LAYOUT RULES (kb/Work PB2351; DESIGN-architecture-review §8.2 rule 6): the newest record's
+    /// type table carries the per-type columns <c>files</c>, <c>publicTypesInFile</c> and <c>fileNameMatches</c> beside
+    /// rule 1's <c>folderMismatches</c>, its summary counts the files that break rules 2 and 3, and its findings file
+    /// holds exactly one <c>multi-type-file</c> and one <c>misnamed-file</c> finding per counted file, which
+    /// <c>file_census_notes.py</c> files. So the layout counts are the census's measure, never a text scan, and a census
+    /// that stopped computing them is red here.
+    /// </summary>
+    [Fact]
+    public void TheNewestRecord_ComputesTheLayoutRules()
+    {
+        using JsonDocument record = CensusRecord.Newest();
+        JsonElement root = record.RootElement;
+        string commit = root.GetProperty("commit").GetString()!;
+        var columns = root.GetProperty("typeColumns").EnumerateArray().Select(e => e.GetString()!).ToList();
+        string[] layout = ["folderMismatches", "files", "publicTypesInFile", "fileNameMatches"];
+        Assert.True(layout.All(columns.Contains),
+            $"the census record {commit[..12]} has no column for [{string.Join(", ", layout.Where(c => !columns.Contains(c)))}] "
+            + "(DESIGN-architecture-review §8.2 rule 6) — re-run `python scripts/arch/census.py` and commit its record");
+
+        int files = columns.IndexOf("files"), counts = columns.IndexOf("publicTypesInFile");
+        var uneven = root.GetProperty("types").EnumerateArray()
+            .Where(t => t[counts].ValueKind == JsonValueKind.Array && t[counts].GetArrayLength() != t[files].GetArrayLength())
+            .Select(t => t[0].GetString()).ToList();
+        Assert.True(uneven.Count == 0, $"publicTypesInFile is not one count per file for {string.Join(", ", uneven)}");
+
+        JsonElement summary = root.GetProperty("summary");
+        string findingsFile = TestRepo.Docs("rearchitecture", "evidence", "arch-census", $"{commit}.findings.json");
+        using JsonDocument found = JsonDocument.Parse(File.ReadAllText(findingsFile));
+        var byKind = found.RootElement.GetProperty("findings").EnumerateArray()
+            .GroupBy(f => f.GetProperty("kind").GetString()!, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+        foreach ((string kind, string count) in new[] { ("multi-type-file", "multiTypeFiles"), ("misnamed-file", "misnamedFiles") })
+        {
+            Assert.True(summary.TryGetProperty(count, out JsonElement n)
+                        && n.GetInt32() == byKind.GetValueOrDefault(kind),
+                $"the census record {commit[..12]} counts {count} as {(summary.TryGetProperty(count, out JsonElement m) ? m.ToString() : "nothing")} "
+                + $"but its findings file holds {byKind.GetValueOrDefault(kind)} {kind} finding(s)");
+        }
     }
 
     [Fact]

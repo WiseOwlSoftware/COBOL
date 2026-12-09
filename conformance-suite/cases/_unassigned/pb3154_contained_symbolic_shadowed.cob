@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3154 review R1-1 - a containing program's SYMBOLIC
       *>   CHARACTERS name is HIDDEN by a nearer declaration of the same

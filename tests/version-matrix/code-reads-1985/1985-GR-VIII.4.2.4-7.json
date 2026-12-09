@@ -79,5 +79,17 @@
   "evidence": "refute-1985-230/r1a.cob at --std 85 (relative seq/random/dynamic, FILE STATUS, one USE AFTER STANDARD ERROR on all three): CLOSE F1 F2 F3 with F1 unopened printed 'CL1 42 00 00 TR=U429999/' (USE runs after member 1 while F2,F3 still 99, later members still close); CLOSE F1 F2 WITH LOCK F3 WITH LOCK with F2 unopened printed 'CL2 00 42 00 TR=U004299/' (USE sees F1 already closed, F3 not yet); reopen F1 00, F3 38 (lock only on its own member). r1b.cob: 'CLOSE F1, F2 LOCK; F3 LOCK.' (LOCK without WITH, comma/semicolon separators) gives the same output. cite.py: OK  §1985:VIII.4.2.4 GR7  (4.2.4 General Rules)  the text is in GR7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "3b43851932012ca78bd62b591ff7557da8255cbc35de24d2dbb5ab50f1ab36ba"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitCloseStatement",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitCloseStatement",
+   "digest": "f4401a37dcd4d365247ff10738903ef63dd0d84fb0f722806256ed2df77ff80a"
+  }
+ ]
 }

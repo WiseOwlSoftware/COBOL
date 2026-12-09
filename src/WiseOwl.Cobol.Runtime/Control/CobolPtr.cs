@@ -14,6 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// loud-failure doctrine); nonfatal ones report through out-parameters for the emitter's TurnState-gated
 /// <c>ExceptionState.Set</c> block.
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolPtr
 {
     /// <summary>Dereference a BASED item's implicit pointer for a view of <paramref name="classWidth"/>
@@ -21,9 +22,11 @@ public static class CobolPtr
     /// (Fatal); GR4 — an invalid address (a freed cell, a non-window carrier, or a window that does not fit
     /// inside the cell) is <c>EC-BOUND-PTR</c> (Fatal). Returns the cell whose <c>Ref</c> the generated
     /// bridge property aliases.</summary>
+    [GeneratedCodeCallable]
     public static StorageCell Deref(ManagedPointer? p, long classWidth)
     {
-        // ⛔ THESE FOUR THROW WHETHER OR NOT CHECKING IS ON, and that is the owner's decided rule rather than an
+        // ⛔ THESE FOUR END THE REFERENCE WHETHER OR NOT CHECKING IS ON (checking on: the condition, selectable by the statement guard;
+        // checking off: the run unit's termination with no condition raised, kb/Work PB6298), and that is the owner's decided rule rather than an
         // oversight: checking-off is lenient only where the standard NAMES the outcome, and §2023:13.18.5.4 GR3/GR4
         // name none. This method must return a StorageCell, so "lenient" could only mean fabricating one and
         // letting the program run on garbage — which no other COBOL does (GnuCOBOL and gcobol list both
@@ -34,16 +37,12 @@ public static class CobolPtr
         // reference reads blank storage (CellPointer.OmittedArgument; kb/Work PB2087).
         if (p is null || p.IsNull && p is not CellPointer)
         {
-            ExceptionState.DataPtrNullError(
-                "reference to a based item whose data-address pointer is NULL (ISO 13.18.5.4 GR3)");
-            throw new CobolFatalException("EC-DATA-PTR-NULL",
+            throw ExceptionState.DataPtrNullViolation(
                 "reference to a based item whose data-address pointer is NULL (ISO 13.18.5.4 GR3)");
         }
         if (p is not CellPointer w)
         {
-            ExceptionState.BoundPtrError(
-                "reference to a based item whose data-address pointer does not address data storage (ISO 13.18.5.4 GR4)");
-            throw new CobolFatalException("EC-BOUND-PTR",
+            throw ExceptionState.BoundPtrViolation(
                 "reference to a based item whose data-address pointer does not address data storage (ISO 13.18.5.4 GR4)");
         }
         if (w.Generation != w.Cell.Generation)
@@ -52,8 +51,7 @@ public static class CobolPtr
             // or a CANCEL — §2023:13.18.5.4 GR4's "not a valid address of storage", with §2023:8.6.5 naming the ways the
             // association ceases ("the actual data no longer exists, as specified 8.6.4 … and in 14.9.3").
             string ended = DanglingDetail(w.Cell.LastEnd);
-            ExceptionState.BoundPtrError(ended);
-            throw new CobolFatalException("EC-BOUND-PTR", ended);
+            throw ExceptionState.BoundPtrViolation(ended);
         }
         // ⛔ THE SUBTRACTION IS ON THE CELL SIDE, and that is the whole point (kb/Work PB465). The obvious
         // `w.Offset + classWidth > w.Cell.Ref.Length` WRAPS at 2^63 — and an offset that high is now a REACHABLE
@@ -67,8 +65,7 @@ public static class CobolPtr
         {
             string oob = $"reference to a based item outside its addressed storage (offset {w.Offset} + width "
                 + $"{classWidth} over {w.Cell.Ref.Length} positions — ISO 13.18.5.4 GR4)";
-            ExceptionState.BoundPtrError(oob);
-            throw new CobolFatalException("EC-BOUND-PTR", oob);
+            throw ExceptionState.BoundPtrViolation(oob);
         }
         return w.Cell;
     }
@@ -89,11 +86,13 @@ public static class CobolPtr
 
     /// <summary>The window pointer's character offset (0 for the null carrier — <see cref="Deref"/> trips
     /// FIRST on every generated read/write path, so this never masks a null dereference).</summary>
+    [GeneratedCodeCallable]
     public static long OffsetOf(ManagedPointer? p) => p is CellPointer w ? w.Offset : 0;
 
     /// <summary>The window pointer's component-ordinal base (<see cref="CellPointer.DynBase"/>; kb/Work PB2094) — the
     /// ordinal twin of <see cref="OffsetOf"/>, by which a description laid over the area displaces the slots of its
     /// dynamic-length items and dynamic-capacity tables. 0 for the null carrier, for the same reason.</summary>
+    [GeneratedCodeCallable]
     public static int DynBaseOf(ManagedPointer? p) => p is CellPointer w ? w.DynBase : 0;
 
     /// <summary>The LOWEST value a data-pointer data item may hold, as a character-position displacement from
@@ -127,6 +126,7 @@ public static class CobolPtr
     /// 31-digit integer item, and narrowing it at the emitter would WRAP it before this guard could see it —
     /// measured, <c>SET P UP BY 18446744073709551618</c> moved the pointer by 2 (kb/Work PB465).</param>
     /// <param name="down">DOWN BY — negated HERE, after the span test, so the negation itself cannot overflow.</param>
+    [GeneratedCodeCallable]
     public static ManagedPointer UpBy(ManagedPointer? p, Int128 by, bool down = false)
     {
         // §2023:14.9.39.4 GR19 and GR20 each state the unsuccessful outcome for this statement — "the execution of
@@ -182,16 +182,19 @@ public static class CobolPtr
     /// </list>
     /// The integrality DECISION itself is <see cref="SetAmount"/>'s, shared with the three index formats that
     /// state the identical test.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer UpByAmount(ManagedPointer? p, Int128 scaledBy, int scale, bool down) =>
         Displace(p, SetAmount.Land(scaledBy, scale, out Int128 whole), whole, down);
 
     /// <summary>The NATIVE-FLOAT lane of <see cref="UpByAmount"/> (kb/Work PB151): GR19's integrality test runs
     /// on the DOUBLE — an emitter-side <c>(long)(double)</c> truncation bypasses the raise entirely.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer UpByAmountReal(ManagedPointer? p, double by, bool down) =>
         Displace(p, SetAmount.Land(by, out Int128 whole), whole, down);
 
     /// <summary>The STANDARD-DECIMAL lane of <see cref="UpByAmount"/> (kb/Work PB5619): GR19's integrality test runs on the
     /// SDIDI's own exponent, and an integral amount past the carrier is GR20's.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer UpByAmountDec(ManagedPointer? p, CobolDec by, bool down) =>
         Displace(p, SetAmount.Land(by, out Int128 whole), whole, down);
 
@@ -231,6 +234,7 @@ public static class CobolPtr
     /// <c>SlotWindow.TokenImageOffsetsOf</c>), each seeded with <see cref="PointerImage.NullImage"/> rather than
     /// <paramref name="fill"/> - GR9's null initial state as the member's byte view sees it (kb/Work PB1071). Empty
     /// for the CHARACTERS form, which has no members.</param>
+    [GeneratedCodeCallable]
     public static ManagedPointer Allocate(Int128 size, char fill, out bool notAvail, ReadOnlySpan<int> nullImageAt = default)
     {
         notAvail = false;
@@ -262,6 +266,7 @@ public static class CobolPtr
     /// <summary>ALLOCATE with a NATIVE-FLOAT arithmetic-expression-1 (kb/Work PB151): GR1's "rounded up to
     /// the next whole number" happens HERE, on the double — the old emitter's <c>(long)(double)</c>
     /// truncated 2.5 to 2, a silently undersized cell. A NaN request is "not available".</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer AllocateReal(double size, char fill, out bool notAvail)
     {
         if (double.IsNaN(size)) { notAvail = true; return ManagedPointer.Null; }
@@ -274,6 +279,7 @@ public static class CobolPtr
     /// <summary>The SDIDI lane of ALLOCATE (kb/Work PB5619): GR1's "rounded up to the next whole number" on the value's own
     /// exponent, so a fraction of 1E-20 still rounds up; GR2's result at or below zero is NULL with no exception; an integral
     /// request past <see cref="Int128"/> (or past what a cell can hold) is GR5's storage-not-available, never a size error.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer AllocateDec(CobolDec size, char fill, out bool notAvail)
     {
         notAvail = false;
@@ -299,6 +305,7 @@ public static class CobolPtr
     /// license made loud) and the operand becomes NULL; (b) a NULL operand — no operation; (c) anything else
     /// — the operand is unchanged and <paramref name="notAlloc"/> reports the nonfatal
     /// <c>EC-STORAGE-NOT-ALLOC</c> for the emitter's TurnState-gated status block.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer Free(ManagedPointer? p, out bool notAlloc)
     {
         notAlloc = false;
@@ -325,6 +332,7 @@ public static class CobolPtr
     /// <para>The window's byte geometry is unchanged and unused here — the slot is keyed by the SAME byte
     /// offset the byte window would have had, so the two halves of the area cannot disagree about where a
     /// member sits.</para></summary>
+    [GeneratedCodeCallable]
     public static T SlotRead<T>(StorageCell cell, int byteOffset, T nullState) =>
         cell.SlotAt(byteOffset) is T v ? v : nullState;
 
@@ -338,6 +346,7 @@ public static class CobolPtr
     /// (<see cref="PointerImage.OfSlot{T}"/> answers null for it) and its reserved positions are left alone.
     /// <typeparamref name="T"/> is the member's own carrier type: a null reference alone cannot say whether it is
     /// a NULL data-pointer (an image of zeros) or a NULL object reference (none).</summary>
+    [GeneratedCodeCallable]
     public static void SlotWrite<T>(StorageCell cell, int byteOffset, T value)
     {
         cell.SetSlotAt(byteOffset, value);

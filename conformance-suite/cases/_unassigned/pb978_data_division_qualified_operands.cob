@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB978 - DATA DIVISION operands resolve by qualification, never by declaration order.
       *>

@@ -102,5 +102,12 @@
   "evidence": "Read §1985:VIII.4.7.4 GR4/GR10, VIII.4.7.3 SR4, VIII.2.4.3 SR2/SR3; RelativeConnector.Start (long operand, numeric seek over record numbers); KeyedIoEmitter.EmitStart relative arm (HostInt64 of the RELATIVE KEY item). Probes at --std 85: q2ref.cob KEY = RK-ALIAS (REDEFINES of RK) and KEY = RK2 (another file's RELATIVE KEY) -> both COBOL0862 (refused, SR4); q3big.cob RK PIC 9(18) = 999999999999999999 NOT LESS -> 23, 999999999999999998 GREATER -> 23; RK shared by two files R and R2, START R2 KEY > RK=1 -> 00, READ NEXT R2-6 (R2's records, not R's); q4c.cob later forms (WITH LENGTH, NOT GREATER, LESS OR EQUAL, NOT >, LAST) -> COBOL0900/COBOL0862. cite.py: 'OK  §1985:VIII.4.7.4 GR10 ... the text is in GR10'; 'OK  §1985:VIII.4.7.3 SR4 ... the text is in SR4'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "17de330b7deec6f222f4ae3502d04ed0c14246b7e2eb9b28f32b1901aba7cd4d"
+  }
+ ]
 }

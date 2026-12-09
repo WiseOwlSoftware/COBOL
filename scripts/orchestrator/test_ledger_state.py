@@ -106,12 +106,16 @@ check("a census record no longer makes it owed", run("owed")["state"], "current"
 lander = ScratchRepo.clone(ORIGIN, LANDER)
 (LANDER / "kb" / "Work" / "PB2.md").write_text("landed elsewhere", encoding="utf-8", newline="\n")
 land("a train landed from a lander's worktree", at=lander)
+shared = scratch.git("rev-parse", "origin/main").strip()
 s = run("owed")
 check("a landing pushed from another clone is owed (main's stamp, fetched)", s["state"], "owed")
+# kb/Work PB6580: the fetch writes only its own ref, so it never races the landing driver's lane ticks on the shared one
+check("the fetch leaves the shared remote-tracking ref alone and reads its own",
+      (scratch.git("rev-parse", "origin/main").strip() == shared, s["main_ref"]), (True, "refs/ledger-state/origin/main"))
 check("the stale checkout is named", (s["checkout_current"], s["checkout_stamp"] == s["published_stamp"]), (False, True))
 check("mark-published refuses a page rendered from the stale checkout", "merge --ff-only" in run("mark-published", want=2), True)
 check("still owed after the refusal", run("owed")["state"], "owed")
-scratch.git("merge", "-q", "--ff-only", "origin/main")
+scratch.git("merge", "-q", "--ff-only", s["main_ref"])   # what the stale line names
 run("mark-published")
 check("current once the checkout is fast-forwarded and marked", (run("owed")["state"], run("owed")["checkout_current"]),
       ("current", True))

@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ScreenOperandPair",
  "test-ref": "conformance:cases/7.2.4-REPLACE/pb1353-replace-operand-content; unit:TextManipulationStatementTests.ReplaceOperandContent_IsScreened",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1353 (w68x): the REPLACE twin of COPY SR6 (cite.py OK 7.2.4.3 3)) - the same screen, REPLACE's rule number: ==,== and ==== as pseudo-text-1 are COBOL2572 (were silently discarded)."
+ "notes": "kb/Work PB1353 (w68x): the REPLACE twin of COPY SR6 (cite.py OK 7.2.4.3 3)) - the same screen, REPLACE's rule number: ==,== and ==== as pseudo-text-1 are COBOL2572 (were silently discarded).",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

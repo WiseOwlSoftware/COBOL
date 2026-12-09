@@ -27,6 +27,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// width, its LENGTH and its record image agree). The length field counts positions, the delimiter is one position
 /// wide, so both follow the data's own unit.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class CobolDynStructure
 {
     /// <summary>The structure of an item whose clause wrote <paramref name="prefixBytes"/> (0, 2 or 4) and
@@ -101,12 +102,14 @@ public sealed class CobolDynStructure
 
     /// <summary><see cref="Frame"/> through the structure <paramref name="code"/> encodes — what the WRITE of a
     /// dynamic-length ELEMENTARY RECORD that names a structure sends (its image is the one component).</summary>
+    [GeneratedCodeCallable]
     public static string FrameWith(int code, string content) =>
         (FromCode(code) ?? throw new ArgumentOutOfRangeException(nameof(code), "no structure")).Frame(content);
 
     /// <summary>The data of a dynamic-length ELEMENTARY RECORD that names a structure, from the record the file
     /// holds (<see cref="TakeAt"/> at its start — the record has no extent table, so the structure itself says where
     /// the data ends).</summary>
+    [GeneratedCodeCallable]
     public static string UnframeWith(int code, string record)
     {
         (FromCode(code) ?? throw new ArgumentOutOfRangeException(nameof(code), "no structure")).TakeAt(record, 0, out string content);

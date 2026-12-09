@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.7.3-1, 1985-FMT-XIII.3.20.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5573, PB5910. §1985:XIII.3.7.3 SR1: "Data-name-1 may be qualified".
       *>   WS-KEY is declared twice, so the CONTROL clause qualifies it (WS-KEY OF
@@ -46,6 +45,8 @@
            02  WS-SUB          PIC 9 VALUE 1.
        01  WS-OTHER.
            02  WS-KEY          PIC 9 VALUE 7.
+       01  WS-KEY-E1 PIC X.
+       01  WS-SUB-E PIC X.
        REPORT SECTION.
        RD  RPT-ONE CONTROLS ARE WS-KEY OF WS-REC WS-SUB
            PAGE LIMIT IS 30 LINES HEADING 1 FIRST DETAIL 5
@@ -61,11 +62,15 @@
        D-CH SECTION.
            USE BEFORE REPORTING CH-S.
        D1.
-           DISPLAY "CH " WS-KEY OF WS-REC " " WS-SUB.
+           MOVE WS-KEY OF WS-REC TO WS-KEY-E1
+           MOVE WS-SUB TO WS-SUB-E
+           DISPLAY "CH " WS-KEY-E1 " " WS-SUB-E.
        D-CF SECTION.
            USE BEFORE REPORTING CF-S.
        D2.
-           DISPLAY "CF " WS-KEY OF WS-REC " " WS-SUB.
+           MOVE WS-KEY OF WS-REC TO WS-KEY-E1
+           MOVE WS-SUB TO WS-SUB-E
+           DISPLAY "CF " WS-KEY-E1 " " WS-SUB-E.
        END DECLARATIVES.
        M SECTION.
        MAIN-PARA.

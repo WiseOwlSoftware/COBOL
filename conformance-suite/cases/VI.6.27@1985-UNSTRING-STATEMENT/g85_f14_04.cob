@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.27.3-6, 1985-GR-VI.6.27.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.27.3 SR6 - DELIMITER IN and COUNT IN 'may be
       *> specified only if the DELIMITED BY phrase is specified': both
@@ -37,6 +36,9 @@
        01  C1    PIC 99.
        01  C2    PIC 99.
        01  C3    PIC 99.
+       01  C1-E PIC Z9.
+       01  C2-E PIC Z9.
+       01  C3-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE ALL "*" TO D3.
@@ -45,16 +47,22 @@
                     R2 DELIMITER IN D2 COUNT IN C2
                     R3 DELIMITER IN D3 COUNT IN C3
            END-UNSTRING.
-           DISPLAY "U1 [" R1 "] " C1 " [" D1 "]".
-           DISPLAY "U1 [" R2 "] " C2 " [" D2 "]".
-           DISPLAY "U1 [" R3 "] " C3 " [" D3 "]".
+           MOVE C1 TO C1-E
+           DISPLAY "U1 [" R1 "] " C1-E " [" D1 "]".
+           MOVE C2 TO C2-E
+           DISPLAY "U1 [" R2 "] " C2-E " [" D2 "]".
+           MOVE C3 TO C3-E
+           DISPLAY "U1 [" R3 "] " C3-E " [" D3 "]".
            MOVE ALL "*" TO R2.
            UNSTRING SRC2 DELIMITED BY ","
                INTO R1 COUNT IN C1
                     R2 COUNT IN C2
                     R3 COUNT IN C3
            END-UNSTRING.
-           DISPLAY "U2 [" R1 "] " C1.
-           DISPLAY "U2 [" R2 "] " C2.
-           DISPLAY "U2 [" R3 "] " C3.
+           MOVE C1 TO C1-E
+           DISPLAY "U2 [" R1 "] " C1-E.
+           MOVE C2 TO C2-E
+           DISPLAY "U2 [" R2 "] " C2-E.
+           MOVE C3 TO C3-E
+           DISPLAY "U2 [" R3 "] " C3-E.
            STOP RUN.

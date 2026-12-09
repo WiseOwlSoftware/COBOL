@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.5.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.5.4 GR12 - "The clause DECIMAL-POINT IS COMMA means
       *> that the functions of comma and period are exchanged in the

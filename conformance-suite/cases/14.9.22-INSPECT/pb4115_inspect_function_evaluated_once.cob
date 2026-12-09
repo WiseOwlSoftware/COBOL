@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-6, GR-8.4.3.2.4-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4115. An INSPECT TALLYING whose function-identifier
       *> operand takes an argument a counter of the same statement

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.2.7.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5420. §1985:VII.2.7.3 SR1: "Literal-1 must be a
       *> one-character nonnumeric literal." A figurative constant may

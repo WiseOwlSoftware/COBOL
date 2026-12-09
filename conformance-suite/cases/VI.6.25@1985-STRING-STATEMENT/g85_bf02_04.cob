@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.25.4-10, 1985-GR-VI.6.25.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.25.4 GR10 - with no overflow, NOT ON OVERFLOW's
       *> imperative-statement-2 runs and ON OVERFLOW is ignored (A, B:
@@ -23,6 +22,7 @@
        01  WS-R     PIC X(4).
        01  WS-FLAG  PIC X VALUE "Y".
        01  WS-CNT   PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE SPACES TO WS-R.
@@ -37,7 +37,8 @@
                    DISPLAY "B-NOOVF"
                    ADD 1 TO WS-CNT
            END-STRING
-           DISPLAY "B-AFTER [" WS-R "] " WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "B-AFTER [" WS-R "] " WS-CNT-E.
            MOVE SPACES TO WS-R.
            STRING "ABCDE" DELIMITED BY SIZE INTO WS-R
                NOT ON OVERFLOW DISPLAY "C-NOOVF"

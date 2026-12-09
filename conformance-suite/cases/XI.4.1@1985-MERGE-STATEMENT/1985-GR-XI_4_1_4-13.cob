@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.1.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.1.4 GR13 (THE MERGE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

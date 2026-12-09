@@ -4,7 +4,6 @@
       *>    1985-GR-XI.4.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB351. ISO 14.5.1 at --std 85, the edition the rule entered with the explicit scope
       *> terminators: "An imperative statement specifies an unconditional action to be taken by the runtime

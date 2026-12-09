@@ -10,6 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// part sits in the group's storage image and whether it is stored in a form other than its standard characters
 /// (kb/Work PB5378). A part is an elementary item (<see cref="Members"/> null) or a group, and repeats
 /// <see cref="Count"/> times, <see cref="Width"/> storage bytes apart.</summary>
+[GeneratedCodeCallable]
 public sealed class StandardDataPart
 {
     internal int Offset { get; }
@@ -25,6 +26,7 @@ public sealed class StandardDataPart
     /// data format is its digits; null for an item whose storage IS its standard characters.</param>
     /// <param name="count">The occurrences (an OCCURS DEPENDING table at its maximum).</param>
     /// <param name="members">The parts of a group item's one occurrence, null for an elementary item.</param>
+    [GeneratedCodeCallable]
     public StandardDataPart(int offset, int width, NumProfile? profile = null, int count = 1, StandardDataPart[]? members = null)
     {
         Offset = offset;
@@ -40,11 +42,13 @@ public sealed class StandardDataPart
 /// (§1985:XIV.3.6.4 GR3), counts and transfers. An elementary item of binary or packed usage contributes the characters
 /// <see cref="CobolNum.FormatStandardData"/> gives it (its digits, a sign fused onto the last), the same <see cref="Characters"/> gives an elementary operand of the same
 /// statement, and every other part contributes its storage characters.</summary>
+[GeneratedCodeCallable]
 public static class CobolStandardData
 {
     /// <summary>The standard data format characters of the group whose storage image is <paramref name="storage"/>. An OCCURS
     /// DEPENDING table past the storage the image holds (the image of such a group ends at the table's current count)
     /// contributes nothing.</summary>
+    [GeneratedCodeCallable]
     public static string Image(string storage, StandardDataPart[] parts)
     {
         var text = new StringBuilder(storage.Length);
@@ -54,6 +58,7 @@ public static class CobolStandardData
 
     /// <summary>The standard data format characters of an elementary binary or packed item whose DISPLAY image (a leading minus when
     /// negative) is <paramref name="displayImage"/>: the characters <see cref="Image"/> gives the same item inside a group.</summary>
+    [GeneratedCodeCallable]
     public static string Characters(string displayImage, in NumProfile profile) =>
         CobolNum.FormatStandardData(CobolNum.ParseDisplay(displayImage, profile), profile);
 

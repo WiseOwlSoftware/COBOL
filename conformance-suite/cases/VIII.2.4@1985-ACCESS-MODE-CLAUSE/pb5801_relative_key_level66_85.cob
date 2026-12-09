@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VIII.2.4.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §1985:VIII.2.4.3 SR2: "Data-name-1 must reference
       *>   an unsigned integer data item whose description does not
@@ -36,26 +35,35 @@
        01  G1.
            02  G-K PIC 9(3).
        66  K66 RENAMES G-K.
+       01  G-K-E PIC ZZ9.
+       01  K66-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F1.
            MOVE 3 TO K66.
            MOVE "THREE" TO R1.
-           WRITE R1 INVALID KEY DISPLAY "INV 3".
+           WRITE R1 INVALID KEY
+           DISPLAY "INV 3".
            MOVE 1 TO G-K.
            MOVE "ONE" TO R1.
-           WRITE R1 INVALID KEY DISPLAY "INV 1".
+           WRITE R1 INVALID KEY
+           DISPLAY "INV 1".
            CLOSE F1.
            OPEN INPUT F1.
            MOVE 3 TO K66.
-           READ F1 INVALID KEY DISPLAY "NF 3".
+           READ F1 INVALID KEY
+           DISPLAY "NF 3".
            DISPLAY "RANDOM " R1.
            CLOSE F1.
            OPEN INPUT F1.
            MOVE 0 TO G-K.
-           READ F1 NEXT RECORD AT END DISPLAY "EOF".
-           DISPLAY "NEXT " G-K " " R1.
-           READ F1 NEXT RECORD AT END DISPLAY "EOF".
-           DISPLAY "NEXT " K66 " " R1.
+           READ F1 NEXT RECORD AT END
+           DISPLAY "EOF".
+           MOVE G-K TO G-K-E
+           DISPLAY "NEXT " G-K-E " " R1.
+           READ F1 NEXT RECORD AT END
+           DISPLAY "EOF".
+           MOVE K66 TO K66-E
+           DISPLAY "NEXT " K66-E " " R1.
            CLOSE F1.
            STOP RUN.

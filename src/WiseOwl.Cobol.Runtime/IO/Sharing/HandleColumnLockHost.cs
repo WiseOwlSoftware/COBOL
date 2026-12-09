@@ -38,11 +38,11 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the new byte is held beside the old one, the test leaves both out, and the old byte is unlocked only once the new
 /// column stands — no instant in which the file is unlocked. ⚠ The one exception is a re-OPEN under SHARING WITH NO
 /// OTHER, whose own <see cref="FileShare.None"/> handle the holder's handle would refuse: after the test passes the holder
-/// gives way (<see cref="RunUnitFileLock.Outcome.Held"/>, a hold that publishes nothing), and the instant between that and the connector's
+/// gives way (a hold that publishes nothing), and the instant between that and the connector's
 /// own handle is the share-mode window <c>KeyedConnector.RetakeKeptHandle</c> names for the kept handle, which a host
 /// whose share modes are per handle cannot close.</para>
 /// </summary>
-internal sealed class HandleColumnLockHost : IColumnLockHost
+internal sealed class HandleColumnLockHost : ColumnLockProtocol
 {
     internal static readonly HandleColumnLockHost Instance = new();
 
@@ -51,86 +51,117 @@ internal sealed class HandleColumnLockHost : IColumnLockHost
     /// be trusted here, not a refusal.</summary>
     private const int PublishAttempts = 64;
 
-    /// <inheritdoc/>
-    /// <remarks>⛔ <paramref name="owesWrites"/> is published as one more exclusive byte, of the OWED-WRITES range
-    /// (<see cref="HostRegionLocks.OwedWritesRangeStart"/>), through the same handle and in the same request as the column: a
-    /// request that cannot publish it is <see cref="RunUnitFileLock.Outcome.Unavailable"/> (<see cref="RunUnitFileLock.Outcome.Refused"/>
-    /// when a column Table 19 refuses it is held: <see cref="Unpublishable"/>) and leaves nothing published. A
-    /// superseding request keeps the superseded hold's byte when it owes writes too, publishes one when only it does, and
-    /// gives the old one back, after the new state stands, when only the superseded hold did.</remarks>
-    public RunUnitFileLock.Outcome Establish(string hostPath, ExistingSharingColumn own, bool owesWrites,
-        IReadOnlyList<ExistingSharingColumn> refused, IDisposable? supersedes, out IDisposable? hold)
+    /// <summary>A request through a read handle of its own, or through the superseded hold's handle. A witness may force this
+    /// host on a machine that is not Windows: it meets "this host cannot hold the lock here". A holder that excludes readers
+    /// (SHARING WITH NO OTHER, or a foreign process that does) refuses the handle: Table 19's first column, which every request
+    /// row refuses. Only a disk file is locked. A superseding request under SHARING WITH NO OTHER gives way (<see cref="GiveWay"/>),
+    /// and a first one publishes nothing (<see cref="RunUnitFileLock.Outcome.Unavailable"/>: its own <see cref="FileShare.None"/>
+    /// handle says it all).</summary>
+    private protected override ColumnRequest? Begin(string hostPath, ExistingSharingColumn own, IDisposable? supersedes,
+        out RunUnitFileLock.Outcome failure)
     {
-        hold = null;
-        // A witness may force this host on a machine that is not Windows: it meets "this host cannot hold the lock here".
-        if (!OperatingSystem.IsWindows()) return RunUnitFileLock.Outcome.Unavailable;
+        failure = RunUnitFileLock.Outcome.Unavailable;
+        if (!OperatingSystem.IsWindows()) return null;
         var previous = supersedes is Published { Handle: not null } live ? live : null;
-        if (own == ExistingSharingColumn.NoOtherAnyMode)
-            return previous is null ? RunUnitFileLock.Outcome.Unavailable : GiveWay(previous, refused, out hold);
-
+        if (own == ExistingSharingColumn.NoOtherAnyMode) return previous is null ? null : new GiveWay(previous);
+        if (previous is not null) return new Request(previous.Handle!, previous);
         SafeFileHandle handle;
-        if (previous is not null) handle = previous.Handle!;
-        else
-            try { handle = HostFile.OpenColumnHolder(hostPath); }
-            // A holder that excludes readers (SHARING WITH NO OTHER, or a foreign process that does): Table 19's first
-            // column, which every request row refuses.
-            catch (IOException e) when (HostFile.IsSharingRefusal(e)) { return RunUnitFileLock.Outcome.Refused; }
-            // An OPEN has only I-O statuses as outcomes (SharedExtendOpenDriftTests): a file this host cannot reach for it
-            // (absent, refused, a device name) is a lock it cannot hold here, never an escaping exception.
-            catch (IOException) { return RunUnitFileLock.Outcome.Unavailable; }
-            catch (UnauthorizedAccessException) { return RunUnitFileLock.Outcome.Unavailable; }
-            catch (ArgumentException) { return RunUnitFileLock.Outcome.Unavailable; }
-            catch (NotSupportedException) { return RunUnitFileLock.Outcome.Unavailable; }
-
-        bool kept = false;
-        long added = -1, addedOwed = -1;
-        try
+        try { handle = HostFile.OpenColumnHolder(hostPath); }
+        catch (IOException e) when (HostFile.IsSharingRefusal(e))
         {
-            if (previous is null && !WindowsByteRangeLocks.IsDiskFile(handle)) return RunUnitFileLock.Outcome.Unavailable;   // only a disk file is locked
-            long publishedByte;
-            if (previous is not null && previous.Own == own) publishedByte = previous.Byte;   // the column stands as it is
-            else
-            {
-                var columnTaken = Publish(handle, HostRegionLocks.ColumnRangeStart(own), out publishedByte);
-                if (columnTaken != RegionLockResult.Ok) return Unpublishable(handle, columnTaken, refused, OwnBytes(previous, own, -1));
-                added = publishedByte;
-            }
-
-            // The owed-writes byte: the superseded hold's when this request owes writes too, a new one when only this request
-            // does. One the superseded hold had and this request does not owe goes back with the old column, below.
-            long supersededOwed = previous?.OwedByte ?? -1;
-            long owedByte = owesWrites ? supersededOwed : -1;
-            if (owesWrites && owedByte < 0)
-            {
-                var owedTaken = Publish(handle, HostRegionLocks.OwedWritesRangeStart, out owedByte);
-                if (owedTaken != RegionLockResult.Ok) return Unpublishable(handle, owedTaken, refused, OwnBytes(previous, own, added));
-                addedOwed = owedByte;
-            }
-
-            if (AnotherHoldsARefusedColumn(handle, refused, OwnBytes(previous, own, added))) return RunUnitFileLock.Outcome.Refused;
-
-            if (previous is null) hold = new Published(handle, own, publishedByte, owedByte);
-            else
-            {
-                // The replacement stands; only now does what it replaced go.
-                if (previous.Own != own) WindowsByteRangeLocks.Unlock(handle, previous.Byte, 1);
-                if (!owesWrites && supersededOwed >= 0) WindowsByteRangeLocks.Unlock(handle, supersededOwed, 1);
-                previous.Move(own, publishedByte, owedByte);
-                hold = previous;
-            }
-            kept = true;
-            return RunUnitFileLock.Outcome.Held;
+            failure = RunUnitFileLock.Outcome.Refused;
+            return null;
         }
-        finally
+        if (WindowsByteRangeLocks.IsDiskFile(handle)) return new Request(handle, null);
+        handle.Dispose();
+        return null;
+    }
+
+    /// <summary>⛔ One request's bytes on <paramref name="handle"/>, beside <paramref name="previous"/>'s. Its column is published
+    /// as one exclusive byte of the column's range unless the superseded hold already publishes that column, and
+    /// <c>owesWrites</c> as one more, of the OWED-WRITES range (<see cref="HostRegionLocks.OwedWritesRangeStart"/>), through the
+    /// same handle and in the same request: a request that cannot publish either leaves nothing published. A superseding
+    /// request keeps the superseded hold's owed-writes byte when it owes writes too, publishes one when only it does, and gives
+    /// the old one back, after the new state stands, when only the superseded hold did.</summary>
+    [SupportedOSPlatform("windows")]
+    private sealed class Request(SafeFileHandle handle, Published? previous) : ColumnRequest
+    {
+        private ExistingSharingColumn _own;
+        private bool _owesWrites;
+        private long _published = -1, _owed = -1, _added = -1, _addedOwed = -1;
+
+        public override ColumnPublication Publish(ExistingSharingColumn own, bool owesWrites)
         {
-            if (!kept)
+            (_own, _owesWrites) = (own, owesWrites);
+            if (previous is not null && previous.Own == own) _published = previous.Byte;   // the column stands as it is
+            else
             {
-                // A superseded hold stays as it was: only the bytes this request added are given back — unlocked
-                // explicitly before a handle of this request's own is closed (kb/Work PB3549: never left to the close).
-                if (added >= 0) WindowsByteRangeLocks.Unlock(handle, added, 1);
-                if (addedOwed >= 0) WindowsByteRangeLocks.Unlock(handle, addedOwed, 1);
-                if (previous is null) handle.Dispose();
+                var columnTaken = HandleColumnLockHost.Publish(handle, HostRegionLocks.ColumnRangeStart(own), out _published);
+                if (columnTaken != RegionLockResult.Ok) return Unpublished(columnTaken);
+                _added = _published;
             }
+            _owed = owesWrites ? previous?.OwedByte ?? -1 : -1;
+            if (owesWrites && _owed < 0)
+            {
+                var owedTaken = HandleColumnLockHost.Publish(handle, HostRegionLocks.OwedWritesRangeStart, out _owed);
+                if (owedTaken != RegionLockResult.Ok) return Unpublished(owedTaken);
+                _addedOwed = _owed;
+            }
+            return ColumnPublication.Published;
+        }
+
+        /// <summary><see cref="RegionLockResult.Held"/> is an exhausted publication on a handle that carries locks, so the
+        /// columns are there to be seen; <see cref="RegionLockResult.Unavailable"/> is a handle or filesystem that carries no
+        /// byte-range lock, whose test would fail the same way, and whose "an unobservable holder is a holder" answer would refuse
+        /// an OPEN no other connector contradicts, so nothing is tested (kb/Work PB3518).</summary>
+        private static ColumnPublication Unpublished(RegionLockResult failed) =>
+            failed == RegionLockResult.Held ? ColumnPublication.Exhausted : ColumnPublication.Unavailable;
+
+        public override RegionLockResult OthersHold(IReadOnlyList<ExistingSharingColumn> refused) =>
+            AnotherHoldsARefusedColumn(handle, refused, OwnBytes(previous, _own, _added)) ? RegionLockResult.Held : RegionLockResult.Ok;
+
+        /// <summary>The replacement stands; only now does what it replaced go.</summary>
+        public override IDisposable Keep()
+        {
+            if (previous is null) return new Published(handle, _own, _published, _owed);
+            if (previous.Own != _own) WindowsByteRangeLocks.Unlock(handle, previous.Byte, 1);
+            if (!_owesWrites && previous.OwedByte >= 0) WindowsByteRangeLocks.Unlock(handle, previous.OwedByte, 1);
+            previous.Move(_own, _published, _owed);
+            return previous;
+        }
+
+        /// <summary>A superseded hold stays as it was: only the bytes this request added are given back — unlocked explicitly
+        /// before a handle of this request's own is closed (kb/Work PB3549: never left to the close).</summary>
+        public override void Abandon()
+        {
+            if (_added >= 0) WindowsByteRangeLocks.Unlock(handle, _added, 1);
+            if (_addedOwed >= 0) WindowsByteRangeLocks.Unlock(handle, _addedOwed, 1);
+            if (previous is null) handle.Dispose();
+        }
+    }
+
+    /// <summary>A superseding request under SHARING WITH NO OTHER (see the class remarks): it publishes nothing, tests every
+    /// column it refuses through the superseded hold, its own byte left out, and only when no other holder stands gives that
+    /// hold back — its handle would refuse the connector's own <see cref="FileShare.None"/> one — answering a hold that publishes
+    /// nothing (<see cref="RunUnitFileLock.Revert"/> publishes the old column again through a handle of its own). A refusal
+    /// leaves the superseded hold exactly as it was.</summary>
+    [SupportedOSPlatform("windows")]
+    private sealed class GiveWay(Published previous) : ColumnRequest
+    {
+        public override ColumnPublication Publish(ExistingSharingColumn own, bool owesWrites) => ColumnPublication.Published;
+
+        public override RegionLockResult OthersHold(IReadOnlyList<ExistingSharingColumn> refused) =>
+            AnotherHoldsARefusedColumn(previous.Handle!, refused, OwnBytes(previous, ExistingSharingColumn.NoOtherAnyMode, -1))
+                ? RegionLockResult.Held : RegionLockResult.Ok;
+
+        public override IDisposable Keep()
+        {
+            previous.Dispose();
+            return new Published(null, ExistingSharingColumn.NoOtherAnyMode, -1, -1);
+        }
+
+        public override void Abandon()
+        {
         }
     }
 
@@ -155,23 +186,6 @@ internal sealed class HandleColumnLockHost : IColumnLockHost
             if (OthersHold(handle, column, ownBytes, whenUnobservable: true)) return true;
         return false;
     }
-
-    /// <summary>⛔ A PUBLICATION THAT RAN OUT OF TRIES IS A LOCK THIS HOST CANNOT HOLD, NOT A REASON TO ADMIT WHAT TABLE 19
-    /// REFUSES (kb/Work PB3518): the request cannot be held (<see cref="RunUnitFileLock.Outcome.Unavailable"/>, and the OPEN
-    /// goes on with the share modes alone), yet a column another run unit has already published and Table 19 refuses this
-    /// request is a conflict this host CAN see, so it is <see cref="RunUnitFileLock.Outcome.Refused"/> exactly as after a
-    /// publication (§2023:9.1.13.9 GR1's '61'). The converse never holds: no request is refused for failing to publish. The
-    /// same two answers as <see cref="SidecarColumnLockHost"/> gives a lock directory this user may not write.
-    /// <para><paramref name="failed"/> says WHY the publication failed. <see cref="RegionLockResult.Held"/> is an exhausted
-    /// publication on a handle that carries locks, so the columns are there to be seen. <see cref="RegionLockResult.Unavailable"/>
-    /// is a handle or filesystem that carries no byte-range lock (<see cref="IColumnLockHost.Establish"/>: a host failure to
-    /// publish or test is Unavailable): the test of the refused columns fails the same way, and its "an unobservable
-    /// holder is a holder" answer would refuse an OPEN no other connector contradicts, so nothing is tested.</para></summary>
-    [SupportedOSPlatform("windows")]
-    internal static RunUnitFileLock.Outcome Unpublishable(SafeFileHandle handle, RegionLockResult failed,
-        IReadOnlyList<ExistingSharingColumn> refused, ReadOnlySpan<(ExistingSharingColumn Column, long Byte)> ownBytes) =>
-        failed == RegionLockResult.Held && AnotherHoldsARefusedColumn(handle, refused, ownBytes)
-            ? RunUnitFileLock.Outcome.Refused : RunUnitFileLock.Outcome.Unavailable;
 
     /// <summary>Hold exclusively one byte of the range starting at <paramref name="rangeStart"/> (a column's, or the
     /// owed-writes range) through <paramref name="handle"/>, chosen at random: <see cref="RegionLockResult.Ok"/> with the
@@ -200,22 +214,6 @@ internal sealed class HandleColumnLockHost : IColumnLockHost
             }
         }
         return RegionLockResult.Held;
-    }
-
-    /// <summary>A superseding request under SHARING WITH NO OTHER (see the class remarks): test every column it refuses
-    /// through the superseded hold, its own byte left out, and only when no other holder stands give that hold back — its
-    /// handle would refuse the connector's own <see cref="FileShare.None"/> one — answering <see cref="RunUnitFileLock.Outcome.Held"/>
-    /// with a hold that publishes nothing (<see cref="RunUnitFileLock.Revert"/> publishes the old column again through a
-    /// handle of its own). A refusal leaves the superseded hold exactly as it was.</summary>
-    [SupportedOSPlatform("windows")]
-    private static RunUnitFileLock.Outcome GiveWay(Published previous, IReadOnlyList<ExistingSharingColumn> refused, out IDisposable? hold)
-    {
-        hold = null;
-        if (AnotherHoldsARefusedColumn(previous.Handle!, refused, OwnBytes(previous, ExistingSharingColumn.NoOtherAnyMode, -1)))
-            return RunUnitFileLock.Outcome.Refused;
-        previous.Dispose();
-        hold = new Published(null, ExistingSharingColumn.NoOtherAnyMode, -1, -1);
-        return RunUnitFileLock.Outcome.Held;
     }
 
     /// <summary>Does a holder OTHER than the one whose bytes are <paramref name="ownBytes"/> hold <paramref name="column"/>?

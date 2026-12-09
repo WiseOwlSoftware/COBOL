@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-13]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1907 - ISO 14.9.51.4 GR13 (Annex A.2 item 64): when the
       *> number of bytes to be written to the file is greater than the
@@ -38,6 +37,8 @@
       *>   I1  no RECORD clause: 13.18.43.4 GR5 a) makes the implied Format 1
       *>       integer-1 the largest record description, 20, so the record
       *>       is 20 bytes: ABCDE then Z.
+      *> COBOL-2002 states the same rules: §2002:14.8.47.3 GR12 (WRITE)
+      *> and §2002:14.8.33.3 GR15 (REWRITE), 2002 Annex B.2 items 68, 48.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1907WP.
        ENVIRONMENT DIVISION.
@@ -80,6 +81,7 @@
        01  VF-LEN            PIC 99.
        01  WS-SRC            PIC X(20) VALUE "0123456789ABCDEFGHIJ".
        01  WS-GF             PIC X(20).
+       01  VF-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            OPEN OUTPUT VF FF GF IF1.
@@ -88,12 +90,14 @@
            MOVE "ABCDE" TO VF-SHORT
            MOVE 12 TO VF-LEN
            WRITE VF-SHORT
-           DISPLAY "V1 WRITE=" VF-ST " VF-LEN=" VF-LEN
+           MOVE VF-LEN TO VF-LEN-E
+           DISPLAY "V1 WRITE=" VF-ST " VF-LEN=" VF-LEN-E
       *> V2 - WRITE FROM: GR5 a) MOVEs WS-SRC into VF-SHORT (5 bytes).
            MOVE ALL "Y" TO VF-LONG
            MOVE 9 TO VF-LEN
            WRITE VF-SHORT FROM WS-SRC
-           DISPLAY "V2 WRITE=" VF-ST " VF-LEN=" VF-LEN
+           MOVE VF-LEN TO VF-LEN-E
+           DISPLAY "V2 WRITE=" VF-ST " VF-LEN=" VF-LEN-E
       *> F1 - fixed: every record is 20 bytes, FF-SHORT has 5.
            MOVE ALL "Z" TO FF-LONG
            MOVE "ABCDE" TO FF-SHORT
@@ -115,10 +119,12 @@
            CLOSE VF FF GF IF1
            OPEN INPUT VF FF GF IF1
            READ VF AT END CONTINUE END-READ
-           DISPLAY "V1 READ=" VF-ST " LEN=" VF-LEN
+           MOVE VF-LEN TO VF-LEN-E
+           DISPLAY "V1 READ=" VF-ST " LEN=" VF-LEN-E
                    " [" VF-LONG (1:VF-LEN) "]"
            READ VF AT END CONTINUE END-READ
-           DISPLAY "V2 READ=" VF-ST " LEN=" VF-LEN
+           MOVE VF-LEN TO VF-LEN-E
+           DISPLAY "V2 READ=" VF-ST " LEN=" VF-LEN-E
                    " [" VF-LONG (1:VF-LEN) "]"
            READ FF AT END CONTINUE END-READ
            DISPLAY "F1 READ=" FF-ST " [" FF-LONG "]"

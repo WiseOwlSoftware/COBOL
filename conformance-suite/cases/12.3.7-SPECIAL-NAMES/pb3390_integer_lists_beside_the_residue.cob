@@ -3,7 +3,6 @@
       *> rules: [FMT-12.3.6.2, FMT-12.3.7.2, FMT-12.4.5.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3390 - outside the data division the closed formats' error
       *> production now opens and continues at an unsigned integer (no
@@ -18,6 +17,12 @@
       *> by alphabet-name-3"; GR7 k) 2.: the literals' order "specifies, in
       *> ascending sequence, the ordinal number of the character". AL-LIT
       *> is "A" "B" "C" "D", so ordinals 2, 3 and 4 are B, C and D: BCD.
+      *> kb/Work PB6844: the program moves each symbolic character to a data
+      *> item and compares the items with "BCD", then DISPLAYs the literal
+      *> verdict: the form of a DISPLAYed symbolic character is the
+      *> implementor's (§1985:VI.4.5.4 GR8), and a relation condition must
+      *> reference a variable (§1985:VI.6.3.1.1 p3), which a symbolic
+      *> character, a figurative constant (§1985:III.2), is not.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P3390IL.
        ENVIRONMENT DIVISION.
@@ -38,7 +43,18 @@
        FILE SECTION.
        FD F1.
        01 R1 PIC X(4).
+       WORKING-STORAGE SECTION.
+       01 W-BCD.
+           05 W-B PIC X.
+           05 W-C PIC X.
+           05 W-D PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY SC-B SC-C SC-D.
+           MOVE SC-B TO W-B.
+           MOVE SC-C TO W-C.
+           MOVE SC-D TO W-D.
+           IF W-BCD = "BCD"
+               DISPLAY "BCD"
+           ELSE
+               DISPLAY "NOT BCD".
            STOP RUN.

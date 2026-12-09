@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.21.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.21.4 GR10 (THE PERFORM STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -20,44 +19,62 @@
        01  C    PIC 99 VALUE 0.
        01  I    PIC 9  VALUE 0.
        01  J    PIC 9  VALUE 0.
+       01  C-E PIC Z9.
+       01  I-E PIC X.
+       01  J-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM BUMP-PARA.
-           DISPLAY "A " C.
+           MOVE C TO C-E
+           DISPLAY "A " C-E.
            MOVE 0 TO C.
            PERFORM BUMP-N-PARA N TIMES.
-           DISPLAY "B " C.
+           MOVE C TO C-E
+           DISPLAY "B " C-E.
            MOVE 0 TO C.
            MOVE 0 TO N.
            PERFORM BUMP-PARA N TIMES.
            MOVE -2 TO N.
            PERFORM BUMP-PARA N TIMES.
-           DISPLAY "B0 " C.
+           MOVE C TO C-E
+           DISPLAY "B0 " C-E.
            PERFORM BUMP-PARA 2 TIMES.
-           DISPLAY "B2 " C.
+           MOVE C TO C-E
+           DISPLAY "B2 " C-E.
            PERFORM BUMP-PARA UNTIL C > 4.
-           DISPLAY "C1 " C.
+           MOVE C TO C-E
+           DISPLAY "C1 " C-E.
            PERFORM BUMP-PARA UNTIL C > 4.
-           DISPLAY "C2 " C.
+           MOVE C TO C-E
+           DISPLAY "C2 " C-E.
            PERFORM BUMP-PARA WITH TEST AFTER UNTIL C > 4.
-           DISPLAY "C3 " C.
+           MOVE C TO C-E
+           DISPLAY "C3 " C-E.
            PERFORM SHOW-I VARYING I FROM 1 BY 2 UNTIL I > 5.
-           DISPLAY "D1 END " I.
+           MOVE I TO I-E
+           DISPLAY "D1 END " I-E.
            PERFORM SHOW-I VARYING I FROM 4 BY 1 UNTIL I > 3.
-           DISPLAY "D2 END " I.
+           MOVE I TO I-E
+           DISPLAY "D2 END " I-E.
            PERFORM SHOW-I WITH TEST AFTER
                VARYING I FROM 4 BY 1 UNTIL I > 3.
-           DISPLAY "D3 END " I.
+           MOVE I TO I-E
+           DISPLAY "D3 END " I-E.
            PERFORM SKIP-I VARYING I FROM 1 BY 1 UNTIL I > 5.
-           DISPLAY "D4 END " I.
+           MOVE I TO I-E
+           DISPLAY "D4 END " I-E.
            PERFORM SHOW-IJ
                VARYING I FROM 1 BY 1 UNTIL I > 2
                AFTER J FROM I BY 1 UNTIL J > 2.
-           DISPLAY "D5 END " I " " J.
+           MOVE I TO I-E
+           MOVE J TO J-E
+           DISPLAY "D5 END " I-E " " J-E.
            PERFORM SHOW-IJ WITH TEST AFTER
                VARYING I FROM 1 BY 1 UNTIL I = 2
                AFTER J FROM 1 BY 1 UNTIL J = 2.
-           DISPLAY "D6 END " I " " J.
+           MOVE I TO I-E
+           MOVE J TO J-E
+           DISPLAY "D6 END " I-E " " J-E.
            STOP RUN.
        BUMP-PARA.
            ADD 1 TO C.
@@ -65,9 +82,13 @@
            ADD 1 TO C.
            MOVE 5 TO N.
        SHOW-I.
-           DISPLAY "I=" I.
+           MOVE I TO I-E
+           DISPLAY "I=" I-E.
        SKIP-I.
-           DISPLAY "S=" I.
+           MOVE I TO I-E
+           DISPLAY "S=" I-E.
            IF I = 2 MOVE 4 TO I.
        SHOW-IJ.
-           DISPLAY "I=" I " J=" J.
+           MOVE I TO I-E
+           MOVE J TO J-E
+           DISPLAY "I=" I-E " J=" J-E.

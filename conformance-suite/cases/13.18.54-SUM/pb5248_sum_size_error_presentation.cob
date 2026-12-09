@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.54.4-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5248 - a SUM counter that took a size error, presented. §2023:13.18.54.4 GR4 (cite.py: OK; the 2002 text, 13.16.52.3 GR4, the
       *> same): "If the associated size error indicator is set, an EC-REPORT-SUM-SIZE exception condition is set to exist and the printable
@@ -37,6 +36,7 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(30) VALUE SPACES.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R CONTROL IS FINAL.
        01  DL TYPE DETAIL LINE PLUS 1.
@@ -72,9 +72,11 @@
        SHOW-LINE.
            ADD 1 TO WS-LN
            IF WS-LINE(1:1) IS NUMERIC
-               DISPLAY "LINE " WS-LN " DIGIT"
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "LINE " WS-LN-E " DIGIT"
            ELSE
-               DISPLAY "LINE " WS-LN " SPACE"
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "LINE " WS-LN-E " SPACE"
            END-IF
            MOVE SPACES TO WS-LINE
            MOVE 0 TO WS-I.

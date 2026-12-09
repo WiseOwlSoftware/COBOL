@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.24.4-4, 1985-GR-IV.4.2.2.2.3-L2.3, 1985-GR-IV.4.2.2.2.3-L2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5809 - a symbolic-character is a figurative
       *> constant (§1985:IV.4.2.2.2.3 GR7). By the rule

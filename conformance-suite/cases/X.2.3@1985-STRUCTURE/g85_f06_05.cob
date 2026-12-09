@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.2.3.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.2.3.3 GR2 - the contained program G85F0605I is a
       *>   separate program: its own WS-LOCAL and its own paragraph

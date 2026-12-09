@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.13.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.13.3 AR1 (THE DAY-OF-INTEGER FUNCTION). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -15,10 +14,13 @@
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
 000500 01  W-DATE PIC 9(7).
+       01  W-DATE-E PIC ZZZZZZ9.
 000600 PROCEDURE DIVISION.
 000700 MAIN-PARA.
 000800     COMPUTE W-DATE = FUNCTION DAY-OF-INTEGER (1).
-000900     DISPLAY W-DATE.
+           MOVE W-DATE TO W-DATE-E
+000900     DISPLAY W-DATE-E.
 001000     COMPUTE W-DATE = FUNCTION DAY-OF-INTEGER (366).
-001100     DISPLAY W-DATE.
+           MOVE W-DATE TO W-DATE-E
+001100     DISPLAY W-DATE-E.
 001200     STOP RUN.

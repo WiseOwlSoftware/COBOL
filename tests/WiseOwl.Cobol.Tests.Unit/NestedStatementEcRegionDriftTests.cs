@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -38,13 +38,13 @@ public sealed class NestedStatementEcRegionDriftTests
     [Fact]
     public void EmitStatementList_OpensTheNestedRegionScope()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "StatementEmitter.cs"));
-        var body = Regex.Match(src, @"internal bool EmitStatementList\([^)]*\)\s*\{(?<b>.*?)\n    \}",
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "StatementEmitter.cs"));
+        var body = Regex.Match(src, @"public bool EmitStatementList\([^)]*\)\s*\{(?<b>.*?)\n    \}",
             RegexOptions.Singleline);
         Assert.True(body.Success, "EmitStatementList not found in StatementEmitter.cs");
         Assert.Contains("_ecEmit.EnterNestedStatements()", body.Groups["b"].Value);
         // And the scope actually clears the region (not merely saves it).
-        string ec = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "EcEmitter.cs"));
+        string ec = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"));
         Assert.Contains("_saved = state.Info; state.Info = null;", ec);
     }
 
@@ -86,8 +86,8 @@ public sealed class NestedStatementEcRegionDriftTests
         Assert.DoesNotContain("__sizeErr", finallyBody);
         Assert.Contains("CobolNum.Store(", finallyBody);   // the bare store is there — the ADD was not dropped
 
-        // imp-2: the synthetic handler pc case.
-        var handler = Regex.Match(cs, @"case \d+:   // \(exception-checking PERFORM handler\)\s*\{(?<b>.*?)\n\s*\}",
+        // imp-2: the synthetic handler pc case, its section's first line the comment naming it (kb/Work PB6906), its end the fall-through's break.
+        var handler = Regex.Match(cs, @"case \d+:\s*\{\s*// \(exception-checking PERFORM handler\)(?<b>.*?)\n\s*break;",
             RegexOptions.Singleline);
         Assert.True(handler.Success, $"no generated F3 handler case in:\n{cs}");
         Assert.DoesNotContain("__sizeErr", handler.Groups["b"].Value);
@@ -136,13 +136,12 @@ public sealed class NestedStatementEcRegionDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             // ⛔ The >>TURN events ride frontend.Directives — without them the group binds under the §2023:7.3.25.4
             // GR1 default (EC-ALL CHECKING OFF) and every assertion below passes for the wrong reason.
-            return emitter.EmitBound(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
+            return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

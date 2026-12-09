@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///   <item>the BinaryCapacity usage SET itself (a new usage entering the table must come through here);</item>
 ///   <item>every container's fold bound is exactly the runtime's TryStore acceptance boundary;</item>
 ///   <item>the 16-byte container-bits store contract behind the <c>unchecked((UInt128))</c> emitted cast;</item>
-///   <item>the carrier table (<c>PicInfo.ClrType</c>) that makes an unsigned item's range representable.</item>
+///   <item>the carrier table (<c>PicInfo.Carrier</c>) that makes an unsigned item's range representable.</item>
 /// </list>
 /// Every expected value is COMPUTED from the container width and signedness — never from observed output.
 /// </summary>
@@ -169,7 +169,7 @@ public sealed class AlgebraicFoldContainerAgreementTests
         Assert.Equal(0, CobolNum.CompareU(UInt128.MaxValue, 2, UInt128.MaxValue, 2));
     }
 
-    // ── 5. The carrier table (PicInfo.ClrType) that makes the range representable ──────────────────────────
+    // ── 5. The carrier table (PicInfo.Carrier) that makes the range representable ──────────────────────────
 
     [Theory]
     [InlineData(Usage.Comp5, 9, false, "long")]      // 4-byte container fits long
@@ -185,6 +185,6 @@ public sealed class AlgebraicFoldContainerAgreementTests
     [InlineData(Usage.Binary, 18, false, "long")]    // DigitCount usages never need the unsigned carriers
     public void CarrierTable_MatchesTheContainer(Usage usage, int digits, bool signed, string carrier)
     {
-        Assert.Equal(carrier, Pic(usage, digits, signed).ClrType);
+        Assert.Equal(carrier, Pic(usage, digits, signed).Carrier.KeyText);
     }
 }

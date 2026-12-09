@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The expected lines hold only
+      *> where the object time switch is on, and that switch "cannot be
+      *> addressed in the program; it is controlled outside the COBOL
+      *> environment" (§1985:XV.1.3.4). the test DISPLAYs a numeric
+      *> item as it is, and "Any conversion of data required between
+      *> literal-1 or the data item referenced by identifier-1 and the
+      *> hardware device is defined by the implementor"
+      *> (§1985:VI.6.10.4 GR1), so the form of the digits is the
+      *> implementor's. No portable program observes the expected
+      *> lines, so the test stays out of the portable suite and WiseOwl
+      *> alone runs it.
       *> §1985:XV.1.2 p2; §1985:XV.1.3.4 p1 (INTRODUCTION TO THE DEBUG
       *> MODULE). An output test: the program must translate and run at
       *> 85 and DISPLAY exactly the lines its .out holds, the outcome

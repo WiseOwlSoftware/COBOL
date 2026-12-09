@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.1-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5427 - the LEGAL side of the EXTERNAL half of §1985:IV.4.3.8.1 SR4 (cite.py: OK on "the same data-name must
       *>   not be used as the name of an external record and as the name of any other external data item described in any

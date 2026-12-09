@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.4.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.4.4 GR10 - "When files are opened with the INPUT or
       *> I-O phrase, the file position indicator is set to the

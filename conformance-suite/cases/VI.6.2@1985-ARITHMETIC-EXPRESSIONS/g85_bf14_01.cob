@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.2.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.2.3 GR1 - parentheses first, innermost set first;
       *> otherwise unary +/-, then **, then * and /, then + and -.

@@ -2,9 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // The CORRESPONDING bound nodes (P7 Step 10e: the binder half moved to
 // Binding/Procedure/Verbs/CorrespondingBinder.cs; these types STAY here — consumed by the emitter,
@@ -39,7 +39,7 @@ public sealed record CorrespondingPair(Place Source, Place Target)
 /// declaration order (§2023:14.7.6 — "the order in which the elements in the group data item immediately following
 /// CORRESPONDING are specified"). <paramref name="Rounding"/> is the statement's ONE rounded-phrase mode, applied
 /// to EVERY pair store (§2023:14.9.2.2/§2023:14.9.44.2 — a single rounded-phrase after the receiving group); MOVE carries
-/// <see cref="CobolRounding.Truncation"/>. <paramref name="SizeError"/> is STATEMENT-level (§2023:14.7.6): one latching
+/// <see cref="CobolRounding.Truncation"/>. <paramref name="Rounded"/> says whether that phrase is written (<see cref="Receiver.Rounded"/>). <paramref name="SizeError"/> is STATEMENT-level (§2023:14.7.6): one latching
 /// flag across all checked pair stores, ONE phrase dispatch after every pair completes, the NOT branch suppressed
 /// when any pair erred — never a per-pair phrase.</summary>
 public sealed record BoundCorresponding(
@@ -47,6 +47,7 @@ public sealed record BoundCorresponding(
     IReadOnlyList<CorrespondingHoist> Hoists,
     IReadOnlyList<CorrespondingPair> Pairs,
     CobolRounding Rounding,
+    bool Rounded,
     SizeErrorPhrase? SizeError,
     Place SendingGroup,
     Place ReceivingGroup) : BoundStatement, IArithmeticStatement, IBoundImplicitOperands

@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.6.6.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.6.2 (THE ADD STATEMENT). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its
@@ -27,24 +26,36 @@
           05 P PIC 99 VALUE 10.
           05 Q PIC 99 VALUE 30.
           05 V PIC 99 VALUE 7.
+       01  B-E PIC Z9.
+       01  C-E PIC Z9.
+       01  X-E PIC X.
+       01  Y-E PIC X.
        PROCEDURE DIVISION.
        P1.
            ADD A 1.5 TO B C ROUNDED
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
            END-ADD.
-           DISPLAY B " " C.
+           MOVE B TO B-E
+           MOVE C TO C-E
+           DISPLAY B-E " " C-E.
            ADD 95 TO B C
                ON SIZE ERROR DISPLAY "SIZE ERROR".
-           DISPLAY B " " C.
+           MOVE B TO B-E
+           MOVE C TO C-E
+           DISPLAY B-E " " C-E.
            ADD 2 TO 3 GIVING X.
            ADD 1 3 GIVING Y.
-           DISPLAY X.
-           DISPLAY Y.
+           MOVE X TO X-E
+           DISPLAY X-E.
+           MOVE Y TO Y-E
+           DISPLAY Y-E.
            ADD A 2.5 TO 3 GIVING X Y ROUNDED
                NOT ON SIZE ERROR DISPLAY "GIVING OK"
            END-ADD.
-           DISPLAY X " " Y.
+           MOVE X TO X-E
+           MOVE Y TO Y-E
+           DISPLAY X-E " " Y-E.
            ADD CORRESPONDING G1 TO G2 ROUNDED
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "CORR OK"

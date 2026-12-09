@@ -32,16 +32,16 @@
 - src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Switches.cs:540 — AlphabetBindNationalLiteralPhrase — the guarded ALSO advance the alphanumeric arm lacks
 - src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Switches.cs:574 — AlphabetBindNationalLiteralPhrase — NationalCollatingTable construction (rep + nextFree carried)
 - src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Switches.cs:44 — DataBinder.Alphabets — the alphabet dictionary (null = identity, the H5 fast path)
-- src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs:160 — ProgramEmitter — the __COLLATE / __COLLATE_NAT emission (the alphanumeric side emits ONLY Positions)
-- src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs:166 — ProgramEmitter — the national emission that already ships rep + nextFree
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:610 — IntrinsicRenderer.Collate(BoundIntrinsicCall) — the trailing weights argument
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:651 — IntrinsicRenderer.RenderStringValue — the CHAR call site
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:245 — IntrinsicRenderer numeric channel — the ORD call site
+- src/WiseOwl.Cobol.Backend.CSharp/ProgramEmitter.cs:160 — ProgramEmitter — the __COLLATE / __COLLATE_NAT emission (the alphanumeric side emits ONLY Positions)
+- src/WiseOwl.Cobol.Backend.CSharp/ProgramEmitter.cs:166 — ProgramEmitter — the national emission that already ships rep + nextFree
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:610 — IntrinsicRenderer.Collate(BoundIntrinsicCall) — the trailing weights argument
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:651 — IntrinsicRenderer.RenderStringValue — the CHAR call site
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:245 — IntrinsicRenderer numeric channel — the ORD call site
 - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:630 — IntrinsicBinder — the H5 collate flag that decides whether Char/Ord get a table at all
-- src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs:263 — SortEmitter.WeightsExpr / TableWeightsArg — CollatingTable.Positions consumers (inline table emission)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs:270 — SortEmitter.TableWeightsArg — the second inline-table emission
+- src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs:263 — SortEmitter.WeightsExpr / TableWeightsArg — CollatingTable.Positions consumers (inline table emission)
+- src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs:270 — SortEmitter.TableWeightsArg — the second inline-table emission
 - src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs:837 — DataBinder.ResolveKeyCollating — indexed-file key weights read Positions directly
-- src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs:45 — FigurativeConstants.FillChar — CollatingTable.HighValue/LowValue consumer
+- src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs:45 — FigurativeConstants.FillChar — CollatingTable.HighValue/LowValue consumer
 - src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs:144 — ConcatFolder — the second HighValue/LowValue consumer (bind-time fold)
 - src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs:153 — IntrinsicCatalog CHAR row (RuntimeMethod "Char", arg kind "i")
 - legacy-runtime/Intrinsics/IntrinsicFunctions.cs:199 — LEGACY IntrinsicFunctions.Char(decimal, byte[]?) — differential oracle only, do NOT edit
@@ -70,7 +70,7 @@ CHAR and ORD read the SAME alphanumeric weights table (`__COLLATE`, `ushort[256]
 - src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Switches.cs:379-419 — AlphabetBind builds the representative list it currently discards. Copy the national builder's mechanics verbatim: a `List<char> repByPos` beside `specOrder`, `if (repByPos.Count == next) repByPos.Add(c);` inside `Assign` (line 515's twin), and the unspecified-tail loop at 418-419 appends each filled code as its own representative so RepByPos covers every position 0..next-1.
 - src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Switches.cs:411 — GUARD the ALSO arm's `next++` the way the national arm guards it at line 547 (`int before = repByPos.Count; … if (repByPos.Count > before) next++;`). Unguarded, an all-duplicate ALSO group advances past an unoccupied position and RepByPos acquires a hole; §2023:12.3.7.4 GR7 1.3 admits no empty position.
 - src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Switches.cs:430 — the one construction site passes the two new members: `new CollatingTable(pos, high, low)` becomes the six-argument form. This is the only compile-break the record change creates.
-- src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs:161 — the emission must carry RepByPos to the runtime. Two shapes: (a) emit a second field `__COLLATE_REP` beside `__COLLATE`, keeping `ushort[]` everywhere; or (b) introduce an `AlphanumericCollation` runtime class mirroring NationalCollation (Weight/CharAt/PositionCount) and emit `__COLLATE` as that type. (b) is the rule-5 shape — it makes the next case automatic and gives the ONE reader that CobolString.Weight, Char and Ord all call — but it changes the type of every `ushort[]` consumer below, so decide before writing.
+- src/WiseOwl.Cobol.Backend.CSharp/ProgramEmitter.cs:161 — the emission must carry RepByPos to the runtime. Two shapes: (a) emit a second field `__COLLATE_REP` beside `__COLLATE`, keeping `ushort[]` everywhere; or (b) introduce an `AlphanumericCollation` runtime class mirroring NationalCollation (Weight/CharAt/PositionCount) and emit `__COLLATE` as that type. (b) is the rule-5 shape — it makes the next case automatic and gives the ONE reader that CobolString.Weight, Char and Ord all call — but it changes the type of every `ushort[]` consumer below, so decide before writing.
 - src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs:192 — SWEEP the third arm. `Weight(char, ushort[])`'s `: c` fallback is the same pre-PB3 rule; give it the identical `nextFree + (c - weights.Length)` continuation (or route it through the new AlphanumericCollation). Without this, CHAR/ORD and every relation condition, THRU test, SORT/MERGE key, indexed key and MAX/MIN string form disagree about the same character. Fix its stale comment ('matching ORD's native-ordinal branch') in the same edit.
 - src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Switches.cs:421-428 — the GR8/GR9 extremes scan only 0..255 while the national twin (565-572) walks the whole domain. Under the CA26 Unicode alphanumeric repertoire the highest position belongs to the largest UNSPECIFIED code unit, so HIGH-VALUE should be U+FFFF unless specified. Decide explicitly: fix it here, or record why the Latin-1 pin is correct — a silent inconsistency between the two builders is what this family exists to remove.
 - Consumers to re-check after the record/emission change (all read Positions or the extremes, none currently read a representative): SortEmitter.cs:263 WeightsExpr, SortEmitter.cs:270 TableWeightsArg, DataBinder.cs:837 ResolveKeyCollating, FigurativeConstants.cs:45 FillChar, ConcatFolder.cs:144-147, NumericRenderer.cs:29, EmitCore.cs:34.
@@ -96,22 +96,22 @@ CHAR and ORD read the SAME alphanumeric weights table (`__COLLATE`, `ushort[256]
 # ===== ? =====
 
 ## sites
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:820 — IntrinsicRenderer.StrArgVisitor.Visit(BoundNumericLiteral)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:813 — IntrinsicRenderer.StrArgVisitor.Loud
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:805 — IntrinsicRenderer.Str (the ONE entry into the intrinsic-argument string channel; one cached, function-blind visitor instance)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:811 — IntrinsicRenderer.StrArgVisitor (class decl — LAST type in the file, file ends at line 837)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:815 — IntrinsicRenderer.StrArgVisitor.Visit(BoundFieldOperand) — the delegation shape to mirror
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:833 — IntrinsicRenderer.StrArgVisitor.Visit(BoundFigurative)/Visit(BoundAllLiteral) — the PB25 delegating arms
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:593 — IntrinsicRenderer.StrArgList — shared by FIVE arms with three different §15.x.3 argument rules
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:663 — IntrinsicRenderer.RenderStringValue — "Concat" arm (§2023:15.18, MUST admit numeric)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:675 — IntrinsicRenderer.RenderStringValue — "BaseConvert" arm (§2023:15.12, argument-1 only MUST admit numeric)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:661 — IntrinsicRenderer.RenderStringValue — "MaxString"/"MinString" arm (StrArgList sibling that MUST NOT change)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:673 — IntrinsicRenderer.RenderStringValue — "DisplayOf"/"NationalOf" arm (StrArgList sibling that MUST NOT change: §2023:15.26.3 AR1 = class national, §2023:15.66.3 AR1 = alphabetic/alphanumeric)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:206 — IntrinsicRenderer.RenderNum — "OrdMaxString"/"OrdMinString" case (the FOURTH StrArgList caller, in the NUMERIC-result method; MUST NOT change)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs:207 — OperandText.AsStringVisitor.Visit(BoundNumericLiteral) — the DISPLAY-channel answer the admitting arm should delegate to
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs:41 — OperandText.AsString (public entry; intercepts intrinsic + figurative before the visitor)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs:31 — OperandText — the cached flagged-instance precedent (four instances = deSign × floatCheck, zero per-call allocation)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs:241 — OperandText.IsStringVisitor.Visit(BoundNumericLiteral) — the classifier, unaffected by the fix
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:820 — IntrinsicRenderer.StrArgVisitor.Visit(BoundNumericLiteral)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:813 — IntrinsicRenderer.StrArgVisitor.Loud
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:805 — IntrinsicRenderer.Str (the ONE entry into the intrinsic-argument string channel; one cached, function-blind visitor instance)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:811 — IntrinsicRenderer.StrArgVisitor (class decl — LAST type in the file, file ends at line 837)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:815 — IntrinsicRenderer.StrArgVisitor.Visit(BoundFieldOperand) — the delegation shape to mirror
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:833 — IntrinsicRenderer.StrArgVisitor.Visit(BoundFigurative)/Visit(BoundAllLiteral) — the PB25 delegating arms
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:593 — IntrinsicRenderer.StrArgList — shared by FIVE arms with three different §15.x.3 argument rules
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:663 — IntrinsicRenderer.RenderStringValue — "Concat" arm (§2023:15.18, MUST admit numeric)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:675 — IntrinsicRenderer.RenderStringValue — "BaseConvert" arm (§2023:15.12, argument-1 only MUST admit numeric)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:661 — IntrinsicRenderer.RenderStringValue — "MaxString"/"MinString" arm (StrArgList sibling that MUST NOT change)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:673 — IntrinsicRenderer.RenderStringValue — "DisplayOf"/"NationalOf" arm (StrArgList sibling that MUST NOT change: §2023:15.26.3 AR1 = class national, §2023:15.66.3 AR1 = alphabetic/alphanumeric)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:206 — IntrinsicRenderer.RenderNum — "OrdMaxString"/"OrdMinString" case (the FOURTH StrArgList caller, in the NUMERIC-result method; MUST NOT change)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs:207 — OperandText.AsStringVisitor.Visit(BoundNumericLiteral) — the DISPLAY-channel answer the admitting arm should delegate to
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs:41 — OperandText.AsString (public entry; intercepts intrinsic + figurative before the visitor)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs:31 — OperandText — the cached flagged-instance precedent (four instances = deSign × floatCheck, zero per-call allocation)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs:241 — OperandText.IsStringVisitor.Visit(BoundNumericLiteral) — the classifier, unaffected by the fix
 - tests/WiseOwl.Cobol.Tests.Unit/OperandStringChannelDriftTests.cs:88 — OperandStringChannelDriftTests.StrArgVisitor_KeepsTheDeliberatelyDifferentLeaves_Loud — THE PIN that holds the gap open
 - tests/WiseOwl.Cobol.Tests.Unit/OperandStringChannelDriftTests.cs:97 — OperandStringChannelDriftTests.StrArgVisitor_KeepsTheDeliberatelyDifferentLeaves_Loud — the assertion body
 - tests/WiseOwl.Cobol.Tests.Unit/OperandStringChannelDriftTests.cs:126 — OperandStringChannelDriftTests.BothStringChannels_CoverTheSameLeafSet_AndTheTableAccountsForEveryOne — the delegated/divergent buckets
@@ -191,9 +191,9 @@ The other side of the channel already has the answer: `OperandText.AsStringVisit
 - src/WiseOwl.Cobol.Runtime/Exceptions/EcFunctions.cs:63 — EcFunctions.FileN — NationalOf caller (runtime, NOT emitted code): EXCEPTION-FILE-N §2023:15.29.4 RV1c
 - src/WiseOwl.Cobol.Runtime/Exceptions/EcFunctions.cs:72 — EcFunctions.FileN(string) — NationalOf caller: EXCEPTION-FILE-N §2023:15.29.4 RV2 (the 2023 connector form)
 - src/WiseOwl.Cobol.Runtime/Exceptions/EcFunctions.cs:79 — EcFunctions.LocationN — NationalOf caller: EXCEPTION-LOCATION-N §2023:15.31.3 RV2b
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:673 — IntrinsicRenderer.RenderString — the DisplayOf/NationalOf arm (renders the FULL arg list, so argument-2 is evaluated and passed)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:682 — IntrinsicRenderer.RenderString — the Convert arm (arg-1 + the three bind-resolved format ints)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:593 — IntrinsicRenderer.StrArgList — how argument-2 reaches the runtime positionally
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:673 — IntrinsicRenderer.RenderString — the DisplayOf/NationalOf arm (renders the FULL arg list, so argument-2 is evaluated and passed)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:682 — IntrinsicRenderer.RenderString — the Convert arm (arg-1 + the three bind-resolved format ints)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:593 — IntrinsicRenderer.StrArgList — how argument-2 reaches the runtime positionally
 - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:643 — IntrinsicBinder.BindIntrinsicCore — the ONE call site of CheckRepertoireArgs
 - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:933 — IntrinsicBinder.CheckRepertoireArgs — COBOL1546, all four arms
 - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:941 — CheckRepertoireArgs — the argument-1 CLASS arm (fail-open: OperandCategory returns null for a group, so the arm is skipped)
@@ -337,7 +337,7 @@ TWO independent partial dispatches, both silent.
 - IntrinsicResultType.FirstCategory (IntrinsicResultType.cs:248) feeds UniformArgumentType (:225), which types MAX/MIN/ORD-MAX/ORD-MIN. Giving a group a non-null category changes result-type resolution for `FUNCTION MAX(group …)` from the integer/numeric fall-through to Alphanumeric. IntrinsicBinder.IsStringOperand (:1143) already routes a group to the STRING comparison body, so today the two halves of that one decision DISAGREE for a group argument — this is the same split PB48 fixed for the figurative ZERO. Totalizing the category likely FIXES it, but it is a silent behavior change with no fixture; measure it.
 - IntrinsicResultType.CategoryOf (:241) drives the FollowsArgument1 row (:161) and the FollowsConcatArguments row (:184). A group argument-1 to any function on those rows currently resolves Alphanumeric via the `is National ? … : Alphanumeric` ternary and will continue to — no change there — but CONCAT (§2023:15.18) and the TRIM/REVERSE family should be spot-checked, since PB59-7 (CONCAT's ALPHABETIC result-category channel) touches the same resolver and the two tasks can collide.
 - IntrinsicResultType.cs:261 carries an explicit, argued defence of the null-on-group arm, ending 'null — read by every caller as "no fixed class, skip" — is the honest answer rather than a guess', and it records that the arm 'survived a deliberate attempt to "fix" it'. Changing it without rewriting that remark leaves a doc contradicting the code. The remark's actual claim is about NATIONAL groups (GROUP-USAGE unmodelled); the alphanumeric-group case §2023:8.5.2.1 answers is not covered by it — say so in the rewrite rather than deleting it.
-- IntrinsicBinder.cs:625 `nationalArg` and :904 `IsNationalOperand` both read OperandCategory and feed the CHAR/ORD/MAX/MIN __COLLATE / __COLLATE_NAT flags (hazard H5) and BindConvert's §2023:15.19.3 AR7 ANY→raw-storage resolution (:896). A group that starts answering Alphanumeric does not become National, so these should be inert — but the ref-mod change DOES move category (GR6c turns a ref-modified national-usage numeric into National), which flips `nationalArg` and therefore which collating table is passed. There is a SECOND, independent IsNationalOperand in the codegen layer (CodeGen/Emit/ConditionRenderer.cs:70, `BoundFieldOperand { Place.Item.Pic.Category: PicCategory.National }`) that does NOT know about GR6 — two copies of one rule, and only one would be fixed. This is the two_arm_dispatch shape; check which arm you fixed.
+- IntrinsicBinder.cs:625 `nationalArg` and :904 `IsNationalOperand` both read OperandCategory and feed the CHAR/ORD/MAX/MIN __COLLATE / __COLLATE_NAT flags (hazard H5) and BindConvert's §2023:15.19.3 AR7 ANY→raw-storage resolution (:896). A group that starts answering Alphanumeric does not become National, so these should be inert — but the ref-mod change DOES move category (GR6c turns a ref-modified national-usage numeric into National), which flips `nationalArg` and therefore which collating table is passed. There is a SECOND, independent IsNationalOperand in the codegen layer (Backend.CSharp/Emit/ConditionRenderer.cs:70, `BoundFieldOperand { Place.Item.Pic.Category: PicCategory.National }`) that does NOT know about GR6 — two copies of one rule, and only one would be fixed. This is the two_arm_dispatch shape; check which arm you fixed.
 - The r03 golden (conformance-suite/cases/8.3.3.2-Alphanumeric-literals/r03_hexadecimal_national_and_boolean_literals.out:13) pins `13=0001` — FUNCTION LENGTH(X"") answers 1, because BindLengthFold's literal arm is `Math.Max(1, s.Value.Length)` (IntrinsicBinder.cs:1175). The apostrophe twin will inherit that same 1. Whether §2023:15.50.4 gives a zero-length literal a LENGTH of 0 or 1 is a separate question the golden currently freezes; do not silently change it while adding X'', and do not add an X'' row expecting 0 without deriving it from §2023:15.50.4 first.
 - conformance-suite/cases/15.3-Arguments/national-of-wrong-category.cob and display-of-wrong-category.err each contain only the bare code `COBOL1546`, so they will NOT catch a change in which of r1/r2/r3 fires or in the message text. A regression that swaps the rule-1 diagnostic for the rule-2 one passes both fixtures green. If the new negatives are written the same way they are equally blind — pin the rule ordinal in the .err text or accept that the fixture proves only that something was rejected.
 - tests/WiseOwl.Cobol.Tests.Unit/ZeroLengthLiteralArgumentDriftTests.cs:32 adjudicates NATIONAL-OF OUT of the schema-driven zero-length rule on the grounds that it is 'enforced in IntrinsicBinder.CheckRepertoireArgs' and 'Verified enforced by SpecZeroLengthArguments below'. That adjudication is currently TRUE only for the quotation spelling — the apostrophe spelling never reaches the guard. The test is green today while the rule it certifies has a hole, which is feedback_green_test_can_hold_a_gap_open. Either the lexer fix closes it (then say so in the adjudication text) or the adjudication is overstated and must be narrowed.
@@ -378,17 +378,17 @@ TWO independent partial dispatches, both silent.
 - src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs:324 — ClassOfCategory — the pointer collapse
 - src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs:56 — Usage enum — the axis r7 names (Index 73, ObjectReference 76, Pointer 96, ProgramPointer 99, FunctionPointer 103; NO MESSAGE-TAG member)
 - src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs:234 — BoundIntrinsicCall.ConvertSource / ConvertDest / ConvertDestHex — how the renderer receives the formats
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:682 — RenderStringValue — the "Convert" arm (the ONLY reader of the three Convert* props)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:805 — Str — the display-image channel ANY currently rides
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:815 — StrArgVisitor.Visit(BoundFieldOperand) — delegates to OperandText.AsString (DISPLAY image, not storage)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs:150 — FieldAsString — the GROUP storage-image arm (the one raw-bytes channel that exists today)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs:161 — FieldAsString — the ELEMENTARY numeric arm (FormatDisplay = digits, NOT storage bytes)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs:171 — FieldAsString — the digits produced for a BINARY/PACKED leaf in a string context
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs:105 — NonTextBytes — the deliberate BYTES-ARE-NOT-TEXT decode (V59); the exact inverse of what ANY needs
-- src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupImageCodec.cs:80 — GroupImageCodec.EmitImageMethods — where AsImage()/FromImage() are generated
-- src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupImageCodec.cs:102 — GroupImageCodec.AsImageOf — the per-LEAF storage-bytes recipe an ANY channel must mirror for elementary items
-- src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs:98 — RuntimeApi.NumFormatImage — the storage-bytes encoder for a numeric leaf
-- src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs:757 — RuntimeApi.BitsPack — the sub-byte storage encoder
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:682 — RenderStringValue — the "Convert" arm (the ONLY reader of the three Convert* props)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:805 — Str — the display-image channel ANY currently rides
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:815 — StrArgVisitor.Visit(BoundFieldOperand) — delegates to OperandText.AsString (DISPLAY image, not storage)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs:150 — FieldAsString — the GROUP storage-image arm (the one raw-bytes channel that exists today)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs:161 — FieldAsString — the ELEMENTARY numeric arm (FormatDisplay = digits, NOT storage bytes)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs:171 — FieldAsString — the digits produced for a BINARY/PACKED leaf in a string context
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs:105 — NonTextBytes — the deliberate BYTES-ARE-NOT-TEXT decode (V59); the exact inverse of what ANY needs
+- src/WiseOwl.Cobol.Backend.CSharp/DataDivision/GroupImageCodec.cs:80 — GroupImageCodec.EmitImageMethods — where AsImage()/FromImage() are generated
+- src/WiseOwl.Cobol.Backend.CSharp/DataDivision/GroupImageCodec.cs:102 — GroupImageCodec.AsImageOf — the per-LEAF storage-bytes recipe an ANY channel must mirror for elementary items
+- src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs:98 — RuntimeApi.NumFormatImage — the storage-bytes encoder for a numeric leaf
+- src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs:757 — RuntimeApi.BitsPack — the sub-byte storage encoder
 - src/WiseOwl.Cobol.Runtime/Values/Text/CobolBits.cs:39 — CobolBits.Pack — the existing trailing-zero-bit padder (high-order-first, ceil(count/8))
 - src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs:204 — CobolIntrinsics.Convert — the runtime entry (signature carries NO bit count)
 - src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs:214 — Convert — the character (non-HEX) short-circuit into the ONE Repertoire translator
@@ -482,8 +482,8 @@ END-TO-END TODAY.
 - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:889 — IntrinsicBinder.BindConvert — the COBOL1514 zero-length screen: literal-only, ISO 8.5.4 shape 8 of 9
 - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:918 — IntrinsicBinder.KnownWidth — the bind-time width channel; returns null for exactly the ref-mod / ANY LENGTH shapes 8.5.4 names, so it cannot answer the runtime shapes
 - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:475 — IntrinsicBinder.BindIntrinsic — THE ONLY caller of BindConvert
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:675 — IntrinsicRenderer.RenderStringValue — THE ONLY emit caller of CobolIntrinsics.BaseConvert
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:682 — IntrinsicRenderer.RenderStringValue — THE ONLY emit caller of CobolIntrinsics.Convert
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:675 — IntrinsicRenderer.RenderStringValue — THE ONLY emit caller of CobolIntrinsics.BaseConvert
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:682 — IntrinsicRenderer.RenderStringValue — THE ONLY emit caller of CobolIntrinsics.Convert
 - src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs:291 — IntrinsicCatalog — the row binding the name BASECONVERT to RuntimeMethod "BaseConvert" (CONVERT's row is line 293)
 - src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs:547 — IntrinsicArgumentRules.DeliberatelyUnscreened — the recorded decision that BASECONVERT and CONVERT get NO generic bind-time screen
 - docs/CONFORMANCE.md:323 — §7 Annex A.1 register — the table header; the maximum-length determination row (A.1 item 93, §2023:15.4) does not exist
@@ -591,10 +591,10 @@ SPEC (all six citations mechanically validated with `python scripts/spec/cite.py
 - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:135 — IntrinsicBinder.ResultRefMod — ResultCategory consumer (§2023:8.4.3.3.3 SR2 admissibility)
 - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:1146 — IntrinsicBinder.IsStringOperand — ResultCategory consumer
 - src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:1244 — IntrinsicBinder.BindLengthFold — ResultCategory consumer
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs:42 — OperandText.AsString — ResultCategory consumer (the string render channel)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs:239 — OperandText — ResultCategory consumer (is-this-text visitor)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:56 — IntrinsicRenderer.RenderNum — ResultCategory consumer (loud guard)
-- src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:817 — IntrinsicRenderer.StrArgVisitor — ResultCategory consumer (nested string argument)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs:42 — OperandText.AsString — ResultCategory consumer (the string render channel)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs:239 — OperandText — ResultCategory consumer (is-this-text visitor)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:56 — IntrinsicRenderer.RenderNum — ResultCategory consumer (loud guard)
+- src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:817 — IntrinsicRenderer.StrArgVisitor — ResultCategory consumer (nested string argument)
 - src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs:254 — RefModPlace.CategoryOf doc — the claim that ref-mod PRESERVES alphabetic-ness (§2023:8.4.3.3.4 GR2 says it does not)
 - specs/ISO_COBOL_2023.md:6171 — §2023:8.4.3.3.4 GR2 — a ref-modified PIC A item is class/category ALPHANUMERIC (contradicts Place.cs:254 and MoveBinder:177/217)
 - scripts/spec/audit_annex_a1.py:70 — section7_rows — the parser a new item-33 row must satisfy (2+ pipe cells; cell 0 is the item key)

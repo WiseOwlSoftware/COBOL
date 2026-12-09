@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.6.3-1, 1985-SR-IV.4.2.2.2.3-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ALL ZERO AS AN OPERAND INSIDE AN ARITHMETIC EXPRESSION, AT 85
       *> (kb/Work PB3846). ISO 8.8.1.1: "An arithmetic expression may be
@@ -18,13 +17,13 @@
       *> was the ALL, so the ZERO was not read as arithmetic); the last
       *> parsed and failed in the C# backend. Each leg fails if the
       *> operand is not 0 or its position is lost:
-      *>   1 + ALL ZERO            -> 0001  (right operand)
-      *>   ALL ZEROS + 2           -> 0002  (left operand)
-      *>   (ALL ZEROES) + 3        -> 0003  (parenthesised, left)
-      *>   4 - (ALL ZERO)          -> 0004  (parenthesised, right)
-      *>   - ALL ZERO              -> 0000  (unary minus)
-      *>   2 ** ALL ZERO           -> 0001  (exponent: 2 ** 0 = 1)
-      *>   3 * ALL ZERO + 6        -> 0006  (product, then sum)
+      *>   1 + ALL ZERO            -> 1  (right operand)
+      *>   ALL ZEROS + 2           -> 2  (left operand)
+      *>   (ALL ZEROES) + 3        -> 3  (parenthesised, left)
+      *>   4 - (ALL ZERO)          -> 4  (parenthesised, right)
+      *>   - ALL ZERO              -> 0  (unary minus)
+      *>   2 ** ALL ZERO           -> 1  (exponent: 2 ** 0 = 1)
+      *>   3 * ALL ZERO + 6        -> 6  (product, then sum)
       *>   IF X + ALL ZERO = 6     -> EQ    (a relation's operand)
       *>   T(ALL ZERO + 2:2)       -> BC    (a ref-mod position, ABCD)
       *>   88 C VALUE ALL ZERO -5  -> C TRUE over V = 0 (a VALUE list,
@@ -37,22 +36,30 @@
        01 T    PIC X(4) VALUE "ABCD".
        01 V    PIC S9 VALUE 0.
           88 C VALUE ALL ZERO -5.
+       01  X-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE X = 1 + ALL ZERO
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = ALL ZEROS + 2
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = (ALL ZEROES) + 3
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = 4 - (ALL ZERO)
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = - ALL ZERO
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = 2 ** ALL ZERO
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = 3 * ALL ZERO + 6
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            IF X + ALL ZERO = 6
                DISPLAY "EQ"
            ELSE

@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-X.4.5.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.5.2 (THE EXTERNAL CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

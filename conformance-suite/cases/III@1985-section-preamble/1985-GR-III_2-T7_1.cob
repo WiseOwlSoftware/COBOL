@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-T7.1, 1985-GR-III.2-T7.2, 1985-GR-III.2-T7.3, 1985-GR-III.2-T7.4, 1985-GR-III.2-T7.5, 1985-GR-III.2-p249, 1985-GR-III.2-p270, 1985-GR-III.2-p296]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 Table 7 row 1; §1985:III.2 Table 7 row 2;
       *> §1985:III.2 Table 7 row 3; §1985:III.2 Table 7 row 4;
@@ -28,12 +27,16 @@
        01  E2         PIC -9999.
        01  E3         PIC ***99.
        01  E4         PIC 99/99/99.
+       01  R1-E PIC +9999.
+       01  R2-E PIC +9999.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R1 = A + B * 2 - 8 / 4.
-           DISPLAY "R1=" R1.
+           MOVE R1 TO R1-E
+           DISPLAY "R1=" R1-E.
            ADD A TO B GIVING R2.
-           DISPLAY "R2=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "R2=" R2-E.
            MOVE R1 TO E1.
            DISPLAY "E1=" E1.
            MOVE -12 TO E2.

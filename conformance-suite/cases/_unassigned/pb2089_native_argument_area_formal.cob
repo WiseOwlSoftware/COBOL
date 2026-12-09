@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2089 - ISO 1989:2023 14.2.3 GR8: "If the argument is
       *> passed by reference, the activated runtime element operates as if

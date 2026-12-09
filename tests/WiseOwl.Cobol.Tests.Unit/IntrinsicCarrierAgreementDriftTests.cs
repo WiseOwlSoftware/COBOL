@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -68,8 +69,8 @@ public sealed class IntrinsicCarrierAgreementDriftTests
 
             // The native SDIDI lane's exact-argument body (kb/Work PB4568) and the exact wide body (kb/Work PB3953).
             var exactValue = Assert.Throws<CobolFatalException>(() => fn == "MOD"
-                ? CobolIntrinsics.ModExact(CobolRounding.NearestAwayFromZero, CobolExact.From(11, 0), CobolExact.From(0, 0))
-                : CobolIntrinsics.RemExact(CobolRounding.NearestAwayFromZero, CobolExact.From(11, 0), CobolExact.From(0, 0)));
+                ? CobolIntrinsics.ModWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image
+                : CobolIntrinsics.RemWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image);
             var wide = Assert.Throws<CobolFatalException>(() =>
                 fn == "MOD" ? CobolIntrinsics.ModWide(CobolWide.From(11), CobolWide.From(0)) : CobolIntrinsics.RemWide(CobolWide.From(11), CobolWide.From(0)));
 
@@ -100,8 +101,8 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         {
             Assert.Equal(0, (double)CobolIntrinsics.ModScaled(11, 0));
             Assert.Equal(0, CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0)).ToDouble());
-            Assert.Equal(0, CobolIntrinsics.ModExact(CobolRounding.NearestAwayFromZero, CobolExact.From(11, 0), CobolExact.From(0, 0)).ToDouble());
-            Assert.Equal(0, CobolIntrinsics.RemExact(CobolRounding.NearestAwayFromZero, CobolExact.From(11, 0), CobolExact.From(0, 0)).ToDouble());
+            Assert.Equal(0, CobolIntrinsics.ModWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image.ToDouble());
+            Assert.Equal(0, CobolIntrinsics.RemWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image.ToDouble());
             Assert.Equal(0, (double)CobolIntrinsics.RemScaled(11, 0));
             Assert.Equal(0, CobolIntrinsics.RemReal(11d, 0d));
         }
@@ -317,15 +318,27 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     /// <remarks>⛔ A HEAD STARTS ITS LINE. Unanchored, the pattern also matched the C# conditional
     /// <c>{(ic.FindLast ? "true" : "false")}</c> inside FIND-STRING's arm as an arm named <c>true</c>, so the intake that
     /// follows it was attributed to <c>true</c> and the FIND-STRING arm was never examined at all (found by the PB651
-    /// review finisher; <see cref="EveryTotalIntegerArgument_TakesTheWideIntake"/> now asserts which arms it examined).</remarks>
+    /// review finisher; <see cref="EveryTotalIntegerArgument_TakesTheWideIntake"/> now asserts which arms it examined).
+    /// <para>⛔ AN ARM IS NAMED BY THE BODIES IT EMITS (kb/Work PB2627). The renderer's arms are labelled with the FUNCTION
+    /// (<c>case "TEST-DATE-YYYYMMDD" or "TEST-DAY-YYYYDDD":</c>) and name each runtime body through a <c>RuntimeApi</c> constant (<c>RuntimeApi.IntrinsicBody.TestNumval</c>), so the body an
+    /// arm pairs with is read off the arm itself (<see cref="BodyName"/>), never guessed from its label; a label may itself be a
+    /// body's constant (the binary64 lane's <c>RuntimeApi.IntrinsicBody.Random =&gt;</c>).</para></remarks>
     private static readonly Regex ArmHead = new(
-        """^[ \t]*(?:case\s+)?"(?<n>[A-Za-z][A-Za-z0-9]*)"(?<more>(?:\s+or\s+"[A-Za-z][A-Za-z0-9]*")*)\s*(?:when\b[^\n]*?)?(?::|=>)""",
+        """^[ \t]*(?:case\s+)?(?:"[A-Z][A-Z0-9-]*"|RuntimeApi\.\w+Body\.\w+)(?:\s+or\s+(?:"[A-Z][A-Z0-9-]*"|RuntimeApi\.\w+Body\.\w+))*\s*(?:when\b[^\n]*?)?(?::|=>)""",
         RegexOptions.Compiled | RegexOptions.Multiline);
+
+    /// <summary>A runtime body an arm names, its <c>Dec</c> or <c>Exact</c> carrier suffix dropped so the SDIDI and exact twins of a
+    /// body join its entry (<c>AnnuityDec</c> and <c>AnnuityExact</c> are ANNUITY's, as <see cref="SingleCarrierIntrinsicBodies"/> pairs them).</summary>
+    private static readonly Regex BodyName = new(
+        @"RuntimeApi\.(?:IntrinsicBody|DateBody|LocaleBody)\.(?<b>\w+?)(?:Dec|Exact)?\b", RegexOptions.Compiled);
+
+    /// <summary>The start of a class member (four-space indent), where the arm before it ends.</summary>
+    private static readonly Regex MemberStart = new(@"^    (?:private|internal|public|protected)\b", RegexOptions.Compiled | RegexOptions.Multiline);
 
     private static readonly Regex NarrowIntake = new(@"\b(?:IntArg|ArgInt)\(", RegexOptions.Compiled);
     private static readonly Regex WideIntake = new(@"\b(?:IntArgWide|IntArgWideSaturating|ArgIntWide)\(", RegexOptions.Compiled);
 
-    /// <summary>The renderer's dispatch arms — every name an arm head carries, with the arm's text from its head to the
+    /// <summary>The renderer's dispatch arms — every runtime body an arm names, with the arm's text from its head to the
     /// next head. Comments are stripped for the same reason the PB32 guard strips them: the remarks on IntArg and
     /// AsIntWide NAME both helpers, so raw text would report the documentation as the defect.</summary>
     private static IEnumerable<(string Name, string Arm)> Arms(string rendererSource)
@@ -335,11 +348,39 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         for (int k = 0; k < heads.Count; k++)
         {
             int end = k + 1 < heads.Count ? heads[k + 1].Index : src.Length;
+            // The last arm of a switch ends with its member: the members after it are not its text (kb/Work PB2627: they name bodies too).
+            Match member = MemberStart.Match(src, heads[k].Index);
+            if (member.Success && member.Index < end) end = member.Index;
             string arm = src[heads[k].Index..end];
-            yield return (heads[k].Groups["n"].Value, arm);
-            foreach (Match more in Regex.Matches(heads[k].Groups["more"].Value, "\"([A-Za-z][A-Za-z0-9]*)\""))
-                yield return (more.Groups[1].Value, arm);
+            foreach (string body in BodyName.Matches(arm).Select(b => b.Groups["b"].Value).Distinct(StringComparer.Ordinal))
+                yield return (body, arm);
         }
+        // ⛔ THE SDIDI BODIES ARE ROWS OF A TABLE, THEIR ARGUMENT LISTS ARMS OF THE RENDERER (kb/Work PB6267): a function's SDIDI body
+        // is named in IntrinsicCarrierBodies.Rows with its intake, and the text that renders that intake is the renderer's
+        // `IntrinsicCarrierBodies.SdidiIntake.X =>` arm. Each body is paired with the arm of its intake, read from this source.
+        var intakeArms = SdidiIntakeArms(src);
+        foreach (var row in IntrinsicCarrierBodies.Rows.Values)
+            foreach (var body in new[] { row.SdidiFor(standard: false), row.SdidiFor(standard: true) }.OfType<IntrinsicCarrierBodies.SdidiBody>().Distinct())
+                if (intakeArms.TryGetValue(body.Intake.ToString(), out string? arm))
+                    yield return (TableBodyName.Match(body.Body).Groups["b"].Value, arm);
+    }
+
+    /// <summary>A table body's name, its <c>Dec</c> or <c>Exact</c> carrier suffix dropped as <see cref="BodyName"/> drops it.</summary>
+    private static readonly Regex TableBodyName = new(@"^(?<b>\w+?)(?:Dec|Exact)?$", RegexOptions.Compiled);
+
+    /// <summary>The renderer's arms over an SDIDI intake (<c>IntrinsicCarrierBodies.SdidiIntake.X =&gt;</c>), each intake with the text of
+    /// its arms (a <c>when</c> arm and its plain twin joined), read from the comment-stripped source up to the switch's discard arm.</summary>
+    private static Dictionary<string, string> SdidiIntakeArms(string src)
+    {
+        var arms = new Dictionary<string, string>(StringComparer.Ordinal);
+        var heads = Regex.Matches(src, @"^[ \t]*IntrinsicCarrierBodies\.SdidiIntake\.(?<i>\w+)\b[^\n]*?=>", RegexOptions.Multiline).ToList();
+        for (int k = 0; k < heads.Count; k++)
+        {
+            int end = k + 1 < heads.Count ? heads[k + 1].Index : src.IndexOf("_ =>", heads[k].Index, StringComparison.Ordinal);
+            string i = heads[k].Groups["i"].Value;
+            arms[i] = arms.GetValueOrDefault(i, "") + src[heads[k].Index..end];
+        }
+        return arms;
     }
 
     /// <summary>The detector, shared by the guard and its self-test; an arm that renders no integer intake at all is
@@ -374,13 +415,14 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         {
             ["TestDateYyyymmdd"] = true, ["TestDayYyyyddd"] = true, ["Factorial"] = false,
         };
+        const string both = """sig.Name is "TEST-DATE-YYYYMMDD" ? RuntimeApi.DateBody.TestDateYyyymmdd : RuntimeApi.DateBody.TestDayYyyyddd""";
         Assert.Equal(2, IntakeWidthOffenders(
-            """case "TestDateYyyymmdd" or "TestDayYyyyddd": return DateFn(m, IntArg(ic, 0));""", wide).Count);
+            $$"""case "TEST-DATE-YYYYMMDD" or "TEST-DAY-YYYYDDD": return DateFn({{both}}, IntArg(ic, 0));""", wide).Count);
         Assert.Empty(IntakeWidthOffenders(
-            """case "TestDateYyyymmdd" or "TestDayYyyyddd": return DateFn(m, IntArgWide(ic, 0));""", wide));
-        Assert.Single(IntakeWidthOffenders("""case "Factorial": return Intrinsic(m, IntArgWide(ic, 0));""", wide));
+            $$"""case "TEST-DATE-YYYYMMDD" or "TEST-DAY-YYYYDDD": return DateFn({{both}}, IntArgWide(ic, 0));""", wide));
+        Assert.Single(IntakeWidthOffenders("""case "FACTORIAL": return Intrinsic(RuntimeApi.IntrinsicBody.Factorial, IntArgWide(ic, 0));""", wide));
         Assert.Empty(IntakeWidthOffenders(
-            """/// this arm used to read case "TestDateYyyymmdd": … IntArg(ic, 0)""", wide));
+            """/// this arm used to read case "TEST-DATE-YYYYMMDD": RuntimeApi.DateBody.TestDateYyyymmdd … IntArg(ic, 0)""", wide));
     }
 
     /// <summary>The guard proper, over the shipped renderer and the shipped runtime signatures.</summary>
@@ -400,7 +442,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
 
         var examined = new HashSet<string>(StringComparer.Ordinal);
         var offenders = IntakeWidthOffenders(
-            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs")), wide, examined);
+            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs")), wide, examined);
         // ... and the guard is worthless for an arm it never JUDGED: the four total arms must each have been examined
         // (FIND-STRING's was not, while a mid-line "true" : "false" passed for an arm head).
         foreach (string arm in new[] { "TestDateYyyymmdd", "TestDayYyyyddd", "FindString", "Random" })
@@ -412,6 +454,56 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             + "on the VALUE, so §2023:15.3 has no incorrect argument to raise on and the arm must use IntArgWide / "
             + "ArgIntWide; long means the argument rules bound it, so the arm must use IntArg / ArgInt and keep "
             + "the §2023:15.3 landing. Offenders: " + string.Join("; ", offenders));
+    }
+
+    /// <summary>⛔ THE ONE LIST OF BINDINGS THAT READ A RAW ARGUMENT'S <c>.Expr</c> (kb/Work PB6266). <c>RawArg</c> and
+    /// <c>RawWideArg</c> return the argument on ITS OWN carrier, and the unsigned-wide carrier (<c>NumX.U</c>, a 16-byte unsigned
+    /// COMP-5 read, <c>UInt128</c>) converts to no <c>Int128</c> runtime parameter, so an arm that binds the raw operand and
+    /// writes its <c>Expr</c> into a call is a Roslyn CS1503 on a conforming program unless the operand first enters the one
+    /// funnel, <c>NumericRenderer.DeU</c> (kb/Work PB2698 fixed five arms one at a time; COMBINED-DATETIME was the sixth).
+    /// A binding in this list hands the operand to a helper that takes every carrier itself: the exact family's
+    /// <c>ExactArg</c> / <c>DomainArg</c> and the exact wide lane. Anything else binds through <c>DeU</c>.</summary>
+    private static readonly string[] RawArgBindingsThatTakeEveryCarrier =
+        ["NumX x = RawArg(ic, 0);", "NumX x = RawWideArg(ic, 0);"];
+
+    /// <summary>The detector, shared by the guard and its self-test: every <c>NumX v = RawArg(…)</c> / <c>RawWideArg(…)</c>
+    /// binding in the renderer (comments stripped, as <see cref="Arms"/> strips them) that neither funnels through
+    /// <c>NumericRenderer.DeU</c> nor sits in <see cref="RawArgBindingsThatTakeEveryCarrier"/>.</summary>
+    private static List<string> UnfunnelledRawArgBindings(string rendererSource)
+    {
+        string src = Regex.Replace(Regex.Replace(rendererSource, @"/\*.*?\*/", "", RegexOptions.Singleline), @"//[^\n]*", "");
+        return Regex.Matches(src, @"NumX\s+\w+\s*=\s*(?!NumericRenderer\.DeU\()Raw(?:Wide)?Arg\([^;]*;")
+            .Select(m => m.Value)
+            .Where(b => !RawArgBindingsThatTakeEveryCarrier.Contains(b, StringComparer.Ordinal))
+            .ToList();
+    }
+
+    /// <summary>The detector fails on the shape that was the defect (the COMBINED-DATETIME arm as it was written), passes the
+    /// funnelled form, and reads no comment that names the shape.</summary>
+    [Fact]
+    public void TheRawArgBindingDetector_CatchesTheUnfunnelledBindingAndNothingElse()
+    {
+        Assert.Single(UnfunnelledRawArgBindings("NumX t = RawArg(ic, 1);\nreturn Date(t.Expr);"));
+        Assert.Single(UnfunnelledRawArgBindings("NumX t = RawWideArg(ic, 2);"));
+        Assert.Empty(UnfunnelledRawArgBindings("NumX t = NumericRenderer.DeU(RawArg(ic, 1));"));
+        Assert.Empty(UnfunnelledRawArgBindings("NumX x = RawArg(ic, 0);"));
+        Assert.Empty(UnfunnelledRawArgBindings("// NumX t = RawArg(ic, 1);\n/* NumX u = RawArg(ic, 1); */"));
+    }
+
+    /// <summary>The guard proper, over the shipped renderer: no intrinsic arm reads an unfunnelled raw argument's
+    /// <c>Expr</c>, so the next function that takes a numeric argument is covered without a seventh one-arm fix. The generated-C#
+    /// half is the unsigned-wide carrier's own compile, in <c>conformance:cases/15.17.3-Argument-rules/pb6266_combined_datetime_unsigned_wide_comp5</c>
+    /// and <c>conformance:cases/15.84.4-Returned-value-rules/pb6266_unsigned_wide_scaled_float_arguments</c>.</summary>
+    [Fact]
+    public void EveryRawArgBinding_EntersTheUnsignedWideFunnel_OrTakesEveryCarrier()
+    {
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
+        Assert.Contains("NumericRenderer.DeU(RawArg(ic, 1))", source);   // the arm this guard exists for is in the file it reads
+        var offenders = UnfunnelledRawArgBindings(source);
+        Assert.True(offenders.Count == 0,
+            "An intrinsic arm binds a raw argument without the unsigned-wide funnel (kb/Work PB6266): an unsigned 16-byte COMP-5 "
+            + "item is a UInt128 and converts to no Int128 parameter (CS1503). Wrap the binding in NumericRenderer.DeU, or take the "
+            + "operand through a helper that handles every NumX carrier. Offenders: " + string.Join("; ", offenders));
     }
 
     /// <summary>A TOTAL integer argument whose value rides the SDIDI — kb/Work PB637. An SDIDI integer holds 34 significant
@@ -443,17 +535,17 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         // kb/Work PB637 — ANNUITY's SDIDI arm as it was written (long), as the first fix wrote it (Int128), and as it stands.
         Assert.Single(SdidiIntegerOffenders(
             """"
-            "Annuity" => Dec(RuntimeApi.Intrinsic("AnnuityDec", $"{mode}, {DecArg(ic, 0)}, {IntArg(ic, 1)}")),
+            "ANNUITY" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.AnnuityDec, $"{mode}, {DecArg(ic, 0)}, {IntArg(ic, 1)}")),
             """"));
         Assert.Single(SdidiIntegerOffenders(
             """"
-            "Annuity" => Dec(RuntimeApi.Intrinsic("AnnuityDec", $"{mode}, {DecArg(ic, 0)}, {IntArgWide(ic, 1)}")),
+            "ANNUITY" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.AnnuityDec, $"{mode}, {DecArg(ic, 0)}, {IntArgWide(ic, 1)}")),
             """"));
         Assert.Empty(SdidiIntegerOffenders(
             """"
-            "Annuity" => Dec(RuntimeApi.Intrinsic("AnnuityDec", $"{arithmetic}, {DecArg(ic, 0)}, {DecArg(ic, 1)}")),
+            "ANNUITY" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.AnnuityDec, $"{arithmetic}, {DecArg(ic, 0)}, {DecArg(ic, 1)}")),
             """"));
-        Assert.Empty(SdidiIntegerOffenders("""// the Annuity arm once read "Annuity" => … IntArg(ic, 1)"""));
+        Assert.Empty(SdidiIntegerOffenders("""// the Annuity arm once read "ANNUITY" => RuntimeApi.IntrinsicBody.AnnuityDec … IntArg(ic, 1)"""));
     }
 
     [Fact]
@@ -461,7 +553,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     {
         var examined = new HashSet<string>(StringComparer.Ordinal);
         var offenders = SdidiIntegerOffenders(
-            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs")), examined);
+            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs")), examined);
         foreach (string arm in SdidiIntegerArms)
             Assert.True(examined.Contains(arm), $"the {arm} arm was not examined — the arm splitter lost it");
         Assert.True(offenders.Count == 0, "kb/Work PB637: " + string.Join("; ", offenders));
@@ -488,7 +580,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     [Fact]
     public void OnlyAnArgumentWhoseAnswerIsConstantPastABound_Saturates()
     {
-        string raw = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string raw = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
         // A CALL passes the bound call (`ic`); the member's own declaration does not, so it is never counted as an arm's.
         var clamping = new SortedSet<string>(
             Arms(raw).Where(a => a.Arm.Contains("IntArgWideSaturating(ic", StringComparison.Ordinal)).Select(a => a.Name),
@@ -519,31 +611,31 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     /// ⛔ THE INTEGER INTAKE IS TOTAL OVER EVERY CARRIER A NumX CAN BE (kb/Work PB638 + PB1526). The bounded and the
     /// total landing were two hand-copied dispatches; the narrow one had no unsigned-wide arm, so a COMP-5 item over
     /// a 19+-digit unsigned PICTURE at INTEGER-OF-DATE / CHAR / BASE-CONVERT reached Roslyn as a CS1503. The carrier
-    /// list is NOT kept here: <see cref="WiseOwl.Cobol.CodeGen.Emit.NumXCarrier"/> is the compiler's own enumeration, so a
+    /// list is NOT kept here: <see cref="WiseOwl.Cobol.Lowering.Emit.NumXCarrier"/> is the compiler's own enumeration, so a
     /// fifth carrier fails THIS test (the intake throws on a carrier it does not map) before it can reach a user.
     /// Every (carrier × width) pair must render a call onto the runtime's integrality-checked intake family.
     /// </summary>
     [Fact]
     public void EveryIntegerIntake_IsTotalOverTheNumXCarriers()
     {
-        foreach (var carrier in Enum.GetValues<WiseOwl.Cobol.CodeGen.Emit.NumXCarrier>())
+        foreach (var carrier in Enum.GetValues<WiseOwl.Cobol.Lowering.Emit.NumXCarrier>())
         foreach (bool wide in new[] { false, true })
         {
             var x = carrier switch
             {
-                WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.Scaled => new WiseOwl.Cobol.CodeGen.Emit.NumX("e", 2),
-                WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.UnsignedWide => new WiseOwl.Cobol.CodeGen.Emit.NumX("u", 2, U: true),
-                WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.Sdidi => new WiseOwl.Cobol.CodeGen.Emit.NumX("d", 0, Dec: true),
-                WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.Binary64 => new WiseOwl.Cobol.CodeGen.Emit.NumX("r", 0, Real: true),
+                WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled => new WiseOwl.Cobol.Lowering.Emit.NumX("e", 2),
+                WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Lowering.Emit.NumX("u", 2, U: true),
+                WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Sdidi => new WiseOwl.Cobol.Lowering.Emit.NumX("d", 0, Dec: true),
+                WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Binary64 => new WiseOwl.Cobol.Lowering.Emit.NumX("r", 0, Real: true),
                 _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
             };
             Assert.Equal(carrier, x.Carrier);
-            string call = WiseOwl.Cobol.CodeGen.Emit.IntrinsicRenderer.IntegerIntake(x, wide);
+            string call = WiseOwl.Cobol.Lowering.Emit.IntrinsicRenderer.IntegerIntake(x, wide);
             Assert.StartsWith("CobolIntrinsics.IntegerArg", call);
             // A scaled operand (scale != 0) and every non-scaled carrier go through the integrality-checked family; a
             // scale-0 operand is integral by construction and is the only shape that is not routed through it.
-            Assert.Contains(carrier == WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.Scaled || carrier == WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.UnsignedWide
-                ? "Scaled" : carrier == WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.Sdidi ? "Dec" : "Real", call);
+            Assert.Contains(carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled || carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide
+                ? "Scaled" : carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Sdidi ? "Dec" : "Real", call);
         }
     }
 

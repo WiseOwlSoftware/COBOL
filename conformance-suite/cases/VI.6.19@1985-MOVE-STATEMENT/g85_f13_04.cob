@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.19.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.19.4 GR6 - Table 1, Legality of Types of MOVE
       *> Statements. Every "Yes" cell is exercised once per receiving

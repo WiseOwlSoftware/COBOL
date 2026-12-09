@@ -208,6 +208,21 @@ def case_09_the_level_2_box_marking_agrees_with_its_neighbours(expect):
     expect.equal("a drawn flowchart inside a box carries none of its own", _found(boxed.format("Entrance\n   │\n   ▼"), "box sides"), [])
     plain = GOOD + "\n## Page 241\n\n#### 4.2.2 General Format\n\n<pre style=\"line-height:1\">\nA\n</pre>\n\n║(1) A rule.║\n"
     expect.equal("a figure with a box-marked line on one side only is not named", _found(plain, "box sides"), [])
+    # kb/Work PB6135's third class check: a boxed figure that ends its page has its neighbour on the next page
+    ends = (GOOD + "\n## Page 240\n\n#### ║3.4.2 General Format║\n\n<pre style=\"line-height:1\">\n{}\n</pre>\n\nVI-8\n"
+            "\n## Page 241\n\nIdentification Division - DATE-COMPILED\n\n{}\n")
+    expect("a figure that ends its page inside a box the next page goes on with is named",
+           bool(_found(ends.format("<u>DATE-COMPILED</u>.", "#### ║3.4.3 Syntax Rules║"), "carries no box sides")))
+    expect.equal("the same figure with its box sides passes",
+                 _found(ends.format("║ <u>DATE-COMPILED</u>. ║", "#### ║3.4.3 Syntax Rules║"), "box sides"), [])
+    expect.equal("a box that closes before the page break encloses no figure across it",
+                 _found(ends.format("<u>DATE-COMPILED</u>.", "#### 3.4.3 Syntax Rules"), "box sides"), [])
+    opens = (GOOD + "\n## Page 240\n\n║(9) A boxed rule.║\n\nVI-8\n\n## Page 241\n\nNucleus - X\n\n"
+             "<pre style=\"line-height:1\">\n{}\n</pre>\n\n║(10) The next boxed rule.║\n")
+    expect("a figure that opens its page inside a box from the page before is named",
+           bool(_found(opens.format("A"), "carries no box sides")))
+    inline = opens.replace("║(9) A boxed rule.║", "(9) A rule ending ║in a boxed phrase.║")
+    expect.equal("a box opened inside a line (page 367) encloses no figure", _found(inline.format("A"), "box sides"), [])
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ Status: SURVEY (rearchitecture recon). Scope: the elementary/aggregate **value**
 program calls — `Values`-to-be folders `Numeric/` (`CobolNum`, `NumProfile`, `CobolDec`, `CobolFloat`, `CobolEdit`,
 `CobolRounding`, `CobolSizeError`), `Strings/` (`CobolInspect`, `CobolStringOps`), `Text/` (`CobolString`,
 `CobolBool`, `CobolClass`), `Tables/` (`CobolTable`, `CobolDynTable`). Cross-read against the compile-time renderers
-(`CodeGen/Emit/NumericRenderer.cs`, `FieldEmitter.cs`, `EmitCore.cs`) and `Binding/PicInfo.cs` to judge
+(`Backend.CSharp/Emit/NumericRenderer.cs`, `FieldEmitter.cs`, `EmitCore.cs`) and `Binding/PicInfo.cs` to judge
 numeric-model coherence and any compile/runtime duplication. Verified live via
 `cobol.dll survtest.cob --std 2002 --run` (numeric multiply + edited MOVE reproduce correctly).
 
@@ -39,7 +39,7 @@ The unifying invariant across all four: **typed-native only** — values travel 
 |---|---|---|---|
 | `CobolNum` (static) | Scaled-integer fixed-point kernel: `Rescale`, `Store`/`TryStore`, `Divide`/`DivideOrThrow`, `RoundDiv`, `FormatDisplay`/`ParseDisplay`/`FromAlphanumeric`, over-punch codec | 419 | **Strong, the spine.** Every store lands here; ROUNDED (8 modes), three truncation disciplines, sign conventions all one place. Two warts: the **class doc is stale** (claims `long` engine w/ Int128 "escape hatch" — the code is Int128-uniform); a **dead `long Pow10`** at :404. |
 | `NumProfile` (readonly record struct) | The compact per-item numeric profile (Digits, FractionDigits, Signed, SignKind, Truncation, StorageLength) threaded into every store | 76 | **Clean.** One canonical carrier; single signed `FractionScale`; no P-field duplication. The right seam. |
-| `CobolDec` (readonly record struct) | STANDARD-DECIMAL intermediate (SDIDI, §2023:8.8.1.5): decimal128, exact 256-bit mul/div scratch, round-once-to-34-digits | 278 | **Strong, self-contained.** Own wide-scratch primitives (`Mul128`/`DivRem256`/`DivRem10_256`). Coherent w/ `CobolNum` via the `ToUnscaled`→`Store(CobolDec,...)` overload. Its `DivRem256` shift-subtract is O(256)/divide (documented, acceptable). |
+| `CobolDec` (readonly record struct) | STANDARD-DECIMAL intermediate (SDIDI, §2023:8.8.1.5): decimal128, exact 256-bit mul/div scratch, round-once-to-34-digits | 278 | **Strong, self-contained.** Reads the 256-bit primitives from `CobolWide` (`Mul128`, `DivRem`, `DivRemSmall`; kb/Work PB6555) and keeps the decimal rounding (`DropDigits`, up to 19 digits per division, kb/Work PB6535); lands past the carrier through `Int128Landing` (kb/Work PB6532). Coherent w/ `CobolNum` via the `ToUnscaled`→`Store(CobolDec,...)` overload. |
 | `CobolFloat` (static) | IEEE↔fixed bridge (D16): `ToScaled` (double→unscaled Int128, saturating), `Display`, `InexactAtScale` | 89 | **Clean and correct** — the NaN→0 / ±Inf-saturate handling is careful; `NearestTowardZero` correctly rejects `MidpointRounding.ToZero`. Lands into the same `CobolNum.Store` funnel. |
 | `CobolEdit` (static) | Numeric-edited formatting + de-edit + alphanumeric-edited; comma-mode canonicalization; MaskScale/MaskCapacity folds | 404 | **Dense but cohesive.** The largest single-purpose value file; two-pass R-to-L / L-to-R algorithm. **Invoked at compile time** for constant VALUE folding (reuse). Watch: `MaskScale`/`MaskCapacity`/`FractionDigits` each re-scan the mask (internal repetition). |
 | `CobolRounding` (enum) | The 8 ISO ROUNDED modes | 34 | **Fine** — but its numeric values are pinned to legacy `PicRuntime.Round*` int constants "while both pipelines coexist." That coupling note is now **obsolete** (no byte pipeline). |
@@ -208,7 +208,7 @@ fields — the current pattern list misses exactly this class of state.
 
 ### 8.4 G8 namespace flip must cover compiler-side direct calls, not just emitted `using`s
 Enumerate the compiler's **direct** compile-time calls into the runtime (`CobolEdit.Format`, `CobolEdit.MaskScale`,
-and any `WiseOwl.Cobol.Runtime.*` invoked from `CodeGen/Emit/*` / `Binding/*`) alongside the emitted string surface. The
+and any `WiseOwl.Cobol.Runtime.*` invoked from `Backend.CSharp/Emit/*` / `Binding/*`) alongside the emitted string surface. The
 `RuntimeApi` façade governs generated `using`s; these compiler-code calls need their own `using` update in the same
 G8 change or the compiler itself won't build.
 
@@ -264,7 +264,7 @@ adequately address the numeric-model coherence and the compile/runtime duplicati
 4. **The G8 namespace flip is scoped to emitted `using`s, but the compiler makes direct compile-time calls into the
    runtime** (`CobolEdit.Format`, `CobolEdit.MaskScale`) for constant folding. `DESIGN-runtime-library §2.8` and
    `PHASE-08 §3` frame the flip entirely around the emitted surface + `RuntimeApi` façade. **Correction:** the flip
-   plan must also list and update the compiler-code `using WiseOwl.Cobol.Runtime;` call sites in `CodeGen/Emit/*`. (Reorg §8.4.)
+   plan must also list and update the compiler-code `using WiseOwl.Cobol.Runtime;` call sites in `Backend.CSharp/Emit/*`. (Reorg §8.4.)
 
 5. **The three numeric-literal parsers are omitted from the literal-dedup list.** `DESIGN-data-model.md §2.8` catches
    triplicated `DecodeCobolString` but not `UnscaledLit`/`UnscaledAtScale`/`TryParseNumeric`. **Add** them to the same

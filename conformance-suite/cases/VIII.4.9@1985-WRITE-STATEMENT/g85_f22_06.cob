@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.9.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.9.4 GR7 - WRITE releases a logical record to
       *> the operating system: records written at relative record
@@ -28,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01  RK PIC 9(4).
        01  FS PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F.
@@ -51,7 +51,8 @@
            OPEN INPUT F.
        P2.
            READ F NEXT RECORD AT END GO TO P3.
-           DISPLAY "SEQ " RK " " R.
+           MOVE RK TO RK-E
+           DISPLAY "SEQ " RK-E " " R.
            GO TO P2.
        P3.
            CLOSE F.

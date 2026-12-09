@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The registers the standard (or the 1985 debug module) describes IMPLICITLY, so no DATA DIVISION entry declares them
@@ -22,7 +22,7 @@ public sealed class ImplicitRegisters
     /// implicit description and the group last. The register is IMPLICITLY described (no DATA DIVISION entry, §ISO absent — 1985
     /// debug module, VCR Table 7 row 7.17). Populated by <see cref="ActivateDebugRegisters"/> when a procedure-subject debugging
     /// declarative is collected under WITH DEBUGGING MODE (empty otherwise — a non-debug program's resolution is unchanged). Its
-    /// names are the symbol table's (<c>SymbolTable.ActivateDebugRegisters</c> keys them; docs/rearchitecture/DESIGN-listing.md
+    /// names are the symbol table's (<c>DebugRegisterNames.Activate</c> keys them; docs/rearchitecture/DESIGN-listing.md
     /// section 6.7.1): no table here is keyed by a name.</summary>
     public IReadOnlyList<(DataItem Item, DebugRegisterMember Member)> DebugRegisters => _debugRegisters;
 

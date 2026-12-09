@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.2.8.4-1, 1985-GR-VII.4.7.4-16]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5914 - a WRITE with an ADVANCING phrase (or, in a
       *> file that has one, a plain WRITE) to a file whose records the
@@ -52,6 +51,8 @@
        01  IL          PIC 99.
        01  N           PIC 9 VALUE 0.
        01  EOFF        PIC X VALUE "N".
+       01  IL-E PIC Z9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT LW.
@@ -78,9 +79,11 @@
                NOT AT END
                    IF IL = 10
                        ADD 1 TO N
-                       DISPLAY FSR " " IL " [" IREC "]"
+                       MOVE IL TO IL-E
+                       DISPLAY FSR " " IL-E " [" IREC "]"
                    END-IF
                END-READ
            END-PERFORM.
            CLOSE LR.
-           DISPLAY "N " N.
+           MOVE N TO N-E
+           DISPLAY "N " N-E.

@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>One ISO §2023:8.8.4.4.3 OPERAND rule, as a member of the set a class-condition alternative carries.
 /// Each member is a rule of the standard's own shape — "shall reference a data item whose usage is …",
@@ -98,7 +98,7 @@ internal readonly record struct ClassOperandFacts(PicCategory? Category, Usage? 
 /// <para>⛔ IT REPLACED THREE PARTIAL COPIES (kb/Work PB571 + PB590). The alternatives were enumerated in the
 /// <c>classConditionName</c> grammar rule AND in a second grammar rule <c>classCondition</c> (whose list carried
 /// ALPHANUMERIC — which §2023:8.8.4.4.2 does not offer at all — and omitted BOOLEAN, class-name-1 and
-/// alphabet-name-1), and the kind was decoded in <c>ClassConditionBinder.BindClassConditionOn</c> AND again in
+/// alphabet-name-1), and the kind was decoded in <c>ConditionBinder.BindClassConditionOn</c> AND again in
 /// <c>EvaluateBinder.SubjectAsCondition</c>. The operand SCREEN was a third partial: it returned early unless
 /// the operand's category was boolean, so §2023:8.8.4.4.3 SR1 — "Identifier-1 shall not reference a data item of
 /// class index, message-tag, object, or pointer" — was never asked, and <c>IF IX IS NUMERIC</c> over a USAGE

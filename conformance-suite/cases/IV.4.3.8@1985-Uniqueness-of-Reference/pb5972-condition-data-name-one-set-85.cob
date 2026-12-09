@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.1-L2.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5972. §1985:IV.4.2.2.1.1 (cite.py: OK) groups the
       *> user-defined words into disjoint sets, the fourth
@@ -31,9 +30,13 @@
                88  X       VALUE 1.
        01  R2.
            05  X           PIC 9 VALUE 7.
+       01  X-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN-1.
-           IF X OF F DISPLAY "COND".
-           IF X IN R1 DISPLAY "COND2".
-           DISPLAY X OF R2.
+           IF X OF F
+           DISPLAY "COND".
+           IF X IN R1
+           DISPLAY "COND2".
+           MOVE X OF R2 TO X-E1
+           DISPLAY X-E1.
            STOP RUN.

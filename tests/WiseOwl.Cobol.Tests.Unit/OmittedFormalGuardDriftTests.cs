@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Binding.Procedure;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -32,10 +33,10 @@ public sealed class OmittedFormalGuardDriftTests
     public void EverySourceElementKind_HasAnActivatedElementKind()
     {
         foreach (SourceElementKind k in Enum.GetValues<SourceElementKind>())
-            _ = OmittedArgumentBinder.ElementKindOf(k);   // throws for an unmapped kind
-        Assert.Equal(ActivatedElementKind.Method, OmittedArgumentBinder.ElementKindOf(SourceElementKind.MethodDefinition));
-        Assert.Equal(ActivatedElementKind.Function, OmittedArgumentBinder.ElementKindOf(SourceElementKind.FunctionDefinition));
-        Assert.Equal(ActivatedElementKind.Program, OmittedArgumentBinder.ElementKindOf(SourceElementKind.Program));
+            _ = EcBinder.ElementKindOf(k);   // throws for an unmapped kind
+        Assert.Equal(ActivatedElementKind.Method, EcBinder.ElementKindOf(SourceElementKind.MethodDefinition));
+        Assert.Equal(ActivatedElementKind.Function, EcBinder.ElementKindOf(SourceElementKind.FunctionDefinition));
+        Assert.Equal(ActivatedElementKind.Program, EcBinder.ElementKindOf(SourceElementKind.Program));
     }
 
     [Theory]

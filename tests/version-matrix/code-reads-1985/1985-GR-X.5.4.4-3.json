@@ -2,41 +2,62 @@
  "rule-id": "1985-GR-X.5.4.4-3",
  "rule-digest": "3c621f2c069f",
  "read": {
-  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
-  "slice": "1985-233",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-c",
   "sources": {
-   "reader": "d5767a4d1b8f183c1b26f5da0e39f022e8e9cd05a366a0ffb799105169a627dc",
-   "refuter": "0791f68cd40c59737f5d0cc5aedbe62476dc3b7f692de925a6495b580da8532f"
+   "reader": "5c6ec838b420b9ffe7a4737af2eeb06d87d77be9fced566ce63dc94dc15b6ab6",
+   "refuter": "aeb0d1d120a515884c2e7f9ee1efa3e47779c2ebb3380a82554703e8cdcfe371"
   },
   "imported": {
-   "reader": "e6f1db6d2e7bc486ce4b39fbda69b0d367e5a00f157c0fd3c66c3d01be773ff7",
-   "refuter": "3fe98f5bea1841c3f381d241b032f5d0da5ed0ccd7f0777e46fe18b704ba5d60"
+   "reader": "8eb8a98cc3d2c92f79da5d2867417de84372e7be82114996b5e9ff18ca52d5ce",
+   "refuter": "6e24794c58ada67b9a26f3f4d832962ff2cf826ae71da0251ec3f04d02f2c609"
   }
  },
  "reader": {
   "rule-id": "1985-GR-X.5.4.4-3",
   "verdict": "CONFORMS",
-  "requirement": "An EXIT PROGRAM executed in a called program with the INITIAL attribute also performs the CANCEL of that program: its open internal files are implicitly closed without USE procedures (EXTERNAL connectors stay open), every program it contains is cancelled (their files closed, their storage reset), and the program is at present cancelled.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
-  "edition-consulted": [],
-  "edition-search": "grep DialectLevel|CobolVersion|DialectBehavior|ConstructRegistry in CallEmitter.cs#EmitExitProgram (none: it throws ProgramReturn under __asCalled), ProgramTable.cs CallProgram/EndInitialActivation/CancelContained (CancelContained passes refusesEveryActiveProgram: true for every edition, documented as agreeing for an INITIAL container) and the CloseFiles block of ProgramEmitter.cs: none. The INITIAL clause is admitted at 85 (the probe compiled).",
+  "requirement": "At 85, EXIT PROGRAM executed in a called program with the INITIAL attribute returns to the caller (GR2) and also acts as CANCEL of that program: its internal files left open get an implicit CLOSE with no USE procedure, its contained programs are cancelled, its next call finds it in its initial state, external data is unchanged, and a later explicit CANCEL is a no-op; an INITIAL program not under a caller continues (GR1).",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained",
+    "switches": "passes refusesEveryActiveProgram: true at every edition (no contained program is active when its INITIAL container returns), so the cascade is one arm",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram",
+    "switches": "EmitFlowGlobalExit, emitted only where EC-FLOW-GLOBAL-EXIT is enabled (2002/2014); not the return or the implicit CANCEL, which are one arm",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep IsCobol85|Edition|CobolVersion|DialectBehavior over ProgramTable.Activate/EndInitialActivation/CancelNode, ProgramClassEmitter CloseFiles and EmitImplicitClose: the implicit CANCEL is keyed on ProgramNode.Initial only.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb5847 covers the implicit close of the initial program's own sequential file, its status store and a file it closed itself; not exercised: the cancel of its contained programs (their storage reset and their files closed) and an EXTERNAL file that must stay open",
+  "witnesses-cover": "part: g85_f02_09 and pb5847 cover the implicit CLOSE of a sequential file, the status it stores, and the contained-program cascade; not exercised: a relative file, EXTERNAL data surviving the implicit CANCEL, a following explicit CANCEL (GR8 no-op), EXIT PROGRAM inside a PERFORM range, an INITIAL main program (GR1)",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/x_init.cob",
-    "printed": "P open PFL=00 PCALLS=1 / Q QCALLS=1 open QF=00 / M1 GS=00 GE=00 / M write external=00 / P open PFL=00 PCALLS=1 / Q QCALLS=1 open QF=00 / M2 GS=00 GE=00",
-    "expected": "after the INITIAL program's EXIT PROGRAM its own file PFL is closed (00 stored over 99; reopened with 00, not 41), its contained program XIQ is cancelled (QCALLS back to 1, QF closed and reopened with 00), and the EXTERNAL file EF stays open (the main program's WRITE succeeds with 00)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/x544g3.cob",
+    "printed": "INI CNT 1 XT 01 / INI OPEN 00 / IN N 1 / MAIN XT 01 / MAIN CANCEL OK / MAIN OPEN 00 / MAIN RRRR 00 / INI CNT 1 XT 02 / INI OPEN 00 / IN N 1 / MAIN XT 02",
+    "expected": "the relative file the INITIAL program left open is closed by the implicit CANCEL (caller opens and reads RRRR; next OPEN OUTPUT 00 not 41), the contained program restarts (N 1), the EXTERNAL item keeps its value (X.5.3.4 GR9), an explicit CANCEL afterwards takes no action (GR8), and EXIT PROGRAM inside a PERFORM returns"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/x544main.cob",
+    "printed": "AFTER EXIT CNT 6 / WRITE 00 / CLOSE 00",
+    "expected": "an INITIAL program not under a caller: EXIT PROGRAM continues with the next statement (GR1) and no implicit CANCEL closes its file or resets its data"
    }
   ],
   "citations": [
    {
     "cite": "§1985:X.5.4.4 GR3",
     "check": "OK  §1985:X.5.4.4 GR3  (5.4.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:X.5.3.4 GR10",
+    "check": "OK  §1985:X.5.3.4 GR10  (║5.3.4 General Rules║)  the text is in GR10"
    }
   ],
-  "notes": "EXIT PROGRAM emits a ProgramReturn under __asCalled; CallProgram's finally runs EndInitialActivation for an INITIAL node on return, which runs the emitted CloseFiles (internal, non-SD files, no USE hook), cancels contained programs in reverse order through CancelNode and marks the program cancelled. The path never consults the edition.",
+  "notes": "Activate gives an INITIAL program a fresh instance and its finally runs EndInitialActivation on return (CloseFiles with no USE hook, CancelContained, CalledSinceCancel=false). EmitExitProgram's return is __asCalled-gated, so a main INITIAL program continues. The no-USE-procedure clause is read from the code (useProcedures: null); a CLOSE failure could not be provoked to observe it.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -49,8 +70,8 @@
  "refuter": {
   "rule-id": "1985-GR-X.5.4.4-3",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "Probes at --std 85: x_nest_init.cob (run x_nest_init-001): a NESTED program XNI IS INITIAL inside a non-initial container opens its own file LF1 and writes the container's GLOBAL file GF; after its EXIT PROGRAM, LS1 (moved to 99 just before the EXIT) reads 00 (the implicit CLOSE stored its status), the re-CALL's OPEN of LF1 gives 00 not 41, N restarts at 1, and the container's GLOBAL GF stays open (its WRITE after each return gives 00). x_main_init.cob (run x_main_init-001): a main program with IS INITIAL, not under a caller, executing EXIT PROGRAM continues with the next statement (GR1): CNT stays 5 and its file stays open (WRITE and CLOSE give 00), so no CANCEL is applied there. cite.py: OK §1985:X.5.4.4 GR3 the text is in GR3; OK §1985:X.5.4.4 GR1 the text is in GR1. The reader's x_init covered contained-program cancel and an EXTERNAL file.",
+  "classes": "c,e",
+  "evidence": "Read §1985:X.5.4.4 GR3, X.5.3.4 GR2/GR4/GR10, and IV.4.4.2 p7 (no next executable statement in a called program is an implicit EXIT PROGRAM). Read ProgramTable.cs#EndInitialActivation (CloseFiles, then CancelContained, then CalledSinceCancel=false) and #CancelNode. Probe src/r3.cob (runs/r3-002): an INITIAL program called by identifier has NO EXIT PROGRAM (it falls off the end) and leaves open its own OUTPUT file and a contained program's OUTPUT file. The caller then OPENs both INPUT with 00 and reads AAAA and BBBB. At 85 a second connector's OPEN of an open physical file is 41, so the implicit CANCEL and its cascade closed both. The second call re-initializes (CNT 1, OPEN 00), and a later explicit CANCEL is a no-op. cite.py: OK §1985:X.5.4.4 GR3 (the text is in GR3); OK §1985:IV.4.4.2 (it lies in p7); OK §1985:X.5.3.4 GR4 (the text is in GR4); OK §1985:X.5.3.4 GR10 (the text is in GR10). Still read from the code only, not probed: that no USE procedure runs (no CLOSE failure could be provoked).",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.9.6-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VI.5.9.6 (cite.py: OK): "at least two
       *> occurrences of one of the symbols '+', '-', or 'cs' must be
@@ -23,6 +22,7 @@
        01  E6 PIC 9.
        01  E7 PIC A.
        01  E8 PIC X.
+       01  E6-E PIC X.
        PROCEDURE DIVISION.
        P0.
            MOVE -5 TO E1.
@@ -33,7 +33,8 @@
            MOVE 8 TO E6.
            MOVE "Q" TO E7.
            MOVE "R" TO E8.
-           DISPLAY "[" E1 "][" E2 "][" E3 "][" E4 "][" E5 "][" E6
+           MOVE E6 TO E6-E
+           DISPLAY "[" E1 "][" E2 "][" E3 "][" E4 "][" E5 "][" E6-E
                "][" E7 "][" E8 "]".
            MOVE 5 TO E1.
            MOVE 3 TO E2.

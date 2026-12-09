@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.37.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.37.4 RV1 - REM is argument-1 - (argument-2 * FUNCTION
       *> INTEGER-PART (argument-1 / argument-2)); INTEGER-PART truncates

@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.6.27.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.27.2 (THE UNSTRING STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -22,6 +21,9 @@
        01  WS-C1    PIC 9.
        01  WS-C2    PIC 9.
        01  WS-T     PIC 99 VALUE 0.
+       01  WS-C1-E PIC X.
+       01  WS-C2-E PIC X.
+       01  WS-T-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            UNSTRING WS-SRC DELIMITED BY ALL SPACE
@@ -31,7 +33,10 @@
                ON OVERFLOW DISPLAY "OVERFLOW"
                NOT ON OVERFLOW DISPLAY "NO OVERFLOW"
            END-UNSTRING
-           DISPLAY "[" WS-A1 "]" WS-C1
-           DISPLAY "[" WS-A2 "]" WS-C2
-           DISPLAY WS-T
+           MOVE WS-C1 TO WS-C1-E
+           DISPLAY "[" WS-A1 "]" WS-C1-E
+           MOVE WS-C2 TO WS-C2-E
+           DISPLAY "[" WS-A2 "]" WS-C2-E
+           MOVE WS-T TO WS-T-E
+           DISPLAY WS-T-E
            STOP RUN.

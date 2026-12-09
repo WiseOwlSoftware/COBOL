@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.6.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.6.3 AR3 - argument-2 a positive integer, given as a
       *> literal (lines 1, 3, 5), an integer expression (line 2) and an

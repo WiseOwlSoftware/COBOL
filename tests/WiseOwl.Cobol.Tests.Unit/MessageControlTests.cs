@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.Communication;
 using WiseOwl.Cobol.Runtime.IO;
@@ -94,6 +94,15 @@ public sealed class MessageControlTests : IDisposable
         Assert.Equal("20", OutputStatus(session.Send(Cd("C"), CommunicationFormat.Output, OutputArea(1, "D1"), "A", SendIndicator.EndOfMessage)));
         Assert.Equal("21", InOutStatus(session.Receive(Cd("C"), CommunicationFormat.InputOutput, InOutArea("T1"), false, "X", noDataPhrase: false).Area));
         Assert.False(File.Exists(Path.Combine(_root, "mcs.store")), "an MCS nobody defined creates no store");
+    }
+
+    [Fact]
+    public void ADefinitionFileWithComments_IsUsable()
+    {
+        // kb/Work PB6553: the store reads mcs.json through the one reader the message control peer reads it with (McsDefinitionsFile), which skips comments,
+        // so a commented file is not 91 here while the peer uses its servers (ServerDefinitionsTests.AFileWithComments_IsRead).
+        var session = Session("// the definitions\n" + Definitions);
+        Assert.Equal("00", InputStatus(session.AcceptMessageCount(InputArea("Q1"))));
     }
 
     [Theory]

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.3.4 GR4 - "an automatic function of the report
       *> writer control system is to process page heading and page
@@ -46,6 +45,8 @@
        01  WS-LC           PIC 99    VALUE 0.
        01  WS-PC           PIC 99    VALUE 0.
        01  WS-J            PIC 9     VALUE 0.
+       01  WS-PC-E PIC Z9.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT CONTROL IS WS-K
            PAGE LIMIT IS 10 LINES HEADING 1 FIRST DETAIL 2
@@ -67,7 +68,9 @@
            IF WS-SHOW = "Y"
                MOVE PAGE-COUNTER TO WS-PC
                MOVE LINE-COUNTER TO WS-LC
-               DISPLAY "U-PH PC " WS-PC " LC " WS-LC
+               MOVE WS-PC TO WS-PC-E
+               MOVE WS-LC TO WS-LC-E
+               DISPLAY "U-PH PC " WS-PC-E " LC " WS-LC-E
            END-IF.
        U-DE SECTION.
            USE BEFORE REPORTING DE-G.
@@ -85,7 +88,9 @@
            IF WS-SHOW = "Y"
                MOVE PAGE-COUNTER TO WS-PC
                MOVE LINE-COUNTER TO WS-LC
-               DISPLAY "U-PF PC " WS-PC " LC " WS-LC
+               MOVE WS-PC TO WS-PC-E
+               MOVE WS-LC TO WS-LC-E
+               DISPLAY "U-PF PC " WS-PC-E " LC " WS-LC-E
            END-IF.
        END DECLARATIVES.
        MAIN-S SECTION.
@@ -96,12 +101,15 @@
                GENERATE DE-G
            END-PERFORM.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            MOVE "B" TO WS-K.
            GENERATE DE-G.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "AFTER PC " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER PC " WS-PC-E " LC " WS-LC-E.
            MOVE "N" TO WS-SHOW.
            TERMINATE RPT.
            CLOSE PRT.

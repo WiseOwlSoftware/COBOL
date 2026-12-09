@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION ORD-MIN) and fixes none: without
+      *> a PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION ORD-MIN compares
+      *> "according to the rules for simple conditions" (§1989:A.2.33.4
+      *> RV2). No portable program observes the expected lines, so the
+      *> test stays out of the portable suite and WiseOwl alone runs
+      *> it.
       *> §1989:A.2.33.3 AR1 - more than one argument-1 of one class, with
       *> alphabetic and alphanumeric arguments mixed (lines 1, 2) and
       *> all-numeric arguments (line 3), each accepted and giving the
@@ -21,12 +32,16 @@
        01 W-I2 PIC 9(2) VALUE 42.
        01 W-N1 PIC 9V9 VALUE 4.5.
        01 W-O PIC 9.
+       01  W-O-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W-O = FUNCTION ORD-MIN (W-X5 W-A2 W-A3).
-           DISPLAY W-O.
+           MOVE W-O TO W-O-E
+           DISPLAY W-O-E.
            COMPUTE W-O = FUNCTION ORD-MIN (W-A3 W-X5).
-           DISPLAY W-O.
+           MOVE W-O TO W-O-E
+           DISPLAY W-O-E.
            COMPUTE W-O = FUNCTION ORD-MIN (W-I2 W-N1 W-I1).
-           DISPLAY W-O.
+           MOVE W-O TO W-O-E
+           DISPLAY W-O-E.
            STOP RUN.

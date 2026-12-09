@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
@@ -149,6 +149,46 @@ public sealed class AnnexBCDriftTests
             var expected = medial.Contains(cp) ? WordCharacterPosition.Medial
                 : letters.Contains(cp) ? WordCharacterPosition.Anywhere : WordCharacterPosition.NotPermitted;
             Assert.True(expected == CobolCharacterRepertoire.PositionOf(cp, 2002), $"U+{cp:X4} at 2002 is not {expected}");
+        }
+    }
+
+    /// <summary>⛔ COBOL 2014'S REPERTOIRE IS ITS OWN ANNEX B (§2014:8.1.2.1 GR4b, kb/Work PB6221): the lists the generator
+    /// transcribes from B.3.1 and B.3.2 equal the standard's text, and the position classes
+    /// <see cref="CobolCharacterRepertoire.PositionOf"/> answers at 2014 are exactly the rule's: a special or combining
+    /// character (U+00B5 and U+00B7 among them) is medial, any other character of B.3.1 is permitted anywhere, and a character
+    /// outside Annex B is not permitted. Its characters are also the ones COBOL 2023's Annex E says 2023 changed (E.2 item 4,
+    /// E.3.3 item 5): reversing those from 2023's B.3 gives the same repertoire, an independent derivation that catches a
+    /// transcription slip in either.</summary>
+    [Fact]
+    public void Edition2014Repertoire_IsAnnexB_WithSpecialAndCombiningMedial()
+    {
+        const string B31 = "##### B.3.1 Characters from TR 10176:2003, Annex A", B32 = "##### B.3.2 Additional characters";
+        var letters = TableCodePoints(Spec2014, B31, B32, l => !l.Contains("pecial") && !l.Contains("ombining"));
+        var special = TableCodePoints(Spec2014, B31, B32, l => l.Contains("pecial"));
+        var combining = TableCodePoints(Spec2014, B31, B32, l => l.Contains("ombining"));
+        var additional = CodePoints(Spec2014.SkipWhile(l => !l.StartsWith(B32, StringComparison.Ordinal)).Skip(1)
+            .TakeWhile(l => !l.StartsWith("## Page 793", StringComparison.Ordinal)).Select(l => Regex.Replace(l, @"\(.*?\)|\\", "")));
+        additional.RemoveWhere(cp => cp < 0x80);
+        Assert.Equal(letters, CodePoints(CobolCharacterRepertoire.B2014Letters));
+        Assert.Equal(special, CodePoints(CobolCharacterRepertoire.B2014Special));
+        Assert.Equal(combining, CodePoints(CobolCharacterRepertoire.B2014Combining));
+        Assert.Equal(additional, CodePoints(CobolCharacterRepertoire.B2014Additional));
+        Assert.Equal([0x00B7], additional);
+
+        var medial = special.Union(additional).Union(combining).ToHashSet();
+        var repertoire = letters.Union(special).Union(additional).Union(combining).ToHashSet();
+        var reversed = CodePoints(CobolCharacterRepertoire.B3Anywhere).Union(CodePoints(CobolCharacterRepertoire.B3NotFirst))
+            .Union(CodePoints(CobolCharacterRepertoire.B3Medial)).ToHashSet();
+        reversed.ExceptWith(CodePoints(CobolCharacterRepertoire.E33Item5Added));
+        reversed.UnionWith(CodePoints(CobolCharacterRepertoire.E2Item4Deleted));
+        reversed.RemoveWhere(cp => cp < 0x80);
+        repertoire.RemoveWhere(cp => cp < 0x80);
+        Assert.Equal(reversed.Order(), repertoire.Order());
+        for (int cp = 0x80; cp <= 0x30000; cp++)
+        {
+            var expected = medial.Contains(cp) ? WordCharacterPosition.Medial
+                : repertoire.Contains(cp) ? WordCharacterPosition.Anywhere : WordCharacterPosition.NotPermitted;
+            Assert.True(expected == CobolCharacterRepertoire.PositionOf(cp, 2014), $"U+{cp:X4} at 2014 is not {expected}");
         }
     }
 

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.11.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.11.4 GR5 (THE DIVIDE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -19,9 +18,13 @@
        01 B PIC 9 VALUE 5.
        01 Q PIC 99.
        01 R PIC 99.
+       01  Q-E PIC Z9.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            DIVIDE A BY B GIVING Q REMAINDER R.
-           DISPLAY Q.
-           DISPLAY R.
+           MOVE Q TO Q-E
+           DISPLAY Q-E.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

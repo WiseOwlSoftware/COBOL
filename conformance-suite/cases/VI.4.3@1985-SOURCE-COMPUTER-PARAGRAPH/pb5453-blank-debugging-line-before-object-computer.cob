@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.7.3 p1: "Any debugging line that consists solely of
       *> spaces from margin A to margin R is considered the same as a

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-3, 1985-GR-XV.3.2.4-16]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5568. §1985:XV.3.2.4 GR3 a: the debugging section
       *> for procedure-name-1 runs "Immediately before each execution

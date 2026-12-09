@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 using WiseOwl.Cobol.Compiler.Oo;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The shared state of ONE group bind (rearch PHASE-06 Step 2): built by <see cref="BinderDriver.Bind"/>
 /// and handed to the <see cref="Compiler.Oo.OoDriver"/> + the per-unit binds so both sides of the driver's per-unit binds draw
@@ -21,20 +22,28 @@ internal sealed class BindSession
     public IReadOnlyList<Frontend.Preprocessor.DirectiveSite> DirectiveSites { get; init; } = [];
     public required OoClassTable OoClasses { get; init; }
 
+    /// <summary>The group's per-source-element working state, programs included (<see cref="SourceElementScopes"/>: the entry store,
+    /// the REPOSITORY scopes, the §2023:8.3.2.2 censuses), made before the class table and seeded into every binder.</summary>
+    public required SourceElementScopes Elements { get; init; }
+
+    /// <summary>The group's §2023:12.3.8.3 SR6 / SR9 / SR16 REPOSITORY specifier answers, over <see cref="OoClasses"/> and
+    /// <see cref="Elements"/>, seeded into every binder; <c>BinderDriver.Bind</c> asks SR16 once every roster is complete.</summary>
+    public required RepositorySpecifierAnswers RepositoryAnswers { get; init; }
+
     /// <summary>The COPY statements' text-names and library-names, assigned to the program unit each stands in (kb/Work PB5482;
-    /// <see cref="CopyNameCensus"/>): every unit's binder declares its own through <c>DataBinder.DeclareUserWord</c>.</summary>
+    /// <see cref="CopyNameCensus"/>): every unit's binder declares its own through <c>UserWordDeclarations.DeclareUserWord</c>.</summary>
     public CopyNameCensus CopyNames { get; init; } = CopyNameCensus.None;
     public required EditionContext Edition { get; init; }
 
     /// <summary>The group's compile-time <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> resolution (ISO §2023:7.3.23) — the per-line
     /// zero-length allowance fold every unit's <see cref="ReferenceResolver"/> queries when building a ref-mod
-    /// Place. Defaults to <see cref="RefModZeroLengthState.Empty"/> (the OFF default, no directive).</summary>
-    public RefModZeroLengthState RefModZeroLength { get; init; } = RefModZeroLengthState.Empty;
+    /// Place. Defaults to <see cref="OnOffDirectiveState.Empty"/> (the OFF default, no directive).</summary>
+    public OnOffDirectiveState RefModZeroLength { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's compile-time <c>&gt;&gt;PROPAGATE</c> resolution (ISO §2023:7.3.21; kb/Work PB1119) — folded
     /// once per source element (<c>BinderDriver</c>: a program unit's <see cref="UnitChecking.AutomaticPropagation"/>,
     /// a method's <c>OoMethodSymbol.Checking</c>; both written by <c>CheckingFold</c>). Defaults to the §2023:7.3.21.4 GR4 OFF.</summary>
-    public PropagateState Propagate { get; init; } = PropagateState.Empty;
+    public OnOffDirectiveState Propagate { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10) — the per-compilation-group
     /// reserved/context/intrinsic word-table modification. <see cref="VersionConformancePass"/> composes the
@@ -52,7 +61,7 @@ internal sealed class BindSession
     /// (§2023:15.3.3.3) and standard numeric time form is bounded at 86,401 (GR4). Every unit's
     /// <see cref="DataBinder.LeapSecond"/> carries the answer to the intrinsic renderer. Defaults to the §2023:7.3.17.4
     /// GR1 OFF.</summary>
-    public LeapSecondState LeapSecond { get; init; } = LeapSecondState.Empty;
+    public OnOffDirectiveState LeapSecond { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's <c>&gt;&gt;DEFINE</c> compilation-variable timeline (ISO §2023:7.3.11.4 GR1; kb/Work PB1368) — what
     /// a constant entry's FROM phrase reads, as of the entry's own line. Every unit's
@@ -103,7 +112,9 @@ internal sealed class BindSession
     internal DataBinder NewDataBinder(Antlr4.Runtime.RuleContext? censusElement, int firstLine, SourceElementFacts element) => new(Edition)
     {
         OoClasses = OoClasses,
-        OwnWords = OoClasses.CensusOf(censusElement) ?? new(),
+        Elements = Elements,
+        RepositoryAnswers = RepositoryAnswers,
+        OwnWords = Elements.CensusOf(censusElement) ?? new(),
         RefModZeroLength = RefModZeroLength,
         CobolWords = CobolWords,   // >>COBOL-WORDS intrinsic-function-name synonym/removal (§2023:7.3.10)
         Retypes = Retypes,         // the fragment re-parses read words as the tree does (kb/Work PB655)

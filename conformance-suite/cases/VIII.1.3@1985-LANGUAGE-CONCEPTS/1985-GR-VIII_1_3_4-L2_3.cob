@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.1.3.4-L2.3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.1.3.4 GRL2.3 (LANGUAGE CONCEPTS.). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -49,35 +48,44 @@
        01  FS3 PIC XX.
        01  N PIC 99 VALUE 0.
        01  CNT PIC 99 VALUE 0.
+       01  CNT-E PIC Z9.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RLF.
            MOVE 2 TO RK.
            MOVE "AAAA" TO RFR.
-           WRITE RFR INVALID KEY DISPLAY "W1 INVALID".
+           WRITE RFR INVALID KEY
+           DISPLAY "W1 INVALID".
            DISPLAY "W1 " FS1.
            MOVE "BBBB" TO RFR.
-           WRITE RFR INVALID KEY DISPLAY "W2 INVALID".
+           WRITE RFR INVALID KEY
+           DISPLAY "W2 INVALID".
            DISPLAY "W2 " FS1.
            CLOSE RLF.
            OPEN INPUT RLF.
            MOVE 5 TO RK.
-           READ RLF INVALID KEY DISPLAY "R1 INVALID".
+           READ RLF INVALID KEY
+           DISPLAY "R1 INVALID".
            DISPLAY "R1 " FS1.
            CLOSE RLF.
            OPEN INPUT RLO.
            DISPLAY "O1 " FS2.
            MOVE 1 TO RK.
-           READ RLO INVALID KEY DISPLAY "R2 INVALID".
+           READ RLO INVALID KEY
+           DISPLAY "R2 INVALID".
            DISPLAY "R2 " FS2.
            CLOSE RLO.
            OPEN OUTPUT RLS.
            PERFORM WRITE-RLS 10 TIMES.
            CLOSE RLS.
-           DISPLAY "S OK " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "S OK " CNT-E.
            STOP RUN.
        WRITE-RLS.
            ADD 1 TO N.
            MOVE "CCCC" TO RSR.
-           WRITE RSR INVALID KEY DISPLAY "S" N " INVALID " FS3.
+           WRITE RSR INVALID KEY
+           MOVE N TO N-E
+           DISPLAY "S" N-E " INVALID " FS3.
            IF FS3 = "00" ADD 1 TO CNT.

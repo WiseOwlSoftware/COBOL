@@ -208,7 +208,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
 
         /// <summary>A parameter that carries an edition: of type EditionInfo or EditionContext, or a number named for one.</summary>
         private bool IsEditionParameter(ParameterSyntax p) =>
-            p.Type?.ToString() is "EditionInfo" or "EditionContext" or "WiseOwl.Cobol.Binding.EditionContext"
+            p.Type?.ToString() is "EditionInfo" or "EditionContext" or "WiseOwl.Cobol.Compiler.Binding.EditionContext"
             || (p.Type?.ToString() == "int" && NamesEdition(SyntaxFactory.IdentifierName(p.Identifier.ValueText)));
 
         /// <summary>A hole that is the compile edition's number itself (<c>Year</c>, <c>DialectLevel</c>, an edition-named int): it names
@@ -349,11 +349,11 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>Code that writes no message: generated code (a <c>Generated</c> directory, a <c>.g.cs</c> file), the build's own compile
-    /// items (<c>obj/</c>), and the code generator (<c>CodeGen</c>), whose strings are the C# it emits, which no reader of a diagnostic sees.</summary>
+    /// items (<c>obj/</c>), and the C# lowering (<c>WiseOwl.Cobol.Lowering</c>), whose strings are the C# it emits, which no reader of a diagnostic sees.</summary>
     private static bool IsOutsideTheMessages(string path)
     {
         string[] segments = path.Replace('\\', '/').Split('/');
-        return segments.Contains("Generated") || segments.Contains("obj") || segments.Contains("CodeGen")
+        return segments.Contains("Generated") || segments.Contains("obj") || segments.Contains("WiseOwl.Cobol.Lowering")
             || path.EndsWith(".g.cs", StringComparison.Ordinal);
     }
 

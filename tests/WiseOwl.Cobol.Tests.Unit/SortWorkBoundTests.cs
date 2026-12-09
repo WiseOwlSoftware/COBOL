@@ -396,16 +396,37 @@ public sealed class SortWorkBoundTests : IDisposable
         });
     }
 
+    /// <summary>The limit's vocabulary over values as read, never the process environment (kb/Work PB5918: an unreadable
+    /// value set there would stop every run unit another test class sorts in meanwhile).</summary>
     [Theory]
     [InlineData("65536", 65536L)]
     [InlineData("64K", 65536L)]
     [InlineData("128m", 128L * 1024 * 1024)]
     [InlineData(" 2G ", 2L * 1024 * 1024 * 1024)]
-    [InlineData("", null)]
-    [InlineData("lots", null)]
-    [InlineData("-5M", null)]
-    [InlineData("99999999999999999999", null)]
-    public void TheMemoryVariablesVocabulary(string text, long? expected) => Assert.Equal(expected, SortMemory.ParseSize(text));
+    [InlineData("1K", SortMemory.MinimumLimitBytes)]              // below the floor: raised to it
+    [InlineData(null, SortMemory.DefaultLimitBytes)]
+    [InlineData(" ", SortMemory.DefaultLimitBytes)]
+    public void TheMemoryVariablesVocabulary(string? text, long expected)
+    {
+        Assert.Equal(expected, SortMemory.From(text, null).LimitBytes);
+        Assert.Equal(Path.GetTempPath(), SortMemory.From(text, "  ").Directory);   // a blank directory is the host's temporary one
+    }
+
+    /// <summary>A limit that is not a size STOPS THE RUN, naming the variable (kb/Work PB5918): it used to sort under the
+    /// 128M default with no message.</summary>
+    [Theory]
+    [InlineData("lots")]
+    [InlineData("128MB")]
+    [InlineData("-5M")]
+    [InlineData("K")]
+    [InlineData("99999999999999999999")]                          // not a long
+    [InlineData("99999999999G")]                                  // overflows a long once scaled
+    public void AMemoryValueThatIsNotASize_StopsTheRun(string text)
+    {
+        var e = Assert.Throws<CobolImplementorFatalException>(() => SortMemory.From(text, null));
+        Assert.Equal($"WISEOWL_COBOL_SORT_MEMORY='{text}' is not a byte count with an optional K, M or G suffix (powers of 1024); "
+            + "unset it to keep the default (128M)", e.Message);
+    }
 
     [Fact]
     public void TheVariablesAreRegistered_AndTheLimitHasAFloor()

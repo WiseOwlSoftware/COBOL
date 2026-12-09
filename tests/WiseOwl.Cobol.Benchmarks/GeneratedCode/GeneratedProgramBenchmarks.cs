@@ -3,9 +3,11 @@
 using System.Reflection;
 using BenchmarkDotNet.Attributes;
 using WiseOwl.Cobol.Benchmarks.Collation;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Benchmarks.GeneratedCode;
 
@@ -42,7 +44,7 @@ public class GeneratedProgramBenchmarks
         _workDirectory = ScratchDirectory.Create("pb2117-run-");
         string source = ProgramsDirectory(Program + ".cob");
         string dll = Path.Combine(_workDirectory, Program + ".dll");
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, dll));
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, dll), new RoslynBackend());
         if (!result.Success)
             throw new InvalidOperationException(
                 $"{Program}: compile failed ({result.Status}): {string.Join("; ", result.Errors)}");

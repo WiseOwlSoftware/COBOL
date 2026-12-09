@@ -3,7 +3,6 @@
       *> rules: [GR-13.16.4-3, 1985-GR-IV.4.2.2.1.1.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.16.2 format 3 - `88 condition-name-1 value-clause .` - the OVER-REJECTION guard for the entry-format
       *> screen that enforces it (kb/Work PB501). Format 3 requires BOTH constituents, and the screen has to accept
@@ -29,11 +28,13 @@
        01 G.
           05 GA PIC X(2) VALUE "AB".
           88 G-AB  VALUE "AB".
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            IF N-SEVEN DISPLAY "SEVEN=T" ELSE DISPLAY "SEVEN=F" END-IF
            IF N-RANGE DISPLAY "RANGE=T" ELSE DISPLAY "RANGE=F" END-IF
            IF N-LIST  DISPLAY "LIST=T"  ELSE DISPLAY "LIST=F"  END-IF
            IF G-AB    DISPLAY "GAB=T"   ELSE DISPLAY "GAB=F"   END-IF
-           DISPLAY "N=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.3.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5567. Two entries of one external file that name the same alternate keys
       *> with the same DUPLICATES phrases agree (§1985:IX.2.3.4 GR1: "the same number of

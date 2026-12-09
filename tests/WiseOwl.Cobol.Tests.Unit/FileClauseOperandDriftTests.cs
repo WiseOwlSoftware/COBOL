@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// CONTAINED IN THE ONE THAT DESCRIBES A GLOBAL FILE CAN REACH IT (kb/Work PB4454). The contained program's I-O statements
 /// read the file's RELATIVE KEY, ASSIGN USING, RECORD VARYING DEPENDING ON, FILE STATUS and LINAGE items, which are the
 /// container's local items that ISO §2023:13.18.27.4 GR2 does not let it name and §2023:8.4.5 resolves in the container. The binder
-/// bridges and places the roots on that list (<c>DataBinder.GlobalFileOperandRoots</c>); a data-item operand added to
+/// bridges and places the roots on that list (<c>DataBinder.GlobalOperandRoots</c>); a data-item operand added to
 /// <see cref="FileModel"/> and left off the list would stop the compilation of a contained program, with the
 /// <see cref="InvalidOperationException"/> of an item the place table never saw.
 /// <para>So every <see cref="DataItem"/> property of <see cref="FileModel"/> is either read by the list or named here as

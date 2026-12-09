@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>What ONE <see cref="DataItem"/> field is to the data-description COPY that the TYPE clause
 /// (ISO §2023:13.18.57.4 GR1), the SAME AS clause (§2023:13.18.49.4 GR1/GR2a) and a TYPEDEF template's subordinate
@@ -82,7 +82,7 @@ public enum DescriptionCopyScope
 }
 
 /// <summary>⛔ REQUIRED ON EVERY STORED <see cref="DataItem"/> PROPERTY. Declares what the field is to the
-/// ONE description copy (<c>DataBinder.CopyEntryDescription</c>, and the <c>DataBinder.CloneItem</c>,
+/// ONE description copy (<c>DataBinder.CopyEntryDescription</c>, and the <c>TypeExpansion.CloneItem</c>,
 /// <c>CompilerTemps.Create</c> and <c>CompilerTemps.CloneNode</c> that funnel through it) and WHY, so the classification is made where the field is declared rather than
 /// inferred from a list somewhere else.
 /// <para><c>DescriptionCopyCompletenessDriftTests</c> (Unit) fails when a stored property has no attribute,

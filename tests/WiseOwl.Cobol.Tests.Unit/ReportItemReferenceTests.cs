@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// be inspected or altered in the procedure division. 2) Report groups of type DETAIL are accessed by the GENERATE
 /// statement", and §2023:13.15.3 SR7: "The data-name shall not be referenced in any other way." The reference is refused
 /// (COBOL5092), under THAT rule — it used to be told COBOL1639 "no declaration gives the name", false about a
-/// name the report section declares. One lookup (the symbol table's, <c>SymbolTable.Declarations.ReportEntriesNamed</c>) and one refusal
+/// name the report section declares. One lookup (the symbol table's, <c>Declarations.ReportEntriesNamed</c>) and one refusal
 /// (<c>ReportSectionBinder.ReportEntryReferenceRefused</c>) serve every arm that used to say "not defined"; the complement
 /// test names the arms so a fourth cannot be added without asking.
 /// </summary>
@@ -207,9 +207,7 @@ public sealed class ReportItemReferenceTests
     }
 
     /// <summary>The text of a member in a source file: from its <paramref name="declaration"/> to the next closing brace
-    /// at class-member indentation (four spaces). A member of the class is sliced exactly; a LOCAL function (the record-key
-    /// resolver <c>ResolveKeyOperand</c>) is sliced to the end of the method that holds it, which is wider than the function but
-    /// still the one method that must ask the question.</summary>
+    /// at class-member indentation (four spaces), so a member of the class is sliced exactly.</summary>
     private static string MethodText(string file, string declaration)
     {
         string text = File.ReadAllText(file);
@@ -235,22 +233,25 @@ public sealed class ReportItemReferenceTests
             Assert.Contains("ReportEntryReferenceRefused(", File.ReadAllText(Path.Combine(root, rel)));
 
         string dataBinder = Path.Combine(root, "Binding", "DataBinder.cs");
+        // FILE STATUS / RELATIVE KEY / LINAGE / APPLY COMMIT and the file clauses' other data-name operands; the one ask that
+        // carries the COBOL-85 edge (kb/Work PB5361).
         Assert.Contains("ReportItemOperandRefused(",
-            MethodText(dataBinder, "internal DataItem? ResolveClauseOperand("));   // FILE STATUS / RELATIVE KEY / LINAGE / APPLY COMMIT
+            MethodText(dataBinder, "internal DataItem? ResolveClauseOperand("));
         string fileResolve = Path.Combine(root, "Binding", "FileControlBinder.Resolve.cs");   // the file binder's post-build half (kb/Work PB2296 M7)
         foreach (string arm in new[]
                  {
                      "private void ResolveAssignUsing(",          // ASSIGN … USING (kb/Work PB3768)
-                     "DataItem? ResolveKeyOperand(",              // RECORD KEY / ALTERNATE RECORD KEY (kb/Work PB3768's sibling)
+                     "internal void ResolveFiles(",               // RECORD KEY / ALTERNATE RECORD KEY (kb/Work PB3768's sibling)
                  })
-            Assert.Contains("ReportItemOperandRefused(", MethodText(fileResolve, arm));   // the one ask that carries the COBOL-85 edge (kb/Work PB5361)
+            Assert.Contains("_host.ResolveClauseOperand(", MethodText(fileResolve, arm));   // through the one resolver (kb/Work PB6473)
 
-        var reporters = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        var reporters = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains("Generated", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => File.ReadAllText(f).Contains("DiagnosticCatalog.ReportItemReference", StringComparison.Ordinal))
-            .Select(Path.GetFileName)
             .ToList();
-        Assert.Equal(["ReportSectionBinder.cs"], reporters);
+        // Every reporter is a file of the report section's binder (kb/Work PB6669), and one is.
+        Assert.NotEmpty(reporters);
+        Assert.Empty(reporters.Except(TestRepo.ReportSectionSources(), StringComparer.Ordinal));
     }
 
     /// <summary>kb/Work PB4226: a SEARCH ALL Format 2 condition-name operand the written reference does not reach is the
@@ -387,7 +388,7 @@ public sealed class ReportItemReferenceTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialect }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialect }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(dialect);
             new BinderDriver().Bind(tree!, edition);

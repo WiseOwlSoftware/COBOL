@@ -25,15 +25,15 @@ public sealed class MethodNameRegistrationDriftTests
     private static readonly string BindingDir = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding");
 
     /// <summary>The calls that write the data-name and condition-name tables (the symbol table's since listing step 6b's closing
-    /// slice, kb/Work PB5932), and the one member (and its file) that may make each: the data binder's two registration funnels,
+    /// slice, kb/Work PB5932; its data-name and condition-name tables' since the decomposition's step 12, kb/Work PB6484), and the one member (and its file) that may make each: the data binder's two registration funnels,
     /// and the symbol table's inheritance of a container's GLOBAL item (<c>SymbolTable.InheritGlobalItem</c>, which
     /// <c>DataBinder.InheritGlobalSubtree</c> calls for each item).</summary>
     private static readonly (Regex Call, string File, string Member)[] MapWriters =
     [
-        (new(@"Symbols\.DeclareDataName\(", RegexOptions.Compiled), "DataBinder.cs", "RegisterName"),
-        (new(@"Symbols\.DeclareConditionName\(", RegexOptions.Compiled), "DataBinder.cs", "RegisterCondition"),
-        (new(@"(?<![.\w])DeclareDataName\(item, name, null\)", RegexOptions.Compiled), "SymbolTable.cs", "InheritGlobalItem"),
-        (new(@"(?<![.\w])DeclareConditionName\(cond, null\)", RegexOptions.Compiled), "SymbolTable.cs", "InheritGlobalItem"),
+        (new(@"Symbols\.DataNames\.DeclareDataName\(", RegexOptions.Compiled), "DataBinder.cs", "RegisterName"),
+        (new(@"Symbols\.ConditionNames\.DeclareConditionName\(", RegexOptions.Compiled), "DataBinder.cs", "RegisterCondition"),
+        (new(@"(?<![.\w])DataNames\.DeclareDataName\(item, name, null\)", RegexOptions.Compiled), "SymbolTable.cs", "InheritGlobalItem"),
+        (new(@"(?<![.\w])ConditionNames\.DeclareConditionName\(cond, null\)", RegexOptions.Compiled), "SymbolTable.cs", "InheritGlobalItem"),
     ];
 
     [Fact]
@@ -64,18 +64,20 @@ public sealed class MethodNameRegistrationDriftTests
         string text = File.ReadAllText(Path.Combine(BindingDir, "DataBinder.cs"));
         foreach (var funnel in new[] { "RegisterName", "RegisterCondition", "RegisterIndexes", "RegisterTypeDecl" })
         {
-            int at = text.IndexOf($"private void {funnel}(", StringComparison.Ordinal);
+            // A funnel is private, or internal when a binder carved from the data binder registers through it (the TYPE and
+            // SAME AS composition's clones, TypeExpansion; kb/Work PB6468).
+            int at = Regex.Match(text, $@"(?:private|internal) void {funnel}\(").Index;
             Assert.True(at > 0, $"{funnel} is gone — the pin measured nothing");
             int end = text.IndexOf("\n    }", at, StringComparison.Ordinal);
             string body = text[at..end];
             Assert.True(body.Contains("NameScopeOf(", StringComparison.Ordinal)
                     || body.Contains("DeclareType(item, item.CobolName, ScopeOf(", StringComparison.Ordinal),
-                $"{funnel} no longer asks which source element owns the item (NameScopeOf / SymbolTable.DeclareType(…, ScopeOf(…))).");
+                $"{funnel} no longer asks which source element owns the item (NameScopeOf / TypeNames.DeclareType(…, ScopeOf(…))).");
         }
         // The type-names are the symbol table's (listing step 6b, kb/Work PB5932): a declaration joins a forest or a method directly,
         // past the table's DeclareType, only as a bypass.
         Assert.False(Regex.IsMatch(text, @"\.AddTypeDeclaration\("),
-            "a type declaration is added to a forest or a method directly instead of through SymbolTable.DeclareType(…, ScopeOf(…)).");
+            "a type declaration is added to a forest or a method directly instead of through TypeNames.DeclareType(…, ScopeOf(…)).");
     }
 
     [Fact]

@@ -5,7 +5,6 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -220,7 +219,7 @@ public static class WordCharacterScreen
     /// <summary>Whether <paramref name="token"/>'s text is all word characters (<see cref="CobolCharacterRepertoire.IsWordCharacter"/>),
     /// so that it can be part of a word a hyphen touches: a word token, a reserved word, an integer, a hyphen — never a
     /// literal with its delimiters, a parenthesis or a period.</summary>
-    private static bool IsWordCharacters(IToken token)
+    internal static bool IsWordCharacters(IToken token)
     {
         if (token.Type is CobolLexer.IDENTIFIER or CobolLexer.MINUS or CobolLexer.INTEGERLIT) return true;
         string? text = token.Text;
@@ -301,7 +300,7 @@ public static class WordCharacterScreen
             ConstructRegistry.Check(edition, sink, Constructs.UserWordCharacterRemoved2023, character);
         else
             sink.Report(new EditionDiagnostic(DiagnosticCatalog.WordCharacterNotPermitted.Code,
-                EditionSeverity.Error, DiagnosticCatalog.WordCharacterNotPermitted.Id, character, "",
+                DiagnosticSeverity.Error, DiagnosticCatalog.WordCharacterNotPermitted.Id, character, "",
                 "ISO §2023:8.3.2.1; Annex B.3"));
     }
 

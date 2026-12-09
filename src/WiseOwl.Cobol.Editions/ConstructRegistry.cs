@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
@@ -18,22 +19,28 @@ public static partial class ConstructRegistry
     public static ConstructDialectStatus? Find(string id) =>
         (_byId ??= Entries.ToDictionary(e => e.Id, StringComparer.Ordinal)).GetValueOrDefault(id);
 
+    /// <summary>The registry row of construct <paramref name="id"/>, the construct's typed identity for a member that takes a
+    /// construct as a parameter (kb/Work PB6881: <c>ChoiceIndicators.AtMostOnce</c>), so no such member takes a string; an
+    /// unregistered id throws rather than reading as "no construct".</summary>
+    public static ConstructDialectStatus Row(string id) =>
+        Find(id) ?? throw new ArgumentException($"unregistered construct id '{id}'", nameof(id));
+
     /// <summary>True when the construct <paramref name="id"/> is in force at <paramref name="edition"/> — the quiet
     /// twin of <see cref="Check"/> for a site that must BRANCH on the edition fact instead of reporting it (a binder
     /// route that is inert below the edition that introduced its declaration surface, kb/Work PB2589). It reads the
     /// same row <see cref="Check"/> reports from, so the branch and the diagnostic cannot name different editions.</summary>
     public static bool IsAvailable(EditionInfo edition, string id) =>
-        (Find(id) ?? throw new ArgumentException($"unregistered construct id '{id}'", nameof(id)))
-            .Window.IsInForceAt(edition.Year);
+        Row(id).Window.IsInForceAt(edition.Year);
 
     /// <summary>The code <see cref="Check"/> reports construct <paramref name="id"/> under at <paramref name="edition"/> when that
     /// report is an ERROR, else null (in force, obsolete, or removed under a permissive edition, all of which report a warning
-    /// or nothing). The quiet twin for a binder that asks the construct's edition gate itself (it calls <see cref="Check"/>)
-    /// and also refuses the construct by its own rule: where the gate's report is an error, that error is the one report and
-    /// the binder adds none of its own (kb/Work PB5538, the ENTER statement's binder). It reads the one verdict <see cref="Check"/>
+    /// or nothing). The quiet twin for a binder whose construct's edition gate reports (through <see cref="Check"/>) and which
+    /// also refuses the construct by its own rule: where the gate's report is an error, that error is the one report and the
+    /// binder adds none of its own (kb/Work PB5538, PB6231: the statement binder's one read of a statement gate, StatementBinder.GateRefuses,
+    /// whose gates the version-conformance pass reports). It reads the one verdict <see cref="Check"/>
     /// reports (<see cref="VerdictAt"/>), so the two cannot disagree on whether the gate's report is an error.</summary>
     public static string? GateErrorCodeAt(EditionInfo edition, string id) =>
-        VerdictAt(edition, id) is { Severity: EditionSeverity.Error } verdict ? verdict.Code : null;
+        VerdictAt(edition, id) is { Severity: DiagnosticSeverity.Error } verdict ? verdict.Code : null;
 
     /// <summary>⛔ THE ONE VERDICT of construct <paramref name="id"/> at <paramref name="edition"/>, or null when it is in force and unflagged (an obsolete construct is in force and drawn a warning):
     /// the severity <see cref="EditionSeverityPolicy"/> dictates, the code (NotYetIntroduced: the 0900 band for a row whose
@@ -44,7 +51,7 @@ public static partial class ConstructRegistry
     /// stages) takes its severity, code and flag from here, so no stage spells a flag code of its own.</summary>
     public static EditionVerdict? VerdictAt(EditionInfo edition, string id)
     {
-        var c = Find(id) ?? throw new ArgumentException($"unregistered construct id '{id}'", nameof(id));
+        var c = Row(id);
         var codes = new EditionGateCodes(
             NotYetIntroduced: c.RemovedIn is null ? c.DiagnosticCode : EditionCodes.Introduction,
             Removed: c.DiagnosticCode);

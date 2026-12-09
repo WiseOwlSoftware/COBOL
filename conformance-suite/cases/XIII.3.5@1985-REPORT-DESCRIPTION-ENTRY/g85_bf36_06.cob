@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.5.6-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *  §1985:XIII.3.5.6 GR4 - "Execution of an INITIATE statement
       *    causes the report writer control system to set the
@@ -47,6 +46,8 @@
        WORKING-STORAGE SECTION.
        01  WS-LX   PIC 99    VALUE 99.
        01  WS-LY   PIC 99    VALUE 99.
+       01  WS-LX-E PIC Z9.
+       01  WS-LY-E PIC Z9.
        REPORT SECTION.
        RD  R-X PAGE LIMIT 24 LINES HEADING 1 FIRST DETAIL 3
                 LAST DETAIL 15 FOOTING 18.
@@ -65,12 +66,14 @@
            USE BEFORE REPORTING PH-X.
        DPH-1.
            MOVE LINE-COUNTER OF R-X TO WS-LX.
-           DISPLAY "BEFORE PH-X LINE-COUNTER " WS-LX.
+           MOVE WS-LX TO WS-LX-E
+           DISPLAY "BEFORE PH-X LINE-COUNTER " WS-LX-E.
        DPF SECTION.
            USE BEFORE REPORTING PF-X.
        DPF-1.
            MOVE LINE-COUNTER OF R-X TO WS-LX.
-           DISPLAY "BEFORE PF-X LINE-COUNTER " WS-LX.
+           MOVE WS-LX TO WS-LX-E
+           DISPLAY "BEFORE PF-X LINE-COUNTER " WS-LX-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-1.
@@ -79,23 +82,29 @@
            PERFORM SHOW-BOTH.
            GENERATE DE-X.
            MOVE LINE-COUNTER OF R-X TO WS-LX.
-           DISPLAY "AFTER DE-X LINE-COUNTER " WS-LX.
+           MOVE WS-LX TO WS-LX-E
+           DISPLAY "AFTER DE-X LINE-COUNTER " WS-LX-E.
            GENERATE DE-Y.
            MOVE LINE-COUNTER OF R-Y TO WS-LY.
-           DISPLAY "AFTER DE-Y LINE-COUNTER " WS-LY.
+           MOVE WS-LY TO WS-LY-E
+           DISPLAY "AFTER DE-Y LINE-COUNTER " WS-LY-E.
            GENERATE DE-X.
            MOVE LINE-COUNTER OF R-X TO WS-LX.
-           DISPLAY "AFTER DE-X LINE-COUNTER " WS-LX.
+           MOVE WS-LX TO WS-LX-E
+           DISPLAY "AFTER DE-X LINE-COUNTER " WS-LX-E.
            TERMINATE R-X R-Y.
            INITIATE R-X R-Y.
            PERFORM SHOW-BOTH.
            GENERATE DE-Y.
            MOVE LINE-COUNTER OF R-Y TO WS-LY.
-           DISPLAY "AFTER DE-Y LINE-COUNTER " WS-LY.
+           MOVE WS-LY TO WS-LY-E
+           DISPLAY "AFTER DE-Y LINE-COUNTER " WS-LY-E.
            TERMINATE R-X R-Y.
            CLOSE PX PY.
            STOP RUN.
        SHOW-BOTH.
            MOVE LINE-COUNTER OF R-X TO WS-LX.
            MOVE LINE-COUNTER OF R-Y TO WS-LY.
-           DISPLAY "AFTER INITIATE R-X " WS-LX " R-Y " WS-LY.
+           MOVE WS-LX TO WS-LX-E
+           MOVE WS-LY TO WS-LY-E
+           DISPLAY "AFTER INITIATE R-X " WS-LX-E " R-Y " WS-LY-E.

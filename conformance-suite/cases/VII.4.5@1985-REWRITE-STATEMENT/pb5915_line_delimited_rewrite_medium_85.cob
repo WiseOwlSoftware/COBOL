@@ -54,6 +54,8 @@
        01  BLX REDEFINES BL.
            05 FILLER   PIC X.
            05 HL       PIC X.
+       01  N-E PIC X.
+       01  RL-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F.
@@ -93,7 +95,9 @@
                    IF R(5:1) = HE
                        MOVE "?" TO R(5:1)
                    END-IF
-                   DISPLAY N " " FS " " RL " [" R(1:5) "]"
+                   MOVE N TO N-E
+                   MOVE RL TO RL-E
+                   DISPLAY N-E " " FS " " RL-E " [" R(1:5) "]"
                END-READ
            END-PERFORM.
            CLOSE F.

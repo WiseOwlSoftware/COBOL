@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The CheckAlignedClauses pass: row 6 of the per-unit resolve pipeline (UsageResolved to UsageResolved).
@@ -58,6 +58,9 @@ internal sealed class CheckAlignedClausesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Aligned;
+
     /// <summary>§2023:13.18.1.3 SR1 — one verdict per offending WRITTEN entry. A violation CLEARS
     /// <see cref="DataItem.IsAligned"/> so the item lays out by the default §2023:8.5.1.6.3 rules under an
     /// already-failed compile (the <c>IsBased</c> discipline: never a half-shaped item).
@@ -98,7 +101,7 @@ internal sealed class CheckAlignedClausesPass : IBindPass
               + "(§2023:13.18.60.4 GR5)"
         : ItemCategory.GroupKindsOf(item) is not GroupKinds.Alphanumeric
             ? ItemCategory.Face(item)
-        : item.DeclaresStrongType || DataBinder.UnderStrongTypeDeclaration(item)
+        : item.DeclaresStrongType || item.IsUnderStrongTypeDeclaration
             ? "a group item of a type declaration with the STRONG phrase — every item described with the type is "
               + "a strongly-typed group item (ISO §2023:8.5.3.1), which cannot be a bit group item (§2023:13.18.29.3 SR1)"
         : ItemCategory.Face(item) + " — a bit group item is one described with, or inheriting "

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.7.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §1985:XIII.3.7.3 SR1: "Data-name-1 must not be
       *>   defined in the Report Section". RX is a level 66 entry in
@@ -36,6 +35,7 @@
        01  WS-REC.
            02  WS-KEY          PIC 9 VALUE 1.
        66  RX RENAMES WS-KEY.
+       01  RX-E PIC X.
        REPORT SECTION.
        RD  RPT-ONE CONTROLS ARE RX
            PAGE LIMIT IS 30 LINES HEADING 1 FIRST DETAIL 5
@@ -51,11 +51,13 @@
        D-CH SECTION.
            USE BEFORE REPORTING CH-K.
        D1.
-           DISPLAY "CH " RX.
+           MOVE RX TO RX-E
+           DISPLAY "CH " RX-E.
        D-CF SECTION.
            USE BEFORE REPORTING CF-K.
        D2.
-           DISPLAY "CF " RX.
+           MOVE RX TO RX-E
+           DISPLAY "CF " RX-E.
        END DECLARATIVES.
        M SECTION.
        MAIN-PARA.

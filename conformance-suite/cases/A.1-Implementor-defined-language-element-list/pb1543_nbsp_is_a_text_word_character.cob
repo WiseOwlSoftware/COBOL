@@ -7,7 +7,7 @@
       *>---
       *> EDITIONS. The rules below are the 2023 ones (2014 alike,
       *> §2014:7.2.1.4 3)). Before 2014 a text-word is a sequence of
-      *> COBOL characters (§1985:III.2 (3), §2002:7.1.1.4 3)), which
+      *> COBOL characters (§1985:III.2 (3), §2002:7.1.1.4 GR3), which
       *> U+00A0 is not, so at 85 and 2002 this operand is no text-word
       *> and the program is refused (kb/Work PB5608; witnesses
       *> pb5608-replace-text-word-non-cobol-character-refused-85 and

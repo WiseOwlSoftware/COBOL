@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 15.8.4 r1: ACOS "is the approximation of the arccosine of
       *> argument-1 and is greater than or equal to zero and less than or equal

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -118,11 +118,11 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
         // CODE ONLY — the comments name these symbols too, and an index into the raw text would measure prose
         // order rather than execution order (this test caught exactly that on its first run).
         string src = string.Join('\n', File.ReadAllLines(Path.Combine(TestRepo.Root,
-                "src", "WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "ConditionRenderer.cs"))
+                "src", "WiseOwl.Cobol.Lowering", "Emit", "ConditionRenderer.cs"))
             .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
         int classify = src.IndexOf("CollatingSelection.ForComparison", StringComparison.Ordinal);
         Assert.True(classify > 0, "the relation renderer no longer calls the comparison-class rule");
-        foreach (var identity in new[] { "object.ReferenceEquals(", "ManagedPointer.SameTarget(", "ProgramPointer.SameTarget(" })
+        foreach (var identity in new[] { "object.ReferenceEquals(", "{RuntimeApi.Access.ManagedPointerSameTarget}(", "{RuntimeApi.Access.ProgramPointerSameTarget}(" })
         {
             int at = src.IndexOf(identity, StringComparison.Ordinal);
             Assert.True(at > 0, $"the identity relation '{identity}' is gone from the relation renderer");
@@ -279,7 +279,7 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
     public void EveryCollatingArgumentInTheRelationRenderer_ComesFromTheOnePairReader()
     {
         string src = string.Join('\n', File.ReadAllLines(Path.Combine(TestRepo.Root,
-                "src", "WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "ConditionRenderer.cs"))
+                "src", "WiseOwl.Cobol.Lowering", "Emit", "ConditionRenderer.cs"))
             .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
         var calls = System.Text.RegularExpressions.Regex
             .Matches(src, @"CollateArgFor\((?<args>[^)]*)\)")

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One declaration a word written where a general format prints <c>data-name-1</c> OR
 /// <c>record-key-name-1</c> can name — the READ and START KEY phrases (ISO §2023:14.9.30.2, §2023:14.9.41.2) and the key-level
@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Binding.Model;
 /// <see cref="NameCandidates{T}"/> set and meets the one ambiguity verdict
 /// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>) — never "the record-key-name first" (kb/Work PB1099 review
 /// R1-2, the PB978 first-candidate shape).</summary>
-public abstract record KeyNameReading
+public closed record KeyNameReading
 {
     private KeyNameReading() { }
 

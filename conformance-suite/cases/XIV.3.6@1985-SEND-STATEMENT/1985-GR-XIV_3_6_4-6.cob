@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.6.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.6.4 GR6 (THE SEND STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -44,6 +43,9 @@
        01  DEV-LINE PIC X(10).
        01  DEV-POS PIC 99.
        01  DEV-EOF PIC X.
+       01  DEV-POS-E PIC Z9.
+       01  IN-CNT-E PIC ZZZZZ9.
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -85,13 +87,16 @@
            MOVE 2 TO OUT-LEN.
            SEND COUT FROM T-A.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "FORMAT 1 " OUT-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "FORMAT 1 " OUT-STAT " " IN-CNT-E.
            SEND COUT FROM T-B WITH ESI.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "WITH ESI " OUT-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "WITH ESI " OUT-STAT " " IN-CNT-E.
            SEND COUT FROM T-C WITH EMI.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "WITH EMI " OUT-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "WITH EMI " OUT-STAT " " IN-CNT-E.
            PERFORM RCV-SEG 2 TIMES.
            MOVE "DEV" TO OUT-DEST (1).
            SEND COUT FROM T-X WITH EMI.
@@ -105,14 +110,20 @@
        RCV-MSG.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "MESSAGE " IN-LEN " " IN-END
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "MESSAGE " IN-LEN-E " " IN-END
                    " [" BUF "]".
        RCV-SEG.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN SEGMENT INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "SEGMENT " IN-LEN " " IN-END
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "SEGMENT " IN-LEN-E " " IN-END
                    " [" BUF "]".
        SHOW-DEVICE.
            OPEN INPUT DEVICE.
@@ -125,7 +136,8 @@
            READ DEVICE AT END MOVE "Y" TO DEV-EOF.
            IF DEV-EOF = "N"
                IF DEV-CH = LF-CH
-                   DISPLAY "DEVICE " DEV-POS " [" DEV-LINE "]"
+                   MOVE DEV-POS TO DEV-POS-E
+                   DISPLAY "DEVICE " DEV-POS-E " [" DEV-LINE "]"
                    MOVE SPACES TO DEV-LINE
                    MOVE 0 TO DEV-POS
                ELSE

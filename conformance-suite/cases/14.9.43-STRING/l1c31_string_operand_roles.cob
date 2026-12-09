@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.43.3-10]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.43.3 SR10 — literal-1/identifier-1 send, identifier-3
       *> receives.

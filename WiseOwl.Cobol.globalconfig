@@ -1,0 +1,17 @@
+is_global = true
+
+# The solution's analyzer configuration: the rules every project of WiseOwl.Cobol.sln takes, imported by
+# Directory.Build.props (GlobalAnalyzerConfigFiles). A folder-scoped rule a converted surface takes stays in that folder's
+# .editorconfig (src/WiseOwl.Cobol.Runtime/.editorconfig, CA1819).
+
+# CA1508 (avoid dead conditional code) IS OFF, AND NO MODERNIZE WAVE APPLIES IT (kb/Work PB6318, PB2738;
+# DESIGN-architecture-review section 5.5). Its flow analysis loses the value of a local assigned after the guard idiom every
+# binder arm of this codebase writes,
+#     if (Resolve(x) is not { } v) return ...;
+#     local = v;
+# and then reports a later test of that local as always true or always false. Every hit the R2 review triaged was that
+# false positive (78 hits in 21 shards at the pin 9e65164eb3a9): CallBinder.BindCall's AS-phrase prototype guard and
+# RETURNING conformance check, CallBinder.BindGoback's GOBACK RETURNING move, PtrBinder.BindSetAddress's sender tests and
+# BindAllocate's RETURNING test, ConditionalCompilationProcessor.MatchWhen's SR12 object-3 category test. The rule's code
+# fix deletes each of those live branches, so it is not a rule this code can take mechanically.
+dotnet_diagnostic.CA1508.severity = none

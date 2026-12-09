@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.10-2, 1985-GR-VI.6.8.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.6.10 GR2 — overlapping operands described by the same
       *> data description entry give the no-sharing result.
@@ -20,13 +19,13 @@
       *> Each statement below names ONE entry as both sending and
       *> receiving operand; the expected value is what the statement
       *> yields when the sending operand is a separate copy:
-      *>   A=7:  ADD A TO A          -> 7 + 7 = 14          "A=0014"
-      *>   B=3:  MULTIPLY B BY B     -> 3 * 3 = 9           "B=0009"
+      *>   A=7:  ADD A TO A          -> 7 + 7 = 14          "A=  14"
+      *>   B=3:  MULTIPLY B BY B     -> 3 * 3 = 9           "B=   9"
       *>   N=10: ADD N N N TO N      -> initial evaluation
       *>         10+10+10 = 30, + 10 = 40 (a store after each
-      *>         addend would give 80)                      "N=0040"
-      *>   N=40: DIVIDE N INTO N     -> 40 / 40 = 1         "N=0001"
-      *>   N=10: SUBTRACT N FROM N   -> 10 - 10 = 0         "N=0000"
+      *>         addend would give 80)                      "N=  40"
+      *>   N=40: DIVIDE N INTO N     -> 40 / 40 = 1         "N=   1"
+      *>   N=10: SUBTRACT N FROM N   -> 10 - 10 = 0         "N=   0"
       *>   C=5:  COMPUTE C = C * 2 + C / 5 -> 10 + 1 = 11.00
       *>         (PIC 9(3)V99 DISPLAY shows digits only)    "C=01100"
       *>   E(2)="XYZ042", I=J=2: MOVE E (I) TO E (J) -> the
@@ -45,21 +44,31 @@
        01 TBL.
           05 E PIC X(6) OCCURS 3 TIMES.
        01 G PIC X(8) VALUE "ABCD1234".
+       01  A-E PIC ZZZ9.
+       01  B-E PIC ZZZ9.
+       01  N-E PIC ZZZ9.
+       01  C-E PIC ZZ9.99.
        PROCEDURE DIVISION.
        MAIN-P.
            ADD A TO A.
-           DISPLAY "A=" A.
+           MOVE A TO A-E
+           DISPLAY "A=" A-E.
            MULTIPLY B BY B.
-           DISPLAY "B=" B.
+           MOVE B TO B-E
+           DISPLAY "B=" B-E.
            ADD N N N TO N.
-           DISPLAY "N=" N.
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
            DIVIDE N INTO N.
-           DISPLAY "N=" N.
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
            MOVE 10 TO N.
            SUBTRACT N FROM N.
-           DISPLAY "N=" N.
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
            COMPUTE C = C * 2 + C / 5.
-           DISPLAY "C=" C.
+           MOVE C TO C-E
+           DISPLAY "C=" C-E.
            MOVE "ABC001" TO E (1).
            MOVE "XYZ042" TO E (2).
            MOVE "QQQ999" TO E (3).

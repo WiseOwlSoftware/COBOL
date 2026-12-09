@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.3.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.3.4 GR1 - the two record descriptions of the sort
       *> file share one storage area, an implicit redefinition: each
@@ -31,6 +30,8 @@
        WORKING-STORAGE SECTION.
        01  EOF-SW        PIC X VALUE "N".
        01  PLUS1         PIC 9(4).
+       01  SB-N-E PIC ZZZ9.
+       01  PLUS1-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            SORT SF ON ASCENDING KEY SB-K
@@ -48,6 +49,8 @@
                    AT END MOVE "Y" TO EOF-SW
                    NOT AT END
                        COMPUTE PLUS1 = SB-N + 1
-                       DISPLAY SR-A " " SB-K " " SB-N " " PLUS1
+                       MOVE SB-N TO SB-N-E
+                       MOVE PLUS1 TO PLUS1-E
+                       DISPLAY SR-A " " SB-K " " SB-N-E " " PLUS1-E
                END-RETURN
            END-PERFORM.

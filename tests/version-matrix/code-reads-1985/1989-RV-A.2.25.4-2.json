@@ -126,5 +126,17 @@
   "evidence": "Even branch of CobolIntrinsics.ExactValue.cs#Median: exact HalfSum of two fixed-point middles; binary64 mean only when a MIDDLE is binary64. Probes r1-002 at --std 85: EVFX MEDIAN(.1 .5 SQRT(100) 0)=.300000 (binary64 outside the middle pair does not taint the exact mean), EVMX MEDIAN(.1 SQRT(.25) 0 10)=.300000, EVRR MEDIAN(SQRT(.01) SQRT(.25))=.300000, T18E MEDIAN(SV9(18) 1e-18, 2e-18)=.000000000000000001 (1.5e-18 truncated by receiver), BGTE MEDIAN(999999999999999999 1e-18) integer part 499999999999999999 and BGTF the same minus 499999999999999999 = .500000000000000000 (37-digit exact mean, no overflow), BGT4 4 args across +-max and 1e-18/2e-18 -> mean of the 2 tiny middles, PSCE MEDIAN(SPPP9 .0001, S9P(3) 5000)=2500.000050, MZER (-0 0 1 -1) -> 0, ROUN COMPUTE ROUNDED PIC 9 = MEDIAN(1 2) -> 2 and TRUN -> 1 (the 1.5 is carried, not cut), c4 TE(ALL) TE(ALL) 10 occurrences -> 4. DIV MEDIAN(1/3 2/3)=.499999 matches plain COMPUTE (1/3+2/3)/2 = .499999 (d1-001): arithmetic-expression arguments' intermediate precision is implementor latitude per A.2.3 GR2, not a MEDIAN defect. Run-time parity over ODO was covered by the reader (ODO4/5/1/6) and the reader's med5 count-0 fatal is within A.2.2 'the result of the reference to the function-identifier is undefined'. cite.py: OK §1989:A.2.25.4 RV2 'the arithmetic mean of the values referenced by the two middle occurrences'; OK §1989:A.2.3 (GR2); OK §1989:A.2.2 (AR1).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "28ddff6258ebb1a845614212ab3d6c02d0ad8fd1332762a835016fe95df812b6"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  }
+ ]
 }

@@ -12,6 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// proleptic Gregorian calendar over this whole range). Invalid date arguments yield the EC-ARGUMENT-FUNCTION
 /// default result 0 (§2023:15.3 — checking disabled; the legacy-proven behavior the NIST goldens encode).
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolDate
 {
     /// <summary>The §2023:15.21.3 / §2023:15.99.3 21-character timestamp layout: positions 1–16 <c>yyyyMMddHHmmss</c> +
@@ -30,6 +31,7 @@ public static class CobolDate
     /// now-function reads, so two now-functions in one run unit cannot disagree (§2023:15.21.1: the value is
     /// "provided by the system on which the function is evaluated", and the system clock is ONE).
     /// IF107A validates plausibility ranges and that successive references never decrease.</summary>
+    [GeneratedCodeCallable]
     public static string CurrentDate() => Format21(RunUnit.Current.Clock.Now());
 
     // ── The four 1989 integer-date conversions (§2023:15.22 / §2023:15.24 / §2023:15.46 / §2023:15.47) ─────────────
@@ -48,6 +50,7 @@ public static class CobolDate
     /// <summary>DATE-OF-INTEGER (§2023:15.22.4; §1989:A.2.12): integer date form → standard date form YYYYMMDD. An argument
     /// outside the edition's integer date form, or a date whose YYYYMMDD the result cannot hold → 0 (EC default,
     /// §2023:15.3). <paramref name="unbounded"/> is the 1989 module's form (see the family comment above).</summary>
+    [GeneratedCodeCallable]
     public static long DateOfInteger(long integerDate, bool unbounded = false)
     {
         if (!IntegerDateForm.InIntegerDateForm(integerDate, unbounded))           // EC-ARGUMENT-FUNCTION raise point / §2023:15.3 default 0
@@ -64,6 +67,7 @@ public static class CobolDate
     }
 
     /// <summary>DAY-OF-INTEGER (§2023:15.24.4; §1989:A.2.13): integer date form → Julian date form YYYYDDD (§2023:15.5.4).</summary>
+    [GeneratedCodeCallable]
     public static long DayOfInteger(long integerDate, bool unbounded = false)
     {
         if (!IntegerDateForm.InIntegerDateForm(integerDate, unbounded))           // EC-ARGUMENT-FUNCTION raise point / §2023:15.3 default 0
@@ -79,6 +83,7 @@ public static class CobolDate
 
     /// <summary>INTEGER-OF-DATE (§2023:15.46.4; §1989:A.2.16): standard date form YYYYMMDD → integer date form. An invalid
     /// calendar date, a year before 1601, or (from 2002) a year after 9999 → 0 (EC default, §2023:15.3).</summary>
+    [GeneratedCodeCallable]
     public static long IntegerOfDate(long yyyymmdd, bool unbounded = false)
     {
         long year = yyyymmdd / 10000;
@@ -92,6 +97,7 @@ public static class CobolDate
 
     /// <summary>INTEGER-OF-DAY (§2023:15.47.4; §1989:A.2.17): Julian date form YYYYDDD → integer date form. An invalid ordinal
     /// day (0, or past the year's length), a year before 1601, or (from 2002) a year after 9999 → 0 (EC default, §2023:15.3).</summary>
+    [GeneratedCodeCallable]
     public static long IntegerOfDay(long yyyyddd, bool unbounded = false)
     {
         long year = yyyyddd / 1000, day = yyyyddd % 1000;
@@ -124,9 +130,11 @@ public static class CobolDate
     // fact: the two-argument overload IS the omitted form (argument-3 defaults per §2023:15.100.3 AR5 to the year of
     // FUNCTION CURRENT-DATE, read from the ONE injectable clock), and the three-argument overload validates
     // argument-3 EXACTLY AS WRITTEN.
+    [GeneratedCodeCallable]
     public static long YearToYyyy(long yy, long off = 50) =>
         YearToYyyyAt(yy, off, RunUnit.Current.Clock.Now().Year);
 
+    [GeneratedCodeCallable]
     public static long YearToYyyy(long yy, long off, long baseYear) => YearToYyyyAt(yy, off, baseYear);
 
     /// <summary>The ONE windowing core (§2023:15.100.4 RV2). Argument rules (§2023:15.100.3): argument-1 nonnegative
@@ -160,9 +168,11 @@ public static class CobolDate
     /// machine clock is NOT consulted for r6 when argument-3 is written — a written argument-3 far from the
     /// clock year (8299, 1700) is legal and (7000, 3000) is not; pb311_date_day_windowing_r6_bounds pins both
     /// bounds end to end and CobolDateWindowingTests pins them under a fixed clock.</summary>
+    [GeneratedCodeCallable]
     public static long DateToYyyymmdd(long date, long off = 50) =>
         DateToYyyymmddAt(date, off, RunUnit.Current.Clock.Now().Year);
 
+    [GeneratedCodeCallable]
     public static long DateToYyyymmdd(long date, long off, long baseYear) => DateToYyyymmddAt(date, off, baseYear);
 
     private static long DateToYyyymmddAt(long date, long off, long baseYear)
@@ -180,9 +190,11 @@ public static class CobolDate
     /// where <c>YY = argument-1 / 1000</c> and <c>nnn = MOD(argument-1, 1000)</c>. §2023:15.25.3 AR1: argument-1 a
     /// POSITIVE integer &lt; 100,000; ordinal-day validity is NOT checked (the NOTE points at
     /// TEST-DAY-YYYYDDD).</summary>
+    [GeneratedCodeCallable]
     public static long DayToYyyyddd(long day, long off = 50) =>
         DayToYyyydddAt(day, off, RunUnit.Current.Clock.Now().Year);
 
+    [GeneratedCodeCallable]
     public static long DayToYyyyddd(long day, long off, long baseYear) => DayToYyyydddAt(day, off, baseYear);
 
     private static long DayToYyyydddAt(long day, long off, long baseYear)
@@ -218,6 +230,7 @@ public static class CobolDate
     /// renderer's intake to it.</para>
     /// <para>Past the r1a guard the value is eight digits, so the <c>int</c> narrowing below is exact.</para>
     /// </remarks>
+    [GeneratedCodeCallable]
     public static long TestDateYyyymmdd(Int128 date)
     {
         if (date < IntegerDateForm.FirstYear * 10000L || date > 99999999) return 1;   // r1a — year (the CATCH-ALL arm)
@@ -237,6 +250,7 @@ public static class CobolDate
     /// <remarks>⛔ <c>Int128</c> for the same reason as <see cref="TestDateYyyymmdd"/>: §2023:15.91.3 AR1 constrains
     /// nothing but integer-ness and §2023:15.91.4 RV1a is the catch-all, so the function is TOTAL and a narrowing
     /// intake in front of it is a defect (kb/Work PB254). Past r1a the value is seven digits.</remarks>
+    [GeneratedCodeCallable]
     public static long TestDayYyyyddd(Int128 day)
     {
         if (day < IntegerDateForm.FirstYear * 1000L || day > 9999999) return 1;      // r1a — year (the CATCH-ALL arm)
@@ -257,6 +271,7 @@ public static class CobolDate
     /// "no"); the ARGUMENT side of the directive (a 60 in a seconds subfield, a time form up to 86,400.99) is
     /// honoured by the format engine below (kb/Work PB65). Reads the injectable <see cref="RunUnit.Clock"/>
     /// (WISEOWL_COBOL_CLOCK-deterministic — the one seam every now-function shares).</summary>
+    [GeneratedCodeCallable]
     public static long SecondsPastMidnight() => RunUnit.Current.Clock.Now().TimeOfDay.Ticks;
 
     // ── The §2023:15.3 date/time FORMAT ENGINE (COBOL-2014 FORMATTED-*/INTEGER-OF-FORMATTED-DATE/etc.) ────────────────
@@ -489,6 +504,7 @@ public static class CobolDate
 
     /// <summary>FORMATTED-DATE (§2023:15.39): the integer date a2 rendered per the date format a1. An integer date
     /// outside 1..3,067,671 → the §2023:15.3 default ("").</summary>
+    [GeneratedCodeCallable]
     public static string FormattedDate(string format, long integerDate)
     {
         if (!IntegerDateForm.Contains(integerDate))
@@ -500,6 +516,7 @@ public static class CobolDate
     /// <summary>FORMATTED-TIME (§2023:15.41): seconds past midnight (a2, unscaled/scale) per the time format a1; a UTC
     /// format displays a2 adjusted by the offset a3 (r2), an offset format shows a2 direct + a3 in the offset field
     /// (r3). a3 omitted with a UTC/offset format arrives as 0 (r6).</summary>
+    [GeneratedCodeCallable]
     public static string FormattedTime(string format, Int128 secUnscaled, int secScale, long offsetMinutes,
                                        bool leapSecond = false)
         => SecondsOutOfStandardForm("FORMATTED-TIME", "argument-2", secUnscaled, secScale, leapSecond)
@@ -546,6 +563,7 @@ public static class CobolDate
     /// time form" and the caller asks for that membership answer (the function's argument error, §2023:15.3), so a
     /// sentinel is the right result HERE; <see cref="CobolFloat.ToScaledIntermediate"/>, the landing every other
     /// intermediate consumer takes, RAISES past the carrier because it has no such question to answer.</summary>
+    [GeneratedCodeCallable]
     public static Int128 SecondsOfReal(double seconds) =>
         double.IsNaN(seconds) ? Int128.MinValue
         : Math.Abs(seconds) >= 1.0E19 ? (seconds > 0 ? Int128.MaxValue : Int128.MinValue)
@@ -555,6 +573,7 @@ public static class CobolDate
     /// fraction width (CONFORMANCE.md item 202). A magnitude the Int128 carrier cannot hold at scale 18 is past both
     /// bounds and saturates by sign (it used to be EC-SIZE-OVERFLOW from the intermediate landing, a size error
     /// where §2023:15.3 names EC-ARGUMENT-FUNCTION); below it, rounding toward negative infinity keeps the sign.</summary>
+    [GeneratedCodeCallable]
     public static Int128 SecondsOfDec(CobolDec seconds) =>
         CobolDec.Compare(seconds, SaturatingSeconds) >= 0 ? Int128.MaxValue
         : CobolDec.Compare(seconds, NegativeSaturatingSeconds) <= 0 ? Int128.MinValue
@@ -616,6 +635,7 @@ public static class CobolDate
 
     /// <summary>FORMATTED-DATETIME (§2023:15.40): integer date a2 + seconds a3 per the combined format a1; UTC ⇒ adjust
     /// by a4; offset ⇒ a3 direct in time and a4 direct in the offset field.</summary>
+    [GeneratedCodeCallable]
     public static string FormattedDatetime(string format, long integerDate, Int128 secUnscaled, int secScale,
                                            long offsetMinutes, bool leapSecond = false)
     {
@@ -636,6 +656,7 @@ public static class CobolDate
     /// 100 ns = 7 fraction digits, exactly SECONDS-PAST-MIDNIGHT's precision (item 171); the value is carried at 9
     /// fraction digits (ticks × 100 — integer arithmetic, no binary64 on the way; kb/Work PB65), so a format's
     /// fraction field beyond the 7th digit renders zeros (§2023:15.3.3.2 admits up to 18).</summary>
+    [GeneratedCodeCallable]
     public static string FormattedCurrentDate(string format)
     {
         DateTimeOffset now = RunUnit.Current.Clock.Now();
@@ -786,6 +807,7 @@ public static class CobolDate
 
     /// <summary>INTEGER-OF-FORMATTED-DATE (§2023:15.48): a2 analyzed per a1 → integer date form (a combined format's
     /// time is validated but does not affect the result, r1 NOTE). Invalid content → the §2023:15.3 default 0.</summary>
+    [GeneratedCodeCallable]
     public static long IntegerOfFormattedDate(string format, string data, bool leapSecond = false)
     {
         int e = Analyze(format, data, out long id, out _, out _, out bool representable, leapSecond);
@@ -805,6 +827,7 @@ public static class CobolDate
     /// the format's fractional-second count (the renderer supplies the matching result scale). Invalid → default 0.
     /// Int128, not long (kb/Work PB2631): a format may carry up to 18 fraction digits (CONFORMANCE.md item 202), and
     /// 86 400 seconds scaled by 10^18 is 8.6E+22, past the 9.2E+18 a long holds - the product used to wrap silently.</summary>
+    [GeneratedCodeCallable]
     public static Int128 SecondsFromFormattedTime(string format, string data, int scale, bool leapSecond = false)
     {
         // `dateRepresentable` is deliberately ignored: the seconds come from the TIME subfields, which §2023:15.79.4
@@ -822,6 +845,7 @@ public static class CobolDate
     /// format", §2023:15.3.1.7's subfield rules are all satisfied by e.g. "9999W526", and §2023:15.92.4 requires any non-zero
     /// answer to be "the ordinal character position at which the first error … was detected" — no CHARACTER of that
     /// value is in error, so there is no position to report and the answer is 0 (PB23).</para>
+    [GeneratedCodeCallable]
     public static long TestFormattedDatetime(string format, string data, bool leapSecond = false)
         => Analyze(format, data, out _, out _, out _, out _, leapSecond);
 
@@ -830,12 +854,17 @@ public static class CobolDate
     /// by 10⁵ IS the scale shift and nothing is rounded. A Dec- or float-carried argument-2 takes
     /// <see cref="CombinedDatetimeDec"/> instead (kb/Work PB620). The §2023:15.17.3 argument screen is shared by both
     /// carriers — see <see cref="CombinedDatetimeOutOfRange"/>.</summary>
+    [GeneratedCodeCallable]
     public static Int128 CombinedDatetime(long integerDate, Int128 secUnscaled, int secScale, bool leapSecond = false)
     {
         if (CombinedDatetimeOutOfRange(integerDate, CobolDec.From(secUnscaled, secScale), leapSecond)) return 0;
         // The result is read at scale max(secScale, 0) + 5: a trailing-P argument (negative scale) is whole seconds first.
         WholeSecondsAtScale(ref secUnscaled, ref secScale);
-        return (Int128)integerDate * Pow10.AsWide(secScale + 5) + secUnscaled;
+        // The integer date is at least 1 here (the screen above), so a scale past Pow10's 10^38 table already puts the product beyond the
+        // carrier; the product and sum go through the file-level checked primitives so a step past Int128 is the
+        // §2023:14.7.5 size error (EC-SIZE-OVERFLOW) and never a modular wrap (kb/Work PB6560).
+        if (secScale + 5 > 38) return CobolIntrinsics.SizeEscape("COMBINED-DATETIME");
+        return CobolIntrinsics.ExactAdd(CobolIntrinsics.ExactMul(integerDate, Pow10.AsWide(secScale + 5), "COMBINED-DATETIME"), secUnscaled, "COMBINED-DATETIME");
     }
 
     /// <summary>
@@ -858,6 +887,7 @@ public static class CobolDate
     /// is written as the EAE's own <c>/ 100000</c> rather than as an exponent shift so the body reads as the rule
     /// it implements. Both carriers share ONE argument screen, so the §2023:15.17.3 guards cannot drift apart.</para>
     /// </remarks>
+    [GeneratedCodeCallable]
     public static CobolDec CombinedDatetimeDec(CobolRounding mode, long integerDate, CobolDec seconds, bool leapSecond = false)
         => CombinedDatetimeOutOfRange(integerDate, seconds, leapSecond)
             ? CobolDec.From(0, 0)

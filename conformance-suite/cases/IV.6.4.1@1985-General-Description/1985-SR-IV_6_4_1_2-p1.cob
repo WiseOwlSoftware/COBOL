@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.6.4.1.2-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.1.2 p1 (General Description). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

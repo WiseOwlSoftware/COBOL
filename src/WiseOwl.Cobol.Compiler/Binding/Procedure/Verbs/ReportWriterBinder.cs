@@ -1,17 +1,17 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// The Report Writer half of the statement binder (ISO/IEC 1989:2023 §2023:14.9.21 INITIATE / §2023:14.9.16 GENERATE /
@@ -159,6 +159,19 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             // subscript may be an arithmetic expression or an index-name, and neither has a value at data
             // bind. A REJECTED addend is skipped: its rule has already been named, and re-binding it would
             // report the same words twice under a second clause.
+            // ⛔ THE CLAUSE IS ONE OPERATION OF NATIVE OR STANDARD ARITHMETIC (§2002:8.8.1.3 names "the SUM clause"; kb/Work PB6730): decided
+            // over every addend, the rolled ones' source operands included, before any binds, so the addends bind and the emitter's
+            // addition renders under the one arithmetic.
+            var addends = s.Terms.SelectMany(t => t.Addends).Where(a => !a.Rejected).ToList();
+            s.NativeArithmetic = ctx.SumClauseArithmetic(
+                addends.Where(a => !a.Rolled).Select(a => (Antlr4.Runtime.Tree.IParseTree)a.Ctx),
+                addends.Where(a => a.Rolled).SelectMany(a => a.RolledFrom).Select(o => o.Source switch
+                {
+                    FieldReferenceSource reference => (Antlr4.Runtime.Tree.IParseTree?)reference.Ref,
+                    FieldComputeSource compute => compute.Ctx,
+                    _ => null,   // a counter, a VALUE literal: no native usage
+                }).OfType<Antlr4.Runtime.Tree.IParseTree>());
+            using var arithmetic = s.NativeArithmetic is { } native ? ctx.InOperationArithmetic(native) : (Scoped<bool>.RestoreScope?)null;
             foreach (var t in s.Terms)
                 foreach (var a in t.Addends)
                     if (!a.Rejected && !a.Rolled)   // a rolled total's value is its entry's (RolledValues), not an expression of its own
@@ -318,7 +331,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         {
             ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: identifier-1 references the "
                 + $"variable-length group '{item.CobolName ?? item.ClrName}', which a SOURCE clause shall not name "
-                + $"({ctx.Edition.Edition.CiteRule("§2023:13.18.53.3 SR8", "§2023:13.18.53.3 SR8", y2014: "§2014:13.18.53.2 SR8")})");
+                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.53.2 SR8", "§2023:13.18.53.3 SR8")})");
             return true;
         }
         // §2023:14.9.25.3 SR1's sending half is part of "a MOVE statement is valid": an index, message-tag, object or
@@ -423,28 +436,50 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     public BoundExpr? VaryingExpr(Core.DataReferenceContext dref) =>
         ctx.Refs.VaryingScope is not null && dref.dataReferenceSuffix().Length == 0
             && dref.cobolWord() is { } w
-            && ctx.Data.Symbols.Identify(w, NameClass.ReportVarying, report: true, reportSite: ctx.Refs.ReportSite)?.Symbol
-                is ReportVaryingModel counter
+            && ctx.Data.Symbols.Identify(w, NameClasses.ReportVarying, report: true, reportSite: ctx.Refs.ReportSite)?.Symbol
+                is { } counter
             ? new BoundReportVaryingRef(counter.Local) : null;
 
     /// <summary><c>INITIATE report-name…</c> (ISO §2023:14.9.21): each name shall be an RD entry (SR1); a multi-name
     /// statement IS a separate INITIATE statement per report-name in written order (§2023:14.9.21.4 GR5) — one
     /// <see cref="BoundInitiate"/> per name inside a <see cref="BoundImplicitSeries"/>, so GR5's second sentence
     /// ("processing resumes at the next implicit INITIATE statement, if any") has a boundary to land on.</summary>
-    public BoundStatement BindInitiate(Core.InitiateStatementContext stmt)
+    public BoundStatement BindInitiate(Core.InitiateStatementContext stmt) =>
+        BindReportNameSeries(ReportNameVerb.Initiate, stmt.reportName(), static (_, r) => new BoundInitiate([r]));
+
+    /// <summary>⛔ THE ONE BINDING OF A <c>report-name-1 …</c> STATEMENT (INITIATE §2023:14.9.21, TERMINATE §2023:14.9.46; kb/Work
+    /// PB2158, census R0-0056): the USE BEFORE REPORTING placement guard (<see cref="RejectInBeforeReporting"/>), then per written
+    /// report-name in order its SR1 ("shall be defined by a report description entry"), the contained program's file rule
+    /// (<see cref="RejectContainedReportFile"/>) and <paramref name="bindOne"/>'s statement, all members of one
+    /// <see cref="BoundImplicitSeries"/> (§2023:14.9.21.4 GR5, §2023:14.9.46.4 GR4: a separate statement per report-name, each a
+    /// resumption point). <paramref name="verb"/> carries the verb's word and its rules in each edition.</summary>
+    private BoundStatement BindReportNameSeries(ReportNameVerb verb, IReadOnlyList<Core.ReportNameContext> names,
+        Func<ReportWriterBinder, ReportModel, BoundStatement> bindOne)
     {
-        if (RejectInBeforeReporting("INITIATE") is { } refused) return refused;
+        if (RejectInBeforeReporting(verb.Word) is { } refused) return refused;
         var members = new List<BoundStatement>();
-        foreach (var rn in stmt.reportName())
+        foreach (var rn in names)
         {
-            if (ctx.Data.Symbols.Identify(rn, NameClass.Report, report: true)?.Symbol is not ReportModel r)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"INITIATE '{rn.GetText()}': report-name-1 shall be defined by a report "
-                    + $"description entry in the report section ({ctx.Edition.Edition.CiteRule("§1985:XIII.4.4.3 SR1", "§2023:14.9.21.3 SR1")})"
+            if (ctx.Data.Symbols.IdentifyReport(rn, report: true) is not { } r)
+                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{verb.Word} '{rn.GetText()}': report-name-1 shall be defined by a report "
+                    + $"description entry in the report section ({verb.DefinedIn(ctx.Edition.Edition)})"
                     + HidingOfReportName(rn.GetText()));
-            if (RejectContainedReportFile(r, $"INITIATE {r.Name}", ContainedReportRule.Initiate) is { } notGlobal) return notGlobal;
-            members.Add(new BoundInitiate([r]));
+            ctx.Data.State.ResolvedOperands.RecordReport(rn, r);   // the report this operand names (kb/Work PB6388)
+            if (RejectContainedReportFile(r, $"{verb.Word} {r.Name}", verb.Contained) is { } notGlobal) return notGlobal;
+            members.Add(bindOne(this, r));
         }
         return BoundImplicitSeries.Of(members);
+    }
+
+    /// <summary>A <c>report-name-1 …</c> verb's word and its rules (<see cref="BindReportNameSeries"/>): SR1 in COBOL-85 and from
+    /// COBOL-2002 on (the 2002 and 2014 statements carry the 2023 wording), and the contained program's file rule.</summary>
+    private sealed record ReportNameVerb(string Word, string DefinedY1985, string DefinedLater, ContainedReportRule Contained)
+    {
+        public static readonly ReportNameVerb Initiate = new("INITIATE", "§1985:XIII.4.4.3 SR1", "§2023:14.9.21.3 SR1", ContainedReportRule.Initiate);
+        public static readonly ReportNameVerb Terminate = new("TERMINATE", "§1985:XIII.4.7.3 SR1", "§2023:14.9.46.3 SR1", ContainedReportRule.Terminate);
+
+        /// <summary>SR1's citation in <paramref name="edition"/>, as a message prints it.</summary>
+        public string DefinedIn(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.CiteRule(DefinedY1985, DefinedLater);
     }
 
     /// <summary><c>GENERATE {data-name | report-name}</c> (ISO §2023:14.9.16): a detail report group (SR1 — detail
@@ -457,12 +492,12 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         // The report-name form (SR2, summary reporting) has NO qualifier — §2023:8.4.2.2 gives a report-name no
         // qualifier at all — so a qualified operand can only be the data-name form and skips this arm. Its one word is the
         // head's, and when it names a report the report-name form IS the reference (the group form below is not asked).
-        if (qualifier is null && ctx.Data.Symbols.Identify(operand.cobolWord(), NameClass.Report, report: true)?.Symbol is ReportModel summary)
+        if (qualifier is null && ctx.Data.Symbols.IdentifyReport(operand.cobolWord(), report: true) is { } summary)
         {
             if (summary.Controls.Count == 0)
                 ctx.Edition.Error(DiagnosticCatalog.ReportGenerateNeedsControl, $"GENERATE {name}: the report-name form requires a CONTROL "
                     + "clause in the report description entry ("
-                    + ctx.Edition.Edition.CiteRule("§1985:XIII.4.3.3 SR2", "§2023:14.9.16.3 SR2") + ")");
+                    + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR2") + ")");
             // §1985:XIII.3.20.3 SR6 — the report-name form needs a report description with no more than one detail report
             // group; COBOL-2002 and later keep only the CONTROL-clause condition above.
             if (!DialectBehaviors.IsActive(DialectBehavior.GenerateReportNameSingleDetail, ctx.Edition.DialectLevel) && summary.Groups.Count(g => g.Kind == ReportGroupKindModel.Detail) is > 1 and var details)
@@ -486,7 +521,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         {
             if (group!.Kind != ReportGroupKindModel.Detail)
                 ctx.Edition.Error(DiagnosticCatalog.ReportGenerateNotDetail, $"{where}: the named report group is not a "
-                    + "DETAIL group (" + ctx.Edition.Edition.CiteRule("§1985:XIII.4.3.3 SR1", "§2023:14.9.16.3 SR1") + ")");
+                    + "DETAIL group (" + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR1") + ")");
             // SR3's REPORT half ("the report description entry in which data-name-1 is specified ... shall contain a
             // GLOBAL clause") holds by construction — a container's non-GLOBAL report is not visible here at all,
             // so its groups resolve to nothing (§2023:13.18.27.4 GR2). The FILE half is asked here.
@@ -495,13 +530,13 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         }
         // Match.None is UNDIAGNOSED by contract ("leaves the 'this is not a report group' diagnostic to the
         // caller") — so this is the report, never a deferral (kb/Work PB909).
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{where}: '{name}' names neither a detail report group ({ctx.Edition.Edition.CiteRule("§1985:XIII.4.3.3 SR1", "§2023:14.9.16.3 SR1")}) "
+        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{where}: '{name}' names neither a detail report group ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR1")}) "
             + "nor a report description entry (SR2)" + (qualifier is null ? HidingOfReportName(name) : ""));
     }
 
     /// <summary>⛔ §1985:X.1.3.8.2 GR3a IN A REPORT VERB'S REFUSAL (kb/Work PB5976): when the word a report-name position names is a
     /// containing program's GLOBAL report-name that a nearer declaration of the spelling hides
-    /// (<see cref="SymbolTable.Declarations.ReportNameHiddenBy"/>), the refusal says what the word names here, with its line, so a
+    /// (<see cref="Declarations.ReportNameHiddenBy"/>), the refusal says what the word names here, with its line, so a
     /// programmer looking at the container's RD does not read it as wrong; empty otherwise. One wording for INITIATE, GENERATE and
     /// TERMINATE, whose report-name positions are resolved by the one report-name lookup.</summary>
     private string HidingOfReportName(string written) =>
@@ -512,21 +547,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// <summary><c>TERMINATE report-name…</c> (ISO §2023:14.9.46.3 SR1; §2023:14.9.46.4 GR4) — one <see cref="BoundTerminate"/> per
     /// report-name inside a <see cref="BoundImplicitSeries"/>, GR4's "as though a separate TERMINATE statement had
     /// been executed for each report-name-1" and its per-implicit-statement resumption point.</summary>
-    public BoundStatement BindTerminate(Core.TerminateStatementContext stmt)
-    {
-        if (RejectInBeforeReporting("TERMINATE") is { } refused) return refused;
-        var members = new List<BoundStatement>();
-        foreach (var rn in stmt.reportName())
-        {
-            if (ctx.Data.Symbols.Identify(rn, NameClass.Report, report: true)?.Symbol is not ReportModel r)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"TERMINATE '{rn.GetText()}': report-name-1 shall be defined by a report "
-                    + $"description entry in the report section ({ctx.Edition.Edition.CiteRule("§1985:XIII.4.7.3 SR1", "§2023:14.9.46.3 SR1")})"
-                    + HidingOfReportName(rn.GetText()));
-            if (RejectContainedReportFile(r, $"TERMINATE {r.Name}", ContainedReportRule.Terminate) is { } notGlobal) return notGlobal;
-            members.Add(Presenting(new BoundTerminate([r])));
-        }
-        return BoundImplicitSeries.Of(members);
-    }
+    public BoundStatement BindTerminate(Core.TerminateStatementContext stmt) =>
+        BindReportNameSeries(ReportNameVerb.Terminate, stmt.reportName(), static (binder, r) => binder.Presenting(new BoundTerminate([r])));
 
     /// <summary>A GENERATE or TERMINATE — the two statements that present report groups — is the statement a report
     /// clause's operand-evaluation steps run inside (kb/Work PB4517; see <see cref="BindReportGroupClauses"/>), so it
@@ -559,7 +581,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (ctx.Enclosing.Declarative?.ReportGroup is not { } group)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReportSuppressContext,
-                $"SUPPRESS PRINTING may appear only in a USE BEFORE REPORTING procedure ({ctx.Edition.Edition.CiteRule("§1985:XIII.4.6.3 SR1", "§2023:14.9.45.3 SR1")})");
+                $"SUPPRESS PRINTING may appear only in a USE BEFORE REPORTING procedure ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.45.3 SR1")})");
         }
         var report = ctx.Data.State.Reports.Visible.First(r => r.Groups.Contains(group));
         return new BoundSuppress(report, group);
@@ -615,7 +637,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 $"{verb}: this statement is in USE BEFORE REPORTING declarative section "
                 + $"'{ctx.Enclosing.Declarative!.SectionName}' — \"The GENERATE, INITIATE, or TERMINATE statements "
                 + ctx.Edition.Edition.Cite("must", "shall") + " not appear in a paragraph within a USE BEFORE REPORTING procedure\" ("
-                + ctx.Edition.Edition.CiteRule("§1985:XIII.4.9.3 SR3", "§2023:14.9.49.3 SR10") + ")")
+                + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.49.3 SR10") + ")")
             : null;
 
     /// <summary>ISO §2023:14.9.49.3 SR11 (kb/Work PB363): "A USE BEFORE REPORTING procedure shall not alter the value of
@@ -646,7 +668,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (!BoundStores.StoresInto(core, stored =>
             {
                 foreach (var c in controls)
-                    if (SameStorageLine(stored, c)) { hit = c; return true; }
+                    if (StorageExtent.SameStorageLine(stored, c)) { hit = c; return true; }
                 return false;
             }, ctx.Refs.Places.ConnectorStores))
             return false;
@@ -692,24 +714,6 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 return true;
             }
         return false;
-    }
-
-    /// <summary>Does a store through <paramref name="stored"/> alter the value of <paramref name="b"/>: does the storage the
-    /// store can reach share a byte with it (kb/Work PB5808)? The layout's <see cref="StorageExtent"/> answers, the same overlap
-    /// <c>ReportSectionBinder.ControlDataReferenceOf</c> asks (§1985:XIII.4.9.3 SR4), and it covers the item, a group holding it,
-    /// an item beneath it, a REDEFINES and a RENAMES. The storage is the occurrence and window the store names when both are
-    /// literals (<see cref="StorageExtent.OfStore"/>), so a store into a part of a record or REDEFINES that touches no byte of
-    /// the control data item alters nothing. Where the store's extent is a run-time quantity the whole item stands: the Parent
-    /// chain and every occurrence, since the store may reach any of it. An unprovable control extent (a variable-length item)
-    /// is asked by the Parent chain alone.</summary>
-    private static bool SameStorageLine(Place stored, DataItem b)
-    {
-        var bExtent = StorageExtent.OfItem(b);
-        if (bExtent is { } control && StorageExtent.OfStore(stored) is { } exact) return exact.Overlaps(control);
-        var a = stored.Item;
-        for (var x = b; x is not null; x = x.Parent) if (ReferenceEquals(x, a)) return true;
-        for (var x = a.Parent; x is not null; x = x.Parent) if (ReferenceEquals(x, b)) return true;
-        return bExtent is { } whole && StorageExtent.OfEveryOccurrence(a) is { } every && every.Overlaps(whole);
     }
 
     /// <summary>Intercept a LINE-COUNTER / PAGE-COUNTER data reference (ISO §2023:8.4.3.15) ahead of normal name

@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.7.2, 1989-AR-A.2.7.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.7.2 - FUNCTION ASIN ( argument-1 ) is accepted with an
       *> identifier, a literal and an arithmetic expression as argument-1

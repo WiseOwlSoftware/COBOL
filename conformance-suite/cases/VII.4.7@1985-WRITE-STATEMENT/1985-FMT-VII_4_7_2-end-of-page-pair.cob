@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VII.4.7.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.7.2: WRITE record-name-1 [ FROM identifier-1 ]
       *> [ AFTER ADVANCING identifier-2 LINE ] [ AT END-OF-PAGE
@@ -40,14 +39,19 @@
        01  N PIC 9 VALUE 1.
        01  I PIC 9 VALUE 0.
        01  L PIC X(4) VALUE "LINE".
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT PRTF
            PERFORM 4 TIMES
              ADD 1 TO I
              WRITE PR FROM L AFTER ADVANCING N LINE
-               AT END-OF-PAGE DISPLAY "EOP " I
-               NOT AT END-OF-PAGE DISPLAY "NOEOP " I
+               AT END-OF-PAGE
+               MOVE I TO I-E
+               DISPLAY "EOP " I-E
+               NOT AT END-OF-PAGE
+               MOVE I TO I-E
+               DISPLAY "NOEOP " I-E
              END-WRITE
            END-PERFORM
            CLOSE PRTF

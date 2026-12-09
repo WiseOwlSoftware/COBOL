@@ -1,23 +1,22 @@
 # DESIGN — Target codegen & backend abstraction
 
-**Dimension:** Target emit architecture — string-emit vs Roslyn SyntaxFactory; the `ICodeGenBackend` seam for a
-future Cecil/CIL backend; killing the binder↔emitter per-verb duplication; renderer decomposition; the `CodeWriter`;
+**Dimension:** Target emit architecture — string-emit vs Roslyn SyntaxFactory; the `CodeGenBackend` seam for the
+further (CIL) back ends, which DESIGN-backend-abstraction §3 places in assemblies of their own; killing the binder↔emitter per-verb duplication; renderer decomposition; the `CodeWriter`;
 how `CSharpEmitter` stops being a god class.
 
 **Status:** DESIGN (rearchitecture target) — REALIZED through PHASE-07 (Steps 1–12). IMPLEMENTED in the tree: the
-`ICodeGenBackend`/`RoslynBackend` seam, the source-generated exhaustive bound-tree visitor, the immutable
+`CodeGenBackend`/`RoslynBackend` seam, the source-generated exhaustive bound-tree visitor, the immutable
 `EmitContext` + `ReceiverContext` parameter (save/restore re-entrant public render entries), the typed `RuntimeApi`
 façade, cached framework references, the `AssemblyPackager` split, the dissolved emitter god class (`CSharpEmitter`
 is a thin bind-host facade until P9), the backend-neutral **structural `Place`** (§2.3 — rendered by
-`CodeGen/Roslyn/PlaceRenderer`; the §6 R5 net is `BackendContractDriftTests`, DESIGN-backend-abstraction §6), and
+`Lowering/Roslyn/PlaceRenderer`; the §6 R5 net is `BackendContractDriftTests`, DESIGN-backend-abstraction §6), and
 the SINGLE-channel `IntrinsicRenderer` (§2.5 — the static evaluator is deleted; FUNCTION args parse as real expressions and render through the ONE
 expression renderer). OUTSTANDING: the `Emit/`→`Roslyn/` renderer consolidation + the `NumericRenderer`→
-`ExpressionRenderer` rename (ride P9), and the future **`CilBackend`**.
+`ExpressionRenderer` rename (ride P9), and the CIL back ends (DESIGN-backend-abstraction §3, not yet built). The C# back end's emitters live in `src/WiseOwl.Cobol.Lowering` (kb/Work PB6839) and its printer and Roslyn compile in `src/WiseOwl.Cobol.Backend.CSharp`.
 
 **Upholds the four owner-locked invariants** (DESIGN §1.2): typed-native data only; native numerics;
-single PC dispatcher; idiomatic/readable C# where the construct allows. **Upholds the dual-backend goal**
-(`project_dual_backend_goal`, SSOT §1.1 / §18 #23): a **backend-neutral bound tree** feeds a **selectable**
-`--backend roslyn|cil`; every semantic decision lives in the binder/bound nodes; the backend only *renders*.
+single PC dispatcher; idiomatic/readable C# where the construct allows. **Upholds the multi-back-end goal**
+(`project_dual_backend_goal`, SSOT §1.1 / §18 #23): a **backend-neutral bound tree** feeds three back ends, each its own assembly (DESIGN-backend-abstraction §3); every semantic decision lives in the binder/bound nodes; the backend only *renders*.
 
 ---
 
@@ -28,8 +27,8 @@ single PC dispatcher; idiomatic/readable C# where the construct allows. **Uphold
    is 5–10× more verbose, produces normalized-but-ugly trees, is far harder to review, and buys type-safety we get for
    free from the *Roslyn compile step that already runs*. We close the one real string-emit smell (untyped runtime
    coupling) with a **typed `RuntimeApi` façade** instead — see §3.
-2. **Make the seam real: `ICodeGenBackend`.** `CSharpEmitter`+`RoslynBackend` become `RoslynBackend : ICodeGenBackend`;
-   a future `CilBackend : ICodeGenBackend` (Mono.Cecil) is additive. The enabler is #3.
+2. **Make the seam real: `CodeGenBackend`.** `CSharpEmitter`+`RoslynBackend` become `RoslynBackend : CodeGenBackend`;
+   the CIL back ends (`Backend.Cil.Srm`, `Backend.Cil.Cecil`; not yet built) are additive, each a `CodeGenBackend` in an assembly of its own. The enabler is #3.
 3. **Backend-neutralize the bound tree and `Place`.** Today `Place.Read()/Write()` and several bound nodes carry
    **pre-rendered C# strings** — a direct violation of the G4 invariant the design doc already states (the design doc's §3.3 note). The
    target: `Place` becomes a **structural** description (accessor chain + subscript expression nodes + ref-mod span);
@@ -51,9 +50,9 @@ single PC dispatcher; idiomatic/readable C# where the construct allows. **Uphold
 ## 1. Current problems (grounded in the survey + critique + code)
 
 ### 1.1 The seam is materialized
-`docs/DESIGN.md` §1.1 and §18 #23 promise `ICodeGenBackend` with `--backend roslyn|cil`. The interface is
-materialized (`CodeGen/ICodeGenBackend.cs`); `RoslynBackend : ICodeGenBackend` is the default backend and the only
-owner of C# syntax knowledge, selected via `BackendFactory.For`. The compile path binds the whole compilation group
+`docs/DESIGN.md` §1.1 and §18 #23 promise `CodeGenBackend` with three back ends, each its own assembly (DESIGN-backend-abstraction §3). The interface is
+materialized (`Compiler/Backend/CodeGenBackend.cs`); `RoslynBackend : CodeGenBackend` is the default backend and the only
+owner of C# syntax knowledge, constructed by the host (`Backends.Create`). The compile path binds the whole compilation group
 to an immutable `BoundCompilation` (`BinderDriver.Bind`) and then renders it (`RoslynBackend.Emit` → `ProgramEmitter`).
 The string-carrying `Place` (§1.2) that stood between this and a fully backend-neutral boundary is RESOLVED —
 `Place` is structural (P7 Step 11) and the last parallel evaluator is gone (P7 Step 12).
@@ -88,9 +87,8 @@ orchestration) → `UnitEmitters` (the per-unit composition root) → `DispatchE
 `Verbs/*Emitter` set + `EcEmitter` + the `DataDivision/` emitters — over an immutable `EmitContext`. Binding is a
 real phase boundary: `BinderDriver.Bind` runs the bind passes (collect units, bind interface/class/program data,
 validate overrides, bind bodies, build the UDF table, bind procedures, compute the EC gate, qualify file connectors)
-and returns an immutable `BoundCompilation`; the codegen layer performs no binding. `CSharpEmitter` survives only as a
-thin **bind-host facade** (`Bind`/`EmitBound` + the `IOoBindHost` seam and the OO bind bodies) until P9 relocates the
-OO bind bodies into the binder; it emits nothing.
+and returns an immutable `BoundCompilation`; the codegen layer performs no binding. The `CSharpEmitter` facade is deleted (kb/Work PB6839):
+`Lowerer.Lower` returns the `EmitModule` and `CSharpPrinter.Print` renders it.
 
 ### 1.5 Per-emit receiver state — the H1 staleness hazard, closed
 `EmitContext` (renamed from `EmissionContext`, `EmitCore.cs`) is immutable: the four mutable receiver fields
@@ -110,7 +108,7 @@ H1 staleness class is closed by construction rather than by discipline.
 - **Figurative-fill quadruplicated** with divergent return types (`EmitText.FigurativeFill`,
   `FieldEmitter.FillCharFor`, `ConditionRenderer.FigurativeFillChar`, `EmissionContext.FigFill`) — a real HIGH/LOW-VALUE
   divergence risk.
-- **`FieldEmitter` is miscategorized:** a ~484-LOC DATA-DIVISION emitter parked in `CodeGen/Emit/` and re-`new`'d ad
+- **`FieldEmitter` is miscategorized:** a ~484-LOC DATA-DIVISION emitter parked in `Lowering/Emit/` and re-`new`'d ad
   hoc (`Call.cs:563,573`; `Oo.cs:331,647`), bundling ≥4 concerns.
 - **Apostrophe-VALUE silent miscompile** (latent-bugs critique, HIGH): `EmitText.AllLiteralText` and
   `FieldEmitter.GroupValueText` hard-code the `"` delimiter while `DecodeCobolString` handles both — a singular-pattern
@@ -126,7 +124,7 @@ Packaging (runtimeconfig + runtime-dll deploy) is split out of the compile path 
 emitted assembly itself and the failed-emit cleanup of that partial output.
 
 **Output kind (DESIGN-external-repository §7.2, kb/Work PB2099):** a compilation group with a main program — its first
-top-level PROGRAM definition, `ProgramEmitter.MainUnit`, the one answer the entry wrapper's `Main` reads too — is
+top-level PROGRAM definition, `ModuleRegistrarEmitter.MainUnit`, the one answer the entry wrapper's `Main` reads too — is
 `OutputKind.ConsoleApplication` with a `runtimeconfig.json`; a group with none (functions, prototypes, classes only) is
 a LIBRARY: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no `runtimeconfig.json` (`AssemblyPackager.Package`'s
 `library`), reached through its host entries and, from a COBOL CALL, through the sibling probe's `EnsureRegistered()`.
@@ -148,12 +146,12 @@ Binding (backend-neutral, NO C# text)
     └─ Place (STRUCTURAL: accessor chain + BoundExpr subscripts + ref-mod span; no Read()/Write() strings)
 
 CodeGen (backend-selectable)
-  ICodeGenBackend  ── Emit(BoundCompilation, BackendOptions) → BackendArtifact
-    ├─ RoslynBackend : ICodeGenBackend            (default; string-emit → Roslyn)
+  CodeGenBackend  ── Emit(BoundCompilation, BackendOptions) → BackendArtifact
+    ├─ RoslynBackend : CodeGenBackend            (default; string-emit → Roslyn)
     │     EmitContext (immutable per-unit)  + CodeWriter (text sink) + RuntimeApi (typed fragment façade)
     │     ProgramEmitter → DataEmitter, DispatchEmitter, StatementEmitter(+per-verb), PlaceRenderer,
     │                      ExpressionRenderer, ConditionRenderer, IntrinsicRenderer, FigurativeConstants
-    └─ CilBackend : ICodeGenBackend               (future-additive; Mono.Cecil → IL, private branch lowering)
+    └─ CIL back ends : CodeGenBackend            (not yet built; Backend.Cil.Srm and Backend.Cil.Cecil → IL, one shared branch lowering in Backend.Cil)
   AssemblyPackager  ── runtimeconfig + runtime-dll deploy (split out of RoslynBackend)
 ```
 
@@ -172,19 +170,27 @@ CodeGen (backend-selectable)
 code — is already delivered by the mandatory Roslyn `Compile` (a bind-success-⇒-emit-compiles ICE per §1.4). Adopt
 SyntaxFactory **nowhere**. Close the untyped-runtime-coupling smell with `RuntimeApi` (§3).
 
-### 2.2 Decision B — `ICodeGenBackend`
+### 2.2 Decision B — `CodeGenBackend`
+
+The contract is the COMPILER's (`src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`; kb/Work PB6832,
+DESIGN-backend-abstraction §2.1). Each back end is an assembly of its own that derives it; the compiler references none.
 
 ```csharp
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.Backend;
 
-/// The one seam between the backend-neutral BoundCompilation and a target.
-public interface ICodeGenBackend
+/// The one seam between the backend-neutral BoundCompilation and a target. An abstract class, not an interface:
+/// BoundCompilation is internal, so a public interface could not name it. Any host can hold and pass a back end;
+/// only an assembly the compiler grants its internals (InternalsVisibleTo) can be one.
+public abstract class CodeGenBackend
 {
+    public abstract BackendId Id { get; }
     /// Render + build. NEVER binds — receives a fully-bound, desugared BoundCompilation.
-    BackendArtifact Emit(BoundCompilation program, BackendOptions options);
+    internal abstract BackendArtifact Emit(BoundCompilation program, BackendOptions options);
 }
 
-public enum BackendId { Roslyn, Cil }
+/// The back ends planned: C# through Roslyn, and CIL through System.Reflection.Metadata and through Cecil.
+/// Only CSharp is built.
+public enum BackendId { CSharp, CilSrm, CilCecil }
 
 public sealed record BackendOptions(
     string OutputPath, string AssemblyName /* the output file's base name */, EditionInfo Edition,
@@ -201,22 +207,28 @@ public sealed record BackendOptions(
 public sealed record BackendArtifact(
     bool Success,
     IReadOnlyList<Diagnostic> Diagnostics,
-    string? GeneratedSourcePath,               // .g.cs for Roslyn (always written); null for Cil
-    string? AssemblyPath, IReadOnlyList<string> OutputFiles, bool Library);
+    string? GeneratedSourcePath,               // .g.cs for the C# back end (always written); null for a CIL one
+    string? AssemblyPath,
+    string? PdbPath,                           // the portable PDB the back end wrote, so the driver derives no name
+    IReadOnlyList<string> OutputFiles, bool Library);
 ```
 
-- `RoslynBackend` implements it: `PlaceRenderer`+renderers → `CodeWriter` text → `CSharpCompilation` → assembly, then
-  hands packaging to `AssemblyPackager`. It becomes the **only** owner of C# syntax knowledge.
-- `CilBackend` (future) implements it over Mono.Cecil, doing its own private structure→branch lowering (SSOT §1.1:
-  no shared lowered IR). Not built in this rearchitecture; the seam and the neutral tree make it *possible* and let the
-  differential harness cross-check the two backends. What a module PUBLISHES is backend-independent: the
+- The driver takes the back end as an argument, `CompilerDriver.Compile(Options, CodeGenBackend)`: it is not an
+  `Options` property, because every public property of `Options` is a key of the compiled-program cache. The host
+  constructs it by name, `Backends.Create(BackendId)` (`src/WiseOwl.Cobol.Cli/Backends.cs`), with no reflection and no
+  factory in the compiler.
+- `RoslynBackend` (assembly `WiseOwl.Cobol.Backend.CSharp`, `Id` `CSharp`) derives it: `Lowerer.Lower` (`WiseOwl.Cobol.Lowering`) → `EmitModule` →
+  `CSharpPrinter` text → `CSharpCompilation` → assembly, then hands packaging to `AssemblyPackager` (kb/Work PB6838, PB6839). It is the **only** owner of Roslyn.
+- The CIL back ends (`Backend.Cil.Srm`, `Backend.Cil.Cecil`) derive it, sharing one structure→branch lowering in
+  `Backend.Cil` (SSOT §1.1: no branch-level IR shared with the C# back end). Built; until the IL printer (PB6838 P3) they lower the bound
+  tree themselves, and from it on they print the same emit tree as the C# printer, so the differential harness cross-checks the printers. What a module PUBLISHES is backend-independent: the
   external repository's record of every unit (DESIGN-external-repository §6, kb/Work PB2100) is a value,
   `RepositoryRecord` (`Binding/Model`), built by the BINDER, not the backend: at the end of `BinderDriver.Bind`, under
   `--repository-update on` (`EditionContext.RepositoryUpdate`), `RepositoryPublication.Publish` runs `RepositoryCodec.Of`
   over the finished bound data for every unit the module publishes (programs, functions, prototypes, classes and
   interfaces), and the bound compilation carries the results (`BoundUnit.Record`, `OoClassUnit.Record`,
   `BoundCompilation.InterfaceRecords`), beside `BoundCompilation.PublishesSignatures` and `EntryUnits`, the units that
-  publish (kb/Work PB4319). No backend names the codec; `RepositoryAttributeRenderer` turns a record into `AttributeApplication` values (where every encoding rule
+  publish (kb/Work PB4319). No backend names the codec; the compiler's `RepositoryAttributes` (`Compiler/Backend`) turns a record into `AttributeApplication` values (where every encoding rule
   lives) and `RoslynBackend` writes those as attribute TEXT (`RepositoryAttributeRenderer.CSharp`, called through
   `HostEntryEmitter` and `OoEmitter`), while a `CilBackend` would encode the same values with `MetadataBuilder` and the
   ECMA-335 custom-attribute encoders; `RepositoryReader` reads either back to an equal record
@@ -229,7 +241,7 @@ public sealed record BackendArtifact(
   EMISSION of an own-assembly expansion is not a second code path in the backend: the driver (`ExpansionAssemblies`) calls
   `CompilerDriver.Compile` on the expansion's text, so the same bind, the same `Emit` and the same `AssemblyPackager` produce
   `<externalized name>.dll` beside the output, before the group's own `Emit` (which references it).
-- The driver selects by `--backend` (default Roslyn): `ICodeGenBackend backend = BackendFactory.For(options.Backend);`
+- The host composes the back end (`CodeGenBackend backend = Backends.Create(BackendId.CSharp);`, `src/WiseOwl.Cobol.Cli/Backends.cs`) and passes it to `CompilerDriver.Compile(options, backend)`; the driver never looks one up.
 
 **Hard boundary:** the backend's `Emit` receives a `BoundCompilation` and produces an artifact. It performs **no
 binding**. The bind orchestration lives in the binder phase (`BinderDriver.Bind` → `BoundCompilation`), owned by the
@@ -261,7 +273,7 @@ See also DESIGN-data-model §2.3's Tier-B section: the window's "Read IS the ima
 `Place` loses `Read()/Write()`. It becomes a pure structural value the backend renders.
 
 ```csharp
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 public abstract record Place { public abstract DataItem Item { get; } public abstract PicInfo? Pic { get; } }
 
@@ -378,9 +390,9 @@ call is re-entrant), and `NumStatic/NumStaticExpr/StaticAdditive/StaticMul` are 
 
 | Class | Owns |
 |---|---|
-| `RoslynBackend` | `ICodeGenBackend` impl: drives `ProgramEmitter` per unit, packaging, `.g.cs` write |
+| `RoslynBackend` | `CodeGenBackend` impl: drives `ProgramEmitter` per unit, packaging, `.g.cs` write |
 | `ProgramEmitter` | one program/class/interface unit → its C# type + `__Dispatch` + entry wrapper |
-| `DataEmitter` | DATA DIVISION facade in `CodeGen/DataDivision/`: record structs, `NumProfile` decls, fields, initializers, group image codec — over `RecordStructEmitter`/`GroupImageCodec`/`GroupValueSlicer`/`PhysicalModel`/`ValueInitializer` |
+| `DataEmitter` | DATA DIVISION facade in `Lowering/DataDivision/`: record structs, `NumProfile` decls, fields, initializers, group image codec — over `RecordStructEmitter`/`GroupImageCodec` (with `BitImageCodec`)/`ImageInitializer`/`GroupValueSlicer`/`PhysicalModel`/`ValueInitializer`/`FieldInitializer` |
 | `DispatchEmitter` | the PC dispatcher (`__Dispatch`, pc cases, ALTER fields) |
 | `StatementEmitter` | the `IBoundStatementVisitor<bool>` core + shared helpers |
 | per-verb emitters | `KeyedIoEmitter`, `SortEmitter`, `StringEmitter`, `InspectEmitter`, `ReportWriterEmitter`, `CallEmitter`, `OoEmitter`, … — real classes over `EmitContext`, invoked by `StatementEmitter` |
@@ -427,7 +439,7 @@ internal sealed class RuntimeApi   // one instance per EmitContext
 - `nameof`-anchored where possible (`nameof(CobolNum.Store)`) so the façade references the *actual* runtime symbols and
   a rename is a compiler error in `RuntimeApi` — the single point of truth for the codegen↔runtime ABI.
 - `PlaceRenderer`, `ExpressionRenderer`, `ConditionRenderer`, `IntrinsicRenderer`, `DataEmitter` all emit runtime calls
-  **only** through `RuntimeApi`. Grep-forbid bare `Cobol*.` string literals in `CodeGen/` (an analyzer/test guard).
+  **only** through `RuntimeApi`. Grep-forbid bare `Cobol*.` string literals in `Backend.CSharp/` (an analyzer/test guard).
 - Fold the `CsLiteralCodec` split here or beside it: **one** literal boundary
   (`CsLiteral/DecodeCobolString/AllLiteralText/UnscaledLit/RepeatToWidth`) that recognizes **both** ISO string
   delimiters — fixing the apostrophe-VALUE silent miscompile (latent-bugs HIGH) structurally.
@@ -441,19 +453,19 @@ single-file ABI contract — the best of both without SyntaxFactory's verbosity.
 
 | Action | From → To | Why |
 |---|---|---|
-| create | `CodeGen/ICodeGenBackend.cs` (`ICodeGenBackend`, `BackendId`, `BackendOptions`, `BackendArtifact`, `BackendFactory`) | Materialize the promised seam (SSOT §1.1/§18 #23) |
-| refactor | `RoslynBackend` (static string→dll) → `RoslynBackend : ICodeGenBackend` | The default backend behind the seam; owns all C# syntax |
+| create | `Compiler/Backend/CodeGenBackend.cs` (`CodeGenBackend`, `BackendId`, `BackendOptions`, `BackendArtifact`, ) | Materialize the promised seam (SSOT §1.1/§18 #23) |
+| refactor | `RoslynBackend` (static string→dll) → `RoslynBackend : CodeGenBackend` | The default backend behind the seam; owns all C# syntax |
 | move/split | `CSharpEmitter.*` (15 partials, one god class) → `ProgramEmitter` + `StatementEmitter` + per-verb emitter classes + `DispatchEmitter` over `EmitContext` | Kill the god class; real class boundaries (understandability HIGH) |
 | move | `CallEmitRunUnit` bind orchestration (`CSharpEmitter.Call.cs`) → `Binding/BindPipeline` returning `BoundCompilation` | No binding in the codegen layer; a real Bind phase (driver dim dependency) |
 | refactor | `Binding/Model/Place.cs` `Read()/Write()` strings → structural `Place` + `AccessSegment`/`AccessPath` | Backend-neutral bound tree (G4); the blocking enabler for CIL |
-| create | `CodeGen/Roslyn/PlaceRenderer.cs` | Sole owner of Place→C# rendering (moved out of `Place`) |
+| create | `Lowering/Roslyn/PlaceRenderer.cs` | Sole owner of Place→C# rendering (moved out of `Place`) |
 | rename | `EmissionContext` → `EmitContext`; drop `TargetScale/TargetReal/TargetRounding/InSizeErrorContext` | End name collision (SSOT §17); kill H1 mutable state |
-| create | `CodeGen/Roslyn/ReceiverContext.cs` (readonly record struct) | Replace ambient receiver state with a parameter |
-| create | `CodeGen/Roslyn/RuntimeApi.cs` | Typed façade over the ~60 runtime members (closes untyped coupling) |
-| create | `CodeGen/Roslyn/FigurativeConstants.cs` | ONE figurative service; delete the 4 divergent copies |
-| rename/move | `Emit/NumericRenderer` → `ExpressionRenderer`; `Emit/*` → `CodeGen/Roslyn/*` | Names match role; folder matches layer |
-| move/split | `Emit/FieldEmitter.cs` → `CodeGen/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}` | Miscategorized 484-LOC DATA emitter; 4 concerns |
-| create | source generator `CodeGen/BoundVisitorGenerator` + `[BoundNode]` on the sealed roots | Exhaustive dispatch; missing arm = compile error |
+| create | `Lowering/Roslyn/ReceiverContext.cs` (readonly record struct) | Replace ambient receiver state with a parameter |
+| create | `Lowering/Roslyn/RuntimeApi.cs` | Typed façade over the ~60 runtime members (closes untyped coupling) |
+| create | `Lowering/Roslyn/FigurativeConstants.cs` | ONE figurative service; delete the 4 divergent copies |
+| rename/move | `Emit/NumericRenderer` → `ExpressionRenderer`; `Emit/*` → `Lowering/Roslyn/*` | Names match role; folder matches layer |
+| move/split | `Emit/FieldEmitter.cs` → `Lowering/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}` | Miscategorized 484-LOC DATA emitter; 4 concerns |
+| create | source generator `Backend.CSharp/BoundVisitorGenerator` + `[BoundNode]` on the sealed roots | Exhaustive dispatch; missing arm = compile error |
 | delete ✅ P7.12 | `IntrinsicRenderer` static channel (`NumStatic/NumStaticExpr/StaticAdditive/StaticMul`) | Duplicate evaluator; routes through the one expression renderer via `ReceiverContext.None` |
 | merge | `EmitText`/`CsLiteral`/`DecodeCobolString`/`AllLiteralText` → one `CsLiteralCodec` recognizing both delimiters | Fix apostrophe-VALUE miscompile; singular pattern |
 | split | `RoslynBackend` compile vs packaging → `AssemblyPackager` (runtimeconfig + runtime-dll deploy) | Pure compile; packaging side-effects isolated |
@@ -467,8 +479,8 @@ single-file ABI contract — the best of both without SyntaxFactory's verbosity.
 The battery (greenfield conformance + unit + 33 characterization + legacy guard NIST 353 MATCH) must stay green at **every** step. Sequence
 smallest-blast-radius first; each step is behavior-neutral and independently committable.
 
-- **M0 — `ICodeGenBackend` wrap (no behavior change).** Introduce the interface; make the current `CSharpEmitter`+
-  `RoslynBackend` implement it verbatim behind `RoslynBackend : ICodeGenBackend`. Driver selects `BackendId.Roslyn`.
+- **M0 — `CodeGenBackend` wrap (no behavior change).** The contract (§2.2) with `CSharpEmitter` behind
+  `RoslynBackend : CodeGenBackend`; the host passes `Backends.Create(BackendId.CSharp)` to the driver.
   Guard green — pure indirection.
 - **M1 — cache references + split packaging.** `Lazy` reference set; extract `AssemblyPackager`. Behavior-identical;
   large test-throughput win. Guard green.
@@ -482,13 +494,15 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   IBoundStatementVisitor<bool>` and the renderer switches to visitors. Same output; the loud `_ =>` defaults become one
   `IBoundError` arm. Guard green; now a missing node is a compile error.
 - **M5 — decompose the emitter.** Split the 15 partials into `ProgramEmitter` + per-verb emitter classes over
-  `EmitContext`. Move `FieldEmitter`→`CodeGen/DataDivision/*`; unify `FigurativeConstants`. Purely structural; guard
+  `EmitContext`. Move `FieldEmitter`→`Lowering/DataDivision/*`; unify `FigurativeConstants`. Purely structural; guard
   green after each verb group.
-  *(Resulting structure: 18 `Verbs/*Emitter` collaborators + `EcEmitter` (cross-cutting, `CodeGen/` root) +
+  *(Resulting structure: 18 `Verbs/*Emitter` collaborators + `EcEmitter` (cross-cutting, `Backend.CSharp/` root) +
   `NameAllocator` (the §2.5 table's allocator — 15 per-counter sequences) + the `DispatchState`/`EcState`/
   `CallUnitState` typed state model (`EmitterState.cs`). `FieldEmitter` is split five ways — the physical-field
-  model is a distinct 5th concern (`DataDivision/PhysicalModel`); the five are mutually recursive by design, wired
-  by the `DataEmitter` facade. `ProgramEmitter` owns run-unit orchestration + the LIVE `Current` root and re-creates
+  model is a distinct 5th concern (`DataDivision/PhysicalModel`), a DECLARATION-ONLY layout since kb/Work PB6279: a
+  field's initializer is `FieldInitializer`'s (asked where the field is written), so the layout sits below the VALUE
+  recipe (`ValueInitializer`), the image initializer, the group-area slicer and `FieldInitializer`, and the `DataEmitter`
+  facade constructs them in dependency order with no property-wired back-edge. `ProgramEmitter` owns run-unit orchestration + the LIVE `Current` root and re-creates
   it per unit switch (`BeginUnit`); `DispatchEmitter`; `StatementEmitter` (the `IBoundStatementVisitor<bool>`); the
   `UnitEmitters` PER-UNIT composition root constructs all collaborators in acyclic ctor order and property-wires the
   cyclic edges (verbs↔Statements↔Ec, KeyedIo↔SeqIo). Emission reads ZERO bind-host session state — `OoEmitter` takes
@@ -508,12 +522,12 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   un-migrated verbs still compile. When all subtypes and all verb emitters consume `PlaceRenderer`, delete the shim.
   Each subtype conversion is guard-verified in isolation. This is where the differential harness earns its keep — byte
   output must be identical pre/post.
-- **M8 (future, out of this rearchitecture's critical path) — `CilBackend`.** Implement `ICodeGenBackend` over
-  Mono.Cecil with private branch lowering; add `--backend cil`; the differential harness cross-checks Roslyn vs CIL
+- **M8 (future, out of this rearchitecture's critical path) — CIL back ends (DESIGN-backend-abstraction §3, not yet built); the C# back end lives in `WiseOwl.Cobol.Backend.CSharp`.** Implement `CodeGenBackend` over
+  Mono.Cecil with private branch lowering; add a CIL back end; the differential harness cross-checks Roslyn vs CIL
   stdout. Only possible because M7 made the tree neutral.
 
 **Green-keeping tools:** the differential harness (Roslyn output vs the committed goldens vs `nist/valid/*.txt`) at every step;
-`guard-fast.sh` before every commit; the new "no bare `Cobol*.` in `CodeGen/`" analyzer test after M3; the
+`guard-fast.sh` before every commit; the new "no bare `Cobol*.` in `Backend.CSharp/`" analyzer test after M3; the
 compile-error-on-missing-visitor-arm after M4.
 
 ---

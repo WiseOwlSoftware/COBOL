@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.6.4.2.1.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.2.1.1 GR1 (Conditional Statements and Sentences).
       *> An output test: the program must translate and run at 85 and

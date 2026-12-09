@@ -4,7 +4,6 @@
       *>    FMT-8.8.4.6.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.13.3 SR10 Table 15 marks subject=Condition × object=TRUE-or-FALSE
       *> permissible (and its transpose, subject=TRUE-or-FALSE × object=Condition),

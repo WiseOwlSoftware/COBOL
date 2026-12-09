@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.6.8.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.8.2 (THE COMPUTE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -19,18 +18,22 @@
        01  B PIC 9V9 VALUE 0.
        01  B-ED PIC 9.9.
        01  C PIC 99 VALUE 5.
+       01  A-E PIC X.
+       01  C-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE A ROUNDED B = 7 / 2
                ON SIZE ERROR DISPLAY "SIZE1"
                NOT ON SIZE ERROR DISPLAY "OK1"
            END-COMPUTE.
-           DISPLAY A.
+           MOVE A TO A-E
+           DISPLAY A-E.
            MOVE B TO B-ED.
            DISPLAY B-ED.
            COMPUTE C = 100
                ON SIZE ERROR DISPLAY "SIZE2"
                NOT ON SIZE ERROR DISPLAY "OK2"
            END-COMPUTE.
-           DISPLAY C.
+           MOVE C TO C-E
+           DISPLAY C-E.
            STOP RUN.

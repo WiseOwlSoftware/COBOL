@@ -176,5 +176,17 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#OperandRef: IndexDataItemAdmittedAt(DialectLevel), the 85 arm refusing an index data item argument; behaviour right at 85"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RawWideArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RawWideArg",
+   "digest": "bf0c7de84cbe5abc356dad0bac029422f71fdaac8647385b6a0d0cee0658637a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#UndecidedIntegerSite",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#UndecidedIntegerSite",
+   "digest": "fc6b74e9fa683551398f9eca33a90c11aef348756bbddec2f30cf88cb53db75c"
+  }
+ ]
 }

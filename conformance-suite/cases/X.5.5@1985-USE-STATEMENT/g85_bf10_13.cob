@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.5.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.5.4 GR1 - "only the first qualifying declarative will be
       *> selected for execution", in the order a. the program containing the

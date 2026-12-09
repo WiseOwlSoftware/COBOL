@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// Which range-collation carrier a THROUGH range's <c>IN alphabet-name-1</c> phrase named (ISO §2023:14.7.8 GR2). The unit
@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Binding.Model;
 /// list names a different carrier or none (kb/Work PB5932, review round 1 of step 6b slice 4: a contained program answered a
 /// container's GLOBAL <c>88 OK VALUE "B" THRU "A" IN AL</c> in the wrong sequence, or the compiler failed). The backend finds the
 /// carrier by this object's identity in the rendering unit's own carriers and then in its containers'
-/// (<c>CodeGen.Emit.RangeCollationFields</c>).</para>
+/// (<c>Lowering.Emit.RangeCollationFields</c>).</para>
 /// <para>It states the carrier as STRUCTURE (which sequence it is, and its ordinal) and the backend spells the field
 /// (<c>ObjectComputerEmit.RangeCollationField</c>), so no C# name rides the model (DESIGN-backend-abstraction section 1.2).</para>
 /// </summary>

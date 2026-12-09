@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -44,12 +44,15 @@ public sealed class RuntimeMessageEditionDriftTests
     [Fact]
     public void AtCobol85_ARunTimeMessageCitesThe1985Rule()
     {
-        var e = new ExceptionEngine { IsCobol85 = true };
+        var e = new ExceptionEngine(new ModuleStack { Running = new ActivationContext(null, IsCobol85: true, 0, false) });
         Assert.Equal("§1989:A.2.14.3 AR1", e.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1"));
         var x = Assert.Throws<CobolImplementorFatalException>(() => e.RefModViolation("reference modification (1:0) out of range"));
         Assert.DoesNotContain("EC-BOUND-REF-MOD", x.Message);
-        var later = new ExceptionEngine();
+        var later = new ExceptionEngine(new ModuleStack());
         Assert.Equal("ISO §2023:15.84.3 AR2", later.EditionRule("§1989:A.2.40.3 AR2", "ISO §2023:15.84.3 AR2"));
+        // Checking off: the stop names the condition in its text only, and raises none (kb/Work PB6298).
+        Assert.Contains("EC-BOUND-REF-MOD", Assert.Throws<CobolImplementorFatalException>(() => later.RefModViolation("x")).Message);
+        later.BoundRefModChecking = true;
         Assert.Equal("EC-BOUND-REF-MOD", Assert.Throws<CobolFatalException>(() => later.RefModViolation("x")).EcName);
     }
 

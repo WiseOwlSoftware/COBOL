@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.7.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: pb5683p.dat, expected: pb5683_print_close_ends_the_line_85.exp}
       *>---
       *> kb/Work PB5683, the ruling on the row (kb/Work/PB5683/

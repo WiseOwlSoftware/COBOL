@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION ORD-MAX) and fixes none: without
+      *> a PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION ORD-MAX compares
+      *> "according to the rules for simple conditions" (§1989:A.2.32.4
+      *> RV2). No portable program observes the expected lines, so the
+      *> test stays out of the portable suite and WiseOwl alone runs
+      *> it.
       *> §1989:A.2.32.4 RV2 - ORD-MAX compares by the rules for simple
       *> conditions. §1985:VI.6.3.1.1.1 - numeric operands compare by
       *> algebraic value; the length of a literal is not significant.
@@ -25,12 +36,16 @@
        01 I PIC 9.
        01 A1 PIC X(4) VALUE "AZZZ".
        01 A2 PIC X(1) VALUE "B".
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        P1.
            COMPUTE I = FUNCTION ORD-MAX (9 10.5 NEG20).
-           DISPLAY "OMAX1 " I.
+           MOVE I TO I-E
+           DISPLAY "OMAX1 " I-E.
            COMPUTE I = FUNCTION ORD-MAX (A2 A1).
-           DISPLAY "OMAX2 " I.
+           MOVE I TO I-E
+           DISPLAY "OMAX2 " I-E.
            COMPUTE I = FUNCTION ORD-MAX ("AB" "ABC").
-           DISPLAY "OMAX3 " I.
+           MOVE I TO I-E
+           DISPLAY "OMAX3 " I-E.
            STOP RUN.

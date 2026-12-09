@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.45.3-8, 1985-SR-VI.5.11.3-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1284 — ISO/IEC 1989:2023 §2023:13.18.45.3 SR8 bars an occurs-depending table WITHIN a RENAMES range
       *> ("None of the items within the range, including data-name-2 and data-name-3, if specified, shall be ...

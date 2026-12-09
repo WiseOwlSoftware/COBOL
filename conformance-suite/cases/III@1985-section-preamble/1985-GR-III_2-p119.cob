@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p119]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p119 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -20,9 +19,11 @@
        WORKING-STORAGE SECTION.
        01  J               PIC X(2) JUSTIFIED RIGHT.
        01  N               PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE "ABCD" TO J.
            MOVE 1234 TO N.
-           DISPLAY "J=" J " N=" N.
+           MOVE N TO N-E
+           DISPLAY "J=" J " N=" N-E.
            STOP RUN.

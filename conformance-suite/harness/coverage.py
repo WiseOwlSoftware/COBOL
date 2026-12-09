@@ -4,6 +4,8 @@ formats (DESIGN-conformance-suite.md section 3.4, decision 8; kb/Work PB6050).
 
     python conformance-suite/harness/coverage.py --edition 85 --record [--cobol <cobol.dll>]   parse every test accepted at 85
                                                                                               and write wiseowl/points/
+    python conformance-suite/harness/coverage.py --edition 85 --check                          the record measures the tests' text?
+    python conformance-suite/harness/coverage.py --edition 85 --verify [--cobol <cobol.dll>]   the record is this build's parse?
     python conformance-suite/harness/coverage.py --edition 85                                  the points credited and owed
 
 THE CREDIT. `cobol points-batch` (kb/Work PB6050) prints, per test, the token stream of each parse node of the rules named
@@ -19,7 +21,16 @@ second compiler's run of the test.
 THE RECORD, `wiseowl/points/<test id>.json` (one per test, `{"85": "3-17,21"}`: the catalog's point numbers as ranges),
 with `wiseowl/points-inputs.json` (what it was measured from, `inputs_of`), is what this module reads at `unmet` and in the
 report: the credit is a measurement of the tests as they stand, recorded with `--record` when they, the catalog or the reading
-change, and both readers fail loudly on a record that is not. A point is OWED when no test credits it. A row whose formats no
+change, and both readers fail loudly on a record that is not.
+
+WHAT EACH CHECK SEES (kb/Work PB6565). `--check` (`unmet`; a gate audit and a landing check, so it needs no build) compares
+`points-inputs.json` with the tests' text, the catalog and the reading: it cannot see the parse, so a compiler change that
+alters which points an unchanged test credits (the grammar, the preprocessor, the reserved-word tables) leaves it CURRENT.
+No digest of the compiler's source is recorded instead: its hot files (the grammar, the diagnostic catalog) are edited by
+most landings, so such a digest would make nearly every compiler change re-record and would conflict in every train that
+merges two of them. `--verify` re-parses every test with a built `cobol` and compares the credit with the record, naming
+each test whose credit differs; the nightly (`.github/workflows/nightly.yml`, after its solution build) runs it, so a
+record a compiler change made stale is red within a day, and `--record` on a built tree fixes it. A point is OWED when no test credits it. A row whose formats no
 parse node carries (`NO_FRAME`: COPY and REPLACE are text manipulation, read before the parse) keeps every point owed, which
 the report names.
 """
@@ -550,7 +561,7 @@ def unmet(edition: str) -> int:
     tests = accepted(edition)
     record = read_record(edition)
     if (missing := sorted({c.test_id for c in tests} - set(record))):
-        raise RuntimeError(f"{len(missing)} test(s) accepted at {edition} have no points record (coverage.py --record): {missing[:3]}")
+        raise RuntimeError(f"{len(missing)} test(s) accepted at {edition} have no points record (coverage.py --record): {missing}")
     if not INPUTS.is_file():
         raise RuntimeError("wiseowl/points-inputs.json is missing (coverage.py --record)")
     want = inputs_of(Catalog(data), points.digest(data), tests)
@@ -558,9 +569,9 @@ def unmet(edition: str) -> int:
     if (have["catalog"], have["reading"]) != (want["catalog"], want["reading"]):
         raise RuntimeError("the points record was measured from another catalog or another reading of the parse (coverage.py --record)")
     if (changed := sorted(t for t, d in want["tests"].items() if have["tests"].get(t) != d)):
-        raise RuntimeError(f"{len(changed)} test(s) changed since their points were recorded (coverage.py --record): {changed[:3]}")
+        raise RuntimeError(f"{len(changed)} test(s) changed since their points were recorded (coverage.py --record): {changed}")
     if (stale := sorted({p for c in tests for p in record[c.test_id]} - ids)):
-        raise RuntimeError(f"the points record names {len(stale)} point(s) the catalog lacks (coverage.py --record): {stale[:3]}")
+        raise RuntimeError(f"the points record names {len(stale)} point(s) the catalog lacks (coverage.py --record): {stale}")
     return len(ids - {p for c in tests for p in record[c.test_id]})
 
 
@@ -591,9 +602,8 @@ def read_parses(dll: Path, tests: list, frames: list[str], edition: str):
         yield c, entry["parsed"], entry["nodes"]
 
 
-def record(edition: str, dll: Path) -> int:
-    cat = Catalog(points.load())
-    tests = accepted(edition)
+def measure(cat: "Catalog", tests: list, dll: Path, edition: str) -> dict[str, set[str]]:
+    """test id -> the points its parse by `dll` credits at `edition`; raises naming every test that did not parse."""
     credited: dict[str, set[str]] = {}
     cache: dict[tuple, set[str]] = {}
     refused = []
@@ -610,8 +620,15 @@ def record(edition: str, dll: Path) -> int:
             got |= cache[key]
         credited[c.test_id] = got
     if refused:
-        print(f"=== POINTS {edition}: ERROR — {len(refused)} test(s) accepted at {edition} did not parse: {refused[:5]} ===")
-        return 2
+        raise RuntimeError(f"{len(refused)} test(s) accepted at {edition} did not parse: {refused}")
+    print(f"measured {len(credited)} test(s), {len(cache)} distinct node shapes")
+    return credited
+
+
+def record(edition: str, dll: Path) -> int:
+    cat = Catalog(points.load())
+    tests = accepted(edition)
+    credited = measure(cat, tests, dll, edition)
     POINTS_DIR.mkdir(parents=True, exist_ok=True)
     index = {pid: n for n, pid in enumerate(numbered(points.load()))}
     for test, ids in credited.items():
@@ -620,7 +637,37 @@ def record(edition: str, dll: Path) -> int:
         if old.stem not in credited:
             old.unlink()                                   # a test that no longer accepts the edition keeps no record
     INPUTS.write_text(json.dumps(inputs_of(cat, points.digest(points.load()), tests), indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(f"recorded {len(credited)} test(s), {len(cache)} distinct node shapes")
+    print(f"recorded {len(credited)} test(s)")
+    return 0
+
+
+def verify(edition: str, dll: Path) -> int:
+    """The nightly's check (kb/Work PB6565): the record is what `dll`'s parse of each test credits, which `check` cannot see.
+    It runs `check` first (its refusal is this check's, exit 1), then re-measures without writing; exit 1 names every test
+    whose credit differs."""
+    if (rc := check(edition)) != 0:
+        return rc
+    cat = Catalog(points.load())
+    tests = accepted(edition)
+    rec = read_record(edition)
+    got = measure(cat, tests, dll, edition)
+    if (differ := sorted(t for t, ids in got.items() if rec.get(t) != ids)):
+        print(f"=== POINTS {edition}: STALE — {len(differ)} test(s) credit other points under this build's parse than the "
+              f"record says (coverage.py --record): {differ} ===")
+        return 1
+    print(f"=== POINTS {edition}: CURRENT — the record is this build's parse of {len(got)} test(s) ===")
+    return 0
+
+
+def check(edition: str) -> int:
+    """The landing check and gate audit (kb/Work PB6563): a record that `unmet` refuses is exit 1, so a test accepted at
+    `edition` cannot land without its points (the `points` term of `suite_status.py` reads ERROR otherwise, unseen)."""
+    try:
+        unmet(edition)
+    except RuntimeError as e:
+        print(f"=== POINTS {edition}: STALE — {e} ===")
+        return 1
+    print(f"=== POINTS {edition}: CURRENT ===")
     return 0
 
 
@@ -647,11 +694,23 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--edition", required=True, choices=["85"])
     ap.add_argument("--record", action="store_true", help="parse every test accepted at the edition and write wiseowl/points/")
+    ap.add_argument("--check", action="store_true",
+                    help="exit 1 when the record is not a measure of the tests' text, the catalog and the reading as they stand "
+                         "(a test with no record, a changed test, another catalog or reading, a point the catalog lacks), naming "
+                         "every test; the landing's check and a gate audit (kb/Work PB6563). It reads no build, so it cannot see "
+                         "a compiler change that alters a parse: --verify can (kb/Work PB6565)")
+    ap.add_argument("--verify", action="store_true",
+                    help="--check, then re-parse every test with the built cobol and exit 1 naming every test whose credit "
+                         "differs from the record; writes nothing (the nightly's check, kb/Work PB6565)")
     ap.add_argument("--cobol", help="the built cobol.dll (default: src/WiseOwl.Cobol.Cli/bin/Debug/*/cobol.dll)")
     args = ap.parse_args(argv)
     try:
         if args.record:
             return record(args.edition, cobol_dll(args.cobol))
+        if args.verify:
+            return verify(args.edition, cobol_dll(args.cobol))
+        if args.check:
+            return check(args.edition)
         return report(args.edition)
     except (RuntimeError, points.CatalogError) as e:
         print(f"=== POINTS {args.edition}: ERROR — {e} ===")

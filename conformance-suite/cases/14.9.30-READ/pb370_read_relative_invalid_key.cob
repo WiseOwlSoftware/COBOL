@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.30.4-29]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR29: "For a relative file, execution of a READ
       *> statement sets the file position indicator to the value
@@ -51,6 +50,7 @@
        WORKING-STORAGE SECTION.
        01 RK PIC 9(4).
        01 ST PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-FR SECTION.
@@ -73,14 +73,16 @@
            END-READ
            DISPLAY "R4 " ST " " R-REC
            READ FR NEXT AT END DISPLAY "N4 AT END" END-READ
-           DISPLAY "N4 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "N4 " ST " " RK-E " " R-REC
            MOVE 2 TO RK
            READ FR
                INVALID KEY DISPLAY "R2 INVALID"
            END-READ
            DISPLAY "R2 " ST " " R-REC
            READ FR NEXT AT END DISPLAY "N2 AT END" END-READ
-           DISPLAY "N2 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "N2 " ST " " RK-E " " R-REC
            MOVE 3 TO RK
            READ FR
                INVALID KEY DISPLAY "R3 INVALID"

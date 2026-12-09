@@ -41,28 +41,38 @@
        01  TB.
            05  T   PIC 99 OCCURS 3 TIMES.
        01  I   PIC 9 VALUE 2.
+       01  R-E PIC ZZZZZZZZZZZZZZZZZ9.
+       01  RS-E PIC +999999999999999999.
+       01  F-E PIC Z9.99999999.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R = FUNCTION FACTORIAL (N * (N + 1) / 2).
-           DISPLAY "FTRI " R.
+           MOVE R TO R-E
+           DISPLAY "FTRI " R-E.
            COMPUTE RS = FUNCTION MOD (N * (N + 1) / 2, 4).
-           DISPLAY "MTRI " RS.
+           MOVE RS TO RS-E
+           DISPLAY "MTRI " RS-E.
            MOVE FUNCTION CHAR (N * (N - 1) / 2 + 65) TO C.
            DISPLAY "CTRI " C.
            COMPUTE F = FUNCTION RANDOM (N * (N + 1) / 2).
            IF F < 1
                DISPLAY "RTRI OK"
            ELSE
-               DISPLAY "RTRI " F.
+               MOVE F TO F-E
+               DISPLAY "RTRI " F-E.
            COMPUTE R = FUNCTION FACTORIAL
                (N * (N + 1) * (N + 2) / 6).
-           DISPLAY "FTET " R.
+           MOVE R TO R-E
+           DISPLAY "FTET " R-E.
            COMPUTE R = FUNCTION MOD
                (FUNCTION SQRT (N) - FUNCTION SQRT (N) + 5, 7).
-           DISPLAY "SQID " R.
+           MOVE R TO R-E
+           DISPLAY "SQID " R-E.
            COMPUTE R = FUNCTION MOD (0 * FUNCTION SQRT (N) + 5, 7).
-           DISPLAY "SQZR " R.
+           MOVE R TO R-E
+           DISPLAY "SQZR " R-E.
            MOVE 3 TO T (2).
            COMPUTE R = FUNCTION FACTORIAL (T (I) * (T (I) + 1) / 2).
-           DISPLAY "TTRI " R.
+           MOVE R TO R-E
+           DISPLAY "TTRI " R-E.
            STOP RUN.

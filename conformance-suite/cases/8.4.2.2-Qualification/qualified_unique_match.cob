@@ -6,7 +6,6 @@
       *>    1985-SR-IV.4.3.8.5.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work R31 - the 8.4.2.2.1 uniqueness is of the qualified MATCH, never of a qualifier
       *> name in isolation: two groups each declare an X, exactly one X holds a Z, so Z IN X is a

@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Generated;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -103,7 +102,8 @@ public static class FragmentParse
     /// the edition it was written under — the entry for a parameterized definition a skeleton published to the external repository
     /// (DESIGN-external-repository §10.5; kb/Work PB2104). It is the whole-group parse of the frontend in miniature: the lexer is
     /// primed with the <c>&gt;&gt;COBOL-WORDS</c> decisions, the figurative ZERO next to a sign is settled, and the §2023:8.9 reservation
-    /// gate and the ZERO-sign round run to their fixpoint (<see cref="ReservationGateRewriter.ParseToFixpoint"/>), after which the
+    /// gate and the ZERO-sign round run to their fixpoint (<see cref="ReservationGateRewriter.ParseToFixpoint"/>, whose every round is the
+    /// group's own pass, <see cref="CobolTokenStream.ParsePass"/>: the same recovery, so the same offenders free the same words), after which the
     /// text is lexed again if the declarations the parse found change which '(' open a subscript (<see cref="TokenRetypes.LexesDifferentlyFrom"/>)
     /// — so the tokens are the ones the defining group's parse produced. Null on any lexical or syntax error: a recorded skeleton
     /// parsed once, so a failure here is a damaged record, which the caller reports.</summary>
@@ -117,19 +117,7 @@ public static class FragmentParse
             var (tokens, _) = CobolTokenStream.Prepare(text, edition, retypes, () => flag, CobolTokenStream.NoDebuggingLines,
                 rewriteZero: true, CobolTokenStream.Retype.WholeText);
             var parser = CobolTokenStream.Parser(tokens, edition, words);
-            bool parseFailed = false;
-            var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, new Diagnostics.DiagnosticBag(), (_, witness) =>
-            {
-                var passFlag = new SyntaxErrorFlag();
-                tokens.Seek(0);
-                parser.Reset();
-                parser.RemoveErrorListeners();
-                parser.AddErrorListener(passFlag);
-                parser.AddErrorListener(witness);
-                var unit = parser.compilationUnit();
-                parseFailed = passFlag.HasError;
-                return unit;
-            });
-            return (flag.HasError || parseFailed ? null : tree, tree.TokenRetypes);
+            var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, new Diagnostics.DiagnosticBag(), _ => null).Tree;
+            return (flag.HasError || parser.NumberOfSyntaxErrors != 0 ? null : tree, tree.TokenRetypes);
         });
 }

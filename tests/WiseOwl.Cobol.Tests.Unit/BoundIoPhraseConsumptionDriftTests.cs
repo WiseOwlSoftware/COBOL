@@ -7,7 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -36,9 +36,9 @@ public sealed class BoundIoPhraseConsumptionDriftTests
     /// PROPERTY to one of these nodes without wiring it fails the test that names the node.</summary>
     public static TheoryData<string, string> Nodes() => new()
     {
-        { nameof(BoundRead), "ReadEmitter.cs" },
-        { nameof(BoundWrite), "WriteEmitter.cs" },
-        { nameof(BoundRewrite), "WriteEmitter.cs" },
+        { nameof(BoundRead), "SequentialIoEmitter.cs" },
+        { nameof(BoundWrite), "SequentialIoEmitter.cs" },
+        { nameof(BoundRewrite), "SequentialIoEmitter.cs" },
         { nameof(BoundKeyedRead), "KeyedIoEmitter.cs" },
         { nameof(BoundKeyedWrite), "KeyedIoEmitter.cs" },
         { nameof(BoundKeyedRewrite), "KeyedIoEmitter.cs" },
@@ -61,7 +61,7 @@ public sealed class BoundIoPhraseConsumptionDriftTests
     {
         Type node = typeof(BoundRead).Assembly.GetTypes().Single(t => t.Name == nodeName);
         string source = StripComments(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", emitterFile)));
+            TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", emitterFile)));
 
         // The identifiers the emitter binds to this node type — a parameter or a local declared with the type.
         var receivers = Regex.Matches(source, $@"\b{Regex.Escape(nodeName)}\??\s+(?<id>[a-z]\w*)\b")

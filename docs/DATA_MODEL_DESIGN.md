@@ -18,7 +18,7 @@ Because both `record struct` members and array elements are addressable lvalues 
 This is the load-bearing decision: the legacy compiler had a byte offset model that every verb had to special-case; here every verb just calls `Read()`/`Write()` on a Place. Owner constraint satisfied: no byte[], no offsets — the .NET member path IS the storage.
 
 == 1. THE SHAPE: groups → record struct, elementary → field, table → array ==
-A 01/77 item becomes a STATIC FIELD (program data) or INSTANCE FIELD (OO object data) of a generated C# type. A group becomes a nested `record struct` TYPE (named `_T_<csname>`) declared at class scope; the group item itself is a field/member of that struct type. An elementary item is a member of the struct type whose C# type is its PicInfo.ClrType (string/long/decimal-free→long/Int128/float/double/bool). A fixed OCCURS n is an array member `T[]` of length n. Nested groups nest structs; an OCCURS group is `_T_Row[]`.
+A 01/77 item becomes a STATIC FIELD (program data) or INSTANCE FIELD (OO object data) of a generated C# type. A group becomes a nested `record struct` TYPE (named `_T_<csname>`) declared at class scope; the group item itself is a field/member of that struct type. An elementary item is a member of the struct type whose C# type is its PicInfo.Carrier (string/long/decimal-free→long/Int128/float/double/bool). A fixed OCCURS n is an array member `T[]` of length n. Nested groups nest structs; an OCCURS group is `_T_Row[]`.
 
 Example:
   01 WS-REC.            ->  record struct _T_WsRec { public string Name; public long Count;
@@ -34,7 +34,7 @@ The grammar (CobolParserCore.g4 §336-403) gives `dataReference: cobolWord dataR
   Phase B (semantic resolve): resolve the base name + qualifiers to a DataItem via right-to-left narrowing, build the member-access Place, attach subscripts to the OCCURS levels (outer→inner), then wrap in a ref-mod Place if present.
 
 == 3. QUALIFIED RESOLUTION (X OF Y OF Z), ISO §2023:8.4.2.2 ==
-Algorithm (port legacy ResolveQualifiedName): resolve the rightmost qualifier Z as a 01/standalone, then FindChild(Z,Y), then FindChild(ctxY, X) — successively LESS inclusive. FindChild searches the group subtree (recursive). A bare unqualified name resolves by: unique-in-program → that item; else require qualification (diagnose CBL-ambiguous if >1 candidate and no qualifier — ISO §2023:8.4.2.2 rule: uniqueness must be established). The data-name index is a MULTIMAP (`Dictionary<CobolName, List<DataItem>>` — IMPLEMENTED, the symbol table's `_dataNames`, `src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNames.cs`) because COBOL permits duplicate names disambiguated only by qualification. The Place records the full member path (Z.Y.X chain) so emission is `Z.Y.X`.
+Algorithm (port legacy ResolveQualifiedName): resolve the rightmost qualifier Z as a 01/standalone, then FindChild(Z,Y), then FindChild(ctxY, X) — successively LESS inclusive. FindChild searches the group subtree (recursive). A bare unqualified name resolves by: unique-in-program → that item; else require qualification (diagnose CBL-ambiguous if >1 candidate and no qualifier — ISO §2023:8.4.2.2 rule: uniqueness must be established). The data-name index is a MULTIMAP (`Dictionary<CobolName, List<DataItem>>` — IMPLEMENTED, the symbol table's `_dataNames`, `src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs`) because COBOL permits duplicate names disambiguated only by qualification. The Place records the full member path (Z.Y.X chain) so emission is `Z.Y.X`.
 
 == 4. SUBSCRIPTING / INDEXING, ISO §2023:8.4.2.3 ==
 OCCURS dimensions are collected by walking item→ancestors (legacy LocationResolver does exactly this). COBOL subscripts are 1-BASED and listed OUTER→INNER (`T(outer, inner)`); C# arrays are 0-based — so each subscript emits as `[expr - 1]`. Multi-dim: COBOL-85 caps a table at 7 dimensions (the 3-dim cap was ANSI-74, out of scope); 2002+ removes the fixed cap — store dims as a list, no fixed cap; >7 dims at `--std 85` ⇒ diagnostic (G1, per-edition gating section). Each dimension is a SEPARATE C# array index because a 2-D OCCURS is an array-of-structs-containing-array (`Rows[i-1].Cols[j-1]`), NOT a flattened 1-D — this is the natural .NET shape and removes all the legacy multiplier/stepSize offset arithmetic.
@@ -51,10 +51,10 @@ A typed substring over the item's CHARACTER image. DECISION: ref-mod always oper
   • ZERO-LENGTH ref-mod (l=0) is EDITION-VARYING (`VERSION_CHANGE_REFERENCE.md` #30): pre-2023 the result is undefined; at `--std 2023` it is allowed (yields "") ONLY when the REF-MOD-ZERO-LENGTH directive (§2023:7.3.23) is in effect — otherwise EC-BOUND-REF-MOD is raised; FLAG-14 flags the ambiguous case (spec line 4523). Gate the emit by edition + directive state.
 
 == 6. NATIVE NUMERIC MODEL (owner-locked, reaffirm) ==
-Fixed-point = native `long` holding the UNSCALED value; scale is compile-time metadata on PicInfo (already implemented). 19-38 digit pictures → `Int128` (PicInfo gains a `WidePrecision` flag selecting Int128 vs long for ClrType + the runtime overloads; CobolNum must gain Int128 overloads — currently long-only). COMP-1/2 → float/double; COMP-5 → native int by width with binary wrap (PicInfo.StorageWidth already computes the byte width; runtime needs the wrap path, deferred). decimal/BigInteger essentially unused. This is settled; the data-model design only needs to thread `WidePrecision` into ClrType, DefaultInitializer, ProfileInitializer, and the NumX scale-tracking expression type so wide items pick Int128 literals (`123` not `123L`).
+Fixed-point = native `long` holding the UNSCALED value; scale is compile-time metadata on PicInfo (already implemented). 19-38 digit pictures → `Int128` (PicInfo gains a `WidePrecision` flag selecting Int128 vs long for ClrType + the runtime overloads; CobolNum must gain Int128 overloads — currently long-only). COMP-1/2 → float/double; COMP-5 → native int by width with binary wrap (PicInfo.StorageWidth already computes the byte width; runtime needs the wrap path, deferred). decimal/BigInteger essentially unused. This is settled; the data-model design only needs to thread `WidePrecision` into ClrType, DefaultInitializer, ProfileValues, and the NumX scale-tracking expression type so wide items pick Int128 literals (`123` not `123L`).
 
 == 7. LEVELS 66 (RENAMES) and 88 (condition-names) ==
-  • 88 condition-name: NOT a storage item — a named boolean predicate over its parent (the conditional variable). DECISION: emit each 88 as a C# `static bool` PROPERTY (or a method) over the parent Place: `private static bool LvlOk => CobolCond.In(Parent.Read(), <value-or-range-set>);` where the value set comes from the (possibly multi-valued, THRU-ranged) VALUE clause. SET cond TO TRUE → assign the parent its first/low value (ISO §2023:14.9.39.4 GR6). The binder captures 88 entries as `Condition88` records on their conditional variable (IMPLEMENTED — the symbol table's condition-name multimap, `SymbolTable.DataNames.cs`); ensure the captured VALUE list covers THRU ranges + multiple literals.
+  • 88 condition-name: NOT a storage item — a named boolean predicate over its parent (the conditional variable). DECISION: emit each 88 as a C# `static bool` PROPERTY (or a method) over the parent Place: `private static bool LvlOk => CobolCond.In(Parent.Read(), <value-or-range-set>);` where the value set comes from the (possibly multi-valued, THRU-ranged) VALUE clause. SET cond TO TRUE → assign the parent its first/low value (ISO §2023:14.9.39.4 GR6). The binder captures 88 entries as `Condition88` records on their conditional variable (IMPLEMENTED — the symbol table's condition-name multimap, `DataNames.cs`); ensure the captured VALUE list covers THRU ranges + multiple literals.
   • 66 RENAMES: a re-grouping alias. Without THROUGH it forwards to data-name-2's place (§2023:13.18.45.4 GR1); with THROUGH it is a `RenamesPlace` that concatenates on read, and splits on write, the STORAGE IMAGES of the parts that tile its window (GR2: "an alphanumeric group item"). Resolution is a post-build pass (`DataBinder`'s RENAMES resolution, `RenamesOwners()`). An alias rides `Renames66`, not `Children`, so the child walks of `RecordLayout` never meet it: its byte POSITION is data-name-2's (`FirstOccurrenceOffsetOf`, `OffsetInRecord` and the variable-length key walk each forward to `Renames.From`), its WIDTH is its own `Pic` (THROUGH) or data-name-2's `ByteWidth` (no THROUGH, a group), and its group kind and operand category are data-name-2's (`ItemCategory.GroupKindsOf`; `DataItem.AsIfPic` / `IsAsIfElementary` forward a no-THROUGH alias, so a national-group alias is a national operand) — so an alias is a legal RECORD KEY / ALTERNATE RECORD KEY / SORT key like the item it names (kb/Work PB2502; §2023:12.4.5.12.3 SR2, §2023:14.9.40.3 SR6).
     A THROUGH alias answers two DIFFERENT questions from two fields, and each rule asks the one it means: its STORAGE
     (`RenamesInfo.Span` — the record's storage BYTES tiled once each by whichever leaves cover them, a REDEFINES view's
@@ -106,7 +106,7 @@ while staying coherent, and confines bytes to genuine mixed-USAGE puns only.
 == 10. VALUE INITIALIZATION incl. TABLES, ISO §2023:13.18.63 / §2023:14.9.4 ==
 Default (no VALUE): alphanumeric→spaces, numeric→0 (unscaled), index→1, pointer→null. Already implemented for flat items. Extensions needed:
   • Group with VALUE: initialize every subordinate per the group literal spread across the group's char positions (rare; the common form is per-elementary VALUE). 
-  • OCCURS with VALUE: ISO permits VALUE on a table item → every element initialized to that value (Format 1 GR9). Emit the table as `CobolTable.Fill<_T_Item>(n, o => init)`, built at run time with each element composed afresh (never an array literal with one initializer per occurrence: its text grew with the element count, and a `10000 x 10000` table was an out-of-memory compile, kb/Work PB1722). The **Format 2 (table) VALUE** (ISO §2023:13.18.63.2, COBOL-2002) is NOT a bare one-literal-per-element positional list — it REQUIRES a `FROM (subscript-1)` phrase (optional `TO (subscript-2)`) keying a literal list to occurrence RANGES with cyclic reuse (GR13), no-TO = fill to the maximum (GR14), later-FROM-wins on overlap (GR15), and the GR16 dynamic-capacity computation. Emit per RUN of occurrences that initialize alike (`TableValueRuns.Of`, `OccurrenceRunEmit`; kb/Work PB1722): a fixed table becomes `CobolTable.Fill<_T_Item>(n, o => o switch { <= last1 => ElemInit(run1), … })`, a periodic run selecting its element by `(o - first) % period` (default outside every range — §2023:13.18.63.4 leaves those occurrences UNDEFINED, so this is the implementation default, not a spec guarantee), a dynamic table a `CobolDynTable` opened at the GR16 initial capacity with a per-occurrence seed. **ONE PLAN serves EVERY storage lane**, and it is built in the BINDER: `ResolveTableValuesPass` (`Passes/ResolveTableValuesPass.cs`) validates §2023:13.18.63.3 SR18–SR23 and resolves GR12–GR16 into a `TableValuePlan` on the entry — the OCCURS chain (`Dims`, most inclusive first, SR20's order) plus its well-formed PHRASES (FROM/TO tuples, element count, literals), O(phrases) and never an element map (kb/Work PB1722): `LiteralAt(subs)` scans the phrases last to first (GR15) and takes the literal at the element's run position modulo the list (GR13); `TableValueRuns.Of` gives the emitters the runs of occurrences that initialize alike; `RankForm` gives INITIALIZE … TO VALUE one rank range per phrase. `DataItem.ValueAt(subs)` is THE reader: it answers with the Format-1 `RawValue` (the same for every occurrence, GR9) or the Format-2 literal keyed to that tuple, so the THREE storage lanes cannot disagree about a table element's value — `ValueInitializer.InitializerFor` (the record-struct fields), `GroupImageCodec.ImageInitOf` (the character-image backings: Tier-B REDEFINES, EXTERNAL cells, BASED records, OO backings) and `GroupImageCodec.InitialBitCarrierOf` (the §2023:8.5.1.6.3 packed BOOLEAN POSITIONS of a bit group). **Each of those two image lanes has independently dropped a format-2 VALUE**, by reading `RawValue` alone and repeating one occurrence: the character lane in kb/Work PB208, the bit carrier in PB505 (measured all-zero where the record-struct lane gave the seeded bits). `ValueFormat2Tests.AllStorageLanes_SeedTheSameOccurrences` is the drift test — it compiles each shape twice, once natively and once behind a REDEFINES alias that moves it onto its image lane, and requires the same answer (kb/Work PB208: the image lane used to read only `item.RawValue` — null for a table VALUE — and `StrRepeat` the VALUE-less default, discarding the seed silently for every image-stored leaf). **Both emit lanes thread an OCCURRENCE CONTEXT** — the subscripts of every OCCURS level entered on the way down from the record root — through `FieldInit` / `ComposedInit` / `PhysicalChildrenOf` / `ImageInitOf`, which is what lets the VALUE live on an entry SUBORDINATE to the OCCURS (SR18) and span several dimensions (GR12's odometer). Without a table VALUE in the subtree (`DataItem.ContainsTableValue` false) every level is one uniform run and one element initializer is composed, and `PhysicalModel`'s memo stands (the ~49-level CCVS nesting stays linear). **The literals are screened exactly as a format-1 literal is**: §2023:13.18.63.3 SR2 is an ALL FORMATS rule and SR16 carries SRs 10–15 into format 2, so `DataBinder.ScreenTableValueLiterals` — at ENTRY BIND, beside the format-1 call site — puts each occurrence-literal through `DataBinder.ScreenValueLiteral`, the ONE funnel the format-1 `RawValue` takes, and stores what it returns, so the `--permissive` numeric rewrite reaches the emitter's per-occurrence override too. The GEOMETRY cannot be screened there: SR18/SR20/SR21/SR22/SR23 are written against the entry's OCCURS ANCESTORS and `DataItem.Parent` is assigned only after the entry binds — the post-forest pass is where they live (kb/Work PB505, which found ONE staged COBOL0899 standing in for all of them and refusing the conforming shapes alongside the violations). A GROUP entry's table VALUE is a group-level VALUE: SR13/SR14 through `CheckGroupValueDeclarations`, and §2023:13.18.63.4 GR5's area deposit through `GroupValueSlicer.AreaOf`, which reads `ValueAt` and so deposits the area PER OCCURRENCE. **The deposit reaches every physical field under the group** (kb/Work PB5851): `GroupValueSlicer.ComposedInit` slices the area over EVERY member whenever an area exists — a typed member decodes its slice, the backing of a REDEFINES class rooted at a member is seeded from it (`GroupImageCodec.BackingSeedOver`), a redefiner takes none — and a member it cannot place is an internal error, never the member-wise default (DESIGN-data-model §2.3). Its LITERAL is screened in `CheckGroupValueDeclarations` too, against the GROUP as subject (SR13 sentence 1's category and SR4/SR5/SR10's group size sentences, through the same `ValidateValueCategory`) — that arm read only the format-1 carrier, which was harmless only while the group's table VALUE was discarded; the deposit and the screen landed together.
+  • OCCURS with VALUE: ISO permits VALUE on a table item → every element initialized to that value (Format 1 GR9). Emit the table as `CobolTable.Fill<_T_Item>(n, o => init)`, built at run time with each element composed afresh (never an array literal with one initializer per occurrence: its text grew with the element count, and a `10000 x 10000` table was an out-of-memory compile, kb/Work PB1722). The **Format 2 (table) VALUE** (ISO §2023:13.18.63.2, COBOL-2002) is NOT a bare one-literal-per-element positional list — it REQUIRES a `FROM (subscript-1)` phrase (optional `TO (subscript-2)`) keying a literal list to occurrence RANGES with cyclic reuse (GR13), no-TO = fill to the maximum (GR14), later-FROM-wins on overlap (GR15), and the GR16 dynamic-capacity computation. Emit per RUN of occurrences that initialize alike (`TableValueRuns.Of`, `OccurrenceRunEmit`; kb/Work PB1722): a fixed table becomes `CobolTable.Fill<_T_Item>(n, o => o switch { <= last1 => ElemInit(run1), … })`, a periodic run selecting its element by `(o - first) % period` (default outside every range — §2023:13.18.63.4 leaves those occurrences UNDEFINED, so this is the implementation default, not a spec guarantee), a dynamic table a `CobolDynTable` opened at the GR16 initial capacity with a per-occurrence seed. **ONE PLAN serves EVERY storage lane**, and it is built in the BINDER: `ResolveTableValuesPass` (`Passes/ResolveTableValuesPass.cs`) validates §2023:13.18.63.3 SR18–SR23 and resolves GR12–GR16 into a `TableValuePlan` on the entry — the OCCURS chain (`Dims`, most inclusive first, SR20's order) plus its well-formed PHRASES (FROM/TO tuples, element count, literals), O(phrases) and never an element map (kb/Work PB1722): `LiteralAt(subs)` scans the phrases last to first (GR15) and takes the literal at the element's run position modulo the list (GR13); `TableValueRuns.Of` gives the emitters the runs of occurrences that initialize alike; `RankForm` gives INITIALIZE … TO VALUE one rank range per phrase. `DataItem.ValueAt(subs)` is THE reader: it answers with the Format-1 `RawValue` (the same for every occurrence, GR9) or the Format-2 literal keyed to that tuple, so the THREE storage lanes cannot disagree about a table element's value — `ValueInitializer.InitializerFor` (the record-struct fields), `ImageInitializer.ImageInitOf` (the character-image backings: Tier-B REDEFINES, EXTERNAL cells, BASED records, OO backings) and `ImageInitializer.InitialBitCarrierOf` (the §2023:8.5.1.6.3 packed BOOLEAN POSITIONS of a bit group). **Each of those two image lanes has independently dropped a format-2 VALUE**, by reading `RawValue` alone and repeating one occurrence: the character lane in kb/Work PB208, the bit carrier in PB505 (measured all-zero where the record-struct lane gave the seeded bits). `ValueFormat2Tests.AllStorageLanes_SeedTheSameOccurrences` is the drift test — it compiles each shape twice, once natively and once behind a REDEFINES alias that moves it onto its image lane, and requires the same answer (kb/Work PB208: the image lane used to read only `item.RawValue` — null for a table VALUE — and `StrRepeat` the VALUE-less default, discarding the seed silently for every image-stored leaf). **Both emit lanes thread an OCCURRENCE CONTEXT** — the subscripts of every OCCURS level entered on the way down from the record root — through `FieldInit` / `ComposedInit` / `PhysicalChildrenOf` / `ImageInitOf`, which is what lets the VALUE live on an entry SUBORDINATE to the OCCURS (SR18) and span several dimensions (GR12's odometer). Without a table VALUE in the subtree (`DataItem.ContainsTableValue` false) every level is one uniform run and one element initializer is composed, and `PhysicalModel`'s memo stands (the ~49-level CCVS nesting stays linear). **The literals are screened exactly as a format-1 literal is**: §2023:13.18.63.3 SR2 is an ALL FORMATS rule and SR16 carries SRs 10–15 into format 2, so `ValueLiteralScreen.ScreenTableValueLiterals` — at ENTRY BIND, beside the format-1 call site — puts each occurrence-literal through `ValueLiteralScreen.ScreenValueLiteral`, the ONE funnel the format-1 `RawValue` takes, and stores what it returns, so the `--permissive` numeric rewrite reaches the emitter's per-occurrence override too. The GEOMETRY cannot be screened there: SR18/SR20/SR21/SR22/SR23 are written against the entry's OCCURS ANCESTORS and `DataItem.Parent` is assigned only after the entry binds — the post-forest pass is where they live (kb/Work PB505, which found ONE staged COBOL0899 standing in for all of them and refusing the conforming shapes alongside the violations). A GROUP entry's table VALUE is a group-level VALUE: SR13/SR14 through `CheckGroupValueDeclarations`, and §2023:13.18.63.4 GR5's area deposit through `GroupValueSlicer.AreaOf`, which reads `ValueAt` and so deposits the area PER OCCURRENCE. **The deposit reaches every physical field under the group** (kb/Work PB5851): `FieldInitializer.ComposedInit` slices the area over EVERY member whenever an area exists — a typed member decodes its slice, the backing of a REDEFINES class rooted at a member is seeded from it (`ImageInitializer.BackingSeedOver`), a redefiner takes none — and a member it cannot place is an internal error, never the member-wise default (DESIGN-data-model §2.3). Its LITERAL is screened in `CheckGroupValueDeclarations` too, against the GROUP as subject (SR13 sentence 1's category and SR4/SR5/SR10's group size sentences, through the same `ValidateValueCategory`) — that arm read only the format-1 carrier, which was harmless only while the group's table VALUE was discarded; the deposit and the screen landed together.
   • Figurative constants (ZERO/SPACE/HIGH-VALUE/LOW-VALUE/QUOTE/ALL "x"): map to the typed default of the right width — ZERO→0L or "0000", SPACE→new string(' ',w), ALL "AB"→repeat to width. Capture FigurativeInit + AllLiteralPattern (legacy already models these; port).
   The whole 01 field's initializer is a single C# object-initializer expression composed recursively from the leaves — emitted in the static field declaration (program) or the instance ctor (OO), one initializer per instance.
 
@@ -116,8 +116,8 @@ Default (no VALUE): alphanumeric→spaces, numeric→0 (unscaled), index→1, po
 > **Backend note (dual backend, SSOT §18 #23).** The backend-NEUTRAL content of a `Place` is its STRUCTURED
 > resolution — the member-path segments, the bound subscript expressions, the ref-mod start/length bound
 > expressions, the REDEFINES tier/backing, and the bound `DataItem`/`PicInfo`. The `Read()`/`Write()` C#-text
-> methods are the RoslynBackend's RENDERING of that structure; the future CilBackend (behind `ICodeGenBackend`,
-> `--backend roslyn|cil`) consumes the same structured `Place` and performs its OWN private lowering — it never
+> methods are the RoslynBackend's RENDERING of that structure; the future CilBackend (behind `CodeGenBackend`,
+> three back ends, each its own assembly (DESIGN-backend-abstraction §3)) consumes the same structured `Place` and performs its OWN private lowering — it never
 > sees the C# strings. Keep the structure primary and the string emission in the renderer; never let a bound
 > node carry a pre-rendered C# fragment where the structured form is feasible (G4 discipline).
 Concrete kinds:
@@ -151,7 +151,7 @@ Every verb emitter (MOVE/ADD/COMPUTE/file READ INTO/WRITE FROM/CALL USING) takes
 > `Condition88` capture, `WidePrecision`/Int128). ⛔ **What is still OUTSTANDING is in `kb/Work/` — the ONE work
 > register (`python scripts/spec/work.py next`) — not in this section and NOT in plan §0**, which carries live
 > state and never a worklist (CLAUDE.md rule 8).
-DataItem: add IsJustifiedRight, IsSynchronized, BlankWhenZero, RedefinesName/Redefines, RenamesInfo, OccursInfo (min/max/dependingOn/indexNames/keys), IsGroup-aware ClrType using `_T_` struct names + array `[]`, Level-88 ValueSet, FigurativeInit/AllLiteralPattern, WidePrecision. DataBinder: stop skipping 66/88; capture all clauses; build a name MULTIMAP; collect OCCURS dims + INDEXED BY index-names as their own entities; deferred-resolution pass for REDEFINES/RENAMES/DEPENDING-ON targets. PicInfo: WidePrecision (Int128), BlankWhenZero, IsJustifiedRight; ParseUsage already covers usages. New `ReferenceResolver`(→Place) + the suffix flattener (port legacy SUB_* interpretation). Emitter (`CodeGen/DataDivision/{DataEmitter,RecordStructEmitter}`): emit nested record-struct TYPES + composed initializers rather than flattening groups to leaves; route every operand through Place. Runtime: CobolString.RefMod/SpliceInto, CobolCond.In, Int128 overloads of CobolNum, COMP-5 wrap.
+DataItem: add IsJustifiedRight, IsSynchronized, BlankWhenZero, RedefinesName/Redefines, RenamesInfo, OccursInfo (min/max/dependingOn/indexNames/keys), IsGroup-aware ClrType using `_T_` struct names + array `[]`, Level-88 ValueSet, FigurativeInit/AllLiteralPattern, WidePrecision. DataBinder: stop skipping 66/88; capture all clauses; build a name MULTIMAP; collect OCCURS dims + INDEXED BY index-names as their own entities; deferred-resolution pass for REDEFINES/RENAMES/DEPENDING-ON targets. PicInfo: WidePrecision (Int128), BlankWhenZero, IsJustifiedRight; ParseUsage already covers usages. New `ReferenceResolver`(→Place) + the suffix flattener (port legacy SUB_* interpretation). Emitter (`Lowering/DataDivision/{DataEmitter,RecordStructEmitter}`): emit nested record-struct TYPES + composed initializers rather than flattening groups to leaves; route every operand through Place. Runtime: CobolString.RefMod/SpliceInto, CobolCond.In, Int128 overloads of CobolNum, COMP-5 wrap.
 
 ## Decisions
 
@@ -191,13 +191,22 @@ is not a valid occurrence within this table", so an index legitimately points ou
 table-bounds test here would reject conforming programs. `SetIndexAmountLandingDriftTests` keeps both halves
 true: every SET-family amount site lands, and no emitter narrows an amount with a bare `(long)` cast first.
 
+**The one edition that does test the table (kb/Work PB5674).** COBOL-2002's SET stores an arithmetic-expression-1 only when it is
+"a valid subscript" (§2002:14.8.35.3 GR2a.1; §2002:8.4.1.2.3 GR2: 1 through the highest permissible occurrence number) and makes
+an incremented or decremented index outside the table the same condition (GR3b): EC-BOUND-SUBSCRIPT, the SET unsuccessful, the
+index unchanged. `DialectBehavior.SetIndexOutsideTableStored` (from 2014; VCR row 7.136) not being active makes `SetEmitter` emit, per index-name receiver,
+`SetIndexTableRange.WithinTable` (a Format 1 arithmetic-expression sender only; index-name-2 and identifier-2 are placed unchanged) and
+`SetIndexTableRange.AugmentWithinTable` (SET UP/DOWN BY only; PERFORM VARYING and SEARCH have no such 2002 rule). The table's highest
+permissible occurrence is `SetIndexTarget.Highest`, its OCCURS maximum. With checking for the condition not enabled the 2002
+outcome is implementor-defined and the value is stored (D-SET-INDEX-UNCHECKED), as at every later edition.
+
 ### D4. Level-88 condition-names emit as C# bool properties over the parent Place; level-66 RENAMES emit as alias properties (overlapping-byte RENAMES deferred to G6).
 
 **Rationale.** An 88 is a predicate, not storage; a property is the idiomatic, zero-storage encoding and SET TO TRUE just assigns the parent. RENAMES of single/whole items composes from member images; only the overlapping-byte case needs the byte fallback.
 
 **Rejected alternatives.** Materializing 88s as stored booleans kept in sync on every parent write — rejected: redundant state, sync bugs, non-idiomatic.
 
-**⛔ WHICH ENTRY A CONDITION-NAME MAY BE ASSOCIATED WITH IS A RULE, AND IT IS ITS OWN PASS** (kb/Work PB488). ISO §2023:13.16.3 SR24 carries two obligations beyond the VALUE decoding above: the condition-name entries "shall immediately follow the entry describing the item with which the condition-name is associated", and the associated entry may not be one of EIGHT lettered shapes (another level 88; a level 66; an alphanumeric group containing items of a usage other than display; a group containing items described with JUSTIFIED or SYNCHRONIZED; a data item of class index, message-tag, object or pointer; an ANY LENGTH item; a STRONG type declaration or a group subordinate to one; a variable-length group). None of it had a site: `BindCondition` hung the `Condition88` off whatever item the caller passed and the caller passed `stack.Peek()` unconditionally. TWO of the failures were worse than permissive — a level-66 alias never enters the level stack, so `66 R1 RENAMES A THRU B.` followed by `88 COND-R VALUE "CD".` bound COND-R to the PRECEDING `05 B` and answered about it; and an 88 with an empty stack was dropped silently and surfaced as a RUN-TIME `NotImplementedCobolFeatureException`. **THREE STRUCTURAL DECISIONS.** (1) `BindEntries` tracks `lastDescribed` — SR24's own subject, the entry the 88 IMMEDIATELY FOLLOWS — instead of the level stack's top; the two coincide for every entry that enters the hierarchy and diverge exactly for the entries that do not (a 66 alias, a §2023:13.10 constant entry, and the start of a section), which is where the wrong answers were. `BindRenames` returns its alias for that reason. (2) The exclusions are ONE TABLE — `CheckConditionNameAssociationsPass.Sr24Exclusions`, one row per letter in the standard's order carrying the standard's words — not eight scattered tests, so a ninth exclusion is a row; `ConditionalVariableExclusion` returns the first matching row and the diagnostic quotes it. (3) It is a POST-BIND PASS (`CheckConditionNameAssociations`, `DataBinder.ConditionName.cs`, registered in `BindPipeline` at `PassPhase.UsageResolved`) and cannot be a test inside `BindCondition`: four of the eight exclusions ask about the conditional variable's SUBORDINATES, and a condition-name on a group is written BEFORE them, so `parent.Children` is still empty at bind time. The association is RECORDED where source order is known and ADJUDICATED once the forest is complete — which is also what carries the two shapes `ConformanceForest` cannot reach, a level-66 alias and an association with no item at all. Exclusion e) resolves its class question through §2023:13.18.60.3 SR4's own predicate (`Sr4PhraseOf`), because SR4's six USAGE phrases produce exactly SR24 e)'s four classes and §2023:13.18.60.3 SR11 states the same prohibition in the other direction; g) shares `UnderStrongTypeDeclaration` with §2023:13.18.60.3 SR14, whose second arm is the same words; h) delegates to `DataItem.HasVariableLengthSubordinate`, which IS §2023:8.5.1.12.1's definition — a group with a dynamic-length elementary item or a dynamic-capacity table subordinate, **not** an occurs-depending-on group. Diagnostics **1976** (an excluded conditional variable, naming the letter) and **1977** (no conditional variable at all). UNGATED across the four editions: COBOL-85's own condition-name rule states the same exclusions for every shape COBOL-85 can write, and the later letters name constructs their own introduction gates already refuse. Goldens: 20 negatives `negative/pb488-*` (one per arm, each verified to carry its diagnostic at every edition it names) and the over-rejection positives `2023/pb488_condition_name_associations_ok` + `85/pb488_condition_name_associations_ok_85`; `ConditionNameAssociationDriftTests` holds the table complete and pins that widening h) to ODO, or c) to non-alphanumeric groups, fails.
+**⛔ WHICH ENTRY A CONDITION-NAME MAY BE ASSOCIATED WITH IS A RULE, AND IT IS ITS OWN PASS** (kb/Work PB488). ISO §2023:13.16.3 SR24 carries two obligations beyond the VALUE decoding above: the condition-name entries "shall immediately follow the entry describing the item with which the condition-name is associated", and the associated entry may not be one of EIGHT lettered shapes (another level 88; a level 66; an alphanumeric group containing items of a usage other than display; a group containing items described with JUSTIFIED or SYNCHRONIZED; a data item of class index, message-tag, object or pointer; an ANY LENGTH item; a STRONG type declaration or a group subordinate to one; a variable-length group). None of it had a site: `BindCondition` hung the `Condition88` off whatever item the caller passed and the caller passed `stack.Peek()` unconditionally. TWO of the failures were worse than permissive — a level-66 alias never enters the level stack, so `66 R1 RENAMES A THRU B.` followed by `88 COND-R VALUE "CD".` bound COND-R to the PRECEDING `05 B` and answered about it; and an 88 with an empty stack was dropped silently and surfaced as a RUN-TIME `NotImplementedCobolFeatureException`. **THREE STRUCTURAL DECISIONS.** (1) `BindEntries` tracks `lastDescribed` — SR24's own subject, the entry the 88 IMMEDIATELY FOLLOWS — instead of the level stack's top; the two coincide for every entry that enters the hierarchy and diverge exactly for the entries that do not (a 66 alias, a §2023:13.10 constant entry, and the start of a section), which is where the wrong answers were. `BindRenames` returns its alias for that reason. (2) The exclusions are ONE TABLE — `CheckConditionNameAssociationsPass.Sr24Exclusions`, one row per letter in the standard's order carrying the standard's words — not eight scattered tests, so a ninth exclusion is a row; `ConditionalVariableExclusion` returns the first matching row and the diagnostic quotes it. (3) It is a POST-BIND PASS (`CheckConditionNameAssociations`, `DataBinder.ConditionName.cs`, registered in `BindPipeline` at `PassPhase.UsageResolved`) and cannot be a test inside `BindCondition`: four of the eight exclusions ask about the conditional variable's SUBORDINATES, and a condition-name on a group is written BEFORE them, so `parent.Children` is still empty at bind time. The association is RECORDED where source order is known and ADJUDICATED once the forest is complete — which is also what carries the two shapes `ConformanceForest` cannot reach, a level-66 alias and an association with no item at all. Exclusion e) resolves its class question through §2023:13.18.60.3 SR4's own predicate (`Sr4PhraseOf`), because SR4's six USAGE phrases produce exactly SR24 e)'s four classes and §2023:13.18.60.3 SR11 states the same prohibition in the other direction; g) shares `DataItem.IsUnderStrongTypeDeclaration` with §2023:13.18.60.3 SR14, whose second arm is the same words; h) delegates to `DataItem.HasVariableLengthSubordinate`, which IS §2023:8.5.1.12.1's definition — a group with a dynamic-length elementary item or a dynamic-capacity table subordinate, **not** an occurs-depending-on group. Diagnostics **1976** (an excluded conditional variable, naming the letter) and **1977** (no conditional variable at all). UNGATED across the four editions: COBOL-85's own condition-name rule states the same exclusions for every shape COBOL-85 can write, and the later letters name constructs their own introduction gates already refuse. Goldens: 20 negatives `negative/pb488-*` (one per arm, each verified to carry its diagnostic at every edition it names) and the over-rejection positives `2023/pb488_condition_name_associations_ok` + `85/pb488_condition_name_associations_ok_85`; `ConditionNameAssociationDriftTests` holds the table complete and pins that widening h) to ODO, or c) to non-alphanumeric groups, fails.
 
 **⛔ WHAT A CONSTANT RECORD'S SUBTREE MAY NOT CONTAIN IS A POSITIONAL RULE, ASKED OF THE COMPOSED FOREST** (kb/Work PB1262, PB487).
 §2023:13.16.3 SR13 (the excluded clauses), §2023:13.18.40.3 SR32 (no format 2 PICTURE) and §2023:13.18.38.3 SR19 / SR23 / SR33 (no
@@ -246,12 +255,12 @@ No clause of §2023:13.10 or §2023:8.4 makes a reference follow the constant en
 length or value that depends "directly or indirectly" on constant-name-1 — a rule that could not be broken if every
 reference had to follow its entry. So `ConstantEntryBinder.DeclareDataEntries` collects every constant entry (both hosts, the
 data description entry and the REPORT SECTION's `constantEntry`) and every data description entry's place in its
-section run BEFORE anything binds; the constant arm of `SymbolTable.Identify` (`SymbolTable.Constants.cs`, listing step 6b slice 3) is the one lookup and binds a declared entry on demand; a re-entry
+section run BEFORE anything binds; the constant arm of `SymbolTable.Identify` (`ConstantNames.cs`, listing step 6b slice 3) is the one lookup and binds a declared entry on demand; a re-entry
 while it evaluates is the reported cycle (`ReportConstantCycle`, SR4 when a length phrase is on it, else SR5). A
 length phrase whose operand is described later waits when reached in order; when its value is DEMANDED, the operand's
 whole record (its 01/77 entry up to the next 01/77/constant entry, 66 and 88 entries included) is bound then through
 the same `BindEntries` walk with `outOfOrder: true` and parked, and the section's own walk places the parked roots at
-their source position (`DataBinder.EntryOrder.cs`), so `Roots`, a file's record list and every post-build pass see
+their source position (`DescriptionDemand.cs`, kb/Work PB6447), so `Roots`, a file's record list and every post-build pass see
 source order. The SR4 cycle is an item whose own description, or an ancestor group's, is open where the constant is
 referenced (`IsBeingDescribed`, `IsDescriptionOpen`). An operand described later INSIDE the record that is still open
 binds ahead at the granularity of its own ENTRY (kb/Work PB1941, `BindLaterEntriesOfOpenRecord`): the entry with its
@@ -275,10 +284,12 @@ that clause's refusal plus COBOL1547.
 specified in" the BYTE-LENGTH / LENGTH intrinsic, which measures the item as described — and four clauses that decide
 an item's size apply only through the description-completion passes of `BindPipeline` (the §2023:13.16.3 SR9 implied
 PICTURE, TYPE / SAME AS composition, §2023:13.18.60.4 GR1 group USAGE, §2023:13.18.52.4 GR1 group SIGN), which run after the
-whole DATA DIVISION is bound, while a constant binds during it. So `DataBinder.DescriptionCompletion.cs#CompleteDescriptionAhead`
-completes the operand's subtree when the length phrase measures it, through those passes' OWN bodies
-(`SynthesizeImpliedPicturesUnder`, `ExpandType` / `ExpandSameAs`, `UsageInheritanceWalk` and `InheritSignWalk` started
-at the operand with what its ancestors hand down — `InheritedUsageAt` folds the walk's own `HandDown`), and records it;
+whole DATA DIVISION is bound, while a constant binds during it. So `DescriptionDemand.CompleteDescriptionAhead`
+completes the operand's subtree when the length phrase measures it, through those passes' OWN bodies: every pass of
+`BindPipeline.Build` that declares `IDescriptionCompletion` (kb/Work PB6447), read out of the pipeline in its order as
+`BindPipeline.DescriptionCompletion` (`SynthesizeImpliedPicturesUnder`, `ExpandType` / `ExpandSameAs`, then
+`UsageInheritanceWalk` and `InheritSignWalk` started at the operand with what its ancestors hand down — `InheritedUsageAt`
+folds the walk's own `HandDown`; composing before inheriting, held at startup by `ValidateDescriptionCompletion`), and records it;
 the pipeline's two walks pass over a recorded subtree, and the other two passes are idempotent. A TYPE or SAME AS
 source described later than the demand is bound on demand like a length operand (`BindLaterTypeDeclaration`,
 `ExpandSameAsEntry`), and §2023:8.4.2.2.1 SR4's "referenced in any TYPE clause" reads the clause as written
@@ -293,7 +304,7 @@ never the bare `integerLiteral`. `IntegerOperandRules.LiteralOnlySlots` is the s
 spell the bare one, each with the argument (an '85 element deleted at 2002, the edition constants first exist; a vendor
 extension; the declined SCREEN SECTION; a "data-name-1 or integer-1" format whose constant-name parses as the data-name
 arm), and `IntegerOperandSlotDriftTests` derives the rules that DO spell it from the generated parser and holds them to
-that list both ways, so the clause added next is either an `integerOperand` or argued. `ConstantEntryBinder.IntegerOperandValue`
+that list both ways, so the clause added next is either an `integerOperand` or argued. `IntegerOperandConstants.IntegerOperandValue`
 is the one reader (`IntegerOperandText` for the full-width DYNAMIC LENGTH LIMIT, which has no host limit): the literal as
 written, or the constant's integer asked what the written literal is asked — §2023:5.5 SR1's unsigned and nonzero default with
 the owning clause's zero permission (`IntegerOperandRules.Slots`, by OWNER, never by the carrier rule), the host limit
@@ -311,7 +322,7 @@ and `negative/pb1948-*`.
 **⛔ THE SPECIAL-NAMES LITERAL POSITIONS ADMIT A CONSTANT-NAME THROUGH ONE RULE AND ONE READER** (kb/Work PB1942). The
 paragraph's literal-1 … literal-9 (§2023:12.3.7.2) are literal positions too, and the constant entry stands LATER, in the DATA
 DIVISION. CLASS literal-5/-6, CURRENCY SIGN literal-7/-8 and ORDER TABLE literal-9 are `specialNamesLiteral : literal |
-cobolWord` (`CobolSpecialNames.g4`); the ALPHABET literal phrase and the LOCALE clause already admitted a word with a
+cobolWord` (`CobolEnvironment.g4`); the ALPHABET literal phrase and the LOCALE clause already admitted a word with a
 meaning of its own (code-name, figurative synonym, external-locale-name-1) and keep their shape. The CLASS value list's
 LATER operands are steered by `classOperandAhead()` (`CobolParserCoreBase`): a word continues the list only when the unit
 declares it a constant-name, read off the token stream (`{1|01} word CONSTANT`, never `CONSTANT RECORD`), so a switch or
@@ -365,7 +376,7 @@ screen both shapes compiled clean: a redefining entry's VALUE was silently disca
 seeds the storage it shares), and a condition-name under a CONSTANT RECORD was live.
 
 **⛔ §2023:13.18.63.3 SR2/SR3 ARE ALL-FORMATS RULES, AND ONE FUNNEL ASKS THEM FOR EVERY FORMAT** (kb/Work PB208,
-PB586). `DataBinder.ScreenValueLiteral` is the ONE literal screen — SR2's class half (`ValidateValueCategory`),
+PB586). `ValueLiteralScreen.ScreenValueLiteral` is the ONE literal screen — SR2's class half (`ValidateValueCategory`),
 its range half and SR3's sign (`ValidateNumericValue`, **COBOL1625**, kb/Work PB3567: a literal written with EITHER
 sign, `+5` as `-5`, is a signed literal and an unsigned subject refuses it), SR6's edition gate — and every VALUE
 literal of every format now takes it: format 1's item VALUE, format 2's per-occurrence literals, format 3's
@@ -467,7 +478,7 @@ content-validation half is separately answered by the declined A.4.14 facility (
   and one MOVE/ACCEPT/STRING receiver arm serve both. The rules that DO tell them apart read `Category` beside
   `EditMask`: Table 16's separate national-edited ROW (`MoveValidity.Table16Refusal`, through `Table16Operand.Heading`), `InitializeCategory.NationalEdited`
   (§2023:14.9.20.4 GR5c's category-name match, even though GR6c fills both with national SPACES), and the edition
-  gate (`VersionConformancePass.PictureConstructId` → `national-edited-2002`, the FINER identity, so the usage
+  gate (`PicInfo.ConstructId` → `national-edited-2002`, the FINER identity, so the usage
   arm does not also fire `national-data-2002` on the same entry), and every rule worded "category alphanumeric"
   or "category national" (§2023:8.5.2.1: a category name in a rule means the category), which asks `ItemCategory`'s
   one screen — its `Admits` reads `Table16Operand.IsEdited` beside the category (kb/Work PB850: until then the
@@ -491,7 +502,7 @@ content-validation half is separately answered by the declined A.4.14 facility (
   same prohibition the other way round) and §2023:14.7.6 GR4 (*"Neither data item contains an OCCURS, REDEFINES,
   or RENAMES clause or is of class index, message-tag, object, or pointer"*, the CORRESPONDING exclusion).
   `ItemCategory.IsIndexMessageTagObjectOrPointer` is that one predicate and `Sr14PhraseOf` / `Sr4PhraseOf` — the
-  §2023:13.18.60.3 phrase readers that STATE the population, moved here from `DataBinder.UsageDeclaration` — are how
+  §2023:13.18.60.3 phrase readers that STATE the population, moved here from the USAGE declaration-placement screen — are how
   it is derived rather than hand-listed. **The third asker is why it moved**: `CorrespondingBinder` is outside
   `DataBinder` and was carrying a one-usage copy (`Pic?.Usage is not Usage.Index`) under a comment claiming the
   other three classes had "no representation in this data model yet", which `PicCategory`'s Pointer /
@@ -531,7 +542,7 @@ content-validation half is separately answered by the declined A.4.14 facility (
   twin holds, in a different character set, and §2023:13.18.60.4 GR8 pins only the SIZE of one of those characters
   (D-N1: two bytes, UTF-16BE). So:
   - the **VALUE CARRIER is the twin's** — `long`/`Int128` for category numeric, the edited image string for
-    numeric-edited, the `'0'`/`'1'` run for boolean. `PicInfo.ClrType` needed no national arm.
+    numeric-edited, the `'0'`/`'1'` run for boolean. `PicInfo.Carrier` needed no national arm.
   - the **CHARACTER IMAGE is the twin's** — `PicInfo.ByteForm` is `Zoned` for usage NATIONAL exactly as for
     DISPLAY, so `CobolNum.FormatImage`/`ParseImage` own every digit, sign and de-edit rule once.
     `PicInfo.IsCharacterFormNumeric` is THE ONE predicate for "this item's image is a run of digit characters",
@@ -626,8 +637,8 @@ content-validation half is separately answered by the declined A.4.14 facility (
   SAME cell's slots too: the DYNAMIC slots, keyed by the item's ordinal among the class's dynamic-length items
   (`DataItem.ClassDynOrdinal`, assigned once by `ForceStringCanonical`; negative keys, so they never meet a pointer
   slot's byte offset). It occupies zero bytes of the image — its `ByteWidth`, §2023:8.5.1.12.3's accounting of the fixed
-  run — and contributes nothing to the cell seed (`GroupImageCodec.ImageInitOfOne`); its VALUE seeds the slot
-  (`GroupImageCodec.CellDynSeeds` → `StorageCell.SeedDyn`, §2023:8.6.4). Two codings carry it: `Place.DynSlotWindow`
+  run — and contributes nothing to the cell seed (`ImageInitializer.ImageInitOfOne`); its VALUE seeds the slot
+  (`ImageInitializer.CellDynSeeds` → `StorageCell.SeedDyn`, §2023:8.6.4). Two codings carry it: `Place.DynSlotWindow`
   (the leaf — `StorageCell.DynAt` / `SetDynAt`) and `Place.VarGroupWindow` (a group over such leaves, which reads
   and writes as its CONTIGUOUS image, §2023:8.5.1.11.2 — `StorageCell.ContiguousAt` / `StoreContiguousAt`, the D-FRA
   decomposition by the record's extent table else the take step, with `ContiguousExtentsAt` the table a WRITE sends
@@ -661,7 +672,8 @@ content-validation half is separately answered by the declined A.4.14 facility (
   `CobolDynTable`'s. In the fixed run a table RESERVES its one-element `ByteWidth` (the D-SLOT pointer reason: every
   following offset is the byte-addressed walk's) and the cell composers cut the reservations out
   (`VarGroupWindow.DynTable` = each component's element width, 0 for a dynamic-length item). A reference walks its
-  subscript levels through ONE walk (`PlaceBuilder.WindowScopeOf`): a fixed level displaces offset, bit offset
+  subscript levels through ONE walk (`PlaceBuilder.WindowScopeOf`, folding the one per-level step `WindowScope.Cross` the
+  group cursor `ViewCursor.Indexed` takes too, kb/Work PB6314): a fixed level displaces offset, bit offset
   and ordinal; a dynamic-capacity level enters the occurrence's element cell (`CellTableSegment` +
   `DynTableSegment`, its accessor the reference's direction). The whole-table path is `BuildTablePath` (its string
   twin was deleted), and the INITIALIZE / MOVE element / CORRESPONDING cursors re-anchor on the window's scope
@@ -692,7 +704,7 @@ content-validation half is separately answered by the declined A.4.14 facility (
     The slot holds the VALUE; the member's 8 reserved positions hold `PointerImage`'s image of it (NULL = eight zero
     positions), so a byte window, a group MOVE/DISPLAY and the CALL boundary's BY CONTENT record agree. One author,
     three keep-in-step sites: `CobolPtr.SlotWrite<T>` writes the image beside every slot store (a class-object member
-    has none and keeps its placeholder spaces); the cell seeds (`GroupImageCodec.SlotSeedOf`) start the positions at
+    has none and keeps its placeholder spaces); the cell seeds (`ImageInitializer.SlotSeedOf`) start the positions at
     `PointerImage.NullImage`; and ALLOCATE form 2 passes `CobolPtr.Allocate` the member offsets
     `SlotWindow.TokenImageOffsetsOf` (each OCCURS occurrence, at the stride a reference applies) so its uniform fill
     does not cover them (§2023:14.9.3.4 GR9). `SlotWindow.CarriesTokenImage` is the one test of which slot members have an
@@ -709,7 +721,7 @@ content-validation half is separately answered by the declined A.4.14 facility (
     `GroupImageCodec.SlotImageOf` — the pointer's live `PointerImage` (PB1071) or an object leaf's placeholder,
     the same two recipes the cell seed (`ImageInitOfOne` → `SlotSeedOf`) spells — and NO
     `FromImage`. Only the TRANSFER readers ask it (DISPLAY, a MOVE's sending group, through the `transfer:`
-    flag of `PlaceRenderer.GroupImage` / `SendingGroupImage` / `OperandText.AsStorageImage`). ⛔ It is NOT
+    flag of `PlaceRenderer.GroupImage` / `SendingGroupImage` / `StorageImage.Of`). ⛔ It is NOT
     folded into `IsImageCapable`: the image has no inverse (a pointer's token decodes to no reference, and two
     groups differing only in an object leaf render alike), so every read-back (CALL/INVOKE copy-back, READ, a group MOVE
     receiver) keeps asking the two-way capability and stays refused. (A strongly-typed group RELATION never
@@ -919,7 +931,7 @@ bits. Three consequences, each of them a rule rather than a case:
 | surface | rule |
 |---|---|
 | `DataItem.ClassBitOffset` | the member's in-class offset in BITS — `8 × ClassOffset` for every byte-aligned item, and different only where §2023:8.5.1.6.3 shares a byte. `DataBinder.AssignClassBitOffsets` runs NO cursor of its own: it places each child at the group's absolute bit offset plus `BitLayout.ChildStarts`, the RELATIVE §2023:8.5.1.6.3 walk that `ExtentBits` and `StartBitWithin` also read (kb/Work PB1572 — a private absolute-seeded cursor rounded a bit group's first member to the next byte). The per-member ADVANCE inside that walk has ONE authority for every shape — `BitLayout.RunBits` → `WidthBits`, which is where the national two-bytes-per-position extent lives (kb/Work PB231). The advance used to be spelled a second way, `ImageWidth × 8`, and that second spelling was exactly half the truth for a national member |
-| the window builder | ONE factory, `RedefViewPlace.For`. Three sites compose a Tier-B window (the resolver, the INITIALIZE receiver cursor, the MOVE CORRESPONDING leaf cursor) and each carried its own copy of the offset law, which is how the bit unit came to be missing from all three at once |
+| the window builder | ONE factory, `RedefViewPlace.For`. Three sites once composed a Tier-B window (the resolver, the INITIALIZE receiver cursor, the MOVE CORRESPONDING leaf cursor) and each carried its own copy of the offset law, which is how the bit unit came to be missing from all three at once; now two reach it through `WindowScope.ViewOf` (the resolver's walk and the group cursor, kb/Work PB6314), and CORRESPONDING walks the cursor (kb/Work PB6327) |
 | the subscript stride | a bit member's occurrences lie at successive BIT positions, so the stride is `BitLayout.WidthBits`, not the item's `ceil(n/8)` byte ceiling — `PIC 1(4) USAGE BIT OCCURS 6` strides 4 bits |
 
 **And Tier A gained the unit test it always needed.** `ComputeTier`'s alias arm compared CLR carrier type and
@@ -943,7 +955,7 @@ the whole run's slice at the leader and nothing at a continuation.
 
 It is stated here because there are TWO composers and they were not the same code. `PhysicalModel` builds the
 physical field list the record-struct lane and the generated `AsImage()` walk, and it owned a private run scan;
-the COMPILE-TIME image seed (`GroupImageCodec.ImageInitOf` — the string a Tier-B REDEFINES backing, an
+the COMPILE-TIME image seed (`ImageInitializer.ImageInitOf` — the string a Tier-B REDEFINES backing, an
 EXTERNAL run-unit cell, a BASED cell or an OO backing starts from) walked `item.Children` and had NO run scan
 at all. A MIXED bit/character group is where that difference is observable: `01 CTL. 05 H1 PIC 1(4) USAGE BIT
 VALUE B"0100". 05 H2 PIC 1(4) USAGE BIT VALUE B"0001". 05 H3 PIC X(1) VALUE "B". 01 CV REDEFINES CTL PIC X(2).`
@@ -957,7 +969,7 @@ field list, which is why the extraction is a run MAP and not a common walk.
 
 ⛔ A run CONTINUES only where `BitLayout.SharesByteWith` — the placement predicate the extent walk (`ExtentBits`), the offset walk (`StartBitWithin`) and the REDEFINES class walk (`AssignClassOffsets`) read — says the member shares its predecessor's byte. A run packs its members' carriers back to back, so a member those walks start on a fresh byte must LEAD a new run: an ALIGNED member (§2023:13.18.1.4 GR1), and a group-typed TYPE subject, which §2023:13.18.57.4 GR2d aligns "as though it were a level 1 item" and §2023:8.5.1.6.3 therefore puts at the first bit of a byte (`DataItem.AlignedAsLevelOne`, set by `ExpandType`; carried by a SAME AS copy of such a subject, since §2023:13.18.49.4 GR1 re-states data-name-1's description, TYPE clause included). A run scan that tested only "same level" packed `05 F PIC 1 USAGE BIT. 05 G PIC 1 USAGE BIT ALIGNED.` into ONE byte while `FUNCTION BYTE-LENGTH` counted two (kb/Work PB1569).
 
-⛔ A REDEFINING ENTRY IS TRANSPARENT TO A RUN, AND A TIER-B CANONICAL STAYS IN IT (kb/Work PB3166). §2023:13.18.44.1 gives a redefining entry no storage of its own, so "immediately following" (§2023:8.5.1.6.3) is asked of the next entry that OCCUPIES storage: `BitLayout.RunsOf` scans the non-redefining siblings only, exactly as the placement walk keeps its predecessor across a redefiner (a scan that broke the run AT the redefiner imaged `05 B PIC 1(6). 05 B2 REDEFINES B PIC 1(2). 05 C PIC 1(2) VALUE B"11".` with C as the leader of a run of its own, a byte past the byte the walk and `FUNCTION LENGTH` put it in). And a bit item that is the CANONICAL of a Tier-B class has no field of its own name — only the class's one string backing, which holds the canonical's own bits from its first bit (§2023:13.18.44.4 GR1) — so it joins its run through that backing: `PhysicalModel.BuildPhysicals` yields the backing as the run member's field (the leader's slice, or width 0 for a continuation), and `GroupImageCodec.BitCarrierOf` / `EmitRunMemberFromBits` (one `BackingOf` test) read the member's bits out of it and write them back with `CobolBits.WriteWindow`. The same two sites serve a bit GROUP's `AsBits()` / `FromBits()` and the record `AsImage()` / `FromImage()` run packer.
+⛔ A REDEFINING ENTRY IS TRANSPARENT TO A RUN, AND A TIER-B CANONICAL STAYS IN IT (kb/Work PB3166). §2023:13.18.44.1 gives a redefining entry no storage of its own, so "immediately following" (§2023:8.5.1.6.3) is asked of the next entry that OCCUPIES storage: `BitLayout.RunsOf` scans the non-redefining siblings only, exactly as the placement walk keeps its predecessor across a redefiner (a scan that broke the run AT the redefiner imaged `05 B PIC 1(6). 05 B2 REDEFINES B PIC 1(2). 05 C PIC 1(2) VALUE B"11".` with C as the leader of a run of its own, a byte past the byte the walk and `FUNCTION LENGTH` put it in). And a bit item that is the CANONICAL of a Tier-B class has no field of its own name — only the class's one string backing, which holds the canonical's own bits from its first bit (§2023:13.18.44.4 GR1) — so it joins its run through that backing: `PhysicalModel.BuildPhysicals` yields the backing as the run member's field (the leader's slice, or width 0 for a continuation), and `BitImageCodec.BitCarrierOf` / `EmitRunMemberFromBits` (one `BackingOf` test) read the member's bits out of it and write them back with `CobolBits.WriteWindow`. The same two sites serve a bit GROUP's `AsBits()` / `FromBits()` and the record `AsImage()` / `FromImage()` run packer.
 
 #### A boolean item's VALUE has ONE carrier answer, and the USAGE decision is separate (kb/Work PB584)
 
@@ -965,7 +977,7 @@ field list, which is why the extraction is a run MAP and not a common walk.
 POSITIONS — in the three arms the standard writes: a figurative filling them (§2023:8.3.3.6.4 GR4 makes the zero
 format "one or more of the boolean character '0'"), a Format-6 `ALL literal-1` repeated to them (GR2), and a
 plain boolean literal zero-padded on the right (§2023:13.18.63.3 SR10 / §2023:14.6.8.6). Whether those positions are then
-PACKED is `GroupImageCodec.BooleanImageOf` alone.
+PACKED is `ImageInitializer.BooleanImageOf` alone.
 
 THREE lanes used to answer the VALUE question and each was missing a different arm: the record-struct lane had
 all three, the §2023:8.5.1.6.3 bit-run carrier had no ALL-literal arm (`VALUE ALL B"1"` read back all zeros through
@@ -1029,7 +1041,7 @@ comparisons, INSPECT/STRING/UNSTRING legality, LENGTH, ref-mod). Therefore:
   filler (`ExtentBits(group, trailingFiller: !isBitGroup)`).
   The value a bit group presents as an OPERAND is its bit string (`PICTURE 1(m)`): `AsBits()` on the record
   struct is what the boolean MOVE / compare / INSPECT paths read; the packed image stays the file/REDEFINES form.
-  ⛔ **`AsBits()` is a PLACEMENT, not a concatenation** (`GroupImageCodec.BitAreaOf`, kb/Work PB207): each member
+  ⛔ **`AsBits()` is a PLACEMENT, not a concatenation** (`BitImageCodec.BitAreaOf`, kb/Work PB207): each member
   sits at `BitLayout.StartBitWithin`, with §2023:8.5.1.6.3's implicit filler between and after, for the group's
   whole `ExtentBits`. ⛔ **The implicit filler has STORAGE (kb/Work PB3564):** `BitLayout.FillersOf(owner)` is the one
   list of the filler positions a group's struct holds — a `RunTail` after each run (the bits that reach the byte the next
@@ -1067,7 +1079,7 @@ comparisons, INSPECT/STRING/UNSTRING legality, LENGTH, ref-mod). Therefore:
   only while every member is "immediately following … an item of the same level"; a member whose LEVEL NUMBER
   differs starts at the next byte, and `01 BG GROUP-USAGE BIT. 05 B1 PIC 1(2). 03 B2 PIC 1(2).` measured
   `DISPLAY BG` = four positions against `FUNCTION LENGTH(BG)` = ten, the two reading the same group through
-  different laws. The compile-time image seed (`GroupImageCodec.ImageInitOf`) rides the same composition, which
+  different laws. The compile-time image seed (`ImageInitializer.ImageInitOf`) rides the same composition, which
   is what makes a bit group's REDEFINES backing agree with its own `AsImage()`. A national group's
   operand value IS its `AsImage()` (UTF-16 national positions).
 
@@ -1106,7 +1118,7 @@ treated as an elementary national data item or an elementary bit data item, resp
 then say, so the SUBJECT'S CLASS selects §2023:8.8.4.2.9 / §2023:8.8.4.2.8 / §2023:8.8.4.2.7 for a group exactly as for an
 elementary item. The five:
 
-- `MembershipRenderer.RenderMembershipTest` — the COLLATING SEQUENCE and the boolean `pad: '0'`. Measured: a
+- `ConditionRenderer.RenderMembershipTest` — the COLLATING SEQUENCE and the boolean `pad: '0'`. Measured: a
   `GROUP-USAGE NATIONAL` 88 rendered a national image (`.AsNat()`) weighed on the ALPHANUMERIC table and answered
   the OPPOSITE of its elementary twin; a `GROUP-USAGE BIT` 88 lost §2023:8.8.4.2.8's right zero extension. The category
   is now classified ONCE in `RenderCondition88` (through `StringCategoryOf`, which reads `OperandPic`) and passed
@@ -1141,7 +1153,7 @@ modification, bit group items and national group items are treated as elementary
 ELEMENTARY ITEM rather than through the group bullet; §2023:13.18.29.4 GR1b makes that item `PICTURE 1(m)` of usage
 bit; §2023:8.4.3.3.4 GR5a then states it outright — "If the usage of identifier-1 is bit, positions used in
 evaluation are bit positions". So `ReferenceResolver` wraps a bit group in `BitImagePlace` (rendered
-`AsBits()`/`FromBits(…)`, the pair `GroupImageCodec.EmitBitMethods` already emits — no new runtime code) instead
+`AsBits()`/`FromBits(…)`, the pair `BitImageCodec.EmitBitMethods` already emits — no new runtime code) instead
 of `GroupImagePlace`, and because `RefModPlace` sits OVER it, the start/length index the boolean string directly:
 GR5a is satisfied STRUCTURALLY, and §2023:8.4.3.3.4 GR6's unique item really does keep usage bit / category boolean.
 ⛔ **A NATIONAL group deliberately keeps `GroupImagePlace`** — §2023:13.18.29.4 GR2b's as-if `PICTURE N(m)` is in
@@ -1158,7 +1170,7 @@ golden gap closed with it: this doc's "As built" paragraph below listed ref-mod 
 (including a 12-bit group whose slice spans a packed-byte boundary, and a nested bit group).
 
 **As built (2026-08-18, DEVLOG 1317):** exactly the above, with the emitter half spelled out — a bit group's
-elementary face is `AsBits()` / `FromBits()` (`GroupImageCodec.EmitBitMethods`; read through `OperandText`'s as-if
+elementary face is `AsBits()` / `FromBits()` (`BitImageCodec.EmitBitMethods`; read through `OperandText`'s as-if
 arm and `BooleanRenderer`, stored through `PlaceRenderer.Write`'s as-if arm — the ONE place a MemberPlace that is
 an as-if group receives), the packed image stays `AsImage()`/`FromImage()`, and a bit group is a §2023:8.5.1.6.3 RUN
 MEMBER inside an alphanumeric group (`PhysicalModel`: run members are bit items; a group member's carrier is
@@ -1263,13 +1275,13 @@ incompatible content → EC-DATA-INCOMPATIBLE); HIGHEST/LOWEST-ALGEBRAIC per mod
 
 **As landed (DEVLOG 1322, 2026-08-18):** `PictureAnalyzer.AnalyzeFloatEdited` (COBOL1658 per violated rule —
 Table 10 rendered from PDF pages 489–490 to confirm the OCR'd row E); the 2002 introduction gate keys on
-`IsFloatEdited` through the ONE `VersionConformancePass.PictureConstructId` (the forest, report printables and the
+`IsFloatEdited` through the ONE `PicInfo.ConstructId` (the forest, report printables and the
 report SUM-counter Analyze alike — since kb/Work PB492 that ONE function also keys national-edited off the
 category-national picture's own `EditMask`, and `PicInfo.SkeletonGate`, which existed only to carry the recovered
 national-edited identity forward, is gone); the
 EC-DATA-INCOMPATIBLE flag / fatal ambient gate; COBOL1659 (§2023:13.18.63.3 SR6's literal-FORM rule, BOTH
-directions, decided once in `DataBinder.ValidateValueCategory`, which every item VALUE reaches through the ONE
-screen `DataBinder.ScreenValueLiteral` — format 1's `RawValue` and format 2's per-occurrence literals alike — and
+directions, decided once in `ValueLiteralScreen.ValidateValueCategory`, which every item VALUE reaches through the ONE
+screen `ValueLiteralScreen.ScreenValueLiteral` — format 1's `RawValue` and format 2's per-occurrence literals alike — and
 which the level-88 arms call directly) and COBOL1660
 (§2023:15.43.4 RV1 / §2023:15.58.4 RV1); `ValidateNumericValue` serves the numeric-edited subject (SR6's "no truncation of
 digits or sign", SR3's sign representation — for the floating form the significand's own sign symbol);
@@ -1288,20 +1300,20 @@ literal-FORM half above, SR6 carries an EDITION: "literals in formats 1, 2, and 
 numeric" is dated by Annex E.3.3 item 43 ("It is now permitted to allow numeric-edited data items to be assigned
 values specified as numeric literals") as a COBOL-2023 addition, so below 2023 the edited image had to be written
 as the alphanumeric or national literal §2023:13.18.63.3 SR7 governs. That half used to sit INLINE in
-`DataBinder.ScreenValueLiteral`, which only the item VALUE reaches, while the form half sat in
+`ValueLiteralScreen.ScreenValueLiteral`, which only the item VALUE reaches, while the form half sat in
 `ValidateValueCategory`, which the item VALUE, the level-88 set AND the group VALUE all funnel through — one rule
 in two places, and the two places covered different formats. Measured: at `--std 85` the format-1 spelling was
 refused and the format-3 spelling `01 X PIC ZZ9.99. 88 X-TEN VALUE 10.` was ACCEPTED and stored the 2023 edited
 image, while a format-4 report entry `03 COLUMN 1 PIC ZZ9.99 VALUE 10.` — a format SR6 NAMES — was accepted and
 printed it, because a report entry's VALUE operands pass through neither screen. Both halves now live in
-`DataBinder.ScreenNumericEditedNumericLiteral`, asked from `ValidateValueCategory` (formats 1, 2, 3 and the group
+`ValueLiteralScreen.ScreenNumericEditedNumericLiteral`, asked from `ValidateValueCategory` (formats 1, 2, 3 and the group
 VALUE) and from `ReportSectionBinder.cs` once the printable item's picture is settled (format 4). **EVERY numeric
 literal is gated, the literal zero (`0`, `0.0`) included** (kb/Work PB3566, which overturned PB921's first reading):
 SR6's last sentence — "the integer and decimal forms of the literal zero may also be specified for either format" —
 separates the fixed-point from the floating-point formats INSIDE the 2023 permission and is no all-edition
 exemption, and the one zero a numeric-edited item had before 2023 was the FIGURATIVE constant ZERO (Annex E.2 item
 28), which is no numeric literal and stays accepted at every edition: the screen asks
-`DataBinder.MagnitudeOfNumericLiteral(raw) is not NotNumeric`, and the floating-point subject's fixed-point-zero
+`ValueLiteralScreen.MagnitudeOfNumericLiteral(raw) is not NotNumeric`, and the floating-point subject's fixed-point-zero
 exemption (`ValidateValueCategory`'s form arm) asks the same classifier for `NonZero`. **DETERMINATION:** SR6's text enumerates formats 1, 2 and 4 and
 omits format 3; the omission is read as naming the DATA-ITEM formats rather than as excluding the condition-name
 one, because §2023:13.18.63.4 GR19 gives a condition-name "the characteristics of ... its conditional variable",
@@ -1335,11 +1347,11 @@ the CAPACITY bridge, the SEARCH bound, and every capacity EC.
 seeds skipped intermediates), no CAPACITY phrase needed; a *sending* OOB subscript is EC-BOUND-SUBSCRIPT (fatal,
 §2023:8.4.2.3). (2) EXPLICIT — SET Format 14 (`SET dn {TO|UP BY|DOWN BY} n`, syntactically the existing SET — the binder
 re-routes) only if CAPACITY present; may raise/lower. New occurrences seed with the one-occurrence element
-initializer (reuse `GroupValueSlicer.ComposedInit`/`ValueInitializer.InitializerFor`; EVERY occurrence — including skipped intermediates — must be seeded) —
+initializer (reuse `FieldInitializer.ComposedInit`/`ValueInitializer.InitializerFor`; EVERY occurrence — including skipped intermediates — must be seeded) —
 satisfies INITIALIZED exactly, and is crash-safe for the "undefined" (INITIALIZED-absent) case.
 
 **CAPACITY register (decided).** A view over `table.Capacity` (no own storage): the binder maps `name → owning
-dynamic-table DataItem` (the symbol table's register table, `SymbolTable.CapacityRegisters.cs`); resolution returns a `CapacityRegisterPlace(table)` whose
+dynamic-table DataItem` (the symbol table's register table, `CapacityRegisterNames.cs`); resolution returns a `CapacityRegisterPlace(table)` whose
 `Read()` emits `{tablePath}.Capacity` (synthetic unsigned-integer PicInfo) and whose `Write()` is illegal except via
 SET Format 14 (SR30–32). Initial capacity = `FROM ?? 0` (§2023:8.5.1.9.1 :8199). `FUNCTION LENGTH` over a dynamic
 table/containing group = `Capacity * elemWidth` (§2023:15.50, not a static width).
@@ -1353,7 +1365,7 @@ remaining question is a syntax rule reported by `CapacityPlaceOf`, never a "not 
   the same level as the entry containing the OCCURS clause" — set where it is minted. It is NOT added to
   `Parent.Children`: it takes no record slot.
 - **Qualified** (`WS-CAP OF WS-TABLE`, `IN` likewise) resolves through the ONE §2023:8.4.2.2 matcher,
-  `SymbolTable.QualifierChainMatches`, off that `Parent`. §2023:8.4.2.2.3 SR2 permits qualifying a name that needs no
+  `QualifierChains.QualifierChainMatches`, off that `Parent`. §2023:8.4.2.2.3 SR2 permits qualifying a name that needs no
   qualification; a qualifier that names no context of the register is **COBOL2127**.
 - **One written definition, several copies (kb/Work PB2988).** SR30's "defined elsewhere" compares WRITTEN
   definitions: a `CAPACITY IN` written once in a type declaration (or under a SAME AS operand) is reproduced by every
@@ -1400,9 +1412,9 @@ group is its record image with no components — with its §2023:8.5.1.12 atoms,
 by the walk that decided it compatible (`GroupCompatibility.Walk`, which compares two corresponding tables' elements
 at the byte lengths it MEASURES for the pair, so an element holding a dynamic-capacity table opposite one holding a
 fixed table counts that table at the fixed one's length, §2023:8.5.1.12.3 sentence 3 — kb/Work PB2689): the MOVE reshapes the sender's carrier into the
-receiver's (`CobolVarGroup.Reshape`, `PlaceRenderer.VarGroupInShape` — kb/Work PB2496: handing it over ordinally put
+receiver's (`VarGroupConversion.Reshape`, `PlaceRenderer.VarGroupInShape` — kb/Work PB2496: handing it over ordinally put
 a dynamic table's occurrences into the receiver's dynamic-length item when the shapes differed), and
-`CobolVarGroup.Compare` walks the corresponding pairs — fixed material and component pairs in order, each a §2023:8.8.4.2.7
+`VarGroupComparison.Compare` walks the corresponding pairs — fixed material and component pairs in order, each a §2023:8.8.4.2.7
 comparison with space extension (a dynamic-length item at its current length, a table element-wise with the larger
 table's remainder against spaces, §2023:14.6.9.3), the material after the last pair as it lies in the contiguous images.
 A USAGE BIT member takes its place in both shapes by the §2023:8.5.1.6.3 bit runs (`BitLayout.RunsOf`): a run that is not
@@ -1484,7 +1496,7 @@ table of variable-length ELEMENTS, in occurrence order, up to the current count 
 lane calls the element's own `CurrentImage`) and for a cell-backed one alike. The carrier takes an OCCURS DEPENDING
 table of such elements (`VarPartKind.OdoTable`, above) - a RUN-TIME multiplicity that is only a parameter, because the
 table is the group's trailing storage - and a DYNAMIC-CAPACITY table of them as ONE NESTED component
-(`VarPartKind.DynGroupTable`; `CobolVarGroup.Elements`, kb/Work PB2496): its occurrence count is a run-time quantity
+(`VarPartKind.DynGroupTable`; `VarComponent.Elements`, kb/Work PB2496): its occurrence count is a run-time quantity
 and each occurrence holds components of its own, so splicing them in would move the ordinal of every later component;
 instead the occurrences ride beside the component as their own carriers, which is exactly what §2023:14.6.9.2 ("Correspondingly
 numbered elements are moved according to the rules of the MOVE statement") and §2023:14.6.9.3 (element by element, the
@@ -1557,13 +1569,13 @@ SUCCESS only; the below-2014 **COBOL0900** rejection is asserted by the matrix r
 resolution) belongs with increments 2/3 where the register becomes a readable item;
 (2) CAPACITY register read + SET Format 14. The register is a `CapacityRegisterPlace`
 (a VIEW over `{tablePath}.Capacity`, synthesized in a `DynamicResolvePass` post-build pass, indexed by
-the symbol table's register table (`SymbolTable.DeclareCapacityRegister`), resolved via an early `ReferenceResolver.Resolve` hook + the new
+the symbol table's register table (`CapacityRegisterNames.DeclareCapacityRegister`), resolved via an early `ReferenceResolver.Resolve` hook + the new
 `ReferenceResolver.TablePath` whole-table-path helper); an unsigned-integer native-binary `PicInfo` so numeric reads
 hit the plain scale-0 branch, its `NumProfile` emitted (not a field) for the DISPLAY/`FormatDisplay` path. **Scope (kb/Work
 PB3165):** the register is a name of its entry's source element (§2023:13.18.38.3 SR30), so a METHOD's registers live in
-the method's own table (`SymbolTable.MethodNames.CapacityRegisters`), not the unit's — method-private, shadowing an object-level
+the method's own table (`MethodTier.CapacityRegisters`), not the unit's — method-private, shadowing an object-level
 register or data-name (§2023:11.7.4 GR5), invisible to a sibling method, and the SR30 duplicate check
-(`SymbolTable.DuplicatesCapacityRegister`) is made against the method's own names. `SymbolTable.CapacityRegisterNamed`, behind
+(`SymbolTable.DuplicatesCapacityRegister`) is made against the method's own names. `CapacityRegisterNames.CapacityRegisterNamed`, behind
 `Identify(word, NameClass.CapacityRegister, report)`, is the one scope-aware lookup `ReferenceResolver.CapacityRegisterFor` reads. SET Format
 14 (TO/UP BY/DOWN BY) reroutes in `BindSetTo`/`BindSetUpDown` on a `CapacityRegisterPlace` first target →
 `BoundSetCapacity` → `SetCapacity`/`CapacityUpBy`/`CapacityDownBy`. Diagnostics: **1523** (register as an ordinary
@@ -1656,7 +1668,7 @@ so a Format 1 VALUE on `OCCURS DYNAMIC FROM 2.` would otherwise hit GR16b with n
 Format 1 VALUE here is therefore conforming source with a fully determined meaning: the capacity is the ordinary
 §2023:14.6.2.3.2 item-6 / §2023:13.18.38.4 GR16 **minimum** (the OCCURS FROM, zero when absent — cross-checked by §2023:8.5.1.9.1,
 which gives the same number from the other side), and §2023:13.18.63.4 GR9 plus §2023:13.18.38.4 GR1 (band "FORMATS 1, 2 AND
-4") give **every occurrence** the value. `ValueInitializer.FieldInit` already does both with no code of its own,
+4") give **every occurrence** the value. `FieldInitializer.FieldInit` already does both with no code of its own,
 opening the `CobolDynTable` at `OccursSpec.InitialCap ?? 0` and seeding every occurrence from `DataItem.ValueAt`.
 A `COBOL1528` refusal stood at `DynamicResolve` for this, reading GR16b's "no TO phrase … in the VALUE clause"
 as covering a Format 1 `VALUE IS literal-1`; it rejected legal source, and its two arms disagreed with each other —
@@ -1775,7 +1787,7 @@ DEPENDING ON object inside a table, or a REDEFINES storage tier the element walk
 **Strongly-typed group RELATIONS compare element by element (§2023:8.8.4.2.12; kb/Work PB1469).** "Each elementary item
 of the first operand is compared with the corresponding elementary item of the second operand, in accordance with
 the rules for comparison of elementary items and in the order in which the elementary items are specified." The ONE
-relation construction site (`RelationConditionBinder.CheckedRelational`) asks the ONE pair classifier (`RelationPair`,
+relation construction site (`ConditionBinder.CheckedRelational`) asks the ONE pair classifier (`RelationPair`,
 `Binding/RelationPairShape.cs`: Flat · StrongElementOrder · VariableLengthGroup) and LOWERS a same-type strong pair
 (`StrongGroupComparison`) into `BoundRelational`s between corresponding leaves, composed lexicographically
 (`a₁ < b₁ ∨ (a₁ = b₁ ∧ …)`, ending FALSE for a strict operator and TRUE for `<=`/`>=`; equality is the conjunction).
@@ -1862,7 +1874,7 @@ leaves a recovery profile on its subject, so the §2023:13.16.3 SR8 guard does n
 §2023:8.5.3.1's equivalence (`StrongTypeModel.DeclaredStrong`) and §2023:13.18.58.3 SR1, which is asked when the declaration is
 COMPLETED so `01 T TYPEDEF STRONG TYPE E.` over an elementary E is refused (**1529**). §2023:8.4.2.2.1 SR4's antecedent
 is `DataItem.ReferencedByTypeClause`, recorded from every WRITTEN TYPE clause before anything expands; once set, the
-declaration's members join a name's storage candidates in `SymbolTable.TryResolve` (`SymbolTable.WithLapsedTypeMembers`)
+declaration's members join a name's storage candidates in `DataNames.TryResolve` (`TypeNames.WithLapsedTypeMembers`)
 as definitions that COUNT for uniqueness but never resolve alone, except a member the candidate is itself a copy of
 (`DataItem.ClonedFrom`), which is §2023:13.18.58.4 GR1's one-group case.
 
@@ -2020,7 +2032,7 @@ names it. A negation over a value past `long` is bound through the expression bi
 (`Position.ExceedsLongArithmetic`), because `-long.MinValue` wraps. The exact value is bounded by the 38-digit temporary's
 capacity for an expression (a 40-digit product names 10^38 − 1), as PB2695 documents for subscripts.
 
-⛔ **AND THE FAST PATH MAY NAME ONLY A CARRIER THE EMITTED HELPER DECLARES A PARAMETER FOR (kb/Work PB201).** The bind-time text names the field and lets C# overload resolution supply the conversion — the same device that lets ONE text serve a `long` field and the `string` image the post-bind whole-group analysis may promote it to. But the bet is good only as far as the helper's own overload set reaches. The NUMERIC position read — `CobolPosition<PositionUse.Subscript>.Read(x, in NumProfile)` and `CobolPosition<PositionUse.RefMod>.Read(x, in NumProfile)` — takes `long | string | Int128 | ulong | UInt128` at every scale (the profile carries the scale, so no second arity exists), and the NON-numeric `CobolPosition<PositionUse.Subscript>.Read(x)` takes `long | string`. `Int128` must be numeric-admissible also because the D18 segment temp — the 38-digit integer POSITION a subscript or reference-modifier expression denotes (exact up to 10^38 − 1, saturated by sign past it; 19 digits holding the `long`-saturated position until kb/Work PB2695), stored after its integrality is asked on the expression's own carrier (kb/Work PB1890) — is read back through this very path. Before kb/Work PB201 the unscaled set was `long | string` alone and NOTHING checked the operand against it. `DataItem.ElementType` produces more carriers than any overload set ever will: `double`/`float` (a COMP-1/COMP-2 leaf), `ManagedPointer`, `ProgramPointer`, an object-reference type, and a GROUP's per-program `record struct` — these still have no overload and are exactly what the route below exists for — plus, back then, the unscaled `Int128`/`ulong`/`UInt128` of the >18-digit and unsigned-binary tiers, which have one now. For every one of them the emitted text was not C# that compiles. MEASURED in the DEFAULT strict lane, on source §2023:8.8.1.1 and §2023:8.4.2.3.4 GR1b make legal: `E(W-FL)` with `USAGE FLOAT-LONG` → `CS1503 cannot convert from 'double' to 'long'`; `E(W-BIG)` with `PIC 9(20) COMP` → the same from `System.Int128`; `E(W-U)` with `BINARY-DOUBLE UNSIGNED` → from `ulong`; and `W-W(W-FL:2)` at the reference-modification bound. A GROUP subscript under `--permissive` emitted the record struct (CS1503) or, for a class-tier BASED group, a bare COBOL word that is not a C# name at all (CS0103) — so the warning's promise to decode "its digit characters as an unsigned integer" was never kept, and the two group shapes failed DIFFERENTLY.
+⛔ **AND THE FAST PATH MAY NAME ONLY A CARRIER THE EMITTED HELPER DECLARES A PARAMETER FOR (kb/Work PB201).** The bind-time text names the field and lets C# overload resolution supply the conversion — the same device that lets ONE text serve a `long` field and the `string` image the post-bind whole-group analysis may promote it to. But the bet is good only as far as the helper's own overload set reaches. The NUMERIC position read — `CobolPosition<PositionUse.Subscript>.Read(x, in NumProfile)` and `CobolPosition<PositionUse.RefMod>.Read(x, in NumProfile)` — takes `long | string | Int128 | ulong | UInt128` at every scale (the profile carries the scale, so no second arity exists), and the NON-numeric `CobolPosition<PositionUse.Subscript>.Read(x)` takes `long | string`. `Int128` must be numeric-admissible also because the D18 segment temp — the 38-digit integer POSITION a subscript or reference-modifier expression denotes (exact up to 10^38 − 1, saturated by sign past it; 19 digits holding the `long`-saturated position until kb/Work PB2695), stored after its integrality is asked on the expression's own carrier (kb/Work PB1890) — is read back through this very path. Before kb/Work PB201 the unscaled set was `long | string` alone and NOTHING checked the operand against it. `DataItem.Carrier` produces more carriers than any overload set ever will: `double`/`float` (a COMP-1/COMP-2 leaf), `ManagedPointer`, `ProgramPointer`, an object-reference type, and a GROUP's per-program `record struct` — these still have no overload and are exactly what the route below exists for — plus, back then, the unscaled `Int128`/`ulong`/`UInt128` of the >18-digit and unsigned-binary tiers, which have one now. For every one of them the emitted text was not C# that compiles. MEASURED in the DEFAULT strict lane, on source §2023:8.8.1.1 and §2023:8.4.2.3.4 GR1b make legal: `E(W-FL)` with `USAGE FLOAT-LONG` → `CS1503 cannot convert from 'double' to 'long'`; `E(W-BIG)` with `PIC 9(20) COMP` → the same from `System.Int128`; `E(W-U)` with `BINARY-DOUBLE UNSIGNED` → from `ulong`; and `W-W(W-FL:2)` at the reference-modification bound. A GROUP subscript under `--permissive` emitted the record struct (CS1503) or, for a class-tier BASED group, a bare COBOL word that is not a C# name at all (CS0103) — so the warning's promise to decode "its digit characters as an unsigned integer" was never kept, and the two group shapes failed DIFFERENTLY.
 
 ⚠ **The answer is a ROUTE, not a wider overload set.** `PositionRead` admits only the declared carriers — `SubscriptBinder.NumericPositionCarriers` / `NonNumericPositionCarriers`, paired with `PositionCarrierOverloadDriftTests`, which compares them to the runtime methods' ACTUAL overloads by reflection, asserts the subscript and ref-mod arms admit the same numeric set, and forbids a profile-less numeric arity from returning — and returns null otherwise, so `RenderSegment` takes the D18 route it already documents as the answer for anything it cannot render. There `ExpressionBinder` screens the operand under §2023:8.8.1.1 (COBOL0844, both lanes) and `NumericRenderer.FieldNum` — THE ONE numeric read — supplies the carrier-correct decode, including a group's §2023:8.5.2.1 alphanumeric IMAGE through the ONE sending reader, so an occurs-depending group sends its §2023:13.18.38.4 GR8 current-count part. The three INTEGER carriers `Int128`/`ulong`/`UInt128` were genuinely MISSING OVERLOADS and got them — `CobolPosition<PositionUse.Subscript>.Read` needs the capability, not an escape, because the SECOND emitter of the same text has no route: `PlaceRenderer.CountRead` renders the OCCURS DEPENDING ON current-count read at CODEGEN time from a Place, and §2023:13.18.38.3 SR17 admits any item that "shall describe an integer", 20 digits included. All three narrow through **the ONE narrowing, `CobolNum.Position`, which SATURATES**: §2023:8.4.2.3.4 GR2 requires "greater than the highest permissible occurrence number" to be DETECTED, and a plain `(long)` cast can wrap an out-of-range position back inside `1..n` and lose the condition. ⚠ The FLOAT carriers are deliberately absent: a `double` can be fractional and GR1b's integrality test runs over an unscaled/profile pair a float has no equivalent of, so a float operand keeps taking the D18 route. What overloads can NEVER close is the group: its carrier is a per-program generated type.
 
@@ -2060,7 +2072,7 @@ subordinate to a type declaration that includes the STRONG phrase." SR15: "The U
 shall not be specified in the file section." SR4: the same five phrases *plus INDEX* barred from a CONSTANT
 RECORD entry "or in any item subordinate to" one. Three rules of one clause, none previously enforced anywhere;
 all three are now `CheckUsageDeclarations`
-(`src/WiseOwl.Cobol.Compiler/Binding/DataBinder.UsageDeclaration.cs` — COBOL1724 / 1725 / 1726), a declared
+(`src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckUsageDeclarationsPass.cs` — COBOL1724 / 1725 / 1726), a declared
 `BindPipeline` pass at `UsageResolved`.
 
 **Why ONE pass and not five checks.** A pointer usage reaches a data item by FOUR routes: a written USAGE clause,
@@ -2163,7 +2175,7 @@ per-activation re-seed in `ProgramEmitter`, the OO instance cell) inherit it by 
 **Why one choke point is the design and not a tidiness preference.** "What fills storage that has no VALUE
 clause" was written in THREE places and exactly one had ever been fixed: kb/Work PB151 wired the ALLOCATE arm
 (§2023:14.9.3.4 GR8/GR9) with its fill decoder **private to `PtrEmitter`**, so `PicInfo.DefaultInitializer` (the
-native-field arm) and `GroupImageCodec`'s fall-through (the Tier-B image arm) went on hardcoding `' '` / `'0'` /
+native-field arm) and `ImageInitializer`'s fall-through (the Tier-B image arm) went on hardcoding `' '` / `'0'` /
 `0L` and *could not* have reused it. The private copy also carried its own §2023:11.9.10.4 GR5 map, which spelled
 HIGH-VALUES as U+FFFF while every other HIGH-VALUE in the compiler was then U+00FF — one rule, three places, two
 different answers, and the arm with the private copy was the one that disagreed. `InitialStateBackground` is now
@@ -2603,7 +2615,7 @@ Place.Write for a RefModPlace rebuilds the whole string: `field = field[..(s-1)]
 
 Allocate the array at MAX occurrences once; the length variable (DEPENDING ON item) bounds the LIVE range. Element access `Itm[K-1]` is unaffected. Whole-group operations consult the GR8 quadrant carried by `OdoGroupPlace.DependingInside`: **sending** (either quadrant) → the current extent [0..N); **receiving with data-name-1 OUTSIDE the group** (GR8a, the common case) → the same current extent [0..N), positions past N left unmodified; **receiving with data-name-1 INSIDE the group** (GR8b) → the full MAX length. Bounds-check K vs N only when the EC-bound checking class is enabled (later).
 
-### Duplicate data-names disambiguated only by qualification — a single-value name index would silently overwrite and resolve the WRONG item. (IMPLEMENTED: the symbol table's data-name table, `SymbolTable._dataNames`, is the multimap described below.)
+### Duplicate data-names disambiguated only by qualification — a single-value name index would silently overwrite and resolve the WRONG item. (IMPLEMENTED: the symbol table's data-name table, `DataNames._dataNames`, is the multimap described below.)
 
 Make ByName a MULTIMAP (Dictionary<string,List<DataItem>>). Unqualified resolution: if the list has one entry use it; if >1 and a qualifier is required for uniqueness, emit the ISO §2023:8.4.2.2 ambiguity diagnostic. Qualified resolution: right-to-left narrowing (resolve outermost qualifier, FindChild inward) — port legacy ResolveQualifiedName + FindChild exactly.
 
@@ -2626,7 +2638,7 @@ Model an index-name as a C# `long` holding a 1-BASED OCCURRENCE NUMBER, not a di
 - SET cond-name TO TRUE picks the FIRST value of a THRU range (the low bound) or the first literal (ISO §2023:14.9.39.4 GR6); SET TO FALSE places `Condition88.FalseValue` — literal-4 of the `WHEN SET TO FALSE` phrase (ISO §2023:14.9.39.4 GR7 / §2023:13.18.63.4 GR20) — through the SAME store, selected by `BoundSetConditions.ToTrue`; §2023:14.9.39.3 SR7 refuses the arm when the phrase is absent (COBOL2049).
 - JUSTIFIED RIGHT interacts with ref-mod and with numeric MOVE: JUST only applies to alphanumeric/alphabetic receivers (ISO §2023:13.18.32) — diagnose/ignore on numeric. Already plumbed in CobolString.Store(justifiedRight).
 - COMP-5 / BINARY-* with no PIC: width-bounded native int with TWO'S-COMPLEMENT WRAP on overflow (not digit truncation) — PicInfo.StorageWidth picks the byte width. `CobolNum.Store` WRAPs and `TryStore` range-checks by `NumProfile.StorageLength` (`WrapBinary`/`InBinaryRange`, branching signed vs unsigned; §2023:14.9.25.4 GR6d.2.b magnitude for unsigned). The BINARY-CHAR family synthesizes via `PicInfo.BinaryItem` (PICTURE-less, §2023:13.16.3 SR8 prohibits a picture → COBOL0870).
-- 19-38 digit pictures overflow `long` (max 18 digits) → Int128. PicInfo.ClrType/DefaultInitializer/ProfileInitializer and the NumX literal renderer must branch on WidePrecision; CobolNum needs Int128 overloads. Pictures >38 (NATIONAL/2014) are out of scope for v1.
+- 19-38 digit pictures overflow `long` (max 18 digits) → Int128. PicInfo.Carrier/DefaultInitializer/ProfileValues and the NumX literal renderer must branch on WidePrecision; CobolNum needs Int128 overloads. Pictures >38 (NATIONAL/2014) are out of scope for v1.
 - REDEFINES of a table or by a table; REDEFINES chains (A redefines B redefines C): resolve the ultimate base; the whole chain is ONE redefines class with ONE canonical backing per the 4-tier verdict (A alias / B string canonical / C class-scoped byte canonical / D reject loud — `REDEFINES_DESIGN.md`); never independent stored fields per view.
 - Qualification of an index-name or a LINAGE-COUNTER by file/report name (grammar dataReference alts): index-name qualification is by table name (ISO §2023:8.4.2.2 rule 6) — resolve via the owning table; LINAGE-COUNTER/LINE-COUNTER/PAGE-COUNTER are special registers, not data items — they get dedicated Places.
 

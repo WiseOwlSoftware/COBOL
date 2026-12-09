@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-IV.4.3.8.2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5564. §1985:IV.4.3.8.2.3 SR5: "Data-name-2 may be qualified and must be a
       *>   numeric elementary item representing an integer". K is declared twice, so each

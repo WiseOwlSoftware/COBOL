@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using Xunit;
 
@@ -26,7 +26,7 @@ public sealed class IntegerArgumentConstantWitnessTests
     /// <summary>A reference to an elementary numeric item of <paramref name="digits"/> / <paramref name="scale"/>.</summary>
     private static BoundExpr Item(string name, int digits, int scale) =>
         new BoundNumRef(new MemberPlace(
-            new AccessPath([new RootFieldSegment(name.Replace('-', '_'))]),
+            new AccessPath([TestSegments.RootField(name.Replace('-', '_'), new StorageType.Scalar(Carrier.Int64))]),
             new DataItem
             {
                 Level = 1, CobolName = name, ClrName = name.Replace('-', '_'),

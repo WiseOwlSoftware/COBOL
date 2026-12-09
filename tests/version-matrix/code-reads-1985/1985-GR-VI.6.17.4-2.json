@@ -2,61 +2,78 @@
  "rule-id": "1985-GR-VI.6.17.4-2",
  "rule-digest": "cef5ffa5e49d",
  "read": {
-  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
-  "slice": "1985-231",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-a",
   "sources": {
-   "reader": "43c580eb16d629a336024563d073f2700bfc4ffb6812f3ef39b97d8486aac256",
-   "refuter": "74ffba6c4e5da9fb0ab8d159b0adbcca4ae86cfa089f48501e4fd7e33d78f9db"
+   "reader": "b1708edd2a544e7e0bf14eb16729c61d818ec7a48d17792fc73f2503fc099e9f",
+   "refuter": "ad70480ebe1b14735a6b6829a56049b3c65f8f4a3b2589a3613cf97dc1f50b72"
   },
   "imported": {
-   "reader": "8eb7baba783e372daff10d17720ec35234491e9b3dca9c6e2792acd925fbb548",
-   "refuter": "8d42dea7d3fdf0272952793630672682e9ddec8b2d5d0c7b72431f379033e38f"
+   "reader": "9b6e76740f7d5950247f3140b87d90ecad1984a6c564a4f4171f1a90e9c52ace",
+   "refuter": "6ef1f5f700e2da7818f3616b7d4146b44dbb5fc462136d2c6cc45d3bd2445ed0"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.17.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 INITIALIZE acts as a series of elementary MOVEs: with REPLACING, each elementary item of identifier-1 (or identifier-1 itself if elementary) of a named category receives identifier-2/literal-1 by an implicit MOVE, every occurrence of every table included, excepting index data items, elementary FILLER and items subordinate to a REDEFINES within identifier-1 (GR3, GR4); identifier-1 may itself redefine.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ElementaryAction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ReplacementFor; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InitializeEmitter.cs#EmitAction; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#ConvertSource; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateCobol85VariableOccurrence; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitInitializeStatement",
+  "requirement": "At 1985 INITIALIZE acts as a series of elementary MOVEs: for a group identifier-1 every elementary item (every table occurrence, FILLER and subordinate REDEFINES excluded) and for an elementary identifier-1 the item itself, and under REPLACING only items of a category named in the phrase, each receiving literal-1 or identifier-2 (figurative constants included) by the ordinary MOVE rules for its category (editing, justification, truncation, scaling); a reference-modified identifier-1 is an elementary item whose category is alphanumeric unless the base is alphabetic (§1985:IV.4.3.8.4.4 GR5); the witnesses cover REPLACING on simple and ref-modified items, not groups with mixed categories, tables, edited or justified receivers or figurative senders.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Qualify; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#SenderFor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ReplacementFor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ElementaryAction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Store; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateCobol85VariableOccurrence; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitInitializeStatement",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitInitializeStatement",
-    "switches": "WITH FILLER, TO VALUE, TO DEFAULT, THEN REPLACING are 2002 phrases refused at 85",
+    "switches": "refuses the 2002 phrases WITH FILLER, TO VALUE, TO DEFAULT and THEN REPLACING at 1985 (COBOL0900); the REPLACING phrase itself is ungated",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateCobol85VariableOccurrence",
-    "switches": "ConstructRegistry.IsAvailable(initialize-variable-occurrence-2002): an ODO item under identifier-1 refused at 85 (SR4)",
+    "switches": "ConstructRegistry initialize-variable-occurrence-2002: refuses an identifier-1 with or containing OCCURS DEPENDING at 1985 (§1985:VI.6.17.3 SR4)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitInitializeCategoryName",
+    "switches": "refuses the post-1985 category-names (BOOLEAN, NATIONAL, pointers and so on) at 1985",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectLevel|DialectBehavior|IsActive|Edition. in InitializeBinder.cs, BoundInitialize.cs, InitializeEmitter.cs: only ctx.Edition.Error diagnostic sinks, no switch; expansion and MOVE emission are the same code at every edition",
-  "behaviour-differs-by-edition": "yes: only admission (2002 phrases and ODO under identifier-1 refused at 85); the expansion of an admitted 1985 statement is the same code as at 2023",
-  "witnesses-cover": "part: g85_bf13_05 covers a flat group with one table and literal/identifier senders; not nested tables, FILLER and REDEFINES exclusion, index data items, JUSTIFIED and edited receivers from a signed scaled sender, ALL literal and figurative senders, a group sender, subscripted identifier-1, identifier-1 that itself REDEFINES, 18-digit values",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the per-elementary-item expansion, the category qualification under REPLACING and the implicit MOVE are the same code at every edition; 1985 only refuses phrases and operands later editions added.",
+  "witnesses-cover": "part: g85_bf13_05 and pb5813_initialize_refmod_alphabetic cover REPLACING on simple and reference-modified items; a mixed-category group, table occurrences, FILLER and REDEFINES exclusion, numeric-edited, alphanumeric-edited and JUSTIFIED receivers, identifier-2, ALL literal and HIGH-VALUE senders and a ref-modified group were probed here.",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-231/src/ini2.cob",
-    "printed": "NUMERIC BY -12.34 into S9V9 LEADING SEPARATE in nested OCCURS 2 x 3: -23 in every occurrence, ZZ.99- 12.34-; ALL 'ab' into X(4) abab and JUSTIFIED X(5) ababa; FILLER=fff kept; R1 abab (subordinate REDEFINES R2N not stored); index data item IX=7 kept; T1(K) BY group SRCG -> SG in occurrence 2 only; T2N(K,3) BY 9.99 -> +99 and T1A(1) BY ZERO -> 00; INITIALIZE HR (01 REDEFINES H) REPLACING ALPHANUMERIC -> [Q  55]",
-    "expected": "GR2 implicit MOVEs over all occurrences; GR3 FILLER and index untouched; GR4 subordinate REDEFINES excluded, identifier-1 may redefine"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c4init.cob",
+    "printed": "1 [45{ABCDXYZ  1.00P QFF047047047RRRRJJJJ]",
+    "expected": "REPLACING NUMERIC DATA BY 4.5: only the numeric items (S9V99 to +4.50, every GTN occurrence to 04) change; the REDEFINES item and FILLER are untouched"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-231/src/in18.cob",
-    "printed": "-999999999999999999 99 [999999999999999999-] then +000000000000000000 00 [                 0 ]",
-    "expected": "MOVE of an 18-digit signed value to S9(18) COMP, 99 (truncation, unsigned) and Z(17)9-; then zero"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c4init.cob",
+    "printed": "2 [45{MN  Q   12.34U VFF04M04M04MMN    MN]",
+    "expected": "each category by its own sender through MOVE: X(4) 'MN  ', A(3) 'Q  ', ZZ9.99 from -12.345 ' 12.34', XBX from 'UV' 'U V', each GTX occurrence 'M', JUSTIFIED RIGHT '  MN'"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c4init.cob",
+    "printed": "3 [45{ababQ   12.34U VFF04a04a04aabababab] / 5 HV 000",
+    "expected": "ALL \"ab\" fills each alphanumeric receiver; HIGH-VALUE and ZERO senders reach each category"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c4init.cob",
+    "printed": "4 [123][HELLO] / 6 [1  B] / 7 [1234] / 8 [15 4]",
+    "expected": "an elementary identifier-1 of another category is unchanged; a ref-modified group or numeric item is category alphanumeric at 1985, so bare INITIALIZE spaces it, REPLACING NUMERIC skips it and REPLACING ALPHANUMERIC moves into it"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c4init.cob",
+    "printed": "9 [00{         0.00   FF00 00 00         ]",
+    "expected": "bare INITIALIZE: numeric and numeric-edited to zero, the others to spaces, FILLER untouched"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-231/src/inodo.cob",
-    "printed": "COBOL0900 INITIALIZE of an item with or containing an OCCURS DEPENDING ON clause requires COBOL-2002 (cites §1985:VI.6.17.3 SR4)",
-    "expected": "SR4 forbids ODO under identifier-1 at 1985"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-231/src/insr2.cob",
-    "printed": "COBOL2031 ALPHABETIC DATA BY 5: a numeric sending operand does not move to an alphabetic receiver",
-    "expected": "SR2 refusal"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/r_init1.cob",
+    "printed": "error COBOL0900: INITIALIZE of an item with or containing an OCCURS DEPENDING ON clause requires COBOL-2002 ... §1985:VI.6.17.3 SR4",
+    "expected": "an identifier-1 containing OCCURS DEPENDING is refused at 1985"
    }
   ],
   "citations": [
@@ -65,19 +82,11 @@
     "check": "OK  §1985:VI.6.17.4 GR2  (║6.17.4 General Rules║)  the text is in GR2"
    },
    {
-    "cite": "§1985:VI.6.17.4 GR3",
-    "check": "OK  §1985:VI.6.17.4 GR3  (║6.17.4 General Rules║)  the text is in GR3"
-   },
-   {
-    "cite": "§1985:VI.6.17.4 GR4",
-    "check": "OK  §1985:VI.6.17.4 GR4  (║6.17.4 General Rules║)  the text is in GR4"
-   },
-   {
-    "cite": "§1985:VI.6.17.3 SR4",
-    "check": "OK  §1985:VI.6.17.3 SR4  (║6.17.3 Syntax Rules║)  the text is in SR4"
+    "cite": "§1985:IV.4.3.8.4.4 GR5",
+    "check": "OK  §1985:IV.4.3.8.4.4 GR5  (4.3.8.4.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "The expansion visits every occurrence of nested tables, skips FILLER, index data items and subordinate REDEFINES, and stores through the MOVE converter (editing, scaling, sign, justification, ALL literals). The 2002-only forms are refused at 85 by VersionConformancePass, the only edition switch on the path.",
+  "notes": "ExpandInitialize walks identifier-1's elementary items (looping each table dimension, skipping FILLER and subordinate REDEFINES), Qualify admits an item under REPLACING only when its category is named, and Store binds each as an implicit MOVE through MoveBinder, so editing, justification and figurative fill follow the MOVE rules. The probe legs over groups, tables, edited, justified and reference-modified receivers all give the MOVE results the rule requires.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -91,7 +100,7 @@
   "rule-id": "1985-GR-VI.6.17.4-2",
   "refutation": "UPHELD",
   "classes": "d,f",
-  "evidence": "Attack: GR2 says a series of MOVE statements, so a subscript of a later identifier-1 that an earlier identifier-1 changes is evaluated at its own MOVE. rini2-001 (--std 85): K=1, INITIALIZE K TE(K) REPLACING NUMERIC DATA BY 2 -> K=2 T=929 (TE(2) set); BY 3 -> K=3 T=993; four-category REPLACING on a group (ALPHANUMERIC BY identifier, NUMERIC BY 7, ALPHABETIC BY 'Q', NUMERIC-EDITED BY -5 into ZZ9) -> [xy07Q   5] (the edited receiver drops the sign as MOVE does); INITIALIZE G without REPLACING -> [  00    0] (GR5). Same at --std 2023. cite.py: OK §1985:VI.6.17.4 GR2 (\"all operations are performed as if a series of MOVE statements had been written\").",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x4init.cob at --std 85 over a group of X(2), A(2), XBX, Z9 and a two-occurrence table of BINARY 9(3), PACKED-DECIMAL S9(3), 9 and X: REPLACING ALPHANUMERIC BY \"Z\" printed '1 [Z aae e 1] 001+0011ZZ' (only the PIC X items, every occurrence; alphabetic, alphanumeric-edited, numeric-edited and numeric untouched); REPLACING ALPHABETIC printed '2 [Z Q e e 1]'; REPLACING ALPHANUMERIC-EDITED BY \"AB\" printed '3 [Z Q A B 1]' (edited by MOVE); REPLACING NUMERIC-EDITED BY 3 printed '4 [Z Q A B 3]'; REPLACING NUMERIC BY 7 printed '5 007 007 +007 +007 77 [ 3]' (BINARY and PACKED-DECIMAL in every occurrence, numeric-edited excluded); an elementary numeric-edited NE under REPLACING NUMERIC printed '6 [ 1]' (GR2b: not its category, unchanged); INITIALIZE TE (I) of a subscripted table group printed '7 [ab1  0ab1]'; two identifier-1 with two REPLACING categories printed '8 [q 04]'. cite.py: 'OK  §1985:VI.6.17.4 GR2  (6.17.4 General Rules)  the text is in GR2'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

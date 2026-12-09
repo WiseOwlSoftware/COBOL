@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.6.4.2.3.1-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.2.3.1 p2 (Imperative Statements and Imperative
       *> Sentences). An output test: the program must translate and run
@@ -42,6 +41,7 @@
        01 S2   PIC X(4) VALUE SPACES.
        01 S3   PIC X(4) VALUE SPACES.
        01 S4   PIC X(4) VALUE SPACES.
+       01  A-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        RLF-ERR SECTION.
@@ -70,7 +70,8 @@
                WRITE RLF-REC
            END-ADD.
            CLOSE SF RLF.
-           DISPLAY "1 A=" A " S2=" S2 " S3=" S3 " S4=" S4.
+           MOVE A TO A-E
+           DISPLAY "1 A=" A-E " S2=" S2 " S3=" S3 " S4=" S4.
            OPEN INPUT SF I-O RLF.
            MOVE 9 TO N.
            ADD 1 TO N ON SIZE ERROR

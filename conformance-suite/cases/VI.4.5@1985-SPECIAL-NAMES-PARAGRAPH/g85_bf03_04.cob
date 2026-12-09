@@ -5,6 +5,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The test DISPLAYs a
+      *> symbolic-character, which "represents the character whose
+      *> ordinal position in the native character set is specified by
+      *> integer-1" (§1985:VI.4.5.4 GR8), so the character shown is the
+      *> native set's, the implementor's. No portable program observes
+      *> the expected lines, so the test stays out of the portable
+      *> suite and WiseOwl alone runs it.
       *> §1985:VI.4.5.4 GR8 - without IN, symbolic-character-1 is the
       *> character at native ordinal integer-1 (SA: 66, "A"); with IN,
       *> integer-1 is the ordinal in alphabet-name-2's character set

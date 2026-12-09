@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [PB5471LB.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XII.2.4 GR11 (cite.py --check: OK): "the indicator area of
       *> the introduced line contains the same character as the line on

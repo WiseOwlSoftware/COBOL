@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.8-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.8 GR4 (PRESENTATION RULES TABLES). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -22,6 +21,7 @@
            REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  R1
            PAGE LIMIT IS 20 LINES
@@ -36,10 +36,12 @@
            INITIATE R1.
            GENERATE DL.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E.
            GENERATE DL.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E.
            TERMINATE R1.
            CLOSE RFILE.
            STOP RUN.

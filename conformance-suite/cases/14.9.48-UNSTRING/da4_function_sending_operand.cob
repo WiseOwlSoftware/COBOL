@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.48.3-8, GR-14.9.48.4-3]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DA4FNSENDING.

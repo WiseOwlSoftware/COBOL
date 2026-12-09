@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.1-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.1 SR2 (LANGUAGE STRUCTURE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -16,8 +15,14 @@
        WORKING-STORAGE SECTION.
        01  A PIC 9(3) VALUE 5.
        01  B PIC 9(3) VALUE 7.
+       01  B-E PIC ZZ9.
+       01  A-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
-           ADD A, B GIVING B; DISPLAY "SUM", " ", B.
-           MOVE 1 TO A; DISPLAY "A="; A.
+           ADD A, B GIVING B;
+           MOVE B TO B-E
+           DISPLAY "SUM", " ", B-E.
+           MOVE 1 TO A;
+           MOVE A TO A-E
+           DISPLAY "A="; A-E.
            STOP RUN.

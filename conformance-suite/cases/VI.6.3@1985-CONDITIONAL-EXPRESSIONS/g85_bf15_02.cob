@@ -4,7 +4,6 @@
       *>    1985-GR-VI.6.3.4-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.3.4 GR1 - connected conditions of a level are
       *> evaluated left to right and evaluation stops once the truth

@@ -1,12 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -59,7 +58,7 @@ internal sealed partial class OoBinder
             _ = RefusePredefinedObjectOutsideMethod(written);
             return BoundExprError.Refused(ctx.Edition, "SELF outside a method");
         }
-        if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForSelf(cur.Name, host.OoInFactory)) is not { } temp)
+        if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForSelf(cur, host.OoInFactory)) is not { } temp)
             return BoundExprError.Unbuilt(ctx.Edition, "SELF's temporary");
         ctx.Data.Procedure.PendingPreOps.Add(new BoundSelfReference(temp));
         return new BoundNumRef(temp);

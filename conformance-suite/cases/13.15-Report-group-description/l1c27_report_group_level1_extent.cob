@@ -3,7 +3,6 @@
       *> rules: [GR-13.15.4-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.15.4 GR1 — a level 1 entry and its subordinates = a
       *> group

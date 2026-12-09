@@ -6,7 +6,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB548 - the CONFORMING face of the third SET Format 7 arm: a plain pointer-item sender
-      *> (`SET P2 TO P1`, setToValueStatement -> SetBinder.BindSetPointer) between two data-pointers
+      *> (`SET P2 TO P1`, setToValueStatement -> SetPointerBinder.BindSetPointer) between two data-pointers
       *> restricted to the SAME type, and a TO NULL sender, both of which ISO 14.9.39.3 SR19 admits:
       *> "If identifier-5 references a restricted data-pointer, identifier-6 shall be the predefined
       *> address NULL or shall reference a data-pointer restricted to the same type."

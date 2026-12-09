@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.6.4.3-p5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.3 p5 (PROCEDURE DIVISION). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

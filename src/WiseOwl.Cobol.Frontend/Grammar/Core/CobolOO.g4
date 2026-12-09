@@ -5,10 +5,11 @@
 // §2023:11.7 METHOD-ID, §2023:11.8 OBJECT + §2023:14.9.23 INVOKE). This is a version-factored
 // fragment imported by CobolParserCore.g4 — OO rule BODIES live here; the minimal HOOK alternatives
 // (classDefinition in compilationGroup, invokeStatement in statement, objectReferenceUsage in usageKeyword) are added
-// to the core rules they extend, each parsing at every edition and introduction-gated after the parse through
+// to the rules they extend (CobolParserCore.g4, CobolProcedure.g4, CobolData.g4), each parsing at every edition and
+// introduction-gated after the parse through
 // ConstructRegistry (VersionConformancePass for the class/interface definitions and INVOKE, PicInfo.ParseUsage
 // for USAGE OBJECT REFERENCE) — no parse-time edition read (kb/Work PB2291).
-// Imported (no options block); shares CobolLexer's tokens and references core rules (environmentDivision, dataDivision,
+// Shares CobolLexer's tokens and references the other fragments' rules (environmentDivision, dataDivision,
 // procedureDivision, cobolWord, objectReference, literal, dataReference, arithmeticExpression).
 
 parser grammar CobolOO;
@@ -16,8 +17,9 @@ parser grammar CobolOO;
 options { tokenVocab = CobolLexer; }
 
 // ── Class definition (ISO §2023:11.2 composition, §12739) ──
-// A class compilation unit: CLASS-ID, an optional instance (OBJECT) definition holding instance data + methods, and
-// END CLASS. (FACTORY, INHERITS, ENVIRONMENT/REPOSITORY are later slices.)
+// A class compilation unit: the CLASS-ID paragraph (with its INHERITS and USING phrases, classIdParagraph), the
+// optional OPTIONS paragraph and ENVIRONMENT DIVISION (the REPOSITORY paragraph among it), the optional factory
+// definition (factoryParagraph), the optional instance definition (objectParagraph), and END CLASS.
 classDefinition
     : (IDENTIFICATION DIVISION DOT)? classIdParagraph
       optionsParagraph?    // §2023:10.6.1 [options-paragraph] (kb/Work PB135; §2023:11.9.4 GR1 — inherited by the contained definitions)
@@ -29,9 +31,9 @@ classDefinition
 
 // FACTORY definition (ISO §2023:11.4 :13069; order per the §2023:10.6 class-definition format :12745-12748) — factory
 // data (DATA DIVISION → the factory singleton's instance fields, brief D11) + factory methods (same
-// methodDefinition rule as the OBJECT paragraph, so the whole method machinery reuses verbatim). IMPLEMENTS
-// is the INTERFACE-ID slice (deliberately unparsed, matching objectParagraph). END FACTORY carries NO name
-// (§2023:10.6 :12760).
+// methodDefinition rule as the OBJECT paragraph, so the whole method machinery reuses verbatim). IMPLEMENTS rides
+// the FACTORY paragraph HEADER with its own trailing period (implementsClause), exactly as on objectParagraph.
+// END FACTORY carries NO name (§2023:10.6 :12760).
 factoryParagraph
     : (IDENTIFICATION DIVISION DOT)? FACTORY DOT implementsClause?
       optionsParagraph?    // §2023:10.6.1 (kb/Work PB135)
@@ -52,14 +54,14 @@ classIdParagraph
       (USING defOoParameterName1=ooParameterName+)?   // §2023:11.3.2 — a PARAMETERIZED class (kb/Work PB759; see ooParameterName)
       DOT
     ;   // [AS literal-1] sits between object-class-name-1 and [IS FINAL] per the §2023:11.3.2 format (kb/Work PB303); [IS FINAL] precedes INHERITS per the §2023:10.6 format (:12742-12744); a FINAL class shall not be a superclass (§2023:11.3.4 GR3; an INHERITS naming one is §2023:11.3.3 SR5 — bind-gated COBOL2791).
-        // INHERITS repetition PARSES per the §2023:11.3.2 format (superset parse — P3 doctrine); v1 REJECTS 2+ bases
-        // LOUDLY at pass-1 (COBOL0849; SSOT §18 #18 / A.4.10) — never a bare syntax error, never a silent drop.
+        // INHERITS repetition: multiple class inheritance (§2023:11.3.2 format; kb/Work PB5580), resolved by OoClassTable
+        // and emitted by the copy model (docs/OO_DESIGN.md).
 
 className
     : nameCobolWord1=cobolWord
     ;
 
-// §2023:11.3.2 / §2023:11.6.2 `[ USING { parameter-name-1 } … ]` — the FORMAL parameters of a PARAMETERIZED class or
+// §2023:11.3.2 CLASS-ID / §2023:11.6.2 INTERFACE-ID `[ USING { parameter-name-1 } … ]` — the FORMAL parameters of a PARAMETERIZED class or
 // interface (§2023:9.3.12 / §2023:9.3.13; kb/Work PB759). USING is underlined on BOTH printed pages (folios 264 and 268,
 // each measured on its own). Its OWN rule, never `className`/`interfaceName`: those rules' positional accessors
 // (`className(0)` = the class, `className().Skip(1)` = the INHERITS bases; `interfaceName()` = name, INHERITS,
@@ -143,7 +145,7 @@ endClassHeader
 
 // ── INVOKE statement (ISO §2023:14.9.23) ──
 // INVOKE {class-name | object-ref} "method" [USING …] [RETURNING id]. objectReference (dataReference | NULL_ | SELF |
-// SUPER) is the SET-pointer rule in CobolParserCore.g4; a class-name and an object reference are both data-references
+// SUPER) is the identifier rule in CobolExpressions.g4; a class-name and an object reference are both data-references
 // syntactically (the binder distinguishes them by resolved symbol kind).
 invokeStatement
     : INVOKE invokeTarget invokeMethodName invokeUsing? invokeReturning?
@@ -169,32 +171,12 @@ invokeUsing
 // SECOND invokeArgument, so the statement reported `COBOL0828: 2 USING argument(s) for 1 formal parameter(s)`
 // — an arity diagnostic about a rule the program does not violate, which sends the reader at the method
 // signature. A silent mis-parse is worse than a parse error.
-// ⛔ `literal` FIRST, AND `dataReference` IS DELIBERATELY ABSENT — both facts were learned by breaking them.
-// `arithmeticExpression` SUBSUMES `dataReference` and every numeric literal, so an alternation listing them
-// alongside it does not mean what it reads as (feedback_grammar_precedence: ANTLR takes the first matching
-// alternative). A first cut wrote `(nonNumericLiteral | arithmeticExpression)` and silently DESTROYED the
-// identifier path: `BY CONTENT A` began matching the expression arm, losing the §2023:14.9.23.3 SR9/SR10 object-data
-// rules, the §2023:14.8.2.3.2 conformance check and the ref-mod handling — and `BY CONTENT "XY"` stopped binding at
-// all. `literal` is kept because the proven literal arm keys on it; the identifier case is recovered IN THE
-// BINDER from a sole-dataReference expression (InvocationArg.OfInvokeArgument, through
-// ConditionBinder.SoleDataReference), because the grammar cannot express "a reference, unless it is part of an
-// expression" without the ambiguity that caused the original defect.
+// The BY CONTENT operand and the keyword-less operand are therefore the ONE `expressionArgument` (CobolExpressions.g4),
+// the brace CALL and the inline method invocation share (kb/Work PB6437): its order (`literal` before the expression,
+// no `dataReference` arm) and its two predicates are measured there, once.
 // ⚠ BY VALUE keeps `arithmeticExpression` alone and does NOT gain the boolean arm: the format's BY VALUE branch
 // is `arithmetic-expression-1 | identifier-5 | literal-2` — the two phrases genuinely differ, and only
 // BY CONTENT carries boolean-expression-1.
-// ⛔ `boolean-expression-1` IS A SEPARATE VALUE CHANNEL, NOT A THIRD SPELLING OF THE ARITHMETIC ONE (D-B1: a
-// '0'/'1' bit-string world that never enters the numeric or DISPLAY channels), so it takes the proven
-// {boolExprAhead()}? gate — the same predicate `primaryCondition` and `compileTimeOperand` use. Unguarded it is
-// AMBIGUOUS with the arithmetic alternative, because `booleanExpression`'s leaf is `valueOperand`, which is
-// `arithmeticExpression | nonNumericLiteral` — i.e. it matches every operand the other two arms match.
-// ⚠ THE PREDICATE'S SCAN IS CONDITION-SHAPED AND CAN OVER-REACH HERE, BY DESIGN OF THE SHARED MECHANISM. It runs
-// to the statement's period, so in `USING BY CONTENT N + 1 BY CONTENT B1 B-AND B2` the FIRST argument's decision
-// already sees the SECOND argument's B-AND and takes this alternative. That is harmless and deliberately left
-// harmless: the binder reduces a B-operator-FREE booleanExpression back to its bare `valueOperand`
-// (BooleanExpressionBinder.ReduceArgument, which keeps a parenthesized operand the expression it is — kb/Work PB3760), so
-// the predicate decides only which NODE an operand parses into, never what it MEANS. Narrowing the scan to the argument boundary would tighten a SHARED condition
-// predicate for a local reason — the DEVLOG-621 lesson — and would buy nothing the reduction does not already
-// guarantee.
 // ⛔ THREE ARMS, AND PB130 RELAXED ONLY ONE OF THEM (kb/Work PB695 family 3 — the repo's most reproducible
 // defect shape: a dispatch with two-or-more arms, one arm fixed). BY is un-underlined in ALL THREE printed
 // phrases, so `USING REFERENCE X` and `USING CONTENT X` are conforming source that reached COBOL0001 while
@@ -202,7 +184,7 @@ invokeUsing
 // boxes 325.97–336.30, 325.96–336.30 and 325.90–336.24 — NONE of them has a horizontal rule in its band,
 // while REFERENCE (96.3%), CONTENT (95.4%), VALUE (92.9%), OMITTED (95.0%), USING (92.8%) and RETURNING
 // (96.2%) all carry one. §2023:8.3.2.4.3. The same shape is already spelled `BY?` in CALL's three phrases
-// (CobolParserCore.g4 callByReference / callByValue / callByContent) and in the procedure-division header
+// (CobolProcedure.g4 callByReference / callByValue / callByContent) and in the procedure-division header
 // (CobolData.g4), so this brings the last copy into line rather than inventing a posture.
 // ⚠ NOTHING DOWNSTREAM KEYS ON `BY`: InvocationArg.OfInvokeArgument selects the passing mode from `arg.VALUE()`,
 // `arg.REFERENCE()` and `arg.CONTENT()` — the UNDERLINED words — and VersionConformancePass
@@ -234,9 +216,8 @@ invokeArgument
     // operand"), so the BY CONTENT / BY VALUE braces and the keyword-less form admit it (kb/Work PB1137). It is an
     // `arithmeticExpression` primary — the identifier tier, as an object-view is (kb/Work PB1425) — and the binder
     // recovers it from a sole-primary expression exactly as it recovers identifier-5. NULL rides `literal`.
-    | BY? CONTENT (addressIdentifier | {boolExprAhead()}? booleanExpression | {!numericLiteralIsLeftOperand()}? literal | arithmeticExpression)
+    | BY? CONTENT expressionArgument
     | OMITTED
-    | addressIdentifier   // §2023:14.9.23.3 SR9 / SR19 — a sending operand whatever the mode
     // The keyword-less EXPRESSION arms (kb/Work PB1135) — the twin of `callArgument`'s. §2023:14.9.23.2 prints BY CONTENT
     // and BY VALUE as OPTIONAL over {arithmetic-expression-1 | boolean-expression-1 | identifier-5 | literal-2}, so
     // an expression written with no BY is a legal argument (§2023:14.9.23.4 GR6a 2 makes it BY CONTENT).
@@ -244,13 +225,12 @@ invokeArgument
     // There is no bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, which the binder recovers
     // from a sole-dataReference expression (InvocationArg.OfInvokeArgument's `Ref`, through ConditionBinder.SoleDataReference, the path BY CONTENT
     // already takes), so nothing wins the ambiguity over the greedy expression. The `literal` arm is guarded by
-    // `numericLiteralIsLeftOperand()` for the numeric literal the spine also subsumes (`5 + 1`).
-    | {boolExprAhead()}? booleanExpression
-    | {!numericLiteralIsLeftOperand()}? literal
-    | arithmeticExpression
+    // `numericLiteralIsLeftOperand()` for the numeric literal the spine also subsumes (`5 + 1`). The address-identifier
+    // (§2023:14.9.23.3 SR9 / SR19 — a sending operand whatever the mode) is the brace's first arm.
+    | expressionArgument
     ;
 
-// identifier-4 is a RECEIVING operand, so it is the one `receivingIdentifier` (CobolParserCore.g4): an object-view,
+// identifier-4 is a RECEIVING operand, so it is the one `receivingIdentifier` (CobolExpressions.g4): an object-view,
 // SELF, SUPER or NULL written there is refused by its own rule at the receiving chokepoint (kb/Work PB1425, PB1551).
 invokeReturning
     : RETURNING receivingIdentifier
@@ -310,7 +290,7 @@ objectReferenceUsage
 // mechanism, never a second (the dispatch's own words). §2023:8.4.3.4.4 GR1 DEFINES this construct as the INVOKE statement it is
 // equivalent to, so the two must not be able to disagree about what a receiver is: object-class-name-1 and
 // identifier-1 are both one `dataReference` syntactically (the binder partitions them by resolved symbol kind,
-// SymbolTable.ClassNames.Lookup), and SELF/SUPER are §2023:8.4.3.1.2 Format 6 identifiers of class object and therefore
+// ObjectClassNames.Lookup), and SELF/SUPER are §2023:8.4.3.1.2 Format 6 identifiers of class object and therefore
 // legal identifier-1s. NULL rides in too and is rejected LOUDLY by the binder per §2023:8.4.3.4.3 SR2 ("neither the
 // predefined object reference NULL nor a universal object reference shall be specified") — the P3 superset
 // parse, never a general-format rejection dressed as a syntax error.

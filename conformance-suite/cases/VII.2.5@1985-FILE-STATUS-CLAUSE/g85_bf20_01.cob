@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.2.5.4-1, 1985-GR-VII.2.5.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.5.4 GR1 - "the data item referenced by data-name-1
       *> is always updated to contain the value of the I-O status

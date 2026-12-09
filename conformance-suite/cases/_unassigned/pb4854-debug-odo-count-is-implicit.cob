@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4854. X3.23-1985 USE FOR DEBUGGING general rule 5: an
       *> ALL REFERENCES OF section runs "for every statement that

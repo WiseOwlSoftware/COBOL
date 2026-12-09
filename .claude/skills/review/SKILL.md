@@ -72,12 +72,13 @@ step's work.
 ## The branch form — one DONE branch, one reviewer, the findings file (kb/Work PB3027)
 
 Every finished fix-lane branch is reviewed ON THE BRANCH before it may land (DESIGN-test-build-ci.md §3.17.2 step 2;
-MANDATORY-PRACTICES I10): the rolling wave dispatches ONE read-only `cobol-reviewer` when an implementer returns DONE,
-and a session dispatches one by hand for a branch it finished itself or one `python scripts/prune_worktrees.py --brief`
-lists WAITING FOR REVIEW. The landing step never reviews and never fixes. The prompt gives the branch, its worktree, its
-head, the implementer's report, the findings file (`<scratch>\review-w<wave>-<letter>.jsonl`; any path without a
-space for a hand dispatch), the reviewer label and the round. A wave's prompt also names YOUR SCRATCH DIRECTORY
-(`<scratch>\review-w<wave>-<letter>\`, MANDATORY-PRACTICES P16, kb/Work PB4466): every probe program, copied script or log you keep
+MANDATORY-PRACTICES I10): the loop's review lane (`review_lane.py`, run by the landing driver, which the rolling wave
+wakes when an implementer returns DONE: kb/Work PB6580) starts ONE read-only `cobol-reviewer`, and a session dispatches
+one by hand for a branch it finished itself or one `python scripts/prune_worktrees.py --brief` lists WAITING FOR REVIEW
+while the loop is stopped. The landing step never reviews and never fixes. The prompt gives the branch, its worktree, its
+head, the implementer's report, the findings file (the lane's `<coord>\scratch\review-<branch slug>.jsonl`; any path
+without a space for a hand dispatch), the reviewer label and the round. The lane's prompt also names YOUR SCRATCH DIRECTORY
+(`<coord>\scratch\review-<branch slug>\`, MANDATORY-PRACTICES P16, kb/Work PB4466): every probe program, copied script or log you keep
 outside the worktree goes there, never in the session scratchpad that every agent of the session shares. A probe program runs
 through `python scripts/orchestrator/run_probe.py --root <that directory>\runs --std <edition> --tree <the branch's worktree>
 <program.cob>`, a new directory per run, so nothing is ever deleted first (MANDATORY-PRACTICES P17, kb/Work PB5764). It also names the group's DISPATCH SPEC
@@ -107,14 +108,14 @@ the implementer was told, and a branch that lacks a requirement is a finding (ca
    program or the pipeline, calibrated, never inflated to make it block), `summary` and `failure_scenario` (concrete
    inputs → the wrong result); `fix` is welcome. The tool numbers it `R<k>-<n>`; the finisher answers it by that id.
 4. `RF verdict <file> --round <k> --blocking <the severities the prompt names>` (default `critical,high,medium`; the
-   rolling wave's round after its last review finisher passes `critical,high`; kb/Work PB3381) — CLEAN when the round
+   review lane's round after its last review finisher, `review_lane.REVIEW_FIX_ROUNDS`, passes `critical,high`; kb/Work PB3381) — CLEAN when the round
    recorded no finding of a blocking severity, else FINDINGS n (the blocking ones), computed from the file. Every
    finding stays recorded; each non-blocking one is a LEAD, printed under the verdict line: return those lines as your
    `leads`.
 5. `RF stamp <report> --findings <file>` — writes `**Review:** CLEAN <label> <head>` (or `FINDINGS <n> <label> <head>
    <file>`) under the report's Status line, and lists each LEAD under the report's `## Review findings` (once), where
    the enqueue unit's clerk files it. CLEAN at the branch's tip is what lists it WAITING TO LAND
-   (`prune_worktrees.py`); FINDINGS sends it to a finisher: the wave's review finisher, or the next wave's planner
+   (`prune_worktrees.py`); FINDINGS sends it to a finisher: the review lane's review finisher, or past its rounds the next wave's planner
    (`plan_wave.py`). The stamp REFUSES a report that is not finished (`reports.Report.finished`: a status line saying
    DONE, or DISCHARGED with a HEAD past its base; kb/Work PB3181): return verdict STOPPED with its refusal in the
    summary rather than edit the implementer's report. Return the verdict, the count, the head and the stamp line.

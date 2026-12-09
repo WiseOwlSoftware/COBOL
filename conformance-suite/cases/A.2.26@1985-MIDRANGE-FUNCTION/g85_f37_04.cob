@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.26.3-1, 1989-RV-A.2.26.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.26.3 AR1 - every argument is class numeric (integer
       *> and signed noninteger items, numeric literals): accepted and

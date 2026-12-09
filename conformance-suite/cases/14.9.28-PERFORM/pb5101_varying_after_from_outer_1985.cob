@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.28.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5101 - PERFORM VARYING ... AFTER at COBOL-85: the ORDER of the two operations of an AFTER step.
       *>
@@ -31,20 +30,31 @@
        01 T2  PIC X(12) VALUE SPACES.
        01 T5  PIC X(20) VALUE SPACES.
        01 P   PIC 99 VALUE 1.
+       01  N-E PIC Z9.
+       01  A-E PIC X.
+       01  B-E PIC X.
+       01  WI-E PIC X.
+       01  WJ-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO P
            MOVE 0 TO N
            PERFORM REC-AB VARYING A FROM 1 BY 1 UNTIL A > 3
                             AFTER B FROM A BY 1 UNTIL B > 3
-           DISPLAY "BEFORE-N=" N " A=" A " B=" B
+           MOVE N TO N-E
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "BEFORE-N=" N-E " A=" A-E " B=" B-E
            DISPLAY "BEFORE-T=" T2
            MOVE 1 TO P
            MOVE 0 TO N
            PERFORM REC-IJ WITH TEST AFTER
                    VARYING WI FROM 1 BY 1 UNTIL WI > 3
                      AFTER WJ FROM WI BY 1 UNTIL WJ > 3
-           DISPLAY "TSTAFT-N=" N " I=" WI " J=" WJ
+           MOVE N TO N-E
+           MOVE WI TO WI-E
+           MOVE WJ TO WJ-E
+           DISPLAY "TSTAFT-N=" N-E " I=" WI-E " J=" WJ-E
            DISPLAY "TSTAFT-T=" T5
            STOP RUN.
        REC-AB.

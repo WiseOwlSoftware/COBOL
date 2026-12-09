@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -78,7 +78,7 @@ public sealed class SizeArithmeticDriftTests
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string sep = Path.DirectorySeparatorChar.ToString();
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)).Order(StringComparer.Ordinal))
         {
             if (file.Contains(sep + "obj" + sep) || file.Contains(sep + "bin" + sep)) continue;
             if (Path.GetFileName(file) == "RecordLayout.cs") continue;

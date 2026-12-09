@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -26,12 +26,14 @@ public static class EditionHarness
     /// the program and that directory is named as a <c>--copy</c> search path, as a user names theirs (the default
     /// COBOL library never includes the source file's own directory — DOC-A.1-40, kb/Work PB1355). <paramref name="format"/>
     /// is the reference format the text is written in (<see cref="TestSourceFormat"/>: free form unless the test says fixed).
-    /// <paramref name="suppress"/> is the command line's <c>--suppress</c> names (kb/Work PB2652).</summary>
+    /// <paramref name="suppress"/> is the command line's <c>--suppress</c> names (kb/Work PB2652);
+    /// <paramref name="conformanceChecking"/> is its <c>--conformance-checking</c> (kb/Work PB6127).</summary>
     public static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) CompileFull(
         string source, int edition, bool permissive = false, IReadOnlyDictionary<string, string>? copybooks = null,
         bool flagExtensions = false, InitialReferenceFormat format = TestSourceFormat.Inline,
-        IReadOnlyList<string>? suppress = null) =>
-        CompileStaged(source, edition, permissive, copybooks, flagExtensions, static (_, r) => Outcome(r), format, suppress);
+        IReadOnlyList<string>? suppress = null, bool conformanceChecking = true) =>
+        CompileStaged(source, edition, permissive, copybooks, flagExtensions, static (_, r) => Outcome(r), format, suppress,
+            conformanceChecking);
 
     /// <summary>
     /// THE staging-and-compile path every source-text compile of this harness takes: stage
@@ -43,7 +45,7 @@ public static class EditionHarness
     internal static T CompileStaged<T>(string source, int edition, bool permissive,
         IReadOnlyDictionary<string, string>? copybooks, bool flagExtensions,
         Func<string, CompilerDriver.Result, T> observe, InitialReferenceFormat format = TestSourceFormat.Inline,
-        IReadOnlyList<string>? suppress = null)
+        IReadOnlyList<string>? suppress = null, bool conformanceChecking = true)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Ed_");
         try
@@ -54,7 +56,7 @@ public static class EditionHarness
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition, permissive), Path.Combine(dir, "prog.dll"),
                 CopyPaths: copybooks is null ? null : [Path.GetDirectoryName(src)!], SourceFormat: format,
-                FlagExtensions: flagExtensions, Suppress: suppress));
+                FlagExtensions: flagExtensions, Suppress: suppress, ConformanceChecking: conformanceChecking));
             return observe(dir, r);
         }
         finally { ScratchDirectory.Remove(dir); }

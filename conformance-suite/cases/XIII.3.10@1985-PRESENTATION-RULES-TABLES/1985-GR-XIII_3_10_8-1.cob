@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.8-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.8 GR1 (PRESENTATION RULES TABLES). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -24,6 +23,9 @@
        01  WS-N    PIC 9  VALUE 0.
        01  WS-PC   PIC 9.
        01  WS-LC   PIC 99.
+       01  WS-LC-E PIC Z9.
+       01  WS-N-E PIC X.
+       01  WS-PC-E PIC X.
        REPORT SECTION.
        RD  R1 CONTROL IS FINAL
            PAGE LIMIT IS 10 LINES HEADING 2
@@ -37,7 +39,8 @@
            OPEN OUTPUT RPT.
            INITIATE R1.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "INITIATE   LINE " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "INITIATE   LINE " WS-LC-E.
            PERFORM GEN-P 4 TIMES.
            TERMINATE R1.
            CLOSE RPT.
@@ -47,4 +50,7 @@
            GENERATE DE-1.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "GENERATE " WS-N " PAGE " WS-PC " LINE " WS-LC.
+           MOVE WS-N TO WS-N-E
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "GENERATE " WS-N-E " PAGE " WS-PC-E " LINE " WS-LC-E.

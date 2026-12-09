@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.6.4.1.4.1-p1, 1985-SR-X.5.1-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:X.5.1 (cite.py: OK): "Data-name-1 must be defined as a level 01 entry or a level 77 entry in the Linkage Section"
       *> PROCEDURE DIVISION USING an 01 and a 77 Linkage item, the 01 the object of a REDEFINES elsewhere

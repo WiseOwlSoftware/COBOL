@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.4.2.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.2.4 GR2 - the Inter-Program Communication file
       *>   description entry: G-FILE IS GLOBAL (X-24) and X-FILE IS

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.12.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.12.4 GR1 - the SIGN clause specifies the position
       *> and mode of the operational sign "for the numeric data

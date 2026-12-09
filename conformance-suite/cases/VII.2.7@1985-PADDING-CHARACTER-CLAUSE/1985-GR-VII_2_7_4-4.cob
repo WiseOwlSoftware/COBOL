@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.2.7.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.7.4 GR4 (THE PADDING CHARACTER CLAUSE). An output
       *> test: the program must translate and run at 85 and DISPLAY

@@ -8,7 +8,7 @@
       *>   the exception that mixing of arguments of alphabetic and
       *>   alphanumeric classes is allowed."
       *>   A (PIC 9(3) USAGE NATIONAL) is class numeric in 2002
-      *>   (§2002:8.5.2.9 item 1; kb/Work PB5625 reading B) and B (PIC
+      *>   (§2002:8.5.2.9 GR1; kb/Work PB5625 reading B) and B (PIC
       *>   N(3)) class national,
       *>   not a permitted mix, so the reference at line 24 is refused. This
       *>   refusal stands beside the accepted case g2min01-argument-same-

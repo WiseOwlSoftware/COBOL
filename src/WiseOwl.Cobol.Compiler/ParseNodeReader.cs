@@ -3,10 +3,10 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol;
+namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
 /// ⛔ WHAT WISEOWL'S PARSE OF A PROGRAM CONTAINS, AS TOKEN STREAMS (DESIGN-conformance-suite.md section 3.4, kb/Work PB6050).
@@ -55,7 +55,7 @@ public static class ParseNodeReader
     public static Reading Read(CompilerDriver.Options options, Selection selection)
     {
         var diagnostics = new DiagnosticBag();
-        var frontend = CompilerDriver.NewFrontend(options, new Frontend.CompilationInputs(), recordsListing: false);
+        var frontend = CompilerDriver.NewFrontend(options, new Frontend.Pipeline.CompilationInputs(), recordsListing: false);
         if (frontend.Parse(options.SourcePath, diagnostics) is not { } tree || diagnostics.HasErrors)
             return new Reading(false, []);
         var nodes = new List<Node>();

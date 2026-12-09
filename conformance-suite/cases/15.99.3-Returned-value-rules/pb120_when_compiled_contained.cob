@@ -3,7 +3,6 @@
       *> rules: [RV-15.99.3-2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB120 — WHEN-COMPILED across a contained source unit. ISO 15.99.3 r2: "The returned value in
       *> a contained source unit is the compilation date and time associated with the compilation unit in
