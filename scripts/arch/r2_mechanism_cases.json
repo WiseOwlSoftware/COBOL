@@ -539,7 +539,7 @@
     "id": "PB3214",
     "wave_kind": "unify",
     "members": [
-     "WiseOwl.Cobol.Lowering.Emit.ConditionRenderer.RangeCollateArg",
+     "WiseOwl.Cobol.Lowering.Emit.MembershipRenderer.RangeCollateArg",
      "WiseOwl.Cobol.Compiler.Binding.DataBinder.RangeCollations"
     ],
     "sites": [

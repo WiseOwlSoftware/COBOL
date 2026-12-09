@@ -51,11 +51,11 @@ internal static class EvaluateOperands
 
     /// <summary>Bind a <c>valueOperand</c> (an arithmetic expression or a non-numeric literal) as an EVALUATE subject
     /// or object operand. §2023:14.9.13.4 GR4a.6 says the pair "is considered to be a conditional expression" of the
-    /// form <c>selection-subject = selection-object</c>, so the binding IS the relation operand's, <see cref="ConditionBinder.ComparisonOperandOf"/>. This
+    /// form <c>selection-subject = selection-object</c>, so the binding IS the relation operand's, <see cref="RelationConditionBinder.ComparisonOperandOf"/>. This
     /// method used to be an arm-for-arm copy of that dispatch (kb/Work PB172 added its missing HEXLIT arm, PB224
     /// aligned its order by hand), and both copies mapped a parenthesized operand to the item it encloses (kb/Work
     /// PB1935); one body now answers both. NULL is admitted as on the relation side: §2023:14.9.13.3 SR7a makes a
     /// selection object "valid operands for comparison … in accordance with 8.8.4.2", a §2023:8.4.3.10.3 SR1 context.</summary>
     internal static BoundOperand BindValueOperand(StatementBinder host, Core.ValueOperandContext vo) =>
-        host.Cond.ComparisonOperandOf(vo, "EVALUATE operand");
+        host.Cond.Relation.ComparisonOperandOf(vo, "EVALUATE operand");
 }
