@@ -718,8 +718,22 @@ def plan_partition(s: PlanState) -> None:
             finisher_of.setdefault(b, g)
 
     def lands_through(x: InFlight) -> str | None:
-        """The branch whose landing takes `x`'s work to main: its carrier when a finished branch contains it."""
-        return x.branch and (s.carrier(x.branch) or x.branch)
+        """The branch whose landing takes `x`'s work to main: its carrier when a finished branch contains it, or the
+        branch that replays EVERY commit of it (branch_replays, kb/Work PB3170, PB6955)."""
+        if not x.branch:
+            return x.branch
+        if s.carrier and (by := s.carrier(x.branch)):
+            return by
+        rp = s.replay(x.branch) if s.replay else None
+        return rp.carrier if rp and rp.carrier else x.branch
+    # ⛔ A BRANCH ANOTHER IN-FLIGHT BRANCH REPLAYS IN FULL IS THAT BRANCH'S WORK (kb/Work PB6955). A train that merged
+    # a chain link holds the link's commits under merge commits of its own, so it is no ancestor of the link and
+    # `carrier` cannot see it; read as RUNNING work, it held the link's own overflow (19 notes of wave 20262381's
+    # PB6331 chain) every wave, while the link waited for that overflow to land: a deadlock no wave could break.
+    # Such an owner is read as the owner its work lands through, so a group meeting it continues the link.
+    if busy:
+        by_branch = {x.branch: x for x in busy.values() if x.branch}
+        busy = {o: by_branch.get(t, x) if (t := lands_through(x)) != x.branch else x for o, x in busy.items()}
     # A meeting may be ONE-SIDED (branch review R1-1): the earlier group meets the later finisher's branch, but the later
     # finisher never meets the earlier group's. The earlier group then goes ahead past a finisher not yet placed, and
     # that finisher must still join it, so the exemption records the debt here and the finisher pays it when placed.
