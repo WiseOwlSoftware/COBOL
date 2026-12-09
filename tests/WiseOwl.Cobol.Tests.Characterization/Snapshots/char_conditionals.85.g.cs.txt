@@ -7,21 +7,28 @@
 [assembly: global::WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute(4, "{RUNTIME-VERSION}", {CALL-ABI}, Registrar = "Cobol.p.__CobolModule", CompilerVersion = "{COMPILER-VERSION}", Edition = 85, HasSignatures = true, Units = new string[] { "0:CHAR-CONDITIONALS:CHAR-CONDITIONALS" })]
 namespace Cobol.p;
 
-using global::System;                    // Int128 — the wide arithmetic carrier (numeric design D1)
-using global::WiseOwl.Cobol.Runtime;          // CobolNum / CobolString substrates + the inter-program ABI (ManagedPointer / ICobolProgram / ProgramRegistry)
+using global::System;
+using global::WiseOwl.Cobol.Runtime;
 
 internal sealed class _PRG_CHAR_CONDITIONALS : ICobolProgram
 {
     private bool __asCalled;
     internal static readonly NumProfile _P_0 = new NumProfile { Digits = 3, FractionDigits = 0, Signed = true, SignKind = NumericSign.TrailingOverpunch, Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned, StorageLength = 0 };
-    private long WS_N = (-5L);   // WS-N
+    private long WS_N = -5L;   // WS-N
     private string WS_C = CobolString.Store("A", 1);   // WS-C
     private string __sendval2_EVALUATE = new string(' ', 1);   // __SENDVAL-2
 
     public void Call(CobolArg[] __args, CobolArg? __ret)
     {
         __asCalled = true;
-        try { __Activate(); } finally { __asCalled = false; }
+        try
+        {
+            this.__Activate();
+        }
+        finally
+        {
+            __asCalled = false;
+        }
     }
     void ICobolProgram.Activate()
     {
