@@ -81,6 +81,16 @@ def case_04_a_reference_is_read_as_page_and_section_tokens(expect):
     expect.equal("a page alone and an annex section", tokens("VI-31"), [("VI", 31, None, [])])
     expect.equal("an annex reference", tokens("See ref. A-65 2.65"), [("A", 65, "2.65", [])])
     expect.equal("a reference naming nothing", tokens("FILE STATUS"), [])
+    expect.equal("a list of rules, a lettered sub-rule its rule", (tokens("V1-74 6.6.4 GR1,2"), tokens("VI-132 6.24.4 GR9, 10"),
+                 tokens("VII-31 3.8.4 GR 5 & 5B"), tokens("V1-56 6.3.1.2(3,4)")),
+                 ([("VI", 74, "6.6.4", [1, 2])], [("VI", 132, "6.24.4", [9, 10])], [("VII", 31, "3.8.4", [5])],
+                  [("VI", 56, "6.3.1.2", [3, 4])]))
+    expect.equal("a list stops at the next section", tokens("VI-88 6.14.3 SR3, 6.14.4 GR2"),
+                 [("VI", 88, "6.14.3", [3]), ("VI", None, "6.14.4", [2])])
+    expect.equal("a syntax rule is read, with its kind", [(c.section, c.rules, c.kind) for c in
+                 T.parse_reference("XII-6 3.3 (SR5&6) AND XII-8 3.4(GR11)")],
+                 [("3.3", [5, 6], "SR"), ("3.4", [11], "GR")])
+    expect.equal("a parenthesised number names no kind", [c.kind for c in T.parse_reference("VII-51,4.6.4(5)")], [None])
 
 
 def case_05_a_unit_maps_to_its_rows_only_when_the_reference_and_its_words_agree(expect):
@@ -123,6 +133,22 @@ def case_06b_a_held_section_the_words_do_not_name_is_never_believed_but_offers_t
                  ("open", "ambiguous", ["1985-GR-VI.6.19.4-1"], False))
     expect.equal("MULTIPLY is the one section of the chapter whose subject names the unit: its rule 1 is offered",
                  unit["by-name"], ["1985-GR-VI.6.20.4-1"])
+    kinded = T.map_unit(_catalog(), "MPY-TEST-9", [4], "MULTIPLY BY", "VI-106 6.18.2 GR2")
+    expect.equal("the by-name offer reads a kinded rule as the map does: the named section's GR2",
+                 kinded["by-name"], ["1985-GR-VI.6.20.4-2"])
+
+
+def case_06c_a_kinded_rule_on_another_kinds_subsection_names_that_statements_rule(expect):
+    catalog = _catalog()
+    unit = T.map_unit(catalog, "MPY-TEST-7", [4], "MULTIPLY BY", "VI-106 6.19.2 GR2")
+    expect.equal("NIST's `6.19.2 GR2` (a format subsection, a general rule) is the held MULTIPLY's GR2: mapped",
+                 (unit["disposition"], unit["rows"]), ("rows", ["1985-GR-VI.6.20.4-2"]))
+    missing = T.map_unit(catalog, "MPY-TEST-8", [4], "MULTIPLY BY", "VI-106 6.19.2 GR9")
+    expect.equal("a rule the statement lacks is no exact cite: the cited subsection's rows stay the literal",
+                 (missing["disposition"], missing["literal"]), ("open", ["1985-FMT-VI.6.20.2"]))
+    sr = T.map_unit(catalog, "SIGN-TEST-3", [4], "SIGN", "VI-42 5.12.4 SR1")
+    expect.equal("a syntax rule on a general-rules subsection names the clause's SR, absent here: open",
+                 sr["disposition"], "open")
 
 
 def case_07_a_unit_with_no_usable_reference_is_unmapped(expect):

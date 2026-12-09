@@ -20,7 +20,9 @@ program no longer has its unit; `--check` refuses a file in which a rebuild woul
 PB6131). A unit's `ANSI-REFERENCE` is the last one its program moved before the unit's `PAR-NAME` move, read as page and section
 tokens (`VI-106 6.19.4 GR1`) and resolved to the catalog's rows by the section's locator. NIST's numbering is not the held
 text's after the ENTER statement, which the held text prints as VI.6.12 and NIST's numbering omits, so a section the
-renumbering table names is first carried to the held text's number (`held`: NIST's MULTIPLY 6.19.4 is `VI.6.20.4`). A
+renumbering table names is first carried to the held text's number (`held`: NIST's MULTIPLY 6.19.4 is `VI.6.20.4`). A rule
+named with its kind (`GR10`, `SR5&6`) is that kind's rule even where NIST typed another subsection (`6.20.2 GR10` is the
+held PERFORM's GR10, in `6.21.4`); a parenthesised number (`4.6.4(5)`) takes the subsection's kind. A
 reference is believed only when it also agrees with the unit's own words: the FEATURE and paragraph-name words must
 begin or continue a word of the cited section's subject. A unit is
 
@@ -195,10 +197,23 @@ def flagged_statement(code: list[str]) -> str:
 _REF_TOKEN = re.compile(r"""
     (?P<page>(?P<rom>[IVX1]+|[A-C])-(?P<pg>\d+)(?:/\d+)?)
   | (?P<sec>\d+(?:\.\d+)+)
-  | (?P<gr>GR\s*(?P<grn>\d+)(?:\s*-\s*(?P<grm>\d+))?)
-  | (?P<par>\((?P<parn>\d+)\))
+  | (?P<rule>(?P<kind>[GS]R)\s*(?P<numbers>\d+[A-Z]?(?:\s*[-,&]\s*\d+[A-Z]?(?![\d.]))*))
+  | (?P<par>\((?P<parnumbers>\d+(?:\s*[,&]\s*\d+)*)\))
   | (?P<alt>[/+](?P<altn>\d+))
     """, re.X)
+#: a rule list's separators (`GR1,2`, `GR 5 & 5B`, `(3,4)`) and one range (`GR1-5`)
+_RULE_SEPARATOR = re.compile(r"\s*[,&]\s*")
+_RULE_RANGE = re.compile(r"(\d+)[A-Z]?(?:\s*-\s*(\d+))?")
+
+
+def rule_numbers(text: str) -> list[int]:
+    """The rule numbers of a list: `1,2`, `9, 10`, `5 & 5B` (a lettered sub-rule is its rule), `1-5` a range."""
+    out: list[int] = []
+    for part in _RULE_SEPARATOR.split(text.strip()):
+        m = _RULE_RANGE.fullmatch(part.strip())
+        if m:
+            out += [n for n in range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1) if n not in out]
+    return out
 
 
 @dataclass
@@ -206,8 +221,10 @@ class Cite:
     roman: str
     page: int | None = None
     section: str | None = None
-    #: rule numbers the reference names (GR1, (5)); the kind comes from the section's last component
+    #: rule numbers the reference names (GR1, SR5&6, (5))
     rules: list[int] = field(default_factory=list)
+    #: the kind the reference names its rules by (`GR`, `SR`), else None and the section's last component decides
+    kind: str | None = None
 
     @property
     def locator(self) -> str | None:
@@ -228,10 +245,13 @@ def parse_reference(text: str) -> list[Cite]:
                 cites.append(Cite(cites[-1].roman if cites else "", None, m.group("sec")))
         elif not cites:
             continue
-        elif m.group("gr"):
-            cites[-1].rules += range(int(m.group("grn")), int(m.group("grm") or m.group("grn")) + 1)
+        elif m.group("rule"):
+            if cites[-1].kind not in (None, m.group("kind")):
+                cites.append(Cite(cites[-1].roman, None, cites[-1].section))
+            cites[-1].kind = m.group("kind")
+            cites[-1].rules += [n for n in rule_numbers(m.group("numbers")) if n not in cites[-1].rules]
         elif m.group("par"):
-            cites[-1].rules.append(int(m.group("parn")))
+            cites[-1].rules += [n for n in rule_numbers(m.group("parnumbers")) if n not in cites[-1].rules]
         elif m.group("alt") and cites[-1].section:
             head, _, _ = cites[-1].section.rpartition(".")
             cites.append(Cite(cites[-1].roman, None, f"{head}.{m.group('altn')}"))
@@ -259,7 +279,7 @@ def held(cite: Cite) -> Cite:
     first = RENUMBERED.get((cite.roman, head))
     if first is None or not number.isdigit() or int(number) < first:
         return cite
-    return Cite(cite.roman, cite.page, f"{head}.{int(number) + 1}{dot}{tail}", list(cite.rules))
+    return Cite(cite.roman, cite.page, f"{head}.{int(number) + 1}{dot}{tail}", list(cite.rules), cite.kind)
 
 
 # ── the catalog ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -324,13 +344,23 @@ def agrees(unit_words: set[str], subject: str) -> bool:
                for u in unit_words for s in words(subject))
 
 
+#: the kind of rule a statement's numbered subsection holds (`6.20.2` its format, `.3` syntax rules, `.4` general rules)
+_SUBSECTION_KIND = {"4": "GR", "3": "SR", "2": "FMT"}
+_KIND_SUBSECTION = {"GR": "4", "SR": "3"}
+
+
 def rule_rows(catalog: Catalog, cite: Cite) -> tuple[list[dict[str, Any]], bool]:
     """The rows a section cite names, and whether they are exactly the rules it names (a section alone is not exact)."""
     rows = catalog.under(cite.locator)
     if not cite.rules:
         return rows, len(rows) == 1
-    kind = {"4": "GR", "3": "SR", "2": "FMT"}.get(cite.section.rsplit(".", 1)[-1])
-    picked = [r for r in rows if r.get("ordinal") in cite.rules and kind in (None, r["kind"])
+    head, _, last = cite.section.rpartition(".")
+    kind = cite.kind or _SUBSECTION_KIND.get(last)
+    scope = rows
+    if cite.kind and rows and all(r["kind"] != cite.kind for r in rows):
+        # a kinded rule on another kind's subsection (`6.20.2 GR10`) names that statement's rule (design section 6.3)
+        scope = catalog.by_locator.get(f"{cite.roman}.{head}.{_KIND_SUBSECTION[cite.kind]}", [])
+    picked = [r for r in scope if r.get("ordinal") in cite.rules and kind in (None, r["kind"])
               and not _PARAGRAPH_ROW.search(r["rule-id"])]
     return (picked, True) if picked else (rows, False)
 
@@ -374,10 +404,9 @@ def by_name(catalog: Catalog, cites: list[Cite], unit_words: set[str]) -> list[s
     out: list[str] = []
     for cite in cites:
         if cite.section and cite.section.count(".") >= 2:
-            tail = cite.section.rsplit(".", 1)[-1]
-            rows = catalog.under(f"{locator}.{tail}")
-            picked = [r for r in rows if r.get("ordinal") in cite.rules] if cite.rules else []
-            out += [r["rule-id"] for r in (picked or rows) if r["rule-id"] not in out]
+            roman, _, section = locator.partition(".")
+            moved = Cite(roman, None, f"{section}.{cite.section.rsplit('.', 1)[-1]}", list(cite.rules), cite.kind)
+            out += [r["rule-id"] for r in rule_rows(catalog, moved)[0] if r["rule-id"] not in out]
     return out
 
 
