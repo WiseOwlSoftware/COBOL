@@ -555,7 +555,7 @@ public sealed class RepositoryCodecTests
 
     /// <summary><paramref name="record"/> decoded in the publishing group's own scope: each class and interface identity it names
     /// takes the group's own facts (<see cref="RepositoryCodec.Names"/> without importing, as <c>RepositoryCheck</c> decodes), so a
-    /// reference to a CARRIED class decodes as the interface-typed reference the binder made (kb/Work PB5580, PB6804), a fact of
+    /// reference to a CARRIED class decodes as the interface-typed reference the binder made, a fact of
     /// the class table that no description in the record states.</summary>
     private static DecodedRecord DecodeInOwnScope(BoundCompilation comp, RepositoryRecord record) =>
         RepositoryCodec.Decode(record, RepositoryCodec.Names(record, SessionOf(comp).OoClasses, [], import: false));
@@ -628,7 +628,7 @@ public sealed class RepositoryCodecTests
             Assert.True(StrongTypeModel.SameRestriction(StrongTypeModel.PointerRestriction(x), StrongTypeModel.PointerRestriction(y)), $"{at}: SameRestriction");
         if (p.RestrictedPrototypeName is not null)
         {
-            // The USAGE clause's TO phrase, which §2023:8.5.3.1 and the identity rules compare (kb/Work PB4107).
+            // The USAGE clause's TO phrase, which §2023:8.5.3.1 and the identity rules compare.
             Assert.True(PrototypeSignatures.NamedRestriction(x) == PrototypeSignatures.NamedRestriction(y),
                 $"{at}: NamedRestriction {PrototypeSignatures.NamedRestriction(x)} vs {PrototypeSignatures.NamedRestriction(y)}");
             Assert.True(x.PointerRestrictionIdentity == y.PointerRestrictionIdentity,
@@ -663,7 +663,7 @@ public sealed class RepositoryCodecTests
 
     /// <summary>The binder-side half of each bind this helper made, keyed by its compilation: the encoder reads a source element's
     /// data binder (<see cref="RepositoryCodec.Of(BoundUnit, DataBinder)"/>), which the bound compilation a backend reads does not
-    /// carry (kb/Work PB2361).</summary>
+    /// carry.</summary>
     private static readonly ConditionalWeakTable<BoundCompilation, BindSession> Sessions = new();
 
     private static BindSession SessionOf(BoundCompilation comp) =>

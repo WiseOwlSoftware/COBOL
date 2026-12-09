@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The host harness of DESIGN-external-repository §17.1 (kb/Work PB2099): a .NET host compiled against WiseOwl COBOL
+/// The host harness of DESIGN-external-repository §17.1: a .NET host compiled against WiseOwl COBOL
 /// modules calls their generated host entries (§2023:4.3), the .NET counterpart of a CALL statement. ISO/IEC 1989:2023
 /// §2023:14.2.3 GR13 (cite.py OK): "When either the activating or the activated runtime element is other than a COBOL runtime
 /// element, the implementor shall specify the restrictions and mechanisms for all supported language products"; the
@@ -704,7 +704,7 @@ public sealed class HostEntryTests
     }
 
     /// <summary>A program whose group formal is a VARIABLE-LENGTH group holding a dynamic-length NATIONAL item and a
-    /// dynamic-capacity table of national elements (kb/Work PB3441).</summary>
+    /// dynamic-capacity table of national elements.</summary>
     private const string NationalVarPrograms = """
         IDENTIFICATION DIVISION.
         PROGRAM-ID. H7NAT.
@@ -988,7 +988,7 @@ public sealed class HostEntryTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>The nested arms of the cell area (kb/Work PB3273): a subordinate group holding its own dynamic-length item
+    /// <summary>The nested arms of the cell area: a subordinate group holding its own dynamic-length item
     /// and pointer (its components numbered in the record's scope), a dynamic-capacity table under INITIALIZED whose
     /// elements hold a nested dynamic-capacity table of pointers (each element cell a scope of its own, one level down),
     /// as an argument (H7NEST: the first call sets the pointers and grows both tables, the second reads them back), and a
@@ -1082,7 +1082,7 @@ public sealed class HostEntryTests
         }
         """;
 
-    /// <summary>The cell area's nested arms round-trip (kb/Work PB3273): a subordinate group's dynamic-length item and
+    /// <summary>The cell area's nested arms round-trip: a subordinate group's dynamic-length item and
     /// pointer, and an element cell's nested dynamic-capacity table of pointers, cross into the activated program's formal
     /// laid over the area (ISO §2023:14.2.3 GR8) and come back. Expected values, derived: "nested" stored into a LIMIT 4 item
     /// returns as "nest" (§2023:8.5.1.10.4, "truncated on the right as necessary"); the store into TT-TN (3, 2) creates

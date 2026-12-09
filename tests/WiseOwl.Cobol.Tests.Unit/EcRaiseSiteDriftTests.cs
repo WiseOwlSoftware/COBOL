@@ -156,7 +156,7 @@ public sealed class EcRaiseSiteDriftTests
     public void Context_NamesTheStatementTheUserWrote(string verb, string expected)
         => Assert.Equal(expected, SiteOf(verb).Context);
 
-    /// <summary>A citation renders as the repository writes one, sub-item included, in the edition compiled at (kb/Work PB6175).</summary>
+    /// <summary>A citation renders as the repository writes one, sub-item included, in the edition compiled at.</summary>
     [Fact]
     public void Cite_RendersTheClauseAndOrdinalOfThisSite()
     {

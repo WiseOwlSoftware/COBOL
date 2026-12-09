@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// strongly-typed group items (§2023:8.8.4.2.12 — "each elementary item of the first operand is compared with the
 /// corresponding elementary item of the second operand"). It was INITIALIZE's private record until kb/Work PB1469
 /// needed the same walk; a second copy of the three storage-form arms would have been two readings of one layout
-/// law, which is how the BIT unit went missing from three window builders at once (kb/Work PB203). VALIDATE, the group
+/// law, which is how the BIT unit went missing from three window builders at once. VALIDATE, the group
 /// MOVE of §2023:14.6.9.2 and a cell-backed group's leaf vector walk it too, and so does CORRESPONDING, from the group's
 /// statement-start anchor (<c>CorrespondingBinder.CorrOperand</c>, kb/Work PB6327: its private copy of the view re-anchor
 /// law is gone).</para></summary>
@@ -33,7 +33,7 @@ internal closed record PlaceCursor(DataItem Item)
 
     /// <summary>The cursor's STRUCTURAL access path, or null for a storage form that has none — the Tier-B
     /// window cursor, whose members are character windows over one string backing. It is what a
-    /// dynamic-capacity child needs (kb/Work PB393): its CAPACITY register and its per-occurrence element
+    /// dynamic-capacity child needs: its CAPACITY register and its per-occurrence element
     /// path are both built from the table's own path, and taking it from the cursor rather than from
     /// <c>PlaceBuilder.BuildTablePath</c> is what keeps a SUBSCRIPTED or qualified group's indices on the
     /// path.</summary>
@@ -49,7 +49,7 @@ internal closed record PlaceCursor(DataItem Item)
     /// <summary>⛔ THE ONE READER OF THE OCCURRENCE NUMBERS A RESOLVED PLACE'S OWN REFERENCE PINS, outermost table first (ISO §2023:13.18.63.3 SR20: "one
     /// subscript … for each OCCURS clause for the subject of the entry or superordinate to that entry, specified in the same order as a subscripted
     /// reference to the subject of the entry would be specified" — the order the access path lays its table segments down in). The switch asks the
-    /// UNDECORATED place (kb/Work PB393): a reference modifier, an ODO extent or a group-image view decorates WHERE the members are read, never where they
+    /// UNDECORATED place: a reference modifier, an ODO extent or a group-image view decorates WHERE the members are read, never where they
     /// live. Null for a storage form with no structural path (the Tier-B window cursor), which the caller decides on. INITIALIZE keys a Format-2 VALUE
     /// plan by these and VALIDATE addresses a REDEFINES view by them (<c>PlaceBuilder.PlaceForItem</c>).</summary>
     public static IReadOnlyList<Position>? OccurrencePositions(Place place)
@@ -72,14 +72,14 @@ internal closed record PlaceCursor(DataItem Item)
     }
 
     /// <summary>The cursor over a resolved group place, or null for a storage form no cursor is built over.
-    /// ⛔ THE SWITCH IS OVER THE STORAGE FORM, SO IT ASKS <see cref="Place.Undecorated"/> (kb/Work PB393): an
+    /// ⛔ THE SWITCH IS OVER THE STORAGE FORM, SO IT ASKS <see cref="Place.Undecorated"/>: an
     /// <c>OdoGroupPlace</c> answers §2023:13.18.38.4 GR8 about the group's EXTENT and a bit/national group's image
     /// view about how it is READ as one item — neither changes where its members live.</summary>
     public static PlaceCursor? Over(Place place) => place.Undecorated switch
     {
         MemberPlace mp => new MemberCursor(mp.Path, mp.MemberItem),
         // The scope's cell path rides along so a pointer-class member inside the class reaches the area's managed
-        // slots (kb/Work PB231) and a variable-length component its slot (kb/Work PB1042).
+        // slots and a variable-length component its slot.
         RedefViewPlace rv => ViewCursor.Over(rv),
         DynTablePlace dp => new DynElementCursor(dp.Path, dp.Item),
         _ => null,
@@ -166,7 +166,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     /// <summary>The cursor at one occurrence of <see cref="PlaceCursor.Item"/>, through THE ONE per-level step
     /// (<see cref="WindowScope.Cross"/>): a fixed level's byte, BIT and ordinal terms, carrying no subscript check because a
     /// group walk's index is in range by construction (its loop runs over the level's occurrences); a dynamic-capacity level
-    /// opens the occurrence's element cell, a scope of its own whose members' offsets start at zero (kb/Work PB1042).</summary>
+    /// opens the occurrence's element cell, a scope of its own whose members' offsets start at zero.</summary>
     public override PlaceCursor Indexed(Position oneBasedIndex)
     {
         var next = Scope.Cross(Item, oneBasedIndex, bound: null)
@@ -177,7 +177,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
             : this with { Scope = next };
     }
 
-    /// <summary>The cell-backed dynamic-capacity table at the cursor (kb/Work PB1042) — what its CAPACITY register,
+    /// <summary>The cell-backed dynamic-capacity table at the cursor — what its CAPACITY register,
     /// its per-occurrence INITIALIZE loop and its element cursor are built from; null for any other position.</summary>
     public override AccessPath? StoragePath =>
         Item.IsDynamicTable && !ReferenceEquals(Item, Scope.ScopeTable) ? Scope.TableIn(Item) : null;
@@ -195,10 +195,10 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
             : null;
 
     /// <summary>The cursor at an occurrence of the cell-backed dynamic-capacity table <paramref name="table"/> whose
-    /// ELEMENT CELL is the method local <paramref name="cellLocal"/> (kb/Work PB3139) — the element a recreation's store
+    /// ELEMENT CELL is the method local <paramref name="cellLocal"/> — the element a recreation's store
     /// function is handed (<c>CobolDynTable.Recreate</c>), positioned exactly as <see cref="Indexed"/> positions one it
     /// reaches by subscript: a scope of its own, its members' offsets and ordinals starting at zero. The local is named
-    /// by its identity, so its root is a <see cref="LocalRootSegment"/> (kb/Work PB4380).</summary>
+    /// by its identity, so its root is a <see cref="LocalRootSegment"/>.</summary>
     public static ViewCursor AtElementCell(DataItem table, MethodLocal cellLocal)
     {
         var cell = new AccessPath([LocalRootSegment.ForCell(cellLocal)]);
@@ -210,7 +210,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     public override Place ToPlace()
     {
         int delta = Scope.StaticOffsetOf(Item) - BaseOffset;
-        // ⛔ THROUGH THE ONE WINDOW BUILDER (kb/Work PB203). `Base - BaseOffset` is the entry place's
+        // ⛔ THROUGH THE ONE WINDOW BUILDER. `Base - BaseOffset` is the entry place's
         // RUNTIME displacement with its static in-class offset removed — exactly what the builder needs,
         // because a bit member's own position is already carried in BITS by DataItem.ClassBitOffset and
         // re-deriving it from a byte expression would round a sub-byte member down to its containing byte.

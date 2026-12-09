@@ -63,7 +63,7 @@ def case_20_the_real_host_counts_the_one_list(expect):
            not any(f'"{n}"' in body or cmd[0] in body for n, cmd in AUDITS), body[:200])
 
 
-#: Where READY is defined, each of which must require the audits-only run and name its verdict line (kb/Work PB6401).
+#: Where READY is defined, each of which must require the audits-only run and name its verdict line.
 READY_TEXTS = (".claude/agents/cobol-implementer.md", ".claude/skills/workstream/templates/dispatch-spec-implementer.md",
                ".claude/skills/workstream/templates/implementer-report-template.md")
 

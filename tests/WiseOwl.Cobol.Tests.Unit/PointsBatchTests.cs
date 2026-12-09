@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <c>cobol points-batch</c> and <see cref="ParseNodeReader"/> (kb/Work PB6050): the parse of a program read as token streams for the
+/// <c>cobol points-batch</c> and <see cref="ParseNodeReader"/>: the parse of a program read as token streams for the
 /// conformance suite's coverage points (DESIGN-conformance-suite.md section 3.4). The reader decides nothing about a program, so
 /// these hold its three promises: a frame's node is its tokens in order, a nested statement is one token, and an operand
 /// context of one token is that token while a longer one is one placeholder.

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """fuzz_ollama.py — THE MODEL'S SIDE OF THE DIFFERENTIAL FUZZ (scripts/differential_fuzz.py): the streaming chat to Ollama,
 the watch that ends a reply which has degenerated into an enumeration, and the PAUSE file through which the run gives the
-GPU away and takes it back without losing a program (kb/Work PB3537, PB3561).
+GPU away and takes it back without losing a program.
 
     from fuzz_ollama import ollama_chat, PauseGate, lossless       # differential_fuzz.py's imports
     python scripts/fuzz_ollama.py --self-test                      # a stub Ollama over a local socket, then the unit cases
 
-⛔ A DEGENERATE REPLY IS CUT, NOT PAID FOR (kb/Work PB3537). The third overnight run (2026-10-22, nemotron-3.5-bolt, IQ2_XXS)
+⛔ A DEGENERATE REPLY IS CUT, NOT PAID FOR. The third overnight run (2026-10-22, nemotron-3.5-bolt, IQ2_XXS)
 lost 19 of its first 90 replies to the 6,000-token cap: data items WS-ARG1 … WS-ARG309, hundreds of lines differing only by
 a counter. `ollama_chat` therefore STREAMS the reply and feeds every piece to an `EnumerationWatch`; when the last
 DEGENERATE_LINES non-blank lines show at most DEGENERATE_FORMS distinct forms (a form is a line with its digit runs
@@ -23,7 +23,7 @@ program and 100 flagged 35 (a complete program that lists 100 near-identical ite
 the same 0 and 77, reading 441,258 of those 77 replies' 829,824 characters before it cuts (53 %); PB3537's own repro,
 fz00088, is cut after 5,061 of its 10,540 characters.
 
-⛔ A PAUSE LOSES NOTHING (kb/Work PB3561). The owner's GPU also plays games; scripts/fuzz_night.ps1 watches for one and, to
+⛔ A PAUSE LOSES NOTHING. The owner's GPU also plays games; scripts/fuzz_night.ps1 watches for one and, to
 free the GPU at once, ENDS Ollama's runner process. Every generation in flight then fails (`ollama HTTP 500: an error was
 encountered while running the model`, a refused connection, a stream cut mid-reply), and until PB3561 the harness recorded
 each as a terminal RUNNER_ERROR row (three programs at 22:05 on 2026-10-22). The protocol is a file, `<run dir>/PAUSE`:
@@ -540,7 +540,7 @@ def self_test() -> int:
 
     print("=== fuzz_ollama.py --self-test ===")
 
-    # ── the watch (kb/Work PB3537): every case against the brute-force reference, whole and in pieces
+    # ── the watch: every case against the brute-force reference, whole and in pieces
     def watched(lines: list[str], piece: int = 0) -> int | None:
         watch, text = EnumerationWatch(), "".join(line + "\n" for line in lines)
         step = piece or len(text) or 1
@@ -666,7 +666,7 @@ def self_test() -> int:
     check("options: a missing model, an unknown key, a value of the wrong type and a missing value are each refused, naming the item",
           len(bad) == 5 and all("--model-option" in b for b in bad), bad)
 
-    # ── the pause gate (kb/Work PB3561), on an injected clock
+    # ── the pause gate, on an injected clock
     with tempfile.TemporaryDirectory() as td:
         run = Path(td)
         clock = [1_000_000.0]

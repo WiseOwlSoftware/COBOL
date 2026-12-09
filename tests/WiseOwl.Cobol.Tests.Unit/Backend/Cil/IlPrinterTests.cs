@@ -44,7 +44,7 @@ public sealed class IlPrinterTests
             loop,
             new Try(new Block([Set(acc, new Binary(BinaryOp.Multiply, L(acc), K(2), false))]), [], new Block([Set(acc, Add(L(acc), K(1)))])),
             new Return(L(acc)),
-            Set(acc, K(999)),   // unreachable: never printed (PB6867)
+            Set(acc, K(999)),   // unreachable: never printed
         ]), []);
         var f = new ParamPlace(0, "f", Single);
         var round = new MethodDecl("Round", [new ParameterDecl("f", Single, Nullability.Oblivious, null)], Single, Nullability.Oblivious, true, Visibility.Public, new Block([

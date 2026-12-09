@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⭐ THE ONE READER OF A CI WORKFLOW'S SHAPE (kb/Work PB3819): the jobs under <c>jobs:</c>, each job's steps and the
+/// ⭐ THE ONE READER OF A CI WORKFLOW'S SHAPE: the jobs under <c>jobs:</c>, each job's steps and the
 /// comments between them, for every drift test that audits <c>.github/workflows/*.yml</c> (or a composite action's
 /// <c>steps:</c>). Ten classes each split the workflow their own way — one over the whole file (so the <c>on:</c>
 /// triggers read as jobs), one that hung a job's banner on the job ABOVE, one that dropped comments inside a step and one

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize the typographic look-alikes the transcription uses for the standard's own PUNCTUATION (kb/Work PB291).
+"""Normalize the typographic look-alikes the transcription uses for the standard's own PUNCTUATION.
 
 THE DEFECT. The PDF's text layer spells several of the standard's ASCII characters with look-alikes, and the
 transcription carried them over verbatim. They print identically to `-`, which is why they survived review, but

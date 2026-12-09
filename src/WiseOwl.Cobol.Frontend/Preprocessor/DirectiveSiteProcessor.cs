@@ -13,13 +13,13 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// (the <c>&gt;&gt;TURN</c> anchoring discipline — hazard H3).</param>
 /// <param name="Word">The compiler-directive word, upper-cased (§2023:7.3.3 SR6 / §2023:8.12).</param>
 /// <param name="AllForm">True for a <c>&gt;&gt;PUSH ALL</c> / <c>&gt;&gt;POP ALL</c> — the form §2023:7.3.22.3 SR3 and
-/// §2023:7.3.20.3 SR3 confine to positions between clauses / statements of a compilation unit (kb/Work PB1005).</param>
+/// §2023:7.3.20.3 SR3 confine to positions between clauses / statements of a compilation unit.</param>
 /// <param name="NamedRow">For a <c>&gt;&gt;PUSH</c> / <c>&gt;&gt;POP</c> that names a directive (§2023:7.3.20.2 / §2023:7.3.22.2
 /// <c>directive-name</c>): that directive's <c>constructs/</c> row. §2023:7.3.20.3 SR2 / §2023:7.3.22.3 SR2 — the PUSH or
 /// POP "shall not be specified where directive-name must not be specified" — so the named row's placement rule
-/// judges the PUSH/POP too (kb/Work PB1377). Null for every other directive and for the ALL form.</param>
+/// judges the PUSH/POP too. Null for every other directive and for the ALL form.</param>
 /// <param name="Column">The 0-based RESULTANT column of the directive's indicator on <paramref name="Line"/> — where a
-/// diagnostic about the directive points, mapped to the physical column through the source map (kb/Work PB1801).</param>
+/// diagnostic about the directive points, mapped to the physical column through the source map.</param>
 public readonly record struct DirectiveSite(int Line, string Word, bool AllForm = false, string? NamedRow = null, int Column = 0);
 
 /// <summary>
@@ -34,7 +34,7 @@ public readonly record struct DirectiveSite(int Line, string Word, bool AllForm 
 /// a directive line number and a parser token line number are the same number (COPY expansion is already done;
 /// every stage from here on is line-count preserving). The binder's ONE lexical-containment predicate then
 /// decides all three bans — owner decision D20 (2026-07-19): a flat ban, a suppressible conformance warning, and
-/// <b>one shared predicate for TURN/PUSH/POP</b>, never a second region-partitioned mechanism (kb/Work PB595).
+/// <b>one shared predicate for TURN/PUSH/POP</b>, never a second region-partitioned mechanism.
 ///
 /// <para>It also CONSUMES the two lines no other stage owns. <c>&gt;&gt;PUSH</c> and <c>&gt;&gt;POP</c> were
 /// blanked by the conditional-compilation driver, which runs BEFORE COPY expansion has settled the line frame and
@@ -42,7 +42,7 @@ public readonly record struct DirectiveSite(int Line, string Word, bool AllForm 
 /// (<c>Frontend.LeftDirectives</c>) and blanked here instead, at the point where their position is knowable. Before
 /// blanking a PUSH/POP it records the line as a <see cref="DirectiveStackOp"/>: the §2023:7.3.20 / §2023:7.3.22 directive
 /// state SEMANTICS are the <see cref="DirectiveStateStack"/>, which every later stage holding directive state
-/// replays over these ops (kb/Work PB941), and the one unsuccessful-POP warning of §2023:7.3.20.4 GR2 is issued here.
+/// replays over these ops, and the one unsuccessful-POP warning of §2023:7.3.20.4 GR2 is issued here.
 /// <c>&gt;&gt;TURN</c>'s line is NOT blanked here: <see cref="TurnDirectiveProcessor"/> owns that directive's
 /// parse, its syntax rules and its blanking, and this stage runs just before it.</para>
 /// </summary>
@@ -104,7 +104,7 @@ public static class DirectiveSiteProcessor
         List<DirectiveSite>? sites = null;
         List<DirectiveStackOp>? ops = null;
         DirectiveStateStack? pairing = null;   // carries nothing: it answers GR2's "was it saved?" and no more
-        // The ONE compiler-directive line parse (kb/Work PB794), done once for every stage by DirectiveLines — the
+        // The ONE compiler-directive line parse, done once for every stage by DirectiveLines — the
         // indicator's optional space and the trailing inline comment are its rules, not this stage's.
         foreach (var line in lines.All)
         {

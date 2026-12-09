@@ -293,7 +293,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
                     // A hole that prints the compile edition itself (COBOL-{DialectLevel}) names it, and one that hands the edition to a
                     // helper as an argument (Format(DialectLevel, "SR1")) leaves the choice to the helper, which is read where it is written.
                     // A cast, a `!` and a `??` wrap the hole without changing what chooses it (HeadsOf); an INLINE int choice
-                    // (§{(edition.Year < 2002 ? 1985 : 2023)}:8.12) is the ternary itself, spliced, and is read like one (PB5935).
+                    // (§{(edition.Year < 2002 ? 1985 : 2023)}:8.12) is the ternary itself, spliced, and is read like one.
                     case InterpolationSyntax h when !PrintsTheEdition(h.Expression)
                         && (model.GetTypeInfo(h.Expression, cancel).Type?.SpecialType == SpecialType.System_String || SplicedIntoCitation(h)):
                         switch (Unwrap(h.Expression))

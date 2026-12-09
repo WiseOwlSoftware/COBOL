@@ -71,7 +71,7 @@ public sealed partial class SpecialNamesBinder
         // ParseArm.VisitClassDefinitionClause (14g.4, recognition).
         using var _ = Edition.At(cd);
         string name = cd.cobolWord(0).GetText();
-        _host.Words.DeclareUserWord(name, UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+        _host.Words.DeclareUserWord(name, UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel
         bool national = ForPhraseIsNational(cd.specialNamesForPhrase(), cd.misplacedSpecialNamesForPhrase());
         // The IN phrase (ISO §2023:12.3.7.4 GR12 a; kb/Work PB110): a NUMERIC literal is the ordinal of a character
         // within the character set referenced by alphabet-name-4 — not the native set. SR17 d (a LOCALE alphabet)
@@ -136,7 +136,7 @@ public sealed partial class SpecialNamesBinder
     /// CLASS, SYMBOLIC CHARACTERS — ISO §2023:12.3.7.2): NATIONAL when the phrase says so, ALPHANUMERIC otherwise
     /// (§2023:12.3.7.3 SR13, SR16 d, SR17 a — "the ALPHANUMERIC phrase is implied"). The phrase belongs between the
     /// clause's name and IS; one written after the definition (<paramref name="misplaced"/>) has already been
-    /// refused by name in ClosedFormatPass (kb/Work PB977), and is read here only so the rest of the clause binds
+    /// refused by name in ClosedFormatPass, and is read here only so the rest of the clause binds
     /// in the class the user evidently meant instead of cascading class-rule diagnostics.</summary>
     private static bool ForPhraseIsNational(Core.SpecialNamesForPhraseContext? iso,
         Core.MisplacedSpecialNamesForPhraseContext? misplaced)
@@ -196,7 +196,7 @@ public sealed partial class SpecialNamesBinder
         for (int i = 0; i < names.Count; i++)
         {
             string symName = names[i].GetText();
-            _host.Words.DeclareUserWord(symName, UserWordKind.SymbolicCharacter);   // §2023:8.3.2.2 (kb/Work PB1083)
+            _host.Words.DeclareUserWord(symName, UserWordKind.SymbolicCharacter);   // §2023:8.3.2.2
             // integer-1 is an INTEGERLIT — unsigned digits by the grammar (§2023:5.5 SR1) — or an integer constant-name
             // (§2023:13.10.3 SR2, read by the same reader: kb/Work PB1948) — so only its magnitude can be wrong. ⛔ It used to be read with `int.TryParse` and a failure `continue`d: an ordinal too long
             // for an int bound NOTHING and drew NO diagnostic, and the name then surfaced as "not defined" at
@@ -259,7 +259,7 @@ public sealed partial class SpecialNamesBinder
         // The repeated group is `{name}... [IS|ARE] {integer}...`: names then ordinals, each at least once, so the stream
         // of operand kinds is (N+ O+)+ — it opens with a name and closes with an ordinal, and nothing more is needed
         // (any such stream is a concatenation of N+ O+ groups). The entry is not the unit of the rule (above), so the
-        // grammar cannot enforce this and the count comparison in SwitchBindSymbolic cannot see it (kb/Work PB4108, R1-1).
+        // grammar cannot enforce this and the count comparison in SwitchBindSymbolic cannot see it.
         bool? firstIsName = null;
         bool lastIsName = false;
         foreach (var entry in sc.symbolicCharacterEntry())

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The canonicalizer of citation designators on planted files (kb/Work PB4976, PB6000, PB6035): each designator with one
+"""The canonicalizer of citation designators on planted files: each designator with one
 canonical form rewritten and what it leaves; the three ways the first run over C# broke 61 cases (a later path level
 written without its space, a label's `)` that also closed the message's parenthesis, a designator completed by an
 interpolation hole), each planted and seen handled; and a message string rewritten only with every expectation that

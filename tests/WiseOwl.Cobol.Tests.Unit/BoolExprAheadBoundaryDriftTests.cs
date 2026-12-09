@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The guard for the statement boundary of <c>boolExprAhead</c> (kb/Work PB6250): the scan for a boolean operator of the
+/// The guard for the statement boundary of <c>boolExprAhead</c>: the scan for a boolean operator of the
 /// CURRENT condition ends at every token a <c>statement</c> begins with, read off the generated ATN
 /// (<see cref="ParserGrammarFacts.StatementOpeners"/>), never at a hand list of verbs. The hand list it replaced held 41
 /// verbs and had drifted from the grammar (ALTER, USE, ENTRY, ENTER, UNLOCK, INITIATE, GENERATE, TERMINATE, SUPPRESS and the

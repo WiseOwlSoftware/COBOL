@@ -35,14 +35,14 @@ stay as an earlier call left them, because no single tool sees the whole life of
   bounce_causes one of CAUSES per bounce, named by the finisher that fixed it; a bounce with no cause is counted
                 UNATTRIBUTED, never guessed
   pre_queue_reds the pull request's OWN runs (event `pull_request`, its head branch) that FAILED before the queue took
-                it (kb/Work PB3096): a red there never reaches a merge group, so `bounces` cannot see it; `complete`
+                it: a red there never reaches a merge group, so `bounces` cannot see it; `complete`
                 counts them, and a branch with no pull-request run at all stays null (UNMEASURED), never 0
   stalls        the pull request was handed to the queue but was NOT in it past the landing lane's grace (kb/Work
                 PB3527): one entry per stalled read of the lane's queue watch, {read: its number, 1 first, cause: one
                 of STALL_CAUSES, act: what the watch did (one of STALL_ACTS), ok: whether GitHub took it, at}. A stall
                 is not a bounce: `bounces` counts failed merge-group runs, which `complete` re-reads from GitHub, and a
                 stalled pull request never reached a merge group (the lane writes them, `record_stall`)
-  reds          each merge-queue red the landing lane CLASSIFIED (kb/Work PB4271, PB4331): {run: the failed merge-group
+  reds          each merge-queue red the landing lane CLASSIFIED: {run: the failed merge-group
                 run, class: one of RED_CLASSES, why, act: one of RED_ACTS (re-queued by the lane, left to a finisher, or
                 HELD for the root fix of its cause, kb/Work PB5483), ok, at, and optionally cases: the red test cases,
                 cause: the kb/Work note id of the cause; a hold carries cases or cause}, once per run
@@ -176,7 +176,7 @@ def read_all(path: pathlib.Path) -> list[dict]:
 
 def _write_all(path: pathlib.Path, recs: list[dict]) -> None:
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    with open(tmp, "w", encoding="utf-8", newline="\n") as f:       # LF everywhere (kb/Work PB3015)
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:       # LF everywhere
         f.write("".join(json.dumps(r, sort_keys=True) + "\n" for r in recs))
     os.replace(tmp, path)
 
@@ -371,7 +371,7 @@ def train_summary(cdir: pathlib.Path, rules: dict, limit: int) -> list[str]:
 
 # ── the figures ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-# ── the landing driver's steps (kb/Work PB6580) ──────────────────────────────────────────────────────────────────
+# ── the landing driver's steps ──────────────────────────────────────────────────────────────────
 #: The landing driver (landing_driver.py) records the start and the end of every step it runs, one JSON line each
 #: ({at, step, event: start|end, rc}), in `<coord>/landing-driver/steps.jsonl`: the measure of the owner's rule that each
 #: step of a path to main starts when the previous one ends (kb/Work PB6579). Its writer and its reader live HERE, beside
@@ -842,7 +842,7 @@ def stage_times(branch: str, reports_dir: pathlib.Path, coord_dir: pathlib.Path,
     the record WILL hold once `patch_record` has laid this call over it (the FIRST `enqueued`, the earliest `done`, the
     `review_clean` and `dispatched` it already carries), not by this call's times alone. A re-enqueue after a bounce and
     a re-review is the same landing, still waiting: its second CLEAN verdict follows the first enqueue and stays out of
-    the record (kb/Work PB3710), where it would make `enqueued` precede `review_clean`."""
+    the record, where it would make `enqueued` precede `review_clean`."""
     import reports  # noqa: PLC0415  (THE report reader, and the slug of a dispatch-ledger group)
     old = existing or {}
     enqueued = old.get("enqueued") or enqueued
@@ -883,12 +883,12 @@ def record_enqueued(path: pathlib.Path, worktree: pathlib.Path, branch: str, pr:
     (`stage_times`, from the coordination directory that holds `path`) and the local gate seconds from the worktree's
     verdict.json files. `changes` defaults to the changes found (one per lead note), else 1. A pull request already
     recorded is judged against its FIRST enqueue, by `done_times` and `stage_times` alike, so the re-enqueue's update
-    is never one `validate` refuses (kb/Work PB3710)."""
+    is never one `validate` refuses."""
     at = enqueued or now_iso()
     g = local_gate(worktree)
     old = next((r for r in read_all(path) if r.get("pr") == pr), None)    # an earlier enqueue of this pull request
     # a re-enqueue after a bounce is the same landing, still waiting since its FIRST enqueue (`patch_record` keeps it):
-    # a change finished after that time is no DONE of this landing, so it is not written (kb/Work PB3710)
+    # a change finished after that time is no DONE of this landing, so it is not written
     each = done_times(branch, reports_dir, (old or {}).get("enqueued") or at, git or git_runner(worktree))
     stages = stage_times(branch, reports_dir, path.parent, each[0] if each else None, at, old)
     return record(path, {"pr": pr, "branch": branch, "changes": changes or len(each) or None, "enqueued": at,
@@ -927,7 +927,7 @@ def complete(path: pathlib.Path, gh: Gh, only: int | None = None, say: Say = pri
             say(f"landing-measure: PR #{r['pr']} is {pr.get('state', '?')} and not merged — left open")
             continue
         # The pull request's own runs (the cheap jobs, before the queue): a red there never reaches a merge group, so
-        # `bounces` cannot count it (kb/Work PB3096). Every pull request has at least one such run, so none at all is
+        # `bounces` cannot count it. Every pull request has at least one such run, so none at all is
         # an observation missed (an expired or truncated listing), recorded as null, never as 0.
         rc, out, err = gh(["run", "list", "--workflow", WORKFLOW, "--event", "pull_request", "--branch", r["branch"],
                            "--limit", "100", "--json", "conclusion"])
@@ -1147,7 +1147,7 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
     report("w1-PB3-report.md", "SPLIT", "b17", "ddddddd4")         # not finished
     report("w3-PB4-report.md", "DONE", "b17", "eeeeeee5")          # committed after the queue
     report("w1-PB5-report.md", "DONE", "b170", "fffffff6")         # a longer branch name
-    report("w0-PB1-report.md", "DONE", "b16", "1111111a")          # PB1's EARLIER landing, merged into main (R1-1)
+    report("w0-PB1-report.md", "DONE", "b16", "1111111a")          # PB1's EARLIER landing, merged into main
     report("w0-PB6-report.md", "DONE", "b17", "2222222b")          # a landed change under a reused branch name
     (rd / "t1-lander-report.md").write_text("Status: LANDED\nBranch: b17\nHEAD: aaaaaaa9\n", encoding="utf-8", newline="\n")
     commits = {"aaaaaaa1": t("09:00"), "bbbbbbb2": t("09:50"), "ccccccc3": t("08:00"), "ddddddd4": t("07:00"),
@@ -1326,7 +1326,7 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
     record(down, {"pr": 20, "branch": "b20", "enqueued": t("10:00")})
     if complete(down, gh_down, say=seen_lines.append) != 2 or read_all(down)[0]["merged"] is not None:
         fails.append(f"{prequeue_arm}: a failed pull-request listing completed the record: {read_all(down)[0]}")
-    # queue stalls (kb/Work PB3527): the landing lane's queue watch, one entry per stalled read, never a bounce
+    # queue stalls: the landing lane's queue watch, one entry per stalled read, never a bounce
     stalls = tmp / "stalls.jsonl"
     record(stalls, {"pr": 385, "branch": "b385", "enqueued": "2026-10-22T18:44:50Z"})
     record_stall(stalls, 385, "b385", 1, "stuck-check-run", "rerun", True, "2026-10-22T19:00:00Z")
@@ -1357,7 +1357,7 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
             or s385["bounces"] != 0 or s385["bounce_causes"] or refused != [True] * 4 \
             or "1 of 1 landing(s), 2 stalled read(s): stuck-check-run 1, not-queued 1" not in stall_text:
         fails.append(f"{stall_arm}: {s385} refused={refused}\n{stall_text}")
-    # merge-queue reds the landing lane classified (kb/Work PB4271, PB4331): once per run; INFRA and RUNNER are filed as
+    # merge-queue reds the landing lane classified: once per run; INFRA and RUNNER are filed as
     # the `infrastructure` cause in the same write, a MERGE red is left to the finisher, who names its cause
     reds = tmp / "reds.jsonl"
     record(reds, {"pr": 893, "branch": "b893", "enqueued": "2026-10-31T10:00:00Z"})
@@ -1495,7 +1495,7 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
             and bytes([13]) not in fz.read_bytes() and "AFTER (merge queue" in written):
         fails.append(f"{freeze_arm}: waited={waits} first={first} again={again} differs={differs} missing={quotes_missing} {lines}")
 
-    # the landing driver's steps (kb/Work PB6580)
+    # the landing driver's steps
     dd = tmp / "driver-coord"
     dd.mkdir()
     unmeasured = driver_summary(dd)

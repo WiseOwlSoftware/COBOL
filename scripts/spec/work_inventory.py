@@ -15,7 +15,7 @@ THE INVARIANT, in two directions:
 
   COVERAGE (the registration wave of 2026-08-31). Every inventory row whose verdict is DEFECTIVE is claimed, in
   `inventory_rows`, by a LIVE note (a status that is not terminal); and every `inventory_rows` claim names a rule-id the
-  inventory has, in ANY edition it holds (kb/Work PB5094): a rule-id names its edition (the catalogs' ids are unique
+  inventory has, in ANY edition it holds: a rule-id names its edition (the catalogs' ids are unique
   across editions, `Schema.catalog`), so a claim resolves against every held edition's view, each joined from that
   edition's catalog (`inventory_view.edition_views`), and a 1985 or 2002 defect note claims its open rows as a 2023 note
   does. COVERAGE is asked of every held edition's rows alike (kb/Work PB5094's second half, 2026-11-21): a defective
@@ -33,7 +33,7 @@ THE INVARIANT, in two directions:
   — until the back-link was made DATA rather than a habit. The reason must be a sentence, not a token: this can stop
   SILENCE and does not grade prose.
 
-WHAT IS NOT CHECKED, decided (kb/Work PB720): the rule-id-shaped tokens in a note's BODY. A note's prose argues about
+WHAT IS NOT CHECKED, decided: the rule-id-shaped tokens in a note's BODY. A note's prose argues about
 the rows as they stood when it was written, and editing an argument to change an id breaks the argument; the
 frontmatter lists are the claims, and they are checked.
 
@@ -189,7 +189,7 @@ def problems(notes: list[Note], rows: list[Row], defective: Collection[str], ter
 
 
 def held_rows(schema: Any) -> list[Row]:
-    """THE ROWS THE REGISTER IS CHECKED AGAINST (kb/Work PB5094): every held edition's view, each joined from its own
+    """THE ROWS THE REGISTER IS CHECKED AGAINST: every held edition's view, each joined from its own
     catalog, so an open row with no store file is a row (a claim on it resolves), and every edition's defective rows are
     held claimed."""
     import inventory_view  # noqa: PLC0415  (the one view of the inventory, kb/Work PB4992)
@@ -295,7 +295,7 @@ def self_test() -> int:
             unclaimed([note("PB1", "defect", "open", rows=["GR-1.1-99"]), note("PB2", "defect", "open", rows=["GR-1.1-3"])])),
            (1, 1))
 
-    # ── a claim on an older edition's row (kb/Work PB5094) ───────────────────────────────────────────────────────
+    # ── a claim on an older edition's row ───────────────────────────────────────────────────────
     editions = cover + [row("1985-GR-VI.1.1-1", "PARTIAL", "GAP"), row("2002-GR-14.8.1.3-1", "", "GAP"),
                         row("2002-GR-14.8.1.3-2", "CONFORMS", "OK")]
     expect("a note claiming an OPEN 2002 row (no store file: the row is its catalog's) resolves",
@@ -337,7 +337,7 @@ def self_test() -> int:
 
     schema_defective = inventory_schema.load_schema().defective
 
-    # The live rows (kb/Work PB5094): a 2002 rule with no store file, and a 1985 rule, are rows a claim resolves to; an
+    # The live rows: a 2002 rule with no store file, and a 1985 rule, are rows a claim resolves to; an
     # id the 2002 catalog lacks is not. Each arm fails while the rows are the newest edition's alone.
     live_schema = inventory_schema.load_schema()
     live_rows = held_rows(live_schema)

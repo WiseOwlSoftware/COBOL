@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A COBOL WORD IS COMPARED BY ONE FOLD, ANNEX C, AND BY NOTHING ELSE (kb/Work PB1402; ISO §2023:8.1.3.2 GR3b) and
 /// GR4 b)), AND A KEYWORD ON THE BASIC LETTERS ALONE (kb/Work PB4240: 4) folds extended letters in user-defined words
 /// only). Every name table and every comparison of two words in EVERY project under <c>src</c> goes through
-/// <see cref="CobolNames"/> (kb/Work PB1965, PB2845), every comparison of a word with a keyword through
+/// <see cref="CobolNames"/>, every comparison of a word with a keyword through
 /// <see cref="CobolKeywords"/>; .NET's ordinal-ignore-case comparison may not appear there, and
 /// neither may its <c>ToUpperInvariant</c> / <c>ToLowerInvariant</c> as a word's KEY or as the word a keyword is
 /// compared with (<see cref="CobolNames.UpperFold"/> is that key), because it upper-cases by the host's case mapping
@@ -43,7 +43,7 @@ public sealed class CobolNameFoldDriftTests
     /// identifier derived from a word (<c>Sanitize(x).ToUpperInvariant()</c>), a word looked up in the
     /// <c>&gt;&gt;COBOL-WORDS</c> map (<c>Resolve(x.ToUpperInvariant())</c>), an item's default externalized name
     /// (<c>CobolName.ToUpperInvariant()</c>) — each is <see cref="CobolNames.UpperFold"/> (or
-    /// <c>DataItem.WordIdentifier</c>) now (kb/Work PB1965) — and, since kb/Work PB2845, the same host mapping as the
+    /// <c>DataItem.WordIdentifier</c>) now — and, since kb/Work PB2845, the same host mapping as the
     /// argument of any table operation (<c>ByWord.TryGetValue((directive, word.ToUpperInvariant()), …)</c>) or of an
     /// environment lookup (<c>GetEnvironmentVariable(name.ToUpperInvariant())</c>, kb/Work PB2990), as an
     /// indexer, and as the left side of a keyword comparison (<c>x.ToUpperInvariant() == "ON"</c>, <c>is</c>,
@@ -187,7 +187,7 @@ public sealed class CobolNameFoldDriftTests
         Assert.Same(basic, CobolNames.EditionSpelling(basic, 2014));
     }
 
-    /// <summary>A name is formed (spaces) and written in the edition's spelling (kb/Work PB2840, PB2991), so below 2023
+    /// <summary>A name is formed (spaces) and written in the edition's spelling, so below 2023
     /// the name — a literal in source or the value of a data item — and the word it names meet.</summary>
     [Theory]
     [InlineData("  Xς  ", 2014, "Xσ")]
@@ -231,7 +231,7 @@ public sealed class CobolNameFoldDriftTests
     [InlineData("X·", 2002, "U+00B7 as its last character")]               // MIDDLE DOT, C.2.2
     [InlineData("Xµy", 2002, null)]
     [InlineData("A·B", 2002, null)]
-    [InlineData("Xµ", 2014, "U+00B5 as its last character")]               // §2014:8.1.2.1 GR4b: 2014's own Annex B.3.1 special row (kb/Work PB6221)
+    [InlineData("Xµ", 2014, "U+00B5 as its last character")]               // §2014:8.1.2.1 GR4b: 2014's own Annex B.3.1 special row
     [InlineData("Xµy", 2014, null)]
     [InlineData("Xµ", 2023, null)]
     [InlineData("Aा", 2002, "U+093E as its last character")]               // DEVANAGARI VOWEL SIGN AA, a combining character
@@ -296,7 +296,7 @@ public sealed class CobolNameFoldDriftTests
 
     /// <summary>The directive line reads its directive word the same way: <c>&gt;&gt;İF</c> heads no directive (the word
     /// stays as written, its basic letters raised), so the conditional-compilation stage, the reference-format stage
-    /// and the directive catalog never take it for <c>&gt;&gt;IF</c> (kb/Work PB4240).</summary>
+    /// and the directive catalog never take it for <c>&gt;&gt;IF</c>.</summary>
     [Fact]
     public void TheDirectiveWord_IsAKeyword_NotAFoldedWord()
     {
@@ -357,7 +357,7 @@ public sealed class CobolNameFoldDriftTests
     }
 
     /// <summary>A text stage, the directive catalog and the directive-line parse compare a word with a KEYWORD written as a
-    /// literal through <see cref="CobolKeywords"/>, never through the fold of a user-defined word (kb/Work PB4240): a
+    /// literal through <see cref="CobolKeywords"/>, never through the fold of a user-defined word: a
     /// <c>CobolNames</c> comparison whose argument is an upper-case keyword literal, or a <c>CobolNames.UpperFold</c>
     /// switched over or matched against one. A line that compares a word the rules fold on purpose says so with the marker
     /// <c>// Annex C: &lt;why&gt;</c>.</summary>

@@ -34,20 +34,20 @@ internal static class Program
         // en dash as '-', in every redirected capture and every CI log, because this entry point never set an
         // encoding while WiseOwl.Cobol.Runtime's did (kb/Work PB899 — the two-arm dispatch with one arm fixed). One
         // rule, one place: WiseOwl.Cobol.Runtime.IO.StandardStreams, which the other process entry, a compiled program's
-        // Main (ProgramTable.RunModule), calls too; a host entry never does (kb/Work PB3193).
+        // Main (ProgramTable.RunModule), calls too; a host entry never does.
         WiseOwl.Cobol.Runtime.IO.StandardStreams.EnsureUtf8();
         return RunGuarded(args, () => Parse(args).Invoke(InvocationWithoutDefaultHandler), Console.Error);
     }
 
     /// <summary>System.CommandLine's own handler catches an exception an action throws, prints its text and answers 1, the status of a
-    /// generic failure: switched off, the exception reaches <see cref="RunGuarded"/>, the one handler (kb/Work PB6060).</summary>
+    /// generic failure: switched off, the exception reaches <see cref="RunGuarded"/>, the one handler.</summary>
     internal static readonly InvocationConfiguration InvocationWithoutDefaultHandler = new() { EnableDefaultExceptionHandler = false };
 
     /// <summary>The exit status of a compiler fault: POSIX sysexits EX_SOFTWARE, the code <see cref="ExitCode"/> gives the backend's
     /// refusal of the C# this compiler generated. Both say the compiler is wrong, never the program: a refusal of the source is 65.</summary>
     internal const int InternalErrorExitCode = 70;
 
-    /// <summary>⛔ THE ONE LAST LINE OF DEFENCE of every verb (kb/Work PB6060): the compile, <c>--run</c>, the listing and both batch verbs
+    /// <summary>⛔ THE ONE LAST LINE OF DEFENCE of every verb: the compile, <c>--run</c>, the listing and both batch verbs
     /// all start from <see cref="Main"/>, and an exception a compiler pass throws used to leave it as the runtime's raw unhandled-exception
     /// text, which a user cannot tell from a refusal of the program. This names the fault (the command line, and the pass: the innermost
     /// compiler type on the stack) and prints the whole exception, stack included, so nothing is hidden or swallowed; the status is
@@ -83,10 +83,10 @@ internal static class Program
     /// <summary>The name of the batch-check command, a verb whose first word is not a source file.</summary>
     internal const string CheckBatchName = "check-batch";
 
-    /// <summary>The name of the parse-reading batch command (kb/Work PB6050), the other such verb.</summary>
+    /// <summary>The name of the parse-reading batch command, the other such verb.</summary>
     internal const string PointsBatchName = "points-batch";
 
-    /// <summary>⛔ THE ONE ROUTE FROM A COMMAND LINE TO ITS PARSE (kb/Work PB4340). The compile and the batch check are
+    /// <summary>⛔ THE ONE ROUTE FROM A COMMAND LINE TO ITS PARSE. The compile and the batch check are
     /// two verbs, not a command and its child: <c>System.CommandLine</c> writes a parent command's arguments before
     /// a subcommand, both in the subcommand's usage line and in its grammar, so while check-batch was a subcommand of
     /// the compile root its help listed <c>&lt;source&gt;</c> and printed <c>cobol &lt;source&gt; check-batch
@@ -443,21 +443,21 @@ internal static class Program
             // The validator above has already refused any other spelling, so a false here can only be the ABSENT option.
             int std = TryParseStd(parse.GetValue(stdOption), out int stdYear) ? stdYear
                 : nistEnabled ? NistEdition : EditionInfo.Latest.Year;
-            // The composition root's one construction of the edition: validated here, carried as a value from here on (kb/Work PB2619).
+            // The composition root's one construction of the edition: validated here, carried as a value from here on.
             var edition = EditionInfo.Of(std, parse.GetValue(permissiveOption));
 
             // The validator above has already refused any unparseable value, so a false here can only be the
             // ABSENT option — the documented IBM default (kb/Work PB803).
             _ = ZonedSign.TryParseOption(parse.GetValue(signEncodingOption), out var signEncoding);
-            // Likewise: false can only be the absent option — the decimal form, the documented default (kb/Work PB3505).
+            // Likewise: false can only be the absent option — the decimal form, the documented default.
             _ = NumericDisplayFormOption.TryParse(parse.GetValue(numericDisplayOption), out var numericDisplay);
-            // Likewise: false can only be the absent option — fixed form, the standard default (kb/Work PB1362).
+            // Likewise: false can only be the absent option — fixed form, the standard default.
             _ = InitialReferenceFormatOption.TryParse(parse.GetValue(sourceFormatOption), out var sourceFormat);
             // Likewise: false can only be the absent option — on, the documented default (DESIGN-external-repository §9.1).
             _ = TryParseOnOff(parse.GetValue(repositoryUpdateOption), out bool repositoryUpdate);
             // Likewise: on, the documented default (DESIGN-external-repository §9.2).
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
-            // Likewise: on, the documented default (kb/Work PB6127).
+            // Likewise: on, the documented default.
             _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
             // A selection the validator accepted (the option, else WISEOWL_COBOL_BACKEND, else the default back end; kb/Work PB6834, PB6855): a parse it refused never reaches here.
             BackendId backend = BackendSelection.Resolve(parse.GetValue(backendOption), backendVariable, out string? backendProblem)
@@ -636,7 +636,7 @@ internal static class Program
 
     /// <summary>The verdict line of one check-batch manifest entry, <c>source TAB std TAB PASS|FAIL</c>. An absent std field is
     /// the default edition (<see cref="EditionInfo.Latest"/>); a PRESENT field that is not an edition (<see cref="TryParseStd"/>)
-    /// is a FAIL entry that compiles nothing, never silently checked at the default (kb/Work PB4126).</summary>
+    /// is a FAIL entry that compiles nothing, never silently checked at the default.</summary>
     internal static string CheckBatchVerdict(string manifestLine)
     {
         string[] f = manifestLine.Split('\t');
@@ -662,7 +662,7 @@ internal static class Program
     internal const int NistEdition = 85;
 
     /// <summary>The <c>--std</c> spellings at which the listing is on (or off) by default — <see cref="EditionInfo.RequiresSourceListing"/>
-    /// read over <see cref="EditionInfo.All"/>, so the help text cannot drift from the default it describes (kb/Work PB2619).</summary>
+    /// read over <see cref="EditionInfo.All"/>, so the help text cannot drift from the default it describes.</summary>
     private static string ListingDefault(bool on)
     {
         string[] years = StdSpellings.Where(y => EditionInfo.Of(int.Parse(y, System.Globalization.CultureInfo.InvariantCulture))
@@ -707,7 +707,7 @@ internal static class Program
 
     /// <summary>The options <see cref="CompilerDriver"/> compiles with for a resolved command line: the ONE mapping from
     /// <see cref="CliOptions"/> to <see cref="CompilerDriver.Options"/>, so the conformance suite's in-process runner and its
-    /// <c>run.py</c> drift test (kb/Work PB6829) read the options the command line means from here.</summary>
+    /// <c>run.py</c> drift test read the options the command line means from here.</summary>
     internal static CompilerDriver.Options ToDriverOptions(CliOptions options) => new(
         options.SourcePath, options.Edition, options.OutputPath, options.NistTestName, options.CopyPaths,
         SignEncoding: options.SignEncoding, SourceFormat: options.SourceFormat,
@@ -720,7 +720,7 @@ internal static class Program
     /// command's standard output and error (the lines of the compilation's own DISPLAY directives, ISO §2023:7.3.12.4 GR1, DOC-A.1-53,
     /// kb/Work PB1538, each to the stream it names; every warning, indented, on standard error ALWAYS, success or failure, so migration
     /// users see them without a failing build, P2.1; on a failure the back end's failure or refusal headline and every error) and its POSIX exit code
-    /// (<see cref="ExitCode"/>). The conformance suite's replay (kb/Work PB6829) renders the in-process compiler's result through this
+    /// (<see cref="ExitCode"/>). The conformance suite's replay renders the in-process compiler's result through this
     /// too, so what <c>run.py</c> reads of a replayed compile is what it reads of the command's.</summary>
     internal static int Report(CompilerDriver.Result result, TextWriter output, TextWriter error)
     {
@@ -758,7 +758,7 @@ internal static class Program
         }
 
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
-        // diagnostics; the request admits exactly one format there (ListingRequest.FormatsProblem). It is streamed (kb/Work PB5941)
+        // diagnostics; the request admits exactly one format there (ListingRequest.FormatsProblem). It is streamed
         // through Console.Out, the process's one standard output writer, whose encoding StandardStreams.EnsureUtf8 set from Main:
         // UTF-8 when redirected (the bytes the format's file would hold), the console's wide characters otherwise (PB5941 review R1-1).
         if (options.Listing is { WritesFiles: false } request && result.Listing is { } document)
@@ -779,7 +779,7 @@ internal static class Program
 
     /// <summary>The line that introduces a backend failure's diagnostics. It names the generated C# only when there is a file to open: a
     /// compilation that failed before it wrote any C# (an expansion assembly's, for one) has no path, and a path the user cannot open is
-    /// worse than none (kb/Work PB4457).</summary>
+    /// worse than none.</summary>
     internal static string BackendFailureHeadline(string? generatedCsPath) =>
         generatedCsPath is { Length: > 0 } && File.Exists(generatedCsPath)
             ? $"error: backend compilation failed (generated C# at {generatedCsPath}):"
@@ -800,7 +800,7 @@ internal static class Program
     /// unavailable (EX_UNAVAILABLE: the selected back end does not compile a construct the program uses yet, kb/Work PB6834;
     /// the program is legal and another back end compiles it). Every outcome
     /// is named and an unnamed one throws, never a silent 70: the binding phase's refusal of the source once fell to
-    /// that default and reported a wrong program as a compiler failure (kb/Work PB3175).</summary>
+    /// that default and reported a wrong program as a compiler failure.</summary>
     internal static int ExitCode(CompilerDriver.Outcome status) => status switch
     {
         CompilerDriver.Outcome.Success => 0,

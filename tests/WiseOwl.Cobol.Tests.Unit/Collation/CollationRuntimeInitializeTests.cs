@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// <see cref="CollationRuntime.Initialize"/> is a one-shot whose LOSERS WAIT (kb/Work PB380): the latch is published
+/// <see cref="CollationRuntime.Initialize"/> is a one-shot whose LOSERS WAIT: the latch is published
 /// AFTER the work, so a caller that sees <see cref="CollationRuntime.IsInitialized"/> true — or that returns from
 /// <c>Initialize</c> because another caller is mid-way — reads the cache configuration the environment named, never
 /// the compiled-in default. Before the fix the latch was a <c>CompareExchange</c> taken BEFORE the work, so the losers

@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime;
 ///
 /// Each frame also records whether its element is RECURSIVE (§2023:8.6.6), so <see cref="AnyRecursive"/> answers COMMIT's
 /// and ROLLBACK's "under the control of a recursive runtime element" for a RECURSIVE program, a function and a method
-/// alike (kb/Work PB3540).
+/// alike.
 ///
 /// OO method (INVOKE) activation does not funnel through CallProgram (methods are not registry nodes), so the
 /// push is emitted INSIDE the method body — <c>OoEmitter.EmitMethod</c>, in a try/finally — rather than at any
@@ -51,14 +51,14 @@ public sealed class ModuleStack : IActivationIdentity
 
     /// <summary>Push the run-unit main program (TOP-LEVEL, §2023:15.65.4 RV10; ACTIVATING → single space, r5).
     /// <paramref name="recursive"/>: it carries the RECURSIVE attribute (§2023:8.6.6). <paramref name="context"/>: the
-    /// activation's own facts (kb/Work PB6294); null inherits the running context.</summary>
+    /// activation's own facts; null inherits the running context.</summary>
     public void PushMain(string name, bool recursive, ActivationContext? context = null)
         => Add(new(name, name, IsNested: false, IsMain: true, recursive, ++_lastActivation, context ?? Running));
 
     /// <summary>Push a CALLed / referenced / INVOKEd element (its name, its compilation unit's outermost program-id, and
     /// whether it is a contained/nested program). <paramref name="recursive"/>: the element is a RECURSIVE runtime
     /// element — a program with the RECURSIVE attribute, a function or a method (§2023:8.6.6). <paramref name="context"/>:
-    /// the activation's own facts (kb/Work PB6294); null inherits the running context, as a method's frame does (its
+    /// the activation's own facts; null inherits the running context, as a method's frame does (its
     /// prologue installs its own selector with <see cref="InstallSelector"/> where its selection is in scope).</summary>
     [GeneratedCodeCallable]
     public void Push(string name, string outermost, bool isNested, bool recursive, ActivationContext? context = null)
@@ -72,7 +72,7 @@ public sealed class ModuleStack : IActivationIdentity
 
     /// <summary>Whether a RECURSIVE runtime element is running (§2023:8.6.6): whatever runs while one is active runs "under the
     /// control of a recursive runtime element", which §2023:9.1.18.7, §2023:12.4.6.3.4 GR3, §2023:14.9.7.4 GR2 and §2023:14.9.36.4 GR2 forbid
-    /// for COMMIT, ROLLBACK and the activation of an APPLY COMMIT clause (kb/Work PB3338, PB3540). One answer for every
+    /// for COMMIT, ROLLBACK and the activation of an APPLY COMMIT clause. One answer for every
     /// kind of recursive element, because every activation mechanism pushes its frame here.</summary>
     public bool AnyRecursive => _recursiveFrames > 0;
 
@@ -96,7 +96,7 @@ public sealed class ModuleStack : IActivationIdentity
     /// identity no activation ever has, so nothing staged for it can be taken.</summary>
     public long ActivatingActivation => _stack.Count >= 2 ? _stack[^2].Activation : -1;
 
-    // ── ACTIVATION CONTEXT (kb/Work PB6294) ───────────────────────────────────────────────────────────────────────
+    // ── ACTIVATION CONTEXT ───────────────────────────────────────────────────────────────────────
     // The facts that belong to one activation (ActivationContext) ride on its frame, so the pop that ends the activation
     // restores the activator's with nothing saved by hand at any boundary.
 
@@ -115,7 +115,7 @@ public sealed class ModuleStack : IActivationIdentity
     }
 
     /// <summary>Install <paramref name="selector"/> as the running activation's nonfatal selector (§2023:14.6.13.1.4 #3,
-    /// §2023:14.9.49.4 GR4a): a method's prologue, where its own USE selection is in scope (kb/Work PB1010). The method's
+    /// §2023:14.9.49.4 GR4a): a method's prologue, where its own USE selection is in scope. The method's
     /// frame pop restores its invoker's.</summary>
     [GeneratedCodeCallable]
     public void InstallSelector(INonfatalSelector selector) => Running = Running with { Selector = selector };

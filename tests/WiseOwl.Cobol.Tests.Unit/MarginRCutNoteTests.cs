@@ -112,7 +112,7 @@ public sealed class MarginRCutNoteTests : IDisposable
         AssertStopRunIsTheErrorAfterTheCut(diagnostics);
     }
 
-    [Fact] // PB4373: a supplementary-plane character is ONE position (kb/Work PB1966), so the cut text counts characters
+    [Fact] // PB4373: a supplementary-plane character is ONE position, so the cut text counts characters
     public void ACutHoldingASupplementaryCharacter_CountsItsPositionsInCharacters()
     {
         string cut = CutBetweenWords[..72] + "CONTENT WS-\U0001E900";                      // 12 characters from position 73, 13 UTF-16 units
@@ -268,7 +268,7 @@ public sealed class MarginRCutNoteTests : IDisposable
     }
 
     /// <summary><see cref="Head"/> with the program's SOURCE-COMPUTER paragraph naming WITH DEBUGGING MODE, so a debugging
-    /// line is SOURCE (kb/Work PB1705).</summary>
+    /// line is SOURCE.</summary>
     private static readonly string[] DebuggingModeHead =
     [
         .. Head[..2],

@@ -23,9 +23,9 @@
 # runner image's preinstalled tool): "the newest" is resolved at job time, through a redirect, so two runs of one commit
 # can build with two toolchains, and a redirect that fails fails every job. From about 18:50Z on 2026-10-25 the .NET
 # aka.ms redirect pointed at a storage origin answering `409 PublicAccessNotPermitted`, and every code merge group
-# failed `Setup .NET 10` while builds.dotnet.microsoft.com served the same file (kb/Work PB3308). And a runner image's
+# failed `Setup .NET 10` while builds.dotnet.microsoft.com served the same file. And a runner image's
 # tool is whatever the image carries: CI's Windows Python was the image's 3.12 while every local host ran 3.14, and a
-# self-test that was correct on every local leg went red in a merge group (kb/Work PB4007).
+# self-test that was correct on every local leg went red in a merge group.
 set -uo pipefail
 
 # The manifest: every <TOOL>_VERSION this script installs. setup-env.sh carries its block in place of this line.

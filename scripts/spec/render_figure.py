@@ -35,7 +35,7 @@ import re
 import sys
 from typing import NamedTuple
 
-from spec_headings import GENERAL_FORMAT_TITLE   # THE one spelling of the heading (kb/Work PB284)
+from spec_headings import GENERAL_FORMAT_TITLE   # THE one spelling of the heading
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -83,7 +83,7 @@ X_TOL = 2.0                           # how far apart two positions may be and s
 # the NEXT printed line, which the width bound alone merged: the `…` that repeats the argument INSIDE the
 # parentheses of an inline method invocation (folio 133, 3.6 pt below `object-class-name-1`) was drawn outside
 # them, and `THROUGH` (folio 619, 3.9 pt below `identifier-3`), `>> PUSH`, `CLASS IS`, `INVOKE` and
-# `[ BY CONTENT ]` were lifted off the point rows they are printed level with (kb/Work PB3530). See `cluster`.
+# `[ BY CONTENT ]` were lifted off the point rows they are printed level with. See `cluster`.
 ROW_TOL, LINE_GAP = 4.0, 3.5
 TOP_SLACK, BOTTOM_INSET = 2.0, 8.0    # how a stem's span maps onto rows of text — see `covers`
 # The least printed indent, in characters, that makes a line a continuation (`build`): 2002's DEPENDING ON line is
@@ -104,7 +104,7 @@ def cluster(values, tol, gap=None):
     `gap`, when given, ALSO ends a group at a step wider than it, inside the width. Narrowing the width instead
     is not equivalent: a width bound is anchored at a group's first value, so a narrower one moves where every
     later group begins: a 3.5 pt width redrew six more figures than the 3.5 pt gap does, tearing printed
-    lines such as `IS [ NOT ] =` and `CLOSE … UNIT` apart (kb/Work PB3530).
+    lines such as `IS [ NOT ] =` and `CLOSE … UNIT` apart.
     """
     keys = sorted(set(values))
     if not keys:
@@ -196,7 +196,7 @@ def split_fused(page, words):
                    max(c["bbox"][3] for c in piece))
             # The fused word's underline state was measured over the hook AND the word, so the word is measured
             # again on its own: 2002 sets `BY` hard against MULTIPLY's closing brace (folio 482), and the hook's
-            # width left the underline under `BY` covering too little of the fused box to count (PB4813).
+            # width left the underline under `BY` covering too little of the fused box to count.
             out.append({"text": "".join(c["c"] for c in piece),
                         "x0": round(box[0], 1), "x1": round(box[2], 1), "y0": round(box[1], 1),
                         "underlined": False if is_glyph else figure_extract.is_underlined(box, rules)})
@@ -272,7 +272,7 @@ def place_rows(rowof, words, encl):
     enclosure holds, the words are drawn on the wrong side of their own delimiter: `FOR ALPHANUMERIC IS
     alphabet-name-1`, 1.5 pt below `CODE-SET` and 0.2 pt below the top hook of its `{ | FOR … | }` brace, was
     clustered with `CODE-SET` onto a row whose average lies ABOVE that hook, so the brace began a row lower and
-    drew its first alternative outside itself (kb/Work PB3530).
+    drew its first alternative outside itself.
 
     The words decide, never the average. Each word is constrained by every enclosure whose opener and closer
     lie on either side of it: it is HELD, and its row must lie inside the boundary, when it lies inside it, and
@@ -483,7 +483,7 @@ def build(page, lo, hi, extract, classify_page):
     # case: `LINE NUMBER IS` and `LINES ARE` sit left of the tall `{ integer-1 … / … integer-2 / ON NEXT PAGE }`
     # brace and inside its height, but they are ALTERNATIVES of the three-way brace beside it, a sibling group
     # with hooks of its own. Snapping them as labels lifted `LINE NUMBER IS` onto `integer-1`'s row, above its
-    # own brace's top hook, so the figure drew it as a prefix OUTSIDE the brace (kb/Work PB1221, PB3530).
+    # own brace's top hook, so the figure drew it as a prefix OUTSIDE the brace.
     #
     # A brace's OWN label is exempt, and that exemption is what keeps ACCEPT Format 3 right: `LINE NUMBER`
     # also sits outside its brace and inside its span, but on that brace's own point row, where it belongs.
@@ -541,7 +541,7 @@ def build(page, lo, hi, extract, classify_page):
     # And a stem spans only as far as the words it HOLDS. Its slack and inset admit a row by height alone, so a
     # row of an unrelated group alongside, falling inside that margin, was enclosed too: WRITE's
     # `{ | BEFORE / AFTER | }` choice bars end 11 pt below `mnemonic-name-1`, a row of the ADVANCING brace's
-    # next alternative, and drew down through it past their own brace (kb/Work PB3530). The rows between the
+    # next alternative, and drew down through it past their own brace. The rows between the
     # first and the last row holding a word between the pair's two stems are the span; a stem with no partner
     # keeps the rows its height admits.
     held_between = {id(st): (e.x_open, e.x_close) for e in encl for st in e.stems if st is not None}
@@ -872,7 +872,7 @@ BODY_TOP, BODY_BOTTOM = 60.0, 730.0     # inside the running header and the foli
 # 87 second-level headings (`4.1`, `5.2`, `6.3`, …) are typeset with the number alone on its line and the title
 # laid out separately, and requiring a title on the line dropped every one of them — including `5.2 General
 # formats`, the clause that DEFINES underlining. Measured over the whole standard: 87 such lines, all genuine
-# clause headings, none a numbered list item or a table cell (kb/Work PB332).
+# clause headings, none a numbered list item or a table cell.
 CLAUSE_HEADING = re.compile(r"^(?:\d+|[A-Z])(?:\.\d+)+(?:\s+\S|$)")   # an annex clause too: 2002's `A.2.1.1` (Annex A)
 FORMAT_LABEL = re.compile(r"^Formats?\s+\d+\b")
 
@@ -911,10 +911,10 @@ def headings(page):
     ⚠ THE BOLD TEST IGNORES SPANS THAT CARRY NO LETTERS OR DIGITS. Two headings — `7.3.23 REF-MOD-ZERO-LENGTH
     directive` and `15.78.2 General format` — end in a Symbol-font glyph that is not bold, and requiring EVERY
     span to be bold silently dropped both. `15.78.2` is a general format, so the drop was invisible right up to
-    the point where an audit asserted its own population (kb/Work PB332).
+    the point where an audit asserted its own population.
 
     A HEADING IS SET LARGER THAN THE PAGE'S BODY TEXT (`body_size`), never at a fixed size: 2023 sets its body at
-    10.7 pt and its headings at 11.7, 2002 its body at 9 and its headings at 10 (kb/Work PB4813), so a fixed
+    10.7 pt and its headings at 11.7, 2002 its body at 9 and its headings at 10, so a fixed
     11 pt found every 2023 heading and no 2002 one. A bold `Format N (by):` label is set at body size, so it is no
     heading in either edition.
     """
@@ -1099,7 +1099,7 @@ def pad_band(lo: float, hi: float, above: float, below: float) -> tuple[float, f
 
 def figure_band(page, extract, lo: float, hi: float) -> tuple[float, float]:
     """The band of a figure another reader located (its rows' tops `lo` to `hi`): the text backend of
-    `transcribe_pdf.py`, whose page structure places a 2002 figure (kb/Work PB4813). The neighbours are the nearest
+    `transcribe_pdf.py`, whose page structure places a 2002 figure. The neighbours are the nearest
     body rows outside it, or the body's edges."""
     tops = [y for y, _, _ in page_rows(page, extract)]
     above = max((y for y in tops if y < lo - ROW_TOL), default=BODY_TOP)
@@ -1188,7 +1188,7 @@ p.lbl { font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:
 def sheet_title(figure: Figure, folio: int) -> str:
     """The heading the sheet shows over a figure on printed `folio`: the clause `find_figures` resolved for THIS
     figure, so the sheet and the sweep (`figure_key`) name one clause. A page can carry two general-format regions,
-    so a title per page put a figure under its neighbour's clause (kb/Work PB3211).
+    so a title per page put a figure under its neighbour's clause.
 
     A continuation figure names the clause it continues: labelling those "(continued)" alone made them unfindable —
     the ASSIGN clause of the file-control entry could not be located in a sheet that contained it twice.

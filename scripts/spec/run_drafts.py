@@ -65,7 +65,7 @@ def tests_of(root: pathlib.Path, rule_id: str, draft: dict[str, Any]) -> list[di
     a folder of its own, `cases/drafts/<stem>/` of the run's scratch root: the draft's own test first, then its control
     when it has one. An output draft is an accepted test; a refused draft a flagged test at the line it names, with its
     control. The draft's library texts (`files`, audit_batch.py `draft_problem`) lie beside its programs and both tests
-    declare them, so the harness stages them for the program and its control alike (kb/Work PB5067). A draft that is no
+    declare them, so the harness stages them for the program and its control alike. A draft that is no
     draft is refused, naming the rule."""
     why = draft_problem(draft)
     if why:
@@ -217,7 +217,7 @@ def self_test() -> int:
                   "1985-SR-A.1-7": ("*> STUB run out X", {"outcome": "refused", "line": 1, "control": clean}),
                   "1985-SR-A.1-8": ("*> STUB crash", {"outcome": "output", "output": ["X"]}),
                   # drafts that COPY a library text (the stub's `need`: the compile fails without the file), carried as
-                  # the draft's `files` (kb/Work PB5067): an output draft, and a refusal whose program and control both
+                  # the draft's `files`: an output draft, and a refusal whose program and control both
                   # need a text in a library folder
                   "1985-GR-A.1-9": ("*> STUB need LIB1.cpy\n*> STUB run out COPIED",
                                     {"outcome": "output", "output": ["COPIED"]}),

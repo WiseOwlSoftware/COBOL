@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ A SPECIAL-NAMES CLAUSE THAT REFERENCES A NAME ANOTHER CLAUSE DECLARES binds in DEPENDENCY order, never source
-/// order (kb/Work PB1558). Every pair here is written BOTH ways round and must compile BOTH ways, so a reference
+/// order. Every pair here is written BOTH ways round and must compile BOTH ways, so a reference
 /// that is resolved during the source-order walk fails the first time its declaring clause comes second.
 /// <para>The pair that was broken is the one ISO/IEC 1989:2023 makes a forward reference in every conforming
 /// program: §2023:12.3.7.2 prints alphabet-name-clause BEFORE the LOCALE clause and §2023:5.2.1 requires "the sequence given
@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// locale-name defined by the LOCALE clause") always names a LATER clause. The binder resolved it in source order and
 /// refused it with COBOL1664 "no LOCALE clause is in scope"; only the non-format order compiled.</para>
 /// <para>The CLASS … IN and SYMBOLIC CHARACTERS … IN pairs (alphabet-name-4 / alphabet-name-3 naming an ALPHABET
-/// clause) were already deferred (kb/Work PB110); they are here so all three references stay order-free
+/// clause) were already deferred; they are here so all three references stay order-free
 /// together.</para>
 /// </summary>
 public sealed class SpecialNamesClauseOrderTests

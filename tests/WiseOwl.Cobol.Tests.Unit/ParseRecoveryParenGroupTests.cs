@@ -10,12 +10,12 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONE SYNTAX ERROR IN A PARENTHESIZED GROUP IS ONE DIAGNOSTIC (kb/Work PB2152). ISO §2023:8.3.5 SR4: "Except in
+/// ⛔ ONE SYNTAX ERROR IN A PARENTHESIZED GROUP IS ONE DIAGNOSTIC. ISO §2023:8.3.5 SR4: "Except in
 /// pseudo-text, parentheses may appear only in balanced pairs of left and right parentheses", so the parser's error
 /// recovery consumes a group it skips WHOLE (<c>CobolErrorStrategy.ConsumeUntil</c>) and never deletes one half of a
 /// pair (<c>CobolErrorStrategy.SingleTokenDeletion</c>).
 /// <para>The behavior-neutrality oracle caught the regression these pin: after the reference paren became its own
-/// token (kb/Work PB2113) each of these sources reported a SECOND error, "unexpected ')'", for the one fault it holds,
+/// token each of these sources reported a SECOND error, "unexpected ')'", for the one fault it holds,
 /// while the negative fixtures that carry them stayed green, because a fixture asserts that its diagnostic is
 /// PRESENT, never that it is the only one. These assert the count.</para>
 /// </summary>

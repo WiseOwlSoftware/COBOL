@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 /// frame that does not decode (<see cref="InvalidDataException"/>; the link is closed, as design 6 has a reader that meets a frame it cannot read). Nothing is
 /// posted for an end this side asked for (<see cref="Close"/>, <see cref="Abort"/>), as <see cref="InMemoryTransport"/> posts nothing to the closer.
 /// The pump touches no protocol state: it only posts to the transport's event queue.
-/// <para><b>No read is ever left pending (kb/Work PB6486, PB6800).</b> An end the OS knows is not always an end a pending receive reports: a Windows AF_UNIX
+/// <para><b>No read is ever left pending.</b> An end the OS knows is not always an end a pending receive reports: a Windows AF_UNIX
 /// receive was seen left <c>STATUS_PENDING</c> for good while the socket polled readable with nothing available, its peer gone. So the pump issues no receive
 /// that can wait: it polls the socket in slices of <see cref="PollSliceMicroseconds"/> (<see cref="ReadWhenReadable"/>), and once the poll reports it readable it
 /// reads at most the bytes the socket holds (<see cref="Socket.Available"/>), which completes at once; readable with nothing held is the stream's end. Each poll
@@ -69,7 +69,7 @@ internal sealed class PeerLink
         }
         if (Interlocked.Exchange(ref _ended, 1) == 0)
         {
-            // The pump's thread has no caller: a stream that throws as it is dropped must still post the end, and nothing here may leave the thread (kb/Work PB6887).
+            // The pump's thread has no caller: a stream that throws as it is dropped must still post the end, and nothing here may leave the thread.
             try { Dispose(); }
             catch (Exception e)
             {

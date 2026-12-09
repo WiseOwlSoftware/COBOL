@@ -36,7 +36,7 @@ internal static class DisplayNodes
     private static readonly CtorRef StringOfFill = new(Text, [Char, Int]);
 
     /// <summary>The DISPLAY statement <paramref name="d"/> as one node, or false when any operand is refused.</summary>
-    /// <param name="form">The <c>--numeric-display</c> form, read by <see cref="AcceptDisplayEmitter"/> alone (kb/Work PB3505), which hands it to both paths.</param>
+    /// <param name="form">The <c>--numeric-display</c> form, read by <see cref="AcceptDisplayEmitter"/> alone, which hands it to both paths.</param>
     /// <param name="comma">The unit's decimal separator mode (DECIMAL-POINT IS COMMA).</param>
     public static bool TryBuild(EmitContext ctx, BoundDisplay d, NumericDisplayForm form, bool comma, [NotNullWhen(true)] out EmitStmt? statement)
     {

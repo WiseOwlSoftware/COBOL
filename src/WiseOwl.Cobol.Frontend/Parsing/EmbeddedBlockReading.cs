@@ -80,7 +80,7 @@ public sealed class EmbeddedBlockReading
             for (int i = exec; i <= last; i++)
             {
                 var t = tokens[i];
-                // ⛔ Every token of the block that is the program's COBOL text, whatever its channel (kb/Work PB4384): a
+                // ⛔ Every token of the block that is the program's COBOL text, whatever its channel: a
                 // semicolon with no space after it is on the HIDDEN channel so the separator screen can judge it (ISO
                 // §2023:8.3.5 SR2), and inside a block it is SQL text. A token already off the COBOL text (an absent
                 // debugging line) stays where it is.

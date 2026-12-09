@@ -29,7 +29,7 @@ internal enum FileKeyRole
 
     /// <summary>NOT A KEY CLAUSE: one clause the entry writes besides SELECT and ASSIGN (<see cref="Model.FileModel.BeyondAssign"/>),
     /// for a rule whose subject is each such clause — §1985:XI.2.3.3 SR2, <i>"only the ASSIGN clause is permitted to follow
-    /// file-name-1"</i> in the entry of a sort or merge file (kb/Work PB5071). One operand per clause, named by its written text, so
+    /// file-name-1"</i> in the entry of a sort or merge file. One operand per clause, named by its written text, so
     /// the rule reports once per clause at the clause.</summary>
     ClauseBeyondAssign,
 }

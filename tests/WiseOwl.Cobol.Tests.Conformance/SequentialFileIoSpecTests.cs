@@ -187,7 +187,7 @@ public sealed class SequentialFileIoSpecTests
         Assert.Equal("RD=06\nRW=44", Run(prog, ("lspart.txt", "ABCDEFGH\n")));
     }
 
-    // ── The INVALID KEY phrase on a SEQUENTIAL organization (kb/Work PB691) ──────────────────────────────────
+    // ── The INVALID KEY phrase on a SEQUENTIAL organization ──────────────────────────────────
     //
     // §2023:14.9.51.3 SR2 — "If the organization of the write file is sequential, format 1 shall be specified" — and
     // Format 1 of §2023:14.9.51.2 carries no INVALID KEY bracket, so the phrase is illegal on a sequential WRITE;
@@ -195,7 +195,7 @@ public sealed class SequentialFileIoSpecTests
     // the two negative fixtures pin at all four editions. These tests pin the OTHER half, the half a rejection
     // test can never reach: under --permissive the compiler accepts the program, and having accepted it, it owes
     // the phrase the meaning §2023:9.1.14 gives it. Both statements dropped the phrase entirely before — the WRITE
-    // arm without even a diagnostic (PB691), the REWRITE arm with one but still no branch (PB144's residue).
+    // arm without even a diagnostic, the REWRITE arm with one but still no branch (PB144's residue).
 
     private const string SeqWriteInvalidKeyProgram = """
         IDENTIFICATION DIVISION.
@@ -388,7 +388,7 @@ public sealed class SequentialFileIoSpecTests
     /// appear. Record 2's four bytes into an X(5) JUSTIFIED receiver are §2023:13.18.32.4 GR2's right alignment with
     /// one leading space fill, which also proves the zero-length read left the file position indicator on the
     /// next record rather than consuming or skipping one.</para>
-    /// <para>From 2002 (kb/Work PB5196): the zero minimum is §2002:13.16.41.2 SR6, the first text to permit it, and the
+    /// <para>From 2002: the zero minimum is §2002:13.16.41.2 SR6, the first text to permit it, and the
     /// same bytes are required at 2002, 2014 and 2023. COBOL-85 has no such rule and §1985:III.2 bars a zero integer, so
     /// `--std 85` refuses the program (COBOL2386; pb5196-record-varying-zero-minimum-1985).</para></summary>
     [Theory]

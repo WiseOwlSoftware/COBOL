@@ -20,7 +20,7 @@ public sealed class TwoArmCiteRatchetDriftTests
 
     /// <summary>A two-arm call, and a chain call (<c>CiteByChain</c> / <c>CiteRuleByChain</c>, kb/Work PB6385), whose one argument is
     /// the §2023 rule and whose 1985 arm the rule lineage derives: it too gives 2002 and 2014 the §2023 clause until the lineage
-    /// links those editions (kb/Work PB5256, PB5922), so it counts as a two-arm call.</summary>
+    /// links those editions (kb/Work PB5256), so it counts as a two-arm call.</summary>
     private static readonly Regex Call = new(@"\.Cite(?:Rule)?(?<chain>ByChain)?\(", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>The two-arm calls on the tree; only ever lowered (671 when PB6488 landed; PB6452's closed formats cite through

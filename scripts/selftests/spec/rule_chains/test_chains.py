@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The chain of a 2023 rule back to its 1985 rule on a planted lineage, its generated C#, and the RULE CHAINS audit of
-planted call sites (kb/Work PB6385)."""
+planted call sites."""
 import sys
 
 import selftest_cases

@@ -60,14 +60,14 @@ public sealed class DiagnosticRegistryDriftTests
     private static readonly string[] CodeLiteralFiles =
         ["DiagnosticCatalog.cs", "EditionCodes.cs", "DiagnosticDescriptors.cs", "ConstructRegistry.g.cs"];
 
-    /// <summary>⛔ NO CODE IS EVER WRITTEN AS A LITERAL (kb/Work PB4463, PB294, PB310): outside the files of
+    /// <summary>⛔ NO CODE IS EVER WRITTEN AS A LITERAL: outside the files of
     /// <see cref="CodeLiteralFiles"/>, no line of <c>src/</c> holds a <c>"COBOLnnnn"</c> string literal, whatever the call
     /// shape around it. A code goes through a <see cref="DiagnosticCatalog"/> descriptor
     /// (<see cref="DiagnosticDescriptor.Code"/>), because a literal is invisible to the next-free allocation scan's catalog
     /// half, to <c>docs/DIAGNOSTICS.md</c>, to <c>--suppress</c> and to the code-uniqueness fact above, which is how the
     /// COBOL1573 two-meanings collision shipped and how COBOL1512 came to mean three unrelated rules.
     /// <para>This fact reads the LITERAL, not the emit call around it. Its first form had a look-behind that skipped every
-    /// qualified call (PB294), its second read the call shapes the semgrep rule
+    /// qualified call, its second read the call shapes the semgrep rule
     /// <c>wiseowl-cobol-raw-diagnostic-code-literal</c> reads and so could not see
     /// <c>BoundRejected.Report(ctx.Edition, "COBOLnnnn", …)</c>, a code tuple, a constructor argument or a parameter
     /// (review round 1 of PB4463, R1-2: 43 codes at 50 sites), so a new shape is caught here whatever it is.</para></summary>
@@ -108,7 +108,7 @@ public sealed class DiagnosticRegistryDriftTests
         return line;
     }
 
-    /// <summary>⛔ THE EXCEPTION-CHECKING (FORMAT-3) PERFORM'S CODES ARE ALL CATALOG DESCRIPTORS (kb/Work PB1154). The
+    /// <summary>⛔ THE EXCEPTION-CHECKING (FORMAT-3) PERFORM'S CODES ARE ALL CATALOG DESCRIPTORS. The
     /// family COBOL1597-1617 was written as bare string literals at <c>ctx.Edition.Error("COBOL16nn", …)</c>, a
     /// shape the first form of the literal fact (<see cref="NoSourceLine_WritesACodeLiteral"/> reads every line now) could
     /// not see, so the whole family had no catalogue row, no DIAGNOSTICS.md entry and no suppress key. Every code the

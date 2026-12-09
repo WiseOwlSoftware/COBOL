@@ -16,7 +16,7 @@ internal static class FigurativeLiterals
     public static string TextLiteral(char fill) => CSharpLiteral.Format(fill.ToString(), quote: true);
 
     /// <summary>The C# <c>string</c>-literal FRAGMENT holding ONE occurrence of a figurative kind's fill
-    /// character — the SEED a §2023:8.3.3.6.4 GR2 sizing repeats (kb/Work PB297). Same fill computation as
+    /// character — the SEED a §2023:8.3.3.6.4 GR2 sizing repeats. Same fill computation as
     /// <see cref="FigurativeConstants.FillChar"/>, rendered as a string rather than a char, so the relation renderer can hand the
     /// figurative to <c>CobolString.CompareFig</c> without knowing its length: GR3 b) already makes ONE
     /// character the figurative's own length wherever no associated data item sizes it, so this fragment is

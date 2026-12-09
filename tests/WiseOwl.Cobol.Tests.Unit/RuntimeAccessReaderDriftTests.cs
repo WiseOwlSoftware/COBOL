@@ -14,8 +14,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY <c>RuntimeApi.Access</c> CONSTANT HAS A READER IN <c>src/</c> (kb/Work PB6928). An <c>Access</c> constant is
-/// the text an emitter writes for a runtime member (kb/Work PB6373). When an emitter converts to emit-tree nodes, the
+/// ⛔ EVERY <c>RuntimeApi.Access</c> CONSTANT HAS A READER IN <c>src/</c>. An <c>Access</c> constant is
+/// the text an emitter writes for a runtime member. When an emitter converts to emit-tree nodes, the
 /// nodes name the member through <c>RuntimeRefs</c> and the constant loses its last reader. PB6912 step 4b left 14 such
 /// names behind and 11 more had accumulated before it, because nothing refused them. This class reads the
 /// <c>Access</c> class's declarations and every reference in <c>src/</c> from Roslyn syntax, and is red on a constant

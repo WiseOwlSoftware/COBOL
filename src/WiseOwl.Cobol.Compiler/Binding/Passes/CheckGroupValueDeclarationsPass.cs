@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.63.3 SR13/SR14 group-level VALUE subordinate screen (kb/Work PB184). Placed HERE because SR14's "explicitly or IMPLICITLY described with usage DISPLAY" needs UsageInheritancePass to have propagated a group-level USAGE down to the leaves (§2023:13.18.60.4 GR1) — an inherited COMP must be caught exactly as a written one is — and nothing later than that: it reads only declared shape.
+/// The §2023:13.18.63.3 SR13/SR14 group-level VALUE subordinate screen. Placed HERE because SR14's "explicitly or IMPLICITLY described with usage DISPLAY" needs UsageInheritancePass to have propagated a group-level USAGE down to the leaves (§2023:13.18.60.4 GR1) — an inherited COMP must be caught exactly as a written one is — and nothing later than that: it reads only declared shape.
 /// </para>
 /// <para><b>The rule this pass enforces.</b></para>
 /// THE group-level VALUE declaration screen (ISO §2023:13.18.63.3 SR13/SR14; kb/Work PB184) — the syntax rules that
@@ -103,7 +103,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
 
             // ⛔ A VALUE THE ENTRY ONLY ASSUMED (§2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1) is screened where it was
             // WRITTEN for every predicate its source could already answer — but SR1 is not such a predicate when
-            // the composition is what creates its shape (kb/Work PB2517). See ScreenAssumedGroupValueSubject.
+            // the composition is what creates its shape. See ScreenAssumedGroupValueSubject.
             if (item.ValueCopiedFrom is { } assumedFrom)
             {
                 ScreenAssumedGroupValueSubject(binder, item, assumedFrom, subject);
@@ -141,7 +141,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // compiler gap is the worse of the two errors; the SR14 arm now sees it.
 
             // ── §2023:13.18.63.3 SR13 sentence 1 + SR4/SR5/SR10 (their group sentences) — the LITERAL, screened
-            //    against the SUBJECT'S OWN category and size (kb/Work PB206). A group HAS both: §2023:8.5.2.1 gives
+            //    against the SUBJECT'S OWN category and size. A group HAS both: §2023:8.5.2.1 gives
             //    it class and category, §2023:13.18.29.4 GR1b/GR2b give a bit / national group its as-if PICTURE, and
             //    SR13 sentence 1 says "literal-1 shall be of the same category as the group item or shall be a
             //    figurative constant that is permitted in a MOVE statement to a receiving item of that
@@ -150,7 +150,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             //    ⛔ BOTH VALUE CARRIERS. SR16 — "Syntax rules 10, 11,12,13,14,and 15 above apply" — extends
             //    SR13 to the format 2 (table) VALUE, and this arm read only the format-1 one. That was harmless
             //    while a group entry's table VALUE was DISCARDED; it stopped being harmless the moment
-            //    §2023:13.18.63.4 GR5's area deposit reached it (kb/Work PB505), because an unscreened literal then
+            //    §2023:13.18.63.4 GR5's area deposit reached it, because an unscreened literal then
             //    reaches storage. MEASURED before this arm: `05 GT OCCURS 2 VALUE "ABCDEFG" FROM (1) TO (2).`
             //    over two PIC X(2) members deposited a SILENTLY TRUNCATED "ABCD" where SR4's group sentence
             //    ("Alphanumeric literals in the VALUE clause of an alphanumeric group item shall not exceed the
@@ -196,7 +196,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // states the rule rather than the residue). A national group's / bit group's subordinates take
             // usage NATIONAL / BIT by their OWN rules (§2023:13.18.29.3), which is why §2023:13.18.63.3 SR14 names only the
             // alphanumeric one. THE predicate is ItemCategory's — this file used to keep a private second copy
-            // of GR3 (kb/Work PB337); the one in ItemCategory was the incomplete half, which is the drift a
+            // of GR3; the one in ItemCategory was the incomplete half, which is the drift a
             // rule written down twice always produces.
             bool alphanumericGroup = ItemCategory.IsAlphanumericGroup(item);
 
@@ -205,7 +205,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                 // Anchor at the offending entry — except where that entry is a CLONE of a type declaration's (or a
                 // SAME AS target's) member: its DeclaredAt points into the declaration, which is legal on its own,
                 // and the violation exists only at the reference site that added the VALUE. Anchor there instead —
-                // the ONE answer is DataItem.ReferenceSite (kb/Work PB1629), which this site used to ask of the TYPE
+                // the ONE answer is DataItem.ReferenceSite, which this site used to ask of the TYPE
                 // clause alone, so a SAME AS copy was still positioned at its source.
                 using var _ = binder.Edition.At(sub.ReferenceSite);
                 string name = sub.CobolName ?? "FILLER";

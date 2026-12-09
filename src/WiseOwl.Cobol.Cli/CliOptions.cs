@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Cli;
 /// severity axis (<c>--permissive</c>, orthogonal to <c>--std</c>/<c>--nist</c>: accept constructs the targeted edition removed,
 /// warning instead of rejecting — the documented migration mode, VERSION_TEST_MATRIX_DESIGN §10 #1; owner decision 4). Built by
 /// <see cref="Editions.EditionInfo.Of(int, bool)"/> where the command line is resolved, so it is a validated edition from here on
-/// (kb/Work PB2619).</param>
+///.</param>
 /// <param name="CopyPaths">COPY copybook search directories (<c>--copy</c>), in order.</param>
 /// <param name="Run">Run the compiled assembly after a successful compile (<c>--run</c>).</param>
 /// <param name="SignEncoding">The DISPLAY over-punch convention (<c>--sign-encoding</c>) for a signed item whose

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <para>A cached page is still read through its stamped pointer (2.2.1.6 R3): a hit counts only when the cached page's
 /// <c>self</c> and <c>generation</c> are the pointer's, so a page reused since it was cached is read from the medium
 /// again. The checksum is not recomputed on a hit: the bytes were verified when they entered.</para>
-/// <para>⛔ A CACHED TREE PAGE KEEPS ITS DECODED NODE (kb/Work PB6551). A tree walk asks for the node, not the bytes
+/// <para>⛔ A CACHED TREE PAGE KEEPS ITS DECODED NODE. A tree walk asks for the node, not the bytes
 /// (<see cref="PagedFile.ReadNode"/>): the first read of a page decodes it once into <see cref="CachedPage.Node"/>, and every
 /// later read through the same stamp is served that node, with no page buffer and no key array allocated. The node is the
 /// page's at its generation and is never changed (<see cref="BTreeNode"/>: an edit copies it), so it leaves with its bytes —

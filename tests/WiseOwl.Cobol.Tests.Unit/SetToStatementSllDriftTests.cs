@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ EVERY <c>SET … TO</c> SENDER IS PREDICTED BY SLL, SO A LEGAL PROGRAM IS PARSED ONCE (kb/Work PB4231).
+/// ⛔ EVERY <c>SET … TO</c> SENDER IS PREDICTED BY SLL, SO A LEGAL PROGRAM IS PARSED ONCE.
 ///
 /// <para><b>Why it exists.</b> <c>CobolTokenStream.ParsePass</c> parses with SLL prediction and <c>BailErrorStrategy</c> first and
 /// re-parses the WHOLE file under full LL when that pass bails. The grammar used to split the one shape

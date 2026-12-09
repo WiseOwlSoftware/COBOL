@@ -19,7 +19,7 @@ internal static class RepositoryPublication
     /// <summary>The units that publish a host entry: every outermost unit, except a prototype whose definition the same
     /// group compiles (that definition's entry is the one class for the name — DESIGN-external-repository §7.2). The pairing
     /// is by the Annex C fold (<see cref="ExternalizedNames.Same"/>, the one mapping rule, ISO §2023:8.3.2.2 2)): a prototype
-    /// <c>psub</c> beside a definition <c>PSUB</c> is one externalized name (kb/Work PB3872). Nothing else is withheld: every
+    /// <c>psub</c> beside a definition <c>PSUB</c> is one externalized name. Nothing else is withheld: every
     /// outermost unit publishes its entry, and so its repository record (§2023:7.2); a group item the published-record emitter
     /// refuses is an internal compiler error in the backend, never a missing entry (the binder admits no such shape since
     /// kb/Work PB3273: COBOL0853, COBOL0854).</summary>

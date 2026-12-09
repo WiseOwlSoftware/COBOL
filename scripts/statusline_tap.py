@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""statusline_tap.py — the status line command that keeps the account's live quota on disk (kb/Work PB4505).
+"""statusline_tap.py — the status line command that keeps the account's live quota on disk.
 
     "statusLine": {"type": "command", "command": "python E:/COBOL/scripts/statusline_tap.py -- npx -y ccstatusline@latest"}
     python scripts/statusline_tap.py --self-test

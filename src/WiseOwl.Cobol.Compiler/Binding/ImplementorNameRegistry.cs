@@ -33,7 +33,7 @@ internal sealed record SpecifiedImplementorName(string Name, ImplementorNamePosi
 }
 
 /// <summary>
-/// ⛔ THE ONE REGISTRY OF EVERY IMPLEMENTOR-NAME THIS IMPLEMENTATION SPECIFIES (kb/Work PB5884). X3.23-1985 makes the
+/// ⛔ THE ONE REGISTRY OF EVERY IMPLEMENTOR-NAME THIS IMPLEMENTATION SPECIFIES. X3.23-1985 makes the
 /// three types of system-name disjoint: "Within a given implementation these three types of system-names form disjoint sets;
 /// a given system-name may belong to one and only one of them" (§1985:IV.4.2.2.1.2), so a question that asks "is this word
 /// an implementor-name of this implementation" must see every name the implementation specifies, at every position. The

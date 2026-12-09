@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN EMBEDDED PRECOMPILER BLOCK IS REFUSED BY NAME, ONCE PER BLOCK, AND THE PARSE GOES ON AFTER IT (kb/Work PB4341).
+/// ⛔ AN EMBEDDED PRECOMPILER BLOCK IS REFUSED BY NAME, ONCE PER BLOCK, AND THE PARSE GOES ON AFTER IT.
 /// ISO/IEC 1989 defines no EXEC construct: <c>EXEC SQL … END-EXEC</c> is the input of a vendor's precompiler, which ISO
 /// §2023:4.2.14 lets an implementation require ("This permits an implementation to require components outside the COBOL
 /// implementation, such as precompilers"), and this implementation has none. The block drew
@@ -182,7 +182,7 @@ public sealed class EmbeddedPrecompilerBlockTests
     public void ADeclarationOfExecBeforeAnotherUserWord_IsNotAnUnterminatedBlock(string source)
         => Assert.True(RecoverySources.Accepts(source), "EXEC is the program's own word: the source is legal COBOL");
 
-    /// <summary>⛔ A semicolon inside a block is SQL text, whatever channel the lexer put it on (kb/Work PB4384): the lexer
+    /// <summary>⛔ A semicolon inside a block is SQL text, whatever channel the lexer put it on: the lexer
     /// puts a semicolon with no space after it on the HIDDEN channel so that the separator screen can judge it (ISO
     /// §2023:8.3.5 SR2), and the reading moved only default-channel tokens, so <c>A;B</c> drew COBOL2631 inside the block.
     /// The block draws its COBOL5818 and nothing else, with the semicolon followed by a space and not.</summary>

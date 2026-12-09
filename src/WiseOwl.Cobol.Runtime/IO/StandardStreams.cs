@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// one that is a Windows console carries it through the console's own wide-character interface; one that is a Unix
 /// terminal carries it as UTF-8 on output and in the terminal's locale on input. Only an entry that IS the process
 /// applies it: the <c>cobol</c> CLI's <c>Main</c> and <see cref="ProgramTable.RunModule"/>, the generated <c>Main</c>'s one
-/// statement. A host's process console belongs to the host, and no run unit the host embeds touches it (kb/Work PB3193).
+/// statement. A host's process console belongs to the host, and no run unit the host embeds touches it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// PB3193, measured).
 /// </para>
 /// <para>
-/// ⛔ A CONSOLE CODE PAGE IS NEVER CHANGED (kb/Work PB3294). A Windows console is shared with the parent shell, so
+/// ⛔ A CONSOLE CODE PAGE IS NEVER CHANGED. A Windows console is shared with the parent shell, so
 /// <c>SetConsoleCP</c> and <c>SetConsoleOutputCP</c> (what <see cref="Console.InputEncoding"/> and
 /// <see cref="Console.OutputEncoding"/> call for any code page) outlive the process: <c>cmd</c> stayed on code page
 /// 65001 after a program that only DISPLAYed, measured. And an interactive console left on its own input code page loses
@@ -55,7 +55,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// holds the callers to the two process entries.
 /// </para>
 /// <para>
-/// ⛔ WHY IT IS A SHARED HELPER AND NOT AN <c>if</c> (kb/Work PB899). The rule was written down in exactly one of
+/// ⛔ WHY IT IS A SHARED HELPER AND NOT AN <c>if</c>. The rule was written down in exactly one of
 /// the two places that needed it: the run-unit entry set the encoding for a RUN program, and the
 /// <c>cobol</c> CLI's diagnostic path set nothing at all. On a default Windows console that is cp437, so the
 /// section sign in <c>(ISO §2023:11.10.3 SR5–6)</c> left the process as the single byte <c>0x15</c> and the en dash

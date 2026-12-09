@@ -70,7 +70,7 @@ public static class LineSequentialCharacterSet
     /// <para>⛔ A SURROGATE PAIR IS ONE CHARACTER. With no CODE-SET the area is walked as UTF-16, so a supplementary
     /// character (two positions, §2023:8.5.1.4) is tested as its scalar value and only an UNPAIRED surrogate is outside.</para>
     /// <para><paramref name="codeSet"/> is the connector's CODE-SET conversion, or null — REQUIRED so no caller
-    /// can ask the question without saying which coded character set the file is in (kb/Work PB1542).</para></summary>
+    /// can ask the question without saying which coded character set the file is in.</para></summary>
     public static bool HasCharacterOutside(ReadOnlySpan<char> recordArea, bool national, CodeSetConversion? codeSet)
     {
         if (national)

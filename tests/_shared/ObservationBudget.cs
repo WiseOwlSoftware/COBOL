@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// conformance suite's two-runner drift test hands that budget to ONE <c>run.py</c> process that compiles and runs
 /// every test of the suite (78 processes, 8 at a time, 30 s on a quiet host), so a host loaded four-fold killed it,
 /// and it went RED on load alone at least eight times between 2026-10-18 and 2026-10-22 while the same test passed in
-/// 38 s to 13 min elsewhere (kb/Work PB3108). A limit that a correct process meets on a quiet host and misses on a busy
+/// 38 s to 13 min elsewhere. A limit that a correct process meets on a quiet host and misses on a busy
 /// one is a measurement of the host, not of the code (kb/Work PB3022).
 /// </para>
 /// <para>
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// so it carries a multiple of 13 to 32 for load. <c>WISEOWL_COBOL_RUN_TIMEOUT_MS</c> sets it.
 /// </para>
 /// <para>
-/// ⛔ A PROCESS THAT WAITS ON ITS OWN CLOCK STATES THE WAIT (kb/Work PB5154). The unit's load multiple assumes the work is
+/// ⛔ A PROCESS THAT WAITS ON ITS OWN CLOCK STATES THE WAIT. The unit's load multiple assumes the work is
 /// computation and I/O, which load stretches. A program whose specification IS a wall-clock delay (CCVS CM102M spins on
 /// ACCEPT FROM TIME through three 30-second delays) spends that time whatever the host does, so inside one unit it left
 /// 30 s for everything else: green on the gate host in 91.6 s, killed twice at 120 s on a GitHub Windows runner
@@ -51,7 +51,7 @@ internal sealed class ObservationBudget
     public static ObservationBudget OneProcess { get; } = For(UnitMs, children: 0, parallel: 1, "one process");
 
     /// <summary>One process that starts no child and waits <paramref name="ownWait"/> on its own clock by design (the
-    /// delays its specification makes, e.g. CCVS CM102M's three of 30 s): one unit plus that wait (kb/Work PB5154).</summary>
+    /// delays its specification makes, e.g. CCVS CM102M's three of 30 s): one unit plus that wait.</summary>
     public static ObservationBudget OneProcessWaiting(TimeSpan ownWait, string work) =>
         For(UnitMs, children: 0, parallel: 1, work, ownWait);
 
@@ -61,7 +61,7 @@ internal sealed class ObservationBudget
     public static ObservationBudget ForChildren(int children, int parallel, string work) =>
         For(UnitMs, children, parallel, work);
 
-    /// <summary>⛔ A SUPERVISOR of slot holders (kb/Work PB6807): a process (<c>conformance-suite/harness/run.py</c>) that runs
+    /// <summary>⛔ A SUPERVISOR of slot holders: a process (<c>conformance-suite/harness/run.py</c>) that runs
     /// <paramref name="children"/> child processes, at most <paramref name="parallel"/> at a time, each of which holds a slot of
     /// the host-wide child budget (<see cref="ChildSlotPool"/>). The same units as <see cref="ForChildren"/>; the supervisor holds
     /// no slot itself and its budget is credited with the waits its children record for theirs.</summary>
@@ -109,7 +109,7 @@ internal sealed class ObservationBudget
     /// <summary>True when the children each hold a slot of the host-wide child budget themselves (<see cref="ForSlotHolders"/>).</summary>
     public bool SupervisesSlotHolders { get; }
 
-    /// <summary>⛔ A LEAF of the host-wide child budget (kb/Work PB6807) is every observed process but a supervisor of slot
+    /// <summary>⛔ A LEAF of the host-wide child budget is every observed process but a supervisor of slot
     /// holders: IT holds one slot for its life (<see cref="ChildSlotPool"/>), and its clock starts when it does. A supervisor
     /// holds none, or the supervisors would hold every slot and starve their own children; its budget is credited with the
     /// waits its children recorded (<see cref="ProcessObserver"/>).</summary>
@@ -121,7 +121,7 @@ internal sealed class ObservationBudget
     /// <summary>The serial units of work: one for the process, one per round of its children.</summary>
     public long Units { get; }
 
-    /// <summary>The time the process waits on its own clock by design, added to the units (kb/Work PB5154); zero for most.</summary>
+    /// <summary>The time the process waits on its own clock by design, added to the units; zero for most.</summary>
     public long OwnWaitMs { get; }
 
     /// <summary>What the process was started to do, in words, for the non-observation report.</summary>

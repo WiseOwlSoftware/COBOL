@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// <see cref="Occurrence"/> — an occurrence number as a subscript reads it, with the exact value beside the
-/// saturated <c>long</c> (kb/Work PB2695). ISO §2023:8.4.2.3.4 GR2 — "If the value of the subscript is not a positive
+/// saturated <c>long</c>. ISO §2023:8.4.2.3.4 GR2 — "If the value of the subscript is not a positive
 /// integer or is less than one or is greater than the highest permissible occurrence number, the EC-BOUND-SUBSCRIPT
 /// exception condition is set to exist" — needs an out-of-range subscript to STAY out of range through the narrowing
 /// (so <see cref="Occurrence.Value"/> saturates), and a diagnostic needs the value the program holds (so
@@ -134,7 +134,7 @@ public sealed class OccurrenceTests
         Assert.Equal(-cap, CobolPosition<PositionUse.Subscript>.ValueReal(-1.6e38));
     }
 
-    // ── The reference-modification chain (kb/Work PB2938): the same carrier, the same exactness ──
+    // ── The reference-modification chain: the same carrier, the same exactness ──
 
     /// <summary>A reference-modifier position item reads exactly as a subscript does (§2023:8.4.3.3.4 GR5 over §2023:8.4.2.3.4 GR2):
     /// the saturated <c>long</c> beside the value the program holds, for every carrier.</summary>

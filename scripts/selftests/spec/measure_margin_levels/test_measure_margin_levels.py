@@ -4,7 +4,7 @@ the 1985 reader's candidates (a lead-in, a paragraph after a rule, a boxed one, 
 stay the rule's), the level of a printed line against a page's margin (the margin is the leftmost shared edge, never
 the commonest; a first line left of the indent continues the text), the data held to the text without the PDF (a
 paragraph the data does not record and a record no paragraph has, each refused), and a level-0 paragraph becoming a
-unit numbered after the clause's lead-ins; and (kb/Work PB5998) the best match deciding a level when a sibling's line
+unit numbered after the clause's lead-ins; and the best match deciding a level when a sibling's line
 matches too, and the page readings of the paragraphs the measurement cannot place, held to the text and the data; and
 (kb/Work PB5449 item 3, 2002) the ISO editions' reader for each edition that measures, the typeset PDF's margin read from
 its layout by page parity (a page of rule text prints no line at the margin), and the committed 2002 data and reading
@@ -204,7 +204,7 @@ def case_07_the_editions_that_measure_and_the_committed_2002_data(expect):
     expect("the lead-ins calibrate", len(leads) > 0)
     margin = M.at_margin(after, recorded)
     got = {(p.clause, p.follows, p.unit.text[:30]) for p in margin}
-    # Since the 2002 mint (kb/Work PB5456) every admitted rule block's margin is measured: the paragraphs read on pages
+    # Since the 2002 mint every admitted rule block's margin is measured: the paragraphs read on pages
     # 144 and 589-590 stay at the margin, and so does a capitalized sentence after a list item (§2002:14.5.4's
     # "Unless otherwise specified", which the case-blind continuation join used to fold into item 7).
     expect.equal("the 2002 margin paragraphs read on pages 144 and 589-590, and §2002:14.5.4's after GR7",

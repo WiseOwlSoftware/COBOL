@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """reserved_word_order.py — a transcription's reserved-word list keeps the order the standard prints it in.
 
-WHY THIS EXISTS (kb/Work PB5053, PB5060). Each standard prints its reserved words as one alphabetical list, and the list
+WHY THIS EXISTS. Each standard prints its reserved words as one alphabetical list, and the list
 is the one part of a transcription where a slip is invisible to every other check: a word moved, doubled or put in the
 wrong column is still a word of the standard, so a count, a set comparison and a reconciliation of the page's words all
 pass. PB5053 found four such entries in the 2023 list (its Addendum, C16) with a one-off check of every adjacent pair;

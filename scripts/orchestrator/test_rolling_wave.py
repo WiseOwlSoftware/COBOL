@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SELF-TEST-PLATFORM: windows — it runs the wave script under node, which the Windows hosts (where Claude Code's Workflow runtime runs it) and CI's Windows job carry and the WSL distribution scripts/wsl/setup-wsl.sh provisions does not
-"""THE ROLLING WAVE, RUN: wf_rolling_wave.js executed under node with stub agents (kb/Work PB3381, PB6580).
+"""THE ROLLING WAVE, RUN: wf_rolling_wave.js executed under node with stub agents.
 
     python scripts/orchestrator/test_rolling_wave.py
 
@@ -10,18 +10,18 @@ seen to run. This runs the script itself, as the Workflow runtime does (its body
 `parallel`, `log` and `phase`), against scripted agent results keyed by each agent's label, and checks the ORDER of what
 happened. Expected results come from the rules (MANDATORY-PRACTICES O2, the workstream references/rolling-wave.md,
 DESIGN-orchestrator-loop.md section 4.9), never from what the script does:
-  1. THE HAND-OFF (kb/Work PB6580): the wave reviews nothing and finishes no findings; each READY, DONE or DISCHARGED
+  1. THE HAND-OFF: the wave reviews nothing and finishes no findings; each READY, DONE or DISCHARGED
      return runs ONE `landing_driver.py wake` naming the wave, the group, the status and the branch (run for real here,
      against a scratch coordination directory: the wake record is the driver's), and any other end (SPLIT, BLOCKED,
      STALLED, NO-RESULT) wakes nothing; the wave's result lists READY branches as `staged` and DONE ones as `handed`;
   2. a same-file successor starts once its predecessor's result is in (no review loop to wait for), merges the
      predecessor's branch and head, and is told the predecessor's path to main is the landing driver's (or, for an
      unfinished predecessor, that its commits are reviewed with the successor's);
-  3. a GATE HANDED TO THE WAVE (kb/Work PB3536): an agent that returns GATE-PENDING with its gate's run directory is
+  3. a GATE HANDED TO THE WAVE: an agent that returns GATE-PENDING with its gate's run directory is
      awaited through the gate's own reader (`gate.py --await`, run for real here on planted run directories): GREEN
      continues as DONE (handed to the driver), RED goes to a gate finisher whose own return is handed, and a run that
      never writes a verdict ends STALLED after the await windows, handed to nobody;
-  4. each implementer makes its own scratch directory its very first command (kb/Work PB5097), a group's routed model
+  4. each implementer makes its own scratch directory its very first command, a group's routed model
      reaches its implementer (kb/Work PB3868), and every workflow template (`wf_*.js`) parses as an ES module under
      `node --check`.
 No clock decides anything: each stub agent yields to the event loop once and returns its scripted result.
@@ -210,7 +210,7 @@ def main() -> int:
         check("2: a SPLIT predecessor's successor merges its branch and is told its commits are reviewed with its own",
               "git merge bA" in bp and "returned unfinished" in bp and "reviewed with yours" in bp, bp)
 
-        # THE START SIGNAL (kb/Work PB5097): progress.py reports a group with no report and no act as QUEUED, so an implementer's
+        # THE START SIGNAL: progress.py reports a group with no report and no act as QUEUED, so an implementer's
         # prompt makes its scratch directory <wave scratch>\w<wave><letter>\ its very first command, one per group.
         started = run(tmp, "start", {"args": args(groups), "agents": {
             "impl-A-PB1": [impl("bA", "a1")], "impl-B-PB2": [impl("bB", "b1")]}})["prompts"]
@@ -244,7 +244,7 @@ def main() -> int:
               m.get("impl-A-PB1") == ["(none)"], m)
         check("PB3868: a group's routed model is passed to its implementer", m.get("impl-B-PB2") == ["opus"], m)
 
-        # 3. A GATE HANDED TO THE WAVE (kb/Work PB3536). Planted run directories: a GREEN verdict, a RED one, and one
+        # 3. A GATE HANDED TO THE WAVE. Planted run directories: a GREEN verdict, a RED one, and one
         #    whose gate process (this test's own, alive throughout) never writes a verdict.
         runs = tmp / "gate-runs"
         import gate  # noqa: PLC0415  (the gate's reader: its PENDING exit is the one the wave waits through)

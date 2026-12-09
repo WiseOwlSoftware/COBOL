@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The compile-time context a §2023:8.8.3 concatenation expression folds in (kb/Work PB1406): the two things an
+/// The compile-time context a §2023:8.8.3 concatenation expression folds in: the two things an
 /// operand's value depends on besides its own spelling.
 /// <list type="bullet">
 /// <item><b>The HIGH-VALUE / LOW-VALUE characters.</b> §2023:8.3.3.6.4 GR6/GR7 make them the extremes of the collating
@@ -107,14 +107,14 @@ internal sealed class LiteralEnvironment
     public ConstantReading ReadConstant(Antlr4.Runtime.ParserRuleContext word) => _data?.ReadConstant(word) ?? ConstantReading.NotAConstant;
 
     /// <summary>Whether <paramref name="word"/> is a symbolic-character name here — in SPECIAL-NAMES, one the
-    /// paragraph declares in any clause, since the clauses are order-free (kb/Work PB226).</summary>
+    /// paragraph declares in any clause, since the clauses are order-free.</summary>
     public bool IsSymbolicCharacter(string word) => _data is not null
         && (_inSpecialNames ? _data.SpecialNames.IsSymbolicCharacterName(word) : _data.SpecialNames.NamesSymbolic(word));
 
     /// <summary>The ONE character a bound symbolic-character stands for (§2023:12.3.7.4 GR11 b/c) WITH its category, or null
     /// when <paramref name="word"/> names none that is bound: <c>National</c> is true for one declared
     /// <c>SYMBOLIC CHARACTERS FOR NATIONAL</c> (GR11c), a national figurative rather than an alphanumeric one. There is no
-    /// value-only accessor, so no caller can drop the category (kb/Work PB5543, PB5523, PB5420). A resolution of the written
+    /// value-only accessor, so no caller can drop the category. A resolution of the written
     /// <paramref name="word"/>: its source element records the word as used as a symbolic-character (§2023:8.3.2.2; kb/Work PB3153).</summary>
     public (string Value, bool National)? SymbolicOf(Antlr4.Runtime.ParserRuleContext word) => _data?.SpecialNames.SymbolicOf(word);
 }

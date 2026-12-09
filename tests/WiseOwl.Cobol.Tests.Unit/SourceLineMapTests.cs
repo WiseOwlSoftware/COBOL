@@ -163,7 +163,7 @@ public sealed class SourceLineMapTests : IDisposable
         Assert.Equal(m.Lines[1].PointAt(0).LaidOutAt, m.Slice(m.LineStart(1), 3).Lines[0].PointAt(0).LaidOutAt);   // a slice carries it
     }
 
-    /// <summary>⛔ No consumer can reach a column-less origin of a POSITION (kb/Work PB1801): MappedText answers a position
+    /// <summary>⛔ No consumer can reach a column-less origin of a POSITION: MappedText answers a position
     /// with a full <see cref="SourceLocation"/> (or a <see cref="LineOrigin"/> to write at), never a bare
     /// <see cref="SourceOrigin"/>, so a diagnostic cannot again print the column of the resultant text.</summary>
     [Fact]
@@ -216,7 +216,7 @@ public sealed class SourceLineMapTests : IDisposable
         Assert.Equal(("t.cob", 3), (m.Lines[b].Origin.File, m.Lines[b].Origin.Line));
         int c2 = Array.FindIndex(lines, l => l.Contains("01 C2"));
         // The path is the file the search FOUND, spelled as its directory entry spells it: DOC-A.1-40 tries `.CPY` before
-        // `.cpy`, and on a case-insensitive file system (Windows) `three.CPY` is this same file (kb/Work PB1355, PB1680).
+        // `.cpy`, and on a case-insensitive file system (Windows) `three.CPY` is this same file.
         Assert.EndsWith("three.cpy", m.Lines[c2].Origin.File, StringComparison.Ordinal);
         Assert.Equal(2, m.Lines[c2].Origin.Line);
         int a = Array.FindIndex(lines, l => l.Contains("01 A PIC X"));

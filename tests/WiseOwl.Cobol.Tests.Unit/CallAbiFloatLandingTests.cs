@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A FLOATING-POINT FORMAL IS A NUMERIC RECEIVER OF THE §2023:14.2.3 GR9/GR10 COMPUTE (kb/Work PB1114).
+/// ⛔ A FLOATING-POINT FORMAL IS A NUMERIC RECEIVER OF THE §2023:14.2.3 GR9/GR10 COMPUTE.
 /// ISO §2023:14.8.2.3.3 2) a) — "If the formal parameter is numeric, the conformance rules are the same as for a COMPUTE
 /// statement with the argument as the sending operand" — has no floating-point exemption, and GR9's first leg says
 /// the same ("if the formal parameter is numeric, a COMPUTE statement without the ROUNDED phrase"). The landing

@@ -26,14 +26,14 @@ internal sealed class FreeFormConverter(ReferenceFormatDiagnostics gates, string
 
     /// <summary>Which division the text read so far is in: the ONE rule (<see cref="DivisionCursor"/>), as in the
     /// fixed-form converter, because a comment-entry paragraph exists only in an IDENTIFICATION DIVISION.</summary>
-    private readonly DivisionCursor _division = new(startsInIdentificationDivision, directiveLines: true);   // this stage precedes conditional compilation, which at an edition with compiler directives reads every >> line it meets as a directive and gates it (kb/Work PB725, PB5803)
+    private readonly DivisionCursor _division = new(startsInIdentificationDivision, directiveLines: true);   // this stage precedes conditional compilation, which at an edition with compiler directives reads every >> line it meets as a directive and gates it
 
     /// <summary>Whether the text read so far ends in an IDENTIFICATION DIVISION (null: not known) — the state the next
     /// SOURCE FORMAT segment of the same text starts in.</summary>
     public bool? InIdentificationDivision => _division.InIdentificationDivision;
 
     /// <summary>Convert the lines of one text, returning the resultant lines and, per resultant line, the physical
-    /// lines and columns it came from (kb/Work PB82, PB1801).</summary>
+    /// lines and columns it came from.</summary>
     public (List<string> Lines, List<LineOrigin> Origins) Convert(ReadOnlySpan<PhysicalLine> physicalLines)
     {
         foreach (var line in physicalLines)

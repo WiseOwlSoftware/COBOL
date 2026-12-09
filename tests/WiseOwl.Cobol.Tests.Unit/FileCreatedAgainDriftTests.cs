@@ -91,7 +91,7 @@ public sealed class FileCreatedAgainDriftTests
             open, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ THE OPPOSITE DIRECTION (kb/Work PB3946): an OPEN that found the file PRESENT takes a handle that REFUSES to create one, and
+    /// <summary>⛔ THE OPPOSITE DIRECTION: an OPEN that found the file PRESENT takes a handle that REFUSES to create one, and
     /// the refusal makes the OPEN again over the path as it now stands (<c>FileConnector.Open</c>). The behavioural witness is
     /// FileRemovedMeanwhileTests, which removes the file between the probe and the handle through the host's column request; this pins
     /// the classification and the host mode the sequential arms share.</summary>
@@ -109,7 +109,7 @@ public sealed class FileCreatedAgainDriftTests
             File.ReadAllText(support), StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ EVERY OpenOrCreate OF THE I/O LAYER IS ONE THAT MEANS IT (kb/Work PB3946): an OPEN OUTPUT whose presence the host could not
+    /// <summary>⛔ EVERY OpenOrCreate OF THE I/O LAYER IS ONE THAT MEANS IT: an OPEN OUTPUT whose presence the host could not
     /// tell (the keyed <c>Unprobed</c> taking, the covered sequential <c>Create</c>), and the two restores of a capture, which create the
     /// file the run unit's DELETE FILE or rolled-back creation removed (<c>IJournalData.Writable(create)</c>). Any other is a handle that
     /// creates the file a present-file OPEN meant to use. A new site updates this table with its reason.</summary>

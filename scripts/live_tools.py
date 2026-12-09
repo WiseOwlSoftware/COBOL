@@ -5,11 +5,11 @@ A live tool is a script the gates, the loop or a session run against this tree. 
   scripts/self_tests.py    discovers every self-test under ROOTS and runs it in every gate and in CI;
   scripts/line_endings.py  its WRITERS arm holds every text-mode write under ROOTS to an explicit `newline=`;
   scripts/temp_names.py    holds every script under ROOTS to no fixed name in the machine-wide temp directory;
-  scripts/scratch_repo.py  its audit holds every self-test under ROOTS to the one scratch-repository fixture (PB3584);
-  scripts/standard_streams.py  holds every Python file under ROOTS to the one UTF-8 switch for its streams (PB3637);
-  scripts/test_population.py  its trx-writer audit (PB3155) and its trx-reader audit (the one trx reader, PB3661) read every
+  scripts/scratch_repo.py  its audit holds every self-test under ROOTS to the one scratch-repository fixture;
+  scripts/standard_streams.py  holds every Python file under ROOTS to the one UTF-8 switch for its streams;
+  scripts/test_population.py  its trx-writer audit and its trx-reader audit (the one trx reader, PB3661) read every
                            live tool.
-  scripts/spec/schema_readers.py  holds every Python file under ROOTS to the inventory schema's one reader (PB6098).
+  scripts/spec/schema_readers.py  holds every Python file under ROOTS to the inventory schema's one reader.
 Each kept its own copy until PB3176: when the conformance suite's harness (conformance-suite/harness/, whose generator is
 a gate audit; kb/Work PB3174) joined the self-test runner and the WRITERS arm, the temp-name audit's copy stayed at
 scripts/ and .claude/, so a fixed temp name committed in the harness passed every gate. A tree added here reaches all
@@ -35,7 +35,7 @@ ROOTS = ("scripts/", ".claude/", "conformance-suite/harness/")
 
 
 def tracked(repo: Path | str, suffixes: tuple[str, ...] | None = None, env: Mapping[str, str] | None = None) -> list[str]:
-    """THE ONE LISTING OF THE LIVE TOOLS (kb/Work PB3821): the sorted repository paths of the files `git ls-files` tracks
+    """THE ONE LISTING OF THE LIVE TOOLS: the sorted repository paths of the files `git ls-files` tracks
     under ROOTS in `repo` that still exist in its working tree (a file deleted there and not yet from the index is no
     tool to read) and, when `suffixes` is given, end with one of them. Every reader of the live trees calls this, and
     none other spells the `git ls-files` listing (`copies`). `env` is the child's environment, `None`
@@ -47,7 +47,7 @@ def tracked(repo: Path | str, suffixes: tuple[str, ...] | None = None, env: Mapp
     return sorted(p for p in out.split(chr(0)) if p and (suffixes is None or p.endswith(suffixes)) and (root / p).is_file())
 
 
-# ── THE ONE LIST, HELD (kb/Work PB3176, PB3821, PB4395): every reader reads it, and no live script copies it ──────────
+# ── THE ONE LIST, HELD: every reader reads it, and no live script copies it ──────────
 
 THIS = "scripts/live_tools.py"
 #: The scripts that read the live tools' trees: each lists them through `tracked` and declares no tuple of its own.

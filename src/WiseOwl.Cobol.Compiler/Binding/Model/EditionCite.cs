@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ A RULE A DIAGNOSTIC CITES, AS THE EDITION BEING COMPILED NUMBERS IT (kb/Work PB5352). A message names the rule in force for
+/// ⛔ A RULE A DIAGNOSTIC CITES, AS THE EDITION BEING COMPILED NUMBERS IT. A message names the rule in force for
 /// the compile, so a rule whose COBOL-85 home is another clause carries both: <see cref="Iso2023"/>, the number every edition from
 /// 2002 is cited by in this compiler, and the 1985 clause of each I-O module that states it, because ANSI X3.23-1985 restates a
 /// file statement's rules once per organization (sequential VII, relative VIII, indexed IX; the sort-merge module XI has one).

@@ -34,7 +34,7 @@ public static class CobolWordsDirectiveProcessor
     /// PB941), replayed over the entries up to the first IDENTIFICATION DIVISION: a POP COBOL-WORDS there
     /// withdraws every entry written since its PUSH, and the map is the set in effect where §2023:7.3.10.3 SR1 closes
     /// the region.</para>
-    /// <para><paramref name="compilationVariables"/> is the &gt;&gt;DEFINE timeline of the same text (kb/Work PB1368):
+    /// <para><paramref name="compilationVariables"/> is the &gt;&gt;DEFINE timeline of the same text:
     /// §2023:7.3.11.4 GR1 lets a compilation-variable-name defined before a directive stand in any of its literal slots
     /// where a literal of the name's category is permitted, and each literal of this directive is alphanumeric
     /// (§2023:7.3.10.3 SR2).</para>
@@ -50,7 +50,7 @@ public static class CobolWordsDirectiveProcessor
         DirectiveTimeline<CompilationVariableEvent>? compilationVariables = null)
     {
         var definitions = compilationVariables ?? DirectiveTimeline<CompilationVariableEvent>.Empty;
-        // The ONE compiler-directive line parse (kb/Work PB794), done once by DirectiveLines: the indicator's optional
+        // The ONE compiler-directive line parse, done once by DirectiveLines: the indicator's optional
         // space (§2023:7.3.3 SR5) and the trailing inline comment (SR3/SR4) are its rules, not this stage's — `>>COBOL-WORDS
         // RESERVE "ZQX" *> why` used to be rejected as a malformed entry list.
         var own = lines.Of(Keyword).ToDictionary(d => d.Index);
@@ -69,8 +69,8 @@ public static class CobolWordsDirectiveProcessor
         {
             string trimmed = lines[i].TrimSpacesStart();
             // SR1 boundary: the FIRST IDENTIFICATION DIVISION ends the region where COBOL-WORDS is legal — and its
-            // header is optional (§2023:11.2.1), so the boundary is the ONE unit-start test (kb/Work PB829), asked of the
-            // line as the group's own synonyms read it (kb/Work PB1373): `IDENT DIVISION.` after `>>COBOL-WORDS EQUATE
+            // header is optional (§2023:11.2.1), so the boundary is the ONE unit-start test, asked of the
+            // line as the group's own synonyms read it: `IDENT DIVISION.` after `>>COBOL-WORDS EQUATE
             // "IDENTIFICATION" WITH "IDENT"` is the identification division header.
             if (!trimmed.StartsWith(">>", StringComparison.Ordinal))
             {
@@ -96,11 +96,11 @@ public static class CobolWordsDirectiveProcessor
             if (!sawFirstIdDivision) state.AdvanceTo(i + 1);   // the PUSH/POP written before this directive
 
             int at = line.Column;
-            var loc = lineMap?.Locate(i + 1, at, sourcePath) ?? new SourceLocation(sourcePath, 0, i, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
+            var loc = lineMap?.Locate(i + 1, at, sourcePath) ?? new SourceLocation(sourcePath, 0, i, at);   // the SOURCE position of the directive
 
             // The introduction gate (§2023:7.3.10 is a COBOL-2023 addition, Annex E.3.3 item 12) already fired at
             // the ONE directive-recognition point — CompilerDirectiveCatalog, from the cobol-words-directive-2023
-            // row's directiveWords (kb/Work PB725). This stage parses; it does not re-decide the edition.
+            // row's directiveWords. This stage parses; it does not re-decide the edition.
 
             // §2023:7.3.10.3 SR1 — a COBOL-WORDS directive after the first IDENTIFICATION DIVISION is illegal — is judged by
             // the ONE placement screen, from the row's directivePlacement data (DirectiveSiteProcessor.
@@ -131,7 +131,7 @@ public static class CobolWordsDirectiveProcessor
 
     /// <summary>The map a skeleton recorded (<see cref="CobolWordsMap.DirectiveText"/>, published as
     /// <c>CompileState.CobolWordsMap</c>, DESIGN-external-repository §6.1) read back by THIS stage, the one parser of the
-    /// directive's syntax (kb/Work PB6422): the operations in order, with no source position. Null for a damaged record,
+    /// directive's syntax: the operations in order, with no source position. Null for a damaged record,
     /// a line this stage refuses or does not take as a directive, which the caller reports.</summary>
     public static CobolWordsMap? ReadRecorded(string directiveText)
     {
@@ -151,7 +151,7 @@ public static class CobolWordsDirectiveProcessor
 
     /// <summary>Parse the operand after <c>COBOL-WORDS</c> into one option (§2023:7.3.10.2), enforcing SR2 per literal
     /// and the §2023:8.3.2.2 user-word form for the fresh word. Returns false (with a COBOL1623) when malformed — with
-    /// none when a literal slot names a variable whose last DEFINE was refused, which that directive reported (kb/Work PB3119).
+    /// none when a literal slot names a variable whose last DEFINE was refused, which that directive reported.
     /// <para><paramref name="definitionOf"/> reads the DEFINE timeline (<see cref="CompilationVariableTimeline.StandingAt"/>)
     /// for a compilation-variable-name in a literal slot; null is the SYNTAX-ONLY parse of <see cref="CheckOperand"/>, where such a name is accepted by its shape
     /// and no word is looked up.</para></summary>
@@ -238,7 +238,7 @@ public static class CobolWordsDirectiveProcessor
     /// directive specifying compilation-variable-name-1 without the OFF phrase, compilation-variable-name-1 may be used
     /// … in any compiler directive where a literal of the category associated with the name is permitted"): it stands
     /// for the literal its DEFINE wrote, and that literal meets SR2 like a written one — so a name defined
-    /// <c>AS X"…"</c> is still a hexadecimal-format literal (kb/Work PB1368).</summary>
+    /// <c>AS X"…"</c> is still a hexadecimal-format literal.</summary>
     private static bool Literal(Tok tok, DiagnosticBag diag, SourceLocation loc, string role,
         Func<string, CompilationVariableEvent?>? definitionOf, out string content, out bool isWritten)
     {
@@ -261,7 +261,7 @@ public static class CobolWordsDirectiveProcessor
         if (!tok.IsLiteral)
         {
             var standing = definitionOf!(tok.Text);
-            // A name whose last DEFINE was refused: that directive reported it, so this use adds nothing (kb/Work PB3119).
+            // A name whose last DEFINE was refused: that directive reported it, so this use adds nothing.
             if (standing is { Refused: true }) return false;
             if (standing is not { Value: { } value } definition)
             {

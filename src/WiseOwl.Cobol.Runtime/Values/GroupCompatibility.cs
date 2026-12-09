@@ -29,7 +29,7 @@ public enum GroupAtomKind
 /// a national character is two bytes.</param>
 /// <param name="ElementBytes">A table's one-occurrence byte length under §2023:8.5.1.12.3's collapse conventions; zero
 /// otherwise. §2023:8.5.1.12.3 sentence 2 compares it directly only for an ELEMENTARY element: a group element's length for
-/// the pair is measured by the walk over <paramref name="Element"/> (kb/Work PB2689).</param>
+/// the pair is measured by the walk over <paramref name="Element"/>.</param>
 /// <param name="ElementChars">A table's one-occurrence character length; zero otherwise.</param>
 /// <param name="Element">A table's element atoms when the element is a GROUP (§2023:8.5.1.12.3's "their elements are
 /// compatible" recurses into them); null for an elementary element and for every non-table atom.</param>
@@ -98,7 +98,7 @@ public sealed class GroupCharTally
 }
 
 /// <summary>
-/// ⛔ THE ONE ISO §2023:8.5.1.12 VARIABLE-LENGTH-GROUP COMPATIBILITY WALK (kb/Work PB204, PB480), over two groups' atom
+/// ⛔ THE ONE ISO §2023:8.5.1.12 VARIABLE-LENGTH-GROUP COMPATIBILITY WALK, over two groups' atom
 /// layouts. The compiler asks it with the atoms it builds from two data descriptions (every bind-time §2023:14.8.2.2 /
 /// §2023:14.8.3.2 / §2023:14.9.25.3 SR9 / relation-condition question, through <c>VariableLengthCompatibility</c>); the run
 /// time asks it with the atoms two independently compiled descriptions carry across a universal dispatch
@@ -193,7 +193,7 @@ public static class GroupCompatibility
                     return new GroupMismatch(GroupMismatchKind.DynamicTableOppositeNonTable, xDyn, xDyn ? ia : ib, -1, pa);
                 // §2023:8.5.1.12.3 sentence 2: "Two corresponding tables match when the byte length of their elements is
                 // equal and their elements are compatible". The element lengths compared are the ones the element walk
-                // MEASURES for the pair (kb/Work PB2689): an element holding a dynamic-capacity table has no static
+                // MEASURES for the pair: an element holding a dynamic-capacity table has no static
                 // length for this purpose, because sentence 3 makes that table "the same length as the corresponding
                 // table" — so a dynamic table's element holding `OCCURS DYNAMIC` matches one holding `OCCURS 2` when
                 // the rest agrees, although their one-element atoms are 1 and 2 bytes.
@@ -356,7 +356,7 @@ public static class GroupCompatibility
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, GroupAtom[]> s_fixedRuns = new();
 
     /// <summary>⛔ True when a description with atoms <paramref name="formal"/> can be LAID OVER storage described by
-    /// <paramref name="area"/> (kb/Work PB2094): the formal's <see cref="Layout"/> is the area's, or a prefix of it whose
+    /// <paramref name="area"/>: the formal's <see cref="Layout"/> is the area's, or a prefix of it whose
     /// last fixed run may be shorter — every component, every table and every fixed run before it at the same character
     /// position and of the same kind and extent — and every pair of tables has elements of the same storage, recursively
     /// (an elementary element is the one fixed run of its characters). That is the condition under which each component
@@ -390,7 +390,7 @@ public static class GroupCompatibility
     /// need no reshaping (<see cref="VarGroupConversion.Reshape"/>).</summary>
     public static bool SameShape(GroupAtom[] a, GroupAtom[] b)
     {
-        if (ReferenceEquals(a, b)) return true;   // the compiler states each distinct array once (kb/Work PB2690)
+        if (ReferenceEquals(a, b)) return true;   // the compiler states each distinct array once
         if (a.Length != b.Length) return false;
         for (int i = 0; i < a.Length; i++)
         {

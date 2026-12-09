@@ -43,7 +43,7 @@ public static class TextListingRenderer
     /// <summary>Render <paramref name="document"/> as the paginated text listing <paramref name="request"/> asks for: each section
     /// the document holds (<see cref="ListingDocument.Sections"/>), in <see cref="ListingSections.Order"/>, each starting a page; a
     /// section that could not be produced prints why. Written to <paramref name="writer"/> page by page as the rows are produced
-    /// (kb/Work PB5941): neither a section nor the listing is ever held whole.</summary>
+    ///: neither a section nor the listing is ever held whole.</summary>
     public static void Write(ListingDocument document, ListingRequest request, TextWriter writer)
     {
         var sections = new Sections(document, request);
@@ -401,7 +401,7 @@ public static class TextListingRenderer
 
     /// <summary>The file-line column of a source row: the line's physical line in its file, printed only where it says something the
     /// listing number does not. Until a program's first inclusion the two are the same number, and printing it twice on every line
-    /// read as a duplicate (kb/Work PB5950); after an inclusion, and on every line of one, they differ and the column names the line
+    /// read as a duplicate; after an inclusion, and on every line of one, they differ and the column names the line
     /// in the file the programmer edits.</summary>
     public static string FileLineColumn(ListingLine line) =>
         line.FileLine == line.Number ? "" : line.FileLine.ToString(CultureInfo.InvariantCulture);

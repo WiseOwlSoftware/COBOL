@@ -37,7 +37,7 @@ internal readonly struct CobolBig
     /// <summary>The decimal scale the integer is written at (negative for an integer with trailing zeros).</summary>
     internal int Scale { get; }
 
-    /// <summary>⛔ A WORKING VALUE (kb/Work PB4797): a number a body forms on the way to its result — the numerator <c>n·Σdᵢ² − (Σdᵢ)²</c> of
+    /// <summary>⛔ A WORKING VALUE: a number a body forms on the way to its result — the numerator <c>n·Σdᵢ² − (Σdᵢ)²</c> of
     /// VARIANCE, the discount's power <c>(1 + rate)^n</c> of PRESENT-VALUE — which is n² times the variance, or the value times the
     /// power, and so may pass the <see cref="MaxIntegerDigits"/> of a program's value while the result they form is in range. It is
     /// bounded by the working size <see cref="MaxBits"/> alone, and so is every sum, difference, product and power it takes part in;
@@ -89,7 +89,7 @@ internal readonly struct CobolBig
     /// <summary>An SDIDI value exactly, at its own exponent.</summary>
     internal static CobolBig FromDec(CobolDec value) => new(value.Sig, -value.Exp);
 
-    /// <summary>⛔ A BINARY64'S EXACT VALUE (kb/Work PB4730): <c>m × 2^e</c> with <c>m</c> odd, as <c>m × 5^k</c> at scale <c>k</c> for a
+    /// <summary>⛔ A BINARY64'S EXACT VALUE: <c>m × 2^e</c> with <c>m</c> odd, as <c>m × 5^k</c> at scale <c>k</c> for a
     /// negative <c>e = -k</c> (0.1 is 3602879701896397 × 5^55 at scale 55, every digit of its 55-place expansion), else the integer
     /// <c>m × 2^e</c>. Finite only: the caller screens a NaN or an infinity.</summary>
     internal static CobolBig FromBinary64(double d)
@@ -118,7 +118,7 @@ internal readonly struct CobolBig
         return (negative, mantissa >> trailing, exponent + trailing);
     }
 
-    /// <summary>⛔ THE EXACT VALUE OF A FINITE BINARY64 AT A DECIMAL SCALE (kb/Work PB623, PB6554), as a signed numerator over a
+    /// <summary>⛔ THE EXACT VALUE OF A FINITE BINARY64 AT A DECIMAL SCALE, as a signed numerator over a
     /// POSITIVE denominator: <c>v·10^scale = ±mantissa·5^scale·2^(exponent+scale)</c> from <see cref="SplitBinary64"/>, with a
     /// negative scale's 5^|scale| and a negative exponent+scale's 2^|exponent+scale| joining the denominator. The mantissa is odd,
     /// so the ratio is in lowest terms as to 2 and "the denominator is 1" is exactly "the value has no digits past this scale".
@@ -150,7 +150,7 @@ internal readonly struct CobolBig
     }
 
     /// <summary>The 38 LOW-ORDER digits, sign kept, of a finite binary64's EXACT value at <paramref name="scale"/> fraction digits,
-    /// rounded per <paramref name="mode"/> (kb/Work PB77) — the digits a truncating landing keeps of a value the Int128 carrier
+    /// rounded per <paramref name="mode"/> — the digits a truncating landing keeps of a value the Int128 carrier
     /// cannot hold (the receiver's own store then keeps ITS low-order digits of these, so the composition is exact whenever the
     /// receiver's digit positions fit under 38 minus the landing's excess scale — which <c>ReceiverContext.WorkingScale</c>'s cap
     /// guarantees). It is <see cref="Binary64AtScale"/>, the same exact expansion the in-carrier landing uses, taken modulo
@@ -283,7 +283,7 @@ internal readonly struct CobolBig
         return new CobolDec((numerator.Sign < 0) != (denominator.Sign < 0) ? -significand : significand, exp);
     }
 
-    /// <summary>⛔ THE DIGIT PHASE OF EVERY EXACT SDIDI QUOTIENT, ONCE (kb/Work PB6533): <paramref name="magnitude"/> pre-scaled so
+    /// <summary>⛔ THE DIGIT PHASE OF EVERY EXACT SDIDI QUOTIENT, ONCE: <paramref name="magnitude"/> pre-scaled so
     /// that its truncated quotient by <paramref name="divisor"/> carries <paramref name="headroom"/> or one more significant digits,
     /// then trimmed to at most <paramref name="cap"/>, every digit the division or the trim leaves behind folded into
     /// <c>Inexact</c>; <c>Steps</c> is the net power of ten applied, which the caller subtracts from the preferred exponent.
@@ -305,7 +305,7 @@ internal readonly struct CobolBig
         return (quotient, steps, inexact);
     }
 
-    /// <summary>⛔ THE EXACT QUOTIENT LANDED ONCE AT <paramref name="toScale"/> (kb/Work PB4701): the final transfer of a native
+    /// <summary>⛔ THE EXACT QUOTIENT LANDED ONCE AT <paramref name="toScale"/>: the final transfer of a native
     /// <c>COMPUTE R = a / b</c> over exact operands, rounded ONCE in the receiver's <paramref name="mode"/> from the true remainder and
     /// landed as <see cref="ToUnscaled"/> lands a value — a quotient the receiver cannot hold keeps the exact quotient's own low-order
     /// digits (GnuCOBOL's <c>cob_decimal_div</c> then <c>cob_decimal_get_field</c>), not the low-order digits of a 34-digit image.</summary>
@@ -384,7 +384,7 @@ internal readonly struct CobolBig
 
     // ── landing in a binary64 ───────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The magnitude of this value, for <see cref="FloatResultant"/>'s binary64 rounding (kb/Work PB4730).</summary>
+    /// <summary>The magnitude of this value, for <see cref="FloatResultant"/>'s binary64 rounding.</summary>
     internal Binary64Magnitude Magnitude() => new(BigInteger.Abs(Value), Scale);
 
     /// <summary>⛔ THE EXACT MAGNITUDE <c>Mag × 10^-Scale</c> AND THE FOUR QUESTIONS THE BINARY64 ROUNDING ASKS OF IT, answered in integer

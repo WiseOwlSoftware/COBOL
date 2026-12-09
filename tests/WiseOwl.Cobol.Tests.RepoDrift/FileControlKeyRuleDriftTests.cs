@@ -32,7 +32,7 @@ public sealed class FileControlKeyRuleDriftTests
     /// screened before it has earned a verdict (the two SR2s are screened only in their within-a-record arm, so
     /// neither CONFORMS nor a non-resolving promise would be true of them — see the class's "NOT HERE"
     /// paragraph). Demanding a verdict here would push the register into recording one it has not earned.
-    /// "Here" is the screen's three types (kb/Work PB6502): the table (<c>FileControlKeyRules</c>), the driver that
+    /// "Here" is the screen's three types: the table (<c>FileControlKeyRules</c>), the driver that
     /// runs it (<c>FileControlKeyScreen</c>) and the SELECT-entry format table (<c>FileEntryFormats</c>).</summary>
     [Fact]
     public void EveryScreenedRuleInTheInventory_IsARowInTheTable()
@@ -51,7 +51,7 @@ public sealed class FileControlKeyRuleDriftTests
         var inTable = new SortedSet<string>(FileControlKeyRules.Rules.Select(r => r.RuleId), StringComparer.Ordinal)
         {
             // The RequiredClauses table is the implementation of the general format's unbracketed members, which no
-            // numbered rule states: its inventory row is the format row (kb/Work PB4236).
+            // numbered rule states: its inventory row is the format row.
             "FMT-12.4.5.1",
         };
 

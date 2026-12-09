@@ -62,7 +62,7 @@ public static partial class CobolIntrinsics
             : v.IsBig ? BigIntegerArg(v)
             : CobolExact.FromDec(IntegerArgUnboundedDec(v.Image), 0);
 
-    /// <summary>§2023:15.3 type 6 on a value past the wide form (kb/Work PB4592): its integer on the arbitrary-precision form behind the same
+    /// <summary>§2023:15.3 type 6 on a value past the wide form: its integer on the arbitrary-precision form behind the same
     /// integrality test, so <c>MOD (P * P + 1, 1000)</c> of a 39-digit P sees all 78 digits of its dividend.</summary>
     private static CobolExact BigIntegerArg(CobolExact v)
     {
@@ -193,7 +193,7 @@ public static partial class CobolIntrinsics
         return CobolWide.Sub(MaxWide(xs), MinWide(xs));
     }
 
-    /// <summary>⛔ MEAN (§2023:15.60.4 RV1) OVER THE EXACT WIDE SUM, ONE SDIDI QUOTIENT (kb/Work PB4075, PB3860): the arguments' exact sum
+    /// <summary>⛔ MEAN (§2023:15.60.4 RV1) OVER THE EXACT WIDE SUM, ONE SDIDI QUOTIENT: the arguments' exact sum
     /// divided by their count and rounded ONCE to the SDIDI's 34 digits (<see cref="CobolWide.QuotientDec"/>) in
     /// <paramref name="mode"/> — the value <see cref="MeanDec"/> forms for an SDIDI list, and the value every receiver then
     /// rounds once (§2023:14.7.4.3). The arguments arrive ALREADY ALIGNED by the emitter to the common <paramref name="scale"/>. Lowering

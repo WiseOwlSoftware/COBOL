@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
 /// THE parse of a compiler-directive LINE — the compiler-directive indicator, the compiler-directive word that
-/// heads it, and the operand text that follows (kb/Work PB794).
+/// heads it, and the operand text that follows.
 ///
 /// <para>ISO/IEC 1989:2023 §2023:7.3.2 gives ONE general format for every directive — <c>&gt;&gt;compiler-instruction</c>
 /// — and §2023:7.3.3 says what surrounds it: SR2, a directive is preceded only by spaces; SR5, the indicator is
@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Editions;
 /// </summary>
 /// <param name="Word">The compiler-directive word as written with its basic letters upper-cased (§2023:7.3.3 SR6 / §2023:8.12;
 /// <see cref="CobolKeywords.Spelling"/>): a directive word is a keyword, matched on the basic letters alone, so a word
-/// written with an extended letter is no directive word (kb/Work PB4240).</param>
+/// written with an extended letter is no directive word.</param>
 /// <param name="Operand">The compiler-instruction's remainder — trimmed, with the §2023:7.3.3 SR3/SR4 inline comment
 /// removed. Empty when the directive word stands alone.</param>
 public readonly record struct CompilerDirectiveLine(string Word, string Operand)
@@ -41,10 +41,10 @@ public readonly record struct CompilerDirectiveLine(string Word, string Operand)
     /// </summary>
     /// <param name="line">The PROGRAM-TEXT AREA of one line — the whole line in free form, character positions 8 to
     /// margin R in fixed form (§2023:7.3.3 SR3), which the reference-format stage extracts in the format in effect before
-    /// asking (kb/Work PB1361) and every later stage already holds. Only spaces may precede the indicator (§2023:7.3.3
+    /// asking and every later stage already holds. Only spaces may precede the indicator (§2023:7.3.3
     /// SR2). The line is one the line-entry stage produced, so it holds no tab and no CR LF terminator; a lone
     /// carriage return is an ORDINARY character of it (docs/CONFORMANCE.md DOC-A.1-156) and stays in the operand, where
-    /// the directive's operand check refuses it as it refuses it on a source line (kb/Work PB4310).</param>
+    /// the directive's operand check refuses it as it refuses it on a source line.</param>
     /// <param name="directive">The word and its operand, on success.</param>
     public static bool TryParse(string line, out CompilerDirectiveLine directive)
     {
@@ -58,10 +58,10 @@ public readonly record struct CompilerDirectiveLine(string Word, string Operand)
         while (i < s.Length && s[i] == ' ') i++;   // SR5: the space after the indicator is optional
 
         int wordStart = i;
-        while (i < s.Length && CobolCharacterRepertoire.IsWordCharacter(s[i])) i++;   // the ONE lexical word class (PB1402)
+        while (i < s.Length && CobolCharacterRepertoire.IsWordCharacter(s[i])) i++;   // the ONE lexical word class
         if (i == wordStart) return false;                            // ">>" with no word heads no directive
 
-        string word = CobolKeywords.Spelling(s[wordStart..i].ToString());   // a keyword: the basic letters alone (PB4240)
+        string word = CobolKeywords.Spelling(s[wordStart..i].ToString());   // a keyword: the basic letters alone
         // §2023:7.3.3 SR3/SR4: the directive may be followed by an inline comment. The scan that finds it honours
         // character-strings, so the *> inside >>DISPLAY "a *> b" is data (CobolSourceText, kb/Work PB2621).
         var rest = s[i..];
@@ -73,7 +73,7 @@ public readonly record struct CompilerDirectiveLine(string Word, string Operand)
     /// <summary>Whether <paramref name="s"/> (an operand, or the rest of one) begins with <paramref name="word"/> as a WORD: the
     /// word, then the end of the text or a separator (§2023:8.3.5), so <c>OTHER</c> and <c>OTHER x</c> begin with the word OTHER and
     /// <c>OTHERV</c> does not. The one answer for every stage that reads a directive's phrase word — <c>&gt;&gt;WHEN OTHER</c>
-    /// (§2023:7.3.13.3 SR5/SR6) in the conditional-compilation stage and in the converter's division cursor alike (kb/Work PB4241).</summary>
+    /// (§2023:7.3.13.3 SR5/SR6) in the conditional-compilation stage and in the converter's division cursor alike.</summary>
     public static bool StartsWithWord(string s, string word) =>
         CobolKeywords.StartsWith(s, word)
         && (s.Length == word.Length || CobolSpace.IsSeparator(s[word.Length]));

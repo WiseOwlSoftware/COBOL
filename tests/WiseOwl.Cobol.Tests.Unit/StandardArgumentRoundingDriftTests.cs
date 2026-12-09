@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHICH FUNCTION ARGUMENTS ARITHMETIC IS STANDARD ROUNDS TO 31 DIGITS IS READ FROM THE STANDARD, NOT REMEMBERED (kb/Work PB5575).
+/// ⛔ WHICH FUNCTION ARGUMENTS ARITHMETIC IS STANDARD ROUNDS TO 31 DIGITS IS READ FROM THE STANDARD, NOT REMEMBERED.
 /// §2002:8.8.1.3.1.3 situation 2 (and §2014:8.8.1.3.1.3.1) rounds a standard intermediate data item that is the argument of a function
 /// "and there is no equivalent arithmetic expression defined for the rules of the function", so
 /// <see cref="IntrinsicCarrierRules.StandardArgumentKeepsAllDigits"/> must hold exactly the functions whose 2002 or 2014 definition

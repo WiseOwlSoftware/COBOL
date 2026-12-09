@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ISO §2023:14.5.1's classification of a written statement as CONDITIONAL or IMPERATIVE (kb/Work PB351): "An imperative
+/// ISO §2023:14.5.1's classification of a written statement as CONDITIONAL or IMPERATIVE: "An imperative
 /// statement specifies an unconditional action to be taken by the runtime element or is a conditional statement that
 /// is delimited by its explicit scope terminator, as specified in Table 12, Procedural statements" and "Any statement
 /// with a conditional phrase that is not terminated by its explicit scope terminator is a conditional statement."

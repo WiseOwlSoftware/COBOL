@@ -53,7 +53,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
 
     /// <summary>The files this element's OWN file control entries select, by file-name: the subjects of §2023:12.4.5.2 SR2 (one
     /// SELECT per file-name) and SR3 (each needs an FD or SD). Not <see cref="_ownFiles"/>, which also holds the models an FD
-    /// or SD synthesizes; a class-level FILE-CONTROL, which §2023:12.4.3 SR1 forbids, is not screened (kb/Work PB1076, PB1077).</summary>
+    /// or SD synthesizes; a class-level FILE-CONTROL, which §2023:12.4.3 SR1 forbids, is not screened.</summary>
     private readonly Dictionary<CobolName, FileModel> _selectedFiles = [];
 
     /// <summary>Whether a SELECT of this element names <paramref name="key"/> (<see cref="Declarations.IsSelected"/>).</summary>
@@ -167,7 +167,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
 
     /// <summary>Whether <paramref name="qualifier"/>, the outermost qualifier of a data reference, is the file-name of the file that
     /// holds the record <paramref name="root"/> (the file-report-qualifier, §2023:8.4.2.2.2 Format 1): this element's own file of the
-    /// spelling, or any container's GLOBAL one, HIDDEN OR NOT (kb/Work PB5973). Qualification is applied over the whole set of
+    /// spelling, or any container's GLOBAL one, HIDDEN OR NOT. Qualification is applied over the whole set of
     /// names "until one or more objects is identified" (§1985:X.1.3.8.2 GR1) before the nearer one is chosen (GR3a), so a contained
     /// program's own FD FA hides its container's GLOBAL FA as a reference to the file but not as the qualifier of that file's record:
     /// `FX OF FREC OF FA`, which only the container's FX answers, names it (GR2).</summary>

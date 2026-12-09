@@ -70,7 +70,7 @@ internal static class OoExpansion
     /// then one synthesized definition per distinct expansion (in first-specifier order), plus the names of the
     /// parameterized definitions (class and interface names share one namespace, §2023:8.3.2.2) and the parameterized
     /// definitions themselves — kept out of the class table, but still class and interface definitions that every
-    /// rule of their own text governs (kb/Work PB1505, PB2051): <c>OoClassTableBuilder.Build</c> screens their headers and the
+    /// rule of their own text governs: <c>OoClassTableBuilder.Build</c> screens their headers and the
     /// binder binds each as itself (<c>OoDriver.BindParameterized</c>), emitting nothing — and the names of the
     /// definitions that some expansion re-binds (<see cref="ExpansionNames.IsExpanded"/>, the names of the expansion that the
     /// group tier of the symbol table holds, <see cref="Result.Names"/>): those are checked through their
@@ -85,7 +85,7 @@ internal static class OoExpansion
         IReadOnlyList<SkeletonSource> Skeletons,
         IReadOnlyDictionary<ParserRuleContext, ExpansionOrigin> Origins)
     {
-        /// <summary>⛔ THE EXPANSIONS WHOSE TEXT THE WRITTEN TREE DOES NOT HOLD (kb/Work PB4483): each made from a skeleton read from the
+        /// <summary>⛔ THE EXPANSIONS WHOSE TEXT THE WRITTEN TREE DOES NOT HOLD: each made from a skeleton read from the
         /// repository, in the order the expansions were made (classes, then interfaces), with what it was made from. An expansion of a
         /// skeleton written in this group is the skeleton's own text with the formals replaced, at the skeleton's own positions, so the
         /// screens of the written tree have asked it already; these are the texts they have not seen.</summary>
@@ -231,7 +231,7 @@ internal static class OoExpansion
             var kinds = new List<bool?>();
             var repeated = ExpansionNames.RepeatedFormals(formals).ToList();
             // A repeated parameter-name is refused in the USING clause itself from COBOL-2014 (§2014:11.3.2 SR9 / §2014:11.6.2 SR7,
-            // §2023:11.3.3 SR9 / §2023:11.6.3 SR7); COBOL-2002 has no such rule, and its references are asked below (kb/Work PB5753).
+            // §2023:11.3.3 SR9 / §2023:11.6.3 SR7); COBOL-2002 has no such rule, and its references are asked below.
             bool usingOnce = DialectBehaviors.IsActive(DialectBehavior.ParameterNameAppearsOnceInUsingClause, edition.DialectLevel);
             foreach (var f in formals)
             {
@@ -267,7 +267,7 @@ internal static class OoExpansion
                         + $"names {count} formal parameters and this reference identifies none of them uniquely — "
                         + $"\"{edition.Edition.Quote(inOrderTo: true)}\" ({EditionInfo.Designated(edition.Edition.Citation())})");
                 }
-            // §2023:12.3.8.3 SR12 / SR13 (kb/Work PB1744): a parameter-name is a user-defined word (§2023:8.3.2.2) in the scope
+            // §2023:12.3.8.3 SR12 / SR13: a parameter-name is a user-defined word (§2023:8.3.2.2) in the scope
             // of this definition's REPOSITORY paragraph, so one its FUNCTION … INTRINSIC specifier identifies is
             // refused — through the one declaration funnel, in a scope of its own: the binder that binds the definition
             // as itself (OoDriver.BindParameterized, kb/Work PB2051) declares the formal's class-specifier as an
@@ -458,7 +458,7 @@ internal static class OoExpansion
     private static string Kind(Skeleton s) => s.IsInterface ? "interface" : "class";
 
     /// <summary>⛔ THE RULES OF AN EXPANDS PHRASE AND OF A PARAMETERIZED DEFINITION'S NAME THAT A MESSAGE CITES, EACH IN THE EDITION THE PROGRAM
-    /// IS COMPILED UNDER (kb/Work PB6219, PB4950). COBOL-2002, COBOL-2014 and COBOL-2023 number the REPOSITORY paragraph's rules alike in
+    /// IS COMPILED UNDER (kb/Work PB4950). COBOL-2002, COBOL-2014 and COBOL-2023 number the REPOSITORY paragraph's rules alike in
     /// clauses of their own (§2002:12.2.7.2 and §2002:12.2.7.3, §2014:12.3.7.2 and §2014:12.3.7.3, §2023:12.3.8.3 and §2023:12.3.8.4: SR4
     /// and SR7 name where the actuals are defined, GR1, GR5 and GR8 what the phrase does); the parameterized classes and interfaces are
     /// §2023:9.3.12 and §2023:9.3.13 (§2002:9.3.12, §2002:9.3.13, §2014:9.3.12, §2014:9.3.13), and the name's uniqueness is the scope of class-names and interface-names with the user-defined
@@ -499,7 +499,7 @@ internal static class OoExpansion
     }
 
     /// <summary>The rules of a parameterized definition's header that <c>AddSkeleton</c> asks, each cited in the edition the program
-    /// is compiled under (kb/Work PB4950, PB5753): the formal's REPOSITORY specifier (<see cref="Declared"/>), the repeated
+    /// is compiled under (kb/Work PB4950): the formal's REPOSITORY specifier (<see cref="Declared"/>), the repeated
     /// parameter-name (<see cref="Repeated"/>, a rule from COBOL-2014 only, cited through <c>CiteRuleFrom2014</c> and reported
     /// only where <c>ParameterNameAppearsOnceInUsingClause</c> is active), where a formal may stand (<see cref="Placement"/>,
     /// worded with <see cref="ClassNameKind"/>: COBOL-2002 and COBOL-2014 say "class-name", COBOL-2023 "object-class-name") and
@@ -584,13 +584,13 @@ internal static class OoExpansion
     private static string SlotKind(Core.CobolWordContext w) => SlotOf(w) ?? "name";
 
     /// <summary>⛔ THE GRAMMAR RULES THAT DECLARE A USER-DEFINED WORD A CLASS OR INTERFACE DEFINITION'S ENTRIES MAY WRITE, each with the
-    /// type of user-defined word it declares (§2023:8.3.2.2) — the one table <see cref="SlotOf"/> reads (kb/Work PB6237). A
+    /// type of user-defined word it declares (§2023:8.3.2.2) — the one table <see cref="SlotOf"/> reads. A
     /// parameter-name written in one of them breaks §2023:11.3.4 GR6 / §2023:11.6.4 GR4. The grammar marks every position that
     /// DEFINES a word with a <c>def</c>-prefixed label (<c>defIndexNameList1=indexNameList</c>); <c>OoExpansionDeclarationSlotDriftTests</c>
     /// holds this table total over every such label that names a name rule, so a rule added to the grammar cannot be missed
     /// again (an index-name was, since the table was a hand-written list). A word is declared in a source element of its own
     /// class definition only through the rules a REPOSITORY paragraph or SPECIAL-NAMES paragraph write, which the
-    /// §2023:8.3.2.2 census of the class definition's element already refuses beside the formal (kb/Work PB3154); the
+    /// §2023:8.3.2.2 census of the class definition's element already refuses beside the formal; the
     /// factory, object and method elements are separate source elements (§2023:8.4.6.1), where this table is the only screen.</summary>
     internal static readonly IReadOnlyDictionary<Type, string> DeclarationSlots = new Dictionary<Type, string>
     {
@@ -716,7 +716,7 @@ internal static class OoExpansion
                     text = x.Name;
                 else if (IsUserWordOccurrence(t) && substitution.ActualFor(tok.Text) is { } actual)
                     text = actual;
-                var copy = new ExpansionToken(tok, region) { ClientWritten = text is not null };   // the client wrote the substituted word (kb/Work PB4721)
+                var copy = new ExpansionToken(tok, region) { ClientWritten = text is not null };   // the client wrote the substituted word
                 if (text is not null)
                 {
                     copy.Text = text;
@@ -725,7 +725,7 @@ internal static class OoExpansion
                 }
                 // The text is another group's, recorded as one line; its positions are places in a text this group never read as a file.
                 // The LINE becomes the EXPANDS entry's, which is the line every directive fold of the group reads (the expansion is asked for
-                // there); the COLUMN stays the token's own in the recorded text, so two places of the text stay two (kb/Work PB4483). Where
+                // there); the COLUMN stays the token's own in the recorded text, so two places of the text stay two. Where
                 // a diagnostic about it is printed is the region's (DiagnosticRegion.ReportedAt, the entry), as the expansion's own
                 // compilation prints it (ExpansionAssemblies.AtTheEntry).
                 if (published) copy.Line = entryLine;

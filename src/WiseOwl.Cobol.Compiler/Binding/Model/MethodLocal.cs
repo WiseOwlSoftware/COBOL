@@ -43,7 +43,7 @@ public enum StatementLocalRole
     /// the unit's table(ALL) serial.</summary>
     TableAllIndices,
 
-    /// <summary>The index vector of a table(ALL) argument's held copy (kb/Work PB4162); the ordinal is the held table's
+    /// <summary>The index vector of a table(ALL) argument's held copy; the ordinal is the held table's
     /// <see cref="DataItem.Uid"/>.</summary>
     HeldTableAllIndices,
 

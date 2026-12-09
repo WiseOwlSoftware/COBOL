@@ -16,14 +16,14 @@ New-Item -ItemType Directory -Force -Path $Tele | Out-Null
 $FxRepo = Join-Path $Root 'repo'
 New-Item -ItemType Directory -Force -Path $FxRepo | Out-Null
 $FakePython = Join-Path $Here 'testdata/fake-python.ps1'
-# THE SELF-TESTS NEVER REACH GITHUB (kb/Work PB4046): a `gh` that fails at once comes first on every supervisor run's PATH,
+# THE SELF-TESTS NEVER REACH GITHUB: a `gh` that fails at once comes first on every supervisor run's PATH,
 # as on CI, whose step has no token. On a developer's host the real, authenticated gh made the lane tick's GitHub reads
 # (queue_facts) take 1-3 s, and that delay alone let the adoption win a race that CI's fast-failing gh lost: the self-test
 # passed locally and failed in CI. A case that needs GitHub's answers passes its own fake (-GhExe for adopt_main.py).
 $NoGh = Join-Path $Root 'no-gh'
 New-Item -ItemType Directory -Force -Path $NoGh | Out-Null
 Set-Content -Path (Join-Path $NoGh 'gh.cmd') -Encoding ascii -Value '@echo gh: the orchestrate self-tests never reach GitHub (kb/Work PB4046) 1>&2& exit /b 1'
-# NO SUPERVISOR UNDER TEST READS A REAL ACCOUNT'S LIVE METER (kb/Work PB5155). budget.py takes the account's reading from
+# NO SUPERVISOR UNDER TEST READS A REAL ACCOUNT'S LIVE METER. budget.py takes the account's reading from
 # `<config dir>/rate-limits.json`, which the status line of the developer's own sessions writes, and the default config
 # dir is `~/.claude`. So with the developer's account over its daily allowance and that reading fresh, budget.py answered
 # hold-day and EVERY case's supervisor waited for tomorrow: 13 self-tests hung in each of five gates on 2026-11-09/10,

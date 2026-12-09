@@ -29,13 +29,13 @@ from groups import Group  # noqa: E402
 
 def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, Any]],
                     terminal: Callable[[str], bool], lane: str | None = None) -> list[dict[str, Any]]:
-    """THE writer of the dispatch ledger (kb/Work PB3186): UPSERT one wave's groups, keyed on (wave, letter), each
+    """THE writer of the dispatch ledger: UPSERT one wave's groups, keyed on (wave, letter), each
     `{"letter", "notes": [ids], "files": [repo-relative paths], "members"?: {path: [member names]}, "slug"?,
     "continues"?: [branches], "overflow"?: [ids]}` (a file with no `members` entry is claimed whole, kb/Work PB3670;
     `continues` and `overflow` are the chain's records, kb/Work PB4396: the branches the group continues and the
     notes a later link takes onto its branch), and return the entries written. A group
     recorded again (a re-rendered spec) replaces its notes, files and slug but KEEPS its `at`, the time of its FIRST
-    recording (kb/Work PB3392): `at` is the dispatch order (the landing check's last tie-break when it binds a branch
+    recording: `at` is the dispatch order (the landing check's last tie-break when it binds a branch
     to the ledger group that best covers its diff, `landing_check.best_group`) and the time `answers` bounds a report
     by, and a re-render is not a new dispatch (the Mythos lane's re-render of wave 1118's specs at 16:42, a wave dispatched about 05:00, had made the engine the LATER
     dispatch than wave 1126 C, 14:02). A group recorded under a key whose entry shares NO note with it is a DIFFERENT
@@ -77,7 +77,7 @@ def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, A
             # the chain's records (kb/Work PB4396), read by the branch survey (prune_worktrees.chain_links)
             **({"continues": list(g["continues"])} if g.get("continues") else {}),
             **({"overflow": list(g["overflow"])} if g.get("overflow") else {}),
-            # a CLAIM (kb/Work PB6792): an account's hold on notes it will dispatch, recorded before any dispatch
+            # a CLAIM: an account's hold on notes it will dispatch, recorded before any dispatch
             **({"claim": str(g["claim"])} if g.get("claim") else {})}
            for k, g in enumerate(groups) for claim in [Claim.of(g["files"], g.get("members"))]]
     coord.write_json(path, {"groups": keep + new})
@@ -119,7 +119,7 @@ def in_flight_overlaps(coord_dir: pathlib.Path, wave: str, groups: Sequence[Mapp
     conflict at landing is the conflict finisher's (the owner, 2026-11-30: "Only if the changes overlap will work be
     needed"). An entry a report answered is finished work the new group continues (plan_wave joins it), never an
     overlap. Stale entries (prune_stale) are no entry. A CLAIM of `lane`, the dispatching account, is no entry either
-    (`is_own_claim`); another account's claim refuses as a dispatch does (kb/Work PB6792)."""
+    (`is_own_claim`); another account's claim refuses as a dispatch does."""
     out: list[str] = []
     live = [e for e in coord.ledger_groups(coord_dir) if str(e["wave"]) != str(wave) and not is_own_claim(e, lane)
             and not all(terminal(i) for i in e.get("notes", [])) and not any(answers(r, e) for r in reports)]

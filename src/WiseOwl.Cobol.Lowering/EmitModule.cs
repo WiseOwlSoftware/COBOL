@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// (<c>BoundCompilation.Imported</c>), as an object reference's type or a host entry's formal names them. Each is a reference type the tree states nothing more of; the
 /// checker resolves the name and no other rule. Plan r2 P3 declares the module's own and names an imported one by its assembly, and deletes this.</param>
 /// <param name="TextRecords">The record structs the data emitter still declares as text (<c>RecordStructEmitter</c>), each named as a <see cref="ModuleType"/> by its simple
-/// name inside the program class that declares it (kb/Work PB6939): a converted statement that names one stands outside every recording once its sentence is nodes, and the
+/// name inside the program class that declares it: a converted statement that names one stands outside every recording once its sentence is nodes, and the
 /// checker resolves the name and no other rule. It empties as the data families declare their records as <see cref="TypeDecl"/>s.</param>
 public sealed record EmitModule(IReadOnlyList<EmitUnit> Units, ModuleDecl Declaration, ImmutableArray<string> OoTypes = default, ImmutableArray<string> TextRecords = default);
 

@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
-/// ⛔ THE FACTS THAT BELONG TO ONE ACTIVATION (kb/Work PB6294): carried by the activation's own frame of the run unit's one
+/// ⛔ THE FACTS THAT BELONG TO ONE ACTIVATION: carried by the activation's own frame of the run unit's one
 /// activation record (<c>ModuleStack</c>, through <see cref="IActivationIdentity.Running"/>), so an activation boundary
 /// pushes ONE value with the frame it already pushes and the frame's pop restores the activator's. Before, each fact was a
 /// settable property of <see cref="ExceptionEngine"/> that every boundary saved and restored by hand, and the boundaries
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// overrides <see cref="INonfatalSelector.NonfatalDispatch"/> only when it has Format-3 selection machinery; every other one
 /// answers <see cref="DispatchResult.NoHandler"/> by the interface default, so installing it unconditionally is correct.</item>
 /// <item><see cref="IsCobol85"/>: the activated element is a COBOL-85 element, so a run-time answer that differs by edition
-/// answers by its text (kb/Work PB6019, PB6023).</item>
+/// answers by its text.</item>
 /// <item><see cref="ActivatorExternalMask"/>: the ACTIVATING element's EC-EXTERNAL half (§2023:14.8.4.1), as
 /// <see cref="ExternalChecks"/> bits, latched at the activation boundary before the activated element's checking scope
 /// opens; the activated element's external-item registrations AND it with their own half.</item>

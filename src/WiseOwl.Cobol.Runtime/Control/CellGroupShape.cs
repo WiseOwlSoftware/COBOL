@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The WINDOW GEOMETRY of a variable-length group that lives in a <see cref="StorageCell"/> (kb/Work PB244): the same
+/// The WINDOW GEOMETRY of a variable-length group that lives in a <see cref="StorageCell"/>: the same
 /// facts a cell-backed group's helpers (<see cref="StorageCell.ContiguousAt"/> and its siblings) take as loose
 /// arguments, bundled so that an ELEMENT of a dynamic-capacity table can be described one level down. A table's
 /// elements are element cells that are a scope of their own (ISO §2023:8.5.1.9.1; <c>CellComponents</c>), numbered from

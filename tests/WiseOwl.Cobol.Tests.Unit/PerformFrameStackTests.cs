@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="PerformFrame.Handling"/> clear that keeps a skipped inner frame transparent while a selected OUTER
 /// handler runs (a suspended inner imp-1 must not re-catch). No generated code / no RunUnit needed — the engine is
 /// directly constructible and the frame surface is public. "Nothing selected" is <see cref="DispatchResult.NoHandler"/>,
-/// the one value every selection path answers it with (kb/Work PB2723).
+/// the one value every selection path answers it with.
 /// </summary>
 public sealed class PerformFrameStackTests
 {
