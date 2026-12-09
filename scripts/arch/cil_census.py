@@ -19,9 +19,10 @@ THE RECORD, per case (a case that compiles several times has one entry per compi
   writers{}[]   per writer (csharp, cecil, srm): `status`, `crash`, `tree_check`, `image`, `verify` {findings, tagged, first}
                 (ILVerify), `surface`, `visible_points`, `hidden_points`, `run`
   compare[]     per compile, per IL writer: `d4` (outcome, diagnostics, stdout, stderr, exit code, files), `d5_surface`
-                (types and members with their nullability decoded per member), `d5_visible_points`, `d5_hidden_points`, each
+                (types and members with their nullability decoded per member), `d5_visible_points`, each
                 {status: equal|differs|not-run|not-compared, differences, excused}; or {status: refused, reason} when the writer
-                declined a program csharp compiled; `twin` (cecil's decoded view against srm's); `skeleton` {writer: {status,
+                declined a program csharp compiled; `twin` (cecil's decoded view against srm's, every sequence point with it: item 5's
+                hidden-point equality is the two IL writers', kb/Work PB6877); `skeleton` {writer: {status,
                 statements, hidden_reference, hidden_writer, differences, excused}}, PB6862's statement-skeleton differential.
                 `excused` lists what PB6834 decision 11's rules excuse (a statement after an unconditional STOP RUN or GOBACK)
   nondeterministic  false, or the list of what moved when csharp was run against itself (section 4.5 item 8)
@@ -66,7 +67,9 @@ BLOCKING = ("d4", "tree_check", "failures", "twin", "verify", "d5", "skeleton")
 #: The admitted compiles some column of the bar did not compare: no evidence, never a pass.
 UNCOMPARED = "uncompared"
 #: The comparison columns of one IL writer's entry that the bar reads, by the bar item each feeds.
-COLUMNS = (("d4", "d4"), ("d5_surface", "d5"), ("d5_visible_points", "d5"), ("d5_hidden_points", "d5"))
+#: Hidden sequence points are no column (kb/Work PB6877): they are equal between the two IL writers through the twin, and never
+#: compared with the Roslyn image, whose hidden points are its own branch layout; the counts stay recorded.
+COLUMNS = (("d4", "d4"), ("d5_surface", "d5"), ("d5_visible_points", "d5"))
 
 
 def load(path: Path) -> list[dict]:
