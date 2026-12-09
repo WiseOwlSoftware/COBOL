@@ -95,6 +95,24 @@ def case_036_a_held_member_unit_is_never_split_into_a_bin_beside_a_free_one(expe
                  [["PB1", "PB2", "PB3", "PB4"], ["PB5", "PB6"]])
 
 
+def case_037_a_free_cluster_never_shares_a_group_with_a_held_one_through_a_file(expect):
+    """kb/Work PB6971: step 1 united clusters by a shared FILE before asking what running work holds, so a free cluster
+    (here one claiming the file WHOLE, as a note with no site block does) was one group with a cluster held on another
+    member of that file, and the planner parked both: the file-level hold the owner's rule forbids (PB4452, PB6517)."""
+    f = "src/X.cs"
+    held_one = _c("PB1", [f, "src/H.cs"], members={f: ["T.A"], "src/H.cs": ["H.Run"]}, area="")
+    whole = _c("PB2", [f], area="")                                   # no members: the whole file
+    other = _c("PB3", [f, "src/Y.cs"], members={f: ["T.B"]}, area="")
+    held = lambda claim: "H.Run" in claim.members.get("src/H.cs", ())   # running work holds H.Run only
+    groups = lambda cs, cap, **kw: sorted(sorted(g) for g in _ids(cl.pack_by_cost(cs, cap, 12, **kw)))
+    expect.equal("under the cap: the held cluster is its own group, the free ones that share its file run together",
+                 groups([held_one, whole, other], 8, held=held), [["PB1"], ["PB2", "PB3"]])
+    expect.equal("over the cap: the whole-file claim chains the free clusters to each other, never into the held one's group",
+                 groups([held_one, whole, other], 1, held=held), [["PB1"], ["PB2", "PB3"]])
+    expect.equal("with nothing held the file still makes them one group", groups([held_one, whole, other], 8),
+                 [["PB1", "PB2", "PB3"]])
+
+
 def case_040_the_area_of_a_group_is_the_one_most_of_its_notes_name(expect):
     c = {"notes": [{"id": "1", "area": "x"}, {"id": "2", "area": "y"}, {"id": "3", "area": "y"}]}
     expect.equal("the most common wins, the first on a tie, none when no note names one",
