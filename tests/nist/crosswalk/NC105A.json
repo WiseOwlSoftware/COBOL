@@ -1662,11 +1662,9 @@
    ],
    "feature": "*DELETED BY FCCTS*",
    "ansi": "VI-102 6.18.2",
-   "disposition": "rows",
-   "rows": [
-    "1985-FMT-VI.6.19.2"
-   ],
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED: the source reaches its DE-LETE paragraph unconditionally, its checks commented out or bypassed), so it checks no statement (PB4696)"
   },
   {
    "unit": "MOVE-TEST-177",
@@ -1675,11 +1673,9 @@
    ],
    "feature": "*DELETED BY FCCTS*",
    "ansi": "VI-102 6.18.2",
-   "disposition": "rows",
-   "rows": [
-    "1985-FMT-VI.6.19.2"
-   ],
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED: the source reaches its DE-LETE paragraph unconditionally, its checks commented out or bypassed), so it checks no statement (PB4696)"
   },
   {
    "unit": "MOVE-TEST-178",
@@ -1688,11 +1684,9 @@
    ],
    "feature": "*DELETED BY FCCTS*",
    "ansi": "VI-102 6.18.2",
-   "disposition": "rows",
-   "rows": [
-    "1985-FMT-VI.6.19.2"
-   ],
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED: the source reaches its DE-LETE paragraph unconditionally, its checks commented out or bypassed), so it checks no statement (PB4696)"
   },
   {
    "unit": "EDIT-TEST-F1-120",

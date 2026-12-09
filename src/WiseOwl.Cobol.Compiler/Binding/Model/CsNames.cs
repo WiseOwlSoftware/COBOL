@@ -47,9 +47,9 @@ public static class CsNames
     ], StringComparer.Ordinal);
 
     /// <summary>The members a program class carries that are not its records: the <c>ICobolProgram</c> surface the
-    /// emitter implements (<c>ProgramEmitter</c>; <c>WiseOwl.Cobol.Runtime.ICobolProgram</c>).</summary>
+    /// emitter implements (<c>ProgramClassEmitter</c>; <c>WiseOwl.Cobol.Runtime.ICobolProgram</c> and its base <c>INonfatalSelector</c>).</summary>
     public static readonly FrozenSet<string> ProgramClassMembers = FrozenSet.ToFrozenSet(
-        ["Call", "CloseFiles", "EndStorage", "Activate", "DescribeExternals", "IsCobol85"], StringComparer.Ordinal);
+        ["Call", "CloseFiles", "EndStorage", "Activate", "DescribeExternals", "IsCobol85", "NonfatalDispatch"], StringComparer.Ordinal);
 
     /// <summary>The members a generated HOST-ENTRY class carries (<c>HostEntryEmitter</c>; DESIGN-external-repository
     /// §2023:4.3): <c>Call</c>, the .NET counterpart of a CALL statement, and <c>Cancel</c>, of a CANCEL statement. Its

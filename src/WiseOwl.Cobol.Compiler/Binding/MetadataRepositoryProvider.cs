@@ -690,13 +690,19 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         foreach (var identity in facts.Superclasses)
             if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
             else Unanswered($"{what} a superclass", isInterface: false, identity);
-        // The superclass the imported class's type derives from, so its copies are where its module emitted them (kb/Work PB5580).
-        // The reader refused a record whose emitted base is none of its superclasses; one that resolved to nothing is reported above.
-        // A resolved superclass keeps its own spelling of its externalized name (a class of this group as written), so the two are
-        // compared by the mapping rule, the Annex C fold (§2023:8.3.2.2; ExternalizedNames.Same), never ordinally.
-        if (facts.EmittedBase is { } emittedBase
-            && symbol.Superclasses.FirstOrDefault(c => ExternalizedNames.Same(c.ExternalizedName, emittedBase)) is { } derived)
-            symbol.DeriveFrom(derived);
+        // The class of its lineage the imported class's type derives from, so its copies are where its module emitted them (kb/Work
+        // PB5580). Each superclass import completed its own lineage before it returned, so the lineage is whole here unless a
+        // superclass went unanswered, which is reported above. A resolved class keeps its own spelling of its externalized name (a
+        // class of this group as written), so the two are compared by the mapping rule, the Annex C fold (§2023:8.3.2.2;
+        // ExternalizedNames.Same), never ordinally.
+        if (facts.EmittedBase is { } emittedBase)
+        {
+            if (symbol.Lineage().Skip(1).FirstOrDefault(c => ExternalizedNames.Same(c.ExternalizedName, emittedBase)) is { } derived)
+                symbol.DeriveFrom(derived);
+            else if (symbol.Superclasses.Count == facts.Superclasses.Count)
+                _edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
+                    $"{what} \"{emittedBase}\" as the class its type derives from, which is no class it inherits (ISO §2023:8.13; kb/Work PB5580)");
+        }
         // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them (kb/Work PB5580).
         foreach (var name in facts.SuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: false);
         foreach (var name in facts.FactorySuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: true);

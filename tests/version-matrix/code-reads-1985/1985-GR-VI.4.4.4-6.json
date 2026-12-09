@@ -2,75 +2,53 @@
  "rule-id": "1985-GR-VI.4.4.4-6",
  "rule-digest": "c42bf2ae607f",
  "read": {
-  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
-  "slice": "1985-r75-g",
+  "pin": "c55b046b5400d69830b43d3051c00fda31420c9f",
+  "slice": "1985-pb6902",
   "sources": {
-   "reader": "e82da476704c35b10329d90ed9189c01954493152ca88e7aa725c29de49fe662",
-   "refuter": "f1d1f215ab840195a0bf01788477ba2628afe8fe63883f098483972f9597d0f0"
+   "reader": "d0b14d21adecd3b2f8f254a0f9d25f7af652e2b25ae9234b2dd1e126210935c9",
+   "refuter": "f89909c01f28b8ba107ff6e02b4375b073b9929f699e3096ebb3df88aed16c88"
   },
   "imported": {
-   "reader": "1e64ed2605867fee821b01b76c2c1357e34715ed37774a25dded77026c46716a",
-   "refuter": "5f28c115fa3c073debb8e57ac6478fcd47874ac0b5b49f7530df5ffd78e74d90"
+   "reader": "42cb93832038a13d45695c0bac3df930512aa317997215afdd3c7bbbc5156749",
+   "refuter": "7fac8175cf0b88109c9ec43d5b8d2ea89870c927a8022d2dfbd51ac23c43e23f"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.4.4.4-6",
   "verdict": "CONFORMS",
-  "requirement": "When no PROGRAM COLLATING SEQUENCE clause applies to a program (none written, OBJECT-COMPUTER absent or written without it, and none inherited from a containing program under GR2), its program collating sequence must be the native one for relation and condition-name comparisons, figurative HIGH/LOW-VALUE, ORD and SORT/MERGE keys.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Extremes; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#NativeCollatingSequence",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ChoiceIndicators.cs#AlphabetPair",
-    "switches": "only when a FOR ALPHANUMERIC/NATIONAL phrase is written (ForPhrasePair), a 2002 form; refused at 85 (COBOL0900). With no clause or the IS form the 85 path is the latest's",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep -n 'Version|Edition|Dialect' over ConfigurationStep.cs (none), SpecialNamesBinder.cs#ResolveProgramCollating (only the FOR-phrase pair), ObjectComputerEmit.cs, SortMergePhraseBinder.cs#SortBindCollating (citations only), SortKeyColumns.cs (none).",
+  "requirement": "At --std 85, with no PROGRAM COLLATING SEQUENCE clause (an alphabet declared but not named in it included, and in a contained program whose container has none), every nonnumeric comparison, HIGH-VALUE/LOW-VALUE and SORT default use the native collating sequence, documented as code-unit order.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#Members; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#CollateArg; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#HighValue; src/WiseOwl.Cobol.Runtime/Values/Text/NativeCollatingSequence.cs#HighValue",
+  "edition-consulted": [],
+  "edition-search": "grep Edition|CobolVersion|DialectLevel|Year over SpecialNamesBinder.cs (the pcsClause-null path), ConfigurationStep.cs, ObjectComputerEmit.cs, EmitCore.cs and CollatingModel.cs: with no clause Configuration.Collating stays null at every edition, Members emits no carrier, CollateArg is empty and the comparison takes the native two-argument path.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness g85_bf07_01 covers an OBJECT-COMPUTER without the clause (relations and SORT); a program with no Environment Division, a contained program, condition-name ranges, figuratives and an 85-only obsolete clause are this read's probes",
+  "witnesses-cover": "part: g85_bf07_01 checks two relations and SORT in native order; padding, figuratives, condition-names, an unreferenced alphabet and a contained program are not exercised",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/oc1.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/oc1-001)",
-    "printed": "REL1=T REL2=T COND=F ORDA=00066 IN-REL1=T",
-    "expected": "no Environment Division: native (code-unit) order for relation and condition-name THRU, ORD('A')=66; the contained program also native"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/oc2.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/oc2-001)",
-    "printed": "REL=NATIVE ORDLV=00001 (+ COBOL0903 obsolete MEMORY SIZE warning)",
-    "expected": "OBJECT-COMPUTER with MEMORY SIZE (an 85-only obsolete clause) and an unused alphabet but no PCS clause: native"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/oc3.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/oc3-001)",
-    "printed": "error COBOL0900: the PROGRAM COLLATING SEQUENCE national surface (alphabet-name-2 / FOR forms) requires COBOL-2002",
-    "expected": "refuse the 2002 FOR ALPHANUMERIC form at 85 (at --std 2023 it runs: REL=REV)"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/s2.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/s2-002)",
-    "printed": "REL-REV SORT=CBA MERGE=CBA",
-    "expected": "contained program with no Configuration Section inherits the container's PCS (GR2), not native"
+    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_bf07_01.cob",
+    "printed": "REL1=T REL2=T S1=0Ba S2=0Ba (EXPECT MATCH)",
+    "expected": "code-unit order; SORT default equals COLLATING SEQUENCE NATIVE"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv5.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv5-002)",
-    "printed": "ORDHV=65536 ORDLV=00001",
-    "expected": "native extremes with no PCS"
+    "file": "E:/COBOL-coord/scratch/w20262408a/reread/out/work-1985-pb6902/src/g6_native.cob",
+    "printed": "AB_<AB! YES; z>y YES; 0<y YES; 10<1A YES; HV>z YES; LV<SP YES; y IN x-z YES; IN 0<z YES (EXPECT MATCH)",
+    "expected": "native order despite ALPHABET UNUSED IS \"z\" \"y\" \"x\" \"0\" being declared; space pad x20 < '!' x21; contained program also native"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262408a/reread/out/work-1985-pb6902/src/g4_bare.cob",
+    "printed": "a>B YES",
+    "expected": "header-only paragraph: native order"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.4.4.4 GR6",
     "check": "OK  §1985:VI.4.4.4 GR6  (4.4.4 General Rules)  the text is in GR6"
-   },
-   {
-    "cite": "§1985:VI.4.4.4 GR2",
-    "check": "OK  §1985:VI.4.4.4 GR2  (4.4.4 General Rules)  the text is in GR2"
    }
   ],
-  "notes": "With no clause the configuration's Collating stays null and every consumer falls to the native code-unit order; ConfigurationStep#Inherit copies a container's Collating into a contained program, so GR2's implicit specification wins over the default (s2). The native order is the implementor's code-unit order.",
+  "notes": "The seed site StorageByte.cs#NativeCollatingSequence names the wrong file: the native extremes live in src/WiseOwl.Cobol.Runtime/Values/Text/NativeCollatingSequence.cs. g6_native draws COBOL7609 (a warning, compiled) for IF LOW-VALUE < SPACE, a relation with no variable that §1985:VI.6.3.1.1 says must contain one; that is a different rule's posture and is not judged here.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -83,16 +61,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.4.4.4-6",
   "refutation": "UPHELD",
-  "classes": "c,d",
-  "evidence": "--std 85 probes, refute-1985-r75-g/runs: o1-001 two separately-compiled programs in one source file, O1 with PCS REV (\"C\" \"B\" \"A\") calling O2 with no Environment Division: O1-REV then O2-NATIVE O2-LV-NATIVE (the PCS does not leak to a sibling outermost program; O2's LOW-VALUE is native); o2-001 the 85-only arm: a contained program stating its own Configuration Section (PCS REV) is refused COBOL1643, so at 85 a contained program's sequence can only be the container's (§1985:VI.4.2) and GR6 then applies through GR2; o3-002 OBJECT-COMPUTER written without the clause: FUNCTION MAX(\"a\" \"B\")=a, MIN=B, ORD-MAX=2, CHAR(98)=a, condition-name \"0\" THRU \"Z\" true for \"B\", SEARCH ALL over a natively ascending key finds \"a\", relation \"a\" > \"B\" true: every consumer uses the native code-unit order. cite.py: OK §1985:VI.4.4.4 GR6 'If the PROGRAM COLLATING SEQUENCE clause is not specified, the program collating sequence is the native collating sequence.'; OK §1985:VI.4.4.4 GR2 'apply to the program in which they are explicitly or implicitly specified and to any program contained within that program'; OK §1985:VI.4.2 (lies in p3) 'The Configuration Section must not be stated in a program which is contained directly or indirectly within another program.'",
+  "classes": "b,d",
+  "evidence": "Members adds __COLLATE only when Configuration.Collating is non-null, and Node throws on an identity alphabet. So with no clause the type has no carrier and every consumer takes the two-argument native path. I grepped the PCS path (SpecialNamesBinder, ProgramClassEmitter.cs:127, OoEmitter.cs:692) for edition switches; the only hits are the DECIMAL-POINT and floating-literal sites. x5_ffff shows that the extremes a table falls back to are the native U+FFFF/U+0000. No probe produced a non-native order without the clause; the reader's g6_native and g4_bare already cover the unreferenced alphabet and the contained program. cite.py: OK §1985:VI.4.4.4 GR6 'the program collating sequence is the native collating sequence'.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
-   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#EmitMembers",
-   "digest": "26481fdce3057cba2ee09dd999e0cc4f3772c5b99b4f0eb54b83a13cbc9df21b"
-  }
- ]
+ }
 }

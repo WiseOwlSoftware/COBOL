@@ -145,5 +145,27 @@
   "evidence": "Read KeyedIoBinder.cs#BindStart and RecordLayout.cs#GenericKeyIndex: b) is tested as same class/category/usage as the key and no longer than it, which at 85 equals 'category alphanumeric' because a 1985 key is category alphanumeric; a group operand is accepted, and §1985:IX.2.7.3 SR3 ('must not reference a group item that contains a variable occurrence data item') shows that the 1985 text itself lets a group item meet SR2's 'category alphanumeric', so the group reading is the text's own. Probes at --std 85 (the reader's edited/numeric probes were not at a key position, so these put each operand AT the prime key's leftmost position in a second 01): st-aed PIC XBX, st-ned2 PIC Z9, st-alf2 PIC A(2), st-num2 PIC 9(2) each refused COBOL0862 (§1985:IX.4.7.3 SR4); st-ok2 PIC X(2) compiles (status 35 at run only because the file is absent); st-ren 66 RENAMES IX-K1 and 66 RENAMES IX-K1 THRU IX-K2 accepted and position correctly (S1 OK / N1 TWO / S2 OK / N2 TWO); rq-fileq START KEY NOT LESS THAN IX-KEY OF IXF positions to TWO; rq-source START KEY IS = record-key-name: SOURCE clause refused at 85 (COBOL0900). cite.py: OK §1985:IX.4.7.3 SR4; OK §1985:IX.2.7.3 SR3; OK §1985:IV.4.3.3 ('The class of a group item is treated at object time as alphanumeric').",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem",
+   "digest": "f56e5b842296a265b679d8ab00125a7b6417f003f4c8ef0d131145d3182e2e37"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#GenericKeyIndex",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#GenericKeyIndex",
+   "digest": "20d3c7b0802eeb1f5e0226405de46b811fb38eec5cd75ad78687de5771f97026"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#SameClassCategoryUsage",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#SameClassCategoryUsage",
+   "digest": "e659668a1c5f818742366a4f659f8c6981bd7b8aed66f0582d517793dd19f8fb"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsInRecordOfFile",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#IsInRecordOfFile",
+   "digest": "dba66619643dc31e5f141176b23493ba8cc88c3ef6b8955a57ee4b5225c04f6b"
+  }
+ ]
 }

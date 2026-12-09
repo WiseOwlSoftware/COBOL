@@ -341,11 +341,16 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         // IMPLEMENTS list joins the base list (§2023:11.8 — the closure arrives transitively at the C# level), and a CARRIED
         // class's interface with it; covariant-return conformances render as EXPLICIT interface implementations (D-I1's
         // adapter cure: C# forbids covariant interface implementations that §2023:9.3.8.2.3 5a/5c2 permit).
+        // A copy whose lineage holds a copy stacked above it implements its interfaces here (OoClassSymbol.CopiesImplementedAt).
         var copies = cls.Symbol.CopiedSuperclasses();
+        var implementedHere = cls.Symbol.CopiesImplementedAt(0).ToList();
         string instBase = string.Join(", ", new[] { CopyBaseOf(cls.Symbol, copies, 0, factory: false) }
             .Concat(cls.Symbol.Implements.Select(i => i.ClrName))
-            .Concat(cls.Symbol.IsCarried ? [NamingConvention.ClassInterfaceName(cls.Symbol.ClrName)] : []));
+            .Concat(cls.Symbol.IsCarried ? [NamingConvention.ClassInterfaceName(cls.Symbol.ClrName)] : [])
+            .Concat(implementedHere.SelectMany(c => c.Implements.Select(i => i.ClrName).Append(NamingConvention.ClassInterfaceName(c.ClrName))))
+            .Distinct());
         var instExtras = AdapterExtras(cls.Symbol);
+        foreach (var c in implementedHere) instExtras.AddRange(AdapterExtras(c));
         // §2023:16.2.2.2 GR1 — FactoryObject "determines the class of the object": the runtime BASE reads it from this
         // override, and the most-derived class's override is the runtime class's factory. Only a class that has
         // BASE's object interface has one (§2023:16.1: "This use is not required").
@@ -383,7 +388,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         // chain node for inherited factory methods.
         string facBase = string.Join(", ", new[] { CopyBaseOf(cls.Symbol, copies, 0, factory: true) }
             .Concat(cls.Symbol.FactoryImplements.Select(i => i.ClrName))
-            .Concat(cls.Symbol.IsCarried ? [NamingConvention.FactoryInterfaceName(cls.Symbol.ClrName)] : []));
+            .Concat(cls.Symbol.IsCarried ? [NamingConvention.FactoryInterfaceName(cls.Symbol.ClrName)] : [])
+            .Concat(implementedHere.SelectMany(c => c.FactoryImplements.Select(i => i.ClrName).Append(NamingConvention.FactoryInterfaceName(c.ClrName))))
+            .Distinct());
         var extras = new List<string>
         {
             // The factory object (§2023:9.3.14.2: "created before it is first referenced by a run unit" and "deleted
@@ -551,24 +558,29 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <paramref name="cls"/> has its own copy of that class's data (§2002:9.3.9: "Each instance object has its own copy of
     /// inherited data") and runs its methods with SELF the object itself. A copy renders the methods
     /// <see cref="OoClassSymbol.CopyRenders"/> names (method resolution inspects the lineage in the order §2002:9.3.5 GRL2.2
-    /// gives, and a copy wins over the emitted base by C# dispatch), and each that a base call there reaches is an override. A copy implements its class's interfaces, so the object is an object of that class (§2023:9.3.9). No repository
-    /// record: the copy is no unit (§2023:6.2 "Anchoring").</summary>
+    /// gives, and a copy wins over the emitted base by C# dispatch), and each that a base call there reaches is an override. A copy
+    /// implements its class's interfaces, so the object is an object of that class (§2023:9.3.9), and the interfaces of each copy
+    /// stacked below it whose lineage holds it (<see cref="OoClassSymbol.CopiesImplementedAt"/>). No repository record: the copy is
+    /// no unit (§2023:6.2 "Anchoring").</summary>
     private void EmitCopy(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int k, OoClassUnit of, bool publishes, CodeWriter w)
     {
         var copied = of.Symbol;
+        var implementedHere = cls.CopiesImplementedAt(k + 1).ToList();
         foreach (bool factory in new[] { false, true })
         {
             string type = NamingConvention.CopyClassName(cls.ClrName, k + 1);
             string baseList = string.Join(", ", new[] { CopyBaseOf(cls, copies, k + 1, factory) }
-                .Concat((factory ? copied.FactoryImplements : copied.Implements).Select(i => i.ClrName))
-                .Append(factory ? NamingConvention.FactoryInterfaceName(copied.ClrName) : NamingConvention.ClassInterfaceName(copied.ClrName)));
+                .Concat(implementedHere.SelectMany(c => (factory ? c.FactoryImplements : c.Implements).Select(i => i.ClrName)
+                    .Append(factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))))
+                .Distinct());
+            List<string> adapterExtras = factory ? [] : [.. implementedHere.SelectMany(AdapterExtras)];
             _frame = new(cls, k + 1, factory, publishes);
             try
             {
                 EmitTypeHalf(copied.Name, factory ? NamingConvention.FactoryClassName(type) : type, copied.HalfKey(factory), baseList,
                     factory ? of.FactoryData : of.Data, factory ? of.FactoryPlaces : of.Places, factory ? of.FactoryBound : of.Bound,
                     factory ? copied.FactoryMethods : copied.Methods, w,
-                    headerExtras: factory ? null : AdapterExtras(copied) is { Count: > 0 } ax ? ax : null,
+                    headerExtras: adapterExtras.Count > 0 ? adapterExtras : null,
                     sealedType: false, typeAttributes: [], methodRecords: null, emits: m => cls.CopyRenders(k + 1, m));
             }
             finally { _frame = null; }
@@ -677,7 +689,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // (kb/Work PB111 — they were never declared here, a CS0103 on the first method that compared or cased). The
             // classification is NOT a field of a class: a method is re-entered on the same object, so each method body
             // resolves its own activation LOCAL (EmitMethod).
-            ObjectComputerEmit.EmitMembers(data, w, classificationField: false);
+            foreach (var member in ObjectComputerEmit.Members(new EmitBuilder(), data, classificationField: false)) w.Member(member);
             EmitExternalBackings(data, w);       // M2-OO-1i inc 5: a class EXTERNAL FD record → the shared run-unit cell
             // §2023:14.9.23.4 GR7d (kb/Work PB1138): each METHOD activation checks the external items its statements can
             // reference — this factory's or object's — so the half renders their registrations once, and every method
@@ -1122,7 +1134,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <summary>INVOKE NULL (kb/Work PB1136): identifier-1 is the predefined NULL object reference, so §2023:14.9.23.4 GR5 sets
     /// EC-OO-NULL and terminates the statement. It is raised by the ONE null-receiver guard every instance dispatch goes
     /// through (<c>CobolObject.RequireNonNull</c>) — the same checking-gated raise an INVOKE through a data item
-    /// holding NULL takes (kb/Work PB6353), inside the same statement guard (the EC-OO-NULL row of <c>EcBinder.NodeKindRaises</c>), so a
+    /// holding NULL takes (kb/Work PB6353), inside the same statement guard (the EC-OO-NULL row of <c>StatementRaiseDeclarations.NodeKindRaises</c>), so a
     /// USE declarative on EC-OO-NULL receives it exactly as it does that one.</summary>
     public void EmitNullInvoke(BoundInvokeNull n) =>
         Ctx.Writer.Line($"{RuntimeApi.ObjRequireNonNull("(CobolObject?)null")};   // INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)");

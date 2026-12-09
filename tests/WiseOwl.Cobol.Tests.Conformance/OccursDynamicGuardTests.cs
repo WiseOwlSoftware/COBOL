@@ -136,7 +136,7 @@ public sealed class OccursDynamicGuardTests
     /// written in place (kb/Work PB1604): a dynamic-capacity table arriving through a TYPE clause (whole record or
     /// a subordinate group), through SAME AS, or written in a SORT-MERGE file description is refused with
     /// COBOL1526. This is what makes the record-sizing walks (<c>RecordLayout.MaxDynamicExtent</c> /
-    /// <c>MinRecordSize</c>, <c>RecordLayout.KeyWindowOf</c>) correct in having no dynamic-capacity-table arm:
+    /// <c>MinRecordSize</c>, <c>FileKeyMatching.KeyWindowOf</c>) correct in having no dynamic-capacity-table arm:
     /// a route this test does not refuse would let a record be sized without its table.</summary>
     [Theory]
     [InlineData("FD F.\n01 R TYPE TT.\nSD S.\n01 SR PIC X.")]

@@ -1264,8 +1264,10 @@ interfaces. That typing is a fact of the class, not of a description: the import
 when it makes the symbol, and `RepositoryCodec.Names` hands it to the decoder with the class's name
 (`IdentityName.Carried`), so every decoded reference to the class, in any record, takes the interface type its binder
 gives it (kb/Work PB6804). A version-2 module is any other version, as above.
-**Version 3 → 4 (kb/Work PB5580, the SUPER contract).** A class's unit records the superclass its type derives from when
-that is not the first (`EmittedBase`, an externalized name the reader requires to be one of `Superclasses`), so an
+**Version 3 → 4 (kb/Work PB5580, the SUPER contract).** A class's unit records the class of its lineage its type derives
+from when that is not the first superclass (`EmittedBase`, an externalized name: a superclass or, when no superclass's
+lineage serves, another ancestor such as BASE; the reader refuses it on a class of fewer than two superclasses, and the
+importer, once the lineage is complete, when it names no class of the lineage, COBOL5965), so an
 importer knows which classes of an imported class's lineage its module emitted as copies inside that class's type, and
 so where each method's body is. The contract an imported class's module keeps, and an importer relies on without a
 record of it: (1) every type of a published class's derivation (the class's own type and every copy in it) renders,

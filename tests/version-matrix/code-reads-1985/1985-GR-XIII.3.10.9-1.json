@@ -76,5 +76,12 @@
   "evidence": "I attacked the FOOTING integer that the upper limit is computed from when the FOOTING phrase is omitted (the XIII.3.8.4 GR2c and GR2e defaults). Probes: E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/dfl20.cob (PAGE LIMIT 20 FIRST DETAIL 3 with no LAST DETAIL or FOOTING, so FOOTING = 20; PF LINE 20) gives COBOL2199 'lies above the upper limit 21'. E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/dfl15.cob (LAST DETAIL 15 with no FOOTING, so FOOTING = 15; PF LINE 15) gives COBOL2199 'upper limit 16'. E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/dfl16.cob (LINE 16) gives EXIT 0. Class c: E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/pfnp.cob, a PF with LINE 16 ON NEXT PAGE, gives COBOL2199 (XIII.3.15.3 SR7). The page-footing arm of the binder's GroupLimits (model.Footing + 1) uses the defaulted FOOTING. cite.py: OK §1985:XIII.3.10.9 GR1; OK §1985:XIII.3.8.4 GR2; OK §1985:XIII.3.15.3 SR7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
+   "digest": "706efc78c5f818bfa78187094dd1a40060687dd92d00270d3aaa0f5270cfe579"
+  }
+ ]
 }

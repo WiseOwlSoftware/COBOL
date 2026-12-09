@@ -53,7 +53,7 @@ public sealed class NationalBooleanLiteralTests
         Assert.Equal("B=0101", stdout);
     }
 
-    /// <summary>EVALUATE selection objects take the decode arm (the SoleNumLiteral funnel): a WHEN national
+    /// <summary>EVALUATE selection objects take the decode arm (the SoleOperand.NumericLiteralOrZero funnel): a WHEN national
     /// literal compares under the national relation rules (ISO §2023:14.9.13; §2023:8.8.4.2.9 — equality under the
     /// national collating sequence).</summary>
     [Fact]

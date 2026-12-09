@@ -1,21 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Common;
 
-/// <summary>The relation a written relational operator states: the six relations of ISO §2023:8.8.4.2.2 Format 1
-/// (<c>GREATER THAN</c>, <c>LESS THAN</c>, <c>EQUAL TO</c>, their <c>NOT</c> forms and the two <c>OR EQUAL</c>
-/// operators), with every spelling of one relation folded to one member and a <c>NOT</c> that is part of the operator
-/// folded into the relation it makes (§2002:8.7.5.2 SR1).</summary>
-public enum RelationalOperator
-{
-    Equal,
-    NotEqual,
-    Less,
-    LessOrEqual,
-    Greater,
-    GreaterOrEqual,
-}
+namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>⛔ THE ONE FOLD OF A WRITTEN RELATIONAL OPERATOR (kb/Work PB6334). The procedure division's conditions, the
 /// START KEY phrase, the edition gate of the reverse START operators, the SEARCH ALL Format 2 equality screen and the
@@ -45,18 +33,4 @@ public static class RelationalOperators
             : throw new ArgumentException($"'{WrittenSource.Of(op)}' carries no relational-operator token of comparisonOperator", nameof(op));
         return op.NOT() is not null ? written.Negated() : written;
     }
-
-    /// <summary>The relation true exactly when <paramref name="op"/> is false: the operator a <c>NOT</c> that is part of
-    /// a relational operator makes (§2002:8.7.5.2 SR1), and the one a 2002 abbreviated tail's <c>NOT</c> before an
-    /// IS-led simple operator makes (<see cref="NegatedAbbreviationForm.IsLedSimpleOperator"/>).</summary>
-    public static RelationalOperator Negated(this RelationalOperator op) => op switch
-    {
-        RelationalOperator.Equal => RelationalOperator.NotEqual,
-        RelationalOperator.NotEqual => RelationalOperator.Equal,
-        RelationalOperator.Less => RelationalOperator.GreaterOrEqual,
-        RelationalOperator.GreaterOrEqual => RelationalOperator.Less,
-        RelationalOperator.Greater => RelationalOperator.LessOrEqual,
-        RelationalOperator.LessOrEqual => RelationalOperator.Greater,
-        _ => throw new ArgumentOutOfRangeException(nameof(op), op, "not a relational operator"),
-    };
 }
