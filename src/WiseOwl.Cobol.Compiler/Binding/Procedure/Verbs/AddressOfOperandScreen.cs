@@ -102,7 +102,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         }
 
         // SR3.
-        if (ctx.Data.IsConstantRecordItem(item))
+        if (item.IsWithinConstantRecord)
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
                 "is described with, or is subordinate to an item described with, the CONSTANT RECORD clause, so it "

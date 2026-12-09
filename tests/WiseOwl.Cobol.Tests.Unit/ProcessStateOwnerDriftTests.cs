@@ -37,6 +37,9 @@ public sealed class ProcessStateOwnerDriftTests
         ("a process exit", new Regex(@"\bEnvironment\.(?:Exit|FailFast)\s*\("), "", []),
         ("the process console", new Regex(@"\bConsole\.(?:SetOut|SetError|SetIn)\s*\(|\bConsole\.(?:OutputEncoding|InputEncoding)\s*=(?!=)"),
             Path.Combine("WiseOwl.Cobol.Runtime", "IO", "StandardStreams.cs"), []),
+        // `cobol serve` (kb/Work PB6808) IS its process, entered only from the CLI's Main: it routes the console to each request's captures.
+        ("the process console", new Regex(@"\bConsole\.(?:SetOut|SetError|SetIn)\s*\(|\bConsole\.(?:OutputEncoding|InputEncoding)\s*=(?!=)"),
+            Path.Combine("WiseOwl.Cobol.Cli", "CompileWorker.cs"), ["RouteConsole"]),
         ("the process console's configuration", new Regex(@"\bStandardStreams\.EnsureUtf8\s*\("),
             Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ProgramTable.cs"), ["RunModule"]),
         ("the process console's configuration", new Regex(@"\bStandardStreams\.EnsureUtf8\s*\("),

@@ -18,9 +18,9 @@ internal readonly record struct RepositoryReadOutcome(IReadOnlyList<RepositoryRe
 /// <summary>
 /// ⛔ THE ONE DECODER OF A MODULE'S SIGNATURE ATTRIBUTES (ISO §2023:8.13; DESIGN-external-repository §6.2, §7.4's compiler half;
 /// kb/Work PB2100): it reads, through the runtime's <see cref="RepositoryIndex"/> (one prefetched metadata read, the header
-/// never decoded twice), what <c>RepositoryAttributeRenderer</c> wrote, and returns each unit's
+/// never decoded twice), what <c>RepositoryAttributes</c> decided and a back end wrote, and returns each unit's
 /// <see cref="RepositoryRecord"/> — the model the codec binds into its throw-away forest (<see cref="RepositoryCodec.Decode"/>,
-/// §2023:6.3). It is the renderer's other half, so it states §2023:6.2's encoding rules in reverse: an absent named argument is null for
+/// §2023:6.3). It is the writer's (<c>RepositoryAttributes</c>) other half, so it states §2023:6.2's encoding rules in reverse: an absent named argument is null for
 /// a nullable value and the default for any other; a structure exists exactly when its presence marker does; the formals are
 /// found by <see cref="CobolFormalAttribute"/>, never by CLR position, and a description tree by its ordinals, never by the
 /// order of the attribute rows.
@@ -200,9 +200,14 @@ internal static class RepositoryReader
             foreach (var (name, value) in SchemaAttributes(md, factory[0].GetCustomAttributes()))
                 if (name == nameof(CobolPropertyAttribute)) propertyRecords.Add(Property(value, isFactory: true));
         }
-        return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), unit.Text(nameof(CobolUnitAttribute.BaseIdentity)),
+        IReadOnlyList<string> superclasses = unit.Texts(nameof(CobolUnitAttribute.Superclasses)) ?? [];
+        if (unit.Text(nameof(CobolUnitAttribute.EmittedBase)) is { } emittedBase && !superclasses.Contains(emittedBase, ExternalizedNames.Comparer))
+            throw new MalformedEntry($"the class derives from '{emittedBase}', which is none of its superclasses");
+        return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), List(superclasses),
+            unit.Flag(nameof(CobolUnitAttribute.Carried)),
+            List(unit.Texts(nameof(CobolUnitAttribute.SuperSearches)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactorySuperSearches)) ?? []),
             List(unit.Texts(nameof(CobolUnitAttribute.Implements)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactoryImplements)) ?? []),
-            factoryType, List(propertyRecords), List(methods), md.GetString(type.Name));
+            factoryType, List(propertyRecords), List(methods), md.GetString(type.Name), unit.Text(nameof(CobolUnitAttribute.EmittedBase)));
 
         static PropertyRecord Property(Fields p, bool isFactory) => new(p.Fixed<string>(nameof(CobolPropertyAttribute.Name)),
             p.Fixed<string>(nameof(CobolPropertyAttribute.ExternalizedName)), isFactory,
@@ -320,7 +325,7 @@ internal static class RepositoryReader
         return Build(0);
     }
 
-    /// <summary>One description entry (<see cref="CobolDescriptionFieldsAttribute"/>): the renderer's <c>Description</c> in
+    /// <summary>One description entry (<see cref="CobolDescriptionFieldsAttribute"/>): <c>RepositoryAttributes</c>'s <c>Description</c> in
     /// reverse.</summary>
     private static DescriptionRecord Description(Fields f, RecordList<DescriptionRecord> children) => new(
         Level: f.Number(nameof(CobolDescriptionFieldsAttribute.Level)),

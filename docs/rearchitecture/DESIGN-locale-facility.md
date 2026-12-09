@@ -273,7 +273,7 @@ defined and made available on a processor*" (`--check` OK). WiseOwl COBOL's spec
 *Rejected alternative:* validating the culture name at bind and erroring. It would make compilation depend on
 the build machine's installed ICU data, and §2023:8.1.5 puts the resolution at run time.
 
-**Grammar.** `localeClause` already exists (`CobolSpecialNames.g4:47`) as
+**Grammar.** `localeClause` already exists (`Core/CobolEnvironment.g4#localeClause`) as
 `{localeClauseAhead()}? cobolWord cobolWord IS? (cobolWord | literal)`, parsed *so it can be diagnosed*. It
 needs no shape change — only the binder arm changes (from "emit 1518" to "declare a `LocaleSymbol`"), plus the
 two SR checks (SR10 literal class, SR11 no figurative/zero-length) and duplicate-name detection.
@@ -403,7 +403,7 @@ unit's `_saved` table under a monotonically increasing handle, and stores that h
 the state unchanged. The handle space is per-run-unit and is not reused, so a stale handle is detectable
 rather than aliasing.
 
-**Grammar.** Two new alternatives in `setStatement` (`CobolParserCore.g4:1125`), both listed **before**
+**Grammar.** Two new alternatives in `setStatement` (`Core/CobolProcedure.g4#setStatement`), both listed **before**
 `setToStatement` because `LOCALE` and the LC_ words are the entry tokens:
 
 ```antlr
@@ -459,9 +459,9 @@ overloads, plus binder-computed HIGH-/LOW-VALUE); `LocaleCollation` is the new a
 {`char pad`, `CobolCollation`} and `ThruMember` to ONE implementation on the base class; `CobolSort`, the indexed-file
 registration (`CobolFile`/`FileRegistry`/`IndexedConnector`), `MaxString`/`MinString`/`OrdMax`/`OrdMin`, `Char`/
 `CharNational`/`Ord` all take the carrier. The emitters render every carrier through ONE method,
-`CodeGen/Roslyn/CollationEmit.cs` (`__COLLATE`/`__COLLATE_NAT` for the PCS, an inline instance for a statement or
+`Lowering/Roslyn/CollationEmit.cs` (`__COLLATE`/`__COLLATE_NAT` for the PCS, an inline instance for a statement or
 file alphabet that is not the PCS) — and the PCS members themselves are DECLARED by ONE helper for every
-runtime-module type, `CodeGen/Roslyn/ObjectComputerEmit.cs` (the program class, and a CLASS-ID's instance and
+runtime-module type, `Lowering/Roslyn/ObjectComputerEmit.cs` (the program class, and a CLASS-ID's instance and
 factory classes — kb/Work PB111: a class with a PCS or a CHARACTER CLASSIFICATION was a CS0103 on its emitted
 methods until 2026-08-19; a method's classification is an activation LOCAL, a program's a field assigned in
 `__Activate`). The drift test `CobolCollationTests.Drift_TheCarrierIsTheOnlyCollatingParameterType`
@@ -956,10 +956,10 @@ zero-fan-out result the project has been bitten by before.
 
 | # | File | Change |
 |---|---|---|
-| G1 | `Core/CobolSpecialNames.g4` | `localeClause` — no shape change; the binder arm changes. Add `orderTableClause` (§4.9). |
-| G2 | `Core/CobolSpecialNames.g4` | `alphabetDefinition` gains a `LOCALE cobolWord?` alternative (both the ALPHANUMERIC and the FOR NATIONAL branch). Removes the spurious `COBOL0901`/`COBOL0898` of §1 rows 4–5. |
-| G3 | `CobolParserCore.g4` | Delete the `computerAttributes : ~(DOT\|PROGRAM)+` sink; add `objectComputerClause*` + `characterClassificationClause` + `localePhrase`, make `computerName` optional in **both** computer paragraphs, and add `debuggingModeClause` to SOURCE-COMPUTER (§4.5). **Order-free** per §2023:5.2.6.4. ⛔ Re-home the three sink-scanned edition gates in the same commit. |
-| G4 | `CobolParserCore.g4` | `setLocaleStatement`, `setSaveLocaleStatement`, `localeCategory` (§4.3), listed ahead of `setToStatement`. |
+| G1 | `Core/CobolEnvironment.g4` | `localeClause` — no shape change; the binder arm changes. Add `orderTableClause` (§4.9). |
+| G2 | `Core/CobolEnvironment.g4` | `alphabetDefinition` gains a `LOCALE cobolWord?` alternative (both the ALPHANUMERIC and the FOR NATIONAL branch). Removes the spurious `COBOL0901`/`COBOL0898` of §1 rows 4–5. |
+| G3 | `Core/CobolEnvironment.g4` | Delete the `computerAttributes : ~(DOT\|PROGRAM)+` sink; add `objectComputerClause*` + `characterClassificationClause` + `localePhrase`, make `computerName` optional in **both** computer paragraphs, and add `debuggingModeClause` to SOURCE-COMPUTER (§4.5). **Order-free** per §2023:5.2.6.4. ⛔ Re-home the three sink-scanned edition gates in the same commit. |
+| G4 | `Core/CobolProcedure.g4` | `setLocaleStatement`, `setSaveLocaleStatement`, `localeCategory` (§4.3), listed ahead of `setToStatement`. |
 | G5 | `Core/CobolData.g4` | `pictureClause` gains the format-2 tail `LOCALE (IS? cobolWord)? SIZE IS? integerLiteral` (§4.6). ⚠ `SIZE` is already a reserved token, so the tail is unambiguous; the PICMODE lexer mode must terminate at `LOCALE`, exactly as it already does for `SYMBOL` in the CURRENCY clause. |
 
 ⚠ **Repetition arity check (the PB45 discipline).** Three loops are introduced and each points at a printed
@@ -1228,7 +1228,7 @@ on the author's machine and fail in CI — a failure mode this repo has already 
 | `Compiler/Binding/Procedure/Verbs/SetBinder.cs` | formats 11/12 |
 | `Compiler/Binding/DataBinder.cs` (PICTURE) | format 2: `LocaleEdit`, size, SR32–37, SIGN prohibition |
 | `Compiler/Validation/VersionConformancePass.cs` | typed OBJECT-COMPUTER visit; the seven new construct gates |
-| `Compiler/CodeGen/Emit/**` | emit `CobolCollation` instead of the three carriers; locale intrinsic arms; locale-edited store/fetch |
+| `Lowering/Emit/**` | emit `CobolCollation` instead of the three carriers; locale intrinsic arms; locale-edited store/fetch |
 | `Runtime/Control/RunUnit.cs` | `LocaleState` property |
 | `Runtime/Collation/*` (PB101 ✅) | NEW — the derived CLDR/UCA engine: `CollationTable` (+ `Data/root-collation.bin`, generated by `scripts/collation/generate-collation-table.py` over `data/unicode/`; format 2 — reordering groups + case bits, PB105), `CollationElementIterator`, `Normalizer`, `Collator` (+ `CollationOptions`: strength, alternate/maxVariable, caseFirst, backwards secondaries), `CollationKey`, `CollationEngine` (+ `ResolveLocale` → `ResolvedLocaleCollation`), `TailoringRules` (+ `Tailoring/*.tailor` — the site-override layer) |
 | `Runtime/Collation/Cldr/*` (PB105 ✅) | NEW — the CLDR locale loader: every CLDR release-48-2 collation file embedded (`Data/cldr-collation.zip`, `scripts/collation/pack-cldr-collation.py`), `CldrParser` (LDML/JSON + the rule syntax), `CldrLocaleLoader` (parent chain, `-u-` keys, `ResolveCollation`), `CldrTailoringBuilder` (rules → a locale's table + settings: the sequencer, its weight lines `CldrTailoringBuilder.WeightLines.cs` and built-mappings overlay `CldrTailoringBuilder.BuiltMappings.cs`, with the `[import]` expansion `CldrImportExpander` and the `[reorder]` tile permutation `CldrReorderPlanner` as their own types, kb/Work PB6424). **The locale universe a `LOCALE` clause / the named `IS LOCALE` form (T1) names is now every CLDR locale, not the four `.tailor` files.** |
@@ -1239,7 +1239,7 @@ on the author's machine and fail in CI — a failure mode this repo has already 
 | `Runtime/Unicode/Segmentation/*` (PB104 ✅) | NEW — UAX #29 grapheme clusters from a derived table (`Data/grapheme-break.bin`, `scripts/unicode/generate-grapheme-table.py`) |
 | `Runtime/Control/LocaleState.cs` (PB101 ✅, minimal), `Runtime/Values/Text/CobolCollation.cs` (✅), `Runtime/Values/Text/LocaleCollation.cs` (✅), `Runtime/Intrinsics/CobolLocale.cs`, `Runtime/Values/Numeric/CobolLocaleEdit.cs`, `Runtime/Globalization/LocaleFacts.cs` | NEW (the last three with T4–T6) |
 | `Runtime/Values/Text/CobolString.cs` (✅) | three `Compare` + three `ThruMember` overloads → the `char pad` native form + ONE `CobolCollation` form |
-| `CodeGen/Roslyn/CollationEmit.cs` (✅) | NEW — the ONE renderer of a carrier from an `AlphabetDef` / `NationalAlphabetDef` |
+| `Lowering/Roslyn/CollationEmit.cs` (✅) | NEW — the ONE renderer of a carrier from an `AlphabetDef` / `NationalAlphabetDef` |
 | `Editions/Diagnostics/DiagnosticCatalog.cs` | 1642–1650; delete 1518 (implement) or extend it (non-support) |
 | `tests/version-matrix/constructs/` | seven rows |
 | `docs/CONFORMANCE.md` | §4 item 5 rewritten; the §8 determination table added; the stale "parse error" claim corrected **regardless of the decision** |

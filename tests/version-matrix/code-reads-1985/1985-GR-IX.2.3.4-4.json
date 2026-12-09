@@ -65,5 +65,12 @@
   "evidence": "r4b_opt.cob at --std 85: OPTIONAL absent file OPEN INPUT then sequential READ -> OX FIRST READ AT END 10; OPEN INPUT 05, START -> 23, READ after the failed START -> 46 (§1985 I-O status 46 case 1); CLOSE 00; then a NON-optional SELECT of the same ASSIGN name OPEN INPUT -> 35 (OPEN INPUT of an absent optional file did not create it); OPTIONAL file OPEN OUTPUT while absent -> 00 (not 05: OPTIONAL has no effect on OUTPUT), then present on reopen -> 00; OPTIONAL OPEN EXTEND absent -> 05, WRITE 00, reopen INPUT 00 and READ 00 E001 (file created per GR15); OPTIONAL OPEN I-O absent (dynamic) -> 05, READ by key 23, READ NEXT after it 46, WRITE 00, reopen and READ 00 I001. cite.py: OK §1985:IX.2.3.4 GR4; OK §1985:IX.4.4.4 GR15 (EXTEND or I-O creates the file); OK §1985:IX.4.4.4 GR9.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
+  }
+ ]
 }

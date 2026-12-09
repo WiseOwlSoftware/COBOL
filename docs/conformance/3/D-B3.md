@@ -12,12 +12,12 @@
   gave every argument screen (a boolean literal passes CONCAT's display-usage screen), and the same usage a boolean
   item written without USAGE BIT has (§2023:13.18.60.4 GR7); the alternative, packing the literal as bits, would make one
   literal two usages. A zero-length boolean literal is not affected: GR3 makes it the figurative ZERO before the sender
-  is asked. Written once, in `OperandText.NonElementaryMoveSender`, which every group-move sender channel (MOVE, an
+  is asked. Written once, in `StorageImage.GroupMoveSender`, which every group-move sender channel (MOVE, an
   implicit MOVE such as WRITE FROM, a CALL / INVOKE argument into a group formal) reads - directly where the formal is
   known to the activating element, and through the argument's second alphabet where it is not (kb/Work PB3587): a
   Format-1 CALL, or a CALL located at run time, cannot see the formal, so it states a BY CONTENT argument's `Sending`
   with its characters (what an elementary formal reads) and, for a sender of usage national or bit,
-  its representation (`MoveSending.StorageImage`, produced by `OperandText.StorageImageIfDiffers` / `StorageImageConverter`
+  its representation (`MoveSending.StorageImage`, produced by `StorageImage.IfDiffers` / `StorageImage.Converter`
   from the same codec), which a plain-group formal's record is filled from (`CobolArgAdapt.Text`); an INVOKE literal
   crosses as the bound literal, its category kept (`BoundInvokeArg.StringLiteral`), so a national literal is usage
   national there too. Pinned by `GroupMoveSenderChannelDriftTests`;

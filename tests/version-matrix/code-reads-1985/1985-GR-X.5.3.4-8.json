@@ -74,5 +74,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-201/src/q8.cob (run q8-001, --std 85): a separately compiled called program Q8S and a contained program Q8C each execute CANCEL \"Q8M\" naming the active, never-called main program; then the main cancels Q8C and Q8S (the latter through reference-modified W(3:3)) and calls Q8S again. Printed 'S1 / S AFTER CANCEL MAIN / M AFTER S MN=1 / C AFTER CANCEL MAIN / M AFTER CANCEL REFMOD / S1': both CANCELs of the uncalled main are no action with control to the next statement (main's MN kept), the ref-modified identifier names Q8S and cancels it (S1 again). The 85 arm (CancelNode's refusesEveryActiveProgram false: n.Active > (MainActive ? 1 : 0)) is what lets a CANCEL of the main from a callee through; GR5 at 85 forbids only a called program that has not executed EXIT PROGRAM. cite.py: OK §1985:X.5.3.4 GR8 'No action is taken when an explicit or implicit CANCEL statement is executed'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCancel",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitCancel",
+   "digest": "22536db378a68489c697eae5bd199264c3b6af5071ab29563a2cc0e5de3c27d2"
+  }
+ ]
 }

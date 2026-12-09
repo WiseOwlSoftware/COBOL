@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.6.3-6",
  "rule-digest": "5d7f59e11cc8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#IsOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseReelUnit",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseReelUnit; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#IsOpen",
  "test-ref": "conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo06_absent_optional_lock",
- "notes": "§2002:14.8.6.3 GR6: for an absent OPTIONAL input file (OPEN 05) no end-of-file or unit processing is done and the indicator is unchanged: CLOSE UNIT succeeds and the file stays open with the next READ 10 (§2002:14.8.29.3 GR18b; CLOSE WITH LOCK is 00 and the re-OPEN 38 (§2002:14.8.26.3 GR24), against a no-lock control re-OPEN of 05. g2clo06 matched at --std 2002."
+ "notes": "§2002:14.8.6.3 GR6: for an absent OPTIONAL input file (OPEN 05) no end-of-file or unit processing is done and the indicator is unchanged: CLOSE UNIT succeeds and the file stays open with the next READ 10 (§2002:14.8.29.3 GR18b; CLOSE WITH LOCK is 00 and the re-OPEN 38 (§2002:14.8.26.3 GR24), against a no-lock control re-OPEN of 05. g2clo06 matched at --std 2002. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#IsOpen (the member moved with the open mode out of FileConnector into OpenModeMachine (IO/OpenModeMachine.cs), unchanged (kb/Work PB2335, the DESIGN-architecture-review section 8.3 FileConnector extract); the same member witnesses the rule there)"
 }

@@ -45,8 +45,10 @@ from extract_rule_catalog import (  # noqa: E402
     PAGE,
     PARAGRAPH_BLOCKS,
     IsoEdition,
+    iso_body,
     kind_of,
 )
+import citation  # noqa: E402  (an ISO transcription's clause regions, the units' reading)
 import inventory_schema  # noqa: E402  (the held editions: the schema's `editions.of`)
 import spec_pdf  # noqa: E402  (the one edition option)
 import text_units  # noqa: E402  (the dispositions of the units of unnumbered text, kb/Work PB5449)
@@ -158,6 +160,39 @@ def main() -> int:
     return 1 if any(verdicts.values()) else 0
 
 
+def numbered_rows(rules: list[dict]) -> dict[str, list[dict]]:
+    """The NUMBERED rows of each clause, one per printed ordinal: no format, no implementor-defined item, and no row
+    minted from a unit of unnumbered text (it carries its unit's `shape`: a paragraph, a table row, a prose item). Since
+    an edition's mint, a rule block's margin paragraphs and lead-ins are rows beside its numbered rules (kb/Work PB5456,
+    the 2002 mint); each is held to its unit by extract_rule_catalog.py's dispositions audit and to the printed page by
+    catalog_prose_holes, never counted against the block's ordinals."""
+    held: dict[str, list[dict]] = {}
+    for r in rules:
+        if r["kind"] not in ("FMT", "DOC") and not r.get("shape"):
+            held.setdefault(r["section"], []).append(r)
+    return held
+
+
+def wholly_paragraph_rows(prose_blocks: set[str], rules: list[dict]) -> list[str]:
+    """The clauses that ARE their paragraph rows, which the prose check holds sentence for sentence: every unit disposed
+    a row kind (`prose_blocks`), and every row of the clause but a format a paragraph's. A clause that also holds a
+    numbered rule, an implementor-defined item, a table's or an item's row is held unit by unit and paragraph by
+    paragraph instead (`numbered_rows`)."""
+    shaped: dict[str, set[str]] = {}
+    for r in rules:
+        if r["kind"] != "FMT":
+            shaped.setdefault(r["section"], set()).add(r.get("shape", "numbered"))
+    return sorted(c for c in prose_blocks if shaped.get(c, {"paragraph"}) == {"paragraph"})
+
+
+def unit_text(body: list[str]) -> list[str]:
+    """The lines of a clause's body (`extract_rule_catalog.iso_body`'s text) that a unit can hold: no display (a general
+    format or code, `text_units.display_mask`) and no caption (`text_units.caption_number`, `figure_caption`;
+    catalog_prose_holes' no-prose class "caption"), as the segmentation reads them."""
+    return [ln for ln, display in zip(body, text_units.display_mask(body)) if not display
+            and text_units.caption_number(ln) is None and not text_units.figure_caption(ln)]
+
+
 def audit(ed: IsoEdition, args: argparse.Namespace) -> int:
     """The critic over one ISO edition `ed`: its report, and its verdict under `--check`."""
     EDITION = ed
@@ -188,11 +223,7 @@ def audit(ed: IsoEdition, args: argparse.Namespace) -> int:
     for f in catalog.get("findings", []):
         if f["kind"] in ("unexplained-ordinal", "flattened-tail"):
             recorded.setdefault(f["clause"].split(":", 1)[-1], []).append(f"{f['kind']} line {f['line']}")
-    held: dict[str, list[dict]] = {}
-    for r in catalog["rules"]:
-        if r["kind"] in ("FMT", "DOC"):
-            continue
-        held.setdefault(r["section"], []).append(r)
+    held = numbered_rows(catalog["rules"])
 
     mismatches: list[dict] = []
     for sec, body in bodies.items():
@@ -223,19 +254,34 @@ def audit(ed: IsoEdition, args: argparse.Namespace) -> int:
 
     # ⛔ A PROSE CLAUSE ADMITTED AS PARAGRAPH ROWS HOLDS THE CLAUSE, SENTENCE FOR SENTENCE (kb/Work PB284 part 3).
     # No ordinal counts here, so the invariant is the stronger one: the rows' text, in order, IS the clause's body
-    # (furniture removed) — a sentence that fell between two paragraphs, a list item that opened a row of its own or
-    # a page-break tail dropped from the clause shows as a difference, and so does a row the clause no longer has.
+    # (furniture and displays removed: a general format or code is no unit text, `text_units.display_mask`) — a
+    # sentence that fell between two paragraphs, a list item that opened a row of its own or a page-break tail dropped
+    # from the clause shows as a difference, and so does a row the clause no longer has. It holds the clauses that ARE
+    # their paragraph rows: every unit disposed a row kind, every row a paragraph, no numbered rule. A clause whose
+    # rows are also numbered rules, tables or items, or some of whose units are `restates` or `not-a-rule`, is held unit
+    # by unit (extract_rule_catalog.py's dispositions audit) and paragraph by paragraph against the printed page
+    # (catalog_prose_holes), since an edition's mint makes such clauses ordinary (kb/Work PB5456).
     prose_held: dict[str, list[dict]] = {}
     for r in catalog["rules"]:
         if r.get("shape") == "paragraph":
             prose_held.setdefault(r["section"], []).append(r)
+    # The clause's body as the units read it (`extract_rule_catalog.iso_body` over `citation.iso_regions`, the reading
+    # `iso_units` and catalog_prose_holes take: an annex's own region included, which `clause_bodies` does not read).
+    regions = {c: (start, end) for c, _t, start, end in citation.iso_regions(lines)}
+
+    def unit_body(sec: str) -> list[str]:
+        if sec not in regions:
+            return []
+        return unit_text([text for _no, text, skip in iso_body(ed, lines, *regions[sec]) if not skip])
     prose_mismatches: list[dict] = []
-    for sec in sorted(set(prose_blocks) | set(prose_held)):
+    wholly_prose = wholly_paragraph_rows(prose_blocks, catalog["rules"])
+    for sec in wholly_prose:
         rows = prose_held.get(sec, [])
-        printed = squash(" ".join(bodies.get(sec, [])))
+        body = unit_body(sec)
+        printed = squash(" ".join(body))
         held_text = squash(" ".join(r["text"] for r in rows))
-        why = ("not admitted in the manifest" if sec not in prose_blocks else
-               "no rows" if not rows else
+        why = ("no rows" if not rows else
+               "no body: the transcription holds no such clause" if not body else
                "ordinals are not 1..n" if [r["ordinal"] for r in rows] != list(range(1, len(rows) + 1)) else
                "" if printed == held_text else "row text differs from the clause body")
         if why:
@@ -276,7 +322,7 @@ def audit(ed: IsoEdition, args: argparse.Namespace) -> int:
         for m in prose_mismatches:
             print(f"      {ed.label(m['clause']):<20} {m['rows']:>3} row(s)   {m['why']}")
         if not prose_mismatches:
-            print(f"      ✓ all {len(prose_blocks)} admitted prose clauses are held sentence for sentence")
+            print(f"      ✓ all {len(wholly_prose)} clauses admitted wholly as paragraph rows are held sentence for sentence")
 
     undeclared = [m for m in mismatches if not m["declared"]]
     if args.check:

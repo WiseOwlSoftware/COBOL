@@ -4335,14 +4335,14 @@
     },
     {
      "unit": "T2.1",
-     "digest": "8fb230fcb908",
+     "digest": "e1e919720291",
      "order": 0,
      "disposition": "GR"
     },
     {
      "unit": "T2.2",
-     "digest": "8fb230fcb908",
-     "order": 1,
+     "digest": "0688b68c55e8",
+     "order": 0,
      "disposition": "GR"
     }
    ]
@@ -11390,6 +11390,12 @@
      "disposition": "not-a-rule",
      "class": "data",
      "refuted": "docs/rearchitecture/spec-dispositions-1985/85w-01-refute.jsonl"
+    },
+    {
+     "unit": "p331",
+     "digest": "df4a3fce6a0c",
+     "order": 0,
+     "disposition": "pending"
     },
     {
      "unit": "p30",

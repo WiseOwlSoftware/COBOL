@@ -49,39 +49,65 @@ using Core = CobolParserCore;
 /// runs pre-bind, beside <see cref="LevelNumberPass"/>: a pure syntax rule over the raw tree whose diagnostics join
 /// the edition gates' instead of pre-empting them.</para>
 /// </summary>
-internal static class AreaPlacementPass
+internal sealed class AreaPlacementPass(EditionContext edition, FixedFormAreas areas) : IRuleWalkParticipant
 {
-    /// <summary>Screen every token of the group's raw parse tree against COBOL-85's areas.</summary>
-    internal static void Run(Core.CompilationUnitContext tree, EditionContext edition)
+    private readonly AreaItems _items = new();
+    private int _previousLine;   // the resultant line the token before ends on, in text order (the walk's order)
+
+    /// <summary>The screen of every token of the group's raw parse tree against COBOL-85's areas, for the fused pre-bind walk (kb/Work
+    /// PB6816), or null when the edition has no areas or admits both placements. The heads of the area-A items are collected by the same
+    /// walk BEFORE the token that each head concerns is reached (a head is registered when its node, or the node whose children
+    /// hold it, is entered, which precedes every token of that node), so the token screen needs no walk of its own.</summary>
+    internal static AreaPlacementPass? For(EditionContext edition)
     {
         if (edition.Areas is not { } areas
             || (ConstructRegistry.IsAvailable(edition.Edition, Constructs.FixedFormAreaAItemOutsideAreaA2002)
                 && ConstructRegistry.IsAvailable(edition.Edition, Constructs.FixedFormTextInAreaA2002)))
-            return;
-        var items = new AreaItems();
-        items.Visit(tree);
-        var pending = new Stack<IParseTree>();
-        pending.Push(tree);
-        int previousLine = 0;   // the resultant line the token before ends on, in text order (the walk's order)
-        while (pending.Count > 0)
-        {
-            var node = pending.Pop();
-            if (node is ITerminalNode terminal)
-            {
-                var token = terminal.Symbol;
-                if (token.Type == TokenConstants.EOF) continue;
-                // A token begins its line when no token of the program text precedes it on its RESULTANT line (kb/Work
-                // PB5313): the program is judged after COPY and REPLACE (§1985:XII.2.4 GR8), so a line a replacement
-                // introduces is a line, and text a stage dropped (a REPLACE statement's own) is no text before it.
-                bool beginsLine = token.Line != previousLine;
-                previousLine = FixedFormAreas.LastLineOf(token);   // a token may span lines
-                if (terminal is not IErrorNode)
-                    Screen(token, areas.PlacementAt(token.Line, token.Column, beginsLine, out var written), written, items,
-                        edition);
-                continue;
-            }
-            for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(node.GetChild(i));
-        }
+            return null;
+        return new AreaPlacementPass(edition, areas);
+    }
+
+    public void Register(FusedRuleWalk.RuleSetBuilder rules)
+    {
+        rules.On<Core.ConfigurationSectionContext>(_items.OnConfigurationSection);
+        rules.On<Core.InputOutputSectionContext>(_items.OnInputOutputSection);
+        rules.On<Core.FileSectionContext>(_items.OnFileSection);
+        rules.On<Core.WorkingStorageSectionContext>(_items.OnWorkingStorageSection);
+        rules.On<Core.LocalStorageSectionContext>(_items.OnLocalStorageSection);
+        rules.On<Core.LinkageSectionContext>(_items.OnLinkageSection);
+        rules.On<Core.CommunicationSectionContext>(_items.OnCommunicationSection);
+        rules.On<Core.ReportSectionContext>(_items.OnReportSection);
+        rules.On<Core.ScreenSectionContext>(_items.OnScreenSection);
+        rules.On<Core.SectionDefinitionContext>(_items.OnSectionDefinition);
+        rules.On<Core.DeclarativeSectionContext>(_items.OnDeclarativeSection);
+        rules.On<Core.IdentificationParagraphContext>(_items.OnIdentificationParagraph);
+        rules.On<Core.OptionsParagraphContext>(_items.OnOptionsParagraph);
+        rules.On<Core.ConfigurationParagraphContext>(_items.OnConfigurationParagraph);
+        rules.On<Core.FileControlParagraphContext>(_items.OnFileControlParagraph);
+        rules.On<Core.IoControlParagraphContext>(_items.OnIoControlParagraph);
+        rules.On<Core.ParagraphDefinitionContext>(_items.OnParagraphDefinition);
+        rules.On<Core.DeclarativeParagraphContext>(_items.OnDeclarativeParagraph);
+        rules.On<Core.FileDescriptionEntryContext>(_items.OnFileDescriptionEntry);
+        rules.On<Core.SortMergeDescriptionEntryContext>(_items.OnSortMergeDescriptionEntry);
+        rules.On<Core.ReportDescriptionEntryContext>(_items.OnReportDescriptionEntry);
+        rules.On<Core.CommunicationDescriptionEntryContext>(_items.OnCommunicationDescriptionEntry);
+        rules.On<Core.DeclarativePartContext>(_items.OnDeclarativePart);
+        rules.On<Core.LevelNumberContext>(_items.OnLevelNumber);
+        rules.OnEveryRule(_items.OnEveryRule);
+        rules.OnTerminal(OnTerminal);
+    }
+
+    private void OnTerminal(ITerminalNode terminal)
+    {
+        var token = terminal.Symbol;
+        if (token.Type == TokenConstants.EOF) return;
+        // A token begins its line when no token of the program text precedes it on its RESULTANT line (kb/Work
+        // PB5313): the program is judged after COPY and REPLACE (§1985:XII.2.4 GR8), so a line a replacement
+        // introduces is a line, and text a stage dropped (a REPLACE statement's own) is no text before it.
+        bool beginsLine = token.Line != _previousLine;
+        _previousLine = FixedFormAreas.LastLineOf(token);   // a token may span lines
+        if (terminal is not IErrorNode)
+            Screen(token, areas.PlacementAt(token.Line, token.Column, beginsLine, out var written), written, _items, edition);
     }
 
     private static void Screen(IToken token, AreaPlacement placement, SourcePoint? written, AreaItems items,
@@ -118,9 +144,9 @@ internal static class AreaPlacementPass
     /// headers some rules write INLINE — the IDENTIFICATION / ENVIRONMENT / DATA / PROCEDURE DIVISION header, the
     /// METHOD-ID, INTERFACE-ID, FACTORY and OBJECT paragraph headers, the END PROGRAM / FUNCTION / CLASS / FACTORY /
     /// OBJECT / METHOD / INTERFACE markers and END DECLARATIVES — are found by their spelling among a rule's own
-    /// children (<see cref="VisitChildren"/>), so a definition that writes one inline needs no rule of its own here.
+    /// children (<see cref="AreaItems.OnEveryRule"/>), so a definition that writes one inline needs no rule of its own here.
     /// </summary>
-    private sealed class AreaItems : CobolParserCoreBaseVisitor<object?>
+    private sealed class AreaItems
     {
         /// <summary>Token index → the area-A item the token heads.</summary>
         public Dictionary<int, string> Heads { get; } = [];
@@ -144,25 +170,25 @@ internal static class AreaPlacementPass
             if (token is not null) Heads.TryAdd(token.TokenIndex, item);
         }
 
-        private object? Section(ParserRuleContext ctx)
+        private bool Section(ParserRuleContext ctx)
         {
             Head(ctx.Start, $"the section header {ctx.Start.Text} SECTION");
-            return VisitChildren(ctx);
+            return true;
         }
 
-        private object? Paragraph(ParserRuleContext ctx)
+        private bool Paragraph(ParserRuleContext ctx)
         {
             Head(ctx.Start, $"the paragraph header {ctx.Start.Text}");
-            return VisitChildren(ctx);
+            return true;
         }
 
-        private object? LevelIndicator(ParserRuleContext ctx)
+        private bool LevelIndicator(ParserRuleContext ctx)
         {
             Head(ctx.Start, $"the level indicator {ctx.Start.Text}");
-            return VisitChildren(ctx);
+            return true;
         }
 
-        public override object? VisitChildren(IRuleNode node)
+        public bool OnEveryRule(ParserRuleContext node)
         {
             int n = node.ChildCount;
             for (int i = 0; i < n; i++)
@@ -183,56 +209,56 @@ internal static class AreaPlacementPass
                 else if (InlineParagraphHeaders.Contains(token.Type) && nextToken?.Type == Core.DOT)
                     Head(token, $"the paragraph header {token.Text}");
             }
-            return base.VisitChildren(node);
+            return true;
         }
 
         // ── Section headers ──────────────────────────────────────────────────────────────────────────────────
-        public override object? VisitConfigurationSection(Core.ConfigurationSectionContext ctx) => Section(ctx);
-        public override object? VisitInputOutputSection(Core.InputOutputSectionContext ctx) => Section(ctx);
-        public override object? VisitFileSection(Core.FileSectionContext ctx) => Section(ctx);
-        public override object? VisitWorkingStorageSection(Core.WorkingStorageSectionContext ctx) => Section(ctx);
-        public override object? VisitLocalStorageSection(Core.LocalStorageSectionContext ctx) => Section(ctx);
-        public override object? VisitLinkageSection(Core.LinkageSectionContext ctx) => Section(ctx);
-        public override object? VisitCommunicationSection(Core.CommunicationSectionContext ctx) => Section(ctx);
-        public override object? VisitReportSection(Core.ReportSectionContext ctx) => Section(ctx);
-        public override object? VisitScreenSection(Core.ScreenSectionContext ctx) => Section(ctx);
-        public override object? VisitSectionDefinition(Core.SectionDefinitionContext ctx) => Section(ctx);
-        public override object? VisitDeclarativeSection(Core.DeclarativeSectionContext ctx) => Section(ctx);
+        public bool OnConfigurationSection(Core.ConfigurationSectionContext ctx) => Section(ctx);
+        public bool OnInputOutputSection(Core.InputOutputSectionContext ctx) => Section(ctx);
+        public bool OnFileSection(Core.FileSectionContext ctx) => Section(ctx);
+        public bool OnWorkingStorageSection(Core.WorkingStorageSectionContext ctx) => Section(ctx);
+        public bool OnLocalStorageSection(Core.LocalStorageSectionContext ctx) => Section(ctx);
+        public bool OnLinkageSection(Core.LinkageSectionContext ctx) => Section(ctx);
+        public bool OnCommunicationSection(Core.CommunicationSectionContext ctx) => Section(ctx);
+        public bool OnReportSection(Core.ReportSectionContext ctx) => Section(ctx);
+        public bool OnScreenSection(Core.ScreenSectionContext ctx) => Section(ctx);
+        public bool OnSectionDefinition(Core.SectionDefinitionContext ctx) => Section(ctx);
+        public bool OnDeclarativeSection(Core.DeclarativeSectionContext ctx) => Section(ctx);
 
         // ── Paragraph headers ────────────────────────────────────────────────────────────────────────────────
-        public override object? VisitIdentificationParagraph(Core.IdentificationParagraphContext ctx) => Paragraph(ctx);
-        public override object? VisitOptionsParagraph(Core.OptionsParagraphContext ctx) => Paragraph(ctx);
+        public bool OnIdentificationParagraph(Core.IdentificationParagraphContext ctx) => Paragraph(ctx);
+        public bool OnOptionsParagraph(Core.OptionsParagraphContext ctx) => Paragraph(ctx);
         // The grammar's last alternative, `unrecognizedClause DOT`, is no paragraph: ClosedFormatPass refuses it by name
         // (COBOL1971), and it heads no area-A item, so a literal or a number written after SOURCE-COMPUTER draws that one
         // verdict and not a second, area-A one about a header nobody wrote (kb/Work PB5905).
-        public override object? VisitConfigurationParagraph(Core.ConfigurationParagraphContext ctx) =>
-            ctx.unrecognizedClause() is null ? Paragraph(ctx) : VisitChildren(ctx);
-        public override object? VisitFileControlParagraph(Core.FileControlParagraphContext ctx) => Paragraph(ctx);
-        public override object? VisitIoControlParagraph(Core.IoControlParagraphContext ctx) => Paragraph(ctx);
-        public override object? VisitParagraphDefinition(Core.ParagraphDefinitionContext ctx) => Paragraph(ctx);
-        public override object? VisitDeclarativeParagraph(Core.DeclarativeParagraphContext ctx) => Paragraph(ctx);
+        public bool OnConfigurationParagraph(Core.ConfigurationParagraphContext ctx) =>
+            ctx.unrecognizedClause() is null ? Paragraph(ctx) : true;
+        public bool OnFileControlParagraph(Core.FileControlParagraphContext ctx) => Paragraph(ctx);
+        public bool OnIoControlParagraph(Core.IoControlParagraphContext ctx) => Paragraph(ctx);
+        public bool OnParagraphDefinition(Core.ParagraphDefinitionContext ctx) => Paragraph(ctx);
+        public bool OnDeclarativeParagraph(Core.DeclarativeParagraphContext ctx) => Paragraph(ctx);
 
         // ── Level indicators, DECLARATIVES, level-numbers ────────────────────────────────────────────────────
-        public override object? VisitFileDescriptionEntry(Core.FileDescriptionEntryContext ctx) => LevelIndicator(ctx);
-        public override object? VisitSortMergeDescriptionEntry(Core.SortMergeDescriptionEntryContext ctx) => LevelIndicator(ctx);
-        public override object? VisitReportDescriptionEntry(Core.ReportDescriptionEntryContext ctx) => LevelIndicator(ctx);
-        public override object? VisitCommunicationDescriptionEntry(Core.CommunicationDescriptionEntryContext ctx) => LevelIndicator(ctx);
+        public bool OnFileDescriptionEntry(Core.FileDescriptionEntryContext ctx) => LevelIndicator(ctx);
+        public bool OnSortMergeDescriptionEntry(Core.SortMergeDescriptionEntryContext ctx) => LevelIndicator(ctx);
+        public bool OnReportDescriptionEntry(Core.ReportDescriptionEntryContext ctx) => LevelIndicator(ctx);
+        public bool OnCommunicationDescriptionEntry(Core.CommunicationDescriptionEntryContext ctx) => LevelIndicator(ctx);
 
-        public override object? VisitDeclarativePart(Core.DeclarativePartContext ctx)
+        public bool OnDeclarativePart(Core.DeclarativePartContext ctx)
         {
             Head(ctx.Start, "DECLARATIVES");
             LineAlone.Add(ctx.Start.TokenIndex);
-            return VisitChildren(ctx);
+            return true;
         }
 
-        public override object? VisitLevelNumber(Core.LevelNumberContext ctx)
+        public bool OnLevelNumber(Core.LevelNumberContext ctx)
         {
             // A level-number is a word of one digit or two, so level 1 is spelled 1 or 01 and level 77 only 77.
             if (ctx.Start.Text is "1" or "01" or "77")
                 Head(ctx.Start, $"level-number {ctx.Start.Text}");
             else
                 EitherArea.Add(ctx.Start.TokenIndex);
-            return VisitChildren(ctx);
+            return true;
         }
     }
 }

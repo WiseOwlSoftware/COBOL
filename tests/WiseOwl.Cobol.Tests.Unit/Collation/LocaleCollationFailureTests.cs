@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -62,6 +63,34 @@ public sealed class LocaleCollationFailureTests
         Assert.Equal(file, failure!.DataSource);
         Assert.NotNull(failure.Line);
         Assert.IsType<System.Xml.XmlException>(failure.InnerException);
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("qaa", out _));
+    }
+
+    /// <summary>⛔ THE PARSER'S ONE CONTRACT IS <see cref="FormatException"/> (kb/Work PB6426): every malformed value a site
+    /// file can hold — an escape past U+10FFFF or naming a surrogate, a hexadecimal escape too long for any code point, a
+    /// starred range across the surrogates, a lone surrogate in a JSON string, a JSON property of the wrong kind — is the
+    /// resolution failure naming the file. Each used to escape <c>CldrLocaleLoader.ReadFile</c>'s closed catch as an
+    /// ArgumentOutOfRangeException, ArgumentException, OverflowException or InvalidOperationException and crash the compile
+    /// of a legal ORDER TABLE program.</summary>
+    [Theory]
+    [InlineData("qaa.xml", "&a<\\UFFFFFFFF", "not a Unicode scalar value")]
+    [InlineData("qaa.xml", "&a<\\uD800", "not a Unicode scalar value")]
+    [InlineData("qaa.xml", "&a<'\\U00110000'", "not a Unicode scalar value")]
+    [InlineData("qaa.xml", "&a<\\x{123456789ABCDEF01}", "not hexadecimal")]
+    [InlineData("qaa.xml", "&a<*\\uD7FF-\\uE000", "spans the surrogates")]
+    [InlineData("qaa.json", "{\"language\": \"qaa\", \"collations\": {\"standard\": \"&a<\\ud800\"}}", "lone surrogate")]
+    [InlineData("qaa.json", "{\"language\": \"qaa\", \"collations\": {\"defaultCollation\": 5, \"standard\": \"&a<z\"}}", "'defaultCollation' must be a string")]
+    [InlineData("qaa.json", "{\"language\": \"qaa\", \"collations\": [7]}", "must be an object")]
+    public void AMalformedValueInASiteCldrFile_IsTheResolutionFailure(string name, string text, string reason)
+    {
+        using var site = new SiteDirectory(CldrLocaleLoader.EnvDirectory);
+        string file = site.Write(name, name.EndsWith(".xml", StringComparison.Ordinal) ? Ldml("qaa", text) : text);
+
+        var resolved = LocaleCollationResolver.ResolveLocale("qaa");
+        Assert.NotNull(resolved.Failure);
+        Assert.Equal(file, resolved.Failure!.DataSource);
+        Assert.Contains(reason, resolved.Failure.Reason);
+        Assert.IsType<FormatException>(resolved.Failure.InnerException);
         Assert.False(LocaleCollationResolver.TryGetOrderingTable("qaa", out _));
     }
 
@@ -165,7 +194,7 @@ public sealed class LocaleCollationFailureTests
             + "       PROCEDURE DIVISION.\n"
             + "           DISPLAY \"OK\"\n"
             + "           STOP RUN.\n");
-        var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(site.Path, "ot.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+        var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(site.Path, "ot.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(r.Success, string.Join("; ", r.Errors));
         Assert.Contains(r.Warnings, w => w.Contains("COBOL1662") && w.Contains(file) && w.Contains("negated UnicodeSets"));
     }
@@ -205,7 +234,7 @@ public sealed class LocaleCollationFailureTests
 
     private static CldrBuildResult Build(string rules)
     {
-        var data = CldrParser.ParseXml(Ldml("qac", rules), "test rules");
+        var data = CldrParser.ParseXml(new MemoryStream(Encoding.UTF8.GetBytes(Ldml("qac", rules))), "test rules");
         var selection = new CldrCollationSelection(CldrLocaleTag.Parse("qac"), data, data, data.Find("standard"), "standard", []);
         return CldrTailoringBuilder.Build(selection, "qac");
     }

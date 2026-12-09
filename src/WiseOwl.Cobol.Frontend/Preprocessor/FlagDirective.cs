@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
+using DiagnosticSeverity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>Which migration-flagging directive an option belongs to — <c>&gt;&gt;FLAG-02</c> (§2023:7.3.14, the
@@ -190,7 +191,7 @@ public static class FlagOptions
     {
         var info = Info(option);
         string directive = FlagDirectiveLine.DirectiveWord(info.Directive);
-        return new EditionDiagnostic(WarningCode(info.Directive), EditionSeverity.Warning, ConstructId(info, directive),
+        return new EditionDiagnostic(WarningCode(info.Directive), DiagnosticSeverity.Warning, ConstructId(info, directive),
             $"{info.Change} — flagged by >>{directive}" + (info.Word == directive ? "" : " " + info.Word),
             where, info.Citation);
     }

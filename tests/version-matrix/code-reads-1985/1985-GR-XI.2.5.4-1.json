@@ -65,5 +65,12 @@
   "evidence": "r5org.cob at --std 85 (refute-1985-033/r5org-002), the organizations the reader did not try (SR6): SAME RECORD AREA FOR an SD, an INDEXED (dynamic) file and a RELATIVE (random) file, with records of 6, 6 and 8 characters. Printed 'VIA-RL S-KEY=22 S-TXT=BBBB' (a MOVE to the longer relative record is the sort record, left-aligned), 'RETURNED IX-REC=22BBBB RL-A=22BBBB' / '11AAAA' (DESCENDING order; the returned record seen through both FD records), 'AFTER-WRITE S-REC=22BBBB FS=00' (the written indexed record still available through the area), 'READ-IX S-REC=22BBBB RL-A=22BBBB FS=00' (a random READ of the indexed file is the content of the other members), 'READ-RL S-REC=22BBBB IX-REC=22BBBB RL-B=[ZZ]'. A first run (r5org-001) was refused COBOL0863 for a numeric RECORD KEY, correct at 85 (§1985:IX.2.7.3 SR2), and the key was made PIC X(2). cite.py: OK §1985:XI.2.5.4 GR1 the text is in GR1; OK §1985:XI.2.5.3 SR6.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
+   "digest": "fb7c178d5a292ddc76a9f9077412c8427a8602a148a6d0ef3492fca4b03da302"
+  }
+ ]
 }

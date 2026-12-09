@@ -640,9 +640,9 @@ floatFormatPhrase
 
 // encoding-phrase / endianness-phrase (ISO §2023:13.18.60.2 "where encoding-phrase is" / "where endianness-phrase is").
 // ONE definition, THREE citing clauses: the USAGE clause above, the OPTIONS FLOAT-BINARY clause (§2023:11.9.8) and the
-// OPTIONS FLOAT-DECIMAL clause (§2023:11.9.9) — the two OPTIONS rules live in CobolParserCore.g4 and reach these
-// through the import merge. They are DEFINED here, in the imported fragment, so the reference direction is always
-// importing-grammar → imported-rule.
+// OPTIONS FLOAT-DECIMAL clause (§2023:11.9.9) — the two OPTIONS rules live in CobolIdentification.g4 and reach these
+// through the import merge. They are DEFINED here, in the imported fragment, so each rule has its one definition and every fragment
+// reaches it through the import merge.
 encodingPhrase
     : BINARY_ENCODING
     | DECIMAL_ENCODING
@@ -782,7 +782,7 @@ occursClause
 // `INDEXED BY IX OF G` compiled clean and declared an index named IXOFG (the PB1281 REDEFINES glue, unswept). A
 // qualifier or subscript is now what the general format makes it, a syntax error. The comma is the §2023:8.3.5 separator.
 indexNameList
-    : defCobolWord1=cobolWord (COMMA? defCobolWord2=cobolWord)*
+    : defCobolWord1=cobolWord ({!keywordContinuesHere()}? COMMA? defCobolWord2=cobolWord)*
     ;
 
 // OCCURS … STEP integer-3 — the REPORT-WRITER format's own phrase (ISO §2023:13.18.38.2 Format 3:
@@ -807,7 +807,7 @@ occursDynamicPhrase
     ;
 
 occursKeyClause
-    : (ASCENDING | DESCENDING) KEY? IS? refDataReference1=dataReference+
+    : (ASCENDING | DESCENDING) KEY? IS? ({!keywordContinuesHere()}? refDataReference1=dataReference)+
     ;
 
 timesKeyword
@@ -840,8 +840,8 @@ valueClause
     // is present; a bare-list-first ordering would consume the literals then die on FROM (DEVLOG note). FROM/TO are
     // not subscript-trigger words, so `FROM (1)` lexes as DEFAULT LPAREN/RPAREN. The 2002 introduction gate is
     // recognition-fired by VersionConformancePass ParseArm.VisitValueClause on a valueClauseTablePhrase.
-    : (VALUE | VALUES) (IS | ARE)? valueClauseTablePhrase+
-    | (VALUE | VALUES) (IS | ARE)? valueItem (COMMA? valueItem)*
+    : (VALUE | VALUES) (IS | ARE)? ({!keywordContinuesHere()}? valueClauseTablePhrase)+
+    | (VALUE | VALUES) (IS | ARE)? valueItem ({!keywordContinuesHere()}? COMMA? valueItem)*
       // ⛔ WHEN, SET AND TO ARE OPTIONAL WORDS (kb/Work PB695 family 2 — found by hand: a word REQUIRED INSIDE an
       // optional group reached the optional-word audit's candidate list only once kb/Work PB715 made it judge
       // each group as a unit of its own). Measured off the printed §2023:13.18.63.2 format 3 (PDF p546 / folio 516): the bracket reads `[ WHEN SET TO FALSE IS
@@ -927,7 +927,7 @@ valueTableSubscript
 
 valueItem
     : valueClauseRange
-    | valueClauseOperand valueClauseOperand*
+    | valueClauseOperand ({!keywordContinuesHere()}? valueClauseOperand)*
     ;
 
 // SIGN Clause

@@ -53,5 +53,27 @@
   "evidence": "Probe refute-1985-136/g4b.cob at --std 85 (runs/g4b-002): SAME RECORD AREA FOR RA (relative SEQUENTIAL, RECORD IS VARYING 4 TO 12 DEPENDING ON RA-LEN, ODO record) and IX (indexed DYNAMIC, 20-char record): READ record 1 (LEN 10), RA-LEN 5, REWRITE RA-REC FROM WS-FROM -> 'RW 00', 'FROM-ITEM 03XYZ' (GR6), 'RA-AREA 03XYZ', 'IX-VIEW |03XYZ|' (the released record available as a record of the other file in the clause, an indexed peer the reader did not try); reread 'F1 00 LEN 05 03XYZ', 'F2 00 LEN 08 06BBBBBB'. The sharing is one backing at every edition; no edition site on the path. The 'no longer available' half imposes nothing observable. cite.py: 'OK  §1985:VIII.4.6.4 GR4  (4.6.4 General Rules)  the text is in GR4'; 'OK  §1985:VIII.4.6.4 GR5  (4.6.4 General Rules)  the text is in GR5'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "digest": "aefea4d19723f9ba75f86317258e33224fc2b67cf9fa09e29f456d286c0bac29"
+  }
+ ]
 }

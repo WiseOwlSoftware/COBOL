@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -91,7 +92,7 @@ public sealed class DiagnosticOpeningElisionDriftTests
             "ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,\n                $\"PERFORM VARYING ... FROM count '{c}' \"",
             // PB4160: a {value} hole standing for the verb, and the EditionDiagnostic constructor (five leading arguments)
             "ctx.Edition.Error(DiagnosticCatalog.ArithmeticFormatOperand,\n                $\"{verb} … GIVING: Format 2 prints ONE sending operand\"",
-            "Sink.Report(new EditionDiagnostic(DiagnosticCatalog.X.Code,\n            EditionSeverity.Error, DiagnosticCatalog.X.Id,\n            $\"{owner} … {phrase}: this {name} statement\"",
+            "Sink.Report(new EditionDiagnostic(DiagnosticCatalog.X.Code,\n            DiagnosticSeverity.Error, DiagnosticCatalog.X.Id,\n            $\"{owner} … {phrase}: this {name} statement\"",
             // PB4160: InitializeErrorAction carries a message as its first argument
             "actions.Add(new InitializeErrorAction(\"INITIALIZE ... WITH FILLER of the implicit filler bits of \"",
             // R1-1 (the review of PB4160): the three EditionContext seams whose caller string IS the head of the message

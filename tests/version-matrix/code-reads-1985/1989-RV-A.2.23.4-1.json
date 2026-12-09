@@ -80,5 +80,17 @@
   "evidence": "Attack on the space-extension half of the simple-condition comparison under a PROGRAM COLLATING SEQUENCE (ALPHABET REV IS \"Z\" \"Y\" \"B\" \"A\": space, unlisted, follows every listed letter). Probe rmx1.cob at --std 85 (runs/rmx1-001): MAX(\"A\" \"AB\") -> 'A', MAX(\"AB\" \"A\") -> 'A', MAX(X2 'AB', A1 'A') -> 'A' (\"A \" compares greater than \"AB\" because space ranks above B), LENGTH of the result 1; numeric-edited ZZ9.99CR ' 12.50CR' against '  12.50' -> ' 12.50CR' (space below '1' in native order of unlisted characters); two-dimension table C(ALL, ALL) -> 7, C(1, ALL) -> 5, C(ALL, 3) -> 6. MAX(\"A\" SPACE \"B\") -> 'B' (rc2-001). Class c: X\"41\" argument refused COBOL0900 (rc1-001). cite.py: OK  §1989:A.2.23.4 RV1  (2.23.4 Returned Values)  the text is in RV1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "digest": "c1bc4c349c8b8e3f57d521f0b2590eec0cfe4b3602f03c2a776cb47cd3f2c4d8"
+  }
+ ]
 }

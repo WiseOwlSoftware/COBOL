@@ -68,9 +68,9 @@
  },
  "resited": [
   {
-   "from": "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#RecordDelimitersAgree",
-   "to": "src/WiseOwl.Cobol.Runtime/Control/ExternalDescriptor.cs#RecordDelimitersAgree",
-   "digest": "01a05e45e1f3433ef658e13c3499bc0daac3c3d85061c8bc80adf36062753c49"
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
   }
  ]
 }

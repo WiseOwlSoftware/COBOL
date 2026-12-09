@@ -2,79 +2,62 @@
  "rule-id": "1985-GR-VI.6.5.4-1",
  "rule-digest": "a117e37a34bd",
  "read": {
-  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
-  "slice": "1985-216",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-a",
   "sources": {
-   "reader": "3b7646bf42922a2658edef0fcc3fd548476033cb695823d8bb6c07271ee84524",
-   "refuter": "137fede05aeb2c66926551a20dcf1510fe229ca8aa9a65013918339e4f77b5f8"
+   "reader": "77cff5dd34ac2d6304e80f26b22be292da44a411db003115a66af50ae6efc6d5",
+   "refuter": "9dbb2ee5af718d63105415421025e3de6db940b8952a5353fdf9725f87eb6340"
   },
   "imported": {
-   "reader": "c90a2af6b64dbdd79e4a45a4e0330e10730ac5bb2a919b545c4973fc255e9565",
-   "refuter": "ba4f700c0fd52b23f8a57b9893e15d9daba13ccb369a4ff6f0ab3d4f58080781"
+   "reader": "6e03f5e8277aba9686a0a391a97c7d29759d6ccdc6836d260ccb02bf19f8b487",
+   "refuter": "4359017a8fe5d256983d1f76a2eb0358caa3186ece3c24b637ff067cf4a7783a"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.5.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, a Format 1 ACCEPT (FROM omitted, or FROM a mnemonic-name of a hardware device) must transfer data from the device and replace the whole content of identifier-1, for every receiver the 1985 formats allow (alphanumeric, alphabetic, numeric DISPLAY or COMPUTATIONAL, edited, group, subscripted, reference-modified, a group containing OCCURS DEPENDING ON), with the device-to-item conversion the implementor documents (DOC-A.1-1).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAcceptFromMnemonic; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReceivingStore.cs#CharacterPositions; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceNumeric; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#RecordSize",
+  "requirement": "At 1985, a format 1 ACCEPT identifier-1 [FROM mnemonic-name-1] must transfer data from the hardware device (the standard device or the one the mnemonic names) and that data must replace the content of identifier-1, for every receiver class identifier-1 may be (alphanumeric, alphabetic, numeric of any usage, numeric-edited, group, subscripted or reference-modified), with any conversion between the device and the item defined (documented) by the implementor.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAcceptFromMnemonic; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice; src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#CharacterPositions; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceNumeric",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitAcceptStatement",
-    "switches": "END-ACCEPT (construct end-accept-2002, COBOL0816) refused below COBOL-2002; outside the device transfer itself",
-    "same-arm-as-latest": false
-   },
-   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept",
-    "switches": "ctx.Edition is only the diagnostic sink; the Format 1 device binding has no edition arm",
+    "switches": "only the edition-specific citation text of refusal diagnostics (ctx.Edition.Edition.CiteRule / Cite); END-ACCEPT's 2002 gate is stamped here (HasEndTerminator) and enforced by the post-bind VersionConformancePass",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|DialectLevel|CobolVersion|DialectBehavior in AcceptDisplayEmitter.cs, AcceptSource.cs and ReceivingStore.cs: no hit; the conversion form is the --numeric-display compile option, not the edition (DOC-A.1-1: 'at every --std').",
-  "behaviour-differs-by-edition": "no: the device transfer and its conversion are the same code at every edition",
-  "witnesses-cover": "part: g85_z05 covers alphanumeric receivers and an unsigned numeric DISPLAY receiver, with and without FROM; not exercised: alphabetic, signed, scaled, COMP, edited, group, ODO group, subscripted and reference-modified receivers",
+  "edition-search": "grep -i edition|CobolVersion|DialectBehavior|Construct over AcceptDisplayEmitter.cs and AcceptSource.cs (none on the transfer); BindAccept read whole: the device arm is the same at every edition",
+  "behaviour-differs-by-edition": "no: the device transfer and its conversion are one code path at every edition; only refusals of later-edition phrases (END-ACCEPT, DATE YYYYMMDD) differ",
+  "witnesses-cover": "part: g85_z05 exercises an alphanumeric receiver from standard input; not numeric (display and COMP), numeric-edited, alphabetic, JUSTIFIED, group, ODO element, reference-modified receivers, a multi-record receiver or end-of-input",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-216/acc_kinds.cob",
-    "printed": "A10[HELLOWORLD] AL6[ABCDEF] N3[007] SN3[-012] SC5[012.50] CB4[1234] ED6[12.34 ] BIG[123456789012345678] GRP[ABC123]",
-    "expected": "every receiver's prior content (all Z, 999, QQQ) is replaced; numeric receivers convert by the documented decimal form; an edited receiver stores the characters unedited (DOC-A.1-1)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/acc1.cob",
+    "printed": "compiled by run_probe.py (runs/acc1-001) and run there with stdin = src/acc1.in: A10=[HELLO     ] N5=[12345] NS=[-012.30] NE=[7.5   ] AL=[ABCD] AJ=[XY    ] G=[ABC123] G1=[ABC] G2=[123] NB=[0042]",
+    "expected": "device data replaces each receiver's content; conversion per docs/conformance/7/DOC-A.1-1 (numeric: decimal read of the receiver's character positions, so S9(3)V99 reads the 5 characters '-12.3'; numeric-edited and alphabetic: characters stored as-is); JUSTIFIED ignored, left-aligned (GR4a)"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-216/acc_kinds.cob",
-    "printed": "ODO[ODOODOWWWW] RM1[0123456789] RM2[RRRRRRRRRX] RM3[RRRPQRSTUV] T5[TTTTTTUVWXTTTTT]",
-    "expected": "an ODO group at 3 occurrences receives 6 characters; reference modification at (1:10), (10:1) and (4:) and a subscripted element receive exactly their positions"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/acc1.cob",
+    "printed": "TE2=[TWO] (ODO element); A10RM=[HEmnop    ] (ACCEPT A10 (3:4)); LONG=[85 L then 5 spaces] (X(90) from an 85-character line, two records)",
+    "expected": "slice and table element receive the transfer; a receiver larger than a record requests additional data (GR4a)"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-216/acc_kinds.cob",
-    "printed": "run with empty input: N3[000] SN3[+000] BIG[000000000000000000] A10[          ]",
-    "expected": "end of input leaves the receiver spaces, converting to zero (DOC-A.1-5); the 18-digit maximum takes 18 digits"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-216/acc_ref_nodev.cob",
-    "printed": "error COBOL0817: ACCEPT FROM 'NO-DEV': not a mnemonic-name declared in SPECIAL-NAMES",
-    "expected": "refused (§1985:VI.6.5.3 SR1)"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/acc1.cob",
+    "printed": "with stdin at end (run_probe stdin DEVNULL, runs/acc1-001): every receiver spaces or zero, EXIT 0; with input: the final ACCEPT after the data read TAIL",
+    "expected": "end of input implementor-defined (DOC-A.1-5: unfilled remainder spaces)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-216/acc_ref_switch.cob",
-    "printed": "error COBOL0817: 'SW1' is the mnemonic-name of the switch-name 'SWITCH-1', not of a device-name",
-    "expected": "refused: not associated with a hardware device (§1985:VI.6.5.3 SR1)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/acc1b.cob",
+    "printed": "COBOL0818 ACCEPT IX index data item (§1985:VI.5.14.3 SR5); COBOL0817 FROM MYOUT (SYSOUT not capable of input); COBOL0817 FROM NOSUCH undeclared",
+    "expected": "refused: index data item, mnemonic not associated with an input device (§1985:VI.6.5.3 SR1)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-216/acc_ref_endacc.cob",
-    "printed": "error COBOL0816: END-ACCEPT (explicit scope terminator) requires COBOL-2002",
-    "expected": "refused at 85: the 1985 ACCEPT has no END-ACCEPT"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-216/acc_ref_exc.cob",
-    "printed": "error COBOL2269: unexpected 'ON'. ACCEPT ON EXCEPTION ...",
-    "expected": "refused at 85: no ON EXCEPTION phrase in the 1985 formats"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/acc1b.cob",
+    "printed": "COBOL0816 END-ACCEPT requires COBOL-2002; COBOL0815 FROM DATE YYYYMMDD requires COBOL-2002",
+    "expected": "later-edition phrases refused at 85"
    }
   ],
   "citations": [
@@ -83,11 +66,15 @@
     "check": "OK  §1985:VI.6.5.4 GR1  (6.5.4 General Rules)  the text is in GR1"
    },
    {
+    "cite": "§1985:VI.6.5.4 GR4",
+    "check": "OK  §1985:VI.6.5.4 GR4  (6.5.4 General Rules)  the text is in GR4"
+   },
+   {
     "cite": "§1985:VI.6.5.3 SR1",
     "check": "OK  §1985:VI.6.5.3 SR1  (6.5.3 Syntax Rules)  the text is in SR1"
    }
   ],
-  "notes": "run_probe.py gives the program /dev/null as standard input, so the input-bearing runs executed the program run_probe built (runs/acc_kinds-002) as `dotnet acc_kinds.dll < acc_kinds.in` in that same run directory; the run_probe run itself is the end-of-input probe. COBOL0817 and COBOL2269 cite §2023 text at --std 85 (a diagnostic-wording matter, not this rule).",
+  "notes": "The device transfer reads 80-character records from standard input and stores them by the receiver's character positions; the implementor-defined conversion is documented in docs/conformance/7/DOC-A.1-1.md (numeric decimal read, numeric-edited stored without editing) and DOC-A.1-5.md (transfer size). run_probe.py runs programs with stdin = DEVNULL, so the with-input run executed the assembly run_probe.py compiled, in its own run directory, with 'dotnet acc1.dll < src/acc1.in' (nothing deleted, outside every git tree).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -100,8 +87,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.5.4-1",
   "refutation": "UPHELD",
-  "classes": "a,b,c,d,f",
-  "evidence": "Read AcceptDisplayBinder.BindAccept (excluded receivers, the device arm) and checked DOC-A.1-1 (the implementor's conversion). Probes at --std 85 under runs/: acc_grp (input acc_grp.in, the built program run with input redirected): an 80-byte group ending in PIC S9(9) COMP stores the record byte for byte (G shows ...aaaaABCD back), a group with PIC 9(4) COMP stores its 8 leftmost characters, a signed SIGN LEADING SEPARATE item inside a group takes characters positionally; class a: a group J holding its own ODO object (JN=3 before the ACCEPT) takes 10 characters, its MAXIMUM length, which 1985 requires for a receiving group ('OK  §1985:VI.5.8.4 GR3b ... If the group is a receiving item, the maximum length of the group will be used'). class c: ACCEPT X FROM CONSOLE with no SPECIAL-NAMES refused COBOL0817 (acc_dev); FROM a mnemonic for SYSOUT refused 'not capable of input' (acc_outdev); a PIC N receiver refused COBOL0900 'requires COBOL-2002' (acc_nat). An index data item is refused (BindAccept line 80), as 1985 USAGE INDEX allows no ACCEPT reference. No receiver kept prior content. cite.py: 'OK  §1985:VI.6.5.4 GR1  (6.5.4 General Rules)  the text is in GR1'. Diagnostics cite §2023 text at --std 85: a wording matter, not this rule.",
+  "classes": "a,b,c,d,e",
+  "evidence": "Re-read §1985:VI.6.5.4 GR1-GR5 and SR1 and docs/conformance/7/DOC-A.1-1.md (conversion) and DOC-A.1-5.md (80-character transfer, further records for a larger receiver). Probes at --std 85 under refute-1985-pb6849-a/runs: ra8-001 (compiled by run_probe.py, then its ra8.dll run in that directory with stdin = src/ra8.in): an OCCURS DEPENDING ON group with K=2 took exactly 6 characters, G=[ABCDEF......] after K raised to 4 (the receiver's current size, rest untouched); numeric-edited ZZ9.99 stored 'abcdef' unedited (DOC-A.1-1); SIGN LEADING SEPARATE -12 -> -012; COMP S9(3)V9 from '-12.5' -> -012.0 (DOC-A.1-1 window rule); with stdin DEVNULL every receiver space/zero filled. Refusals: ra1 FROM CONSOLE (not a declared mnemonic) COBOL0817 citing §1985:VI.6.5.3 SR1; ra2 ON EXCEPTION COBOL2269; ra3 AT 0101 refused (parse); ra4 ACCEPT FUNCTION UPPER-CASE refused (parse); ra6 FROM ENVIRONMENT refused (parse); ra7 ACCEPT LINAGE-COUNTER COBOL2026 (§1985:VII.1.3.7). The conversion latitude GR1 grants is documented; nothing found that the rule's range admits and the compiler mishandles. cite.py: OK §1985:VI.6.5.4 GR1 (in GR1); OK §1985:VI.6.5.4 GR4 (in GR4); OK §1985:VI.6.5.3 SR1 (in SR1); OK §1985:VII.1.3.7 (in p1).",
   "edition-sites-missed": [],
   "corrected": ""
  }

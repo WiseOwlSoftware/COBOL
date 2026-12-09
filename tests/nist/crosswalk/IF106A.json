@@ -9,16 +9,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-02",
@@ -27,16 +25,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-03",
@@ -45,16 +41,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-04",
@@ -63,16 +57,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-05",
@@ -81,16 +73,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-06",
@@ -99,16 +89,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-07",
@@ -117,16 +105,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-08",
@@ -135,16 +121,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-09",
@@ -153,16 +137,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-10",
@@ -171,16 +153,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-11",
@@ -189,16 +169,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-12",
@@ -207,16 +185,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-13",
@@ -225,16 +201,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-14",
@@ -243,16 +217,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-16",
@@ -261,16 +233,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-18",
@@ -279,16 +249,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-19",
@@ -297,16 +265,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-20",
@@ -315,16 +281,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-21",
@@ -333,16 +297,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-22",
@@ -351,16 +313,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-23",
@@ -369,16 +329,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-24",
@@ -387,16 +345,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-25",
@@ -405,16 +361,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-26",
@@ -423,16 +377,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-27",
@@ -441,16 +393,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-28",
@@ -459,16 +409,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-29",
@@ -477,16 +425,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-30",
@@ -495,16 +441,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-31",
@@ -513,16 +457,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-COS-32",
@@ -531,16 +473,14 @@
    ],
    "feature": "COS Function",
    "ansi": "See ref. A-38 2.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-GR-A.2.8.1-p1",
-    "1989-FMT-A.2.8.2",
-    "1989-AR-A.2.8.3-1",
-    "1989-RV-A.2.8.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.10.1-p1",
+    "1989-FMT-A.2.10.2",
+    "1989-AR-A.2.10.3-1",
+    "1989-RV-A.2.10.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION COS, whose rules are the rows of A.2.10 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

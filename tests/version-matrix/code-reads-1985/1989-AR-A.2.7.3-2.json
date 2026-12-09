@@ -79,5 +79,17 @@
   "evidence": "Boundary values reached by forms other than literals and plain items: rzero.cob ASIN (W-N / 2) with W-N = 2 = 1.570796327, ACOS (- W-N / 2) = 3.141592654, ASIN (-1.0 * 1) = -1.570796327, ASIN (1 / 3 * 3) = 1.570796327 (intermediate precision is implementor-defined); rok.cob ASIN (1.0) and ACOS (-1.000) at the bounds, ASIN (W-LS / 3) = pi/2. Both bounds admitted when computed by an expression, so the exact scaled domain check holds on the computed path too. Outside values stay undefined per A.2.2 AR4. cite.py: OK §1989:A.2.2 AR4 (reader's line).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#DomainArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#DomainArg",
+   "digest": "8cf5e68ab18d15e134e12b1526424811feb349a5b761f65af0dd95c94d018685"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#ExactArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#ExactArg",
+   "digest": "95f59d3e28253c670e4018ac0faca23d55e3688d7a766165935db0c47be52570"
+  }
+ ]
 }

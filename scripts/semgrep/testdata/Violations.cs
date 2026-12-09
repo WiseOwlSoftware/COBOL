@@ -10,6 +10,7 @@
 namespace WiseOwl.Cobol.SemgrepTestData;
 
 public sealed record BoundFakeNode(int Id, string RenderedText);   // wiseowl-cobol-bound-node-carries-rendered-text
+public static class LiteralFirst { public const string S = "//"; public sealed record BoundAfterLiteral(int Id, string RenderedText); }   // FIRES wiseowl-cobol-bound-node-carries-rendered-text
 
 public class Violations
 {
@@ -66,13 +67,20 @@ public class Violations
         char slash = '/'; char quote = '"'; decimal afterChars = 4;                // FIRES wiseowl-cobol-no-decimal
         string link = "http://example.org"; byte[] afterLink = new byte[1];        // FIRES wiseowl-cobol-no-persistent-byte-storage
         string site = "http://example.org"; Emit(Severity.Error, "COBOL1997", "x");   // FIRES wiseowl-cobol-raw-diagnostic-code-literal
+        string big = "//"; System.Numerics.BigInteger afterBig = 1;              // FIRES wiseowl-cobol-no-biginteger
+        string pic = "//"; var afterPic = new FakeItem().Pic?.Category;          // FIRES wiseowl-cobol-condition-category-from-raw-picture
+        string lit = "//"; int afterLit = int.Parse(new FakeLiteral().integerLiteral().GetText());   // FIRES wiseowl-cobol-integer-n-parsed-outside-host-value
         int none = 0; // decimal inComment = 5;                                     QUIET
         string text = "a"; // decimal afterString = 6;                               QUIET
         // decimal wholeLine = 7;                                                   QUIET
         /// <c>decimal doc = 8;</c>                                                 QUIET
         int odd = 0; // it's "unbalanced decimal afterQuote = 9;                      QUIET
         // Emit(Severity.Error, "COBOL1996", "in a comment");                        QUIET
-        _ = (url, verbatim, quoted, slash, quote, link, site, none, text, odd);
+        // System.Numerics.BigInteger inComment = 2;                                 QUIET
+        /// <c>record BoundDoc(int Id, string RenderedText)</c>                       QUIET
+        // var c = item.Pic?.Category;                                              QUIET
+        // int.Parse(lit.integerLiteral().GetText());                               QUIET
+        _ = (url, verbatim, quoted, slash, quote, link, site, big, pic, lit, none, text, odd);
     }
 
     public sealed class FakeLiteral { public FakeLiteral integerLiteral() => this; public string GetText() => "1"; }

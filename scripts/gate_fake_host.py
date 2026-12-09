@@ -10,6 +10,7 @@ from pathlib import Path
 from test_population import GATED_ASSEMBLIES, PopulationError, synthetic_listing, synthetic_trx
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
 import lane_classification  # noqa: E402  — THE classification of a change no test reads (kb/Work PB2878)
+import printer_lanes  # noqa: E402  — the printer lanes the fake host plants (kb/Work PB6855)
 import sys
 import threading
 import time
@@ -103,6 +104,8 @@ class FakeHost(Host):
         self.listing_handed: dict[str, dict[str, str]] = {}   # what each listing was handed (`listing`, kb/Work PB5231)
         self.planted_peak: int | None = 7 << 30   # the slot-held tree's peak commit the host reports (kb/Work PB5697)
         self.growth: list[tuple[str, float, int]] = []   # the growth samples taken: (run name, tests_s, Conformance cases)
+        #: the differential samples taken (kb/Work PB6938): (run name, harness key, a set stood, carried, carriable)
+        self.carried: list[tuple[str, str, bool, int, int]] = []
         #: THE PROGRAM DIFFERENTIAL'S PLANTED WORLD (kb/Work PB4333), when the arm plants `differential`: the suite's
         #: manifest, the measured tree's entries (path -> blob) and the capture's rows (oracle id -> three digests); the
         #: Conformance population is then the suite's display names (`DIFFERENTIAL_POPULATION`).
@@ -181,6 +184,9 @@ class FakeHost(Host):
             raise OSError("planted: the growth directory is read-only")
         self.growth.append((run.name, tests_s, conformance))
 
+    def record_differential(self, run, harness, stands, carried, digested):
+        self.carried.append((run.name, harness, stands, carried, digested))
+
     def toolchain(self) -> HostTools:
         """The planted host's tools: toolchain.env's, unless the arm plants `toolchain` (a JDK of another version) or
         `toolchain-unread` (a `dotnet --version` that did not answer within the probe's limit, kb/Work PB5616)."""
@@ -226,6 +232,14 @@ class FakeHost(Host):
                                    reads_tooling=True)
         return lane_classification.Lane("full", "planted: the full lane", tooling="tooling" in self.plant,
                                reads_tooling="tooling" in self.plant)
+
+    def printer_lanes(self, base, tree):
+        """The planted printer lanes: `printer-lane-red` plants a lane the gate cannot run (a family at its floor before its
+        per-program run exists); otherwise the cecil lane is triggered and selects 0. The decision itself is
+        scripts/printer_lanes.py's own self-test's."""
+        if "printer-lane-red" in self.plant:
+            return printer_lanes.Decision(texts=["cecil lane: NOT RUN (planted)"], red="planted: a family reached the cecil lane's floor")
+        return printer_lanes.Decision(texts=["cecil lane: 0 admitted under cecil (planted)"], admitted={"cecil": 0})
 
     def platform(self) -> str:
         return self.platform_name
@@ -365,6 +379,8 @@ class FakeHost(Host):
         for tag in OBSERVED:
             if f"exhausted-{tag}" in self.plant and asm == "Conformance":
                 return {conf[0]: OBSERVED[tag], conf[1]: OBSERVED["empty-output"]}
+        if "starved-alone" in self.plant and asm == "RepoDrift":   # kb/Work PB6643: a non-observation, nothing beside it
+            return {self.POPULATION["RepoDrift"][0]: OBSERVED["starved-child"]}
         if "empty-only" in self.plant and asm == "Conformance":
             return {conf[0]: OBSERVED["empty-output"], conf[1]: OBSERVED["silent-exit"]}
         if "exhausted-mixed" in self.plant:

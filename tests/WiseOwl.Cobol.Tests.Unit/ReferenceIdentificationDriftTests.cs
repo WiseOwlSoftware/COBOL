@@ -123,7 +123,7 @@ public sealed class ReferenceIdentificationDriftTests
     {
         var noProcedureReference = new Dictionary<string, string>
         {
-            ["ConstantEntryBinder.cs"] = "data-division constant entries resolve other entries' names, never a procedure-division operand",
+            ["ConstantLengthOperand.cs"] = "a constant entry's LENGTH OF / BYTE-LENGTH OF operand resolves a data-division entry's name, never a procedure-division operand",
             ["ObjectPropertyResolver.cs"] = "probes whether a qualified head resolves, to choose the property-chain reading; the head is identified through Identify",
             ["PtrBindBasedAndAddressablesPass.cs"] = "the whole-unit storage-claim scan of ADDRESS OF targets, which reads a declaration's depth, not a reference",
             ["CounterResolver.cs"] = "counts the data items spelled as a sum counter's name (an ambiguity count, no item used); the counter's own subscripts go through ReadSubscripts",
@@ -142,6 +142,9 @@ public sealed class ReferenceIdentificationDriftTests
             ["SymbolTable.cs"] = "the identification itself (IdentifyDataName), and the condition-name identification's existence question "
                 + "(DeclaresConditionName, no item used); its callers are the files this test reads",
             ["Declarations.cs"] = "the declaration questions of the data division, answered as facts, no item used",
+            ["ValidateBinder.cs"] = "re-identifies, through the prober, the subscript and reference-modifier names of a DEFAULT or DESTINATION operand "
+                + "that ReferenceResolver already identified and screened, for the fact DESTINATION SR3 asks (global name); no item is used "
+                + "as an operand",
         };
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding");
         // The report section's binder, every file of it (kb/Work PB6669): data-division clause operands (the report clauses), never a

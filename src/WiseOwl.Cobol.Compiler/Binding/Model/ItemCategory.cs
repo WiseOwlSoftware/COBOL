@@ -16,10 +16,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// reproducible defect shape, so the predicate lives here and the rules cite it.</para>
 /// <para>⛔ IT HAPPENED ANYWAY, AND HERE (kb/Work PB337). The GROUP arm's own definition — §2023:13.18.29.4 GR3, what
 /// an <i>alphanumeric group item</i> IS — was written down TWICE: as <c>item.IsGroup</c> here (the structural
-/// conjunct alone) and completely, but privately, in <c>DataBinder.GroupValue</c>. The incomplete copy is the
+/// conjunct alone) and completely, but privately, in the group-level VALUE screen (<c>CheckGroupValueDeclarationsPass</c>). The incomplete copy is the
 /// one every rule above reads, so each of them admitted a strongly-typed group and a variable-length group,
 /// which GR3 excludes by name. <see cref="IsAlphanumericGroup"/> is now the ONE spelling and
-/// <c>DataBinder.GroupValue</c> calls it. The INTO-receiver rules of §2023:14.9.30.3 SR1b and §2023:14.9.34.3 SR2b,
+/// <c>CheckGroupValueDeclarationsPass</c> calls it. The INTO-receiver rules of §2023:14.9.30.3 SR1b and §2023:14.9.34.3 SR2b,
 /// which name the same operand set, were given their first implementation through it rather than through a
 /// fourth copy.</para>
 /// <para>THE GROUP ARM IS §2023:13.18.29.4 GR3 — <i>"If a GROUP-USAGE clause is not specified or implied for a group
@@ -79,7 +79,7 @@ public static class ItemCategory
     /// TRUE for a strongly-typed group and for a variable-length group — two shapes GR3 excludes by name — so
     /// every rule reading this predicate under-rejected them (kb/Work PB337: the DYNAMIC LENGTH <c>LIMIT</c>
     /// operand of §2023:12.4.5.2 SR7 and the record keys of §2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2 each admitted a strong
-    /// group). A second, COMPLETE copy lived privately in <c>DataBinder.GroupValue</c> for §2023:13.18.63.3 SR14;
+    /// group). A second, COMPLETE copy lived privately in the group-level VALUE screen for §2023:13.18.63.3 SR14;
     /// ONE RULE WRITTEN DOWN IN TWO PLACES had already drifted, which is the whole reason it now lives here.</para>
     /// <para><c>IsGroupEntry</c> (subordinates **and** no PICTURE the program wrote — the entry's form, which equals
     /// <c>IsGroup</c> once the usage walk has shed a picture-less usage's synthesized profile from a group header) is the

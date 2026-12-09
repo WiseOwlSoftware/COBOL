@@ -1,0 +1,4 @@
+## Entry 4397 — 2026-12-05 01:46 PST — Three landing leads filed (PB6781-PB6783)
+
+PB6781 records that `docs/REPORT_WRITER_DESIGN.md` still says `BindReportGroupClauses` runs at the top of `StatementBinder.Bind`, which PB6772 moved after `CollectParagraphs` (source: `w20262328t1-PB6772-report.md`, leads R1-1 and R2-1). PB6782 records that a CALL through a program-pointer still cites the COBOL-2023 CALL rules at 2002 and 2014 because `ProgramRegistry.CallPointer` takes no `CallSiteRules` (source: the PB6760 note and `w20262327a-PB6712-report.md`). PB6783 records that the COBOL-85 abnormal-termination report of an uncovered fatal I-O status still names an EC-I-O exception-name (source: `w20262327a-PB6712-report.md`, lead 2). No open note covered any of the three; the module-load lead of that report stays inside PB6712's ratchet.
+

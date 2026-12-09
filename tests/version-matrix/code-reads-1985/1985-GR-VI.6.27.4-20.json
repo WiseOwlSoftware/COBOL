@@ -86,5 +86,27 @@
   "evidence": "Probe ru1.cob at --std 85 (runs/ru1-002): pointer 0 and pointer -1 (signed pointer) both overflow, NOT phrase skipped (U4 OVF PT0 +00, U5 OVF PTNEG); 'AAA,,' DELIMITED BY ',' into one receiver overflows (U6, second delimiter unexamined) while DELIMITED BY ALL ',' does not (U7 NOOVF AAA); no DELIMITED BY, sender exactly filling two receivers: no overflow (U8 NOOVF ABCDEF), into one shorter receiver: overflow (U9 OVF ABC); POINTER 5 on a 6-character sender into a 3-character receiver: no overflow, pointer 7 (U10 NOOVF EF +07). StringEmitter.cs edition consultations are only DialectBehavior.UnstringZeroLengthSenderTerminates (line 223), already listed by the reader. cite.py: 'OK  §1985:VI.6.27.4 GR20 ... the ON OVERFLOW phrase, if specified, is ignored'; 'OK  §1985:VI.6.27.4 GR17 ... Either of the following situations causes an overflow condition'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "5c353a688d08900ef1416477a47198a581c3af4d361784661ee509eed204331f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitOverflow",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitOverflow",
+   "digest": "e85387fb37f8135f228395ea6b4b3f7cadaa23edac6f47f648c30253abc8041b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ConditionalPhrase.cs#EmitPair",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ConditionalPhrase.cs#EmitPair",
+   "digest": "c13557ed5f816724ce128a0ca3dff84b7144246ecf1faf14d73b1ffa0b398caa"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitOverflow",
+   "to": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitOverflow",
+   "digest": "dc24e9ed278059e568b22ed8818fd32e851523f42d0bfaea7205280c4257305b"
+  }
+ ]
 }
