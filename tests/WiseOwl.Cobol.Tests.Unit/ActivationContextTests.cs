@@ -74,17 +74,17 @@ public sealed class ActivationContextTests
     /// program's: a COBOL-85 run unit cites its own rules to the end, and one whose main is of a later edition does not.</summary>
     [Theory]
     [InlineData(true, "§1985:VI.6.24.4 GR2")]
-    [InlineData(false, "ISO §2023:14.6.11 2)")]
+    [InlineData(false, "ISO §2023:14.6.11 GR2")]
     public void OutsideEveryActivation_TheRunUnitAnswersByItsMainsEdition(bool mainIsCobol85, string expected)
     {
         var s = new ModuleStack();
         var e = new ExceptionEngine(s);
-        Assert.Equal("ISO §2023:14.6.11 2)", e.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 2)"));   // before a main activates (a .NET host)
+        Assert.Equal("ISO §2023:14.6.11 GR2", e.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2"));   // before a main activates (a .NET host)
         s.PushMain("MAIN", recursive: false, new ActivationContext(null, IsCobol85: mainIsCobol85, 0, false));
         s.Push("SUB", "SUB", isNested: false, recursive: false, new ActivationContext(null, IsCobol85: !mainIsCobol85, 0, false));
         s.Pop();
         s.Pop();
-        Assert.Equal(expected, e.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 2)"));
+        Assert.Equal(expected, e.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2"));
         Assert.Null(s.Running.Selector);
     }
 
