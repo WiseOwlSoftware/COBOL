@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 /// <summary>
-/// The RAISE statement (ISO §2023:14.9.29) and the RAISING phrase of GOBACK and EXIT (§2023:14.9.15, §2023:14.9.16)
+/// The RAISE statement (ISO §2023:14.9.29) and the RAISING phrase of GOBACK and EXIT (§2023:14.9.18, §2023:14.9.14)
 /// with the procedure division header's RAISING list (§2023:14.2.1) that phrase is checked against. One of the
 /// types the EC binding is split into (DESIGN-architecture-review §8.3, kb/Work PB2312); <see cref="EcBinder"/> keeps
 /// the unit's EC configuration, RESUME and SET LAST EXCEPTION.

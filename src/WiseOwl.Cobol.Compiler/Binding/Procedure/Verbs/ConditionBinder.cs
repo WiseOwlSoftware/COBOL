@@ -45,7 +45,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     internal BooleanExpressionBinder Boolean => _boolean ??= new BooleanExpressionBinder(ctx, host, this);
 
     private AbbreviatedConditionBinder? _abbreviated;
-    /// <summary>The abbreviated combined relation condition and the partial expressions of EVALUATE (ISO §2023:8.8.4.10).</summary>
+    /// <summary>The abbreviated combined relation condition and the partial expressions of EVALUATE (ISO §2023:8.8.4.12).</summary>
     internal AbbreviatedConditionBinder Abbreviated => _abbreviated ??= new AbbreviatedConditionBinder(ctx, this);
 
     private ClassConditionBinder? _class;
