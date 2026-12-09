@@ -72,7 +72,15 @@ internal sealed class ProgramEmitter
     /// containers' (<see cref="RangeCollationFields"/>).</summary>
     internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container, string? selfType = null, string? unitType = null)
         => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _callState, _oo,
-            _whenCompiledStamp, RangeCollationFields.Of(data, container), selfType, unitType);
+            _whenCompiledStamp, RangeCollationFields.Of(data, container), Containers(container), selfType, unitType);
+
+    /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
+    /// classes that declare the profiles of the GLOBAL items the unit references (<see cref="TreeEmission.ProfileOwners"/>).</summary>
+    private static IEnumerable<(DataBindResult Data, string Class)> Containers(BoundUnit? container)
+    {
+        for (var c = container; c is not null; c = c.Parent)
+            yield return (c.Data, ProgramClassEmitter.QualifiedClassName(c));
+    }
 
     /// <summary>The EMIT half (rearch PHASE-03 Step 14a / PHASE-06 Step 2): lower the run unit to its <see cref="EmitModule"/> from an
     /// already-bound immutable <see cref="BoundCompilation"/> — reached ONLY after the driver confirmed the edition
