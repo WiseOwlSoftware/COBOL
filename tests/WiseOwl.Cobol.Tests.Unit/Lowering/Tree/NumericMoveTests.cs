@@ -107,6 +107,40 @@ public sealed class NumericMoveTests
         Assert.True(local >= 0 && store > local, "the receiver is stored after the sending value is evaluated");
     }
 
+    private const string ContainedSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMOUTER.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 GN PIC 9(4) GLOBAL VALUE 12.
+               PROCEDURE DIVISION.
+                   CALL "NMINNER".
+                   STOP RUN.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMINNER.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 LN PIC 9(4) VALUE 7.
+               PROCEDURE DIVISION.
+                   MOVE LN TO GN.
+                   GOBACK.
+               END PROGRAM NMINNER.
+               END PROGRAM NMOUTER.
+        """;
+
+    /// <summary>A GLOBAL item of a containing program (§2023:13.18.27.4 GR2) is a receiver of the class: its profile is the container's field, named by the class that declares it
+    /// (kb/Work PB6886), so the contained program's MOVE into it is a MOVE statement node with no hole.</summary>
+    [Fact]
+    public void AMoveIntoAContainersGlobalItem_IsAMoveStatementNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ContainedSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var move = Assert.Single(moves);
+        Assert.True(move.Holes.IsDefaultOrEmpty);
+        Assert.Contains("GN = (long)(CobolNum.Store((Int128)(LN), 0, _P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
+    }
+
     /// <summary>A floating-point receiver of a fixed-point sender and a numeric-edited receiver are not the class: each stays the text its emitter writes (kb/Work
     /// PB6886 states why).</summary>
     [Fact]
