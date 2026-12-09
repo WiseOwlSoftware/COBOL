@@ -73,7 +73,7 @@ internal sealed class WriterImage
     {
         // Portable as the oracle's own observation is: a diagnostic may name the scratch directory, which differs from one compile to the next.
         string[] diagnostics = [.. r.Errors.Select(e => "error: " + ArchOracle.Portable(e, scratch)), .. r.Warnings.Select(w => "warning: " + ArchOracle.Portable(w, scratch))];
-        string status = r.Status.ToString();
+        string status = NoImageStatus(r) ?? r.Status.ToString();
         if (!r.Success || string.IsNullOrEmpty(r.OutputDll) || !File.Exists(r.OutputDll))
             return new WriterImage { Writer = writer, Status = status, Diagnostics = diagnostics };
 
@@ -102,6 +102,18 @@ internal sealed class WriterImage
             RunSkipped = skipped,
         };
     }
+
+    /// <summary>The census outcome of a compile the driver called a success that wrote no image (kb/Work PB6953): <see cref="CheckOnly"/> when the driver was asked only for the verdict (it names no
+    /// output file), <see cref="NoImage"/> when it named an output and wrote none (a driver defect). Null when the compile failed or wrote its image: the driver's own outcome stands. Neither is a writer's
+    /// <c>Success</c>, which is an image the promotion bar can compare.</summary>
+    private static string? NoImageStatus(CompilerDriver.Result r) =>
+        !r.Success ? null : string.IsNullOrEmpty(r.OutputDll) ? CheckOnly : File.Exists(r.OutputDll) ? null : NoImage;
+
+    /// <summary>The status of a successful check-only compile: a verdict and no image.</summary>
+    public const string CheckOnly = "CheckOnly";
+
+    /// <summary>The status of a compile that reported success, named an output and wrote none.</summary>
+    public const string NoImage = "NoImage";
 
     /// <summary>Run the image with no standard input, in a directory of its own, and read what it wrote: <c>dotnet &lt;dll&gt;</c>, as the witness harness runs one (<c>CilWitness.Run</c>). The
     /// directory is new and empty, so every file in it afterwards is the run's own output (the compile's scratch directory, which holds the image and its companions, is never listed).</summary>
