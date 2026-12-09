@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
+using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>EVALUATE's selection SUBJECTS (kb/Work PB2338; docs/rearchitecture/DESIGN-architecture-review.md §8.3):
 /// one <see cref="SubjectSlot"/> per subject for the whole statement, its bare-operand resolution, its assigned value or
@@ -74,7 +75,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         if (bare.IsConditionName) return false;   // a condition-name is not a data item in this position
         if (subject.condition() is not null || subject.booleanLiteral() is not null) return false;
         if (subject.valueOperand()?.arithmeticExpression() is not { } expr) return false;
-        if (ConditionBinder.SoleDataRef(expr) is not { } dref) return false;
+        if (SoleOperand.DataRef(expr) is not { } dref) return false;
         // Probe — a routing predicate is diagnostic-free (R30); an unresolvable subject reports through the bind.
         return ctx.Refs.Probe(dref) is { Item.OperandPic.Category: PicCategory.Boolean or PicCategory.Numeric };
     }

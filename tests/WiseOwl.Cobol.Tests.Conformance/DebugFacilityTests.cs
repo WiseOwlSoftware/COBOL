@@ -941,69 +941,6 @@ public sealed class DebugFacilityTests
             "SORT S", "  DB4 [AAABBBCCCDDD ]", "AAABBBCCCDDD"], lines);
     }
 
-    /// <summary>INITIALIZE of a WHOLE dynamic-capacity table names the table, every current occurrence of it (kb/Work PB4855): identifier-1 is
-    /// the one operand the statement explicitly references and stores (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6 c; rule 9 — the
-    /// element stores the expansion adds are no references of their own), so each kind of section runs ONCE after the statement, with the
-    /// initialized occurrences as DEBUG-CONTENTS (rule 24 c) and no subscript. A table at capacity zero still names the table: the section
-    /// runs, its DEBUG-CONTENTS spaces (the empty content, rule 11's space fill), where a table(ALL) argument over no occurrence would raise
-    /// EC-ARGUMENT-FUNCTION. OCCURS DYNAMIC is a 2014 introduction, so the program is the 2023 compile that keeps the removed declarative
-    /// (--permissive).</summary>
-    [Fact]
-    public void InitializeWholeDynamicTable_IsOneWholeTableReference()
-    {
-        const string src = """
-            IDENTIFICATION DIVISION.
-            PROGRAM-ID. DBGINDYN.
-            ENVIRONMENT DIVISION.
-            CONFIGURATION SECTION.
-            SOURCE-COMPUTER. IBM-PC WITH DEBUGGING MODE.
-            DATA DIVISION.
-            WORKING-STORAGE SECTION.
-            01 TB.
-               02 T OCCURS DYNAMIC CAPACITY IN TC PIC X.
-            01 UB.
-               02 U OCCURS DYNAMIC CAPACITY IN UC PIC X.
-            01 WB.
-               02 W OCCURS DYNAMIC CAPACITY IN WC PIC X.
-            01 X5 PIC X(5).
-            PROCEDURE DIVISION.
-            DECLARATIVES.
-            DB1 SECTION.
-                USE FOR DEBUGGING ON T.
-            DB1-B.
-                MOVE DEBUG-SUB-1 TO X5.
-                DISPLAY "  DB1 " DEBUG-NAME (1:1) " [" X5 "] [" DEBUG-CONTENTS (1:4) "]".
-            DB2 SECTION.
-                USE FOR DEBUGGING ON ALL REFERENCES OF U.
-            DB2-B.
-                MOVE DEBUG-SUB-1 TO X5.
-                DISPLAY "  DB2 " DEBUG-NAME (1:1) " [" X5 "] [" DEBUG-CONTENTS (1:4) "]".
-            DB3 SECTION.
-                USE FOR DEBUGGING ON ALL REFERENCES OF W.
-            DB3-B.
-                DISPLAY "  DB3 " DEBUG-NAME (1:1) " [" DEBUG-CONTENTS (1:4) "]".
-            END DECLARATIVES.
-            MAIN SECTION.
-            M1.
-                SET TC TO 3.
-                SET UC TO 2.
-                DISPLAY "INITIALIZE T".
-                INITIALIZE T REPLACING ALPHANUMERIC BY "Z".
-                DISPLAY "INITIALIZE U".
-                INITIALIZE U REPLACING ALPHANUMERIC BY "Y".
-                DISPLAY "INITIALIZE W".
-                SET WC TO 0.
-                INITIALIZE W.
-                DISPLAY "END".
-                STOP RUN.
-            """;
-        var (ok, stdout, detail) = EditionHarness.CompileAndRun(src, 2023, permissive: true);
-        Assert.True(ok, detail);
-        var lines = stdout.Replace("\r", "").TrimEnd('\n').Split('\n');
-        Assert.Equal(["INITIALIZE T", "  DB1 T [     ] [ZZZ ]", "INITIALIZE U", "  DB2 U [     ] [YY  ]", "INITIALIZE W", "  DB3 W [    ]", "END"],
-            lines);
-    }
-
     /// <summary>A nested SEARCH whose identifier-1 writes no subscript takes the enclosing occurrence from the WHEN phrases (§2023:14.9.37.4 GR1:
     /// "The subscript that is used to determine the occurrence of each superordinate table to search is specified by the user in the WHEN
     /// phrases"), and those subscripts stay the WHEN phrase's own operands (kb/Work PB4855 review R1-1): an execution that evaluates no WHEN

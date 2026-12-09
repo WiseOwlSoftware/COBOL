@@ -60,16 +60,16 @@ public sealed class CallArgumentFormatDriftTests
         StripComments(File.ReadAllText(TestRepo.Src(
             "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "CallBinder.cs")));
 
-    /// <summary>The ONE reduction of the expressionArgument brace (BooleanExpressionBinder.ReduceArgument's overload over it,
+    /// <summary>The ONE reduction of the expressionArgument brace (ActivationArguments.Reduce's overload over it,
     /// kb/Work PB6437): the reader of the brace's operand alternatives the classifier reaches through it.</summary>
     private static string ExpressionArgumentReduction()
     {
         string source = StripComments(File.ReadAllText(TestRepo.Src(
-            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "BooleanExpressionBinder.cs")));
+            "WiseOwl.Cobol.Frontend", "Expressions", "ActivationArguments.cs")));
         string reduction = Regex.Match(source,
-            @"internal static ArgumentOperand ReduceArgument\(Core\.ExpressionArgumentContext\?[^;]*;").Value;
-        Assert.True(reduction.Length > 0, "BooleanExpressionBinder no longer reduces the expressionArgument brace in one "
-            + "`ReduceArgument(Core.ExpressionArgumentContext? …) => …;` member — re-point this test rather than deleting it.");
+            @"public static ArgumentOperand Reduce\(Core\.ExpressionArgumentContext\?[^;]*;").Value;
+        Assert.True(reduction.Length > 0, "ActivationArguments no longer reduces the expressionArgument brace in one "
+            + "`Reduce(Core.ExpressionArgumentContext? …) => …;` member — re-point this test rather than deleting it.");
         return reduction;
     }
 
@@ -92,10 +92,10 @@ public sealed class CallArgumentFormatDriftTests
     {
         string source = CallBinderSource();
         // The expressionArgument brace's boolean, literal and arithmetic alternatives reach the classifier through the ONE
-        // reduction (BooleanExpressionBinder.ReduceArgument, ISO §2023:14.9.4.4 GR8): its call and its body are what name them.
-        string reduction = Regex.Match(source, @"var bareArg = BooleanExpressionBinder\.ReduceArgument\([^;]*;").Value;
+        // reduction (ActivationArguments.Reduce, ISO §2023:14.9.4.4 GR8): its call and its body are what name them.
+        string reduction = Regex.Match(source, @"var bareArg = ActivationArguments\.Reduce\([^;]*;").Value;
         Assert.True(reduction.Length > 0, "BindCall no longer reduces the keyword-less argument through "
-            + "BooleanExpressionBinder.ReduceArgument as `var bareArg = …;` — re-point this test rather than deleting it.");
+            + "ActivationArguments.Reduce as `var bareArg = …;` — re-point this test rather than deleting it.");
         string read = MethodBody(source, Classifier) + reduction + ExpressionArgumentReduction();
 
         var unread = new List<string>();

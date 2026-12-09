@@ -178,7 +178,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
             ? [range.Farthest, range.FarthestNegative]
             : [range.Nearest, range.FarthestNegative is null ? null : "-" + range.Nearest];
         string equal = string.Join(" || ", values.OfType<string>().Select(v =>
-            cond.RenderRelational(new BoundRelational(f, "==", new BoundNumericLiteral(v)))));
+            cond.RenderRelational(new BoundRelational(f, RelationalOperator.Equal, new BoundNumericLiteral(v)))));
         return numericTest == "true" ? $"({equal})" : $"({numericTest} && ({equal}))";
     }
 

@@ -78,10 +78,9 @@ public sealed partial class FileControlBinder
             }
             if (DescriptionRepeated(fdName, fd.Start, name, "file description entry")) continue;
             file.HasFd = true;
+            // The records' §2023:13.18.33.4 GR3 implicit redefinition is linked after TYPE and SAME AS composition, by
+            // LinkImplicitRecordAreasPass (kb/Work PB5761): which records have a character window is not known before.
             foreach (var record in records) file.AddRecord(record);
-            // §2023:13.18.33.4 GR3: "Multiple level 1 entries subordinate to a FD or SD entry represent implicit
-            // redefinitions of the same area" — an IMPLICIT redefinition, not a REDEFINES clause (kb/Work PB836).
-            LinkImplicitRecordArea(file);
             // §2023:13.4.5.3 SR5/SR7/SR8: the entry's format is decided ONCE, before any clause binds — from the SELECT's
             // organization and whether a REPORT clause is written ANYWHERE in the entry (SR2: any order). A clause
             // its format does not contain is refused and NOT bound (kb/Work PB1238).
@@ -187,8 +186,7 @@ public sealed partial class FileControlBinder
                         + "nothing for the KEY phrase to name.",
                         "(ISO §2023:13.4.6.3 SR2) — a SORT or MERGE key is a data item within a "
                         + "record of this file (§2023:14.9.40.3 SR6a), so there is nothing for the KEY phrase to name."));
-            foreach (var record in sdRecords) sdFile.AddRecord(record);
-            LinkImplicitRecordArea(sdFile);   // §2023:13.18.33.4 GR3 — the SD twin of the FD arm (kb/Work PB836)
+            foreach (var record in sdRecords) sdFile.AddRecord(record);   // linked as the FD's are, by LinkImplicitRecordAreasPass
             foreach (var clause in sd.sortMergeDescriptionClauses()?.sortMergeDescriptionClause() ?? [])
             {
                 if (clause.recordClause() is { } rc)
@@ -501,7 +499,7 @@ public sealed partial class FileControlBinder
             lc.linageLinesAtBottomPhrase() is { } b ? Operand(b.dataReference(), b.integerLiteral()) : null);
     }
 
-    /// <summary>⛔ THE ONE LINKER of a file's implicitly shared record area — §2023:13.18.33.4 GR3: "Multiple level 1
+    /// <summary>⛔ THE ONE LINKER of each file's implicitly shared record area — §2023:13.18.33.4 GR3: "Multiple level 1
     /// entries subordinate to a FD or SD entry represent implicit redefinitions of the same area". Every record
     /// with a CHARACTER WINDOW becomes an implicit redefinition of the first such record (the FD and SD arms used
     /// to spell this loop twice). An OUT-OF-LINE record (<see cref="FileModel.IsOutOfLineRecord"/> — a
@@ -509,7 +507,25 @@ public sealed partial class FileControlBinder
     /// over the character area (§2023:8.5.1.10.3 lets its storage be "located elsewhere"; a pointer has no character
     /// image, CONFORMANCE.md A.1 item 216), and it shares the area at the transfer boundary instead
     /// (<see cref="FileModel.OutOfLineRecords"/> — determination D-FRA, kb/Work PB981). Linking it is what used to
-    /// stage such an FD loud as COBOL0899: the class model has no shape for a member without a window.</summary>
+    /// stage such an FD loud as COBOL0899: the class model has no shape for a member without a window.
+    /// <para>⛔ ASKED OF THE COMPOSED RECORD (kb/Work PB5761): a record whose description comes through a TYPE or SAME AS
+    /// clause (<c>01 RP TYPE PTR-T.</c>) has it only once the composition has run, "as though the data description identified
+    /// by type-name-1 had been coded in place" (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1), so the linker runs in
+    /// <see cref="Passes.LinkImplicitRecordAreasPass"/>, never while the FD binds: asked then, a TYPE-declared pointer record
+    /// had no PICTURE category yet, was linked into the class and was staged COBOL0899.</para>
+    /// <para>Then every record-area SAME clause (<see cref="LinkSameRecordArea"/>), over the files' character anchors this
+    /// walk settled.</para></summary>
+    internal void LinkRecordAreas()
+    {
+        foreach (var file in _host.State.Files.Declared) LinkImplicitRecordArea(file);
+        var linked = new HashSet<SameClause>(ReferenceEqualityComparer.Instance);
+        foreach (var file in _host.State.Files.Declared)
+            foreach (var clause in file.SameClauses)
+                if (clause.Kind == SameClauseKind.RecordArea && linked.Add(clause))
+                    LinkSameRecordArea(clause);
+    }
+
+    /// <summary>One FD's or SD's records, each with a character window linked to the first (§2023:13.18.33.4 GR3).</summary>
     private static void LinkImplicitRecordArea(FileModel file)
     {
         if (file.CharacterAnchor is not { } anchor) return;

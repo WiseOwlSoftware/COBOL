@@ -125,7 +125,9 @@ declined-module postures, the §2023:15.33 width advisory — `EcNameResolution.
 `AdviseResolved` for names the stage already resolved (a refused name never enters the `TurnEvent`).
 Compiler: `Binding/TurnState.cs` (the compile-time §2023:7.3.25.4 fold),
 `Binding/Procedure/Verbs/EcBinder.cs` (RAISE/RESUME/SET LAST EXCEPTION/RAISING binds + the per-statement
-`EcWrap` fold → `BoundEcChecked`), `Lowering/EcEmitter.cs` (guards + the generated `__EcDispatch` /
+`EcWrap` fold → `BoundEcChecked`), `Binding/StatementRaiseDeclarations.cs` (the names each statement can raise, the
+three sources and their union; kb/Work PB6536), `Binding/Model/ExternalConditions.cs` (the EC-EXTERNAL trio and its
+run-time bits), `Lowering/EcEmitter.cs` (guards + the generated `__EcDispatch` /
 `__IoCheckEc`), `Lowering/Verbs/CallEmitter.cs` (RAISING staging, the CALL-site propagation pickup, the EC-PROGRAM
 catch). Runtime: `Runtime/Exceptions/` — `ExceptionCatalog` (Table 13 + `DirectiveCovers`, the §2023:7.3.25.4
 GR2/GR3/GR4 expansion), `EcCheckingProfile` (an activating statement's checking state, folded at run time for a
@@ -992,7 +994,7 @@ behind a green suite.
 
 IF: `IF c [THEN] s1 [ELSE s2] END-IF` → `if (<RenderCondition(c)>) { s1 } else { s2 }`. CONTINUE→empty block. NEXT SENTENCE→lower the sentence as a labeled block + `goto <after_sentence>;` (COBOL0701). Nested IF: each branch is fully braced so C# dangling-else is structurally impossible.
 
-RELATIONAL: numeric (both operands numeric) → render as scaled longs, align to larger scale via existing NumX/Align, then `(<l> <op> <r>)` (exact, no truncation). Alphanumeric (either side non-numeric) → `(CobolString.Compare(a,b,weights?) <op> 0)` with space-extension of the shorter operand (ISO §2023:8.8.4.2.7 GR2). Pointer (= / NOT = only) → `ReferenceEquals(p,q)` / `p is null`. Figurative ZERO vs numeric → numeric 0. Literal-vs-literal constant-folds to true/false. The written operator is folded once, by `RelationalOperators.Of` (src/WiseOwl.Cobol.Frontend/Parsing/RelationalOperator.cs), over the token types of the grammar's `comparisonOperator` (every symbolic, word and NOT-prefixed form) to a closed `RelationalOperator`; the binder spells it for the bound tree through `RelationConditionBinder.BoundOperatorOf`, and the `>>IF` evaluator asks the same fold (kb/Work PB6334).
+RELATIONAL: numeric (both operands numeric) → render as scaled longs, align to larger scale via existing NumX/Align, then `(<l> <op> <r>)` (exact, no truncation). Alphanumeric (either side non-numeric) → `(CobolString.Compare(a,b,weights?) <op> 0)` with space-extension of the shorter operand (ISO §2023:8.8.4.2.7 GR2). Pointer (= / NOT = only) → `ReferenceEquals(p,q)` / `p is null`. Figurative ZERO vs numeric → numeric 0. Literal-vs-literal constant-folds to true/false. The written operator is folded once, by `RelationalOperators.Of` (src/WiseOwl.Cobol.Frontend/Parsing/RelationalOperator.cs), over the token types of the grammar's `comparisonOperator` (every symbolic, word and NOT-prefixed form) to a closed `RelationalOperator`; the bound tree carries that enum (`BoundRelational.Op`, `BoundKeyedStart.Op`), the Roslyn backend spells it once (`CSharpOperators`, src/WiseOwl.Cobol.Lowering/Emit/CSharpOperators.cs, kb/Work PB6490), and the `>>IF` evaluator asks the same fold (kb/Work PB6334).
 
 SIGN: `op IS [NOT] POSITIVE|NEGATIVE|ZERO` → `(<num> > 0)` / `(<num> < 0)` / `(<num> == 0)`, NOT wraps in !(…). (NOT POSITIVE = ≤0, includes zero — the !(…) handles it.)
 

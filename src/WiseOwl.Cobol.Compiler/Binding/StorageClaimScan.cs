@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Expressions;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -51,7 +52,7 @@ internal sealed class StorageClaimScan
     /// rule (<see cref="CallArgumentModes"/>: §2023:14.9.4.4 GR5 in Format 1, GR9 in Format 2) may pass BY REFERENCE, and each argument
     /// of a function <paramref name="isUserFunction"/> says is user-defined, whose identifier argument is passed by reference whenever
     /// its formal is — a fact of the function's header, not of the reference, so every one is a candidate. Only an operand that IS
-    /// one identifier (§2023:14.9.4.4 GR8, <see cref="BooleanExpressionBinder.ReduceArgument"/>) is recorded: a subscript, a reference
+    /// one identifier (§2023:14.9.4.4 GR8, <see cref="ActivationArguments.Reduce"/>) is recorded: a subscript, a reference
     /// modifier's operands or an arithmetic expression's terms are SENDING operands of the reference, never passed, and an expression
     /// argument is passed by content. Also recorded, <see cref="ByReferenceOperand.SlotsOnly"/> (kb/Work PB1940): each CALL USING
     /// operand passed BY CONTENT and each CALL RETURNING receiver — claimed only when it is a group whose values ride managed slots,
@@ -157,7 +158,7 @@ internal sealed class StorageClaimScan
                     {
                         var operand = ia.REFERENCE() is not null ? ia.receivingIdentifier()?.dataReference()
                             : ia.CONTENT() is null && ia.VALUE() is null
-                                ? BooleanExpressionBinder.ReduceArgument(ia.expressionArgument()).Reference
+                                ? ActivationArguments.Reduce(ia.expressionArgument()).Reference
                                 : null;
                         if (Head(operand) is { } ih)
                             Operands.Add(new Entry(new ByReferenceOperand(ih, Invoke: true, SlotsOnly: false)));
@@ -167,7 +168,7 @@ internal sealed class StorageClaimScan
                 case Core.FunctionCallContext fc when fc.functionArgList() is { } fargs && fc.functionName() is { } fname:
                     var function = new AskedWord(fname.GetText(), Function: true);
                     foreach (var farg in fargs.functionArgument())
-                        if (Head(BooleanExpressionBinder.ReduceArgument(null, null, farg.booleanExpression(), farg.arithmeticExpression()).Reference) is { } h)
+                        if (Head(ActivationArguments.Reduce(null, null, farg.booleanExpression(), farg.arithmeticExpression()).Reference) is { } h)
                             Operands.Add(new Entry(new ByReferenceOperand(h, Invoke: false, SlotsOnly: false), Asked: function));
                     break;
 
@@ -204,12 +205,12 @@ internal sealed class StorageClaimScan
                 }
                 if (arg.callByContent() is { } c)
                 {
-                    if (Head(BooleanExpressionBinder.ReduceArgument(c.expressionArgument()).Reference) is { } ch)
+                    if (Head(ActivationArguments.Reduce(c.expressionArgument()).Reference) is { } ch)
                         Operands.Add(new Entry(Claim(ch, CobolPassMode.Content)));
                     continue;
                 }
                 if (arg.callByValue() is not null
-                    || Head(BooleanExpressionBinder.ReduceArgument(arg.expressionArgument()).Reference)
+                    || Head(ActivationArguments.Reduce(arg.expressionArgument()).Reference)
                         is not { } h)
                     continue;
                 // Format 2's corresponding formal is not bound yet, so the formal asked is the one that claims most: BY REFERENCE.

@@ -83,7 +83,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             // A fully-stated relation establishes the subject + operator for any following abbreviated relation in the
             // sequence (ISO §2023:8.8.4.12.4 GR1 — "the last preceding stated subject … and the last stated operator").
             BoundOperand subject = ComparisonOperand(operands[0]);
-            string op = BoundOperatorOf(RelationalOperators.Of(opCtx));
+            RelationalOperator op = RelationalOperators.Of(opCtx);
             carry.Subject = subject;
             carry.SubjectNode = operands[0].valueOperand();
             carry.Op = op;
@@ -134,7 +134,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// kb/Work PB1470), of the operands as WRITTEN (an EVALUATE subject's intermediate reads through to the operand it
     /// holds) — then builds the node through <see cref="CheckedRelational"/>. EVALUATE's subject/object pairs and
     /// ranges reach <see cref="CheckedRelational"/> directly: §2023:14.9.13.3 SR10's Table 15 governs them.</summary>
-    internal BoundCondition WrittenRelational(BoundOperand left, string op, BoundOperand right)
+    internal BoundCondition WrittenRelational(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
         ctx.Validation.CheckRelationHasNonLiteralOperand(Written(left), Written(right));
         return CheckedRelational(left, op, right);
@@ -147,7 +147,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// on boolean operands is COBOL5995; an EVALUATE THRU range over a boolean subject trips the same check,
     /// §2023:14.9.13.3 SR4). Figurative ZERO is boolean zeros by context (§2023:8.3.3.6.4 GR4); every other figurative
     /// against a boolean operand is non-boolean.</summary>
-    public BoundCondition CheckedRelational(BoundOperand left, string op, BoundOperand right)
+    public BoundCondition CheckedRelational(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
         // The edition-invariant §2023:8.8.4.2.2 / §2023:8.8.4.2.3 SR band (class-boolean comparability + the
         // strongly-typed-group rules) is the ONE StatementValidation home (10t/3 — the 10o deviation-(b)
@@ -178,8 +178,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     public BoundCondition CheckedRangeMembership(BoundOperand subject, BoundOperand lo, BoundOperand hi, bool checkInvalid,
         RangeCollationId? collation)
     {
-        ctx.Validation.CheckRelationalOperands(Written(subject), ">=", lo);
-        ctx.Validation.CheckRelationalOperands(Written(subject), "<=", hi);
+        ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.GreaterOrEqual, lo);
+        ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.LessOrEqual, hi);
         return new BoundRangeMembership(subject, lo, hi, CheckInvalid: checkInvalid, Collation: collation);
     }
 
@@ -235,7 +235,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         if (host.Expr.NullAdmittingOperand(vo?.nonNumericLiteral()) is { } litOp) return litOp;
         if (cond.Boolean.EnclosedBooleanOperand(vo) is { } enclosedBoolean) return enclosedBoolean;
         if (vo?.arithmeticExpression() is { } expr)
-            return ConditionBinder.SoleDataRef(expr) is { } dref ? host.Expr.FieldOperand(dref)
+            return SoleOperand.DataRef(expr) is { } dref ? host.Expr.FieldOperand(dref)
                 // ⛔ THE SOLE-FUNCTION SHORT-CIRCUIT (kb/Work PB172), the fourth member of the family above and
                 // the one whose absence made the §2023:8.8.1.1 intrinsic screen unwidenable. §2023:15.2 gives a function
                 // "the class and category" of its result and says it "may be used anywhere a sending data item
@@ -245,7 +245,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 // which is why PB155's widening had to be reverted. A PARENTHESIZED form is deliberately NOT
                 // short-circuited: `(FUNCTION LOWER-CASE(X))` is "an arithmetic expression enclosed in
                 // parentheses" (§2023:8.8.1.1) and the single-child descent gives that for free.
-                : ConditionBinder.SoleFunctionCall(expr) is { } sfc
+                : SoleOperand.FunctionCall(expr) is { } sfc
                     ? IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(sfc), functionValue: true)
                 // Its §2023:8.4.3.1.2 Format-4 twin (kb/Work PB1142): a SOLE inline method invocation "references a
                 // temporary data item with the same class, category, and content as the temp-identifier" (ISO
@@ -254,11 +254,11 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 // too, so the sole form must be short-circuited here for the same reason PB172 gave the function.
                 // An object-view and SELF ride the same reduction (kb/Work PB1425): §2023:8.8.4.2.15, "An operand of class
                 // object may be compared with another operand of class object" — `IF O = SELF`, `IF U AS C = D`.
-                : ConditionBinder.SoleOoIdentifier(expr) is { } soi ? host.Oo.OoIdentifierOperand(soi)
+                : SoleOperand.OoIdentifier(expr) is { } soi ? host.Oo.OoIdentifierOperand(soi)
                 // A sole numeric LITERAL stays a literal operand — against an alphanumeric/group operand it
                 // participates as its WRITTEN character form, leading zeros intact (ISO §2023:8.8.4.2.1), which a
                 // computed wrapper would lose.
-                : ConditionBinder.SoleNumLiteral(expr) is { } lit ? host.Expr.NumericLiteralOperand(lit)
+                : SoleOperand.NumericLiteralOrZero(expr) is { } lit ? host.Expr.NumericLiteralOperand(lit)
                 : CompoundOperand(expr);
         return BoundOperandError.Refused(ctx.Edition, role);
     }
@@ -283,22 +283,4 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             BoundExprError err => BoundOperandError.Carry(err.Feature, err.IsUnbuilt),
             var e => new BoundComputedOperand(e) { ExpressionAsWritten = true },
         };
-
-
-    // ── Helpers ─────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>The spelling a relation takes in the bound tree: the comparison <see cref="BoundRelational.Op"/> and
-    /// <see cref="BoundKeyedStart.Op"/> carry (the tolerated L9 leak of DESIGN-backend-abstraction §1.3: a C# operator on
-    /// the bound tree). The relation itself is decided once, by <see cref="RelationalOperators.Of"/> (kb/Work PB6334);
-    /// this is the one place the binder spells it.</summary>
-    public static string BoundOperatorOf(RelationalOperator op) => op switch
-    {
-        RelationalOperator.Equal => "==",
-        RelationalOperator.NotEqual => "!=",
-        RelationalOperator.Less => "<",
-        RelationalOperator.LessOrEqual => "<=",
-        RelationalOperator.Greater => ">",
-        RelationalOperator.GreaterOrEqual => ">=",
-        _ => throw new ArgumentOutOfRangeException(nameof(op), op, "not a relational operator"),
-    };
 }

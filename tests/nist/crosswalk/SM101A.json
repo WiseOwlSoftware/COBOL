@@ -9,9 +9,16 @@
    ],
    "feature": "WKNG-STORAGE ENTRY",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1WKA at line 128 (format, GR1-3, GR8-9): the region uses WSTR-2 (PB4696)"
   },
   {
    "unit": "COPY-TEST-2",
@@ -20,9 +27,16 @@
    ],
    "feature": "PROCEDURE",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1PRA at line 425 (format, GR1-3, GR8-9): in the region (PB4696)"
   },
   {
    "unit": "COPY-TEST-3",
@@ -31,9 +45,16 @@
    ],
    "feature": "SECTION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1SEA at line 455 (format, GR1-3, GR8-9): its text, executed before the test, stores into COPYSECT-1; COPY K1SEA on a debugging line at line 456 (format, GR1-3, GR8-9): its text, executed before the test, stores into COPYSECT-1 (PB4696)"
   },
   {
    "unit": "COPY-TEST-4",
@@ -42,9 +63,16 @@
    ],
    "feature": "SECTION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1SEA at line 455 (format, GR1-3, GR8-9): its text, executed before the test, stores into COPYSECT-2; COPY K1SEA on a debugging line at line 456 (format, GR1-3, GR8-9): its text, executed before the test, stores into COPYSECT-2 (PB4696)"
   },
   {
    "unit": "COPY-TEST-5",
@@ -53,9 +81,16 @@
    ],
    "feature": "SECTION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1SEA at line 455 (format, GR1-3, GR8-9): its text, executed before the test, stores into COPYSECT-3; COPY K1SEA on a debugging line at line 456 (format, GR1-3, GR8-9): its text, executed before the test, stores into COPYSECT-3 (PB4696)"
   },
   {
    "unit": "COPY-TEST-6",
@@ -64,9 +99,16 @@
    ],
    "feature": "SECTION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1SEA at line 455 (format, GR1-3, GR8-9): its text, executed before the test, stores into COPYSECT-4; COPY K1SEA on a debugging line at line 456 (format, GR1-3, GR8-9): its text, executed before the test, stores into COPYSECT-4 (PB4696)"
   },
   {
    "unit": "COPY-TEST-7",
@@ -75,65 +117,34 @@
    ],
    "feature": "FILE DESCRIPTION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA at line 58 (format, GR1-3, GR8-9): the region uses TST-TEST; COPY K101A at line 71 (format, GR1-3, GR8-9): the region uses TST-FLD-1, TST-TEST; COPY K1W01 at line 80 (format, GR1-3, GR8-9): the region uses RCD-1, RCD-2; COPY K1W02 at line 89 (format, GR1-3, GR8-9): the region uses RCD-4, RCD-5; COPY K1W03 at line 99 (format, GR1-3, GR8-9): the region uses RCD-7 (PB4696)"
   },
   {
    "unit": "COPY-TEST-8",
    "lines": [
-    564,
-    904
+    564
    ],
    "feature": "FILE DESCRIPTION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-9",
-   "lines": [
-    919
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
    ],
-   "feature": "COPY FILE DESCR",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-10",
-   "lines": [
-    934
-   ],
-   "feature": "COPY FILE DESCR",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-11",
-   "lines": [
-    949
-   ],
-   "feature": "COPY FILE DESCR",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "BAD-FILE",
-   "lines": [
-    957
-   ],
-   "feature": "COPY FILE DESCR",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA at line 58 (format, GR1-3, GR8-9): the region uses TEST-FILE; COPY K1W04 at line 111 (format, GR1-3, GR8-9): the region uses WRK-DS-05V00; COPY K1P01 at line 550 (format, GR1-3, GR8-9): in the region (PB4696)"
   }
  ]
 }

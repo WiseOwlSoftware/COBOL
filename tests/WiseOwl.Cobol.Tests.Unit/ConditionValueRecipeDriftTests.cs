@@ -47,6 +47,10 @@ public sealed class ConditionValueRecipeDriftTests
     private static string SetEmitterSource() =>
         CompilerSources().Single(s => s.Rel.EndsWith("SetEmitter.cs", StringComparison.Ordinal)).Text;
 
+    /// <summary>The SET statement's emit-tree twin (kb/Work PB6874), which stores the same recipe's node for Format 4.</summary>
+    private static string SetNodesSource() =>
+        CompilerSources().Single(s => s.Rel.EndsWith("SetNodes.cs", StringComparison.Ordinal)).Text;
+
     /// <summary>The population guard (feedback_green_gates_arent_evidence): the emitter, the statement it
     /// emits and the recipe it must call all still exist, so the absence assertions below are absences of
     /// something rather than absences of everything.</summary>
@@ -56,10 +60,12 @@ public sealed class ConditionValueRecipeDriftTests
         string set = SetEmitterSource();
         Assert.Contains("EmitSet(BoundSetConditions", set, StringComparison.Ordinal);
         Assert.Contains("ValueImageOf(", set, StringComparison.Ordinal);
+        // the emit-tree twin stores the recipe's node itself (kb/Work PB6874), and the text's image is that node as a hole
+        Assert.Contains("data.ValueOf(", SetNodesSource(), StringComparison.Ordinal);
         Assert.Contains(CompilerSources(),
             s => s.Rel.EndsWith("DataEmitter.cs", StringComparison.Ordinal)
-              && s.Text.Contains("ValueImageOf(DataItem item, string raw) => EmitHole.Text(_values.InitializerFrom(item, raw))",
-                                 StringComparison.Ordinal));
+              && s.Text.Contains("ValueImageOf(DataItem item, string raw) => EmitHole.Text(ValueOf(item, raw))", StringComparison.Ordinal)
+              && s.Text.Contains("ValueOf(DataItem item, string raw) => _values.InitializerFrom(item, raw)", StringComparison.Ordinal));
     }
 
     /// <summary>⛔ THE REGRESSION THAT WAS THE BUG. The SET emitter may not spell any part of the VALUE-clause
@@ -70,7 +76,8 @@ public sealed class ConditionValueRecipeDriftTests
     [Fact]
     public void TheSetEmitter_SpellsNoPartOfTheValueRecipe()
     {
-        string set = SetEmitterSource();
+        // both SET emitters: the text and its emit-tree twin (kb/Work PB6874)
+        string set = SetEmitterSource() + Environment.NewLine + SetNodesSource();
         // Comments quote the deleted code by name, so only real code is scanned.
         string code = new Regex(@"^\s*(///|\*|//).*$", RegexOptions.Multiline).Replace(set, "");
         string[] primitives =

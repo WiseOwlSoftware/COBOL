@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE EXCEPTION-NAMES A STATEMENT CAN RAISE ARE ONE STRUCTURE (kb/Work PB3102, PB1762;
@@ -22,9 +22,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// <item>an AMBIENT site no bound node identifies — <see cref="AmbientRaises"/> (a named collating sequence at use, a
 /// dynamic table's growth), riding every statement of a checking-on region: a guard that never fires is harmless.</item>
 /// </list>
-/// <see cref="DeclaredRaisableNames"/> is the union and the ONE enumeration <see cref="EcWrap"/> filters by
+/// <see cref="DeclaredRaisableNames"/> is the union and the ONE enumeration <c>EcNameSetBinder.EcWrap</c> filters by
 /// <c>TurnState.Enabled</c>; nothing else computes a statement's names. <c>EcRaiseSiteRegistryDriftTests</c> ties every
 /// catalogued level-3 name to a declaration here and a raise site in the runtime or the emitters.
+/// <para>⛔ IT IS A RULE TABLE, NOT A BINDER (kb/Work PB6536): every member is static and reads only bound nodes, the file
+/// model and the dialect behaviors, and it is asked from outside the binder too (<c>EcNameSetBinder.EcWrap</c>, the checking fold's
+/// <see cref="CheckingFold"/> EC-EXTERNAL mask, the emitter's <c>EcEmitter.ActivatingHalfGates</c> and the registry drift
+/// tests), so it is a static type of its own in compiler.binding beside <see cref="EcNameResolution"/>, never a partial of the
+/// statement binder that every asker would have to name.</para>
 /// </summary>
 internal static class StatementRaiseDeclarations
 {
@@ -144,21 +149,11 @@ internal static class StatementRaiseDeclarations
     /// function's own statements (kb/Work PB971).</summary>
     private static readonly string[] FunctionActivationNames = ["EC-FUNCTION-NOT-FOUND"];
 
-    /// <summary>The EC-EXTERNAL family an ACTIVATION raises when the activated element's external descriptions do not
-    /// conform (ISO §2023:14.8.4): a CALL through <c>CobolCallException</c> (§2023:14.9.4.4 GR3e), an INVOKE's method activation
-    /// through <c>CobolFatalException</c> (§2023:14.9.23.4 GR7d; kb/Work PB1138). The checkable trio — EC-EXTERNAL-IMP has
-    /// no raise site, this implementation defines no implementor-specific external checks. The site-enabled subset is
-    /// ALSO §2023:14.8.4.1's activating-element half (<c>EcEmitter.FatalAmbientGates</c>).</summary>
-    internal static readonly string[] ExternalNames =
-    [
-        "EC-EXTERNAL-FORMAT-CONFLICT", "EC-EXTERNAL-DATA-MISMATCH", "EC-EXTERNAL-FILE-MISMATCH",
-    ];
-
     /// <summary>What an operand activation window holds (kb/Work PB892): which activation kinds it holds is not visible
     /// at the statement, so every activation family is declared — the conservative wrap, as for the ambient families
     /// (a name no raise site of this statement can produce binds a guard that never fires).</summary>
     internal static readonly string[] ActivationSiteNames =
-        [.. ProgramNames, .. ExternalNames, .. FunctionActivationNames, .. OoInvokeNames];
+        [.. ProgramNames, .. ExternalConditions.Names, .. FunctionActivationNames, .. OoInvokeNames];
 
     // ── Source 1: the statement SHAPE ────────────────────────────────────────────────────────────────────────
 
@@ -212,7 +207,7 @@ internal static class StatementRaiseDeclarations
         // (kb/Work PB1425), which the statement carries in its hoisted sequence (walked by DeclaredRaisableNames).
         new(s => s is BoundObjectView { View.IsUniversal: false }, ["EC-OO-CONFORMANCE"]),
         // §2023:14.9.23.4 GR5 / GR7b, and GR7 d) — a method activation is an EC-EXTERNAL raise point (§2023:14.8.4; kb/Work PB1138)
-        new(s => s is BoundInvoke or BoundInvokeUniversal, [.. OoInvokeNames, .. ExternalNames]),
+        new(s => s is BoundInvoke or BoundInvokeUniversal, [.. OoInvokeNames, .. ExternalConditions.Names]),
         // §2023:14.9.23.4 GR5 — INVOKE NULL activates nothing (kb/Work PB1136): its one raise is EC-OO-NULL.
         new(s => s is BoundInvokeNull, ["EC-OO-NULL"]),
         // SET typed TO EXCEPTION-OBJECT (kb/Work PB6353's sweep). PRECISE: EXCEPTION-OBJECT is a universal object reference, and
@@ -287,7 +282,7 @@ internal static class StatementRaiseDeclarations
         // (kb/Work PB3338): the activated element's APPLY COMMIT clause raises it at its activation, under the CALL's
         // checking (§2023:12.4.6.3.4 GR3/GR4; Table 13: "Invocation … by a runtime element for which commit and rollback is
         // not permitted").
-        new(s => s is BoundCallProgram, [.. ProgramNames, .. ExternalNames, "EC-PROGRAM-RESOURCES", "EC-FLOW-APPLY-COMMIT"]),
+        new(s => s is BoundCallProgram, [.. ProgramNames, .. ExternalConditions.Names, "EC-PROGRAM-RESOURCES", "EC-FLOW-APPLY-COMMIT"]),
         // A USER-FUNCTION activation is a DIFFERENT raise: a locate miss is EC-FUNCTION-NOT-FOUND (§2023:8.4.3.2.4 GR6b).
         new(s => s is BoundCallProgram { IsFunction: true }, FunctionActivationNames),
         // PRECISE: only an activation THROUGH a function-pointer can find the pointer NULL (§2023:8.4.3.2.4 GR6c; PB847).
@@ -352,7 +347,7 @@ internal static class StatementRaiseDeclarations
     /// model — a statement kind or operand slot added tomorrow is covered without an edit) and in the operands of the report
     /// description a GENERATE or TERMINATE evaluates (<see cref="ReportValueWalk.EvaluatedBy"/>: the model the statement holds by
     /// reference, which the generated walk does not enter; kb/Work PB6349) can raise, per <see cref="OperandRaises"/>. Nested statements are NOT walked: each is bound and wrapped through its own
-    /// <see cref="EcWrap"/> and is an EC region boundary of its own (kb/Work PB441), so a part is asked where it is
+    /// <c>EcNameSetBinder.EcWrap</c> and is an EC region boundary of its own (kb/Work PB441), so a part is asked where it is
     /// written, under that statement's own TURN state — the former nested-statement recursion of the intrinsic test
     /// wrapped twice, and let an enclosing statement's line switch on a flag its nested statement's line had off.</summary>
     internal static IEnumerable<string> OperandRaisableNames(BoundStatement s)
@@ -451,7 +446,7 @@ internal static class StatementRaiseDeclarations
 
     /// <summary>⛔ THE ONE ENUMERATION (kb/Work PB3102): every (exception-name, file) pair <paramref name="node"/> can raise —
     /// the union of the statement-shape rows, the operand rows and the ambient rows — before the TurnState filter
-    /// <see cref="EcWrap"/> applies. A desugar wrapper is TRANSPARENT to the families: the carrying statement keeps ITS
+    /// <c>EcNameSetBinder.EcWrap</c> applies. A desugar wrapper is TRANSPARENT to the families: the carrying statement keeps ITS
     /// families, and each hoisted activation, receiver accessor or implicit statement of a series contributes its own
     /// (the M2-UDF-1 review finding: a checked COMPUTE that also carries a function reference lost its EC-SIZE wrap). An
     /// implicit-statement series (ISO §2023:14.9.20.4 GR3 and its six siblings) is ONE written statement, so the query is the

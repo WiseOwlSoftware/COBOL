@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Expressions;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;              // IntrinsicCatalog
 using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / PicInfo / Usage / OdoModel
-using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;   // ConditionBinder.SoleDataRef (the canonical bare-operand unwrap)
 using WiseOwl.Cobol.Frontend.Common;               // LiteralClass
 using WiseOwl.Cobol.Editions;             // CobolKeywords
 using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore; QuotedLiteral
@@ -99,7 +99,7 @@ internal sealed partial class FlagConformancePass
     /// <summary>Whether a subscript is a constant-name written alone, as the subscript renderer identified it.</summary>
     private bool IsConstantName(CobolParserCore.SubscriptItemContext item)
         => item.functionArgument()?.arithmeticExpression() is { } expression
-           && ConditionBinder.SoleDataRef(expression) is { } name && _resolved.IsConstant(name);
+           && SoleOperand.DataRef(expression) is { } name && _resolved.IsConstant(name);
 
     private static bool IsIntegerLiteralText(string text)
     {

@@ -30,7 +30,7 @@ internal sealed class InheritSignClausesPass : IDescriptionCompletion
 
     /// <summary>The §2023:13.18.52.4 GR1 walk started at the subtree with the SIGN its ancestors hand down.</summary>
     public void CompleteAhead(DataBinder binder, DataItem subtree) =>
-        binder.InheritSignWalk(subtree, DataBinder.InheritedSignAt(subtree));
+        binder.Inheritance.InheritSignWalk(subtree, DescriptionInheritance.InheritedSignAt(subtree));
 
     /// <summary>Apply group-level SIGN clauses to subordinate signed numeric DISPLAY/NATIONAL items (ISO
     /// §2023:13.18.52.4 GR1–3): a SIGN on a group applies to every signed numeric item subordinate to it, the NEAREST
@@ -46,7 +46,7 @@ internal sealed class InheritSignClausesPass : IDescriptionCompletion
     /// already walked re-applies the same clause to the same profile.</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var root in binder.State.Forest.Roots) binder.InheritSignWalk(root, null);
-        foreach (var declaration in binder.AllTypeDecls().ToList()) binder.InheritSignWalk(declaration, null);
+        foreach (var root in binder.State.Forest.Roots) binder.Inheritance.InheritSignWalk(root, null);
+        foreach (var declaration in binder.AllTypeDecls().ToList()) binder.Inheritance.InheritSignWalk(declaration, null);
     }
 }

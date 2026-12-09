@@ -5,32 +5,43 @@
   {
    "unit": "COPY-TEST-1",
    "lines": [
-    429,
-    901
+    429
    ],
    "feature": "DEC POINT IS COMMA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 (format, GR1-3, GR8-9): DECIMAL-POINT IS COMMA governs S-N-1, S-N-2 (PB4696)"
   },
   {
    "unit": "COPY-TEST-2",
    "lines": [
-    461,
-    913
+    461
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 (format, GR1-3, GR8-9): DECIMAL-POINT IS COMMA governs S-N-2; COPY K3FCA at line 87 (format, GR1-3, GR8-9): the region uses TEST-FILE, TEST-FILE2; COPY K3IOA at line 100 (format, GR1-3, GR8-9): the region uses TEST-FILE, TEST-FILE2 (PB4696)"
   },
   {
    "unit": "COPY-TEST-3",
    "lines": [
-    467,
-    930
+    467
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 SR8",
@@ -43,8 +54,7 @@
   {
    "unit": "COPY-TEST-4",
    "lines": [
-    494,
-    946
+    494
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
@@ -95,64 +105,6 @@
     "1985-SR-XII.2.3-8",
     "1985-GR-XII.2.4-11"
    ],
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-5",
-   "lines": [
-    961
-   ],
-   "feature": "ENVIR DIV ENTRIES",
-   "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "rows",
-   "rows": [
-    "1985-SR-XII.2.3-8",
-    "1985-GR-XII.2.4-11"
-   ],
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-6",
-   "lines": [
-    976
-   ],
-   "feature": "ENVIR DIV ENTRIES",
-   "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "rows",
-   "rows": [
-    "1985-SR-XII.2.3-8",
-    "1985-GR-XII.2.4-11"
-   ],
-   "basis": "mechanical"
-  },
-  {
-   "unit": "COPY-TEST-7",
-   "lines": [
-    991
-   ],
-   "feature": "ENVIR DIV ENTRIES",
-   "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "rows",
-   "rows": [
-    "1985-SR-XII.2.3-8",
-    "1985-GR-XII.2.4-11"
-   ],
-   "basis": "mechanical"
-  },
-  {
-   "unit": "BAD-FILE",
-   "lines": [
-    998
-   ],
-   "feature": "ENVIR DIV ENTRIES",
-   "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-8",
-    "1985-GR-XII.2.4-11"
-   ],
-   "literal-agrees": false,
    "basis": "mechanical"
   }
  ]

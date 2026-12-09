@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ⛔ A MUTED SCREEN IS A DIAGNOSTIC NOBODY REPORTS UNLESS ANOTHER WALK ASKS THE SAME QUESTION (kb/Work PB3682), so
 /// <c>EditionContext.Muted</c> is not for general use: it is asked only inside the usage walk
-/// (<c>DataBinder.UsageInheritanceWalk</c> and <c>UsageInheritanceGroup</c>), where <c>AnsweredByTypeDeclaration</c> and the
+/// (<c>DescriptionInheritance.UsageInheritanceWalk</c> and <c>UsageInheritanceGroup</c>), where <c>AnsweredByTypeDeclaration</c> and the
 /// copy's own provenance show that the walk over the TYPE declaration screens the same fact (ISO §2023:13.18.57.4 GR1 and
 /// §2023:13.18.49.4 GR1 make a copy "as though … coded in place", so a defect inside it is the declaration's). A caller anywhere
 /// else is a new decision, made here, with its own proof that somebody else reports what it drops.
-/// <para>The one such decision: <c>DataBinder.ScreenNationalGroupSign</c> (kb/Work PB5711), the sign half of §2023:13.18.29.3 SR3,
+/// <para>The one such decision: <c>DescriptionInheritance.ScreenNationalGroupSign</c> (kb/Work PB5711), the sign half of §2023:13.18.29.3 SR3,
 /// asked by the SIGN inheritance walk, which like the usage walk walks every TYPE declaration as well as the roots
 /// (<c>InheritSignClausesPass.Run</c>), so a copy whose national group lies in the same copy is answered where the declaration is
 /// written.</para>
@@ -37,9 +37,9 @@ public sealed class EditionMutedDriftTests
                          && !l.TrimStart().StartsWith("///")))
                 callers.Add(Path.GetFileName(file));
         Assert.NotEmpty(callers);
-        Assert.All(callers, c => Assert.Equal("DataBinder.cs", c));
+        Assert.All(callers, c => Assert.Equal("DescriptionInheritance.cs", c));
 
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs"));
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DescriptionInheritance.cs"));
         int inWalk = 0;
         foreach (string method in new[] { "UsageInheritanceWalk", "UsageInheritanceGroup", "ScreenNationalGroupSign" })
         {
