@@ -7,8 +7,8 @@
 [assembly: global::WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute(4, "{RUNTIME-VERSION}", {CALL-ABI}, Registrar = "Cobol.p.__CobolModule", CompilerVersion = "{COMPILER-VERSION}", Edition = 85, HasSignatures = true, Units = new string[] { "0:CHAR-OCCURS:CHAR-OCCURS" })]
 namespace Cobol.p;
 
-using global::System;                    // Int128 — the wide arithmetic carrier (numeric design D1)
-using global::WiseOwl.Cobol.Runtime;          // CobolNum / CobolString substrates + the inter-program ABI (ManagedPointer / ICobolProgram / ProgramRegistry)
+using global::System;
+using global::WiseOwl.Cobol.Runtime;
 
 internal sealed class _PRG_CHAR_OCCURS : ICobolProgram
 {
@@ -28,14 +28,21 @@ internal sealed class _PRG_CHAR_OCCURS : ICobolProgram
     }
     internal static readonly NumProfile _P_1 = new NumProfile { Digits = 2, FractionDigits = 0, Signed = false, SignKind = NumericSign.TrailingOverpunch, Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned, StorageLength = 0 };
     internal static readonly NumProfile _P_2 = new NumProfile { Digits = 2, FractionDigits = 0, Signed = false, SignKind = NumericSign.TrailingOverpunch, Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned, StorageLength = 0 };
-    private long _IX_1 = 1;   // INDEX-NAME IX
+    private long _IX_1 = 1L;   // INDEX-NAME IX
     private _T_0 WS_TBL = new _T_0 { WS_ELEM = CobolTable.Fill<long>(5, static (int __o0) => 0L) };   // WS-TBL
     private long J = 0L;   // J
 
     public void Call(CobolArg[] __args, CobolArg? __ret)
     {
         __asCalled = true;
-        try { __Activate(); } finally { __asCalled = false; }
+        try
+        {
+            this.__Activate();
+        }
+        finally
+        {
+            __asCalled = false;
+        }
     }
     void ICobolProgram.Activate()
     {

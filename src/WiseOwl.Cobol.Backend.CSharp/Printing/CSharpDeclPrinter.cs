@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// </summary>
 internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions) : IEmitMemberVisitor<bool>
 {
-    bool IEmitMemberVisitor<bool>.Visit(ConstDecl n) { writer.Line($"{Access(n.Visibility)} const {CSharpTypeText.Of(n.Value.ConstantType)} {n.Name} = {expressions.Print(n.Value)};"); return true; }
+    bool IEmitMemberVisitor<bool>.Visit(ConstDecl n) { writer.Line(Trailing(n, $"{Access(n.Visibility)} const {CSharpTypeText.Of(n.Value.ConstantType)} {n.Name} = {expressions.Print(n.Value)};")); return true; }
 
     bool IEmitMemberVisitor<bool>.Visit(FieldDecl n) { Field(n); return true; }
 
@@ -40,6 +40,26 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// <summary>Write <paramref name="type"/> and the types nested in it into <paramref name="writer"/>.</summary>
     public static void Print(TypeDecl type, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) => new CSharpDeclPrinter(writer, expressions).Type(type);
 
+    /// <summary>Write <paramref name="member"/>, a member node a type's text holds (<see cref="Lowering.RecordedKind.Member"/>; kb/Work PB6939), with its trivia.</summary>
+    public static void PrintMember(EmitMember member, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) => new CSharpDeclPrinter(writer, expressions).Member(member);
+
+    /// <summary>One member: its blank lines and own-line comments (trivia, kb/Work PB6939), then the member.</summary>
+    private void Member(EmitMember member)
+    {
+        for (int i = 0; i < member.BlankLinesBefore; i++) writer.Line();
+        foreach (var comment in member.Comments.Where(c => c.Placement == CommentPlacement.OwnLine)) writer.Line("// " + comment.Text);
+        if (member is not (FieldDecl or ConstDecl) && member.Comments.Any(c => c.Placement == CommentPlacement.EndOfLine))
+            throw new NotSupportedException($"a {member.GetType().Name} is more than one line and carries no end-of-line comment");
+        member.Accept(this);
+    }
+
+    /// <summary>A one-line member's text with its end-of-line comments after three spaces, as a statement's are (<see cref="CSharpStmtPrinter"/>).</summary>
+    private static string Trailing(EmitMember member, string text)
+    {
+        var trailing = member.Comments.Where(c => c.Placement == CommentPlacement.EndOfLine).ToList();
+        return trailing.Count == 0 ? text : text + "   // " + string.Join(" ", trailing.Select(c => c.Text));
+    }
+
     private readonly Stack<string> _typeNames = new();   // the type being printed, innermost on top: a constructor is spelled by its type's simple name
 
     private void Type(TypeDecl type)
@@ -58,7 +78,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         writer.Indent();
         // in declaration order, never by kind (kb/Work PB6902): C# numbers the members it synthesizes by their declaring member's position
         _typeNames.Push(type.Name);
-        foreach (var member in type.Members) member.Accept(this);
+        foreach (var member in type.Members) Member(member);
         _typeNames.Pop();
         writer.Outdent();
         writer.Line("}");
@@ -68,7 +88,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     {
         Attributes(f.Attributes);
         string initializer = f.Initializer is { } value ? " = " + expressions.Target(value) : "";
-        writer.Line($"{Access(f.Visibility)} {(f.IsStatic ? "static " : "")}{(f.IsReadOnly ? "readonly " : "")}{TypeText(f.Type, f.Nullability)} {f.Name}{initializer};");
+        writer.Line(Trailing(f, $"{Access(f.Visibility)} {(f.IsStatic ? "static " : "")}{(f.IsReadOnly ? "readonly " : "")}{TypeText(f.Type, f.Nullability)} {f.Name}{initializer};"));
     }
 
     private void Property(PropertyDecl p)
@@ -115,7 +135,10 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     }
 
     /// <summary><c>[target Type(positional, Name = value)]</c>: each argument a constant or a one-dimensional array of them, as <see cref="CSharpExprPrinter"/> prints it.</summary>
-    private string Attribute(AttributeUse a, string target = "")
+    private string Attribute(AttributeUse a, string target = "") => Attribute(a, expressions, target);
+
+    /// <summary><paramref name="a"/> as C#, with its <paramref name="target"/> (<c>assembly: </c> for a module's own, kb/Work PB6939).</summary>
+    internal static string Attribute(AttributeUse a, CSharpExprPrinter expressions, string target)
     {
         var args = a.PositionalArgs.Select(expressions.Print).Concat(a.NamedArgs.Select(n => $"{n.Name} = {expressions.Print(n.Value)}")).ToList();
         return $"[{target}{CSharpTypeText.Of(a.Ctor.DeclaringType)}{(args.Count == 0 ? "" : "(" + string.Join(", ", args) + ")")}]";
