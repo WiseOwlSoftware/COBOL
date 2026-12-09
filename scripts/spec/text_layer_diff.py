@@ -138,6 +138,7 @@ sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 import spec_pdf  # noqa: E402
 import text_layer  # noqa: E402  (the page furniture rule of the converter that made 2002's Markdown)
+import comment_history  # noqa: E402  (code_only: a result is bound to the code it ran, not its comments)
 
 RECONCILIATION = REPO / "docs" / "rearchitecture" / "spec-reconciliation"
 RESERVED = REPO / "tests" / "version-matrix" / "reserved-words.json"
@@ -1714,11 +1715,17 @@ def digest(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def code_digest(path: pathlib.Path) -> str:
+    """The digest of a Python source's CODE, its comments and docstrings removed (comment_history.code_only): what the
+    result depends on, so a comment edit leaves the result current."""
+    return hashlib.sha256(comment_history.code_only(path, path.read_text(encoding="utf-8")).encode("utf-8")).hexdigest()
+
+
 def inputs(run: Run) -> dict[str, str]:
     out = {"markdown_sha256": digest(run.markdown), "ledger_sha256": digest(run.ledger),
-           "script_sha256": digest(pathlib.Path(__file__))}
+           "script_sha256": code_digest(pathlib.Path(__file__))}
     if run.converted:  # the page is read by the converter's own rules (text_layer.py): a change there changes the reading
-        out["reader_sha256"] = digest(pathlib.Path(text_layer.__file__))
+        out["reader_sha256"] = code_digest(pathlib.Path(text_layer.__file__))
     if run.verdicts.is_file():
         out["verdicts_sha256"] = digest(run.verdicts)
     return out
