@@ -37,7 +37,7 @@ public sealed class IntrinsicCitationConcordanceDriftTests
         foreach (var row in IntrinsicCitationConcordance.Rows)
         {
             string key = row.Key;
-            var m = IntrinsicCitations.Cite2023.Match("§2023:" + key);
+            var m = IntrinsicCitations.Cite2023().Match("§2023:" + key);
             Assert.True(m.Success && m.Length == key.Length + "§2023:".Length && IntrinsicCitations.CanonicalKey(m) == key,
                 $"'{key}' is not a canonical §2023:15 citation");
             if (row.In2002 is not null) Assert.StartsWith("§2002:15.", row.In2002, StringComparison.Ordinal);

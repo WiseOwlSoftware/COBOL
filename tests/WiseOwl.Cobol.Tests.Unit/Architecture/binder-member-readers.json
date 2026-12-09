@@ -155,7 +155,8 @@
       "WiseOwl.Cobol.Compiler.Oo.OoExpansion"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::Communication": [
-      "WiseOwl.Cobol.Compiler.Binding.Passes.CheckCommunicationRecordsPass"
+      "WiseOwl.Cobol.Compiler.Binding.Passes.CheckCommunicationRecordsPass",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.LinkImplicitRecordAreasPass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::CompilationVariables": [
       "WiseOwl.Cobol.Compiler.Binding.BindSession",
@@ -293,6 +294,7 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::FileControl": [
       "WiseOwl.Cobol.Compiler.Binding.Bound.StatementBinder",
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckCodeSetRecordItemsPass",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.LinkImplicitRecordAreasPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveFilesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.UsageCollectionPass",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.FileLockBinder",
@@ -820,6 +822,9 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.FileControlBinder::ForeignCommitFiles": [
       "WiseOwl.Cobol.Compiler.Binding.Bound.StatementBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.FileControlBinder::LinkRecordAreas": [
+      "WiseOwl.Cobol.Compiler.Binding.Passes.LinkImplicitRecordAreasPass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.FileControlBinder::MapSharing": [
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SequentialIoBinder"
