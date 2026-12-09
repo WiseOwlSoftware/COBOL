@@ -18,8 +18,9 @@ An entry whose basis is `adjudicated: <reason>` is an ADJUDICATION (Stage 4, PB4
 and reports it when a program fact it was decided on (its lines, FEATURE, ANSI-REFERENCE or flag) no longer holds or the
 program no longer has its unit; `--check` refuses a file in which a rebuild would change an adjudicated entry (kb/Work
 PB6131). A unit's `ANSI-REFERENCE` is the last one its program moved before the unit's `PAR-NAME` move, read as page and section
-tokens (`VI-106 6.19.4 GR1`) and resolved to the catalog's rows by the section's locator (`VI.6.19.4`). NIST's numbering
-is not the held text's after the ENTER statement (a MULTIPLY unit cites 6.19.4, which the held text gives to MOVE), so a
+tokens (`VI-106 6.19.4 GR1`) and resolved to the catalog's rows by the section's locator. NIST's numbering is not the held
+text's after the ENTER statement, which the held text prints as VI.6.12 and NIST's numbering omits, so a section the
+renumbering table names is first carried to the held text's number (`held`: NIST's MULTIPLY 6.19.4 is `VI.6.20.4`). A
 reference is believed only when it also agrees with the unit's own words: the FEATURE and paragraph-name words must
 begin or continue a word of the cited section's subject. A unit is
 
@@ -237,6 +238,30 @@ def parse_reference(text: str) -> list[Cite]:
     return [c for c in cites if c.roman]
 
 
+#: NIST's section numbers that are not the held text's (design section 6.3, kb/Work PB4696): (chapter, section) to the
+#: first subsection NIST numbers one short. CCVS85 numbers the Nucleus statements of chapter VI without the ENTER
+#: statement, which the held text prints as VI.6.12 (§1985:VI.6.12.1 p1, "The ENTER statement provides a means of
+#: allowing the use of more than one language in the same program"), so NIST's 6.12 is the held EVALUATE 6.13, its MOVE
+#: 6.18 the held 6.19 and its UNSTRING 6.26 the held 6.27. Measured over every NIST unit citing VI 6.n with n >= 12 (main
+#: 31e24061f4): 696 units' words name the held 6.(n+1), and the only four that name the held 6.n are INSPECT units citing
+#: 6.17, whose phrase INITIAL begins the held 6.17's INITIALIZE. Below 6.12 a unit's words name the section it cites (194
+#: units, none naming 6.(n+1)), and no other chapter shows the shift (the eleven that name the next section, ten of
+#: chapter VII and one of VI.5, cite a rule of their own section that their test also exercises: an OPEN test's CLOSE rule).
+RENUMBERED: dict[tuple[str, str], int] = {("VI", "6"): 12}
+
+
+def held(cite: Cite) -> Cite:
+    """`cite` in the held text's numbering: a section the renumbering table names is moved one on; any other is itself."""
+    if not cite.section:
+        return cite
+    head, _, rest = cite.section.partition(".")
+    number, dot, tail = rest.partition(".")
+    first = RENUMBERED.get((cite.roman, head))
+    if first is None or not number.isdigit() or int(number) < first:
+        return cite
+    return Cite(cite.roman, cite.page, f"{head}.{int(number) + 1}{dot}{tail}", list(cite.rules))
+
+
 # ── the catalog ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 _C1_ITEM = re.compile(r"C\.1\((\d+)\)")
@@ -314,7 +339,7 @@ def resolve(catalog: Catalog, reference: str | None, unit_words: set[str]) -> di
     """Resolve a reference to {rows, exact, agrees, candidates}: the rows the literal reference names, whether every cite
     named its rules and found them, whether the cited sections' subjects agree with the unit's words, and (with no
     agreement) the one section whose subject names the unit, were there exactly one."""
-    cites = parse_reference(reference or "")
+    cites = [held(c) for c in parse_reference(reference or "")]
     ids: list[str] = []
     exact = bool(cites)
     subjects: list[str] = []
@@ -335,7 +360,7 @@ def resolve(catalog: Catalog, reference: str | None, unit_words: set[str]) -> di
 
 def by_name(catalog: Catalog, cites: list[Cite], unit_words: set[str]) -> list[str]:
     """The rows of the one section, in a cited chapter, whose subject names the unit, the cite's rule numbers applied to
-    it: NIST's numbering is one section short after ENTER, so the section it meant is the one the unit's words name."""
+    it: a reference whose held section (`held`) the unit's words do not name may still mean the section they do."""
     found: dict[str, str] = {}
     for cite in cites:
         if not cite.section:
