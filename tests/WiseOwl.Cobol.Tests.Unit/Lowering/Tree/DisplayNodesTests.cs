@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// ⛔ THE DISPLAY STATEMENT IS EMIT-TREE NODES (kb/Work PB6892). A DISPLAY whose every operand is a literal, a figurative constant, an elementary item held in its own carrier or an alphanumeric group is
 /// one recorded statement node of family <see cref="EmitFamily.Display"/>, with no hole and no text of its own: the display device's write (§2023:14.9.11.4 GR8, §2023:14.9.11.3 SR2; WITH NO ADVANCING,
 /// GR9) of the operands' characters concatenated (GR1, GR6), each operand in DISPLAY's GR1 device form. A DISPLAY with an operand of another shape (a numeric function's returned value,
-/// a national group) keeps the text its emitter writes (kb/Work PB6895), so the same program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
+/// an occurs-depending group) keeps the text its emitter writes (kb/Work PB6895), so the same program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
 /// (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
 public sealed class DisplayNodesTests
@@ -36,6 +36,9 @@ public sealed class DisplayNodesTests
                   05 G1 PIC X(2).
                01 NG GROUP-USAGE NATIONAL.
                   05 NG1 PIC N(2).
+               01 OG.
+                  05 OC PIC 9 VALUE 2.
+                  05 OE PIC X OCCURS 1 TO 3 DEPENDING ON OC.
                PROCEDURE DIVISION.
                MAIN-PARA.
                    DISPLAY "A=" A.
@@ -46,6 +49,7 @@ public sealed class DisplayNodesTests
                    DISPLAY FUNCTION MAX(A S).
                    DISPLAY G.
                    DISPLAY NG.
+                   DISPLAY OG.
                    STOP RUN.
         """;
 
@@ -56,13 +60,13 @@ public sealed class DisplayNodesTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The six DISPLAYs of the class are statement nodes of the DISPLAY family, none of them holding a hole or text.</summary>
+    /// <summary>The seven DISPLAYs of the class are statement nodes of the DISPLAY family, none of them holding a hole or text.</summary>
     [Fact]
     public void EveryDisplayOfTheClass_IsOneDisplayStatementNode_AndNoOtherDisplayIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display).ToList();
-        Assert.Equal(6, nodes.Count);
+        Assert.Equal(7, nodes.Count);
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
         Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
@@ -72,7 +76,7 @@ public sealed class DisplayNodesTests
     /// <summary>The printed statements: a fixed-point item in the decimal device form (its carrier widened to <c>Int128</c>, B2), an alphanumeric or edited item as its characters,
     /// a boolean item checked (§2023:14.6.13.2 GR1), a float through its display image, a figurative as one character (§2023:14.9.11.4 GR3) and an <c>ALL literal</c> once, and a mnemonic bound to
     /// SYSERR writing the standard-error stream; a call the binder folded to a literal shows the temporary its value describes (DOC-A.1-92); an alphanumeric group shows its
-    /// storage image (DOC-A.1-56, kb/Work PB6895).</summary>
+    /// storage image (DOC-A.1-56, kb/Work PB6895) and a national group its national positions (§2023:13.18.29.4 GR2b).</summary>
     [Fact]
     public void TheConvertedDisplays_PrintAsTheDevicesWrite()
     {
@@ -85,13 +89,16 @@ public sealed class DisplayNodesTests
             "global::System.Console.WriteLine(new string(' ', 1) + \"*\" + \"42\");",
             "global::System.Console.WriteLine(CobolNum.DeviceFunctionText((Int128)(999L), 0, false));",
             "global::System.Console.WriteLine(G.AsImage());",
+            "global::System.Console.WriteLine(NG.AsNat());",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
         Assert.Contains("CobolNum.DisplayDecimal(W, _P_", printed, StringComparison.Ordinal);
+        // the national group's record struct declares the member the node calls (RecordStructMembers.AsNatName)
+        Assert.Contains("public readonly string AsNat() =>", printed, StringComparison.Ordinal);
     }
 
-    /// <summary>A numeric function's returned value and a national group (its national positions, §2023:13.18.29.4 GR2b) are not the class: each DISPLAY stays the text its
+    /// <summary>A numeric function's returned value and an occurs-depending group (its current extent, §2023:13.18.38.4 GR8) are not the class: each DISPLAY stays the text its
     /// emitter writes (kb/Work PB6895 states why).</summary>
     [Fact]
     public void TheOtherDisplays_KeepTheirText()

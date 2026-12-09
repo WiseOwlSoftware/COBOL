@@ -224,6 +224,23 @@ internal sealed class PlaceTree
         _ => throw Unbuilt($"the image of a {group.GetType().Name}"),
     };
 
+    /// <summary>⛔ THE VALUE OF A GROUP OPERAND IN A SENDING CONTEXT: <c>PlaceRenderer.SendingGroupValue</c>'s dispatch over §2023:13.18.29.4's three kinds of group, for the
+    /// record-struct places. An alphanumeric group (GR3) sends its storage image (<see cref="GroupImage"/>); a bit group (GR1b) its boolean positions, the struct's
+    /// <c>AsBits()</c>; a national group (GR2b) its national positions, the struct's <c>AsNat()</c>. A REDEFINES view's window, an alias, the DEBUG-ITEM register and a
+    /// decorator (an occurs-depending group's current extent, §2023:13.18.38.4 GR8) refuse, as <see cref="GroupImage"/>'s arms do.</summary>
+    public EmitExpr SendingGroupValue(Place group) => !group.Item.IsAsIfElementary ? GroupImage(group, transfer: false) : group switch
+    {
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"the value of a bit or national {group.GetType().Name} (its read is the value)"),
+        PlaceDecorator d => throw Unbuilt($"the value of a bit or national {d.GetType().Name} (an occurs-depending extent)"),
+        MemberPlace m => StructCall(m.Path, AccessDir.Sending, ChannelMember(group.Item)),
+        DynTablePlace d => StructCall(d.Path, AccessDir.Sending, ChannelMember(group.Item)),
+        _ => throw Unbuilt($"the value of a bit or national {group.GetType().Name}"),
+    };
+
+    /// <summary>The struct member that answers a bit or national group's value (<c>PlaceRenderer.ChannelOf</c>'s two as-if-elementary channels).</summary>
+    private static Func<ModuleType, MethodRef> ChannelMember(DataItem group) =>
+        group.GroupUsage is GroupUsage.Bit ? RecordStructMembers.AsBits : RecordStructMembers.AsNat;
+
     /// <summary>The statement that distributes <paramref name="image"/> into the group <paramref name="group"/>: <c>PlaceRenderer.WriteGroupImage</c>'s record-struct arm, the
     /// struct's <c>FromImage</c>, called on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>) and on the place otherwise.
     /// Its other arms refuse as <see cref="GroupImage"/>'s do (a group with no image is the loud Tier-C island).</summary>
