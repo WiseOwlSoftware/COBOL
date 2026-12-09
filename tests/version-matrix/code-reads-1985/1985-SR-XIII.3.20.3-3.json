@@ -77,5 +77,12 @@
   "evidence": "Read the PAGE-clause arm of ResolveReports that sets ReportModel.Paged (line 219) and BindGroupType's PH/PF refusal; Paged is per model. Probe phleak.cob at --std 85: R1 paged with a PH, R2 with no PAGE clause and a PF: R2's PF refused COBOL0899 'RD R2: TYPE PageFooting requires a PAGE clause' (plus COBOL2199 for its relative LINE), R1 untouched, so a paged RD earlier in the section does not license a later unpaged one. tworpt.cob: PH and PF in two paged reports accepted and presented. The 1985 PAGE clause requires integer-1 (reader's phnolimit refusal), so Paged equals 'a PAGE clause is specified'. cite.py: 'OK  §1985:XIII.3.20.3 SR3  (3.20.3 Syntax Rules)  the text is in SR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupKindOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#GroupKindOf",
+   "digest": "7e370688bd3df299a82491c1e876597009cae8f890d04fd88283dd0e36d1bbfb"
+  }
+ ]
 }

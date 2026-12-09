@@ -349,7 +349,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
             return cond.Refused("abbreviated relation with no preceding relation subject");
         }
         RelationalOperator written = RelationalOperators.Of(ar.comparisonOperator());
-        string op = RelationConditionBinder.BoundOperatorOf(negateOperator ? written.Negated() : written);
+        RelationalOperator op = negateOperator ? written.Negated() : written;
         carry.Op = op;
         statedObject = cond.Relation.ComparisonOperand(ar.comparisonOperand());
         RecordInsertedSubject(ar.comparisonOperand().valueOperand(), carry);
@@ -396,7 +396,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
     /// (<see cref="RecordInsertedSubject"/>).</summary>
     internal BoundCondition BindObjectOfRelation(Core.ValueOperandContext? vo, System.Func<BoundOperand> bindOperand, AbbrevCarry carry)
     {
-        var bound = cond.Relation.WrittenRelational(carry.Subject!, carry.Op!, bindOperand());
+        var bound = cond.Relation.WrittenRelational(carry.Subject!, carry.Op!.Value, bindOperand());
         RecordInsertedSubject(vo, carry);
         return bound;
     }

@@ -98,7 +98,7 @@ public sealed class InlineEditionComparisonDriftTests
         ["src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs"] = 2,
         ["src/WiseOwl.Cobol.Lowering/Verbs/CommunicationEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs"] = 1,
-        ["src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs"] = 6,
+        ["src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs"] = 5,
         ["src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs"] = 3,
         ["src/WiseOwl.Cobol.Editions/EditionInfo.cs"] = 20,
         ["src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs"] = 4,

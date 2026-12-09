@@ -39,6 +39,14 @@ def _program(*lines):
                      _line(i, t[1:], "*") for i, t in enumerate(lines, 1))
 
 
+#: a corpus of no other program: a planted file is read whole
+_ALONE: frozenset[str] = frozenset()
+
+
+def _parse(text):
+    return T.parse_program("X", text, _ALONE)
+
+
 def case_01_a_program_holds_one_unit_per_distinct_paragraph_name_with_the_references_in_effect(expect):
     text = _program(
         'MOVE "MULTIPLY BY" TO FEATURE.', 'MOVE "VI-106 6.19.4 GR1" TO ANSI-REFERENCE.',
@@ -47,7 +55,7 @@ def case_01_a_program_holds_one_unit_per_distinct_paragraph_name_with_the_refere
         'MOVE "VI-42 5.12.4" TO ANSI-REFERENCE.', 'MOVE "SIGN" TO FEATURE.',
         'MOVE "MPY-TEST-F1-1" TO PAR-NAME.', 'MOVE "TWO" TO FEATURE, PAR-NAME.',
         'IF REC-CT EQUAL TO ZERO MOVE SPACE TO PAR-NAME.', 'MOVE TAB-LOC TO PAR-NAME.')
-    prog = T.parse_program("X", text)
+    prog = _parse(text)
     expect.equal("a name once, the trailing blank trimmed, a commented move no unit and a SPACE reset no unit",
                  list(prog.units), ["MPY-TEST-F1-1", "TWO"])
     expect.equal("the first move's lines, feature and reference", prog.units["MPY-TEST-F1-1"], ([4, 9], "MULTIPLY BY", "VI-106 6.19.4 GR1"))
@@ -56,7 +64,7 @@ def case_01_a_program_holds_one_unit_per_distinct_paragraph_name_with_the_refere
 
 
 def case_02_a_unit_before_any_reference_has_none(expect):
-    prog = T.parse_program("X", _program('MOVE "A-TEST" TO PAR-NAME.'))
+    prog = _parse(_program('MOVE "A-TEST" TO PAR-NAME.'))
     expect.equal("no reference", prog.units["A-TEST"], ([1], "", None))
 
 
@@ -65,7 +73,7 @@ def case_03_a_flag_comment_is_a_unit_of_the_statement_it_follows(expect):
                     "ALTER A TO B.", "*MESSAGE EXPECTED FOR ABOVE STATEMENT: NON-CONFORMING STANDARD",
                     "*Message expected for following statement: NON-CONFORMING", "STOP RUN.")
     expect.equal("each flag is a unit: its line, its kind, the statement flagged",
-                 T.parse_program("X", text).flags,
+                 _parse(text).flags,
                  [(2, "OBSOLETE", "AUTHOR SOMEONE"), (4, "NON-CONFORMING", "ALTER A TO B"), (5, "NON-CONFORMING", "")])
 
 
@@ -182,7 +190,7 @@ def case_09_a_flag_maps_through_its_appendix_c1_item(expect):
 
 def case_10_a_fips_program_holds_only_excluded_flag_units(expect):
     text = _program("STOP RUN.", "*MESSAGE EXPECTED FOR ABOVE STATEMENT: NON-CONFORMING STANDARD")
-    obj = T.build_program(_catalog(), "FIPS1", text)
+    obj = T.build_program(_catalog(), "FIPS1", text, _ALONE)
     expect.equal("one excluded unit", [(u["unit"], u["disposition"]) for u in obj["units"]], [("NON-CONFORMING@2", "excluded")])
 
 
@@ -282,7 +290,7 @@ def case_16_a_reference_moved_after_the_name_in_the_same_init_paragraph_is_the_u
         'ACC-INIT-F2-2.', 'MOVE "ACC-TEST-F2-2" TO PAR-NAME.', 'MOVE "VI-72 6.5.4 GR8" TO ANSI-REFERENCE.',
         'MOVE "ACCEPT DAY" TO FEATURE.', 'ACC-TEST-F2-2.', 'ACCEPT X FROM DAY.',
         'ACC-INIT-F2-3.', 'MOVE "ACC-TEST-F2-3" TO PAR-NAME.', 'ACC-TEST-F2-3.')
-    prog = T.parse_program("X", text)
+    prog = _parse(text)
     expect.equal("the reference and feature set after the name and before its test paragraph", prog.units["ACC-TEST-F2-2"],
                  ([6], "ACCEPT DAY", "VI-72 6.5.4 GR8"))
     expect.equal("a unit with none of its own keeps the one in effect", prog.units["ACC-TEST-F2-3"],
@@ -291,19 +299,19 @@ def case_16_a_reference_moved_after_the_name_in_the_same_init_paragraph_is_the_u
 
 def case_17_a_unit_binds_its_feature_and_reference_once_and_a_later_move_is_the_next_units(expect):
     # a second FEATURE line of the same test, after the name and the first FEATURE move
-    two_lines = T.parse_program("X", _program(
+    two_lines = _parse(_program(
         'ACC-INIT-F1-1.', 'MOVE "ACC-TEST-F1-1" TO PAR-NAME.', 'MOVE "VI-72 6.5.4 GR7" TO ANSI-REFERENCE.',
         'MOVE "ACCEPT DATE" TO FEATURE.', 'MOVE "CONTINUED" TO FEATURE.', 'ACC-TEST-F1-1.'))
     expect.equal("a second FEATURE move before the test paragraph does not replace the first", two_lines.units["ACC-TEST-F1-1"],
                  ([2], "ACCEPT DATE", "VI-72 6.5.4 GR7"))
     # a FEATURE move in a failure branch that follows the unit's own moves with no header between
-    failure = T.parse_program("X", _program(
+    failure = _parse(_program(
         'MOVE "ACCEPT DAY" TO FEATURE.', 'MOVE "VI-72 6.5.4 GR8" TO ANSI-REFERENCE.',
         'MOVE "ACC-TEST-F1-2" TO PAR-NAME.', 'IF X EQUAL TO 1 MOVE "FAILED" TO FEATURE.', 'ACC-TEST-F1-2.'))
     expect.equal("a move after the unit's own, in its window, is not the unit's", failure.units["ACC-TEST-F1-2"],
                  ([3], "ACCEPT DAY", "VI-72 6.5.4 GR8"))
     # the next unit's FEATURE moved just before its PAR-NAME move, in the previous unit's paragraph
-    chained = T.parse_program("X", _program(
+    chained = _parse(_program(
         'ACC-INIT-F1-3.', 'MOVE "ACC-TEST-F1-3" TO PAR-NAME.', 'MOVE "VI-72 6.5.4 GR1" TO ANSI-REFERENCE.',
         'MOVE "ACCEPT TIME" TO FEATURE.', 'MOVE "SIGN" TO FEATURE.', 'MOVE "VI-42 5.12.4" TO ANSI-REFERENCE.',
         'MOVE "ACC-TEST-F1-4" TO PAR-NAME.', 'ACC-TEST-F1-3.'))
@@ -326,7 +334,7 @@ def case_18_a_rebuild_keeps_an_adjudicated_entry_verbatim_and_rebuilds_the_mecha
     after = json.loads((directory / "A.json").read_text(encoding="utf-8"))
     expect.equal("one file, one adjudication kept, no conflict", (files, kept, conflicts), (1, 1, []))
     expect.equal("the adjudicated entry is written back verbatim, in its place", after["units"][0], before["units"][0])
-    expect.equal("the mechanical entry is rebuilt", after["units"][1], T.build_program(catalog, "A", programs["A"])["units"][1])
+    expect.equal("the mechanical entry is rebuilt", after["units"][1], T.build_program(catalog, "A", programs["A"], frozenset(programs))["units"][1])
     expect.equal("the audit of the rebuilt file is silent", T.audit(catalog, programs, directory), [])
     raw = (directory / "A.json").read_bytes()
     expect("the file is LF, never CRLF", b"\n" in raw and b"\r" not in raw, repr(raw[:80]))
@@ -370,7 +378,7 @@ def case_21_the_audit_refuses_a_file_a_rebuild_would_change_an_adjudicated_entry
     catalog, directory = _world(programs)
     _edit(directory, "A", lambda o: o["units"][0].update(_DECIDED))
     stored = json.loads((directory / "A.json").read_text(encoding="utf-8"))
-    fresh = T.build_program(catalog, "A", programs["A"])
+    fresh = T.build_program(catalog, "A", programs["A"], frozenset(programs))
     expect.equal("a sound file", T.rebuild_problems(fresh, stored), [])
     real = T.merge
     try:   # a merge that drops adjudications, as the builder before PB6131 did
@@ -396,6 +404,40 @@ def case_22_a_basis_neither_mechanical_nor_adjudicated_with_a_reason_is_refused_
                      json.loads((directory / "A.json").read_text(encoding="utf-8"))["units"][0], stored)
         expect(f"basis {basis!r}: the audit refuses it", want in T.audit(catalog, programs, directory))
     expect.equal("the legal forms", [T.basis_problems("w", {"basis": b}) for b in ("mechanical", "adjudicated: why")], [[], []])
+
+
+def case_23_each_exclusion_reason_of_the_design_is_accepted_on_an_adjudicated_entry(expect):
+    expect.equal("the reasons are the design's three", sorted(T.EXCLUSIONS), ["ccvs-scaffolding", "fips-pub-21-1", "nist-deleted"])
+    programs = {"A": _program(*_SIGN)}
+    for reason in sorted(T.EXCLUSIONS):
+        catalog, directory = _world(programs)
+        _edit(directory, "A", lambda o, r=reason: o["units"][0].update(disposition="excluded", reason=r,
+                                                                       basis="adjudicated: planted (selftest)"))
+        expect.equal(f"reason {reason}: the audit accepts it", T.audit(catalog, programs, directory), [])
+
+
+def case_24_a_chain_file_holds_its_first_programs_units_and_flags_and_the_programs_it_contains(expect):
+    first = ('IDENTIFICATION DIVISION.', 'PROGRAM-ID. A.', 'MOVE "A-TEST-1" TO PAR-NAME.', 'ALTER P TO Q.',
+             '*Message expected for above statement: OBSOLETE')
+    follower = ('IDENTIFICATION DIVISION.', 'PROGRAM-ID. B.', 'MOVE "A-TEST-1" TO PAR-NAME.', 'MOVE "B-TEST-1" TO PAR-NAME.',
+                'ALTER P TO Q.', '*Message expected for above statement: OBSOLETE')
+    corpus = frozenset({"A", "B"})
+    chain = _program(*first, "*END PROGRAM A.", "END PROGRAM A.", *follower)
+    expect.equal("the file's separately compiled programs, each to its end program header, the last to the file's end",
+                 T.separate_programs(T.source_lines(chain)), [("A", 1, 7), ("B", 8, 13)])
+    read = T.parse_program("A", chain, corpus)
+    expect.equal("a later program of the corpus is its own file's: a name both use is the first program's lines alone",
+                 read.units, {"A-TEST-1": ([3], "", None)})
+    expect.equal("its flag is not the first program's", [line for line, _, _ in read.flags], [5])
+    called = T.parse_program("A", chain, frozenset({"A"}))
+    expect.equal("a later program the corpus holds no file of is read with the file's (a program it calls)",
+                 (list(called.units), [line for line, _, _ in called.flags]), (["A-TEST-1", "B-TEST-1"], [5, 13]))
+    nested = T.parse_program("A", _program(*first, *follower, "END PROGRAM B.", "END PROGRAM A."), corpus)
+    expect.equal("a program the first contains is read with it, up to the first's own end program header",
+                 (list(nested.units), [line for line, _, _ in nested.flags]), (["A-TEST-1", "B-TEST-1"], [5, 11]))
+    whole = T.parse_program("A", _program(*first, *follower), corpus)
+    expect.equal("with no end program header naming the first program the file is one program to its last line",
+                 list(whole.units), ["A-TEST-1", "B-TEST-1"])
 
 
 if __name__ == "__main__":

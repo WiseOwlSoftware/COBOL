@@ -30,7 +30,7 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
 
     /// <summary>The §2023:13.18.60.4 GR1 walk started at the subtree with what its ancestors hand down.</summary>
     public void CompleteAhead(DataBinder binder, DataItem subtree) =>
-        binder.UsageInheritanceWalk(subtree, DataBinder.InheritedUsageAt(subtree));
+        binder.Inheritance.UsageInheritanceWalk(subtree, DescriptionInheritance.InheritedUsageAt(subtree));
 
     /// <summary>
     /// ⛔ THE USAGE-INHERITANCE PASS (P5.11e, DESIGN-data-model §2.7) — ISO §2023:13.18.60.4 GR1, run ONCE over the
@@ -71,13 +71,13 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
     /// used one was refused only through the copies its subjects held, once per reference and naming the subject.
     /// The templates are walked after the roots, and a COPY of a description (an entry a TYPE or SAME AS clause
     /// produced) takes the walk's application but not its screens where the fact is the declaration's own
-    /// (<see cref="DataBinder.AnsweredByTypeDeclaration"/>): one defect, reported once, where it is written. A template's
+    /// (<see cref="DescriptionInheritance.AnsweredByTypeDeclaration"/>): one defect, reported once, where it is written. A template's
     /// leaves also take the usage their group hands down, as a TYPE subject's do, so a template and a subject of one
     /// declaration are one description to the §2023:8.5.3.1 comparison (<c>StrongTypeModel</c>).</para>
     /// </summary>
     public void Run(DataBinder binder)
     {
-        foreach (var root in binder.State.Forest.Roots) binder.UsageInheritanceWalk(root, default);
-        foreach (var declaration in binder.AllTypeDecls().ToList()) binder.UsageInheritanceWalk(declaration, default);
+        foreach (var root in binder.State.Forest.Roots) binder.Inheritance.UsageInheritanceWalk(root, default);
+        foreach (var declaration in binder.AllTypeDecls().ToList()) binder.Inheritance.UsageInheritanceWalk(declaration, default);
     }
 }

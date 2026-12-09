@@ -118,7 +118,7 @@ public sealed class ImplicitStatementSeriesDriftTests
 
         // The enabled set of a series is the UNION over its members (one written statement, one >>TURN scope): the ONE
         // enumeration, StatementRaiseDeclarations.DeclaredRaisableNames (kb/Work PB3102), reads every member.
-        string declarations = CodeOf(Path.Combine(VerbsDir, "StatementRaiseDeclarations.cs"));
+        string declarations = CodeOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "StatementRaiseDeclarations.cs"));
         Assert.Matches(new Regex(@"series\.Members\.SelectMany\(\w+ => DeclaredRaisableNames\(\w+, scope\)\)"), declarations);
     }
 

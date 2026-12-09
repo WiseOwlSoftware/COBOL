@@ -862,7 +862,7 @@ argument
 // boolean-expression-1, and the opposite order for `literal`'s reach — see callByValue).
 // ⛔ THE ORDER IS LOAD-BEARING, MEASURED (fix-queue PB46). `arithmeticExpression` SUBSUMES `dataReference` and every
 // numeric literal, so the identifier is NOT a separate alternative: it arrives inside an expression node and the binder
-// recovers it (§2023:14.9.4.4 GR8, the one reduction BooleanExpressionBinder.ReduceArgument over ConditionBinder.SoleDataReference),
+// recovers it (§2023:14.9.4.4 GR8, the one reduction ActivationArguments.Reduce over SoleOperand.DataRef),
 // because the grammar cannot express "a reference, unless it is part of an expression" without the ambiguity that read
 // `N + 1` as the two arguments N and +1 (ANTLR resolves an ambiguity to the lower alternative; kb/Work PB1135, decision
 // R59: a keyword-less or BY CONTENT `N + 1` is ONE argument). A first cut wrote `(nonNumericLiteral |
@@ -875,7 +875,7 @@ argument
 // `arithmeticExpression | nonNumericLiteral` and matches every operand the other arms match. The gate's scan is
 // condition-shaped and runs to the statement's period, so in `USING BY CONTENT N + 1 BY CONTENT B1 B-AND B2` the FIRST
 // argument already takes this arm. That is harmless by construction: the binder reduces an operator-free boolean node
-// to its bare operand (BooleanExpressionBinder.ReduceArgument, kb/Work PB3760), so the predicate decides which NODE an operand
+// to its bare operand (ActivationArguments.Reduce, kb/Work PB3760), so the predicate decides which NODE an operand
 // parses into, never what it MEANS; narrowing a SHARED condition predicate for a local reason is the DEVLOG-621 lesson.
 // ⛔ THE ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier FORMAT 9) IS identifier-4 / identifier-5 HERE (kb/Work PB239 for
 // CALL, §2023:14.9.4.3 SR3/SR4; PB1021 for INVOKE, §2023:14.9.23.3 SR9/SR19): a sending operand whatever the mode.

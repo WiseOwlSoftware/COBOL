@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
+using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>The selection-operand facts EVALUATE's two sides share (kb/Work PB2338): the ONE bare-operand
 /// classification on Table 15's axes (§2023:14.9.13.3 SR10), which <see cref="EvaluateSubjectBinder"/> maps to a
@@ -33,7 +34,7 @@ internal static class EvaluateOperands
     /// <summary>Classify a bare value operand as identifier / literal / arithmetic-expression, or null when the
     /// shape is not one of those with certainty — §2023:14.9.13.4 GR1's question: "If an operand of the EVALUATE
     /// statement consists of a single literal, that operand is treated as a literal, not as an expression."
-    /// <c>ConditionBinder.SoleNumLiteral</c> answers the "consists of a single literal" half, sign included
+    /// <c>SoleOperand.NumericLiteralOrZero</c> answers the "consists of a single literal" half, sign included
     /// (§2023:8.3.3.3.2 SR2), which is what makes <c>-5</c> a literal and the SEPARATED <c>- 5</c> an arithmetic
     /// expression.</summary>
     private static EvaluateObjectOperand? OperandKindOf(Core.ValueOperandContext vo)
@@ -44,8 +45,8 @@ internal static class EvaluateOperands
         if (vo.nonNumericLiteral() is { } nn)
             return nn.predefinedNull() is not null ? EvaluateObjectOperand.Identifier : EvaluateObjectOperand.Literal;     // GR1
         if (vo.arithmeticExpression() is not { } expr) return null;
-        if (ConditionBinder.SoleDataRef(expr) is not null) return EvaluateObjectOperand.Identifier;
-        if (ConditionBinder.SoleNumLiteral(expr) is not null) return EvaluateObjectOperand.Literal;   // GR1
+        if (SoleOperand.DataRef(expr) is not null) return EvaluateObjectOperand.Identifier;
+        if (SoleOperand.NumericLiteralOrZero(expr) is not null) return EvaluateObjectOperand.Literal;   // GR1
         return EvaluateObjectOperand.ArithmeticExpression;
     }
 

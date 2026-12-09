@@ -31,7 +31,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
     /// statement's SERIES outermost with that sequence as its FIRST member (kb/Work PB419), so a
     /// sequence-only recursion would miss a function-identifier written in an operand of a multi-operand
     /// CLOSE / FREE / INITIALIZE / INITIATE / OPEN / TERMINATE — the activation would carry an empty profile
-    /// and the condition it stages would never be raised here. <see cref="DeclaredRaisableNames"/> traverses the
+    /// and the condition it stages would never be raised here. <see cref="StatementRaiseDeclarations.DeclaredRaisableNames"/> traverses the
     /// same shapes for the same reason.</para></summary>
     private static BoundStatement StampActivators(BoundStatement node, EcCheckingProfile profile) =>
         profile.IsEmpty ? node

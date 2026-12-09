@@ -9,9 +9,21 @@
    ],
    "feature": "COPY SD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDB REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses S-RECORD, SORTFILE-2E; COPY K501B REPLACING at line 75 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-2",
@@ -20,9 +32,21 @@
    ],
    "feature": "COPY SD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDB REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses S-RECORD, SORTFILE-2E; COPY K501B REPLACING at line 75 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-3",
@@ -31,9 +55,21 @@
    ],
    "feature": "COPY SD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDB REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses S-RECORD, SORTFILE-2E; COPY K501B REPLACING at line 75 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-4",
@@ -42,9 +78,21 @@
    ],
    "feature": "COPY SD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDB REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses S-RECORD, SORTFILE-2E; COPY K501B REPLACING at line 75 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-5",
@@ -53,9 +101,21 @@
    ],
    "feature": "COPY SD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDB REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses S-RECORD, SORTFILE-2E; COPY K501B REPLACING at line 75 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-6",
@@ -64,9 +124,21 @@
    ],
    "feature": "COPY SD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDB REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses S-RECORD, SORTFILE-2E; COPY K501B REPLACING at line 75 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-7",
@@ -75,9 +147,21 @@
    ],
    "feature": "COPY SD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDB REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses S-RECORD, SORTFILE-2E; COPY K501B REPLACING at line 75 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-8",
@@ -86,9 +170,21 @@
    ],
    "feature": "COPY SD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDB REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses S-RECORD, SORTFILE-2E; COPY K501B REPLACING at line 75 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses RDF-KEYS, S-RECORD (PB4696)"
   },
   {
    "unit": "COPY-TEST-9",
@@ -97,9 +193,21 @@
    ],
    "feature": "COPY SD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDB REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses SORTFILE-2E; COPY K501B REPLACING at line 75 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses RDF-KEYS (PB4696)"
   },
   {
    "unit": "BAD-FILE",
@@ -108,9 +216,21 @@
    ],
    "feature": "COPY SD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K5SDB REPLACING at line 59 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses S-RECORD, SORTFILE-2E; COPY K501B REPLACING at line 75 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): the region uses S-RECORD (PB4696)"
   }
  ]
 }

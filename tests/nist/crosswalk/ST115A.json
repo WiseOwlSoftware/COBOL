@@ -12,24 +12,6 @@
    "disposition": "excluded",
    "reason": "ccvs-scaffolding",
    "basis": "adjudicated: a file-building step (WRITE SQ-FS1R1-F-G-507) that checks nothing: its report line prints a count and no PASS or FAIL; the program's SORT or MERGE units read the file it builds (PB4696)"
-  },
-  {
-   "unit": "BIG-SORT",
-   "lines": [
-    1164
-   ],
-   "feature": "NATIVE COLL.SEQUENCE",
-   "ansi": null,
-   "disposition": "rows",
-   "rows": [
-    "1985-FMT-XI.4.4.2",
-    "1985-GR-XI.4.4.4-2",
-    "1985-GR-XI.4.4.4-5",
-    "1985-GR-XI.4.4.4-6",
-    "1985-GR-XI.4.4.4-9",
-    "1985-GR-XI.4.4.4-12"
-   ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT ST-FS1 at line 697 of ST115A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   }
  ]
 }

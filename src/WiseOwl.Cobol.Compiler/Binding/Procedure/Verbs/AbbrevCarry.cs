@@ -35,7 +35,7 @@ internal sealed class AbbrevCarry
     /// (<see cref="RecordInsertedSubject"/>), so a post-bind reader of a written relation reads the subject this binder
     /// inserted and never carries the abbreviation a second time (kb/Work PB6679).</summary>
     public Core.ValueOperandContext? SubjectNode;
-    public string? Op;
+    public RelationalOperator? Op;
     /// <summary>ISO §2023:14.9.13.3 SR8 — the EVALUATE SELECTION SUBJECT that the leftmost, elided portion of a
     /// partial-expression is spliced from ("condition-2 is the conditional expression that results from
     /// preceding partial-expression-1 by the selection subject"). Null in every ordinary condition context,

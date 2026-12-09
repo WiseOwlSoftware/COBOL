@@ -51,8 +51,8 @@ using Core = CobolParserCore;
 /// moment it is measured, through the SAME bodies those passes run (one rule in one place): the subtree's implied
 /// PICTUREs, its TYPE / SAME AS expansions (a type declaration or SAME AS source described later is bound on demand,
 /// as a length operand is), and the usage and SIGN walks started at the operand with what its ancestors hand down
-/// (<see cref="DataBinder.InheritedUsageAt"/>, <see cref="DataBinder.InheritedSignAt"/>). The subtree is recorded, and the pipeline's walks
-/// pass over it (<see cref="DataBinder.UsageInheritanceWalk"/>, <see cref="DataBinder.InheritSignWalk"/>); the other two passes are
+/// (<see cref="DescriptionInheritance.InheritedUsageAt"/>, <see cref="DescriptionInheritance.InheritedSignAt"/>). The subtree is recorded, and the pipeline's walks
+/// pass over it (<see cref="DescriptionInheritance.UsageInheritanceWalk"/>, <see cref="DescriptionInheritance.InheritSignWalk"/>); the other two passes are
 /// idempotent. A subtree inside a record whose description is still OPEN (an entry bound ahead of the walk,
 /// kb/Work PB1941) completes the same way: its ancestors' clauses are already bound, and they are what it inherits.</para>
 /// </summary>

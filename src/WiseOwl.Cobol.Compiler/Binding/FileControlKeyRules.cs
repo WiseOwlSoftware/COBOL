@@ -90,7 +90,7 @@ internal static class FileControlKeyRules
             "within a record description entry associated with the file-name specified in this file control entry",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             f => f.HasFd && f.Records.Count > 0,
-            (f, op) => op.Name is not null && !RecordLayout.IsInRecordOfFile(f, op.Item),
+            (f, op) => op.Name is not null && !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} shall reference a data item within a record description entry associated with "
                 + $"'{f.SelectName}' (ISO §2023:12.4.5.12.3 SR2)"),
@@ -148,7 +148,7 @@ internal static class FileControlKeyRules
 
         // ⛔ THE MINIMUM-RECORD-SIZE RULE (kb/Work PB1025). Unenforced until 2026-09-22: a RECORD KEY that a
         // dynamic-length item preceded compiled clean, was sliced at its FIXED-run offset, and a READ … KEY
-        // returned a different record. The reach is RecordLayout.KeyWindowOf's — the ONE answer SORT/MERGE's
+        // returned a different record. The reach is FileKeyMatching.KeyWindowOf's — the ONE answer SORT/MERGE's
         // §2023:14.9.40.3 SR6g reads too — so a key after a variable-length member is measured at its furthest byte.
         new("SR-12.4.5.12.3-4", "12.4.5.12.3", "ISO §2023:12.4.5.12.3 SR4",
             "data-name-1 and each data-name-2 shall be contained within the first n bytes of the record",
@@ -177,7 +177,7 @@ internal static class FileControlKeyRules
             "within a record description entry associated with the file-name to which the ALTERNATE RECORD KEY clause is subordinate",
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             f => f.HasFd && f.Records.Count > 0,
-            (f, op) => !RecordLayout.IsInRecordOfFile(f, op.Item),
+            (f, op) => !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} shall be defined within a record description entry associated with "
                 + $"'{f.SelectName}' (ISO §2023:12.4.5.6.3 SR2)"),
@@ -223,7 +223,7 @@ internal static class FileControlKeyRules
         // restriction does not apply in the case where either key is specified using the SOURCE phrase" — is
         // CoincidingKey's first test: a SOURCE-form subject is exempt, and a SOURCE-form key is no other key to
         // coincide with (kb/Work PB1099).
-        // "Leftmost byte position" is the position in the key's own record (RecordLayout.KeyWindowOf, the one
+        // "Leftmost byte position" is the position in the key's own record (FileKeyMatching.KeyWindowOf, the one
         // reader every key rule uses), so a key a variable-length member precedes is compared by its fixed-run
         // position AND that fact.
         new("SR-12.4.5.6.3-4", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR4",
@@ -327,7 +327,7 @@ internal static class FileControlKeyRules
             "shall not be defined in a record description entry subordinate to the associated file-name",
             FileKinds.Relative, FileKeyRole.RelativeKey,
             _ => true,
-            (f, op) => op.Item is { } i && RecordLayout.IsInRecordOfFile(f, i),
+            (f, op) => op.Item is { } i && FileKeyMatching.IsInRecordOfFile(f, i),
             (f, op) => $"{op.ClauseFace} '{op.Name}' shall not be defined within a record description of file "
                 + $"'{f.CobolName}' (ISO §2023:12.4.5.13.3 SR3)"),
 
@@ -445,12 +445,12 @@ internal static class FileControlKeyRules
     /// §2023:12.4.5.6.3 SR5 — "contained within the first n bytes of the record, where n equals the minimum record size
     /// specified for the file"; §2023:13.18.43.4 GR9 supplies the minimum a RECORD clause leaves unstated; at --std 85 the minimum is the smaller of the format 3 clause's integer-4 and the smallest record described, §1985:VII.3.8.4 GR14 (kb/Work PB6770), never the maximum-sized RecordSizeRange of GR15: FileModel.SpecifiedMinRecordSize), else null.
     /// A key outside this file's records is SR2's to report, and is not measured here.</summary>
-    private static RecordLayout.KeyWindow? BeyondMinimum(FileModel f, DataItem? key, IReadOnlyList<int> occurrence) =>
-        RecordLayout.KeyWindowInFile(f, key, occurrence) is { } w && w.MaxEnd > f.SpecifiedMinRecordSize ? w : null;
+    private static FileKeyMatching.KeyWindow? BeyondMinimum(FileModel f, DataItem? key, IReadOnlyList<int> occurrence) =>
+        FileKeyMatching.KeyWindowInFile(f, key, occurrence) is { } w && w.MaxEnd > f.SpecifiedMinRecordSize ? w : null;
 
     /// <summary>The key — the prime record key, or ANOTHER alternate record key clause — whose leftmost byte
     /// position is the position of <paramref name="op"/>'s item (§2023:12.4.5.6.3 SR4), rendered for the message, else
-    /// null. Positions are compared as <see cref="RecordLayout.KeyWindow"/>'s record offset PLUS whether a
+    /// null. Positions are compared as <see cref="FileKeyMatching.KeyWindow"/>'s record offset PLUS whether a
     /// variable-length member precedes the key: two keys can only share a fixed-run offset by overlapping or by one
     /// following a zero-width dynamic-length member, and in the second case they are not at one position.
     /// The prime key is asked first so an alternate that coincides with both hears about the one SR4 names first.</summary>
@@ -459,9 +459,9 @@ internal static class FileControlKeyRules
         // SR4's last sentence: "This restriction does not apply in the case where either key is specified using the
         // SOURCE phrase" — so a SOURCE-form subject has no rule here, and a SOURCE-form key is no other key to
         // coincide with (its clause's data-name-1 Item is null, and the prime's PrimeKey.Item is null).
-        if (op.Source is not null || RecordLayout.KeyWindowInFile(f, op.Item, op.Occurrence) is not { } mine) return null;
+        if (op.Source is not null || FileKeyMatching.KeyWindowInFile(f, op.Item, op.Occurrence) is not { } mine) return null;
         bool Same(DataItem? other, IReadOnlyList<int> occurrence) =>
-            RecordLayout.KeyWindowInFile(f, other, occurrence) is { } w && w.Offset == mine.Offset && w.FollowsVariable == mine.FollowsVariable;
+            FileKeyMatching.KeyWindowInFile(f, other, occurrence) is { } w && w.Offset == mine.Offset && w.FollowsVariable == mine.FollowsVariable;
         if (Same(f.PrimeKey?.Item, f.PrimeKey?.Subscripts ?? [])) return $"the prime record key '{f.RecordKeyOperand?.Name}'";
         for (int i = 0; i < f.AlternateKeyNames.Count; i++)
             if (i != op.Ordinal && Same(f.AlternateKeyNames[i].Item, f.AlternateKeyNames[i].Subscripts))
@@ -502,7 +502,7 @@ internal static class FileControlKeyRules
             "alphanumeric within a record description entry associated with the file-name to which the RECORD KEY clause is subordinate",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             f => f.HasFd && f.Records.Count > 0,
-            (f, op) => op.Name is not null && !RecordLayout.IsInRecordOfFile(f, op.Item),
+            (f, op) => op.Name is not null && !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} must reference a data item within a record description entry associated with "
                 + $"'{f.SelectName}' (ANSI §1985:IX.2.7.3 SR2)")
@@ -519,7 +519,7 @@ internal static class FileControlKeyRules
             "alphanumeric within a record description entry associated with the file-name to which the ALTERNATE RECORD KEY clause is subordinate",
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             f => f.HasFd && f.Records.Count > 0,
-            (f, op) => !RecordLayout.IsInRecordOfFile(f, op.Item),
+            (f, op) => !FileKeyMatching.IsInRecordOfFile(f, op.Item),
             (f, op) => $"{op.ClauseFace} {op.Written} {(op.Item is null ? "references nothing described in this program" : "references an item outside this file's record descriptions")}; "
                 + $"{op.OperandFace} must be defined within a record description entry associated with "
                 + $"'{f.SelectName}' (ANSI §1985:IX.2.5.3 SR2)")

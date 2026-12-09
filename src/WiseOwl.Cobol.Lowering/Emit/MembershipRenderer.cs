@@ -189,8 +189,8 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
     {
         static BoundOperand Value(string raw) =>
             FigurativeConstants.Classify(raw).Kind is 'Z' ? new BoundFigurative('Z') : new BoundNumericLiteral(raw.Trim().TrimStart('+'));
-        if (high is null) return cond.RenderNumericRelational(new BoundRelational(subject, "==", Value(low)));
-        return $"({cond.RenderNumericRelational(new BoundRelational(subject, ">=", Value(low)))} && {cond.RenderNumericRelational(new BoundRelational(subject, "<=", Value(high)))})";
+        if (high is null) return cond.RenderNumericRelational(new BoundRelational(subject, RelationalOperator.Equal, Value(low)));
+        return $"({cond.RenderNumericRelational(new BoundRelational(subject, RelationalOperator.GreaterOrEqual, Value(low)))} && {cond.RenderNumericRelational(new BoundRelational(subject, RelationalOperator.LessOrEqual, Value(high)))})";
     }
 
     /// <summary>A string level-88 VALUE operand as a C# EXPRESSION, in the order the VALUE recipe reads it:

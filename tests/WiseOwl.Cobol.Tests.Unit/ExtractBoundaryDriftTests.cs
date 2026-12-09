@@ -38,7 +38,8 @@ public sealed class ExtractBoundaryDriftTests
         { "PB2312", "RaisingBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs" },
         { "PB2312", "ExceptionPerformBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ExceptionPerformBinder.cs" },
         { "PB2312", "OmittedArgumentBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs" },
-        { "PB2312", "StatementRaiseDeclarations", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StatementRaiseDeclarations.cs" },
+        // The raise tables PB2312 also cut out were made their own static type on main first (kb/Work PB6536).
+        { "PB6536", "StatementRaiseDeclarations", "WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs" },
         // PB2313: ConditionBinder (R0-0018).
         { "PB2313", "ConditionBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs" },
         { "PB2313", "RelationConditionBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs" },
