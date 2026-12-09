@@ -33,7 +33,7 @@ decoder moves with the gateway, `ReadSourceText(path)` records the read and retu
 main's shared read (`CompilationInputs.ReadShared`, PB6076) moved with the type. `BackendOptions.Inputs` now names
 `frontend.common`, so the edges file allows `compiler.backend -> frontend.common`, the layer under the `frontend.diagnostics`
 the contract already reads. The four tolerated rows into `WiseOwl.Cobol.Frontend.Pipeline` (from `Lowering`, `Backend.CSharp`,
-`Compiler.Backend` and `Frontend.Preprocessor`) fall to zero.
+`Compiler.Backend` and `Frontend.Preprocessor`) fall to zero walked pairs.
 
 ### PB2406: cursor records, EC-EXTERNAL names and the compile clock move out of the procedure binder
 
@@ -43,7 +43,7 @@ The four cursor records moved to `Binding/Model/PlaceCursor.cs` (`BuildCellPath`
 renders WHEN-COMPILED reads it (PB985 cacheability). The seam also cannot sit in `Binding.Model`, because a delegate on the
 backend input fails `BackendContractDriftTests`. So it moved unchanged to `CompilationInputs.CompileClock`, beside the read it
 serves, and `Lowering`'s `ProgramEmitter` reads it there; the design paragraph records the deviation. The two tolerated rows
-from `Lowering` into the procedure binder fall to zero.
+from `Lowering` into the procedure binder fall to zero walked pairs.
 
 ### PB2161 and PB2159
 
@@ -62,6 +62,9 @@ files and reports), so the branch's `SymbolTable.ProbeFile` probes went with mai
 
 ### Registers
 
-PB2324, PB2407, PB2406 and PB2161 are landed, PB2159 and PB2290 are retired. None has inventory rows (`closes_rows: []` with
-its reason). PB5952's Sites name `ReplaceStatementProcessor.cs`. A census of the merged tree removes the six tolerated rows the
-moves emptied.
+PB2324 and PB2161 are landed; PB2159 and PB2290 are retired. PB2406 and PB2407 are half: their code moved, and the edges
+ratchet took the six tolerated rows they empty to zero walked pairs, but a row leaves the file only at a census that measures
+it at zero, and the census of the merged head (77a75a903a) failed its population check (the workspace saw
+`<RegexGenerator_g>` types the built assemblies do not define, in five projects this branch does not touch; the first census
+since main's dotnet-sdk 11.0.101 bump, kb/Work PB6948). None of the six has inventory rows (`closes_rows: []` with its
+reason). PB5952's Sites name `ReplaceStatementProcessor.cs`.
