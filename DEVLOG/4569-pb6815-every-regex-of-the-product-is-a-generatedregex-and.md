@@ -1,4 +1,4 @@
-## PB6815: every regex of the product is a [GeneratedRegex], and SYSLIB1045 is a build error under src/
+## Entry 4569 — 2026-12-09 05:48 PST — PB6815: every regex of the product is a [GeneratedRegex], and SYSLIB1045 is a build error under src/
 
 kb/Work PB6815. The compiler built its regexes at run time: a `RegexOptions.Compiled` pattern in FrontendDriver's type
 initializer (Reflection.Emit on every process start), about twenty `new Regex` per NIST program in NistPreprocessor, compiled
@@ -14,3 +14,4 @@ the branch waited; the merge converted the moved copy), WrittenSource.LineBreakR
 
 Measured CPU per cobol.exe (Debug, 5 runs each): g85_f34_03 and NC101A `--nist` show no change above the shared host's noise;
 the 2 to 10 ms a compile the note estimated lies below it. The work is removed structurally and the analyzer keeps it removed.
+
