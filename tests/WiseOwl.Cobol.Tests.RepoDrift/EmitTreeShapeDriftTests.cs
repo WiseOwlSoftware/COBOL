@@ -39,6 +39,7 @@ public sealed class EmitTreeShapeDriftTests
         "NamedArg.Name", "ParameterDefault.Name",
         "UnconvertedStatements.Site", "UnconvertedExpr.Site", "UnconvertedMembers.Site", "EmitUnit.Name", "EmitUnit.SelfType", "EmitUnit.Types",
         "EmitModule.OoTypes",   // the qualified names of the object types no TypeDecl states, which a ModuleType may name (kb/Work PB6912, PB6927)
+        "EmitModule.TextRecords",   // the simple names of the record structs the data emitter declares as text, which a ModuleType may name (kb/Work PB6939)
     };
 
     /// <summary>The members that hold a type outside the rule, as <c>Type.Member</c>: a constant's value (typed by the checker), an optional parameter's default (the metadata's own value, matched against a constant) and the hatch's recording, which is the
