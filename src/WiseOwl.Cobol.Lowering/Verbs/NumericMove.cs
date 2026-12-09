@@ -108,8 +108,9 @@ internal static class NumericMove
             ? carrier
             : null;
 
-    /// <summary>⛔ A FIXED-POINT VALUE STORED INTO A FLOATING-POINT RECEIVER (§2023:14.9.25.4 GR6d.4: the receiving item holds the sending operand's algebraic value
-    /// in its floating-point form), <c>MoveEmitter.ConvertSource</c>'s floating-point arm for a fixed-point sender, as nodes. A binary64 receiver takes the value through
+    /// <summary>⛔ A FIXED-POINT VALUE STORED INTO A FLOATING-POINT RECEIVER (§2023:14.9.25.4 GR6d: the sending operand's algebraic value transferred into the receiving
+    /// item as §2023:14.6.8 defines; GR6d.4 for a receiver "described with a standard floating-point usage"), <c>MoveEmitter.ConvertSource</c>'s floating-point arm for a
+    /// fixed-point sender, as nodes. A binary64 receiver takes the value through
     /// <c>NumericRenderer.Real</c>'s scaled arm: an integer (scale 0) carrier converted by C#'s numeric conversion, and otherwise
     /// <c>CobolFloat.ScaledToDouble(unscaled, scale)</c>, the correctly rounded conversion (kb/Work PB115). A binary32 receiver takes it in ONE rounding,
     /// <c>CobolFloat.ScaledToSingle</c>, never a binary64 narrowed (kb/Work PB1110), checked by <c>CobolFloat.StoreScaledSingleChecked</c>, whose infinite result is
@@ -119,15 +120,16 @@ internal static class NumericMove
     private static EmitExpr? FloatOf(EmitBuilder b, NumValue value, BoundOperand sender, PrimitiveType carrier)
     {
         if (sender is BoundNumericLiteral && value.Unscaled.Type is not PrimitiveType { Kind: Primitive.Int64 }) return null;
-        if (carrier.Kind == Primitive.Double && value.Scale == 0)
-            return value.Unscaled.Type is PrimitiveType { Kind: Primitive.Int64 or Primitive.UInt64 }
-                ? b.Convert(value.Unscaled, carrier, ConversionKind.NumericWiden)
+        if (carrier.Kind == Primitive.Single)
+            return NumValue.Widened(b, value.Unscaled) is { } wide
+                ? b.Call(RuntimeRefs.CobolFloat.StoreScaledSingleChecked, null, b.Call(RuntimeRefs.CobolFloat.ScaledToSingle, null, wide, b.Constant(Int, value.Scale)))
                 : null;
-        if (NumValue.Widened(b, value.Unscaled) is not { } unscaled) return null;
-        var scale = b.Constant(Int, value.Scale);
-        return carrier.Kind == Primitive.Double
-            ? b.Call(RuntimeRefs.CobolFloat.ScaledToDouble, null, unscaled, scale)
-            : b.Call(RuntimeRefs.CobolFloat.StoreScaledSingleChecked, null, b.Call(RuntimeRefs.CobolFloat.ScaledToSingle, null, unscaled, scale));
+        EmitExpr? real = value.Scale == 0
+            ? value.Unscaled.Type is PrimitiveType { Kind: Primitive.Int64 or Primitive.UInt64 } ? b.Convert(value.Unscaled, carrier, ConversionKind.NumericWiden) : null
+            : NumValue.Widened(b, value.Unscaled) is { } unscaled ? b.Call(RuntimeRefs.CobolFloat.ScaledToDouble, null, unscaled, b.Constant(Int, value.Scale)) : null;
+        // The text casts the value to the receiver's type, `(double)(…)`, and C# keeps an explicit cast of a binary64 value as a precision narrowing (conv.r8), so the
+        // tree states the same explicit identity conversion.
+        return real is null ? null : b.Convert(real, carrier, ConversionKind.Identity);
     }
 
     /// <summary>A numeric-edited receiver edited by its fixed-point mask (<c>RuntimeApi.EditFormatFor</c>'s <c>CobolEdit.Format</c> arm): an elementary item held in its own string
