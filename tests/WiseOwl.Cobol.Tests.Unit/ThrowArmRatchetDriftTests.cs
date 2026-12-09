@@ -66,7 +66,6 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/OpenModeOperand.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.ArgOmitted.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.OoIdentifier.cs"] = 1,
@@ -89,6 +88,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Lowering/DataDivision/GroupImageCodec.cs"] = 4,
         ["WiseOwl.Cobol.Lowering/ActivationDescriptionTree.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/DataDivision/SeedNodes.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Emit/CSharpOperators.cs"] = 2,   // the C# spelling of a RelationalOperator and of a LogicalOperator: a switch over an open enum, a partial function over its named members (kb/Work PB6490)
         ["WiseOwl.Cobol.Lowering/Emit/CSharpTypes.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs"] = 4,
         ["WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs"] = 1,
@@ -142,6 +142,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Listing/SourceSectionBuilder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Listing/SyntaxSpanBuilder.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs"] = 1,
+        ["WiseOwl.Cobol.Frontend/Common/RelationalOperator.cs"] = 1,   // Negated over the open RelationalOperator enum, a partial function over its named members (moved from Parsing/ by kb/Work PB6490)
         ["WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs"] = 3,
         ["WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs"] = 1,
@@ -151,7 +152,6 @@ public sealed class ThrowArmRatchetDriftTests
         // AdaptivePredict throws, no arm) and became LL(1) switches, each with its arm; the parse is the same.
         ["WiseOwl.Cobol.Frontend/Generated/CobolParserCore.cs"] = 161,
         ["WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs"] = 1,
-        ["WiseOwl.Cobol.Frontend/Parsing/RelationalOperator.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs"] = 4,
     };
 

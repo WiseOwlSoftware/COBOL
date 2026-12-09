@@ -2,14 +2,14 @@
  "rule-id": "1985-SR-VI.5.14.3-4",
  "rule-digest": "a73b495ca6e6",
  "read": {
-  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
-  "slice": "1985-224",
+  "pin": "da862307ab1c11e6df09a1b9a02e2a2819b3f3f3",
+  "slice": "1985-c12-pb6465",
   "sources": {
-   "reader": "aa6484067af501a770f0cf1e656244237b0a05020b2ebf52ceb9691dc936915e",
-   "refuter": "4cb51058433e09b56135cfce4d3601e3e5dee9d7ed95fd9cf4ef2f3ec627315f"
+   "reader": "7f2b0d2668a3cc7ed3a895c1745c74530481e9bdcc3c7f44823339db8d7b6e00",
+   "refuter": "12a2ce10cb2a1d2e395a9adcefb92bac31f230d76b04be554a78b961b81a8d20"
   },
   "imported": {
-   "reader": "eb069bb03d5a40d584ed0fe74dd9ee6dec325e36b6296055b8b12783b6c44ab7",
+   "reader": "692254f35d8b7a56c7b1c879ae3a713c46852861e8b54a4aa3108f1117f19c21",
    "refuter": "8aaa5cbc3fb46e5097be6885d7a6eb5e3934cf1b7840c579b5a43d055765bdff"
   }
  },
@@ -17,7 +17,7 @@
   "rule-id": "1985-SR-VI.5.14.3-4",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 the word COMP must be accepted wherever COMPUTATIONAL may be written (with or without USAGE IS, on a group or an elementary entry) and must give exactly the item COMPUTATIONAL gives: same representation, size, values and syntax-rule verdicts (including SR2's same-usage test and SR3's numeric-picture test).",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#usageClause; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UsageInheritanceWalk; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#UsageConstructId",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#usageClause; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceWalk; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#UsageConstructId",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#UsageConstructId",

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -44,7 +45,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// job, and the cost of this rule is one literal per name.</para>
 ///
 /// <para>⚠ <b>WHAT IT DOES NOT CATCH: A LOST ROW FOR A NAME ANOTHER SOURCE STILL DECLARES.</b> The registry is per NAME
-/// (<see cref="EcBinder.AllDeclaredNames"/>), so it fails when a name loses its LAST declaration, never when one
+/// (<see cref="StatementRaiseDeclarations.AllDeclaredNames"/>), so it fails when a name loses its LAST declaration, never when one
 /// statement kind loses its row. It was seen to fail by removing EC-OO-RESOURCE from the INVOKE row (the failure names
 /// the name). Deleting the <c>BoundSetEntry</c> row's EC-PROGRAM-NOT-FOUND leaves it GREEN — <c>ProgramNames</c> (the
 /// CALL and CANCEL rows), <c>ActivationSiteNames</c> and the address-operand row still declare the name — and that loss is
@@ -176,7 +177,7 @@ public sealed class EcRaiseSiteRegistryDriftTests
     [Fact]
     public void EveryCataloguedLevel3Name_IsDeclaredAndRaised_OrDeclinedWithAReason()
     {
-        var declared = EcBinder.AllDeclaredNames;
+        var declared = StatementRaiseDeclarations.AllDeclaredNames;
         var declined = DeclinedRaiseSites.SelectMany(d => d.Names.Select(n => (Name: n, d.Anchor))).ToDictionary(d => d.Name, d => d.Anchor);
         var atBoundary = RaisedAtTheActivationBoundary.ToHashSet(StringComparer.Ordinal);
         var problems = new List<string>();
@@ -237,15 +238,15 @@ public sealed class EcRaiseSiteRegistryDriftTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    /// <summary>The I-O family is declared per FILE a statement touches (<see cref="EcBinder.IoFilesOf"/>), and that list was
+    /// <summary>The I-O family is declared per FILE a statement touches (<see cref="StatementRaiseDeclarations.IoFilesOf"/>), and that list was
     /// the one hand-kept enumeration left in the binder (DELETE FILE was the verb once missing from it, kb/Work PB141). A bound
     /// statement carrying a FileModel is an I-O statement unless it is on this list, and each exemption says why.</summary>
     private static readonly Dictionary<string, string> NotAnIoConnector = new(StringComparer.Ordinal)
     {
-        ["BoundSort"] = "File is the SD sort file, not a connector; the USING and GIVING files are (EcBinder.IoFilesOf reads them)",
+        ["BoundSort"] = "File is the SD sort file, not a connector; the USING and GIVING files are (StatementRaiseDeclarations.IoFilesOf reads them)",
         ["BoundMerge"] = "File is the SD merge file, not a connector; the USING and GIVING files are",
-        ["BoundRelease"] = "File is the SD sort file RELEASE writes to; its conditions are the sort-merge names (EcBinder.NodeKindRaises)",
-        ["BoundReturn"] = "File is the SD sort file RETURN reads from; its conditions are the sort-merge names (EcBinder.NodeKindRaises)",
+        ["BoundRelease"] = "File is the SD sort file RELEASE writes to; its conditions are the sort-merge names (StatementRaiseDeclarations.NodeKindRaises)",
+        ["BoundReturn"] = "File is the SD sort file RETURN reads from; its conditions are the sort-merge names (StatementRaiseDeclarations.NodeKindRaises)",
     };
 
     [Fact]
@@ -264,8 +265,8 @@ public sealed class EcRaiseSiteRegistryDriftTests
             var file = (FileModel)RuntimeHelpers.GetUninitializedObject(typeof(FileModel));
             foreach (var p in fileProps)
                 t.GetField($"<{p.Name}>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(stmt, file);
-            if (!EcBinder.IoFilesOf(stmt).Contains(file))
-                problems.Add($"{t.Name} carries a FileModel ({string.Join(", ", fileProps.Select(p => p.Name))}) but EcBinder.IoFilesOf does not "
+            if (!StatementRaiseDeclarations.IoFilesOf(stmt).Contains(file))
+                problems.Add($"{t.Name} carries a FileModel ({string.Join(", ", fileProps.Select(p => p.Name))}) but StatementRaiseDeclarations.IoFilesOf does not "
                     + "name it, so `>>TURN EC-I-O CHECKING ON` over it wraps nothing — add its arm, or exempt it in NotAnIoConnector with the reason");
         }
         Assert.True(checkedTypes >= 10, $"the scan read only {checkedTypes} file-carrying statement types — the reflection scan no longer sees them");
