@@ -34,7 +34,7 @@ occurs-depending group and a function keep their text. `NumericMoveTests` holds 
 `AMoveIntoAContainersGlobalItem_IsAMoveStatementNode`. `PlaceTreeTests.AProfileIsTheFieldOfItsDeclaringClass_AndAnUndeclaredOneIsRefused` names a container's
 profile by its class. `SetNodesTests.ASetWithANumericItemAmount_LandsItsValueAsNodes` replaces the text witness. No file was re-recorded.
 
-**Self-review.** The four lenses found no second copy of a rule. Each node arm cites the text arm it twins (`AlnumNum`, `FloatCarrierRead`, `SendingGroupValue`,
+**Self-review.** The duplication lens found four copies of one rule: a native `long`/`ulong` carrier widened to the `Int128` a runtime parameter takes, in `DisplayNodes.Number`, `DisplayNodes.FoldedFunction`, `NumericMove.Stored` and the new `SetNodes.NumericItem`. They are now one, `NumValue.Widened`, and the oracle still prints 574 CONVERTED with the IL identical. The other lenses found nothing more. Each node arm cites the text arm it twins (`AlnumNum`, `FloatCarrierRead`, `SendingGroupValue`,
 `LandAmount`), and each refuses what its twin handles differently. `ProfileOwners` runs once per unit, over the unit's containers' profiled items.
 
 **Notes.** PB6886, PB6894, PB6895 and PB6874 each gain a Landing section with these sites and stay open for their remaining shapes. The landing closes no inventory row

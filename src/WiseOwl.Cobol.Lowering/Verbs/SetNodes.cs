@@ -334,14 +334,7 @@ internal static class SetNodes
         if (p is not (MemberPlace or DynTablePlace)
             || p.Item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.Numeric, IsFloat: false, IsUnsignedWideBinary: false } pic }
             || !places.TryRead(p, out var read)) return null;
-        EmitExpr? value = read.Type switch
-        {
-            PrimitiveType { Kind: Primitive.Int64 } => Widen(b, read),
-            PrimitiveType { Kind: Primitive.UInt64 } => b.Convert(read, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_UInt64),
-            PrimitiveType { Kind: Primitive.Int128 } => read,
-            _ => null,
-        };
-        return value is null ? null : (value, pic.Scale);
+        return NumValue.Widened(b, read) is { } value ? (value, pic.Scale) : null;
     }
 
     private static (EmitExpr Value, int Scale)? Literal(EmitBuilder b, string text)
