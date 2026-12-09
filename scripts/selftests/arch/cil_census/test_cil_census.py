@@ -95,6 +95,22 @@ def case_a_compile_count_that_disagrees_is_a_writer_failure(expect) -> None:
     expect("the report names it", any("against csharp" in line for line in row["detail"]["failures"]))
 
 
+def case_a_compile_that_wrote_no_image_is_no_writer_success(expect) -> None:
+    """kb/Work PB6953: a check-only compile (the continuity sweep's) has no tree and no image; the census counts it as its own outcome, never as Success."""
+    no_tree = {"id": "nist-continuity/IC101A@2014", "population": "p", "compiles": 1, "tree": [None], "compare": [{}],
+               "writers": {w: [_writer(status="CheckOnly") | {"image": False}] for w in ("csharp", "cecil", "srm")}, "nondeterministic": False}
+    ok = _record("a", _tree({"Move": (4, 0)}, True), _entry())
+    result = cc.evaluate([no_tree, ok])
+    expect.equal("cecil's Success counts only the compile that wrote an image", result["outcomes"]["cecil"], {"CheckOnly": 1, "Success": 1})
+    expect("the report prints the outcome apart", "CheckOnly 1, Success 1" in cc.render(result), cc.render(result))
+    expect("a check-only compile is no failure", not cc.red(result))
+    # A driver that reported success, named an output and wrote none fails the bar for an admitted program.
+    broken = {"csharp": [_writer()], "cecil": [_writer(status="NoImage")], "srm": [_writer()]}
+    row = _row([_record("a", _tree({"Move": (4, 0)}, True), _entry(), writers=broken)])
+    expect.equal("the missing image is a failure of the bar", row["failures"], 1)
+    expect("the report names it", any("wrote no image" in line for line in row["detail"]["failures"]))
+
+
 def case_a_crash_of_an_admitted_program_is_a_writer_failure(expect) -> None:
     crashed = {"csharp": [_writer()], "cecil": [_writer(crash="InvalidOperationException: boom", status="Crashed")], "srm": [_writer()]}
     row = _row([_record("a", _tree({"Move": (4, 0)}, True), _entry(), writers=crashed)])
