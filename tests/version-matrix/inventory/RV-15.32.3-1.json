@@ -2,8 +2,8 @@
  "rule-id": "RV-15.32.3-1",
  "rule-digest": "a48bf6ecbe2a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#EcWrap",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap",
  "test-ref": "conformance:cases/7.3.25-TURN/l1_exception_no_location_arms; conformance:cases/7.3.25-TURN/exception_statement_ambient",
  "editions": "2002,2014,2023",
- "notes": "A-T/B-T are 63 spaces on both enabling legs; exception_statement_ambient C1 is the pre-existing TURN-leg pin at the same measured 63 width."
+ "notes": "A-T/B-T are 63 spaces on both enabling legs; exception_statement_ambient C1 is the pre-existing TURN-leg pin at the same measured 63 width. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#EcWrap (kb/Work PB2312 (the EcBinder Extract, DESIGN-architecture-review §8.3): the member moved verbatim to the type that now owns it; the new witness names the same code in its new file)"
 }

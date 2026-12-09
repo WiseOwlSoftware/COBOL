@@ -32,8 +32,8 @@ public sealed class SoleBooleanOperandDriftTests
         Regex.Replace(Regex.Replace(s, @"/\*.*?\*/", " ", RegexOptions.Singleline), @"//[^\n]*", " ");
 
     [Theory]
-    [InlineData("ConditionBinder.cs", "BindSoleBooleanOperand")]   // the boolean expression's own leaf
-    [InlineData("ConditionBinder.cs", "IsSoleBooleanOperand")]     // the routing predicate IsBooleanValueOperand
+    [InlineData("BooleanExpressionBinder.cs", "BindSoleBooleanOperand")]   // the boolean expression's own leaf
+    [InlineData("BooleanExpressionBinder.cs", "IsSoleBooleanOperand")]     // the routing predicate IsBooleanValueOperand
     [InlineData("ArithmeticBinder.cs", "BindSoleBooleanOperand")]  // COMPUTE's Format 1 to Format 2 re-route
     [InlineData("ArithmeticBinder.cs", "IsSoleBooleanOperand")]
     public void EveryHostOfASoleBooleanOperand_AsksTheOneClassifier(string file, string member)
