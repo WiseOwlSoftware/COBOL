@@ -4229,6 +4229,26 @@ def case_235_pb6580_no_instruction_surface_runs_the_in_wave_review(expect):
           ([1, 1, 1, 1, 1], [], [], []))
 
 
+def case_236_pb6955_a_branch_a_finished_one_replays_in_full_is_its_work(expect):
+    # kb/Work PB6955: a train merged a CLEAN chain link, so it holds every commit of the link under merge commits of its
+    # own and is no ancestor of it (`carrier` None). Read as RUNNING work, it held the link's own overflow every wave
+    # while the link waited for that overflow: a deadlock. Through `replay` it is the link's work, so the group meeting
+    # it continues the link; without the replay (the control) the train still holds it.
+    fin = Report(TMP / "w1090c-PB66-report.md", 1090, "w1090c", "PB66", "DONE", ["PB66"], False, "worktree-done",
+                 "E:/w/done", "abc1234")
+    member = {F_BIND: ["Bind.Run"]}
+    busy = {"worktree done (worktree-done)": running({F_BIND}, "worktree-done", member, finished=fin),
+            "worktree train-x (train-x)": running({F_BIND}, "train-x", member)}
+    replayed = {"train-x": prune.Replay("worktree-done", (), (("worktree-done", 3),))}
+    out = {}
+    for label, replay in (("replayed", replayed.get), ("control", None)):
+        ps = pw.plan(notes, [on_members(F_BIND, ["Bind.Run"], "PB5")], [], [], lambda b: "ABSENT", {}, RULES,
+                     budget_points=100, busy=busy, replay=replay)
+        out[label] = ([(g.notes, g.continues) for g in ps["groups"]], "train-x" in ps["waiting"].get("PB5", ""))
+    expect.equal("PB6955: a group meeting a train its finished link replays in full continues the link; unreplayed, it waits",
+                 out, {"replayed": ([(["PB5"], ["worktree-done"])], False), "control": ([], True)})
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
