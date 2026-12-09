@@ -1,4 +1,4 @@
-## PB6964 step 1: the observer captures a hung child's managed stacks before it kills it
+## Entry 4590 — 2026-12-09 15:02 PST — PB6964 step 1: the observer captures a hung child's managed stacks before it kills it
 
 **Mechanism.** `ProcessObserver.ObserveHolding`'s timeout arm recorded processor time, host load, flush latency and the output tail, then killed the process tree, so every sighting of the file-I/O family (OBSQ3A-5A, SQ204A, SQ214A, IC114A, pb3350_open_reversed_varying_span_85) ended at "re-gate" with no sign of what the child waited on. The arm now calls `HungChildStacks.Capture(pid)` before the kill.
 
@@ -7,3 +7,4 @@
 **Tests** (`HungChildStacksTests`, Unit): a Roslyn-built child blocked on a named lock the test holds; the captured stack names `Child.WaitOnHeldLock` and `WaitHandle.WaitOne`; a reader that throws is reported in the line and the file; the file is size-bounded; `Observe` of a managed child at a 3 s budget carries `stacks:` and `hung-stacks-` in its detail. `dotnet test --filter HungChildStacksTests|ProcessObservationDriftTests`: Passed 42, Failed 0.
 
 **Not closed.** Step 2 of the note (name the waiting member and fix it) needs the first sighting's stack file; PB6964 stays open, `closes_rows: []`. Doc: DESIGN-test-build-ci.md's ProcessObserver row.
+
