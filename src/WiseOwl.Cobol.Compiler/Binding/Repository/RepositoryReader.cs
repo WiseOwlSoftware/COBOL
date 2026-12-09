@@ -201,8 +201,11 @@ internal static class RepositoryReader
                 if (name == nameof(CobolPropertyAttribute)) propertyRecords.Add(Property(value, isFactory: true));
         }
         IReadOnlyList<string> superclasses = unit.Texts(nameof(CobolUnitAttribute.Superclasses)) ?? [];
-        if (unit.Text(nameof(CobolUnitAttribute.EmittedBase)) is { } emittedBase && !superclasses.Contains(emittedBase, ExternalizedNames.Comparer))
-            throw new MalformedEntry($"the class derives from '{emittedBase}', which is none of its superclasses");
+        // The emitted base is a class of the lineage other than the first superclass, and only a class of several superclasses has
+        // one (kb/Work PB5580): this record names the superclasses alone, so the importer, which completes the lineage, asks the rest.
+        if (unit.Text(nameof(CobolUnitAttribute.EmittedBase)) is { } emittedBase && superclasses.Count < 2)
+            throw new MalformedEntry($"the class derives from '{emittedBase}', but it inherits {(superclasses.Count == 0 ? "no class" : "one class")}, "
+                + "and only a class of several superclasses derives from a class other than its first");
         return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), List(superclasses),
             unit.Flag(nameof(CobolUnitAttribute.Carried)),
             List(unit.Texts(nameof(CobolUnitAttribute.SuperSearches)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactorySuperSearches)) ?? []),
