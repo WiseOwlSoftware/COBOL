@@ -211,8 +211,8 @@ public sealed partial class FileControlBinder
                 {
                     using var rsv = Edition.At(res);
                     reserveAt = res;
-                    file.ReserveAreas = _host.Constants.IntegerOperandValue(res.integerOperand(), $"file '{name}' RESERVE clause")
-                        ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    file.ReserveAreas = _host.IntegerOperands.IntegerOperandValue(res.integerOperand(), $"file '{name}' RESERVE clause")
+                        ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     if (file.ReserveAreas > WiseOwl.Cobol.Runtime.IO.HostFile.MaxInputOutputAreas)
                     {
                         Edition.Error(DiagnosticCatalog.ReserveAreasBeyondLimit,
@@ -220,7 +220,7 @@ public sealed partial class FileControlBinder
                             + $"{WiseOwl.Cobol.Runtime.IO.HostFile.MaxInputOutputAreas} input-output areas ("
                             + Edition.Edition.CiteRule("§1985:VII.2.9.3 GR1, which makes the number of input-output areas allocated equal to integer-1",
                                 "§2023:4.2.15") + ")");
-                        file.ReserveAreas = ConstantEntryBinder.RecoveredIntegerOperand;
+                        file.ReserveAreas = IntegerOperandConstants.RecoveredIntegerOperand;
                     }
                 }
                 // RECORD DELIMITER clause (§1985:VII.2.8, §2023:12.4.5.11; kb/Work PB292, PB5844). The operand is STANDARD-1
@@ -440,7 +440,7 @@ public sealed partial class FileControlBinder
         if (file.FileLevelCollatingCount++ == 0) file.FileLevelCollatingAt = Edition.Cursor;   // §2023:12.4.5.7.3 SR3 — at most one file-level clause
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, ctx.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), ctx.cobolWord(),
-            $"file '{file.CobolName}' COLLATING SEQUENCE", "12.4.5.7.2 Format 1");
+            $"file '{file.CobolName}' COLLATING SEQUENCE", "12.4.5.7.2 Format 1", ConstructRegistry.Row(Constructs.FileCollatingClause2002));
         file.FileLevelCollating = (alnumWord?.GetText(), natWord?.GetText());
         // Each written name is read where it stands (SpecialNamesBinder.WrittenAlphabet); SR1/SR2 screen them post-build.
         _fileLevelAlphabets[file] = (alnumWord is null ? null : _host.SpecialNames.WrittenAlphabet(alnumWord),
@@ -610,7 +610,7 @@ public sealed partial class FileControlBinder
     /// legal WRITE), and <c>FOR NATIONAL IS alphabet-name-2</c> was stored and never read, silently.</para>
     /// <para>An ALPHANUMERIC alphabet resolves to its <see cref="AlphabetDef"/> — a literal-phrase table or, per
     /// owner decision Q3 (determination L8), a LOCALE sequence. A NATIONAL alphabet that is the native national
-    /// sequence (NATIVE, UCS-4 — <see cref="NationalAlphabetDef.IsIdentity"/>) resolves to native, which is exactly
+    /// sequence (NATIVE, UCS-4 — <see cref="AlphabetDef.IsIdentity"/>) resolves to native, which is exactly
     /// GR3. One defined by literals or LOCALE is Annex A.3 item 41's processor-dependent capability, which this
     /// implementation does not provide: it is DECLINED by name (COBOL1584), and refused rather than accepted
     /// inert because an inert compile would order the key — and judge its uniqueness — by a different sequence
@@ -630,7 +630,7 @@ public sealed partial class FileControlBinder
         if (alphabet is null) return null;                                                       // GR5 / GR4
 
         if (!national)
-            return alphabet.Alphanumeric is { IsIdentity: false } def ? def : null;   // used at capture
+            return alphabet.Alphanumeric?.NonIdentity;   // used at capture
         using var _ = Edition.At(where);
         if (alphabet.National is { HasCollatingSequence: true, IsIdentity: false } nd)
             Edition.Declined(DiagnosticCatalog.FileCollatingNationalUnsupported, $"file '{file.CobolName}': national "

@@ -9,9 +9,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-02",
@@ -20,9 +26,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-03",
@@ -31,9 +43,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-04",
@@ -42,9 +60,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-05",
@@ -53,9 +77,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-06",
@@ -64,9 +94,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-07",
@@ -75,9 +111,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-08",
@@ -86,9 +128,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-09",
@@ -97,9 +145,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-11",
@@ -108,9 +162,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-12",
@@ -119,9 +179,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-13",
@@ -130,9 +196,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-14",
@@ -141,9 +213,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-15",
@@ -152,9 +230,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-RANGE-16",
@@ -163,9 +247,15 @@
    ],
    "feature": "RANGE Function",
    "ansi": "See ref. A-65 2.65",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1989-RV-A.2.36.1-T1.1",
+    "1989-RV-A.2.36.1-T1.2",
+    "1989-FMT-A.2.36.2",
+    "1989-AR-A.2.36.3-1",
+    "1989-RV-A.2.36.4-1"
+   ],
+   "basis": "adjudicated: the unit's own test applies FUNCTION RANGE, whose rules are the rows of A.2.36 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

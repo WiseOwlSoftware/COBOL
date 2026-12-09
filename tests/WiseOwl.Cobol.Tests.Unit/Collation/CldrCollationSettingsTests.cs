@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -13,23 +14,26 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// precedes Katakana) and the CASE LEVEL (<c>[caseLevel on]</c>, <c>-u-kc-true</c>: "a level consisting only of case
 /// characteristics will be inserted in front of tertiary level"). Compare and GetKey must agree under every setting.
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read COBOL_CLDR_DIR / COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
 public sealed class CldrCollationSettingsTests
 {
+
+    /// <summary>A key's weights at <paramref name="level"/> (the case level is <c>Collator.CaseLevelNumber</c>) as a list.</summary>
+    private static IReadOnlyList<int> Weights(CollationKey key, int level) => key.Level(level).ToArray();
     private static Collator Ja(CollationStrength? strength = null, AlternateHandling? alternate = null) =>
-        CollationEngine.ForLocale("ja", strength, alternate);
+        LocaleCollationResolver.ForLocale("ja", strength, alternate);
 
     // ---- the quaternary relation ----------------------------------------------------------------------------------
 
     [Fact]
     public void QuaternaryRelations_AreApplied_NotReportedAsUnsupported()
     {
-        var resolved = CollationEngine.ResolveLocale("ja");
+        var resolved = LocaleCollationResolver.ResolveLocale("ja");
         Assert.Empty(resolved.Unsupported);
         Assert.True(resolved.Table.HasQuaternary);
         Assert.False(CollationTable.Root.HasQuaternary);
-        Assert.False(CollationEngine.ResolveLocale("es").Table.HasQuaternary);
-        Assert.False(CollationEngine.ResolveLocale("da").Table.HasQuaternary);
+        Assert.False(LocaleCollationResolver.ResolveLocale("es").Table.HasQuaternary);
+        Assert.False(LocaleCollationResolver.ResolveLocale("da").Table.HasQuaternary);
     }
 
     /// <summary>ja.xml (private-kana) `&amp;ぁ&lt;&lt;&lt;&lt;ァ`: katakana small a is the hiragana's with a new level-4
@@ -103,13 +107,13 @@ public sealed class CldrCollationSettingsTests
     public void QuaternaryKey_CarriesTheSlot_OnlyForTheTailoredString()
     {
         var level4 = Ja(CollationStrength.Quaternary);
-        var small = level4.GetKey("ぁ").Quaternary;
-        var katakana = level4.GetKey("ァ").Quaternary;
+        var small = Weights(level4.GetKey("ぁ"), 4);
+        var katakana = Weights(level4.GetKey("ァ"), 4);
         Assert.Single(small);                                  // every element weighs the common level-4 weight ...
         Assert.Single(katakana);
         Assert.True(small[0] < katakana[0]);                   // ... and the tailored slot raises ァ's above ぁ's
-        Assert.Equal(4, level4.GetKey("ァ").LevelCount);
-        Assert.Equal(3, Ja().GetKey("ァ").LevelCount);          // tertiary strength: no fourth level
+        Assert.False(level4.GetKey("ァ").Level(4).IsEmpty);
+        Assert.True(Ja().GetKey("ァ").Level(4).IsEmpty);        // tertiary strength: no fourth level
     }
 
     // ---- the case level --------------------------------------------------------------------------------------------
@@ -179,19 +183,17 @@ public sealed class CldrCollationSettingsTests
                             Assert.Equal(Math.Sign(c.Compare(x, y)), Math.Sign(c.GetKey(x).CompareTo(c.GetKey(y))));
                 }
         var key = Root(CollationStrength.Tertiary).GetKey("aB");
-        Assert.Equal(2, key.CaseLevel.Count);
-        Assert.True(key.CaseLevel[0] < key.CaseLevel[1]);           // lower, then upper
-        Assert.Equal(3, key.LevelCount);                            // the case level is not one of the four weight levels
-        Assert.Equal(2, key.Tertiary.Count);
-        Assert.Empty(Collator.Root.GetKey("aB").CaseLevel);
-        var bytes = key.ToByteArray();
-        Assert.Equal(4 * 3 + (2 + 2 + 2 + 2) * 3, bytes.Length);     // four levels' terminators + 8 weights
+        Assert.Equal(2, Weights(key, Collator.CaseLevelNumber).Count);
+        Assert.True(Weights(key, Collator.CaseLevelNumber)[0] < Weights(key, Collator.CaseLevelNumber)[1]);           // lower, then upper
+        Assert.True(key.Level(4).IsEmpty);                          // the case level is not one of the four weight levels
+        Assert.Equal(2, Weights(key, 3).Count);
+        Assert.Empty(Weights(Collator.Root.GetKey("aB"), Collator.CaseLevelNumber));
     }
 
     [Fact]
     public void CaseLevel_ComesFromTheTagAndFromTheRules_AndIsNoLongerReportedUnsupported()
     {
-        var tag = CollationEngine.ResolveLocale("en-u-ks-level1-kc-true");
+        var tag = LocaleCollationResolver.ResolveLocale("en-u-ks-level1-kc-true");
         Assert.True(tag.Options.CaseLevel);
         Assert.Equal(CollationStrength.Primary, tag.Options.Strength);
         Assert.Empty(tag.Unsupported);
@@ -199,11 +201,11 @@ public sealed class CldrCollationSettingsTests
         Assert.Equal(0, c.Compare("é", "e"));
         Assert.True(c.Compare("e", "E") < 0);
         // cu.xml (Church Slavic, UTN #41) states `[caseLevel on]` with `[caseFirst upper]`.
-        var cu = CollationEngine.ResolveLocale("cu");
+        var cu = LocaleCollationResolver.ResolveLocale("cu");
         Assert.True(cu.Options.CaseLevel);
         Assert.Equal(CaseFirst.Upper, cu.Options.CaseFirst);
         Assert.Empty(cu.Unsupported);
-        Assert.False(CollationEngine.ResolveLocale("en").Options.CaseLevel);
+        Assert.False(LocaleCollationResolver.ResolveLocale("en").Options.CaseLevel);
         Assert.NotSame(CollationEngine.For(CollationTable.Root, CollationOptions.Default), CollationEngine.For(CollationTable.Root, CollationOptions.Default with { CaseLevel = true }));
     }
 
@@ -349,8 +351,8 @@ public sealed class CldrCollationSettingsTests
     [Fact]
     public void NumericOrdering_ComesFromTheTag_AndThePrefixShapeCountsARunAsOneMapping()
     {
-        var plain = CollationEngine.ResolveLocale("en");
-        var tag = CollationEngine.ResolveLocale("en-u-kn-true");
+        var plain = LocaleCollationResolver.ResolveLocale("en");
+        var tag = LocaleCollationResolver.ResolveLocale("en-u-kn-true");
         Assert.False(plain.Options.NumericOrdering);
         Assert.True(tag.Options.NumericOrdering);
         Assert.Empty(tag.Unsupported);

@@ -29,7 +29,7 @@ public sealed class MethodRosterLookupDriftTests
         @"\?\s*[\w.!?]*\.Find(?:Factory)?Method\([^;]*?:\s*[\w.!?]*\.Find(?:Factory)?Method\(", RegexOptions.Compiled);
 
     /// <summary>A search of an interface's prototype closure for ONE prototype (a predicate over all of them, such as
-    /// <c>OoClassTable</c>'s accessor test, selects no method and is not a lookup).</summary>
+    /// <c>RepositorySpecifierAnswers</c>' accessor test, selects no method and is not a lookup).</summary>
     private static readonly Regex PrototypeSearch = new(@"[Pp]rototypes(?:\([^()]*\))?\s*\.\s*(?:FirstOrDefault|First|SingleOrDefault|Single)\(",
         RegexOptions.Compiled);
 
@@ -37,6 +37,11 @@ public sealed class MethodRosterLookupDriftTests
     /// or method group (<c>Check(cls, cls.Methods, cls.FindMethod)</c>, <c>n => sym.Base!.FindFactoryMethod(n)</c>), which the
     /// conditional pattern above cannot see. Comment lines are skipped: a cref names the member without selecting a method.</summary>
     private static readonly Regex HalfLookup = new(@"\.Find(?:Factory)?Method\b", RegexOptions.Compiled);
+
+    /// <summary>A per-class step or a name comparison written outside the roster (kb/Work PB5580 review R1-6): the class's own-declaration
+    /// lookup <c>OwnMethod</c> asked directly, or a method list searched by comparing its roster key
+    /// (<c>Methods.FirstOrDefault(m => m.RosterKey == key)</c>), which is the lookup again with its own key match.</summary>
+    private static readonly Regex OwnLookup = new(@"\.OwnMethod\(|RosterKey\s*==", RegexOptions.Compiled);
 
     private static readonly string Home = Path.Combine("Binding", "Model", "MethodRoster.cs");
 
@@ -46,9 +51,9 @@ public sealed class MethodRosterLookupDriftTests
     [Fact]
     public void EveryRosterLookup_IsMethodRosterFind()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
         var offenders = new List<string>();
         bool homeSeen = false;
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, file);
@@ -63,7 +68,7 @@ public sealed class MethodRosterLookupDriftTests
             int n = FactoryOrInstance.Matches(text).Count + PrototypeSearch.Matches(text).Count;
             if (rel != Declarer)
                 n += text.Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal))
-                    .Sum(l => HalfLookup.Matches(l).Count);
+                    .Sum(l => HalfLookup.Matches(l).Count + OwnLookup.Matches(l).Count);
             if (n > 0) offenders.Add($"{rel} ({n})");
         }
         // The population: the home still writes both selections, so a rename fails here instead of passing vacuously.

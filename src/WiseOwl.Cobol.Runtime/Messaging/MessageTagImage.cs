@@ -13,9 +13,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// NULL: it decodes to a tag of party <see cref="MessageParty.Unresolved"/> that keeps its positions and images back unchanged, and
 /// naming it in SEND or RECEIVE raises <c>EC-MCS-INVALID-TAG</c> (the tag belongs to no message control system of this run unit).</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class MessageTagImage
 {
     /// <summary>The storage image of a message-tag VALUE (<see cref="MessageTag.Null"/> → <see cref="PointerImage.NullImage"/>).</summary>
+    [GeneratedCodeCallable]
     public static string Of(MessageTag tag)
     {
         if (tag.IsNull) return PointerImage.NullImage;
@@ -28,6 +30,7 @@ public static class MessageTagImage
     }
 
     /// <summary>The message-tag VALUE an image stands for — the inverse of <see cref="Of"/>.</summary>
+    [GeneratedCodeCallable]
     public static MessageTag TagOf(string image)
     {
         if (image == PointerImage.NullImage) return MessageTag.Null;

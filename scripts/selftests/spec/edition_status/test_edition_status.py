@@ -4,7 +4,9 @@ NOT COMPLETE when any one is nonzero or unmeasured; a reader's refusal is an unm
 real readers too (an unheld edition, an unreadable register); the work part reads the notes' declared `editions:` and
 nothing else, and an open note that declares none leaves it unmeasured (kb/Work PB5995); and the prose holes are measured on a planted 1985 transcription through the catalog's own walk:
 every printed paragraph in no row AT OR UNDER its locator counts (R1-2, R1-4), the deontic sentences are a floor inside
-it, a catalog row the walk does not reach refuses (R1-3), and an edition no reader here reads is refused."""
+it, a catalog row the walk does not reach refuses (R1-3), and an edition no reader here reads is refused; and on a
+planted 2002 transcription through the ISO clause walk and the ISO units (kb/Work PB6775): what is left out is counted
+by class, a NOTE is never excluded, a disposition covers only on its UPHELD record, and each counted paragraph says why."""
 import sys
 
 import fixtures as F
@@ -223,12 +225,96 @@ def case_07c_an_examples_clause_is_units_and_its_code_is_no_prose(expect):
 
 
 def case_08_an_edition_no_reader_reads_is_refused(expect):
-    for year in (2002, 2014, 2023):
+    expect.equal("the per-edition table reads 1985 and 2002 (kb/Work PB6775)", sorted(C.catalog_prose_holes.READERS),
+                 [1985, 2002])
+    for year in (2014, 2023):
         try:
             C.catalog_prose_holes.holes(year)
             expect.equal(f"{year} refused", "measured", "refused")
         except C.catalog_prose_holes.NotMeasured:
             expect(f"{year} refused", True)
+
+
+def case_08b_the_prose_holes_of_a_planted_2002_transcription(expect):
+    # kb/Work PB6775: the 2002 transcription is walked by its clause regions and read as the ISO units read it.
+    H = C.catalog_prose_holes
+    root = F.planted_text(2002, scratch_dir("edition-status-holes02-"), F.ROWS_2002, F.TRANSCRIPTION_2002)
+    h = H.holes(2002, root)
+    expect.equal("measured: 6.1's three printed paragraphs (its NOTE among them), 6.2.2's two rules, 6.3's lead-in and "
+                 "two items; the frame clause and the general format are not", h.printed_paragraphs, 8)
+    expect.equal("the rules' lines are covered by their rows", h.discounted["row"], 2)
+    expect.equal("every other paragraph is counted: a NOTE is text of the unit it follows, never excluded",
+                 [(u.locator, u.line) for u in h.uncovered],
+                 [("6.1", 9), ("6.1", 11), ("6.1", 13), ("6.3", 41), ("6.3", 43), ("6.3", 45)])
+    expect.equal("with no manifest no block holds 6.3's list: every counted line is in a unit with no entry",
+                 h.by_why(), {"a unit with no disposition entry": 6})
+    expect.equal("the deontic floor inside it", h.deontic, 1)
+    expect.equal("what is left out is named and counted: the clause outside the region, the general format, the page "
+                 "marker inside a clause (the first is above every clause), the group label, the caption and the "
+                 "table's three lines",
+                 {k: h.excluded.get(k) for k in ("clause outside the normative region", "general-format clause",
+                                                 "furniture", "group label", "caption", "table")},
+                 {"clause outside the normative region": 1, "general-format clause": 1, "furniture": 1,
+                  "group label": 1, "caption": 1, "table": 3})
+    text = F.TRANSCRIPTION_2002.replace("2\\) Literal-1 shall be a numeric literal of any length at all.",
+                                        "2\\) Literal-1 shall be a numeric literal of any length at all.\n\n"
+                                        "A paragraph after the rules that the planted rows were cut without.")
+    root = F.planted_text(2002, scratch_dir("edition-status-cut02-"), F.ROWS_2002, text)
+    expect.equal("a rule block's text its rows do not hold is in no unit, and said so",
+                 [(u.locator, u.why) for u in H.holes(2002, root).uncovered if u.locator == "6.2.2"],
+                 [("6.2.2", "in no unit, in a rule block whose rows do not hold it")])
+
+
+def case_08c_a_2002_paragraph_leaves_the_count_only_on_its_record(expect):
+    # The covers are the 1985 measure's, read from the 2002 manifest: a unit's disposition stands on an UPHELD record
+    # keyed to its bare clause (as the ISO audit keys it), a pending unit and a pending block's list stay counted.
+    import json  # noqa: PLC0415
+    H = C.catalog_prose_holes
+    E = H.extract_rule_catalog
+    root = F.planted_text(2002, scratch_dir("edition-status-disposed02-"), F.ROWS_2002, F.TRANSCRIPTION_2002)
+    lines = F.TRANSCRIPTION_2002.splitlines()
+    units = E.iso_units(E.ISO[2002], lines, [r for r in F.ROWS_2002 if r["kind"] != "FMT"], {})
+    expect.equal("the units: 6.1's two paragraphs (the NOTE in the second) and its table's row, 6.3's lead-in and items",
+                 {c: [u.label for u in us] for c, us in units.items()}, {"6.1": ["p1", "p2", "T1.1"],
+                                                                        "6.3": ["p1", "1", "2"]})
+    records_at = "docs/planted-refute.jsonl"
+    p1, p2 = units["6.1"][:2]
+    entries = {"6.1": {"units": [
+        {"unit": "p1", "digest": p1.digest, "order": 0, "disposition": "restates", "rules": ["2002-SR-6.2.2-1"],
+         "refuted": records_at},
+        {"unit": "p2", "digest": p2.digest, "order": 0, "disposition": "not-a-rule", "class": "lead-in",
+         "refuted": records_at}]}}
+    blocks = {"6.3": {"title": "Listed clause", "ordinals": 2, "lists": 1, "longest": 2, "disposition": "pending"}}
+    manifest = root / E.UNHARVESTED_OF[2002].relative_to(E.REPO)
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps({"blocks": blocks, "paragraph-blocks": entries}), encoding="utf-8", newline="\n")
+    (root / records_at).write_text("".join(json.dumps(r) + "\n" for r in (
+        {"unit": "p1", "clause": "6.1", "digest": p1.digest, "outcome": "UPHELD", "disposition": "restates",
+         "rules": ["2002-SR-6.2.2-1"]},
+        {"unit": "p2", "clause": "6.1", "digest": p2.digest, "outcome": "OVERTURNED", "disposition": "not-a-rule",
+         "class": "lead-in"})), encoding="utf-8", newline="\n")
+    units = E.iso_units(E.ISO[2002], lines, [r for r in F.ROWS_2002 if r["kind"] != "FMT"], blocks)
+    expect.equal("a pending block holds its list: no unit is made of its items", [u.label for u in units["6.3"]], ["p1"])
+    h = H.holes(2002, root)
+    expect.equal("covered: the restates on its UPHELD record", h.discounted, {"row": 2, "restates": 1, "not-a-rule": 0,
+                                                                              "not-rules block": 0})
+    expect.equal("counted, each with why: an OVERTURNED record (its NOTE too), the lead-in with no entry, the pending "
+                 "block's two items", [(u.line, u.why) for u in h.uncovered],
+                 [(11, "a unit disposed not-a-rule, its record not standing"),
+                  (13, "a unit disposed not-a-rule, its record not standing"),
+                  (41, "a unit with no disposition entry"),
+                  (43, "the list of a pending block"), (45, "the list of a pending block")])
+
+
+def case_08d_a_2002_row_the_walk_does_not_reach_refuses(expect):
+    root = F.planted_text(2002, scratch_dir("edition-status-drift02-"),
+                     [*F.ROWS_2002, {"id": "2002-SR-6.9-1", "section": "6.9", "kind": "SR", "text": "A row."}],
+                     F.TRANSCRIPTION_2002)
+    try:
+        C.catalog_prose_holes.holes(2002, root)
+        expect.equal("refused", "measured", "refused")
+    except SystemExit as e:
+        expect("the refusal names the drift", "6.9" in str(e.code))
 
 
 def case_09_the_one_reader_of_the_field(expect):

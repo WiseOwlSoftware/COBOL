@@ -31,10 +31,10 @@ public sealed class MethodAbiPairDriftTests
     [Fact]
     public void MethodArgumentRefPair_IsSpelledOnlyByTheAbiBuilders()
     {
-        // The method ABI's callers all live in OoEmitter (D5/D6/D10). Other CodeGen files spell C# `ref` for their
+        // The method ABI's callers all live in OoEmitter (D5/D6/D10). Other back-end files spell C# `ref` for their
         // own runtime helpers (e.g. RuntimeApi's UNSTRING POINTER), which is not this ABI.
         var offenders = new List<string>();
-        foreach (string f in new[] { TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "OoEmitter.cs") })
+        foreach (string f in new[] { TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs") })
         {
             string[] lines = File.ReadAllLines(f);
             string? member = null;

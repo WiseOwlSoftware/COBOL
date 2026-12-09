@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -85,7 +86,7 @@ public sealed class DirectiveStateStackTests
                    >>POP REF-MOD-ZERO-LENGTH
                        DISPLAY "OUT"
             """);
-        var s = RefModZeroLengthState.Build(d.RefModZeroLengthEvents);
+        var s = OnOffDirectiveState.Build(d.RefModZeroLengthEvents);
         Assert.True(s.IsOnAt(Line(d, "IN")));
         Assert.False(s.IsOnAt(Line(d, "OUT")));
         Assert.True(s.IsUnspecifiedAt(Line(d, "OUT")));   // back to "not specified", the FLAG-14 i tri-state
@@ -103,7 +104,7 @@ public sealed class DirectiveStateStackTests
                    >>POP PROPAGATE
                        DISPLAY "OUT"
             """);
-        var s = PropagateState.Build(d.PropagateEvents);
+        var s = OnOffDirectiveState.Build(d.PropagateEvents);
         Assert.False(s.IsOnAt(Line(d, "IN")));
         Assert.True(s.IsOnAt(Line(d, "OUT")));
     }
@@ -174,9 +175,9 @@ public sealed class DirectiveStateStackTests
     }
 
     /// <summary>The LEAP-SECOND state the program unit of a <see cref="Directives"/> fixture reads — the binder's own
-    /// fold (<see cref="LeapSecondState"/>, kb/Work PB1378) at a line past the prefix directives.</summary>
+    /// fold (<see cref="OnOffDirectiveState"/>, kb/Work PB1378) at a line past the prefix directives.</summary>
     private static bool LeapSecondAtTheUnit(DirectiveResults results) =>
-        LeapSecondState.Build(results.LeapSecondEvents).IsOnAt(1000);
+        OnOffDirectiveState.Build(results.LeapSecondEvents).IsOnAt(1000);
 
     private static void DefineIsRestored()
     {

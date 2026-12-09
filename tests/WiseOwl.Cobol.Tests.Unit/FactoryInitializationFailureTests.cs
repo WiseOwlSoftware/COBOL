@@ -38,17 +38,31 @@ public sealed class FactoryInitializationFailureTests
         Assert.Equal("EC-DATA-INCOMPATIBLE", ex.EcName);
     }
 
-    /// <summary>A class whose type initializer throws is EC-OO-METHOD (fatal, Table 13), and the CLR remembers the failure,
-    /// so every later reference raises it again rather than a bare <see cref="TypeInitializationException"/>.</summary>
-    [Fact]
-    public void ClassWhoseTypeInitializerThrows_IsEcOoMethod_EveryTime()
+    /// <summary>A class whose type initializer throws is EC-OO-METHOD (fatal, Table 13) when checking for it is enabled, and the
+    /// CLR remembers the failure, so every later reference raises it again rather than a bare
+    /// <see cref="TypeInitializationException"/>. Unchecked, no condition is raised (§2023:14.6.13.1.1) and the run unit
+    /// terminates, every time (kb/Work PB6353).</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ClassWhoseTypeInitializerThrows_IsEcOoMethod_OnlyWhenChecked_EveryTime(bool checking)
     {
         var run = new RunUnit();
+        run.Exceptions.OoMethodChecking = checking;
         for (int attempt = 0; attempt < 2; attempt++)
         {
-            var ex = Assert.Throws<CobolFatalException>(() => run.FactoryObject<BrokenFactory>());
-            Assert.Equal("EC-OO-METHOD", ex.EcName);
-            Assert.Contains(nameof(BrokenFactory), ex.Message, StringComparison.Ordinal);
+            if (checking)
+            {
+                var ex = Assert.Throws<CobolFatalException>(() => run.FactoryObject<BrokenFactory>());
+                Assert.Equal("EC-OO-METHOD", ex.EcName);
+                Assert.Contains(nameof(BrokenFactory), ex.Message, StringComparison.Ordinal);
+            }
+            else
+            {
+                var stop = Assert.Throws<CobolImplementorFatalException>(() => run.FactoryObject<BrokenFactory>());
+                Assert.Contains("checking for EC-OO-METHOD is not enabled", stop.Message, StringComparison.Ordinal);
+                Assert.Contains(nameof(BrokenFactory), stop.Message, StringComparison.Ordinal);
+            }
         }
     }
 

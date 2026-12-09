@@ -32,7 +32,7 @@ inventory rows re-sited.
 
 **PB6490.** `BoundRelational.Op`, `BoundLogical.Op` and `BoundKeyedStart.Op` carried C# operator text. `RelationalOperator` moved to
 `Frontend.Common`, `LogicalOperator` joined the bound tree, every producer passes the relation, `ConditionBinder.BoundOperatorOf` is
-deleted, and the Roslyn backend spells both enums in one place, `CodeGen.Emit.CSharpOperators`. The L9 contract row loses the
+deleted, and the C# lowering spells both enums in one place, `Lowering.Emit.CSharpOperators`. The L9 contract row loses the
 three members. 19 inventory rows re-sited.
 
 **Self-review.** Architecture: each move is one owner per mechanism, and no bound node carries C# text it did not carry before

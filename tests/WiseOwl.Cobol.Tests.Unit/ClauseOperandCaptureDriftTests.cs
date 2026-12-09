@@ -94,7 +94,7 @@ public sealed class ClauseOperandCaptureDriftTests
     /// <summary>⛔ EVERY <c>KeyReference</c> CAPTURE OUTSIDE THE REPORT SECTION IS SCREENED (kb/Work PB481).
     /// <c>KeyReference</c> keeps the qualifiers and DROPS a subscript or reference-modifier, so a data-name-n
     /// operand that reaches it unscreened binds as if unmodified — the SORT table key did, and sorted on the whole
-    /// item. The report-section callers (<c>ReportSectionBinder.cs</c>) are the principled exceptions: §2023:13.18.16.3
+    /// item. The report-section callers (<c>TestRepo.ReportSectionSources</c>) are the principled exceptions: §2023:13.18.16.3
     /// SR4 and its twins PERMIT a reference-modifier there and read it through <c>ReadOperandSuffixes</c>. Any
     /// other file that calls <c>KeyReference</c> must also call the screen, so a new key-naming caller cannot
     /// re-open the drop by repeating the idiom.</summary>
@@ -102,12 +102,12 @@ public sealed class ClauseOperandCaptureDriftTests
     public void EveryKeyReferenceCapture_OutsideTheReportSection_IsScreened()
     {
         int callers = 0;
-        foreach (string path in Directory.EnumerateFiles(
-                     TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        var reportSection = TestRepo.ReportSectionSources().ToHashSet(StringComparer.Ordinal);
+        foreach (string path in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 || path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                || Path.GetFileName(path) == "ReportSectionBinder.cs")
+                || reportSection.Contains(path))
                 continue;
             string src = File.ReadAllText(path);
             if (!Regex.IsMatch(src, @"KeyReference\((?!Core\.)")) continue;   // a call, not the definition
@@ -156,8 +156,7 @@ public sealed class ClauseOperandCaptureDriftTests
     public void TheQualificationMatcher_IsDefinedOnce()
     {
         var definitions = new List<string>();
-        foreach (string path in Directory.EnumerateFiles(
-                     TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string path in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 || path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))

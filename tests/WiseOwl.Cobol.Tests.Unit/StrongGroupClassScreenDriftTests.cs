@@ -79,7 +79,6 @@ public sealed class StrongGroupClassScreenDriftTests
     [InlineData("Procedure/Verbs/CallBinder.cs", "ItemCategory.IsAlphanumericOrNational(target, ctx.Edition.Edition)")]
     [InlineData("Procedure/Verbs/CallBinder.cs", "NameTargetRefusal(place)")]
     [InlineData("Procedure/Verbs/CallBinder.cs", "NameTargetRefusal(p)")]
-    [InlineData("ReportSectionBinder.cs", "!ItemCategory.IsAlphanumeric(item, Edition.Edition)")]
     [InlineData("Procedure/Verbs/WhenPhraseBinder.cs", "IntrinsicArgumentRules.SameClass(lo, lc, hi, hc)")]
     public void TheScreen_AsksItsOneReader(string path, string reader)
     {
@@ -87,4 +86,10 @@ public sealed class StrongGroupClassScreenDriftTests
         Assert.True(text.Contains(reader, StringComparison.Ordinal),
             $"{path}: the screen no longer asks {reader} (kb/Work PB3355)");
     }
+
+    /// <summary>The report section's screen, somewhere in its binder (kb/Work PB3355; its sources, kb/Work PB6669).</summary>
+    [Fact]
+    public void TheReportSectionScreen_AsksItsOneReader() =>
+        Assert.True(TestRepo.ReportSectionText().Contains("!ItemCategory.IsAlphanumeric(item, Edition.Edition)", StringComparison.Ordinal),
+            "the report section's binder: the screen no longer asks !ItemCategory.IsAlphanumeric(item, Edition.Edition) (kb/Work PB3355)");
 }

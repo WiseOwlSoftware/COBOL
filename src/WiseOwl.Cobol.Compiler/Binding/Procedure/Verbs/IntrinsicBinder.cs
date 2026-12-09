@@ -58,6 +58,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <c>refModPart</c> reference-modifies the RESULT (ISO §2023:8.4.3.3.3 SR2 — fix-queue PB8).</summary>
     public BoundExpr BindIntrinsic(Core.FunctionCallContext fc)
     {
+        // A numeric or integer function that is an operation of its own binds under the arithmetic its own operands put in
+        // force (§2002:8.8.1.3, kb/Work PB5648 review R1-1; BinderContext.OperationArithmetic), and carries it to the renderer.
+        if (ctx.OperationArithmetic(fc) is not { } native) return BindIntrinsicCall(fc);
+        using var arithmetic = ctx.InOperationArithmetic(native);
+        return BindIntrinsicCall(fc) with { NativeArithmeticOperation = native };
+    }
+
+    private BoundExpr BindIntrinsicCall(Core.FunctionCallContext fc)
+    {
         // The KEYWORD-OMITTED alternative for a reserved intrinsic name (fix-queue PB9: RANDOM / SIGN / SUM —
         // §2023:8.9-reserved words that are also §2023:8.11 intrinsic function names). §2023:8.4.3.2.3 SR2 permits the omission
         // ONLY when the REPOSITORY declares the function, which the grammar cannot know; enforce it here.
@@ -818,7 +827,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
         // LOCALE-COMPARE / LOCALE-DATE / LOCALE-TIME / LOCALE-TIME-FROM-SECONDS (§2023:15.51–§2023:15.54) — the optional
         // trailing position is a §2023:15.3 type-8 LOCALE-NAME, not an operand (kb/Work PB64 T4).
-        if (sig.ArgKinds.EndsWith('l')) return BindLocaleFunction(sig, argCtxs);
+        if (IntrinsicArgumentRules.SchemaOf(sig) is { HasLocaleName: true } localeSchema) return BindLocaleFunction(sig, localeSchema, argCtxs);
 
         // TRIM (§2023:15.96) — the one §15 function whose argument list carries a phrase keyword (LEADING/TRAILING);
         // its bespoke shape is bound apart from the generic comma/space-split argument path.
@@ -877,9 +886,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
 
         // ISO §2023:15.3 ARGUMENT-CLASS screen (fix-queue PB1). THE catalog-driven enforcement of every catalogued
-        // function's argument rule — see IntrinsicArgumentRules for why this had to be written: sig.ArgKinds
-        // declared the required class on all 79 rows and sig.ArgKind had ZERO callers, so `FUNCTION REVERSE` over
-        // a numeric item and `FUNCTION ABS` over an alphanumeric one both compiled clean and produced garbage.
+        // function's argument rule — see IntrinsicArgumentRules for why this had to be written: the catalog once declared
+        // a class code on all 79 rows that nothing read, so `FUNCTION REVERSE` over a numeric item and `FUNCTION ABS`
+        // over an alphanumeric one both compiled clean and produced garbage.
         // It sits HERE — after arity, before every per-function arm — so a new catalog row is screened the day it
         // is added rather than the day someone remembers to write its arm.
         CheckArgumentClasses(sig, args);
@@ -981,7 +990,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // from the context — so the non-neutral arguments are the context, and they are what chooses the body.
         // With every argument neutral (`FUNCTION MAX(ZERO ZERO)`) there is no such context and the numeric reading
         // stands, which is both GR4's first-listed value and §2023:8.8.1.1's.
-        bool comparesStrings = sig.ArgKinds == "p" && args.Count > 0
+        bool comparesStrings = IntrinsicArgumentRules.SchemaOf(sig) is { IsPolymorphic: true } && args.Count > 0
             && args.All(a => IsStringOperand(a) || IsClassNeutralOperand(a))
             && args.Any(IsStringOperand);
 
@@ -1204,9 +1213,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// declared locale-name is COBOL1664 (the one undeclared-locale-name diagnostic, citing the rule); a
     /// non-word there is a form violation (the position admits only a name). Absent, the locale current at use
     /// applies (§2023:14.6.6 GR7/r8).</summary>
-    private BoundExpr BindLocaleFunction(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
+    private BoundExpr BindLocaleFunction(IntrinsicSig sig, ArgSchema schema, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
-        int operandCount = sig.ArgKinds.Length - 1;   // the positions before the trailing 'l'
+        // The operand positions before the trailing locale-name (ArgClass.LocaleName).
+        int operandCount = schema.OperandCount;
         if (argCtxs.Count < operandCount || argCtxs.Count > operandCount + 1)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes {operandCount}..{operandCount + 1} argument(s); "
@@ -1699,7 +1709,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
         // §2023:15.19.3 AR7 — a source-format of ANY takes the operand's RAW storage bits regardless of usage. The
         // node carries the WRITTEN source; the RENDERER's storage channel (IntrinsicRenderer.StorageArg →
-        // OperandText.AsStorageImage) delivers the bytes per the operand's own representation (PB59 family 5b —
+        // StorageImage.Of) delivers the bytes per the operand's own representation (PB59 family 5b —
         // the former bind-time ANY→NAT remap was a second mechanism for the same job and is deleted).
         var category = dst == 3 ? PicCategory.National : PicCategory.Alphanumeric;   // §2023:15.19.1 table
         return new BoundIntrinsicCall(sig, operands, category)
@@ -2125,8 +2135,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>
-    /// Screen every argument's CLASS against the catalog row's declared <c>ArgKinds</c> (ISO §2023:15.3 argument
-    /// types; fix-queue PB1).
+    /// Screen every argument's CLASS against the function's ONE argument schema (<see cref="IntrinsicArgumentRules.Verified"/>;
+    /// ISO §2023:15.3 argument types; fix-queue PB1, kb/Work PB6475).
     /// </summary>
     /// <remarks>
     /// <para>
@@ -2159,11 +2169,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
                         + "permits it — only LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7") + ") and BYTE-LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") + ") do");
 
-        // ⛔ Driven by the SPEC-VERIFIED table, not by sig.ArgKinds. The catalog's hint column is unaudited —
-        // BYTE-LENGTH is declared "s" while §2023:15.14.3 admits any class, and an empty ArgKinds defaults to 'n',
-        // which would screen LENGTH as numeric-only. Screening from it rejected 12 legal corpus programs.
-        // A function absent from Verified is not screened, so this can only ever ADD rejections that a cited
-        // §15 rule demands. sig.ArgKind(i) still supplies the POSITION when the rule is per-argument.
+        // ⛔ Driven by the SPEC-VERIFIED table, the function's one argument schema (kb/Work PB6475 deleted the catalog's
+        // unaudited hint column, which declared BYTE-LENGTH "s" where §2023:15.14.3 admits any class and defaulted an empty
+        // row to numeric — screening from it rejected 12 legal corpus programs). A function absent from Verified is not
+        // screened, so this can only ever ADD rejections that a cited §15 rule demands. `schema.At(i)` counts OPERANDS: a
+        // name position its binder consumed (an ordering-name, a locale-name) is no operand.
         if (!IntrinsicArgumentRules.Verified.TryGetValue(new(sig.Name), out var schema)) return;
 
         // PER-POSITION (fix-queue PB12). `schema.At(i)` is null for a position the clause does not describe —
@@ -2631,13 +2641,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Does this group have a DYNAMIC LENGTH elementary item somewhere beneath it? (§2023:15.50.4 r7b.)
     /// Recursive, because r7 says "all subordinate", not "all immediate children".</summary>
     private static bool HasDynamicLengthLeaf(DataItem g) =>
-        g.Children.Any(c => c.RedefinesTargetName is null
-                            && (c.IsDynamicLength || (c.IsGroup && HasDynamicLengthLeaf(c))));
+        g.StorageChildren.Any(c => c.IsDynamicLength || (c.IsGroup && HasDynamicLengthLeaf(c)));
 
     /// <summary>Does this group have a DYNAMIC-CAPACITY table beneath it? (§2023:15.50.4 RV7c / §2023:15.14.4 r6c.)</summary>
     private static bool HasDynamicCapacityTable(DataItem g) =>
-        g.Children.Any(c => c.RedefinesTargetName is null
-                            && (c.IsDynamicTable || (c.IsGroup && HasDynamicCapacityTable(c))));
+        g.StorageChildren.Any(c => c.IsDynamicTable || (c.IsGroup && HasDynamicCapacityTable(c)));
 
     /// <summary>THE §2023:8.5.1.12.1 DEFINITION, verbatim: "A variable-length group is a group item whose data
     /// description has at least one dynamic-length elementary item or dynamic-capacity table as a subordinate
@@ -2737,29 +2745,27 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         void Add(BoundExpr e) => runtime = runtime is null ? e : new BoundBinary(runtime, '+', e);
         BoundExpr? failure = null;
 
-        // A component of a CELL-BACKED group (kb/Work PB1042): its ordinal is the group window's first ordinal plus
-        // its place among the group's components — the difference of the two static ordinals (a group that is
-        // itself a table element numbers its members from zero), plus `shift`, the displacement of the fixed-table
-        // occurrence the per-occurrence walk below has entered (CellComponents.PerOccurrence per occurrence).
-        Position CellOrdinal(VarGroupWindow vg, DataItem c, int shift) =>
-            new PositionBinary(vg.DynBase, PositionOperator.Add,
-                new PositionConstant(c.ClassDynOrdinal - (group.IsDynamicTable ? 0 : group.ClassDynOrdinal) + shift));
+        // A component of a CELL-BACKED group (kb/Work PB1042) has no member path: it is reached by THE ONE group cursor
+        // over the group's window (ViewCursor, kb/Work PB6723), whose per-occurrence step is the one per-OCCURS-level law
+        // (WindowScope.Cross, kb/Work PB6314) — so its table's cell segment, its component ordinal and its dynamic slot are
+        // the ones a resolved reference to the same component is given, never a third reading of the ordinal law.
+        ViewCursor? entry = inner is RedefViewPlace { Coding: VarGroupWindow } window ? ViewCursor.Over(window) : null;
 
-        void Walk(DataItem g, AccessPath? path, int shift = 0)
+        void Walk(DataItem g, AccessPath? path, ViewCursor? view)
         {
-            foreach (var c in g.Children.Where(x => x.RedefinesTargetName is null))
+            foreach (var c in g.StorageChildren)
             {
                 if (failure is not null) return;
-                var cPath = path?.Add(new MemberSegment(c.ClrName));
+                var cPath = path?.Add(new MemberSegment(c));
+                var cView = view?.Child(c) as ViewCursor;
                 if (c.IsDynamicTable)
                 {
                     // r7c / r6c — the current capacity × the element width. ByteWidth counted ONE occurrence.
                     if (HasRuntimeLength(c) || (c.IsElementary && c.IsDynamicLength))
                     { failure = ImageOrStage($"the dynamic-capacity table '{c.CobolName ?? c.ClrName}' has a runtime-length element — a per-occurrence sum"); return; }
-                    // A CELL-BACKED group's table is a component of the cell (kb/Work PB1042): its path is the
-                    // group's cell and its ordinal relative to the group's first component.
-                    var tablePath = cPath ?? (inner is RedefViewPlace { Coding: VarGroupWindow tg }
-                        ? tg.Cell.Add(CellTableSegment.Of(c, CellOrdinal(tg, c, shift))) : null);
+                    // A CELL-BACKED group's table is a component of the cell (kb/Work PB1042): its path is the one
+                    // the group cursor gives it (ViewCursor.StoragePath: the scope's cell at the table's ordinal).
+                    var tablePath = cPath ?? cView?.StoragePath;
                     if (tablePath is null || c.OccursSpec?.CapacityRegister is not { } reg)
                     { failure = Stage($"the dynamic-capacity table '{c.CobolName ?? c.ClrName}' could not be addressed"); return; }
                     fixedPart -= c.ByteWidth;
@@ -2828,11 +2834,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     // SAME member kind the current-extent composer calls a NestedTable (GroupImageCodec), so
                     // DISPLAY, LENGTH and the boundary agree about which groups have a current extent.
                     bool perOccurrence = c.IsGroup && !DataItem.HasOdoBeneath(c)
-                                         && HasRuntimeLength(c) && (cPath is not null || inner is RedefViewPlace { Coding: VarGroupWindow });
+                                         && HasRuntimeLength(c) && (cPath is not null || cView is not null);
                     if (perOccurrence)
                     {
                         for (int i = 1; i <= times && failure is null; i++)
-                            Walk(c, cPath?.Add(new FixedTableSegment(new PositionConstant(i))), shift + (i - 1) * CellComponents.PerOccurrence(c));
+                            Walk(c, cPath?.Add(new FixedTableSegment(new PositionConstant(i), c)), cView?.Indexed(new PositionConstant(i)) as ViewCursor);
                     }
                     else if (HasRuntimeLength(c) || c.IsDynamicLength)
                     { failure = ImageOrStage($"the table '{c.CobolName ?? c.ClrName}' has a runtime-length element — a per-occurrence sum"); return; }
@@ -2843,20 +2849,17 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     // channel (LengthInBytes — r6's byte count); BYTE-LENGTH is the storage image already.
                     // A CELL-BACKED group's dynamic-length subordinate (an EXTERNAL record, an ADDRESS-OF-taken
                     // record — kb/Work PB1026) has no member path: its content rides the cell's dynamic slot, and
-                    // its place is built by THE ONE window builder over the same cell (Place.DynSlotWindow), at
-                    // its ordinal relative to the group's own first component (kb/Work PB1042).
-                    Place? cPlace = cPath is not null ? new MemberPlace(cPath, c)
-                        : inner is RedefViewPlace { Coding: VarGroupWindow vg } rv
-                            ? RedefViewPlace.For(rv.Backing, c, rv.Offset, cell: vg.Cell, dynOrdinal: CellOrdinal(vg, c, shift))
-                            : null;
+                    // its place is the group cursor's (ViewCursor.ToPlace, through THE ONE window builder), at its
+                    // ordinal relative to the group's own first component (kb/Work PB1042, PB6723).
+                    Place? cPlace = cPath is not null ? new MemberPlace(cPath, c) : cView?.ToPlace();
                     if (cPlace is null) { failure = Stage($"the dynamic-length subordinate '{c.CobolName ?? c.ClrName}' could not be addressed"); return; }
                     Add(new BoundIntrinsicCall(sig, [new BoundFieldOperand(cPlace)], PicCategory.Numeric)
                             { Arithmetic = ctx.Options.Arithmetic, LengthInBytes = !bytes && c.Pic is { Usage: Usage.National } });
                 }
-                else if (c.IsGroup) Walk(c, cPath, shift);
+                else if (c.IsGroup) Walk(c, cPath, cView);
             }
         }
-        Walk(group, basePath);
+        Walk(group, basePath, entry);
         if (failure is not null) return failure;
         if (fixedPart < 0) return Stage("its fixed extent is negative (an internal width disagreement)");
         BoundExpr sum = new BoundNumLiteral(fixedPart.ToString());
@@ -3068,7 +3071,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + $"as 1E{closestExp}, outside the {ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} "
                         + "intermediate's range — the entry shall be such that its values pass an "
                         + $"IN-ARITHMETIC-RANGE test ({AlgebraicRangeRule(sig)}; "
-                        + $"{ctx.Edition.Edition.CiteFrom2002("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l", y2014: "§2014:8.8.4.1.3.3 GR3l")})");
+                        + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l")})");
                     return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} float argument");
                 }
             }
@@ -3121,7 +3124,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (range is not { } r) return AlgebraicArgError(sig);   // no numeric capacity — screened above, belt and braces
         // A BINARY float usage's extreme is a carrier value the text only images (BoundNumLiteral.Carrier —
         // kb/Work PB1196): §2023:15.43.4 RV2's "represented in argument-1" is that exact binary32/binary64 value.
-        BinaryFloatCarrier? carrier = pic.IsFloat && pic.ClrType is "float" or "double"
+        BinaryFloatCarrier? carrier = pic.IsBinaryFloat
             ? (pic.IsSingle ? BinaryFloatCarrier.Binary32 : BinaryFloatCarrier.Binary64)
             : null;
         switch (sig.Name)
@@ -3225,7 +3228,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// </list></para></summary>
     internal BoundOperand BindArgOperand(Core.FunctionArgumentContext a, bool activationArgument = false)
     {
-        var before = host.ArgOrder.Mark;
+        var before = host.Window.Mark;
         var operand = BindArgOperandCore(a, activationArgument);
         host.ArgOrder.Record(operand, before);   // §2023:8.4.3.2.4 GR2 — the window settles the order (ArgumentOrder)
         return operand;
@@ -3456,7 +3459,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         if (SoleDataReference(a) is not { } dref || WrittenQualifiedName.Of(dref) is not { } named) return false;
         string name = named.Name;
-        var before = host.ArgOrder.Mark;   // the pre-ops its subscripts register are the argument's own (§2023:8.4.3.2.4 GR2, recorded below)
+        var before = host.Window.Mark;   // the pre-ops its subscripts register are the argument's own (§2023:8.4.3.2.4 GR2, recorded below)
 
         // Collect OF/IN qualifiers and the ONE trailing subscript group — which the grammar hangs off the LAST
         // qualification when qualifiers are present (qualification : (OF|IN) cobolWord (subscriptPart|refModPart)*).

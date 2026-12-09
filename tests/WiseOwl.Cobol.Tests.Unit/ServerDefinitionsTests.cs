@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.Json.Nodes;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Runtime.Mcs;
 using WiseOwl.Cobol.Runtime.Messaging;
 using Xunit;
 
@@ -21,7 +22,7 @@ public sealed class ServerDefinitionsTests : IDisposable
 
     private Func<string, ServerDefinition?> Read(string json)
     {
-        File.WriteAllText(Path.Combine(_dir, ServerDefinitions.FileName), json);
+        File.WriteAllText(Path.Combine(_dir, McsDefinitionsFile.FileName), json);
         return ServerDefinitions.Read(_dir);
     }
 
@@ -92,11 +93,23 @@ public sealed class ServerDefinitionsTests : IDisposable
     [InlineData("""{ "servers": [ 3 ] }""")]
     [InlineData("""{ "servers": { } }""")]
     [InlineData("""{ "servers": [ { "name": "S" }, { "name": "s " } ] }""")]                    // one server twice
+    [InlineData("""{ "servers": [ ], "servers": [ ] }""")]                                      // a member twice (kb/Work PB6553)
+    [InlineData("""{ "servers": [ { "name": "S", "name": "T" } ] }""")]
     [InlineData("[ ]")]
     [InlineData("{ not json")]
     public void ADefinitionThatCannotBeUsed_IsAnIoException(string json)
     {
         Assert.Throws<IOException>(() => Read(json));
+    }
+
+    [Fact]
+    public void AFileWithComments_IsRead()
+    {
+        // kb/Work PB6553: the one reader of mcs.json (McsDefinitionsFile) skips comments for both facilities; MessageControlTests.ADefinitionFileWithComments_IsUsable is the store's half.
+        Assert.Equal(5, Read("""
+            // the servers of this MCS
+            { "servers": [ { "name": "S", /* the longest message */ "maxLength": 5 } ] }
+            """)("S")!.MaxLength);
     }
 
     [Fact]

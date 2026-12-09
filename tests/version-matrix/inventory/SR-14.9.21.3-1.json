@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindInitiate",
  "test-ref": "unit:BoundDeferralDriftTests.ReportWriterOperand_NamingNoReport_IsARefusal",
  "editions": "85,2002,2014,2023",
- "notes": "GAP -> CONFORMS (kb/Work PB909). Rule text validated: cite.py --check 14.9.21.3 \"Report-name-1 shall be defined by a report description entry in the report section\" -> OK 1). An INITIATE operand naming no RD is COBOL1757 at bind; it used to be a COBOL1756 deferral whose message cited this very rule."
+ "notes": "GAP -> CONFORMS (kb/Work PB909). Rule text validated: cite.py --check 14.9.21.3 \"Report-name-1 shall be defined by a report description entry in the report section\" -> OK 1). An INITIATE operand naming no RD is COBOL1757 at bind; it used to be a COBOL1756 deferral whose message cited this very rule.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

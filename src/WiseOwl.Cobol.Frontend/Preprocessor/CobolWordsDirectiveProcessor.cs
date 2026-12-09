@@ -129,6 +129,19 @@ public static class CobolWordsDirectiveProcessor
         return (ops.Count == 0 ? CobolWordsMap.Empty : new CobolWordsMap(ops), firstUnitLine);
     }
 
+    /// <summary>The map a skeleton recorded (<see cref="CobolWordsMap.DirectiveText"/>, published as
+    /// <c>CompileState.CobolWordsMap</c>, DESIGN-external-repository §6.1) read back by THIS stage, the one parser of the
+    /// directive's syntax (kb/Work PB6422): the operations in order, with no source position. Null for a damaged record,
+    /// a line this stage refuses or does not take as a directive, which the caller reports.</summary>
+    public static CobolWordsMap? ReadRecorded(string directiveText)
+    {
+        var lines = DirectiveLines.Read(directiveText);
+        var diagnostics = new DiagnosticBag();
+        var (map, _) = Process(lines, diagnostics, "<recorded>");
+        // Every line is a directive this stage consumed: a line left standing is not one the map's own text writes.
+        return diagnostics.HasErrors || !CobolSpace.IsBlank(lines.Text) ? null : map;
+    }
+
     /// <summary>The words a directive contributes to the SR5 uniqueness multiset (both operands).</summary>
     private static IEnumerable<string> Words(CobolWordsOp op)
     {

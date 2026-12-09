@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift.Architecture;
 
 /// <summary>
 /// The BACKEND INPUT measured (DESIGN-backend-abstraction §1, §6; kb/Work PB4266): every type a code-generation backend
-/// can reach from the one value <c>ICodeGenBackend.Emit</c> receives, <c>BoundCompilation</c>, inside the layers that ARE
+/// can reach from the one value <c>CodeGenBackend.Emit</c> receives, <c>BoundCompilation</c>, inside the layers that ARE
 /// the neutral model (<c>compiler.model</c> and <c>compiler.bound</c>, as <c>docs/rearchitecture/architecture-edges.json</c>
 /// places their namespaces). A backend reaches a type by holding a value (a field of a value it holds), by calling a
 /// member (what a method or property returns: <c>HostSurface.TypeOf</c>'s <c>HostType</c>) and by naming a type of the

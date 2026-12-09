@@ -30,6 +30,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// can intercept.</item>
 /// </list>
 /// </summary>
+[GeneratedCodeCallable]
 public static class ActivationStack
 {
     /// <summary>The stack the run unit's thread is given: 384 MiB of reserved address space, which the operating system
@@ -100,10 +101,11 @@ public static class ActivationStack
     /// pushed: "If the method is not found or the resources necessary to execute the method are not available, the
     /// EC-OO-METHOD exception condition is set to exist, the method invocation is not successful". The CALL and function
     /// arm is <see cref="ProgramTable.CallProgram"/>'s, which raises EC-PROGRAM-RESOURCES through the CALL carrier.</summary>
+    [GeneratedCodeCallable]
     public static void RequireForMethod(string method, string className)
     {
         if (!IsAvailable())
-            throw new CobolFatalException("EC-OO-METHOD",
+            throw ExceptionState.OoMethodViolation(   // checking-gated, kb/Work PB6353
                 $"INVOKE '{method}' of class '{className}': the stack the method needs {Exhausted} "
                 + "(ISO §2023:14.9.23.4 GR7b; docs/CONFORMANCE.md DOC-A.1-102)");
     }

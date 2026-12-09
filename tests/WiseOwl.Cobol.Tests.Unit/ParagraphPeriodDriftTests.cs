@@ -95,7 +95,7 @@ public sealed class ParagraphPeriodDriftTests : WiseOwlCobolTestBase
     {
         foreach (var d in new[] { DiagnosticCatalog.ParagraphInteriorPeriod, DiagnosticCatalog.ParagraphPeriodMissing })
         {
-            Assert.Equal(EditionSeverity.Error, d.Severity);
+            Assert.Equal(DiagnosticSeverity.Error, d.Severity);
             Assert.Single(DiagnosticCatalog.All, x => x.Code == d.Code);
         }
     }

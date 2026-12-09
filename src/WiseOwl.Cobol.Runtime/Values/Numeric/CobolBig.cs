@@ -31,11 +31,6 @@ internal readonly struct CobolBig
     /// <summary>The largest integer a value may hold, in bits (about 1.26 million digits): the working-size cap on a power or a product.</summary>
     internal const long MaxBits = 1L << 22;
 
-    private static readonly BigInteger LowMask = (BigInteger.One << 128) - 1;
-
-    /// <summary>10^38: the low-order digits a store can use of a value past the carrier.</summary>
-    private static readonly UInt128 TenTo38 = (UInt128)BigInteger.Pow(10, 38);
-
     /// <summary>The exact integer; the value is <c>Value × 10^-Scale</c>.</summary>
     internal BigInteger Value { get; }
 
@@ -61,14 +56,14 @@ internal readonly struct CobolBig
 
     // ── construction ────────────────────────────────────────────────────────────────────────────────────────
 
-    private static CobolSizeError Overflow() => new("a native intermediate exceeds the exact range "
+    private static CobolSizeError Overflow() => CobolSizeError.Overflow("a native intermediate exceeds the exact range "
         + "(|value| >= 10^6145 or an integer past 2^22 bits; ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, "
-        + "A.1 item 179: EC-SIZE-OVERFLOW)", "EC-SIZE-OVERFLOW");
+        + "A.1 item 179: EC-SIZE-OVERFLOW)");
 
     /// <summary>A power of a base below one in magnitude whose integer would pass the working cap: far below the decimal128 range's
     /// smallest magnitude, 10^-6176 (ISO §2023:8.8.1.5.2 GR2: a nonzero value too small to be contained is EC-SIZE-UNDERFLOW).</summary>
-    private static CobolSizeError Underflow() => new("a native power is too small to be contained "
-        + "(|value| below 10^-6176; ISO §2023:8.8.1.5.2 r2, §2023:14.7.5 case 5: EC-SIZE-UNDERFLOW)", "EC-SIZE-UNDERFLOW");
+    private static CobolSizeError Underflow() => CobolSizeError.Underflow("a native power is too small to be contained "
+        + "(|value| below 10^-6176; ISO §2023:8.8.1.5.2 r2, §2023:14.7.5 case 5: EC-SIZE-UNDERFLOW)");
 
     /// <summary>The value <c>value × 10^-scale</c>, range-checked: EC-SIZE-OVERFLOW past <see cref="MaxIntegerDigits"/> integer digits (a
     /// <paramref name="working"/> value is exempt) or <see cref="MaxBits"/> bits.</summary>
@@ -123,6 +118,47 @@ internal readonly struct CobolBig
         return (negative, mantissa >> trailing, exponent + trailing);
     }
 
+    /// <summary>⛔ THE EXACT VALUE OF A FINITE BINARY64 AT A DECIMAL SCALE (kb/Work PB623, PB6554), as a signed numerator over a
+    /// POSITIVE denominator: <c>v·10^scale = ±mantissa·5^scale·2^(exponent+scale)</c> from <see cref="SplitBinary64"/>, with a
+    /// negative scale's 5^|scale| and a negative exponent+scale's 2^|exponent+scale| joining the denominator. The mantissa is odd,
+    /// so the ratio is in lowest terms as to 2 and "the denominator is 1" is exactly "the value has no digits past this scale".
+    /// The binary64 lane's landing rounds this ratio (<see cref="TryLandBinary64"/>) and keeps its low-order digits
+    /// (<see cref="LowOrderDigitsOfBinary64"/>); until PB6554 <c>CobolFloat</c> kept its own decomposition and this arithmetic
+    /// outside the one file the value model's BigInteger ban exempts.</summary>
+    private static BigInteger Binary64AtScale(double v, int scale, CobolRounding mode)
+    {
+        var (negative, mantissa, exponent) = SplitBinary64(v);
+        BigInteger num = negative ? -mantissa : mantissa, den = BigInteger.One;
+        if (scale >= 0) num *= BigInteger.Pow(5, scale); else den = BigInteger.Pow(5, -scale);
+        int e2 = exponent + scale;
+        if (e2 >= 0) num <<= e2; else den <<= -e2;
+        // The quotient rounds through the ONE CobolNum.RoundDiv kernel (its divisor is positive by construction).
+        return den.IsOne ? num : CobolNum.RoundDiv(num, den, mode);
+    }
+
+    /// <summary>A finite binary64's exact value at <paramref name="scale"/> fraction digits, rounded per <paramref name="mode"/>
+    /// (<see cref="Binary64AtScale"/>), landed in <paramref name="landed"/> when the <see cref="Int128"/> carrier holds it; false
+    /// otherwise, and the caller applies its own landing form. The cold arm of <c>CobolFloat.TryExactScaled</c>, whose native
+    /// arm answers every PICTURE-shaped scale inside the carrier. ROUNDING MODE PROHIBITED raises
+    /// <see cref="CobolSizeError.ProhibitedInexact"/> from the rounding decision when the ratio does not divide.</summary>
+    internal static bool TryLandBinary64(double v, int scale, CobolRounding mode, out Int128 landed)
+    {
+        BigInteger exact = Binary64AtScale(v, scale, mode);
+        bool fits = exact >= (BigInteger)Int128.MinValue && exact <= (BigInteger)Int128.MaxValue;
+        landed = fits ? (Int128)exact : Int128.Zero;
+        return fits;
+    }
+
+    /// <summary>The 38 LOW-ORDER digits, sign kept, of a finite binary64's EXACT value at <paramref name="scale"/> fraction digits,
+    /// rounded per <paramref name="mode"/> (kb/Work PB77) — the digits a truncating landing keeps of a value the Int128 carrier
+    /// cannot hold (the receiver's own store then keeps ITS low-order digits of these, so the composition is exact whenever the
+    /// receiver's digit positions fit under 38 minus the landing's excess scale — which <c>ReceiverContext.WorkingScale</c>'s cap
+    /// guarantees). It is <see cref="Binary64AtScale"/>, the same exact expansion the in-carrier landing uses, taken modulo
+    /// 10^38, so "past the carrier" changes only WHICH digits survive, never WHAT the value is. Its callers guard non-finite
+    /// before calling.</summary>
+    internal static Int128 LowOrderDigitsOfBinary64(double v, int scale, CobolRounding mode) =>
+        (Int128)(Binary64AtScale(v, scale, mode) % Pow10(38));        // sign-preserving remainder — the low-order digits
+
     /// <summary>The value on the 256-bit form at its own scale when its integer fits, else false (the form this struct exists for).</summary>
     internal bool TryToWide(out CobolWide wide)
     {
@@ -132,17 +168,13 @@ internal readonly struct CobolBig
             wide = default;
             return false;
         }
-        wide = CobolWide.FromParts(Value.Sign < 0, (UInt128)(magnitude >> 128), (UInt128)(magnitude & LowMask));
+        wide = CobolWide.FromParts(Value.Sign < 0, (UInt128)(magnitude >> 128), (UInt128)(magnitude & UInt128.MaxValue));
         return true;
     }
 
     // ── powers of ten and digit counts ──────────────────────────────────────────────────────────────────────
 
-    /// <summary>10^<paramref name="n"/> for 0 ≤ n &lt; 128, from an immutable table: the scales that recur inside one expression.</summary>
-    private static readonly BigInteger[] SmallPowers = Enumerable.Range(0, 128).Select(i => BigInteger.Pow(10, i)).ToArray();
-
-    /// <summary>10^<paramref name="n"/>: the table for a small power, else formed.</summary>
-    internal static BigInteger Pow10(int n) => n < SmallPowers.Length ? SmallPowers[n] : BigInteger.Pow(10, n);
+    internal static BigInteger Pow10(int n) => BigInteger.Pow(10, n);
 
     /// <summary>The decimal digits of a positive integer: the logarithm's estimate, verified against the powers of ten around it.</summary>
     internal static int Digits(BigInteger magnitude)
@@ -220,18 +252,7 @@ internal readonly struct CobolBig
         if (b.Value.IsZero) throw CobolSizeError.ZeroDivide();
         long preferred = (long)b.Scale - a.Scale;
         if (a.Value.IsZero) return CobolDec.Zero(preferred);
-        BigInteger magnitude = BigInteger.Abs(a.Value), divisor = BigInteger.Abs(b.Value);
-        int up = Math.Max(0, 36 + Digits(divisor) - Digits(magnitude));
-        BigInteger quotient = BigInteger.DivRem(magnitude * Pow10(up), divisor, out BigInteger remainder);
-        bool inexact = !remainder.IsZero;
-        long steps = up;
-        int digits = Digits(quotient);
-        if (digits > 37)
-        {
-            quotient = BigInteger.DivRem(quotient, Pow10(digits - 37), out remainder);
-            inexact |= !remainder.IsZero;
-            steps -= digits - 37;
-        }
+        var (quotient, steps, inexact) = TruncatedQuotient(BigInteger.Abs(a.Value), BigInteger.Abs(b.Value), headroom: 36, cap: 37);
         int exp = (int)Math.Clamp(preferred - steps, int.MinValue, int.MaxValue);
         UInt128 low = (UInt128)quotient;
         if (!inexact && steps > 0) low = CobolDec.ToPreferredExponent(low, ref exp, (int)Math.Clamp(preferred, int.MinValue, int.MaxValue));
@@ -252,29 +273,36 @@ internal readonly struct CobolBig
         if (denominator.IsZero) throw CobolSizeError.ZeroDivide();
         long preferred = numeratorExp - denominatorExp;
         if (numerator.IsZero) return CobolDec.Zero(preferred);
-        BigInteger magnitude = BigInteger.Abs(numerator), divisor = BigInteger.Abs(denominator);
-        int up = Math.Max(0, digits + 1 + Digits(divisor) - Digits(magnitude));
+        var (quotient, steps, inexact) = TruncatedQuotient(BigInteger.Abs(numerator), BigInteger.Abs(denominator), headroom: digits + 1, cap: digits);
+        int exp = (int)Math.Clamp(preferred - steps, int.MinValue, int.MaxValue);
+        if (inexact && quotient.IsEven) quotient += 1;                       // round to odd: an inexact quotient keeps an odd digit
+        UInt128 low = (UInt128)quotient;
+        // An exact quotient is held at the preferred exponent: the ONE reduction every SDIDI quotient takes (CobolDec.Div's).
+        if (!inexact) low = CobolDec.ToPreferredExponent(low, ref exp, (int)Math.Clamp(preferred, int.MinValue, int.MaxValue));
+        Int128 significand = (Int128)low;
+        return new CobolDec((numerator.Sign < 0) != (denominator.Sign < 0) ? -significand : significand, exp);
+    }
+
+    /// <summary>⛔ THE DIGIT PHASE OF EVERY EXACT SDIDI QUOTIENT, ONCE (kb/Work PB6533): <paramref name="magnitude"/> pre-scaled so
+    /// that its truncated quotient by <paramref name="divisor"/> carries <paramref name="headroom"/> or one more significant digits,
+    /// then trimmed to at most <paramref name="cap"/>, every digit the division or the trim leaves behind folded into
+    /// <c>Inexact</c>; <c>Steps</c> is the net power of ten applied, which the caller subtracts from the preferred exponent.
+    /// <see cref="QuotientDec"/> (36 / 37, for the 34-digit rounding) and <see cref="QuotientToOdd"/> (digits + 1 / digits, for a
+    /// floating-point edited receiver's round-to-odd) differ only in these two numbers and in the rounding that follows.</summary>
+    private static (BigInteger Quotient, long Steps, bool Inexact) TruncatedQuotient(BigInteger magnitude, BigInteger divisor, int headroom, int cap)
+    {
+        int up = Math.Max(0, headroom + Digits(divisor) - Digits(magnitude));
         BigInteger quotient = BigInteger.DivRem(magnitude * Pow10(up), divisor, out BigInteger remainder);
         bool inexact = !remainder.IsZero;
         long steps = up;
         int held = Digits(quotient);
-        if (held > digits)
+        if (held > cap)
         {
-            quotient = BigInteger.DivRem(quotient, Pow10(held - digits), out remainder);
+            quotient = BigInteger.DivRem(quotient, Pow10(held - cap), out remainder);
             inexact |= !remainder.IsZero;
-            steps -= held - digits;
+            steps -= held - cap;
         }
-        long exp = preferred - steps;
-        if (inexact)
-        {
-            if (quotient.IsEven) quotient += 1;
-        }
-        else
-        {
-            while (exp < preferred && !quotient.IsZero && (quotient % 10).IsZero) { quotient /= 10; exp++; }
-        }
-        Int128 significand = (Int128)quotient;
-        return new CobolDec((numerator.Sign < 0) != (denominator.Sign < 0) ? -significand : significand, (int)Math.Clamp(exp, int.MinValue, int.MaxValue));
+        return (quotient, steps, inexact);
     }
 
     /// <summary>⛔ THE EXACT QUOTIENT LANDED ONCE AT <paramref name="toScale"/> (kb/Work PB4701): the final transfer of a native
@@ -458,27 +486,15 @@ internal readonly struct CobolBig
         return Land(landed, checkedTransfer);
     }
 
-    /// <summary>An integer landed in the <see cref="Int128"/> carrier: itself when it fits (the carrier's magnitude limit is
-    /// <see cref="Int128.MaxValue"/> on both signs, <c>CobolDec.TransferWide</c>'s), else EC-SIZE-TRUNCATION under a checked transfer
-    /// (§2023:14.7.5 case 3) and the value's low-order 38 digits — what a store can use — otherwise.</summary>
+    /// <summary>An integer landed in the <see cref="Int128"/> carrier by the one landing rule (<see cref="Int128Landing.Land"/>):
+    /// itself when it fits, else EC-SIZE-TRUNCATION under a checked transfer (§2023:14.7.5 case 3) and the value's low-order 38
+    /// digits otherwise. A magnitude past 2^256 is past the carrier by that fact; reduced modulo 10^76 and kept 10^76 above that
+    /// remainder (below 2^256), it keeps the two facts the landing reads, past the carrier and its low-order 38 digits.</summary>
     private static Int128 Land(BigInteger integer, bool checkedTransfer)
     {
-        if (BigInteger.Abs(integer) <= (BigInteger)Int128.MaxValue) return (Int128)integer;
-        if (checkedTransfer) throw PastTheCarrier();
-        return (Int128)BigInteger.Remainder(integer, Pow10(38));
+        BigInteger magnitude = BigInteger.Abs(integer);
+        if (magnitude.GetBitLength() > 256) magnitude = BigInteger.Remainder(magnitude, Pow10(76)) + Pow10(76);
+        return Int128Landing.Land(integer.Sign < 0, (UInt128)(magnitude >> 128), (UInt128)(magnitude & UInt128.MaxValue),
+            checkedTransfer, "the value");
     }
-
-    /// <summary><see cref="Land(BigInteger, bool)"/> for an integer the 128-bit magnitude <paramref name="magnitude"/> holds (the wide form's
-    /// quotient, <c>CobolExact.QuotientAtScale</c>): the one landing rule, spelled once for both magnitudes.</summary>
-    internal static Int128 Land(UInt128 magnitude, bool negative, bool checkedTransfer)
-    {
-        if (magnitude <= (UInt128)Int128.MaxValue) return negative ? -(Int128)magnitude : (Int128)magnitude;
-        if (checkedTransfer) throw PastTheCarrier();
-        Int128 low = (Int128)(magnitude % TenTo38);
-        return negative ? -low : low;
-    }
-
-    private static CobolSizeError PastTheCarrier() =>
-        new("the value is further from zero than any fixed-point receiver permits (ISO §2023:14.7.5 "
-            + "case 3 — EC-SIZE-TRUNCATION; the receiver is left unchanged)", "EC-SIZE-TRUNCATION");
 }

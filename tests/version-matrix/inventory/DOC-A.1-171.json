@@ -5,5 +5,6 @@
  "code-location": "docs/CONFORMANCE.md#DOC-A.1-171; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Clock",
  "test-ref": "unit:CobolDateWindowingTests.SecondsPastMidnight_PinnedClock_ExactTicks; unit:CobolDateWindowingTests.SecondsPastMidnight_Range_StandardNumericTimeForm",
  "editions": "2014,2023",
- "notes": "editions 2014,2023 (kb/Work PB3173, S0b; DESIGN-conformance-suite.md §6 step 0): the SECONDS-PAST-MIDNIGHT function exists from 2014 (IntrinsicCatalog.cs, the COBOL1502 edition window)."
+ "notes": "editions 2014,2023 (kb/Work PB3173, S0b; DESIGN-conformance-suite.md §6 step 0): the SECONDS-PAST-MIDNIGHT function exists from 2014 (IntrinsicCatalog.cs, the COBOL1502 edition window).",
+ "enumerates": "none"
 }

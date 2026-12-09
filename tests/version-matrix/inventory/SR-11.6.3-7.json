@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#AddSkeleton",
  "test-ref": "conformance-test:ParameterizedClassTests.RepeatedParameterName_2239",
  "editions": "2002,2014,2023",
- "notes": "kb/Work/PB759.md landed w46i3. INTERFACE-ID USING T T -> COBOL2239 (the test is the interface arm)."
+ "notes": "kb/Work/PB759.md landed w46i3. INTERFACE-ID USING T T -> COBOL2239 (the test is the interface arm).",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// entry's own clause against the one it inherits and applies the effective clause to its analyzed PICTURE.
 /// <para>It walks the forest its <see cref="DataBinder"/> owns, so it takes that binder as <see cref="TypeExpansion"/> does: the
 /// edition and the binder state stay the binder's. Reached as <see cref="DataBinder.Inheritance"/>; <see cref="UsageInheritancePass"/>,
-/// <see cref="InheritSignClausesPass"/> and the description completion ahead of the pipeline (<c>DataBinder.CompleteDescriptionAhead</c>)
+/// <see cref="InheritSignClausesPass"/> and the description completion ahead of the pipeline (<see cref="DescriptionDemand.CompleteDescriptionAhead"/>)
 /// drive it, which is why the rules have one home and neither pass needs the binder's entry walk.</para>
 /// </summary>
 internal sealed class DescriptionInheritance(DataBinder data)
@@ -58,7 +58,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     {
         // A subtree a constant's length phrase completed ahead of the pipeline was walked then, with the usage its
         // ancestors hand down (CompleteDescriptionAhead, kb/Work PB2465): walking it again would screen it twice.
-        if (data.CompletedAhead(item)) return;
+        if (data.Demand.IsCompletedAhead(item)) return;
         using var _ = data.Edition.At(item);
 
         // ⛔ A copy's facts are its declaration's (kb/Work PB3682): the screens below are asked of the entry only when
@@ -133,7 +133,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     }
 
     /// <summary>The usage <paramref name="item"/>'s ancestors hand down to it — what <see cref="UsageInheritanceWalk"/>
-    /// would pass it, computed before the walk reaches it, for <see cref="CompleteDescriptionAhead"/> (kb/Work
+    /// would pass it, computed before the walk reaches it, for <see cref="DescriptionDemand.CompleteDescriptionAhead"/> (kb/Work
     /// PB2465). <see cref="HandDown"/> folded from the root, with each enclosing GROUP-USAGE implied on its subordinate
     /// groups first, exactly as the group arm implies it (<see cref="ImplyGroupUsage"/>).</summary>
     internal static InheritedUsage InheritedUsageAt(DataItem item)
@@ -430,11 +430,11 @@ internal sealed class DescriptionInheritance(DataBinder data)
             : pic?.WithBlankWhenZeroSeparateSign(sign);
 
     /// <summary>One entry of the §2023:13.18.52.4 GR1 walk: the nearest enclosing clause, unless the entry wrote its own.
-    /// A subtree completed ahead of the pipeline (<see cref="CompleteDescriptionAhead"/>, kb/Work PB2465) took its
+    /// A subtree completed ahead of the pipeline (<see cref="DescriptionDemand.CompleteDescriptionAhead"/>, kb/Work PB2465) took its
     /// clause then and is passed over.</summary>
     internal void InheritSignWalk(DataItem item, SignSpec? inherited)
     {
-        if (data.CompletedAhead(item)) return;
+        if (data.Demand.IsCompletedAhead(item)) return;
         SignSpec? effective = item.OwnSign ?? inherited;
         // GR1 applies a group's clause to "each numeric item subordinate to the group", with no usage
         // condition of its own; ApplyEffectiveSign holds the §2023:13.18.52.3 SR2 usage pair, once.

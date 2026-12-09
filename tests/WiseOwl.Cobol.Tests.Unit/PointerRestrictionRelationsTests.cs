@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <item>The SET relation — §2023:14.9.39.3 SR19 ("restricted to the same type"), SR20 / SR22 ("the same signature") — over
 /// what each pointer may CONTAIN (<see cref="ActivationDescription.ContentRestriction"/>: a prototype pointer's signature
 /// class; every prototype has one, the external repository entry's for §2023:12.3.8.4 GR10c, kb/Work PB2103): a SET of the
-/// pair (<see cref="ActivationRelations.ReturningMatches"/>, §2023:9.3.6 rule 6) and a BY CONTENT argument (§2023:14.8.2.3.3).</item>
+/// pair (<see cref="ActivationMatch.ReturningMatches"/>, §2023:9.3.6 rule 6) and a BY CONTENT argument (§2023:14.8.2.3.3).</item>
 /// <item>The identity rules — "both shall be restricted and of the same type" (§2023:14.8.2.3.2, read through §2023:8.5.3.1: the
 /// TYPE clause's declaration, <see cref="ActivationDescription.PointerType"/>, and its USAGE clause) for a BY REFERENCE argument, and
 /// §2023:14.8.3.3's "the same ... USAGE clauses" for a returning item — over the TO phrase as it NAMES its prototype
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </list>
 /// So two pointers restricted to two prototypes of one signature, or alike under two type-names, are admitted by the
 /// first and refused by the second — the standard's split, as an object reference of a subclass is. The pair-mode
-/// identity of §2023:9.3.8.2.3 rules 3 and 6 (<see cref="ActivationRelations.SignatureDifference"/>) is a second identity rule:
+/// identity of §2023:9.3.8.2.3 rules 3 and 6 (<see cref="ActivationSignature.SignatureDifference"/>) is a second identity rule:
 /// it asks the TO phrase's name too (kb/Work PB4442).
 /// </summary>
 public sealed class PointerRestrictionRelationsTests
@@ -34,16 +34,16 @@ public sealed class PointerRestrictionRelationsTests
     };
 
     private static bool Set(ActivationDescription receiving, ActivationDescription sending) =>
-        ActivationRelations.ReturningMatches(receiving, sending);
+        ActivationMatch.ReturningMatches(receiving, sending);
 
     private static bool ByReference(ActivationDescription formal, ActivationDescription argument) =>
-        ActivationRelations.CallArgumentViolation(CobolPassMode.Reference, argument, formal, specifiedProgram: true) is null;
+        ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, argument, formal, specifiedProgram: true) is null;
 
     private static bool ByContent(ActivationDescription formal, ActivationDescription argument) =>
-        ActivationRelations.CallArgumentViolation(CobolPassMode.Content, argument, formal, specifiedProgram: true) is null;
+        ArgumentConformance.CallArgumentViolation(CobolPassMode.Content, argument, formal, specifiedProgram: true) is null;
 
     private static bool Returning(ActivationDescription receiving, ActivationDescription sending) =>
-        ActivationRelations.CallReturningViolation(receiving, sending) is null;
+        ReturningConformance.CallReturningViolation(receiving, sending) is null;
 
     /// <summary>(receiving / formal pointer, sending / argument pointer, does the SET admit, do the identity rules admit).
     /// Each pointer is (TO phrase, signature class, type).</summary>
@@ -146,13 +146,13 @@ public sealed class PointerRestrictionRelationsTests
         var formal = Pointer(ActivationCategory.ProgramPointer, "TO p1", "SIG s", "tb");
         var argument = Pointer(ActivationCategory.ProgramPointer, "TO p1", "SIG s", "tc");
         Assert.False(ByReference(formal, argument));
-        Assert.Contains("not of the same type", ActivationRelations.CallArgumentViolation(
+        Assert.Contains("not of the same type", ArgumentConformance.CallArgumentViolation(
             CobolPassMode.Reference, argument, formal, specifiedProgram: true));
         Assert.True(Returning(formal, argument));
         Assert.True(Set(formal, argument));
         // A method §2023:9.3.6 bound asks it too (3 e) proved only the USAGE clause).
-        Assert.Null(ActivationRelations.MatchViolation(argument, formal));
-        Assert.NotNull(ActivationRelations.ParameterViolation(argument, formal));
+        Assert.Null(ActivationMatch.MatchViolation(argument, formal));
+        Assert.NotNull(ArgumentConformance.ParameterViolation(argument, formal));
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public sealed class PointerRestrictionRelationsTests
         Assert.False(Returning(program, function));
         Assert.False(ByReference(program, function));
         Assert.False(Set(program, function));
-        Assert.NotNull(ActivationRelations.SignatureDifference(program, function));
+        Assert.NotNull(ActivationSignature.SignatureDifference(program, function));
     }
 
     /// <summary>⛔ THE DESCRIPTION OF A RESTRICTED POINTER IS ITS TO PHRASE, FOR EVERY ASKER (kb/Work PB4442, PB4491). §2023:9.3.8.2.3
@@ -222,13 +222,13 @@ public sealed class PointerRestrictionRelationsTests
         var q1 = Pointer(category, "TO q1", "SIG s");
         var q2 = Pointer(category, "TO q2", "SIG s");
         var other = Pointer(category, "TO q3", "SIG t");
-        Assert.NotNull(ActivationRelations.SignatureDifference(q1, q2));
-        Assert.NotNull(ActivationRelations.SignatureDifference(q2, q1));
-        Assert.Null(ActivationRelations.SignatureDifference(q1, q1 with { }));
+        Assert.NotNull(ActivationSignature.SignatureDifference(q1, q2));
+        Assert.NotNull(ActivationSignature.SignatureDifference(q2, q1));
+        Assert.Null(ActivationSignature.SignatureDifference(q1, q1 with { }));
         Assert.True(Set(q1, q2));
         Assert.False(Set(q1, other));
         // An unrestricted pointer is a third description.
         var unrestricted = Pointer(category, ActivationDescription.Unrestricted, ActivationDescription.Unrestricted);
-        Assert.NotNull(ActivationRelations.SignatureDifference(q1, unrestricted));
+        Assert.NotNull(ActivationSignature.SignatureDifference(q1, unrestricted));
     }
 }

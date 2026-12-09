@@ -47,7 +47,7 @@ public static class DirectiveStateRegistry
             "The exception-checking toggles (§2023:7.3.25.4), folded by the binder's TurnState."),
         new(Constructs.RefModZeroLength2023, [nameof(RefModZeroLengthDirectiveProcessor)],
             [nameof(DirectiveResults.RefModZeroLengthEvents)],
-            "The zero-length allowance toggles (§2023:7.3.23.3), folded by the binder's RefModZeroLengthState."),
+            "The zero-length allowance toggles (§2023:7.3.23.3), folded per reference-modification site by the binder's OnOffDirectiveState."),
         new(Constructs.Flag02Directive2014, [nameof(FlagDirectiveProcessor), nameof(ConditionalCompilationProcessor)],
             [nameof(DirectiveResults.FlagEvents)],
             "The FLAG-02 option toggles (§2023:7.3.14.4) — bound options folded by FlagState, frontend-inline options by "
@@ -63,7 +63,7 @@ public static class DirectiveStateRegistry
         new(Constructs.LeapSecondDirective2002, [nameof(LeapSecondDirectiveProcessor)],
             [nameof(DirectiveResults.LeapSecondEvents)],
             "The ON/OFF toggles (§2023:7.3.17.4), folded per compilation unit at its first line by the binder's "
-            + "LeapSecondState (§2023:7.3.4 GR5; kb/Work PB1378) — §2023:7.3.17.3 SR1 keeps the directive out of every unit, "
+            + "OnOffDirectiveState (§2023:7.3.4 GR5; kb/Work PB1378) — §2023:7.3.17.3 SR1 keeps the directive out of every unit, "
             + "so the fold at a unit's first line is the state its whole text reads."),
         new(Constructs.CallConventionDirective2002, [], [],
             "NONE HELD: WiseOwl COBOL defines no call-convention-name (DOC-A.1-68), so COBOL — the §2023:7.3.9.3 GR1 "
@@ -82,7 +82,7 @@ public static class DirectiveStateRegistry
         new(Constructs.PropagateDirective2002, [nameof(PropagateDirectiveProcessor)],
             [nameof(DirectiveResults.PropagateEvents)],
             "The automatic-propagation toggles (§2023:7.3.21.4 GR1/GR3), folded per source element by the binder's "
-            + "PropagateState (kb/Work PB1119)."),
+            + "OnOffDirectiveState (kb/Work PB1119)."),
         new(Constructs.Flag85DirectiveWindow, [nameof(FlagDirectiveProcessor)], [nameof(DirectiveResults.FlagEvents)],
             "The FLAG-85 option toggles (§2002:7.2.11.3 GR2, GR3) — folded by FlagState (kb/Work PB5600). The directive was "
             + "removed at 2023 (Annex E.2 item 21) while PUSH/POP exist only at 2023, so no SOURCE holds both; the "

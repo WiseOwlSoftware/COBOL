@@ -11,11 +11,15 @@ apart (the 1985 transcription keeps no indentation at all), so the answer is the
 `measure_sublist_levels.py`'s is for a sub-list.
 
 ONE MECHANISM FOR EVERY EDITION. The candidates are the edition's reader's (`READERS`: the paragraphs after a rule, and
-the block lead-ins that calibrate), each with its key (clause, digest of its text, order among equal digests: the key a
-unit's disposition has) and the PDF page its text starts on. Each is found on its page and the next by its opening words
-(fuzzily: the 1985 text layer is OCR), and the x of its first printed line is set against the page's own margin (the
-commonest left edge of its long lines). Level 0 is CALIBRATED on the lead-ins, which print at the block's margin by
-definition: their median offset (1985 indents every paragraph's first line, 17.7 pt; 2023 indents none), each level
+the block lead-ins that calibrate, each a text_units.BlockParagraph), each with its key (clause, digest of its text,
+order among equal digests: the key a unit's disposition has) and the PDF page its text starts on. 1985's reader is
+rule_catalog_1985.block_paragraphs; an ISO edition's is its extraction (extract_rule_catalog.iso_reading: the rule scan
+holds each rule's lines), for every ISO edition whose `IsoEdition.margins_measured` is set. Each is found on its page
+and the next by its opening words (fuzzily: the 1985 text layer is OCR; 2002's is the typeset text, kb/Work PB4813),
+in the edition's body band (`BAND_OF`), and the x of its first printed line is set against the block's margin, read
+as the edition's PDF is made (`MARGIN_OF`): a scan's from each page (the leftmost left edge its long lines share), a
+typeset PDF's from its layout (the left edge of its rule labels on the pages of one parity). Level 0 is CALIBRATED on the lead-ins, which print at the block's margin by
+definition: their median offset (1985 indents every paragraph's first line, 17.8 pt; 2002 indents none), each level
 `LEVEL_PT` (17.5 pt) deeper. A paragraph whose best matches print at more than one level, or not found, is read on the
 rendered page (`scripts/render-spec-page.py <page>`) and the reading recorded by hand, with the page and what was seen,
 in `scripts/spec/data/margin-readings-<year>.json` (`readings`); `--write` records each reading's level in the data
@@ -27,12 +31,12 @@ regeneration (`extract_rule_catalog.py`) and its `--check` read it without the l
 not record, or a record no candidate has, is a finding of the edition's catalog (`refusals`), and a level-0 paragraph is
 a unit of the content-keyed manifest's `paragraph-blocks` (`at_margin`).
 
-    python scripts/spec/measure_margin_levels.py --edition 1985 [--private <dir holding the PDFs>]   # report
-    python scripts/spec/measure_margin_levels.py --edition 1985 --write                             # record it
-    python scripts/spec/measure_margin_levels.py --edition 1985 --check                             # data vs text, no PDF
+    python scripts/spec/measure_margin_levels.py --edition {1985,2002} [--private <dir holding the PDFs>]   # report
+    python scripts/spec/measure_margin_levels.py --edition {1985,2002} --write                             # record it
+    python scripts/spec/measure_margin_levels.py --edition {1985,2002} --check                             # no PDF
 
-2023's reader of its candidates is not built yet (kb/Work PB5449, item 3's 2023 half): its measurement at design time,
-outside the repository, found 122 level-0 paragraphs after a rule.
+2023 is not measured yet (kb/Work PB5449, item 3's 2023 part): its reader is built (the ISO extraction's, 445
+paragraphs after a rule), and what it lacks is the 2023 PDF's measurement, its readings and its `margins_measured`.
 """
 from __future__ import annotations
 
@@ -48,7 +52,7 @@ import sys
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 from cite import norm  # noqa: E402  (ONE notion of "the same words" as the citation checker's)
-from measure_sublist_levels import LEVEL_PT, _visual_lines  # noqa: E402  (ONE notion of a printed line and a level)
+from measure_sublist_levels import FOOT_Y, LEVEL_PT, _visual_lines  # noqa: E402  (ONE notion of a printed line and a level)
 import spec_pdf  # noqa: E402  (the one PDF locator, kb/Work PB3208)
 sys.path.append(str(REPO / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -68,11 +72,20 @@ FUZZ, MATCH_CHARS, MIN_CHARS = 0.9, 60, 20
 MARGIN_BIN = 4
 #: How many long lines must share a left edge for it to be the margin (`_margin_of`).
 MARGIN_LINES = 2
-#: Where each edition's PDF body band begins, in points from the page top: below it is the running head. The 1985 scan
-#: prints a page's first body line as high as 41 pt and its running head above 40 pt (kb/Work PB5998: at 60 pt the band
-#: dropped the first line of a page, 8 of the 63 paragraphs then not found: on pages 161, 247, 249, 267, 325, 347, 419
-#: and 614).
-HEAD_Y_OF = {1985: 40}
+#: Each edition's PDF body band, (top, bottom) in points from the page top: above it the running head, below it the
+#: footer. The 1985 scan prints a page's first body line as high as 41 pt and its running head above 40 pt (kb/Work
+#: PB5998: at 60 pt the band dropped the first line of a page, 8 of the 63 paragraphs then not found: on pages 161, 247,
+#: 249, 267, 325, 347, 419 and 614). The 2002 PDF prints its running head down to 55 pt and its footer (the copyright
+#: line and the folio) from 755 pt, on a 792 pt page (kb/Work PB5449 item 3, 2002).
+BAND_OF = {1985: (40, FOOT_Y), 2002: (60, 750)}
+#: How each edition's block margin is read (`margins`). "page": the 1985 scan sits differently on every page, so each
+#: page's own margin (`_margin_of`). "layout": a typeset PDF prints every page of one parity on one text block, so the
+#: margin is the layout's (`layout_margins`); a page's own leftmost shared edge is no margin there, since a page of rule
+#: text prints no line at the block's margin at all (§2002:13.16.38.3 GR13's symbols, page 339: every line at the rule's
+#: indent) and a table or its legend prints left of it (§2002:12.2.6.3's Table 7, page 222).
+MARGIN_OF = {1985: "page", 2002: "layout"}
+#: A rule label at the block's margin, the line `layout_margins` reads the margin from: ISO's `1)`.
+RULE_LABEL = re.compile(r"^\d{1,3}\) ")
 
 
 def data_path(year: int) -> pathlib.Path:
@@ -108,9 +121,26 @@ def _1985():
     return leads, after
 
 
-#: Each edition's reader of its block paragraphs: (lead-ins, paragraphs after a rule), each a BlockParagraph-shaped
-#: object (`clause`, `follows`, `unit`, `order`, `page`, `key`).
-READERS = {1985: _1985}
+def _iso(year: int):
+    """An ISO edition's candidates and calibration: its extraction's (extract_rule_catalog.iso_reading), whose rule scan
+    holds each numbered rule's lines and segments its paragraphs after the rule (text_units.paragraphs_after)."""
+    def read():
+        import extract_rule_catalog  # noqa: PLC0415
+        cat = extract_rule_catalog.iso_reading(extract_rule_catalog.ISO[year],
+                                               spec_pdf.markdown(year).read_text(encoding="utf-8").splitlines())
+        return cat.leads, cat.after
+    return read
+
+
+def _readers() -> dict:
+    """Each measured edition's reader of its block paragraphs: (lead-ins, paragraphs after a rule), each a
+    text_units.BlockParagraph. 1985's, and every ISO edition whose `IsoEdition.margins_measured` is set."""
+    import extract_rule_catalog  # noqa: PLC0415
+    return {1985: _1985} | {y: _iso(y) for y, ed in sorted(extract_rule_catalog.ISO.items()) if ed.margins_measured}
+
+
+#: The readers, by edition (`_readers`).
+READERS = _readers()
 
 
 def load(year: int, root: pathlib.Path = REPO) -> dict[tuple[str, str, int], dict]:
@@ -167,6 +197,28 @@ def _margin_of(vis: list[tuple[float, str]]) -> float:
     return sum(near) / len(near)
 
 
+def layout_margins(doc, band: tuple[float, float]) -> dict[int, float]:
+    """A typeset PDF's block margin by page parity (1 odd, 0 even): the commonest left edge (to 0.1 pt) of the lines
+    that open with a rule label (`RULE_LABEL`), which the ISO editions print at the block's margin. A parity with no
+    rule label fails loudly."""
+    edges: dict[int, collections.Counter] = {0: collections.Counter(), 1: collections.Counter()}
+    for pg in range(1, doc.page_count + 1):
+        for x, text in _visual_lines(doc[pg - 1], *band):
+            if RULE_LABEL.match(text):
+                edges[pg % 2][round(x, 1)] += 1
+    if not all(edges.values()):
+        raise SystemExit("⛔ no rule label on the pages of one parity: the layout's margin cannot be read")
+    return {parity: c.most_common(1)[0][0] for parity, c in edges.items()}
+
+
+def margins(year: int, doc, band: tuple[float, float]):
+    """The block margin of `year`'s PDF page as `MARGIN_OF` reads it: a function of (page, its printed lines)."""
+    if MARGIN_OF[year] == "page":
+        return lambda _pg, vis: _margin_of(vis)
+    layout = layout_margins(doc, band)
+    return lambda pg, _vis: layout[pg % 2]
+
+
 def _fuzzy(want: str, got: str) -> float:
     n = min(len(want), len(got), MATCH_CHARS)
     return difflib.SequenceMatcher(None, want[:n], got[:n]).ratio() if n else 0.0
@@ -178,9 +230,10 @@ def _fuzzy(want: str, got: str) -> float:
 Match = tuple[int, float, float, int]
 
 
-def offsets(doc, paragraphs: list, head_y: float) -> list[list[Match]]:
-    """For each paragraph, every printed line its opening matches (`Match`), on its page and, when not there, the next;
-    a page's lines are read below `head_y` (`HEAD_Y_OF`)."""
+def offsets(doc, paragraphs: list, band: tuple[float, float], margin_of) -> list[list[Match]]:
+    """For each paragraph, every printed line its opening matches (`Match`), on its page and, when not there, the next,
+    its offset from the margin `margin_of(page, lines)` gives (`margins`); a page's lines are read in the body `band`
+    (`BAND_OF`)."""
     cache: dict[int, tuple[list, float]] = {}
     out = []
     for p in paragraphs:
@@ -190,8 +243,8 @@ def offsets(doc, paragraphs: list, head_y: float) -> list[list[Match]]:
             if not 1 <= pg <= doc.page_count:
                 continue
             if pg not in cache:
-                vis = _visual_lines(doc[pg - 1], head_y)
-                cache[pg] = (vis, _margin_of(vis))
+                vis = _visual_lines(doc[pg - 1], *band)
+                cache[pg] = (vis, margin_of(pg, vis))
             vis, margin = cache[pg]
             found += [(pg, round(x0 - margin, 1), ratio, min(len(want), len(got), MATCH_CHARS)) for x0, text in vis
                       if len(got := norm(text)) >= MIN_CHARS and (ratio := _fuzzy(want, got)) >= FUZZ]
@@ -223,8 +276,9 @@ def measure(year: int, private: pathlib.Path) -> dict:
     import pymupdf  # noqa: PLC0415  (PyMuPDF, as the sibling tools use it; only a measurement needs it)
     leads, after = READERS[year]()
     with pymupdf.open(spec_pdf.require(year, private)) as doc:
-        lead_found = offsets(doc, leads, HEAD_Y_OF[year])
-        after_found = offsets(doc, after, HEAD_Y_OF[year])
+        margin_of = margins(year, doc, BAND_OF[year])
+        lead_found = offsets(doc, leads, BAND_OF[year], margin_of)
+        after_found = offsets(doc, after, BAND_OF[year], margin_of)
     first = [f[0][1] for f in lead_found if len({round(m[1] / LEVEL_PT) for m in f}) == 1]
     base = statistics.median(first)
     lead_levels = collections.Counter(str(level_of(f, base)) for f in lead_found)

@@ -9,17 +9,15 @@
    ],
    "feature": "FACTORIAL Function",
    "ansi": "See ref. A-43 2.14",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.14.1-p1",
     "1989-FMT-A.2.14.2",
     "1989-AR-A.2.14.3-1",
     "1989-RV-A.2.14.4-1",
     "1989-RV-A.2.14.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION FACTORIAL, whose rules are the rows of A.2.14 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-FACTORIAL-02",
@@ -28,17 +26,15 @@
    ],
    "feature": "FACTORIAL Function",
    "ansi": "See ref. A-43 2.14",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.14.1-p1",
     "1989-FMT-A.2.14.2",
     "1989-AR-A.2.14.3-1",
     "1989-RV-A.2.14.4-1",
     "1989-RV-A.2.14.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION FACTORIAL, whose rules are the rows of A.2.14 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-FACTORIAL-03",
@@ -47,17 +43,15 @@
    ],
    "feature": "FACTORIAL Function",
    "ansi": "See ref. A-43 2.14",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.14.1-p1",
     "1989-FMT-A.2.14.2",
     "1989-AR-A.2.14.3-1",
     "1989-RV-A.2.14.4-1",
     "1989-RV-A.2.14.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION FACTORIAL, whose rules are the rows of A.2.14 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-FACTORIAL-04",
@@ -66,17 +60,15 @@
    ],
    "feature": "FACTORIAL Function",
    "ansi": "See ref. A-43 2.14",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.14.1-p1",
     "1989-FMT-A.2.14.2",
     "1989-AR-A.2.14.3-1",
     "1989-RV-A.2.14.4-1",
     "1989-RV-A.2.14.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION FACTORIAL, whose rules are the rows of A.2.14 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-FACTORIAL-05",
@@ -85,17 +77,15 @@
    ],
    "feature": "FACTORIAL Function",
    "ansi": "See ref. A-43 2.14",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.14.1-p1",
     "1989-FMT-A.2.14.2",
     "1989-AR-A.2.14.3-1",
     "1989-RV-A.2.14.4-1",
     "1989-RV-A.2.14.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION FACTORIAL, whose rules are the rows of A.2.14 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-FACTORIAL-06",
@@ -104,17 +94,15 @@
    ],
    "feature": "FACTORIAL Function",
    "ansi": "See ref. A-43 2.14",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.14.1-p1",
     "1989-FMT-A.2.14.2",
     "1989-AR-A.2.14.3-1",
     "1989-RV-A.2.14.4-1",
     "1989-RV-A.2.14.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION FACTORIAL, whose rules are the rows of A.2.14 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-FACTORIAL-07",
@@ -123,17 +111,15 @@
    ],
    "feature": "FACTORIAL Function",
    "ansi": "See ref. A-43 2.14",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.14.1-p1",
     "1989-FMT-A.2.14.2",
     "1989-AR-A.2.14.3-1",
     "1989-RV-A.2.14.4-1",
     "1989-RV-A.2.14.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION FACTORIAL, whose rules are the rows of A.2.14 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-FACTORIAL-08",
@@ -142,17 +128,15 @@
    ],
    "feature": "FACTORIAL Function",
    "ansi": "See ref. A-43 2.14",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.14.1-p1",
     "1989-FMT-A.2.14.2",
     "1989-AR-A.2.14.3-1",
     "1989-RV-A.2.14.4-1",
     "1989-RV-A.2.14.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION FACTORIAL, whose rules are the rows of A.2.14 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-FACTORIAL-09",
@@ -161,17 +145,15 @@
    ],
    "feature": "FACTORIAL Function",
    "ansi": "See ref. A-43 2.14",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.14.1-p1",
     "1989-FMT-A.2.14.2",
     "1989-AR-A.2.14.3-1",
     "1989-RV-A.2.14.4-1",
     "1989-RV-A.2.14.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION FACTORIAL, whose rules are the rows of A.2.14 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

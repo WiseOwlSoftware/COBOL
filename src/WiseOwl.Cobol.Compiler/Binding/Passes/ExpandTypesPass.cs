@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The ExpandTypes pass: row 2 of the per-unit resolve pipeline (None to TypesExpanded).
 /// </summary>
-internal sealed class ExpandTypesPass : IBindPass
+internal sealed class ExpandTypesPass : IDescriptionCompletion
 {
     /// <inheritdoc/>
     public string Name => "ExpandTypes";
@@ -24,7 +24,21 @@ internal sealed class ExpandTypesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     // ── TYPEDEF / the TYPE clause (ISO §2023:13.18.58 / §2023:13.18.57; data-model D17) ──────────────────────────────────
+
+    /// <summary>The pass's place in the description-completion order.</summary>
+    public DescriptionStage Stage => DescriptionStage.Composition;
+
+    /// <summary>The subtree's TYPE and SAME AS expansions in this pass's order: every TYPE clause, then every SAME AS clause (a
+    /// SAME AS source copies its expanded TYPE). An expanded clause is marked expanded, so <see cref="Run"/> passes over it.</summary>
+    public void CompleteAhead(DataBinder binder, DataItem subtree)
+    {
+        foreach (var typed in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.TypeRefName is not null).ToList()) binder.Expansion.ExpandType(typed);
+        foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.Expansion.ExpandSameAs(sameAs, []);
+    }
 
     /// <summary>Post-build TYPE-expansion pass: every <c>TYPE IS type-name</c> reference (a real item in the forest)
     /// gets the referenced type declaration's subtree cloned in. Runs at the top of <see cref="DataBinder.BindResolve"/> — AFTER

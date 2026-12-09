@@ -47,6 +47,12 @@ internal static class CutRunner
     /// <summary>The variable that names the asynchronous messaging facility's MCS directory (<c>WISEOWL_COBOL_MCS</c>), which <see cref="RunExit"/> sets to the run's own directory.</summary>
     internal const string McsDirectoryVariable = "WISEOWL_COBOL_MCS";
 
+    /// <summary>EVERY change <see cref="RunExit"/> makes to the environment it inherits for a program run in <paramref name="workDir"/>
+    /// (a null value removes the variable): the <see cref="PinnedEnvironment"/> and the MCS directory. The runner-drift replay holds
+    /// <c>run.py</c>'s changes to its own inherited environment to exactly these (<see cref="RunnerReplay"/>, kb/Work PB6829).</summary>
+    internal static IReadOnlyDictionary<string, string?> ProgramPins(string workDir) =>
+        new Dictionary<string, string?>(PinnedEnvironment) { [McsDirectoryVariable] = workDir };
+
     /// <summary>Run <c>dotnet &lt;dll&gt;</c> in <paramref name="workDir"/> and capture normalized stdout.
     /// <paramref name="stdinFile"/> (when given) is piped to the program's stdin — ACCEPT device input (ISO
     /// §2023:14.9.1 F1); stdin is always redirected and closed so an over-reading ACCEPT sees EOF, never the console.
@@ -78,17 +84,18 @@ internal static class CutRunner
     {
         var psi = new ProcessStartInfo("dotnet", $"\"{dllPath}\"") { WorkingDirectory = workDir };
         // ⚖ DETERMINISM (DESIGN-locale-facility §10 T-F): the run unit's USER and SYSTEM default locales are the
-        // environment's (owner decision Q2 — COBOL_USER_LOCALE / COBOL_SYSTEM_LOCALE, else the host culture), so a
+        // environment's (owner decision Q2 — WISEOWL_COBOL_USER_LOCALE / WISEOWL_COBOL_SYSTEM_LOCALE, else the host culture), so a
         // golden that collates under the default locale would pass on one author's machine and fail on a runner
         // with another regional setting. The harness pins BOTH to the root ("INVARIANT") for every program it
         // runs; a golden that needs a locale SETs it (SET LOCALE … TO locale-name) or names it (IS LOCALE name),
         // and a test that wants another default passes it in `env` (which overrides the pin). A NULL value REMOVES
         // the variable, so a test can reach the run unit's fallback when it is unset (docs/CONFORMANCE.md
         // DOC-A.1-118; kb/Work PB2671).
-        foreach (var (variable, value) in PinnedEnvironment) psi.Environment[variable] = value;
         // The asynchronous messaging facility's MCS directory is the test's own working directory (DESIGN-message-control.md §7.1; the WiseOwl adapter sets the same):
         // no two tests share a message control system.
-        psi.Environment[McsDirectoryVariable] = workDir;
+        foreach (var (variable, value) in ProgramPins(workDir))
+            if (value is null) psi.Environment.Remove(variable);
+            else psi.Environment[variable] = value;
         if (env is not null)
             foreach (var (k, v) in env)
                 if (v is null) psi.Environment.Remove(k);

@@ -64,5 +64,22 @@
   "evidence": "rsra1-001 (--std 85): SAME RECORD AREA FOR a sequential, a second sequential, a RELATIVE random, an INDEXED dynamic and a LINAGE file (organizations and paths the reader did not try: KeyedIoEmitter#EmitWrite, WRITE ADVANCING). WRITE R1 (S9(4) COMP, SIGN LEADING SEPARATE, X(5)) -> peers R2 and R3 show -0123/-045/HELLO; relative WRITE R3 INVALID KEY -> R1 shows +0077/+008/WORLD; indexed WRITE R4 -> R5 = KEY1RESTXYZ and R2-X = STXYZ; WRITE R5 AFTER ADVANCING 2 and BEFORE ADVANCING PAGE -> R4 shows the line. Read SequentialIoEmitter#ReleasedRecordNeedsAlsoAvailable / EmitReleasedRecordAlsoAvailable and FileControlBinder.IoControl#LinkSameRecordArea: one shared storage, an explicit store only for out-of-line records, no edition test. cite.py: OK §1985:VII.4.7.4 GR2 'also available to the program as a record of other files'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "digest": "a87e8596cf6e7c9f4f244e33a5663a05b69e54a7bf1bcb41a9e21601993de56d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
+  }
+ ]
 }

@@ -29,7 +29,7 @@ public sealed class RefModMoveClassificationDriftTests
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "MoveClassifier.cs")));
 
     private static string MoveEmitter() => StripComments(File.ReadAllText(
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "MoveEmitter.cs")));
+        TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs")));
 
     /// <summary>A kind is the CONVERSION a (sender, receiver) pair takes; WHERE it is written is the emitter's
     /// receiving half. A kind named for a place shape is a kind decided before the sender is asked.</summary>

@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// CURRENCY SIGN set and its DECIMAL-POINT IS COMMA state are all in hand — and carried on
 /// <see cref="PicInfo.Clause"/>. Being a value-equality record it is part of <see cref="PicInfo"/>'s own record
 /// equality, so the §2023:8.5.3.1 profile compare (<c>StrongTypeModel</c>) and every activation and signature relation
-/// (<c>ActivationRelations</c>, over the <see cref="Key"/> an activation description's clauses carry) read the same
+/// (<c>ActivationMatch</c>, <c>ActivationSignature</c>, <c>ArgumentConformance</c>, <c>ReturningConformance</c>, over the <see cref="Key"/> an activation description's clauses carry) read the same
 /// identity by construction.</para>
 /// </summary>
 /// <param name="CharacterString">The expanded, uppercased character-string with the currency symbol canonicalized
@@ -49,7 +49,7 @@ public sealed record PictureClauseIdentity(string CharacterString, string? Curre
     string? Editing)
 {
     /// <summary>Builds the identity from what <c>PictureAnalyzer</c> holds after expansion.</summary>
-    /// <param name="expanded">The expanded, uppercased character-string.</param>
+    /// <param name="expanded">The expanded character-string, folded by the edition's case rule.</param>
     /// <param name="currencySymbol">The picture's currency symbol (the default <c>$</c> when it uses none).</param>
     /// <param name="currencyString">The string <paramref name="currencySymbol"/> stands for.</param>
     /// <param name="decimalPointIsComma">The declaring source element's DECIMAL-POINT IS COMMA state.</param>
@@ -59,9 +59,11 @@ public sealed record PictureClauseIdentity(string CharacterString, string? Curre
         // Whole-string (vectorized) operations, never a loop per character: an expansion holds as many characters as
         // the item has positions (kb/Work PB5913). A period or comma that is the currency symbol is no separator, so the
         // separators are looked for after the currency symbol is canonicalized.
-        string upper = expanded.ToUpperInvariant();
-        bool hasCurrency = upper.Contains(currencySymbol);
-        string canonical = hasCurrency ? upper.Replace(currencySymbol, '$') : upper;
+        // The expansion is already folded by the edition's rule (PictureAnalyzer.FoldPictureCase) and the currency symbol
+        // is a key of the same fold (CurrencySymbolEquivalence.Fold), so both are compared as they stand: a second
+        // upper-casing here lost a non-ASCII lowercase symbol below COBOL-2014 (kb/Work PB6663).
+        bool hasCurrency = expanded.Contains(currencySymbol);
+        string canonical = hasCurrency ? expanded.Replace(currencySymbol, '$') : expanded;
         bool hasSeparator = canonical.AsSpan().IndexOfAny('.', ',') >= 0;
         return new PictureClauseIdentity(canonical, hasCurrency ? currencyString : null,
             hasSeparator ? decimalPointIsComma : null, Editing: null);

@@ -1,0 +1,6 @@
+## Entry 4507 — 2026-12-08 00:11 PST — kb/Work PB6912 files P2's last step, the host entry class as emit-tree nodes
+
+PB6908 (#2528) converted the USE tiers, their consumers and the EC selectors, and it stopped before `HostEntryEmitter`. PB6912 takes that step over. It lists the four steps in order. First come the node-set additions: by-ref parameters and `ref`/`out var` arguments (extending D12), parameter and return attributes, attribute array arguments (extending D15), and the block-bodied lambda and `DisplayClassDecl` in the C# printer. Second, `RepositoryAttributeRenderer`'s attributes become nodes. Third, the two producers convert: `PublishedRecordEmitter`'s records and `DataEmitter.FreshArea`. Fourth, the class itself becomes a `TypeDecl`. The note also carries two ride-alongs. One is PB6908 review R3-1: three comments still cite §2023:9.1.4 for one connector per object, which is §2023:9.3.1. The other updates `tooling_check.py`'s line for `/skill-doctor`, which moved to the Stats tab of `/plugin`.
+
+This landing is register-only. The note goes onto main first so the implementer's branch is planned from main (`plan_wave.py --cluster PB6912`). Without it, the planner treats the note's branch as a finisher's.
+

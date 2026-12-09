@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -121,7 +122,7 @@ public sealed class ReservedWordMigrationGateDriftTests
             wordOrEmpty.Length == 0 ? "" : " " + wordOrEmpty));
         return CompilerDriver.Compile(new CompilerDriver.Options(
             src, EditionInfo.Of(edition, permissive), Path.Combine(dir, $"p{tag}.dll"),
-            CheckOnly: true, SourceFormat: TestSourceFormat.Inline)).Success;
+            CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend()).Success;
     }
 
     /// <summary>⛔ THE REGRESSION THAT LET RW104A PRINT IN THE WRONG PLACE. For every reservation-gated word and

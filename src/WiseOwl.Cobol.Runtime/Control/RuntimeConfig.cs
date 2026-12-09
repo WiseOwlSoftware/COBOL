@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="RuntimeConfig"/>. <see cref="CurrentValue"/> is the only thing here that touches the process, and it
 /// only reads.
 /// </summary>
-/// <param name="Name">The variable name (<c>COBOL_USER_LOCALE</c>), or the family pattern (<c>COBOL_&lt;SWITCH-NAME&gt;</c>) when <see cref="IsPattern"/>.</param>
+/// <param name="Name">The variable name (<c>WISEOWL_COBOL_USER_LOCALE</c>), or the family pattern (<c>COBOL_&lt;SWITCH-NAME&gt;</c>) when <see cref="IsPattern"/>.</param>
 /// <param name="Subsystem">Which subsystem reads it ("locale", "collation", "switches", "clock").</param>
 /// <param name="Purpose">What it configures, in one sentence.</param>
 /// <param name="Values">The values it accepts, and what an unset variable means.</param>
@@ -73,7 +73,7 @@ public static class RuntimeConfig
             typeof(LocaleState), "Control/LocaleState.cs"),
         new(LocaleState.SystemDefaultVariable, "locale",
             "the run unit's SYSTEM-DEFAULT locale (LC_ALL SYSTEM-DEFAULT)",
-            "as COBOL_USER_LOCALE; unset = the installed UI culture",
+            "as WISEOWL_COBOL_USER_LOCALE; unset = the installed UI culture",
             typeof(LocaleState), "Control/LocaleState.cs"),
 
         // ── collation (Collation/ — site data directories, the key cache, the eager warm-up) ──
@@ -91,7 +91,7 @@ public static class RuntimeConfig
             typeof(CacheConfig), "Collation/Cache/CacheConfig.cs"),
         new(CacheConfig.EvictionVariable, "collation",
             "the key cache's eviction strategy",
-            "lru (default) = least recently used; fifo | size = oldest first; unset or blank = the default; any other value stops the run (kb/Work PB5918)",
+            "lru (default) = least recently used; fifo = oldest first; unset or blank = the default; any other value stops the run (kb/Work PB5918)",
             typeof(CacheConfig), "Collation/Cache/CacheConfig.cs"),
         new(CollationRuntime.WarmupVariable, "collation",
             "decode the collation, grapheme and CLDR tables and resolve the default locale EAGERLY at the first run-unit activation boundary (CollationRuntime.Warmup) instead of lazily on first use",
@@ -144,6 +144,12 @@ public static class RuntimeConfig
             "whether an INDEXED file's KEY TABLE is part of the §2023:14.9.27.4 GR10 fixed-file-attribute set the OPEN statement validates (docs/CONFORMANCE.md DOC-A.1-129; GnuCOBOL's COB_KEYCHECK) — off means an OPEN whose declared keys disagree with the store header's succeeds instead of answering '39', and the organization, record type and record sizes are still validated",
             "OFF | 0 | FALSE | NO (case-insensitive) = the key table is not validated; ON | 1 | TRUE | YES, unset or blank = it is; any other value stops the run (kb/Work PB5918); read once per run unit, at the first keyed file's registration",
             typeof(FileRegistry), "IO/FileRegistry.cs"),
+
+        // ── the I-O status trace (IO/IoStatusTrace.cs — what a run unit does after a critical I-O status; kb/Work PB6883) ──
+        new(IoStatusTrace.Variable, "files",
+            "the I-O STATUS TRACE: the file the run unit appends one tab-separated line to for each I-O status a file connector is told (the status the program is told, whether it is critical, the USE-procedure depth) and for each USE procedure's end, STOP RUN's start and the run unit's end — the conformance suite's reading of whether a program goes on past a critical status, which §1985:IX.1.3.4 (Annex C item 43) leaves to the implementor",
+            "a file path (created or appended to); unset or empty = no trace; a path that cannot be written stops the run",
+            typeof(IoStatusTrace), "IO/IoStatusTrace.cs"),
 
         // ── sort-merge store (IO/SortMemory.cs — the bounded memory and temporary runs, kb/Work PB3339) ──
         new(SortMemory.MemoryVariable, "files",
