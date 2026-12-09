@@ -79,5 +79,12 @@
   "verdict": "CONFORMS",
   "reason": "The doubt is rejected: §1985:IV.4.3.4 leaves the techniques used in evaluating integer and numeric functions to the implementor, and the register entry DOC-A.1-92b indicates this one (binary64 once any argument is floating-point or an approximation); the entry gains its 1985 sentence.",
   "ref": "kb/Work/PB5683/2026-11-17-rulings-code-reads-batch-21.md"
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderDec",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+   "digest": "6508cc572f5aaacdc498d169d91678de66e743e97d2a383f2143e71cb518c618"
+  }
+ ]
 }

@@ -3,7 +3,6 @@
       *> rules: [FMT-14.2.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5084 - 1985 XVI.1.4.3: an independent segment (50
       *>   through 99, XVI.3.2.4 GR3) "is also in its initial state"

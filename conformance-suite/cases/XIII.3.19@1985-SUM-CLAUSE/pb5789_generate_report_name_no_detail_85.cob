@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.19.4-11, 1985-GR-XIII.3.19.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5789. GENERATE report-name on a report with no
       *>   detail report group: §1985:XIII.3.20.4 GR11 performs step 11a
@@ -31,6 +30,8 @@
        WORKING-STORAGE SECTION.
        01 WS-KEY PIC 9 VALUE 1.
        01 WS-A   PIC 99 VALUE 0.
+       01  SK-E PIC +999.
+       01  SF-E PIC +999.
        REPORT SECTION.
        RD R1 CONTROL IS FINAL WS-KEY.
        01 CFK TYPE CF WS-KEY LINE PLUS 1.
@@ -43,11 +44,13 @@
        CK-USE SECTION.
            USE BEFORE REPORTING CFK.
        CK-USE-P.
-           DISPLAY "CF-K " SK.
+           MOVE SK TO SK-E
+           DISPLAY "CF-K " SK-E.
        CF-USE SECTION.
            USE BEFORE REPORTING CFF.
        CF-USE-P.
-           DISPLAY "CF-F " SF.
+           MOVE SF TO SF-E
+           DISPLAY "CF-F " SF-E.
        END DECLARATIVES.
        MAIN SECTION.
        P0.

@@ -96,5 +96,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ScreenIdentifierPlacement: NumericFunctionIdentifierOperand2002 bars a numeric function written as an identifier operand at 85 (not on the COMPUTE/relation path of the rule's value)"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderDec",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+   "digest": "7d946496174320dc67987b55f78ea161209b083999992bdb6a8388edc5924f16"
+  }
+ ]
 }

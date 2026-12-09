@@ -12,6 +12,10 @@
   beside that unit's log and copies it to handoff.last.json, so the unit reads the operator's instruction as its previous
   handoff. `orchestrate.ps1 -Unit` writes its first unit through this script, so there is no second steering path.
   -Show prints the pending steer; -Withdraw removes it unconsumed.
+  -CampaignOnly <reason> writes the CAMPAIGN-ONLY steer, <coord>/campaign-only.json (kb/Work PB6570): until
+  -EndCampaignOnly removes it, every wave-type choice is the campaign's (no fix-lane wave between campaign waves) and a
+  campaign with no ready note idles instead of starting other work. It is not consumed by a choice: it holds until ended,
+  and the supervisor reads it at every choice, so neither needs a restart. -Show prints it too.
 .EXAMPLE
   pwsh scripts/orchestrator/steer.ps1 -Unit wave -Reason 'the operator wants a wave now' -Summary 'Run a wave; hold the enqueue until R2 has been reviewed.'
   pwsh scripts/orchestrator/steer.ps1 -Show
@@ -31,6 +35,11 @@ param(
     [switch]$Show,
     [Parameter(Mandatory, ParameterSetName = 'Withdraw')]
     [switch]$Withdraw,
+    # The owner's priority, in words: why the fix lane is frozen (the steer's `reason`, printed at every idle choice).
+    [Parameter(Mandatory, ParameterSetName = 'CampaignOnly')]
+    [string]$CampaignOnly,
+    [Parameter(Mandatory, ParameterSetName = 'EndCampaignOnly')]
+    [switch]$EndCampaignOnly,
     [string]$CoordDir = $(if ($env:COBOL_COORD_DIR) { $env:COBOL_COORD_DIR } else { 'E:\COBOL-coord' }),
     # Where the steer is written (default <coord>\handoff.operator.json). orchestrate.ps1 -DryRun -Unit points it at a
     # temporary file, because a dry run must leave nothing behind for the next real start.
@@ -39,8 +48,24 @@ param(
 $ErrorActionPreference = 'Stop'
 $path = if ($OutFile) { $OutFile } else { Join-Path $CoordDir 'handoff.operator.json' }
 
+# next_unit.py CAMPAIGN_ONLY names the same file (kb/Work PB6570).
+$only = Join-Path $CoordDir 'campaign-only.json'
 if ($Show) {
     if (Test-Path $path) { Get-Content $path -Raw } else { Write-Host "no operator steer pending ($path)" }
+    if (Test-Path $only) { Write-Host "campaign only: $(Get-Content $only -Raw)" } else { Write-Host "campaign only: off ($only)" }
+    return
+}
+if ($CampaignOnly) {
+    New-Item -ItemType Directory -Force -Path $CoordDir | Out-Null
+    $tmp = "$only.$PID.tmp"
+    Set-Content -Path $tmp -Encoding utf8NoBOM -Value (ConvertTo-Json -Compress ([ordered]@{
+        reason = $CampaignOnly; set_at = (Get-Date).ToUniversalTime().ToString('o', [Globalization.CultureInfo]::InvariantCulture) }))
+    Move-Item -Path $tmp -Destination $only -Force
+    Write-Host "campaign only ($only): no fix-lane wave runs until steer.ps1 -EndCampaignOnly ($CampaignOnly)"
+    return
+}
+if ($EndCampaignOnly) {
+    if (Test-Path $only) { Remove-Item $only -Force; Write-Host "campaign only ended ($only): the fix lane runs again" } else { Write-Host "campaign only: off ($only)" }
     return
 }
 if ($Withdraw) {

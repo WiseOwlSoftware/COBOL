@@ -11,7 +11,6 @@ internal sealed class LoadedSolution : IDisposable
 {
     public const string CensusRole = "census";
     public const string ReaderRole = "reader";
-    public const string ExcludedRole = "excluded";
 
     // The workspace outlives the load: SymbolFinder's confirmation queries run against its solution afterwards.
     private readonly MSBuildWorkspace workspace;
@@ -81,11 +80,6 @@ internal sealed class LoadedSolution : IDisposable
         foreach (Project project in solution.Projects.OrderBy(p => p.Name, StringComparer.Ordinal))
         {
             string role = roles[project.Name];
-            if (role == ExcludedRole)
-            {
-                continue;
-            }
-
             Compilation compilation = await project.GetCompilationAsync()
                 ?? throw new CensusRefusal($"{project.Name}: the workspace produced no compilation");
             var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Take(5).ToList();
@@ -133,7 +127,6 @@ internal sealed class LoadedSolution : IDisposable
     {
         var named = scope.Census.Select(n => (Name: n, Role: CensusRole))
             .Concat(scope.Readers.Select(n => (Name: n, Role: ReaderRole)))
-            .Concat(scope.Excluded.Select(n => (Name: n, Role: ExcludedRole)))
             .ToList();
         var twice = named.GroupBy(x => x.Name).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         var inSolution = solution.Projects.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);

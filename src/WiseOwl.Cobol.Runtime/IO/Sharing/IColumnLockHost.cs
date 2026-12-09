@@ -18,9 +18,11 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// OUTPUT probe the truncation; the columns carry the rest: what a share mode cannot say, that an INPUT opener owes writes
 /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>).</item>
 /// </list>
-/// <para>⛔ THE CONTRACT EVERY HOST KEEPS: the column is published BEFORE the others are tested, and a holder never
-/// reports ITSELF as another, so two OPENs at the same instant cannot both pass — whichever completes its publication
-/// second finds the first. A refusal or an unavailable lock leaves nothing published. The five columns' wire numbers
+/// <para>⛔ THE CONTRACT EVERY HOST KEEPS, WRITTEN ONCE (kb/Work PB6546): the column is published BEFORE the others are tested,
+/// and a holder never reports ITSELF as another, so two OPENs at the same instant cannot both pass — whichever completes its
+/// publication second finds the first. A refusal or an unavailable lock leaves nothing published. Every host derives from
+/// <see cref="ColumnLockProtocol"/>, the one implementation of <see cref="Establish"/>, and supplies only its primitives (a
+/// <see cref="ColumnRequest"/>: publish, test the others, keep, abandon); a test may wrap a host to observe its requests. The five columns' wire numbers
 /// are a contract between run units (<see cref="RunUnitFileLock.WireNumber"/>), so two versions of the runtime agree.</para>
 /// </summary>
 internal interface IColumnLockHost

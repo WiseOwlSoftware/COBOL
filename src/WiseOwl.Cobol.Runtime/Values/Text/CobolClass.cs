@@ -7,6 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// {A–Z, a–z, space} — NOT <c>char.IsLetter</c> (DESIGN §11.2); NUMERIC over an alphanumeric operand is the
 /// digits 0–9 only (no operational sign — §2023:8.8.4.4.4 GR3n.2).
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolClass
 {
     /// <summary>
@@ -21,6 +22,7 @@ public static class CobolClass
     /// constant <c>true</c>, since such a leaf can only hold digits. This method is reached for a numeric-category
     /// item only as n)1.a's zoned delegate.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static bool IsNumeric(string? s)
     {
         if (string.IsNullOrEmpty(s)) return false;
@@ -39,6 +41,7 @@ public static class CobolClass
     /// incompatible data in that operand is not detected"), and a zero-length boolean operand is ordinary
     /// (§2023:8.5.4; §2023:8.8.2 NOTE 2 combines two of them into a zero-length result). So the SCAN is written once and the
     /// two callers put their own zero-length answer on it, rather than one of them inheriting the other's.</para></summary>
+    [GeneratedCodeCallable]
     public static bool IsBoolean(string? s) => !string.IsNullOrEmpty(s) && !HasNonBooleanPosition(s);
 
     /// <summary>Does the value carry a position that is neither <c>'0'</c> nor <c>'1'</c>? The scan behind
@@ -58,6 +61,7 @@ public static class CobolClass
     /// <c>alpha</c> (b2, the coded-character-set case, lists space explicitly; b1 does not) — documented in
     /// CONFORMANCE.md §4 item 5. <paramref name="facts"/> null (no classification, or the coded character set's) is the
     /// closed Latin set of <see cref="IsAlphabetic(string?)"/>.</summary>
+    [GeneratedCodeCallable]
     public static bool IsAlphabetic(string? s, Globalization.LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "class condition ALPHABETIC under the CHARACTER CLASSIFICATION", "ISO §2023:8.8.4.4.4 GR3 b1 / §2023:12.3.6.4 GR7b");
@@ -70,6 +74,7 @@ public static class CobolClass
     /// <summary>ALPHABETIC-UPPER under a classification locale (§2023:8.8.4.4.4 GR3 d1 — "uppercase alphabetic in LC_CTYPE",
     /// the POSIX <c>upper</c> class): a letter that is uppercase, or a letter the locale's case mapping LOWERS to
     /// something else (the round-trip test — Turkish dotted/dotless I under <c>tr</c>); null facts → the Latin set.</summary>
+    [GeneratedCodeCallable]
     public static bool IsAlphabeticUpper(string? s, Globalization.LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "class condition ALPHABETIC-UPPER under the CHARACTER CLASSIFICATION", "ISO §2023:8.8.4.4.4 GR3 d1 / §2023:12.3.6.4 GR7b");
@@ -82,6 +87,7 @@ public static class CobolClass
 
     /// <summary>ALPHABETIC-LOWER under a classification locale (§2023:8.8.4.4.4 GR3 c1 — the POSIX <c>lower</c> class): a letter
     /// that is lowercase, or one the locale's case mapping UPPERS to something else; null facts → the Latin set.</summary>
+    [GeneratedCodeCallable]
     public static bool IsAlphabeticLower(string? s, Globalization.LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "class condition ALPHABETIC-LOWER under the CHARACTER CLASSIFICATION", "ISO §2023:8.8.4.4.4 GR3 c1 / §2023:12.3.6.4 GR7b");
@@ -96,6 +102,7 @@ public static class CobolClass
     /// GR3 a — "consists entirely of characters in the coded character set identified by alphabet-name-1"; kb/Work
     /// PB109). The compile-time binder mapped the alphabet's phrase to the SET's membership rule (§2023:12.3.7.4 GR7
     /// Table 6 + the CodedCharacterSet determinations).</summary>
+    [GeneratedCodeCallable]
     public enum CodedSetKind
     {
         /// <summary>NATIVE, UTF-16, or a literal-phrase alphabet: the set contains EVERY native character (GR7 k4
@@ -112,6 +119,7 @@ public static class CobolClass
 
     /// <summary>The GR3 a class condition: true iff <paramref name="s"/> consists entirely of characters of the
     /// coded character set (a zero-length operand is FALSE — GR1, enforced like the other class tests).</summary>
+    [GeneratedCodeCallable]
     public static bool IsInCodedSet(string? s, CodedSetKind kind)
     {
         if (string.IsNullOrEmpty(s)) return false;
@@ -136,6 +144,7 @@ public static class CobolClass
     }
 
     /// <summary>True if every character is A–Z, a–z, or space (ISO §2023:8.8.4.4).</summary>
+    [GeneratedCodeCallable]
     public static bool IsAlphabetic(string? s)
     {
         if (string.IsNullOrEmpty(s)) return false;   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)
@@ -145,6 +154,7 @@ public static class CobolClass
     }
 
     /// <summary>True if every character is A–Z or space.</summary>
+    [GeneratedCodeCallable]
     public static bool IsAlphabeticUpper(string? s)
     {
         if (string.IsNullOrEmpty(s)) return false;   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)
@@ -154,6 +164,7 @@ public static class CobolClass
     }
 
     /// <summary>True if every character is a–z or space.</summary>
+    [GeneratedCodeCallable]
     public static bool IsAlphabeticLower(string? s)
     {
         if (string.IsNullOrEmpty(s)) return false;   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)
@@ -198,6 +209,7 @@ public static class CobolClass
     /// literals/THRU ranges expanded at compile time). Spaces are members only if listed; a zero-length item is
     /// FALSE (ISO §2023:8.8.4.4.4 GR1 — every class condition on a zero-length operand is false; zero-length items are
     /// 2002+, reachable via a DYNAMIC-LENGTH item, an ODO group with count 0, or ref-mod X(1:0)).</summary>
+    [GeneratedCodeCallable]
     public static bool IsInClass(string? s, string members)
     {
         if (string.IsNullOrEmpty(s)) return false;   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)

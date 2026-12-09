@@ -68,6 +68,7 @@ import sys
 from dataclasses import dataclass
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 #: THE repo-root locator every test project shares. Its path helpers are READ FROM ITS SOURCE (`test_repo`), never
@@ -89,6 +90,10 @@ BESIDE_HELPER = re.compile(r"\bstatic\s+string\s+(\w+)\(\s*string\s+id\s*,\s*str
 WITHIN_HELPER = re.compile(r"\bstatic\s+string\s+(\w+)\(\s*string\s+directory\s*,\s*string\s+repoRelative\s*\)\s*=>")
 #: The trees `s_suiteCases` files a test id under: `s_suiteCases = new(() => new[] { Suite("cases"), ... }`.
 CASE_TREES = re.compile(r"\bs_suiteCases\s*=\s*new\([^{]*\{([^}]*)\}")
+#: `X() => [Src("a", "b.cs"), .. Directory.GetFiles(Src("a", "c"), ..)]`, or `Y() => .. X() ..`: a helper with no argument
+#: that names a FIXED SET of sources (kb/Work PB6669: `ReportSectionSources`, the report section's driver and its parts'
+#: folder): a call reads every path the prefix-helper calls of its body spell, and those of any set helper it calls.
+SET_HELPER = re.compile(r"\bpublic\s+static\s+(?:string|IReadOnlyList<string>)\s+(\w+)\(\s*\)\s*=>")
 PUBLIC_STRING = re.compile(r"\bpublic\s+static\s+string\s+(\w+)\s*\(")
 #: Where a test writes a repo path: a helper call `TestRepo.X(` (`X(` inside TestRepo itself: `BARE_CALL`) or a
 #: `Path.Combine(`. The arguments are read with balanced parentheses (`path_args`), never by a regex over them: an
@@ -112,8 +117,9 @@ STRING_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 #: prose declares no type. Every test source uses a file-scoped namespace, so a TOP-LEVEL type (the helper classes a
 #: drift test may read the tree through, `Sources`, kb/Work PB3247) has no indent; a removed one, nested or not, is what
 #: a register's dotted citation can name (`declared_types`, kb/Work PB3131 review R1-1).
-TYPE_DECL = re.compile(r"^([ \t]*)((?:(?:public|private|protected|internal|static|sealed|abstract|closed|partial|readonly|"
-                       r"file|ref|unsafe|new)[ \t]+)*)(?:class|struct|interface|enum|record(?:[ \t]+(?:struct|class))?)"
+#: The modifiers a type declaration may carry, from the one vocabulary every tool builds its pattern from (kb/Work PB6170).
+_TYPE_MODIFIERS = csharp_modifiers.alternation(csharp_modifiers.TYPE)
+TYPE_DECL = re.compile(r"^([ \t]*)((?:" + _TYPE_MODIFIERS + r"[ \t]+)*)(?:class|struct|interface|enum|record(?:[ \t]+(?:struct|class))?)"
                        r"[ \t]+([A-Za-z_]\w*)", re.M)
 #: A use of a type by name: a member access `T.M`, a construction `new T`, `typeof(T)`, a base type `class C : T`,
 #: `using static N.T;`. Comments are removed first: a summary naming a helper is no read of its tree.
@@ -129,7 +135,7 @@ SUMMARY = re.compile(r"///\s*<summary>(.*?)</summary>", re.S)
 #: abstract base such as `FamilyDriftTestsBase` is no test, so neither matches.
 # A DECLARATION, which starts its line (attributes and modifiers before it): a `class XDriftTests {` a drift test PLANTS
 # inside a string literal, mid-line, declares no class of the assembly (kb/Work PB4325 review R1-4).
-CLASS = re.compile(r"^[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|internal|private|protected|sealed|static|partial|abstract|closed|file)\s+)*"
+CLASS = re.compile(r"^[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:" + _TYPE_MODIFIERS + r"\s+)*"
                    r"class\s+(\w*DriftTests)(?:_P\d+)?\b", re.MULTILINE)
 CREF = re.compile(r'<(?:see|seealso)\s+(?:cref|langword|href)="(?:[A-Z]:)?([^"]+)"\s*/>')
 PARAMREF = re.compile(r'<(?:paramref|typeparamref)\s+name="([^"]+)"\s*/>')
@@ -179,12 +185,20 @@ def test_repo(root=ROOT):
         return '"bin"' in text[m.end():text.find(";", m.end())]
 
     within = [m.group(1) for m in WITHIN_HELPER.finditer(text)]
+    bodies = {m.group(1): BARE_CALL.findall(text[m.end():_statement_end(text, m.end())]) for m in SET_HELPER.finditer(text)}
+    sets: dict[str, list[str]] = {}
+    while ready := {n: [p for name, args in calls for p in ([prefixed(helpers, name, args)] if name in helpers else sets.get(name, []))
+                        if p is not None]
+                    for n, calls in bodies.items()
+                    if n not in sets and all(name in helpers or name in sets or name not in bodies for name, _ in calls)}:
+        sets.update(ready)
+    sets = {n: ps for n, ps in sets.items() if ps}
     unread = [m.group(1) for m in PUBLIC_STRING.finditer(text)
               if m.group(1) not in helpers and m.group(1) not in case and m.group(1) not in beside
-              and m.group(1) not in within and not builds(m)]
+              and m.group(1) not in within and m.group(1) not in sets and not builds(m)]
     if case and not trees:
         unread += [f"{c} (the trees s_suiteCases files an id under)" for c in case]
-    return {"helpers": helpers, "case": case, "beside": beside, "within": within, "trees": trees, "unread": unread}
+    return {"helpers": helpers, "case": case, "beside": beside, "within": within, "sets": sets, "trees": trees, "unread": unread}
 
 
 def prefixed(helpers, name, args):
@@ -361,6 +375,8 @@ class Sources:
                 p = "/".join(([helpers[m.group(1)]] if helpers[m.group(1)] else []) + segs)
             elif m.group(1) in self.repo["within"]:   # the directory the call declares (its first argument)
                 p = "/".join(path_join(args[:1], consts, helpers)[0])
+            elif m.group(1) in self.repo["sets"]:   # a fixed set of sources: every path of it (kb/Work PB6669)
+                calls += [(m.start(), after, q.strip("/")) for q in self.repo["sets"][m.group(1)]]
             elif m.group(1) in self.repo["case"] or m.group(1) in self.repo["beside"]:
                 program = self.case(segs[0]) if segs else None
                 p = program if program and m.group(1) in self.repo["case"] else (
@@ -644,7 +660,9 @@ CONCURRENT_WORKER = re.compile(r"\bnew Thread\(|\bnew Barrier\(|\bTask\.Run\(|\b
 #: A type declaration and its name. ⛔ `record struct` and `record class` are ONE keyword pair: read as `record` alone
 #: they named a type `struct`, and every concurrent test that says "struct" became a race witness (kb/Work PB3533's
 #: `PhysicalFileIdentity`, the first `record struct` in the sharing layer this pattern reached).
-_TYPE = (r"(?:(?:public|internal|sealed|static|partial|abstract|closed|readonly|ref|file)\s+)*"
+#: A `private` or `protected` nested type is read as no declaration: no test can name it, so its name (`Scope`, `Held`)
+#: is no mention of the sharing layer (the type modifiers less those two, kb/Work PB6170).
+_TYPE = (r"(?:" + csharp_modifiers.alternation(csharp_modifiers.TYPE - {"private", "protected"}) + r"\s+)*"
          r"(?:record\s+(?:class|struct)|class|struct|interface|enum|record)\s+(?P<name>\w+)")
 TYPE_DECLARATION = re.compile(r"^\s*" + _TYPE, re.MULTILINE)
 #: A TOP-LEVEL type: every test source uses a file-scoped namespace, so its top-level types start in column 0 and a
@@ -692,7 +710,8 @@ def test_types(root=ROOT):
             t = types.setdefault((project(rel), m.group("name")), TestType(project(rel), m.group("name"), [], set()))
             t.files.append(rel)
             t.traits |= {(x.group("name"), x.group("value")) for x in TRAIT.finditer(code)}
-            t.abstract |= "abstract " in text[m.start():m.end("name")]
+            # csharp_modifiers.ABSTRACT: `abstract`, and C# 15's `closed`, which is implicitly abstract
+            t.abstract |= any(f"{k} " in text[m.start():m.end("name")] for k in csharp_modifiers.ABSTRACT)
             base = BASE_TYPE.match(text, m.end("name"))
             t.base = t.base or (base.group("base") if base else "")
             t.own_tests |= bool(FACT.search(body))
@@ -1076,6 +1095,9 @@ def self_test():
         check("TestRepo's helpers are read from its source, `Nist` among them, and every one is readable",
               repo["helpers"].get("Nist") == "tests/nist" and repo["helpers"].get("VersionMatrix") == "tests/version-matrix"
               and repo["case"] and repo["beside"] and not repo["unread"], repo)
+        section = ["src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs", "src/WiseOwl.Cobol.Compiler/Binding/ReportSection"]
+        check("a fixed-set helper reads every path its body spells, and a helper that calls it reads the same (kb/Work PB6669)",
+              repo["sets"].get("ReportSectionSources") == section and repo["sets"].get("ReportSectionText") == section, repo["sets"])
         rows = index(root)
         by = {r["test"]: r for r in rows}
 

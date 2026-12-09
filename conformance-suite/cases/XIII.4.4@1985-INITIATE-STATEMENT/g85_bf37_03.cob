@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.4.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.4.4 GR4 - one INITIATE naming three reports acts
       * as three INITIATEs, so GR1 b and c apply to EACH report: every
@@ -44,6 +43,12 @@
        01  WS-PA PIC 9.
        01  WS-PB PIC 9.
        01  WS-PC PIC 9.
+       01  WS-LA-E PIC X.
+       01  WS-PA-E PIC X.
+       01  WS-LB-E PIC X.
+       01  WS-PB-E PIC X.
+       01  WS-LC-E PIC X.
+       01  WS-PC-E PIC X.
        REPORT SECTION.
        RD  R-A.
        01  DA TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -67,20 +72,37 @@
            MOVE 7 TO PAGE-COUNTER OF R-B.
            MOVE 9 TO PAGE-COUNTER OF R-C.
            PERFORM TAKE-COUNTERS.
-           DISPLAY "BEFORE A=" WS-LA "/" WS-PA " B=" WS-LB "/" WS-PB
-               " C=" WS-LC "/" WS-PC.
+           MOVE WS-LA TO WS-LA-E
+           MOVE WS-PA TO WS-PA-E
+           MOVE WS-LB TO WS-LB-E
+           MOVE WS-PB TO WS-PB-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "BEFORE A=" WS-LA-E "/" WS-PA-E " B=" WS-LB-E "/"
+               WS-PB-E
+               " C=" WS-LC-E "/" WS-PC-E.
            TERMINATE R-A.
            TERMINATE R-B.
            TERMINATE R-C.
            INITIATE R-C R-A R-B.
            PERFORM TAKE-COUNTERS.
-           DISPLAY "AFTER  A=" WS-LA "/" WS-PA " B=" WS-LB "/" WS-PB
-               " C=" WS-LC "/" WS-PC.
+           MOVE WS-LA TO WS-LA-E
+           MOVE WS-PA TO WS-PA-E
+           MOVE WS-LB TO WS-LB-E
+           MOVE WS-PB TO WS-PB-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "AFTER  A=" WS-LA-E "/" WS-PA-E " B=" WS-LB-E "/"
+               WS-PB-E
+               " C=" WS-LC-E "/" WS-PC-E.
            GENERATE DA.
            GENERATE DB.
            GENERATE DC.
            PERFORM TAKE-COUNTERS.
-           DISPLAY "GEN    A=" WS-LA " B=" WS-LB " C=" WS-LC.
+           MOVE WS-LA TO WS-LA-E
+           MOVE WS-LB TO WS-LB-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "GEN    A=" WS-LA-E " B=" WS-LB-E " C=" WS-LC-E.
            TERMINATE R-A.
            TERMINATE R-B.
            TERMINATE R-C.

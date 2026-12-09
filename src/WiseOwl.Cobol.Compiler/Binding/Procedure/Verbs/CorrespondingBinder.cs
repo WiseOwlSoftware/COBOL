@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -27,7 +28,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     public BoundStatement BindAddCorresponding(Core.AddStatementContext add) =>
         add.CORRESPONDING() is not null || add.CORR() is not null
             ? Bind(CorrVerb.Add, add.dataReference(), add.receivingIdentifier(), host.Expr.RoundingOf(add.roundedPhrase()),
-                host.BindSizeError(add.conditionalPhrases()))
+                add.roundedPhrase() is not null, host.BindSizeError(add.conditionalPhrases()))
             : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "ADD: the statement matches no ADD format (ISO §2023:14.9.2.2)");
 
     /// <summary>Bind <c>SUBTRACT {CORRESPONDING|CORR} id-4 FROM id-5 [ROUNDED] [ON SIZE ERROR …] [END-SUBTRACT]</c>
@@ -35,7 +36,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     public BoundStatement BindSubtractCorresponding(Core.SubtractStatementContext sub) =>
         sub.CORRESPONDING() is not null || sub.CORR() is not null
             ? Bind(CorrVerb.Subtract, sub.dataReference(), sub.receivingIdentifier(), host.Expr.RoundingOf(sub.roundedPhrase()),
-                host.BindSizeError(sub.conditionalPhrases()))
+                sub.roundedPhrase() is not null, host.BindSizeError(sub.conditionalPhrases()))
             : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SUBTRACT: the statement matches no SUBTRACT format (ISO §2023:14.9.44.2)");
 
     /// <summary>
@@ -55,7 +56,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// </summary>
     public BoundStatement Bind(
         CorrVerb verb, Core.DataReferenceContext? sending, Core.ReceivingIdentifierContext? receiving,
-        CobolRounding rounding, SizeErrorPhrase? sizeErr)
+        CobolRounding rounding, bool rounded, SizeErrorPhrase? sizeErr)
     {
         // ⛔ EACH VERB ASKS ITS OWN RULE, NOT A SHARED APPROXIMATION (kb/Work PB392). What stood here was a
         // verb-NAME switch here and a CLAUSE-STRING switch below, so the three rules differed only in the
@@ -82,8 +83,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // first operation of the execution of that statement" (docs/conformance/3/D-CORR85.md). From 2002 every verb is
         // identified once, at the start (§2023:14.9.25.4 GR11, §2023:14.7.6).
         bool perPair = verb is CorrVerb.Move && ctx.Edition.DialectLevel < 2002;
-        var preOps = ctx.Data.Procedure.PendingPreOps;
-        int identificationMark = preOps.Mark();
+        var identificationMark = host.Window.Mark;
         if (host.Expr.ResolveSending(sending) is var srcR && srcR.Place is not { } src)
             return srcR.Refusal(ctx.Edition);   // kb/Work PB1030
         if (host.Expr.ResolveReceiving(receiving) is not { } dst)
@@ -107,7 +107,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // SR12's "not reference-modified" half "DOES hold structurally: reference modification resolves only over
         // elementary character items, never a group" — false. A group item IS reference-modifiable and has its own
         // golden (conformance-suite/cases/8.4.3.3-Reference-modification/pb70_group_reference_modification.cob). Nothing checked the prohibition;
-        // the shape was refused only by an accident of CorrAccess.Create's default arm, under a storage-shape
+        // the shape was refused only by an accident of CorrOperand.Create's default arm, under a storage-shape
         // message naming neither the rule nor reference modification — and once that factory switched on
         // Place.Undecorated (kb/Work PB393) the accident stopped refusing it at all, so `MOVE CORRESPONDING
         // G1(1:3) TO G2` moved the WHOLE group with the modifier silently discarded. The screen below reads the
@@ -122,22 +122,20 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // the direct walk cannot read, here a data-name in a redefined record, becomes a statement pre-op that stores a
         // temporary, kb/Work PB5767): they are taken off the statement's queue, so they do not run once before the first pair,
         // and run again before EACH pair (BoundCorresponding.PairIdentification).
-        IReadOnlyList<BoundStatement> pairIdentification = perPair && preOps.AnyAfter(identificationMark)
-            ? host.Window.OperandSteps(preOps.DrainFrom(identificationMark))
-            : [];
+        IReadOnlyList<BoundStatement> pairIdentification = (perPair ? host.Window.TakeOperandSteps(identificationMark) : null) ?? [];
         int id = _corrCounter++;
         var hoists = new List<CorrespondingHoist>();
-        if (CorrAccess.Create(src, new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, id), hoists, ctx.Refs, perPair) is not { } srcAcc
-            || CorrAccess.Create(dst, new StatementLocal(StatementLocalRole.CorrespondingReceivingAnchor, id), hoists, ctx.Refs, perPair) is not { } dstAcc)
+        if (CorrOperand.Create(src, new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, id), hoists, ctx.Refs, perPair) is not { } srcAcc
+            || CorrOperand.Create(dst, new StatementLocal(StatementLocalRole.CorrespondingReceivingAnchor, id), hoists, ctx.Refs, perPair) is not { } dstAcc)
             return new BoundUnsupported($"{verbName} CORRESPONDING group operand storage shape "
                 + $"('{src.Item.CobolName}' / '{dst.Item.CobolName}' is neither a member path nor a REDEFINES view)");
 
         var pairs = new List<CorrespondingPair>();
-        if (CorrMatch(verb, verbName, src.Item, dst.Item, srcAcc, dstAcc, [], [], pairs, rounding) is { } fail)
+        if (CorrMatch(verb, verbName, src.Item, dst.Item, srcAcc, dstAcc, [], [], pairs, rounding, rounded) is { } fail)
             return new BoundUnsupported(fail);
         // Zero pairs is a legal EMPTY implied set (§2023:14.7.6 selects none silently): MOVE does nothing; an arithmetic
         // statement raises no size error, so a NOT ON SIZE ERROR phrase still runs (§2023:14.7.5 rule 3).
-        return new BoundCorresponding(verb, hoists, pairs, rounding, sizeErr, src, dst) { PairIdentification = pairIdentification };
+        return new BoundCorresponding(verb, hoists, pairs, rounding, rounded, sizeErr, src, dst) { PairIdentification = pairIdentification };
     }
 
     /// <summary>
@@ -151,10 +149,10 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// reason for an unreachable storage shape, else <see langword="null"/>.
     /// </summary>
     private string? CorrMatch(CorrVerb verb, string verbName, DataItem src, DataItem dst,
-        CorrAccess srcAcc, CorrAccess dstAcc, List<DataItem> sChain, List<DataItem> dChain,
-        List<CorrespondingPair> pairs, CobolRounding rounding)
+        CorrOperand srcAcc, CorrOperand dstAcc, List<DataItem> sChain, List<DataItem> dChain,
+        List<CorrespondingPair> pairs, CobolRounding rounding, bool rounded)
     {
-        var dstByName = new SymbolTable.CorrespondingMembers<CorrMember>(CorrMembers(dst), d => d.Item);
+        var dstByName = new CorrespondingMembers<CorrMember>(CorrMembers(dst), d => d.Item);
         // Rule 6 is SYMMETRIC ("the name … is unique after application of the implied qualifiers"): a duplicated
         // name on EITHER side makes the implied qualified reference ambiguous — excluded, not an error. The count is
         // over EVERY namesake the qualified reference could identify (kb/Work PB1111), not over the rule-1/4/5
@@ -180,7 +178,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             if (s.IsGroup && d.IsGroup)
             {
                 sm.EnterOn(sChain); dm.EnterOn(dChain);
-                string? fail = CorrMatch(verb, verbName, s, d, srcAcc, dstAcc, sChain, dChain, pairs, rounding);
+                string? fail = CorrMatch(verb, verbName, s, d, srcAcc, dstAcc, sChain, dChain, pairs, rounding, rounded);
                 sm.LeaveOn(sChain); dm.LeaveOn(dChain);
                 if (fail is not null) return fail;
                 continue;
@@ -204,12 +202,12 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             Place? dp = dstAcc.ChildPlace(dChain);
             sm.LeaveOn(sChain); dm.LeaveOn(dChain);
             if (sp is null || dp is null)
-                return $"{verbName} CORRESPONDING pair '{s.CobolName}' (subscripted group operand over an "
-                    + "interior REDEFINES class — member storage unreachable in this slice)";
+                return $"{verbName} CORRESPONDING pair '{s.CobolName}' (the pair item's storage is not "
+                    + "reachable from the group operand's cursor)";
             // The per-edition composite of operands is per PAIR — §2023:14.9.2.3 SR1c / §2023:14.9.44.3 SR1c: "the two
             // corresponding operands for each separate pair".
             if (verb is not CorrVerb.Move)
-                ctx.Validation.CheckComposite(verbName, [new BoundNumRef(sp)], [new Receiver(dp, rounding)]);
+                ctx.Validation.CheckComposite(verbName, [new BoundNumRef(sp)], [new Receiver(dp, rounding, rounded)]);
             // MOVE CORRESPONDING's implied MOVE is BOUND here, with the pair (kb/Work PB880) — §2023:14.9.25.4 GR11
             // makes it "the same as if the user had referred to each pair … in separate MOVE statements".
             pairs.Add(new CorrespondingPair(sp, dp)
@@ -224,7 +222,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
 
     /// <summary>One data item "in" one level of a CORRESPONDING operand (<see cref="CorrMembers"/>) and the entries
     /// that lead to it from that level: the nameless (FILLER) groups it stands under, then the item itself. The
-    /// steps are what the pair's storage path walks (<see cref="CorrAccess.ChildPlace"/>, one struct member per
+    /// steps are what the pair's storage path walks (<see cref="CorrOperand.ChildPlace"/>, one struct member per
     /// step); the qualification the match compares is the item's NAME alone, because a FILLER group is no
     /// qualifier.</summary>
     private readonly record struct CorrMember(DataItem Item, DataItem[] Steps)
@@ -312,9 +310,9 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// named group is a qualifier of its own subordinates, which therefore stand one level down. A THROUGH alias
     /// counts its included elementary items, the same universe <see cref="CorrMembers"/> filters. ONE reader for both
     /// operands, so the two sides of the rule answer alike.</summary>
-    private static SymbolTable.NamesakeCounts NamesakeCounts(DataItem group)
+    private static NamesakeCounts NamesakeCounts(DataItem group)
     {
-        var counts = new SymbolTable.NamesakeCounts();
+        var counts = new NamesakeCounts();
         void Count(IEnumerable<DataItem> items)
         {
             foreach (var item in items)
@@ -410,72 +408,69 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         MoveTable16.DataItemRefusal(src, dst, MoveCitations.Iso2023) is null;   // only the verdict is read: no reason is shown
 
     /// <summary>
-    /// The per-statement child-place factory over ONE resolved group operand. At 1985 a MOVE has no anchor (<c>perPair</c>:
-    /// each pair's place carries the group's own subscripts, as a separate MOVE does, §1985:VI.6.19.4 GR1); elsewhere §2023:14.7.6 requires all item
-    /// identification (including the group's subscripts) at statement START, so the group is anchored exactly once
-    /// — a member-path group by a <c>ref var</c> local (added lazily on first use, so no unused local is emitted),
-    /// a Tier-B REDEFINES view group by a <c>long</c> local pinning its window offset. The relative chain from the
-    /// group to a pair item never crosses an OCCURS level (rules 4/5 exclude them), so a member child is a plain
-    /// dotted path off the anchor; a view child is a sibling window at the class-offset delta (every descendant of
-    /// a view shares the class and carries its own <see cref="DataItem.ClassOffset"/>).
+    /// One resolved group operand of a CORRESPONDING statement and how its pair items are reached. What is CORRESPONDING's
+    /// own is WHEN the group is identified: at 1985 a MOVE has no anchor (<c>perPair</c>: each pair's place carries the
+    /// group's own subscripts, as a separate MOVE does, §1985:VI.6.19.4 GR1); elsewhere §2023:14.7.6 requires all item
+    /// identification (including the group's subscripts) at statement START, so the group is anchored exactly once — a
+    /// member-path group by a <c>ref var</c> local, a Tier-B REDEFINES view group by a <c>long</c> local pinning its window
+    /// offset, each hoisted lazily on first use so no unused local is emitted. WHERE a pair item lives is not its own
+    /// (kb/Work PB6327): the anchor is a <see cref="PlaceCursor"/> over the group — re-anchored on the hoisted local — and
+    /// a pair item is that cursor walked down the relative chain, the ONE walk INITIALIZE, VALIDATE, the group MOVE and the
+    /// strong-group comparison take, so a member path, a view's class-offset delta and its cell scope and component
+    /// ordinal (kb/Work PB1042) are read from one layout law. The chain never crosses an OCCURS level (rules 4/5 exclude
+    /// them).
     /// </summary>
-    private sealed class CorrAccess
+    private sealed class CorrOperand
     {
+        private readonly Place _group;                  // the operand's storage form (undecorated)
+        private readonly PlaceCursor? _anchor;          // a member or view group's cursor; null for an alias or DEBUG-ITEM group
+        private readonly CorrespondingHoist? _hoist;    // the anchor's statement-start identification; null per pair (1985 MOVE)
         private readonly List<CorrespondingHoist> _hoists;
-        private readonly MethodLocal _local;
-        private readonly Place? _group;        // the member group's anchor Place (the `ref var` hoist target)
-        private readonly bool _perPair;        // below 2002: no anchor - every pair re-identifies the group (§1985:VI.6.19.4 GR1)
-        private readonly Position? _viewOffset; // the view group's window offset (the `long` hoist init); null for any other group
-        private readonly bool _isMember;       // MemberPlace group vs Tier-B RedefViewPlace group
-        private readonly bool _subscripted;    // the member path evaluates a subscript (a table access)
-        private readonly AccessPath? _backing; // the view group's backing path
-        private readonly DataItem _groupItem;
         private readonly ReferenceResolver _refs;
         private bool _hoisted;
-        private bool _isAlias;                 // a level-66 THROUGH alias: each member resolves on its own
-        private bool _isDebugRegister;         // the DEBUG-ITEM group: each member is the register member its entry names
-        private AccessPath? _cell;             // the view group's scope cell (kb/Work PB1042)
-        private Position? _dynOrdinal;         // the view group's component ordinal (kb/Work PB1042)
 
-        private CorrAccess(List<CorrespondingHoist> hoists, MethodLocal local, Place? group, Position? viewOffset,
-            bool isMember, bool subscripted, AccessPath? backing, DataItem groupItem, ReferenceResolver refs, bool perPair)
+        private CorrOperand(Place group, PlaceCursor? anchor, CorrespondingHoist? hoist, List<CorrespondingHoist> hoists, ReferenceResolver refs)
         {
-            _perPair = perPair;
-            _hoists = hoists; _local = local; _group = group; _viewOffset = viewOffset; _isMember = isMember;
-            _subscripted = subscripted; _backing = backing; _groupItem = groupItem; _refs = refs;
+            _group = group; _anchor = anchor; _hoist = hoist; _hoists = hoists; _refs = refs;
         }
 
-        /// <summary>Create the access over a resolved group place, or <see langword="null"/> for a storage shape
-        /// no CORRESPONDING child can be built from (the caller fails loud — a genuine DEFERRAL: this factory is
-        /// about storage forms a child access can be built over). A <see cref="RefModPlace"/> operand never
-        /// arrives, because §2023:14.9.25.3 SR12's second half REFUSES it at bind in the syntax-rule catalog (kb/Work
-        /// PB390) — not, as the claim here used to read, because a group "cannot" be reference-modified. It can,
-        /// and this switch's <see cref="Place.Undecorated"/> would have let it straight through.
-        /// <para>⛔ THE SWITCH IS OVER THE STORAGE FORM, SO IT ASKS <see cref="Place.Undecorated"/> (kb/Work
-        /// PB393). An occurs-depending group operand resolves to an <c>OdoGroupPlace</c> WRAPPING the member
-        /// place, and a decoration answers a question about the group's whole-group IMAGE EXTENT — a question
-        /// CORRESPONDING never asks, because §2023:14.7.6 GR4 excludes every OCCURS item from correspondence, so
-        /// the pairs are exactly the fixed members at their fixed offsets. Switching on the decorated place sent
-        /// the operand to the default arm, and `SUBTRACT CORRESPONDING` over two occurs-depending groups —
-        /// §2023:14.9.44.3 SR6 admits the kind by name — aborted the run unit.</para></summary>
-        public static CorrAccess? Create(Place group, MethodLocal local, List<CorrespondingHoist> hoists, ReferenceResolver refs, bool perPair)
+        /// <summary>The operand over a resolved group place, or <see langword="null"/> for a storage shape no CORRESPONDING
+        /// pair can be reached in (the caller fails loud — a genuine DEFERRAL: this factory is about storage forms a pair
+        /// item can be reached in). A <see cref="RefModPlace"/> operand never arrives, because §2023:14.9.25.3 SR12's second
+        /// half REFUSES it at bind in the syntax-rule catalog (kb/Work PB390) — not, as the claim here used to read, because
+        /// a group "cannot" be reference-modified. It can, and this switch's <see cref="Place.Undecorated"/> would have let
+        /// it straight through.
+        /// <para>⛔ THE SWITCH IS OVER THE STORAGE FORM, SO IT ASKS <see cref="Place.Undecorated"/> (kb/Work PB393). An
+        /// occurs-depending group operand resolves to an <c>OdoGroupPlace</c> WRAPPING the member place, and a decoration
+        /// answers a question about the group's whole-group IMAGE EXTENT — a question CORRESPONDING never asks, because
+        /// §2023:14.7.6 GR4 excludes every OCCURS item from correspondence, so the pairs are exactly the fixed members at
+        /// their fixed offsets. Switching on the decorated place sent the operand to the default arm, and
+        /// `SUBTRACT CORRESPONDING` over two occurs-depending groups — §2023:14.9.44.3 SR6 admits the kind by name —
+        /// aborted the run unit.</para></summary>
+        public static CorrOperand? Create(Place group, MethodLocal local, List<CorrespondingHoist> hoists, ReferenceResolver refs, bool perPair)
             => group.Undecorated switch
             {
-                MemberPlace m => new CorrAccess(hoists, local, group: m, viewOffset: null, isMember: true,
-                    subscripted: m.Path.HasIndex, backing: null, m.Item, refs, perPair),
-                RedefViewPlace v => new CorrAccess(hoists, local, group: null, viewOffset: v.Offset, isMember: false,
-                    subscripted: false, v.Backing, v.Item, refs, perPair) { _cell = v.Cell, _dynOrdinal = v.DynOrdinal },
+                MemberPlace m => perPair
+                    ? new CorrOperand(m, PlaceCursor.Over(m), hoist: null, hoists, refs)
+                    // The anchor is the group's `ref var` local: a pair's path is the member path off it.
+                    : new CorrOperand(m, PlaceCursor.Over(new MemberPlace(new AccessPath([LocalRootSegment.ForElement(local, m.MemberItem)]), m.MemberItem)),
+                        new CorrespondingHoist(local, RefGroup: m, ViewOffset: null), hoists, refs),
+                // The cursor's Base is the entry window's offset, so re-basing it on the hoisted `long` local anchors every
+                // pair's window there — the group's subscript and BASED displacement inside the hoisted value apply to each
+                // pair identically (ISO §2023:13.18.44 — a redefined table lays its occurrences end-to-end in the one backing).
+                RedefViewPlace v => perPair
+                    ? new CorrOperand(v, ViewCursor.Over(v), hoist: null, hoists, refs)
+                    : new CorrOperand(v, ViewCursor.Over(v) with { Base = new PositionLocal(local) },
+                        new CorrespondingHoist(local, RefGroup: null, ViewOffset: v.Offset), hoists, refs),
                 // A level-66 THROUGH alias (kb/Work PB966): its members are the elementary items §2023:13.18.45.4 GR2
                 // says it includes, none subject to an OCCURS clause (§2023:13.18.45.3 SR3 keeps both endpoints out of
                 // one, and CorrMembers excludes an item under an OCCURS inside the window), so each is identified
                 // by its own unsubscripted reference — there is nothing to anchor at statement start.
-                RenamesPlace n => new CorrAccess(hoists, local, group: null, viewOffset: null, isMember: false,
-                    subscripted: false, backing: null, n.Item, refs, perPair) { _isAlias = true },
+                RenamesPlace n => new CorrOperand(n, anchor: null, hoist: null, hoists, refs),
                 // The X3.23-1985 DEBUG-ITEM group (kb/Work PB4903): a VIEW over the program instance's register, whose
                 // members are the entries X3.23-1985 USE FOR DEBUGGING general rule 10 lists, each reached as the register
                 // member that entry is, not as a struct member path, and with nothing to anchor at statement start.
-                DebugRegisterPlace { Member: DebugRegisterMember.Item } d => new CorrAccess(hoists, local, group: null, viewOffset: null,
-                    isMember: false, subscripted: false, backing: null, d.Item, refs, perPair) { _isDebugRegister = true },
+                DebugRegisterPlace { Member: DebugRegisterMember.Item } d => new CorrOperand(d, anchor: null, hoist: null, hoists, refs),
                 _ => null,
             };
 
@@ -484,62 +479,24 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         public Place? ChildPlace(IReadOnlyList<DataItem> chain)
         {
             DataItem leaf = chain[^1];
-            // An alias member is ELEMENTARY (GR2 includes no groups), so its chain is the member alone.
-            if (_isAlias) return chain.Count == 1 ? _refs.Places.ResolveItem(leaf) : null;
-            // The DEBUG-ITEM entries are elementary and direct (general rule 10 has no subordinate group).
-            if (_isDebugRegister) return chain.Count == 1 ? _refs.DebugRegisterPlaceOf(leaf) : null;
-            if (_isMember)
+            switch (_group)
             {
-                if (chain.All(c => c.IsPlainMember))
-                {
-                    // The child is a member path off the anchor local: LocalRootSegment(anchor) + one MemberSegment
-                    // per chain step.
-                    // (1985 MOVE: the group's own path instead, so each pair evaluates its subscripts afresh.)
-                    var segs = _perPair
-                        ? [.. ((MemberPlace)_group!.Undecorated).Path.Segments]
-                        : new List<AccessSegment> { new LocalRootSegment(Hoist(isRef: true)) };
-                    segs.AddRange(chain.Select(c => new MemberSegment(c.ClrName)));
-                    return new MemberPlace(new AccessPath(segs), leaf);
-                }
-                // A chain member inside a non-alias REDEFINES class stores in the class BACKING, not as a struct
-                // member — reachable absolutely (from the root) only when the group reference has no subscript.
-                return _subscripted ? null : _refs.Places.ResolveItem(leaf);
+                // An alias member is ELEMENTARY (GR2 includes no groups), so its chain is the member alone.
+                case RenamesPlace:
+                    return chain.Count == 1 ? _refs.Places.ResolveItem(leaf) : null;
+                // The DEBUG-ITEM entries are elementary and direct (general rule 10 has no subordinate group).
+                case DebugRegisterPlace:
+                    return chain.Count == 1 ? _refs.DebugRegisterPlaceOf(leaf) : null;
             }
-            // A Tier-B view group: the child window sits at the class-offset delta from the group's hoisted
-            // offset; the group's subscript displacement (already inside the hoisted value) applies to both
-            // identically (ISO §2023:13.18.44 — a redefined table lays its occurrences end-to-end in the one backing).
-            if (!ReferenceEquals(leaf.Class, _groupItem.Class)) return null;
-            // ⛔ THROUGH THE ONE WINDOW BUILDER (kb/Work PB203): `hoist - groupItem.ClassOffset` is precisely the
-            // group's RUNTIME displacement (its subscript/BASED part, with the static in-class offset removed),
-            // which is what a BIT member's window needs — its own position is carried in BITS by ClassBitOffset.
-            // In a cell-backed class the group's SCOPE is re-anchored too (kb/Work PB1042): its cell — the element cell
-            // when the group is one occurrence of a dynamic-capacity table, at whose offset zero it then lies — and
-            // its component ordinal, by which a dynamic-length pair member's slot is displaced like its window.
-            bool element = _groupItem.IsDynamicTable;
-            Position displacement = new PositionBinary(_perPair ? _viewOffset! : new PositionLocal(Hoist(isRef: false)), PositionOperator.Subtract,
-                                                       new PositionConstant(element ? 0 : _groupItem.ClassOffset));
-            return RedefViewPlace.For(_backing!, leaf,
-                new PositionBinary(displacement, PositionOperator.Add, new PositionConstant(leaf.ClassOffset)), displacement,
-                cell: _cell,
-                dynOrdinal: _dynOrdinal is { } o   // (the group's run-time ordinal) − its static one + the leaf's
-                    ? new PositionBinary(
-                        new PositionBinary(new PositionGroup(o), PositionOperator.Subtract,
-                                           new PositionConstant(element ? 0 : _groupItem.ClassDynOrdinal)),
-                        PositionOperator.Add, new PositionConstant(leaf.ClassDynOrdinal))
-                    : null);
-        }
-
-        /// <summary>Record the anchor hoist on first use and return its local.</summary>
-        private MethodLocal Hoist(bool isRef)
-        {
-            if (!_hoisted)
+            PlaceCursor? at = _anchor;
+            foreach (var step in chain) at = at?.Child(step);
+            if (at?.ToPlace() is not { } place) return null;
+            if (_hoist is { } hoist && !_hoisted)
             {
-                _hoists.Add(isRef
-                    ? new CorrespondingHoist(_local, RefGroup: _group, ViewOffset: null)
-                    : new CorrespondingHoist(_local, RefGroup: null, ViewOffset: _viewOffset));
+                _hoists.Add(hoist);
                 _hoisted = true;
             }
-            return _local;
+            return place;
         }
     }
 }

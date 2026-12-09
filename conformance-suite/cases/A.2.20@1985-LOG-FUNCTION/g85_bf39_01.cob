@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.20.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.20.3 AR2 - LOG with arguments that satisfy
       *> "The value of argument-1 must be greater than zero.": a

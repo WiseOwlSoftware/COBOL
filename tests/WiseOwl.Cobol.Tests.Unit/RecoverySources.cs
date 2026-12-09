@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -83,7 +84,7 @@ internal static class RecoverySources
             string src = Path.Combine(dir, "prrec.cob");
             File.WriteAllText(src, source);
             return CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "prrec.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Free));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "prrec.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

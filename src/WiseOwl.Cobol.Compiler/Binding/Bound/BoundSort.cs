@@ -72,7 +72,7 @@ public sealed record BoundSort(
 /// (GR20 — "determined by the rules in the OCCURS clause": the fixed integer, an OCCURS DEPENDING data-name-1, or a
 /// dynamic-capacity table's current capacity), and only those occurrences are sorted and placed back (GR24; kb/Work
 /// PB1174). <paramref name="Table"/> is carried (not its type name) because the element's storage type is finalized
-/// by the POST-bind whole-group analysis (StoreAsImage) — the emitter reads <c>Table.ElementType</c> then.
+/// by the POST-bind whole-group analysis (StoreAsImage) — the emitter reads <c>Table.Carrier</c> then.
 /// <para><paramref name="Storage"/> is WHERE the table's elements live (<see cref="TableSortStorage"/>): the typed
 /// element array a plain table is, or the byte area a table inside a REDEFINES class shares with the other views
 /// (§2023:13.18.44.4 GR1). The statement's two halves — §2023:14.9.40.4 GR19's key comparison and GR24's placing back — are the same

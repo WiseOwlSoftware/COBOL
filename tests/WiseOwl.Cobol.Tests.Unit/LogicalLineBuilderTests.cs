@@ -213,7 +213,7 @@ public sealed class LogicalLineBuilderTests
         }
         // A D line is CARRIED (DebuggingLineRewriter keeps it or hides it per source unit, kb/Work PB1705); the NIST S / Y
         // letters are excluded alternates: an empty line, whatever the SOURCE-COMPUTER paragraph says.
-        if (indicator is "D") Assert.StartsWith(DebugLineCarrier.Text, m.Text.Split('\n')[0]);
+        if (indicator is "D") Assert.StartsWith(TextCarrier.DebugLine.Text, m.Text.Split('\n')[0]);
         else Assert.Equal("", m.Text.Split('\n')[0]);
     }
 
@@ -418,7 +418,7 @@ public sealed class LogicalLineBuilderTests
     [InlineData(false, "REMARKS.", "DISPLAY \"X\".")]
     public void LibraryText_IsConvertedInTheDivisionItsCopyStatementStandsIn(bool inIdentification, string header, string body)
     {
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped("000100 REMARKS.\n000200     DISPLAY \"X\".\n", null, "b.cpy",
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped("000100 REMARKS.\n000200     DISPLAY \"X\".\n", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "b.cpy",
             initialFixed: true, out _, startsInIdentificationDivision: inIdentification);
         string[] lines = m.Text.Split('\n');
         Assert.Equal(header, lines[0]);
@@ -468,7 +468,7 @@ public sealed class LogicalLineBuilderTests
     {
         string src = "000100 PROCEDURE DIVISION.\n       >>SOURCE FORMAT FREE\nDISPLAY \"A\".\n>>SOURCE FORMAT FIXED\n000200 REMARKS.\n"
                    + "000300     DISPLAY \"B\".\n";
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, null, "t.cob", InitialReferenceFormat.Fixed);
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Fixed);
         string[] lines = m.Text.Split('\n');
         Assert.Equal("REMARKS.", lines[4]);              // a procedure paragraph: kept as written, with its body
         Assert.Equal("DISPLAY \"B\".", lines[5].Trim());
@@ -494,7 +494,7 @@ public sealed class LogicalLineBuilderTests
     // The line is CARRIED (DebuggingLineRewriter keeps or hides it per source unit, after this walk), so the walk reads it
     // so that both readings agree on every other line: docs/CONFORMANCE.md D-DEBUG.
 
-    private static readonly string Carrier = DebugLineCarrier.Text;
+    private static readonly string Carrier = TextCarrier.DebugLine.Text;
 
     /// <summary>A fixed-form line whose program text <paramref name="prefix"/> ends inside an open literal that runs to
     /// margin R (position 72), filled with <paramref name="fill"/> — the shape that REQUIRES a continuation line.</summary>

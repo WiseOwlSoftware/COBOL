@@ -1,0 +1,3 @@
+# PB6170 addendum (2026-11-29): branch worktree-wf_1bef086d-cac-1 abandoned as superseded by main
+
+`worktree-wf_1bef086d-cac-1` ABANDONED, superseded by main: PB6170 landed on main as DEVLOG 4136 (commits `5ce7481177`, `47bd5ea531`, `15c62dcd28` and the train-red fix `4239ad9725`). Of the thirteen files the branch changes, eleven are byte-identical on main; the other two are its unnumbered `DEVLOG/pending-pb6170-one-csharp-modifier-vocabulary.md` (numbered 4136 on main) and `scripts/selftests/csharp_modifiers/test_vocabulary.py`, where main carries the later `newline="\n"` fix the branch lacks. Checked with `git diff main worktree-wf_1bef086d-cac-1 -- <file>` per file. Nothing on the branch is absent from main, so the branch and its worktree may be deleted.

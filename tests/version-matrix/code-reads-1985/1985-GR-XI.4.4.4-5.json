@@ -2,81 +2,119 @@
  "rule-id": "1985-GR-XI.4.4.4-5",
  "rule-digest": "45769c69e0e5",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-143",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-h",
   "sources": {
-   "reader": "d6f5754ea6b503f937777c5361bf6adaf6363a918b1fb3366588b677ebe2604f",
-   "refuter": "fa1600c9e0ab9c13be7e4cc4a4eb952e187c8956152dfb8fbf2c3150a943f909"
+   "reader": "75581598592b90baf0ef18d76fd919a32bc02c780427cb48920282efde96d647",
+   "refuter": "21de9d449f10c404660b7c7dbb32032f9589ca328131b4f956605ac86936c733"
   },
   "imported": {
-   "reader": "1e87fcc0210901812e87f0534598dfafcead64cfd99189321e3392e2997dd724",
-   "refuter": "37f2fd2931d8127c30fd1f6638436d8543f202b4d9c9af5a291f4583084e353d"
+   "reader": "9c5c14d05268062cb3a362b6ad13bfd75fac3c1a926c6150c1afb549b4ce0b3d",
+   "refuter": "92cc7fdde8b29e7808f6e48d996f0f1b969dcf0bde15cf4a1d0b98332a85f6b3"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-XI.4.4.4-5",
-  "verdict": "CONFORMS",
-  "requirement": "At --std 85, the nonnumeric SORT keys (alphanumeric, numeric-edited, group) must be compared under the alphabet named by the statement's COLLATING SEQUENCE phrase when written, else under the PROGRAM COLLATING SEQUENCE (else native), on every transfer path (procedures, USING, GIVING); numeric keys take no collating sequence; the 2002 FOR ALPHANUMERIC / FOR NATIONAL and alphabet-name-2 forms must be refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindCollating; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CollatingSelection; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#SequenceFor; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSortCollatingPhrase",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSortCollatingPhrase",
-    "switches": "COBOL0872: alphabet-name-2 and the FOR ALPHANUMERIC / FOR NATIONAL forms of the phrase are refused below 2002",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "SortBindCollating passes ctx.Edition to ChoiceIndicators.AlphabetPair only as the diagnostic sink; the precedence (phrase over PCS over native) and SortKeyColumns.SequenceFor read no edition (grep 'Edition|CobolVersion|Dialect' over SortKeyColumns.cs: none).",
-  "behaviour-differs-by-edition": "no for the precedence on alphanumeric keys; yes for the phrase's surface: the national half and FOR forms exist only from 2002",
-  "witnesses-cover": "part: g85_bf07_03 covers a literal-list PCS, a phrase override and a numeric key, through procedures only; not exercised are THRU-range and STANDARD-1 alphabets, numeric-edited and group keys (nonnumeric), and the USING/GIVING paths",
-  "probes": [
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-143/src/col1.cob",
-    "printed": "T1 2143 / T2 4312 / T3 2413 / T4 3142 / T5 2413 / T6 2143",
-    "expected": "T1 PCS REV (Z THRU A): B<A<space<1 = 2143; T2 COLLATING STANDARD-1 = 4312; T3 numeric-edited Z9 under DIG (9 THROUGH 0) collated '12',' 7',' 5',' 3' = 2413; T4 numeric 99 under DIG algebraic = 3142; T5 group key under DIG collated = 2413; T6 USING/GIVING with no phrase falls back to PCS REV = 2143"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-143/src/col2.cob",
-    "printed": "--std 85: error COBOL0872: COLLATING SEQUENCE alphabet-name-2 / FOR forms requires COBOL-2002 (targeting COBOL-85); --std 2023: compiles",
-    "expected": "§1985:XI.4.4.2 prints COLLATING SEQUENCE IS alphabet-name-1 only"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-143/src/col1.cob",
-    "printed": "T6 2143",
-    "expected": "the USING/GIVING path sorts under the PCS when no phrase is written"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:XI.4.4.4 GR5",
-    "check": "OK  §1985:XI.4.4.4 GR5  (4.4.4 General Rules)  the text is in GR5"
-   },
-   {
-    "cite": "§1985:XI.4.4.4 GR5a",
-    "check": "OK  §1985:XI.4.4.4 GR5a  (4.4.4 General Rules)  the text is in GR5a"
-   },
-   {
-    "cite": "§1985:XI.4.4.4 GR5b",
-    "check": "OK  §1985:XI.4.4.4 GR5b  (4.4.4 General Rules)  the text is in GR5b"
-   }
-  ],
-  "notes": "SortBindCollating takes the PCS pair from the configuration and replaces the alphanumeric half with the phrase's alphabet when written; SequenceFor hands that sequence only to alphanumeric-class keys, so numeric keys compare algebraically. The sequence is a compile-time constant, which satisfies 'determined at the beginning of the execution'. Witness g85_bf07_03 MATCHes at 85.",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-GR-XI.4.4.4-5",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985 the nonnumeric SORT keys (alphanumeric, alphabetic, group) compare by the SORT statement's COLLATING SEQUENCE alphabet when written, else by the program collating sequence, else native; numeric keys compare numerically whatever the sequence; the 2002 FOR ALPHANUMERIC / FOR NATIONAL forms are not 1985 syntax.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortCollatingClauses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindFile; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSortCollatingPhrase; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#SequenceFor; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSortCollatingPhrase",
+    "switches": "refuses the alphabet-name-2 / FOR forms below 2002 (Constructs.SortCollatingNational2002); the single alphabet-name form passes at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
+    "switches": "ChoiceIndicators.AlphabetPair(ctx.Edition, ...) reads the written phrase shape; the precedence (phrase over PCS, per class) is one arm",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortCollatingClauses",
+    "switches": "message citation only (§1985:VI.4.5.4 GR4 vs §2023 SR1/SR5)",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: 1985 lacks the national half, which is refused at syntax; the alphanumeric precedence is the same code",
+  "witnesses-cover": "part: g85_bf07_03 exercises a COLLATING SEQUENCE phrase; not the PCS fallback, a phrase overriding a PCS, or numeric/alphabetic/group keys",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/cs1.cob",
+    "printed": "PCS REV (C B A 3 2 1), no phrase: [C] [B] [A] [1] [b]",
+    "expected": "GR5b: the program collating sequence"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/cs2.cob",
+    "printed": "no PCS, phrase REV: [C] [B] [A] [1] [b]",
+    "expected": "GR5a"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/cs3.cob",
+    "printed": "PCS REV, phrase naming a NATIVE alphabet: [1] [A] [B] [C] [b]",
+    "expected": "GR5a: the phrase wins over the PCS"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/cs4.cob",
+    "printed": "neither: [1] [A] [B] [C] [b]",
+    "expected": "native"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/cs5.cob",
+    "printed": "PCS REV, numeric PIC 9 key: [1] [2] [3]",
+    "expected": "numeric keys are not collated"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/cs8.cob",
+    "printed": "PCS REV, alphabetic PIC A key: [C] [B] [A] [ ]",
+    "expected": "alphabetic is nonnumeric: REV order, the unlisted space after"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/cs9.cob",
+    "printed": "PCS REV, group key over PIC 9: [3] [2] [1]",
+    "expected": "a group key is nonnumeric: REV order"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/cs7.cob",
+    "printed": "PCS NATIVE, phrase written 'SEQUENCE IS REV' (COLLATING omitted): [C] [B] [A] [1] [b]",
+    "expected": "COLLATING is not underlined in the 1985 format; the phrase applies"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/cs6.cob",
+    "printed": "COBOL0872 COLLATING SEQUENCE alphabet-name-2 / FOR forms requires COBOL-2002",
+    "expected": "refused at 85"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XI.4.4.4 GR5",
+    "check": "OK  §1985:XI.4.4.4 GR5  the text is in the rule: \"First, the collating sequence established by the COLLATING SEQUENCE phrase, if specified, in the SORT statement\""
+   }
+  ],
+  "notes": "SortBindCollating returns the PCS when no phrase is written, else the phrase's alphabet (an identity alphabet = native), and the runtime SequenceFor applies it only to the nonnumeric key classes. Every precedence arm and every key class probed. Classes a/b/e/f do not apply to this general rule."
  },
  "refuter": {
   "rule-id": "1985-GR-XI.4.4.4-5",
   "refutation": "UPHELD",
   "classes": "c,d",
-  "evidence": "sc1.cob (runs/sc1-001, --std 85), PCS REV ('Z' THRU 'A'). Phrase NAT (ALPHABET IS NATIVE) overrides the PCS back to native: N1 2143. No phrase: P1 3412 (PCS). A partial literal alphabet 'M' 'C' puts the unlisted characters after it in native order: Q1 4213. ALSO equivalence 'B' ALSO 'A' 'C' makes the minor key decide among A/B: E1 4321. Numeric-literal ordinals 68 67 66 (1-based native positions = C,B,A): O1 3214. STANDARD-2: S1 4231. These are the 1985 alphabet forms the reader did not try, and each phrase alphabet replaces the PCS as GR5a then GR5b order. cite.py 'OK  §1985:XI.4.4.4 GR5a  (4.4.4 General Rules)  the text is in GR5a'; 'OK  §1985:XI.4.4.4 GR5b  (4.4.4 General Rules)  the text is in GR5b'.",
+  "evidence": "CollatingModel.cs CollatingSelection.Of maps every category but numeric, national and boolean (so alphanumeric-edited and numeric-edited too) to the Alphanumeric key class, and SortKeyColumns.cs#SequenceFor applies the alphabet to that class only. Probes at --std 85 (PCS REV = C B A 3 2 1) aimed at what the reader did not try, under E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-h/src/: cs_ne.cob numeric-edited key PIC ZZ9 values 1,3,2 ascending -> [  3] [  2] [  1] (a nonnumeric comparison under REV, right); cs_ae.cob alphanumeric-edited PIC XBX -> [C C] [B B] [A A]; cs_sn.cob PIC S9 SIGN LEADING SEPARATE 1,-3,2 -> [-3] [+1] [+2] (numeric, no sequence); cs_nest.cob, a form only 1985 states (the Configuration Section must not be stated in a contained program and the container's entries apply to it): a contained program's SORT with no phrase sorts by the container's PCS -> [C] [B] [A] [1] [b], and with COLLATING SEQUENCE IS NAT (an alphabet of the container) -> [1] [A] [B] [C] [b]. cite.py: OK §1985:XI.4.4.4 GR5 \"The collating sequence that applies to the comparison of the nonnumeric key data items\".",
   "edition-sites-missed": [],
   "corrected": ""
  }

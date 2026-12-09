@@ -4,7 +4,6 @@
       *>    1985-GR-IX.4.9.4-15]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.51.4 37) 39) — key set before WRITE; any order
       *> RULE 37): "The data item specified as the prime record key

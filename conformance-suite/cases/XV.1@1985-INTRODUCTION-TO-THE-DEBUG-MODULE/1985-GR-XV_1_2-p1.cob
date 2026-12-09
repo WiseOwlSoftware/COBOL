@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.1.2-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XV.1.2 p1 (INTRODUCTION TO THE DEBUG MODULE). An output
       *> test: the program must translate and run at 85 and DISPLAY

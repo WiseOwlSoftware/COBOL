@@ -2,55 +2,57 @@
  "rule-id": "1985-GR-XI.4.1.4-9",
  "rule-digest": "6e57de96b576",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-034",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-b",
   "sources": {
-   "reader": "55ae482fcbf67505d3260e5fbf4749320bc5ece0f8f8fa7cd6fd93be84c07f69",
-   "refuter": "957a2a6d8a425cad511eea6e561c872dc2460431a2616651179853f12c607cad"
+   "reader": "b72d2c552fbae01132544e094bde23e5e4dd4e0084a54e8391999876dbd0d231",
+   "refuter": "a80971354656e5bd3d6bc835e8a3431d935692a68ee85aa6443f790d992329da"
   },
   "imported": {
-   "reader": "eb0f58990814b81f3f26cca79542dd3c99a6b0b808136d729efd84d5bb997a5f",
-   "refuter": "c1aac7c32d29ebd44ad76cb9682cc8010842c02ce792f838f01ccdf8712da0de"
+   "reader": "d1dfa99b4045c03fe4921c91a0dbbb07e84e33ef9c08d4ccd17932bdf6686dc6",
+   "refuter": "d780a60117c7b058c6e53a402679efa470cfc564717415194f9f77d3c9a1584b"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-XI.4.1.4-9",
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, a MERGE with an OUTPUT PROCEDURE must pass control to the procedure during the MERGE, with the merge ready to give the next record in merged order on each RETURN, and when control passes the last statement of the procedure (a paragraph, a section, or a THRU range, with RETURNs possibly in paragraphs PERFORMed from it) the merge must end and control go to the next executable statement after the MERGE - including inside an IF, as the last statement of a PERFORMed paragraph, and when the procedure returns only some records or none.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#EmitProcedureRange; src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#DispatchCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortRange; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#EnterProcedure; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReturnStatement; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Close",
+  "rule-id": "1985-GR-XI.4.1.4-9",
+  "requirement": "With a MERGE OUTPUT PROCEDURE, control passes to the procedure during the MERGE; reaching the end of the last statement of the range ends the merge (even with records not yet returned) and continues with the statement after the MERGE; each RETURN delivers the next record in merged order.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRange; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#EmitProcedureRange; src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#DispatchCall; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#EnterProcedure; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReturnStatement; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Merge; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Close",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#WalkProgram",
-    "switches": "Year < 2002 runs GateReleaseReturnRange: a RETURN must lie in the execution range (closure over PERFORM/GO TO) of an output procedure for its file, else COBOL7081 (§1985:XI.4.3.3 SR3); 2002+ leaves it to the run-time EC",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge",
+    "switches": "EcEmitter.SortMergeDisposesFatalConditions(DialectLevel): exception-condition disposal only, not the procedure range or its return",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateSortMergeProcedures",
-    "switches": "Year >= 2023 arms refuse a file SORT/MERGE written in an output procedure; the 85 arm is the edition's own placement rule",
+    "switches": "the 2023-only static ban on MERGE inside a sort/merge procedure; inactive at 85 and not part of this rule",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no: the run-time control transfer (bounded __Dispatch of the procedure range, the merge then CLOSEs and falls through) is the same code at every edition; only the compile-time placement screens of RETURN/MERGE differ",
-  "witnesses-cover": "part: pb3511 covers a THRU range ending at the program's last paragraph reached by GO TO; not exercised: a SECTION output procedure, a RETURN in a paragraph PERFORMed from the range, MERGE inside IF with a following statement, MERGE as the last statement of a PERFORMed paragraph, a procedure that returns one record or none",
+  "edition-search": "grep of SortEmitter/CobolSort/StatementEmitter for Edition|DialectBehavior|CobolVersion; the procedure-range dispatch (DispatchCall) consults none.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb3511 covers the range ending at its last paragraph; not early termination with records left, or a range named by THRU with a following paragraph",
   "probes": [
    {
-    "class": "b,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-034/src/m3outproc.cob",
-    "printed": "M1 / OUT-1 / R AAA..R DDD / OUT-3 LAST / AFTER-M1 CNT=4 / FIRST AAA / AFTER-M2 IN-IF / IN-NONE / AFTER-M3 / OUT-1 ... OUT-3 LAST / AFTER-PERFORM-M4 CNT=4 / END (EXPECT: MATCH)",
-    "expected": "GR9: procedure entered once, each RETURN gives the next merged record, after the procedure's last statement control goes to the statement after the MERGE (same IF branch; back to the PERFORM); partial and zero RETURNs still terminate the merge; USING files closed afterwards (OPEN INPUT succeeds)"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-b/src/SRTRET.cob",
+    "printed": "MERGED 1F11 / MERGED 2F21 / MERGED 3F12 / MOUT LAST / AFTER MERGE / F1 REOPENED 1F11",
+    "expected": "three RETURNs in merged order, fall-through to the last paragraph, merge terminated with 2 records unreturned, control to the next statement; input files closed (reopen succeeds)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-034/src/m6undef.cob",
-    "printed": "error COBOL1639: MERGE OUTPUT PROCEDURE 'NO-SUCH-P' names no procedure",
-    "expected": "refused: the output procedure must name a procedure"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-034/src/m3outproc.cob",
-    "printed": "accepted at 85 with RETURN in RET-ONE, a paragraph outside OUT-S PERFORMed from it",
-    "expected": "§1985:XI.4.1.4 GR8 range includes PERFORMed statements, so the 85-only GateReleaseReturnRange must not refuse it"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-b/src/MRGKEYS.cob",
+    "printed": "OUTPUT START ... OUTPUT END / AFTER MERGE 08 (OUT-4 'NOT IN RANGE' not printed)",
+    "expected": "return mechanism at end of OUT-3 (THRU OUT-3), paragraph OUT-4 of the same section not executed"
    }
   ],
   "citations": [
@@ -59,22 +61,31 @@
     "check": "OK  §1985:XI.4.1.4 GR9  (4.1.4 General Rules)  the text is in GR9"
    }
   ],
-  "notes": "The output procedure is emitted as a bounded dispatch of its pc range after SortMerge and SortEnterProcedure; the dispatcher's bounded return is the inserted return mechanism, and the statement's finally drops the store. A first probe with DESCENDING keys over ascending files printed FIRST BBB, which is GR6's undefined result for unordered input, not a fault; the corrected probe matches.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "EmitMerge enters the output phase (CobolSort.EnterProcedure output:true) and calls the procedure through the one bounded DispatchCall, whose bounded return is the inserted return mechanism; the store is closed after. Probes show correct termination with unreturned records and a range ending mid-section."
  },
  "refuter": {
   "rule-id": "1985-GR-XI.4.1.4-9",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "p1last.cob (refute-1985-034/p1last-001) attacked the return mechanism at 'the end of the last statement in the output procedure'. Inside OUT-1 THRU OUT-3, OUT-1 does PERFORM OUT-3, which is the procedure's last paragraph. Control came back to the PERFORM ('OUT-1 BACK FROM PERFORM OUT-3') and the merge did not end early. The RETURN loop then ran by GO TO OUT-2, OUT-3 ran last, and control passed to 'AFTER-MERGE-1 CNT=3'. Later, ordinary sequential flow with no MERGE active fell through the same paragraphs ('FT OUT-1', ' OUT-3') and went on to TAIL-P ('TAIL REACHED PASS=1'), so the return mechanism is active only during the MERGE. The 85-only GateReleaseReturnRange accepted a RETURN reached by GO TO inside the range. cite.py: 'OK  §1985:XI.4.1.4 GR9  (4.1.4 General Rules)  the text is in GR9'.",
+  "classes": "b,e",
+  "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/src/MRGOUT.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/runs/MRGOUT-001, EXPECT MATCH): output procedure section OUT-S whose last paragraph O-LAST is also PERFORMed from inside the range: GOT 1F1A/2F2A/3F1B, O-LAST 01 (PERFORM returns first), O-LAST 02 (fall-through ends the merge), AFTER MERGE 01; then control falls into OUT-S again after the MERGE has ended: FALL INTO O-1, O-LAST 03, O-LAST 04, FIN 01 04 -- the return mechanism does not fire outside the MERGE (no second AFTER MERGE). cite.py --check: OK §1985:XI.4.1.4 GR9 (the text is in GR9).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge",
+   "digest": "9af1a0b19e1a56ebf46ae19c8ef0b7a3e2e76dcd42a45e5691fbbea312be9d94"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#EmitProcedureRange",
+   "to": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#EmitProcedureRange",
+   "digest": "7c723a311888682eb565f1b378f268e9a69639aef60e0115bf863f6985bebd87"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#DispatchCall",
+   "to": "src/WiseOwl.Cobol.Lowering/EmitterState.cs#DispatchCall",
+   "digest": "5f9927e0485519fbd367474b96d53c683ad9ce4b3c5f192822ce1f228f639a58"
+  }
+ ]
 }

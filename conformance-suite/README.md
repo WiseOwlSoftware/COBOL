@@ -98,7 +98,7 @@ the tests pin.
   test's own verdict (an accepted test's output, a flagged test's diagnostic at its marked line). A flagged test whose only
   WiseOwl behaviour is a warning needs this file and no refusal (kb/Work PB5461).
 - **A WiseOwl compile option** a WiseOwl test needs is its file `wiseowl/options/<id>.json`, `{"<option>": "<value>"}` (`sign-encoding`:
-  `ibm` · `ascii`; `numeric-display`: `decimal` · `digits`; `flag-extensions`: `on` · `off`; `repository-update`: `on` · `off`; `listing`: `on` · `off`, the text listing written beside the program's assembly as `<id>.lst` in its run directory, where the program may read it, kb/Work PB5926); the generator refuses one for a test of `cases/`. A build step (`wiseowl/options/<id>.<step file>.json`) may also name `std`, an edition (`85` · `2002` · `2014` · `2023`): the edition that unit compiles at, where the test's source and every other unit compile at the edition the test runs at (a program of an older edition called through a newer one's prototype); a whole test never names it.
+  `ibm` · `ascii`; `numeric-display`: `decimal` · `digits`; `flag-extensions`: `on` · `off`; `repository-update`: `on` · `off`; `conformance-checking`: `on` · `off`; `listing`: `on` · `off`, the text listing written beside the program's assembly as `<id>.lst` in its run directory, where the program may read it, kb/Work PB5926); the generator refuses one for a test of `cases/`. A build step (`wiseowl/options/<id>.<step file>.json`) may also name `std`, an edition (`85` · `2002` · `2014` · `2023`): the edition that unit compiles at, where the test's source and every other unit compile at the edition the test runs at (a program of an older edition called through a newer one's prototype); a whole test never names it.
 - **Migrated tests.** The programs of the former `tests/conformance/` corpus (design §6 step 1, kb/Work PB3177)
   carry `portable: unverified`, are accepted at the edition their old directory named, and wait for their clause
   pass; one no inventory row cited is in `cases/_unassigned/`.
@@ -152,8 +152,15 @@ WiseOwl COBOL's test assembly `tests/WiseOwl.Cobol.Tests.Conformance` runs the s
 of `suites/wiseowl/manifest.json` (both trees, at every edition each names) through `ConformanceSuiteRunner`, which
 judges exactly as `run.py` does with the WiseOwl adapter, red on FAIL or NO VERDICT; and it compiles every refusal of
 `wiseowl/diagnostics/` at its editions, which must be refused with its code or text. `BothRunnersVerdictDriftTests`
-(partitioned) runs `run.py` through the WiseOwl adapter on the same generated suites and requires both runners to give every suite
-test the same verdict, and `ConformanceSuiteRunnerDriftTests` requires them to run the same tests, holds both output normalizations to the one fixture `harness/normalization-fixture.json`, and
+(partitioned) has `run.py` JUDGE what the in-process runner observed of every suite test (a replay: a hook of the WiseOwl adapter answers
+compile, flag and run from the recording, so no program runs twice; the one compile the in-process runner does not make as the command does, an
+85 compile with the command's default source listing, the hook declines and the real command makes through the adapter's warm compile server),
+requires both runners to give every suite test the same verdict, and requires the command line, the WHOLE environment (every variable either side
+sets, changes or removes), standard input and files `run.py` builds for each operation to be the ones the in-process runner used (the command's own
+parser and options mapping read the command line); `BothRunnersRealCommandDriftTests` runs `run.py` with the real `cobol` command and program runs
+on a sample that walks every stratum (edition by kind) in windows picked by the commit's first-parent count, so every test runs that way within
+64 consecutive commits (never a clock or a random draw);
+and `ConformanceSuiteRunnerDriftTests` requires them to run the same tests, holds both output normalizations to the one fixture `harness/normalization-fixture.json`, and
 holds the WiseOwl adapter's locale pin (a program's default locales are its environment's) to the in-process one.
 
 ### Writing an adapter for another compiler

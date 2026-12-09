@@ -51,10 +51,10 @@
       *>   record is unchanged (the empty USE procedure lets the run
       *>   continue).
       *> READ back through FI (DEPENDING ON RL, GR15):
-      *>   W 02 [1A] / W 04 [3BXB] / W 07 [6CCCCCC].
+      *>   W  2 [1A] / W  4 [3BXB] / W  7 [6CCCCCC].
       *> RELEASE SN=4 "DDDD" (5 bytes), SN=1 "E" (2), SN=2 "FF" (3);
       *>   SORT ascending SN GIVING FG, read back through FJ:
-      *>   G 02 [1E] / G 03 [2FF] / G 05 [4DDDD].
+      *>   G  2 [1E] / G  3 [2FF] / G  5 [4DDDD].
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C20I.
        ENVIRONMENT DIVISION.
@@ -89,6 +89,7 @@
        01 RL  PIC 99.
        01 K   PIC 9.
        01 EOF PIC X.
+       01  RL-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        FO-ERR SECTION.
@@ -129,7 +130,9 @@
            PERFORM UNTIL EOF = "Y"
                READ FI
                    AT END MOVE "Y" TO EOF
-                   NOT AT END DISPLAY "W " RL " [" IR (1:RL) "]"
+                   NOT AT END
+                   MOVE RL TO RL-E
+                   DISPLAY "W " RL-E " [" IR (1:RL) "]"
                END-READ
            END-PERFORM.
            CLOSE FI.
@@ -141,7 +144,9 @@
            PERFORM UNTIL EOF = "Y"
                READ FJ
                    AT END MOVE "Y" TO EOF
-                   NOT AT END DISPLAY "G " RL " [" JR (1:RL) "]"
+                   NOT AT END
+                   MOVE RL TO RL-E
+                   DISPLAY "G " RL-E " [" JR (1:RL) "]"
                END-READ
            END-PERFORM.
            CLOSE FJ.

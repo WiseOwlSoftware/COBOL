@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.7.4-17]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.7.4 GR17 (THE WRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -24,6 +23,7 @@
        01  PRT-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  W PIC 9 VALUE 0.
+       01  W-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE.
@@ -35,4 +35,6 @@
            ADD 1 TO W.
            MOVE "LINE" TO PRT-REC.
            WRITE PRT-REC BEFORE ADVANCING 1 LINE
-               AT END-OF-PAGE DISPLAY "EOP ON WRITE " W.
+               AT END-OF-PAGE
+               MOVE W TO W-E
+               DISPLAY "EOP ON WRITE " W-E.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3-p1, 1985-GR-IV.4.3.4-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3 p1; §1985:IV.4.3.4 p1 (LANGUAGE CONCEPTS). An
       *> output test: the program must translate and run at 85 and
@@ -24,6 +23,7 @@
        01  N-BIN             PIC 9(4) BINARY VALUE 1234.
        01  N-PACK            PIC 9(4) PACKED-DECIMAL VALUE 1234.
        01  OUT-D             PIC 9(4).
+       01  OUT-D-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "DISP-CHARS=" N-DISP-X.
@@ -32,5 +32,6 @@
            ELSE
                DISPLAY "SAME-VALUE FAIL".
            ADD N-COMP N-BIN N-PACK GIVING OUT-D.
-           DISPLAY "SUM=" OUT-D.
+           MOVE OUT-D TO OUT-D-E
+           DISPLAY "SUM=" OUT-D-E.
            STOP RUN.

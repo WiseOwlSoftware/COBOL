@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.9.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.9.4 GR12 (THE WRITE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -34,6 +33,7 @@
        01  FS PIC XX.
        01  RK-R PIC 9(4).
        01  RK-S PIC 9(4).
+       01  RK-S-E PIC ZZZ9.
        PROCEDURE DIVISION.
        BUILD-1.
            OPEN OUTPUT RND-F.
@@ -50,11 +50,13 @@
            MOVE 1 TO RK-S.
            MOVE "E6E6" TO SQ-REC.
            WRITE SQ-REC INVALID KEY DISPLAY "X1 INVALID KEY".
-           DISPLAY "X1 " FS " " RK-S.
+           MOVE RK-S TO RK-S-E
+           DISPLAY "X1 " FS " " RK-S-E.
            MOVE 1 TO RK-S.
            MOVE "E7E7" TO SQ-REC.
            WRITE SQ-REC INVALID KEY DISPLAY "X2 INVALID KEY".
-           DISPLAY "X2 " FS " " RK-S.
+           MOVE RK-S TO RK-S-E
+           DISPLAY "X2 " FS " " RK-S-E.
            CLOSE SEQ-F.
        CHECK-1.
            OPEN I-O RND-F.
@@ -82,19 +84,23 @@
            MOVE 1 TO RK-S.
            MOVE "N6N6" TO SQ-REC.
            WRITE SQ-REC INVALID KEY DISPLAY "X3 INVALID KEY".
-           DISPLAY "X3 " FS " " RK-S.
+           MOVE RK-S TO RK-S-E
+           DISPLAY "X3 " FS " " RK-S-E.
            CLOSE SEQ-F.
        CHECK-2.
            OPEN INPUT SEQ-F.
            MOVE 9999 TO RK-S.
            READ SEQ-F RECORD AT END DISPLAY "S1 AT END".
-           DISPLAY "S1 " RK-S " " SQ-REC.
+           MOVE RK-S TO RK-S-E
+           DISPLAY "S1 " RK-S-E " " SQ-REC.
            MOVE 9999 TO RK-S.
            READ SEQ-F RECORD AT END DISPLAY "S2 AT END".
-           DISPLAY "S2 " RK-S " " SQ-REC.
+           MOVE RK-S TO RK-S-E
+           DISPLAY "S2 " RK-S-E " " SQ-REC.
            MOVE 9999 TO RK-S.
            READ SEQ-F RECORD AT END DISPLAY "S3 AT END".
-           DISPLAY "S3 " RK-S " " SQ-REC.
+           MOVE RK-S TO RK-S-E
+           DISPLAY "S3 " RK-S-E " " SQ-REC.
            READ SEQ-F RECORD AT END DISPLAY "S4 AT END".
            CLOSE SEQ-F.
            STOP RUN.

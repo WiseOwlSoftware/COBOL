@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4856. X3.23-1985 USE FOR DEBUGGING general rule 5:
       *> "If identifier-1 is specified in a phrase that is not executed or

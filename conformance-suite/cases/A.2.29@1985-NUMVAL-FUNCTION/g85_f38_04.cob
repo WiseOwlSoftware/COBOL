@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.29.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.29.4 RV1 - NUMVAL returns the numeric value its
       *> argument represents, over each branch of §1989:A.2.29.3 AR1's

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.7.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.7.4 GR3 - "Multiple level 01 entries subordinate to any
       *> given level indicator other than the level indicator RD ... represent

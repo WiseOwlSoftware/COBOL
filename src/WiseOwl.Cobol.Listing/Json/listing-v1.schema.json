@@ -39,13 +39,14 @@
           "type": "string"
         },
         "outcome": {
-          "description": "How far the compilation got. Success: The assembly was written. FrontendError: The text stages or the parser refused the source. BindError: The binder refused the program. BackendError: The backend could not produce the assembly. OutputNotWritable: The source compiled, but the host refused to write the assembly.",
+          "description": "How far the compilation got. Success: The assembly was written. FrontendError: The text stages or the parser refused the source. BindError: The binder refused the program. BackendError: The backend could not produce the assembly. OutputNotWritable: The source compiled, but the host refused to write the assembly. BackendRefused: The selected back end does not compile a construct the program uses, and refused it by name.",
           "enum": [
             "Success",
             "FrontendError",
             "BindError",
             "BackendError",
-            "OutputNotWritable"
+            "OutputNotWritable",
+            "BackendRefused"
           ]
         },
         "parse": {
@@ -54,6 +55,20 @@
             "NotParsed",
             "Parsed",
             "Recovered"
+          ]
+        },
+        "backend": {
+          "description": "The back end that produced the assembly when a composite back end (auto) chose one, by the name --backend spells; null when none chose (kb/Work PB6855).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "backendReason": {
+          "description": "Why auto did not choose the IL writer (a declined admission is a reason, never a diagnostic); null when it chose IL or did not decline.",
+          "type": [
+            "string",
+            "null"
           ]
         }
       },
@@ -235,7 +250,7 @@
             "type": "boolean"
           },
           "listed": {
-            "description": "The visibility pass's answer: the text renderer prints it.",
+            "description": "The visibility pass's answer: the LISTING state, a LISTING directive line or a COPY ... SUPPRESS statement lists the line. The source section prints a listed line unless it is a further comment-entry line of a replaced DATE-COMPILED paragraph (Replacement is DateCompiledEntry).",
             "type": "boolean"
           },
           "pageBreakBefore": {
@@ -805,7 +820,7 @@
               "type": "integer"
             },
             "unlisted": {
-              "description": "The lines the source section does not print (Listed false): a LISTING directive or COPY SUPPRESS suppressed them.",
+              "description": "The lines the source section does not print (Printing not Printed): those a LISTING directive or COPY SUPPRESS suppressed, and each further comment-entry line of a replaced DATE-COMPILED paragraph.",
               "type": "integer"
             }
           },
@@ -849,7 +864,7 @@
                     "type": "integer"
                   },
                   "unlisted": {
-                    "description": "The lines the source section does not print (Listed false): a LISTING directive or COPY SUPPRESS suppressed them.",
+                    "description": "The lines the source section does not print (Printing not Printed): those a LISTING directive or COPY SUPPRESS suppressed, and each further comment-entry line of a replaced DATE-COMPILED paragraph.",
                     "type": "integer"
                   }
                 },
@@ -1184,10 +1199,24 @@
                   "initialized": {
                     "description": "The INITIALIZED phrase is written.",
                     "type": "boolean"
+                  },
+                  "capacityRegister": {
+                    "description": "The Id of the register the CAPACITY IN phrase names (data-name-3, ISO §2023:13.18.38.3 SR30), or null when the phrase is not written.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
                   "initialized"
+                ]
+              },
+              "capacityOf": {
+                "description": "For the implicit register a CAPACITY IN phrase names (ISO §2023:13.18.38.3 SR30), the Id of the table whose capacity it holds, else null; the table links to its register by CapacityRegister.",
+                "type": [
+                  "integer",
+                  "null"
                 ]
               }
             },
@@ -1540,6 +1569,13 @@
               "verb": {
                 "description": "The verb of the statement, upper case.",
                 "type": "string"
+              },
+              "fromUnit": {
+                "description": "For a CALL edge whose source unit is no symbol of the cross-reference (a method, a function), the name of that unit as its Name gives it, with From null; else null.",
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [

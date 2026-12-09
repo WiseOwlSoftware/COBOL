@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.2.13.3-3, 1985-GR-VII.2.13.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.13.3 SR3 - "More than one SAME clause may be
       *> included in the program", subject to a (a file-name in at

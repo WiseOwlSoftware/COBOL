@@ -7,9 +7,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// the typed accessor lives on <see cref="ManagedPointer{T}"/>. <see cref="Null"/> is the NULL pointer state
 /// (an OMITTED argument, an unset data-pointer, a freed BASED item).
 /// </summary>
+[GeneratedCodeCallable]
 public abstract class ManagedPointer
 {
     /// <summary>The NULL carrier (OMITTED argument / NULL pointer — ISO §2023:14.9.4.4 GR11–12).</summary>
+    [GeneratedCodeCallable]
     public static readonly ManagedPointer Null = new NullManagedPointer();
 
     /// <summary>Store <paramref name="value"/> into the referenced storage when the carried type can hold it — the
@@ -20,11 +22,13 @@ public abstract class ManagedPointer
     internal virtual bool TryAssign(object? value) => false;
 
     /// <summary>True for the NULL carrier.</summary>
+    [GeneratedCodeCallable]
     public virtual bool IsNull => false;
 
     /// <summary>Data-pointer equality (ISO §2023:8.8.4.2.16 / §2023:8.8.4.2 :9772 — "equal if they reference the same
     /// address": STRUCTURAL over (storage cell, byte offset) for window pointers; two NULLs are equal; a
     /// legacy accessor carrier compares by instance (the CALL-ABI closures carry no address identity).</summary>
+    [GeneratedCodeCallable]
     public static bool SameTarget(ManagedPointer? a, ManagedPointer? b)
     {
         if (a is null || a.IsNull) return b is null || b.IsNull;
@@ -37,6 +41,7 @@ public abstract class ManagedPointer
 
     /// <summary>A window pointer at <paramref name="offset"/> character positions into <paramref name="cell"/>
     /// (the ADDRESS OF / ALLOCATE value shape — increment 2).</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer At(StorageCell cell, long offset) => new CellPointer(cell, offset);
 
     private sealed class NullManagedPointer : ManagedPointer
@@ -53,6 +58,7 @@ public abstract class ManagedPointer
 /// </summary>
 /// <typeparam name="T">The carried storage type — <see cref="long"/> for a native fixed-point item,
 /// <see cref="string"/> for character storage (alphanumeric / edited / zoned image / whole-group image).</typeparam>
+[GeneratedCodeCallable]
 public sealed class ManagedPointer<T> : ManagedPointer
 {
     private readonly Func<T> _get;
@@ -87,6 +93,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// capacity creates it (ISO §2023:8.5.1.9.3; §2023:14.2.3 GR8). <paramref name="store"/> receives the value AND the receiving
     /// references the activated element made in the fresh area the value was copied into (<see cref="Watch"/>), or null
     /// when nothing recorded them (the view stored into directly).</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<T> OverStorage(Func<T> get, Action<T, ReceivingReferences?> store) =>
         new(get, v => store(v, null), overStorage: store);
 
@@ -94,6 +101,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// §2023:14.2.3 GR8 realized by a copy): from now on the area records the receiving references made through it, and the
     /// store back hands them to the view. A no-op for a view that cannot create storage — every carrier but
     /// <see cref="OverStorage"/>'s.</summary>
+    [GeneratedCodeCallable]
     public void Watch(ManagedPointer area)
     {
         if (_overStorage is null || area is not CellPointer cell) return;
@@ -104,6 +112,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// <summary>True for the omitted-argument carrier (ISO §2023:14.9.4.4 GR11; kb/Work PB133 wave C): the
     /// §2023:8.8.4.8 omitted-argument condition, <c>CobolArgAdapt.Present</c>, and GR1c's TRANSITIVE omission (an
     /// omitted formal forwarded as an argument) all read presence through this ONE test.</summary>
+    [GeneratedCodeCallable]
     public override bool IsNull => _omittedArgument;
 
     /// <summary>An omitted/absent CALL argument's typed carrier (kb/Work PB133 wave C) — IsNull answers true;
@@ -113,6 +122,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// <summary>An accessor carrier over a native field: reads/writes go straight through to the owner's storage
     /// — the BY REFERENCE "same storage area" semantics (ISO §2023:14.2.3 GR8) with zero indirection on the owner's
     /// own accesses.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<T> OverField(Func<T> get, Action<T> set) => new(get, set);
 
     /// <summary>An <see cref="OverField"/> accessor that records <paramref name="tag"/>, the window it is
@@ -123,6 +133,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// (ISO §2023:14.2.3 GR9: "a record allocated by the activating element"). NOT the ALLOCATE backing — dynamic
     /// storage lives in <see cref="StorageCell"/> behind a <see cref="CellPointer"/> window (increment 2:
     /// closures carry no address identity for §2023:8.8.4.2 structural equality and no byte offset for F10).</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<T> Cell(T initial)
     {
         var box = new T[1] { initial };
@@ -137,6 +148,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     }
 
     /// <summary>The referenced storage's current value (get) / store into the referenced storage (set).</summary>
+    [GeneratedCodeCallable]
     public T Value
     {
         get => _get();

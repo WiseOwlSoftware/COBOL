@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p229]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p229 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -16,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N PIC 99 VALUE 0.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            REPLACE ==BUMP   THE
       * A COMMENT LINE INSIDE PSEUDO-TEXT
@@ -30,5 +30,6 @@
            IF N = 2
                DISPLAY "P229 OK"
            ELSE
-               DISPLAY "P229 FAIL " N.
+               MOVE N TO N-E
+               DISPLAY "P229 FAIL " N-E.
            STOP RUN.

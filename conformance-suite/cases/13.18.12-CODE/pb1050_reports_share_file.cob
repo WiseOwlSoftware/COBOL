@@ -4,7 +4,6 @@
       *>    FMT-13.18.46.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1050 - one file description entry naming SEVERAL reports (ISO 13.18.46). `REPORTS ARE R-A R-B` was
       *> refused COBOL0899 "multiple reports on one file ... not yet implemented".

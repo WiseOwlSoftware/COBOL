@@ -5,7 +5,6 @@
       *>    1985-GR-IV.4.3.1.2-p2, 1985-GR-IV.4.3.1.2-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.4.3.1.2 (cite.py: OK): "control of the accessibility of logical records"
       *> Seven logical records written to a file of three-record blocks

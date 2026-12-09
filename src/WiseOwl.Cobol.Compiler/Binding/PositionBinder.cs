@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -253,11 +254,11 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             if (i + 1 >= tokens.Count || tokens[i + 1].Type != Core.REF_LPAREN) continue;
             if (data.Symbols.DeclaresDataName(w, data.ActiveScope)) continue;   // a declared item wins
             // The REPOSITORY half is the ONE membership the declaration screen and KeywordOmittedFunction ask
-            // (DataBinder.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
+            // (UserWordDeclarations.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
             // An IDENTIFIER keeps its WRITTEN word (the lexer retypes only keyword-token words), so the directive is
             // applied to it once, here.
-            if (data.Symbols.DeclaresFunctionPrototype(w)
-                || data.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
+            if (data.Symbols.Prototypes.DeclaresFunctionPrototype(w)
+                || data.Words.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
                 return Activation(tokens[i]);
         }
         return false;
@@ -320,7 +321,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     private static string IllegalPositionMessage(string segment, SegmentPosition position, EditionInfo edition) =>
         position == SegmentPosition.RefMod
             ? $"'{segment}' is written as a reference-modification bound, but a leftmost-position and a length shall "
-              + $"be arithmetic expressions ({edition.CiteRule("§1985:IV.4.3.8.4.3 SR2", "§2023:8.4.3.3.3 SR4")})."
+              + $"be arithmetic expressions ({edition.CiteRuleByChain("§2023:8.4.3.3.3 SR4")})."
         : CobolNames.Same(segment, "ALL")
             ? "the subscript ALL is written where it is not permitted: "
               + edition.CiteRule(
@@ -376,18 +377,22 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // An INTEGER constant-name in a subscript position substitutes its integer literal (ISO §2023:13.10.3 SR2 /
         // §2023:13.10.4 GR1/GR3 — a subscript is a literal position, §2023:8.4.2.3.2) — its VALUE is the position, read by THE ONE
         // integer-literal reader (kb/Work PB1579).
-        if (qualifiers.Count == 0
-            && data.Symbols.Identify(dref.cobolWord(), NameClass.Constant, report: true)?.Symbol
-                is ConstantDef { Category: PicCategory.Numeric, IntegerText: { } integer })
+        var constant = qualifiers.Count == 0
+            ? data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: true)?.Symbol : null;
+        // A constant-name written as a subscript, recorded for the post-bind reader (kb/Work PB6388: FLAG-85 b asks whether a
+        // subscript is "other than a constant").
+        if (constant is not null && refs.Site is not null) data.State.ResolvedOperands.RecordConstant(dref);
+        if (constant is { Category: PicCategory.Numeric, IntegerText: { } integer })
             return HostPosition(integer);
         // A report VARYING counter in scope (§2023:13.18.64.4 GR4's NOTE: "data-name-1 [may] be used … as a subscript to a source
         // data item") is the compose-local integer the placement declares; it is no data item and has no scale.
         if (qualifiers.Count == 0 && refs.VaryingScope is not null
-            && data.Symbols.Identify(dref.cobolWord(), NameClass.ReportVarying, report: true, reportSite: refs.ReportSite)?.Symbol
-                is ReportVaryingModel counter)
+            && data.Symbols.Identify(dref.cobolWord(), NameClasses.ReportVarying, report: true, reportSite: refs.ReportSite)?.Symbol
+                is { } counter)
             return new PositionLocal(counter.Local, AsLong: true);
         DataItem? item = refs.Names.DataItemNamed(written);
         if (item is null) return null;
+        if (refs.Site is not null) data.State.ResolvedOperands.RecordItem(dref, item);   // as Identify records it (kb/Work PB6388)
         // ⛔ §1985:X.5.1 GR4 / §2023:13.7.3 SR4 AT A SUBSCRIPT OR REFERENCE-MODIFICATION POSITION (kb/Work PB5846): the name written
         // here is a reference within the procedure division, so a LINKAGE item that is no header operand (and no subordinate,
         // redefinition, renaming or BASED item of one) is refused as `DISPLAY L-ITEM` is — the SAME screen
@@ -495,7 +500,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             ? "a subscript is " + edition.Cite("an integer data-name or literal (§1985:IV.4.3.8.2.3 SR5)",
                 "arithmetic-expression-1 (ISO §2023:8.4.2.3.2)")
             : "a reference-modification leftmost-position/length is an arithmetic expression ("
-                + edition.CiteRule("§1985:IV.4.3.8.4.3 SR2", "§2023:8.4.3.3.3 SR4") + ")";
+                + edition.CiteRuleByChain("§2023:8.4.3.3.3 SR4") + ")";
         // The SAME dialect gate the expression-binder screen carries (dialect_two_axes — every leniency is
         // dialect-gated): --permissive keeps the CobolPosition.Digits(string) digit decode, which is the leniency
         // already implemented by that overload, and the emitted text is unchanged either way.
@@ -525,7 +530,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// unreachable and a signed image's sign was dropped. Only a NON-numeric operand — the two <c>--permissive</c>
     /// carriers COBOL0844 admits — keeps the bare <c>CobolPosition.Digits(path)</c> digit decode.</para>
     /// <para>The read is a typed <see cref="PositionItemRead"/> (kb/Work PB2151): the item, its structural path
-    /// and the overload form; <c>CodeGen.Roslyn.PositionRenderer</c> renders it through <c>RuntimeApi</c>.</para></summary>
+    /// and the overload form; <c>Lowering.Roslyn.PositionRenderer</c> renders it through <c>RuntimeApi</c>.</para></summary>
     private PositionItemRead? PositionRead(DataItem item, SegmentPosition position)
     {
         // A level-66 entry owns no field to name (a THROUGH span, or an alias the caller did not resolve): its place is composed

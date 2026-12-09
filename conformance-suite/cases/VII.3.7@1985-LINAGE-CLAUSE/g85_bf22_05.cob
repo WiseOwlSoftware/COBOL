@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.7.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.7.4 GR11 - external file connector: every FD has a
       *> LINAGE clause with the same integers and the same external data
@@ -46,6 +45,7 @@
        WORKING-STORAGE SECTION.
        01  BF-PG PIC 99 EXTERNAL.
        01  WS-LC PIC 9(4).
+       01  WS-LC-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE 10 TO BF-PG.
@@ -56,7 +56,8 @@
            MOVE "MAIN-2" TO LF-REC.
            WRITE LF-REC.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "MAIN LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "MAIN LC=" WS-LC-E.
            CLOSE LF.
            STOP RUN.
        END PROGRAM G85BF2205.
@@ -76,11 +77,13 @@
        WORKING-STORAGE SECTION.
        01  BF-PG PIC 99 EXTERNAL.
        01  WS-LC PIC 9(4).
+       01  WS-LC-E PIC ZZZ9.
        PROCEDURE DIVISION.
        S1.
            MOVE "SUB--1" TO LF-REC.
            WRITE LF-REC.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "SUB LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "SUB LC=" WS-LC-E.
            EXIT PROGRAM.
        END PROGRAM G85BF225S.

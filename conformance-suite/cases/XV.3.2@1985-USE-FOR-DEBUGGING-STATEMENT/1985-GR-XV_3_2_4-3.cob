@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XV.3.2.4 GR3 (THE USE FOR DEBUGGING STATEMENT). An output
       *> test: the program must translate and run at 85 and DISPLAY

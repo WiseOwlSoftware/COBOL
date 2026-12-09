@@ -12,7 +12,7 @@
       *> numeric argument of another shape (literal, signed display
       *> item, scaled item, packed-decimal item, arithmetic
       *> expression, a PIC 9 USAGE NATIONAL item - class numeric in
-      *> 2002 by §2002:8.5.2.9 item 1 and Table 3, kb/Work PB5625
+      *> 2002 by §2002:8.5.2.9 GR1 and Table 3, kb/Work PB5625
       *> reading B - and the MESSAGE COUNT item of a 2002 input CD),
       *> and each must be ACCEPTED and evaluated. Expected values:
       *> §2002:15.61.3 RV1 - a) (argument-2 / (1 + argument-1)); b)

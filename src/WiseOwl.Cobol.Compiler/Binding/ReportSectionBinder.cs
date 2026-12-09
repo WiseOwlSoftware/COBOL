@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -10,6 +11,9 @@ using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
+
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
+using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
 
 using Core = CobolParserCore;
 using ReportEntryLocation = WiseOwl.Cobol.Compiler.Binding.DataBinder.ReportEntryLocation;
@@ -31,19 +35,11 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// reaches the data binder's shared helpers (clause-operand resolution, picture screens, unique ids) through
 /// <paramref name="host"/>, the <see cref="DataBinder"/> that owns it.
 /// </summary>
-internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
+internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
-    private readonly DataBinder _d = host;
-    private readonly ReportScope _scope = scope;
-    private readonly EditionContext Edition = host.Edition;
-
     /// <summary>The syntax rule that CODE's literal-1 shall be an alphanumeric literal (§2023:13.18.12.3 SR1), in the edition in force; at
     /// COBOL-85 it is the rule that asks for a two-character nonnumeric literal (kb/Work PB4950).</summary>
-    private string CodeLiteralRule => Edition.Edition.Cite("§1985:XIII.3.6.3 SR1", "§2023:13.18.12.3 SR1");
-
-    /// <summary>What a message of a clause COBOL-2002 introduced (PRESENT WHEN, VARYING) adds below 2002: the clause has no COBOL-85
-    /// rule, so it names the edition where it begins and the edition in force, the words of an edition gate (kb/Work PB4950).</summary>
-    private string Since2002 => Edition.Edition.Cite("; the clause requires COBOL-2002 (targeting COBOL-85)", "");
+    private string CodeLiteralRule => Edition.Edition.CiteByChain("§2023:13.18.12.3 SR1");
 
     /// <summary>⛔ THE ONE POINT A CONTAINER'S GLOBAL REPORTS BECOME VISIBLE to this unit (ISO §2023:13.18.27.4 GR1/GR2):
     /// the end of <see cref="DataBinder.BindDeclarations"/> — after this unit's own report-name and data-names are declared, so
@@ -55,7 +51,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     internal void InheritContainerReports()
     {
         foreach (var (report, depth) in _d.State.Inherited.Reports)
-            _d.Symbols.InheritReport(report, depth);
+            _d.Symbols.Reports.InheritReport(report, depth);
     }
 
     /// <summary>Bind the REPORT SECTION's RD entries into <see cref="ReportScope.Declared"/> (ISO §2023:13.14/§2023:13.15). Runs after
@@ -70,7 +66,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         {
             using var _ = Edition.At(rd);
             if (rd.reportName()?.GetText() is not { } name) continue;
-            _d.DeclareUserWord(name, UserWordKind.ReportName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+            _d.Words.DeclareUserWord(name, UserWordKind.ReportName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
             var model = new ReportModel
             {
                 Name = name,
@@ -96,7 +92,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             };
             BindReportDescriptionClauses(rd, model);
             BindReportGroups(rd, model);
-            _d.Symbols.Declare(model);
+            _d.Symbols.Reports.Declare(model);
         }
     }
 
@@ -211,12 +207,12 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 if (page.integerOperand() is { } limit)
                 {
                     model.Paged = true;
-                    writtenLimit = _d.Constants.IntegerOperandValue(limit, rdWhere);
-                    model.PageLimit = writtenLimit ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    writtenLimit = _d.IntegerOperands.IntegerOperandValue(limit, rdWhere);
+                    model.PageLimit = writtenLimit ?? IntegerOperandConstants.RecoveredIntegerOperand;
                 }
                 if (page.reportPageWidth() is { } width)
                 {
-                    model.PageWidth = _d.Constants.IntegerOperandValue(width.integerOperand(), rdWhere) ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    model.PageWidth = _d.IntegerOperands.IntegerOperandValue(width.integerOperand(), rdWhere) ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     model.PageWidthWritten = true;
                 }
                 // §2023:13.18.39.2 prints each phrase in its own bracket with no ellipsis; SR4 licenses any ORDER,
@@ -239,8 +235,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 var writtenPhrases = new List<(PagePhrase Phrase, int Value, Core.ReportPageSubclauseContext Ctx)>();
                 foreach (var sub in subs)
                 {
-                    int? written = _d.Constants.IntegerOperandValue(sub.integerOperand(), rdWhere);
-                    int v = written ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    int? written = _d.IntegerOperands.IntegerOperandValue(sub.integerOperand(), rdWhere);
+                    int v = written ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     if (written is { } w) writtenPhrases.Add((PagePhraseOf(sub), w, sub));
                     switch (PagePhraseOf(sub))
                     {
@@ -323,18 +319,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
 
     /// <summary>ISO §2023:13.18.39.3 SR5 — "Integer-1 shall not exceed 9999."</summary>
     private const int MaxPageLimit = 9999;
-
-    /// <summary>⛔ THE COBOL-85 DIGIT LIMIT OF THE REPORT SECTION'S VERTICAL INTEGERS, ASKED BY EVERY CLAUSE THAT HAS IT
-    /// (kb/Work PB5252): "must not exceed three significant digits in length" — the PAGE clause's integer-1
-    /// (§1985:XIII.3.8.3 SR2), the LINE NUMBER clause's integer-1 and integer-2 (§1985:XIII.3.15.3 SR1) and the NEXT GROUP
-    /// clause's (§1985:XIII.3.16.3 SR2). A leading zero is not a significant digit, so the value is what is bounded: 999.
-    /// COBOL-2002 replaced the digit count with the page limit, or 9999 (<see cref="ReportModel.VerticalLimit"/>), so the
-    /// test is true only below 2002.</summary>
-    private bool ExceedsThreeSignificantDigits85(int value) =>
-        !DialectBehaviors.IsActive(DialectBehavior.ReportVerticalIntegerLimit, Edition.DialectLevel) && value > MaxThreeSignificantDigits85;
-
-    /// <summary>999, the largest integer of three significant digits.</summary>
-    private const int MaxThreeSignificantDigits85 = 999;
 
     /// <summary>Capture the RD's CODE clause (ISO §2023:13.18.12.2 — <c>CODE IS {literal-1 | identifier-1}</c>; kb/Work
     /// PB1129). literal-1 is screened here (SR1 — "Literal-1 shall be an alphanumeric literal": a numeric, national or
@@ -626,7 +610,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             : codeRefMod && (codeSfx.RefMods > 1 || codeSfx.NonLiteral || codeSfx.BeyondHostLimit || codeSfx.Start is null)
                 ? "is reference-modified with a leftmost-position or length that is not a single integer literal, so the "
                   + "characters it occupies in every logical record (§2023:13.18.12.4 GR2) are not a fixed number"
-            : OdoModel.TableUnder(item) is { } odo
+            : DataItem.OdoTableBeneath(item) is { } odo
                 ? $"is a group with the occurs-depending-on table '{odo.CobolName ?? odo.ClrName}' subordinate to it"
             : item.IsGroup && DataItem.HasVariableLengthSubordinate(item)
                 ? "is a variable-length group"
@@ -776,7 +760,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     /// </list></summary>
     private void ScreenReportVaryingClauses(Core.ReportGroupEntryContext[] entries, ReportModel model)
     {
-        var counters = _d.Symbols.VaryingCountersOf(model);
+        var counters = _d.Symbols.Reports.VaryingCountersOf(model);
         foreach (var ge in entries)
         {
             int.TryParse(ge.levelNumber().GetText(), out int level);
@@ -918,7 +902,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 ? new ReportNextGroup(ReportNextGroupKind.NextPage, 0, ngc.RESET() is not null)
                 : new ReportNextGroup(ngc.reportRelativeSign() is not null
                     ? ReportNextGroupKind.Relative : ReportNextGroupKind.Absolute,
-                    _d.Constants.IntegerOperandValue(ngc.integerOperand(), $"RD '{model.Name}' group '{g.Name ?? "FILLER"}'") ?? ConstantEntryBinder.RecoveredIntegerOperand);
+                    _d.IntegerOperands.IntegerOperandValue(ngc.integerOperand(), $"RD '{model.Name}' group '{g.Name ?? "FILLER"}'") ?? IntegerOperandConstants.RecoveredIntegerOperand);
             g.NextGroup = ng;
             string where = $"RD '{model.Name}' group '{g.Name ?? "FILLER"}' ({ReportGroupTypeWords(g.Kind)})";
             void Violation(string rule) =>
@@ -1106,7 +1090,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
 
     /// <summary>⛔ THE UPPER AND LOWER LIMIT OF A REPORT GROUP (ISO §2023:13.18.57.4 GR7 and GR8), computed once the whole
     /// report is bound — the compile-time consumer of §2023:13.18.35.3 SR6c, and the same numbers the run-time page-fit
-    /// test reads for a body group (<c>CobolReport.LowerLimit</c>, GR8 d)–f)). GR7: "the uppermost permitted line on
+    /// test reads for a body group (<c>ReportGroupPresentation.LowerLimit</c>, GR8 d)–f)). GR7: "the uppermost permitted line on
     /// the page that may be occupied by the report group's first line"; GR8: "the lowermost permitted line … that
     /// may be occupied by the report group's last line".
     /// <list type="bullet">
@@ -1245,16 +1229,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 + $"({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR7", "§2023:13.18.57.3 SR15", "§2002:13.16.55.2 SR15", "§2014:13.18.57.2 SR15")})");
         }
     }
-
-    /// <summary>The upper limit a RELATIVE first line is held to (§2023:13.18.57.4 GR7 a), b), e), f)): the HEADING integer for
-    /// a heading (and for a report footing on a page by itself); FOOTING + 1 for a page footing and a report footing
-    /// with no page footing before it. A report footing printed after the page footing has the longer reach — the line
-    /// after the page footing's last — but its first line is then that last line plus integer-2, so the question
-    /// "does integer-2 put the first line above the limit" is answered by the same difference against the lower seed
-    /// (<see cref="MinimumLastLine"/>), which <see cref="GroupLimits"/>'s reach-dependent upper limit would mis-state.</summary>
-    private static int RelativeFirstLineFloor(ReportGroupModel g, ReportModel model) =>
-        g.Kind is ReportGroupKindModel.ReportHeading or ReportGroupKindModel.PageHeading
-        || g.Lines is [{ NextPage: true }, ..] ? model.Heading : model.Footing + 1;
 
     /// <summary>⛔ THE LINE SET OF EACH REPORT GROUP (ISO §2023:13.18.35.3 SR6 a)–e); kb/Work PB1222, PB1270), asked once
     /// the group is complete and the page regions are known:
@@ -1475,7 +1449,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     bool absolute = op.integerOperand() is not null && op.reportRelativeSign() is null;
                     if (op.integerOperand() is { } lit)
                     {
-                        int value = _d.Constants.IntegerOperandValue(lit, $"RD '{model.Name}' entry") ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                        int value = _d.IntegerOperands.IntegerOperandValue(lit, $"RD '{model.Name}' entry") ?? IntegerOperandConstants.RecoveredIntegerOperand;
                         if (value > model.VerticalLimit)
                             Violation($"{(absolute ? "integer-1" : "integer-2")} {WrittenSource.Of(lit)} exceeds {model.VerticalLimitWords}"
                                 + "; neither integer-1 nor integer-2 shall exceed the page limit, or 9999 if the report "
@@ -1489,7 +1463,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                         Violation($"the report is not divided into pages, so all its LINE clauses shall be relative — "
                             + (absolute ? $"LINE {WrittenSource.Of(op.integerOperand()!)}{(op.NEXT() is not null ? " ON NEXT PAGE" : "")} is absolute"
                                         : "the ON NEXT PAGE operand is not the relative form {PLUS|+} integer-2")
-                            + $" ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR5", "§2023:13.18.35.3 SR5")})");
+                            + $" ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR5")})");
                     // SR9 — "If the current report group is a control heading with the OR PAGE phrase, all the LINE
                     // clauses in the report group description shall be relative." A bare NEXT PAGE operand is no
                     // relative form either, exactly as SR5 reads it (kb/Work PB1248).
@@ -1509,11 +1483,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     if (op.NEXT() is null) continue;
                     if (k == 0 && !firstLineClause)
                         Violation("a NEXT PAGE phrase, if present, shall be specified only in the first LINE clause of "
-                            + $"the report group description ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR6", "§2023:13.18.35.3 SR7")})");
+                            + $"the report group description ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR7")})");
                     if (kind is not (ReportGroupKindModel.ControlHeading or ReportGroupKindModel.Detail
                         or ReportGroupKindModel.ControlFooting or ReportGroupKindModel.ReportFooting))
                         Violation($"the NEXT PAGE phrase may appear only in the description of a body group or a report "
-                            + $"footing, not a {ReportGroupTypeWords(kind)} ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR7", "§2023:13.18.35.3 SR8")})");
+                            + $"footing, not a {ReportGroupTypeWords(kind)} ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR8")})");
                 }
                 firstLineClause = false;
             }
@@ -1542,7 +1516,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 foreach (var op in cc.reportColumnOperand())
                 {
                     if (op.reportRelativeSign() is not null || op.integerOperand() is not { } lit) continue;
-                    if (_d.Constants.IntegerOperandValue(lit, where) is not { } v) continue;
+                    if (_d.IntegerOperands.IntegerOperandValue(lit, where) is not { } v) continue;
                     if (last is { } previous && v <= previous)
                         Edition.Error(DiagnosticCatalog.ReportColumnClauseRule, $"{where}: in a multiple COLUMN clause all the "
                             + $"occurrences of integer-1 shall be in increasing order of magnitude — {v} follows {previous} "
@@ -1569,7 +1543,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 if (!entries[k].reportGroupBody().reportGroupClause().Any(c => c.reportLineClause() is not null)) continue;
                 using var _ = Edition.At(entries[k]);
                 Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.Name}': an entry that contains a LINE "
-                    + $"clause shall not have a subordinate entry that also contains a LINE clause ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR2", "§2023:13.18.35.3 SR4")})");
+                    + $"clause shall not have a subordinate entry that also contains a LINE clause ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR4")})");
                 break;
             }
         }
@@ -2139,7 +2113,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 continue;
             }
             // c) "The occurrences of integer-1, if present, shall be in ascending numerical order."
-            int v = _d.Constants.IntegerOperandValue(lit, $"RD '{model.Name}' entry") ?? ConstantEntryBinder.RecoveredIntegerOperand;
+            int v = _d.IntegerOperands.IntegerOperandValue(lit, $"RD '{model.Name}' entry") ?? IntegerOperandConstants.RecoveredIntegerOperand;
             if (lastAbsolute > int.MinValue && v <= lastAbsolute)
                 Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.Name}': in a multiple LINE clause the "
                     + $"occurrences of integer-1 shall be in ascending numerical order — {v} follows "
@@ -2190,9 +2164,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         var bounds = oc.integerOperand();
         bool hasTo = oc.TO() is not null;
         var depending = oc.dataReference();
-        int? step = oc.occursStepPhrase() is { } sp ? _d.Constants.IntegerOperandValue(sp.integerOperand(), where) ?? ConstantEntryBinder.RecoveredIntegerOperand : null;
-        int max = _d.Constants.IntegerOperandValue(bounds[^1], where) ?? 0;
-        int min = hasTo ? _d.Constants.IntegerOperandValue(bounds[0], where) ?? 0 : 0;
+        int? step = oc.occursStepPhrase() is { } sp ? _d.IntegerOperands.IntegerOperandValue(sp.integerOperand(), where) ?? IntegerOperandConstants.RecoveredIntegerOperand : null;
+        int max = _d.IntegerOperands.IntegerOperandValue(bounds[^1], where) ?? 0;
+        int min = hasTo ? _d.IntegerOperands.IntegerOperandValue(bounds[0], where) ?? 0 : 0;
 
         // SR24 — "The TO and DEPENDING phrases shall either be both absent or both present."
         if (hasTo != (depending is not null))
@@ -2322,7 +2296,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     {
         if (spec.DependingOperand is not { } operand || !seen.Add(spec)) return;
         // The ONE clause-operand resolver (§2023:8.4.2.2 uniqueness; silent for an operand the capture refused).
-        spec.DependingItem = _d.ResolveClauseOperand(operand, $"RD '{model.Name}': OCCURS … DEPENDING ON", spec.DependingAt,
+        spec.DependingItem = _d.ResolveClauseOperand(operand, $"RD '{model.Name}': OCCURS … DEPENDING ON", spec.DependingAt, out _,
             inReportSection: true);
         if (spec.DependingItem is null) return;
         // SR17 read exactly as the data-division OCCURS reads it (an index item is NOT an integer data item).
@@ -2358,7 +2332,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             if (clause.pictureClause()?.PIC_STRING() is { } pic)
                 // The SAME character-position count the print columns use (§2023:13.18.14.4 GR9), through the ONE rule.
                 return PictureAnalyzer.Analyze(
-                    _d.Symbols.UnitHasConstants ? _d.Constants.ExpandPicConstants(pic.Symbol, "", diagnose: false) : pic.GetText(),
+                    _d.Symbols.Constants.UnitHasConstants ? _d.IntegerOperands.ExpandPicConstants(pic.Symbol, "", diagnose: false) : pic.GetText(),
                     Usage.Display, Edition,
                     $"RD '{model.Name}' repeating entry", null, currencies: _d.State.Configuration.CurrencySigns,
                     decimalPointIsComma: _d.State.Configuration.DecimalPointIsComma) is { } p ? DataItem.DisplayTextWidthOf(p) : null;
@@ -2492,8 +2466,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     foreach (var op in cc.reportColumnOperand())
                     {
                         bool relative = op.reportRelativeSign() is not null;
-                        int column = _d.Constants.IntegerOperandValue(op.integerOperand(), $"RD '{model.Name}' entry '{entryName ?? "FILLER"}'")
-                            ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                        int column = _d.IntegerOperands.IntegerOperandValue(op.integerOperand(), $"RD '{model.Name}' entry '{entryName ?? "FILLER"}'")
+                            ?? IntegerOperandConstants.RecoveredIntegerOperand;
                         // §2023:13.18.14.3 SR6 — "Neither integer-1 nor integer-2 shall exceed the page width": the
                         // absolute column and the relative offset are both written integers, so the rule is
                         // decidable here against ReportModel.PageWidth (the PAGE clause's integer-2, else GR5's 999). A
@@ -2723,7 +2697,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 // character-string contains the symbol 'S'" — and SR2, through the ONE elementary-subject test the
                 // data description entry reads (kb/Work PB537: this arm had no screen at all).
                 if (ownSign is not null
-                    && DataBinder.SignClauseElementaryDefect(pic, picText, "report group description entry", Edition.Edition,
+                    && ClauseSubjectRules.SignClauseElementaryDefect(pic, picText, "report group description entry", Edition.Edition,
                         reportGroup: true) is { } signDefect)
                 {
                     Edition.Error(DiagnosticCatalog.SignClauseSubject,
@@ -2737,7 +2711,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 // division's CheckClauseSubjects, and these are its predicates, not a second copy of them (kb/Work
                 // PB507, PB1288). The clause is cleared on a violation, as the data division clears it, so nothing
                 // downstream applies it to an item it may not describe.
-                if (blankWhenZero && DataBinder.BlankWhenZeroViolation(pic, Edition.Edition) is { } bwzFault)
+                if (blankWhenZero && ClauseSubjectRules.BlankWhenZeroViolation(pic, Edition.Edition) is { } bwzFault)
                 {
                     // A recovery profile (the PICTURE refused by its own rule) has no category to judge (kb/Work PB5191).
                     if (!pic.IsRecovery)
@@ -2745,7 +2719,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                             $"RD '{model.Name}' entry '{entryName ?? "FILLER"}': {bwzFault}");
                     blankWhenZero = false;
                 }
-                if (justified && DataBinder.JustifiedViolation(pic, Edition.Edition) is { } justifiedFault)
+                if (justified && ClauseSubjectRules.JustifiedViolation(pic, Edition.Edition) is { } justifiedFault)
                 {
                     Edition.Error(DiagnosticCatalog.ClauseSubjectCategory,
                         $"RD '{model.Name}' entry '{entryName ?? "FILLER"}': {justifiedFault}");
@@ -2772,7 +2746,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 // Per operand, once the picture is settled — a multi-operand format-4 clause (§2023:13.18.63.3 SR35)
                 // screens each of its literals.
                 for (int vr = 0; vr < valueRaws.Count; vr++)
-                    valueRaws[vr] = _d.ScreenValueLiteral(pic, valueRaws[vr],
+                    valueRaws[vr] = _d.ValueLiterals.ScreenValueLiteral(pic, valueRaws[vr],
                         $"RD '{model.Name}' entry '{entryName ?? "FILLER"}'",
                         ValueSubject.ForElementary(pic, isDynamicLength: false, isAnyLength: false,
                             implicitPicture: picText is null));
@@ -2935,7 +2909,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     {
         bool nextPage = groupFirstLine && op.NEXT() is not null;
         bool relative = op.reportRelativeSign() is not null || op.integerOperand() is null;
-        int value = op.integerOperand() is { } lit ? _d.Constants.IntegerOperandValue(lit, "a report group description entry") ?? ConstantEntryBinder.RecoveredIntegerOperand : BareNextPageInterval;
+        int value = op.integerOperand() is { } lit ? _d.IntegerOperands.IntegerOperandValue(lit, "a report group description entry") ?? IntegerOperandConstants.RecoveredIntegerOperand : BareNextPageInterval;
         int shift = st.Shift(ReportRepetitionAxis.Vertical);
         bool anchored = st.Repetitions.Exists(
             r => r.Spec.Axis == ReportRepetitionAxis.Vertical && r.Spec.Step is not null);
@@ -3035,7 +3009,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 foreach (var op in lc.reportLineOperand())
                 {
                     if (op.integerOperand() is not { } lit) continue;
-                    int v = _d.Constants.IntegerOperandValue(lit, "a report group description entry") ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    int v = _d.IntegerOperands.IntegerOperandValue(lit, "a report group description entry") ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     if (op.reportRelativeSign() is not null)
                     {
                         anyRelative = true;
@@ -3416,7 +3390,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         // keeps its own counter whether or not another entry spells its name the same way (GR1, kb/Work PB882).
         if (entryName is not null)
         {
-            _d.Symbols.DeclareSumCounter(entryName, model, family);
+            _d.Symbols.Reports.DeclareSumCounter(entryName, model, family);
         }
         return family;
     }
@@ -3540,7 +3514,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     /// <item>ISO §2023:13.18.40.3 SR14 (kb/Work PB1687): §2023:13.15.4 GR2 makes the PICTURE of a report group description entry
     /// "the same clause" as a data description entry's, "obeying the syntax rules and general rules defined for" it,
     /// so the digit-position limit — 31, and COBOL-85's 18 — is asked through the data division's own
-    /// <see cref="DataBinder.ScreenPictureDigitCapacity"/>.</item>
+    /// <see cref="ValueLiteralScreen.ScreenPictureDigitCapacity"/>.</item>
     /// <item>ISO §2023:13.18.54.3 SR2 (kb/Work PB1295), for an entry with a SUM clause (<paramref name="summed"/>): "The
     /// category of the subject of the entry shall be valid as the category of a receiving operand in a MOVE
     /// statement for a sending operand of the category numeric" — asked of the one MOVE validity chain
@@ -3549,12 +3523,12 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     private void ScreenReportEntryPicture(Core.ReportGroupEntryContext ge, PicInfo? pic, string? picText, string where, bool summed)
     {
         if (picText is null || pic is null || !_reportPicturesScreened.Add(ge)) return;
-        _d.ScreenPictureDigitCapacity(pic, $"{where} (PICTURE {picText})");
+        _d.ValueLiterals.ScreenPictureDigitCapacity(pic, $"{where} (PICTURE {picText})");
         if (summed && MoveTable16.NumericSenderRefusal(Table16Operand.Of(pic), MoveTable16.CitationsOf(Edition.Edition)) is { } why)
             Edition.Error(DiagnosticCatalog.ReportSumEntryCategory, $"{where}: its PICTURE {picText} is of a category that cannot "
                 + $"receive a numeric sum, and the entry contains a SUM clause: {why}. The category of the subject of the entry "
                 + "shall be valid as the category of a receiving operand in a MOVE statement for a sending operand of the "
-                + $"category numeric ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR2")})");
+                + $"category numeric ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR2")})");
     }
 
     /// <summary>Bind ONE OCCURRENCE of an entry's SUM clause (ISO §2023:13.18.54) into the <see cref="ReportSumModel"/>
@@ -3673,7 +3647,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         {
             Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"RD '{model.Name}': the UPON operand '{written}' is "
                 + $"{(sfx.RefMods > 0 ? "reference-modified" : "subscripted")}. Data-name-2 shall be the name of "
-                + $"a detail ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR2", "§2023:13.18.54.3 SR7")}) — a report group is named, never indexed, and where a general "
+                + $"a detail ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR7")}) — a report group is named, never indexed, and where a general "
                 + "format writes data-name-n reference modification is not permitted"
                 + Edition.Edition.Cite("", " (§2023:8.4.3.3.3 SR5 NOTE)") + ".");
             return null;
@@ -3711,7 +3685,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     is not { } named)
                     Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.CobolName}': the REPORT clause names "
                         + $"'{name}', which is not the subject of a report description entry in the report section: each "
-                        + $"report-name-1 shall be ({Edition.Edition.CiteRule("§1985:XIII.3.3.3 SR1", "§2023:13.18.46.3 SR1")})");
+                        + $"report-name-1 shall be ({Edition.Edition.CiteRuleByChain("§2023:13.18.46.3 SR1")})");
                 else if (firstClause.TryGetValue(named, out var first))
                     Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.CobolName}': the REPORT clause names "
                         + $"'{name}', which is already named by the REPORT clause of file '{first.CobolName}': each "
@@ -3739,7 +3713,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     + $"{string.Join(", ", members.Where(r => r.CodeWritten).Select(r => $"'{r.Name}'"))} but not for "
                     + $"{string.Join(", ", members.Where(r => !r.CodeWritten).Select(r => $"'{r.Name}'"))}: if the CODE clause is "
                     + "specified for any report, it shall be specified for each report associated with the same report file "
-                    + $"({Edition.Edition.CiteRule("§1985:XIII.3.6.3 SR2", "§2023:13.18.12.3 SR3")})");
+                    + $"({Edition.Edition.CiteRuleByChain("§2023:13.18.12.3 SR3")})");
             }
         }
     }
@@ -3766,7 +3740,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             if (model.File is null)
                 Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"RD '{model.Name}' is not named in any file description "
                     + "entry's REPORT clause: there shall be one and only one REPORT clause specifying report-name-1 "
-                    + $"({Edition.Edition.CiteRule("§1985:XIII.3.5.3 SR1", "§2023:13.14.3 SR1")})");
+                    + $"({Edition.Edition.CiteRuleByChain("§2023:13.14.3 SR1")})");
 
             foreach (var ctl in model.Controls)
                 if (!ctl.IsFinal && ctl.Operand is { } op)
@@ -3783,7 +3757,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                         if (IsReportSectionOnlyName(op.Operand.Name))
                             Edition.Error(DiagnosticCatalog.ReportControlOperandShape, $"RD '{model.Name}': CONTROL operand '{op}' names a "
                                 + "report section data item: data-name-1 shall not be defined in the report "
-                                + $"section ({Edition.Edition.CiteRule("§1985:XIII.3.7.3 SR1", "§2023:13.18.16.3 SR2")})");
+                                + $"section ({Edition.Edition.CiteRuleByChain("§2023:13.18.16.3 SR2")})");
                         else
                             Edition.Error(DiagnosticCatalog.ReportControlOperandUnresolved, $"RD '{model.Name}': CONTROL operand '{op}' does not "
                                 + $"resolve to a data item ({EditionInfo.Designated(Edition.Edition.Citation())})");
@@ -3811,7 +3785,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     // error. A zero length is not judged (REF-MOD-ZERO-LENGTH is a per-line directive this data
                     // clause cannot be folded against); the run-time test still owns it.
                     else if (op.RefModStart is { } ctlStart && ctl.Item is { } ctlRmItem
-                             && RefModBinder.LiteralRefModRangeViolation(ctlRmItem, ctlStart, op.RefModLength,
+                             && RefModBinder.FixedPositionCount(ctlRmItem) is { } ctlSize
+                             && RefModBinder.LiteralRefModRangeViolation(ctlSize, ctlStart, op.RefModLength,
                                  omittedLength: op.RefModLength is null, allowZeroLength: true, Edition.Edition) is { } outOfRange)
                         Edition.Error(DiagnosticCatalog.RefModLiteralOutOfRange,
                             $"RD '{model.Name}': CONTROL operand '{op}': {outOfRange}");
@@ -3928,7 +3903,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             // item or constant is in ByName; a report group entry, printable item or sum counter is a report section
             // name of some report of the source element, all of which are described by now.
             foreach (var name in model.VaryingNames)
-                if (_d.Symbols.DeclaresOwnDataName(name) || IsReportSectionOnlyName(name))
+                if (_d.Symbols.DataNames.DeclaresOwnDataName(name) || IsReportSectionOnlyName(name))
                     Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.Name}' VARYING '{name}': the counter "
                         + $"data-name shall not be defined elsewhere in the source element (ISO §2023:13.18.64.3 SR2{Since2002})");
 
@@ -3992,94 +3967,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             ScreenRolledChains();
     }
 
-    /// <summary>One PLACEMENT of a printable item on a report line, in the line's NOMINAL walk: the field, which of
-    /// its COLUMN operands it is, the operand, its printable-size and the leftmost column the walk puts it in.</summary>
-    private readonly record struct NominalPlacement(
-        ReportFieldModel Field, int Operand, ReportColumnSpec Spec, int Size, int Left)
-    {
-        /// <summary>The rightmost column — the value that becomes the horizontal counter (§2023:13.18.14.4 GR9).</summary>
-        public int Right => Left + Size - 1;
-    }
-
-    /// <summary>⛔ THE ONE NOMINAL HORIZONTAL WALK OF A REPORT LINE (ISO §2023:13.18.14.4 GR6–GR9), read by the line-width
-    /// computation and by <see cref="ScreenReportColumnArrangement"/>, so the two cannot place an item in different
-    /// columns: absolute operands at the leftmost column <see cref="ReportColumnSpec.AbsoluteLeftmost"/> gives,
-    /// relative (PLUS) operands against the line's horizontal counter, a step anchor's later repetitions at the
-    /// anchor plus their displacement (§2023:13.18.38.4 GR12). Every field of <paramref name="ln"/> is present unless
-    /// <paramref name="included"/> says otherwise — presentation-time absence only shrinks what is occupied, so the
-    /// all-present walk is the bound, and the walk over the unconditional fields alone is the floor.</summary>
-    private static List<NominalPlacement> NominalPlacements(ReportLineModel ln, Func<ReportFieldModel, bool>? included = null)
-    {
-        var placements = new List<NominalPlacement>();
-        int hc = 0;
-        var anchors = new Dictionary<int, int>();
-        foreach (var f in ln.Fields)
-        {
-            if (included is not null && !included(f)) continue;
-            int size = f.PrintItem.DisplayTextWidth;   // the printable-size (§2023:13.18.14.4 GR3)
-            for (int op = 0; op < f.Columns.Count; op++)
-            {
-                var spec = f.Columns[op];
-                int left = spec.Kind switch
-                {
-                    ReportColumnKindModel.Absolute => spec.AbsoluteLeftmost(size),   // GR6 b)-d), the ONE computation
-                    ReportColumnKindModel.Relative => hc + spec.Value,
-                    ReportColumnKindModel.AnchorSeed => anchors[spec.AnchorId] = hc + spec.Value,
-                    _ => anchors.GetValueOrDefault(spec.AnchorId) + spec.Value,
-                };
-                var placement = new NominalPlacement(f, op, spec, size, left);
-                placements.Add(placement);
-                hc = placement.Right;   // GR9 — the rightmost column becomes the counter
-            }
-        }
-        return placements;
-    }
-
-    /// <summary>The PRESENT WHEN clauses a printable item is subject to BELOW its report line — the line's own chain
-    /// gates every item on it alike and so tells two of them apart never (§2023:13.18.41.4 GR2b). A GROUP INDICATE clause
-    /// "has the same effect as a PRESENT WHEN clause" (§2023:13.18.28.4 GR1, from §2002:13.16.26.3 GR1): its entry stands
-    /// as that clause. At COBOL-85 it stands as none: the 1985 language has no PRESENT WHEN clause, and its column rule
-    /// has no exception — "Within a given print line, the printable items must be defined in ascending column number
-    /// order such that each printable item defined occupies a unique sequence of contiguous character positions"
-    /// (§1985:XIII.3.11.3 SR2; kb/Work PB5251). <paramref name="year"/> is the edition.</summary>
-    private static List<object> PresentWhenClausesOf(ReportFieldModel f, int year)
-    {
-        var clauses = new List<object>(f.PresentWhenCtxs);
-        if (f.GroupIndicate && DialectBehaviors.IsActive(DialectBehavior.GroupIndicateAsPresentWhen, year)) clauses.Add((object?)f.Entry ?? f);
-        return clauses;
-    }
-
-    /// <summary>"Each subject to a different PRESENT WHEN clause" (§2023:13.18.14.3 SR7, SR8 a) and §2023:13.18.35.3 SR6 a)–e)):
-    /// each of the two carries a clause the other does not. Two items under the very same clause — or one whose
-    /// clauses the other also has — are present together, which is what the rule exists to refuse.</summary>
-    private static bool DifferentPresentWhen(IReadOnlyList<object> a, IReadOnlyList<object> b) =>
-        a.Any(x => !b.Contains(x)) && b.Any(x => !a.Contains(x));
-
-    /// <summary>"Unless each of them is subject to a different PRESENT WHEN clause" (§2023:13.18.14.3 SR8c),
-    /// §2023:13.18.35.3 SR6d): every item carries a clause and every pair differs (<see cref="DifferentPresentWhen"/>).
-    /// An item subject to no clause is never excused, so one such item makes the answer no.</summary>
-    private static bool EachDifferentPresentWhen(IReadOnlyList<IReadOnlyList<object>> clauses)
-    {
-        for (int i = 0; i < clauses.Count; i++)
-        {
-            if (clauses[i].Count == 0) return false;
-            for (int j = 0; j < i; j++)
-                if (!DifferentPresentWhen(clauses[i], clauses[j])) return false;
-        }
-        return true;
-    }
-
     private const string ColumnOrderRule =
         "are not each subject to a different PRESENT WHEN clause (ISO §2023:13.18.14.3 SR7)";
 
     private const string ColumnOverlapRule =
         "are not each subject to a different PRESENT WHEN clause (ISO §2023:13.18.14.3 SR8a)";
-
-    /// <summary>The words that tell a COBOL-85 compile that the rule it just broke belongs to a construct COBOL-2002 introduced (a
-    /// page width, a multiple COLUMN clause): "; <paramref name="construct"/> is not in COBOL-85, so this rule requires COBOL-2002
-    /// (targeting COBOL-85)", the edition gate's own phrase, and nothing at the editions that have the construct (kb/Work PB4950).</summary>
-    private string NotInCobol85(string construct) => Edition.Edition.Cite(
-        $"; {construct} is not in COBOL-85, so this rule requires COBOL-2002 (targeting COBOL-{Edition.DialectLevel})", "");
 
     /// <summary>⛔ THE PRINTABLE ITEMS OF ONE REPORT LINE, AS A SET (ISO §2023:13.18.14.3 SR7, SR8; kb/Work PB1222), asked
     /// of each line after the whole source element is described, because the printable-size is a picture's. The
@@ -4333,16 +4225,18 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         // The entry the word names — the qualifiers are consumed against each entry's own hierarchy, the REPORT-name
         // last (§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1), exactly as a sum counter's reference is (kb/Work PB1454).
         IReadOnlyList<ReportEntryFamily> candidates = addend.Reference is { } written
-            && _d.Symbols.Identify(written, NameClass.ReportSumOperand, report: true)?.Symbol is ReportCandidates<ReportEntryFamily> named
+            && _d.Symbols.Identify(written, NameClasses.ReportSumOperand, report: true)?.Symbol is { } named
             ? named.Hits : [];
-        if (candidates.Count > 1)
-        {
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} is ambiguous — {candidates.Count} entries of the report "
-                + "section carry that name. A reference shall uniquely identify one resource (ISO §2023:8.4.2.2.1); qualify it "
-                + "by report group entry or report-name (§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1).");
-            return null;
-        }
-        if (candidates.Count == 0)
+        // §2023:8.4.2.2.3 SR1 — the ONE verdict counts the entries and owns the disposition and the edition's rule (kb/Work PB6302):
+        // an error, or under --permissive a warning and the first-declared entry, screened by the rules below like a unique one.
+        var entries = new NameCandidates<ReportEntryFamily>([.. candidates]);
+        var data = _d.UniqueOrReportAmbiguous(entries, $"RD '{model.Name}': SUM addend", addend.Written, out bool ambiguous,
+            wording: entries.Count > 1
+                ? new AmbiguityWording(DiagnosticCatalog.ReportSumDataNameRule, "an entry of the report section",
+                    $"{entries.Count} entries of the report section carry that name", "qualify it by report group entry or report-name")
+                : null);
+        if (data is null && ambiguous) return null;
+        if (data is null)
         {
             // (A report GROUP, an entry with no SUM, SOURCE or VALUE clause and a name no entry carries are one answer
             // here: none is an elementary entry with a value, and telling them apart would search the groups by name
@@ -4357,7 +4251,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     + "VALUE clause — an entry with none of them has no value to add."));
             return null;
         }
-        var data = candidates[0];
         // SR4 — "a numeric data item". A SUM entry's counter is one by definition (§2023:13.18.54.4 GR1: "a conceptual data
         // item that behaves as a data item of the category numeric"); a SOURCE / VALUE entry's PICTURE says.
         if (data is ReportSourceFamily { Category: not PicCategory.Numeric } source)
@@ -4543,7 +4436,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         if (match == ReportGroupResolution.Match.None)
         {
             Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"{where} does not name a report group. Data-name-2 shall be "
-                + $"the name of a detail ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR2", "§2023:13.18.54.3 SR7")}).");
+                + $"the name of a detail ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR7")}).");
             return;
         }
         if (group!.Kind is not ReportGroupKindModel.Detail)
@@ -4704,14 +4597,18 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 // report-name associated with the different report"), so that spelling is legal. A qualifier that
                 // names no report is the qualification rule's own error, reported where the counter is bound
                 // (kb/Work PB1456); it is not a report section NAME and is not flagged here.
-                if (countersOf is null) return dref.GetText();
+                if (countersOf is null) return WrittenSource.Of(dref);
                 return null;
             }
             if (dref.cobolWord()?.GetText() is { } w && IsReportSectionOnlyName(w))
             {
                 // A sum counter of the CURRENT report is SR4's other admitted report-section item.
-                bool ownCounter = countersOf is not null && _d.Symbols.Declared.IsSumCounterOf(countersOf, w);
-                return ownCounter ? null : dref.GetText();
+                // A counter the written qualifiers reach in ANOTHER report only (SC OF R2) is no counter "defined in the current
+                // report" though the current report also owns a counter of that base word (§1985:XIII.3.19.3 SR5: the
+                // report-name is a sum counter's highest qualifier, so homonyms are legal).
+                bool ownCounter = countersOf is not null && _d.Symbols.Declared.IsSumCounterOf(countersOf, w)
+                    && !_d.Symbols.Reports.NamesOnlyCountersOfOtherReports(dref, countersOf);
+                return ownCounter ? null : WrittenSource.Of(dref);
             }
             // identifier-1 is a qualified-data-name-with-subscripts (§2023:8.4.3.1.2): a name inside a SUBSCRIPT or a
             // reference-modification is an identifier of the clause too (SR4's "any identifier appearing in…"). A
@@ -4735,7 +4632,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     /// are not subscripts (§2023:8.4.3.2.3 SR2) — and a reference modification (<c>refModPart</c>) has none.</summary>
     private IEnumerable<string> SubscriptWordsOfReference(Core.DataReferenceContext dref)
     {
-        if (dref.cobolWord()?.GetText() is not { } baseWord || !(_d.Symbols.DeclaresOwnDataName(baseWord) || IsReportSectionOnlyName(baseWord)))
+        if (dref.cobolWord()?.GetText() is not { } baseWord || !(_d.Symbols.DataNames.DeclaresOwnDataName(baseWord) || IsReportSectionOnlyName(baseWord)))
             yield break;
         foreach (var suffix in dref.dataReferenceSuffix())
         {
@@ -4785,7 +4682,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         ParseTreeWalk.SelfAndDescendants(node).OfType<Core.DataReferenceContext>().SelectMany(SubscriptWordsOfReference);
 
     /// <summary>How many report entries the written reference also reaches in the SAME source element as
-    /// <paramref name="dataItems"/> (the tier the data-name lookup leaves standing, <c>SymbolTable.NearestInNameSet</c>): a
+    /// <paramref name="dataItems"/> (the tier the data-name lookup leaves standing, <c>NameSet.NearestInNameSet</c>): a
     /// report entry is a data-name §2023:8.4.2.2.3 SR1 counts with the ordinary ones (kb/Work PB3232, PB3767 review R1-2), so the
     /// ambiguity's wording counts it too.</summary>
     internal int ReportEntriesInTierOf(NameCandidates<DataItem> dataItems, string name, IReadOnlyList<string> qualifiers)
@@ -4800,7 +4697,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
 
     /// <summary>⛔ THE ONE ASK OF A DATA DIVISION CLAUSE'S OPERAND THAT NO DATA ITEM ANSWERS BUT A REPORT ENTRY MAY (kb/Work PB5361):
     /// the edition's two verdicts in one place, so a clause arm cannot take the 2002 section rule at COBOL-85 or forget the 85 reading.
-    /// At COBOL-85 a sum counter is the clause's own data-name (<see cref="SymbolTable.SumCounterOperand85"/>), returned in
+    /// At COBOL-85 a sum counter is the clause's own data-name (<see cref="SumCounterOperand85"/>), returned in
     /// <paramref name="counter"/> for the clause's own rules to judge (a record key outside the file's records, a LINAGE operand
     /// that is signed); from COBOL-2002 on, and for a name that is no counter, <see cref="ReportEntryReferenceRefused"/> speaks and
     /// the method returns true. Every clause arm that resolves a data-name operand in a section other than the report section asks
@@ -4814,10 +4711,27 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         counter = null;
         if (survivors.Count == 0 && !inReportSection)
         {
-            counter = _d.Symbols.SumCounterOperand85(operand, subject, out bool ambiguityReported);
+            counter = SumCounterOperand85(operand, subject, out bool ambiguityReported);
             if (ambiguityReported) return true;
         }
         return counter is null && ReportEntryReferenceRefused(survivors, subject, operand.Name, operand.Qualifiers, inReportSection);
+    }
+
+    /// <summary>⛔ THE ONE REPORTER OF THE COBOL-85 SUM-COUNTER OPERAND (kb/Work PB5310, PB5627, PB6302): the register of the one counter
+    /// the table answers (<see cref="ReportNames.SumCounterOperand85"/>, §1985:XIII.3.9.3 SR10d), or null. The counters are the candidate
+    /// set of the ONE §2023:8.4.2.2.3 SR1 verdict (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>; §1985:IV.4.3.8.1 SR3 at the
+    /// edition this asks): when the operand names several its qualifiers do not tell apart, the verdict reports the ambiguity and
+    /// <paramref name="ambiguityReported"/> is set, and the caller returns without asking the section rule, which would name the same
+    /// operand a second time under a 2023 clause; under <c>--permissive</c> it warns and takes the first-declared counter. Asked by
+    /// <see cref="ReportItemOperandRefused"/> and <c>OdoResolvePass</c>.</summary>
+    internal DataItem? SumCounterOperand85(WrittenDataName operand, string subject, out bool ambiguityReported)
+    {
+        var families = _d.Symbols.Reports.SumCounterOperand85(operand);
+        var counters = new NameCandidates<ReportSumFamily>(families);
+        var family = _d.UniqueOrReportAmbiguous(counters, $"{subject}:", operand.Written, out ambiguityReported,
+            wording: counters.Count > 1 ? AmbiguityWording.SumCounters(_d.Edition.Edition, families) : null);
+        // A COBOL-85 report entry has no OCCURS clause, so a counter is never a table there; the guard keeps the 2002 shapes out.
+        return family is { Register.SubscriptArity: 0 } ? family.Register : null;
     }
 
     /// <summary>⛔ THE ONE REFUSAL OF A REFERENCE TO A REPORT SECTION ENTRY WHERE NONE IS ADMITTED (kb/Work PB1046) — a
@@ -4835,7 +4749,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     /// reported; false when the written reference names no report entry, or when it reaches several
     /// <paramref name="dataItems"/> (kb/Work PB3767: §2023:8.4.2.2.3 SR1's ambiguity is then the verdict), leaving the caller's
     /// own verdict. ⛔ THE ORDER IS THE LOOKUP'S, NOT THIS METHOD'S (kb/Work PB4196): <c>SymbolTable.IdentifyDataName</c> leaves
-    /// no data item that a NEARER report entry hides (<c>SymbolTable.NearestInNameSet</c>, ISO §2023:8.4.6.2.1 GR3a), so the data
+    /// no data item that a NEARER report entry hides (<c>NameSet.NearestInNameSet</c>, ISO §2023:8.4.6.2.1 GR3a), so the data
     /// items an arm passes are already the ones that rank with the report entries, and several of them are the ambiguity
     /// whichever report entries spell the same.</summary>
     /// <param name="dataItems">The data items the written reference reaches (<c>SymbolTable.IdentifyDataName</c>, the
@@ -4989,11 +4903,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"is subject to the OCCURS clause on '{innermost.CobolName ?? innermost.ClrName}': data-name-1 shall "
                 + $"not be subject to any OCCURS clauses ({edition.CiteRule("§1985:XIII.3.7.3 SR1", "§2023:13.18.16.3 SR3")})");
-        if (OdoModel.TableUnder(item) is { } odo)
+        if (DataItem.OdoTableBeneath(item) is { } odo)
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"has the occurs-depending table '{odo.CobolName ?? odo.ClrName}' subordinate to it: the "
                 + "entry specified by data-name-1 shall not have an occurs-depending table subordinate to it "
-                + $"({edition.CiteRule("§1985:XIII.3.7.3 SR3", "§2023:13.18.16.3 SR5")})");
+                + $"({edition.CiteRuleByChain("§2023:13.18.16.3 SR5")})");
         if (item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
             return (DiagnosticCatalog.ReportControlOperandShape,
                 "is a variable-length group (ISO §2023:8.5.1.12.1 — a dynamic-length elementary item or a "

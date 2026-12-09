@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.5.4-17]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.5.4 GR17 - a format 2 (random) READ of an indexed
       *> file compares the key of reference with the stored records

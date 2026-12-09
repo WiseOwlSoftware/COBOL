@@ -331,14 +331,14 @@ public sealed class LoudGuardTests
         // native IEEE shapes (float/double, 0f/0d) instead of throwing the skeleton guard. IsUnimplementedSkeleton
         // is now always false — no USAGE is a skeleton — so the loud guard shell is retained only for the 6b family.
         var single = PicInfo.FloatItem(Usage.FloatShort);
-        Assert.Equal("float", single.ClrType);
+        Assert.Equal("float", single.Carrier.KeyText);
         Assert.Equal("0f", single.DefaultInitializer);
         Assert.True(single.IsFloat);
         Assert.True(single.IsSingle);
         foreach (var u in new[] { Usage.FloatLong, Usage.FloatExtended })
         {
             var dbl = PicInfo.FloatItem(u);
-            Assert.Equal("double", dbl.ClrType);
+            Assert.Equal("double", dbl.Carrier.KeyText);
             Assert.Equal("0d", dbl.DefaultInitializer);
             Assert.True(dbl.IsFloat);
             Assert.False(dbl.IsSingle);
@@ -352,10 +352,10 @@ public sealed class LoudGuardTests
     public void NationalBoolean_StorageMappingMembers_Live()
     {
         var national = new PicInfo(PicCategory.National, Usage.National, Length: 4, Digits: 0, Scale: 0, Signed: false);
-        Assert.Equal("string", national.ClrType);
+        Assert.Equal("string", national.Carrier.KeyText);
         Assert.Equal("new string(' ', 4)", national.DefaultInitializer);
         var boolean = new PicInfo(PicCategory.Boolean, Usage.Bit, Length: 8, Digits: 0, Scale: 0, Signed: false);
-        Assert.Equal("string", boolean.ClrType);
+        Assert.Equal("string", boolean.Carrier.KeyText);
         Assert.Equal("new string('0', 8)", boolean.DefaultInitializer);
     }
 }

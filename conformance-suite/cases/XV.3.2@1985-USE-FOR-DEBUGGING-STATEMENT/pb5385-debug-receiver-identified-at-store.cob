@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-14, 1985-GR-XV.3.2.4-24]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5385. §1985:XV.3.2.4 GR14: for the reference that
       *> causes the section, "the occurrence number of each level is
@@ -84,17 +83,21 @@
            05 A-E PIC 9 OCCURS 5 TIMES.
        01  SUB PIC 9.
        01  Q   PIC 9.
+       01  DEBUG-SUB-1-E PIC +9999.
+       01  SUB-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
            USE FOR DEBUGGING ON NT XE.
        D1P.
-           DISPLAY "D1 " DEBUG-NAME (1:2) " [" DEBUG-SUB-1 "] ["
+           MOVE DEBUG-SUB-1 TO DEBUG-SUB-1-E
+           DISPLAY "D1 " DEBUG-NAME (1:2) " [" DEBUG-SUB-1-E "] ["
                DEBUG-CONTENTS (1:2) "]".
        D2 SECTION.
            USE FOR DEBUGGING ON ALL REFERENCES OF A-E.
        D2P.
-           DISPLAY "D2 " DEBUG-NAME (1:3) " [" DEBUG-SUB-1 "] ["
+           MOVE DEBUG-SUB-1 TO DEBUG-SUB-1-E
+           DISPLAY "D2 " DEBUG-NAME (1:3) " [" DEBUG-SUB-1-E "] ["
                DEBUG-CONTENTS (1:1) "]".
        END DECLARATIVES.
        M SECTION.
@@ -119,25 +122,32 @@
            DISPLAY "F " T.
            MOVE ZERO TO T. MOVE 1 TO SUB.
            DIVIDE 50 BY 2 GIVING Q REMAINDER NT (SUB)
-               ON SIZE ERROR DISPLAY "G SIZE ERROR".
+               ON SIZE ERROR
+               DISPLAY "G SIZE ERROR".
            DISPLAY "G " T.
            OPEN OUTPUT F. MOVE "3Z" TO FR. WRITE FR. CLOSE F.
            MOVE ALL "." TO X.
            OPEN INPUT F. MOVE "1A" TO FR.
-           READ F INTO XE (FR-SUB) AT END DISPLAY "H AT END".
+           READ F INTO XE (FR-SUB) AT END
+           DISPLAY "H AT END".
            DISPLAY "H " X.
-           READ F INTO XE (FR-SUB) AT END DISPLAY "H AT END".
+           READ F INTO XE (FR-SUB) AT END
+           DISPLAY "H AT END".
            CLOSE F.
            DISPLAY "H " X.
            MOVE ZERO TO A-TAB. MOVE 2 TO SUB.
            DIVIDE 7 BY 0 GIVING SUB REMAINDER A-E (SUB)
-               ON SIZE ERROR DISPLAY "I SIZE ERROR".
-           DISPLAY "I " A-TAB " " SUB.
+               ON SIZE ERROR
+               DISPLAY "I SIZE ERROR".
+           MOVE SUB TO SUB-E
+           DISPLAY "I " A-TAB " " SUB-E.
            MOVE ZERO TO T. MOVE 1 TO SUB.
            INITIALIZE SUB NT (SUB) REPLACING NUMERIC DATA BY 3.
-           DISPLAY "J " T " " SUB.
+           MOVE SUB TO SUB-E
+           DISPLAY "J " T " " SUB-E.
            MOVE ALL "." TO X. MOVE 1 TO SUB.
            INITIALIZE XE (SUB) SUB REPLACING NUMERIC DATA BY 2
                ALPHANUMERIC DATA BY "QQ".
-           DISPLAY "K " X " " SUB.
+           MOVE SUB TO SUB-E
+           DISPLAY "K " X " " SUB-E.
            STOP RUN.

@@ -746,7 +746,7 @@ public sealed class ReportFieldModel
 }
 
 /// <summary>A printable item's value source, by clause kind.</summary>
-public abstract record ReportFieldSource
+public closed record ReportFieldSource
 {
     /// <summary>The operand-evaluation steps the SOURCE operand's value needs before each evaluation — a function
     /// activation, a §2023:15.4 subscript temporary store (kb/Work PB4517) — or null. Bound with the operand, outside every
@@ -929,7 +929,7 @@ public sealed record ReportDetailRef
 /// <see cref="Extents"/>, outermost level first. §2023:13.18.54.4 GR8 maps an addend's occurrences onto a counter's by
 /// those levels, which is why both kinds of entry carry them.</para>
 /// </summary>
-public abstract class ReportEntryFamily
+public closed class ReportEntryFamily
 {
     /// <summary>The entry's data-name — for a SUM entry GR5's name of the counter, "not the name of the associated
     /// printable item, if any" — or null for an unnamed entry (such an entry can be named by no clause).</summary>
@@ -971,7 +971,7 @@ public abstract class ReportEntryFamily
     /// entry without a data-name (FILLER). ISO §2023:8.4.2.2.3 SR4 — "Each data-name-2 shall be the name associated with a
     /// level number to which the item being qualified is subordinate" — so an entry is qualifiable by every named
     /// level above it, and by its REPORT as the outermost container (§2023:8.4.2.2.2 Format 1's file-report-qualifier).
-    /// Read by <c>SymbolTable.QualifierWalk</c>, the ONE qualifier walk a data item's own ancestors go through.</summary>
+    /// Read by <c>QualifierChains.QualifierWalk</c>, the ONE qualifier walk a data item's own ancestors go through.</summary>
     public IReadOnlyList<string?> Qualification { get; init; } = [];
 
     /// <summary>The entry's occurrences, one per replay of it and per operand of its own multiple COLUMN clause, in
@@ -980,7 +980,7 @@ public abstract class ReportEntryFamily
 
     /// <summary>The row-major linear coordinate of <paramref name="coordinates"/> (zero-based, one per
     /// <see cref="Extents"/> level, outermost first) — the order a subscript list is written in (§2023:8.4.2.3.3 SR3,
-    /// "successively less inclusive dimensions"), and the arithmetic the engine's <c>CobolReport.SumOccurrence</c>
+    /// "successively less inclusive dimensions"), and the arithmetic the engine's <c>SumCounters.SumOccurrence</c>
     /// does for a run-time subscript.</summary>
     public int Linear(IReadOnlyList<int> coordinates)
     {
@@ -1127,7 +1127,7 @@ public sealed class ReportSumFamily : ReportEntryFamily
     /// <summary>The id of the occurrence at <paramref name="coordinates"/> (zero-based, outermost first, one per
     /// <see cref="Extents"/> level): <see cref="BaseId"/> + the row-major linear coordinate — the same order a
     /// subscript list is written in (§2023:8.4.2.3.3 SR3, "successively less inclusive dimensions"), and the same
-    /// arithmetic the engine's <c>CobolReport.SumOccurrence</c> does for a run-time subscript.</summary>
+    /// arithmetic the engine's <c>SumCounters.SumOccurrence</c> does for a run-time subscript.</summary>
     public int IdAt(IReadOnlyList<int> coordinates) => BaseId + Linear(coordinates);
 }
 
@@ -1178,6 +1178,11 @@ public sealed class ReportSumModel
     public int ResetLevel { get; set; } = -1;
     /// <summary>The group whose processing end resets the counter when no RESET phrase is given (GR2).</summary>
     public required ReportGroupModel PrintedIn { get; init; }
+
+    /// <summary>The arithmetic the SUM clause is one operation of under ARITHMETIC IS STANDARD (§2002:8.8.1.3 "the SUM clause"; kb/Work PB6730):
+    /// true when an addend has an operand of a native usage, so every addition into the counter is native arithmetic; false when none has;
+    /// null when the arithmetic is not STANDARD. Decided once in the procedure phase (<c>ReportWriterBinder</c>), read by the emitter's addition.</summary>
+    public bool? NativeArithmetic { get; set; }
 
     /// <summary>The SUM entry's FULL PRESENT WHEN chain (01 → entry). When any condition is false at a group
     /// presentation the counter is neither printed nor reset for that instance (ISO §2023:13.18.41.4 GR3g /

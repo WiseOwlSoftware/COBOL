@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>§2023:8.3.2.1 SR5 and §2023:12.3.8.3 SR12/SR13 forbid a user-defined word of ANY type from spelling an
 /// intrinsic-function-name the REPOSITORY paragraph identifies. The screen was called from six hand-picked declaration
 /// funnels, so an alphabet-name, a class-name, a symbolic-character, a program-name or a function-prototype-name
-/// spelling one compiled clean. Every declaration now announces its word through <c>DataBinder.DeclareUserWord</c> with
+/// spelling one compiled clean. Every declaration now announces its word through <c>UserWordDeclarations.DeclareUserWord</c> with
 /// its <see cref="UserWordKind"/>, and this test keeps that total: the enum carries exactly the types §2023:8.3.2.2 lists
 /// (parsed from <c>specs/ISO_COBOL_2023.md</c>, never copied by hand), and every type is declared at some call site or
 /// carried below as a type this compiler never declares in a bound source element, with the reason.</para>
@@ -145,13 +145,13 @@ public sealed class UserWordDeclarationDriftTests
     [Fact]
     public void TheCensus_IsAskedOnlyByTheOneDeclarationFunnel()
     {
-        var callers = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var callers = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Select(f => (File: f, Text: File.ReadAllText(f)))
             .Where(s => Regex.IsMatch(s.Text, @"(?<!void )CheckOneTypePerWord\("))
             .Select(s => Path.GetFileName(s.File)).ToList();
-        Assert.Equal(["DataBinder.cs"], callers);
-        string binder = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "DataBinder.cs"));
+        Assert.Equal(["UserWordDeclarations.cs"], callers);
+        string binder = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "UserWordDeclarations.cs"));
         int declare = binder.IndexOf("internal bool DeclareUserWord(", StringComparison.Ordinal);
         Assert.True(declare >= 0);
         string head = binder[declare..(declare + 260)];
@@ -160,11 +160,11 @@ public sealed class UserWordDeclarationDriftTests
     }
 
     /// <summary>§2023:8.3.2.2 says "used": a census is RECORDED from exactly two funnels, the declaration funnel
-    /// (<c>DataBinder.CheckOneTypePerWord</c>) and the reference funnel (<c>OoClassTable.RecordReferenceUse</c>, a
+    /// (<c>UserWordDeclarations.CheckOneTypePerWord</c>) and the reference funnel (<c>SourceElementScopes.RecordReferenceUse</c>, a
     /// method's reference to an object-class-name, interface-name or parameter-name its class declares, kb/Work PB3132),
     /// and the reference funnel is reached from two resolvers only: the one class-name resolver,
-    /// <c>SymbolTable.ClassNames.Lookup</c> (the symbol table's compilation-group tier, listing step 6b), and the one recorder of a reference to a name a CONFIGURATION SECTION declares,
-    /// <c>DataBinder.RecordConfigurationNameUse</c> (kb/Work PB3153), which only <c>SymbolTable.Identify</c> calls, for a
+    /// <c>ObjectClassNames.Lookup</c> (the symbol table's compilation-group tier, listing step 6b), and the one recorder of a reference to a name a CONFIGURATION SECTION declares,
+    /// <c>UserWordDeclarations.RecordConfigurationNameUse</c> (kb/Work PB3153), which only <c>SymbolTable.Identify</c> calls, for a
     /// configuration-section name it identifies with <c>report: true</c> (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step
     /// 6b, slice 4"). A third recorder, or a resolution that bypassed them, would let a contained program or a method use a word
     /// as two types unseen.</summary>
@@ -172,11 +172,11 @@ public sealed class UserWordDeclarationDriftTests
     public void TheCensus_IsRecordedOnlyByTheDeclarationAndReferenceFunnels()
     {
         var sources = CompilerSources();
-        Assert.Equal(["DataBinder.cs", "OoClassTable.cs"],
+        Assert.Equal(["SourceElementScopes.cs", "UserWordDeclarations.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"(?:WordCensus|Words)\.Record\(")).Select(s => s.Name).Order());
-        Assert.Equal(["DataBinder.cs", "SymbolTable.ClassNames.cs"],
+        Assert.Equal(["ObjectClassNames.cs", "UserWordDeclarations.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"\.RecordReferenceUse\(")).Select(s => s.Name).Order());
-        Assert.Equal(["SymbolTable.Identify.cs"],
+        Assert.Equal(["SymbolTable.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"\.RecordConfigurationNameUse\(")).Select(s => s.Name).Order());
     }
 
@@ -184,9 +184,9 @@ public sealed class UserWordDeclarationDriftTests
     /// (kb/Work PB3153). §2023:8.4.6.1 lists the types that, "<i>when they are declared within a configuration section, may be
     /// referenced only by statements and entries either in that source element that contains a configuration section or
     /// in any source element contained within that source element</i>": a contained program and a method resolve names
-    /// no declaration of their own announced, so each type's table in the symbol table is a <c>ConfigurationNames</c> built with
-    /// the type a reference uses the word as (the mnemonic-names are the table's <c>_mnemonics</c>, answered as
-    /// <c>UserWordKind.MnemonicName</c>), <c>SymbolTable.Identify</c> records every reference it resolves in one of them, and the
+    /// no declaration of their own announced, so each type's token in <c>NameClasses</c> is read as a configuration-section word and
+    /// names the type a reference uses the word as (the mnemonic-names' token answers <c>UserWordKind.MnemonicName</c>; kb/Work
+    /// PB6274), <c>SymbolTable.Identify</c> records every reference it resolves with such a token, and the
     /// referring element's §2023:8.3.2.2 census sees the use. The list is parsed from <c>specs/ISO_COBOL_2023.md</c>; a type it
     /// gains, or a table that stops recording, is red here.</summary>
     [Fact]
@@ -203,14 +203,13 @@ public sealed class UserWordDeclarationDriftTests
         Assert.Equal(8, listed.Length);
 
         var sources = CompilerSources();
-        var tabled = sources.SelectMany(s => Regex.Matches(s.Text,
-                @"ConfigurationNames<[^>]+>\s+\w+\s*=\s*new\(UserWordKind\.(\w+)\);")
-            .Select(m => Enum.Parse<UserWordKind>(m.Groups[1].Value)));
-        string table = sources.Single(s => s.Name == "SymbolTable.Configuration.cs").Text;
-        Assert.Contains("NameClass.Mnemonic => (Answer(MnemonicNamed(key)), UserWordKind.MnemonicName)", table);
-        string identify = sources.Single(s => s.Name == "SymbolTable.Identify.cs").Text;
-        Assert.Contains("if (answer.Symbol is not null && report) _data.RecordConfigurationNameUse(written, key.Word, kind);", identify);
-        Assert.Equal(listed, tabled.Append(UserWordKind.MnemonicName).Distinct().Order().ToArray());
+        string tokens = sources.Single(s => s.Name == "NameClasses.cs").Text;
+        var tabled = Regex.Matches(tokens, @"NameReading\.ConfigurationWord,[^;]*?, UserWordKind\.(\w+)\);")
+            .Select(m => Enum.Parse<UserWordKind>(m.Groups[1].Value)).ToArray();
+        Assert.Contains(UserWordKind.MnemonicName, tabled);
+        string identify = sources.Single(s => s.Name == "SymbolTable.cs").Text;
+        Assert.Contains("if (wanted.Use is { } use && report) _data.Words.RecordConfigurationNameUse(written, key.Word, use);", identify);
+        Assert.Equal(listed, tabled.Distinct().Order().ToArray());
     }
 
     /// <summary>⛔ AN INHERITED CONFIGURATION-SECTION NAME YIELDS TO THE ELEMENT'S OWN ITEM THROUGH ONE TEST (kb/Work
@@ -231,7 +230,7 @@ public sealed class UserWordDeclarationDriftTests
         string classes = string.Join("|", ConfigurationNameClasses(sources));
         var raw = sources.SelectMany(s => Regex.Matches(s.Text,
                 @"(?:IsClassConditionWord|IsAlphabetName|NamesSymbolic|Mnemonics\.TryPeek|Mnemonics\.TryUse|DeclaresConfigurationName"
-                + $@"|Identify\([^;{{}}]*?NameClass\.(?:{classes})\b)\([^;{{}}]*?Refs\.Probe\(")
+                + $@"|Identify\([^;{{}}]*?NameClasses\.(?:{classes})\b)\([^;{{}}]*?Refs\.Probe\(")
             .Select(m => $"{s.Name}:{LineOf(s.Text, m.Index)}")).ToList();
         Assert.True(raw.Count == 0, "a configuration-section-name lookup is paired with a raw Refs.Probe, which misses an "
             + "own constant-name (" + string.Join(", ", raw) + "): ask ReferenceResolver.DescribesOwnItem (§2023:8.4.6.1, kb/Work PB3153)");
@@ -257,7 +256,7 @@ public sealed class UserWordDeclarationDriftTests
     {
         var sources = CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure"));
         string classes = string.Join("|", ConfigurationNameClasses(CompilerSources()));
-        var lookup = new Regex($@"\bMnemonics\.TryUse\(|Identify\([^;]*?NameClass\.(?:{classes}), report: true");
+        var lookup = new Regex($@"\bMnemonics\.TryUse\(|Identify\([^;]*?NameClasses\.(?:{classes}), report: true");
         var member = new Regex(@"^    (?:public|private|internal|protected)\b", RegexOptions.Multiline);
         var dataReference = new Regex(@"DataReferenceContext\b|\.dataReference\(\)|\bSoleDataRef\w*\(");
         int lookups = 0;
@@ -280,23 +279,21 @@ public sealed class UserWordDeclarationDriftTests
             + "item of that spelling is the referent (§2023:8.4.6.1, kb/Work PB3153)");
     }
 
-    /// <summary>The configuration-section name classes the symbol table resolves, read off its one list of them
-    /// (<c>SymbolTable.IsConfigurationClass</c>).</summary>
+    /// <summary>The configuration-section name classes the symbol table resolves, read off their tokens (the <c>NameClasses</c>
+    /// fields read as <c>NameReading.ConfigurationWord</c>, kb/Work PB6274): each token's field name, which the callers write.</summary>
     private static string[] ConfigurationNameClasses(List<(string Name, string Text)> sources)
     {
-        string table = sources.Single(s => s.Name == "SymbolTable.Configuration.cs").Text;
-        int start = table.IndexOf("IsConfigurationClass(NameClass @class) =>", StringComparison.Ordinal);
-        Assert.True(start >= 0, "SymbolTable.IsConfigurationClass moved — re-derive this guard");
-        int end = table.IndexOf(';', start);
-        var names = Regex.Matches(table[start..end], @"NameClass\.(\w+)").Select(m => m.Groups[1].Value)
-            .Distinct().Order(StringComparer.Ordinal).ToArray();
+        string tokens = sources.Single(s => s.Name == "NameClasses.cs").Text;
+        var names = Regex.Matches(tokens, @"NameClassOf<[^;]+?> (\w+) = new\(NameClass\.\w+,\s*NameReading\.ConfigurationWord")
+            .Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal).ToArray();
         Assert.Contains("SwitchCondition", names);   // the scan found the list at all
         return names;
     }
 
     private static int LineOf(string text, int index) => text[..index].Count(c => c == '\n') + 1;
 
-    private static List<(string Name, string Text)> CompilerSources() => CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler"));
+    private static List<(string Name, string Text)> CompilerSources() =>
+        [.. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler")), .. CompilerSources(TestRepo.Src("WiseOwl.Cobol.Lowering"))];
 
     private static List<(string Name, string Text)> CompilerSources(string root) =>
         [.. Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
@@ -339,13 +336,13 @@ public sealed class UserWordDeclarationDriftTests
     }
 
     /// <summary>Every type is declared somewhere (a <c>UserWordKind.X</c> argument in the compiler — the enum's only
-    /// consumer is <c>DataBinder.DeclareUserWord</c>) or exempt with its reason, never both.</summary>
+    /// consumer is <c>UserWordDeclarations.DeclareUserWord</c>) or exempt with its reason, never both.</summary>
     [Fact]
     public void EveryType_IsDeclared_OrExemptWithItsReason()
     {
         string enumFile = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "UserWordKind.cs"));
         var used = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var cs in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (var cs in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (Path.GetFullPath(cs) == enumFile || cs.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             foreach (Match m in Regex.Matches(File.ReadAllText(cs), @"\bUserWordKind\.(\w+)"))
@@ -357,8 +354,8 @@ public sealed class UserWordDeclarationDriftTests
             bool declared = used.Contains(kind.ToString());
             bool exempt = NotDeclaredInASourceElement.ContainsKey(kind);
             Assert.True(declared ^ exempt, declared
-                ? $"{kind.Spelling()} is declared through DataBinder.DeclareUserWord AND listed exempt — drop the exemption"
-                : $"no declaration of a {kind.Spelling()} reaches DataBinder.DeclareUserWord — §2023:8.3.2.1 SR5 / §2023:12.3.8.3 "
+                ? $"{kind.Spelling()} is declared through UserWordDeclarations.DeclareUserWord AND listed exempt — drop the exemption"
+                : $"no declaration of a {kind.Spelling()} reaches UserWordDeclarations.DeclareUserWord — §2023:8.3.2.1 SR5 / §2023:12.3.8.3 "
                   + "SR12-SR13 do not reach it; call the funnel where the word is declared, or exempt it with the rule "
                   + "that makes the exemption true");
         }

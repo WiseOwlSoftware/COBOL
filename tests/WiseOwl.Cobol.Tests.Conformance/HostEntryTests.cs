@@ -1400,4 +1400,115 @@ public sealed class HostEntryTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    /// <summary>kb/Work PB6371: a USAGE BIT group nested in a bit record at bit 3 (mid-byte) keeps its FILLER bits between
+    /// <c>FromImage</c> and <c>AsImage</c>: its image is its own bit window, packed from bit zero (ISO §2023:8.5.1.6.3 places
+    /// bit items at the next bit position; §2023:14.2.3 GR8 has the formal occupy the argument's storage). The record is
+    /// <c>LK-P</c> at bits 1-3, then <c>LK-S</c> at bits 4-10: <c>LK-X</c> 2 bits, FILLER 3 bits, <c>LK-Y</c> 2 bits.</summary>
+    private const string MidByteBitPrograms = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. H11MID.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 LK-G GROUP-USAGE BIT.
+           05 LK-P PIC 1(3).
+           05 LK-S.
+              10 LK-X PIC 1(2).
+              10 FILLER PIC 1(3).
+              10 LK-Y PIC 1(2).
+           05 FILLER PIC 1(6).
+        PROCEDURE DIVISION USING LK-G.
+        P1.
+            GOBACK.
+        END PROGRAM H11MID.
+        """;
+
+    private const string MidByteBitHost = """
+        using System;
+        using Cobol.H11PROGS;
+
+        public static class H11HostProgram
+        {
+            public static int Main()
+            {
+                // bits: P=000 | X=11 FILLER=101 Y=00 | pad 111111  -> 0001 1101 | 0011 1111 -> 1D 3F
+                var g = H11MID.LK_G_Record.FromImage(new string(new[] { (char)0x1D, (char)0x3F }));
+                var s = g.LK_S;
+                Console.WriteLine($"S [{s.LK_X}] [{s.LK_Y}] {(int)s.AsImage()[0]:X2} {s.AsImage().Length}");
+                Console.WriteLine($"G {(int)g.AsImage()[0]:X2} {(int)g.AsImage()[1]:X2}");
+                return 0;
+            }
+        }
+        """;
+
+    [Fact]
+    public void AHost_KeepsTheFillerBitsOfAMidByteNestedBitGroup_AcrossFromImageAndAsImage()
+    {
+        string dir = ScratchDirectory.Create("h11host");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "H11PROGS", MidByteBitPrograms);
+            NonCobolElement.CompileCSharp(dir, "H11HOST", MidByteBitHost, "H11PROGS", "H11PROGS");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "H11HOST.dll"), dir);
+            // LK-S's seven bits are X=11, FILLER=101, Y=00: 1110100 packed from bit zero is 11101000 = E8, one character.
+            Assert.Equal("S [11] [00] E8 1\nG 1D 3F", stdout);
+            Assert.Equal(0, exit);
+            Assert.Equal("", stderr);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>kb/Work PB6919: a group member named like the host entry class keeps its COBOL-derived member name in
+    /// the published record, at a record and in a nested group, rather than a renamed <c>CobolNum_2_2</c>. PROGRAM-ID CobolNum spells the runtime's <c>CobolNum</c> type,
+    /// so its host class is allocated <c>CobolNum_2</c>; the item CobolNum-2 is that name as a member (hyphen to underscore). A record's static calls through
+    /// <c>CobolNum_2.LK_G_Record</c> must not bind to the member, so the printer roots them at the module namespace.</summary>
+    private const string ShadowPrograms = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. CobolNum.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 LK-G.
+           05 CobolNum-2 PIC X(3).
+        01 LK-H.
+           05 LK-S.
+              10 CobolNum-2 PIC 9(2).
+        PROCEDURE DIVISION USING LK-G LK-H.
+        P1.
+            DISPLAY "IN [" CobolNum-2 OF LK-G "] " CobolNum-2 OF LK-S
+            GOBACK.
+        END PROGRAM CobolNum.
+        """;
+
+    private const string ShadowHost = """
+        using System;
+        using Cobol.H12PROGS;
+
+        public static class H12HostProgram
+        {
+            public static int Main()
+            {
+                var g = new CobolNum_2.LK_G_Record { CobolNum_2 = "abc" };
+                var h = new CobolNum_2.LK_H_Record { LK_S = new CobolNum_2.LK_H_Record.LK_S_Record { CobolNum_2 = 42 } };
+                CobolNum_2.Call(ref g, ref h);
+                Console.WriteLine($"G {g.AsImage()} {g.CobolNum_2} {h.AsImage()} {h.LK_S.CobolNum_2}");
+                return 0;
+            }
+        }
+        """;
+
+    [Fact]
+    public void AHost_KeepsAMemberNamedLikeTheEntryClass_UnrenamedInThePublishedRecord()
+    {
+        string dir = ScratchDirectory.Create("h12host");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "H12PROGS", ShadowPrograms);
+            NonCobolElement.CompileCSharp(dir, "H12HOST", ShadowHost, "H12PROGS", "H12PROGS");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "H12HOST.dll"), dir);
+            Assert.Equal("IN [abc] 42\nG abc abc 42 42", stdout);
+            Assert.Equal(0, exit);
+            Assert.Equal("", stderr);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }

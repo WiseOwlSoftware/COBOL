@@ -15,4 +15,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// caught at <c>__Activate</c>, never at a method entry) and from <see cref="StopRun"/> (STOP RUN inside a
 /// method still terminates the whole run unit, §2023:14.9.42.4 GR1 — it must NOT be caught at the method boundary).
 /// </summary>
-public sealed class MethodReturn : Exception;
+[GeneratedCodeCallable]
+public sealed class MethodReturn : Exception
+{
+    /// <summary>The constructor generated code calls (kb/Work PB6850).</summary>
+    [GeneratedCodeCallable]
+    public MethodReturn() { }
+}

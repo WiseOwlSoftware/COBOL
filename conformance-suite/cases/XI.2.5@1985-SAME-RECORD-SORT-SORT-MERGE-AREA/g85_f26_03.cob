@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.2.5.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.2.5.4 GR2 - "If the SAME SORT AREA or SAME SORT-MERGE
       *>   AREA clause is used, at least one of the file-names must
@@ -61,6 +60,7 @@
        01  F4-REC PIC X(6).
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC 9.
+       01  S2-K-E PIC X.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        M-1.
@@ -100,7 +100,8 @@
            PERFORM UNTIL WS-EOF = 1
                RETURN S1
                    AT END MOVE 1 TO WS-EOF
-                   NOT AT END DISPLAY "S1 " S1-REC
+                   NOT AT END
+                   DISPLAY "S1 " S1-REC
                END-RETURN
            END-PERFORM.
        IN-2 SECTION.
@@ -117,7 +118,9 @@
            PERFORM UNTIL WS-EOF = 1
                RETURN S2
                    AT END MOVE 1 TO WS-EOF
-                   NOT AT END DISPLAY "S2 " S2-K
+                   NOT AT END
+                   MOVE S2-K TO S2-K-E
+                   DISPLAY "S2 " S2-K-E
                END-RETURN
            END-PERFORM.
        IN-3 SECTION.
@@ -134,6 +137,7 @@
            PERFORM UNTIL WS-EOF = 1
                RETURN S3
                    AT END MOVE 1 TO WS-EOF
-                   NOT AT END DISPLAY "S3 " S3-REC
+                   NOT AT END
+                   DISPLAY "S3 " S3-REC
                END-RETURN
            END-PERFORM.

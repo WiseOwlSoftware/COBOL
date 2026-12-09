@@ -85,5 +85,12 @@
   "evidence": "cite.py OK §1985:IX.4.2.4 GR1 (reader's line re-used, text read at specs/ANSI_COBOL_1985.md 19036). Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-007/cls1.cob --std 85: OPEN while open REOPEN-WHILE-OPEN=41, the file stays open and CLOSE-AFTER-41=00, CLOSE-AGAIN=42; an EXTERNAL indexed file closed in a nested program: SUB-CLOSE=00, READ-AFTER-SUBCLOSE=47, CLOSE-AFTER-SUBCLOSE=42; CLOSE after a '38' OPEN: IR-CLOSE-AFTER-38=42, IQ-CLOSE=42, IP-CLOSE=42. OPEN EXTEND of a DYNAMIC indexed file is refused COBOL2372 at 85 (another rule).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
+  }
+ ]
 }

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.45.4-1, GR-14.9.45.4-2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1186 - SUPPRESS inhibits only the report group its
       *> USE procedure names, and only that group's CURRENT instance.

@@ -135,11 +135,13 @@ public static class BoundStores
     /// <see cref="StoreKindOf"/> counts it, a store into a window <see cref="StoreKind.WriteInPart"/>). A statement nested in
     /// <paramref name="s"/> is a statement of its own and answers for its own operands. The places a file connector's callback builds
     /// (the record area, FILE STATUS, RELATIVE KEY, DEPENDING ON) are no written operand and are not asked. The symbol table's
-    /// statement funnel reads it to classify each occurrence (<c>SymbolTable.EntryStore.Classify</c>). <paramref name="linked"/> are the
+    /// statement funnel reads it to classify each occurrence (<c>EntryStore.Classify</c>). <paramref name="linked"/> are the
     /// places the statement's references were built as (the symbol table's links since the statement's mark), asked beside the places
-    /// <see cref="BoundReferences.Of"/> finds, since a node may hold an operand's place where that walk does not enter (a tuple of
-    /// <see cref="BoundSetConditions"/>: kb/Work PB5925's dated file <c>2026-11-20-step-7b-2-built</c>). This is the PAIRING TEST's walk (the symbol table asks it only when
-    /// a test asks it to verify pairing, <c>SymbolTable.EntryStore.VerifyPairing</c>): the classification itself is
+    /// <see cref="BoundReferences.Of"/> finds, since a store position need not be an explicit reference: the walk enters every operand
+    /// position (a <see cref="BoundSetConditions"/> tuple's place included, kb/Work PB5957), but the reference policy leaves out an
+    /// operand the program did not write (<see cref="IBoundImplicitOperands"/>: the conditional variable SET condition-name TO TRUE
+    /// stores into, kb/Work PB5296), and that store is still a store position the program's occurrence must pair with. This is the PAIRING TEST's walk (the symbol table asks it only when
+    /// a test asks it to verify pairing, <c>EntryStore.VerifyPairing</c>): the classification itself is
     /// <see cref="StorePositionsAmong"/>.</summary>
     internal static IEnumerable<(object Site, StoreKind Kind)> StorePositionsOf(BoundStatement s, IEnumerable<object>? linked = null)
     {
@@ -284,26 +286,6 @@ public static class BoundStores
         /// whole and reading none of them.</summary>
         private StoreKind WriteIfAny(IEnumerable<Place> targets) => targets.Any(Hit) ? StoreKind.Write : StoreKind.None;
 
-        private bool InitStores(IReadOnlyList<InitializeAction> actions)
-        {
-            foreach (var a in actions)
-                switch (a)
-                {
-                    case InitializeStore st when matches(st.Target): return true;
-                    case InitializeStoreValue sv when matches(sv.Target): return true;
-                    case InitializeSetNull sn when matches(sn.Target): return true;
-                    // §2023:14.9.20.4 GR4/GR6b's implicit SET stores into its TARGET (identifier-2 is the sender).
-                    case InitializeSetFrom sf when matches(sf.Target): return true;
-                    case InitializeLoop lp when InitStores(lp.Body): return true;
-                    // A Format-2 (table) VALUE select stores into the receiver on EVERY arm it has (ISO
-                    // §2023:14.9.20.4 GR5c.1.c) — the arms differ only in which literal reaches it, so any one of them
-                    // answering yes is a store into this item.
-                    case InitializeOccurrenceSelect sel when InitStores(
-                        [.. sel.Arms.Select(x => x.Do), .. sel.Otherwise is { } o ? new[] { o } : []]): return true;
-                }
-            return false;
-        }
-
         // ── Pure control / read-only / model-routed statements (survey "pure" list) ─────────────────────
         public StoreKind Visit(BoundUnsupported n) => StoreKind.None;
         public StoreKind Visit(BoundDeferredToExpansion n) => StoreKind.None;   // the expansion's statement stores, not this
@@ -409,10 +391,12 @@ public static class BoundStores
         // view asks the expansion's stores, which are the items the statement initializes after its category selection, its exclusions and its
         // default (§1985:VI.6.17.4 GR2 to GR5), so an item of another category than REPLACING names keeps its value (kb/Work PB5890).
         public StoreKind Visit(BoundInitialize n) =>
-            (view is StoreView.Operands ? Hit(n.Written) : InitStores(n.Actions)) ? StoreKind.Write : StoreKind.None;
+            (view is StoreView.Operands ? Hit(n.Written) : n.Receivers().Any(matches)) ? StoreKind.Write : StoreKind.None;
 
-        // VALIDATE reads its operand and stores nothing in stage one (§2023:14.9.50.4 GR5: the content of an invalid item does not change); DEFAULT and DESTINATION (stages S2) will.
-        public StoreKind Visit(BoundValidate n) => StoreKind.None;
+        // VALIDATE stores nothing into its operand (§2023:14.9.50.4 GR5: the content of an invalid item does not change); stage two stores into each
+        // DESTINATION clause's identifier-1 (§2002:13.16.17.3 GR6; kb/Work PB5577). The default temporaries are the compiler's, never a program's item.
+        public StoreKind Visit(BoundValidate n) =>
+            n.Elements().Any(e => (e.FromActual ?? []).Any(m => m.Targets.Any(Hit))) ? StoreKind.Write : StoreKind.None;
 
         // ── SET family ──────────────────────────────────────────────────────────────────────────────────
         public StoreKind Visit(BoundSetConditions n) => n.Sets.Any(x => Hit(x.Parent)) ? StoreKind.Write : StoreKind.None;

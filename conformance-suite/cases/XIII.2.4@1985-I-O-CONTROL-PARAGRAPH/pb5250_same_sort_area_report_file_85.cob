@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.2.4.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5250 - §1985:XIII.2.4.3 SR2: "A file-name that
       *> represents a report file can appear in a MULTIPLE FILE TAPE

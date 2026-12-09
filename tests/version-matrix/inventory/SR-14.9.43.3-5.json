@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Reject; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
  "test-ref": "conformance:cases/14.9.43-STRING/pb88-string-into-edited",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB88 (2026-08-18): a bind-time rejection (COBOL1651) through the ONE Reject helper — it was a BoundUnsupported run-time stage on illegal source. Identifier-3 shall not reference an edited data item and shall not be described with the JUSTIFIED clause — both halves (the JUSTIFIED half was unchecked before)."
+ "notes": "kb/Work PB88 (2026-08-18): a bind-time rejection (COBOL1651) through the ONE Reject helper — it was a BoundUnsupported run-time stage on illegal source. Identifier-3 shall not reference an edited data item and shall not be described with the JUSTIFIED clause — both halves (the JUSTIFIED half was unchecked before).",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }

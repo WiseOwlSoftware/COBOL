@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -135,7 +135,7 @@ public sealed class RecordSizeModelTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend() { InitialFormat = TestSourceFormat.Inline }.Parse(path, diags);
+            var tree = new FrontendDriver() { InitialFormat = TestSourceFormat.Inline }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();

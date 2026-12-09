@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.4.4-13, 1985-GR-VIII.4.4.4-15, 1985-GR-VIII.4.4.4-17]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.4.4 GR13 - OPEN I-O places the relative file RI
       *> in the open mode for both input and output: in dynamic access

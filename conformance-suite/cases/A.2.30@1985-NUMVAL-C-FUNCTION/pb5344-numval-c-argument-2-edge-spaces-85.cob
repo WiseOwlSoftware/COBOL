@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.30.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5344. "cs is the string of one or more characters
       *> specified by argument-2" (§1989:A.2.30.3 AR1, cite.py: OK), so
@@ -21,8 +20,10 @@
        01 CS PIC X(3) VALUE "$".
        01 A1 PIC X(10) VALUE "$  123.45".
        01 N PIC S9(5)V99 SIGN LEADING SEPARATE.
+       01  N-E PIC +99999.99.
        PROCEDURE DIVISION.
        P0.
            COMPUTE N = FUNCTION NUMVAL-C (A1, CS).
-           DISPLAY "A1 " N.
+           MOVE N TO N-E
+           DISPLAY "A1 " N-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VIII.2.4.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.4.2 (THE ACCESS MODE CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -42,6 +41,7 @@
        01  SKEY PIC 9(4) VALUE 0.
        01  RKEY PIC 9(4).
        01  DKEY PIC 9(4).
+       01  SKEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SFILE.
@@ -49,7 +49,8 @@
            WRITE SREC INVALID KEY DISPLAY "WRITE S1 FAILED".
            MOVE "SEQ-2" TO SREC.
            WRITE SREC INVALID KEY DISPLAY "WRITE S2 FAILED".
-           DISPLAY "SKEY " SKEY.
+           MOVE SKEY TO SKEY-E
+           DISPLAY "SKEY " SKEY-E.
            CLOSE SFILE.
            OPEN OUTPUT RFILE.
            MOVE 3 TO RKEY.

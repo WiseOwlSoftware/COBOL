@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.4.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.4.4 GR4 - "An OPEN statement must be successfully
       *> executed prior to the execution of any of the permissible

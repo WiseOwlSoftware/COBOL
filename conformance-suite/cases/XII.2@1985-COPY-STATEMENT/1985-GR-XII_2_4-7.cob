@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [g7dbg.cpy, g7lib.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XII.2.4 GR7 (THE COPY STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -27,6 +26,12 @@
        01  WS-D PIC 9 VALUE 0.
        01  WS-E PIC 9 VALUE 0.
        01  WS-F PIC 9 VALUE 0.
+       01  WS-A-E PIC X.
+       01  WS-B-E PIC X.
+       01  WS-C-E PIC X.
+       01  WS-D-E PIC X.
+       01  WS-E-E PIC X.
+       01  WS-F-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            COPY g7lib REPLACING
@@ -34,8 +39,14 @@
                ==MOVE 1
       D             TO
                     WS-E== BY ==MOVE 1 TO WS-F==.
-           DISPLAY "A=" WS-A " B=" WS-B " C=" WS-C.
-           DISPLAY "D=" WS-D " E=" WS-E " F=" WS-F.
+           MOVE WS-A TO WS-A-E
+           MOVE WS-B TO WS-B-E
+           MOVE WS-C TO WS-C-E
+           DISPLAY "A=" WS-A-E " B=" WS-B-E " C=" WS-C-E.
+           MOVE WS-D TO WS-D-E
+           MOVE WS-E TO WS-E-E
+           MOVE WS-F TO WS-F-E
+           DISPLAY "D=" WS-D-E " E=" WS-E-E " F=" WS-F-E.
            CALL "G7CDBG".
            STOP RUN.
        END PROGRAM G7C.

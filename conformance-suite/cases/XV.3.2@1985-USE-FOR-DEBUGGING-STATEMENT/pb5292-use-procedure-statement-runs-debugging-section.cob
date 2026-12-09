@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5292. §1985:XV.3.2.4 GR1: "Automatic execution of a
       *> debugging section is not caused by a statement appearing in a

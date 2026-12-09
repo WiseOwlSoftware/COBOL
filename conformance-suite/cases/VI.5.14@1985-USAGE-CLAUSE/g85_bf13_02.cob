@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.14.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.14.4 GR7 - a USAGE IS INDEX item holds a value that
       *> corresponds to an occurrence number of a table element: an
@@ -24,6 +23,7 @@
        01  IDX-1               USAGE IS INDEX.
        01  IDX-2               INDEX.
        01  W-N                 PIC 9.
+       01  W-N-E PIC X.
        PROCEDURE DIVISION.
        P-MAIN.
            SET TX TO 4.
@@ -39,7 +39,8 @@
            SET TX TO 1.
            SET TX TO IDX-2.
            SET W-N TO TX.
-           DISPLAY W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY W-N-E.
            SET TX DOWN BY 2.
            SET IDX-1 TO TX.
            SET TX TO 5.

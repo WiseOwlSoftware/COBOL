@@ -3,14 +3,22 @@
       *> rules: [GR-12.3.4-1, SR-14.9.39.3-5, AR-15.67.3-5]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904 (review R1-4): the native character set is
+      *> "The implementor-defined character set" (§1985:III.2 p179),
+      *> and a CLASS THRU phrase names "the contiguous characters in
+      *> the native character set" between its two literals
+      *> (§1985:VI.4.5.4 GR10), so only those two end characters are
+      *> in the class for certain and no character is outside it for
+      *> certain. The class tests here read only end characters.
       *> PB60 (AR-15.67.3-5), the edition-invariant half at COBOL-85: a container's CONFIGURATION SECTION
       *> applies to its contained programs (12.3.4 GR1; 12.3.3 SR1 - the containee cannot restate it).
       *> DP: the inherited DECIMAL-POINT IS COMMA - a comma numeric literal (12.3.7 GR14a) and a comma-decimal
       *>     PICTURE (GR14b) in the contained program: 12,5 edited as "12,50".
       *> CUR: the inherited CURRENCY SIGN "#" in the contained program's PICTURE: #1.234,50.
-      *> CLASS / PCS / SW: the inherited CLASS, PROGRAM COLLATING SEQUENCE and switch condition.
+      *> CLASS / PCS / SW: the inherited CLASS, PROGRAM COLLATING SEQUENCE and switch condition. The PCS
+      *>     relation's subject is the item XA holding "A": a relation condition must reference a variable
+      *>     (§1985:VI.6.3.1.1 p3; kb/Work PB6844).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CFG85OUTER.
        ENVIRONMENT DIVISION.
@@ -36,7 +44,8 @@
        WORKING-STORAGE SECTION.
        01 E    PIC Z9,99.
        01 ED   PIC ##.##9,99.
-       01 X    PIC X(4) VALUE "1A9F".
+       01 X    PIC X(4) VALUE "0A9F".
+       01 XA   PIC X VALUE "A".
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE 12,5 TO E.
@@ -48,7 +57,7 @@
            ELSE
                DISPLAY "CLASS=NO"
            END-IF.
-           IF "A" > "B"
+           IF XA > "B"
                DISPLAY "PCS=REV"
            ELSE
                DISPLAY "PCS=NATIVE"

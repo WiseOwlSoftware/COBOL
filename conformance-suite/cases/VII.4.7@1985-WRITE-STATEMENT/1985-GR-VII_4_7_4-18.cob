@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.7.4-18]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.7.4 GR18 (THE WRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -36,6 +35,9 @@
        01  USE-COUNT PIC 9 VALUE ZERO.
        01  WS-N PIC 9 VALUE ZERO.
        01  WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
+       01  USE-COUNT-E PIC X.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        N-ERR SECTION.
@@ -48,7 +50,8 @@
        P-MAIN.
            OPEN OUTPUT F-FILE.
            MOVE LINAGE-COUNTER OF F-FILE TO WS-LC.
-           DISPLAY "F OPEN                    LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "F OPEN                    LC " WS-LC-E.
            PERFORM P-F-AFTER-1 7 TIMES.
            PERFORM P-F-BEFORE-2 2 TIMES.
            CLOSE F-FILE.
@@ -56,7 +59,8 @@
            OPEN OUTPUT N-FILE.
            PERFORM P-N 6 TIMES.
            CLOSE N-FILE.
-           DISPLAY "N USE PROCEDURE RAN " USE-COUNT " TIMES".
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "N USE PROCEDURE RAN " USE-COUNT-E " TIMES".
            MOVE ZERO TO WS-N.
            OPEN OUTPUT X-FILE.
            PERFORM P-X 6 TIMES.
@@ -68,10 +72,16 @@
            WRITE F-REC AFTER ADVANCING 1 LINE
                AT END-OF-PAGE
                    MOVE LINAGE-COUNTER OF F-FILE TO WS-LC
-                   DISPLAY "F WRITE " WS-N " END-OF-PAGE     LC " WS-LC
+                   MOVE WS-N TO WS-N-E
+                   MOVE WS-LC TO WS-LC-E
+                   DISPLAY "F WRITE " WS-N-E " END-OF-PAGE     LC "
+                       WS-LC-E
                NOT AT END-OF-PAGE
                    MOVE LINAGE-COUNTER OF F-FILE TO WS-LC
-                   DISPLAY "F WRITE " WS-N " NOT END-OF-PAGE LC " WS-LC
+                   MOVE WS-N TO WS-N-E
+                   MOVE WS-LC TO WS-LC-E
+                   DISPLAY "F WRITE " WS-N-E " NOT END-OF-PAGE LC "
+                       WS-LC-E
            END-WRITE.
        P-F-BEFORE-2.
            ADD 1 TO WS-N.
@@ -79,25 +89,39 @@
            WRITE F-REC BEFORE ADVANCING 2 LINES
                AT END-OF-PAGE
                    MOVE LINAGE-COUNTER OF F-FILE TO WS-LC
-                   DISPLAY "F WRITE " WS-N " END-OF-PAGE     LC " WS-LC
+                   MOVE WS-N TO WS-N-E
+                   MOVE WS-LC TO WS-LC-E
+                   DISPLAY "F WRITE " WS-N-E " END-OF-PAGE     LC "
+                       WS-LC-E
                NOT AT END-OF-PAGE
                    MOVE LINAGE-COUNTER OF F-FILE TO WS-LC
-                   DISPLAY "F WRITE " WS-N " NOT END-OF-PAGE LC " WS-LC
+                   MOVE WS-N TO WS-N-E
+                   MOVE WS-LC TO WS-LC-E
+                   DISPLAY "F WRITE " WS-N-E " NOT END-OF-PAGE LC "
+                       WS-LC-E
            END-WRITE.
        P-N.
            ADD 1 TO WS-N.
            MOVE "NNNN" TO N-REC.
            WRITE N-REC AFTER ADVANCING 1 LINE.
            MOVE LINAGE-COUNTER OF N-FILE TO WS-LC.
-           DISPLAY "N WRITE " WS-N " STATUS " N-STATUS " LC " WS-LC.
+           MOVE WS-N TO WS-N-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "N WRITE " WS-N-E " STATUS " N-STATUS " LC " WS-LC-E.
        P-X.
            ADD 1 TO WS-N.
            MOVE "XXXX" TO X-REC.
            WRITE X-REC AFTER ADVANCING 1 LINE
                AT END-OF-PAGE
                    MOVE LINAGE-COUNTER OF X-FILE TO WS-LC
-                   DISPLAY "X WRITE " WS-N " END-OF-PAGE     LC " WS-LC
+                   MOVE WS-N TO WS-N-E
+                   MOVE WS-LC TO WS-LC-E
+                   DISPLAY "X WRITE " WS-N-E " END-OF-PAGE     LC "
+                       WS-LC-E
                NOT AT END-OF-PAGE
                    MOVE LINAGE-COUNTER OF X-FILE TO WS-LC
-                   DISPLAY "X WRITE " WS-N " NOT END-OF-PAGE LC " WS-LC
+                   MOVE WS-N TO WS-N-E
+                   MOVE WS-LC TO WS-LC-E
+                   DISPLAY "X WRITE " WS-N-E " NOT END-OF-PAGE LC "
+                       WS-LC-E
            END-WRITE.

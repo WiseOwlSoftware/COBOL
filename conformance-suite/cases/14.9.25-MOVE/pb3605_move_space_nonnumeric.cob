@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.25.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3605 - the scope of ISO §2023:14.9.25.3 SR5's SPACE arm,
       *> which holds at every edition (its negative is
@@ -36,12 +35,14 @@
        01 N PIC 9(3) VALUE 123.
        01 G.
           05 GN PIC 9(3) VALUE 456.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE SPACE TO X.
            DISPLAY "X=[" X "]".
            MOVE SPACE TO N (1:2).
-           DISPLAY "R=[" N "]".
+           MOVE N TO N-E
+           DISPLAY "R=[" N-E "]".
            MOVE SPACES TO G.
            DISPLAY "G=[" G "]".
            STOP RUN.

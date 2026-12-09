@@ -2,7 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Compiler.Binding;              // DiagnosticCursorAt.At(sink, ctx)
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;              // DiagnosticCursorAt.At(sink, ctx)
 using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / Condition88
 using WiseOwl.Cobol.Compiler.Binding.Procedure;    // ConditionBinder.SoleDataRef (the canonical bare-operand unwrap)
 using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral / LiteralClass
@@ -31,9 +32,9 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// A range (<c>WHEN "00" THRU "09"</c>, an 88 with a THRU) is deliberately NOT a test FOR '04': whether it contains the
 /// value depends on the collating sequence it is ordered in, and it names no status.
 /// <para>⛔ A REFERENCE IS RESOLVED, NEVER MATCHED BY SPELLING (kb/Work PB3288). "A data item specified in a FILE STATUS
-/// clause" is a data item, not a word: the operand is resolved in the current unit's name scope (qualifiers honoured,
-/// <c>ResolveItem</c> for a data-name, <c>SymbolTable.IdentifyConditionName</c> for a condition-name) and is the
-/// reference exactly when the item it resolves to IS (reference identity) some visible file's FILE STATUS item, or the
+/// clause" is a data item, not a word: the operand is the data item or the level-88 condition-name the binder resolved
+/// it to in its own name scope (qualifiers honoured; <see cref="ResolvedOperands"/>, kb/Work PB6388), and is the
+/// reference exactly when that item IS (reference identity) some visible file's FILE STATUS item, or the
 /// condition-name's conditional variable is. A same-named item of another program, or of another group, is not.</para>
 /// <para>The value tested for is the operand literal's VALUE, decoded once by <see cref="CobolLiteral.Decode"/>
 /// (kb/Work PB3234): <c>"0'4"</c> is three characters, <c>X"3034"</c> is <c>04</c>.</para>
@@ -43,37 +44,29 @@ internal sealed partial class FlagConformancePass
     /// <summary>Whether any file of the current element or its containers names a FILE STATUS item (the cheap guard before a
     /// condition is scanned; a level-88 can only hang on such an item).</summary>
     private bool FileStatusReferencesPossible =>
-        _currentData?.Symbols.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
+        _procedure?.Files.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
 
     /// <summary>Whether <paramref name="item"/> IS the data item some file of the current element or a containing program
     /// specified in its FILE STATUS clause (the data item itself: reference identity, never its name). A container's
     /// FD need not be GLOBAL for its status item to be referenced from a contained program (the item's own GLOBAL
-    /// clause makes it visible), so every file of the chain counts (<see cref="SymbolTable.FilesOfContainingChain"/>);
+    /// clause makes it visible), so every file of the chain counts (<see cref="FileNames.FilesOfContainingChain"/>);
     /// a method's are its FACTORY or OBJECT half's.</summary>
     private bool IsFileStatusItem(DataItem item) =>
-        _currentData?.Symbols.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
-
-    /// <summary>The subject of an abbreviated combined relation in flight (§2023:8.8.4.12.4 GR1): the leftmost operand of the
-    /// last preceding stated relation of the SAME condition, which every succeeding elided relation takes as its own.</summary>
-    private sealed class RelationSubject
-    {
-        public CobolParserCore.ValueOperandContext? Operand { get; set; }
-    }
+        _procedure?.Files.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
 
     /// <summary>A condition — an IF / PERFORM UNTIL / SEARCH / EVALUATE WHEN condition and each parenthesised
-    /// sub-condition, which is its own abbreviation scope (the binder's carry restarts inside parentheses) — is the
-    /// one host of relations and condition-names; scan its tiers in source order.</summary>
+    /// sub-condition — is the one host of relations and condition-names; scan its tiers in source order.</summary>
     public override object? VisitCondition(CobolParserCore.ConditionContext ctx)
     {
         if (FileStatusReferencesPossible)
-            ScanConditionTree(ctx.logicalOrExpression(), new RelationSubject());
+            ScanConditionTree(ctx.logicalOrExpression());
         return base.VisitChildren(ctx);
     }
 
     /// <summary>EVALUATE's selection subjects and objects (§2023:14.9.13): each WHEN phrase's objects are paired with the
     /// subjects by position (§2023:14.9.13.3 SR2 — one object per subject, joined by ALSO). A value object is compared
-    /// with its subject; a partial expression is a condition with the subject elided, scanned with that subject
-    /// carried in; a condition object is an ordinary condition (<see cref="VisitCondition"/>).</summary>
+    /// with its subject; a partial expression is a condition with the subject elided, whose relations read the subject the
+    /// binder spliced in (§2023:14.9.13.3 SR8); a condition object is an ordinary condition (<see cref="VisitCondition"/>).</summary>
     public override object? VisitEvaluateStatement(CobolParserCore.EvaluateStatementContext ctx)
     {
         if (FileStatusReferencesPossible)
@@ -99,50 +92,51 @@ internal sealed partial class FlagConformancePass
             FileStatusConditionName(value, selectionObject);                           // EVALUATE TRUE WHEN FS-AVAIL
         }
         else if (selectionObject.partialExpression() is { } partial)
-            ScanConditionTree(partial, new RelationSubject { Operand = subject });     // WHEN = "04"
+            ScanConditionTree(partial);                                                // WHEN = "04"
     }
 
-    /// <summary>Walk the tiers of one condition (or partial expression) in source order, reading each simple condition
-    /// against the subject carried so far. A parenthesised condition is NOT entered: it is a <c>ConditionContext</c>
-    /// of its own and <see cref="VisitCondition"/> reaches it with a fresh carry.</summary>
-    private void ScanConditionTree(IParseTree node, RelationSubject subject)
+    /// <summary>Walk the tiers of one condition (or partial expression) in source order, reading each simple condition. A
+    /// relation whose subject is omitted reads the subject the condition binder inserted before its object
+    /// (<see cref="ResolvedOperands.InsertedSubjectOf"/>: §2023:8.8.4.12.4 GR1's abbreviation, §2023:14.9.13.3 SR8's splice;
+    /// kb/Work PB6679), so the abbreviation is carried once, by the binder. A parenthesised condition is NOT entered: it is a
+    /// <c>ConditionContext</c> of its own and <see cref="VisitCondition"/> reaches it.</summary>
+    private void ScanConditionTree(IParseTree node)
     {
         switch (node)
         {
             case CobolParserCore.ConditionContext:
                 return;
             case CobolParserCore.ComparisonExpressionContext comparison:
-                ScanComparison(comparison, subject);
+                ScanComparison(comparison);
                 return;
             case CobolParserCore.AbbreviatedRelationContext abbreviated:
-                FileStatusRelation(subject.Operand, abbreviated.comparisonOperand().valueOperand(), abbreviated);
+                var obj = abbreviated.comparisonOperand().valueOperand();
+                FileStatusRelation(_resolved.InsertedSubjectOf(obj), obj, abbreviated);
                 return;
         }
         for (int i = 0; i < node.ChildCount; i++)
-            ScanConditionTree(node.GetChild(i), subject);
+            ScanConditionTree(node.GetChild(i));
     }
 
-    private void ScanComparison(CobolParserCore.ComparisonExpressionContext comparison, RelationSubject subject)
+    private void ScanComparison(CobolParserCore.ComparisonExpressionContext comparison)
     {
         var operands = comparison.comparisonOperand();
         if (comparison.comparisonOperator() is not null && operands.Length == 2)
         {
-            // A relation: one side the FILE-STATUS item, the other the literal '04' / '07' (either order). Its left
-            // operand is the subject any elided succeeding relation takes (§2023:8.8.4.12.4 GR1).
+            // A relation: one side the FILE-STATUS item, the other the literal '04' / '07' (either order).
             var left = operands[0].valueOperand();
             var right = operands[1].valueOperand();
             FileStatusRelation(left, right, comparison);
             FileStatusRelation(right, left, comparison);
-            subject.Operand = left;
         }
         else if (comparison.comparisonOperator() is null && comparison.classConditionName() is null
                  && comparison.POSITIVE() is null && comparison.NEGATIVE() is null && comparison.ZERO() is null
                  && comparison.OMITTED() is null && operands.Length == 1)
         {
-            // A bare operand: the object of an abbreviated relation whose subject is carried (`FS = "00" OR "04"`),
+            // A bare operand: the object of an abbreviated relation whose subject the binder inserted (`FS = "00" OR "04"`),
             // or a level-88 condition-name on a FILE-STATUS item whose VALUE is '04' / '07'.
             var operand = operands[0].valueOperand();
-            FileStatusRelation(subject.Operand, operand, comparison);
+            FileStatusRelation(_resolved.InsertedSubjectOf(operand), operand, comparison);
             FileStatusConditionName(operand, comparison);
         }
     }
@@ -187,22 +181,17 @@ internal sealed partial class FlagConformancePass
         Flag(option, site.Start.Line, where);
     }
 
-    /// <summary>The data item a SOLE data reference operand resolves to in the current unit's scope (the canonical
+    /// <summary>The data item a SOLE data reference operand resolved to (the canonical
     /// <see cref="ConditionBinder.SoleDataRef"/> unwrap — non-null only when the arithmetic operand is a lone
     /// reference, not an expression), else null. Qualifiers are honoured (<c>FS OF G1</c>); subscripts and a
-    /// reference modifier select within the described item and are ignored, as in <see cref="ResolveItem"/>.</summary>
+    /// reference modifier select within the described item and do not change it.</summary>
     private DataItem? BareItem(CobolParserCore.ValueOperandContext? operand)
-        => SoleReference(operand) is { } dref ? ResolveItem(dref) : null;
+        => SoleReference(operand) is { } dref ? _resolved.ItemOf(dref) : null;
 
-    /// <summary>The level-88 condition-name a SOLE data reference operand names in the current unit's scope, else
-    /// null — one candidate of <see cref="SymbolTable.IdentifyConditionName"/> (the resolution the condition
-    /// binder reads); several is an ambiguity the binder has already refused, so no condition is named.</summary>
+    /// <summary>The level-88 condition-name a SOLE data reference operand names, as the condition binder resolved it
+    /// (<c>ConditionBinder.ConditionOf</c>), else null; an ambiguous reference, which the binder refused, names none.</summary>
     private Condition88? BareCondition(CobolParserCore.ValueOperandContext? operand)
-    {
-        if (_currentData is null || SoleReference(operand) is not { } dref
-            || WrittenQualifiedName.Of(dref) is not { } written) return null;
-        return _currentData.Symbols.IdentifyConditionName(written, report: false) is [var only] ? only : null;
-    }
+        => SoleReference(operand) is { } dref ? _resolved.ConditionOf(dref) : null;
 
     private static CobolParserCore.DataReferenceContext? SoleReference(CobolParserCore.ValueOperandContext? operand)
         => operand?.arithmeticExpression() is { } arithmetic ? ConditionBinder.SoleDataRef(arithmetic) : null;

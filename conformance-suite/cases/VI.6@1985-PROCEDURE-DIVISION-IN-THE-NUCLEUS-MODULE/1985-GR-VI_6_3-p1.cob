@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.3-p1, 1985-GR-VI.6.3.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.3 p1; §1985:VI.6.3.1 p1 (PROCEDURE DIVISION IN THE
       *> NUCLEUS MODULE). An output test: the program must translate and
@@ -30,29 +29,53 @@
        01  K        PIC 9     VALUE 0.
        01  TB.
            05  TE   PIC 9 OCCURS 3 TIMES INDEXED BY IX.
+       01  K-E PIC X.
+       01  TE-E1 PIC X.
        PROCEDURE DIVISION.
        P0.
-           IF ((N < 0)) DISPLAY "R1 T" ELSE DISPLAY "R1 F".
-           IF (((A IS ALPHABETIC))) DISPLAY "R2 T" ELSE DISPLAY "R2 F".
-           IF ((C-TWO)) DISPLAY "R3 T" ELSE DISPLAY "R3 F".
-           IF ((SW1-OFF)) OR (SW1-ON) DISPLAY "R4 T"
-               ELSE DISPLAY "R4 F".
-           IF ((N IS NEGATIVE)) DISPLAY "R5 T" ELSE DISPLAY "R5 F".
-           IF (A IS VOWEL) DISPLAY "R6 T" ELSE DISPLAY "R6 F".
-           IF ((((N < 0) AND (C = 2)))) DISPLAY "R7 T"
-               ELSE DISPLAY "R7 F".
-           IF ((N > 0) OR (C NOT = 2)) DISPLAY "R8 T"
-               ELSE DISPLAY "R8 F".
+           IF ((N < 0))
+           DISPLAY "R1 T" ELSE
+           DISPLAY "R1 F".
+           IF (((A IS ALPHABETIC)))
+           DISPLAY "R2 T" ELSE
+           DISPLAY "R2 F".
+           IF ((C-TWO))
+           DISPLAY "R3 T" ELSE
+           DISPLAY "R3 F".
+           IF ((SW1-OFF)) OR (SW1-ON)
+           DISPLAY "R4 T"
+               ELSE
+               DISPLAY "R4 F".
+           IF ((N IS NEGATIVE))
+           DISPLAY "R5 T" ELSE
+           DISPLAY "R5 F".
+           IF (A IS VOWEL)
+           DISPLAY "R6 T" ELSE
+           DISPLAY "R6 F".
+           IF ((((N < 0) AND (C = 2))))
+           DISPLAY "R7 T"
+               ELSE
+               DISPLAY "R7 F".
+           IF ((N > 0) OR (C NOT = 2))
+           DISPLAY "R8 T"
+               ELSE
+               DISPLAY "R8 F".
            EVALUATE TRUE
-               WHEN ((N < 0)) DISPLAY "E1 T"
-               WHEN OTHER DISPLAY "E1 F"
+               WHEN ((N < 0))
+               DISPLAY "E1 T"
+               WHEN OTHER
+               DISPLAY "E1 F"
            END-EVALUATE.
            PERFORM P1 UNTIL ((K = 3)).
-           DISPLAY "U1 " K.
+           MOVE K TO K-E
+           DISPLAY "U1 " K-E.
            MOVE 123 TO TB.
            SET IX TO 1.
-           SEARCH TE AT END DISPLAY "S1 END"
-               WHEN ((TE (IX) = 2)) DISPLAY "S1 HIT " TE (IX).
+           SEARCH TE AT END
+           DISPLAY "S1 END"
+               WHEN ((TE (IX) = 2))
+               MOVE TE (IX) TO TE-E1
+               DISPLAY "S1 HIT " TE-E1.
            STOP RUN.
        P1.
            ADD 1 TO K.

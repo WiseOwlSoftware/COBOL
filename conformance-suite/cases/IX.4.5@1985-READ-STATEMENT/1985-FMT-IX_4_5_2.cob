@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-IX.4.5.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.5.2 (THE READ STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

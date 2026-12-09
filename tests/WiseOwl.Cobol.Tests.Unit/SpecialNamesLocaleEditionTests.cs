@@ -6,7 +6,8 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -36,7 +37,7 @@ public sealed class SpecialNamesLocaleEditionTests
         try
         {
             var diags = new DiagnosticBag();
-            new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }.Parse(path, diags);
+            new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }.Parse(path, diags);
             return diags;
         }
         finally { FileHarness.TryDelete(path); }
@@ -97,7 +98,7 @@ public sealed class SpecialNamesLocaleEditionTests
                 + "       01 X PIC X(3) VALUE \"AbC\".\n"
                 + "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY X\n           STOP RUN.\n");
             return CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.Combine(dir, "snloc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline)).Errors;
+                src, EditionInfo.Of(2023), Path.Combine(dir, "snloc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend()).Errors;
         }
         finally { ScratchDirectory.Remove(dir); }
     }

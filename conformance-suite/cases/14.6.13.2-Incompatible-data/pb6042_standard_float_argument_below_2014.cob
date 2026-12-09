@@ -1,0 +1,20 @@
+      *>--- conformance-case
+      *> id: pb6042_standard_float_argument_below_2014
+      *> rules: [GR-14.6.13.2-3]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> KB/WORK PB6042, THE EDITION BOUNDARY: §2023:14.6.13.2 GR3 IS
+      *> A RULE ABOUT A SENDING OPERAND "DESCRIBED WITH A STANDARD
+      *> FLOATING-POINT USAGE", AND FLOAT-BINARY-64 FIRST APPEARS IN
+      *> COBOL 2014. AT 2002 THE USAGE CLAUSE BELOW IS REFUSED, SO NO
+      *> PROGRAM OF THAT EDITION REACHES THE NAN-ARGUMENT RULE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6042N02.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X USAGE FLOAT-BINARY-64.
+       01 S USAGE FLOAT-BINARY-64.
+       PROCEDURE DIVISION.
+           COMPUTE S = FUNCTION MAX (X 1).
+           STOP RUN.

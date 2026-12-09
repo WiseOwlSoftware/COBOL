@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.3.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5861 - §1985:VI.6.3.3 GRL2.1: "then the NOT
       *> participates as part of the relational operator" when the word
@@ -38,35 +37,64 @@
        01  TV PIC X(5) VALUE "12345".
        01  TR REDEFINES TV.
            05  E PIC 9 OCCURS 5 INDEXED BY X.
+       01  K-E PIC X.
+       01  E-E1 PIC X.
        PROCEDURE DIVISION.
        P1.
-           IF A > 1 AND NOT NOT > 5 DISPLAY "S1 T" ELSE DISPLAY "S1 F".
+           IF A > 1 AND NOT NOT > 5
+           DISPLAY "S1 T" ELSE
+           DISPLAY "S1 F".
            IF A > 1 AND NOT NOT GREATER THAN 2
-               DISPLAY "S2 T" ELSE DISPLAY "S2 F".
-           IF A > 1 AND NOT NOT LESS 2 DISPLAY "S3 T"
-               ELSE DISPLAY "S3 F".
-           IF A > 1 AND NOT NOT = 3 DISPLAY "S4 T" ELSE DISPLAY "S4 F".
-           IF A > 1 AND NOT NOT EQUAL TO 4 DISPLAY "S5 T"
-               ELSE DISPLAY "S5 F".
-           IF A > 1 AND NOT NOT LESS THAN 5 DISPLAY "S6 T"
-               ELSE DISPLAY "S6 F".
-           IF A > 5 OR NOT NOT < 2 DISPLAY "S7 T" ELSE DISPLAY "S7 F".
-           IF A > 5 OR NOT NOT < 5 DISPLAY "S8 T" ELSE DISPLAY "S8 F".
-           IF A > 1 AND NOT NOT < 5 AND 4 DISPLAY "S9 T"
-               ELSE DISPLAY "S9 F".
-           IF A = 9 OR 3 AND NOT NOT < 5 DISPLAY "SA T"
-               ELSE DISPLAY "SA F".
-           IF (A > 1 AND NOT NOT LESS THAN 5) DISPLAY "SB T"
-               ELSE DISPLAY "SB F".
+               DISPLAY "S2 T" ELSE
+               DISPLAY "S2 F".
+           IF A > 1 AND NOT NOT LESS 2
+           DISPLAY "S3 T"
+               ELSE
+               DISPLAY "S3 F".
+           IF A > 1 AND NOT NOT = 3
+           DISPLAY "S4 T" ELSE
+           DISPLAY "S4 F".
+           IF A > 1 AND NOT NOT EQUAL TO 4
+           DISPLAY "S5 T"
+               ELSE
+               DISPLAY "S5 F".
+           IF A > 1 AND NOT NOT LESS THAN 5
+           DISPLAY "S6 T"
+               ELSE
+               DISPLAY "S6 F".
+           IF A > 5 OR NOT NOT < 2
+           DISPLAY "S7 T" ELSE
+           DISPLAY "S7 F".
+           IF A > 5 OR NOT NOT < 5
+           DISPLAY "S8 T" ELSE
+           DISPLAY "S8 F".
+           IF A > 1 AND NOT NOT < 5 AND 4
+           DISPLAY "S9 T"
+               ELSE
+               DISPLAY "S9 F".
+           IF A = 9 OR 3 AND NOT NOT < 5
+           DISPLAY "SA T"
+               ELSE
+               DISPLAY "SA F".
+           IF (A > 1 AND NOT NOT LESS THAN 5)
+           DISPLAY "SB T"
+               ELSE
+               DISPLAY "SB F".
            EVALUATE TRUE
-               WHEN A > 1 AND NOT NOT < 5 DISPLAY "SC T"
-               WHEN OTHER DISPLAY "SC F"
+               WHEN A > 1 AND NOT NOT < 5
+               DISPLAY "SC T"
+               WHEN OTHER
+               DISPLAY "SC F"
            END-EVALUATE.
            PERFORM P2 UNTIL K > 0 AND NOT NOT > 2.
-           DISPLAY "SD " K.
+           MOVE K TO K-E
+           DISPLAY "SD " K-E.
            SET X TO 1.
-           SEARCH E AT END DISPLAY "SE END"
-               WHEN E (X) > 1 AND NOT NOT < 4 DISPLAY "SE " E (X).
+           SEARCH E AT END
+           DISPLAY "SE END"
+               WHEN E (X) > 1 AND NOT NOT < 4
+               MOVE E (X) TO E-E1
+               DISPLAY "SE " E-E1.
            STOP RUN.
        P2.
            ADD 1 TO K.

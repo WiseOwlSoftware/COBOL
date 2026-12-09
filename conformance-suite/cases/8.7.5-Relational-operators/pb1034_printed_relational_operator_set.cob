@@ -6,7 +6,6 @@
       *>    1985-GR-VI.6.3.1.1-T1.5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1034. ISO 1989:2023 8.8.4.2.2 Format 1 (General-relation), read off the RENDERED page (PDF p217,
       *> printed 187): IS [NOT] GREATER THAN, IS [NOT] >, IS [NOT] LESS THAN, IS [NOT] <, IS [NOT] EQUAL TO,

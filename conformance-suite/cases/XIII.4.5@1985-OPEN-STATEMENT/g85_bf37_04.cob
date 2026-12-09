@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.5.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.5.4 GR3 - the report file is opened before each
       * INITIATE of its report: first OPEN OUTPUT, then (after CLOSE,
@@ -40,6 +39,8 @@
        01  WS-EOF  PIC X VALUE "N".
        01  WS-N    PIC 99 VALUE 0.
        01  WS-TAGS PIC X(10) VALUE SPACES.
+       01  WS-LC-E PIC X.
+       01  WS-N-E PIC Z9.
        REPORT SECTION.
        RD  R.
        01  DL TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -50,7 +51,8 @@
            INITIATE R.
            GENERATE DL.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "OUTPUT LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "OUTPUT LC=" WS-LC-E.
            TERMINATE R.
            CLOSE RPT.
            MOVE "B" TO WS-TAG.
@@ -58,13 +60,15 @@
            INITIATE R.
            GENERATE DL.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "EXTEND LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "EXTEND LC=" WS-LC-E.
            TERMINATE R.
            CLOSE RPT.
            OPEN INPUT CHK.
            PERFORM READ-ONE UNTIL WS-EOF = "Y".
            CLOSE CHK.
-           DISPLAY "TAGS " WS-N " " WS-TAGS (1:2).
+           MOVE WS-N TO WS-N-E
+           DISPLAY "TAGS " WS-N-E " " WS-TAGS (1:2).
            STOP RUN.
        READ-ONE.
            READ CHK

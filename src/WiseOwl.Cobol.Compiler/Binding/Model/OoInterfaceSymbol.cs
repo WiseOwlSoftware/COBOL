@@ -72,11 +72,18 @@ public sealed class OoInterfaceSymbol
     /// or null — the question §2023:11.7.3 SR4b asks of every interface in the INHERITS closure.</summary>
     internal OoMethodSymbol? FindOwnPrototype(ExternalizedMethodName key) => _protos.GetValueOrDefault(key);
 
-    /// <summary>Every interface this one inherits from, directly or indirectly (§2023:9.3.10 — "the inheriting interface has
-    /// all the method specifications defined for the inherited interface definition or definitions"), each once and never
-    /// this interface itself, in discovery order. Terminates over a cyclic graph (§2023:11.6.3 SR3 reports the cycle).</summary>
-    public IEnumerable<OoInterfaceSymbol> InheritedClosure()
+    /// <summary>⛔ THE ONE WALK OF AN INTERFACE'S INHERITS GRAPH (kb/Work PB6249): every interface this one inherits from,
+    /// directly or indirectly (§2023:9.3.10 — "the inheriting interface has all the method specifications defined for the
+    /// inherited interface definition or definitions"), each once, preceded by this interface itself when
+    /// <paramref name="includeSelf"/>. The ONE order is nearest first: breadth-first over each INHERITS clause in the order it
+    /// names its interfaces, so an interface comes before every interface it inherits from unless a nearer path reaches that
+    /// one first. This interface is never yielded as its own ancestor, even over a cyclic graph, which the walk terminates
+    /// (§2023:11.6.3 SR3 reports the cycle). Every reader of the closure (the method surface, the IMPLEMENTS closure, the
+    /// SR3 cycle and §2023:11.7.3 SR4b checks, the RAISING rules) iterates this, never <c>.Inherits</c> in a loop of its own
+    /// (pinned by <c>InheritanceClosureDriftTests</c>).</summary>
+    public IEnumerable<OoInterfaceSymbol> InheritedClosure(bool includeSelf)
     {
+        if (includeSelf) yield return this;
         var visited = new HashSet<OoInterfaceSymbol> { this };
         var queue = new Queue<OoInterfaceSymbol>(Inherits);
         while (queue.Count > 0)
@@ -89,12 +96,12 @@ public sealed class OoInterfaceSymbol
     }
 
     /// <summary>The prototypes this interface PRESENTS for a name it inherits from several interfaces (§2023:11.6.3 SR5; chosen
-    /// by <c>OoConformance.ValidateInterfaceInheritance</c> through <c>SymbolTable.ClassNames.ChooseInheritedPrototype</c>, which
+    /// by <c>OoClassTable.ResolveInheritedPrototypes</c> through <c>ObjectClassNames.ChooseInheritedPrototype</c>, which
     /// keys the choice by method-name and sets this) — each needs a C# member of its own on the emitted interface, because C#
     /// member lookup over two base interfaces that both declare <c>SPEAK()</c> is ambiguous (CS0121) at every call through a
     /// reference to THIS interface, where §2023:11.6.3 SR5 says the inheriting interface has one method of that name
     /// (<c>OoEmitter.EmitInterfaceUnit</c>). The interface's full method surface, one prototype per method-name, is
-    /// <c>SymbolTable.ClassNames.AllPrototypes</c>.</summary>
+    /// <c>ObjectClassNames.AllPrototypes</c>.</summary>
     internal IReadOnlyCollection<OoMethodSymbol> PresentedInherited { get; private set; } = [];
 
     /// <summary>Set <see cref="PresentedInherited"/> (the name tier's chosen set, in the order first chosen).</summary>

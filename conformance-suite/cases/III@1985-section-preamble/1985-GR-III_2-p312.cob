@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p312]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p312 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -22,6 +21,7 @@
        01  W-T.
            05  W-E      PIC XX OCCURS 3 TIMES.
        01  W-OK         PIC 9 VALUE 0.
+       01  W-OK-E PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE "AABBCC" TO W-T.
@@ -30,6 +30,9 @@
            IF W-E (3) = "CC" ADD 1 TO W-OK.
            MOVE "XY" TO W-E (2).
            IF W-T = "AAXYCC" ADD 1 TO W-OK.
-           IF W-OK = 4 DISPLAY "TABCONSEC PASS"
-               ELSE DISPLAY "TABCONSEC FAIL " W-OK.
+           IF W-OK = 4
+           DISPLAY "TABCONSEC PASS"
+               ELSE
+               MOVE W-OK TO W-OK-E
+               DISPLAY "TABCONSEC FAIL " W-OK-E.
            STOP RUN.

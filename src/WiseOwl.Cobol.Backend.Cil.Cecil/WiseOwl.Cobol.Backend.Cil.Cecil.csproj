@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WiseOwl.Cobol.Backend.Cil.Cecil — the CIL back end that writes with Mono.Cecil (kb/Work PB6834;
+    docs/rearchitecture/DESIGN-backend-abstraction.md section 3). It implements the writer seam of
+    WiseOwl.Cobol.Backend.Cil (IIlWriter) over Cecil's ModuleDefinition and derives its CodeGenBackend
+    (BackendId.CilCecil) from CilBackend. It is the ONLY product assembly that references Mono.Cecil, and it does not
+    reference the SRM back end (ArchitectureEdgesDriftTests).
+  -->
+  <PropertyGroup>
+    <RootNamespace>WiseOwl.Cobol.Backend.Cil.Cecil</RootNamespace>
+    <AssemblyName>WiseOwl.Cobol.Backend.Cil.Cecil</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.RepoDrift" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The lowering and the writer seam; the compiler's contract arrives through it. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Backend.Cil\WiseOwl.Cobol.Backend.Cil.csproj" />
+    <PackageReference Include="Mono.Cecil" />
+  </ItemGroup>
+
+</Project>

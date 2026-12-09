@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.6.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Each WRITE carries INVALID KEY: the file has no USE AFTER
       *> STANDARD EXCEPTION procedure, so §1985:VIII.4.9.3 SR3
@@ -33,6 +32,7 @@
        01  WS-SHORT PIC X(3) VALUE "ABC".
        01  WS-LONG PIC X(10) VALUE "LONGERTHAN".
        01  WS-N3 PIC 9(3) VALUE 123.
+       01  WS-N3-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-1.
            OPEN OUTPUT REL-F.
@@ -58,7 +58,8 @@
            READ REL-F RECORD AT END DISPLAY "U3 AT END".
            MOVE "XX" TO FS.
            REWRITE RL-NUM FROM WS-N3.
-           DISPLAY "U3 " FS " [" WS-N3 "]".
+           MOVE WS-N3 TO WS-N3-E
+           DISPLAY "U3 " FS " [" WS-N3-E "]".
            CLOSE REL-F.
            OPEN INPUT REL-F.
            READ REL-F RECORD AT END DISPLAY "V1 AT END".

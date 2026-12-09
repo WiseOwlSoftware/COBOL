@@ -24,6 +24,12 @@ One note = one mechanism a single Delete / Unify / Move / Extract wave can take.
   unreachable-family  one note per primary src file (families whose members live in the same file merge)
   clone-family        one note per family
   folder-namespace    one note per disagreement
+  multi-type-file /
+  misnamed-file       one note per (kind, folder): DESIGN-architecture-review §8.2 rules 2 and 3, computed by the census
+                      (rule 6, kb/Work PB2351); a split or rename inside one folder keeps every namespace, so the folder
+                      is one Move wave. Filed ONLY with --targets, because the design record's `claims` say which
+                      files a designed wave already covers (BoundTree.cs's family split, PB2393/PB2394): without them
+                      a claimed file would be filed twice, so the run reports them `layout-needs-targets` instead.
   god-class           filed ONLY with --targets, the design record of DESIGN-architecture-review §8.3 (R1, kb/Work
                       PB2118), kept in the repository at docs/rearchitecture/evidence/arch-census/targets/<sha>.json
                       beside the census record it refines; a god-class finding with no record there is refused,
@@ -68,6 +74,7 @@ number and site in a note comes from the findings file or the targets file; noth
 import argparse
 import json
 import os
+import posixpath
 import re
 import sys
 import pathlib
@@ -113,9 +120,18 @@ DEFAULT_REASON = "behavior-neutral restructuring (Delete program PB2119, owner R
 NOT_FILED = {"god-class": "decomposition targets come from R1 (kb/Work PB2118): pass --targets",
              "test-only-family": "NEEDS-OPUS: 'only tests use it' is a judgment",
              "test-only-type": "NEEDS-OPUS: 'only tests use it' is a judgment",
-             "claimed-by-design": "a designed record of the --targets file already covers this finding's file"}
+             "claimed-by-design": "a designed record of the --targets file already covers this finding's file",
+             "layout-needs-targets": "a the design's §8.2 rule 2-3 finding is filed only against the design record's claims: pass "
+                                     "--targets"}
+# DESIGN-architecture-review §8.2 rules 2-3 (the census's per-type columns, rule 6; kb/Work PB2351): the finding kinds a
+# designed record's `claims` name, and the model each routes to.
+LAYOUT_KINDS = {"multi-type-file": "Sonnet (a rewriter-driven move of each type outside the file's family, R69 §4); a "
+                                   "type it judges a member of the type beside it (the design's §8.2 rule 2's companion) returns "
+                                   "NEEDS-OPUS",
+                "misnamed-file": "Sonnet (a rename, census-measured, mechanical)"}
 WAVE_OF_KIND = {"dead-artifact": "delete", "unreachable-type": "delete", "unreachable-family": "delete",
-                "clone-family": "unify", "folder-namespace": "move-rename", "god-class": "extract"}
+                "clone-family": "unify", "folder-namespace": "move-rename", "god-class": "extract",
+                **{k: "move-rename" for k in LAYOUT_KINDS}}
 PREFIX = {"delete": "Delete:", "unify": "Unify:", "move-rename": "Move/rename:", "extract": "Extract:",
           "grammar": "Grammar:", "re-model": "Re-model:", "measure": "Measure:"}
 EXTRACT_MODEL = "Opus (an extract wave: kb/Work R69 §4; `model_rules.json` routes area architecture to Opus)"
@@ -204,6 +220,8 @@ def group_findings(findings):
                 key = ("unreachable-multi", f["id"])
             else:
                 key = ("unreachable", files[0])
+        elif k in LAYOUT_KINDS:
+            key = ("layout", k, posixpath.dirname(f["site"]["files"][0]))
         else:
             key = (k, f["id"])
         groups.setdefault(key, []).append(f)
@@ -343,6 +361,14 @@ def render(group, nid, record_path, short_sha, design=None):
         sites.append("- type `%s`" % f["site"]["type"])
         sites.extend(whole_site(x, x, "the god class is split across its target types, so each file of it is rewritten")
                      for x in f["site"]["files"])
+    elif key[0] == "layout":
+        rule = "multi-type" if k == "multi-type-file" else "misnamed"
+        what = "%d %s file(s) in %s (DESIGN-architecture-review §8.2 rule %s)" % (
+            len(fs), rule, key[2], "2" if k == "multi-type-file" else "3")
+        why = ("each public type outside the file's family moves to its own file" if k == "multi-type-file"
+               else "the file is renamed for the type it holds")
+        for f in fs:
+            sites.extend(whole_site(x, x, why) for x in f["site"]["files"])
     elif k == "folder-namespace":
         f = fs[0]
         dis = f["measure"]["disagreements"]
@@ -365,6 +391,8 @@ def render(group, nid, record_path, short_sha, design=None):
     claims_design = [f["id"] for f in fs if f["kind"] == "clone-family"]
     if wave == "extract":
         who = EXTRACT_MODEL
+    elif k in LAYOUT_KINDS:
+        who = LAYOUT_KINDS[k]
     elif needs_opus or claims_design:
         who = ("NEEDS-OPUS: the finding's scenario or target names a design claim (%s); a Sonnet wave may not decide "
                "it" % ", ".join(needs_opus or claims_design))
@@ -479,9 +507,11 @@ def file_set_lines(moves):
 
 
 def missing_design_paths(design, root):
-    """The paths the targets file names (steps' `files`, designed records' `sites`) that do not exist under `root`."""
+    """The paths the targets file names (steps' `files`, designed records' `sites` and `claims`) that do not exist under
+    `root`: a claim on a path the tree lacks would match no finding, so the file it means would be filed twice."""
     spans = ["`%s`" % f for t in design.targets.values() for s in t.get("steps") or [] for f in s.get("files") or []]
     spans += [x for d in design.designed for x in d.get("sites") or []]
+    spans += ["`%s`" % c["file"] for d in design.designed for c in d.get("claims") or []]
     return work.named_missing_paths(" ".join(spans), pathlib.Path(root))
 
 
@@ -534,6 +564,8 @@ def file_notes(findings_path, id_pool, notes_dir, dry_run, targets=None, rerende
             skipped.setdefault("UNKNOWN:" + f["kind"], []).append(f["id"])
         elif f["id"] in census:
             skipped.setdefault("already-filed", []).append(f["id"])
+        elif f["kind"] in LAYOUT_KINDS and design is None:
+            skipped.setdefault("layout-needs-targets", []).append(f["id"])
         elif design and any((p, f["kind"]) in design.claims for p in site_files(f)):
             skipped.setdefault("claimed-by-design", []).append(f["id"])
         else:
@@ -646,7 +678,10 @@ def scan_r2(notes_dir):
         if "\nr2_ids:" not in text.replace("\r\n", "\n"):
             continue
         note = {"ids": [], "members": [], "sites": [], "wave_kind": None, "rule": "", "target": "",
-                "status": note_status(text)}
+                "status": note_status(text), "pinned": set()}
+        own = re.search(r"\(R2 \S+ at ([0-9a-f]{7,40})\)", text)       # the title's pin: the note's own findings
+        also = {m.group(1): m.group(2) for m in re.finditer(
+            r"^\*\*Also found as\*\* `([^`]+)` \(pair [^,]+, R2 at ([0-9a-f]{7,40});", text, re.M)}  # merge_into_note's
         for line in text.splitlines():
             if line.startswith("**Rule it breaks:** "):   # the statements that say WHICH mechanism (PB3259)
                 note["rule"] = line[len("**Rule it breaks:** "):]
@@ -660,6 +695,9 @@ def scan_r2(notes_dir):
                 note["wave_kind"] = line[len("**Wave kind:** "):].split(".")[0].strip()
             elif line.startswith("- `") and "`" in line[3:]:
                 note["sites"].append(line[3:line.index("`", 3)])
+        # (pin, id): a finding's id is numbered within its shard, so the next pin's review reuses it for another
+        # finding (the notes branch's review R1-1: batch 4c's ten ids met cd85e4901 notes and were dropped unfiled)
+        note["pinned"] = {(also.get(i, own.group(1) if own else "")[:9], i) for i in note["ids"]}
         out[name[:-3]] = note
     return out
 
@@ -721,7 +759,45 @@ def site_line(span: str, path: str, sym: str | None, repo: pathlib.Path | None =
     return "- `%s`%s" % (span, tail)
 
 
-def render_r2(rec, nid, pin, areas, repo=None):
+#: The design document an R2 finding's bare `§N` names (DESIGN-architecture-review §3 R2: a finder cites the target
+#: architecture's sections, `§8.3`, not the standard's clauses, which r2_collect carries as `spec_refs`).
+R2_DESIGN_DOC = "DESIGN-architecture-review"
+_BARE_SECTION = re.compile(r"(?<![\w:./-])§(\d+(?:\.\d+)*+)(?![\w:]|\.\w)")
+#: What may stand just left of a bare `§N` this filer qualifies: nothing, punctuation, or a plain lower-case word
+#: ("row of §8.3"). A document's name there (`R69 §4`, `PROMPT.md §4`, `DESIGN-architecture-review §8.3`) owns the  # citation-audit: example
+#: number, and the number is left as written (the notes branch's review R1-2).
+_PLAIN_LEFT = re.compile(r"(?:(?:^|[\s(\[])[A-Za-z][a-z]*|^|[(\[,;:\"'`—–.*_])\s*$")
+
+
+def design_doc(root):
+    """DESIGN-architecture-review.md in the tree at `root`."""
+    return pathlib.Path(root) / "docs" / "rearchitecture" / (R2_DESIGN_DOC + ".md")
+
+
+def design_sections(root):
+    """The section numbers DESIGN-architecture-review.md heads in the tree at `root` (`## 8.`, `### 8.3 ...` ->
+    {"8", "8.3"}). The filer reads the repository it files against (`file_r2`'s `path_root`); the self-test plants its
+    own document, because it runs as a compiler test (RepoDrift's ArchReviewFleetDriftTests) and no compiler test opens
+    a Markdown file (kb/Work PB4453; the inert watch holds it)."""
+    path = design_doc(root)
+    heads = re.findall(r"^#+\s+(\d+(?:\.\d+)*)\.?\s", path.read_text(encoding="utf-8"), re.M)
+    return frozenset(heads)
+
+
+def qualify_design_refs(text, sections):
+    """Name the document of every bare `§N` in an R2 note's text that heads a section of DESIGN-architecture-review
+    and has no document named just left of it: `§8.3` -> `DESIGN-architecture-review §8.3` (kb/Work PB6517's notes
+    branch: batch 4c's eight notes carried 13 bare `§8.x`, which the CITATIONS audit reads as the standard's clauses).
+    A bare number that is no section of that document is left as written, so the audit still judges it."""
+    def one(m):
+        left = text[max(0, m.start() - 40):m.start()]
+        if m.group(1) not in sections or not _PLAIN_LEFT.search(left):
+            return m.group(0)
+        return R2_DESIGN_DOC + " " + m.group(0)
+    return _BARE_SECTION.sub(one, text)
+
+
+def render_r2(rec, nid, pin, areas, sections, repo=None):
     wave = rec["wave_kind"]
     defect = wave == work.FIX_LANE_WAVE or rec["kind"] == "defect"
     harm = {v: "true" if k in (rec.get("harm") or []) else "false" for k, v in R2_HARM.items()}
@@ -779,7 +855,7 @@ def render_r2(rec, nid, pin, areas, repo=None):
         body.append("")
     if not defect:
         body += [contract("delete" if wave == "delete" else "extract"), ""]
-    return "\n".join(body), title
+    return qualify_design_refs("\n".join(body), sections), qualify_design_refs(title, sections)
 
 
 def merge_into_note(path, rec, new_ids, pin, dry_run):
@@ -835,7 +911,12 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
         import r2_subsystems
         areas = {s["key"]: s["area"] for s in r2_subsystems.TABLE}
     notes = scan_r2(notes_dir)
-    filed = {i: nid for nid, n in notes.items() for i in n["ids"]}
+    pin9 = rep["pin"][:9]
+    filed = {i: nid for nid, n in notes.items() for (p, i) in n["pinned"] if p == pin9}
+    # a note that names no pin (its title carries no `(R2 <pair> at <pin>)`: PB6139-PB6141) may hold this pin's finding:
+    # it is read as filed, never filed twice, and named in its own skip reason so a person confirms it is this finding
+    unpinned = {i: nid for nid, n in notes.items() for (p, i) in n["pinned"] if not p}
+    filed = {**{i: nid for i, nid in unpinned.items() if i not in filed}, **filed}
     skipped = {}
     for b in ("refuted", "unverified", "leads", "invalid", "already_tracked"):
         if rep.get(b):
@@ -853,7 +934,12 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
         named = set(rec["files"]) | {x.strip().split(" ")[0].split(":")[0] for x in rec["sites"]}
         missing = sorted(p for p in named if p not in tracked and not work.is_build_output(p))
         if not new_ids:
-            skipped.setdefault("already-filed", []).extend(mech["ids"])
+            for i in mech["ids"]:
+                if unpinned.get(i) == filed[i]:
+                    skipped.setdefault("filed in a note that names no pin (confirm it is this finding)", []).append(
+                        "%s -> %s" % (i, filed[i]))
+                else:
+                    skipped.setdefault("already-filed", []).append(i)
         elif into:
             if notes[into]["status"] in work.TERMINAL_STATUSES:
                 # a finding of the same mechanism as a closed note is named with that note, never dropped unseen (PB3259):
@@ -875,8 +961,9 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
     if len(todo) > len(id_pool):
         raise SystemExit("need %d ids, only %d allocated" % (len(todo), len(id_pool)))
     written = []
+    sections = design_sections(path_root) if todo else frozenset()
     for r, nid in zip(todo, id_pool):
-        text, title = render_r2(r, nid, rep["pin"], areas, pathlib.Path(path_root))
+        text, title = render_r2(r, nid, rep["pin"], areas, sections, pathlib.Path(path_root))
         text = work_editions.seeded(text)
         path = os.path.join(notes_dir, nid + ".md")
         if os.path.exists(path):
@@ -888,7 +975,39 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
     return written, skipped, id_pool[len(written):]
 
 
+#: The headings the self-test plants as its DESIGN-architecture-review.md (`plant_design`): a whole-number section with
+#: and without its closing dot, dotted children, and a heading with no number.
+_PLANTED_DESIGN = "\n\n".join(["# Title", "## 4. Oracles", "## 5 Rules", "### 5.1 Single responsibility", "## 8. Target",
+                               "### 8.2 Layout", "### 8.3 Types", "## Appendix"]) + "\n"
+
+
+def plant_design(root):
+    path = design_doc(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_PLANTED_DESIGN, encoding="utf-8", newline="\n")
+
+
 def self_test_r2():
+    with tempfile.TemporaryDirectory() as dtmp:
+        plant_design(dtmp)
+        secs = design_sections(dtmp)
+    assert secs == {"4", "5", "5.1", "8", "8.2", "8.3"}, sorted(secs)
+    cases = {  # citation-audit: example
+        "row of §8.3; §2023:8.3; §14.9.1": "row of DESIGN-architecture-review §8.3; §2023:8.3; §14.9.1",  # citation-audit: example
+        "(§8.3)": "(DESIGN-architecture-review §8.3)",  # citation-audit: example
+        "Amend §8.3's row. §8.2 next": "Amend DESIGN-architecture-review §8.3's row. DESIGN-architecture-review §8.2 next",  # citation-audit: example
+        "PROMPT §4": "PROMPT §4",  # citation-audit: example
+        "**Design reference:** §8.3.": "**Design reference:** DESIGN-architecture-review §8.3.",  # citation-audit: example
+        "DESIGN-architecture-review §8.2": "DESIGN-architecture-review §8.2",  # citation-audit: example
+        "DESIGN-architecture-review.md §8.3": "DESIGN-architecture-review.md §8.3",  # citation-audit: example
+        "kb/Work R69 §4": "kb/Work R69 §4",  # citation-audit: example
+        "PROMPT.md §4": "PROMPT.md §4",  # citation-audit: example
+        "§8.3.1a and §8.3.": "§8.3.1a and DESIGN-architecture-review §8.3.",  # citation-audit: example
+    }
+    for src, want in cases.items():
+        got = qualify_design_refs(src, secs)
+        assert got == want, (src, got, want)
+
     def rec(i, **kw):
         r = {"id": "s1--architecture--f1#%d" % i, "pair": "s1--architecture", "shard": "s1", "dimension": "architecture",
              "kind": "finding", "title": "split T", "rule": "§5.1 single responsibility", "scenario": "two reasons",  # citation-audit: example
@@ -908,6 +1027,7 @@ def self_test_r2():
             with open(os.path.join(tmp, "src", f), "w", newline="\n") as fh:
                 if f == "T.cs":   # the member the findings name, so the writer keeps it as a member (not a whole-file claim)
                     fh.write("namespace N\n{\n    public class T\n    {\n        public void F() { }\n    }\n}\n")
+        plant_design(tmp)   # file_r2 reads the design's sections from the tree it files against
         stage(tmp)
         nd = os.path.join(tmp, "Work")
         os.mkdir(nd)
@@ -952,6 +1072,24 @@ def self_test_r2():
         assert back["wave_kind"] == "extract" and back["members"] == ["N.T.F"] and "src/T.cs:10-90" in back["sites"], back
         w2, s2, _ = file_r2(cp, ["PB9104", "PB9105"], nd, False, tmp, areas)
         assert not w2 and sorted(s2["already-filed"]) == sorted([rec(1)["id"], dup["id"], d["id"]]), (w2, s2)
+        # the notes branch's review R1-1: an id is numbered within its shard, so a review at ANOTHER pin reuses it for
+        # another finding; the id filed at the first pin never hides it (the filed key is (pin, id))
+        repinned = rec(1, sites=["src/T.cs:200-210 (N.T.Other)"], members=["N.T.Other"], rule="another rule",
+                       target="another target", title="another mechanism")
+        with open(cp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(dict(batch, pin="0123456789abcdef", upheld=[repinned], mechanisms=[mech(repinned["id"])],
+                           refuted=[], leads=[]), fh)
+        w_rp, s_rp, _ = file_r2(cp, ["PB9199"], nd, True, tmp, areas)   # dry run: the note is not written
+        assert [x[0] for x in w_rp] == ["PB9199"] and "already-filed" not in s_rp, (w_rp, s_rp)
+        # a note whose title names no pin holds the id as filed at EVERY pin, under its own skip reason (review R2-3)
+        with open(os.path.join(nd, "PB9198.md"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write('---\ntitle: "PB9198 — Unify: an old note"\nid: PB9198\nstatus: open\n---\n\nr2_ids: %s\n' % repinned["id"])
+        w_up, s_up, _ = file_r2(cp, ["PB9197"], nd, True, tmp, areas)
+        assert not w_up and s_up.get("filed in a note that names no pin (confirm it is this finding)") == [
+            "%s -> PB9198" % repinned["id"]], (w_up, s_up)
+        os.remove(os.path.join(nd, "PB9198.md"))
+        with open(cp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(batch, fh)
         # a LATER batch finds the same mechanism: its id joins the existing note, no second note
         later = rec(7, id="s9--duplication--f1#7", pair="s9--duplication", sites=["src/T.cs:50-60 (N.T.F)"])
         with open(cp, "w", encoding="utf-8", newline="\n") as fh:
@@ -1070,7 +1208,7 @@ def self_test():
                                     "id": "R0-9006"})
         with open(fp, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(fixture, fh)
-        for rel in ("src/U.cs", "src/U.X.cs", "src/W.cs"):   # the targets file's paths exist, or nothing files
+        for rel in ("src/U.cs", "src/U.X.cs", "src/W.cs", "src/Claimed2.cs"):   # the targets file's paths exist
             os.makedirs(os.path.join(tmp, "src"), exist_ok=True)
             open(os.path.join(tmp, rel), "w", newline="\n").close()
         os.remove(os.path.join(tmp, "src/W.cs"))
@@ -1136,6 +1274,48 @@ def self_test():
                 continue
             bare =work.note_sites(read(name[:-3]), roots=("src",)).unnamed
             assert not bare, (name, bare)
+
+        # DESIGN-architecture-review §8.2 rules 2-3 (kb/Work PB2351): one note per (kind, folder), filed only with
+        # --targets, a claimed file skipped as claimed-by-design, and a claim on a path the tree lacks refused.
+        def layout(rid, kind, path):
+            return {"kind": kind, "wave": "move-rename", "site": {"files": [path], "types": ["N.A", "N.B"]},
+                    "measure": {"publicTypes": 2}, "rule": "r", "scenario": "s", "target": "t", "id": rid}
+        lf = os.path.join(tmp, "fedcba9876543.findings.json")
+        with open(lf, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump({"findings": [layout("R0-9101", "multi-type-file", "src/L/A.cs"),
+                                    layout("R0-9102", "multi-type-file", "src/L/B.cs"),
+                                    layout("R0-9103", "misnamed-file", "src/L/A.cs"),
+                                    layout("R0-9104", "multi-type-file", "src/M/A.cs"),
+                                    layout("R0-9105", "misnamed-file", "src/Bound/Tree.cs")]}, fh)
+        ld = os.path.join(tmp, "Layout")
+        os.mkdir(ld)
+        lw, ls, _, _ = file_notes(lf, ["PB9201"], ld, True)
+        assert not lw and ls == {"layout-needs-targets": ["R0-9101", "R0-9102", "R0-9103", "R0-9104", "R0-9105"]}, ls
+        lt = {"schema": 2, "targets": {}, "designed": [
+            {"key": "T-tree", "wave": "move-rename", "what": "split Tree.cs", "sites": ["`src/Bound/Tree.cs`"],
+             "targets": ["one file per root"], "seam": "the roots", "order": "A", "order_text": "A", "blocked_by": [],
+             "claims": [{"file": "src/Bound/Tree.cs", "kinds": ["multi-type-file", "misnamed-file"]}]}]}
+        try:
+            file_notes(lf, ["PB9201", "PB9202", "PB9203", "PB9204"], ld, True, lt, path_root=tmp)
+            raise AssertionError("a claim on a path the tree lacks filed")
+        except SystemExit as e:
+            assert "src/Bound/Tree.cs" in str(e), e
+        for rel in ("src/L/A.cs", "src/L/B.cs", "src/M/A.cs", "src/Bound/Tree.cs"):
+            os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
+            open(os.path.join(tmp, rel), "w", newline="\n").close()
+        stage(tmp)
+        lw, ls, ltail, _ = file_notes(lf, ["PB9201", "PB9202", "PB9203", "PB9204", "PB9205"], ld, False, lt,
+                                      path_root=tmp)
+        assert [(x[0], x[1]) for x in lw] == [("PB9201", "multi-type-file"), ("PB9202", "misnamed-file"),
+                                              ("PB9203", "multi-type-file"), ("PB9204", "designed")], lw
+        assert ls == {"claimed-by-design": ["R0-9105"]} and ltail == ["PB9205"], (ls, ltail)
+        with open(os.path.join(ld, "PB9201.md"), encoding="utf-8") as fh:
+            m = fh.read()
+        assert "census_ids: R0-9101, R0-9102" in m and "Move/rename: 2 multi-type file(s) in src/L" in m, m[:600]
+        assert "- `src/L/A.cs` (whole: " in m and "- `src/L/B.cs` (whole: " in m and "NEEDS-OPUS" in m, m
+        assert not work.note_sites(m, roots=("src",)).unnamed, m
+        with open(os.path.join(ld, "PB9202.md"), encoding="utf-8") as fh:
+            assert "1 misnamed file(s) in src/L (DESIGN-architecture-review §8.2 rule 3)" in fh.read()
     print("self-test OK")
     self_test_r2()
 

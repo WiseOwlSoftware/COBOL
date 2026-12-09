@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION ORD) and fixes none: without a
+      *> PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION ORD returns "the
+      *> ordinal position of argument-1 in the collating sequence for
+      *> the program" (§1989:A.2.31.4 RV1). No portable program
+      *> observes the expected lines, so the test stays out of the
+      *> portable suite and WiseOwl alone runs it.
       *> §1985:IV.4.3.1.2 p6 (Logical Record Concept). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Its
@@ -50,6 +61,7 @@
        01  RAW-REC           PIC X(8).
        WORKING-STORAGE SECTION.
        01  N                 PIC 999.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT CS-FILE.
@@ -69,13 +81,17 @@
            OPEN INPUT RAW-FILE.
            READ RAW-FILE AT END DISPLAY "EOF?".
            COMPUTE N = FUNCTION ORD (RAW-REC (1:1)).
-           DISPLAY "SPACE " N.
+           MOVE N TO N-E
+           DISPLAY "SPACE " N-E.
            COMPUTE N = FUNCTION ORD (RAW-REC (4:1)).
-           DISPLAY "A " N.
+           MOVE N TO N-E
+           DISPLAY "A " N-E.
            COMPUTE N = FUNCTION ORD (RAW-REC (5:1)).
-           DISPLAY "B " N.
+           MOVE N TO N-E
+           DISPLAY "B " N-E.
            READ RAW-FILE AT END DISPLAY "EOF?".
            COMPUTE N = FUNCTION ORD (RAW-REC (6:1)).
-           DISPLAY "0 " N.
+           MOVE N TO N-E
+           DISPLAY "0 " N-E.
            CLOSE RAW-FILE.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.30.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.30.3 AR3 (THE NUMVAL-C FUNCTION). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -16,8 +15,10 @@
        WORKING-STORAGE SECTION.
        01  WS-ARG    PIC X(24) VALUE "$123,456,789,012,345,678".
        01  WS-RES    PIC 9(18).
+       01  WS-RES-E PIC ZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-RES = FUNCTION NUMVAL-C (WS-ARG).
-           DISPLAY WS-RES.
+           MOVE WS-RES TO WS-RES-E
+           DISPLAY WS-RES-E.
            STOP RUN.

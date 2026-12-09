@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.6.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.6.4 GR3 (THE REWRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -33,6 +32,7 @@
            05 IX-LDATA PIC X(10).
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 99.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT IX-FILE.
@@ -55,8 +55,10 @@
            CLOSE IX-FILE.
            OPEN INPUT IX-FILE.
            READ IX-FILE AT END DISPLAY "NO RECORD".
-           DISPLAY IX-KEY IX-DATA " " WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY IX-KEY IX-DATA " " WS-LEN-E.
            READ IX-FILE AT END DISPLAY "NO RECORD".
-           DISPLAY IX-LKEY IX-LDATA " " WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY IX-LKEY IX-LDATA " " WS-LEN-E.
            CLOSE IX-FILE.
            STOP RUN.

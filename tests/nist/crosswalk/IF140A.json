@@ -9,17 +9,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-02",
@@ -28,17 +26,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-03",
@@ -47,17 +43,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-04",
@@ -66,17 +60,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-05",
@@ -85,17 +77,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-06",
@@ -104,17 +94,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-07",
@@ -123,17 +111,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-08",
@@ -142,17 +128,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-09",
@@ -161,17 +145,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-10",
@@ -180,17 +162,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-11",
@@ -199,17 +179,22 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.19.1-p1",
+    "1989-FMT-A.2.19.2",
+    "1989-AR-A.2.19.3-1",
+    "1989-AR-A.2.19.3-2",
+    "1989-RV-A.2.19.4-1",
+    "1989-RV-A.2.19.4-2",
+    "1989-RV-A.2.19.4-3",
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION LENGTH and FUNCTION UPPER-CASE, whose rules are the rows of A.2.19, A.2.44 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-12",
@@ -218,17 +203,15 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION UPPER-CASE, whose rules are the rows of A.2.44 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-UPCASE-13",
@@ -237,17 +220,22 @@
    ],
    "feature": "UPPER-CASE Function",
    "ansi": "See ref. A-73 2.44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1989-GR-A.2.19.1-p1",
+    "1989-FMT-A.2.19.2",
+    "1989-AR-A.2.19.3-1",
+    "1989-AR-A.2.19.3-2",
+    "1989-RV-A.2.19.4-1",
+    "1989-RV-A.2.19.4-2",
+    "1989-RV-A.2.19.4-3",
     "1989-RV-A.2.44.1-p1",
     "1989-FMT-A.2.44.2",
     "1989-AR-A.2.44.3-1",
     "1989-RV-A.2.44.4-1",
     "1989-RV-A.2.44.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION LENGTH and FUNCTION UPPER-CASE, whose rules are the rows of A.2.19, A.2.44 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

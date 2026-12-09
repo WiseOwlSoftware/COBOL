@@ -3,8 +3,20 @@
       *> rules: [1985-GR-VI.6.5.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904: portable (review round 2, R2-1). The test uses
+      *> only format 2, ACCEPT FROM DATE, DAY, DAY-OF-WEEK and TIME, so
+      *> no hardware device is read: "The ACCEPT statement causes the
+      *> information requested to be transferred to the data item
+      *> specified by identifier-2 according to the rules for the MOVE
+      *> statement" (§1985:VI.6.5.4 GR6). Each source behaves as an
+      *> unsigned integer item: DATE "year of century, month of year,
+      *> and day of month" (GR7), TIME "unsigned elementary numeric
+      *> integer data item eight digits in length" (GR9), DAY-OF-WEEK
+      *> "one digit in length" (GR10). R-SN, the signed receiver, is
+      *> SIGN LEADING SEPARATE ("this character position is not a digit
+      *> position", §1985:VI.5.12.4 GR6a), and it is only compared, never
+      *> shown; every line DISPLAYs a literal naming an outcome.
       *> §1985:VI.6.5.4 GR6 - format 2 ACCEPT stores DATE, DAY,
       *> DAY-OF-WEEK and TIME in identifier-2 by the MOVE rules, and the
       *> four are conceptual items the program does not describe (no
@@ -23,7 +35,8 @@
       *>  5 99/99/99 <- DATE: YY/MM/DD, edited;
       *>  6 X(8) JUSTIFIED RIGHT <- DATE: two spaces, then YYMMDD;
       *>  7 group <- DAY: YYDDD then three spaces, a group move;
-      *>  8 S9(3) <- DAY-OF-WEEK: same value, positive sign generated;
+      *>  8 S9(3) SIGN LEADING SEPARATE <- DAY-OF-WEEK: same value,
+      *>    positive sign generated;
       *>  9 9(3)V99 <- DAY-OF-WEEK: aligned by decimal point, .00;
       *> 10 X(3) <- DAY-OF-WEEK: the digit, then two spaces;
       *> 11 9(10) <- TIME: two zeros filled, the eight digits at most
@@ -70,7 +83,7 @@
        01  R-GRP.
            05  R-G-A      PIC X(5).
            05  R-G-B      PIC X(3).
-       01  R-SN           PIC S9(3).
+       01  R-SN           PIC S9(3) SIGN LEADING SEPARATE.
        01  R-ND           PIC 9(3)V99.
        01  R-ND-R REDEFINES R-ND.
            05  R-ND-INT   PIC 9(3).
@@ -83,6 +96,9 @@
        01  R-T10-R REDEFINES R-T10.
            05  R-T10-HI   PIC 99.
            05  R-T10-LO   PIC 9(8).
+       01  R-N4-E PIC ZZZ9.
+       01  R-ND-E PIC ZZ9.99.
+       01  R-T10-E PIC ZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM SAMPLE-PARA
@@ -102,7 +118,8 @@
            IF R-N4 = WS-D1-MMDD
                DISPLAY "NUMERIC HIGH-ORDER TRUNCATION OK"
            ELSE
-               DISPLAY "NUMERIC TRUNCATION BAD " R-N4.
+               MOVE R-N4 TO R-N4-E
+               DISPLAY "NUMERIC TRUNCATION BAD " R-N4-E.
            IF R-NE-YY = WS-D1-YY AND R-NE-S1 = "/"
               AND R-NE-MM = WS-D1-MM AND R-NE-S2 = "/"
               AND R-NE-DD = WS-D1-DD
@@ -124,7 +141,8 @@
            IF R-ND = WS-DW AND R-ND-INT = WS-DW AND R-ND-FRC = 0
                DISPLAY "DECIMAL ALIGNMENT OK"
            ELSE
-               DISPLAY "DECIMAL ALIGNMENT BAD " R-ND.
+               MOVE R-ND TO R-ND-E
+               DISPLAY "DECIMAL ALIGNMENT BAD " R-ND-E.
            IF R-DWX-1 = WS-DW-X AND R-DWX-2 = SPACES
                DISPLAY "DAY-OF-WEEK ALPHANUMERIC OK"
            ELSE
@@ -132,7 +150,8 @@
            IF R-T10-HI = 0 AND R-T10-LO NOT > 23595999
                DISPLAY "TIME ZERO FILL OK"
            ELSE
-               DISPLAY "TIME ZERO FILL BAD " R-T10.
+               MOVE R-T10 TO R-T10-E
+               DISPLAY "TIME ZERO FILL BAD " R-T10-E.
            STOP RUN.
        SAMPLE-PARA.
            ADD 1 TO WS-TRIES.

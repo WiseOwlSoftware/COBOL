@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.5.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.5.4 GR8 - READ ... INTO on a relative file is the
       *> READ followed by a MOVE of the current record.
@@ -76,6 +75,7 @@
        01  W-T.
            05 W-E PIC XX OCCURS 3 TIMES.
        01  W-KEEP PIC X(4).
+       01  V-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT R-X.
@@ -102,7 +102,8 @@
            MOVE ALL "." TO W-ED.
            OPEN INPUT R-V.
            READ R-V INTO W-ED AT END DISPLAY "C-END".
-           DISPLAY "C=" V-ST " LEN=" V-LEN " [" W-ED "]".
+           MOVE V-LEN TO V-LEN-E
+           DISPLAY "C=" V-ST " LEN=" V-LEN-E " [" W-ED "]".
            CLOSE R-V.
            OPEN OUTPUT R-S.
            MOVE "A3" TO S-REC.

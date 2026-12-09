@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.5.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.5.4 GR3 (THE ALTERNATE RECORD KEY CLAUSE). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -31,6 +30,7 @@
        WORKING-STORAGE SECTION.
        01  CNT PIC 9 VALUE 0.
        01  EOF-FLAG PIC X VALUE "N".
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IFILE.
@@ -72,6 +72,7 @@
                        END-IF
                END-READ
            END-PERFORM.
-           DISPLAY "COUNT " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "COUNT " CNT-E.
            CLOSE IFILE.
            STOP RUN.

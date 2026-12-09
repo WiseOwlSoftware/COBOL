@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.46.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.46.3 RV1 (THE WHEN-COMPILED FUNCTION). An output
       *> test: the program must translate and run at 85 and DISPLAY

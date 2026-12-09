@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VIII.4.7.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.7.3 SR2 - "Data-name-1 may be qualified." START RELF KEY IS
       *> ... RK OF KEYS-A, the RELATIVE KEY (itself qualified, §1985:VIII.2.4.3
@@ -36,34 +35,45 @@
        01  KEYS-B.
            05  RK                  PIC 99 VALUE 1.
        01  RELF-ST                   PIC XX.
+       01  RK-E1 PIC Z9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT RELF.
            MOVE 1 TO RK OF KEYS-A.
            MOVE "R1" TO RELF-REC.
-           WRITE RELF-REC INVALID KEY DISPLAY "W-ERR".
+           WRITE RELF-REC INVALID KEY
+           DISPLAY "W-ERR".
            MOVE 2 TO RK OF KEYS-A.
            MOVE "R2" TO RELF-REC.
-           WRITE RELF-REC INVALID KEY DISPLAY "W-ERR".
+           WRITE RELF-REC INVALID KEY
+           DISPLAY "W-ERR".
            MOVE 3 TO RK OF KEYS-A.
            MOVE "R3" TO RELF-REC.
-           WRITE RELF-REC INVALID KEY DISPLAY "W-ERR".
+           WRITE RELF-REC INVALID KEY
+           DISPLAY "W-ERR".
            CLOSE RELF.
            OPEN INPUT RELF.
            MOVE 2 TO RK OF KEYS-A.
            START RELF KEY IS NOT LESS THAN RK OF KEYS-A
-               INVALID KEY DISPLAY "INVALID".
+               INVALID KEY
+               DISPLAY "INVALID".
            MOVE 0 TO RK OF KEYS-A.
-           READ RELF NEXT RECORD AT END DISPLAY "EOF".
-           DISPLAY "NLT 2 -> " RELF-REC " RK=" RK OF KEYS-A.
+           READ RELF NEXT RECORD AT END
+           DISPLAY "EOF".
+           MOVE RK OF KEYS-A TO RK-E1
+           DISPLAY "NLT 2 -> " RELF-REC " RK=" RK-E1.
            MOVE 3 TO RK OF KEYS-A.
            START RELF KEY IS EQUAL TO RK OF KEYS-A
-               INVALID KEY DISPLAY "INVALID".
+               INVALID KEY
+               DISPLAY "INVALID".
            MOVE 0 TO RK OF KEYS-A.
-           READ RELF NEXT RECORD AT END DISPLAY "EOF".
-           DISPLAY "EQ 3  -> " RELF-REC " RK=" RK OF KEYS-A.
+           READ RELF NEXT RECORD AT END
+           DISPLAY "EOF".
+           MOVE RK OF KEYS-A TO RK-E1
+           DISPLAY "EQ 3  -> " RELF-REC " RK=" RK-E1.
            MOVE 3 TO RK OF KEYS-A.
            START RELF KEY IS GREATER THAN RK OF KEYS-A
-               INVALID KEY DISPLAY "GT 3  -> INVALID".
+               INVALID KEY
+               DISPLAY "GT 3  -> INVALID".
            CLOSE RELF.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.19.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.19.2 (THE LENGTH FUNCTION). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -19,12 +18,16 @@
 000700     05  WS-G1  PIC X(3).
 000800     05  WS-G2  PIC 9(4).
 000900 01  WS-LEN     PIC 9(3).
+       01  WS-LEN-E PIC ZZ9.
 001000 PROCEDURE DIVISION.
 001100 MAIN-PARA.
 001200     COMPUTE WS-LEN = FUNCTION LENGTH (WS-ITEM).
-001300     DISPLAY WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+001300     DISPLAY WS-LEN-E.
 001400     COMPUTE WS-LEN = FUNCTION LENGTH (WS-GROUP).
-001500     DISPLAY WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+001500     DISPLAY WS-LEN-E.
 001600     COMPUTE WS-LEN = FUNCTION LENGTH ("HELLO WORLD").
-001700     DISPLAY WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+001700     DISPLAY WS-LEN-E.
 001800     STOP RUN.

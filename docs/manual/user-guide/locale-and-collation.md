@@ -49,8 +49,8 @@ and WiseOwl COBOL defines them this way:
 
 | Default | Taken from, in order |
 |---|---|
-| user default | the environment variable `COBOL_USER_LOCALE`; else the culture of the process; else the root locale |
-| system default | the environment variable `COBOL_SYSTEM_LOCALE`; else the installed UI culture of the host; else the root locale |
+| user default | the environment variable `WISEOWL_COBOL_USER_LOCALE`; else the culture of the process; else the root locale |
+| system default | the environment variable `WISEOWL_COBOL_SYSTEM_LOCALE`; else the installed UI culture of the host; else the root locale |
 
 A variable's value is a locale name such as `es-ES`, `de-DE` or `es_ES.UTF-8`; surrounding spaces are ignored, and `C`
 names the root locale. Compiling the comparison program above and running it with different values shows the effect:
@@ -58,9 +58,9 @@ names the root locale. Compiling the comparison program above and running it wit
 ```text
 $ dotnet loc.dll                              (no variables set)
 n-tilde sorts first
-$ COBOL_USER_LOCALE=es-ES dotnet loc.dll
+$ WISEOWL_COBOL_USER_LOCALE=es-ES dotnet loc.dll
 nz sorts first
-$ COBOL_USER_LOCALE=de-DE dotnet loc.dll
+$ WISEOWL_COBOL_USER_LOCALE=de-DE dotnet loc.dll
 n-tilde sorts first
 ```
 

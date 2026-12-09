@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.3.1.1.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5419. §1985:VI.6.3.1.1.2 GR2: "If the nonnumeric
       *> operand is a group item, the numeric operand is treated as

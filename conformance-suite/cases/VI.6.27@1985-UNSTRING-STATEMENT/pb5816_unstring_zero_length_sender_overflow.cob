@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.27.4-17]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5816, PB5858 - OG is OCCURS 0 TO 8 DEPENDING ON WC (§1985:VI.5.8.3 SR5: integer-1 may be zero) with WC = 0, so as a
       *> sender its size is 0 (§1985:VI.5.8.4 GR3a). §1985:VI.6.27.4 GR17a: "An UNSTRING is initiated, and the value in the
@@ -36,13 +35,18 @@
        01 WC PIC 9 VALUE 0.
        01 OG.
           05 OE PIC X OCCURS 0 TO 8 DEPENDING ON WC.
+       01  WP-E PIC Z9.
+       01  WK-E PIC Z9.
+       01  WT-E PIC Z9.
+       01  WN-E PIC ZZ9.
        PROCEDURE DIVISION.
        P0.
            UNSTRING OG INTO WX WITH POINTER WP
                ON OVERFLOW DISPLAY "A OVERFLOW"
                NOT ON OVERFLOW DISPLAY "A NO OVERFLOW"
            END-UNSTRING.
-           DISPLAY "A X=[" WX "] P=" WP.
+           MOVE WP TO WP-E
+           DISPLAY "A X=[" WX "] P=" WP-E.
            UNSTRING OG INTO WX
                ON OVERFLOW DISPLAY "C OVERFLOW"
                NOT ON OVERFLOW DISPLAY "C NO OVERFLOW"
@@ -54,18 +58,22 @@
                ON OVERFLOW DISPLAY "D OVERFLOW"
                NOT ON OVERFLOW DISPLAY "D NO OVERFLOW"
            END-UNSTRING.
-           DISPLAY "D X=[" WX "] Y=[" WY "] D=[" WD "] K=" WK
-               " T=" WT.
+           MOVE WK TO WK-E
+           MOVE WT TO WT-E
+           DISPLAY "D X=[" WX "] Y=[" WY "] D=[" WD "] K=" WK-E
+               " T=" WT-E.
            UNSTRING OG INTO WN
                ON OVERFLOW DISPLAY "E OVERFLOW"
                NOT ON OVERFLOW DISPLAY "E NO OVERFLOW"
            END-UNSTRING.
-           DISPLAY "E N=" WN.
+           MOVE WN TO WN-E
+           DISPLAY "E N=" WN-E.
            MOVE "QQQ" TO WX.
            MOVE 1 TO WC. MOVE "Z" TO OE (1). MOVE 2 TO WP.
            UNSTRING OG INTO WX WITH POINTER WP
                ON OVERFLOW DISPLAY "B OVERFLOW"
                NOT ON OVERFLOW DISPLAY "B NO OVERFLOW"
            END-UNSTRING.
-           DISPLAY "B X=[" WX "] P=" WP.
+           MOVE WP TO WP-E
+           DISPLAY "B X=[" WX "] P=" WP-E.
            STOP RUN.

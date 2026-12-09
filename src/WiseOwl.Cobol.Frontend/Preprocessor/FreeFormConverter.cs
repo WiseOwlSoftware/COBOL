@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// where a free-form entry ends is the implementor's to say, and CLAUDE.md rule 1 takes GnuCOBOL 3.2's <c>-free</c>
 /// reading: the paragraph word first on its line, the entry the rest of that line, the next line program text.</para>
 /// </summary>
-internal sealed class FreeFormConverter(ReferenceFormatDiagnostics? gates, string file, bool? startsInIdentificationDivision,
+internal sealed class FreeFormConverter(ReferenceFormatDiagnostics gates, string file, bool? startsInIdentificationDivision,
     CommentEntryPins? pins, int inclusion, bool gatesLineLength, Func<string, string>? asReplaced, PhysicalLineRecord? kinds)
 {
     private readonly LogicalLineBuilder _builder = new(file, gates, fixedForm: false, kinds);

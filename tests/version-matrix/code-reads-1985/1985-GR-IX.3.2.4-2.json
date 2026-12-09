@@ -2,61 +2,119 @@
  "rule-id": "1985-GR-IX.3.2.4-2",
  "rule-digest": "fcc244ef169f",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-092",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-a",
   "sources": {
-   "reader": "802346bf7c4f3075dd9e8af4a425b7a7f938f3455695110c87108b360860151f",
-   "refuter": "1db6eb72e0544f501bce746da16bb23083a2a78ea1f776434ccf6be424af4050"
+   "reader": "28d3dcc59b0a8317dc69a8d5ad56767aa67be8bf3e07b8d8a7d63e4863d7861a",
+   "refuter": "53fbabb57d97b7b50f7ceaaa337609d3c22db9c4ab52e6406fee6aa20d086db8"
   },
   "imported": {
-   "reader": "282638e8ac3a73ac7a5ee6d00ed75174d3eafd3648ab38fee561660206221452",
-   "refuter": "ecfe319ed353c18cc2e0c573a27fc0f39bffe57b102031612265634a7bb55465"
+   "reader": "c8cf6853794657cc27ab1793847f5b69dc7c6303c5ea44edd22e9b41b504fd57",
+   "refuter": "7a1a58ca9d46e011ff01c4ae337d1ef30e692ddc995b81f5b70c4bdb8fb61e1e"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IX.3.2.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, an indexed FD admits the Sequential I-O BLOCK CONTAINS clause: [integer-1 TO] integer-2 with RECORDS or the optional word CHARACTERS (CONTAINS optional), integers nonzero (§1985:III.2), the physical-record size it states having no effect on logical records; the 1985 clause has no syntax rule ordering the two integers.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindBlockContainsClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#VisitIntegerLiteral",
+  "requirement": "At COBOL-85 an indexed file's FD must take the Sequential I-O BLOCK CONTAINS clause exactly as VII.3.3 states it: 'BLOCK [CONTAINS] [integer-1 TO] integer-2 [RECORDS | CHARACTERS]' with unsigned nonzero integer literals, at most once, no ordering rule between integer-1 and integer-2 (1985 has none), no effect on the logical records the program reads and writes, and, for an external file connector, the same integer-1 and integer-2 in every entry of the run unit (GR5); the witness covers the RECORDS and TO ... CHARACTERS forms under random access only.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindBlockContainsClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#OnIntegerLiteral; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionIdentity.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#CheckFileDescriptions",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindBlockContainsClause",
-    "switches": "the integer-2 > integer-1 rule (§2023:13.18.10.3 SR1) only at DialectLevel >= 2002; at 85 equal or inverted bounds translate",
+    "switches": "DialectBehavior.BlockContainsRangeOrdered (2002+): integer-2 > integer-1 required from 2002, not at 85 (100 TO 100 runs at 85, COBOL2009 at 2023)",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#VisitIntegerLiteral",
-    "switches": "IntegerOperandRules.Classify by edition; BLOCK CONTAINS is Nonzero at every edition, the message cites §1985:III.2 at 85",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check",
+    "switches": "DialectLevel < 2002 calls CheckFileDescriptions, the 1985 external-connector agreement rows (BLOCK CONTAINS among them, GR5); later editions state no such rule",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#OnIntegerLiteral",
+    "switches": "the cited integer rule text (§1985:III.2 at 85); the nonzero and unsigned screens are the same at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted",
+    "switches": "the per-edition FD format citation and home entry (FileDescriptionFormats); BLOCK CONTAINS is admitted in the 1985 indexed FD",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel in FileControlBinder.FileSection.cs, FileDescriptionFormats.cs (none), IntegerOperandPass.cs",
-  "behaviour-differs-by-edition": "yes: at 2023 'BLOCK CONTAINS 20 TO 20' and '100 TO 30' are refused (COBOL2009, §2023:13.18.10.3 SR1); at 85 they compile, as the 1985 clause has no syntax rules",
-  "witnesses-cover": "part: g85_f17_08 covers '2 RECORDS' and '20 TO 400 CHARACTERS'; not covered: the omitted CONTAINS and CHARACTERS words, equal and inverted bounds, a zero integer",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: at 85 equal (or inverted) BLOCK CONTAINS bounds are accepted and external entries' BLOCK CONTAINS values must agree (COBOL6847); at 2023 equal bounds are refused (COBOL2009) and differing external values compile.",
+  "witnesses-cover": "part: g85_f17_08 covers 'BLOCK CONTAINS 2 RECORDS' and '20 TO 400 CHARACTERS' under random access; the bare 'BLOCK n', equal bounds, dynamic/sequential access, the refusals and GR5's external agreement are not witnessed",
   "probes": [
    {
-    "class": "witness",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/g85_f17_08-001",
-    "printed": "MATCH",
-    "expected": "g85_f17_08.out"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_records.cob",
+    "printed": "RANDOM 00 K002BBBBBB / NEXT1 00 K001AAAAAA / NEXT2 00 K002BBBBBB",
+    "expected": "BLOCK CONTAINS 2 RECORDS on an indexed DYNAMIC file: random READ, START and READ NEXT unaffected"
    },
    {
-    "class": "c,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/fd12-001",
-    "printed": "compiles at 85 with 'BLOCK 3 RECORDS', 'BLOCK CONTAINS 40', '20 TO 20 CHARACTERS', '100 TO 30 CHARACTERS'; five records written and read back unchanged; XD 00 D001DDDDDD",
-    "expected": "§1985:VII.3.3.2 (rendered page 486: RECORDS underlined, CHARACTERS and CONTAINS not) admits all four; no 1985 syntax rule orders the integers; logical I-O unaffected"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_bare.cob",
+    "printed": "same output",
+    "expected": "'BLOCK 512' (CONTAINS and the unit word both optional) accepted"
    },
    {
-    "class": "b,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/fd2z-001",
-    "printed": "COBOL2386: BLOCK CONTAINS 0 CHARACTERS: the integer operand 0 shall be nonzero — §1985:III.2",
-    "expected": "§1985:III.2: an integer must be neither signed nor zero unless the format allows it: refused"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_range.cob",
+    "printed": "same output",
+    "expected": "integer-1 TO integer-2 CHARACTERS accepted"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-092/fd12-002",
-    "printed": "at --std 2023: COBOL2009 for 20 TO 20 and 100 TO 30, COBOL0902 for LABEL RECORDS",
-    "expected": "the 2023 arm differs, confirming the 85 arm is its own"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_equal.cob",
+    "printed": "85: same output; 2023: error COBOL2009 integer-2 shall be greater than integer-1",
+    "expected": "85: accepted (VII.3.3 has no syntax rule ordering the pair)"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_zero.cob",
+    "printed": "error COBOL2386 BLOCK CONTAINS 0 RECORDS shall be nonzero",
+    "expected": "refused: integer not permitted zero"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_neg.cob",
+    "printed": "error COBOL7737 -2 shall be unsigned",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_lines.cob",
+    "printed": "error COBOL1970 'LINES' is not a clause of the file description entry",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_nonint.cob",
+    "printed": "error COBOL5506 expected an integer literal",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_dataname.cob",
+    "printed": "error COBOL1547 the integer operand 'FS' is not an integer literal",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_twice.cob",
+    "printed": "error COBOL2423 the clause is written 2 times",
+    "expected": "refused"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_ext_diff.cob",
+    "printed": "85: error COBOL6847 external file 'XI' ... BLOCK CONTAINS ('4' against '2') (§1985:VII.3.3.3 GR5); 2023: runs",
+    "expected": "85: refused, GR5"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c6_ext_same.cob",
+    "printed": "EXB WROTE",
+    "expected": "agreeing external entries accepted"
    }
   ],
   "citations": [
@@ -69,15 +127,15 @@
     "check": "OK  §1985:VII.3.3.3 GR4  (3.3.3 General Rules)  the text is in GR4"
    },
    {
-    "cite": "§1985:VII.3.3.3 GR2",
-    "check": "OK  §1985:VII.3.3.3 GR2  (3.3.3 General Rules)  the text is in GR2"
+    "cite": "§1985:VII.3.3.3 GR5",
+    "check": "OK  §1985:VII.3.3.3 GR5  (3.3.3 General Rules)  the text is in GR5"
    },
    {
     "cite": "§1985:III.2",
-    "check": "OK  §1985:III.2  (2. <u>DEFINITIONS</u>)  the text is in the clause"
+    "check": "OK  §1985:III.2  (2. <u>DEFINITIONS</u>)  the text is in the clause; it lies in p142"
    }
   ],
-  "notes": "The clause is admitted on every FD format and models nothing at run time, which the 1985 text permits (the physical record is the implementor's). The rendered PDF page 486 shows CHARACTERS not underlined, so the grammar's optional phrase matches the 1985 format.",
+  "notes": "One grammar rule and one binder member serve every organization, so the indexed FD takes the sequential clause verbatim; 1985 has its own arms for the absent ordering rule (BlockContainsRangeOrdered off) and for GR5's external agreement (CheckFileDescriptions at DialectLevel < 2002). The probe template first lacked INVALID KEY phrases, which 1985 requires (COBOL6826); the rerun with a USE AFTER EXCEPTION declarative is the evidence.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -90,8 +148,8 @@
  "refuter": {
   "rule-id": "1985-GR-IX.3.2.4-2",
   "refutation": "UPHELD",
-  "classes": "b,c,f",
-  "evidence": "Probes blk_*.cob under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-092/ at --std 85 on an indexed FD: blk_z1-001 'BLOCK CONTAINS 0 TO 40 CHARACTERS' COBOL2386 (integer-1 zero, §1985:III.2); blk_z2-001 'BLOCK 0 RECORDS' COBOL2386; blk_sg-001 '+40' COBOL0001/COBOL1970 (signed integer refused); blk_sn-001 '1 TO -4' refused; blk_dc-001 '40.0' COBOL5506 (not an integer); blk_rr-001 '2 TO 4 RECORDS' compiles and runs R 00 K001DAT1. GR5 of the Sequential clause the rule imports: fdxb2-001, two EXTERNAL FDs for XF with BLOCK CONTAINS 2 RECORDS and 5 RECORDS: COBOL6847 '(ISO §1985:VII.3.3.3 GR5)'. Minor, not an overturn: the parse refusals of '+40' and '40.0' at --std 85 cite §2023:13.4.5.2 and §2023:5.2.1 in their message text. cite.py: 'OK  §1985:IX.3.2.4 GR2  (3.2.4 General Rules)  the text is in GR2'; 'OK  §1985:VII.3.3.3 GR5  (3.3.3 General Rules)  the text is in GR5'; 'OK  §1985:III.2  (2. <u>DEFINITIONS</u>)  the text is in the clause'.",
+  "classes": "b,c,e",
+  "evidence": "Attacked VII.3.3.3 GR5 (external connector agreement) at edges the reader did not try, using indexed EXTERNAL files in two programs of one run unit. c6_i1 (10 TO 40 against 20 TO 40 CHARACTERS) was refused with COBOL6847. c6_rng (40 against 10 TO 40) was refused with COBOL6847. c6_unit (2 RECORDS against 2 CHARACTERS: the integer values match, and GR5 names only integer-1 and integer-2) RAN and printed 'EXB WROTE'. c6_omit (one entry has no BLOCK CONTAINS) RAN, since GR5 binds only clauses that are written. GR1 and GR2 (when the clause is required, and when RECORDS must not be used) depend on how the implementor handles physical records and cannot be checked in source, so leaving them unenforced does not overturn the verdict. cite.py: OK  §1985:IX.3.2.4 GR2  (3.2.4 General Rules)  the text is in GR2; OK  §1985:VII.3.3.3 GR5  (3.3.3 General Rules)  the text is in GR5",
   "edition-sites-missed": [],
   "corrected": ""
  }

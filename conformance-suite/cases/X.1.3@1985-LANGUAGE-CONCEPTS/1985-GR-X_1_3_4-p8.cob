@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.1.3.4-p8, 1985-GR-X.1.3.5-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.1.3.4 p8; §1985:X.1.3.5 p1 (LANGUAGE CONCEPTS). An
       *> output test: the program must translate and run at 85 and
@@ -43,10 +42,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N           PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            ADD 1 TO N.
-           DISPLAY "BOTH-N=" N.
+           MOVE N TO N-E
+           DISPLAY "BOTH-N=" N-E.
            EXIT PROGRAM.
        END PROGRAM S15BOTH.
        IDENTIFICATION DIVISION.
@@ -54,10 +55,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N           PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            ADD 1 TO N.
-           DISPLAY "COM-N=" N.
+           MOVE N TO N-E
+           DISPLAY "COM-N=" N-E.
            EXIT PROGRAM.
        END PROGRAM S15COM.
        IDENTIFICATION DIVISION.
@@ -65,10 +68,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N           PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            ADD 1 TO N.
-           DISPLAY "INIT-N=" N.
+           MOVE N TO N-E
+           DISPLAY "INIT-N=" N-E.
            EXIT PROGRAM.
        END PROGRAM S15INIT.
        IDENTIFICATION DIVISION.
@@ -76,12 +81,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N           PIC 9 VALUE 0.
+       01  N-E PIC X.
        LINKAGE SECTION.
        01  LK          PIC X(4).
        PROCEDURE DIVISION USING LK.
        MAIN-P.
            ADD 1 TO N.
-           DISPLAY "NONE-N=" N " LK=" LK.
+           MOVE N TO N-E
+           DISPLAY "NONE-N=" N-E " LK=" LK.
            MOVE "CHGD" TO LK.
            EXIT PROGRAM.
        END PROGRAM S15NONE.

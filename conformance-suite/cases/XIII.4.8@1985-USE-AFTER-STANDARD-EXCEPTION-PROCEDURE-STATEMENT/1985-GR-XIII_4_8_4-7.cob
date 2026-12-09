@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.8.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.8.4 GR7 (THE USE AFTER STANDARD EXCEPTION
       *> PROCEDURE STATEMENT). An output test: the program must

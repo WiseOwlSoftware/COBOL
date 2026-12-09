@@ -23,6 +23,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// any high-order digits beyond the picture, and applies the unsigned-magnitude rule. Representation (DISPLAY /
 /// COMP / COMP-3 / COMP-5) changes only the capacity discipline and the external byte image — not the value.</para>
 /// </remarks>
+[GeneratedCodeCallable]
 public static partial class CobolNum
 {
     /// <summary>
@@ -78,12 +79,11 @@ public static partial class CobolNum
     /// <para>⛔ kb/Work PB639: the widening arm was the plain <see cref="Rescale"/>, so the alignment wrapped and
     /// <c>CobolEdit.TryFormat</c> then capacity-checked the WRAPPED value — a no-op guard on exactly the
     /// magnitudes it exists to catch.</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 RescaleChecked(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         if (!WideningFits(value, toScale - fromScale))
-            throw new CobolSizeError($"radix point alignment to {toScale} fraction digits is further from zero "
-                + "than permitted for the receiving data item (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION; the "
-                + "receiver is left unchanged)", "EC-SIZE-TRUNCATION");
+            throw CobolSizeError.AlignmentTruncation(toScale);
         return Rescale(value, fromScale, toScale, mode);
     }
 
@@ -110,6 +110,7 @@ public static partial class CobolNum
     /// carrier wrap IS modulo 2^128 and therefore already exact modulo the container's 2^bits.
     /// (<see cref="StoreU"/> has had this split — its cap argument — since R10; this was the unfixed arm.)</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static Int128 Store(Int128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation)
     {
@@ -135,6 +136,7 @@ public static partial class CobolNum
     /// the guard silently passed exactly the magnitudes it exists to catch — see <see cref="WideningFits"/>,
     /// which is now consulted first.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static bool TryStore(Int128 value, int valueScale, in NumProfile receiver, CobolRounding mode, out Int128 stored)
     {
         stored = 0;
@@ -152,6 +154,7 @@ public static partial class CobolNum
     /// <summary>Store a STANDARD-DECIMAL intermediate (§2023:8.8.1.5) into the receiver: the §2023:14.7 final transfer —
     /// the SDIDI rescales to the receiver's scale with the statement's ROUNDED <paramref name="mode"/>, then the
     /// normal capacity rules apply.</summary>
+    [GeneratedCodeCallable]
     public static Int128 Store(CobolDec value, in NumProfile receiver, CobolRounding mode = CobolRounding.Truncation)
     {
         // The UNSIGNED 16-BYTE container (kb/Work PB2966): its magnitude range [0, 2^128) is past the Int128 landing.
@@ -168,6 +171,7 @@ public static partial class CobolNum
 
     /// <summary>The SIZE-ERROR-checked sibling of the SDIDI store: false on capacity overflow or a
     /// PROHIBITED-inexact transfer (receiver to be left unchanged by the caller).</summary>
+    [GeneratedCodeCallable]
     public static bool TryStore(CobolDec value, in NumProfile receiver, CobolRounding mode, out Int128 stored)
     {
         stored = 0;
@@ -207,6 +211,7 @@ public static partial class CobolNum
     /// compiled as this store when EC-SIZE-TRUNCATION checking is enabled at the activating statement and as
     /// the plain <see cref="Store(Int128, int, in NumProfile, CobolRounding)"/> when it is not — the same
     /// compile-time kernel selection the arithmetic store makes.</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 StoreOrRaise(Int128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation) =>
         TryStore(value, valueScale, receiver, mode, out Int128 stored) ? stored : throw SizeTruncation(receiver);
@@ -214,12 +219,14 @@ public static partial class CobolNum
     /// <summary>The unsigned-wide lane of <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>
     /// (kb/Work R10's container-bits contract — named, never overloaded, because an int constant converts
     /// implicitly to both wide types).</summary>
+    [GeneratedCodeCallable]
     public static Int128 StoreUOrRaise(UInt128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation) =>
         TryStoreU(value, valueScale, receiver, mode, out Int128 stored) ? stored : throw SizeTruncation(receiver);
 
     /// <summary>The STANDARD-DECIMAL lane of <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>
     /// — the §2023:14.7 final transfer of an SDIDI intermediate (§2023:8.8.1.5).</summary>
+    [GeneratedCodeCallable]
     public static Int128 StoreOrRaise(CobolDec value, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation) =>
         TryStore(value, receiver, mode, out Int128 stored) ? stored : throw SizeTruncation(receiver);
@@ -227,8 +234,8 @@ public static partial class CobolNum
     /// <summary>The one message for every <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>
     /// lane (ISO §2023:14.7.5 case 3 + no-phrase rule 4).</summary>
     private static CobolSizeError SizeTruncation(in NumProfile receiver) =>
-        new($"the value is further from zero than the {receiver.Digits}-digit receiving item permits "
-            + "(ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)", "EC-SIZE-TRUNCATION");
+        CobolSizeError.Truncation($"the value is further from zero than the {receiver.Digits}-digit receiving item permits "
+            + "(ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)");
 
     // ── ⛔ THE RECEIVER'S CAPACITY DISCIPLINE (kb/Work PB2644): ONE truncating commit and ONE checked commit over a value
     // already ALIGNED at the receiver's scale. The capacity of a receiver is a property of its NumProfile, never of the
@@ -359,11 +366,12 @@ public static partial class CobolNum
     /// the documented §2023:8.8.1.3 native technique). A value beyond <see cref="Int128.MaxValue"/> cannot enter the
     /// intermediate: it raises the size-error condition (EC-SIZE-OVERFLOW; ON SIZE ERROR catches it, without the
     /// phrase it surfaces loud) — never a silent two's-complement wrap to a negative operand.</summary>
+    [GeneratedCodeCallable]
     public static Int128 Widen(UInt128 value) =>
         value <= (UInt128)Int128.MaxValue
             ? (Int128)value
-            : throw new CobolSizeError("operand " + value + " exceeds the native arithmetic intermediate range "
-                + "(Int128 — the documented native technique, ISO §2023:8.8.1.3 / CONFORMANCE.md DOC-A.1-123)", "EC-SIZE-OVERFLOW");
+            : throw CobolSizeError.Overflow("operand " + value + " exceeds the native arithmetic intermediate range "
+                + "(Int128 — the documented native technique, ISO §2023:8.8.1.3 / CONFORMANCE.md DOC-A.1-123)");
 
     /// <summary>Store an unsigned wide value (a 16-byte unsigned COMP-5 item's full-container value, or the
     /// HIGHEST-ALGEBRAIC fold of one — §2023:15.43.4 RV2) into the receiver: rescale to the receiver's scale, then the
@@ -371,6 +379,7 @@ public static partial class CobolNum
     /// value is non-negative. Returns the stored unscaled integer; ⛔ for a 16-byte BinaryCapacity receiver the
     /// return is the container's two's-complement BITS (see <see cref="WrapBinary"/>) — the emitted
     /// <c>unchecked((UInt128))</c> store cast reinterprets exactly.</summary>
+    [GeneratedCodeCallable]
     public static Int128 StoreU(UInt128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation)
     {
@@ -381,6 +390,7 @@ public static partial class CobolNum
 
     /// <summary>The SIZE-ERROR-checked sibling of <see cref="StoreU"/>: false on capacity overflow or a
     /// PROHIBITED-inexact transfer (receiver left unchanged by the caller).</summary>
+    [GeneratedCodeCallable]
     public static bool TryStoreU(UInt128 value, int valueScale, in NumProfile receiver, CobolRounding mode, out Int128 stored)
     {
         stored = 0;
@@ -413,6 +423,7 @@ public static partial class CobolNum
     /// SILENTLY — <c>IF BIGV &gt; SMLV</c> over a <c>PIC 9(24)</c> and a <c>PIC 9V9(15)</c>, two legal in-range
     /// items, evaluated FALSE. A comparison has a defined answer for every pair of legal operands, so it must
     /// never widen at all.</summary>
+    [GeneratedCodeCallable]
     public static int Compare(Int128 a, int aScale, Int128 b, int bScale)
     {
         if (a < 0 && b >= 0) return -1;
@@ -429,6 +440,7 @@ public static partial class CobolNum
     /// arguments). Narrowing rounds exactly as <see cref="Rescale"/> does. Value-semantics consumers (intrinsic
     /// argument alignment, subscripts, comparisons that still align) ride this; the arithmetic store path keeps
     /// <see cref="Rescale"/>'s documented wrap-without-phrase determination (CONFORMANCE.md §7 item 179).</summary>
+    [GeneratedCodeCallable]
     public static Int128 RescaleEscape(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         // The bound is the shared WideningFits predicate (kb/Work PB639) — written on the SIGNED value rather
@@ -436,8 +448,8 @@ public static partial class CobolNum
         // here (kb/Work PB288's sibling sweep). One rule, one place: this arm, RescaleChecked and TryStore all
         // ask the same question and differ only in what they do with the answer.
         if (!WideningFits(value, toScale - fromScale))
-            throw new CobolSizeError($"scale alignment to {toScale} fraction digits exceeds the Int128 "
-                + "intermediate (ISO §2023:8.8.1 alignment at the D1 escape boundary — EC-SIZE-OVERFLOW)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow($"scale alignment to {toScale} fraction digits exceeds the Int128 "
+                + "intermediate (ISO §2023:8.8.1 alignment at the D1 escape boundary — EC-SIZE-OVERFLOW)");
         return Rescale(value, fromScale, toScale, mode);
     }
 
@@ -452,6 +464,7 @@ public static partial class CobolNum
     /// <c>keep = max(0, 38 − shift)</c>, "<c>mag</c> has more than <c>keep</c> digits" IS
     /// <c>mag &gt;= 10^keep</c>, so the test is a table lookup and a compare on what is now a PER-ACCESS ABI
     /// path (<c>CobolArgAdapt.Num</c>'s §2023:14.2.3 GR8 view re-lands on every reference to the formal).</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 RescaleStoreCap(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         if (toScale <= fromScale) return Rescale(value, fromScale, toScale, mode);
@@ -484,6 +497,7 @@ public static partial class CobolNum
     /// its low-order 38 digits, which fit the <see cref="Int128"/>, and hands it to <see cref="RescaleStoreCap"/>'s
     /// decimal high-order truncation. (Not <see cref="RescaleU"/>: its decade loop needs capacity × 10 ≤ 2^128, and
     /// 10^39 is past it.) ⛔ Distinctly named, never an overload (see <see cref="StoreUOrRaise"/>).</summary>
+    [GeneratedCodeCallable]
     public static Int128 RescaleStoreCapU(UInt128 value, int fromScale, int toScale, CobolRounding mode)
     {
         UInt128 cap = Pow10U(38);
@@ -499,6 +513,7 @@ public static partial class CobolNum
     /// statement's machinery catches, leaving the receiver unchanged; an in-range value returns exact, and the
     /// edit's TryFormat then makes the receiver's own capacity test.
     /// ⛔ Distinctly named, never an overload (see <see cref="StoreUOrRaise"/>).</summary>
+    [GeneratedCodeCallable]
     public static Int128 RescaleCheckedU(UInt128 value, int fromScale, int toScale, CobolRounding mode)
     {
         int up = toScale - fromScale;
@@ -507,24 +522,25 @@ public static partial class CobolNum
             : up < 0 ? RoundDiv(value, Pow10U(-up), mode)
             : value;
         if (v > (UInt128)Int128.MaxValue)
-            throw new CobolSizeError($"radix point alignment to {toScale} fraction digits is further from zero "
-                + "than permitted for the receiving data item (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION; the "
-                + "receiver is left unchanged)", "EC-SIZE-TRUNCATION");
+            throw CobolSizeError.AlignmentTruncation(toScale);
         return (Int128)v;
     }
 
     /// <summary>Compare an unsigned wide operand against an Int128-lane operand by algebraic VALUE at their own
     /// scales (ISO §2023:8.8.4.2.4). Returns &lt;0 / 0 / &gt;0. A negative right side is always the lesser; the
     /// non-negative compare rides the both-unsigned overload.</summary>
+    [GeneratedCodeCallable]
     public static int CompareU(UInt128 a, int aScale, Int128 b, int bScale) =>
         b < 0 ? 1 : CompareU(a, aScale, (UInt128)b, bScale);
 
     /// <summary>The mirrored operand order (an Int128-lane left side against an unsigned wide right side).</summary>
+    [GeneratedCodeCallable]
     public static int CompareU(Int128 a, int aScale, UInt128 b, int bScale) => -CompareU(b, bScale, a, aScale);
 
     /// <summary>Both sides unsigned wide: align the smaller-scale side up by a power of ten and compare. When the
     /// scale-up would overflow <see cref="UInt128"/>, that side's algebraic value strictly exceeds the other
     /// (which fits) — no wider intermediate is needed.</summary>
+    [GeneratedCodeCallable]
     public static int CompareU(UInt128 a, int aScale, UInt128 b, int bScale)
     {
         if (aScale == bScale) return a.CompareTo(b);
@@ -549,11 +565,13 @@ public static partial class CobolNum
     /// (the constant-expression conversion chains through <c>uint</c>), so a same-name overload pair makes
     /// every emitted <c>Store(0, …)</c>-shaped call a CS0121 ambiguity — 119 corpus programs failed exactly
     /// that way. The emitter picks the U-named lane from the operand's static carrier (NumX.U).</summary>
+    [GeneratedCodeCallable]
     public static string FormatDisplayU(UInt128 value, in NumProfile receiver) =>
         FormatUnsignedDisplayU(value, receiver.Digits);
 
     /// <summary>The unsigned-wide sibling of <see cref="FormatUnsignedDisplay(Int128, int)"/> (distinctly
     /// named — see <see cref="FormatDisplayU"/>).</summary>
+    [GeneratedCodeCallable]
     public static string FormatUnsignedDisplayU(UInt128 value, int digits) =>
         digits <= 0 ? "" : string.Create(digits, value % Pow10U(digits), static (image, m) => WriteDigits(image, m));
 
@@ -648,10 +666,12 @@ public static partial class CobolNum
     /// out-of-range subscript into an in-range one".) Reachable from every wide carrier — a &gt;18-digit
     /// item, an unsigned BINARY-CAPACITY container, and an alphanumeric image decoded by
     /// <see cref="FromAlphanumeric"/>, which returns up to 38 digits.</summary>
+    [GeneratedCodeCallable]
     public static long Position(Int128 value) =>
         value > long.MaxValue ? long.MaxValue : value < long.MinValue ? long.MinValue : (long)value;
 
     /// <inheritdoc cref="Position(Int128)"/>
+    [GeneratedCodeCallable]
     public static long Position(UInt128 value) =>
         value > (UInt128)long.MaxValue ? long.MaxValue : (long)value;
 
@@ -749,6 +769,7 @@ public static partial class CobolNum
     /// <c>int.MaxValue</c> positions, so a saturated value is still out of range; and the sign survives, so a
     /// negative value stays negative. A VALUE a consumer keeps (an ADVANCING count) is bounded at the carrier —
     /// docs/CONFORMANCE.md §3 "Integer operands and host carriers" documents it.</summary>
+    [GeneratedCodeCallable]
     public static int Position32(Int128 value) => int.CreateSaturating(value);
 
     /// <summary>A COBOL integer LITERAL's value, for the emitter to fold a literal through <see cref="Position(Int128)"/>
@@ -814,19 +835,21 @@ public static partial class CobolNum
     /// operator's wrap (DOC-A.1-70), exactly as in a statement that checks nothing. A statement chooses this kernel at
     /// compile time only when it takes the condition; the report compose, compiled once for every presenting statement,
     /// passes the presenting statement's enablement at run time.</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 AddChecked(Int128 a, Int128 b, SizeChecks taken)
     {
         if ((taken & SizeChecks.Overflow) == 0) return unchecked(a + b);
         try { return checked(a + b); }
-        catch (OverflowException) { throw new CobolSizeError("intermediate sum exceeds the Int128 carrier", "EC-SIZE-OVERFLOW"); }
+        catch (OverflowException) { throw CobolSizeError.Overflow("intermediate sum exceeds the Int128 carrier"); }
     }
 
     /// <inheritdoc cref="AddChecked"/>
+    [GeneratedCodeCallable]
     public static Int128 SubChecked(Int128 a, Int128 b, SizeChecks taken)
     {
         if ((taken & SizeChecks.Overflow) == 0) return unchecked(a - b);
         try { return checked(a - b); }
-        catch (OverflowException) { throw new CobolSizeError("intermediate difference exceeds the Int128 carrier", "EC-SIZE-OVERFLOW"); }
+        catch (OverflowException) { throw CobolSizeError.Overflow("intermediate difference exceeds the Int128 carrier"); }
     }
 
     /// <summary>
@@ -835,6 +858,7 @@ public static partial class CobolNum
     /// receiver's <see cref="NumProfile.SignKind"/> (over-punch, separate sign, or a binary leading minus); an
     /// unsigned item is the bare magnitude.
     /// </summary>
+    [GeneratedCodeCallable]
     public static string FormatDisplay(Int128 unscaled, in NumProfile receiver) =>
         receiver.Signed
             ? FormatDisplaySigned(unscaled, receiver)
@@ -852,6 +876,7 @@ public static partial class CobolNum
     /// <summary>Storage-form bridge (the <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c> pattern): a numeric-DISPLAY field whose backing the
     /// post-bind whole-group analysis turned into its character IMAGE is already display-formatted — pass through.
     /// Lets the compiler emit ONE expression for an image view whose field's storage form is decided later.</summary>
+    [GeneratedCodeCallable]
     public static string FormatDisplay(string image, in NumProfile receiver) => image;
 
     /// <summary>Store a (possibly spliced) DISPLAY image back into a numeric field — the write half of an image
@@ -859,23 +884,28 @@ public static partial class CobolNum
     /// overload set is the storage-form bridge: the <paramref name="current"/> dummy selects the conversion for
     /// the field's ACTUAL storage (native <c>long</c>/<c>Int128</c> → sign-aware decode; an image-stored string
     /// field keeps the image).</summary>
+    [GeneratedCodeCallable]
     public static long StoreDisplay(string image, in NumProfile receiver, long current) =>
         (long)ParseDisplay(image, receiver);
 
     /// <inheritdoc cref="StoreDisplay(string, in NumProfile, long)"/>
+    [GeneratedCodeCallable]
     public static Int128 StoreDisplay(string image, in NumProfile receiver, Int128 current) =>
         ParseDisplay(image, receiver);
 
     /// <inheritdoc cref="StoreDisplay(string, in NumProfile, long)"/>
+    [GeneratedCodeCallable]
     public static string StoreDisplay(string image, in NumProfile receiver, string current) => image;
 
     /// <inheritdoc cref="StoreDisplay(string, in NumProfile, long)"/>
     /// <remarks>The unsigned-carrier bridges (kb/Work R10): the parsed image of an unsigned item is a
     /// non-negative digit run of at most 31 positions, so the casts are exact.</remarks>
+    [GeneratedCodeCallable]
     public static ulong StoreDisplay(string image, in NumProfile receiver, ulong current) =>
         (ulong)ParseDisplay(image, receiver);
 
     /// <inheritdoc cref="StoreDisplay(string, in NumProfile, ulong)"/>
+    [GeneratedCodeCallable]
     public static UInt128 StoreDisplay(string image, in NumProfile receiver, UInt128 current) =>
         (UInt128)ParseDisplay(image, receiver);
 
@@ -922,39 +952,22 @@ public static partial class CobolNum
     private static string FormatZoned(Int128 unscaled, bool neg, int digits, NumericSign kind, SignEncoding encoding)
     {
         if (digits < 0) digits = 0;
-        int length = kind switch
-        {
-            NumericSign.LeadingSeparate or NumericSign.TrailingSeparate => digits + 1,
-            NumericSign.BinaryMinus => neg ? digits + 1 : digits,
-            _ => digits,
-        };
+        var layout = new ZonedLayout(kind);   // where the sign sits and how wide it is (kb/Work PB6556)
+        int length = digits + layout.ExtraWidth(neg);
         if (length == 0) return "";
-        return string.Create(length, (Magnitude: LowDigits(unscaled, digits), Neg: neg, Kind: kind, Encoding: encoding),
+        return string.Create(length, (Magnitude: LowDigits(unscaled, digits), Neg: neg, Layout: layout, Encoding: encoding),
             static (image, z) =>
             {
-                switch (z.Kind)
+                int at = z.Layout.SignIndex(image.Length);
+                if (z.Layout.ExtraWidth(z.Neg) == 1)
                 {
-                    case NumericSign.LeadingSeparate:
-                        image[0] = z.Neg ? '-' : '+';
-                        WriteDigits(image[1..], z.Magnitude);
-                        break;
-                    case NumericSign.TrailingSeparate:
-                        WriteDigits(image[..^1], z.Magnitude);
-                        image[^1] = z.Neg ? '-' : '+';
-                        break;
-                    case NumericSign.BinaryMinus:
-                        if (z.Neg) image[0] = '-';
-                        WriteDigits(z.Neg ? image[1..] : image, z.Magnitude);
-                        break;
-                    case NumericSign.LeadingOverpunch:
-                        WriteDigits(image, z.Magnitude);
-                        image[0] = ZonedSign.Punch(z.Encoding, image[0] - '0', z.Neg);
-                        break;
-                    default:   // TrailingOverpunch (the no-SIGN-clause default)
-                        WriteDigits(image, z.Magnitude);
-                        image[^1] = ZonedSign.Punch(z.Encoding, image[^1] - '0', z.Neg);
-                        break;
+                    // A separate sign, or a binary minus of a negative value: a character of its own beside the digits.
+                    image[at] = z.Neg ? '-' : '+';
+                    WriteDigits(z.Layout.Leading ? image[1..] : image[..^1], z.Magnitude);
+                    return;
                 }
+                WriteDigits(image, z.Magnitude);
+                if (z.Layout.Overpunch) image[at] = ZonedSign.Punch(z.Encoding, image[at] - '0', z.Neg);
             });
     }
 
@@ -988,6 +1001,7 @@ public static partial class CobolNum
 
     /// <summary>The DISPLAY image of an unsigned integer with <paramref name="digits"/> digit positions: the
     /// magnitude's low <paramref name="digits"/> digits, zero-padded.</summary>
+    [GeneratedCodeCallable]
     public static string FormatUnsignedDisplay(Int128 value, int digits) =>
         digits <= 0 ? "" : string.Create(digits, LowDigits(value, digits), static (image, m) => WriteDigits(image, m));
 
@@ -1021,6 +1035,7 @@ public static partial class CobolNum
     /// in GnuCOBOL 3.2. The emitter passes the referencing unit's mode (a returned value is a temporary of the unit
     /// that evaluates it); false is the C#-facing '.' radix of a compile-time fold's canonical text
     /// (<c>AlgebraicRanges.Decimalize</c>), which never reaches COBOL source.</param>
+    [GeneratedCodeCallable]
     public static string FormatFunctionText(Int128 unscaled, int scale, bool deSign = false, bool commaMode = false) =>
         // The magnitude is the UNSIGNED one: negating the signed value leaves Int128.MinValue (-2^127) NEGATIVE
         // (kb/Work PB2641), which printed as "--170141…" here.
@@ -1029,11 +1044,13 @@ public static partial class CobolNum
     /// <summary>The same text for a returned value carried on the EXACT WIDE intermediate (<paramref name="value"/> at
     /// <paramref name="scale"/> fraction digits; kb/Work PB3953): every digit of an exact function's value over an argument expression
     /// past the <see cref="Int128"/> carrier, as a MOVE to an alphanumeric item or a STRING sends it.</summary>
+    [GeneratedCodeCallable]
     public static string FormatWideFunctionText(CobolWide value, int scale, bool deSign = false, bool commaMode = false) =>
         FunctionText(value.Sign < 0, value.MagnitudeDigits(), scale, deSign, commaMode);
 
     /// <summary>The same text for a returned value carried as a run-time-scaled exact value (<see cref="CobolExact"/>, kb/Work
     /// PB4575: <c>ABS (P + 2.0E0)</c>): its wide form's every digit, or its SDIDI value's past the form (DOC-A.1-123).</summary>
+    [GeneratedCodeCallable]
     public static string FormatExactFunctionText(CobolExact value, bool deSign = false, bool commaMode = false) =>
         value.TryWide(out CobolWide wide, out int scale)
             ? FormatWideFunctionText(wide, scale, deSign, commaMode)
@@ -1073,6 +1090,7 @@ public static partial class CobolNum
     /// cobc 3.2.0 does the same for a literal.</para></summary>
     /// <param name="text">A numeric value's text: an optional sign, digits with at most one decimal separator ('.' or ',',
     /// the program's DECIMAL-POINT mode, §2023:12.3.7.4 GR14a, and an optional exponent.</param>
+    [GeneratedCodeCallable]
     public static string GroupDigits(string text)
     {
         int end = text.IndexOfAny(['E', 'e']);
@@ -1118,12 +1136,14 @@ public static partial class CobolNum
     /// all-non-digit or empty image is 0). The unsigned MAGNITUDE only: no operational sign is decoded.
     /// <para>⛔ An ALPHANUMERIC or NATIONAL SENDING OPERAND takes <see cref="FromAlphanumeric"/> instead, which
     /// applies §2023:14.9.25.4 GR6d 3's 31-character size rule before this scan.</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 DigitMagnitude(string image) => DigitMagnitude(image.AsSpan());
 
     /// <inheritdoc cref="DigitMagnitude(string)"/>
     /// <remarks>The span overload is the core, so <see cref="FromAlphanumeric"/>'s 31-position window costs no
     /// allocation — it slices rather than substrings. The emitted C# always passes a <c>string</c> and binds to
     /// the overload above.</remarks>
+    [GeneratedCodeCallable]
     public static Int128 DigitMagnitude(ReadOnlySpan<char> image) => DigitMagnitude(0, image);
 
     /// <summary>The scan of <see cref="DigitMagnitude(ReadOnlySpan{char})"/> continuing from the digits already read,
@@ -1153,6 +1173,7 @@ public static partial class CobolNum
     /// decimal-point alignment of the capped operand gives 234567890 — a silent wrong answer on ordinary source
     /// at every edition. 31 digits &lt; 10^31 &lt; Int128.MaxValue, so with the cap in place no alphanumeric
     /// operand can reach the carrier at all.</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 FromAlphanumeric(string image)
     {
         ReadOnlySpan<char> s = image;
@@ -1178,6 +1199,7 @@ public static partial class CobolNum
     /// <para>⛔ The raise is the WHOLE content's, not the capped window's: d) 1 speaks of "the content of the
     /// sending operand" and is evaluated before d) 3 narrows it, so <c>PIC X(40) VALUE "Q0000…"</c> raises even
     /// though its rightmost 31 positions are all digits.</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 FromAlphanumericSending(string image)
     {
         if (ExceptionState.DataIncompatibleChecking && !CobolClass.IsNumeric(image))
@@ -1197,6 +1219,7 @@ public static partial class CobolNum
     /// using incompatible data in a numeric context is undefined (§2023:14.6.13.2 / the EC-DATA-INCOMPATIBLE condition),
     /// so a deterministic 0 is conformant.
     /// </summary>
+    [GeneratedCodeCallable]
     public static Int128 ParseDisplay(string image, in NumProfile receiver)
     {
         Int128 mag = ParseDisplayMagnitude(image, receiver, out bool negative);
@@ -1207,6 +1230,7 @@ public static partial class CobolNum
     /// zero (there is no negative zero in a value). The same decode <see cref="ParseDisplay"/> performs, stopped
     /// before the magnitude is signed: an unsigned item, an empty image and a positive or unpunched sign answer
     /// false (ISO §2023:14.9.22.4 GR4d, kb/Work PB1128).</summary>
+    [GeneratedCodeCallable]
     public static bool ImageIsNegative(string image, in NumProfile receiver)
     {
         ParseDisplayMagnitude(image, receiver, out bool negative);
@@ -1221,6 +1245,7 @@ public static partial class CobolNum
     /// binary minus) — carrying <paramref name="current"/>'s sign. A negative item whose digits were all replaced by
     /// zeros stays NEGATIVE ZERO (<c>00}</c>), which a value-carrying store (<c>FormatDisplay(-0)</c>) can never
     /// write, since it takes the sign from the value.</summary>
+    [GeneratedCodeCallable]
     public static string RetainSign(string digits, string current, in NumProfile receiver) =>
         FormatDisplaySigned(DigitMagnitude(digits), ImageIsNegative(current, receiver), receiver);
 
@@ -1239,24 +1264,10 @@ public static partial class CobolNum
         ReadOnlySpan<char> s = image;
         if (!receiver.Signed) return DigitMagnitude(s);
 
-        switch (receiver.SignKind)
-        {
-            case NumericSign.LeadingSeparate:
-            case NumericSign.BinaryMinus:
-                negative = s[0] == '-';
-                return DigitMagnitude(s);
-            case NumericSign.TrailingSeparate:
-                negative = s[^1] == '-';
-                return DigitMagnitude(s);
-            case NumericSign.LeadingOverpunch:
-                return ZonedSign.TryUnpunch(receiver.SignEncoding, s[0], out int first, out negative)
-                    ? DigitMagnitude(first, s[1..])
-                    : DigitMagnitude(s);
-            default:   // TrailingOverpunch (the no-SIGN-clause default)
-                return ZonedSign.TryUnpunch(receiver.SignEncoding, s[^1], out int last, out negative)
-                    ? DigitMagnitude(s[..^1]) * 10 + last
-                    : DigitMagnitude(s);
-        }
+        var sign = new ZonedLayout(receiver.SignKind).Read(s, receiver.SignEncoding);   // kb/Work PB6556
+        negative = sign.Negative;
+        if (sign.Digit < 0) return DigitMagnitude(s);   // no punched digit: a separate sign or minus is no digit, and the scan passes it
+        return sign.Index == 0 ? DigitMagnitude(sign.Digit, s[1..]) : DigitMagnitude(s[..^1]) * 10 + sign.Digit;
     }
 
     /// <summary>The guard digits a NESTED native quotient carries past its precision (numeric design D2): rounding happens
@@ -1291,6 +1302,7 @@ public static partial class CobolNum
     /// unchecked §2023:14.6.13.1.3 GR8 case). This unchecked kernel returned 0 until kb/Work PB1605, so
     /// <c>COMPUTE A = B / Z</c> stored 000 and the run went on.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static Int128 Divide(Int128 a, int aScale, Int128 b, int bScale, int resultScale, CobolRounding mode)
     {
         if (b == 0) throw CobolSizeError.ZeroDivide();
@@ -1366,11 +1378,11 @@ public static partial class CobolNum
     {
         if (rem != 0 && RoundingRule.Bumps(mode, negative, !UInt128.IsEvenInteger(q), rem, divisor))
         {
-            if (q == UInt128.MaxValue) throw CobolDec.QuotientOverflow();
+            if (q == UInt128.MaxValue) throw CobolSizeError.QuotientOverflow();
             q++;
         }
         UInt128 limit = negative ? (UInt128)1 << 127 : (UInt128)Int128.MaxValue;
-        if (q > limit) throw CobolDec.QuotientOverflow();
+        if (q > limit) throw CobolSizeError.QuotientOverflow();
         return negative ? unchecked((Int128)(UInt128.Zero - q)) : (Int128)q;
     }
 

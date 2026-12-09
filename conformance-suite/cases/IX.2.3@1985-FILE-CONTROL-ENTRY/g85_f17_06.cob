@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.3.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.3.4 GR7 - the FILE STATUS clause of an indexed file is
       *> the Sequential I-O clause, its content the indexed I-O status

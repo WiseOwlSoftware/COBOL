@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -164,15 +165,7 @@ internal sealed class FaultHostMedium : IHostMedium
     {
         if (_durable.ContainsKey(path)) return;
         bool exists = File.Exists(path);
-        _durable[path] = new Durable { Exists = exists, Bytes = exists ? ReadShared(path) : [] };
-    }
-
-    private static byte[] ReadShared(string path)
-    {
-        using var read = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        using var copy = new MemoryStream();
-        read.CopyTo(copy);
-        return copy.ToArray();
+        _durable[path] = new Durable { Exists = exists, Bytes = exists ? CompilationInputs.ReadShared(path) : [] };
     }
 
     /// <summary>A sync of <paramref name="path"/>: its <paramref name="bytes"/> now are what the medium holds.</summary>

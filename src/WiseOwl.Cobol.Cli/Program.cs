@@ -3,6 +3,7 @@
 using System.CommandLine;
 using System.Diagnostics;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -95,14 +96,19 @@ internal static class Program
     {
         [CheckBatchName, ..] => BuildCheckBatchParser().Parse(args),
         [PointsBatchName, ..] => BuildPointsBatchParser().Parse(args),
+        [CompileWorker.Name, ..] => CompileWorker.BuildParser().Parse(args),
         _ => BuildParser().Command.Parse(args),
     };
 
     /// <summary>Build the argument parser (exposed for unit testing the grammar without spawning a process):
     /// the configured <see cref="RootCommand"/> plus a pure resolver that maps a <see cref="ParseResult"/> to the
-    /// <see cref="CliOptions"/> DTO (the <c>--nist</c>/<c>--std</c> defaulting is here, testable in isolation).</summary>
-    internal static (RootCommand Command, Func<ParseResult, CliOptions> Resolve) BuildParser()
+    /// <see cref="CliOptions"/> DTO (the <c>--nist</c>/<c>--std</c> defaulting is here, testable in isolation).
+    /// <paramref name="environment"/> reads an environment variable (the process's when null): the one the parser reads is
+    /// <see cref="BackendSelection.EnvironmentVariable"/>, so a test states it instead of setting the process's.</summary>
+    internal static (RootCommand Command, Func<ParseResult, CliOptions> Resolve) BuildParser(Func<string, string?>? environment = null)
     {
+        environment ??= Environment.GetEnvironmentVariable;
+        string? backendVariable = environment(BackendSelection.EnvironmentVariable);
         var sourceArgument = new Argument<string>("source")
         {
             Description = "The COBOL source file to compile.",
@@ -200,6 +206,33 @@ internal static class Program
                     + $"{string.Join(", ", InitialReferenceFormatOption.OptionSpellings)} (got {v}).");
         });
 
+        // kb/Work PB6834: the code generator a compilation uses (Backends.Create). Its spellings are BackendNames', the one set a
+        // refusal diagnostic and the manual name; an unknown value is a CLI argument error naming every shipped back end.
+        var backendOption = new Option<string?>("--backend")
+        {
+            Description = $"The back end that generates the assembly, one of {string.Join(", ", BackendNames.All)} (default: "
+                + $"{BackendNames.Of(Backends.Default)}: chooses per program, and prints C# for Roslyn while no construct family is lowered to IL; csharp is C# compiled by Roslyn; "
+                + $"srm and cecil write CIL directly). Without the option the environment variable {BackendSelection.EnvironmentVariable} selects it. An explicit srm or cecil refuses, "
+                + "by name, a program it does not compile yet (exit "
+                + $"{ExitCode(CompilerDriver.Outcome.BackendRefused)}).",
+            HelpName = string.Join("|", BackendNames.All),
+        };
+
+        // kb/Work PB6855: write the generated C# beside the assembly. auto and csharp always write it (the C# printer runs on every compile), so the option names what an IL
+        // back end does once it prints the emit tree (PB6838 P3); until then the explicit srm and cecil back ends lower from the bound tree and have no C# to write.
+        var emitCSharpOption = new Option<bool>("--emit-csharp")
+        {
+            Description = "Write the generated C# beside the assembly as BASE.g.cs. The auto and csharp back ends always do; srm and cecil cannot yet.",
+        };
+
+        // kb/Work PB6848: the emit tree the C# back end lowered (DESIGN-emit-tree.md §6), written beside the assembly as BASE.tree.txt. A debugging
+        // aid for the lowering's authors, so it is hidden from the help and the manual; it needs the back end that lowers through the tree today.
+        var emitTreeOption = new Option<bool>("--emit-tree")
+        {
+            Description = "Write the lowered emit tree (canonical text, under the tree checker's verdict) beside the assembly as BASE.tree.txt; the csharp back end only.",
+            Hidden = true,
+        };
+
         // kb/Work PB1525: ISO §2023:4.2.10 — "An implementation shall provide a warning mechanism that optionally may be
         // invoked by the user at compile time to indicate use of a nonstandard extension in a compilation group."
         // This is that mechanism. It is a pure opt-in: without it a compile prints exactly what it printed before.
@@ -226,6 +259,27 @@ internal static class Program
                 if (WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression.Problem(v) is { } problem)
                     result.AddError($"--suppress: {problem}.");
         });
+
+        // kb/Work PB6127: ISO §2023:4.2.2 — the warning mechanism "shall provide a suboption for selection or suppression of
+        // checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3, Returning items, and in
+        // 9.3.8.2.3, Conformance between interfaces". This is that suboption (docs/INTERPROGRAM_DESIGN.md D9):
+        // on (the default) reports each violation as the compile-time error it is; off asks none of those rules, and the standard
+        // defines no result for a nonconforming activation. An unknown value is a CLI argument error.
+        var conformanceCheckingOption = new Option<string?>("--conformance-checking")
+        {
+            Description = "Whether the compilation checks the conformance rules for parameters, returning items and interfaces "
+                + "(ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3): on (default — a violation is a compile-time error) or off (no such "
+                + "check at compile time).",
+            HelpName = string.Join("|", OnOffSpellings),
+        };
+        conformanceCheckingOption.Validators.Add(result => ValidateOnOff(result, "--conformance-checking"));
+
+        // kb/Work PB6810: the compile's per-phase wall time and JIT cost, a table on standard error after the compile.
+        var timingsOption = new Option<bool>("--timings")
+        {
+            Description = "Print a per-phase timing table (preprocess, lex/parse, bind, validate, C# emit, Roslyn compile and emit, "
+                + "write, listing) and each bind pass's time to standard error after the compile.",
+        };
 
         // kb/Work PB2100: ISO §2023:8.13 — "The implementor shall provide a mechanism that allows the user to specify whether to
         // update the external repository when a compilation unit is compiled." This is that mechanism
@@ -340,11 +394,11 @@ internal static class Program
         });
 
         // The batch check is a separate tree (Parse), so this description is where the compile's help names it.
-        var root = new RootCommand("cobol — translate a COBOL source unit to typed-native .NET (the Roslyn backend). "
+        var root = new RootCommand("cobol — translate a COBOL source unit to typed-native .NET (by default C# compiled by Roslyn; --backend selects another). "
             + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
-            signEncodingOption, numericDisplayOption, sourceFormatOption, flagExtensionsOption, suppressOption, repositoryUpdateOption,
+            signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
@@ -355,6 +409,25 @@ internal static class Program
             if (result.GetValue(listingFormatOption) is { Length: > 0 } named
                 && WiseOwl.Cobol.Listing.ListingRequest.FormatsProblem(result.GetValue(listingOutputOption), ListingFormatsOf(named)) is { } problem)
                 result.AddError($"--listing-format: {problem}.");
+        });
+
+        root.Validators.Add(result =>
+        {
+            // THE ONE JUDGE OF THE SELECTION (kb/Work PB6855): the option when it is given, else the variable. A name that is no back end is an error naming its
+            // source, whichever it is: an invalid WISEOWL_COBOL_BACKEND is never a silent auto. An option with no argument is the option's own error, and the
+            // variable is judged in its place.
+            var named = result.GetResult(backendOption);
+            BackendId? chosen = BackendSelection.Resolve(named is null || named.Tokens.Count == 0 ? null : named.GetValueOrDefault<string?>(), backendVariable, out string? problem);
+            if (chosen is null)
+            {
+                result.AddError(problem!);
+                return;
+            }
+            BackendId selected = chosen.Value;
+            if (result.GetValue(emitTreeOption) && selected is not (BackendId.CSharp or BackendId.Auto))
+                result.AddError($"--emit-tree needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Of(BackendId.Auto)}: the CIL back ends do not lower through the emit tree yet.");
+            if (result.GetValue(emitCSharpOption) && selected is not (BackendId.CSharp or BackendId.Auto))
+                result.AddError($"--emit-csharp needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Of(BackendId.Auto)}: the CIL back ends do not lower through the emit tree yet.");
         });
 
         CliOptions Resolve(ParseResult parse)
@@ -384,6 +457,11 @@ internal static class Program
             _ = TryParseOnOff(parse.GetValue(repositoryUpdateOption), out bool repositoryUpdate);
             // Likewise: on, the documented default (DESIGN-external-repository §9.2).
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
+            // Likewise: on, the documented default (kb/Work PB6127).
+            _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
+            // A selection the validator accepted (the option, else WISEOWL_COBOL_BACKEND, else the default back end; kb/Work PB6834, PB6855): a parse it refused never reaches here.
+            BackendId backend = BackendSelection.Resolve(parse.GetValue(backendOption), backendVariable, out string? backendProblem)
+                ?? throw new InvalidOperationException($"the parser accepted a back end selection it cannot resolve: {backendProblem}");
             // No --repository is the output directory (null), never an empty search space.
             string[]? repositories = parse.GetValue(repositoryOption) is { Length: > 0 } named ? named : null;
 
@@ -412,7 +490,8 @@ internal static class Program
                 parse.GetValue(copyOption) ?? [], parse.GetValue(runOption),
                 signEncoding, sourceFormat, parse.GetValue(flagExtensionsOption), numericDisplay, repositoryUpdate,
                 repositories, parse.GetValue(referenceOption) ?? [], repositoryCheck, listing,
-                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null);
+                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking,
+                parse.GetValue(timingsOption), backend, parse.GetValue(emitTreeOption));
         }
 
         // The root's OWN action: a bare `cobol <source>` compiles.
@@ -569,7 +648,7 @@ internal static class Program
         string? nist = f.Length > 2 && f[2].Length > 0 ? f[2] : null;
         bool permissive = f.Length > 3 && f[3] == "1";
         var r = CompilerDriver.Compile(new CompilerDriver.Options(
-            source, EditionInfo.Of(std, permissive), NistTestName: nist, CheckOnly: true));
+            source, EditionInfo.Of(std, permissive), NistTestName: nist, CheckOnly: true), Backends.Create(Backends.Default));
         return $"{source}\t{std}\t{(r.Success ? "PASS" : "FAIL")}";
     }
 
@@ -599,7 +678,7 @@ internal static class Program
         return value is not null && Array.IndexOf(StdSpellings, value) >= 0 && int.TryParse(value, out year);
     }
 
-    /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>) accepts.</summary>
+    /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>, <c>--conformance-checking</c>) accepts.</summary>
     internal static readonly string[] OnOffSpellings = ["on", "off"];
 
     /// <summary>Parse an on/off option's value (case-insensitive); an absent value is the default, on, and answers
@@ -626,16 +705,57 @@ internal static class Program
             result.AddError($"{option} must be one of {string.Join(", ", OnOffSpellings)} (got {v}).");
     }
 
+    /// <summary>The options <see cref="CompilerDriver"/> compiles with for a resolved command line: the ONE mapping from
+    /// <see cref="CliOptions"/> to <see cref="CompilerDriver.Options"/>, so the conformance suite's in-process runner and its
+    /// <c>run.py</c> drift test (kb/Work PB6829) read the options the command line means from here.</summary>
+    internal static CompilerDriver.Options ToDriverOptions(CliOptions options) => new(
+        options.SourcePath, options.Edition, options.OutputPath, options.NistTestName, options.CopyPaths,
+        SignEncoding: options.SignEncoding, SourceFormat: options.SourceFormat,
+        FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
+        RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
+        ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
+        Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking);
+
+    /// <summary>What a compile prints, and the exit code it ends with: the ONE rendering of a <see cref="CompilerDriver.Result"/> as the
+    /// command's standard output and error (the lines of the compilation's own DISPLAY directives, ISO §2023:7.3.12.4 GR1, DOC-A.1-53,
+    /// kb/Work PB1538, each to the stream it names; every warning, indented, on standard error ALWAYS, success or failure, so migration
+    /// users see them without a failing build, P2.1; on a failure the back end's failure or refusal headline and every error) and its POSIX exit code
+    /// (<see cref="ExitCode"/>). The conformance suite's replay (kb/Work PB6829) renders the in-process compiler's result through this
+    /// too, so what <c>run.py</c> reads of a replayed compile is what it reads of the command's.</summary>
+    internal static int Report(CompilerDriver.Result result, TextWriter output, TextWriter error)
+    {
+        foreach (var transfer in result.CompileOutput)
+            (transfer.Stream == WiseOwl.Cobol.Frontend.Diagnostics.CompileOutputStream.Error ? error : output)
+                .WriteLine(transfer.Text);
+        foreach (string w in result.Warnings)
+            error.WriteLine($"  {w}");
+        if (result.Success) return 0;
+        if (result.Status == CompilerDriver.Outcome.BackendError)
+            error.WriteLine(BackendFailureHeadline(result.GeneratedCsPath));
+        else if (result.Status == CompilerDriver.Outcome.BackendRefused)
+            error.WriteLine(BackendRefusalHeadline);
+        foreach (string e in result.Errors)
+            error.WriteLine($"  {e}");
+        return ExitCode(result.Status);
+    }
+
+    /// <summary>The <c>--timings</c> line that says which back end <c>auto</c> chose and why it did not choose IL (kb/Work PB6855, F9); null when no composite chose.</summary>
+    internal static string? BackendLine(CompilerDriver.Result result) =>
+        result.Backend is { } chosen
+            ? $"back end: {BackendNames.Of(chosen)} (auto{(result.BackendReason is { } reason ? ": " + reason : "")})"
+            : null;
+
     /// <summary>Compile per the resolved options, print diagnostics, and map the outcome to a POSIX exit code.</summary>
     private static int RunCompile(CliOptions options)
     {
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(
-            options.SourcePath, options.Edition, options.OutputPath, options.NistTestName, options.CopyPaths,
-            SignEncoding: options.SignEncoding, SourceFormat: options.SourceFormat,
-            FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
-            RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
-            ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
-            Suppress: options.Suppress));
+        var timings = options.Timings ? WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Start() : null;
+        var result = CompilerDriver.Compile(ToDriverOptions(options), Backends.Create(options.Backend, options.EmitTree));
+        if (timings is not null)
+        {
+            timings.Stop();
+            Console.Error.Write(timings.Render());
+            if (BackendLine(result) is { } chosen) Console.Error.WriteLine(chosen);
+        }
 
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
         // diagnostics; the request admits exactly one format there (ListingRequest.FormatsProblem). It is streamed (kb/Work PB5941)
@@ -644,26 +764,8 @@ internal static class Program
         if (options.Listing is { WritesFiles: false } request && result.Listing is { } document)
             WiseOwl.Cobol.Listing.ListingOutput.Write(request.Formats, document, request, Console.Out);
 
-        // What the compilation itself transferred — the lines of its DISPLAY directives (ISO §2023:7.3.12.4 GR1, DOC-A.1-53,
-        // kb/Work PB1538) — each to the compiler stream it names, in the order the directives were met.
-        foreach (var transfer in result.CompileOutput)
-            (transfer.Stream == WiseOwl.Cobol.Frontend.Diagnostics.CompileOutputStream.Error ? Console.Error : Console.Out)
-                .WriteLine(transfer.Text);
-
-        // Edition warnings (obsolete/archaic 0903 flags; removed constructs under --permissive) print to stderr
-        // ALWAYS — success or failure — so migration users see them without a failing build (P2.1).
-        foreach (string w in result.Warnings)
-            Console.Error.WriteLine($"  {w}");
-
-        if (!result.Success)
-        {
-            if (result.Status == CompilerDriver.Outcome.BackendError)
-                Console.Error.WriteLine(BackendFailureHeadline(result.GeneratedCsPath));
-            foreach (string e in result.Errors)
-                Console.Error.WriteLine($"  {e}");
-
-            return ExitCode(result.Status);
-        }
+        int exit = Report(result, Console.Out, Console.Error);
+        if (exit != 0) return exit;
 
         if (options.Run && result.Library)
         {
@@ -683,6 +785,10 @@ internal static class Program
             ? $"error: backend compilation failed (generated C# at {generatedCsPath}):"
             : "error: backend compilation failed:";
 
+    /// <summary>The line that introduces a back end's refusal of a program it does not compile yet (kb/Work PB6834): the program
+    /// is legal and the compiler is not wrong, so the line says neither.</summary>
+    internal const string BackendRefusalHeadline = "error: the selected back end does not compile this program:";
+
     /// <summary>The exit status of <c>--run</c> given for a library: POSIX sysexits EX_USAGE, a usage error. The manual's
     /// command-line page lists it and <c>UserManualDriftTests</c> reads it from here.</summary>
     internal const int LibraryRunExitCode = 64;
@@ -690,7 +796,9 @@ internal static class Program
     /// <summary>The process exit code of a compile outcome, POSIX sysexits: 0 success, 66 no input, 73 an output that cannot be
     /// created (a path naming no file in a directory, or a file the host refuses to write; kb/Work PB4502), 65 a data/format
     /// error IN THE SOURCE (a parse error or a binding/conformance diagnostic — the program is wrong), 70 an internal
-    /// software error (the backend refused the C# this compiler generated — the compiler is wrong). Every outcome
+    /// software error (the backend refused the C# this compiler generated — the compiler is wrong), 69 a service that is
+    /// unavailable (EX_UNAVAILABLE: the selected back end does not compile a construct the program uses yet, kb/Work PB6834;
+    /// the program is legal and another back end compiles it). Every outcome
     /// is named and an unnamed one throws, never a silent 70: the binding phase's refusal of the source once fell to
     /// that default and reported a wrong program as a compiler failure (kb/Work PB3175).</summary>
     internal static int ExitCode(CompilerDriver.Outcome status) => status switch
@@ -700,6 +808,7 @@ internal static class Program
         CompilerDriver.Outcome.OutputNotWritable => 73,
         CompilerDriver.Outcome.FrontendError or CompilerDriver.Outcome.BindError => 65,
         CompilerDriver.Outcome.BackendError => 70,
+        CompilerDriver.Outcome.BackendRefused => 69,
         _ => throw new ArgumentOutOfRangeException(nameof(status), status, "an outcome with no exit code"),
     };
 

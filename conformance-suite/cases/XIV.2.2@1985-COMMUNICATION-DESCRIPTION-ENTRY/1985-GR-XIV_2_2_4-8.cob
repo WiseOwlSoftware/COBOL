@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR8 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -27,6 +26,7 @@
        01  DEFS-REC PIC X(60).
        WORKING-STORAGE SECTION.
        01  BUF PIC X(10).
+       01  IN-DATE-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -64,16 +64,23 @@
            MOVE SPACES TO IN-S1 IN-S2 IN-S3.
            MOVE ZERO TO IN-DATE.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "RECEIVE " IN-STAT " " IN-DATE.
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE IN-DATE TO IN-DATE-E
+           DISPLAY "RECEIVE " IN-STAT " " IN-DATE-E.
            MOVE 111111 TO IN-DATE.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "ACCEPT  " IN-STAT " " IN-DATE.
+           MOVE IN-DATE TO IN-DATE-E
+           DISPLAY "ACCEPT  " IN-STAT " " IN-DATE-E.
            DISABLE INPUT CIN.
-           DISPLAY "DISABLE " IN-STAT " " IN-DATE.
+           MOVE IN-DATE TO IN-DATE-E
+           DISPLAY "DISABLE " IN-STAT " " IN-DATE-E.
            ENABLE INPUT CIN.
-           DISPLAY "ENABLE  " IN-STAT " " IN-DATE.
+           MOVE IN-DATE TO IN-DATE-E
+           DISPLAY "ENABLE  " IN-STAT " " IN-DATE-E.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "RECEIVE " IN-STAT " " IN-DATE.
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE IN-DATE TO IN-DATE-E
+           DISPLAY "RECEIVE " IN-STAT " " IN-DATE-E.
            STOP RUN.

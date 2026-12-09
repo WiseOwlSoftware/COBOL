@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.21.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.21.4 GR5 (THE PERFORM STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -15,11 +14,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        77  I PIC 9 VALUE 0.
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        P1.
            PERFORM 2 TIMES
                ADD 1 TO I
-               DISPLAY "IN " I
+               MOVE I TO I-E
+               DISPLAY "IN " I-E
            END-PERFORM
-           DISPLAY "OUT " I
+           MOVE I TO I-E
+           DISPLAY "OUT " I-E
            STOP RUN.

@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -92,7 +93,7 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
                 $"IntrinsicArgumentRules.Verified names '{name}', which the catalog does not — a schema nothing can call.");
             int positions = Math.Min(sig.MaxArgs, IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition);
             for (int i = 0; i < positions; i++)
-                if (schema.At(i) is { Kind: 'i' })
+                if (schema.At(i) is { Class: ArgClass.Integer })
                     keys.Add($"{name}#{i + 1}");
         }
         return keys;
@@ -143,7 +144,7 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
         string dllPath = Path.Combine(TempDir, "pb651intpos.dll");
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free));
+            srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
 
         // ⛔ A BACKEND error is the PB635 signature: Roslyn refusing generated C# for source the front end accepted.
         Assert.True(compiled.Success,

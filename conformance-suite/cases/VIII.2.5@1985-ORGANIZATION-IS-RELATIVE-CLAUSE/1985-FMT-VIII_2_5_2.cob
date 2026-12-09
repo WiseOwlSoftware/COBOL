@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VIII.2.5.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.5.2 (THE ORGANIZATION IS RELATIVE CLAUSE), the
       *> general format [ ORGANIZATION IS ] RELATIVE, grants three
@@ -43,6 +42,9 @@
        01  K1 PIC 9(4).
        01  K2 PIC 9(4).
        01  K3 PIC 9(4).
+       01  K1-E PIC ZZZ9.
+       01  K2-E PIC ZZZ9.
+       01  K3-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P0.
            OPEN OUTPUT F1 F2 F3.
@@ -61,17 +63,23 @@
            CLOSE F1 F2 F3.
            OPEN INPUT F1 F2 F3.
            READ F1 AT END DISPLAY "F1 EOF".
-           DISPLAY "F1 " K1 " " R1.
+           MOVE K1 TO K1-E
+           DISPLAY "F1 " K1-E " " R1.
            READ F1 AT END DISPLAY "F1 EOF".
-           DISPLAY "F1 " K1 " " R1.
+           MOVE K1 TO K1-E
+           DISPLAY "F1 " K1-E " " R1.
            READ F2 AT END DISPLAY "F2 EOF".
-           DISPLAY "F2 " K2 " " R2.
+           MOVE K2 TO K2-E
+           DISPLAY "F2 " K2-E " " R2.
            READ F2 AT END DISPLAY "F2 EOF".
-           DISPLAY "F2 " K2 " " R2.
+           MOVE K2 TO K2-E
+           DISPLAY "F2 " K2-E " " R2.
            READ F3 AT END DISPLAY "F3 EOF".
-           DISPLAY "F3 " K3 " " R3.
+           MOVE K3 TO K3-E
+           DISPLAY "F3 " K3-E " " R3.
            READ F3 AT END DISPLAY "F3 EOF".
-           DISPLAY "F3 " K3 " " R3.
+           MOVE K3 TO K3-E
+           DISPLAY "F3 " K3-E " " R3.
            READ F3 AT END DISPLAY "F3 EOF".
            CLOSE F1 F2 F3.
            STOP RUN.

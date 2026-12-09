@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.12.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.12.4 GR1 (THE DATA-NAME CLAUSE). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -24,6 +23,7 @@
        WORKING-STORAGE SECTION.
        01  WS-AMT PIC 9(3) VALUE 0.
        01  WS-TOT PIC 9(5) VALUE 0.
+       01  WS-TOT-E PIC ZZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL
@@ -41,7 +41,8 @@
            MOVE 7 TO WS-AMT.
            GENERATE DLINE.
            MOVE TOT TO WS-TOT.
-           DISPLAY WS-TOT.
+           MOVE WS-TOT TO WS-TOT-E
+           DISPLAY WS-TOT-E.
            TERMINATE RPT.
            CLOSE RPT-FILE.
            STOP RUN.

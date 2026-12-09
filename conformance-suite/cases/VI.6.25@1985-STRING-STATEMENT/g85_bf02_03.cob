@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.25.4-2, 1985-GR-VI.6.25.4-3, 1985-GR-VI.6.25.4-4, 1985-GR-VI.6.25.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.25.4 GR2 - SIZE moves the complete sending item (S1);
       *> literal-2 (S2) and identifier-2 (S3, two characters) delimit the
@@ -31,6 +30,7 @@
        01  WS-DL    PIC XX VALUE "CD".
        01  WS-SRC2  PIC X(6) VALUE "ABCDEF".
        01  WS-P     PIC 99.
+       01  WS-P-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE ALL "*" TO WS-R.
@@ -62,5 +62,6 @@
            MOVE "1234567890AB" TO WS-R.
            MOVE 3 TO WS-P.
            STRING "XY" DELIMITED BY SIZE INTO WS-R WITH POINTER WS-P.
-           DISPLAY "S7 [" WS-R "] " WS-P.
+           MOVE WS-P TO WS-P-E
+           DISPLAY "S7 [" WS-R "] " WS-P-E.
            STOP RUN.

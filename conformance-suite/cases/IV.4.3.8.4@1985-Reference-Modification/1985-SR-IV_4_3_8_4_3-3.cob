@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.4.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.4.3 SR3 (Reference Modification). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -25,6 +24,7 @@
        01  W1 PIC X(8) VALUE SPACE.
        01  I1 PIC 9 VALUE 2.
        01  CNT PIC 9(2) VALUE 0.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-1.
            MOVE A1 (2:3) TO W1.
@@ -50,7 +50,8 @@
                DISPLAY "NOT NUMERIC".
            MOVE "AXBXCXDX" TO A1.
            INSPECT A1 (1:4) TALLYING CNT FOR ALL "X".
-           DISPLAY CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E.
            INSPECT A1 (5:4) REPLACING ALL "X" BY "-".
            DISPLAY A1.
            MOVE SPACE TO W1.

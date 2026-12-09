@@ -3,8 +3,14 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904 (review R1-4): the native character set is
+      *> "The implementor-defined character set" (§1985:III.2 p179),
+      *> and a CLASS THRU phrase names "the contiguous characters in
+      *> the native character set" between its two literals
+      *> (§1985:VI.4.5.4 GR10), so only those two end characters are
+      *> in the class for certain and no character is outside it for
+      *> certain. The class tests here read only end characters.
       *> kb/Work PB845. COBOL-85's 8.9 list does not reserve NATIONAL or
       *> BIT (both were added in COBOL-2002), so at this edition each is
       *> an ordinary user-defined word, in every slot that names
@@ -46,7 +52,7 @@
            CLASS BIT IS "A" THRU "C".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 Y PIC X VALUE "B".
+       01 Y PIC X VALUE "C".
        PROCEDURE DIVISION.
        PB4305-LEAD.
            IF Y BIT

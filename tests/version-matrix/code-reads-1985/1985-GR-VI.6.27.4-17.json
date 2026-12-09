@@ -85,5 +85,17 @@
   "evidence": "Read StringEmitter.cs#EmitUnstring: the GR17a test exists only with POINTER (`if (ptr < 1 || ptr > src.Length)`), GR17b is `if (ptr <= src.Length) ovf = true` after the receivers, and the only edition switch is DialectBehavior.UnstringZeroLengthSenderTerminates (2002 on). runs1-001 (--std 85): 'AB,,,C' DELIMITED BY ALL ',' INTO one receiver -> OVERFLOW [AB ] (C unexamined after the ALL run); two-character delimiter ';;' with two receivers -> NO OVERFLOW P=07; size-0 ODO sender WITH POINTER 1 -> OVERFLOW P=01 T=00 (GR17a, 1 > size 0, no transfer, tally untouched); size-0 sender without POINTER -> NO OVERFLOW (no identifier-7 to test, nothing unexamined); size 3 with pointer 4 -> OVERFLOW P=04; pointer 3 -> NO OVERFLOW P=04 [Z  ]. At --std 2023 the two size-0 statements print nothing (the 2002+ zero-length termination), the rest the same. cite.py: OK §1985:VI.6.27.4 GR17; OK §1985:VI.6.27.4 GR18.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "5c353a688d08900ef1416477a47198a581c3af4d361784661ee509eed204331f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitOverflow",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitOverflow",
+   "digest": "ad2d9957e70e04c5bfa884783daa261aebc04745bc94add293dd8062d65c9c04"
+  }
+ ]
 }

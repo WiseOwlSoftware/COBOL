@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.10.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.10.2 - FUNCTION COS ( argument-1 ), argument-1 as a
       *> literal, an identifier and an arithmetic expression

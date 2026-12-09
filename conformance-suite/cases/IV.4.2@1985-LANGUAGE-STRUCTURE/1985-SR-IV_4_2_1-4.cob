@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.1-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.1 SR4 (LANGUAGE STRUCTURE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -17,11 +16,14 @@
        01  T.
            05  E PIC 9 OCCURS 3 TIMES.
        01  N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE 1 TO E (1).
            MOVE 2 TO E (2).
            MOVE 3 TO E (3).
            COMPUTE N = (E (1) + E (2)) * E (3).
-           IF (N = 9) DISPLAY "N=" N.
+           IF (N = 9)
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
            STOP RUN.

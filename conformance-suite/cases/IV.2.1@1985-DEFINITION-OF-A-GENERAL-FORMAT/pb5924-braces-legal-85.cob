@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.2.1.4-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.2.1.4 (cite.py: OK): "must be either explicitly specified"
       *> INSPECT REPLACING with ALL chosen from the braces: ABA

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.20.4-2, 1985-GR-XIII.3.20.4-3, 1985-GR-XIII.3.20.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.20.4 GR2 - the report heading is processed once
       *> per report, as its first group, during the chronologically
@@ -81,6 +80,8 @@
        01  WS-TAG          PIC X     VALUE SPACE.
        01  WS-LINE         PIC X(20) VALUE SPACES.
        01  WS-N            PIC 9     VALUE 0.
+       01  WS-P-E PIC X.
+       01  WS-L-E PIC Z9.
        REPORT SECTION.
        RD  R1 PAGE LIMIT 10 LINES HEADING 1
                FIRST DETAIL 3 LAST DETAIL 6 FOOTING 7.
@@ -196,7 +197,9 @@
            END-IF.
        SHOW-LINE.
            IF WS-LINE NOT = SPACES
-               DISPLAY WS-TAG " P" WS-P " L" WS-L " "
+               MOVE WS-P TO WS-P-E
+               MOVE WS-L TO WS-L-E
+               DISPLAY WS-TAG " P" WS-P-E " L" WS-L-E " "
                    WS-LINE (1:WS-E)
            END-IF.
            MOVE SPACES TO WS-LINE.

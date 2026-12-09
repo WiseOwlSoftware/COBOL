@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.26.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.26.4 GR4 - 'enough places are carried so as not to
       *> lose significant digits'. L1 (format 1, §1985:VI.6.26.4 GR1):
@@ -28,15 +27,21 @@
        77  G  PIC 9.
        77  H  PIC 99.
        77  FE PIC 9.99.
+       01  C-E PIC Z9.
+       01  G-E PIC X.
+       01  H-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            SUBTRACT A B FROM C.
-           DISPLAY "L1 " C.
+           MOVE C TO C-E
+           DISPLAY "L1 " C-E.
            SUBTRACT D E FROM F.
            MOVE F TO FE.
            DISPLAY "L2 " FE.
            SUBTRACT 999 FROM 1000 GIVING G.
-           DISPLAY "L3 " G.
+           MOVE G TO G-E
+           DISPLAY "L3 " G-E.
            SUBTRACT A B FROM 100 GIVING H.
-           DISPLAY "L4 " H.
+           MOVE H TO H-E
+           DISPLAY "L4 " H-E.
            STOP RUN.

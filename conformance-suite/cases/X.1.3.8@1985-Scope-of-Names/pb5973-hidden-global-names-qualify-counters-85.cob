@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-2, 1985-GR-X.1.3.8.2-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5973 review R1-1. §1985:X.1.3.8.2 GR1 (cite.py: OK):
       *> over program B's names and its containers' global names "the

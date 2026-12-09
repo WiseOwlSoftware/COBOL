@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XV.3.2.4 GR7 (THE USE FOR DEBUGGING STATEMENT). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -20,6 +19,8 @@
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
        01 W-A PIC 99 VALUE 1.
+       01  W-A-E PIC Z9.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        DBG SECTION.
@@ -29,7 +30,8 @@
        DBG-A SECTION.
            USE FOR DEBUGGING ON ALL REFERENCES OF W-A.
        DBG-A-PARA.
-           DISPLAY "DEBUG W-A " W-A.
+           MOVE W-A TO W-A-E
+           DISPLAY "DEBUG W-A " W-A-E.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
@@ -41,4 +43,5 @@
            STOP RUN.
        P1.
            ADD 1 TO CNT.
-           DISPLAY "P1 " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "P1 " CNT-E.

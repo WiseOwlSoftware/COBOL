@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.13.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB842 - AN EVALUATE SELECTION SUBJECT MAY BE ANY CONDITION (condition-1), NOT ONLY A CLASS TEST.
       *> Every expected line below is derived from the rule text, never from a run.

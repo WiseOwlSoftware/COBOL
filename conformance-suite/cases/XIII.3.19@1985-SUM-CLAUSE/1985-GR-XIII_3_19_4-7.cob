@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.19.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.19.4 GR7 (THE SUM CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -25,6 +24,7 @@
        01  WS-KEY            PIC X.
        01  WS-AMT            PIC 9.
        01  WS-SUM            PIC 9(3).
+       01  WS-SUM-E PIC ZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS WS-KEY
@@ -41,7 +41,8 @@
            USE BEFORE REPORTING CF-GRP.
        CF-PARA.
            MOVE SUM-AMT TO WS-SUM.
-           DISPLAY "CF " WS-SUM.
+           MOVE WS-SUM TO WS-SUM-E
+           DISPLAY "CF " WS-SUM-E.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        P1.

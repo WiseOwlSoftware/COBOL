@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.1.2-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.1.2 p2 (INTRODUCTION TO THE NUCLEUS MODULE). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -12,7 +11,8 @@
       *> lineage-reads-1985/s-08.json by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
       * 1985-GR-VI.1.2-p2: Nucleus level 2 statements, qualification,
-      * a seven-dimensional table. Expect: 007 B 3 AXC 3 AB-CD 7 OK
+      * a seven-dimensional table. Expect: 0 7 B 3 AXC 3 AB-CD 7 OK
+      * (K is shown through K-E1 PIC Z9, so 07 reads " 7").
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NUCL2.
        DATA DIVISION.
@@ -36,32 +36,41 @@
        01 C PIC 9.
        01 TB.
           02 E OCCURS 3 INDEXED BY I PIC X.
+       01  K-E1 PIC Z9.
+       01  C-E PIC X.
+       01  A7-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN.
            INITIALIZE T7.
            COMPUTE K OF G1 = 2 + 5.
            MOVE 7 TO A7 (2, 2, 2, 2, 2, 2, 2).
            MOVE A7 (2, 2, 2, 2, 2, 2, 2) TO K IN G2.
-           IF K OF G1 = K OF G2 DISPLAY "0" K OF G1 WITH NO ADVANCING.
+           IF K OF G1 = K OF G2
+           MOVE K OF G1 TO K-E1
+           DISPLAY "0" K-E1 WITH NO ADVANCING.
            EVALUATE TRUE
              WHEN K OF G1 > 5 DISPLAY " B" WITH NO ADVANCING
              WHEN OTHER DISPLAY " WRONG" WITH NO ADVANCING
            END-EVALUATE.
            MOVE "ZBY" TO TB.
            SET I TO 1.
-           SEARCH E WHEN E (I) = "Y" SET C TO I DISPLAY " " C
+           SEARCH E WHEN E (I) = "Y" SET C TO I
+           MOVE C TO C-E
+           DISPLAY " " C-E
                     WITH NO ADVANCING
            END-SEARCH.
            INSPECT S REPLACING ALL "B" BY "X".
            DISPLAY " " S WITH NO ADVANCING.
            MOVE 0 TO C.
            INSPECT S TALLYING C FOR CHARACTERS.
-           DISPLAY " " C WITH NO ADVANCING.
+           MOVE C TO C-E
+           DISPLAY " " C-E WITH NO ADVANCING.
            STRING "AB" DELIMITED BY SIZE "-" DELIMITED BY SIZE
                   "CD" DELIMITED BY SIZE INTO S2.
            DISPLAY " " S2 WITH NO ADVANCING.
            UNSTRING S2 DELIMITED BY "-" INTO P1X P2X.
            IF P1X = "AB" AND P2X = "CD"
-              DISPLAY " " A7 (2, 2, 2, 2, 2, 2, 2) " OK"
+              MOVE A7 (2, 2, 2, 2, 2, 2, 2) TO A7-E1
+              DISPLAY " " A7-E1 " OK"
            ELSE DISPLAY " WRONG".
            STOP RUN.

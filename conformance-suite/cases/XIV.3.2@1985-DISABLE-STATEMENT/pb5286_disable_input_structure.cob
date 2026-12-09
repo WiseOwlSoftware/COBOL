@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.2.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.2.4 GR3 (THE DISABLE STATEMENT). An output test.
       * X3.23-1985 XIV 3.2.4 general rule 3: DISABLE INPUT of a queue
@@ -27,6 +26,7 @@
        WORKING-STORAGE SECTION.
        01  MSG PIC X(5) VALUE "HELLO".
        01  KEYX PIC X(10) VALUE SPACES.
+       01  IN-CNT-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -76,7 +76,8 @@
            MOVE 5 TO OUT-LEN.
            SEND COUT FROM MSG WITH EMI.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "Q1 COUNT   " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "Q1 COUNT   " IN-CNT-E.
            MOVE "S1" TO IN-S1.
            DISABLE INPUT CIN.
            DISPLAY "DISABLE Q1/S1 " IN-STAT.

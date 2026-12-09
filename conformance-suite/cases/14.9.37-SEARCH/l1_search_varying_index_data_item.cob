@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.37.4-3]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR3b 1 — "If identifier-2 references an index
       *> data item, that data item is incremented by the same amount as,
@@ -32,6 +31,8 @@
        01 WS-D USAGE IS INDEX.
        01 WS-A PIC 9 VALUE 0.
        01 WS-B PIC 9 VALUE 0.
+       01  WS-A-E PIC X.
+       01  WS-B-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO WS-E (1).
@@ -49,7 +50,9 @@
            END-SEARCH.
            SET IX1 TO WS-D.
            SET WS-B TO IX1.
-           DISPLAY "L31A IX=" WS-A " D=" WS-B.
+           MOVE WS-A TO WS-A-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "L31A IX=" WS-A-E " D=" WS-B-E.
            SET IX1 TO 1.
            SET WS-D TO IX1.
            SET IX1 TO 3.
@@ -60,5 +63,7 @@
            END-SEARCH.
            SET IX1 TO WS-D.
            SET WS-B TO IX1.
-           DISPLAY "L31B IX=" WS-A " D=" WS-B.
+           MOVE WS-A TO WS-A-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "L31B IX=" WS-A-E " D=" WS-B-E.
            STOP RUN.

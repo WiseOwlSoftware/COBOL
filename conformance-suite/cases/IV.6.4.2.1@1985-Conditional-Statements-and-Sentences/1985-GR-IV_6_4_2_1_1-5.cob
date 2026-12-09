@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.6.4.2.1.1-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.2.1.1 GR5 (Conditional Statements and Sentences).
       *> An output test: the program must translate and run at 85 and
@@ -15,8 +14,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  X PIC 9 VALUE 9.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
        P1.
            ADD 1 TO X ON SIZE ERROR DISPLAY "SIZE ERROR".
-           DISPLAY X.
+           MOVE X TO X-E
+           DISPLAY X-E.
            STOP RUN.

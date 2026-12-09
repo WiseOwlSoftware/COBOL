@@ -3,6 +3,7 @@
 using System.Reflection;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
@@ -130,7 +131,7 @@ public sealed class ReferenceOccurrenceDriftTests
         HashSet<string> EntryLines, IReadOnlyList<(SymbolPosition Statement, string Verb, string Operand)> Unpaired, IReadOnlyList<string> Errors)
         Bind(CompilerDriver.Options options)
     {
-        var frontend = CompilerDriver.NewFrontend(options, new Frontend.CompilationInputs(), recordsListing: false);
+        var frontend = CompilerDriver.NewFrontend(options, new Frontend.Pipeline.CompilationInputs(), recordsListing: false);
         var diagnostics = new DiagnosticBag();
         var tree = frontend.Parse(options.SourcePath, diagnostics);
         Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
@@ -138,7 +139,7 @@ public sealed class ReferenceOccurrenceDriftTests
         var edition = new EditionContext(options.Edition.Year, options.Edition.Permissive) { RecordsReferences = true, VerifiesStorePairing = true };
         var binder = new BinderDriver();
         binder.Bind(tree!, edition, frontend.Directives);
-        var store = binder.Session.OoClasses.Entries;
+        var store = binder.Session.Elements.Entries;
         var occurrences = store.Occurrences().Select(o => (o.Occurrence, store[o.Entry].Class, store[o.Entry].Name)).ToList();
         var entryLines = new HashSet<string>(StringComparer.Ordinal);
         for (int id = 1; id <= store.Count; id++) entryLines.Add(WiseOwl.Cobol.Runtime.CobolNames.UpperFold(store[new SymbolId(id)].Name));

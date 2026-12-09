@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// quotation symbol, a national literal only by the floating form, no multiple-character token split by a join.</item>
 /// </list>
 /// </summary>
-internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics? gates, bool fixedForm, PhysicalLineRecord? kinds)
+internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics gates, bool fixedForm, PhysicalLineRecord? kinds)
 {
     /// <summary>Record what the physical line at <paramref name="site"/> is (<see cref="PhysicalLineKind"/>; DESIGN-listing.md
     /// section 4.4.1): the classifier records the indicator's answer first, and this builder overrides it where IT decides
@@ -83,11 +83,11 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <summary>Whether a COMMENT begins at <paramref name="at"/> of <paramref name="text"/> (outside any literal): the
     /// floating comment indicator (§2023:6.2.3.1), which fixed form reads only from COBOL-2002 on
     /// (<see cref="ReferenceFormatDiagnostics.FixedFormReadsFloatingComments"/>) — below it the characters are an ordinary
-    /// text-word that text manipulation reads and the one gate after it refuses (kb/Work PB5470). Without gates there
-    /// is no edition to ask, and the indicator is read as the comment it is at the standard's own edition.</summary>
+    /// text-word that text manipulation reads and the one gate after it refuses (kb/Work PB5470). The edition is always
+    /// the gates' own: every conversion is built with them (kb/Work PB6440).</summary>
     private bool CommentAt(ReadOnlySpan<char> text, int at) => ReadsComments && CobolSourceText.CommentIndicatorAt(text, at);
 
-    private bool ReadsComments => !fixedForm || gates is null || gates.FixedFormReadsFloatingComments;
+    private bool ReadsComments => !fixedForm || gates.FixedFormReadsFloatingComments;
 
     /// <summary>Hand <paramref name="division"/> the resultant lines it has not read — the LOGICAL text, after §2023:6.5 has
     /// joined a continued word or literal and removed the comments — so the one rule for which division the text is in
@@ -104,7 +104,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         for (; _divisionRead < _lines.Count; _divisionRead++)
         {
             string line = _lines[_divisionRead];
-            if (line.Length > 0 && !line.StartsWith(DebugLineCarrier.Text, StringComparison.Ordinal)) division.Read(line);
+            if (line.Length > 0 && !TextCarrier.DebugLine.IsLine(line)) division.Read(line);
         }
     }
 
@@ -152,7 +152,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
 
     /// <summary>A DEBUGGING line — the fixed indicator <c>D</c> or the floating indicator <c>&gt;&gt;D</c>, the one
     /// construct in two spellings (<see cref="TryEmitFloatingDebugging"/>) — carried as <paramref name="carrier"/> (the
-    /// <see cref="DebugLineCarrier.Text"/> and the line's program text) for <c>DebuggingLineRewriter</c> to keep or hide
+    /// <see cref="TextCarrier.DebugLine.Text"/> and the line's program text) for <c>DebuggingLineRewriter</c> to keep or hide
     /// per source unit (docs/CONFORMANCE.md D-DEBUG; kb/Work PB1705). Which of the two it is is decided after this
     /// walk, so the walk must read the line so that BOTH readings agree on every OTHER line:
     /// <list type="bullet">
@@ -191,7 +191,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         var spans = site.Spans(file, carrier.Length, 0, text.Length - carrier.Length);   // the carrier is written, not read
         if (_latest >= 0 && (_literal.AwaitsFloating || _literal.InLiteral && !_literal.PendingClose))
         {
-            gates?.NoteDebuggingLineBetweenLiteralParts(file, site.Line, indicatorColumn);
+            gates.NoteDebuggingLineBetweenLiteralParts(file, site.Line, indicatorColumn);
             _lines.Add(text);
             _origins.Add(spans);
             return;
@@ -206,7 +206,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     private void CheckNoDirective(string programText, TextSite site)
     {
         if (!CompilerDirectiveLine.TryParse(programText, out _) || TryFloatingDebugging(programText, spaceFilled: true, out _)) return;
-        gates?.OnDirectiveOnDebuggingLine(file, site.Line, site.Col(FirstNonSpace(programText)));
+        gates.OnDirectiveOnDebuggingLine(file, site.Line, site.Col(FirstNonSpace(programText)));
     }
 
     /// <summary>The FLOATING debugging indicator <c>&gt;&gt;D</c> (ISO/IEC 1989:2002 clause 6.1.2, "a debugging line when
@@ -238,8 +238,8 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     public bool TryEmitFloatingDebugging(string programText, TextSite site, bool spaceFilled)
     {
         if (!TryFloatingDebugging(programText, spaceFilled, out int at)) return false;
-        gates?.OnFloatingDebuggingLine(file, site.Line, site.Col(at));
-        EmitDebugging(DebugLineCarrier.Text, string.Concat(programText.AsSpan(0, at), "   ", programText.AsSpan(at + 3)), site, site.Col(at));
+        gates.OnFloatingDebuggingLine(file, site.Line, site.Col(at));
+        EmitDebugging(TextCarrier.DebugLine.Text, string.Concat(programText.AsSpan(0, at), "   ", programText.AsSpan(at + 3)), site, site.Col(at));
         return true;
     }
 
@@ -250,7 +250,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     public void CheckNoFloatingDebuggingOnFixedIndicator(string programText, TextSite site)
     {
         if (TryFloatingDebugging(programText, spaceFilled: true, out int at))
-            gates?.OnFloatingDebuggingOnFixedIndicator(file, site.Line, site.Col(at));
+            gates.OnFloatingDebuggingOnFixedIndicator(file, site.Line, site.Col(at));
     }
 
     /// <summary>One line of program text. <paramref name="text"/> is the program-text area — characters 8 through
@@ -261,7 +261,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// logical line ended in a floating literal continuation indicator (§2023:6.5 GR8).</summary>
     public void Add(string text, TextSite site, bool fixedContinuation)
     {
-        if (fixedContinuation) gates?.OnContinuation(file, site.Line);
+        if (fixedContinuation) gates.OnContinuation(file, site.Line);
         int first = FirstNonSpace(text);
         if (first < 0)
         {
@@ -282,7 +282,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         // X3.23-1985: "Area A of a continuation line must be blank" (kb/Work PB3168). A continuation line that continues
         // a directive is dropped below and diagnosed there.
         if (fixedContinuation && FixedFormLine.IsAreaAOffset(first) && !(_latest >= 0 && _latestIsDirective))
-            gates?.OnContinuationTextInAreaA(file, site.Line, site.Col(first));
+            gates.OnContinuationTextInAreaA(file, site.Line, site.Col(first));
         if (_latest >= 0 && _latestIsDirective && (fixedContinuation || _literal.AwaitsFloating))
             DropDirectiveContinuation(site, site.Col(first));
         else if (_latest >= 0 && _literal.AwaitsFloating) ContinueFloating(text, first, site, fixedContinuation);
@@ -296,7 +296,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// comment. A literal the directive left open is closed with it.</summary>
     private void DropDirectiveContinuation(TextSite site, int column)
     {
-        gates?.OnDirectiveContinued(file, site.Line, column);
+        gates.OnDirectiveContinued(file, site.Line, column);
         _literal = LiteralState.Outside;
         Discard(site);
     }
@@ -315,7 +315,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         }
         string line = state.InLiteral ? kept : kept.TrimSpacesEnd();
         bool directive = IsDirectiveLine(kept);
-        if (directive && (gates is null || gates.HasCompilerDirectives)) Classify(site, PhysicalLineKind.Directive);
+        if (directive && gates.HasCompilerDirectives) Classify(site, PhysicalLineKind.Directive);
         Emit(line, site.Spans(file, 0, 0, line.Length), state, directive);
     }
 
@@ -332,11 +332,11 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         var state = _literal with { AwaitsFloating = false };
         // A hyphen in column 7 on the continuation line of a floating-continued literal is the SECOND form of
         // continuation of that literal (§2023:6.2.3.2 SR4).
-        if (fixedContinuation) gates?.OnTwoContinuationForms(file, site.Line, FixedFormLine.IndicatorColumn);
+        if (fixedContinuation) gates.OnTwoContinuationForms(file, site.Line, FixedFormLine.IndicatorColumn);
         int contentAt = AfterOpeningQuote(text, first, state.Quote, site);
         string content = text[contentAt..];
         if (!fixedForm && PartIsEmpty(content, state.Quote))
-            gates?.OnEmptyLiteralPart(file, site.Line, site.Col(contentAt));
+            gates.OnEmptyLiteralPart(file, site.Line, site.Col(contentAt));
         Join(_lines[_latest], content, 0, state, site.At(contentAt), fixedContinuation);
     }
 
@@ -356,7 +356,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             // appended immediately to the right of the last character in the latest logical line". The WORD-
             // continuation shape (removed 2023, VCR row 2) is a splice joining two COBOL word characters;
             // literal continuation and non-word splices (after a period or parenthesis) are not word continuation.
-            if (gates is not null && LastNonSpace(head) is { } prev)
+            if (LastNonSpace(head) is { } prev)
             {
                 if (IsCobolWordChar(prev) && IsCobolWordChar(firstChar)) gates.OnWordContinuation(file, site.Line);
                 // §2023:6.2.3.2 SR3 / §2023:6.3.5 SR2: "All characters composing any multiple-character separator or
@@ -375,8 +375,8 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
 
         // A continued literal. §2023:6.3.5 SR2: "National literals may be continued only with a floating literal
         // continuation indicator"; §2023:6.2.3.2 SR4: one form of continuation per literal.
-        if (state.Opening.IsNational) gates?.OnNationalFixedContinuation(file, site.Line);
-        if (state.Form == ContinuationForm.Floating) gates?.OnTwoContinuationForms(file, site.Line, FixedFormLine.IndicatorColumn);
+        if (state.Opening.IsNational) gates.OnNationalFixedContinuation(file, site.Line);
+        if (state.Form == ContinuationForm.Floating) gates.OnTwoContinuationForms(file, site.Line, FixedFormLine.IndicatorColumn);
         state = state with { Form = ContinuationForm.Fixed };
 
         if (state.PendingClose)
@@ -403,7 +403,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     {
         char c = text[first];
         if (c == quote) return first + 1;
-        gates?.OnContinuationQuote(file, site.Line, site.Col(first), quote);
+        gates.OnContinuationQuote(file, site.Line, site.Col(first), quote);
         return CobolSourceText.IsQuotationSymbol(c) ? first + 1 : first;
     }
 
@@ -448,23 +448,23 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             case ScanStopKind.FloatingContinuation:
                 // The introduction gate is asked in FIXED form only, as the floating comment indicator's is (see
                 // ReportComment): free form is itself a 2002 introduction and this is its only continuation.
-                if (fixedForm) gates?.OnFloatingLiteralContinuation(file, site.Line, site.Col(at));
-                if (stop.CommentFollows) gates?.OnCommentAfterFloatingContinuation(file, site.Line, site.Col(at));
+                if (fixedForm) gates.OnFloatingLiteralContinuation(file, site.Line, site.Col(at));
+                if (stop.CommentFollows) gates.OnCommentAfterFloatingContinuation(file, site.Line, site.Col(at));
                 // Never on a fixed continuation line (§2023:6.2.3.2 SR5). A literal continued BOTH ways (SR4) is found where
                 // the second form is written: by ContinueFloating (a hyphen in column 7 after a floating indicator) and
                 // by ContinueFixed (a hyphen after a literal a floating indicator continued before).
-                if (fixedContinuation) gates?.OnFloatingOnFixedContinuation(file, site.Line, site.Col(at));
+                if (fixedContinuation) gates.OnFloatingOnFixedContinuation(file, site.Line, site.Col(at));
                 // A literal opened in THIS text with no content before the indicator (a carried-in literal's part is
                 // ContinueFloating's PartIsEmpty).
                 if (!fixedForm && stop.LiteralStart >= 0 && scanFrom + stop.LiteralStart == at)
-                    gates?.OnEmptyLiteralPart(file, site.Line, site.Col(at));
+                    gates.OnEmptyLiteralPart(file, site.Line, site.Col(at));
                 state = state with { AwaitsFloating = true, Form = ContinuationForm.Floating };
                 return text[..at];
             case ScanStopKind.Directive:
                 // §2023:7.3.3 SR2: a compiler directive is preceded only by spaces. The directive and the rest of the line
                 // are not program text — they are what the author meant as a directive — so they are cut, and the
                 // parser does not add a second, nameless error for the stray indicator (kb/Work PB1690).
-                gates?.OnDirectiveAfterProgramText(file, site.Line, site.Col(at));
+                gates.OnDirectiveAfterProgramText(file, site.Line, site.Col(at));
                 return text[..at];
             default:
                 return text;
@@ -485,7 +485,6 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// than a construct.</para></summary>
     private void ReportComment(string text, int at, TextSite site)
     {
-        if (gates is null) return;
         if (fixedForm) gates.OnFloatingComment(file, site.Line, site.Col(at));
         if (at > 0 && text[at - 1] != ' ') gates.OnUnseparatedFloatingComment(file, site.Line, site.Col(at));
     }

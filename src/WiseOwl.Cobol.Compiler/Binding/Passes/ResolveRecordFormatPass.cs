@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The ResolveRecordFormat pass (FilesResolved to FilesResolved): the syntax rules of the FORMAT clause (ISO §2023:13.18.24.3; ISO/IEC
+/// The ResolveRecordFormat pass (FilesResolved to FileRecordsScreened): the syntax rules of the FORMAT clause (ISO §2023:13.18.24.3; ISO/IEC
 /// 1989:2002 §13.16.22.2) and of the SELECT WHEN clause (§2023:13.18.51.3; §2002:13.16.49.2), and the resolution of each SELECT WHEN
 /// clause's condition-name to its level-88 entry (kb/Work PB5578).
 /// <para><b>Placement.</b> The rules ask about a file's WHOLE record list (SR1 of both clauses, SR2 - SR6 of SELECT WHEN), the level-88 entries
@@ -29,10 +29,13 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     public PassPhase Requires => PassPhase.FilesResolved;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.FileRecordsScreened;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.RecordFormat;
 
     /// <summary>Screen every file description entry's records, then every other 01 entry that carries a SELECT WHEN clause.</summary>
     public void Run(DataBinder binder)
@@ -47,7 +50,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         // §2023:13.18.51.4 GR2: a SELECT WHEN clause in the working-storage, local-storage or linkage section has no effect — but its
         // condition-name is a name, and a name that names nothing is refused wherever it is written.
         foreach (var root in binder.State.Forest.Roots)
-            if (root.SelectWhen is { IsOther: false } sw && !inFiles.Contains(root) && binder.Symbols.SelectWhenConditionsOf(root).Count == 0)
+            if (root.SelectWhen is { IsOther: false } sw && !inFiles.Contains(root) && binder.Symbols.ConditionNames.SelectWhenConditionsOf(root).Count == 0)
             {
                 using var _ = binder.Edition.At(sw.At);
                 binder.Edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
@@ -88,7 +91,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                         + $"({RecordFormatCitations.SelectWhen(level, "SR6")})");
                 continue;
             }
-            var inFile = binder.Symbols.SelectWhenConditionsOf(record).Where(c => RecordLayout.IsInRecordOfFile(file, c.Parent)).ToList();
+            var inFile = binder.Symbols.ConditionNames.SelectWhenConditionsOf(record).Where(c => RecordLayout.IsInRecordOfFile(file, c.Parent)).ToList();
             if (inFile.Count == 0)
             {
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,

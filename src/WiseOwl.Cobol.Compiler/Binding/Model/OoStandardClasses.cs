@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// external repository for the class" (§2023:12.3.8.3 SR6, and the implementation's own standard class is always
 /// there. How a specifier and that information choose the class "is implementor-defined" (§2023:12.3.8.4 GR6): a class
 /// DEFINED in the compilation group under the same name is the one the group's own specifiers mean, and the
-/// standard class answers only a name no definition of the group claims (<c>SymbolTable.ClassNames</c>).</para>
+/// standard class answers only a name no definition of the group claims (<c>ObjectClassNames</c>).</para>
 ///
 /// <para><b>What it is NOT.</b> It is never in <c>OoClassTable.Classes</c> — it has no source, binds no
 /// data and emits nothing — so every pass over the group's definitions is unaffected. It is reached only through
@@ -52,14 +52,14 @@ public static class OoStandardClasses
     /// <summary>The runtime member that implements New: the virtual <c>__New()</c> of <c>__FACTORY_BASE</c>, which
     /// creates through the covariant <c>__Create</c> every BASE-derived factory class overrides (OO deep-dive D4). It is
     /// NOT the uppercase method-name: a COBOL <c>METHOD-ID. NEW OVERRIDE.</c> in a BASE subclass adopts it as a C#
-    /// <c>override</c> (the override takes its base slot's ClrName, <c>OoClassTable.ResolveOverrides</c>), while a factory
+    /// <c>override</c> (the override takes its base slot's ClrName, <c>OverrideResolver.ResolveOverrides</c>), while a factory
     /// method NEW in a class outside BASE's hierarchy is an ordinary method emitted under its own name (kb/Work
     /// PB1582).</summary>
     public const string NewClrName = "__New";
 
     /// <summary>The runtime member that implements FactoryObject: the virtual <c>__FactoryObject()</c> of
     /// <c>WiseOwl.Cobol.Runtime.BASE</c>, which a COBOL <c>METHOD-ID. FactoryObject OVERRIDE.</c> adopts as a C#
-    /// <c>override</c> (its slot is named by <c>OoClassTable.NameMethodSlots</c>). It is NOT the uppercase method-name,
+    /// <c>override</c> (its slot is named by <c>OverrideResolver.NameMethodSlots</c>). It is NOT the uppercase method-name,
     /// for the reason <see cref="NewClrName"/> is not: a class named FactoryObject may override it, and a C# member may not
     /// be named like its enclosing type (CS0542; kb/Work PB3342), so the slot's name is one no class-name spells.</summary>
     public const string FactoryObjectClrName = "__FactoryObject";

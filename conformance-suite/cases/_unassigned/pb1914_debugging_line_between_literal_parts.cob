@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1914 - a debugging line written between the parts of a continued literal.
       *> The SOURCE-COMPUTER paragraph has no WITH DEBUGGING MODE, so a debugging line is a comment line

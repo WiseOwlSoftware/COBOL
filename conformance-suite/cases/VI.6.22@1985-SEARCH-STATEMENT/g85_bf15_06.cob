@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.22.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.22.4 GR5 - "After execution of
       *> imperative-statement-1 or imperative-statement-2, that does

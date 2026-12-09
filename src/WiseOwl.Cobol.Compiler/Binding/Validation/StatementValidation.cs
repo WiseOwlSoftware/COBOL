@@ -5,6 +5,7 @@ using Antlr4.Runtime.Tree;
 
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions;
@@ -251,7 +252,10 @@ internal sealed class StatementValidation(DataBinder data)
         string nameWritten = WrittenSource.Of(written);
         file = data.Symbols.IdentifyFile(written, report: true);
         if (file is not null)
+        {
+            data.State.ResolvedOperands.RecordFile(written, file);   // the file this operand names (kb/Work PB6388)
             return admitsReportFile || ScreenReportFileReference(file, verb, statementRule);
+        }
         // §1985:X.1.3.8.2 GR3a: a nearer declaration of the spelling (this program's own data item) hides a container's GLOBAL file, and
         // then a SELECT of a containing program DOES give the name — the refusal says what the word names here instead (kb/Work PB5980).
         var hider = data.Symbols.Declared.FileNameHiddenBy(name);
@@ -387,6 +391,31 @@ internal sealed class StatementValidation(DataBinder data)
                     + "paragraph-name shall not be duplicated within a section\"). No qualifier can separate the "
                     + "two: §2023:8.4.2.2.2 format 4 gives a paragraph-name only its section-name as a qualifier, and "
                     + "both declarations carry the same one — rename one of the paragraphs."));
+            return false;
+        }
+        if (ambiguity.Rule == Procedure.ProcedureAmbiguityRule.QualifiedParagraph)
+        {
+            data.Edition.Error(DiagnosticCatalog.AmbiguousProcedureName,
+                $"{verb} '{ambiguity.Name} OF {ambiguity.Section}': the paragraph reference is not unique — "
+                + $"{ambiguity.Candidates.Count} paragraphs named '{ambiguity.Name}' lie in sections named '{ambiguity.Section}' "
+                + $"({candidates}) — so it identifies no one paragraph ({data.Edition.Edition.Quoted()}). "
+                + data.Edition.Edition.Cite(
+                    "§1985:IV.4.3.8.1 SRL2.1 requires that \"uniqueness must be established through a sequence of qualifiers which "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: the only "
+                    + "qualifier a paragraph-name takes is its section-name (§1985:IV.4.3.8.1 format 2), and every candidate carries it. "
+                    + "Rename one of the paragraphs or one of the sections.",
+                    "§2023:8.4.2.2.3 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2023:8.4.2.2.2 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections.",
+                    y2002: "§2002:8.4.1.1.2 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2002:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections.",
+                    y2014: "§2014:8.4.1.1.2 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2014:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections."));
             return false;
         }
         data.Edition.Error(DiagnosticCatalog.AmbiguousProcedureName,
@@ -636,17 +665,17 @@ internal sealed class StatementValidation(DataBinder data)
 
     /// <summary>The configuration-section name classes a Format-4 operand may be written as, each as the noun phrase a refusal says it IS
     /// (the SPECIAL-NAMES entry that declares it).</summary>
-    private static readonly (NameClass Class, string Phrase)[] ConfigurationCategories =
+    private static readonly (NameClassOf Class, string Phrase)[] ConfigurationCategories =
     [
-        (NameClass.Mnemonic, "a mnemonic-name (a SPECIAL-NAMES implementor-name entry)"),
-        (NameClass.ClassName, "a class-name (a CLASS clause of the SPECIAL-NAMES paragraph)"),
-        (NameClass.SymbolicCharacter, "a symbolic-character (a SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph)"),
-        (NameClass.Locale, "a locale-name (a LOCALE clause of the SPECIAL-NAMES paragraph)"),
-        (NameClass.OrderingName, "an ordering-name (an ORDER TABLE clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.Mnemonic, "a mnemonic-name (a SPECIAL-NAMES implementor-name entry)"),
+        (NameClasses.ClassName, "a class-name (a CLASS clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.SymbolicCharacter, "a symbolic-character (a SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.Locale, "a locale-name (a LOCALE clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.OrderingName, "an ordering-name (an ORDER TABLE clause of the SPECIAL-NAMES paragraph)"),
     ];
 
     /// <summary>The category a Format-4 operand IS when its word names a resource that is no condition-name (kb/Work PB6355), as a noun
-    /// phrase: a procedure-name, what <paramref name="declared"/> or <see cref="SymbolTable.Declarations.NearestDeclaration"/> says it is
+    /// phrase: a procedure-name, what <paramref name="declared"/> or <see cref="Declarations.NearestDeclaration"/> says it is
     /// declared as (a data item, an index-name, an alphabet-name, a file-name ...), or a SPECIAL-NAMES name of another class. Null when
     /// the word names nothing, so the caller's COBOL1639 stands. A type declaration's member is no resource until a group is defined
     /// using the type (§2023:13.18.58.4 GR1), so it is the caller's earlier arm, never a category here.</summary>
@@ -693,7 +722,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// the resolved item: a reference modifier rides on the <see cref="RefModPlace"/> DECORATOR and
     /// <c>PlaceDecorator.Item</c> answers with the INNER item, so a ref-modified group passed the group test
     /// and the prohibition went unchecked — the same blindness kb/Work PB347 measured at RELEASE. What caught
-    /// it instead was an accident of the access-path factory (<c>CorrAccess.Create</c>'s default arm), under a
+    /// it instead was an accident of the access-path factory (<c>CorrOperand.Create</c>'s default arm), under a
     /// storage-shape message naming neither the rule nor reference modification; and once that factory started
     /// switching on <c>Place.Undecorated</c> (kb/Work PB393) the accident stopped catching it at all, so
     /// <c>MOVE CORRESPONDING G1(1:3) TO G2</c> silently moved the WHOLE group with the modifier discarded. The
@@ -812,8 +841,9 @@ internal sealed class StatementValidation(DataBinder data)
     /// puts the indication at compile time; before this, WRITE and REWRITE staged it to
     /// <c>BoundUnsupported</c>, so <c>WRITE WS-REC</c> got a COBOL1756 deferral WARNING — the compiler's own
     /// gap — for what is the source's error.</para></summary>
+    /// <param name="recordReference">The operand as written: the record-name reference whose file this resolves (recorded for the
+    /// post-bind reader, kb/Work PB6388) and the text the messages quote.</param>
     /// <param name="record">The resolved operand.</param>
-    /// <param name="refText">The operand as written, for the message.</param>
     /// <param name="verb">WRITE | REWRITE | RELEASE.</param>
     /// <param name="rule">The caller's own syntax rule, quoted verbatim with its citation.</param>
     /// <param name="containedRule">The caller's own rule for a record-name "defined in a containing program and
@@ -827,10 +857,11 @@ internal sealed class StatementValidation(DataBinder data)
     /// contain a GLOBAL clause"). The record is found in <see cref="InheritedGlobals.ContainerLocalFiles"/> and refused BY
     /// THAT RULE; it used to fall to the "not a logical record of any file description entry" arm below, a false
     /// reason that would have become a silent acceptance the day that arm learned about global records.</remarks>
-    public bool ResolveRecordName(Place record, string refText, string verb, string rule, string containedRule,
+    public bool ResolveRecordName(Core.DataReferenceContext recordReference, Place record, string verb, string rule, string containedRule,
                                   [NotNullWhen(true)] out FileModel? file)
     {
         file = null;
+        string refText = WrittenSource.Of(recordReference);
         for (Place p = record; p is PlaceDecorator d; p = d.Inner)
             if (d is RefModPlace)
             {
@@ -847,14 +878,14 @@ internal sealed class StatementValidation(DataBinder data)
                     + "alone; to send part of a record, use the FROM phrase or a MOVE.");
                 return false;
             }
-        if (data.Symbols.FileWhoseRecordIs(record.Item) is { } owner) { file = owner; return true; }
+        if (data.Symbols.Files.FileWhoseRecordIs(record.Item) is { } owner) { file = Recorded(owner); return true; }
         if (data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.HoldsRecord(record.Item)) is { } hiddenFile)
         {
             // The containing-program rule begins at 2002 (§2002:13.16.25.2 SR3). COBOL-85 has none: a global name "may be
             // referenced" by every contained program "without describing it again" (§1985:X.4.6.4 GR2), the record-name
             // statements ask only that record-name-1 be a logical record of the file (kb/Work PB5628), so the record
             // resolves to the containing program's file and its one connector.
-            if (data.Edition.DialectLevel < 2002) { file = hiddenFile; return true; }
+            if (data.Edition.DialectLevel < 2002) { file = Recorded(hiddenFile); return true; }
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
                 $"{verb} '{refText}' — '{refText}' is a logical record of '{hiddenFile.CobolName}', which a containing "
                 + "program describes without the GLOBAL clause; the record's own GLOBAL clause (ISO §2023:13.18.27.3 SR1b) "
@@ -876,11 +907,18 @@ internal sealed class StatementValidation(DataBinder data)
         while (root.Parent is { } up) root = up;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"{verb} '{refText}' — {rule}"
-            + (!ReferenceEquals(root, record.Item) && data.Symbols.FileWhoseRecordIs(root) is { } containing
+            + (!ReferenceEquals(root, record.Item) && data.Symbols.Files.FileWhoseRecordIs(root) is { } containing
                 ? $"; '{refText}' is subordinate to '{root.CobolName}', which is the logical record of "
                   + $"'{containing.CobolName}' — name that record, not one of its items"
                 : $"; '{refText}' is not a logical record of any file description entry"));
         return false;
+
+        // The file record-name-1 is a logical record of, recorded for the post-bind reader (kb/Work PB6388).
+        FileModel Recorded(FileModel owning)
+        {
+            data.State.ResolvedOperands.RecordFile(recordReference, owning);
+            return owning;
+        }
     }
 
     /// <summary>ISO §2023:14.9.32.3 SR1's SECOND half — "…in a SORT-MERGE file description entry". The first half
@@ -896,7 +934,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (file.IsSortMerge) return true;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"RELEASE '{refText}' — record-name-1 shall be the name of a logical record in a sort-merge (SD) "
-            + $"file description entry ({data.Edition.Edition.CiteRule("§1985:XI.4.2.3 SR1", "§2023:14.9.32.3 SR1")}); '{refText}' is a record of '{file.CobolName}', "
+            + $"file description entry ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.32.3 SR1")}); '{refText}' is a record of '{file.CobolName}', "
             + "which is described by an FD");
         return false;
     }
@@ -911,7 +949,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (file.IsSortMerge) return true;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"RETURN '{file.CobolName}' — file-name-1 shall be described by a sort-merge (SD) file description "
-            + $"entry in the data division ({data.Edition.Edition.CiteRule("§1985:XI.4.3.3 SR2", "§2023:14.9.34.3 SR1")}); this file is described by an FD");
+            + $"entry in the data division ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.34.3 SR1")}); this file is described by an FD");
         return false;
     }
 
@@ -1291,7 +1329,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <summary>The citation of the rule that an INSPECT operand reference an elementary item of usage display (or, from 2002,
     /// national): §1985:VI.6.18.3 SR2 ("must reference an elementary item described, implicitly or explicitly, as USAGE IS
     /// DISPLAY") at --std 85, §2023:14.9.22.3 SR2 from 2002 (kb/Work PB4950).</summary>
-    private string InspectOperandUsageCitation => "(" + data.Edition.Edition.CiteRule("§1985:VI.6.18.3 SR2", "§2023:14.9.22.3 SR2") + ")";
+    private string InspectOperandUsageCitation => "(" + data.Edition.Edition.CiteRuleByChain("§2023:14.9.22.3 SR2") + ")";
 
     /// <summary>SR1's function-identifier half (kb/Work PB3665): identifier-1 "shall reference either an alphanumeric or
     /// national group item or an elementary item described implicitly or explicitly as usage display or national", and
@@ -1441,7 +1479,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckComposite(string verb, IEnumerable<BoundExpr> operands, IEnumerable<Receiver> receivers,
         CompositeMembers members = CompositeMembers.AllOperands)
     {
-        if (data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic != ArithmeticMode.Native) return true;   // §2023:14.7.7 SR2 applies to native only
+        if (data.Procedure.InForce(data.State.Configuration.Options).Arithmetic != ArithmeticMode.Native) return true;   // §2023:14.7.7 SR2 applies only where native arithmetic is in force for the statement (§2002:8.8.1.3; kb/Work PB5648)
         int maxInt = 0, maxFrac = 0;
         void Shape(int digits, int scale)
         {
@@ -1469,21 +1507,23 @@ internal sealed class StatementValidation(DataBinder data)
             switch (e)
             {
                 case BoundNumRef { Place.Item.Pic: { } p } when InComposite(p):
-                    var (d, s) = data.StoredShapeOf(p);   // the ONE fixed-point geometry (edited: mask-derived)
+                    var (d, s) = ValueLiteralScreen.StoredShapeOf(p);   // the ONE fixed-point geometry (edited: mask-derived)
                     Shape(d, s);
                     break;
                 // §2023:14.7.7 rule 2a/2b: a FLOATING-POINT literal is excluded from the composite — counting the
                 // E-form's characters here rejected legal `ADD 1.5E+3 TO <PIC 9(28)>` (kb/Work PB155). The exclusion is
                 // COBOL-2014's (§2014:14.7.6 rule 2, a floating-point literal among the operands rule 2b leaves out; the
-                // 2014 Annex lists it as the change from the previous standard): §2002:14.6.6 rule 2 excludes only intrinsic
+                // 2014 Annex lists it as the change from the previous standard): §2002:14.6.6 SR2 excludes only intrinsic
                 // functions and the binary and floating-point usages, so at COBOL-2002 a floating-point literal counts,
                 // by the digits of its significand (kb/Work PB5642).
                 case BoundNumLiteral lit when data.Edition.DialectLevel < 2014
                                               || !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(lit.Text):
-                    string t = lit.Text.TrimStart('+', '-');
-                    if (t.IndexOfAny(['E', 'e']) is >= 0 and var exponentAt) t = t[..exponentAt];
-                    int dot = t.IndexOf('.');
-                    Shape(t.Count(char.IsAsciiDigit), dot < 0 ? 0 : t.Length - dot - 1);
+                    // The significand's written digits and scale, from the one numeric-literal split (kb/Work PB6459).
+                    // A bound numeric literal's text is canonical (ExpressionBinder.CheckLiteral, the folds' FormatFunctionText),
+                    // so one that does not split is a binder defect, reported here rather than left out of the composite.
+                    if (!WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(lit.Text, out var parts))
+                        throw new InvalidOperationException($"bound numeric literal '{lit.Text}' is not a canonical numeric literal");
+                    Shape(parts.Digits.Length, parts.Scale);
                     break;
             }
         }
@@ -1492,7 +1532,7 @@ internal sealed class StatementValidation(DataBinder data)
         foreach (var r in receivers)
             if (r.Place.Item.Pic is { } rp && InComposite(rp))
             {
-                var (rd, rs) = data.StoredShapeOf(rp);
+                var (rd, rs) = ValueLiteralScreen.StoredShapeOf(rp);
                 Shape(rd, rs);
             }
 
@@ -1592,7 +1632,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (place.NamedItem.Renames is null) return true;   // the entry the name denotes, under any decoration (Place.NamedItem)
         data.Edition.Error(DiagnosticCatalog.InitializeRenamesItem,
             $"INITIALIZE '{refText}' — the data description entry for identifier-1 shall not contain a RENAMES "
-            + "clause (" + data.Edition.Edition.CiteRule("§1985:VI.6.17.3 SR6", "§2023:14.9.20.3 SR5") + ")");
+            + "clause (" + data.Edition.Edition.CiteRuleByChain("§2023:14.9.20.3 SR5") + ")");
         return false;
     }
 
@@ -1669,7 +1709,7 @@ internal sealed class StatementValidation(DataBinder data)
             if (refs.Probe(dref) is not { } probe) return;   // an unresolved name is the resolver's to report
             DataItem root = probe.Item;
             while (root.Parent is { } up) root = up;
-            if (data.Symbols.FileWhoseRecordIs(root) is not { IsSortMerge: true } sd) return;
+            if (data.Symbols.Files.FileWhoseRecordIs(root) is not { IsSortMerge: true } sd) return;
             using var _ = data.Edition.At(dref);
             data.Edition.Error(DiagnosticCatalog.SortMergeRecordInIoStatement,
                 $"{verb} '{WrittenSource.Of(dref)}' — "
@@ -2096,7 +2136,7 @@ internal sealed class StatementValidation(DataBinder data)
             {
                 data.Edition.Error(DiagnosticCatalog.OpenMultipleFileReelNotSequential,
                     $"OPEN {OpenModeFace(mode)} '{file.CobolName}' — the file resides on a multiple file reel with "
-                    + $"'{member.CobolName}', whose organization is {member.OrganizationFace}; each of the files of a multiple "
+                    + $"'{member.CobolName}', whose organization is {member.OrganizationFace(data.Edition.Edition)}; each of the files of a multiple "
                     + "file reel must be a sequential file (§1985:VII.4.3.4 GR20d)");
                 ok = false;
             }
@@ -2120,7 +2160,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (file.Linage is not null) return true;
         data.Edition.Error(DiagnosticCatalog.WriteEndOfPageWithoutLinage, $"WRITE END-OF-PAGE on file '{file.CobolName}', whose file "
-            + $"description entry has no LINAGE clause ({data.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR8", "§2023:14.9.51.3 SR19")})");
+            + $"description entry has no LINAGE clause ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR19")})");
         return false;
     }
 
@@ -2133,7 +2173,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (!advancingPageWithAtEop) return true;
         data.Edition.Error(DiagnosticCatalog.WriteAdvancingPageWithEndOfPage, "WRITE ADVANCING PAGE with an END-OF-PAGE phrase: the two "
             + "shall not both be specified in a single WRITE statement ("
-            + data.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR7", "§2023:14.9.51.3 SR18") + ")");
+            + data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR18") + ")");
         return false;
     }
 
@@ -2159,7 +2199,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (!(file.Linage is not null && advancingNamesMnemonic)) return true;
         data.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"WRITE ADVANCING mnemonic-name on file '{file.CobolName}', whose "
             + "file description entry contains a LINAGE clause ("
-            + data.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR3", "§2023:14.9.51.3 SR13") + ")");
+            + data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR13") + ")");
         return false;
     }
 
@@ -2271,7 +2311,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// by every relation (IF, EVALUATE pairings/ranges, PERFORM UNTIL, SEARCH WHEN, sole-operand conditions).
     /// A PURE emission check (no verdict — the caller always builds the node; the checks are side-effect
     /// diagnostics): class-boolean comparability (§2023:8.8.4.2.2 Format 2 — boolean operands compare only with a
-    /// boolean or the figurative ZERO, equality only — COBOL0844), and the strongly-typed-group rules
+    /// boolean or the figurative ZERO, equality only — COBOL5995, written nowhere else: kb/Work PB6330), and the strongly-typed-group rules
     /// (§2023:8.8.4.2.3 SR1: same type both sides — COBOL1533; SR4: a strong group with a boolean/object/pointer
     /// leaf is equality-only — COBOL1535 <c>strong-compare-ordering</c>), and the
     /// §2023:8.8.4.2.2 FORMAT 3 band (<see cref="CheckFormat3Relation"/>) — "a relation condition involving operands
@@ -2380,7 +2420,7 @@ internal sealed class StatementValidation(DataBinder data)
         {
             case RelationComparabilityBreach.IndexPair:
                 data.Edition.Error(DiagnosticCatalog.RelationIndexPair, "an index-name or index data item is compared "
-                    + "with an operand " + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.1.3", "§2023:8.8.4.2.13")
+                    + "with an operand " + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.1.3", "§2023:8.8.4.2.13", "§2002:8.8.4.1.1.10", "§2014:8.8.4.1.1.10")
                     + " does not pair it with — \"Relation tests may be made only "
                     + "between\" two index-names, an index-name and a numeric data item or numeric literal, or an index "
                     + "data item and an index-name or another index data item");

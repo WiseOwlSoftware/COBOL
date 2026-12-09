@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-X.3.1.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.3.1.2 (THE PROGRAM-ID PARAGRAPH AND NESTED SOURCE
       *> PROGRAMS). An output test: the program must translate and run
@@ -29,10 +28,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CTR PIC 9 VALUE 0.
+       01  CTR-E PIC X.
        PROCEDURE DIVISION.
        SUBB-PARA.
            ADD 1 TO CTR.
-           DISPLAY "SUBB CALL COUNT " CTR.
+           MOVE CTR TO CTR-E
+           DISPLAY "SUBB CALL COUNT " CTR-E.
            EXIT PROGRAM.
        END PROGRAM SUBB.
        END PROGRAM OUTERPG.

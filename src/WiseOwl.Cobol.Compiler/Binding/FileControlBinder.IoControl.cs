@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing; // IntegerLiteralParts.Digits
@@ -264,14 +265,33 @@ public sealed partial class FileControlBinder
                         $"the RERUN clause's condition-name-1 phrase '{condition.GetText()}' has no ON phrase: the two forms of "
                         + "the clause that write condition-name-1 name implementor-name-1 or file-name-1 in the ON phrase "
                         + "(§1985:VII.2.12.4 GR2 f, g)");
-                if (_host.Symbols.Identify(condition, NameClass.SwitchCondition, report: true) is null)
+                if (_host.Symbols.Identify(condition, NameClasses.SwitchCondition, report: true) is null)
                     using (Edition.At(condition))
                         Edition.Error(DiagnosticCatalog.UndefinedReference,
                             $"the RERUN clause names '{condition.GetText()}', which is not a condition-name of a switch status: "
                             + "condition-name-1 is \"a particular status\" of a switch that \"must be defined in the SPECIAL-NAMES "
                             + "paragraph\" (§1985:VII.2.12.4 GR2 f, g)");
+                else
+                    _rerunConditions.Add(condition);
             }
         }
+    }
+
+    /// <summary>The RERUN clauses' condition-name-1 operands that identified a switch condition-name (<see cref="ScreenRerunClauses"/>),
+    /// whose COBOL-85 uniqueness against the data items of their spelling <see cref="ResolveRerunConditions"/> asks once the data
+    /// division is declared (kb/Work PB6497 review R1-1).</summary>
+    private readonly List<Core.CobolWordContext> _rerunConditions = [];
+
+    /// <summary>⛔ A RERUN CLAUSE'S condition-name-1 IS A SWITCH CONDITION-NAME REFERENCE LIKE ANY OTHER (kb/Work PB6497 review R1-1):
+    /// at COBOL-85 a data item of its spelling makes it nonunique (§1985:IV.4.2.2.1.1, §1985:IV.4.3.8.1 SRL2.1), refused by the one
+    /// reporter <see cref="DataBinder.ReportSwitchConditionRivalry"/>. Asked at the end of <see cref="ResolveFiles"/>, since the
+    /// I-O-CONTROL paragraph is screened before the working-storage, local-storage and linkage items are declared.</summary>
+    private void ResolveRerunConditions()
+    {
+        foreach (var condition in _rerunConditions)
+            if (_host.Symbols.DataItemsRivalingSwitch(condition.GetText()) is var rivals and > 0)
+                using (Edition.At(condition))
+                    _host.ReportSwitchConditionRivalry(condition.GetText(), rivals);
     }
 
     /// <summary>The source element's APPLY COMMIT clause (ISO §2023:12.4.6.3; kb/Work PB3338), or null when its I-O-CONTROL
@@ -279,9 +299,9 @@ public sealed partial class FileControlBinder
     public ApplyCommitModel? ApplyCommit { get; private set; }
 
     /// <summary>The files a CONTAINER's APPLY COMMIT clause puts under commit control that this element names: its GLOBAL
-    /// file-names, visible here (<see cref="SymbolTable.VisibleFiles"/>) and never in its own files.</summary>
+    /// file-names, visible here (<see cref="FileNames.VisibleFiles"/>) and never in its own files.</summary>
     internal List<FileModel> ForeignCommitFiles() =>
-        [.. _host.Symbols.VisibleFiles.Where(f => f.SubjectToApplyCommit && !_host.State.Files.Declared.Contains(f)).Distinct()];
+        [.. _host.Symbols.Files.VisibleFiles.Where(f => f.SubjectToApplyCommit && !_host.State.Files.Declared.Contains(f)).Distinct()];
 
     /// <summary>Bind one APPLY COMMIT clause (ISO §2023:12.4.6.3.2: <c>APPLY COMMIT ON [ [ file-name-1 ] [ identifier-1 ] ] …</c>)
     /// and the syntax rules that need no data division: SR1/SR2 (the files), SR4 (an operand at all), SR5 (a recursive
@@ -352,7 +372,7 @@ public sealed partial class FileControlBinder
         foreach (var (operand, at) in clause.Identifiers)
         {
             if (ScreenEnclosingFileOperand(operand, at)) continue;
-            if (_host.ResolveClauseOperand(operand, "APPLY COMMIT identifier-1", at) is not { } item) continue;
+            if (_host.ResolveClauseOperand(operand, "APPLY COMMIT identifier-1", at, out bool _) is not { } item) continue;
             using var _ = Edition.At(at);
             if (item.Level is not (1 or 77) || item.Section is not (EntrySection.WorkingStorage
                     or EntrySection.LocalStorage or EntrySection.Linkage))
@@ -487,7 +507,7 @@ public sealed partial class FileControlBinder
                 + "containing source element", "SR11", Sr11Text);
             return true;
         }
-        if (dataItems.Count == 0 && _host.Symbols.ContainerLocalFileSpelled(operand) is { } local)
+        if (dataItems.Count == 0 && _host.Symbols.Files.ContainerLocalFileSpelled(operand) is { } local)
         {
             ApplyCommitRule($"'{local.CobolName}' is a file of a containing source element, not specified in the "
                 + "FILE-CONTROL paragraph of this one (it has no GLOBAL clause, so it is not visible here)", "SR1",
@@ -635,7 +655,7 @@ public sealed partial class FileControlBinder
             }
             if (!members.Contains(file)) members.Add(file);
         }
-        if (SymbolTable.DistinctFileNamesWritten(same) is var distinct && distinct < 2)
+        if (FileNames.DistinctFileNamesWritten(same) is var distinct && distinct < 2)
         {
             using var _ = Edition.At(same);
             Edition.Error(DiagnosticCatalog.SameClauseRule,
@@ -801,7 +821,7 @@ public sealed partial class FileControlBinder
                 using var _ = Edition.At(site.Ctx);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
                     $"{site.Clause.Written}: the {where} of file '{f.CobolName}' includes the GLOBAL clause ("
-                    + Edition.Edition.CiteRule("§1985:X.4.6.3 SR3", "§2023:13.18.27.3 SR2")
+                    + Edition.Edition.CiteRuleByChain("§2023:13.18.27.3 SR2")
                     + ": \"If the SAME RECORD AREA clause is specified for several files, the record description "
                     + "entries or the file description entries for these files "
                     + Edition.Edition.Cite("must", "shall") + " not include the GLOBAL clause.\")");

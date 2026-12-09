@@ -1,0 +1,6 @@
+Cobol.moveforms._PRG_MOVEFORMS::__Dispatch instance default int32(int32, int32, boolean) @ moveforms.cob (17,12)-(17,42) Member
+  roslyn: [System.Runtime]System.Int128::Parse default valuetype [System.Runtime]System.Int128(string) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolNum::Store default valuetype [System.Runtime]System.Int128(valuetype [System.Runtime]System.Int128, int32, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile&, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding)
+  cil:    [System.Runtime]System.Int128::.ctor instance default void(uint64, uint64) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolNum::Store default valuetype [System.Runtime]System.Int128(valuetype [System.Runtime]System.Int128, int32, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile&, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding)
+Cobol.moveforms._PRG_MOVEFORMS::__Dispatch instance default int32(int32, int32, boolean) @ moveforms.cob (17,12)-(17,42) String
+  roslyn: "98765432109876543210"
+  cil:    

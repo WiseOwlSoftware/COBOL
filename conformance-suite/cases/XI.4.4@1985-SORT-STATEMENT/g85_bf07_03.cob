@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.4.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.4.4 GR5 - "The collating sequence that applies to the
       *> comparison of the nonnumeric key data items specified is

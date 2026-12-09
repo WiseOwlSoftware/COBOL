@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.3.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.3.3 SR2 - omission of subject AND relational
       *> operator in an abbreviated combined relation condition. "The

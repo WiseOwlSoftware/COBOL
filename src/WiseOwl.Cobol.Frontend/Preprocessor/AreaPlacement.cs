@@ -3,6 +3,7 @@
 using System.Collections.Frozen;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -53,7 +54,7 @@ public enum FixedFormArea
 /// conversion alike, except that a word of pseudo-text-2 a replacement places takes the area it was written in
 /// (§1985:XII.2.4 GR9: it "begins in the same area of the resultant program as it appears in pseudo-text-2") while
 /// identifier-2, literal-2 and word-2 take the area of the text they replace (the same rule). Built by the front end for
-/// the parse it returns (<see cref="Frontend.Areas"/>); the COBOL-85 area-placement rules are its consumer.
+/// the parse it returns (<see cref="Pipeline.FrontendDriver.Areas"/>); the COBOL-85 area-placement rules are its consumer.
 /// </summary>
 public sealed class FixedFormAreas(SourceLineMap lineMap, IReadOnlyDictionary<string, ReferenceFormatMap> formats)
     : IMarginRCutLocator
@@ -102,7 +103,7 @@ public sealed class FixedFormAreas(SourceLineMap lineMap, IReadOnlyDictionary<st
         int previousLine = 0;
         foreach (var token in tokens)
         {
-            if (token.Channel != TokenConstants.DefaultChannel || token.Type == TokenConstants.EOF) continue;
+            if (token.Channel != TokenConstants.DefaultChannel || token.Type == TokenConstants.EOF || MissingPeriodStream.IsVirtual(token)) continue;
             bool beginsLine = token.Line != previousLine;
             previousLine = LastLineOf(token);
             if (beginsLine && PlacementAt(token.Line, token.Column, beginsLine: true, out _) == AreaPlacement.BeginsLineInAreaA)

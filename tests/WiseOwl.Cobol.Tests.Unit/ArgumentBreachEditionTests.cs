@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -29,7 +30,7 @@ public sealed class ArgumentBreachEditionTests
     [Fact]
     public void AtCobol85_EveryBreachTerminatesTheRunUnit_WithItsMessage()
     {
-        var e = new ExceptionEngine { IsCobol85 = true };
+        var e = new ExceptionEngine(new ModuleStack { Running = new ActivationContext(null, IsCobol85: true, 0, false) });
         Action[] breaches =
         [
             () => e.ArgumentError("FACTORIAL argument -4"),
@@ -50,7 +51,7 @@ public sealed class ArgumentBreachEditionTests
     [Fact]
     public void From2002_AnUncheckedBreachReturnsTheDocumentedDefault()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         Assert.False(e.IsCobol85);
         Assert.Equal(0, e.ArgumentError("FACTORIAL argument -4"));
         Assert.Equal(ArgumentSubstitute.ZeroLength, e.ArgumentErrorZeroLength("REVERSE argument"));
@@ -60,15 +61,15 @@ public sealed class ArgumentBreachEditionTests
     [Fact]
     public void From2002_ACheckedBreachRaisesEcArgumentFunction()
     {
-        var e = new ExceptionEngine { ArgumentFunctionChecking = true };
+        var e = new ExceptionEngine(new ModuleStack()) { ArgumentFunctionChecking = true };
         var x = Assert.Throws<CobolFatalException>(() => e.ArgumentError("FACTORIAL argument -4"));
         Assert.Equal("EC-ARGUMENT-FUNCTION", x.EcName);
     }
 
     /// <summary>Every runtime source outside the raise site: none reads the EC-ARGUMENT-FUNCTION checking flag, none raises the
-    /// condition by name except straight after <c>ArgumentError</c> has given the edition its answer (the two bodies with no value
-    /// to return at all, an argument list that is empty, end the reference loudly after it), and no intrinsic body terminates the
-    /// run unit itself. A breach has one path, so a value check added tomorrow takes the edition's answer by calling
+    /// condition by name (the two bodies with no value to return at all, an argument list that is empty, call
+    /// <c>ArgumentFunctionViolation</c>, which takes <c>ArgumentError</c>'s answer first and then ends the reference with the stop
+    /// that raises no condition, kb/Work PB6298), and no intrinsic body terminates the run unit itself. A breach has one path, so a value check added tomorrow takes the edition's answer by calling
     /// <c>ArgumentError</c>, the only thing it can call. The exception catalog names the condition and raises nothing.</summary>
     [Fact]
     public void EveryBreach_TakesTheOnePath()
@@ -86,15 +87,12 @@ public sealed class ArgumentBreachEditionTests
                 || string.Equals(full, catalog, StringComparison.OrdinalIgnoreCase))
                 continue;
             string[] lines = File.ReadAllLines(file);
-            string previous = "";
             for (int i = 0; i < lines.Length; i++)
             {
                 string t = lines[i].Trim();
                 if (t.Length == 0 || t.StartsWith("//", StringComparison.Ordinal) || t.StartsWith("*", StringComparison.Ordinal)) continue;
-                bool afterTheAnswer = previous.Contains("ExceptionState.ArgumentError(", StringComparison.Ordinal);
-                previous = t;
                 bool bypass = t.Contains("ArgumentFunctionChecking", StringComparison.Ordinal)
-                    || (t.Contains("\"EC-ARGUMENT-FUNCTION\"", StringComparison.Ordinal) && !afterTheAnswer)
+                    || t.Contains("\"EC-ARGUMENT-FUNCTION\"", StringComparison.Ordinal)
                     || (full.StartsWith(intrinsics, StringComparison.OrdinalIgnoreCase)
                         && t.Contains("new Exceptions.CobolImplementorFatalException", StringComparison.Ordinal))
                     || (full.StartsWith(intrinsics, StringComparison.OrdinalIgnoreCase)

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.9.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.9.4 GR11 (THE WRITE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -55,21 +54,28 @@
        01  RK-RB PIC 9(4).
        01  RK-SB PIC 9(4).
        01  RK-DC PIC 9(4).
+       01  RK-SA-E PIC ZZZ9.
+       01  RK-RB-E PIC ZZZ9.
+       01  RK-SB-E PIC ZZZ9.
+       01  RK-DC-E PIC ZZZ9.
        PROCEDURE DIVISION.
        SEQ-OUT.
            OPEN OUTPUT SEQ-A.
            MOVE 7 TO RK-SA.
            MOVE "AAAA" TO SA-REC.
            WRITE SA-REC INVALID KEY DISPLAY "A1 INVALID KEY".
-           DISPLAY "A1 " FS " " RK-SA.
+           MOVE RK-SA TO RK-SA-E
+           DISPLAY "A1 " FS " " RK-SA-E.
            MOVE 7 TO RK-SA.
            MOVE "BBBB" TO SA-REC.
            WRITE SA-REC INVALID KEY DISPLAY "A2 INVALID KEY".
-           DISPLAY "A2 " FS " " RK-SA.
+           MOVE RK-SA TO RK-SA-E
+           DISPLAY "A2 " FS " " RK-SA-E.
            MOVE 7 TO RK-SA.
            MOVE "CCCC" TO SA-REC.
            WRITE SA-REC INVALID KEY DISPLAY "A3 INVALID KEY".
-           DISPLAY "A3 " FS " " RK-SA.
+           MOVE RK-SA TO RK-SA-E
+           DISPLAY "A3 " FS " " RK-SA-E.
            CLOSE SEQ-A.
        SEQ-CHECK.
            OPEN INPUT RND-A.
@@ -92,20 +98,24 @@
            MOVE 5 TO RK-RB.
            MOVE "R5R5" TO RB-REC.
            WRITE RB-REC INVALID KEY DISPLAY "C5 INVALID KEY".
-           DISPLAY "C5 " FS " " RK-RB.
+           MOVE RK-RB TO RK-RB-E
+           DISPLAY "C5 " FS " " RK-RB-E.
            MOVE 2 TO RK-RB.
            MOVE "R2R2" TO RB-REC.
            WRITE RB-REC INVALID KEY DISPLAY "C2 INVALID KEY".
-           DISPLAY "C2 " FS " " RK-RB.
+           MOVE RK-RB TO RK-RB-E
+           DISPLAY "C2 " FS " " RK-RB-E.
            CLOSE RND-B.
        RND-CHECK.
            OPEN INPUT SEQ-B.
            MOVE 9999 TO RK-SB.
            READ SEQ-B RECORD AT END DISPLAY "D1 AT END".
-           DISPLAY "D1 " RK-SB " " SB-REC.
+           MOVE RK-SB TO RK-SB-E
+           DISPLAY "D1 " RK-SB-E " " SB-REC.
            MOVE 9999 TO RK-SB.
            READ SEQ-B RECORD AT END DISPLAY "D2 AT END".
-           DISPLAY "D2 " RK-SB " " SB-REC.
+           MOVE RK-SB TO RK-SB-E
+           DISPLAY "D2 " RK-SB-E " " SB-REC.
            READ SEQ-B RECORD AT END DISPLAY "D3 AT END".
            CLOSE SEQ-B.
        DYN-OUT.
@@ -113,20 +123,24 @@
            MOVE 6 TO RK-DC.
            MOVE "D6D6" TO DC-REC.
            WRITE DC-REC INVALID KEY DISPLAY "E6 INVALID KEY".
-           DISPLAY "E6 " FS " " RK-DC.
+           MOVE RK-DC TO RK-DC-E
+           DISPLAY "E6 " FS " " RK-DC-E.
            MOVE 3 TO RK-DC.
            MOVE "D3D3" TO DC-REC.
            WRITE DC-REC INVALID KEY DISPLAY "E3 INVALID KEY".
-           DISPLAY "E3 " FS " " RK-DC.
+           MOVE RK-DC TO RK-DC-E
+           DISPLAY "E3 " FS " " RK-DC-E.
            CLOSE DYN-C.
        DYN-CHECK.
            OPEN INPUT DYN-C.
            MOVE 9999 TO RK-DC.
            READ DYN-C NEXT RECORD AT END DISPLAY "F1 AT END".
-           DISPLAY "F1 " RK-DC " " DC-REC.
+           MOVE RK-DC TO RK-DC-E
+           DISPLAY "F1 " RK-DC-E " " DC-REC.
            MOVE 9999 TO RK-DC.
            READ DYN-C NEXT RECORD AT END DISPLAY "F2 AT END".
-           DISPLAY "F2 " RK-DC " " DC-REC.
+           MOVE RK-DC TO RK-DC-E
+           DISPLAY "F2 " RK-DC-E " " DC-REC.
            READ DYN-C NEXT RECORD AT END DISPLAY "F3 AT END".
            MOVE 6 TO RK-DC.
            READ DYN-C RECORD INVALID KEY DISPLAY "F6 INVALID KEY".

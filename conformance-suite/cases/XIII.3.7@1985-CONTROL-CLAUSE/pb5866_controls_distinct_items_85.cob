@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.7.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5866. §1985:XIII.3.7.3 SR2 (cite.py: OK): "Each
       *>   recurrence of data-name-1 must identify a different data item".

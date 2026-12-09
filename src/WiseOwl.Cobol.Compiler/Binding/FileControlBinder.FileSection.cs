@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -28,7 +29,7 @@ public sealed partial class FileControlBinder
     /// FD or SD that no SELECT names, is reported where the entry binds.</summary>
     internal void ScreenSelectsHaveDescriptions()
     {
-        foreach (var (name, file) in _host.Symbols.SelectedFiles)
+        foreach (var (name, file) in _host.Symbols.Files.SelectedFiles)
         {
             if (file.HasFd) continue;
             using var _ = Edition.At(file.EntryAt);
@@ -51,7 +52,7 @@ public sealed partial class FileControlBinder
     {
         var fs = program.dataDivision()?.fileSection();
         if (fs is null) return;
-        _host.Symbols.DeclareFileDescriptions(fs);
+        _host.Symbols.Files.DeclareFileDescriptions(fs);
         foreach (var fd in fs.fileDescriptionEntry())
         {
             using var _ = Edition.At(fd);
@@ -73,7 +74,7 @@ public sealed partial class FileControlBinder
                               + "specified only once in the FILE-CONTROL paragraph.\"",
                         "§2023:13.4.5.3 SR1: \"File-name-1 shall be specified in a file control entry.\""));
                 file = new FileModel { CobolName = name, SelectName = name };
-                _host.Symbols.Declare(file, name, selected: false);
+                _host.Symbols.Files.Declare(file, name, selected: false);
             }
             if (DescriptionRepeated(fdName, fd.Start, name, "file description entry")) continue;
             file.HasFd = true;
@@ -167,7 +168,7 @@ public sealed partial class FileControlBinder
                         + "the FILE-CONTROL paragraph.\"",
                         "§2023:13.4.6.3 SR1: \"File-name-1 shall be specified in a file control entry.\""));
                 sdFile = new FileModel { CobolName = sdName, SelectName = sdName };
-                _host.Symbols.Declare(sdFile, sdName, selected: false);
+                _host.Symbols.Files.Declare(sdFile, sdName, selected: false);
             }
             if (DescriptionRepeated(sdNameCtx, sd.Start, sdName, "sort-merge file description entry")) continue;
             sdFile.HasFd = true;
@@ -211,7 +212,7 @@ public sealed partial class FileControlBinder
     private bool DescriptionRepeated(
         Core.FileNameContext written, Antlr4.Runtime.IToken entryStart, string name, string entry)
     {
-        if (!_host.Symbols.DescribedEarlier(written, entryStart)) return false;
+        if (!_host.Symbols.Files.DescribedEarlier(written, entryStart)) return false;
         Edition.Error(DiagnosticCatalog.SpecialNameDeclaredTwice,
             $"the file-name '{name}' is described a second time by this {entry} — no qualifier can tell the two descriptions "
             + $"apart, so no reference to the file could uniquely identify one ({EditionInfo.Designated(Edition.Edition.Citation())}); the first stands");
@@ -367,8 +368,8 @@ public sealed partial class FileControlBinder
         record.AddMember(area);
         _host.State.Forest.AddRoot(record);
         // The implied record description (§2023:14.9.30.4 GR6) is the standard's, declared here: its entries are made here too.
-        _host.Symbols.EnterDataItem(record);
-        _host.Symbols.EnterDataItem(area);
+        _host.Symbols.DataNames.EnterDataItem(record);
+        _host.Symbols.DataNames.EnterDataItem(area);
         file.AddRecord(record);
         file.ImpliedRecord = record;   // real storage, but no record description entry: WrittenRecords leaves it out (kb/Work PB1219)
     }
@@ -397,12 +398,12 @@ public sealed partial class FileControlBinder
             // A constant-name stands for integer-1 (§2023:13.10.3 SR2) and is read by the ONE integer-n reader; a refused
             // one is reported there and leaves the width unset, so it cascades into no size diagnostic.
             if (rc.integerOperand() is { Length: > 0 } fixedOps)
-                file.RecordContains = _host.Constants.IntegerOperandValue(fixedOps[0], recWhere);
+                file.RecordContains = _host.IntegerOperands.IntegerOperandValue(fixedOps[0], recWhere);
             return;
         }
         var lits = rc.integerOperand();
-        int? lo = lits.Length > 0 ? _host.Constants.IntegerOperandValue(lits[0], recWhere) : null;
-        int? hi = lits.Length > 1 ? _host.Constants.IntegerOperandValue(lits[1], recWhere) : null;
+        int? lo = lits.Length > 0 ? _host.IntegerOperands.IntegerOperandValue(lits[0], recWhere) : null;
+        int? hi = lits.Length > 1 ? _host.IntegerOperands.IntegerOperandValue(lits[1], recWhere) : null;
         if (rc.TO() is not null && lits.Length == 1) { hi = lo; lo = null; }
         WrittenDataName? dep = null;
         Editions.DiagnosticCursor depAt = default;
@@ -436,7 +437,7 @@ public sealed partial class FileControlBinder
         using var _ = Edition.At(bc);
         var values = new List<long?>();
         foreach (var operand in bc.integerOperand())
-            values.Add(_host.Constants.IntegerOperandValue(operand, $"file '{fileName}' BLOCK CONTAINS clause"));
+            values.Add(_host.IntegerOperands.IntegerOperandValue(operand, $"file '{fileName}' BLOCK CONTAINS clause"));
         // ⛔ §2023:13.18.10.3 SR1 — "If integer-1 is specified, integer-2 shall be greater than integer-1." The ORDERED-PAIR
         // rule RECORD CONTAINS / RECORD IS VARYING already states for their pairs (RecordClauseRules, SR5 / SR9), under
         // the same code: equal bounds break it as surely as inverted ones (kb/Work PB1217). An operand whose reading was
@@ -487,7 +488,7 @@ public sealed partial class FileControlBinder
             {
                 using var cst = Edition.At(d!);
                 return new LinageOperand(
-                    _host.Constants.ConstantOperandValue(d!, "LINAGE clause operand") ?? ConstantEntryBinder.RecoveredIntegerOperand, null) { At = Edition.Cursor };
+                    _host.IntegerOperands.ConstantOperandValue(d!, "LINAGE clause operand") ?? IntegerOperandConstants.RecoveredIntegerOperand, null) { At = Edition.Cursor };
             }
             var name = _host.ClauseDataName(d!, "LINAGE clause operand", _host.OperandSubscriptRule("", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)"));
             using var _ = Edition.At(d!);
@@ -534,7 +535,7 @@ public sealed partial class FileControlBinder
             (fmt.NUMERIC().Length, WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Numeric, "NUMERIC"),
         })
         {
-            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.CobolName}' FORMAT", $"the {word} alternative", "13.18.24.2");
+            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.CobolName}' FORMAT", $"the {word} alternative", EditionInfo.Designated("§2023:13.18.24.2"), ConstructRegistry.Row(Constructs.FormatClause2002));
             if (written > 0) kinds |= kind;
         }
         file.Format = kinds;
@@ -563,7 +564,7 @@ public sealed partial class FileControlBinder
         using var _ = Edition.At(cs);
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, cs.codeSetForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), cs.cobolWord(),
-            $"file '{file.CobolName}' CODE-SET", "13.18.13.2");
+            $"file '{file.CobolName}' CODE-SET", "13.18.13.2", ConstructRegistry.Row(Constructs.CodeSetNational2002));
         string? alnumName = alnumWord is null ? null : WrittenSource.Of(alnumWord);
         string? natName = natWord is null ? null : WrittenSource.Of(natWord);
         var alnumSet = alnumWord is null ? null : _host.SpecialNames.CodedCharacterSetOf(alnumWord, $"CODE-SET {alnumName}",

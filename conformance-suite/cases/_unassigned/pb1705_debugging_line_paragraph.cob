@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1705 (owner decision R56) - a debugging line may
       *> begin a paragraph: the paragraph name stands in Area A of the

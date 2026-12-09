@@ -35,6 +35,7 @@
        WORKING-STORAGE SECTION.
        01  WS-STAT PIC XX.
        01  WS-USE  PIC 9 VALUE 0.
+       01  WS-USE-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR-SEC SECTION.
@@ -67,5 +68,6 @@
            READ SFILE AT END DISPLAY "AT END " WS-STAT.
            CLOSE SFILE.
            REWRITE SREC.
-           DISPLAY "USE COUNT " WS-USE.
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "USE COUNT " WS-USE-E.
            STOP RUN.

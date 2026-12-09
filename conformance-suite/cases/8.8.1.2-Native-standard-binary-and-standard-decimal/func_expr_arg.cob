@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.1.2-2, GR-8.8.1.2-3]
       *> accept: [85, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> P7 Step 12 probe - FUNCTION arguments are real arithmetic expressions (ISO 8.4.3.2 SR8):
       *> compound arguments with * / ** and parentheses (8.8.1; ** folds LEFT per 8.8.1.2 r3), the
@@ -32,23 +31,32 @@
       *> untouched: FUNCTION arguments ARE real arithmetic expressions (8.4.3.2 SR8), which
       *> is what it exists to pin.
        01 R PIC 9(5).
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MAX(A / B, C).
-           DISPLAY "DIV=" R.
+           MOVE R TO R-E
+           DISPLAY "DIV=" R-E.
            COMPUTE R = FUNCTION MAX(A * B, (C + 1) / 2, 3 + 4).
-           DISPLAY "CMPD=" R.
+           MOVE R TO R-E
+           DISPLAY "CMPD=" R-E.
            COMPUTE R = FUNCTION MAX(2 ** 3 ** 2, 1).
-           DISPLAY "POW=" R.
+           MOVE R TO R-E
+           DISPLAY "POW=" R-E.
            COMPUTE R = FUNCTION MAX(A -4).
-           DISPLAY "ADJ=" R.
+           MOVE R TO R-E
+           DISPLAY "ADJ=" R-E.
            COMPUTE R = FUNCTION MAX(A - 4).
-           DISPLAY "SUB=" R.
+           MOVE R TO R-E
+           DISPLAY "SUB=" R-E.
            COMPUTE R = FUNCTION MAX(-4 7).
-           DISPLAY "SGN=" R.
+           MOVE R TO R-E
+           DISPLAY "SGN=" R-E.
            COMPUTE R = FUNCTION SUM(IND(ALL)) + FUNCTION MIN(A / B, 2).
-           DISPLAY "ALL=" R.
+           MOVE R TO R-E
+           DISPLAY "ALL=" R-E.
            COMPUTE R = FUNCTION ORD(FUNCTION CHAR(66 / 2 + 1)).
-           DISPLAY "ORD=" R.
+           MOVE R TO R-E
+           DISPLAY "ORD=" R-E.
            STOP RUN.
        END PROGRAM FNEXPARG.

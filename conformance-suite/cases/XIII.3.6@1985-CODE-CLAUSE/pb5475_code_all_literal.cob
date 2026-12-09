@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.6.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5475. §1985:XIII.3.6.3 SR1: "Literal-1 must be a
       *> two-character nonnumeric literal." §1985:IV.4.2.2.2.3: "A

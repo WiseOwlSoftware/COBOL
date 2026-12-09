@@ -19,7 +19,7 @@ width and sign. 29 inventory code-location witnesses were re-sited by `record_ve
 each old reference retired by name, GAP unchanged.
 
 **PB6243.** `DebuggingLineRewriter.Rewrite` returns one immutable `DebuggingLineReading` per call instead of appending into
-five optional caller-owned collectors, so `Frontend.LexAndParseOnce` keeps the last lex attempt's reading and clears nothing
+five optional caller-owned collectors, so `FrontendDriver.LexAndParseOnce` keeps the last lex attempt's reading and clears nothing
 by hand. `MarginRCutScreen.Warnings` returns `IReadOnlyList<Diagnostic>`.
 
 **PB6315.** `ProcedureTableBuilder.OpenSection` and `CollectSectionBody` are the one section collection both the
@@ -34,7 +34,7 @@ receiver cost O(n), not O(k·n). The changed public signature bumped the runtime
 `Unbuilt<T>` / `Carry<T>` over `IBoundErrorNode<T>`; the four channel error nodes wrap it behind private constructors, so
 the boolean channel gained Report and Unbuilt and the condition node its unbuilt mark, while the condition channel keeps its
 COBOL2319 ledger descriptor. `ConditionBinder.Refused` is gone; 186 call sites name the factory. The architecture edge
-`Bound -> Binding` fell from 42 to 40 measured pairs.
+`Bound -> Binding` fell by two measured pairs (41 to 39 on the merged tree).
 
 **The oracle.** `compare_oracle.py --base ee7b1070c3` on the first two notes: `=== ARCH-ORACLE: IDENTICAL — 23763 cases`.
 On the head with PB6251: 9191 cases differ, every one by the runtime version stamp the ABI bump moves (35.0.0.0 -> 36.0.0.0);
@@ -43,3 +43,13 @@ with the stamp normalized 167 cases differ, every one a STRING statement whose w
 **Left for successors:** PB6289 (the report site and the per-resolution deferral and capture as construction arguments and
 returned values), PB6242 (debugging mode decided once), PB6244 (Frontend decomposition), PB6245 and PB6246 (the runtime
 value library's upward edges to Intrinsics and Control).
+
+**Brought up to main (finisher, 3602 commits).** Main had meanwhile typed the carrier (kb/Work PB6849: `DataItem.Carrier`,
+`CarrierKind`, the binder's two carrier sets as `FrozenSet<CarrierKind>`). The binder still admits a direct read from the
+description alone, and the two sets now live in the backend as carrier kinds (`RuntimeApi.PositionReadCarriers`,
+`PositionDigitsCarriers`), printed by `CSharpTypes.EmitType` for the reflection comparison; `PositionRenderer` checks
+`Carrier.Kind`. Main's edits to the moved members (PB6388's recording of a subscript's constant or item, the edition-chain
+citations, the name tables' `NameClasses`, `UserWordDeclarations`, `Prototypes`, `Procedures`) were carried into
+`PositionBinder`, `WrittenListReader` and the section helpers; main's new callers of the moved members and of the old error
+node factories were renamed in the same sweep; `StringTransfer` keeps main's `[GeneratedCodeCallable]` with the `void`
+signature, and the runtime major was re-bumped over main's (43 to 44).

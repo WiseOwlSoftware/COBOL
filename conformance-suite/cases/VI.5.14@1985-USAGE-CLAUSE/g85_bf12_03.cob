@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.14.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.14.4 GR2 - the USAGE clause "specifies the manner in
       *> which a data item is represented in the storage of a computer.

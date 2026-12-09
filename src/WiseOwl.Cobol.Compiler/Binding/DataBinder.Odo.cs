@@ -64,11 +64,11 @@ public sealed partial class DataBinder
                 else if (ph.INITIALIZED() is not null) initialized = true;
                 else if (ph.FROM() is not null && ph.integerOperand() is { } fl)
                 {
-                    if (Constants.IntegerOperandValue(fl, where) is { } from) fromCap = DynamicBoundWithinMaximum(ph, "FROM", from);
+                    if (IntegerOperands.IntegerOperandValue(fl, where) is { } from) fromCap = DynamicBoundWithinMaximum(ph, "FROM", from);
                 }
                 else if (ph.TO() is not null && ph.integerOperand() is { } tl)
                 {
-                    if (Constants.IntegerOperandValue(tl, where) is { } to) toCap = DynamicBoundWithinMaximum(ph, "TO", to);
+                    if (IntegerOperands.IntegerOperandValue(tl, where) is { } to) toCap = DynamicBoundWithinMaximum(ph, "TO", to);
                 }
             }
             var dyn = new OccursSpec
@@ -91,7 +91,7 @@ public sealed partial class DataBinder
         // that failed compile, with minimum 1 only so the rest of the entry still binds. Min feeds only the SR16
         // check and the later EC-BOUND-ODO bounds — allocation is ALWAYS Max (§2023:8.5.1.8).
         int min = !depending ? max
-            : bounds.Length > 1 ? Constants.IntegerOperandValue(bounds[0], where) ?? 1
+            : bounds.Length > 1 ? IntegerOperands.IntegerOperandValue(bounds[0], where) ?? 1
             : 1;
         // data-name-1 — a QUALIFIED-DATA-NAME through the ONE data-name-n capture (kb/Work PB885). The whole
         // reference's GetText() stood here: `DEPENDING ON CNT OF G1` became the undefined name `CNTOFG1` (legal
@@ -212,14 +212,6 @@ public sealed partial class DataBinder
         return null;
     }
 
-    /// <summary>The clause that tells the user which entry to edit when a diagnostic's subject is a member the entry
-    /// copied in (kb/Work PB1629): empty for an entry the programmer wrote, else the TYPE or SAME AS subject the
-    /// diagnostic is positioned at (<see cref="DataItem.ReferenceSite"/>).</summary>
-    internal static string ViaReference(DataItem item) =>
-        item.ReferenceSite is var site && !ReferenceEquals(site, item)
-            ? $" — part of the description '{site.CobolName ?? "FILLER"}' copies in through its TYPE or SAME AS clause"
-            : "";
-
     /// <summary>Is <paramref name="item"/> described in the data division of a CONTAINING program rather than this unit's own
     /// (§1985:VI.5.8.3 SR8/SR9; §2023:13.18.38.3 SR18/SR21: data-name-1 "shall reference a data item that is described in the
     /// same data division")? A contained program's binder inherits its containers' GLOBAL names before the OCCURS DEPENDING
@@ -263,7 +255,7 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Subscri
     {
         if (ReferenceEquals(dep.Root, table.Root))
         {
-            var leaves = DataBinder.LeavesOf(table.Root).ToList();
+            var leaves = DataItem.LeavesOf(table.Root).ToList();
             int tableStart = leaves.FindIndex(l => OdoModel.IsWithin(l, table));
             int depLast = leaves.FindLastIndex(l => OdoModel.IsWithin(l, dep));
             return tableStart >= 0 && depLast >= tableStart;

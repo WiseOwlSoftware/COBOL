@@ -92,7 +92,7 @@ public sealed class LiteralScreenDriftTests
     [InlineData("\"COBOL1635\"", "")]
     [InlineData("CobolLiteral.IsUnterminated(", "LiteralScreen.cs")]
     [InlineData("DiagnosticCatalog.LiteralUnterminated", "LiteralScreen.cs")]
-    [InlineData("LiteralScreen.ReportUnterminated(", "ConditionalCompilationProcessor.cs,CopyProcessor.cs,Frontend.cs")]
+    [InlineData("LiteralScreen.ReportUnterminated(", "ConditionalCompilationProcessor.cs,CopyProcessor.cs,FrontendDriver.cs")]
     [InlineData("\"COBOL5563\"", "")]
     public void LiteralRule_HasOneReportingSite(string needle, string expectedSites)
     {

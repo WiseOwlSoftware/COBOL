@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.11.4-2, 1985-GR-XIII.3.2.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: pb6024a.txt,
       *>    expected: pb6024_column_past_999_accepted_85.exp}
       *>---

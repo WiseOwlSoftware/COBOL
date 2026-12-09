@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.4.4-6, 1985-GR-VIII.2.4.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.4.4 GR6 - data-name-1 "is used to communicate a
       *> relative record number between the user and the mass storage
@@ -46,6 +45,8 @@
        01 GS PIC XX.
        01 KF PIC 9(4).
        01 KG PIC 9(4).
+       01  KF-E PIC ZZZ9.
+       01  KG-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F G.
@@ -85,6 +86,8 @@
            READ F INVALID KEY DISPLAY "RF1B-IK".
            MOVE 9999 TO KF.
            READ F NEXT AT END DISPLAY "NX-ATEND".
-           DISPLAY "NX=" FS " " KF " " F-REC " " KG.
+           MOVE KF TO KF-E
+           MOVE KG TO KG-E
+           DISPLAY "NX=" FS " " KF-E " " F-REC " " KG-E.
            CLOSE F G.
            STOP RUN.

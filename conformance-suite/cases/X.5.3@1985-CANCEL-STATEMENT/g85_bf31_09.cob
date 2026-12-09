@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.3.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.3.4 GR9 - "The contents of data items in external
       *> data records described by a program are not changed when that
@@ -38,10 +37,12 @@
        01  BF31-SHR EXTERNAL.
            05  BF31-S-TEXT PIC X(5).
        01  BF31-CTR PIC 9 VALUE 0.
+       01  BF31-CTR-E PIC X.
        PROCEDURE DIVISION.
        S-PARA.
            ADD 1 TO BF31-CTR.
-           DISPLAY "SUB SEES " BF31-S-TEXT " CTR=" BF31-CTR.
+           MOVE BF31-CTR TO BF31-CTR-E
+           DISPLAY "SUB SEES " BF31-S-TEXT " CTR=" BF31-CTR-E.
            MOVE "OMEGA" TO BF31-S-TEXT.
            EXIT PROGRAM.
        END PROGRAM G85BF3109S.

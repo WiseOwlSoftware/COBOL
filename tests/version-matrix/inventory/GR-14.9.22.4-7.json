@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.22.4-7",
  "rule-digest": "160ba01ed0ec",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Replace; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#Emit",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Replace; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
  "test-ref": "conformance:cases/14.9.22-INSPECT/l1p5_inspect_general_rules",
  "editions": "85,2002,2014,2023",
- "notes": "GR7: each matched AB tallied (P1=03) and replaced (P2=xyCxyCxy)"
+ "notes": "GR7: each matched AB tallied (P1=03) and replaced (P2=xyCxyCxy) retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

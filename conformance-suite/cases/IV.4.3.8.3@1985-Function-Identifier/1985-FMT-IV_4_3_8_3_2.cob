@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-IV.4.3.8.3.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.3.2 (Function-Identifier). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -17,12 +16,14 @@
        01  WS-A PIC X(6) VALUE "abcdef".
        01  WS-N PIC 9(3).
        01  WS-Y PIC X(4).
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY FUNCTION UPPER-CASE (WS-A).
            DISPLAY FUNCTION UPPER-CASE (WS-A) (2:3).
            COMPUTE WS-N = FUNCTION MAX (3 7 5).
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            MOVE FUNCTION CURRENT-DATE (1:4) TO WS-Y.
            IF WS-Y IS NUMERIC
                DISPLAY "YEAR NUMERIC"

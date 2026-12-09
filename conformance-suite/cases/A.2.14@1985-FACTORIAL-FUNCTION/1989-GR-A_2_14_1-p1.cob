@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.14.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.14.1 p1 (THE FACTORIAL FUNCTION). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

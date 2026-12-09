@@ -9,7 +9,7 @@
       *> PB64 T6 smoke — PICTURE format 2 end to end (ISO 13.18.40.2; kb/Work PB64 T6). P edits under the NAMED
       *> locale en-US (all-ASCII output: currency "$", decimal ".", grouping "," by threes, negative convention
       *> "-$n" per CurrencyNegativePattern 1, positive "+" at the determined p_sign_posn 1); Q edits under the
-      *> CURRENT locale (the harness pins COBOL_USER_LOCALE=INVARIANT, currency U+00A4 - witnessed by FUNCTION
+      *> CURRENT locale (the harness pins WISEOWL_COBOL_USER_LOCALE=INVARIANT, currency U+00A4 - witnessed by FUNCTION
       *> ORD, never printed).
       *> Hand-derived (13.18.40.5 r14/r15): -1234.50 into +$ZZZZZZ9.99 SIZE 20 - the hypothetical is
       *> "-$    1,234.50" (14: suppressed zeros sit BETWEEN the currency string and the first significant digit;

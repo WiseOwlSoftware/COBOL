@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.4.5.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.5.3 SR1 - "If implementor-name-1 references an
       *> external switch, the associated mnemonic-name may be specified

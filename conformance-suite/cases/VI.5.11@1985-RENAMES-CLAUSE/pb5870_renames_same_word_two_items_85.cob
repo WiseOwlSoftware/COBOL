@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.11.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5870, item 2. §1985:VI.5.11.3 SR4: data-name-2 and
       *> data-name-3 "cannot be the same data-name". The determination

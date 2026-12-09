@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
@@ -28,7 +29,7 @@ using WiseOwl.Cobol.Runtime;
 /// P7 Step 10o: the WHOLE condition/relation/boolean channel as ONE collaborator over
 /// <see cref="BinderContext"/> — the .Boolean partial + the core channel (AbbrevCarry / BindCondition family
 /// / BindComparison / BindSoleOperandCondition / <see cref="CheckedRelational"/> [THE one BoundRelational
-/// checkpoint] / ConditionOf / MapOperator / SoleDataRef / SoleNumLiteral) merged, because the two halves are
+/// checkpoint] / ConditionOf / SoleDataRef / SoleNumLiteral) merged, because the two halves are
 /// bidirectionally coupled (BindPrimary→BindPrimaryBoolean; the boolean alt→CheckedRelational/
 /// ComparisonOperandOf). AbbrevCarry is hoisted out of the god class WITH its source-order threading intact.
 /// RECORDED deviations from the plan text: (a) the collaborator host edges did NOT flip here — the host keeps
@@ -357,22 +358,15 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (opCtx is not null && be.Length >= 2)
         {
             BoundOperand left = BindBoolOrValueOperand(be[0]);
-            string op = MapOperator(opCtx.GetText());
+            string op = BoundOperatorOf(RelationalOperators.Of(opCtx));
             BoundOperand right = BindBoolOrValueOperand(be[1]);
             // A relation of boolean expressions is a boolean relation (§2023:8.8.4.2.2 Format 2): no abbreviation follows
             // it (§2023:8.8.4.12.3 SR1; kb/Work PB1391). The carry holds no subject — the relation is not one an
             // abbreviation may insert from — and says why, so the refusal names the rule.
             carry.BooleanRelation = true;
-            // A boolean relation (§2023:8.8.4.2.2 Format 2): equality-only, both operands boolean-valued.
-            if (left is BoundBoolOperand || right is BoundBoolOperand)
-            {
-                if (op is not ("==" or "!="))
-                    ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "a boolean relation admits only [NOT] EQUAL / '=' / '<>' "
-                        + "(ISO §2023:8.8.4.2.2 Format 2 — no ordering is defined for boolean values)");
-                else if (!BoolValued(left) || !BoolValued(right))
-                    ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "both operands of a boolean relation shall be "
-                        + "boolean-valued (ISO §2023:8.8.4.2.2)");
-            }
+            // ⛔ The Format 2 rules themselves (equality only; a boolean operand against a boolean operand or ZERO) are the ONE
+            // relation checkpoint's, StatementValidation.CheckRelationalOperands (COBOL5995), which WrittenRelational reaches:
+            // written here too they drew a second diagnostic for one fault (kb/Work PB6330).
             return WrittenRelational(left, op, right);
         }
         // A bare boolean expression ⇒ a simple boolean condition (§2023:8.8.4.3).
@@ -389,29 +383,14 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     private BoundOperand BindBoolOrValueOperand(Core.BooleanExpressionContext ctx) =>
         HasBoolOp(ctx) ? new BoundBoolOperand(BindBoolExpr(ctx)) : ComparisonOperandOf(UnwrapBareBool(ctx));
 
-    /// <summary>True when a bound relation operand is of CLASS boolean — <see cref="BoolValued"/> without figurative
-    /// ZERO, which is boolean only BY CONTEXT (§2023:8.3.3.6.4 GR4: <c>N = ZERO</c> over a numeric item is a general
-    /// relation, <c>B = ZERO</c> a boolean one). §2023:8.8.4.2.1 calls a relation "involving operands of class boolean" a
-    /// boolean relation condition, so this is the question that seeds <see cref="AbbrevCarry.BooleanRelation"/>.</summary>
-    private static bool IsBooleanClassOperand(BoundOperand o) => BoolValued(o) && o is not BoundFigurative;
-
-    /// <summary>True when a bound relation operand is BOOLEAN-VALUED (a boolean expression, a category-boolean
-    /// item incl. ref-mod, a boolean literal, or figurative ZERO — boolean by context, §2023:8.3.3.6.4 GR4).</summary>
-    private static bool BoolValued(BoundOperand o) => o switch
-    {
-        BoundBoolOperand => true,
-        BoundStringLiteral { Category: PicCategory.Boolean } => true,
-        BoundFigurative { Kind: 'Z' } => true,
-        // OperandPic / rm.Category — THE ONE category reader (kb/Work PB157): a GROUP-USAGE BIT item is
-        // boolean-valued in a relation too (§2023:13.18.29.4 GR1a/b). kb/Work PB173 REMOVED the
-        // `is not { IsGroup: true }` exclusion (the twin of the one in the bind-path predicate above): the
-        // "both sides byte-image, consistent" justification described the CHANNEL, not the ANSWER — the
-        // general channel sliced the PACKED image at bit offsets and compared the wrong characters. With the
-        // slice in boolean positions (BitImagePlace, §2023:8.4.3.3.4 GR5a) the boolean channel is simply correct.
-        BoundFieldOperand { Place: RefModPlace rm } => rm.Category is PicCategory.Boolean,
-        BoundFieldOperand f => f.Place.Item.OperandPic?.Category is PicCategory.Boolean,
-        _ => false,
-    };
+    /// <summary>True when a bound relation operand is of CLASS boolean. §2023:8.8.4.2.1 calls a relation "involving operands of
+    /// class boolean" a boolean relation condition, so this is the question that seeds <see cref="AbbrevCarry.BooleanRelation"/>.
+    /// Asked of THE ONE category reader (<see cref="IntrinsicResultType.OperandCategory"/>, total over boolean expressions,
+    /// boolean literals, boolean items and their reference-modified views, bit groups (§2023:13.18.29.4 GR1a) and boolean-result
+    /// functions), never re-derived here (kb/Work PB6330). Figurative ZERO answers no category there, which is right: it is boolean
+    /// only BY CONTEXT (§2023:8.3.3.6.4 GR4: <c>N = ZERO</c> over a numeric item is a general relation, <c>B = ZERO</c> a boolean
+    /// one), so it does not make a relation boolean by itself.</summary>
+    private static bool IsBooleanClassOperand(BoundOperand o) => IntrinsicResultType.OperandCategory(o) is PicCategory.Boolean;
 
     /// <summary>True when a boolean-expression subtree contains any boolean-operator token — the discriminator
     /// between a genuine boolean expression and a bare operand parsed through the booleanExpression rule. The
@@ -492,6 +471,13 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         return new(literal, nonNumeric, soleNumeric, reference ?? SoleDataReference(arith), boolExpr, arith, grouped);
     }
 
+    /// <summary>The reduction of the ONE <c>expressionArgument</c> operand brace (kb/Work PB6437) — CALL's keyword-less and BY
+    /// CONTENT operand, the INVOKE statement's, and the inline method invocation's argument — read off the rule that writes
+    /// it once. Null (an argument written with another phrase) reduces to no operand. Its address-identifier arm is not an
+    /// operand shape: the caller reads it first.</summary>
+    internal static ArgumentOperand ReduceArgument(Core.ExpressionArgumentContext? argument) =>
+        ReduceArgument(argument?.literal(), null, argument?.booleanExpression(), argument?.arithmeticExpression());
+
     /// <summary>The single leaf <c>valueOperand</c> of a B-op-FREE boolean expression (walking single-child
     /// tiers and paren groups), for re-binding as a normal operand; null if the shape is not a bare operand.</summary>
     /// <remarks>THE discriminator for every <c>{boolExprAhead()}?</c>-gated alternative, not just this one:
@@ -532,6 +518,12 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     private sealed class AbbrevCarry
     {
         public BoundOperand? Subject;
+        /// <summary>The operand <see cref="Subject"/> was bound from, as written: the stated relation's left operand, or the
+        /// EVALUATE selection subject a relational partial-expression splices in (null for a boolean-expression subject, or an
+        /// address-identifier, which is no value operand). Recorded against every object the subject is inserted before
+        /// (<see cref="RecordInsertedSubject"/>), so a post-bind reader of a written relation reads the subject this binder
+        /// inserted and never carries the abbreviation a second time (kb/Work PB6679).</summary>
+        public Core.ValueOperandContext? SubjectNode;
         public string? Op;
         /// <summary>ISO §2023:14.9.13.3 SR8 — the EVALUATE SELECTION SUBJECT that the leftmost, elided portion of a
         /// partial-expression is spliced from ("condition-2 is the conditional expression that results from
@@ -551,7 +543,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         /// expanded). Cleared, like the subject and the operator, when a complete non-relational simple condition
         /// ends the insertion.</summary>
         public bool BooleanRelation;
-        public void Reset() { Subject = null; Op = null; BooleanRelation = false; }
+        public void Reset() { Subject = null; SubjectNode = null; Op = null; BooleanRelation = false; }
     }
 
     public BoundCondition BindCondition(IParseTree node) => BindCondition(node, new AbbrevCarry());
@@ -826,10 +818,11 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (pc.POSITIVE() is not null || pc.NEGATIVE() is not null || pc.ZERO() is not null)
         {
             char kind = pc.POSITIVE() is not null ? 'P' : pc.NEGATIVE() is not null ? 'N' : 'Z';
-            // A numeric subject value is the sign test's operand as it stands; anything else is refused by the
+            // A data-item subject is screened by the ONE operand screen the written sign condition asks, and a computed
+            // numeric value is the sign test's operand as it stands (SignOperandOf); anything else is refused by the
             // ONE sign body's §2023:8.8.4.7.3 SR1 diagnostic, over the written node (a failing compile — no second
             // activation can run).
-            if (SignOperandOf(subj.Value) is not { } signExpr)
+            if (SignOperandOf(subj.Value, subj.Node) is not { } signExpr)
             {
                 // A boolean-expression selection subject (kb/Work PB1412) has no operand node: it is a boolean
                 // value, never the numeric operand §2023:8.8.4.7.3 SR1 admits, so the sign shape is refused by name.
@@ -852,6 +845,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // the subject is seeded as the carried subject and the ordinary abbreviated-relation arm does the rest —
         // which is also what carries it on to a following `AND < 10`.
         carry.Subject = subj.Value;
+        carry.SubjectNode = subj.Node;
         var spliced = BindAbbreviatedRelation(pc.abbreviatedRelation(), carry, out var statedObject);
         // The spliced relation IS relation-condition-1 (SR8: the subject precedes the partial-expression), so it is
         // the NEXT abbreviation that §2023:8.8.4.12.3 SR1 refuses after a boolean one — set after this one is bound, and
@@ -962,11 +956,21 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             ReportAbbreviatedRelationWithoutSubject(ar);
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "abbreviated relation with no preceding relation subject");
         }
-        string op = MapOperator(ar.comparisonOperator().GetText());
-        if (negateOperator) op = NegateOperator(op);
+        RelationalOperator written = RelationalOperators.Of(ar.comparisonOperator());
+        string op = BoundOperatorOf(negateOperator ? written.Negated() : written);
         carry.Op = op;
         statedObject = ComparisonOperand(ar.comparisonOperand());
+        RecordInsertedSubject(ar.comparisonOperand().valueOperand(), carry);
         return WrittenRelational(subject, op, statedObject);
+    }
+
+    /// <summary>Record, for the post-bind reader (<see cref="ResolvedOperands.InsertedSubjectOf"/>; kb/Work PB6679), the written
+    /// subject §2023:8.8.4.12.4 GR1 inserts before the object <paramref name="obj"/> of a relation whose subject is omitted (an
+    /// EVALUATE relational partial-expression's spliced subject, §2023:14.9.13.3 SR8, is the same insertion).</summary>
+    private void RecordInsertedSubject(Core.ValueOperandContext? obj, AbbrevCarry carry)
+    {
+        if (obj is not null && carry.SubjectNode is { } subject && ctx.Refs.Site is not null)
+            ctx.Data.State.ResolvedOperands.RecordInsertedSubject(obj, subject);
     }
 
     /// <summary>The ONE report of an abbreviated relation with no subject to insert (COBOL2552, kb/Work PB1390):
@@ -1199,7 +1203,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{wordWritten}'");
         }
         // A SPECIAL-NAMES user-defined class (§2023:12.3.7): membership over the expanded character set.
-        if (ctx.Symbols.Identify(written, NameClass.ClassName, report: true)?.Symbol is UserClassDef userClass)
+        if (ctx.Symbols.Identify(written, NameClasses.ClassName, report: true)?.Symbol is { } userClass)
         {
             var opnd = operand();
             CheckClassConditionOperand(opnd, ClassConditionModel.ClassName);   // SR3 + SR4 name class-name-1
@@ -1208,9 +1212,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // An ALPHABET-NAME class (§2023:8.8.4.4.4 GR3 a — kb/Work PB109): membership of the CODED CHARACTER SET the
         // alphabet identifies (the LOCALE refusal above already took Table 6's blank row). It used to fall to the
         // loud staged BoundConditionError.
-        if ((ctx.Symbols.Identify(written, NameClass.Alphabet, report: true)?.Symbol is AlphabetDef { CodedSet: { } aSet }
-                ? aSet : ctx.Symbols.Identify(written, NameClass.NationalAlphabet, report: true)?.Symbol is NationalAlphabetDef nDef
-                    ? nDef.CodedSet : null) is { } set)
+        if ((ctx.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol
+                ?? ctx.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol)?.CodedSet is { } set)
         {
             // ISO/IEC 1989:2002 Annex F.2 item 16: "The content of a data item can be tested against the coded
             // character set named as alphabet-name" — a COBOL-2002 introduction (class-condition-alphabet-name-2002;
@@ -1263,8 +1266,13 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (operand is null) return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "sign condition with no operand");
         return new BoundSignCondition(
             host.Expr.BindOperandExpr(operand,
-                "ISO §2023:8.8.4.7.3 SR1 admits only a single numeric data item or an arithmetic expression as a "
-                + "sign-condition operand"),
+                ctx.Edition.Edition.Cite(
+                    "§1985:VI.6.3.1.5 admits only an arithmetic expression as a sign-condition operand",
+                    "ISO §2023:8.8.4.7.3 SR1 admits only a single numeric data item or an arithmetic expression as a "
+                    + "sign-condition operand",
+                    y2002: "ISO §2002:8.8.4.1.6 admits only an arithmetic expression as a sign-condition operand",
+                    y2014: "ISO §2014:8.8.4.1.6.2 SR1 admits only a single numeric data item or an arithmetic expression as a "
+                    + "sign-condition operand")),
             kind, not, IsFormat2FloatSign(operand));
     }
 
@@ -1324,8 +1332,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // A fully-stated relation establishes the subject + operator for any following abbreviated relation in the
             // sequence (ISO §2023:8.8.4.12.4 GR1 — "the last preceding stated subject … and the last stated operator").
             BoundOperand subject = ComparisonOperand(operands[0]);
-            string op = MapOperator(opCtx.GetText());
+            string op = BoundOperatorOf(RelationalOperators.Of(opCtx));
             carry.Subject = subject;
+            carry.SubjectNode = operands[0].valueOperand();
             carry.Op = op;
             BoundOperand right = ComparisonOperand(operands[1]);
             // §2023:8.8.4.12.3 SR1 is decided HERE, on the relation's operand class, where the carry is seeded (PB1391).
@@ -1338,9 +1347,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // pair's objects "valid operands for comparison … in accordance with 8.8.4.2", and
             // written here the bands screened `IF P >= Q` and said nothing about `EVALUATE P WHEN Q THRU R` or
             // `EVALUATE P WHEN X` — the second of which reached the BACKEND and failed as a raw C# CS1503.
-            // SEARCH WHEN, PERFORM UNTIL and the abbreviated-relation path had the same hole.
-            // (A boolean-EXPRESSION relation — `IF (a B-AND b) = c` — is staged residue this increment; the
-            // item↔item boolean compares of the data increment ride CheckedRelational's 0844 guard below.)
+            // SEARCH WHEN, PERFORM UNTIL and the abbreviated-relation path had the same hole. The class-boolean band
+            // (COBOL5995) is the checkpoint's too, for a boolean-expression relation as for this one (kb/Work PB6330).
             return WrittenRelational(subject, op, right);
         }
 
@@ -1401,9 +1409,19 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         {
             BareObjectRole.AbbreviationAfterBooleanRelation =>
                 RefuseAbbreviationAfterBooleanRelation(vo is null ? "operand" : WrittenSource.Of(vo), bindOperand),
-            BareObjectRole.ObjectOfRelation => WrittenRelational(carry.Subject!, carry.Op!, bindOperand()),
+            BareObjectRole.ObjectOfRelation => BindObjectOfRelation(vo, bindOperand, carry),
             _ => RefuseNonCondition(vo),
         };
+    }
+
+    /// <summary>A bare operand written as the object of a relation whose subject AND operator are omitted (§2023:8.8.4.12.4 GR1:
+    /// <c>A = B AND C</c> is <c>A = C</c>): the carried subject and operator, and the written subject recorded against the object
+    /// (<see cref="RecordInsertedSubject"/>).</summary>
+    private BoundCondition BindObjectOfRelation(Core.ValueOperandContext? vo, System.Func<BoundOperand> bindOperand, AbbrevCarry carry)
+    {
+        var bound = WrittenRelational(carry.Subject!, carry.Op!, bindOperand());
+        RecordInsertedSubject(vo, carry);
+        return bound;
     }
 
     /// <summary>⛔ A BARE OPERAND THAT IS NONE OF THE CONDITIONS IS A COMPILE-TIME ERROR (kb/Work PB982). ISO
@@ -1438,16 +1456,27 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             what = $"{alias.Described}, which is none of the conditions";
         else if (BareClassWord(vo)?.GetText() is { } classWord)
             what = ctx.Data.SpecialNames.IsAlphabetName(classWord)
-                ? $"alphabet-name '{classWord}', which forms a class condition only after the identifier it tests — "
-                  + "\"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2023:8.8.4.4.2)"
+                ? $"alphabet-name '{classWord}'"
+                  // COBOL-85's class condition names a class-name only (§1985:VI.6.3.1.2), so at 85 an alphabet-name forms no class
+                  // condition at all and the prefix says so; the later editions' class condition does take an alphabet-name (kb/Work PB6761).
+                  + ctx.Edition.Edition.Cite(", which is no class-name, and the class condition is written identifier IS [NOT] class-name (§1985:VI.6.3.1.2)",
+                      ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2023:8.8.4.4.2)",
+                      y2002: ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2002:8.8.4.1.3)",
+                      y2014: ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2014:8.8.4.1.3)")
                 : $"class-name '{classWord}', which forms a class condition only after the identifier it tests — "
                   // COBOL-85's class condition format writes "identifier IS [NOT] ... class-name" (§1985:VI.6.3.1.2, a brace figure).
                   + ctx.Edition.Edition.Cite("the class condition is written identifier IS [NOT] class-name (§1985:VI.6.3.1.2)",
-                      "\"identifier-1 IS [NOT] class-name-1\" (ISO §2023:8.8.4.4.2)");
+                      "\"identifier-1 IS [NOT] class-name-1\" (ISO §2023:8.8.4.4.2)",
+                      y2002: "\"identifier-1 IS [NOT] class-name-1\" (ISO §2002:8.8.4.1.3)",
+                      y2014: "\"identifier-1 IS [NOT] class-name-1\" (ISO §2014:8.8.4.1.3)");
         else if (dref is { } d && d.dataReferenceSuffix().Length == 0 && ReferenceResolver.WrittenWordOf(d) is { } word
                  && ctx.Mnemonics.TryPeek(d.cobolWord(), out var mnemonicRow) && mnemonicRow.Kind == SystemNameKind.Switch)
             what = $"the mnemonic-name '{word}' of a switch; a switch-status condition is written with a condition-name "
-                + "the SPECIAL-NAMES paragraph associates with the switch's ON or OFF status (ISO §2023:8.8.4.6.1; the §2023:8.8.4.6.2 format is condition-name-1)";
+                + "the SPECIAL-NAMES paragraph associates with the switch's ON or OFF status "
+                + ctx.Edition.Edition.Cite("(§1985:VI.6.3.1.4: the format of the switch-status condition is condition-name-1)",
+                    "(ISO §2023:8.8.4.6.1; the §2023:8.8.4.6.2 format is condition-name-1)",
+                    y2002: "(ISO §2002:8.8.4.1.5; its format is condition-name-1)",
+                    y2014: "(ISO §2014:8.8.4.1.5; its format is condition-name-1)");
         else if (dref is { } dd && ctx.Refs.Probe(dd) is { } probe)
             what = $"data item '{probe.Item.CobolName ?? text}'"
                 + (probe.OperandCategory is null ? ""
@@ -1677,8 +1706,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The ONE <see cref="BoundRelational"/> construction checkpoint — the §2023:8.8.4.2.2 boolean
     /// relation rules ride every site (IF / EVALUATE pairing + ranges / PERFORM UNTIL / SEARCH): a boolean
     /// operand compares only with another boolean operand (§2023:8.8.4.2.3 SR2/SR3, Format 1, exclude class boolean from
-    /// the general relation — a class mix is 0844) and only for [in]equality (Format 2 — an ordering operator
-    /// on boolean operands is 0844; an EVALUATE THRU range over a boolean subject trips the same check,
+    /// the general relation — a class mix is COBOL5995) and only for [in]equality (Format 2 — an ordering operator
+    /// on boolean operands is COBOL5995; an EVALUATE THRU range over a boolean subject trips the same check,
     /// §2023:14.9.13.3 SR4). Figurative ZERO is boolean zeros by context (§2023:8.3.3.6.4 GR4); every other figurative
     /// against a boolean operand is non-boolean.</summary>
     public BoundCondition CheckedRelational(BoundOperand left, string op, BoundOperand right)
@@ -1737,10 +1766,39 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The numeric expression an already-bound selection-subject VALUE supplies as a sign-condition
     /// operand (§2023:8.8.4.7.3 SR1 — "any single numeric data item … or any form of arithmetic expression"), or null
-    /// when the value is not numeric (the caller then takes the SR1 diagnostic path).</summary>
-    private static BoundExpr? SignOperandOf(BoundOperand value) => value switch
+    /// when the value has no such operand (the caller then takes the SR1 diagnostic path). ⛔ A DATA ITEM IS JUDGED BY
+    /// THE ONE OPERAND SCREEN the written <c>IF X IS POSITIVE</c> asks (<see cref="ExpressionBinder.ScreenPlaceOperand"/>),
+    /// over the operand AS WRITTEN (<see cref="Written"/> — an intermediate result item is the implementor's device,
+    /// kb/Work PB1468), never by the item's declared category alone: a reference-modified numeric subject is class
+    /// alphanumeric (§2023:8.4.3.3.4 GR6) and an index data item is no arithmetic operand (§2023:13.18.60.3 SR10), and
+    /// the category test accepted both (kb/Work PB6329).</summary>
+    private BoundExpr? SignOperandOf(BoundOperand value, Core.ValueOperandContext? node)
     {
-        BoundFieldOperand { Place: var p } when p.Item.OperandPic?.Category is PicCategory.Numeric => new BoundNumRef(p),
+        // An INDEX-NAME subject (§2023:13.18.38.3 SR7): the written IF IX IS POSITIVE refuses it as an arithmetic
+        // operand, so the splice does too, through the same screen (kb/Work PB6329, review R1-1). The subject is the
+        // written operand itself on the single-use path, or the operand an intermediate stands for (Written) when
+        // §2023:14.9.13.4 GR3 materialized one (two or more uses, or one use in a later arm).
+        var writtenValue = value is BoundFieldOperand fv ? Written(fv) : value;
+        if (writtenValue is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleDataReference(node?.arithmeticExpression()) is { } ixRef)
+        {
+            using var __ = ctx.Edition.At(node);
+            var screenedIx = host.Expr.ScreenIndexNameSignOperand(ix, ixRef);
+            return value is BoundFieldOperand ixField ? new BoundNumRef(ixField.Place) : screenedIx;
+        }
+        if (value is not BoundFieldOperand field) return SignOperandOfComputed(value);
+        if (Written(field) is not BoundFieldOperand written)
+            // The intermediate of a computed or boolean subject: the written expression's own operands were screened
+            // when it was bound, and only a numeric intermediate is a sign operand (a boolean one has none).
+            return field.Place.Item.OperandPic?.Category is PicCategory.Numeric ? new BoundNumRef(field.Place) : null;
+        using var _ = ctx.Edition.At(node);
+        var screened = host.Expr.ScreenPlaceOperand(written.Place);
+        return screened is BoundNumRef ? new BoundNumRef(field.Place) : screened;
+    }
+
+    /// <summary>The expression a computed selection-subject value supplies as a sign operand: its own, unless it is a
+    /// function result of a non-numeric category.</summary>
+    private static BoundExpr? SignOperandOfComputed(BoundOperand value) => value switch
+    {
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } => null,
         BoundComputedOperand c => c.Expr,
         _ => null,
@@ -1906,7 +1964,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // scope-aware SymbolTable (P7 Step 10a, the DEVLOG-773 pickup), no longer duplicated inline here.
         // §2023:8.4.2.2 Format 2 (kb/Work R33's sweep — the condition-name sibling of the data-name fix): the
         // reference must identify EXACTLY ONE level-88. The candidate set is SymbolTable.IdentifyConditionName,
-        // the ONE resolution this and FlagConformancePass read (kb/Work PB3288): one namespace tier, narrowed by the
+        // the ONE resolution of a written condition-name (kb/Work PB3288): one namespace tier, narrowed by the
         // written qualifiers, then by §2023:8.4.6.2.1 GR3) after qualification (a condition-name of this source element hides
         // a container's global one, a nearer container's a farther one, kb/Work PB1047), and EMPTY for a lapsed
         // type-declaration condition-name alone (§2023:8.4.2.2.1 SR4 — it only COUNTS against a condition-name the
@@ -1943,7 +2001,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                 + "modifier ("
                 + ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.6", "§2023:8.4.4.2; §2023:8.8.4.5.2")
                 + "), and "
-                + ctx.Edition.Edition.Cite("§1985:IV.4.3.8.4.3 SR3", "§2023:8.4.3.3.3 SR5")
+                + ctx.Edition.Edition.CiteByChain("§2023:8.4.3.3.3 SR5")
                 + " allows reference modification only on an identifier referencing a data item");
         }
         // ONE report per SOURCE reference (the ReferenceReports ledger, kb/Work PB70/PB443, PB3230): a
@@ -1984,6 +2042,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // is — the same decision the data-name arm asks (NameResolution.ScreenLinkageReference), once per reference.
         if (ctx.Data.Linkage.UnreferenceableLinkageRecord(matches[0].Parent) is { } record && ctx.Refs.ReportOnce(dref, ReferenceReportRule.LinkageLeg))
             ctx.Refs.Names.ReportUnreferenceableLinkage(WrittenSource.Of(dref), record);
+        // The level-88 a reference uniquely identifies, recorded for the post-bind reader (kb/Work PB6388); an ambiguous one,
+        // reported above, identifies none.
+        if (candidates == 1 && ctx.Refs.Site is not null) ctx.Data.State.ResolvedOperands.RecordCondition(dref, matches[0]);
         return matches[0];
     }
 
@@ -2026,7 +2087,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         WrittenQualifiedName.Of(dref) is { } written && ctx.Symbols.ConditionNameHiddenByNearerDataItem(written);
 
     /// <summary>What hides the level-88 <paramref name="dref"/> names, when it is a declaration of another name class than
-    /// a data item — a constant-name, index-name or file-name (<see cref="SymbolTable.Declarations.ConditionNameHiddenByNearerNonDataName"/>)
+    /// a data item — a constant-name, index-name or file-name (<see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>)
     /// or a CAPACITY register (<see cref="CapacityRegisterHides"/>) of a NEARER source element (ISO §2023:8.4.6.2.1 GR3a); kb/Work
     /// PB4432 review R1-1) — as the noun phrase the refusal says, else null. The class twin of
     /// <see cref="NamesHidingDataItem"/>.</summary>
@@ -2052,30 +2113,21 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         && ctx.Data.State.Forest.DeclaringDepth(cap.Table) < ctx.Data.State.Forest.DeclaringDepth(tier[0].Parent);
 
 
-    // ── Operator mapping + helpers (ported from the former emitter) ──────────────────────────────────────────
+    // ── Helpers ─────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Fold a written relational operator to its canonical comparison. The operator SET is the grammar's
-    /// <c>comparisonOperator</c>, which is §2023:8.8.4.2.2 Format 1's printed alternatives and nothing else (kb/Work
-    /// PB1034), so every spelling that reaches here is one the standard prints and the fold is total.</summary>
-    public static string MapOperator(string raw)
+    /// <summary>The spelling a relation takes in the bound tree: the comparison <see cref="BoundRelational.Op"/> and
+    /// <see cref="BoundKeyedStart.Op"/> carry (the tolerated L9 leak of DESIGN-backend-abstraction §1.3: a C# operator on
+    /// the bound tree). The relation itself is decided once, by <see cref="RelationalOperators.Of"/> (kb/Work PB6334);
+    /// this is the one place the binder spells it.</summary>
+    public static string BoundOperatorOf(RelationalOperator op) => op switch
     {
-        string t = raw.ToUpperInvariant().Replace("IS", "").Replace("THAN", "").Replace("TO", "");
-        if (t.Contains("<>")) return "!=";
-        bool not = t.Contains("NOT");
-        bool orEqual = t.Contains(">=") || t.Contains("<=") || t.Contains("OREQUAL");
-        string baseOp =
-            t.Contains('>') || t.Contains("GREATER") ? (orEqual ? ">=" : ">")
-            : t.Contains('<') || t.Contains("LESS") ? (orEqual ? "<=" : "<")
-            : "==";
-        return not ? NegateOperator(baseOp) : baseOp;
-    }
-
-    /// <summary>The canonical comparison true exactly when <paramref name="op"/> (one of <see cref="MapOperator"/>'s
-    /// results) is false: the operator a NOT that is part of a relational operator makes (§2002:8.7.5.2 SR1).</summary>
-    private static string NegateOperator(string op) => op switch
-    {
-        ">" => "<=", ">=" => "<", "<" => ">=", "<=" => ">", "==" => "!=", "!=" => "==",
-        _ => throw new ArgumentOutOfRangeException(nameof(op), op, "not a canonical comparison"),
+        RelationalOperator.Equal => "==",
+        RelationalOperator.NotEqual => "!=",
+        RelationalOperator.Less => "<",
+        RelationalOperator.LessOrEqual => "<=",
+        RelationalOperator.Greater => ">",
+        RelationalOperator.GreaterOrEqual => ">=",
+        _ => throw new ArgumentOutOfRangeException(nameof(op), op, "not a relational operator"),
     };
 
     public static Core.DataReferenceContext? SoleDataRef(Core.ArithmeticExpressionContext expr) =>

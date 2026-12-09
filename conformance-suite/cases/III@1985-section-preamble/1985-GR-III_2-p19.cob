@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p19]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p19 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -37,6 +36,7 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(10) VALUE SPACES.
+       01  WS-LN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT.
@@ -73,9 +73,11 @@
        SHOW-LINE.
            ADD 1 TO WS-LN
            IF WS-LINE = SPACES
-               DISPLAY "L" WS-LN " EMPTY"
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "L" WS-LN-E " EMPTY"
            ELSE
-               DISPLAY "L" WS-LN " " WS-LINE (1:WS-I)
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "L" WS-LN-E " " WS-LINE (1:WS-I)
            END-IF
            MOVE SPACES TO WS-LINE
            MOVE 0 TO WS-I.

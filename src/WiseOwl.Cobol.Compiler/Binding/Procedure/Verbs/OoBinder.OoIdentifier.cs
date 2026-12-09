@@ -58,7 +58,7 @@ internal sealed partial class OoBinder
             _ = RefusePredefinedObjectOutsideMethod(written);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "SELF outside a method");
         }
-        if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForSelf(cur.Name, host.OoInFactory)) is not { } temp)
+        if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForSelf(cur, host.OoInFactory)) is not { } temp)
             return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, "SELF's temporary");
         ctx.Data.Procedure.PendingPreOps.Add(new BoundSelfReference(temp));
         return new BoundNumRef(temp);

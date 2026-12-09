@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.1.3.8.1-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.1.3.8.1 SR3 (Scope of Names). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -32,10 +31,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  CALL-COUNT PIC 9 VALUE 0.
+       01  CALL-COUNT-E PIC X.
        PROCEDURE DIVISION.
        P1.
            ADD 1 TO CALL-COUNT.
-           DISPLAY "IN SUBP " CALL-COUNT.
+           MOVE CALL-COUNT TO CALL-COUNT-E
+           DISPLAY "IN SUBP " CALL-COUNT-E.
            IF CALL-COUNT = 1
                CALL "SUBIN".
        P2.

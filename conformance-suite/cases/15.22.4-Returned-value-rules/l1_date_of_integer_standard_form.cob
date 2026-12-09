@@ -3,7 +3,6 @@
       *> rules: [RV-15.22.4-1, RV-15.22.4-2]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.22.4 RV1/r2 — DATE-OF-INTEGER's returned value IS the standard
       *> date equivalent of argument-1, in the form (YYYYMMDD).
@@ -59,34 +58,48 @@
        01 YY4 PIC 9(4).
        01 MM2 PIC 9(2).
        01 DD2 PIC 9(2).
+       01  D8-E PIC ZZZZZZZ9.
+       01  YY4-E PIC ZZZ9.
+       01  MM2-E PIC Z9.
+       01  DD2-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
       *> §2023:15.5.2's two endpoints, stated by the standard itself.
            COMPUTE D8 = FUNCTION DATE-OF-INTEGER(1)
-           DISPLAY "E-MIN=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "E-MIN=" D8-E
            COMPUTE D8 = FUNCTION DATE-OF-INTEGER(3067671)
-           DISPLAY "E-MAX=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "E-MAX=" D8-E
       *> §2023:15.5.1 Note, branch 1: 1604 is divisible by four and is not a century.
            COMPUTE D8 = FUNCTION DATE-OF-INTEGER(1155)
-           DISPLAY "LEAP4=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "LEAP4=" D8-E
       *> branch 3: 2000 is a century divisible by four hundred — a leap year.
            COMPUTE D8 = FUNCTION DATE-OF-INTEGER(145791)
-           DISPLAY "LEAP400=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "LEAP400=" D8-E
       *> branch 2: 1700 is a century NOT divisible by four hundred, so these two
       *> consecutive integer dates straddle a February 29 that does not exist.
            COMPUTE D8 = FUNCTION DATE-OF-INTEGER(36218)
-           DISPLAY "C100A=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "C100A=" D8-E
            COMPUTE D8 = FUNCTION DATE-OF-INTEGER(36219)
-           DISPLAY "C100B=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "C100B=" D8-E
       *> a mid value, then r2's YYYY / MM / DD read back out of it.
            COMPUTE D8 = FUNCTION DATE-OF-INTEGER(143951)
-           DISPLAY "MID=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "MID=" D8-E
            COMPUTE YY4 = FUNCTION INTEGER(D8 / 10000)
            COMPUTE MM2 =
                FUNCTION INTEGER(FUNCTION MOD(D8, 10000) / 100)
            COMPUTE DD2 = FUNCTION MOD(D8, 100)
-           DISPLAY "MID-YYYY=" YY4
-           DISPLAY "MID-MM=" MM2
-           DISPLAY "MID-DD=" DD2
+           MOVE YY4 TO YY4-E
+           DISPLAY "MID-YYYY=" YY4-E
+           MOVE MM2 TO MM2-E
+           DISPLAY "MID-MM=" MM2-E
+           MOVE DD2 TO DD2-E
+           DISPLAY "MID-DD=" DD2-E
            STOP RUN.
        END PROGRAM L1DOI01.

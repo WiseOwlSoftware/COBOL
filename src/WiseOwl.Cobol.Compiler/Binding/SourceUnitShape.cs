@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -32,16 +33,24 @@ internal static class SourceUnitShape
     /// <paramref name="EndsWithProgram"/> — the end marker is <c>END PROGRAM</c> (else <c>END FUNCTION</c>);
     /// <paramref name="EndMarkerRequired"/> — the end marker is printed unbracketed.</summary>
     private sealed record Format(string Noun, bool MayBeContained, bool MayContain, bool EndsWithProgram,
-        bool EndMarkerRequired);
+        bool EndMarkerRequired, string? Introduction = null);
 
     private static Format FormatOf(SourceUnitKind kind) => kind switch
     {
         SourceUnitKind.ProgramDefinition => new("program definition", true, true, true, false),
-        SourceUnitKind.ProgramPrototype => new("program prototype", false, false, true, true),
-        SourceUnitKind.FunctionDefinition => new("function definition", false, false, false, true),
-        SourceUnitKind.FunctionPrototype => new("function prototype", false, false, false, true),
+        SourceUnitKind.ProgramPrototype => new("program prototype", false, false, true, true, Constructs.ProgramPrototype2002),
+        SourceUnitKind.FunctionDefinition => new("function definition", false, false, false, true, Constructs.FunctionDefinition2002),
+        SourceUnitKind.FunctionPrototype => new("function prototype", false, false, false, true, Constructs.FunctionPrototype2002),
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
+
+    /// <summary>⛔ A KIND THE EDITION GATE ALREADY REFUSES IS NOT ASKED AGAIN (kb/Work PB6587). A unit kind a later edition introduced
+    /// (<see cref="Format.Introduction"/>) is refused whole by the version-conformance pass's error, so this edition has no format for
+    /// it: the shape screen, and the §2023:10.6.2 SR4 body screen that shares the verdict, would only add a second and third error
+    /// citing rules (§1985:X.2.5.4) of a construct that edition does not have. True when that gate's report is an error; a permissive
+    /// edition's warning leaves the unit in force, and its shape is screened.</summary>
+    internal static bool GateRefuses(SourceUnitKind kind, EditionContext edition) =>
+        FormatOf(kind).Introduction is { } construct && ConstructRegistry.GateErrorCodeAt(edition.Edition, construct) is not null;
 
     /// <summary>The §2023:10.6.1 kind of a unit, from the two facts the binder reads off its identification paragraph.</summary>
     internal static SourceUnitKind KindOf(bool isFunction, bool isPrototype) =>

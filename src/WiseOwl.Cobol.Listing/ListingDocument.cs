@@ -92,6 +92,8 @@ public enum ListingOutcome
     BackendError,
     /// <summary>The source compiled, but the host refused to write the assembly.</summary>
     OutputNotWritable,
+    /// <summary>The selected back end does not compile a construct the program uses, and refused it by name.</summary>
+    BackendRefused,
 }
 
 /// <summary>The listing's identification (DESIGN-listing.md section 6.1).</summary>
@@ -105,8 +107,10 @@ public enum ListingOutcome
 /// <param name="Parse">Whether the source was parsed, and whether the parse had to recover from a syntax error: the program
 /// map and the statistics' programs, statements and verbs are read off the parse, so after a recovery they hold only what the
 /// recovery kept.</param>
+/// <param name="Backend">The back end that produced the assembly when a composite back end (<c>auto</c>) chose one, by the name <c>--backend</c> spells; null when none chose (kb/Work PB6855).</param>
+/// <param name="BackendReason">Why <c>auto</c> did not choose the IL writer (a declined admission is a reason, never a diagnostic); null when it chose IL or did not decline.</param>
 public sealed record ListingHeader(string CompilerVersion, int Edition, string EditionName, DateTimeOffset CompiledAt,
-    string MainSource, ListingOutcome Outcome, ListingParse Parse);
+    string MainSource, ListingOutcome Outcome, ListingParse Parse, string? Backend, string? BackendReason);
 
 /// <summary>What the parse made of the source (DESIGN-listing.md section 6.8).</summary>
 public enum ListingParse
@@ -214,6 +218,20 @@ public enum ListingReplacement
     Replacing,
 }
 
+/// <summary>⛔ WHETHER THE SOURCE SECTION PRINTS A LINE, the one answer (DESIGN-listing.md section 4.5; kb/Work PB6324):
+/// <see cref="ListingLine.Printing"/>. The text renderer prints a <see cref="Printed"/> line, the HTML renderer collapses every
+/// other one, and the statistics count every other one as not listed.</summary>
+public enum ListingLinePrinting
+{
+    /// <summary>The source section prints the line.</summary>
+    Printed,
+    /// <summary>The LISTING state, or a COPY ... SUPPRESS statement, keeps the line out (<see cref="ListingLine.Listed"/> false).</summary>
+    NotListed,
+    /// <summary>A further line of the comment-entry of a replaced DATE-COMPILED paragraph
+    /// (<see cref="ListingReplacement.DateCompiledEntry"/>): the paragraph's replacement stands in its place.</summary>
+    ReplacedWithDateCompiled,
+}
+
 /// <summary>One physical line of the source section (DESIGN-listing.md section 4.2).</summary>
 /// <param name="Number">The listing line number, 1-based, unique in the document.</param>
 /// <param name="File">The <see cref="ListingFile.Id"/> the line is read from.</param>
@@ -224,7 +242,9 @@ public enum ListingReplacement
 /// <param name="Kind">What the line is.</param>
 /// <param name="Text">The physical text as the file holds it, tabs expanded.</param>
 /// <param name="Omitted">A false conditional-compilation branch omitted the line.</param>
-/// <param name="Listed">The visibility pass's answer: the text renderer prints it.</param>
+/// <param name="Listed">The visibility pass's answer: the LISTING state, a LISTING directive line or a COPY ... SUPPRESS statement
+/// lists the line. The source section prints a listed line unless it is a further comment-entry line of a replaced
+/// DATE-COMPILED paragraph (<paramref name="Replacement"/> is <see cref="ListingReplacement.DateCompiledEntry"/>).</param>
 /// <param name="PageBreakBefore">The visibility pass's answer: a page starts before it.</param>
 /// <param name="Program">The <see cref="ListingProgram.Id"/> of the innermost program containing the line.</param>
 /// <param name="Replacement">Which replacement the compiler made of the line, if any.</param>
@@ -243,7 +263,17 @@ public enum ListingReplacement
 public sealed record ListingLine(int Number, int File, int FileLine, int? Inclusion, int Depth, ListingLineForm Form,
     ListingLineKind Kind, string Text, bool Omitted, bool Listed, bool PageBreakBefore, int? Program,
     ListingReplacement Replacement, string? Replaced, IReadOnlyList<int> Diagnostics, ListingMargin? Margin,
-    IReadOnlyList<ListingNameUse> Names, IReadOnlyList<ListingSpan> Spans);
+    IReadOnlyList<ListingNameUse> Names, IReadOnlyList<ListingSpan> Spans)
+{
+    /// <summary>⛔ THE ONE ANSWER TO WHETHER THE SOURCE SECTION PRINTS THE LINE (DESIGN-listing.md section 4.5; kb/Work PB6324),
+    /// read from the two facts the builder recorded: <see cref="Listed"/>, then <see cref="Replacement"/>. It is derived, not
+    /// written to the JSON listing, so a reader of a JSON listing gets the same answer from the same two facts.</summary>
+    [JsonIgnore]
+    public ListingLinePrinting Printing =>
+        !Listed ? ListingLinePrinting.NotListed
+        : Replacement == ListingReplacement.DateCompiledEntry ? ListingLinePrinting.ReplacedWithDateCompiled
+        : ListingLinePrinting.Printed;
+}
 
 /// <summary>One classified stretch of a listing line's text (DESIGN-listing.md section 7.2; kb/Work PB5949).</summary>
 /// <param name="Column">The 1-based character position in the line's text (<see cref="ListingLine.Text"/>, tabs expanded) of its

@@ -32,20 +32,34 @@
        77  SC4 PIC S9(4) COMP.
        77  CV  PIC 9(3)V99 COMP.
        77  DV  PIC 9(3)V99.
+       01  D4-E PIC ZZZ9.
+       01  C4-E PIC ZZZ9.
+       01  K4-E PIC ZZZ9.
+       01  S4-E PIC +9999.
+       01  SC4-E PIC +9999.
+       01  CV-E PIC ZZ9.99.
+       01  DV-E PIC ZZ9.99.
        PROCEDURE DIVISION.
        P1.
            ACCEPT D4.
-           DISPLAY "D4[" D4 "]".
+           MOVE D4 TO D4-E
+           DISPLAY "D4[" D4-E "]".
            ACCEPT C4.
-           DISPLAY "C4[" C4 "]".
+           MOVE C4 TO C4-E
+           DISPLAY "C4[" C4-E "]".
            ACCEPT K4.
-           DISPLAY "K4[" K4 "]".
+           MOVE K4 TO K4-E
+           DISPLAY "K4[" K4-E "]".
            ACCEPT S4.
-           DISPLAY "S4[" S4 "]".
+           MOVE S4 TO S4-E
+           DISPLAY "S4[" S4-E "]".
            ACCEPT SC4.
-           DISPLAY "SC4[" SC4 "]".
+           MOVE SC4 TO SC4-E
+           DISPLAY "SC4[" SC4-E "]".
            ACCEPT CV.
-           DISPLAY "CV[" CV "]".
+           MOVE CV TO CV-E
+           DISPLAY "CV[" CV-E "]".
            ACCEPT DV.
-           DISPLAY "DV[" DV "]".
+           MOVE DV TO DV-E
+           DISPLAY "DV[" DV-E "]".
            STOP RUN.

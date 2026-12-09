@@ -15,41 +15,62 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// tests of the stages that apply to it (GR4), a table's elements inside the loop over its occurrences (GR7 b).</summary>
 public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps) : BoundStatement, IBoundImplicitOperands
 {
-    /// <summary>Every element of the operand, the loops' bodies included, in definition order.</summary>
-    public IEnumerable<ValidateElement> Elements => Flatten(Steps);
+    /// <summary>Every element of the operand, the loops' bodies included, in definition order (<see cref="ValidateStep.Elements"/>). A method,
+    /// not a property: a derived answer, which no generated walk reads (the value walk reads <see cref="Steps"/>, kb/Work PB6233).</summary>
+    public IEnumerable<ValidateElement> Elements() => Steps.SelectMany(s => s.Elements());
 
-    /// <summary>The places of the expansion that the program did not write: every element below <see cref="Written"/>.</summary>
+    /// <summary>The places of the expansion that the program did not write in the statement: every element below <see cref="Written"/>, and every
+    /// identifier-1 of a DESTINATION clause its elements carry (written in the data division, §2002:13.16.17).</summary>
     public IEnumerable<object> ImplicitOperands
     {
         get
         {
-            foreach (var element in Elements)
-                if (!ReferenceEquals(element.Place, Written)) yield return element.Place;
-        }
-    }
-
-    private static IEnumerable<ValidateElement> Flatten(IReadOnlyList<ValidateStep> steps)
-    {
-        foreach (var step in steps)
-            switch (step)
+            foreach (var element in Elements())
             {
-                case ValidateElement e: yield return e; break;
-                case ValidateLoop l: foreach (var inner in Flatten(l.Body)) yield return inner; break;
+                if (!ReferenceEquals(element.Place, Written)) yield return element.Place;
+                foreach (var move in element.FromActual ?? []) foreach (var receiver in move.Targets) yield return receiver;   // a DESTINATION clause's identifier-1 (stage two)
             }
+        }
     }
 }
 
-/// <summary>One step of an expanded VALIDATE operand: an element, or the loop over one table dimension.</summary>
-public closed record ValidateStep;
+/// <summary>One step of an expanded VALIDATE operand: an element, or the loop over one table dimension. A <c>[BoundNode]</c> CONTAINER root
+/// (kb/Work PB6233): the generated <c>IValidateStepVisitor&lt;T&gt;</c> is the one dispatch over its leaves, and the generated value walk reads
+/// each element's test through it.</summary>
+[BoundNode]
+public closed record ValidateStep
+{
+    /// <summary>The elements of this step, a loop's body included, in definition order.</summary>
+    public abstract IEnumerable<ValidateElement> Elements();
+}
 
 /// <summary>One element of a VALIDATE operand. <see cref="FormatValid"/> is stage one's test (§2023:14.9.50.4 GR6 a: "Each elementary data item is
-/// checked for compatibility with the PICTURE, SIGN, and USAGE clauses, as applicable"), true when the content is valid for the item's description.
-/// Only an element with a stage to take part in is bound: an alphanumeric item accepts any content, and a group is checked through its elementary
-/// items.</summary>
-public sealed record ValidateElement(Place Place, BoundCondition FormatValid) : ValidateStep;
+/// checked for compatibility with the PICTURE, SIGN, and USAGE clauses, as applicable"), true when the content is valid for the item's description;
+/// null for an element every content suits (an alphanumeric item, a group). Only an element with a stage to take part in is bound.
+/// <para>An element whose entry wrote a DESTINATION clause (§2002:13.16.17; kb/Work PB5577) carries stage two. Stage one establishes its default value
+/// in the statement's default temporary: <see cref="DefaultFromClause"/> moves the DEFAULT clause's literal or identifier there (§2002:13.16.16.3
+/// GR2), <see cref="DefaultInitialize"/> gives it the implicit INITIALIZE value (GR3), and neither is present for DEFAULT NONE, whose default is
+/// never moved (GR4). <see cref="DefaultApplies"/> is GR1's circumstance, read per occurrence: the
+/// element is invalid on format, or is a display or national item, an alphanumeric group or a national group that contains all spaces.
+/// <see cref="FromActual"/> moves the item's content to every identifier-1 of the clause in the order written (§2002:13.16.17.3 GR2, GR6) and
+/// <see cref="FromDefault"/> its default value (GR3); with DEFAULT NONE and a default established the receivers are unchanged (GR4).</para></summary>
+public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
+    BoundMove? DefaultFromClause = null, BoundInitialize? DefaultInitialize = null, BoundCondition? DefaultApplies = null, IReadOnlyList<BoundMove>? FromActual = null,
+    IReadOnlyList<BoundMove>? FromDefault = null) : ValidateStep
+{
+    /// <summary>True when the element takes part in stage two (input distribution, §2002:14.8.46.3 GR6b).</summary>
+    public bool Distributes => FromActual is not null;
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateElement> Elements() => [this];
+}
 
 /// <summary>One OCCURS dimension below identifier-1 (§2023:14.9.50.4 GR7 b: "each occurrence of the data item to be processed independently of the
 /// other occurrences at all five stages"): <see cref="Body"/> once per occurrence 1..<see cref="Count"/>, the count being the table's current number of
 /// occurrences (the fixed count, or the value of the DEPENDING item, GR7 c; <c>OccurrenceCounts.Current</c>). <see cref="Var"/> is the loop counter by
 /// its identity (<see cref="MethodLocal"/>): the backend names it.</summary>
-public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList<ValidateStep> Body) : ValidateStep;
+public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList<ValidateStep> Body) : ValidateStep
+{
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
+}

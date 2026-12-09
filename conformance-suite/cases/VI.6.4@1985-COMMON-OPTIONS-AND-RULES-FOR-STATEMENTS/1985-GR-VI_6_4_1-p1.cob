@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.4.1-p1, 1985-GR-VI.6.4.1-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.4.1 p1; §1985:VI.6.4.1 p2 (COMMON OPTIONS AND RULES
       *> FOR STATEMENTS). An output test: the program must translate and
@@ -33,6 +32,10 @@
        01  N5B     PIC 9(5).
        01  N5C     PIC 9(5).
        01  N5D     PIC 9(5).
+       01  N5-E PIC ZZZZ9.
+       01  N5B-E PIC ZZZZ9.
+       01  N5C-E PIC ZZZZ9.
+       01  N5D-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE U = 1.2389.
@@ -55,5 +58,9 @@
            MOVE PP TO N5C.
            ADD 450 TO ZERO GIVING PP ROUNDED.
            MOVE PP TO N5D.
-           DISPLAY "P1 " N5 "  P2 " N5B "  P3 " N5C "  P4 " N5D.
+           MOVE N5 TO N5-E
+           MOVE N5B TO N5B-E
+           MOVE N5C TO N5C-E
+           MOVE N5D TO N5D-E
+           DISPLAY "P1 " N5-E "  P2 " N5B-E "  P3 " N5C-E "  P4 " N5D-E.
            STOP RUN.

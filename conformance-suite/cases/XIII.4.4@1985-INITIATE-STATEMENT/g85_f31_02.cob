@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.4.4.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.4.3 SR1 - INITIATE names report-names each defined by a
       *> report description entry (RD) in the Report Section; two in one
@@ -41,6 +40,8 @@
        01  WS-EOF  PIC X     VALUE "N".
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LINE PIC X(30) VALUE SPACES.
+       01  WS-LC-E PIC X.
+       01  WS-PC-E PIC X.
        REPORT SECTION.
        RD  R-A.
        01  DTL-A TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -54,10 +55,14 @@
            INITIATE R-A R-B.
            MOVE LINE-COUNTER OF R-A TO WS-LC.
            MOVE PAGE-COUNTER OF R-A TO WS-PC.
-           DISPLAY "R-A " WS-LC " " WS-PC.
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "R-A " WS-LC-E " " WS-PC-E.
            MOVE LINE-COUNTER OF R-B TO WS-LC.
            MOVE PAGE-COUNTER OF R-B TO WS-PC.
-           DISPLAY "R-B " WS-LC " " WS-PC.
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "R-B " WS-LC-E " " WS-PC-E.
            GENERATE DTL-A.
            GENERATE DTL-B.
            TERMINATE R-A.

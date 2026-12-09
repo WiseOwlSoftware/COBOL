@@ -56,6 +56,33 @@ public static class ExceptionPerformDirectiveScope
         return [.. collector.Ops.OrderBy(o => o.Key).Select(o => o.Op)];
     }
 
+    /// <summary>⛔ THE ONE PAIRING of §2023:14.9.28.4 GR14's implicit ops (kb/Work PB6441): each POP of
+    /// <paramref name="ops"/> — a list <see cref="ImplicitOps"/> returned, or a subsequence of it made of whole pairs —
+    /// with the PUSH it closes, as index pairs in the order the POPs stand. The ops nest (every exception-checking PERFORM
+    /// contributes a PUSH then a POP, in boundary order), so a stack pairs them; an op without its partner is a broken
+    /// invariant of this class, never source text, and throws. Every consumer — the reference format's placement
+    /// (<see cref="ImplicitFormatOps.Place"/>) and boundaries (<see cref="LogicalLineConverter"/>), the conditional-
+    /// compilation driver's keying (<see cref="ConditionalCompilationResult.KeyImplicitOps"/>) — pairs through here and
+    /// supplies only which pairs it keeps, so the format restore and the directive-state restore agree on every bracket.</summary>
+    public static IReadOnlyList<(int Push, int Pop)> Pairs(IReadOnlyList<DirectiveStackOp> ops)
+    {
+        if (ops.Count == 0) return [];
+        var pairs = new List<(int Push, int Pop)>(ops.Count / 2);
+        var open = new Stack<int>();
+        for (int i = 0; i < ops.Count; i++)
+        {
+            if (ops[i].Kind == DirectiveStackKind.Push) { open.Push(i); continue; }
+            if (open.Count == 0)
+                throw new InvalidOperationException(
+                    "§2023:14.9.28.4 GR14 implicit POP ALL without its PUSH ALL — ExceptionPerformDirectiveScope emits them in pairs");
+            pairs.Add((open.Pop(), i));
+        }
+        if (open.Count > 0)
+            throw new InvalidOperationException(
+                "§2023:14.9.28.4 GR14 implicit PUSH ALL without its POP ALL — ExceptionPerformDirectiveScope emits them in pairs");
+        return pairs;
+    }
+
     private sealed class Collector(Func<Core.PerformStatementContext, int>? locateEndPerform) : CobolParserCoreBaseVisitor<object?>
     {
         public List<(long Key, DirectiveStackOp Op)> Ops { get; } = [];

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.5.4-4, 1985-GR-XIII.4.5.4-14, 1985-GR-XIII.4.5.4-17]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.5.4 GR4 - the report file RQ is opened OUTPUT,
       *> then EXTEND, then OUTPUT again in one run unit, each re-OPEN

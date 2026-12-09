@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime.Communication;
@@ -9,13 +10,13 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE FINISHING OF THE SYMBOL TABLE (docs/rearchitecture/DESIGN-listing.md section 6.7.1): once the data binding is frozen, the
-/// entries the bind made (<see cref="SymbolTable.EntryStore"/>: each name entered where the binder declared it) are written into one
+/// entries the bind made (<see cref="EntryStore"/>: each name entered where the binder declared it) are written into one
 /// <see cref="SymbolTableWriter"/>, element by element in the order the elements are written, and the plain-valued
 /// <see cref="SymbolTableSnapshot"/> the listing reads is made. It is binder-side and below the backend seam: no backend input names it.
 /// <para>It reads the entries the bind made, never declares a name a second time: an entry's class, name and position are the
 /// bind's, and its attributes are read off its symbol once the bind is finished (section 6.6). Every entry of a data description entry
 /// (its data-name or FILLER, its condition-names, index-names, CAPACITY register and a type declaration's type-name) is the bind's too,
-/// made where the binder declares it (<c>SymbolTable.EnterDataItem</c>, <c>EnterConditionName</c>; step 6b's remainder slice 5); the
+/// made where the binder declares it (<c>DataNames.EnterDataItem</c>, <c>EnterConditionName</c>; step 6b's remainder slice 5); the
 /// walk of the frozen forest only PLACES each in the order a record is written, and a drift between the bind's position and the
 /// record's fails loudly (<see cref="DeclareEntered"/>).</para>
 /// </summary>
@@ -30,30 +31,32 @@ internal static class SymbolTableFinish
     /// has declared (<see cref="SymbolTableWriter.Snapshot"/>).</summary>
     /// <param name="names">Every entry; false writes the program entries alone (all the program map reads).</param>
     public static SymbolTableSnapshot Of(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes,
-        IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> interfaces, ElementBinders binders, SymbolTable.EntryStore entries,
+        IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> interfaces, ElementBinders binders, EntryStore entries,
         bool names)
     {
         var into = new SymbolTableWriter(entries);
+        // Every data entry's offset is read from its record's one walk (kb/Work PB6686), never walked again per entry.
+        var offsets = new RecordOffsets();
         var elements = new List<List<(SymbolPosition At, Action Declare)>>();
         foreach (var unit in units)
         {
             var u = unit;
             var table = binders.Of(u).Data.Symbols;
             var program = entries.IdOf(u);
-            if (!program.IsSet) throw new InvalidOperationException($"the program '{u.Name}' entered no entry (SymbolTable.DeclareProgram)");
+            if (!program.IsSet) throw new InvalidOperationException($"the program '{u.Name}' entered no entry (PrototypeNames.DeclareProgram)");
             elements.Add([(entries[program].At, () => into.Declare(program,
                     _ => new ProgramAttributes(u.IsFunction, u.Common, u.Initial, u.Recursive, u.IsPrototype, u.ExternalizedName, u.ClassName))),
-                .. names ? Declarations(into, entries, table, u.Data, methods: []) : []]);
+                .. names ? Declarations(into, entries, offsets, table, u.Data, methods: []) : []]);
         }
         if (names)
         {
             foreach (var cls in classes)
             {
-                elements.Add(Declarations(into, entries, binders.ObjectOf(cls).Data.Symbols, cls.Data, cls.Symbol.Methods));
-                elements.Add(Declarations(into, entries, binders.FactoryOf(cls).Data.Symbols, cls.FactoryData, cls.Symbol.FactoryMethods));
+                elements.Add(Declarations(into, entries, offsets, binders.ObjectOf(cls).Data.Symbols, cls.Data, cls.Symbol.Methods));
+                elements.Add(Declarations(into, entries, offsets, binders.FactoryOf(cls).Data.Symbols, cls.FactoryData, cls.Symbol.FactoryMethods));
             }
             foreach (var (iface, data) in interfaces)
-                elements.Add(Declarations(into, entries, binders.Interfaces[iface].Symbols, data, iface.Prototypes));
+                elements.Add(Declarations(into, entries, offsets, binders.Interfaces[iface].Symbols, data, iface.Prototypes));
             elements.Add(Ordered([.. entries.MadeBy(null).Select((made, order) =>
                 (made.Entry.At, order, (Action)(() => into.Declare(made.Id, static _ => NameAttributes.None))))]));
         }
@@ -79,8 +82,8 @@ internal static class SymbolTableFinish
     /// the bind is finished: the binder records each decision on the symbol it decides it for, so the table carries no second
     /// copy of any of them.</para>
     /// </summary>
-    private static List<(SymbolPosition At, Action Declare)> Declarations(SymbolTableWriter into, SymbolTable.EntryStore entries,
-        SymbolTable table, DataBindResult data, IReadOnlyList<OoMethodSymbol> methods)
+    private static List<(SymbolPosition At, Action Declare)> Declarations(SymbolTableWriter into, EntryStore entries,
+        RecordOffsets offsets, SymbolTable table, DataBindResult data, IReadOnlyList<OoMethodSymbol> methods)
     {
         var written = new List<(SymbolPosition At, int Order, Action Declare)>();
         int order = 0;
@@ -98,13 +101,13 @@ internal static class SymbolTableFinish
             if (entry.Symbol is CommunicationDescription cd)
             {
                 seen.Add(cd.Area);
-                written.Add((entry.At, order++, () => DeclareCommunication(into, entries, id, cd)));
+                written.Add((entry.At, order++, () => DeclareCommunication(into, entries, offsets, id, cd)));
             }
         foreach (var root in roots)
             if (!root.IsCompilerTemp && seen.Add(root))
             {
                 var item = root;
-                written.Add((WrittenAt(root), order++, () => DeclareTree(into, entries, item, implicitly: false)));
+                written.Add((WrittenAt(root), order++, () => DeclareTree(into, entries, offsets, item, implicitly: false)));
             }
         foreach (var (id, entry) in made)
             if (entry.Symbol is DeclaredConstant constant)
@@ -128,12 +131,12 @@ internal static class SymbolTableFinish
 
     /// <summary>Whether <paramref name="entry"/> is written by the declaration that owns it (<see cref="Declarations"/>): a CD, a
     /// constant, a file, a report and its report group description entries, and the entries of a data description entry.</summary>
-    private static bool PlacedByItsOwner(SymbolTable.Entry entry) =>
+    private static bool PlacedByItsOwner(NameEntry entry) =>
         entry.Symbol is CommunicationDescription or DeclaredConstant or FileModel or ReportModel or BoundUnit || PlacedByARecord(entry);
 
     /// <summary>Whether <paramref name="entry"/> is an entry of a data description entry or of a report group description entry, which
     /// the walk of its record or report places (<see cref="DeclareTree"/>, <see cref="DeclareReport"/>).</summary>
-    private static bool PlacedByARecord(SymbolTable.Entry entry) =>
+    private static bool PlacedByARecord(NameEntry entry) =>
         entry.Class is NameClass.Data or NameClass.Condition or NameClass.Index or NameClass.CapacityRegister or NameClass.TypeName;
 
     /// <summary>Definition order: by the position written, a declaration with none (an implied record, a name the standard declares
@@ -147,11 +150,11 @@ internal static class SymbolTableFinish
     /// written in a record.</summary>
     /// <param name="implicitly">The entry is part of a description the standard defines implicitly (a CD's record area), which no
     /// data description entry writes.</param>
-    private static void DeclareTree(SymbolTableWriter into, SymbolTable.EntryStore entries, DataItem item, bool implicitly)
+    private static void DeclareTree(SymbolTableWriter into, EntryStore entries, RecordOffsets offsets, DataItem item, bool implicitly)
     {
         var at = WrittenAt(item);
         bool type = DataBinder.InTypeDeclaration(item);
-        DeclareEntered(into, entries, item, NameClass.Data, item.CobolName ?? "FILLER", at, ids => DataAttributesOf(item, implicitly, ids),
+        DeclareEntered(into, entries, item, NameClass.Data, item.CobolName ?? "FILLER", at, ids => DataAttributesOf(item, implicitly, offsets, ids),
             required: true);
         foreach (var condition in item.Own88s)
         {
@@ -165,9 +168,9 @@ internal static class SymbolTableFinish
             var ix = index;
             DeclareEntered(into, entries, ix, NameClass.Index, ix.Name, at,
                 ids => new IndexAttributes(ids(ix.Table) ?? 0, type ? null : ix.Cell,
-                    type ? null : Passes.StorageFormPass.StorageElementType(IndexCellForm), type), required: true);
+                    type ? null : IndexCellNativeType, type), required: true);
         }
-        foreach (var child in item.Children) DeclareTree(into, entries, child, implicitly);
+        foreach (var child in item.Children) DeclareTree(into, entries, offsets, child, implicitly);
         // §2023:13.18.38.3 SR30: data-name-3 of CAPACITY IN "shall be treated as though implicitly defined at the same level as the
         // entry containing the OCCURS clause". The register is the view DynamicResolve mints for the table; a type declaration's
         // table has none (it is minted where the type is used). A register SR30 refused as a duplicate was never declared, so it has
@@ -175,7 +178,7 @@ internal static class SymbolTableFinish
         if (item.OccursSpec is { CapacityName: { } capacity, CapacityRegister: { } register })
             DeclareEntered(into, entries, register, NameClass.CapacityRegister, capacity, at, ids => RegisterAttributesOf(register, item, ids),
                 required: false);
-        foreach (var alias in item.Renames66) DeclareTree(into, entries, alias, implicitly);
+        foreach (var alias in item.Renames66) DeclareTree(into, entries, offsets, alias, implicitly);
     }
 
     /// <summary>⛔ ONE ENTRY OF A RECORD, placed where the record places it: the entry the bind made for <paramref name="symbol"/>
@@ -183,7 +186,7 @@ internal static class SymbolTableFinish
     /// loudly), else, for a declaration the bind refused (a CAPACITY register §2023:13.18.38.3 SR30 refused as a duplicate), the entry
     /// declared here from <paramref name="class"/>, <paramref name="name"/> and <paramref name="at"/>. <paramref name="required"/>: the
     /// class's every declaration enters it (a data-name, FILLER, a condition-name, an index-name), so an entry missing is a defect.</summary>
-    private static void DeclareEntered(SymbolTableWriter into, SymbolTable.EntryStore entries, object symbol, NameClass @class, string name,
+    private static void DeclareEntered(SymbolTableWriter into, EntryStore entries, object symbol, NameClass @class, string name,
         SymbolPosition at, Func<Func<object, int?>, SymbolAttributes> attributes, bool required)
     {
         if (entries.IdOf(symbol) is { IsSet: true } id)
@@ -206,8 +209,10 @@ internal static class SymbolTableFinish
     /// same line (<see cref="DeclareTree"/>).</summary>
     private static SymbolPosition WrittenAt(DataItem item) => PositionOf(item.ReferenceSite.DeclaredAt);
 
-    /// <summary>An index-name's cell: the storage form every index-name has (a USAGE INDEX cell).</summary>
-    private static readonly StorageForm IndexCellForm = new StorageForm.IndexCell(8);
+    /// <summary>The listed .NET type of an index-name's cell (DESIGN-listing.md section 6.6): the <c>long</c> the record struct
+    /// and a method declare every INDEXED BY cell as (<c>IndexDeclaration.Cell</c>). It was spelled through a second, test-only
+    /// derivation of the carrier type off <see cref="StorageForm"/>, deleted with it (kb/Work PB3255).</summary>
+    private const string IndexCellNativeType = "long";
 
     private static SymbolPosition PositionOf(WiseOwl.Cobol.Editions.DiagnosticCursor at) => new(at.Line, at.Column);
 
@@ -216,7 +221,7 @@ internal static class SymbolTableFinish
     /// associated with it"), so it has no offset, no bytes and no field. A LINKAGE SECTION item describes a formal parameter or
     /// returning item (ISO §2023:13.7.1), whose storage is the activating element's: the compiled code holds no field of its own
     /// for it, only an argument carrier whose form the backend picks per calling convention, so it has no field either.</summary>
-    private static DataAttributes DataAttributesOf(DataItem item, bool implicitly, Func<object, int?> ids)
+    private static DataAttributes DataAttributesOf(DataItem item, bool implicitly, RecordOffsets offsets, Func<object, int?> ids)
     {
         var pic = item.Pic;
         var usage = pic?.Usage ?? item.OwnUsage;
@@ -239,22 +244,25 @@ internal static class SymbolTableFinish
             Global: item.HasGlobalClause,
             External: item.HasExternalClause,
             Based: item.IsBased,
-            Offset: type || item.IsDynamicTable || item.Parent is { IsDynamicTable: true } ? null : RecordLayout.OffsetInRootWithEveryIndexOne(item),
+            Offset: type || item.IsDynamicTable || item.Parent is { IsDynamicTable: true } ? null : offsets.OffsetInRootWithEveryIndexOne(item),
             Length: ItemLength.Positions(item),
             Bytes: type ? null : RecordLayout.OccupiedBytes(item),
             NativeField: ownsField ? item.ClrName : null,
-            NativeType: ownsField ? item.FieldType : null,
+            NativeType: ownsField ? item.ListedFieldType : null,
             TypeDeclaration: type,
             Implicit: implicitly,
             DynamicCapacity: item.OccursSpec is { IsDynamic: true } dynamic
-                ? new DynamicCapacityAttributes(dynamic.InitialCap, dynamic.ExpectedMax, dynamic.Initialized)
-                : null);
+                ? new DynamicCapacityAttributes(dynamic.InitialCap, dynamic.ExpectedMax, dynamic.Initialized,
+                    dynamic.CapacityRegister is { } capacityRegister ? ids(capacityRegister) : null)
+                : null,
+            CapacityOf: null);
     }
 
     /// <summary>Declare the communication description entry <paramref name="cd"/>: its cd-name (§1985:XIV.2.2), then the implicit
     /// description of its record area, each entry of it marked implicit. The level-1 entries written after the CD are roots of their
     /// own (<see cref="Declarations"/>).</summary>
-    private static void DeclareCommunication(SymbolTableWriter into, SymbolTable.EntryStore entries, SymbolId id, CommunicationDescription cd)
+    private static void DeclareCommunication(SymbolTableWriter into, EntryStore entries, RecordOffsets offsets, SymbolId id,
+        CommunicationDescription cd)
     {
         into.Declare(id, ids => new CommunicationAttributes(
             cd.Format switch
@@ -265,7 +273,7 @@ internal static class SymbolTableFinish
                 _ => throw new ArgumentOutOfRangeException(nameof(cd), cd.Format, "a CD format with no word"),
             },
             cd.IsInitial, ids(cd.Area) ?? 0, [.. cd.Records.Select(ids).OfType<int>()]));
-        DeclareTree(into, entries, cd.Area, implicitly: true);
+        DeclareTree(into, entries, offsets, cd.Area, implicitly: true);
     }
 
     /// <summary>A named CAPACITY register's attributes: an implicit item at the level of its <paramref name="table"/>
@@ -284,7 +292,8 @@ internal static class SymbolTableFinish
         Bytes: null, NativeField: null, NativeType: null,
         TypeDeclaration: false,
         Implicit: true,
-        DynamicCapacity: null);
+        DynamicCapacity: null,
+        CapacityOf: ids(table));
 
     /// <summary>The section of the data division an entry is described in.</summary>
     private static DataSection SectionOf(EntrySection? section) => section switch
@@ -314,9 +323,9 @@ internal static class SymbolTableFinish
     /// in the order written (ISO §2023:13.15): an entry's owner is the nearest entry before it of a lower level-number, a level-1
     /// entry's the report. Each entry is described by the item its data-name names (<see cref="ReportModel.ItemOf"/>): a SUM
     /// entry's sum counter (ISO §2023:13.18.54.4 GR5), another entry's printable or unprintable item, and a group entry by none.
-    /// Each entry is the bind's (<c>SymbolTable.EnterReportEntries</c>, keyed by the written entry), and the item it describes answers the
+    /// Each entry is the bind's (<c>ReportNames.EnterReportEntries</c>, keyed by the written entry), and the item it describes answers the
     /// same entry, so an attribute naming the item (a COBOL-85 DEPENDING ON a sum counter) names the entry.</summary>
-    private static void DeclareReport(SymbolTableWriter into, SymbolTable.EntryStore entries, SymbolId id, ReportModel report)
+    private static void DeclareReport(SymbolTableWriter into, EntryStore entries, SymbolId id, ReportModel report)
     {
         into.Declare(id, ids => new ReportAttributes(report.File is { } file ? ids(file) : null, report.IsGlobal));
         var counters = report.SumFamilies.Select(static f => f.Register).ToHashSet(ReferenceEqualityComparer.Instance);
@@ -355,7 +364,8 @@ internal static class SymbolTableFinish
         Bytes: null, NativeField: null, NativeType: null,
         TypeDeclaration: false,
         Implicit: false,
-        DynamicCapacity: null);
+        DynamicCapacity: null,
+        CapacityOf: null);
 
     private static FileNameAttributes FileAttributesOf(FileModel file, Func<object, int?> ids) =>
         new(file.IsSortMerge,
@@ -395,7 +405,7 @@ internal static class SymbolTableFinish
 /// another symbol (a parent, a REDEFINES object, a DEPENDING ON object) names that symbol's id, which every element's
 /// declarations have been made before any attribute is read.
 /// </summary>
-internal sealed class SymbolTableWriter(SymbolTable.EntryStore bound)
+internal sealed class SymbolTableWriter(EntryStore bound)
 {
     private readonly List<(NameClass Class, string Name, SymbolPosition At, Func<Func<object, int?>, SymbolAttributes> Attributes,
         object Symbol)> _entries = [];

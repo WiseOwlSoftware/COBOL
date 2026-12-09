@@ -399,7 +399,7 @@ internal static class PictureComposition
             return Fail(DiagnosticCatalog.PictureComposition,
                 $"character-string-1 uses {fixedCurrency} currency symbols as FIXED insertion — only one currency "
                 + $"symbol may be used ({EditionInfo.Designated(Rule("SR24", "§1985:VI.5.9.5 GR6"))}). Two or more ADJACENT occurrences would be a floating "
-                + $"insertion string ({edition.Edition.Cite("§1985:VI.5.9.5 GR7", "§2023:13.18.40.5 GR6")}); "
+                + $"insertion string ({edition.Edition.CiteByChain("§2023:13.18.40.5 GR6")}); "
                 + "these are separated by other symbols");
         if (fixedSign > 1)
             return Fail(DiagnosticCatalog.PictureComposition,
@@ -446,6 +446,18 @@ internal static class PictureComposition
                 $"character-string-1 holds {extendedFloatingStrings} floating insertion strings of extended editing sign "
                 + "control symbols — no more than one floating insertion string may be specified "
                 + "(ISO §2023:13.18.40.3 SR27)");
+
+        // The same SR27 count across KINDS (kb/Work PB6214): a floating string of the currency symbol is a floating insertion
+        // string beside a floating extended one, in either order, so it is a second string. The floating '+' / '-' strings
+        // beside an extended one never reach here: SR12 b refuses '+' and '-' under a FOR phrase (COBOL1596). The Table-10 walk
+        // cannot ask it, because a floating extended string joins no `seen` set (kb/Work PB6177).
+        if (extendedFloatingStrings >= 1)
+            for (int r = 0; r < runs; r++)
+                if (syms[r].Kind == cs && IsFloating(r))
+                    return Fail(DiagnosticCatalog.PictureComposition,
+                        $"character-string-1 holds a floating insertion string of the currency symbol '{cs}' beside a floating "
+                        + "insertion string of extended editing sign control symbols — no more than one floating insertion string "
+                        + "may be specified (ISO §2023:13.18.40.3 SR27)");
 
         // SR12 a) "Character-string-1 shall contain: — at least on[e] one of the symbols from the set 'A', 'N',
         // 'X', 'Z', '1', '9', *', or — at least two occurrences of one of the symbols from the set character-1,
@@ -503,7 +515,7 @@ internal static class PictureComposition
                 + $"decimal point position ({point}) — for floating insertion, at least one insertion symbol "
                 + $"shall be specified to the LEFT of the decimal point position ({EditionInfo.Designated(Rule("SR29", "§1985:VI.5.9.5 GR7"))}"
                 + (decimalPointIsComma ? $"; {Swap()} — the rules for the symbol period apply to the symbol comma" : "")
-                + $"). {edition.Edition.Cite("§1985:VI.5.9.5 GR7", "§2023:13.18.40.5 GR6")} "
+                + $"). {edition.Edition.CiteByChain("§2023:13.18.40.5 GR6")} "
                 + "defines the image only for a string that starts left of the point");
         }
 

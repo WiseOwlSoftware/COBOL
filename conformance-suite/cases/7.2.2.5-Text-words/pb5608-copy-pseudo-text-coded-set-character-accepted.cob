@@ -13,7 +13,7 @@
       *> one text-word from 2014, matching the library text's X<U+20AC>,
       *> which is replaced by "Z" before any word rule could see it.
       *> EDITIONS. Before 2014 a text-word is COBOL characters
-      *> (§1985:III.2, §2002:7.1.1.4 3)), so 85 and 2002 refuse the
+      *> (§1985:III.2, §2002:7.1.1.4 GR3), so 85 and 2002 refuse the
       *> operand (COBOL2572, kb/Work PB5608). Written as word-1 the same
       *> characters are refused at every edition, 2014 included: word-1
       *> is a COBOL word (pb5608-copy-replacing-word-non-cobol-character-

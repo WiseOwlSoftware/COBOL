@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.8.2, 1989-RV-A.2.8.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.8.2 - FUNCTION ATAN ( argument-1 ) is accepted with an
       *> identifier, a literal and an arithmetic expression as argument-1;

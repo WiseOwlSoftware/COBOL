@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4919 - X3.23-1985 USE FOR DEBUGGING with its optional
       *> words omitted. The printed general format (§1985:XV.3.2.2,

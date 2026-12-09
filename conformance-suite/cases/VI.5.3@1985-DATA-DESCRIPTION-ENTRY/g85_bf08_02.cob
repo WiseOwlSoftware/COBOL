@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.3.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.3.3 SR1 - "Level-number in format 1 may be any number
       *> from 01 through 49 or 77." The program uses the bounds and

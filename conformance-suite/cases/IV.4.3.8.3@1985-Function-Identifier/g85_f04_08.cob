@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.3.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.3.3 SR3 - "A function-identifier which references
       *> an alphanumeric function may be specified anywhere in the general
@@ -30,11 +29,14 @@
        01  W-P2   PIC X(6) VALUE SPACES.
        01  W-N    PIC 99 VALUE 0.
        01  W-S    PIC X(6) VALUE SPACES.
+       01  W-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            EVALUATE FUNCTION UPPER-CASE (W-TXT)
-               WHEN "ABC-DE" DISPLAY "V MATCH"
-               WHEN OTHER DISPLAY "V NO MATCH"
+               WHEN "ABC-DE"
+               DISPLAY "V MATCH"
+               WHEN OTHER
+               DISPLAY "V NO MATCH"
            END-EVALUATE.
            UNSTRING FUNCTION UPPER-CASE (W-TXT) DELIMITED BY "-"
                INTO W-P1 W-P2
@@ -42,7 +44,8 @@
            DISPLAY "U [" W-P1 "][" W-P2 "]".
            INSPECT FUNCTION UPPER-CASE (W-TXT)
                TALLYING W-N FOR ALL "-".
-           DISPLAY "I " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "I " W-N-E.
            DISPLAY "N "
                FUNCTION REVERSE (FUNCTION UPPER-CASE (W-TXT)).
            STRING W-TXT DELIMITED BY FUNCTION LOWER-CASE (W-C)

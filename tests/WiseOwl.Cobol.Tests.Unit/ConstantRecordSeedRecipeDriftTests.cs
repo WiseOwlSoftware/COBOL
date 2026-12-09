@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// phrase; the VALUE phrase with the category-name of ALL; and the DEFAULT phrase"). The defect was that both seed
 /// lanes composed the ordinary initial state (the OPTIONS INITIALIZE background, a blank numeric-edited item, a
 /// group-level VALUE) for a structured constant. Every seed enters through one of two roots — the record-struct
-/// lane (<c>ValueInitializer.FieldInit</c>) and the image lane (<c>ImageInitializer.ImageInitOf</c>) — so this pins
+/// lane (<c>FieldInitializer.FieldInit</c>, kb/Work PB6279) and the image lane (<c>ImageInitializer.ImageInitOf</c>) — so this pins
 /// that BOTH ask the one chooser first, and that nothing else decides the recipe from <c>IsConstantRecord</c>:
 /// a third entry that spells the test itself is a third copy of the rule.
 /// </summary>
@@ -20,7 +20,7 @@ public sealed class ConstantRecordSeedRecipeDriftTests
 {
     private static string Body(string file, string signature)
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "DataDivision", file));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "DataDivision", file));
         int start = src.IndexOf(signature, StringComparison.Ordinal);
         Assert.True(start >= 0, $"{signature} not found in {file} — the drift test must follow the method");
         int open = src.IndexOf('{', start);
@@ -32,14 +32,14 @@ public sealed class ConstantRecordSeedRecipeDriftTests
     [Fact]
     public void FieldInit_AsksTheChooserFirst()
     {
-        string head = Body("ValueInitializer.cs", "public string FieldInit(");
-        Assert.Contains("recipe = RecipeFor(item, recipe);", head);
+        string head = Body("FieldInitializer.cs", "public EmitExpr FieldInit(");
+        Assert.Contains("recipe = ValueInitializer.RecipeFor(item, recipe);", head);
     }
 
     [Fact]
     public void ImageInitOf_AsksTheChooserFirst()
     {
-        string head = Body("ImageInitializer.cs", "public string ImageInitOf(");
+        string head = Body("ImageInitializer.cs", "public EmitExpr ImageInitOf(");
         Assert.Contains("recipe = ValueInitializer.RecipeFor(item, recipe);", head);
     }
 
@@ -48,7 +48,7 @@ public sealed class ConstantRecordSeedRecipeDriftTests
     {
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(
-                     TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "DataDivision"), "*.cs"))
+                     TestRepo.Src("WiseOwl.Cobol.Lowering", "DataDivision"), "*.cs"))
         {
             string name = Path.GetFileName(file);
             string[] lines = File.ReadAllLines(file);

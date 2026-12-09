@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.8.3-8, 1985-GR-XIII.3.10.6-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> At 85 a report heading that is not on a page by itself may
       *> reach the line before FIRST DETAIL, whatever the page

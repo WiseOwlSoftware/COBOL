@@ -5,6 +5,18 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION MAX/ORD-MIN) and fixes none:
+      *> without a PROGRAM COLLATING SEQUENCE clause "the program
+      *> collating sequence is the native collating sequence"
+      *> (§1985:VI.4.4.4 GR6), which the implementor defines, so the
+      *> value read (and the order, where the function compares) is the
+      *> implementor's and no portable program observes it. FUNCTION
+      *> MAX compares "according to the rules for simple conditions"
+      *> (§1989:A.2.23.4 RV1). FUNCTION ORD-MIN compares "according to
+      *> the rules for simple conditions" (§1989:A.2.33.4 RV2). No
+      *> portable program observes the expected lines, so the test
+      *> stays out of the portable suite and WiseOwl alone runs it.
       * §1985:IV.4.3.8.4.4 GR3 - the order in which a reference modifier
       *    is evaluated, one leg per lettered branch:
       * a. S (K) (K:1) selects the K-th character of the K-th element
@@ -38,6 +50,7 @@
        01  X               PIC X(5) VALUE "abcde".
        01  R1              PIC X.
        01  R3              PIC X(3).
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE "AZB" TO S (1).
@@ -49,7 +62,8 @@
            MOVE FUNCTION MAX (S (ALL) (2:1)) TO R1.
            DISPLAY "A2=" R1.
            COMPUTE N = FUNCTION ORD-MIN (S (ALL) (3:1)).
-           DISPLAY "A3=" N.
+           MOVE N TO N-E
+           DISPLAY "A3=" N-E.
            MOVE ALL "." TO Z-TBL.
            MOVE 1 TO K.
            MOVE 3 TO K Z (K) (K:1).

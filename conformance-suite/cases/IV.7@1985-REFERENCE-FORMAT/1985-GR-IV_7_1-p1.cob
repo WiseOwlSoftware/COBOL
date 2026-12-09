@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.7.1-p1, 1985-GR-IV.7.2.2-p3, 1985-GR-IV.7.2.4-p1, 1985-SR-IV.7.1-p2, 1985-SR-IV.7.2-p2, 1985-SR-IV.7.2-p3, 1985-SR-IV.7.2-p7, 1985-SR-IV.7.2-p8, 1985-SR-IV.7.2.1-p1, 1985-SR-IV.7.2.2-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.7.1 p1; §1985:IV.7.2.2 p3; §1985:IV.7.2.4 p1;
       *> §1985:IV.7.1 p2; §1985:IV.7.2 p2; §1985:IV.7.2 p3; §1985:IV.7.2
@@ -30,6 +29,7 @@ ab*/$%* 1985 IV.7.2: sequence area any chars, any order (7.2.1);
        01 W-PIC PIC 9(
       -    3) VALUE 12
       -    3.
+       01  W-PIC-E PIC ZZ9.
        PROCEDURE DIVISION.
       /PAGE-EJECT COMMENT LINE: ANY CHARS ~`^ NOT SYNTAX CHECKED IF ((
        MAIN-P.
@@ -38,7 +38,10 @@ ab*/$%* 1985 IV.7.2: sequence area any chars, any order (7.2.1);
       -    ONE.
            DISPLAY "2 " W-SPLIT.
            DISPLAY "3 [" W-TRAIL "]".
-           DISPLAY "4 " W-PIC.
-           DISPLAY "5 " LONG-DATA-NAME-ONE                         W-PIC
-           W-PIC.
+           MOVE W-PIC TO W-PIC-E
+           DISPLAY "4 " W-PIC-E.
+           MOVE W-PIC TO W-PIC-E
+           DISPLAY "5 " LONG-DATA-NAME-ONE
+               W-PIC-E
+           W-PIC-E.
            STOP RUN.

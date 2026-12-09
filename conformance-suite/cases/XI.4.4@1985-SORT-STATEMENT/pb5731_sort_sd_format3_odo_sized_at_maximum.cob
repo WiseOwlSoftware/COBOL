@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XI.4.4.3-10, 1985-SR-XI.4.4.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5731. §1985:VII.3.8.4 GR15 sizes a format 3 record at the
       *> MAXIMUM of each variable length item (cite.py --check OK: "the sum

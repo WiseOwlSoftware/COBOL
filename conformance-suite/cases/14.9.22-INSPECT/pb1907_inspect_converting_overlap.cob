@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-21, 1985-GR-VI.6.18.4-19]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1907, docs/CONFORMANCE.md D-INS4. ISO 14.9.22.4 GR21
       *> and Annex A.2 item 21 f): an INSPECT CONVERTING whose

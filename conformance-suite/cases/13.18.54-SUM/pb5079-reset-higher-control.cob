@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.54.3-8]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5079 - the legal side of the RESET level rule: FINAL is the highest control, so RESET ON FINAL in the control
       *> footing for WS-A resets on a higher level than the footing's own (1985:XIII.3.19.3 SR4; 2023:13.18.54.3 SR8).

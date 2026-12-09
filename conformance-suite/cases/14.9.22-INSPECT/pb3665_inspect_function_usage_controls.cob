@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.22.3-2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3665 - THE POSITIVE CONTROL for the pb3665-inspect-*-function-operand refusals. ISO 14.9.22.3 SR2:
       *> "Identifier-3, ..., identifier-n shall reference an elementary item described implicitly or explicitly as
@@ -20,10 +19,12 @@
        WORKING-STORAGE SECTION.
        01 S PIC X(5) VALUE "abBcb".
        01 T PIC 9(4) VALUE 0.
+       01  T-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INSPECT S TALLYING T FOR ALL FUNCTION UPPER-CASE("b").
-           DISPLAY "L1 [" T "]".
+           MOVE T TO T-E
+           DISPLAY "L1 [" T-E "]".
            INSPECT S REPLACING ALL FUNCTION UPPER-CASE("b")
                BY FUNCTION LOWER-CASE("X").
            DISPLAY "L2 [" S "]".

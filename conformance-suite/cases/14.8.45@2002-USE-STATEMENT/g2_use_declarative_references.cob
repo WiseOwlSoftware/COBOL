@@ -16,7 +16,7 @@
       *>   program draws no such warning.
       *> Flow: COMPUTE Q = 5 / N with N = 0 and no SIZE ERROR phrase sets
       *>   EC-SIZE-ZERO-DIVIDE (§2002:14.6.4) and, checking being on, runs
-      *>   the declarative (§2002:14.5.12.1.2 item 2). RESUME AT ND-P
+      *>   the declarative (§2002:14.5.12.1.2 GR2). RESUME AT ND-P
       *>   transfers "as if a GO TO procedure-name-1 were executed"
       *>   (§2002:14.8.31.3 GR3), so AFTER-COMPUTE is never displayed.
       *> Each leg can fail: a refusal of the RESUME exemption or of the

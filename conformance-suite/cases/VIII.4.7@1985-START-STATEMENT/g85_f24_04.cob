@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.7.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.7.4 GR2 - START with no KEY phrase implies IS
       *> EQUAL TO, compared against the RELATIVE KEY item (GR10).

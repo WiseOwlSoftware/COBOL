@@ -2,55 +2,88 @@
  "rule-id": "1985-SR-VII.3.8.3-2",
  "rule-digest": "28be4b2b52e8",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-063",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-e",
   "sources": {
-   "reader": "744802b4a1638c5c431fb1f76c34b64e12b58abc808032548c8227e0f0587f59",
-   "refuter": "d5e9c43dcd3ea7e29f71d48982b13f6c75fb4801c66b52167ec1743c03a77248"
+   "reader": "419e7f55f80f48c5c6b285da7d34ebe7c22dbdcc274af70af5b61b7e2eb5d0a7",
+   "refuter": "79cd7b1ceb3460c19e0674df406449f3d29d2b5fb3a87f1989721eeb5175672c"
   },
   "imported": {
-   "reader": "801bf120b526fdf740a417efabe7fda0c2d94244bbc319f31f0e3f3ee9fc5017",
-   "refuter": "fdbcb7382e86ede7715350b72fb1d9a0f88c28afa61da19b1ff749b49b8cd157"
+   "reader": "d052d47c0c0dbf9cd51959e1267f6a67355fd3a135cdde1ba124c4ab514d4ea4",
+   "refuter": "7f4691c8cb6d2ca461c9acc40b5fbf1c3b17ff1af2a135bee29542e9360aecf7"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VII.3.8.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, for a Format 2 RECORD IS VARYING clause, every record description of the file whose minimum character-position count (GR5: elementary items, redefinitions and renamings excluded, ODO tables at minimum occurrences) is below integer-2, or whose maximum (ODO at maximum) is above integer-3, must be refused; with FROM or TO alone only the stated bound applies; descriptions exactly at the bounds are legal.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MinRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MaxRecordSize",
+  "requirement": "For a Format 2 RECORD IS VARYING clause, the compiler must refuse any record description of the file (FD or SD) whose GR5a minimum character positions is below integer-2 or whose GR5b maximum is above integer-3, for each integer that is stated, including records holding an OCCURS DEPENDING table.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MinRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MaxRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MinExtent; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#RecordClauseRule.AppliesAt",
-    "switches": "edition.DialectLevel >= Since; both SR4 rows (lower and upper) carry Since 85, so they apply at 85",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt",
+    "switches": "a row screens only at edition.DialectLevel >= Since; both SR2 (2023 SR4) rows carry Since 85",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#RecordClauseRule.CitationAt",
-    "switches": "citation text only: Of1985 VII.3.8.3 SR2 below 2002",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#CitationAt",
+    "switches": "the diagnostic cites the row's Of1985 rule (§1985:VII.3.8.3 SR2) below 2002; text only",
     "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Sr4Sentence",
+    "switches": "the quoted rule wording (character positions at 1985, bytes later); text only",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize sets BoundsEnforced for Format 3 only; Format 2 (VARYING) is BoundsEnforced true at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordClause",
+    "switches": "the BYTES phrase is refused below 2023 (COBOL0900); CHARACTERS ungated",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "Read Screen and the Rules table whole; the predicates (MinBytes < Lower, MaxBytes > Upper) are edition-free.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb721 below-minimum / above-maximum witness two plain records; ODO minimum/maximum, REDEFINES exclusion, a second record description, and FROM-only / TO-only clauses are covered by the probes",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: only the citation and wording of the diagnostic differ (§1985:VII.3.8.3 SR2 and 'character positions' at --std 85); the BYTES spelling of the clause is refused at 85, which is the general format, not this rule",
+  "witnesses-cover": "part: the witnesses exercise a fixed-size record above integer-3 and below integer-2; not exercised are an ODO record measured at its minimum/maximum, a lone FROM or lone TO, and the SD entry",
   "probes": [
    {
-    "class": "a,b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-063/rec_sr2_bad.cob",
-    "printed": "COBOL2010 x5 citing ANSI §1985:VII.3.8.3 SR2: F1 'R1 describes 5 to 20 bytes, fewer than integer-2 = 6'; F2 'R2 5 to 20 bytes, more than integer-3 = 19'; F3 'R3B describes 11 bytes' (REDEFINES not counted) > 10; F4 (TO only) R4 12 > 10; F5 (FROM only) second record R5B 3 < 4",
-    "expected": "each refused"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-e/runs/sr2below-001/sr2below.cob",
+    "printed": "COBOL2010 record 'R1' describes 10 bytes, which is fewer than the integer-2 = 20 ... (ANSI §1985:VII.3.8.3 SR2); exit 65",
+    "expected": "refused: a record description with fewer character positions than integer-2"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-e/runs/sr2above-001/sr2above.cob",
+    "printed": "COBOL2010 record 'R2' describes 60 bytes, which is more than the integer-3 = 50 ... (ANSI §1985:VII.3.8.3 SR2); exit 65",
+    "expected": "refused: a record description with more character positions than integer-3"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-063/rec_sr2_ok.cob",
-    "printed": "LEN 08 AAABBB (ODO record 5..20 and a 30-position-with-REDEFINES record under FROM 5 TO 20 accepted; write 8 positions, read back 8)",
-    "expected": "accepted at the bounds; GR11 sets data-name-1 to the record length read"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-e/runs/sr2odo-001/sr2odo.cob",
+    "printed": "two COBOL2010: 'R1' describes 6 to 22 bytes, fewer than integer-2 = 10; and more than integer-3 = 20",
+    "expected": "refused on both arms: GR5a minimum 6 < 10, GR5b maximum 22 > 20"
+   },
+   {
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-e/runs/sr2odook-001/sr2odook.cob",
+    "printed": "RAN (FROM 6 TO 22 over an ODO record 6..22 and a record with REDEFINES, COMP SYNC and a 66 RENAMES)",
+    "expected": "accepted: the ODO record spans exactly 6..22; the other record sums 12 excluding the redefinition and renaming"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-e/runs/sr2onlyto-001/sr2onlyto.cob",
+    "printed": "COBOL2010 FD 'F' record 'R2' 26 bytes more than integer-3 = 25; COBOL2010 SD 'S' record 'S1' 29 bytes fewer than integer-2 = 30 (plus an unrelated COBOL2636 for the SD lacking a SELECT)",
+    "expected": "each lone integer bounds its own arm, on an FD and an SD alike"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-063/so_redef.cob",
-    "printed": "Stack overflow in StorageFormPass.Classify at --std 85 and --std 2023, also with the RECORD clause removed (so_redef_norec.cob); a single-record FD with the same REDEFINES compiles (so_redef_one.cob)",
-    "expected": "a legal FD whose SECOND record contains a REDEFINES compiles; this is kb/Work PB5729, independent of the RECORD clause"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-e/runs/sr2bytes-001/sr2bytes.cob",
+    "printed": "COBOL0900: the RECORD clause BYTES phrase requires COBOL-2023 (targeting COBOL-85)",
+    "expected": "refused: §1985:VII.3.8.2 Format 2 writes only CHARACTERS"
    }
   ],
   "citations": [
@@ -63,21 +96,21 @@
     "check": "OK  §1985:VII.3.8.4 GR5  (3.8.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "The screen implements both obligations as two rows at every edition, cites the 1985 rule at 85, and its message body keeps 2023 wording ('bytes'). A REDEFINES in the second or later FD record crashes the compiler before the screen runs (PB5729, already filed; not this rule's defect, it crashes without any RECORD clause).",
+  "notes": "RecordClauseRules.Screen runs one row per arm of the sentence (lower against MinRecordSize, upper against MaxRecordSize) over every record of every FD and SD, post-build. Both rows have Since 85, so --std 85 takes the latest edition's arm; probes refused each arm on fixed and ODO records, on a lone integer, and on an SD, and accepted a record that sits exactly on the bounds.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "same refusals",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "PB5729 (the REDEFINES-in-later-record crash met while probing)"
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-SR-VII.3.8.3-2",
   "refutation": "UPHELD",
-  "classes": "a,b,e",
-  "evidence": "refute-1985-063/rec2_r.cob --std 85: SD S1 VARYING FROM 6 TO 20 with a 5-position record refused COBOL2010 'fewer than integer-2 = 6'; SD S2 FROM 1 TO 4 with 5 refused 'more than integer-3 = 4' (the rule reaches sort-merge files and the screen does too); FD F1 FROM 9 TO 10 with a 10-position record plus 66 RN1 RENAMES R1A THRU R1B accepted (renamings excluded per GR5). rec2_sync.cob (01 R1: X + 9(9) COMP SYNC under TO 5) accepted and the record file holds a 5-byte record (od: 05 00 00 00 41 00 00 00 07), so the screen and the storage agree on no implicit synchronization FILLER. cite.py: OK §1985:VII.3.8.3 SR2; OK §1985:VII.3.8.4 GR5 'plus any implicit FILLER due to synchronization'.",
+  "classes": "a,b,d",
+  "evidence": "Read SR2 with GR5 (the size it compares). Probe runs/sizes-001 (--std 85, compile-only), four FDs each refused COBOL2010 citing §1985:VII.3.8.3 SR2 with the measured size: an ODO with integer-1 = 0 (allowed, §1985:VI.5.8.3 SR5) after PIC 99 measured 2 to 22; an ODO group element (X + 99 OCCURS 2) inside a subgroup after 99 and X(3) measured 10 to 25 (2+3+5*1..4); scaled and edited items PIC 9PP, S9 SIGN TRAILING SEPARATE, ZZ9.99, PP99, S9(3) SIGN LEADING SEPARATE, X(5) JUSTIFIED RIGHT measured 20 (1+2+6+2+4+5); a record with a REDEFINES, a fixed OCCURS 3 group and a 66 RENAMES A4 THRU G4 measured 6 against TO 2 and was refused on the upper arm. Every size matches GR5. SYNC adds no implicit FILLER here (docs/conformance/7/DOC-A.1-197.md), so that part of GR5 is vacuous. Format 2 has no 1985-only form; the reader's BYTES probe covers the later spelling. Cites OK: §1985:VII.3.8.3 SR2, §1985:VII.3.8.4 GR5, §1985:VI.5.8.3 SR5.",
   "edition-sites-missed": [],
   "corrected": ""
  }
