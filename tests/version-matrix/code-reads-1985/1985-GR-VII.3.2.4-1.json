@@ -2,44 +2,54 @@
  "rule-id": "1985-GR-VII.3.2.4-1",
  "rule-digest": "f5573691ab4a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-119",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-003",
   "sources": {
-   "reader": "668292f5bea64a2ebda04368ea0c5b5116c23839c6b9a80a88be48d56cd05427",
-   "refuter": "263df7f3a8f35d39c4043566d15ccb2692c107760306ba31f7effb07a6212713"
+   "reader": "256ed453c0675e96ffe35aeca67940a6a700ab8ef1a60837d5b19c966bdf222b",
+   "refuter": "d977e0c4ef9686c9b8597084c011c25a0a41406ef980193dcbb68b7dad5f4f35"
   },
   "imported": {
-   "reader": "0b9c05d773aba2b2dbf7de6fca21c320927bb9a806020c858139271ee14733a0",
-   "refuter": "e9dbb101f2fbe248b74ad90970c4ce1ec16dfeeef314a003a6667f9c91bc7e22"
+   "reader": "e9a34267f132164f717f98ad2a9ee0d8afc9169da0eecfd76bc5e810ef7a119d",
+   "refuter": "9f27f8b6148f4f3cde7c8eed44f02835eb7973ba1d20d96a0c320819ad6e3b20"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.2.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, each FD associates its file-name with its own file connector (an EXTERNAL FD in two programs with the same connector, a non-external FD a separate connector per program), and an FD whose file-name no SELECT names, or a SELECT with no FD, is refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
+  "requirement": "Each FD associates its file-name with its own file connector, so I-O through one file-name keeps its own position, status and open mode, a GLOBAL FD's connector is the one contained programs reach, and an EXTERNAL FD names the run unit's one connector.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
-    "switches": "passes DialectLevel as the connector's Edition; the connector-per-FD association is the same code",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted",
+    "switches": "which FD clauses the edition's format admits",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord",
+    "switches": "DialectLevel<2002 refuses a record-less FD (SR3)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+    "switches": "passes DialectLevel to the runtime connector registration",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel|EditionContext|DialectBehavior in FileControlBinder.FileSection.cs#BindFileSection: the FD-to-FileModel association consults none (other edition tests there concern clause screening)",
+  "edition-search": "grep Edition.Edition|DialectLevel|DialectBehavior in FileControlBinder.FileSection.cs and FileRegistrationEmitter.cs; the connector association itself is edition-neutral",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f17_02 covers two local FDs with separate connectors; not EXTERNAL connectors shared across programs, a contained program's same-named local FD, or the refusal of an FD/SELECT mismatch",
+  "witnesses-cover": "part: g85_f17_02 covers two internal sequential connectors; not GLOBAL, EXTERNAL, two connectors on one physical file or a failed OPEN",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-119/p5fdext.cob",
-    "printed": "INNER-WRITE-EF 00 (EXTERNAL EF opened by outer, written by inner); INNER-WRITE-LF 48 (inner local LF is its own unopened connector); EF read back OUT1, OUT2, OUT3, END 10",
-    "expected": "EXTERNAL FD shares the connector; local FD has its own"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/fd1.cob",
+    "printed": "X OPEN 35 / X READ 47 / OPEN 00 41 / A R002 00 / B      47 / A EOF 10 / INNER WRITE 00 / G GLOB 00",
+    "expected": "each file-name has its own status and position; failed OPEN leaves READ at 47; a GLOBAL FD's connector is shared with the contained program"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-119/p5fdref.cob",
-    "printed": "COBOL2636 file description entry 'F9' names a file that no file control entry specifies; COBOL2635 file 'F2' ... has no file description entry",
-    "expected": "an FD needs a file control entry and vice versa"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/fd2.cob",
+    "printed": "1 AAAA / 2 BBBB",
+    "expected": "EXTERNAL FD in two programs is one connector: the called program's WRITE continues the caller's open file"
    }
   ],
   "citations": [
@@ -48,11 +58,11 @@
     "check": "OK  §1985:VII.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "Correct behaviour. The refusals at --std 85 cite §2023 clauses (COBOL2636 cites §2023:13.4.5.3 SR1, COBOL2635 §2023:12.4.5.2 SR3) rather than the 1985 text; that is a diagnostic-wording matter outside this rule.",
+  "notes": "Two FDs assigned to one physical file: the second OPEN INPUT is 41, which matches 1985's convention that 'file' is the physical file (status 41: OPEN of a file in the open mode); the connectors stay separate (FB status 41/47 while FA reads normally).",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "not run; path edition-blind",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -61,21 +71,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.3.2.4-1",
   "refutation": "UPHELD",
-  "classes": "b,e",
-  "evidence": "Attacked the connector association across nested scopes the reader did not try. src/r5glob.cob --std 85: an FD IS GLOBAL in the outer program; a contained program with no FD writes through it (IN1-GLOBAL-WRITE 00, record IG2 lands between OG1 and OG3 on read-back: G OG1, G IG2, G OG3, G END 10), so the inherited name reaches the outer connector; a second contained program declaring its own local FD of the same file-name gets its own connector (IN2-LOCAL-WRITE 48 into its own FS-L before its OPEN, FS-G untouched; then OPEN/WRITE/CLOSE 00 on r5local.dat, the global file's records unaffected). src/r5nonglob.cob: a non-GLOBAL outer FD referenced from a contained program is refused (COBOL1639 'FN' is not defined as a file; 'RN' is not defined), and a second FD of one file-name in one program is refused (COBOL4250). With the reader's EXTERNAL probe (shared connector) and FD/SELECT mismatch refusals, every way 1985 lets an FD name a connector is covered. cite.py: OK §1985:VII.3.2.4 GR1 the text is in GR1.",
-  "edition-sites-missed": [],
-  "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
-   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
-   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
-  }
- ]
+  "classes": "c,e",
+  "evidence": "rf1.cob/rf2.cob --std 85: a contained program's own FD F1 hides the container's GLOBAL FD F1 and is its own connector (READ 47 while the global one is open); a separately compiled subprogram's internal connector persists across three CALLs (OPEN 00, READ AAAA, READ BBBB, AT END 10); the 1985-only refusal of a READ with no AT END and no USE (COBOL6826, §1985:VII.4.4.3 SR2) fired as the edition requires. A second connector opening the physical file another connector holds open answers 41, which the 1985 convention supports: cite.py OK  §1985:II.2  (2. FILES)  'file' means the physical file regardless of the file-name. cite.py: OK  §1985:VII.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1.",
+  "edition-sites-missed": []
+ }
 }

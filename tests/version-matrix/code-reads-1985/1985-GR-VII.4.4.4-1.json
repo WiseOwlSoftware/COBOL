@@ -2,70 +2,76 @@
  "rule-id": "1985-GR-VII.4.4.4-1",
  "rule-digest": "7dcc32337030",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-124",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-006",
   "sources": {
-   "reader": "1b2c7e83b49f8f430d6815a52c16da392fe89f68c56feb8dac7f732c3645b0b0",
-   "refuter": "061b37d3747cc55b61dd205c30467c93ca1ae687341aad6c80f84af078151f1f"
+   "reader": "f1e7d5dfa78de9678611ae05a6ab3f730be410cc1af3a02eec152b90aa96e8b1",
+   "refuter": "67a2e50ac4c4166b4c61c16309350a57759a8b5dd57e73628e8e379762f42c4c"
   },
   "imported": {
-   "reader": "593dd559c0fa521a774a6e07012ac1664a1678486691fa6ecdf056cbc81a1677",
-   "refuter": "d54f02828370073d0957cb545cdf30987b4298891a7cb472194975af0aa9380b"
+   "reader": "6bdba26a40037e726729e0ad5ba7c9da9b19d1c9d02f375a5093e4f4f1f69071",
+   "refuter": "62742640883d6027276f8655b048e5aa5c886d0276b7f0b10ce039dc08ba342b"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.4.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a READ of a sequential file executes only while the file is open in the input or I-O mode; a READ on a file never opened, closed (with or without LOCK), left closed by a failed OPEN, or open OUTPUT or EXTEND is unsuccessful with I-O status 47 (§1985:VII.1.3.5), takes no AT END path, and reaches an applicable USE procedure.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ReadOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead",
+  "requirement": "A sequential READ executes only on a file open in the input or I-O mode; a READ on a file never opened, closed, open OUTPUT or EXTEND, or left closed by a failed OPEN is unsuccessful with I-O status 47 (§1985:VII.1.3.5) and takes neither the AT END branch nor the INTO move.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ReadOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Unsuccessful; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordLockPhrase",
-    "switches": "refuses the 2002 record-lock phrases on READ at 85 (COBOL0900, construct record-lock-phrase-2002)",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReadDirection",
-    "switches": "refuses READ PREVIOUS at 85 (COBOL0900, read-previous-2002); NEXT accepted",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the condition is reported through IoStatus1985.Report (the Sequential I-O list of §1985:VII.1.3.5; 00/04/05/10/35/41/46/47 are identity, 2023-only conditions map to their 1985 value or a 9x)",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs#Require",
-    "switches": "the AT END requirement in force at 85 (SR2, not this rule)",
+    "switches": "InForce (edition year < 2002): at 85 a READ with no AT END and no applicable USE is refused COBOL6826 (§1985:VII.4.4.3 SR2); later editions do not require it",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
-    "switches": "DialectBehavior.FileSharingFacility off at 85: OPEN arbitration and SequentialConnector#EnsureReaderCoherent re-anchoring; not consulted by the open-mode test",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#OdoRecordExceedsMaximum",
+    "switches": "DialectLevel < 2023 returns null: the 2023-only '34' for an ODO record longer than the FD maximum is not asked at 85",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ReadOpenModeGuard",
-    "switches": "nothing: the 47 test is edition-free",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReadDirection",
+    "switches": "READ PREVIOUS refused at 85 (COBOL0900, construct ReadPrevious2002)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordLockPhrase",
+    "switches": "record-lock phrases on READ refused at 85 (COBOL0900, RecordLockPhrase2002)",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep CobolVersion|EditionContext|DialectBehavior|Edition in src/WiseOwl.Cobol.Runtime/IO and SequentialIoBinder/SequentialIoEmitter; FileRegistry#ReadShared read",
-  "behaviour-differs-by-edition": "no: the open-mode check and status 47 are the same code at 85 and 2023; only the accepted phrases (lock, PREVIOUS) and CLOSE WITH LOCK (removed 2023) differ",
-  "witnesses-cover": "part: g85_f20_01 covers never-opened, OUTPUT, EXTEND, INPUT, I-O; not exercised: after CLOSE, after CLOSE WITH LOCK, after a failed OPEN (35), the USE procedure on 47, an absent OPTIONAL file",
+  "edition-search": "Read the READ path end to end: SequentialIoBinder#BindRead, ReadEmitter#EmitRead, FileConnector#SequentialReadGuard/#ReadOpenModeGuard/#Unsuccessful, SequentialConnector#Read/#ReadRecord; grepped each for Edition, DialectLevel, DialectBehavior, IsActive, ConstructRegistry. The guards and the record selection consult no edition (same code at 85 and 2023); SequentialConnector#ReadRecord asks LineSequentialFileRules only on a line-framed file, which a 1985 record-sequential file is not.",
+  "behaviour-differs-by-edition": "no: the open-mode guard (Modes.Transition(FileOperation.Read)) is the same at 85 and 2023; '47' is a 1985 list value so the 85 projection reports it unchanged",
+  "witnesses-cover": "part: g85_f20_01 (and its -use-85 variants) cover never-opened, OUTPUT, EXTEND, INPUT and I-O; not covered: READ after CLOSE, READ after a failed OPEN, READ ... INTO on a file not open",
   "probes": [
    {
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/pread.cob",
+    "printed": "CLOSED 47 / EXTEND 47 (AT END not run) (runs/pread-001)",
+    "expected": "47 after CLOSE and in EXTEND mode, AT END imperative not executed"
+   },
+   {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-124/p1gr1.cob",
-    "printed": "AFTER-CLOSE=47 / INPUT=00 REC1 / AFTER-LOCK=47 / USE-G 35 OPEN-G=35 / USE-G 47 READ-G=47 / USE-G 35 OPENIO-G=35 / USE-G 47 READ-G2=47 / OPEN-H=05 H-AT-END READ-H=10",
-    "expected": "47 for every READ on a file not open in input or I-O mode (closed, closed with lock, failed OPEN INPUT or I-O), USE procedure runs, no AT END; an open absent OPTIONAL file is the at end condition 10 (GR4b, GR10)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/pinto.cob",
+    "printed": "XOPEN 35 / XREAD 47 [########] (runs/pinto-001)",
+    "expected": "after a failed OPEN INPUT (35) the file is not open: READ ... INTO gives 47 and the INTO item is untouched"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-124/p1c.cob",
-    "printed": "COBOL0900 on READ WITH LOCK, READ PREVIOUS, REWRITE WITH NO LOCK (targeting COBOL-85)",
-    "expected": "the 2002 phrases are not in the 1985 format and are refused"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/rprev.cob",
+    "printed": "error COBOL0900: READ PREVIOUS requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "the 2002 PREVIOUS phrase is not in the 1985 READ format"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/g85_f20_01.cob",
-    "printed": "MATCH: NOTOPEN 47, OUTPUT 47, INPUT 00, I-O 00, EXTEND 47",
-    "expected": "the witness's .out"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/rlock.cob",
+    "printed": "error COBOL0900: a record-lock phrase (WITH LOCK ...) requires COBOL-2002",
+    "expected": "WITH LOCK is not in the 1985 READ format"
    }
   ],
   "citations": [
@@ -78,11 +84,11 @@
     "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.4f"
    }
   ],
-  "notes": "The open-mode test is one edition-free guard shared by every organization; at 85 it yields 47 for every non-input/I-O state probed, including after a failed OPEN, and a 47 reaches the USE AFTER ERROR procedure. The run-unit-termination arm for a 4x status without FILE STATUS was not exercised (implementor choice at 85).",
+  "notes": "Classes a, d and f do not bear on the open-mode precondition. Continuing after a 4x with no USE procedure is the implementor's choice under §1985:VII.1.3.5; the runtime continues.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "same statuses for the non-CLOSE-WITH-LOCK legs (CLOSE WITH LOCK is refused COBOL0902 at 2023)",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -91,16 +97,11 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.4.4-1",
   "refutation": "UPHELD",
-  "classes": "c,e",
-  "evidence": "r1gr1.cob at --std 85 (refute-1985-124/r1gr1-001): OPEN INPUT on a file open OUTPUT gives 41 and the file stays OUTPUT, READ then 47 with USE run; OPEN OUTPUT on a file open INPUT gives 41, READ 00 REC1; 1985-only OPEN INPUT REVERSED 00, READ 00 REC2 (last record first); OPEN INPUT WITH NO REWIND 07, READ 00; OPEN I-O on a file open EXTEND 41, READ 47; OPEN I-O of an absent OPTIONAL file 05 then READ 10 with AT END. r1ext.cob (r1ext-001): an EXTERNAL file connector opened INPUT in the caller is read 00 by a separately described program, a GLOBAL FD 00 from a contained program; after CLOSE both READs give 47. Every READ executes only on a connector open INPUT or I-O. cite.py: OK  §1985:VII.4.4.4 GR1 (4.4.4 General Rules) the text is in GR1; OK  §1985:VII.1.3.5 (1.3.5 I-O Status) the text is in the clause; it lies in GRL2.4f; OK  §1985:VII.1.3.5 ... it lies in GRL2.4a (41).",
-  "edition-sites-missed": [],
+  "classes": "b,c,d,e",
+  "evidence": "src/rrd.cob (runs/rrd-002) at --std 85: READ OU INTO W2 with both AT END and NOT AT END on a file open OUTPUT printed 'USE OUTPUT OU-S=47' / 'OU 47 [##]'. Neither branch ran, the INTO item was untouched, and the OUTPUT-mode USE procedure ran (GR11b). The reader probed CLOSE, EXTEND, a failed OPEN and the 2002 phrases. cite.py: 'OK  §1985:VII.4.4.4 GR1  (4.4.4 General Rules)  the text is in GR1'.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UncoveredFatalStatusRule: an uncovered 47 cites §1985:VII.1.3.5 p3 at 85 (diagnostic text only; the action is implementor-defined)"
+  ],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRead",
-   "digest": "8eefa8a06ae3f587d1d330c5bebd3abedacee2e0a1ab801ac802e9dcdffb8a9e"
-  }
- ]
+ }
 }

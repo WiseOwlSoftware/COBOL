@@ -2,51 +2,98 @@
  "rule-id": "1985-GR-XIII.4.2.4-1",
  "rule-digest": "b4152c377ea4",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-040",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-014",
   "sources": {
-   "reader": "87a159dee40eebd9c5854a4555e55289b63f2d4fa4c328aa80f6d931aac6b60a",
-   "refuter": "1c401387c5da048a01f363a9bf8dd3fcdd5928c8d4d488fbd8f689d73c835ed2"
+   "reader": "56512bfb8c9d9930e6a1dd5e7bbb56814cccf043a9e934326dac620697143089",
+   "refuter": "c615297aeccef05774f12c421be079fa0938a7c768cecefa716dbf87da079dbe"
   },
   "imported": {
-   "reader": "c73742ed5a8cfa3e4b7ece4fcd793fcfeb22ddb8e3d6ee7320c3e0a6354a5132",
-   "refuter": "5e3e3f0dbec87c221d3e1482419f3b5b2bb8fcc6392b19a0501a97d590cc7e55"
+   "reader": "1bda6c515261e4b142a09de1c3c36c525085e27c6fdce3a7d454466f6c9056fa",
+   "refuter": "3c2c219ed0877165b9d86c3d3503cc5cccd2edb4a12d328fff670b4e94026cc4"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.2.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a CLOSE of a report file (one with a REPORT clause) is executed only for a file in an open mode; a CLOSE of a report file not in an open mode (never opened, already closed, after an unsuccessful OPEN, or after CLOSE WITH NO REWIND/LOCK) is unsuccessful with I-O status 42 (VII.1.3.5 4b, via GR4) and performs no closing action. This holds for every CLOSE format the Report Writer allows (plain, REEL/UNIT [FOR REMOVAL], WITH NO REWIND, WITH LOCK).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReport",
-  "edition-consulted": [],
-  "edition-search": "Grepped Edition|DialectBehavior|CobolVersion in SequentialIoBinder.BindClose, SequentialIoEmitter.EmitClose, FileRegistry.CloseByFormat/CloseCell and FileConnector.Close: the not-open guard (CloseCell's `if (!c.IsOpen)` and the CloseUnit arm's `!c.IsOpen ? FileNotOpen`) reads no edition. The only edition read near it is CloseWithLock's DialectBehavior.CloseWithLockLocksFileConnector, which runs only after a successful close and is not part of this rule.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness pb140_close_status uses an ordinary sequential file, not a report file; the report-file CLOSE on a never-opened file, after a failed OPEN, and the REEL/LOCK/NO REWIND forms on a closed report file are covered only by probes here",
+  "requirement": "At 1985 a CLOSE of a report file that is not in an open mode (never opened, already closed, or whose OPEN failed) must perform no closing action and be reported through the report file's I-O status as the Sequential I-O logic error 42 (§1985:VII.1.3.5 GRL2.4b), with its USE procedure run.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitClose; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitCloseStatement; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+    "switches": "passes ctx.Data.DialectLevel (85) into RegisterReport, which stamps FileConnector.Edition; every runtime edition read below keys on it",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReport",
+    "switches": "stores the edition on the report file's SequentialConnector; no behaviour of its own",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the condition is projected through IoStatus1985.Report onto the Sequential I-O module's list; 00/05/07/35/38/41/42 are in that list and pass unchanged",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
+    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: at 85 the physical file is locked, from 2002 the connector; only a successful close locks",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCloseOption",
+    "switches": "ConstructRegistry close-with-lock-removed-2023 (COBOL0902): WITH LOCK accepted at 85, refused at 2023",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose",
+    "switches": "citation text only for the CLOSE phrase organization screen; report files are sequential so it never fires for them",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep -n 'Edition|DialectBehavior|CobolVersion' over FileRegistry.cs, FileConnector.cs, OpenCloseEmitter.cs, SequentialIoBinder.cs; VersionConformancePass VisitCloseOption",
+  "behaviour-differs-by-edition": "no for this rule: the not-open guard in CloseCell (c.Modes.Transition(FileOperation.Close)) is edition-blind and 42 is in the 1985 Sequential list, so the ProgramStatus projection passes it unchanged; WITH LOCK is accepted only before 2023, and an unsuccessful CLOSE WITH LOCK locks nothing at either edition",
+  "witnesses-cover": "part: pb140_close_status is a sequential (non-report) file; the report-file CLOSE of a never-opened, already-closed or failed-open file and the not-open CLOSE WITH LOCK are exercised only by the probes",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-040/p1close.cob",
-    "printed": "NEVER-OPENED-CLOSE=42 OPEN=00 REEL=07 UNITREM=07 CLOSE1=00 CLOSE2=42 REOPEN-EXT=00 NOREW=07 AFTER-NOREW=42 OPEN2=00 LOCK=00 LOCK-AGAIN=42 REOPEN-LOCKED=38 MULTI=42 42",
-    "expected": "42 for every CLOSE of a report file not in an open mode (never opened, after a plain close, after NO REWIND, after LOCK, each file of a multi-file CLOSE); a REEL/UNIT close leaves the file open (F, non-reel), so the next CLOSE succeeds"
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwclose1.cob (run rwclose1-001, --std 85)",
+    "printed": "USE-RA 42 / CLOSE-NEVER-OPEN 42; CLOSE 00; CLOSE-AGAIN 42 (USE-RA 42); REOPEN 00; CLOSE-NOREW 07 then CLOSE-AFTER-NOREW 42; CLOSE-REEL 07 then OPEN-WHILE-OPEN 41; CLOSE-UNIT-REM 07 then CLOSE-AFTER-UNIT 00; CLOSE-LOCK 00 00 then OPEN-LOCKED 38; USE-RB 42, USE-RA 42, CLOSE3 42 42",
+    "expected": "42 for a CLOSE of a file not in open mode (GR1 with §1985:VII.1.3.5 GRL2.4b); 00 and not-open after a plain CLOSE; Table 1 non-reel cells: NO REWIND C,H (closed, 07), REEL/UNIT F (stays open, 07), WITH LOCK C,E (closed, re-OPEN 38)"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-040/p5openb.cob",
-    "printed": "EXTEND-OVER-REL=39 CLOSE-AFTER-FAILED=42",
-    "expected": "after an unsuccessful OPEN EXTEND the report file is not in an open mode, so CLOSE gives 42"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwfail1.cob (run rwfail1-001, --std 85)",
+    "printed": "USE-RX 35 / OPEN-EXT-FAILED 35; USE-RX 42 / CLOSE-AFTER-FAILED-OPEN 42; OPEN-OUT-NOREW 07; CLOSE 00; OPEN-EXT-PRESENT 00; file RWF1X.TXT holds XX XX XX",
+    "expected": "EXTEND of an absent non-optional file is unsuccessful (35); a CLOSE after the failed OPEN is a CLOSE of a file not in open mode (42); NO REWIND ignored on the disk medium (07) with the file written from its beginning, EXTEND appends"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwclose2.cob (run rwclose2-001, --std 2023, WITH LOCK removed)",
+    "printed": "identical lines to the 85 run for every common form; rwclose1.cob at --std 2023 refused with COBOL0902 (CLOSE WITH LOCK removed in COBOL-2023)",
+    "expected": "at 85 WITH LOCK is legal RW CLOSE syntax (§1985:XIII.4.2.2) and was accepted; the later edition's removal is refused only there"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwref4.cob (run rwref4-001, compile-only, --std 85)",
+    "printed": "error COBOL2371: OPEN INPUT 'RA' - a report file shall not be opened INPUT or I-O (§1985:XIII.4.5.3 SR1)",
+    "expected": "refused per SR1"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.4.2.4 GR1",
-    "check": "OK  §1985:XIII.4.2.4 GR1  (4.2.4 General Rules)  the text is in GR1"
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.2.4 GR1\" \"A CLOSE statement may only be executed for a file in an open mode\" -> OK §1985:XIII.4.2.4 GR1 (4.2.4 General Rules) the text is in GR1"
    },
    {
     "cite": "§1985:VII.1.3.5",
-    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.4b (\"A CLOSE statement is attempted for a file not in the open mode\")"
+    "check": "python scripts/spec/cite.py --check \"§1985:VII.1.3.5\" \"A CLOSE statement is attempted for a file not in the open mode\" -> OK §1985:VII.1.3.5 (1.3.5 I-O Status) the text is in the clause; it lies in GRL2.4b"
+   },
+   {
+    "cite": "§1985:XIII.4.2.4 GR4",
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.2.4 GR4\" \"The execution of the CLOSE statement causes the value of the I-O status associated with file-name-1 to be updated\" -> OK §1985:XIII.4.2.4 GR4 (4.2.4 General Rules) the text is in GR4"
    }
   ],
-  "notes": "A report file registers as a SequentialConnector (FileRegistry.RegisterReport), so it takes the one CLOSE dispatch; the not-open guard is hoisted ahead of every Table 14 symbol and sets 42 with no closing action. Every not-open form probed answers 42 at --std 85.",
+  "notes": "A report file registers as a SequentialConnector (RegisterReport) and takes the one CLOSE dispatch CloseByFormat/CloseCell, whose not-open guard sets 42 ahead of every closing action; every phrase form (plain, NO REWIND, REEL/UNIT, WITH LOCK) answered 42 when the file was not open and the USE procedure ran. Classes a, d and f do not apply: a report file has no record description or record area the OPEN/CLOSE statements touch, and no operand values.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -60,15 +107,8 @@
   "rule-id": "1985-GR-XIII.4.2.4-1",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "Probe refute-1985-040/r1decl.cob (--std 85, a report file with NO FILE STATUS and a USE AFTER STANDARD ERROR PROCEDURE ON PRT): a CLOSE of the never-opened report file, then CLOSE WITH NO REWIND, CLOSE REEL and CLOSE UNIT FOR REMOVAL of the file after a CLOSE WITH LOCK each ran the declarative (DECL-RAN 1, 2, 3, 4; COUNT=4) and execution continued, so the not-open guard reaches every Table 1 format and the 42 drives the USE procedure the same as a FILE STATUS item; the successful CLOSE WITH LOCK did not run it. Probe r5idx.cob: CLOSE after a failed OPEN EXTEND (39) answered 42. The reader's p1close covers FILE STATUS. cite.py: OK §1985:XIII.4.2.4 GR1 (the text is in GR1); OK §1985:VII.1.3.5 (status 07 in GRL2.1d; the 42 line is the reader's checked GRL2.4b).",
+  "evidence": "Attacked the not-open CLOSE through mode-based USE (OUTPUT/EXTEND), a failed OPEN with a directory target (37) and no-USE multi-file CLOSE. rusemode-001 (--std 85): CLOSE never-opened RA -> 42, no mode USE ran (file in no open mode); OPEN OUTPUT to a directory -> USE-OUTPUT then 37; OPEN EXTEND absent -> USE-EXTEND then 35; OPEN EXTEND while open OUTPUT -> USE-OUTPUT 41; CLOSE again 42. ropt1-002 (--std 85): OPEN OUTPUT of an absent OPTIONAL report file -> 00 (not 05); OPEN OUTPUT to a directory -> USE 37, CLOSE after it -> USE 42; OPEN EXTEND OPTIONAL directory -> 37. rnouse1-001 (--std 85, FILE STATUS, no USE): 'CLOSE RA RB' with RA never opened -> 42 00 (RB still closed); 'OPEN EXTEND RX OUTPUT RA' RX absent -> 35 00 (RA still opened); later CLOSE RA 00. cite.py: OK §1985:XIII.4.2.4 GR1 'A CLOSE statement may only be executed for a file in an open mode'; cite.py: OK §1985:VII.4.6.4 GR5 ('in the process of being opened in the output mode', c.). Status 42 per §1985:VII.1.3.5 GRL2.4b in every not-open arm; nothing to overturn.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
-   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
-  }
- ]
+ }
 }
