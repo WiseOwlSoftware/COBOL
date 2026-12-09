@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// named a carried class's interfaces for the group's own classes only, so a field typed by an IMPORTED carried class's interface
 /// (<c>global::Cobol.P5580LIB.__CLASSIF_P5580A</c>) failed the tree's check (<c>ExternalRepositoryClassImportTests.AClassOfSeveralSuperclasses_IsImportedWithItsWholeLineage</c>).
 /// Each case here builds the description the binder builds (<see cref="ObjectRefDescriptor.ClrTypeName"/>) for every shape a typed reference to a class takes
-/// (§2023:13.18.60.4 GR22 d) and e): FACTORY OF, ONLY, ACTIVE-CLASS) and asks the census for its type, so a shape that types a reference by a name the census
+/// (§2023:13.18.60.4 GR22d and GR22e: FACTORY OF, ONLY, ACTIVE-CLASS) and asks the census for its type, so a shape that types a reference by a name the census
 /// omits is red here before any compilation reaches the tree's check.
 /// </summary>
 public sealed class OoClassReferenceClrNamesTests
