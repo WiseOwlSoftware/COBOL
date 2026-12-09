@@ -112,5 +112,12 @@
   "evidence": "At --std 85: f4.cob with FIRST DETAIL omitted (integer-3 = integer-2 = 2 by §1985:XIII.3.8.4 GR2b), RH LINE 2 NEXT GROUP PLUS 1 refused COBOL2284 GR4b (and COBOL2199 for lower limit 1); n1.cob R sequence (HEADING 3, LINE PLUS 2, so line 4) with NEXT GROUP 4 refused GR4a, while n2 (NEXT GROUP 5) and n5 (NEXT GROUP 8, FIRST DETAIL 9) compile and place the DE on 9; n3.cob A R final line 6 + PLUS 2 = 8 < 9 compiles; n4.cob unpaged NEXT GROUP PLUS 500 compiles (no next group rule without PAGE). 4c under SUPPRESS: in s1.cob R2, an RH with NEXT GROUP NEXT PAGE whose USE procedure executes SUPPRESS PRINTING causes no page feed, and the PH and DE print on page 1 (§1985:XIII.4.6.4 GR3c inhibits the NEXT GROUP). cite.py: OK §1985:XIII.3.10.6 GR4; OK §1985:XIII.3.8.4 GR2; OK §1985:XIII.4.6.4 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+   "digest": "04cbd699b131828bcf0f481b51bc45a512a099d0ee076e24e4f7387bfddebf33"
+  }
+ ]
 }

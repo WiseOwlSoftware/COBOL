@@ -297,7 +297,7 @@
       "reason": "compares a written word with a fixed word of the standard or the implementor (FILLER, ZERO, NEW, an intrinsic function, exception or implementor-name, a register keyword): no user-defined name is resolved"
     },
     {
-      "site": "SAME Binding/ReportSectionBinder.cs WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder.HasWord CobolNames.Same(t.GetText(), word)",
+      "site": "SAME Binding/ReportSection/ReportGroupRules.cs WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules.HasWord CobolNames.Same(t.GetText(), word)",
       "class": "KEYWORD",
       "reason": "compares a written word with a fixed word of the standard or the implementor (FILLER, ZERO, NEW, an intrinsic function, exception or implementor-name, a register keyword): no user-defined name is resolved"
     },

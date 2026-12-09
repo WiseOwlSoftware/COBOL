@@ -100,5 +100,17 @@
   "evidence": "Read GroupKindOf (first-token TYPE mapping, so 'CONTROL HEADING FINAL', 'REPORT HEADING', 'PAGE HEADING' spelled out map correctly). Probes at --std 85: Q7OK (TYPE REPORT HEADING LINE 1 NEXT GROUP NEXT PAGE; TYPE CONTROL HEADING FINAL LINE 3 NEXT PAGE; TYPE CONTROL FOOTING FINAL LINE 5 ON NEXT PAGE) -> compiles and runs, report bytes 'RH' FF, CH line 3 ... CF on a new page; Q7BAD (TYPE IS REPORT HEADING with 'LINE 2 ON NEXT PAGE' on a 02 subordinate; TYPE PAGE HEADING with 'LINE NUMBER IS 1 NEXT PAGE' on a 02) -> COBOL2199 'not a REPORT HEADING' and 'not a PAGE HEADING'. cite.py: OK  §1985:XIII.3.15.3 SR7  (3.15.3 Syntax Rules)  the text is in SR7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupKindOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#GroupKindOf",
+   "digest": "7e370688bd3df299a82491c1e876597009cae8f890d04fd88283dd0e36d1bbfb"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#WrittenGroupKind",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#WrittenGroupKind",
+   "digest": "ea26fb939c77c8a98830ac0c174428ce8625dd0bac36066e2427a31e1abea719"
+  }
+ ]
 }
