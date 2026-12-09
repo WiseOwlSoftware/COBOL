@@ -66,7 +66,7 @@
     "1985-GR-VIII.4.4.4-18",
     "1985-GR-VIII.4.4.4-19"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 002) executes OPEN OUTPUT RL-FR8 (line 436); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 002, reaching back to TEST-1, the nearest paragraph before it holding a relative-file statement) executes OPEN OUTPUT RL-FR7 (line 431); OPEN OUTPUT RL-FR8 (line 436); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-003",
@@ -77,6 +77,27 @@
    "ansi": null,
    "disposition": "rows",
    "rows": [
+    "1985-GR-VIII.4.4.1-p1",
+    "1985-FMT-VIII.4.4.2",
+    "1985-GR-VIII.4.4.4-1",
+    "1985-GR-VIII.4.4.4-2",
+    "1985-GR-VIII.4.4.4-3",
+    "1985-GR-VIII.4.4.4-4",
+    "1985-GR-VIII.4.4.4-5",
+    "1985-GR-VIII.4.4.4-6",
+    "1985-GR-VIII.4.4.4-7",
+    "1985-GR-VIII.4.4.4-8",
+    "1985-GR-VIII.4.4.4-9",
+    "1985-GR-VIII.4.4.4-10",
+    "1985-GR-VIII.4.4.4-11",
+    "1985-GR-VIII.4.4.4-12",
+    "1985-GR-VIII.4.4.4-13",
+    "1985-GR-VIII.4.4.4-14",
+    "1985-GR-VIII.4.4.4-15",
+    "1985-GR-VIII.4.4.4-16",
+    "1985-GR-VIII.4.4.4-17",
+    "1985-GR-VIII.4.4.4-18",
+    "1985-GR-VIII.4.4.4-19",
     "1985-FMT-VIII.4.9.2",
     "1985-GR-VIII.4.9.4-1",
     "1985-GR-VIII.4.9.4-2",
@@ -101,7 +122,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 003) executes WRITE RL-FR7 INVALID KEY (line 447); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 003, reaching back to TEST-2, the nearest paragraph before it holding a relative-file statement) executes OPEN OUTPUT RL-FR8 (line 436); WRITE RL-FR7 INVALID KEY (line 447); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-004",
@@ -136,7 +157,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 004) executes WRITE RL-FR7 INVALID KEY (line 462); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 004, reaching back to TEST-3, the nearest paragraph before it holding a relative-file statement) executes WRITE RL-FR7 INVALID KEY (lines 447, 462); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-005",
@@ -171,7 +192,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 005) executes WRITE RL-FR7 INVALID KEY (line 477); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 005, reaching back to TEST-4, the nearest paragraph before it holding a relative-file statement) executes WRITE RL-FR7 INVALID KEY (lines 462, 477); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-006",
@@ -206,7 +227,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 006) executes WRITE RL-FR7 INVALID KEY (line 492); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 006, reaching back to TEST-5, the nearest paragraph before it holding a relative-file statement) executes WRITE RL-FR7 INVALID KEY (lines 477, 492); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-007",
@@ -241,7 +262,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 007) executes WRITE RL-FR7 INVALID KEY (line 507); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 007, reaching back to TEST-6, the nearest paragraph before it holding a relative-file statement) executes WRITE RL-FR7 INVALID KEY (lines 492, 507); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-008",
@@ -276,7 +297,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 008) executes WRITE RL-FR8 INVALID KEY (line 523); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 008, reaching back to TEST-7, the nearest paragraph before it holding a relative-file statement) executes WRITE RL-FR7 INVALID KEY (line 507); WRITE RL-FR8 INVALID KEY (line 523); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-009",
@@ -287,6 +308,22 @@
    "ansi": null,
    "disposition": "rows",
    "rows": [
+    "1985-FMT-VIII.4.9.2",
+    "1985-GR-VIII.4.9.4-1",
+    "1985-GR-VIII.4.9.4-2",
+    "1985-GR-VIII.4.9.4-3",
+    "1985-GR-VIII.4.9.4-4",
+    "1985-GR-VIII.4.9.4-5",
+    "1985-GR-VIII.4.9.4-6",
+    "1985-GR-VIII.4.9.4-7",
+    "1985-GR-VIII.4.9.4-8",
+    "1985-GR-VIII.4.9.4-9",
+    "1985-GR-VIII.4.9.4-10",
+    "1985-GR-VIII.4.9.4-11",
+    "1985-GR-VIII.4.9.4-12",
+    "1985-GR-VIII.4.9.4-13",
+    "1985-GR-VIII.4.9.4-14",
+    "1985-GR-VIII.4.9.4-15",
     "1985-GR-VIII.4.2.1-p1",
     "1985-FMT-VIII.4.2.2",
     "1985-GR-VIII.4.2.4-1",
@@ -295,9 +332,16 @@
     "1985-GR-VIII.4.2.4-4",
     "1985-GR-VIII.4.2.4-5",
     "1985-GR-VIII.4.2.4-6",
-    "1985-GR-VIII.4.2.4-7"
+    "1985-GR-VIII.4.2.4-7",
+    "1985-GR-VIII.1.3.5-1",
+    "1985-GR-VIII.1.3.5-L2.1",
+    "1985-GR-VIII.1.3.5-p1",
+    "1985-GR-VIII.1.3.5-2",
+    "1985-GR-VIII.1.3.5-L2.2",
+    "1985-GR-VIII.1.3.5-3",
+    "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 009) executes CLOSE RL-FR7 (line 533); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 009, reaching back to TEST-8, the nearest paragraph before it holding a relative-file statement) executes WRITE RL-FR8 INVALID KEY (line 523); CLOSE RL-FR7 (line 533); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-010",
@@ -318,7 +362,7 @@
     "1985-GR-VIII.4.2.4-6",
     "1985-GR-VIII.4.2.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 010) executes CLOSE RL-FR8 (line 538); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 010, reaching back to TEST-9, the nearest paragraph before it holding a relative-file statement) executes CLOSE RL-FR7 (line 533); CLOSE RL-FR8 (line 538); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-011",
@@ -329,6 +373,15 @@
    "ansi": null,
    "disposition": "rows",
    "rows": [
+    "1985-GR-VIII.4.2.1-p1",
+    "1985-FMT-VIII.4.2.2",
+    "1985-GR-VIII.4.2.4-1",
+    "1985-GR-VIII.4.2.4-2",
+    "1985-GR-VIII.4.2.4-3",
+    "1985-GR-VIII.4.2.4-4",
+    "1985-GR-VIII.4.2.4-5",
+    "1985-GR-VIII.4.2.4-6",
+    "1985-GR-VIII.4.2.4-7",
     "1985-GR-VIII.4.4.1-p1",
     "1985-FMT-VIII.4.4.2",
     "1985-GR-VIII.4.4.4-1",
@@ -351,7 +404,7 @@
     "1985-GR-VIII.4.4.4-18",
     "1985-GR-VIII.4.4.4-19"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 011) executes OPEN INPUT RL-FR8 (line 543); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 011, reaching back to TEST-10, the nearest paragraph before it holding a relative-file statement) executes CLOSE RL-FR8 (line 538); OPEN INPUT RL-FR8 (line 543); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-012",
@@ -384,7 +437,7 @@
     "1985-GR-VIII.4.4.4-18",
     "1985-GR-VIII.4.4.4-19"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 012) executes OPEN I-O RL-FR7 (line 548); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 012, reaching back to TEST-11, the nearest paragraph before it holding a relative-file statement) executes OPEN INPUT RL-FR8 (line 543); OPEN I-O RL-FR7 (line 548); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-013",
@@ -395,6 +448,27 @@
    "ansi": null,
    "disposition": "rows",
    "rows": [
+    "1985-GR-VIII.4.4.1-p1",
+    "1985-FMT-VIII.4.4.2",
+    "1985-GR-VIII.4.4.4-1",
+    "1985-GR-VIII.4.4.4-2",
+    "1985-GR-VIII.4.4.4-3",
+    "1985-GR-VIII.4.4.4-4",
+    "1985-GR-VIII.4.4.4-5",
+    "1985-GR-VIII.4.4.4-6",
+    "1985-GR-VIII.4.4.4-7",
+    "1985-GR-VIII.4.4.4-8",
+    "1985-GR-VIII.4.4.4-9",
+    "1985-GR-VIII.4.4.4-10",
+    "1985-GR-VIII.4.4.4-11",
+    "1985-GR-VIII.4.4.4-12",
+    "1985-GR-VIII.4.4.4-13",
+    "1985-GR-VIII.4.4.4-14",
+    "1985-GR-VIII.4.4.4-15",
+    "1985-GR-VIII.4.4.4-16",
+    "1985-GR-VIII.4.4.4-17",
+    "1985-GR-VIII.4.4.4-18",
+    "1985-GR-VIII.4.4.4-19",
     "1985-FMT-VIII.4.5.2",
     "1985-GR-VIII.4.5.4-1",
     "1985-GR-VIII.4.5.4-2",
@@ -421,7 +495,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 013) executes READ RL-FR7 INVALID KEY (line 558); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 013, reaching back to TEST-12, the nearest paragraph before it holding a relative-file statement) executes OPEN I-O RL-FR7 (line 548); READ RL-FR7 INVALID KEY (line 558); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-014",
@@ -458,7 +532,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 014) executes READ RL-FR8 INVALID KEY (line 576); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 014, reaching back to TEST-13, the nearest paragraph before it holding a relative-file statement) executes READ RL-FR7 INVALID KEY (line 558); READ RL-FR8 INVALID KEY (line 576); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-015",
@@ -495,7 +569,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 015) executes READ RL-FR7 INVALID KEY (line 595); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 015, reaching back to TEST-14, the nearest paragraph before it holding a relative-file statement) executes READ RL-FR8 INVALID KEY (line 576); READ RL-FR7 INVALID KEY (line 595); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-016",
@@ -532,7 +606,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 016) executes READ RL-FR7 INVALID KEY (line 612); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 016, reaching back to TEST-15, the nearest paragraph before it holding a relative-file statement) executes READ RL-FR7 INVALID KEY (lines 595, 612); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-017",
@@ -543,6 +617,24 @@
    "ansi": null,
    "disposition": "rows",
    "rows": [
+    "1985-FMT-VIII.4.5.2",
+    "1985-GR-VIII.4.5.4-1",
+    "1985-GR-VIII.4.5.4-2",
+    "1985-GR-VIII.4.5.4-3",
+    "1985-GR-VIII.4.5.4-4",
+    "1985-GR-VIII.4.5.4-5",
+    "1985-GR-VIII.4.5.4-6",
+    "1985-GR-VIII.4.5.4-7",
+    "1985-GR-VIII.4.5.4-8",
+    "1985-GR-VIII.4.5.4-9",
+    "1985-GR-VIII.4.5.4-10",
+    "1985-GR-VIII.4.5.4-11",
+    "1985-GR-VIII.4.5.4-12",
+    "1985-GR-VIII.4.5.4-13",
+    "1985-GR-VIII.4.5.4-14",
+    "1985-GR-VIII.4.5.4-15",
+    "1985-GR-VIII.4.5.4-16",
+    "1985-GR-VIII.4.5.4-17",
     "1985-FMT-VIII.4.9.2",
     "1985-GR-VIII.4.9.4-1",
     "1985-GR-VIII.4.9.4-2",
@@ -567,7 +659,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 017) executes WRITE RL-FR7 INVALID KEY (line 631); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 017, reaching back to TEST-16, the nearest paragraph before it holding a relative-file statement) executes READ RL-FR7 INVALID KEY (line 612); WRITE RL-FR7 INVALID KEY (line 631); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-018",
@@ -715,7 +807,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 021) executes READ RL-FR7 INVALID KEY (line 680); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 021, reaching back to TEST-20, the nearest paragraph before it holding a relative-file statement) executes READ RL-FR8 INVALID KEY (line 667); READ RL-FR7 INVALID KEY (line 680); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-022",
@@ -752,7 +844,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 022) executes READ RL-FR7 INVALID KEY (line 687); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 022, reaching back to TEST-21, the nearest paragraph before it holding a relative-file statement) executes READ RL-FR7 INVALID KEY (lines 680, 687); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-023",
@@ -789,7 +881,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 023) executes READ RL-FR8 INVALID KEY (line 695); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 023, reaching back to TEST-22, the nearest paragraph before it holding a relative-file statement) executes READ RL-FR7 INVALID KEY (line 687); READ RL-FR8 INVALID KEY (line 695); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-024",
@@ -826,7 +918,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 024) executes READ RL-FR7 INVALID KEY (line 704); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 024, reaching back to TEST-23, the nearest paragraph before it holding a relative-file statement) executes READ RL-FR8 INVALID KEY (line 695); READ RL-FR7 INVALID KEY (line 704); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-025",
@@ -877,7 +969,7 @@
     "1985-GR-VIII.1.3.5-3",
     "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 025) executes READ RL-FR7 INVALID KEY (lines 718, 737); REWRITE RL-FR7 INVALID KEY (line 726); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 025, reaching back to TEST-24, the nearest paragraph before it holding a relative-file statement) executes READ RL-FR7 INVALID KEY (lines 704, 718, 737); REWRITE RL-FR7 INVALID KEY (line 726); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-026",
@@ -888,6 +980,24 @@
    "ansi": null,
    "disposition": "rows",
    "rows": [
+    "1985-FMT-VIII.4.5.2",
+    "1985-GR-VIII.4.5.4-1",
+    "1985-GR-VIII.4.5.4-2",
+    "1985-GR-VIII.4.5.4-3",
+    "1985-GR-VIII.4.5.4-4",
+    "1985-GR-VIII.4.5.4-5",
+    "1985-GR-VIII.4.5.4-6",
+    "1985-GR-VIII.4.5.4-7",
+    "1985-GR-VIII.4.5.4-8",
+    "1985-GR-VIII.4.5.4-9",
+    "1985-GR-VIII.4.5.4-10",
+    "1985-GR-VIII.4.5.4-11",
+    "1985-GR-VIII.4.5.4-12",
+    "1985-GR-VIII.4.5.4-13",
+    "1985-GR-VIII.4.5.4-14",
+    "1985-GR-VIII.4.5.4-15",
+    "1985-GR-VIII.4.5.4-16",
+    "1985-GR-VIII.4.5.4-17",
     "1985-GR-VIII.4.2.1-p1",
     "1985-FMT-VIII.4.2.2",
     "1985-GR-VIII.4.2.4-1",
@@ -896,9 +1006,16 @@
     "1985-GR-VIII.4.2.4-4",
     "1985-GR-VIII.4.2.4-5",
     "1985-GR-VIII.4.2.4-6",
-    "1985-GR-VIII.4.2.4-7"
+    "1985-GR-VIII.4.2.4-7",
+    "1985-GR-VIII.1.3.5-1",
+    "1985-GR-VIII.1.3.5-L2.1",
+    "1985-GR-VIII.1.3.5-p1",
+    "1985-GR-VIII.1.3.5-2",
+    "1985-GR-VIII.1.3.5-L2.2",
+    "1985-GR-VIII.1.3.5-3",
+    "1985-GR-VIII.1.3.5-p3"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 026) executes CLOSE RL-FR8 (line 760); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 026, reaching back to TEST-25-READ, the nearest paragraph before it holding a relative-file statement) executes READ RL-FR7 INVALID KEY (line 737); CLOSE RL-FR8 (line 760); the invalid key condition (§1985:VIII.1.3.5); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   },
   {
    "unit": "REL-TEST-027",
@@ -919,7 +1036,7 @@
     "1985-GR-VIII.4.2.4-6",
     "1985-GR-VIII.4.2.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 027) executes CLOSE RL-FR7 (line 765); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 027, reaching back to TEST-26, the nearest paragraph before it holding a relative-file statement) executes CLOSE RL-FR8 (line 760); CLOSE RL-FR7 (line 765); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   }
  ]
 }
