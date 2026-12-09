@@ -36,4 +36,19 @@
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj" />
   </ItemGroup>
 
+  <!-- The framework's [GeneratedRegex] generator, the Microsoft.NETCore.App targeting pack's analyzer the build of the
+       compiler runs, named in an AssemblyMetadata("RegexSourceGenerator", <path>) of this assembly:
+       NameTableOwnership.CompileCompiler runs it over the compiler's sources as the build does, so every [GeneratedRegex]
+       partial method (kb/Work PB6815) has its implementation part in the analysis compilation. The pack's other generators
+       (interop, JSON, logging, options) have no input in the compiler's sources, and their assemblies carry code fixes
+       this host cannot load (Microsoft.CodeAnalysis.Workspaces). -->
+  <Target Name="_CobolRegexSourceGenerator" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="ResolveTargetingPackAssets">
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'%(Analyzer.FrameworkReferenceName)' == 'Microsoft.NETCore.App' And '%(Analyzer.Filename)' == 'System.Text.RegularExpressions.Generator'">
+        <_Parameter1>RegexSourceGenerator</_Parameter1>
+        <_Parameter2>%(Analyzer.Identity)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
 </Project>
