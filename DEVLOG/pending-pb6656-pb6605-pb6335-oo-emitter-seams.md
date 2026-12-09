@@ -43,3 +43,16 @@ re-run passed 11/11. The PB6656 filter passed 101/101 and the PB6605 filter pass
 **Also corrected.** DESIGN-architecture-review §8.6 still said the external-repository slices PB2097–PB2104 "are open".
 All eight have landed, and so has PB2110, which releases PB6337's precondition. The PB5761 and PB6661 site lines now
 point at `RecordLayout`.
+
+**Merged with main at 169d3e5373.** By the time the branch reached its landing, main had moved the C# emitters to
+`src/WiseOwl.Cobol.Lowering` (PB6839) and turned much of the program shell into emit-tree nodes. The three changes were
+applied again where the code now lives. `ElementEmissionScope` is in `WiseOwl.Cobol.Lowering`. Main had added one more fact
+of the element, the class of the containing program that the GR4b outward walk calls; it became
+`ElementEmissionScope.OuterClass`, built by `OfProgram` beside `OuterGlobalUse`. Main's new node twins also take the element:
+`DispatchState.DebugCauseNodes` and the two GLOBAL-range tests of `TerminationNodes`. Main had also marked the flat
+`ExternalDescriptor` `[GeneratedCodeCallable]` (PB6850), so the closed family carries that mark on its base and on both
+members. `FileModel.ReleaseFloor`, new on main (PB6827), now calls `RecordLayout`. Four 1985 code reads named the moved
+record-size members, and their text had changed since they were read, so a reader and a refuter read them again at
+96f98902ee: 4 CONFORMS, 4 UPHELD, imported with `--replace`. One more read moved without a change and was re-sited.
+`compare_oracle.py` against main printed `=== ARCH-ORACLE: DIFFERENT — 10 of 24451 cases differ (baseline 169d3e53738c, new
+96f98902ee2d) ===`. Those ten are the same EXTERNAL programs as before the merge, whose `Describe` constructor PB6605 renamed.
