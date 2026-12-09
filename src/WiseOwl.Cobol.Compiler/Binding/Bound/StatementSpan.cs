@@ -25,6 +25,17 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// the statement, from its later ones, which span the verb.</param>
 public sealed record StatementSpan(string File, int Line, int Column, int EndLine, int EndColumn, int VerbEndColumn)
 {
+    /// <summary>The end of the statement's sequence point, the ONE rule every CIL back end reads (kb/Work PB6939): the span's end, never before its start, and on the start's
+    /// line at least one column past it, since the portable PDB records no empty span (Portable PDB v1.0, SequencePoints: a non-hidden point's end follows its start).</summary>
+    public (int Line, int Column) PointEnd
+    {
+        get
+        {
+            int endLine = Math.Max(EndLine, Line);
+            return (endLine, endLine == Line ? Math.Max(EndColumn, Column + 1) : Math.Max(EndColumn, 2));
+        }
+    }
+
     /// <summary>The span of a statement whose first character, its verb's last character and its last character are at
     /// <paramref name="start"/>, <paramref name="verbLast"/> and <paramref name="last"/> (each 0-based, as the one resultant-to-physical
     /// mapping returns them). A last character in another file, or before the first, ends the span at the verb; a verb's last character

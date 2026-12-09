@@ -12,7 +12,8 @@ this gate's HARNESS KEY. Both are digests of inputs, never of names or time:
     (scripts/build_targets.json `differential`: the runtime, the harness, the build, the suite's adapters and profiles),
     the target's facets (platform, configuration, toolchain), the suite manifest's content that is no case's entry, and
     the differential's own inputs (the capture's host, this file, the classification). Any change there is a new harness
-    key, where no pass is recorded yet: the whole population runs.
+    key, where no pass is recorded yet: the whole population runs. An `uncarried` input (kb/Work PB6938: no carried case
+    reads it, only tests of no carried family, which always run) is in neither key.
   * the CASE DIGEST (`case_digests`) of one listed case of a carried family covers its theory and row (edition, id), its
     manifest entry as the generator wrote it, the blob of every file that entry names (source, data, expected output),
     and the oracle's three digests of the compile the theory performs (`WiseOwl.Cobol.ArchOracle digests`): the emitted
@@ -74,14 +75,18 @@ AMBIENT = "ambient"
 DIGESTS_FILE = "oracle-digests.tsv"
 
 _ARG = r'"([^"\\]+)"'
+#: The two theories whose cases the differential carries (the suite's), each in every partition class of the suite.
+_SUITE_CLASS = r"WiseOwl\.Cobol\.Tests\.Conformance\.ConformanceSuiteTests_P\d+\."
+_SUITE_THEORY = "SuiteTest_IsNoWorseThanItsVerdictAllows"
+_REFUSAL_THEORY = "WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic"
+#: A listed display name of either carried theory, whatever its row (a truncated one too): the cases the conversion
+#: oracle's digests cover, which scripts/preflight.py's compile-through classes leave out (kb/Work PB6936).
+CARRIED_THEORY = re.compile(_SUITE_CLASS + rf"(?:{_SUITE_THEORY}|{_REFUSAL_THEORY})\(")
 #: THE CARRIED FAMILIES: a listed display name -> (family, edition, id). A name no pattern matches exactly (another
 #: theory, a truncated argument `"..."...`) is never carried.
 FAMILIES = (
-    ("suite", re.compile(r"WiseOwl\.Cobol\.Tests\.Conformance\.ConformanceSuiteTests_P\d+\."
-                         rf"SuiteTest_IsNoWorseThanItsVerdictAllows\(edition: {_ARG}, id: {_ARG}\)"), ("edition", "id")),
-    ("refusal", re.compile(r"WiseOwl\.Cobol\.Tests\.Conformance\.ConformanceSuiteTests_P\d+\."
-                           rf"WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic\(id: {_ARG}, edition: {_ARG}\)"),
-     ("id", "edition")),
+    ("suite", re.compile(_SUITE_CLASS + rf"{_SUITE_THEORY}\(edition: {_ARG}, id: {_ARG}\)"), ("edition", "id")),
+    ("refusal", re.compile(_SUITE_CLASS + rf"{_REFUSAL_THEORY}\(id: {_ARG}, edition: {_ARG}\)"), ("id", "edition")),
 )
 #: The fields of an entry the rule understands, by family: an entry holding any other (a multi-unit test's `build`, a
 #: server test's `servers`, a flagged test's `control` and `line`, a field a later generator adds) is not carried.
@@ -380,7 +385,7 @@ class Selection:
 
     def record(self) -> dict:
         return {"harness": self.harness, "stands": self.stands, "carried": sum(self.carried.values()),
-                "ran": dict(self.runs), "compiler": self.compiler,
+                "digested": len(self.digests.by_name), "ran": dict(self.runs), "compiler": self.compiler,
                 "compiles": {"reused": self.captured.reused, "compiled": self.captured.compiled} if self.captured else {}}
 
 

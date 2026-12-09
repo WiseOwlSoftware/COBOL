@@ -189,7 +189,17 @@ class Gate:
         """The growth trigger's sample (scripts/gate_growth.py, kb/Work PB4333): a GREEN gate that ran its test hosts
         (`tests_s` is set only then, so the inert lane has none) and measured them itself (a REUSED verdict ran
         nothing, and a COMPOSED one ran only the part of the population its earlier runs had not passed, kb/Work PB5099; nor one
-        that found a target up to date, kb/Work PB5218). A sample that cannot be written is said and never changes the verdict: the trigger reads fewer gates."""
+        that found a target up to date, kb/Work PB5218). A sample that cannot be written is said and never changes the verdict: the trigger reads fewer gates.
+        And every gate whose program differential made a selection, of any verdict, keeps what it carried and what it
+        could carry (kb/Work PB6938): the carried fraction the growth report prints."""
+        if out.differential:
+            try:
+                self.host.record_differential(run, str(out.differential.get("harness", "")),
+                                              bool(out.differential.get("stands")), int(out.differential.get("carried", 0)),
+                                              int(out.differential.get("digested", 0)))
+            except (OSError, ValueError, subprocess.CalledProcessError) as e:
+                self.say(f"build-local: the differential sample was not recorded ({type(e).__name__}: {e}); the verdict "
+                         "stands")
         conformance = out.populations.get("Conformance")
         if (out.verdict != "GREEN" or out.reused_from or out.composed_from or out.carried or out.up_to_date
                 or "tests_s" not in out.timings or conformance is None):

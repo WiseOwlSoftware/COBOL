@@ -7,8 +7,8 @@
 [assembly: global::WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute(4, "{RUNTIME-VERSION}", {CALL-ABI}, Registrar = "Cobol.p.__CobolModule", CompilerVersion = "{COMPILER-VERSION}", Edition = 2002, HasSignatures = true, Units = new string[] { "0:CHAR-TYPEDEF:CHAR-TYPEDEF" })]
 namespace Cobol.p;
 
-using global::System;                    // Int128 — the wide arithmetic carrier (numeric design D1)
-using global::WiseOwl.Cobol.Runtime;          // CobolNum / CobolString substrates + the inter-program ABI (ManagedPointer / ICobolProgram / ProgramRegistry)
+using global::System;
+using global::WiseOwl.Cobol.Runtime;
 
 internal sealed class _PRG_CHAR_TYPEDEF : ICobolProgram
 {
@@ -32,7 +32,14 @@ internal sealed class _PRG_CHAR_TYPEDEF : ICobolProgram
     public void Call(CobolArg[] __args, CobolArg? __ret)
     {
         __asCalled = true;
-        try { __Activate(); } finally { __asCalled = false; }
+        try
+        {
+            this.__Activate();
+        }
+        finally
+        {
+            __asCalled = false;
+        }
     }
     void ICobolProgram.Activate()
     {

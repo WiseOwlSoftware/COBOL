@@ -61,7 +61,7 @@ public sealed class AutoBackend : CodeGenBackend
 
         EmitModule module;
         using (WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Lower))
-            module = Lowerer.Lower(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
+            module = Lowerer.Lower(program, options.AssemblyName, options.Inputs);
         AdmissionResult decision = Admission.Decide(module, AdmissionPolicy.Auto, _statuses);
         if (!decision.Admitted)
             return _csharp.Print(module, program, options) with { Chosen = BackendId.CSharp, ChosenReason = decision.Reasons[0].ToString() };

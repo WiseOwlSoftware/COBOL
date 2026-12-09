@@ -89,7 +89,7 @@ public sealed class EmitTreeDumpTests
         w.StartUnit("module header");
         w.Line("x");
         string text = EmitTreeDump.Dump(w.ToModule("M"));
-        Assert.StartsWith("EmitModule\n  Declaration: ModuleDecl\n    Origin = Unconverted\n    Name = \"M\"\n    Types[0]\n    AssemblyAttributes[0]\n  Units[1]\n    - unit \"module header\"\n      Body: UnconvertedStatements\n", text, StringComparison.Ordinal);
+        Assert.StartsWith("EmitModule\n  Declaration: ModuleDecl\n    Origin = Unconverted\n    Name = \"M\"\n    Types[0]\n    AssemblyAttributes[0]\n    Namespace = null\n    Imports[0]\n  Units[1]\n    - unit \"module header\"\n      Body: UnconvertedStatements\n", text, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -2354,11 +2354,6 @@ internal static class RuntimeApi
     public static string SortAfterUseProcedure(string useScope, string action) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.AfterUseProcedure)}({useScope}, {action})";
 
-    /// <summary>§2023:14.9.40.4 GR17's question when a declarative of the scope <paramref name="useScope"/> ends in EXIT
-    /// PROGRAM or GOBACK — <c>CobolSort.UseProcedureExited</c>, a declining exception filter (kb/Work PB1177).</summary>
-    public static string SortUseProcedureExited(string useScope) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.UseProcedureExited)}({useScope})";
-
     /// <summary>§2023:14.9.40.4 GR17's question at an activating site (a CALL, an INVOKE) once the activation has returned, its
     /// RETURNING item is delivered and its propagation pickup has run — <c>CobolSort.AfterActivationReturn</c> (kb/Work
     /// PB1177, PB3246; emitted by <c>CallEmitter.EmitActivationReturned</c>, the one tail of the CALL and INVOKE lanes).
@@ -2701,38 +2696,8 @@ internal static class RuntimeApi
     public static string VarComponentOf(string content, string elements, string created) =>
         $"new {nameof(VarComponent)}({content}, {elements}, {created})";
 
-    /// <summary>The components a published record's <c>__Var</c> lands its members into: <paramref name="count"/> of them,
-    /// the write-back's own when it carried that many — <c>CobolVarGroup.ValueComponents</c> (kb/Work PB6534).</summary>
-    public static string VarGroupValueComponents(string written, int count) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.ValueComponents)}({written}, {count})";
-
     /// <summary>The empty carrier value (an unbound formal's seed).</summary>
     public static string VarGroupEmpty => $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Empty)}";
-
-    /// <summary>A variable-length group's FIXED RUN from its window image — <c>VarGroupRunCodec.RunOf</c>, the one fixed-run
-    /// rule (ISO §2023:8.5.1.12.3); <paramref name="dynTable"/> is each component's table element width, 0 for a dynamic-length
-    /// item.</summary>
-    public static string VarGroupRunOf(string window, IEnumerable<int> dynFixedAt, IEnumerable<int> dynTable) =>
-        $"{nameof(VarGroupRunCodec)}.{nameof(VarGroupRunCodec.RunOf)}({window}, {IntSpan(dynFixedAt)}, {IntSpan(dynTable)})";
-
-    /// <summary>The inverse of <see cref="VarGroupRunOf"/> — <c>VarGroupRunCodec.WindowOf</c>: a fixed run laid back around
-    /// the tables' reservations of <paramref name="window"/>.</summary>
-    public static string VarGroupWindowOf(string run, string window, IEnumerable<int> dynFixedAt, IEnumerable<int> dynTable) =>
-        $"{nameof(VarGroupRunCodec)}.{nameof(VarGroupRunCodec.WindowOf)}({run}, {window}, {IntSpan(dynFixedAt)}, {IntSpan(dynTable)})";
-
-    /// <summary>A carried dynamic-capacity table's occurrence images — <c>CobolVarGroup.Occurrences</c>.</summary>
-    public static string VarGroupOccurrences(string content, int elementWidth) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Occurrences)}({content}, {elementWidth})";
-
-    /// <summary>Component <paramref name="ordinal"/>'s content in a carrier — <c>CobolVarGroup.Dyn</c>.</summary>
-    public static string VarGroupDyn(string carrier, string ordinal) => $"{carrier}.{nameof(CobolVarGroup.Dyn)}({ordinal})";
-
-    /// <summary>Component <paramref name="ordinal"/>'s occurrence carriers — <c>CobolVarGroup.ElementCarriersAt</c>.</summary>
-    public static string VarGroupElementCarriersAt(string carrier, string ordinal) =>
-        $"{carrier}.{nameof(CobolVarGroup.ElementCarriersAt)}({ordinal})";
-
-    /// <summary>A carrier's fixed run — <c>CobolVarGroup.Fixed</c>.</summary>
-    public static string VarGroupFixed(string carrier) => $"{carrier}.{nameof(CobolVarGroup.Fixed)}";
 
     /// <summary>A FIXED-length group's record image as a §2023:8.5.1.12 carrier in its OWN shape — no components, the whole
     /// image its fixed run (kb/Work PB2496); a statement pairs it with a variable-length group by the two shapes
@@ -3300,12 +3265,6 @@ internal static class RuntimeApi
     /// same-level bit members that SHARE a byte (§2023:8.5.1.6.3) independent receivers.</summary>
     public static string BitsWriteWindow(string imageExpr, string startBitExpr, string bitsExpr) =>
         $"{nameof(CobolBits)}.{nameof(CobolBits.WriteWindow)}({imageExpr}, {startBitExpr}, {bitsExpr})";
-
-    /// <summary>The in-place form of <see cref="BitsWriteWindow"/> over a record image held in a mutable buffer —
-    /// <c>CobolBits.WriteWindowInto</c>, which a .NET host entry's published record composes its image with
-    /// (DESIGN-external-repository §4.3).</summary>
-    public static string BitsWriteWindowInto(string bufferExpr, string startBitExpr, string bitsExpr) =>
-        $"{nameof(CobolBits)}.{nameof(CobolBits.WriteWindowInto)}({bufferExpr}, {startBitExpr}, {bitsExpr})";
 
     /// <summary>The national read of a Tier-B window over the class's one byte backing —
     /// <c>NationalImage.ReadWindow</c> (kb/Work PB231). A national character position occupies TWO bytes of the

@@ -26,8 +26,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the shape it replaced is kb/Work PB168's unguarded install).</para>
 /// <para>What the connector DOES keep is the page model most recently established — GR6's <i>"When a value is
 /// determined for the page size, top margin, footing start, and bottom margin, the value applies to the next
-/// logical page"</i> — see <see cref="SequentialConnector"/>'s <c>_pageBody</c> / <c>_footing</c> /
-/// <c>_top</c> / <c>_bottom</c>. That is a page property, not an operand source.</para>
+/// logical page"</i> — see <see cref="LinageControl"/>, the connector's logical page. That is a page property, not an
+/// operand source.</para>
 /// </summary>
 /// <param name="Body">Page size — the number of lines that may be written or spaced on the logical page
 /// (§2023:13.18.34.4 GR2, integer-1 / data-name-1).</param>
