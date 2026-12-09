@@ -81,5 +81,22 @@
   "evidence": "Probes: E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/pf2abs.cob (FOOTING 15, PF LINE 16 then a second absolute LINE 21, PAGE LIMIT 20) gives COBOL2199 twice, 'lies below the lower limit 20' (XIII.3.15.3 SR1). E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-c/src/pf2rel.cob (LINE 16, LINE PLUS 2, LINE PLUS 3, ending on 21) gives COBOL2199 'carry its last line to line 21, past the group's lower limit 20'. The reader's g2bad, g2relbad and g2ok cover the first line and the boundary. The refusals are correct. Two of the diagnostics use later-edition wording at --std 85 ('or 9999 if the report is not divided into pages', 'not each subject to a different PRESENT WHEN clause'); that is a wording issue and does not change the verdict. cite.py: OK §1985:XIII.3.10.9 GR2; OK §1985:XIII.3.15.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
+   "digest": "706efc78c5f818bfa78187094dd1a40060687dd92d00270d3aaa0f5270cfe579"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeGroupLowerLimit",
+   "digest": "07dc49ed4761d281f32bc45b18ebc35df91f9072c2ea7a61e7facda1dd891fad"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+   "digest": "04cbd699b131828bcf0f481b51bc45a512a099d0ee076e24e4f7387bfddebf33"
+  }
+ ]
 }
