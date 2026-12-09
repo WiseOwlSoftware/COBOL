@@ -2181,7 +2181,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
       position in the collating sequence that is greater than that of the highest character specified in this
       literal phrase. The relative order within the set of these unspecified characters is unchanged from the
       native collating sequence."), built in `SpecialNamesBinder` (`Alphabets`/`Collating`), rendered as
-      the generated `__COLLATE` field (declared by `ObjectComputerEmit.EmitMembers` for EVERY runtime-module
+      the generated `__COLLATE` field (declared by `ObjectComputerEmit.Members` for EVERY runtime-module
       type — a program class and a CLASS-ID's instance/factory classes alike, kb/Work PB111, beside the
       `__COLLATE_NAT` and `__CLASSIFY` members), consumed by the settled seam `CobolString.Compare(a,b,weights)` at every
       relation/condition-name comparison site (§2023:12.3.6.4 GR11), by CHAR/ORD (H5 flag), and by the PCS-aware
