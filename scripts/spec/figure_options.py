@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The OPTION STRUCTURE of a printed general format, measured: every word with the delimiters that hold it.
 
-WHY THIS EXISTS (kb/Work PB2024). An underlined word is REQUIRED (§2023:5.2.2: "They are required in order to select the
+WHY THIS EXISTS. An underlined word is REQUIRED (§2023:5.2.2: "They are required in order to select the
 functionality associated with that keyword, subject to the conventions specified in 5.2.6"), and the conventions of
 §2023:5.2.6 are what make a portion of a format omissible: brackets (§2023:5.2.6.2, "that portion of the general format may be
 omitted") and choice indicators (§2023:5.2.6.4, "zero or more of the alternatives contained within the choice indicators
@@ -221,7 +221,7 @@ DRAWN_ROW, DRAWN_COLUMN = 12.0, 6.0
 
 def read_drawn(blocks: Iterable[list[str]]) -> Reading:
     """`read` over DRAWN figures instead of a measured page: a scanned edition's general formats as its transcription
-    draws them (FIGURE-STYLE.md), each held to the measured scan by `sweep_figures.py --check` (kb/Work PB4849). One
+    draws them (FIGURE-STYLE.md), each held to the measured scan by `sweep_figures.py --check`. One
     `<pre>` block's lines per item; a block is one diagram (its `page` is its place in `blocks`), and a label or a line of
     prose inside it would open the next, but a decided general format holds no prose (`prose`). The delimiters are `figure_reading`'s, the one reader of a drawing: a multi-row
     delimiter and a typed one on one row alike, paired there. A level-2 box groups and chooses nothing (FIGURE-STYLE.md
@@ -261,7 +261,7 @@ def _held_words(page: int, pieces: list[dict], holders: list[Holder], rowof: dic
     def held(p: dict) -> tuple[Holder, ...]:
         # Outermost first: of two pairs facing each other over the same lines the outer is the wider; a pair across lines
         # (`Holder.open_bottom`) opens at the head of a line around the lines below, so it holds them all and is ordered
-        # outside them, the earlier opener outermost (kb/Work PB4929).
+        # outside them, the earlier opener outermost.
         hs = [h for h in holders if h.holds(page, p["x0"], p["y0"], rowof[p["y0"]])]
         return tuple(sorted(hs, key=lambda h: (0, h.top, h.x_open) if h.open_bottom is not None
                             else (1, -(h.x_close - h.x_open), h.top)))
@@ -304,7 +304,7 @@ def _held_words(page: int, pieces: list[dict], holders: list[Holder], rowof: dic
     return diagram
 
 
-_MARK = {"bracket": "[", "bar": "|", "brace": "{", "paren": "(", "box": "║"}   # box: a scan's level-2 box (PB4849)
+_MARK = {"bracket": "[", "bar": "|", "brace": "{", "paren": "(", "box": "║"}   # box: a scan's level-2 box
 
 
 def describe(words: list[Word]) -> list[str]:

@@ -19,7 +19,7 @@ real = CLASSIFICATION
 c = Classification(inert={"DEVLOG/": "", "kb/": "", "tools/pin": ""}, read={"kb/Work/": ""})
 tc = Classification(inert={"docs/": "", "kb/": ""}, tooling_under=("scripts/",), tooling_suffixes=(".py",),
                     tooling_reads={"data/a.json": "x", "lib/": "y"}, corpora={"kb/": ""})
-# THE TOOLING LANE (kb/Work PB4395), on a planted classification: scripts/ and .github/ are tooling trees, one script
+# THE TOOLING LANE, on a planted classification: scripts/ and .github/ are tooling trees, one script
 # and one workflow are CODE_READS, and a .py file elsewhere is tooling by its suffix but in a compiler tree.
 tl = Classification(inert={"DEVLOG/": "", "kb/": ""}, tooling_under=("scripts/", ".github/", "toolchain.env"),
                     tooling_suffixes=(".py",), tooling_reads={"docs/CONFORMANCE.md": "x"},
@@ -73,7 +73,7 @@ def case_06_one_path_test_may_read_makes_change(expect):
 
 
 def case_07_tooling_scripts_workflows_tools_agent_definitions_two(expect):
-    # The tooling flag (PB4326), on the real classification.
+    # The tooling flag, on the real classification.
     expect.equal("tooling: scripts, workflows, tools, the agent definitions, the two root files the self-tests read, any "
                  "Python, PowerShell or shell file anywhere, and the data the self-tests read (TOOLING_READS: the test helper "
                  "TestRepo.cs, the grammar, the agent-fleet settings, the inventory) are tooling; code, tests, the documents (inert "

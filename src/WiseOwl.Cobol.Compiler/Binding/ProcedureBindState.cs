@@ -32,7 +32,7 @@ internal sealed class ProcedureBindState
     public Scoped<OptionsModel> Options { get; } = new();
 
     /// <summary>Whether the statement or operation now binding is evaluated by native arithmetic under ARITHMETIC IS STANDARD
-    /// (kb/Work PB5648): pushed by <c>StatementBinder.BindStatement</c> around each statement of a source element whose
+    ///: pushed by <c>StatementBinder.BindStatement</c> around each statement of a source element whose
     /// arithmetic is STANDARD, and inside it by <c>BinderContext.InOperationArithmetic</c> around each operation of its own,
     /// and read only through <see cref="InForce"/>.</summary>
     public Scoped<bool> NativeArithmeticOperation { get; } = new();
@@ -68,7 +68,7 @@ internal sealed class ProcedureBindState
     public DrainQueue<OoPendingPropertyOp> PropertyOps { get; } = new();
 
     /// <summary>The identifications of the RECEIVING data references the statement now binding identifies as it stores each one
-    /// (kb/Work PB5386): what a receiver's subscripts and reference modifiers registered on <see cref="PendingPreOps"/> while it
+    ///: what a receiver's subscripts and reference modifiers registered on <see cref="PendingPreOps"/> while it
     /// resolved, taken off that queue by <c>ExpressionBinder.ResolveReceivingAtStore</c> so it is not hoisted before the
     /// statement, each keyed on the receiver's place. Statement-scoped like the two queues above, and drained by
     /// <c>StatementBinder.BindStatement</c> into the statement's <see cref="Bound.BoundReceiverBrackets"/>, which the emitter
@@ -89,7 +89,7 @@ internal sealed class ProcedureBindState
     /// (<c>PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead</c>) enters it for the one method whose names it resolves.</summary>
     public Cursor<OoMethodDataScope?> ActiveMethodScope { get; } = new(null);
 
-    /// <summary>⛔ THE ONE CLAIM A RECEIVER-PLACING BINDER MAKES (kb/Work PB2078): each of <paramref name="receivers"/> is a
+    /// <summary>⛔ THE ONE CLAIM A RECEIVER-PLACING BINDER MAKES: each of <paramref name="receivers"/> is a
     /// RECEIVING operand of a statement whose emitter places each receiver's accessors itself where the statement identifies
     /// and stores it (<c>ReceiverBracketEmitter.Identify / Receive / Settle</c>). When it is an object-property reference
     /// this marks the pending op, so <c>OoBinder.OoWrapPropertyOps</c> brackets it per receiver; any other place (and a

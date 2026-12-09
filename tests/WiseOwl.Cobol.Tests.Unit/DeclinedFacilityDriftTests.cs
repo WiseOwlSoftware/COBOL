@@ -138,7 +138,7 @@ public sealed class DeclinedFacilityDriftTests
         }
     }
 
-    // ── EVERY PRINTED KEYWORD IS AN ARM (kb/Work PB3831) ─────────────────────────────────────────────────────
+    // ── EVERY PRINTED KEYWORD IS AN ARM ─────────────────────────────────────────────────────
 
     /// <summary>A parser rule as written: its name, the <c>//</c> comment block directly above it, and its body
     /// with comments, semantic predicates and quoted text removed (a word inside <c>{userWordHere("X")}?</c> is
@@ -281,8 +281,8 @@ public sealed class DeclinedFacilityDriftTests
     /// fails INSIDE the declined construct and the error listener answers COBOL0901, "is a reserved word …
     /// cannot be used as a user-defined word" — false, because the format prints it as the clause's own word —
     /// where the declined-facility refusal COBOL1708 belongs. Three keywords did it, one at a time: the class
-    /// condition's BOOLEAN (kb/Work PB857), VALIDATE-STATUS's FORMAT (kb/Work PB693) and the CLASS clause's
-    /// BOOLEAN (kb/Work PB3831). The keyword list is DERIVED here from each rule's cited general format in
+    /// condition's BOOLEAN, VALIDATE-STATUS's FORMAT and the CLASS clause's
+    /// BOOLEAN. The keyword list is DERIVED here from each rule's cited general format in
     /// <c>specs/ISO_COBOL_2023.md</c>, and the arm list from the grammar, so the next one fails here.</summary>
     [Fact]
     public void EveryPrintedKeyword_IsAnArmOfItsRule()

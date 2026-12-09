@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// The collation key cache (Runtime/Collation/Cache/, kb/Work PB106): a cached key IS the collator's key (same
 /// object on a hit, equal order always); the counters count; LRU keeps the recently used and evicts the rest,
 /// size-based (FIFO) evicts the oldest; a disabled cache is a pass-through; over-long texts are built but not stored;
-/// concurrent callers get one key per text and the maximum is a real bound once they stop (kb/Work PB377); the
+/// concurrent callers get one key per text and the maximum is a real bound once they stop; the
 /// per-collator instances stay apart; and the consumers that compare the same values many times — SORT/MERGE key
 /// columns and the LOCALE key sequence — go through it and order exactly as the streaming comparison does.
 /// </summary>
@@ -48,7 +48,7 @@ public sealed class CollationKeyCacheTests
         Assert.Equal(2, cache.Hits);                        // counters survive Clear (the second GetKey and the TryGet)
     }
 
-    /// <summary>The lookup by a span of characters (kb/Work PB6552) is the same map: a span finds the key a string built,
+    /// <summary>The lookup by a span of characters is the same map: a span finds the key a string built,
     /// a string finds the key a span built, the counters count both, a disabled cache passes through, and a hit allocates
     /// nothing.</summary>
     [Fact]
@@ -161,7 +161,7 @@ public sealed class CollationKeyCacheTests
         }
     }
 
-    /// <summary>The vocabulary over values as read (kb/Work PB5918), never through the process environment: an unreadable
+    /// <summary>The vocabulary over values as read, never through the process environment: an unreadable
     /// value set there would stop every run unit another test class starts meanwhile.</summary>
     [Theory]
     [InlineData(null, null, true, 8192, CacheEvictionStrategy.LeastRecentlyUsed)]

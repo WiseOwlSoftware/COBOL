@@ -116,7 +116,7 @@ public sealed class RegionLocksDriftTests
     }
 
     /// <summary>⛔ The CLOSE gives back everything the endpoint holds BY THE ENDPOINT'S DISPOSAL, on every host, and never
-    /// leaves it to the handle's close (kb/Work PB3549): a successor is not refused for a lock the program had already given
+    /// leaves it to the handle's close: a successor is not refused for a lock the program had already given
     /// up, even while another copy of the handle lives — a <c>fork</c> in another thread holds one until its <c>exec</c>
     /// (<see cref="DescriptionCopy"/>; the Site closes the handles themselves only after the assertions). A byte held twice
     /// is held once (holds do not stack, so one disposal or one release gives it back on every host).</summary>
@@ -241,7 +241,7 @@ public sealed class RegionLocksDriftTests
 
     // ── The lock-file host's own facts ──────────────────────────────────────────────────────────────────────
 
-    /// <summary>What a Unix lock-directory creation does with <c>EEXIST</c> (kb/Work PB3313): the closing-sibling race has
+    /// <summary>What a Unix lock-directory creation does with <c>EEXIST</c>: the closing-sibling race has
     /// TWO arms, a sibling's CLOSE removed the directory .NET's <c>mkdir</c> met (nothing at the name) and a sibling's next
     /// publication made it again after that CLOSE (a directory at the name), and both are answered as success, as .NET
     /// answers them on Windows; only a FILE at the name keeps the failure, and so does any other errno. The race itself
@@ -290,7 +290,7 @@ public sealed class RegionLocksDriftTests
         Assert.True(total >= 25 * 17, $"The schedule sums to {total} ms, inside 25 times the longest removal window measured (17 ms).");
     }
 
-    /// <summary>⛔ <see cref="SidecarLockFiles.Publish"/> FOLLOWS THAT SCHEDULE (kb/Work PB3314): a publication whose
+    /// <summary>⛔ <see cref="SidecarLockFiles.Publish"/> FOLLOWS THAT SCHEDULE: a publication whose
     /// directory or pending file vanishes under it (here the naming step raises what a closing sibling's removal raises,
     /// the very exception Publish reads as a lost race) pauses before EVERY retry, in order, and publishes on the first
     /// try that holds. Without this the schedule test pins a pure function nothing calls: delete the pause or pass it a
@@ -335,7 +335,7 @@ public sealed class RegionLocksDriftTests
         {
             int calls = 0;
             var result = SidecarLockFiles.Publish(lockDir, id => { calls++; throw new DirectoryNotFoundException("always lost"); }, out var holder);
-            Assert.Equal(RegionLockResult.Held, result);   // every try lost its race: not a host that takes no lock (kb/Work PB3632)
+            Assert.Equal(RegionLockResult.Held, result);   // every try lost its race: not a host that takes no lock
             Assert.Null(holder);
             Assert.Equal(SidecarLockFiles.PublishAttempts, calls);
             Assert.Equal(Enumerable.Range(1, SidecarLockFiles.PublishAttempts - 1), pauses);
@@ -345,7 +345,7 @@ public sealed class RegionLocksDriftTests
     }
 
     /// <summary>⛔ PUBLICATION SURVIVES A SIBLING'S CLOSE THAT IS CAUGHT HALF WAY THROUGH REMOVING THE LOCK DIRECTORY
-    /// (kb/Work PB3314, PB3313): a sibling's CLOSE (<see cref="SidecarLockFiles.RetireDirectory"/>) removes the empty
+    ///: a sibling's CLOSE (<see cref="SidecarLockFiles.RetireDirectory"/>) removes the empty
     /// directory and its next publication makes it again, so a publication meets a directory that is gone, about to be, or
     /// MID-<c>rmdir</c>: on Linux, for as long as the remover is off the CPU, the name still answers <c>stat</c> while
     /// every creation inside it is <c>ENOENT</c>. Each publication must still end published: <c>null</c> is a host that
@@ -603,7 +603,7 @@ public sealed class RegionLocksDriftTests
         }
     }
 
-    /// <summary>⛔ A HOLDER PUBLISHED IS HELD OR GIVEN BACK WHEN THE LOOK AFTER IT FAILS (kb/Work PB6548), the I-O failure path of the
+    /// <summary>⛔ A HOLDER PUBLISHED IS HELD OR GIVEN BACK WHEN THE LOOK AFTER IT FAILS, the I-O failure path of the
     /// region lock (§2023:9.1.16: a record locked by one file connector is not accessible to another; a lock that nothing can release
     /// would hold it until the process ends). The look after the publication throws an <see cref="IOException"/>: the hold answers
     /// <see cref="RegionLockResult.Unavailable"/>, and the published file is NOT left locked and listed, so another endpoint takes
@@ -684,7 +684,7 @@ public sealed class RegionLocksDriftTests
         Assert.False(System.IO.File.Exists(stale));
     }
 
-    /// <summary>⛔ A HOLDER THIS PROCESS CANNOT OBSERVE IS A HOLDER (kb/Work PB2917, PB2936): a non-waiting hold and the
+    /// <summary>⛔ A HOLDER THIS PROCESS CANNOT OBSERVE IS A HOLDER: a non-waiting hold and the
     /// asker's question both answer <see cref="RegionLockResult.Held"/> and nothing is swept, and a WAITING hold, which
     /// cannot wait for a release it cannot see, is <see cref="RegionLockResult.Unavailable"/> rather than a hang. The
     /// entry is a directory named like a holder file, which no host lets a file open read.</summary>
@@ -735,7 +735,7 @@ public sealed class RegionLocksDriftTests
         }
     }
 
-    /// <summary>⛔ THE LOCK DIRECTORY NEVER PASSES THROUGH DELETE-PENDING UNDER ITS OWN NAME (kb/Work PB3109). Windows'
+    /// <summary>⛔ THE LOCK DIRECTORY NEVER PASSES THROUGH DELETE-PENDING UNDER ITS OWN NAME. Windows'
     /// RemoveDirectory sets the delete disposition and closes its handle, and for as long as ANY other handle on the
     /// directory is open (an indexer's, a scanner's, a deleter frozen between its two steps) the directory stays listed
     /// but every open inside it and every listing of it is "access denied", the very answer an unobservable holder gives.

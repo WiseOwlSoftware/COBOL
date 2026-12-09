@@ -28,12 +28,12 @@ using Core = CobolParserCore;
 /// The MODE of arithmetic (§2023:7.3.6.3 GR2) is the edition's: the constructor selects it through
 /// <see cref="CompileTimeArithmetic.For"/> — standard arithmetic at 2002 (32 digits, every result truncated), standard-decimal at
 /// 2014, where Annex E.2 6) says the previous standards prescribed it, and the documented System.Decimal mode from 2023
-/// (kb/Work PB1592, PB5575). Values travel in the
+///. Values travel in the
 /// mode-independent <see cref="CtNumeric"/> carrier, so a consumer never sees which mode produced one.
 ///
 /// A non-numeric literal operand ARRIVES SCREENED: a directive fragment is lexed apart from the unit, and the
 /// conditional-compilation stage's fragment funnels ask <see cref="T:WiseOwl.Cobol.Frontend.Parsing.LiteralScreen"/> its
-/// §2023:8.3.3 rules before any evaluation (kb/Work PB1616), so the decoders here never see a literal that has no value.
+/// §2023:8.3.3 rules before any evaluation, so the decoders here never see a literal that has no value.
 /// </summary>
 public sealed class CompileTimeExpressionEvaluator
 {
@@ -60,7 +60,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// <param name="isRefusedName">Optional. A name that resolves to nothing BECAUSE its own definition was refused
     /// (a malformed or unevaluable <c>&gt;&gt;DEFINE</c>, already reported at that directive): an operand that names
     /// it fails silently, so one bad definition reports ONCE and does not cascade into "not a previously-defined
-    /// compilation variable" at every later use (kb/Work PB3119). Absent for a consumer whose names are never
+    /// compilation variable" at every later use. Absent for a consumer whose names are never
     /// defined by a directive that can be refused (the CONSTANT-entry binder keeps its own recovery value).</param>
     public CompileTimeExpressionEvaluator(
         EditionInfo edition, Func<Core.CobolWordContext, CtValue?> resolveName, ICtDiagnostics diag, CtOperandVocabulary vocab,
@@ -105,7 +105,7 @@ public sealed class CompileTimeExpressionEvaluator
         // expression, so it keeps its value (AS 0.25 stays 0.25) and is NOT truncated. As a literal it may be of
         // ANY numeric class, so a floating-point (E-form) literal is valid here — unlike a §2023:7.3.6.2 SR1b
         // arithmetic-EXPRESSION operand, which must be fixed-point (see ParseLiteral). No arithmetic mode applies to
-        // it (kb/Work PB1592): the carrier holds every valid literal exactly, so the only limits are the literal's
+        // it: the carrier holds every valid literal exactly, so the only limits are the literal's
         // own — its fixed-point digit capacity (§2023:8.3.3.3.2) and the decimal128 exponent range this compiler gives a
         // floating-point literal in every arithmetic mode (§2023:8.3.3.3.3 SR3) — each rejected LOUDLY (never a silent
         // null — the boundary's "null means already reported" contract).
@@ -236,7 +236,7 @@ public sealed class CompileTimeExpressionEvaluator
                     {
                         if (_resolveName(w) is { Category: CtCategory.Numeric } cv)
                             return EnterOperand(cv.Number, w.GetText(), where);
-                        if (IsRefusedName(w)) return null;   // its DEFINE was reported (PB3119)
+                        if (IsRefusedName(w)) return null;   // its DEFINE was reported
                     }
                     _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: '{WrittenSource.Of(dref)}' — all operands of the "
                         + $"compile-time arithmetic expression shall be fixed-point numeric literals or {_vocab.OperandSource} "
@@ -304,11 +304,11 @@ public sealed class CompileTimeExpressionEvaluator
     /// <summary>The single (possibly signed) numeric literal an arithmetic expression consists of, AS WRITTEN, or
     /// null — the §2023:13.10.3 SR1 / §2023:7.3.11.4 GR5 re-classification probe ("if the operand consists of a single numeric
     /// literal, that operand is treated as a literal, not as an arithmetic-expression").
-    /// <para>⛔ THE LITERAL IS RETURNED AS WRITTEN — its '+' is NOT dropped (kb/Work PB1230). Canonicalizing
+    /// <para>⛔ THE LITERAL IS RETURNED AS WRITTEN — its '+' is NOT dropped. Canonicalizing
     /// <c>+5</c> to <c>5</c> here made <c>CONSTANT AS +5</c> substitute <c>5</c>, so the constant DISPLAYed '5' where
     /// the literal +5 displays '+5' — not §2023:13.10.4 GR1's "as if literal-1 … were written". Equal values are
     /// <see cref="CtNumber.Value"/>'s question, never the text's.</para>
-    /// <para>⛔ THE DESCENT IS <see cref="SoleOperand.NumericLiteral"/>, NOT A LOCAL COPY (kb/Work PB400). This
+    /// <para>⛔ THE DESCENT IS <see cref="SoleOperand.NumericLiteral"/>, NOT A LOCAL COPY. This
     /// used to walk its own spine and TOGGLE the sign through a stacked unary chain, which reclassified
     /// <c>- -5</c> — an operand that does not CONSIST OF a single literal — as the literal 5. The shared descent
     /// applies §2023:8.3.3.3.2 SR2's contiguity test instead, so exactly one ADJACENT sign is part of the literal
@@ -336,7 +336,7 @@ public sealed class CompileTimeExpressionEvaluator
             if (SoleOperand.DataRef(ae) is { } dref && dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
             {
                 if (_resolveName(w) is { } cv) return cv;
-                if (IsRefusedName(w)) return null;   // its DEFINE was reported (PB3119)
+                if (IsRefusedName(w)) return null;   // its DEFINE was reported
                 ReportDirective(where, $"'{w.GetText()}' is not a previously-defined compilation variable (ISO §2023:7.3.11 / §2023:13.10.3)");
                 return null;
             }
@@ -388,7 +388,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// fold so an errored sub-expression never yields a value.</summary>
     public BitString? EvaluateBoolean(Core.BooleanExpressionContext expr, string where) =>
         // §2023:8.8.2 Table 4's (B-NOT, B-NOT) cell — the boolean twin of the arithmetic screen above, from the same
-        // shared rule so the two tables are enforced by ONE mechanism (kb/Work PB158).
+        // shared rule so the two tables are enforced by ONE mechanism.
         FormationViolation(expr, where) ? null
         : BooleanExpressionResolver.Resolve<BitString?>(
             expr,
@@ -418,7 +418,7 @@ public sealed class CompileTimeExpressionEvaluator
             && dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
         {
             if (_resolveName(w) is { Category: CtCategory.Boolean, Bits: { } b }) return b;
-            if (IsRefusedName(w)) return null;   // its DEFINE was reported (PB3119)
+            if (IsRefusedName(w)) return null;   // its DEFINE was reported
             ReportDirective(where, $"'{w.GetText()}' is not a previously-defined boolean compilation variable (ISO §2023:7.3.7.2 SR1)");
             return null;
         }
@@ -429,7 +429,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// <summary>Apply one boolean shift suffix (<c>(B-SHIFT-L|R|LC|RC) integer</c>, §2023:8.8.2 GR8). The second
     /// operand is an INTEGER operand (rule 5). Its SHAPE — a single identifier or literal (Table 4) — was already
     /// screened by <see cref="FormationViolation"/> through the shared <see cref="ArithmeticFormationRules"/>, so it
-    /// is one literal or one compilation-variable name here (kb/Work PB1370). Either way the operand the rule sees
+    /// is one literal or one compilation-variable name here. Either way the operand the rule sees
     /// is a LITERAL (a name is used "where a literal of the category associated with the name is permitted",
     /// §2023:7.3.11.4 GR1, and stands for its value), and §2023:5.5 SR2a requires an INTEGER literal —
     /// a FORM test (<see cref="WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm"/>), so <c>1.0</c> is refused
@@ -477,7 +477,7 @@ public sealed class CompileTimeExpressionEvaluator
             if (_resolveName(w) is { Category: CtCategory.Numeric } cv)
                 return new CtNumber(true, cv.Number, cv.Text,
                     IsInteger: WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(cv.Text));
-            if (IsRefusedName(w)) return null;   // its DEFINE was reported (PB3119)
+            if (IsRefusedName(w)) return null;   // its DEFINE was reported
         }
         ReportDirective(where, $"'{WrittenSource.Of(dref)}' — the second operand of a boolean shift shall be an integer "
             + "operand (ISO §2023:8.8.2 SR5): an integer literal or a previously-defined numeric compilation variable "
@@ -507,7 +507,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// <summary>The exclusive-or tier (§2023:8.8.4.9 — "true if one but not both of the included conditions is true";
     /// precedence between AND and OR, §2023:8.8.4.11.3). Both operands are always evaluated, as for AND and OR — and XOR
     /// has no short circuit to take in any case. Its 2023 introduction gate is the conditional-compilation stage's
-    /// (<see cref="LogicalOperatorGate"/>), asked of the whole fragment before it is evaluated (kb/Work PB1371).</summary>
+    /// (<see cref="LogicalOperatorGate"/>), asked of the whole fragment before it is evaluated.</summary>
     private bool? EvalCceXor(Core.CceXorContext x, string where)
     {
         bool result = false, ok = true;
@@ -547,7 +547,7 @@ public sealed class CompileTimeExpressionEvaluator
     private bool EvalDefined(Core.DefinedConditionContext d, string where)
     {
         string name = d.cobolWord().GetText();
-        // §2023:7.3.8.4.3 SR1 (kb/Work PB1366): "Compilation-variable-name-1 shall not be the same as a compiler-directive
+        // §2023:7.3.8.4.3 SR1: "Compilation-variable-name-1 shall not be the same as a compiler-directive
         // word" — the same screen as the DEFINE's own name slot, asked of the ONE §2023:8.12 representation.
         if (WiseOwl.Cobol.Frontend.Common.CompilerDirectiveWords.IsReserved(name, _edition.Year))
         {
@@ -648,7 +648,7 @@ public sealed class CompileTimeExpressionEvaluator
 
     /// <summary>True for a name that resolves to nothing because its own definition was refused and reported
     /// (<c>isRefusedName</c> of the constructor). Asked at every site that would otherwise report an undefined or
-    /// wrong-category name, so the cascade is cut at the one place a name is read (kb/Work PB3119).</summary>
+    /// wrong-category name, so the cascade is cut at the one place a name is read.</summary>
     private bool IsRefusedName(Core.CobolWordContext name) => _isRefusedName?.Invoke(name.GetText()) == true && _resolveName(name) is null;
 
     /// <summary>True when the subtree contains a terminal of the given token <paramref name="type"/> — the §2023:7.3.3

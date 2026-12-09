@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
-/// <summary>⛔ THE INITIALIZER OF A RECORD-STRUCT FIELD, asked where the field is written (kb/Work PB6279): a table's
+/// <summary>⛔ THE INITIALIZER OF A RECORD-STRUCT FIELD, asked where the field is written: a table's
 /// occurrence runs, a group's composed members (or the slices of its §2023:13.18.63.4 GR5 area,
 /// <see cref="GroupValueSlicer.AreaInit"/>), a leaf's VALUE through the one recipe (<see cref="ValueInitializer"/>), a
 /// Tier-B backing's initial image (<see cref="ImageInitializer.AreaImage"/>) and a stored implicit filler's zero positions.
@@ -24,7 +24,7 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
     /// entered on the way down from the record root, most inclusive first. It is empty for a level-01/77 field and
     /// grows by one at each OCCURS entry, so at any leaf it is exactly the tuple §2023:13.18.63.3 SR20 keys a Format 2
     /// (table) VALUE by, and <see cref="DataItem.ValueAt"/> can answer "what initializes THIS occurrence" without
-    /// the caller knowing which entry in the chain wrote the clause (kb/Work PB505). Threading it is what lets a
+    /// the caller knowing which entry in the chain wrote the clause. Threading it is what lets a
     /// table VALUE live on an entry SUBORDINATE to the OCCURS (SR18) and span several dimensions (GR12's
     /// odometer); before it, both were refused.</para></summary>
     /// <param name="recipe">The rule this seed is composed by (<see cref="SeedRecipe"/>) — the initial state
@@ -36,7 +36,7 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
         // the SAME one-occurrence initializer the fixed path repeats (heed DEVLOG 643 — seed EVERY occurrence). Opens
         // at FROM (min), raised to the §2023:13.18.63.4 GR16 initial capacity when a table VALUE applies; TO is the
         // expected capacity.
-        // ⛔ TWO SEEDS WHEN INITIALIZED IS WRITTEN (kb/Work PB1267). The occurrences the table OPENS with belong to
+        // ⛔ TWO SEEDS WHEN INITIALIZED IS WRITTEN. The occurrences the table OPENS with belong to
         // the initial state (this call's own recipe); an element a STATEMENT creates later belongs to §2023:8.5.1.9.5 —
         // "any elementary items not referenced as receiving operands in a statement that creates new elements in
         // that table are first initialized as though they had been the subject of a statement of the form
@@ -49,7 +49,7 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
         if (item.IsDynamicTable)
             return ValueInitializer.DynTableNew(item, item.ElementTreeType(), (o, r) => ElementInit(item, outer.With(o), r), recipe,
                 valuesSeedInitialState: true, outer);
-        // ⛔ A FIXED TABLE IS BUILT AT RUN TIME FROM ITS OCCURRENCE RUNS (kb/Work PB1722): one element composed per
+        // ⛔ A FIXED TABLE IS BUILT AT RUN TIME FROM ITS OCCURRENCE RUNS: one element composed per
         // run period (TableValueRuns — one uniform run when no table VALUE is in the subtree), never one array-literal
         // element per occurrence. The literal grew with the element count whether or not a VALUE was written: a
         // 1000 x 1000 table emitted 20 MB of C# and took 35 s and 1.9 GB to compile.
@@ -71,7 +71,7 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
     /// and travels on to the members, whose own table VALUEs are keyed by the same tuple.</param>
     /// <param name="recipe">Under <see cref="SeedRecipe.Initialize"/> a group-level VALUE is not applied: §2023:14.9.20.4
     /// GR5 c) 1. b qualifies only "a data-item format VALUE clause … specified in the data description entry of the
-    /// elementary data item", so the members compose one by one (kb/Work PB1267).</param>
+    /// elementary data item", so the members compose one by one.</param>
     public EmitExpr ComposedInit(DataItem group, Subscripts subs = default, SeedRecipe recipe = SeedRecipe.InitialState)
     {
         if (slicer.AreaInit(group, subs, recipe) is { } area) return area;

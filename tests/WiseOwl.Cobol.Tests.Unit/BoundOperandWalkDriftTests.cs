@@ -120,7 +120,7 @@ public sealed class BoundOperandWalkDriftTests
         Assert.True(missing.Count == 0, "not walked: " + string.Join(", ", missing));
     }
 
-    /// <summary>A value tuple's element is reached: CANCEL's dynamic program name is a reference of the statement (kb/Work PB5957, PB6224).</summary>
+    /// <summary>A value tuple's element is reached: CANCEL's dynamic program name is a reference of the statement.</summary>
     [Fact]
     public void AValueTupleElementIsAReferenceOfTheStatement()
     {

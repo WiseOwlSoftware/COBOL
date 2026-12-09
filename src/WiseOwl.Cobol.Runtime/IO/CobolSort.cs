@@ -68,7 +68,7 @@ public static class CobolSort
             Layout is { } l ? l.Position(image, Offset, extents) : Offset;
     }
 
-    /// <summary>⛔ THE SORT/MERGE STATEMENT'S OWN RAISES ARE MARKED HERE (kb/Work PB1036). The six entries the
+    /// <summary>⛔ THE SORT/MERGE STATEMENT'S OWN RAISES ARE MARKED HERE. The six entries the
     /// statement itself executes — <see cref="Init(string, Key[], CobolCollation?, CobolCollation?)"/>, <see cref="FileNotOpen"/>,
     /// the implicit <see cref="Release(string, string, int, int, int, RecordExtents?)"/>, <see cref="Sort"/>,
     /// <see cref="Merge"/> and the implicit <see cref="Return"/> — run their bodies under this exception FILTER, which
@@ -78,10 +78,10 @@ public static class CobolSort
     /// condition, but equally an EC-LOCALE-* condition a locale-collated key raises while the sequence phase compares
     /// records. The RELEASE and RETURN statements' OWN tests are deliberately not marked — the executed statement there
     /// is the RELEASE or the RETURN — and neither is anything raised by a statement of an input or output procedure.
-    /// ⛔ But the SEQUENCING those statements trigger is marked (kb/Work PB3339): a RELEASE that fills the memory limit
+    /// ⛔ But the SEQUENCING those statements trigger is marked: a RELEASE that fills the memory limit
     /// makes the store sort a run, and a RETURN reads the merge of runs, and both are the SORT's or MERGE's own sequence
     /// operation done incrementally (<see cref="SortWork"/>), not the RELEASE's or the RETURN's.
-    /// <para>The mark is set at EVERY edition; whether it DECIDES is the emitter's (kb/Work PB5612): item 2) exists only from
+    /// <para>The mark is set at EVERY edition; whether it DECIDES is the emitter's: item 2) exists only from
     /// 2023, so <c>EcEmitter.VerbDisposes</c> consults it only where
     /// <see cref="DialectBehavior.SortMergeStatementDisposesItsFatalConditions"/> is active, and at 2002 and 2014 a marked
     /// condition takes the general fatal procedure (§2014:14.6.12.1.2, §2002:14.5.12.1.2) like every other statement's.</para></summary>
@@ -91,7 +91,7 @@ public static class CobolSort
         return false;
     }
 
-    /// <summary>The ambient run unit's sort-merge stores (kb/Work PB1570) — run-unit state, never process state.</summary>
+    /// <summary>The ambient run unit's sort-merge stores — run-unit state, never process state.</summary>
     private static SortFileTable Stores => RunUnit.Current.SortFiles;
 
     private static SortStore Get(string name) => Stores.Get(name);
@@ -107,11 +107,11 @@ public static class CobolSort
     /// PROCEDURE must not move the sequence the sort phase uses), and <see cref="Sort"/> / <see cref="Merge"/> use
     /// the snapshots. §2023:14.9.40.4 GR5 determines the two SEPARATELY: <paramref name="collation"/> applies to key
     /// data items of class alphabetic and alphanumeric, <paramref name="national"/> to those of class national.
-    /// <para>⛔ EC-SORT-MERGE-ACTIVE is tested HERE, before the store is touched (kb/Work PB1036): §2023:14.9.40.4 GR10
+    /// <para>⛔ EC-SORT-MERGE-ACTIVE is tested HERE, before the store is touched: §2023:14.9.40.4 GR10
     /// ("If the range of the input procedure causes the execution of any MERGE, RETURN, or format 1 SORT
     /// statements, the EC-SORT-MERGE-ACTIVE exception condition is set to exist"), GR13 and §2023:14.9.24.4 GR8 (the
     /// output procedure's MERGE, RELEASE or format 1 SORT) all forbid a SORT/MERGE while any procedure of an
-    /// executing SORT/MERGE runs — whatever file it names, in THIS run unit (kb/Work PB1570). A raise therefore leaves an enclosing statement on the
+    /// executing SORT/MERGE runs — whatever file it names, in THIS run unit. A raise therefore leaves an enclosing statement on the
     /// same file intact. With checking off the results are undefined (GR10) and the statement runs.</para></summary>
     [GeneratedCodeCallable]
     public static void Init(string name, Key[] keys, CobolCollation? collation = null, CobolCollation? national = null)
@@ -159,7 +159,7 @@ public static class CobolSort
         f.AtEndReached = false;
     }
 
-    /// <summary>⛔ §2023:14.9.40.4 GR17, ASKED AFTER EVERY DECLARATIVE (kb/Work PB1177): "If a USE procedure invoked while a
+    /// <summary>⛔ §2023:14.9.40.4 GR17, ASKED AFTER EVERY DECLARATIVE: "If a USE procedure invoked while a
     /// format 1 SORT statement is active does not complete normally, the SORT statement is terminated." The generated
     /// <c>__RunUse</c> of every EC-model element hands every DECLARATIVE's action here, with its own declarative scope
     /// (<paramref name="useScope"/>), once the declarative has finished. When the action is a completion that is not
@@ -185,7 +185,7 @@ public static class CobolSort
         throw new SortTerminationSignal(name, ReferenceEquals(sort.UseScope, useScope) ? action : DispatchResult.NotNormal);
     }
 
-    /// <summary>⛔ §2023:14.9.40.4 GR17 FOR A USE PROCEDURE THAT ENDS IN EXIT PROGRAM OR GOBACK (kb/Work PB1177) — a
+    /// <summary>⛔ §2023:14.9.40.4 GR17 FOR A USE PROCEDURE THAT ENDS IN EXIT PROGRAM OR GOBACK — a
     /// completion that is not normal (§2023:14.6.13.1.2 GR1) that leaves the declarative by its own signal, so
     /// <see cref="AfterUseProcedure"/> never sees it. The generated <c>__RunUse</c> asks this as a declining exception
     /// FILTER on the element's return signal, with its declarative scope (<paramref name="useScope"/>); always false.
@@ -224,8 +224,8 @@ public static class CobolSort
     /// is set to exist." The test precedes the release, so a raise leaves the record unreleased; with checking off
     /// nothing is raised (§2023:14.6.13.1.1) and the record is released as GR2 describes — a store with no executing
     /// SORT is discarded by the next <see cref="Init(string, Key[], CobolCollation?, CobolCollation?)"/>. The implicit
-    /// USING transfer (§2023:14.9.40.4 GR12b) is not a RELEASE statement and uses <see cref="Release"/> (kb/Work PB349).
-    /// <para>Two more tests precede the release (kb/Work PB1036). <b>EC-SORT-MERGE-ACTIVE</b>: a RELEASE within
+    /// USING transfer (§2023:14.9.40.4 GR12b) is not a RELEASE statement and uses <see cref="Release"/>.
+    /// <para>Two more tests precede the release. <b>EC-SORT-MERGE-ACTIVE</b>: a RELEASE within
     /// the range of any executing output procedure (§2023:14.9.40.4 GR13, §2023:14.9.24.4 GR8). ⚠ DETERMINATION: the same
     /// RELEASE also fails GR1, and §2023:14.6.13.1.1 leaves which one is set to exist undefined ("if more than one
     /// exception is detected during the execution of a statement, the one that is set to exist is undefined");
@@ -237,7 +237,7 @@ public static class CobolSort
     /// statement is unsuccessful" (§2023:13.18.43.4 GR14b / GR19 b)), so a raise releases nothing. The record is
     /// sliced to <paramref name="size"/> HERE, after the test, never by an emitted reference modification — a
     /// DEPENDING ON value past the record area would otherwise raise EC-BOUND-REF-MOD, a condition no rule of the
-    /// RELEASE names. With checking off, <paramref name="rangeFailsStatement"/> decides (kb/Work PB5124): when it
+    /// RELEASE names. With checking off, <paramref name="rangeFailsStatement"/> decides: when it
     /// is set the statement is unsuccessful all the same and releases nothing — COBOL-85, which has no exception
     /// checking, says so outright: "If the number of character positions in the logical record to be written is less
     /// than integer-2 or greater than integer-3, the output statement is unsuccessful and, except during execution of
@@ -277,7 +277,7 @@ public static class CobolSort
         {
             ExceptionState.SortMergeReleaseError($"RELEASE for sort file {name}: a {bytes}-byte record is outside "
                 + $"the record range {min} to {max} (ISO §2023:13.18.43.4 GR14 b) / GR19 b))");
-            if (rangeFailsStatement) return false;   // §1985:VII.3.8.4 GR10: unsuccessful, nothing released (kb/Work PB5124)
+            if (rangeFailsStatement) return false;   // §1985:VII.3.8.4 GR10: unsuccessful, nothing released
         }
         if (f is null) return false;   // no SORT executing: there is no sort file to release to — never a stranded store
         var frame = new StoredFrame(size is { } s ? Released(image, s) : image, extents,
@@ -304,7 +304,7 @@ public static class CobolSort
     /// condition is set to exist and the results of the execution of the RETURN statement are undefined." Both
     /// tests precede the retrieval; with checking off the store's deterministic answer stands (at end again, or
     /// at end for a file with no executing statement). The implicit GIVING transfer uses <see cref="Return"/>.
-    /// <para>EC-SORT-MERGE-ACTIVE is tested first (kb/Work PB1036): a RETURN within the range of any executing
+    /// <para>EC-SORT-MERGE-ACTIVE is tested first: a RETURN within the range of any executing
     /// input procedure (§2023:14.9.40.4 GR10), the same determination as <see cref="ReleaseStatement"/>'s — the rule
     /// written for that range wins over GR1's general "any other time" (docs/CONFORMANCE.md §3 D-SMA).</para></summary>
     [GeneratedCodeCallable]
@@ -349,7 +349,7 @@ public static class CobolSort
     /// <summary>RELEASE one record image at its released length (ISO §2023:14.9.32.4 GR2; §2023:14.9.40.4 GR12b for the implicit
     /// USING release) — the RELEASE STATEMENT's §2023:14.9.32.4 GR1 test lives in <see cref="ReleaseStatement"/>, and
     /// this implicit release is not a RELEASE statement. Its one test is the size rule of §2023:14.9.40.4 GR12b /
-    /// §2023:14.9.24.4 GR7b (kb/Work PB1036): "If the size of the record read from the file referenced by file-name-2
+    /// §2023:14.9.24.4 GR7b: "If the size of the record read from the file referenced by file-name-2
     /// is larger than the largest record allowed in the file description entry for file-name-1, the
     /// EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the SORT statement is
     /// terminated", and the smaller-than-smallest twin when file-name-1 has variable-length records — so the
@@ -392,13 +392,13 @@ public static class CobolSort
     public static bool AssociationMade(string assign) =>
         FileConnector.AssociationFailure(assign, dynamic: true, out _) is null;
 
-    /// <summary>The EC-SORT-MERGE-FILE-OPEN test for one USING or GIVING file (kb/Work PB1036), rendered where the
+    /// <summary>The EC-SORT-MERGE-FILE-OPEN test for one USING or GIVING file, rendered where the
     /// rule places it: SORT at the start of the phase that processes the file — §2023:14.9.40.4 GR9a "If the file
     /// referenced by file-name-2 is in an open mode when this phase commences" and its GR9 c) twin for
     /// file-name-3 — and MERGE for every USING and GIVING file "at the start of execution of the MERGE
     /// statement" (§2023:14.9.24.4 GR7 / GR12). The test precedes the implicit OPEN, so a raise leaves the program's
     /// own connector exactly as it was. With checking off the results are undefined (SORT GR9) and the transfer
-    /// proceeds: its implicit OPEN answers '41', which the transfer rule disposes of (kb/Work PB993).</summary>
+    /// proceeds: its implicit OPEN answers '41', which the transfer rule disposes of.</summary>
     [GeneratedCodeCallable]
     public static void FileNotOpen(string name, string file)
     {
@@ -436,7 +436,7 @@ public static class CobolSort
     /// <summary>The merge operation (ISO §2023:14.9.24.4 GR1): a k-way merge of the pre-sorted USING streams. Equal keys
     /// take the record from the EARLIEST stream first, and within one stream the records keep their file order —
     /// exactly GR4a/GR4b (<see cref="SortWork"/>: from memory when the streams fit, else from their runs).
-    /// <para>EC-SORT-MERGE-SEQUENCE (kb/Work PB1036): §2023:14.9.24.4 GR6 — "If the records in the file referenced by
+    /// <para>EC-SORT-MERGE-SEQUENCE: §2023:14.9.24.4 GR6 — "If the records in the file referenced by
     /// file-name-2 and file-name-3 are not ordered as described in the ASCENDING or DESCENDING KEY clauses and the
     /// collating sequence associated with the MERGE statement, the EC-SORT-MERGE-SEQUENCE exception condition is
     /// set to exist, all files associated with the MERGE statement are closed, and the results of the merge
@@ -500,7 +500,7 @@ public static class CobolSort
     [GeneratedCodeCallable]
     public static int LastReturnedLength(string name) => Get(name).LastReturnedLength;
 
-    /// <summary>The most recently RETURNed record's image at its own length (kb/Work PB5785) — the current record a RETURN … INTO
+    /// <summary>The most recently RETURNed record's image at its own length — the current record a RETURN … INTO
     /// sends when the SD's RECORD clause sizes the record larger than every record description (§2023:13.18.43.4 GR6/GR7, GR16).</summary>
     [GeneratedCodeCallable]
     public static string LastReturnedImage(string name) => Get(name).LastReturnedImage;
@@ -511,7 +511,7 @@ public static class CobolSort
     [GeneratedCodeCallable]
     public static RecordExtents? LastReturnedExtents(string name) => Get(name).LastReturnedExtents;
 
-    /// <summary>The managed-slot values the most recently RETURNed record was released with (kb/Work PB4772) — what the
+    /// <summary>The managed-slot values the most recently RETURNed record was released with — what the
     /// record area's slot leaves take, since a message tag, object reference or pointer has no character image to
     /// carry them. Null when the record held none.</summary>
     [GeneratedCodeCallable]

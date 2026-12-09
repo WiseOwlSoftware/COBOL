@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <see cref="DiagnosticSeverity.Error"/> verdict is an error and anything else a warning, with the strict/permissive
 /// choice already made by <see cref="EditionSeverityPolicy"/> upstream.</para>
 ///
-/// <para>The CURSORED form (kb/Work PB3845) serves a stage that reports at MANY positions: it keeps the diagnostic
+/// <para>The CURSORED form serves a stage that reports at MANY positions: it keeps the diagnostic
 /// cursor (<see cref="IDiagnosticSink.Cursor"/>, set through <c>sink.At(line, column)</c>) and locates each report
 /// through <c>locate</c> — the resultant-text position the walker names, as the physical file, line and column the user
 /// edits (<see cref="SourceLineMap.Locate(int, int, string)"/>). Both forms share the one mapping in

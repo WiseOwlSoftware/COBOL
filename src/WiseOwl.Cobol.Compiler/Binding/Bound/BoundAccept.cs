@@ -30,7 +30,7 @@ public sealed record BoundAccept(Place Target, AcceptKind Kind) : BoundStatement
     /// <summary>Format 2 only: GR6's transfer "according to the rules for the MOVE statement", BOUND by
     /// <c>MoveBinder.BindMoveOf</c> (<see cref="ImplicitMovePhrase.AcceptTemporal"/>) from <see cref="Conceptual"/>
     /// to <see cref="Target"/> and rendered by the MOVE emitter — never by an ACCEPT-local copy of the MOVE
-    /// rules (kb/Work PB887). Null for format 1, whose GR1–GR4 transfer is explicitly not a MOVE.</summary>
+    /// rules. Null for format 1, whose GR1–GR4 transfer is explicitly not a MOVE.</summary>
     public BoundMove? Store { get; init; }
 }
 

@@ -23,7 +23,7 @@ place); the folio is the PDF page number minus the 30 pages of front matter, whi
 clause heading in READING ORDER, so a caller can ask not only "what page is clause C on" but "what comes next" —
 which is what bounds a general format's extent on the page. `audit_grammar_optional_words.py` needs exactly that
 and had grown its own private locator keyed on markdown `#page-N` anchors; de-paging deleted the anchors and the
-audit went silently green over 572 parser rules (kb/Work PB332). One locator, one place.
+audit went silently green over 572 parser rules. One locator, one place.
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ FRONT_MATTER = 30
 
 
 def find_pdf() -> pathlib.Path:
-    """The 2023 standard's licensed PDF, through the one locator (kb/Work PB3208)."""
+    """The 2023 standard's licensed PDF, through the one locator."""
     import spec_pdf
     return spec_pdf.require(2023)
 

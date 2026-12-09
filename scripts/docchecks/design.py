@@ -1,4 +1,4 @@
-"""docchecks/design.py — the design docs and user documents against the compiler and against each other (kb/Work PB4453).
+"""docchecks/design.py — the design docs and user documents against the compiler and against each other.
 
 Each check was a Unit drift test that read a Markdown file: BooleanStoreDeterminationDriftTests (one determination, word
 for word, in RuntimeApi.cs, DATA_MODEL_DESIGN.md and CONFORMANCE.md), OperandClassScreenDriftTests (the binder design

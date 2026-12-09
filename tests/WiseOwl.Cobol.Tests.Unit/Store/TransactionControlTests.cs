@@ -452,7 +452,7 @@ public sealed class TransactionControlTests
     /// procedure share; the MERGE end to end is the golden <c>pb3544_item8_rollback_in_merge_output_procedure_ec_flow</c>)
     /// and a recursive runtime element in the call chain (end to end:
     /// <c>pb3544_item8_rollback_under_recursive_element_unchecked</c>), or a running method, which is a frame on the
-    /// module stack and no program of the table (kb/Work PB3540). Checking is set inside the control, because an
+    /// module stack and no program of the table. Checking is set inside the control, because an
     /// activation starts its element's checking from all off.</summary>
     [Theory]
     [MemberData(nameof(Item8ControlsWithAndWithoutChecking))]
@@ -494,7 +494,7 @@ public sealed class TransactionControlTests
                         _ => new Body(Item8UnderTheControl)));
                 r.Unit.Programs.CallProgram("R", "", [], null, "EC-PROGRAM-NOT-FOUND");
                 break;
-            case Item8Control.Method:   // a method is no ProgramTable node: its body's prologue pushes the frame (kb/Work PB3540)
+            case Item8Control.Method:   // a method is no ProgramTable node: its body's prologue pushes the frame
                 r.Unit.Modules.Push("M", "C", isNested: false, recursive: true);
                 try { Item8UnderTheControl(); }
                 finally { r.Unit.Modules.Pop(); }
@@ -570,7 +570,7 @@ public sealed class TransactionControlTests
         Assert.False(r.Unit.Exceptions.FlowApplyCommitChecking);
     }
 
-    // ── §2023:9.1.18.7 / §2023:8.6.6: a METHOD is a recursive runtime element, though it is no ProgramTable node (kb/Work PB3540) ──
+    // ── §2023:9.1.18.7 / §2023:8.6.6: a METHOD is a recursive runtime element, though it is no ProgramTable node ──
 
     /// <summary>§2023:14.9.7.4 GR2 and §2023:14.9.36.4 GR2: <i>"under the control of a recursive runtime element"</i>, and §2023:8.6.6:
     /// <i>"Functions and methods are always recursive."</i> A method's frame on the run unit's module stack (pushed by the

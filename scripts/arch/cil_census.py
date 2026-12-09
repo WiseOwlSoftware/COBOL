@@ -73,7 +73,7 @@ BLOCKING = ("d4", "tree_check", "failures", "twin", "verify", "d5", "skeleton")
 #: The admitted compiles some column of the bar did not compare: no evidence, never a pass.
 UNCOMPARED = "uncompared"
 #: The comparison columns of one IL writer's entry that the bar reads, by the bar item each feeds.
-#: Hidden sequence points are no column (kb/Work PB6877): they are equal between the two IL writers through the twin, and never
+#: Hidden sequence points are no column: they are equal between the two IL writers through the twin, and never
 #: compared with the Roslyn image, whose hidden points are its own branch layout; the counts stay recorded.
 COLUMNS = (("d4", "d4"), ("d5_surface", "d5"), ("d5_visible_points", "d5"))
 

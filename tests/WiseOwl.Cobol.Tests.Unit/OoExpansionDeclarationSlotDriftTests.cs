@@ -13,7 +13,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE GR6 DECLARATION SLOTS ARE TOTAL OVER THE GRAMMAR'S DEFINING POSITIONS (kb/Work PB6237). ISO §2023:11.3.4 GR6 /
+/// ⛔ THE GR6 DECLARATION SLOTS ARE TOTAL OVER THE GRAMMAR'S DEFINING POSITIONS. ISO §2023:11.3.4 GR6 /
 /// §2023:11.6.4 GR4: "Parameter-name-1 may be specified within this class definition only where an object-class-name or an
 /// interface-name is permitted." The screen (<c>OoExpansion.AddSkeleton</c>) asks the parse tree which word stands in a
 /// DECLARATION slot, through <see cref="OoExpansion.DeclarationSlots"/>; the grammar marks every position that defines a word

@@ -8,7 +8,7 @@
     python scripts/orchestrator/account.py [--config-dir DIR] --memory-index              # kb/Work PB3779
     python scripts/orchestrator/account.py --self-test
 
-Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 2.1 (kb/Work PB2478, PB2479). Owner 2026-10-07: the fix
+Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 2.1. Owner 2026-10-07: the fix
 lane runs from TWO Claude accounts at once (the operator on account 2, the Mythos work on account 1), so the account is
 a PARAMETER of every coordination tool, never an assumption.
 
@@ -25,12 +25,12 @@ a PARAMETER of every coordination tool, never an assumption.
 - SEEDING a named account's config dir (`model_rules.json` `accounts.seed`, kb/Work PB2480): `--seed-plan` prints what
   `scripts/account-profile.ps1` copies, junctions and flags; `--seed-check` lists what is missing (tooling_check.py runs
   it at every session start). The default account is the source and needs no seed.
-- The weekly /skill-doctor REVIEW (kb/Work PB2598) covers a SKILL SET, not an account: the command reports what each
+- The weekly /skill-doctor REVIEW covers a SKILL SET, not an account: the command reports what each
   skill costs and how often it is used "so you can decide which ones to turn off" (code.claude.com/docs/en/skills), and
   the pruning it drives edits the skills and plugins the seed copies. So `skill_review` answers "was THIS account's
   skill set reviewed within the week?" from every account's stamp: a review under an account whose skill set contains
   this one's covers it, which is how a freshly seeded account inherits its source's review instead of re-asking.
-- The auto-MEMORY INDEX (kb/Work PB3779) is `<config dir>/projects/<main checkout's repo key>/memory/MEMORY.md`, which every
+- The auto-MEMORY INDEX is `<config dir>/projects/<main checkout's repo key>/memory/MEMORY.md`, which every
   agent turn and every main-thread turn carries (about 4.9K tokens at 19.5K chars). It holds the anchors, the START HERE
   pointers and the standing rules, and stays under `MEMORY_INDEX_CAP_CHARS`: every dated decision, resume note and lane
   handoff is one line in `project_history_index.md` instead. `--memory-index` prints its size and exits 1 over the cap,
@@ -343,7 +343,7 @@ def skill_review(acct: Account, rules: dict[str, Any], now: datetime.datetime | 
     """The newest /skill-doctor review younger than SKILL_REVIEW_DAYS that covers `acct`'s whole skill set, or None
     when the review is due. A review covers `acct` when the reviewing account's skill set CONTAINS `acct`'s: the owner
     pruned that set, and `acct` runs no skill outside it. The reviewer's set is read as it is now, the same reading an
-    account's own stamp has always had. Every account in the table is a candidate (kb/Work PB2598): a freshly seeded
+    account's own stamp has always had. Every account in the table is a candidate: a freshly seeded
     account whose copied skills were reviewed under its source is not asked again."""
     now = now or datetime.datetime.now()
     mine = skill_set(acct)

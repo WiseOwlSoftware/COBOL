@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The OCCURS DEPENDING table a variable-length group holds as its TRAILING storage (kb/Work PB244, PB2497): ISO
+/// The OCCURS DEPENDING table a variable-length group holds as its TRAILING storage: ISO
 /// §2023:13.18.38.3 SR22 lets the table's subject be followed within its record only by entries subordinate to it, so the
 /// table is the last thing of every group that contains it. ONE geometry serves both readers of it:
 /// <list type="bullet">
@@ -24,14 +24,14 @@ namespace WiseOwl.Cobol.Runtime;
 /// dynamic-length item occupies none), or BITS for a table counted in bits (<paramref name="PositionsPerCharacter"/>).</param>
 /// <param name="Max">The table's maximum occurrence count (OCCURS … TO integer-2).</param>
 /// <param name="Comps">How many variable-length COMPONENTS (dynamic-length items, dynamic-capacity tables) one
-/// occurrence holds - zero for an element of a fixed image (kb/Work PB244). A table's components are numbered per
+/// occurrence holds - zero for an element of a fixed image. A table's components are numbered per
 /// occurrence (<c>CellComponents</c>; <c>GroupImageCodec.VarParts</c>' flattening), and the table is the LAST thing of
 /// the group, so they are its last <c>Max * Comps</c> components and the occurrences beyond the count contribute none
 /// of them.</param>
 /// <param name="Lead">For a table counted in bits: how many bits of the fixed material before the table share the
 /// character that holds the table's first bit. Zero for a table counted in characters.</param>
 /// <param name="PositionsPerCharacter">The table's unit: 1 when <paramref name="Elem"/> counts characters, 8 when it
-/// counts BITS — a table of fixed-image elements under which a USAGE BIT item lies (kb/Work PB3030): ISO §2023:8.5.1.6.3
+/// counts BITS — a table of fixed-image elements under which a USAGE BIT item lies: ISO §2023:8.5.1.6.3
 /// places a bit item "at the next bit position in storage", so an occurrence may share a byte and the table's
 /// characters are the CEILING of its bits (§2023:15.50.4 RV9). The compiler's <c>OdoModel.FixedImageTail</c> is the one
 /// producer of a tail of this shape, from the one geometry <c>OdoModel.GeometryOf</c>.</param>
@@ -86,7 +86,7 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
     /// keep their content. Both strings are the same run, whose trailing <see cref="Width"/> characters hold the table
     /// (§2023:13.18.38.3 SR22). A table counted in bits is spliced at the bit (<see cref="CobolBits.WriteWindow"/>): its
     /// first unused occurrence may start inside a character.
-    /// <para>⛔ WHAT A BIT TABLE'S SPLICE KEEPS IS THE UNUSED OCCURRENCES AND NOTHING ELSE (kb/Work PB3598).
+    /// <para>⛔ WHAT A BIT TABLE'S SPLICE KEEPS IS THE UNUSED OCCURRENCES AND NOTHING ELSE.
     /// No table of these groups is a CORRESPONDING table (§2023:8.5.1.12.2: two tables correspond only when one of them is a
     /// dynamic-capacity table), so §2023:14.9.25.4 GR9a moves every character position, "the content of each character position
     /// that is not occupied by a corresponding table", exactly as GR4 does. What the move leaves to the implementor is the
@@ -122,7 +122,7 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
 
     /// <summary>The occurrence count a record holds when it carries <paramref name="components"/> of the
     /// <paramref name="total"/> components the group has at the table's maximum — the inverse of
-    /// <see cref="CutComponents"/> (kb/Work PB2497): every occurrence the record holds brought its <see cref="Comps"/>
+    /// <see cref="CutComponents"/>: every occurrence the record holds brought its <see cref="Comps"/>
     /// components, the ones beyond it none. Null when no count gives that many (the record was sent through another
     /// description) or when the elements hold no component, where the record's LENGTH says the count instead.</summary>
     public int? CountFrom(int components, int total)

@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE CENSUS OF REFERENCE SHAPES THE RESOLVER DEFERS (kb/Work PB1030). Every
+/// <summary>⛔ THE CENSUS OF REFERENCE SHAPES THE RESOLVER DEFERS. Every
 /// deferred answer of the reference resolver (<c>RefOutcome.Deferred</c>) names one member, so the list of legal reference shapes WiseOwl COBOL has
 /// not built is THIS enum and nowhere else; <c>DeferredShapes.Describe</c> (beside the resolver's answer) gives each its text and its
 /// owner. A new deferral is a new member — <c>RefResolutionDriftTests</c> fails a member with no description.</summary>
@@ -15,7 +15,7 @@ public enum DeferredShape
     DynamicWholeTable,
     /// <summary>A string-canonical REDEFINES class whose backing is not reachable from the reference — the access
     /// path to the canonical's parent struct could not be built. A class within a FIXED, OCCURS DEPENDING or OCCURS
-    /// DYNAMIC table is reached through the subscripted parent path (kb/Work PB1279, PB1933).</summary>
+    /// DYNAMIC table is reached through the subscripted parent path.</summary>
     NestedClassBacking,
     /// <summary>An item the access-path builder has no path for (a whole-table reference outside a
     /// table-taking context, or an OCCURS level the path cannot address).</summary>

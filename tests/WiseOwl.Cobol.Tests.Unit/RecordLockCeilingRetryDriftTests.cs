@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE §2023:12.4.5.9.4 GR7 RECORD-LOCK CEILING IS JUDGED IN ONE PLACE, UNDER THE STATEMENT'S RETRY PHRASE, AND NO
-/// GOVERNED VERB DISCARDS THE PHRASE IT WAS HANDED (kb/Work PB707). '53' and '54' are record operation conflict
+/// GOVERNED VERB DISCARDS THE PHRASE IT WAS HANDED. '53' and '54' are record operation conflict
 /// conditions by §2023:9.1.13.8's own heading (<c>cite.py --check 9.1.13.8 "this file connector holds the maximum number of
 /// locks"</c> → OK §2023:9.1.13.8 GR4), §2023:14.7.9.3 GR4 engages on every such condition (<c>cite.py --check 14.7.9.3 "unsuccessful
 /// on the first attempt because of a file sharing conflict condition or a record operation conflict condition"</c> → OK

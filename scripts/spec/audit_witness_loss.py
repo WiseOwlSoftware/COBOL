@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Watch the axis nothing else watches: a traceability-inventory row LOSING a witness (kb/Work PB959).
+"""Watch the axis nothing else watches: a traceability-inventory row LOSING a witness.
 
     python scripts/spec/audit_witness_loss.py --check [--base REF]      # the gate: working tree vs merge-base
     python scripts/spec/audit_witness_loss.py --history [--since REV]   # every loss in the inventory's git history
@@ -22,7 +22,7 @@ row's `code-location` — see `inventory_schema.WITNESS_FIELDS` for why), and a 
 MOVED and the row cites it under its new name: git's rename record across the change says which file became
 which, `respellings`, so a move needs no map of its own; counted, not listed). Every other loss is RED.
 
-THE SAME AXIS FOR THE STATEMENTS (kb/Work PB3795, PB3375). A row's `notes` is the only record of WHY its verdict
+THE SAME AXIS FOR THE STATEMENTS. A row's `notes` is the only record of WHY its verdict
 stands, and a record that restated a verdict without it used to write the absent field as empty. `--check` is RED on
 a statement (`notes` prose, `derivation`, `verdict`, `editions`) that went from non-empty to empty
 (`inventory_schema.statement_losses`: one definition, asked by the writer too); `--history` lists every erasure and
@@ -255,7 +255,7 @@ def check(base: str, schema, at: Any = inventory_at, now: Any = inventory, revis
         after = head(year)
         got, gone = (revisions or compare_revisions)(before, after, base, None, schema)
         # A row whose text moved under its record and whose record is now withdrawn BY A RECORDED SPLIT (a parent that failed
-        # its recheck, rule_moves.apply): it is open, and its old witnesses witnessed text it no longer has (kb/Work PB5452).
+        # its recheck, rule_moves.apply): it is open, and its old witnesses witnessed text it no longer has.
         # The split must be recorded in this change (`recorded_splits`) and account for the row's digests
         # (`rule_moves.explains`): a changed digest and a blank record alone are a hand edit, and a loss.
         was = {r["rule-id"]: r.get("rule-digest") for r in before}
@@ -312,7 +312,7 @@ def history(since: str | None, schema) -> tuple[list[tuple[str, str, WitnessLoss
     Each witness loss comes back as (commit label, the row's verdict AFTER that commit, the loss): the verdict is
     what decides whether a code-location loss is still owed back (`owed_back`). Each erased statement comes back as
     an `Erasure` (commit label, the loss, the text it erased, the verdict that text argued), which is what
-    `owed_statements` restores (kb/Work PB3795).
+    `owed_statements` restores.
     """
     rng = [f"{since}..HEAD"] if since else []
     shas = _git("log", "--reverse", "--first-parent", "--format=%H %ad %s", "--date=short", *rng, "--",
@@ -357,7 +357,7 @@ def owed_back(found: list[tuple[str, str, WitnessLoss]], current: dict[str, dict
                 and not witness_shape_error(l.field, l.ref, schema)
                 and dropped_sites_named_in_prose([l.ref], schema.split(row.get("code-location", "") or "", _sep(l.field, schema)),
                                                  row.get("notes", ""), retired_witnesses(row.get("notes", "")))):
-            # a RE-SITE excuses the dropped site only while the row's prose stops naming it (kb/Work PB6066)
+            # a RE-SITE excuses the dropped site only while the row's prose stops naming it
             owed.setdefault(l.rule_id, {}).setdefault(l.field, set()).add(l.ref)
             continue
         if row is None or l.excused or witness_shape_error(l.field, l.ref, schema):
@@ -381,7 +381,7 @@ def owed_statements(erased: list[Erasure], current: dict[str, dict[str, Any]]
     back under the row's CURRENT verdict, so it is only sound while that is the verdict the text argued
     (`Erasure.verdict`): a PARTIAL row's defect prose put back under the CONFORMS that later closed it is exactly
     the state `record_verdicts.validate` refuses a verdict change to leave behind. Such a row is STRANDED: the
-    prose of its present verdict has to be written by a person, and `run_history` says so (kb/Work PB3795).
+    prose of its present verdict has to be written by a person, and `run_history` says so.
     """
     latest: dict[tuple[str, str], Erasure] = {}
     for e in erased:
@@ -518,7 +518,7 @@ def self_test(schema) -> int:
     with contextlib.redirect_stdout(io.StringIO()):
         green = check("HEAD", schema, lambda _b, y: base_rows[y], lambda y: base_rows[y], no_git, no_splits)
     verify("and the same rows unchanged are green", green == 0)
-    # A SPLIT'S WITHDRAWN PARENT (kb/Work PB5452): its text moved under its record, a RECORDED split withdrew the record,
+    # A SPLIT'S WITHDRAWN PARENT: its text moved under its record, a RECORDED split withdrew the record,
     # so the row is open; its witnesses go with the record. The same withdrawal with the text unmoved, or with the digest
     # changed but no split recorded for the row (a hand edit), or under a split that does not account for the digests, is
     # a loss.
@@ -545,7 +545,7 @@ def self_test(schema) -> int:
            withdrawal("d-other", recorded)[0] == 1
            and withdrawal(d_new, {kept["rule-id"]: {**recorded[kept["rule-id"]], "old-text": "Another text."}})[0] == 1)
 
-    # A RE-SPELLING (kb/Work PB3177): the same test file, moved, cited under its new name.
+    # A RE-SPELLING: the same test file, moved, cited under its new name.
     moved_to = "conformance:cases/0-SELF-TEST/self_test_moved"
     moved = {**row, "test-ref": schema.test_ref_sep.join([moved_to, *refs[1:]])}
     expect("a re-spelled witness (its file moved, the row cites the new name) is excused",
@@ -649,7 +649,7 @@ def self_test(schema) -> int:
            not witness_losses(row, got, schema) and "conformance:cases/0-SELF-TEST/self_test_extra" in got["test-ref"]
            and all(got.get(k) == row.get(k) for k in ("verdict", "editions", "notes", "derivation")))
 
-    # A RETIREMENT OBLIGES THE PROSE (kb/Work PB762): the writer's shape rule, asked of planted records.
+    # A RETIREMENT OBLIGES THE PROSE: the writer's shape rule, asked of planted records.
     from record_verdicts import validate
     # The row is PLANTED, never borrowed from the live inventory: the rule needs a retired witness that carries a
     # symbol, a second witness naming a DIFFERENT symbol, and prose that narrates the first. A live row's first
@@ -684,7 +684,7 @@ def self_test(schema) -> int:
            not stale(retiring_loc, untouched))
     verify("writer: a record retiring nothing is never asked about the prose", not stale({**planted_stmt}, narrating))
 
-    # A RE-SITE KEEPS EVERY SITE THE PROSE STILL NAMES (kb/Work PB6066): a re-adjudication that supplies one new site drops
+    # A RE-SITE KEEPS EVERY SITE THE PROSE STILL NAMES: a re-adjudication that supplies one new site drops
     # the others (`resites`), and the writer refuses it while the restated prose still names a dropped one. The row is PLANTED.
     sited = {**planted, "verdict": "PARTIAL", "notes": "Both PlantedSymbol and OtherSymbol decide the rule."}
     resite_stmt = {"rule-id": rid, "verdict": "CONFORMS", "editions": planted["editions"],
@@ -708,7 +708,7 @@ def self_test(schema) -> int:
     verify("writer: a site retired by name is not 'dropped' (the retirement checks answer for it)",
            not dropped({**resite_stmt, "code-location": "src/Helper.cs#HelperSymbol",
                         "retire-witnesses": schema.code_location_sep.join(planted_locs), "retire-reason": "self-test"}))
-    # THE AUDIT (`--check`) asks the same predicate of a change that did not go through the writer (kb/Work PB6066).
+    # THE AUDIT (`--check`) asks the same predicate of a change that did not go through the writer.
     gate_before = {"rule-id": rid, "code-location": schema.code_location_sep.join(planted_locs), "notes": ""}
 
     def audited(after_locs: list[str], notes: str) -> list[tuple[str, str]]:
@@ -723,7 +723,7 @@ def self_test(schema) -> int:
            and not audited(["src/Helper.cs#HelperSymbol"], f"{named_prose} {RETIRED_WITNESS_MARK} {planted_locs[0]} (x) "
                            f"{RETIRED_WITNESS_MARK} {planted_locs[1]} (x)"))
 
-    # A STATEMENT IS NEVER ERASED (kb/Work PB3795, PB3375): `inventory_schema.statement_losses`, asked of planted rows,
+    # A STATEMENT IS NEVER ERASED: `inventory_schema.statement_losses`, asked of planted rows,
     # of the writer's output and of a history restore. The row is PLANTED: a live row may carry no prose at all.
     prose = "The planted derivation, its cite.py --check and its goldens."
     said = {**row, "notes": prose, "derivation": "", "verdict": "CONFORMS"}

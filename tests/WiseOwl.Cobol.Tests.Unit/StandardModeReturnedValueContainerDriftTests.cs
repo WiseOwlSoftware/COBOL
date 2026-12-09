@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// paragraph exempts the VALUE (an implementor-defined approximation for a function with no equivalent
 /// arithmetic expression), never the CONTAINER.</para>
 ///
-/// <para><b>Why this test exists (kb/Work PB253).</b> <c>IntrinsicRenderer.RenderFloat</c> tested the RECEIVER
+/// <para><b>Why this test exists.</b> <c>IntrinsicRenderer.RenderFloat</c> tested the RECEIVER
 /// SHAPE before the arithmetic mode, so under <c>ARITHMETIC IS STANDARD-DECIMAL</c> the SDIDI arm was
 /// unreachable for every receiver-less or float-receiver reference and a raw binary64 escaped into the item-92
 /// text channel, the MOVE-source channel and the float-receiver channel. Measured: <c>DISPLAY FUNCTION

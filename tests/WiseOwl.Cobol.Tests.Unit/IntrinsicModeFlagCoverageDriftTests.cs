@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// Keeps the COMPILER-SIDE half of every mode-or-clause-derived intrinsic argument MEASURED (kb/Work PB256).
+/// Keeps the COMPILER-SIDE half of every mode-or-clause-derived intrinsic argument MEASURED.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -64,7 +64,7 @@ public sealed class IntrinsicModeFlagCoverageDriftTests
     ];
 
     /// <summary>The COBOL function names, read out of the ONE catalog table's rows (<c>Add(new("NUMVAL-C", …))</c>): the renderer's
-    /// arms are labelled with them (kb/Work PB2627), so a label names its function directly. Each is held to the catalog's own lookup.</summary>
+    /// arms are labelled with them, so a label names its function directly. Each is held to the catalog's own lookup.</summary>
     private static HashSet<string> CatalogNames()
     {
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
@@ -85,7 +85,7 @@ public sealed class IntrinsicModeFlagCoverageDriftTests
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
         var functions = CatalogNames();
         string flagAlt = string.Join("|", Flags.Select(f => f.Flag));
-        // ⛔ AN SDIDI BODY'S ARGUMENT LIST IS AN ARM OVER ITS INTAKE, NOT OVER ITS FUNCTION (kb/Work PB6267): the walk also reads the
+        // ⛔ AN SDIDI BODY'S ARGUMENT LIST IS AN ARM OVER ITS INTAKE, NOT OVER ITS FUNCTION: the walk also reads the
         // `IntrinsicCarrierBodies.SdidiIntake.X =>` heads, and a flag under one belongs to every function whose row names that intake.
         var rx = new Regex(
             @"(?<label>(?:case\s+)?""(?<n>[A-Z0-9-]+)""(?:\s+or\s+""[A-Z0-9-]+"")*\s*(?::|=>|when\b))"

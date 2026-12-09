@@ -47,7 +47,7 @@ public class Violations
     public int IntegerOperand(FakeLiteral lit) =>
         int.Parse(lit.integerLiteral().GetText());                 // wiseowl-cobol-integer-n-parsed-outside-host-value
 
-    // A COBOL literal's token text parsed with C# rules instead of IntegerOperandRules.TryHostValue (kb/Work PB1579).
+    // A COBOL literal's token text parsed with C# rules instead of IntegerOperandRules.TryHostValue.
     public int? RefModStart(FakeToken tok) =>
         int.TryParse(tok.Text, out int v) ? v : null;              // wiseowl-cobol-integer-n-parsed-outside-host-value
 
@@ -55,7 +55,7 @@ public class Violations
     public string Selector(string sel) =>
         $"int d = (int)({NumericRenderer.Align(sel, 0)});";        // wiseowl-cobol-integer-value-cast-narrowed
 
-    // LINE CONTROLS (kb/Work PB4474). A trailing `FIRES <rule-id>` says the rule must hit that line, a trailing `QUIET` that no
+    // LINE CONTROLS. A trailing `FIRES <rule-id>` says the rule must hit that line, a trailing `QUIET` that no
     // rule may. The text rules that skip a line comment must see a violation AFTER a `//` that sits inside a string or a char
     // literal, and must not see one inside a comment (verify.py check 1 reads the markers; its self-test runs the same
     // cases through the rules' regexes).

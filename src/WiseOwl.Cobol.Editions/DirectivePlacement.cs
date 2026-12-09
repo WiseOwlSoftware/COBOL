@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>WHERE a compiler directive may be written — the placement rules ISO §2023:7.3 states per directive
-/// (kb/Work PB1377, PB1378, PB1065). One value per RULE SHAPE; a directive row names the shape and quotes its clause,
+///. One value per RULE SHAPE; a directive row names the shape and quotes its clause,
 /// so the stage that judges the shape is written once and a new directive with the same restriction is one
 /// <c>constructs/</c> field plus a regen, never another hand-written check.</summary>
 public enum DirectivePlacementRule

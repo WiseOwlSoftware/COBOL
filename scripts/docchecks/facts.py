@@ -1,4 +1,4 @@
-"""docchecks/facts.py — CONFORMANCE.md and the VCR against the facts the COMPILER holds (kb/Work PB4453).
+"""docchecks/facts.py — CONFORMANCE.md and the VCR against the facts the COMPILER holds.
 
 Each check was a Unit or Conformance test that held a document to the compiler by reading the Markdown. The compiler's side
 is `tests/doc-facts/compiler-facts.json` (written by DocumentedFactsDriftTests from the compiler itself and held equal to
@@ -69,7 +69,7 @@ def exception_name_findings(conformance: Conformance, facts: dict) -> list[str]:
 
 
 def device_form_findings(conformance: Conformance, facts: dict) -> list[str]:
-    """DOC-A.1-92 names every function whose catalog row gives its returned value a description of its own (PB3514)."""
+    """DOC-A.1-92 names every function whose catalog row gives its returned value a description of its own."""
     findings: list[str] = []
     row = _row(conformance, "DOC-A.1-92", findings)
     need(findings, len(facts["functionDeviceFormRowNames"]) >= 3, "the compiler facts name no device-form rows: the facts are broken")

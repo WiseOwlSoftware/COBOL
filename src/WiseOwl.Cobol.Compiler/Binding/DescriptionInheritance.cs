@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE INHERITANCE OF A DATA DESCRIPTION'S USAGE AND SIGN CLAUSES (kb/Work PB6465): the USAGE walk (ISO §2023:13.18.60.4 GR1, "If the
+/// ⛔ THE INHERITANCE OF A DATA DESCRIPTION'S USAGE AND SIGN CLAUSES: the USAGE walk (ISO §2023:13.18.60.4 GR1, "If the
 /// USAGE clause is specified or implied at a group level, it applies only to each elementary item in the group"), with the
 /// GROUP-USAGE conformance rules it screens (§2023:13.18.29.3), and the SIGN walk (§2023:13.18.52.4 GR1). Each walk screens an
 /// entry's own clause against the one it inherits and applies the effective clause to its analyzed PICTURE.
@@ -61,7 +61,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         if (data.Demand.IsCompletedAhead(item)) return;
         using var _ = data.Edition.At(item);
 
-        // ⛔ A copy's facts are its declaration's (kb/Work PB3682): the screens below are asked of the entry only when
+        // ⛔ A copy's facts are its declaration's: the screens below are asked of the entry only when
         // the fact is the entry's own or its placement's, never one the TYPE / SAME AS declaration it was copied from
         // already reports where it is written. The clauses are still APPLIED either way.
         bool answered = AnsweredByTypeDeclaration(item, inherited.From);
@@ -106,7 +106,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     }
 
     /// <summary>⛔ Does a TYPE or SAME AS DECLARATION already answer for the facts the walk would report of
-    /// <paramref name="item"/> against <paramref name="source"/>, the entry that handed it a clause (kb/Work PB3682)?
+    /// <paramref name="item"/> against <paramref name="source"/>, the entry that handed it a clause?
     /// §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 make a copy's description "as though … coded in place", so a defect INSIDE
     /// a copy is a fact of the description it reproduces, which is screened where it is written: a TYPEDEF template by
     /// this very walk (<see cref="UsageInheritancePass.Run"/>), a SAME AS source as a storage entry. Repeating it at the
@@ -203,7 +203,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
                     // A subgroup that is a COPY was written in the declaration it copies, and when the GROUP-USAGE it
                     // contradicts was written there too the pair is the declaration's, reported where it is written. A
                     // clause the group took from OUTSIDE the copy (an enclosing group implied it onto the TYPE or SAME AS
-                    // subject) is a fact of the PLACEMENT, and the copy reports it (kb/Work PB3682).
+                    // subject) is a fact of the PLACEMENT, and the copy reports it.
                     using var __m = data.Edition.Muted(GroupUsagePairIsTheDeclarations(item, c));
                     data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{c.CobolName ?? "FILLER"}': a group "
                         + $"subordinate to a GROUP-USAGE {gu} group shall itself be GROUP-USAGE {gu}, explicitly or "
@@ -309,7 +309,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // An entry that wrote its OWN usage clause was bound and screened by BindEntry, so only the acquired
         // half needs the representation work; the WITH NO SIGN phrase below is the ONE rule both spellings
         // still owe, and it runs for both (§2023:13.18.60.4 GR1's equivalence, kb/Work PB570).
-        // ⛔ A copy of a description this walk already COMPLETED holds the result (kb/Work PB3682): a TYPE clause of a
+        // ⛔ A copy of a description this walk already COMPLETED holds the result: a TYPE clause of a
         // GLOBAL type declaration in a contained program copies the template its container's bind walked, whose
         // picture-less leaf took the group's profile (PicIsUsageSynthesized — which only this walk and an entry's own
         // picture-less usage set, and an entry that wrote its own usage is never `acquired`). It has no PICTURE to
@@ -352,7 +352,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// §2023:13.18.49.4 GR3 SAME-AS ancestor transform, which records the phrase on <see cref="DataItem.OwnNoSign"/>
     /// and lets this pass adjudicate it. The phrase used to be adjudicated in <c>BindEntry</c> against the
     /// ENTRY'S OWN picture, where a group header has none — so the group spelling lost BOTH the SR31 screen and
-    /// the GR11 width, silently, at every nesting depth (kb/Work PB570).</para>
+    /// the GR11 width, silently, at every nesting depth.</para>
     /// <para>The effective usage has already been screened against the picture by
     /// <see cref="ApplyEffectiveUsage"/>, so <c>Pic.Usage</c> is the representation the item really takes: a
     /// phrase that survived COBOL1565 on the written clause but whose PACKED-DECIMAL was downgraded by
@@ -382,7 +382,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// write: §2023:13.18.60.4 GR1 group inheritance (<see cref="UsageInheritancePass.Run"/>) and the §2023:13.18.49.4 GR3
     /// SAME-AS ancestor transform. Both used to carry their own copy of a three-member
     /// <c>Binary or Packed or Comp5</c> hand-list over a <c>{ Numeric, !IsFloat, Display }</c> leaf shape, and
-    /// each silently dropped every usage outside it (kb/Work PB495).</para>
+    /// each silently dropped every usage outside it.</para>
     /// <para>A RECOVERY profile is left alone: its PICTURE was already rejected and the written-clause path
     /// never reached the screen either (<c>Analyze</c> returns before it), so screening it here would report a
     /// second, invented defect on one entry.</para></summary>
@@ -423,7 +423,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// and by <see cref="ReportPrintablePicture"/> (a report group entry's inherited clause, kb/Work PB493).
     /// <para>A COBOL-85 BLANK WHEN ZERO promotion of a signed numeric PICTURE (<see cref="PicInfo.BlankWhenZeroSigned"/>) is
     /// such an item too: its PICTURE contains the 'S' (§1985:VI.5.12.3 SR1), so a SEPARATE clause it inherits gives its
-    /// edited image the sign's own position, exactly as its own clause would (kb/Work PB5790).</para></summary>
+    /// edited image the sign's own position, exactly as its own clause would.</para></summary>
     internal static PicInfo? WithInheritedSign(PicInfo? pic, SignSpec sign) =>
         pic is { Category: PicCategory.Numeric, Signed: true, Usage: Usage.Display or Usage.National }
             ? pic with { SignKind = PicInfo.SignKindFor(pic.Usage, signed: true, sign) }
@@ -443,7 +443,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         foreach (var c in item.Children) InheritSignWalk(c, effective);
     }
 
-    /// <summary>⛔ THE SIGN HALF OF THE GROUP-USAGE NATIONAL RULE (kb/Work PB5711): §2023:13.18.29.3 SR3, "Any signed numeric data
+    /// <summary>⛔ THE SIGN HALF OF THE GROUP-USAGE NATIONAL RULE: §2023:13.18.29.3 SR3, "Any signed numeric data
     /// items shall be described with the SIGN IS SEPARATE clause" (§2002:13.16.27.2 SR3 and §2014:13.18.29.2 SR3 say the same), of
     /// an elementary item subordinate to a national group. Asked here, where <paramref name="effective"/> is the clause the item
     /// is described with, its own or the nearest enclosing one (§2023:13.18.52.4 GR1), so a SIGN IS SEPARATE written on the group
@@ -469,7 +469,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     }
 
     /// <summary>The SIGN clause <paramref name="item"/>'s ancestors hand down to it — the nearest enclosing one,
-    /// what <see cref="InheritSignWalk"/> would pass it (kb/Work PB2465).</summary>
+    /// what <see cref="InheritSignWalk"/> would pass it.</summary>
     internal static SignSpec? InheritedSignAt(DataItem item)
     {
         for (var a = item.Parent; a is not null; a = a.Parent)

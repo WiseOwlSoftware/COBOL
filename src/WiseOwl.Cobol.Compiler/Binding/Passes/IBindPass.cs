@@ -101,11 +101,11 @@ public interface IPassInfo
     PassPhase Produces { get; }
 
     /// <summary>The views of <see cref="DataBindState"/> the pass declares: the fact sets it appends to, reads early and
-    /// reads whole (kb/Work PB2352). <c>BindPipeline.ValidateDag</c> checks them against <see cref="FactSetContract"/> and
+    /// reads whole. <c>BindPipeline.ValidateDag</c> checks them against <see cref="FactSetContract"/> and
     /// the phase order.</summary>
     PassViews Views { get; }
 
-    /// <summary>The source facility whose presence in a unit makes the pass worth entering, or <see cref="PassFacility.Always"/> (kb/Work PB6817).</summary>
+    /// <summary>The source facility whose presence in a unit makes the pass worth entering, or <see cref="PassFacility.Always"/>.</summary>
     PassFacility Serves { get; }
 }
 

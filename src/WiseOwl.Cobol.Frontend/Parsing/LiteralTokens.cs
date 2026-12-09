@@ -38,7 +38,7 @@ public static class LiteralTokens
     /// form (the integer literal of §2023:8.3.3.3.2, a fixed-point literal with a decimal point, a floating-point literal),
     /// as a noun phrase without its article; null for a token that is no literal. ⛔ Every token of
     /// <see cref="ParserGrammarFacts.WholeLiterals"/> has one (<c>WrittenKindRefusalTests.EveryWholeLiteralToken_HasACategory</c>), so a literal
-    /// token the lexer gains tomorrow is red until it is named here (kb/Work PB3861).</summary>
+    /// token the lexer gains tomorrow is red until it is named here.</summary>
     public static string? CategoryOf(int type) => type switch
     {
         CobolLexer.INTEGERLIT or CobolLexer.SIGNED_INTEGERLIT => "integer literal",

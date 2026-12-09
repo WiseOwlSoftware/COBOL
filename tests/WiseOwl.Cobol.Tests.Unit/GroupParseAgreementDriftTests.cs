@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONE GROUP, TWO READINGS, ONE ANSWER (kb/Work PB6253). A parameterized definition published to the external repository is
+/// ⛔ ONE GROUP, TWO READINGS, ONE ANSWER. A parameterized definition published to the external repository is
 /// re-parsed from its recorded text (<see cref="FragmentParse.ParseUnit"/>, DESIGN-external-repository §10.5), and that re-parse must
 /// read every word as the defining group's own parse did: the §2023:8.9 gate loop frees a word from a round's offending tokens, and
 /// which tokens a round reports is its error recovery's, so the two readings agree only while they run the one whole-group pass

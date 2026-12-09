@@ -71,7 +71,7 @@ internal sealed class BindSession
 
     /// <summary>The compilation group's REPOSITORY specifier resolver (<see cref="RepositoryResolver"/>), built ONCE by
     /// <c>BinderDriver.Bind</c> after every DATA division has bound and before the FIRST procedure body binds —
-    /// a CLASS's method bodies as well as a program unit's (kb/Work PB1100). Reading it earlier is a driver-order
+    /// a CLASS's method bodies as well as a program unit's. Reading it earlier is a driver-order
     /// defect, so the getter throws rather than answering from an empty table.</summary>
     public RepositoryResolver Repository
     {
@@ -86,7 +86,7 @@ internal sealed class BindSession
     /// <see cref="RepositoryResolver"/>'s metadata provider searches and what <c>RepositoryCheck</c> compares against.</summary>
     public RepositorySearchSpace SearchSpace { get; init; } = RepositorySearchSpace.None;
 
-    /// <summary>The parse context each unit, class, interface and method was built from (kb/Work PB2398, PB2401): neither the bound
+    /// <summary>The parse context each unit, class, interface and method was built from: neither the bound
     /// compilation nor a symbol of the class table carries one, so the binders and the bind-time validation passes read a definition
     /// here.</summary>
     public required SourceMap Sources { get; init; }
@@ -98,16 +98,16 @@ internal sealed class BindSession
 
     /// <summary>The group's walk of the parse tree for storage-claim operands (<c>ADDRESS OF</c> heads, BY REFERENCE operands),
     /// done once and sliced per source element, because every unit's binder asks it about its own procedure division AND about each
-    /// program it contains (kb/Work PB4302). Every unit's <see cref="DataBinder.ClaimScans"/> is this one.</summary>
+    /// program it contains. Every unit's <see cref="DataBinder.ClaimScans"/> is this one.</summary>
     public StorageClaimScan ClaimScans { get; } = new();
 
-    /// <summary>⛔ THE ONE SEEDING OF A SOURCE ELEMENT'S <see cref="DataBinder"/> WITH THE SESSION'S FACTS (kb/Work PB2626): the class
+    /// <summary>⛔ THE ONE SEEDING OF A SOURCE ELEMENT'S <see cref="DataBinder"/> WITH THE SESSION'S FACTS: the class
     /// table, the element's own §2023:8.3.2.2 census (<paramref name="censusElement"/>, the node its class-name references record
     /// into; a null node gets a census of its own), &gt;&gt;REF-MOD-ZERO-LENGTH, &gt;&gt;COBOL-WORDS, the token retypes, the storage-claim
     /// walk, &gt;&gt;LEAP-SECOND at the element's first line (<paramref name="firstLine"/>) and the &gt;&gt;DEFINE timeline. A program unit
     /// (<c>BinderDriver.BindUnitData</c>) and each OO element (<c>OoDriver</c>) both build their binder here and pass only what is
     /// theirs as <paramref name="element"/>. The four initializers this replaced were kept in step by hand, and one missed
-    /// &gt;&gt;LEAP-SECOND (kb/Work PB1820): a method under it computed SECONDS-FROM-FORMATTED-TIME("hhmmss", "235960") as 0.
+    /// &gt;&gt;LEAP-SECOND: a method under it computed SECONDS-FROM-FORMATTED-TIME("hhmmss", "235960") as 0.
     /// A new session fact is added here once, and <c>DataBinderSeedDriftTests</c> refuses a construction anywhere else.</summary>
     internal DataBinder NewDataBinder(Antlr4.Runtime.RuleContext? censusElement, int firstLine, SourceElementFacts element) => new(Edition)
     {
@@ -117,8 +117,8 @@ internal sealed class BindSession
         OwnWords = Elements.CensusOf(censusElement) ?? new(),
         RefModZeroLength = RefModZeroLength,
         CobolWords = CobolWords,   // >>COBOL-WORDS intrinsic-function-name synonym/removal (§2023:7.3.10)
-        Retypes = Retypes,         // the fragment re-parses read words as the tree does (kb/Work PB655)
-        ClaimScans = ClaimScans,   // the group's one storage-claim walk, sliced per element (kb/Work PB4302)
+        Retypes = Retypes,         // the fragment re-parses read words as the tree does
+        ClaimScans = ClaimScans,   // the group's one storage-claim walk, sliced per element
         LeapSecond = LeapSecond.IsOnAt(firstLine),   // >>LEAP-SECOND ON at THIS element (§2023:7.3.17, §2023:7.3.4 GR5)
         CompilationVariables = CompilationVariables,   // CONSTANT … FROM reads the >>DEFINE table at its own line (§2023:7.3.11.4 GR1)
         OoRole = element.OoRole,

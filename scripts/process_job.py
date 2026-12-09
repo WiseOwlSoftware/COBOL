@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""process_job.py — THE ONE WAY a script holds a WHOLE PROCESS TREE it can stop (kb/Work PB5098).
+"""process_job.py — THE ONE WAY a script holds a WHOLE PROCESS TREE it can stop.
 
     from process_job import ProcessJob, bind_current
     with ProcessJob.start(argv, cwd=..., env=..., stdout=fh, stderr=fh) as job:
@@ -197,7 +197,7 @@ class ProcessJob:
 
     def alive(self) -> list[int]:
         """The pids of the tree still running (the root's included while it runs). Running is `detached.pid_alive`'s,
-        the scripts' one liveness probe: a zombie holds nothing and is dead (kb/Work PB5206). On Linux the group's members
+        the scripts' one liveness probe: a zombie holds nothing and is dead. On Linux the group's members
         are read from /proc and each is asked; `killpg(pgid, 0)` alone answers for a zombie too, and a killed orphan
         stays one until whatever adopted it reaps it (a CI runner's subreaper reaps late: the merge group of #1475 read
         the killed grandchild as still in the tree). Where there is no /proc the group signal is all there is."""
@@ -254,8 +254,8 @@ class ProcessJob:
         return (info.TotalUserTime + info.TotalKernelTime) / 1e7   # 100-nanosecond units
 
     def kill(self) -> None:
-        """Kill the root and every process of its tree, orphaned or not, and return only once EVERY one of them is gone
-        (kb/Work PB5500): a caller may then read, move or delete the files the tree wrote. A member still running
+        """Kill the root and every process of its tree, orphaned or not, and return only once EVERY one of them is gone:
+       a caller may then read, move or delete the files the tree wrote. A member still running
         `KILL_BOUND_S` after the kill is the defect this module exists for: OSError naming its pid. Idempotent.
 
         Gone is not what the kill call or the job's pid list says. TerminateJobObject and killpg only REQUEST the end,
@@ -263,7 +263,7 @@ class ProcessJob:
         orphan that inherited the root's output file still held it after `alive()` read empty (18 of 50). A process
         object is signaled only once its handle table is run down, so on Windows the kill opens a SYNCHRONIZE handle to
         every member BEFORE terminating the job and waits on each; on POSIX a member's descriptors are closed before it
-        is a zombie, which `alive()` already reads as dead (kb/Work PB5206)."""
+        is a zombie, which `alive()` already reads as dead."""
         deadline = time.monotonic() + self.KILL_BOUND_S
         if IS_WINDOWS:
             if self._job is not None:
@@ -367,10 +367,10 @@ def _self_test() -> int:
         if not ok:
             fails.append(name)
 
-    from detached import pid_alive, proc_stat  # this directory's: the one liveness probe (kb/Work PB4008)
+    from detached import pid_alive, proc_stat  # this directory's: the one liveness probe
 
     if sys.platform.startswith("linux"):
-        # Adopt this test's orphans and do not reap them until the end (kb/Work PB5206): a killed orphan then stays a
+        # Adopt this test's orphans and do not reap them until the end: a killed orphan then stays a
         # zombie, as under a CI runner's late-reaping subreaper, so the zombie case runs on every host, not only on one
         # whose init is slow. PR_SET_CHILD_SUBREAPER = 36.
         import ctypes  # noqa: PLC0415
@@ -478,7 +478,7 @@ def _self_test() -> int:
         if sys.platform.startswith("linux") and proc_stat(grand):
             os.waitpid(grand, 0)
 
-    # THE TREE'S CPU (kb/Work PB6487): a root that starts a busy grandchild and waits counts the grandchild's CPU; a tree
+    # THE TREE'S CPU: a root that starts a busy grandchild and waits counts the grandchild's CPU; a tree
     # that only sleeps counts next to none. Each spins or sleeps until its marker file is removed, so no clock decides it.
     with tempfile.TemporaryDirectory(prefix="process-job-cpu-") as d:
         def tree(work: str) -> list[str]:

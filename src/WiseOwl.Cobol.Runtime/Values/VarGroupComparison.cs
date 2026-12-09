@@ -4,12 +4,12 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>The §2023:8.8.4.2.17 comparison of two compatible groups, one or both of which is a variable-length group,
-/// each operand its <see cref="CobolVarGroup"/> carrier in its own shape (kb/Work PB1467, PB2496, PB6531).</summary>
+/// each operand its <see cref="CobolVarGroup"/> carrier in its own shape.</summary>
 [GeneratedCodeCallable]
 public static class VarGroupComparison
 {
     /// <summary>⛔ ISO §2023:8.8.4.2.17 — THE COMPARISON OF TWO COMPATIBLE GROUPS, ONE OR BOTH OF WHICH IS A
-    /// VARIABLE-LENGTH GROUP (kb/Work PB1467, PB2496): it "proceeds from left to right as described under 8.8.4.2.7,
+    /// VARIABLE-LENGTH GROUP: it "proceeds from left to right as described under 8.8.4.2.7,
     /// Comparison of alphanumeric operands except that — when corresponding tables are encountered, they are
     /// compared as described in 14.6.9.3, Comparing two tables — when corresponding dynamic-length elementary items
     /// are encountered, the length is determined as described in 8.5.1.10.4 … After comparison of corresponding

@@ -39,10 +39,10 @@ render the page. What the tool is authoritative about is the BARS — and those 
     python scripts/spec/figure_geometry.py --all --json out.json
     python scripts/spec/figure_geometry.py 196 --edition 1985   # another edition (default 2023)
 
-EDITIONS (kb/Work PB4815). `spec_pdf.EDITIONS` records, per edition, whether its general formats are VECTOR strokes (2002,
+EDITIONS. `spec_pdf.EDITIONS` records, per edition, whether its general formats are VECTOR strokes (2002,
 2023: measured here) or RASTER pixels (1985, a scan). `page_classifier(edition)` returns the page -> stems function of the
 edition's arm; the raster arm is `figure_raster.classify_page`, whose page is the scan measured by
-`figure_raster.measure_figures` (PB4817, PB4849). This command line reads vector pages only: a scan's page needs the
+`figure_raster.measure_figures`. This command line reads vector pages only: a scan's page needs the
 converted figures' words to be measured against, and `render_figure.py --edition 1985` is the command that has them.
 """
 from __future__ import annotations
@@ -88,7 +88,7 @@ def strokes(page) -> list[Stroke]:
 
     A DRAWING PATH IS NOT A STROKE. 2023 fills one rectangle per path, so a path's bounding box was the stroke; 2002
     strokes LINES and puts many in one path (MULTIPLY Format 1, folio 482: one path of 17 lines holds its underlines
-    and both feet and stems of its brackets), whose bounding box is no stroke at all (kb/Work PB4813). So each item
+    and both feet and stems of its brackets), whose bounding box is no stroke at all. So each item
     of a path is measured: a rectangle as itself, a line as its two end points widened by the path's stroke width."""
     out = []
     for path in page.get_drawings():
@@ -113,7 +113,7 @@ def _load(page):
         if r.height >= MIN_VERT_H and r.width <= MAX_VERT_W:
             verts.append(r)
         # A rule as short as a foot (FOOT_MIN) is a horizontal: 2002's bracket feet are 2.7 pt (folio 482), under the
-        # 3 pt that every 2023 foot exceeds, so a floor of MAX_HORZ_H read each 2002 bracket as a bare bar (PB4813).
+        # 3 pt that every 2023 foot exceeds, so a floor of MAX_HORZ_H read each 2002 bracket as a bare bar.
         elif r.width >= FOOT_MIN and r.width > r.height and r.height <= MAX_HORZ_H:
             horzs.append(r)
     return verts, horzs
@@ -164,7 +164,7 @@ def classify_page(page):
 def page_classifier(edition: int):
     """The page -> delimiter stems function of `edition`'s measuring arm (spec_pdf.geometry): `classify_page` over a
     PyMuPDF page's vector strokes, or `figure_raster.classify_page` over a `figure_raster.RasterPage`, the scan measured
-    by `figure_raster.measure_figures` (PB4817, PB4849). `figure_extract.page_extractor` is the same dispatch for the
+    by `figure_raster.measure_figures`. `figure_extract.page_extractor` is the same dispatch for the
     words, so a caller takes both from one edition and hands them the same page."""
     arm = spec_pdf.geometry(edition)
     if arm == "vector":

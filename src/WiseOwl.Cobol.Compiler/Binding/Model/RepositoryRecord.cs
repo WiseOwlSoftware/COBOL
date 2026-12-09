@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// (<c>WiseOwl.Cobol.Runtime.Repository</c>'s enums, §2023:6.2 rule 1), so the attribute renderer and the reader are pure
 /// transcriptions of it and the ONE translation between the compiler's own types and what is persisted is
 /// the binder's <c>RepositoryCodec.Of</c> and its inverse <c>RepositoryCodec.Decode</c>.
-/// <para>It is MODEL data (kb/Work PB4319): the binder writes each published unit's record at the end of the bind
+/// <para>It is MODEL data: the binder writes each published unit's record at the end of the bind
 /// (<c>RepositoryPublication.Publish</c>) and the bound compilation carries it (<see cref="BoundUnit.Record"/>,
 /// <see cref="OoClassUnit.Record"/>, <see cref="BoundCompilation.InterfaceRecords"/>), so a backend transcribes a value and
 /// never runs the encoder (DESIGN-codegen-backend §2.2).</para>
@@ -213,7 +213,7 @@ internal sealed record PicRecord(
     ObjectReferenceKind ObjectRefKind, string? ObjectRefName, string? ObjectRefIdentity, bool ObjectRefFactory,
     bool ObjectRefOnly, bool ObjectRefFormal);
 
-/// <summary><c>PictureClauseIdentity</c> by value (kb/Work PB1166).</summary>
+/// <summary><c>PictureClauseIdentity</c> by value.</summary>
 internal sealed record PictureClauseRecord(string CharacterString, string? CurrencyString, bool? DecimalPointIsComma, string? Editing);
 
 /// <summary><c>CobolEdit.EditRule</c> by value (a PICTURE EDITING phrase's resolved rule).</summary>

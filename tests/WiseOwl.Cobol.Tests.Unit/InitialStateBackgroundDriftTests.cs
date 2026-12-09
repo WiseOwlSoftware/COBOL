@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The §2023:14.6.2.3.2 action-1 background has ONE choke point, and the §2023:11.9.10.4 GR5 fill map has ONE definition
-/// of the alphanumeric extremes (kb/Work PB152).
+/// of the alphanumeric extremes.
 ///
 /// <para><b>Why this test exists.</b> "What fills storage that has no VALUE clause" was written in THREE places
 /// and only one was ever fixed. PB151 wired the ALLOCATE arm with a fill decoder PRIVATE to <c>PtrEmitter</c>;

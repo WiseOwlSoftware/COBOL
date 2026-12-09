@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>The image predicate's VALUE pin (kb/Work PB164): <see cref="PicInfo.HasImageByteForm"/> answers
+/// <summary>The image predicate's VALUE pin: <see cref="PicInfo.HasImageByteForm"/> answers
 /// true for exactly the ByteForm-pinned set and false for ByteForm-less usages, and the binary forms' image
 /// width is StorageWidth (the V59 ONE-WIDTH invariant). ⚠ What this CANNOT catch: a consumer hand-rolling
 /// its own usage union instead of reading the predicate (the drift that excluded COMP-5 for a year, and the

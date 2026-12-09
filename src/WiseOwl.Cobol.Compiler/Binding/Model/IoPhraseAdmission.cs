@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 internal enum InvalidKeyVerb { Read, Write, Rewrite, Delete, Start }
 
 /// <summary>
-/// ⛔ <b>THE ONE "CAN THIS STATEMENT BE WRITTEN WITH AN INVALID KEY PHRASE?" QUESTION</b> (kb/Work PB5076). Two rules ask it
+/// ⛔ <b>THE ONE "CAN THIS STATEMENT BE WRITTEN WITH AN INVALID KEY PHRASE?" QUESTION</b>. Two rules ask it
 /// of the same statement and file: FLAG-14 d (<c>FlagConformancePass</c>, §2023:7.3.15.4 GR4 d: a statement that "can be
 /// specified with an INVALID KEY phrase" but omits it while an open-mode USE declarative is in effect) and COBOL-85's
 /// mandatory-phrase syntax rules (<c>ExceptionPhraseRequirement</c>: §1985:VIII.4.9.3 SR3 and its siblings make the

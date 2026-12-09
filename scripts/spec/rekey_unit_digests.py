@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-KEY THE STORED UNIT DISPOSITIONS WHEN A UNIT'S KEY CHANGES (kb/Work PB6830), mechanically.
+"""RE-KEY THE STORED UNIT DISPOSITIONS WHEN A UNIT'S KEY CHANGES, mechanically.
 
 `text_units.digest` keys a unit; PB6830 changed the key of the units that `norm` could not tell apart (a row of symbols,
 two rows that differ by a symbol or a letter's case). Every record that holds such a key (a manifest entry of a unit of

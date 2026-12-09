@@ -75,7 +75,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
             StaticReset = staticReset, IsFunction = isFunction,
         };
         // A path is one unit's (OutermostPath / ContainedPath are injective), so a second unit under a path the module
-        // already staged is a compiler defect: LOUD, never a silent replacement (kb/Work PB2843).
+        // already staged is a compiler defect: LOUD, never a silent replacement.
         if (stagedByPath.ContainsKey(path))
             throw new InvalidOperationException(
                 $"program {name} registered under the path '{path}', which module {module} already registered (kb/Work PB2843)");
@@ -83,7 +83,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         {
             // A containee whose container is unregistered would SILENTLY drop out of the GR4 cancel cascade
             // and the ParentInstance chain — the registrar emits containers first, so this is a compiler
-            // defect and LOUD (kb/Work PB154). A container is in its containee's own module (one source element).
+            // defect and LOUD. A container is in its containee's own module (one source element).
             if (!stagedByPath.TryGetValue(parentPath, out var parent))
                 throw new InvalidOperationException(
                     $"program {name} registered before its container {parentPath} — the registrar emits containers first (kb/Work PB154)");
@@ -154,14 +154,14 @@ internal sealed class ProgramCatalog(RunUnit owner)
         }
         // Once no outermost name repeats, no path does (OutermostPath roots each at its unique externalized name), so a
         // repeated path is a module whose registrar did not form its paths through OutermostPath / ContainedPath: LOUD,
-        // because committing it would replace another module's node (kb/Work PB2843).
+        // because committing it would replace another module's node.
         foreach (var n in staged)
             if (_byPath.TryGetValue(n.Path, out var other))
                 throw new InvalidOperationException(
                     $"module {registrar} registers the path '{n.Path}' module {other.Module} already registered: a path "
                     + "is formed by ProgramTable.OutermostPath / ContainedPath (kb/Work PB2843)");
         // Run-unit start = initial state for the unit's static data (§2023:14.6.2.3.2 case 1), and run-unit termination
-        // releases it (§2023:14.6.11 3/4/6) — both through the run unit's ONE static-storage adoption (kb/Work PB1069). A reset
+        // releases it (§2023:14.6.11 3/4/6) — both through the run unit's ONE static-storage adoption. A reset
         // runs as it is adopted and may throw, so every unit's is adopted BEFORE any node is registered: a module whose
         // static reset fails has registered nothing.
         foreach (var n in staged)

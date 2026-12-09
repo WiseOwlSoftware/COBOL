@@ -66,7 +66,7 @@ public sealed class OperandContextRulesTests
     /// or the USING phrase of a CALL or INVOKE statement" — an enumeration of CONTEXTS, not a property of the
     /// operand. Deriving it from "class index is not class numeric" rejected <c>SET IN1 TO IDN1</c> in eight NIST
     /// programs, every one a SET statement SR10 names outright.</para>
-    /// <remarks>⛔ THE ROW SET IS DERIVED FROM <c>Enum.GetValues</c>, NOT HAND-LISTED (kb/Work PB224). As four
+    /// <remarks>⛔ THE ROW SET IS DERIVED FROM <c>Enum.GetValues</c>, NOT HAND-LISTED. As four
     /// <c>InlineData</c> rows it was total over the members that HAPPENED to be written down: a fifth
     /// <c>OperandContext</c> member could take any axis values it liked and this fact stayed green, which is the
     /// transposition hazard the fact exists to catch, one member later. The expectations still have to be
@@ -82,9 +82,9 @@ public sealed class OperandContextRulesTests
             // SET / SEARCH / a relation condition: on r7's list AND SR10's.
             ["ArithmeticIndexWindow"] = (true, false, true, false),
             // A subscript segment / PERFORM VARYING: on r7's list ("as a subscript; in the VARYING phrase of a
-            // PERFORM statement"), NOT on SR10's (kb/Work PB215).
+            // PERFORM statement"), NOT on SR10's.
             ["ArithmeticIndexNameWindow"] = (true, false, false, false),
-            // A parenthesized sole intrinsic argument (kb/Work PB4635): Arithmetic's row (8.8.1.1 screens it; SR10 lists no
+            // A parenthesized sole intrinsic argument: Arithmetic's row (8.8.1.1 screens it; SR10 lists no
             // "arithmetic expression", only the argument itself) plus 8.8.2's "a boolean expression enclosed in parentheses",
             // the other alternative 8.4.3.2.3 SR8 lists for an argument.
             ["GroupedFunctionArgument"] = (true, true, false, true),
@@ -123,7 +123,7 @@ public sealed class OperandContextRulesTests
     /// OperandContext.ArithmeticIndexWindow</c>) — PB155 widened one such list and not its twin, and PB172 is the
     /// twin that was never widened. Every consumer must read <c>Rules()</c>, so "which arm did I fix" stops being
     /// a question that can be asked.
-    /// <para>⛔ THE ARITY AND THE SCOPE ARE BOTH LOAD-BEARING, AND BOTH WERE WRONG (kb/Work PB224). The first cut
+    /// <para>⛔ THE ARITY AND THE SCOPE ARE BOTH LOAD-BEARING, AND BOTH WERE WRONG. The first cut
     /// required at least one <c>or</c> (<c>(…)+</c>) and scanned ONE file — so it could not have fired on the
     /// defect its own docstring names: PB172's site was <c>if (context is OperandContext.Arithmetic &amp;&amp; …)</c>,
     /// a SINGLE member with no <c>or</c>, and a screen written the same way in <c>ReferenceResolver</c> or any

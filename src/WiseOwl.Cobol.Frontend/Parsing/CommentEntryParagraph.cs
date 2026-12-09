@@ -5,7 +5,7 @@ using Antlr4.Runtime.Tree;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE ONE "is this a comment-entry paragraph" question (kb/Work PB6009): the six identification paragraphs whose
+/// <summary>⛔ THE ONE "is this a comment-entry paragraph" question: the six identification paragraphs whose
 /// body is a comment-entry (<c>AUTHOR</c>, <c>INSTALLATION</c>, <c>DATE-WRITTEN</c>, <c>DATE-COMPILED</c>, <c>SECURITY</c>,
 /// and the removed <c>REMARKS</c>), each the grammar shape <c>KEYWORD DOT commentEntry? DOT</c> (§1985:VI.3.2.1.2 SR1:
 /// "The comment-entry may be any combination of the characters from the computer's character set"). The reference-format

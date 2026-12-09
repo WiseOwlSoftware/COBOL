@@ -78,7 +78,7 @@ public sealed class FunctionValueLaneDriftTests
     /// <see cref="IntrinsicCarrierRules.SdidiQuotientFunctions"/>, <see cref="IntrinsicCarrierRules.SelectionFunctions"/>) route a call
     /// to its SDIDI body, so each member's runtime body needs one in <see cref="IntrinsicCarrierRules.NativeSdidiBodies"/> - else
     /// the prediction would name a lane the renderer cannot take (kb/Work PB3268, review R2-1). The sets name functions and
-    /// the bodies are runtime methods, so each member meets its body through its catalog row (kb/Work PB4370).</summary>
+    /// the bodies are runtime methods, so each member meets its body through its catalog row.</summary>
     [Fact]
     public void TheSdidiRoutedSets_AreSubsetsOfNativeSdidiBodies()
     {
@@ -103,7 +103,7 @@ public sealed class FunctionValueLaneDriftTests
                 $"SelectionFunctions names FUNCTION {fn}, which has no native SDIDI body in NativeSdidiBodies (kb/Work PB6311)");
     }
 
-    /// <summary>⛔ A FUNCTION WITH A WIDE ROW HAS A WORK RULE (kb/Work PB6749): <see cref="IntrinsicCarrierRules.WideWorkRules"/> is
+    /// <summary>⛔ A FUNCTION WITH A WIDE ROW HAS A WORK RULE: <see cref="IntrinsicCarrierRules.WideWorkRules"/> is
     /// exactly the functions whose carrier-body row has a wide body, so <c>IntrinsicRenderer.RenderWide</c> never asks the work bound of a
     /// function it does not name.</summary>
     [Fact]
@@ -172,7 +172,7 @@ public sealed class FunctionValueLaneDriftTests
     }
 
     /// <summary>⛔ A FUNCTION'S BINARY64 VALUE IS AN APPROXIMATION OR A FLOAT ITEM'S CONTENT BY ONE PREDICATE, ASKED BY THE BINDER AND BY
-    /// THE RENDERER (kb/Work PB4622): the floating-math family and a function of approximations only return an approximation, which
+    /// THE RENDERER: the floating-math family and a function of approximations only return an approximation, which
     /// lands by its shortest round-trip decimal; ABS, MAX, FRACTION-PART, SUM ... over a float ITEM return a value derived from the
     /// item's exact binary64 (§2023:15.59.4 RV1 "the content of the argument"), which lands as the item does.</summary>
     [Theory]

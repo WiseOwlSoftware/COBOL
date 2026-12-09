@@ -8,12 +8,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// function with the exception that when data-name-2 is an occurs-depending group item, the maximum size of the data
 /// item is used"). It lived inside <c>IntrinsicBinder</c> while the CONSTANT entry read <see cref="DataItem.ImageWidth"/>
 /// — a second, drifted copy that answered 4 for an alphanumeric group of X(2) + N(2), where the function answered 6,
-/// and a bit item's byte OCCUPANCY where r1 counts its boolean positions (kb/Work PB1213). A data-model fact, so the
+/// and a bit item's byte OCCUPANCY where r1 counts its boolean positions. A data-model fact, so the
 /// data-division and procedure-division binders both read it here.
 /// </summary>
 internal static class ItemLength
 {
-    /// <summary>§2023:15.50.4 RV1/r2/r3 for a FIXED item (kb/Work PB61): an elementary boolean item's BOOLEAN positions
+    /// <summary>§2023:15.50.4 RV1/r2/r3 for a FIXED item: an elementary boolean item's BOOLEAN positions
     /// (r1), an elementary usage-national item's NATIONAL positions (r2), and for everything else — an
     /// alphanumeric group, a DISPLAY leaf, a COMP/PACKED leaf, an INDEX/POINTER/PROGRAM-POINTER/COMP-1/COMP-2
     /// carrier — the length "in alphanumeric character positions" (r3), which is the byte width under WiseOwl COBOL's
@@ -25,7 +25,7 @@ internal static class ItemLength
     internal static int Positions(DataItem item) => RecordLayout.ItemSize(ExactPositions(item));
 
     /// <summary><see cref="Positions"/> in 64 bits: the form a CONSTANT entry's length phrase reads while the data division binds, before
-    /// the size limit has screened the item it measures (kb/Work PB5695).</summary>
+    /// the size limit has screened the item it measures.</summary>
     internal static long ExactPositions(DataItem item)
     {
         // THE ONE category reader (D20/PB79): an elementary item's own picture, a bit / national GROUP's as-if picture
@@ -37,14 +37,14 @@ internal static class ItemLength
             // r2 — NATIONAL character positions, counted by THE ONE national-position authority
             // (Place.NationalWindow.PositionsOf, the same count the storage geometry and the byte-window gate
             // read), never re-derived as pic.Length. ⛔ The two differ for exactly the shape §2023:13.18.60.3 SR12's
-            // national-form numeric made reachable (kb/Work PB646): a SIGN IS SEPARATE position is a character
+            // national-form numeric made reachable: a SIGN IS SEPARATE position is a character
             // position and not a digit position (§2023:13.18.52.4 GR6a), so `PIC S9(3) USAGE NATIONAL SIGN IS LEADING
             // SEPARATE` is FOUR national positions while pic.Length is its three digits — and r3's DISPLAY arm
             // below already counted the separate sign, so the two arms of ONE rule disagreed.
             // A national GROUP is not elementary: PositionsOf answers null and §2023:13.18.29.4 GR2b's as-if
             // PICTURE N(m) length is the count (the `?? pic.Length` arm).
             // r2 is worded over the USAGE ("an elementary data item of usage national"), and a category-national item
-            // is always of usage national, so the usage alone is the test (kb/Work PB546).
+            // is always of usage national, so the usage alone is the test.
             if (pic.Usage is Usage.National)
                 return NationalWindow.PositionsOf(item) ?? pic.Length;                      // r2 — national positions
         }
@@ -62,7 +62,7 @@ internal static class ItemLength
     {
         return RecordLayout.ItemSize(ExactStandardDataFormatCharacters(item));
 
-        // In 64 bits through the one group sum (RecordLayout.OverStorageChildren), narrowed once (kb/Work PB5695).
+        // In 64 bits through the one group sum (RecordLayout.OverStorageChildren), narrowed once.
         static long ExactStandardDataFormatCharacters(DataItem item) =>
             item.Pic is { } pic && !item.IsGroup
                 ? IsStoredAsDigits(pic) ? pic.Digits : RecordLayout.ExactByteWidth(item)

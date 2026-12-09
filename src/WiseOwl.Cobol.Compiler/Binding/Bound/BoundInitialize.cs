@@ -45,7 +45,7 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
     /// literal-1 — for the rule that is asked of the PHRASE rather than of any receiver: §2023:14.9.20.3 SR4, "a MOVE
     /// statement with identifier-2 or literal-1 as the sending item and an item of the specified category as the
     /// receiving operand shall be valid". Its edition-gated half, §2023:14.9.25.3 SR5's figurative→numeric rows, is
-    /// the post-bind <c>VersionConformancePass</c>'s (kb/Work PB879), which is why the phrase rides the node.
+    /// the post-bind <c>VersionConformancePass</c>'s, which is why the phrase rides the node.
     /// Every implicit INITIALIZE statement of §2023:14.9.20.4 GR3 carries the one phrase it was written with. Empty
     /// when no REPLACING phrase is specified.</summary>
     public IReadOnlyList<InitializeReplacingItem> Replacing { get; init; } = [];
@@ -54,7 +54,7 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
 /// <summary>One REPLACING item: the category-name set and its sending operand (§2023:14.9.20.2).</summary>
 public sealed record InitializeReplacingItem(InitializeCategorySet Categories, BoundOperand Sender);
 
-/// <summary>One step of an expanded INITIALIZE. A <c>[BoundNode]</c> CONTAINER root (kb/Work PB6233): the generated
+/// <summary>One step of an expanded INITIALIZE. A <c>[BoundNode]</c> CONTAINER root: the generated
 /// <c>IInitializeActionVisitor&lt;T&gt;</c> is the one dispatch over its leaves (the emitter's and <c>UsageCollectionPass</c>'s), so
 /// a new action is a compile error in every consumer, and the generated value walk reads each leaf's operands through it.</summary>
 [BoundNode]
@@ -68,7 +68,7 @@ public closed record InitializeAction
 /// <summary>One implicit elementary MOVE (ISO §2023:14.9.20.4 GR4 — "Otherwise, the implicit statement is: MOVE
 /// sending-operand TO receiving-operand"): the <see cref="BoundMove"/> itself, stored under the MOVE rules (§2023:14.9.25
 /// — conversion, editing, JUSTIFIED/padding, truncation).
-/// <para>⛔ THE MOVE IS BOUND, NOT A PAIR THE EMITTER TURNS INTO ONE (kb/Work PB880). This record used to carry
+/// <para>⛔ THE MOVE IS BOUND, NOT A PAIR THE EMITTER TURNS INTO ONE. This record used to carry
 /// (Target, Source) and <c>InitializeEmitter</c> built <c>new BoundMove(s.Source, [s.Target])</c> at EMIT time —
 /// downstream of <c>MoveBinder.MarkFillImageStorage</c>, whose <c>StoreAsImage</c> fact <c>StorageFormPass</c>
 /// consumes — so <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> over an ordinary <c>PIC 9(3)</c> aborted the
@@ -87,7 +87,7 @@ public sealed record InitializeStore(BoundMove Move) : InitializeAction
     public override IEnumerable<Place> Receivers() => Move.Targets;
 }
 
-/// <summary>⛔ THE VALUE-PHRASE STORE OF A RECEIVER A MOVE WOULD TRANSFORM (kb/Work PB4512): ISO §2023:14.9.20.4 GR6a.3
+/// <summary>⛔ THE VALUE-PHRASE STORE OF A RECEIVER A MOVE WOULD TRANSFORM: ISO §2023:14.9.20.4 GR6a.3
 /// asks for a sending-operand that, "when moved to the receiving-operand with a MOVE statement, produces the same
 /// result as the initial value of the data item as produced by the application of the VALUE clause" — and for a
 /// receiver whose MOVE edits, justifies or blanks, the raw VALUE literal is not that operand, because the VALUE
@@ -142,7 +142,7 @@ public sealed record InitializeLoop(MethodLocal Var, AllCount Count, IReadOnlyLi
 /// arm's <see cref="InitializeOccurrenceArm.When"/> spans index straight into them. Arms are TESTED IN ORDER and the
 /// first that holds wins: they are written phrase by phrase from the LAST phrase of the clause back (§2023:13.18.63.4
 /// GR15, "the value defined by the last specified FROM phrase in the VALUE clause is assigned to the table
-/// element"), one arm per distinct literal of a phrase, each a RANK RANGE over the phrase's run (kb/Work PB1722) —
+/// element"), one arm per distinct literal of a phrase, each a RANK RANGE over the phrase's run —
 /// so the select is O(literals written), never O(occurrences): a phrase over a hundred million elements is one
 /// arm.</para></summary>
 public sealed record InitializeOccurrenceSelect(
@@ -217,7 +217,7 @@ public sealed record InitializeErrorAction(string Feature) : InitializeAction
 /// <para>NATIONAL-EDITED is its OWN member even though GR6c's fill table gives it the same "Figurative constant
 /// national SPACES" as NATIONAL: GR5c matches a REPLACING/TO VALUE category-name against the receiving operand's
 /// §2023:8.5.2 category, and those are two different categories (§2023:8.5.2.10 vs §2023:8.5.2.11), so folding them would make
-/// `REPLACING NATIONAL DATA BY …` reach a national-edited item the rule does not name (kb/Work PB492).</para>
+/// `REPLACING NATIONAL DATA BY …` reach a national-edited item the rule does not name.</para>
 /// <para><see cref="MessageTag"/> is spellable as a category-name (§2023:8.9 reserves MESSAGE-TAG from 2023) and classifies a
 /// USAGE MESSAGE-TAG receiver (<see cref="PicCategory.MessageTag"/>, kb/Work PB4740).</para>
 /// <para>⛔ ORDINALS ARE LOAD-BEARING: <see cref="InitializeCategorySet"/> is a bitmask over them, so the member
@@ -236,7 +236,7 @@ public enum InitializeCategory
 /// category-name of two categories, and every rule that consumes a category-name (§2023:14.9.20.4 GR5c.1's "one of the
 /// categories specified or implied in the VALUE phrase", GR5c2's "one of the categories specified in the
 /// REPLACING phrase", GR6b's "associated with the category specified in the REPLACING phrase") is a MEMBERSHIP
-/// test. Modelling it as a scalar rejected every multi-category spelling at every edition (kb/Work PB415).
+/// test. Modelling it as a scalar rejected every multi-category spelling at every edition.
 /// <para>A bitmask rather than a set object: the whole thing is one <c>int</c> on the bind path, membership is one
 /// AND, and the union that §2023:14.9.20.3 SR6 ("the same category shall not be repeated in a REPLACING phrase") and
 /// §2023:5.2.6.4's "only once" both test is one OR — so the fourteenth category-name is a new enum member and nothing
@@ -302,7 +302,7 @@ public static class InitializeCategories
         // §2023:8.5.2.11 national-edited is its OWN category, and the `EditMask: not null` pair is what the model
         // carries it as (the same shape alphanumeric-edited uses, one arm above). GR6c fills it with "Figurative
         // constant national SPACES" — the same fill as national — but GR5c's category-name MATCH must tell the
-        // two apart, which a folded arm could not (kb/Work PB492).
+        // two apart, which a folded arm could not.
         { Category: PicCategory.National, EditMask: not null } => InitializeCategory.NationalEdited,
         { Category: PicCategory.National } => InitializeCategory.National,   // GR6c: national → SPACES
         // GR4/GR6c: pointer & object-reference receivers are initialized by an implicit SET … TO the predefined
@@ -311,7 +311,7 @@ public static class InitializeCategories
         { Category: PicCategory.ProgramPointer } => InitializeCategory.ProgramPointer,
         { Category: PicCategory.FunctionPointer } => InitializeCategory.FunctionPointer,
         { Category: PicCategory.ObjectReference } => InitializeCategory.ObjectReference,
-        { Category: PicCategory.MessageTag } => InitializeCategory.MessageTag,   // GR4/GR6c: message-tag → NULL (kb/Work PB4740)
+        { Category: PicCategory.MessageTag } => InitializeCategory.MessageTag,   // GR4/GR6c: message-tag → NULL
         _ => null,
     };
 
@@ -320,7 +320,7 @@ public static class InitializeCategories
     /// phrase, a MOVE statement with identifier-2 or literal-1 as the sending item and <b>an item of the specified
     /// category</b> as the receiving operand shall be valid." The receiving operand of that hypothetical MOVE is
     /// the CATEGORY, not any actual receiver, so the whole rule is a bind-time screen over the REPLACING phrase
-    /// and needs no receiver walk (kb/Work PB416).
+    /// and needs no receiver walk.
     /// <para>The five SET-form categories return <see langword="null"/>: SR4's FIRST paragraph governs them and
     /// asks about a SET statement, which <c>StatementValidation.CheckInitializeReplacingSetCategoryAgrees</c>
     /// answers. Table 16 has no row or column for them at all — §2023:14.9.25.3 SR1 bars class index, message-tag,

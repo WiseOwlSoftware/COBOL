@@ -20,7 +20,7 @@ public sealed class ReturnedValueMaximumTests
     public void TheMaximum_IsTheNumberRowDocA193Publishes()
     {
         // The register row is held to the facts file by scripts/docchecks/facts.py (maximum_findings); the facts file is
-        // held to the compiler by DocumentedFactsDriftTests, so no compiler test opens the Markdown (kb/Work PB4453).
+        // held to the compiler by DocumentedFactsDriftTests, so no compiler test opens the Markdown.
         Assert.Equal((long)CobolIntrinsics.ReturnedValueMaximum, DocFacts.Number("returnedValueMaximum"));
         Assert.Equal(CobolDynString.MaxLength, CobolIntrinsics.ReturnedValueMaximum);
     }

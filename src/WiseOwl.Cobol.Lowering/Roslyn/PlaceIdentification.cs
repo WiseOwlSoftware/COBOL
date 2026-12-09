@@ -33,7 +33,7 @@ internal static class PlaceIdentification
     /// <summary>The ONE hoist every verb emitter hands <see cref="Freeze(Place, Func{string, string})"/>: it writes
     /// <c>var __identN = &lt;fragment&gt;;</c> at the current point of the statement's emission and returns the local's
     /// name. A verb freezes ALL of its operands before it reads or stores any (§2023:14.6.4 GR7), so the locals are assigned
-    /// at the head of the statement. UNSTRING and INSPECT (kb/Work PB1123) share it, and so does any verb adopted
+    /// at the head of the statement. UNSTRING and INSPECT share it, and so does any verb adopted
     /// next.</summary>
     public static Func<string, string> Hoister(EmitContext ctx) => fragment =>
     {
@@ -42,7 +42,7 @@ internal static class PlaceIdentification
         return name;
     };
 
-    /// <summary>⛔ THE SENDING OPERAND IS EVALUATED BEFORE THE RECEIVING OPERAND IS IDENTIFIED (kb/Work PB3261) — the
+    /// <summary>⛔ THE SENDING OPERAND IS EVALUATED BEFORE THE RECEIVING OPERAND IS IDENTIFIED — the
     /// store <paramref name="store"/> of <paramref name="value"/> (the rendered sending value) into
     /// <paramref name="receiver"/>, ordered so that every run-time step of evaluating the sender happens before any
     /// run-time step of identifying the receiver.
@@ -68,7 +68,7 @@ internal static class PlaceIdentification
             ? $"{{ var {SendingValueLocal} = {value}; {store(SendingValueLocal)} }}"
             : store(value);
 
-    /// <summary>⛔ THE ONE TEST OF WHETHER A STORE EVALUATES ITS SENDING VALUE FIRST (kb/Work PB3261, PB6874): both the sender and the receiver identify an item at run time, so
+    /// <summary>⛔ THE ONE TEST OF WHETHER A STORE EVALUATES ITS SENDING VALUE FIRST (kb/Work PB6874): both the sender and the receiver identify an item at run time, so
     /// §2023:14.9.25.4 GR1's order (the sending operand is identified before the receiving one) is observable. The text (<see cref="SenderFirst"/>) and every converted family
     /// (<c>AlphanumericMove</c>, <c>SetNodes</c>) ask this, so the rule is stated once.</summary>
     public static bool SenderFirstApplies(BoundOperand sender, Place receiver) =>
@@ -99,7 +99,7 @@ internal static class PlaceIdentification
     public static BoundOperand? Freeze(BoundOperand? op, Func<string, string> hoist) =>
         op is BoundFieldOperand f ? f with { Place = Freeze(f.Place, hoist) } : op;
 
-    /// <summary>⛔ A RECEIVER IDENTIFIED AT ITS STORE INTO LOCALS A FREEZE DECLARED (kb/Work PB5385) — <paramref name="place"/> with its k-th
+    /// <summary>⛔ A RECEIVER IDENTIFIED AT ITS STORE INTO LOCALS A FREEZE DECLARED — <paramref name="place"/> with its k-th
     /// run-time fragment rendered <c>(locals[k] = fragment)</c>, where <paramref name="locals"/> are the names
     /// <see cref="Freeze(Place, Func{string, string})"/> hoisted the SAME place's fragments into, in its order. The store that renders it evaluates
     /// each fragment exactly where it would have (after the sending operand, §2023:14.9.25.4 GR1 and <see cref="SenderFirst"/>), once, and

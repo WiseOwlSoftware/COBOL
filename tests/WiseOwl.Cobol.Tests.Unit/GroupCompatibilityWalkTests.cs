@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE §2023:8.5.1.12 WALK MEASURES A PAIR, NOT EITHER GROUP ALONE (kb/Work PB2689).
+/// ⛔ THE §2023:8.5.1.12 WALK MEASURES A PAIR, NOT EITHER GROUP ALONE.
 /// <para>ISO §2023:8.5.1.12.3: "Two corresponding tables match when the byte length of their elements is equal and their
 /// elements are compatible", and "If one of the corresponding tables is not a dynamic-capacity table ... the
 /// dynamic-capacity table is considered to be the same length as the corresponding table". So when two corresponding

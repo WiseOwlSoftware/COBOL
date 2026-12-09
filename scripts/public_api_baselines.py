@@ -8,7 +8,7 @@ every caller (the landing's arm 0b in `landing_check.py`, and the gate audit `PU
 
   · NO SYMBOL IS LISTED TWICE. RS0025 fails the Release build on a symbol twice in one file or in two baselines of one
     directory (Shipped and Unshipped are one project's API), and plain git keeps a symbol twice when two branches add it
-    at different places (kb/Work PB3694). `baseline_duplicates` is the rule, `baseline_stops` its landing check over a
+    at different places. `baseline_duplicates` is the rule, `baseline_stops` its landing check over a
     branch's tree.
   · AN UNSHIPPED BASELINE IS IN ONE ORDER: its non-blank lines in ordinal order (`#nullable enable`'s `#`, 0x23, and
     `*REMOVED*`'s `*`, 0x2A, sort before every symbol, so one ordinal sort of the file keeps the header first). Two branches that
@@ -55,7 +55,7 @@ def is_unshipped(path: str) -> bool:
 
 def baseline_duplicates(files: dict[str, str]) -> list[str]:
     """The symbols the baselines `files` ({path: text}) list twice, which Microsoft.CodeAnalysis.PublicApiAnalyzers fails
-    the build on as RS0025 (kb/Work PB3694): a symbol line twice in one file, or one plain line in two files of one directory
+    the build on as RS0025: a symbol line twice in one file, or one plain line in two files of one directory
     (Shipped and Unshipped are one project's API). A `*REMOVED*X` line is a different line from the Shipped `X` it removes,
     so that pair is no finding. A line is compared without its CR; a blank line and a `#` header line are no symbol. Sorted,
     one finding per symbol and place, each naming the file(s)."""
@@ -118,11 +118,11 @@ def baseline_texts(repo: pathlib.Path, git: Callable[..., Any], tree: str) -> di
 
 def baseline_stops(repo: pathlib.Path, rev: str, git: Callable[..., Any]) -> list[str]:
     """The public-API baselines of the landing's own tree that list a symbol twice, or in both PublicAPI.Shipped.txt and
-    PublicAPI.Unshipped.txt (kb/Work PB3694): RS0025 fails the Release build on one. Plain git keeps a symbol both sides
+    PublicAPI.Unshipped.txt: RS0025 fails the Release build on one. Plain git keeps a symbol both sides
     added at different places twice (kb/Work PB5110: no merge driver sorts the baselines as a set any more); this reads
     what the branch's head holds, which no local test of a branch ever read.
 
-    What it does NOT read is GitHub's merge group's own merge. That merge runs no driver (PB3642) and keeps a symbol both
+    What it does NOT read is GitHub's merge group's own merge. That merge runs no driver and keeps a symbol both
     sides added at different places twice, but it merges the pushed head with the main of the moment it is made. Every
     caller presents a head that already contains origin/main (enqueue.queue refuses any other, exit 2; the landing lane
     checks from the merge base, which the head contains), so a `git merge-tree` of the two is the head's own tree and

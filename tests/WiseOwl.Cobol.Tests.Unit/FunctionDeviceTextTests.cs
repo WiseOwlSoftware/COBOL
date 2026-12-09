@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// value (<c>CobolNum.DeviceFunctionText</c>), and ABS, MAX, MIN, MEDIAN and MEAN of one argument return a COPY of an argument's
 /// item (<c>FunctionValueField</c>). The expected strings below are what <c>cobc -x -std=default</c> 3.2.0 printed for the same
 /// values (probe matrix in the PB3514 report), EXCEPT the rows marked NOT COPIED, where GnuCOBOL shows a figure the value does not have.
-/// The last section pins the same temporary's LENGTH (kb/Work PB3951).
+/// The last section pins the same temporary's LENGTH.
 /// </summary>
 public sealed class FunctionDeviceTextTests
 {
@@ -178,7 +178,7 @@ public sealed class FunctionDeviceTextTests
         Assert.Equal("0000000", FunctionValueField.OfDigits(Dec("0"), 7).DeviceText(false));
     }
 
-    // ── The temporary's LENGTH (kb/Work PB3951): FUNCTION LENGTH / BYTE-LENGTH of a numeric function measure the item DISPLAY shows ────────
+    // ── The temporary's LENGTH: FUNCTION LENGTH / BYTE-LENGTH of a numeric function measure the item DISPLAY shows ────────
     // ISO §2023:8.4.3.2.1 + §2023:15.4 make the function-identifier that temporary data item, §2023:15.50.4 RV2 / r3 and §2023:15.14.4 RV1 measure it, and §2023:15.4.1 leaves
     // its representation to the implementor, so GnuCOBOL 3.2.0's sizes are the answers (the probe matrix of the PB3951 report; the rows
     // marked NOT COPIED are the same two deliberate departures as DISPLAY's).

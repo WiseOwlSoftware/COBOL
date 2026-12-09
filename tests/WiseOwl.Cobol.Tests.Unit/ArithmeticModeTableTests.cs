@@ -35,7 +35,7 @@ public sealed class ArithmeticModeTableTests
     [InlineData(ArithmeticMode.Native, 31)]           //  2) "…greater than 31 digits is the 32nd digit…"
     [InlineData(ArithmeticMode.StandardBinary, 35)]   //  3) "…the argument has more than 35 digits…"
     [InlineData(ArithmeticMode.StandardDecimal, 34)]  //  4) "…the argument has more than 34 digits…"
-    // The 2002 STANDARD mode takes native's 31 in both editions that have it (kb/Work PB5718): §2002:15.54.2 AR1 "digit is a
+    // The 2002 STANDARD mode takes native's 31 in both editions that have it: §2002:15.54.2 AR1 "digit is a
     // string of one to 31 digits" for every mode, and §2014:15.86.3 RV1 NOTE 2 "If either standard arithmetic or native
     // arithmetic is in effect, because the character in error for an argument that is greater than 31 digits is the 32nd digit".
     [InlineData(ArithmeticMode.Standard, 31)]
@@ -123,7 +123,7 @@ public sealed class ArithmeticModeTableTests
     [Fact]
     public void TheSdidiExponentBounds_AreWrittenDownExactlyOnce()
     {
-        // ⛔ THE DRIFT GUARD (kb/Work PB194). The fourth copy is one edit away, and the two copies that
+        // ⛔ THE DRIFT GUARD. The fourth copy is one edit away, and the two copies that
         // existed were found only because a survey happened to read both files. 6145 is the SDIDI's STRICT
         // UPPER DECADE BOUND — the exponent its all-nines maximum 9.999…E+6144 = (1 − 10⁻³⁴)·10^6145 sits just
         // under, which is the quantity the caller's over-approximated `intDigits + MaxExp` is compared against

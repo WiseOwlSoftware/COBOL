@@ -15,7 +15,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A TABLE'S INITIAL STATE IS EMITTED FROM ITS OCCURRENCE RUNS, NEVER ELEMENT BY ELEMENT (kb/Work PB1722).
+/// ⛔ A TABLE'S INITIAL STATE IS EMITTED FROM ITS OCCURRENCE RUNS, NEVER ELEMENT BY ELEMENT.
 /// <para>`03 G OCCURS 10000. 05 T PIC X OCCURS 10000 VALUE "A" FROM (1 1).` is legal source naming one hundred
 /// million table elements. The plan materialized a subscript-tuple dictionary entry per element and every lane
 /// read it element by element, and the record-struct lane wrote an array literal with one initializer per

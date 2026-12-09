@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A COMPILATION READS ITS SOURCE WHATEVER ELSE HOLDS IT OPEN (kb/Work PB6076). <see cref="CompilationInputs.ReadSourceText"/>
+/// ⛔ A COMPILATION READS ITS SOURCE WHATEVER ELSE HOLDS IT OPEN. <see cref="CompilationInputs.ReadSourceText"/>
 /// read with <c>File.ReadAllBytes</c>, which shares read only, so a file another handle held with write or delete access was
 /// refused with "being used by another process": the gate's Conformance host saw it on a staged source
 /// (<c>.cache/compiled-programs/src/&lt;hash&gt;/&lt;case&gt;.cob</c>), which <c>CompiledProgramCache.StageFile</c> places by a

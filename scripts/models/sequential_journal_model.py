@@ -26,7 +26,7 @@ entry" (a fresh run unit's writable OPEN, which runs the entry step), that
 
 WHAT IT IS NOT. It models the protocol, not the bytes: a record is a token, a file is a list of records, L is a
 record count, a checksum is "the unit is whole or it is not". Framing, CRCs, the host APIs and the SidecarLockFiles
-publication dance are the implementation's (PB3340), whose IHostMedium simulator (2.2.2.12) re-runs these rows over
+publication dance are the implementation's, whose IHostMedium simulator (2.2.2.12) re-runs these rows over
 real bytes. The second run unit's statements run atomically at an interleaving point of the first — before every medium
 operation, and before every statement (the point where a ROLLBACK, a writable OPEN, a DELETE FILE or a COMMIT takes the
 entry mutex as its first act; offered the points before medium operations only, the second run unit could never begin
@@ -1147,7 +1147,7 @@ def execute(sc: Scenario) -> Outcome:
     try:
         fatal = False
         for stmt in sc.program:
-            fault.boundary()                           # the point before the statement: B may begin here (R3-1)
+            fault.boundary()                           # the point before the statement: B may begin here
             st = run_statement(a, stmt)
             out.statuses.append(st)
             if st == "30":
@@ -1231,7 +1231,7 @@ def sweep_scenario(base: Scenario) -> int:
 
 
 def sweep_interleavings(base: Scenario, b_prog: list, b_covered: bool) -> int:
-    """B's program at every interleaving point of A's: before every medium operation and before every statement (R3-1),
+    """B's program at every interleaving point of A's: before every medium operation and before every statement,
     with A continuing, and with A dying at its next point."""
     count = 0
     plain = run(base)

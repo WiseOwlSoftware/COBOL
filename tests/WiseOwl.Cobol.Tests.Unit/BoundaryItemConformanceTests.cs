@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE CONFORMANCE RULES A CALL ASKS AT RUN TIME OVER A BOUNDARY ITEM'S DESCRIPTION (kb/Work PB165), each stated from
+/// ⛔ THE CONFORMANCE RULES A CALL ASKS AT RUN TIME OVER A BOUNDARY ITEM'S DESCRIPTION, each stated from
 /// the clause that gives it: <see cref="BoundaryItem.ArgumentViolation"/> for an argument and its formal when the activated
 /// program is located by name at run time (ISO §2023:14.9.4.4 GR3d) — §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1 "the formal parameter
 /// shall be of the same length as the corresponding argument" for a program the activating element has no

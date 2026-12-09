@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// <see cref="DiagnosticBag.AddBeforeEffects"/> places each cause before the first effect it can explain, a tie in position
-/// going to the cause, and keeps the causes that share an effect in the order given (kb/Work PB4200). The order a
+/// going to the cause, and keeps the causes that share an effect in the order given. The order a
 /// compilation prints its diagnostics in is this compiler's presentation choice, so the expectations here are the documented
 /// contract of the method, each computed by hand from the positions written.
 /// </summary>

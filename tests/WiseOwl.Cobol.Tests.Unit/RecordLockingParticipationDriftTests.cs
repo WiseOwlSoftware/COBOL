@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A CONNECTOR IS A RECORD-LOCKING PARTICIPANT EXACTLY WHEN ITS RECORD LOCKS CAN BE SET, AND A SHARING CLAUSE, A
-/// SHARING OR RETRY PHRASE ON THE OPEN, OR THE NO OTHER MODE CONFERS NONE (kb/Work PB3372). ISO §2023:12.4.5.9.4 GR1:
+/// SHARING OR RETRY PHRASE ON THE OPEN, OR THE NO OTHER MODE CONFERS NONE. ISO §2023:12.4.5.9.4 GR1:
 /// <i>"If the LOCK MODE clause is omitted from a file control entry, a) If there is a SHARING clause in that file
 /// control entry, no record locks are set by the execution of I-O statements through the associated file
 /// connector"</i> and <i>"b) … 1. If an OPEN statement for the associated file connector has a SHARING phrase, no
@@ -62,7 +62,7 @@ public sealed class RecordLockingParticipationDriftTests
 
     /// <summary>One way a connector comes to be opened EXTEND, with the answers §2023:12.4.5.9.4 gives for it. The
     /// ordinal base is measured (and so non-zero) only for a participant whose file lock admits no other writer; a
-    /// writer that may meet another counts its ordinals off the medium instead (kb/Work PB2692).</summary>
+    /// writer that may meet another counts its ordinals off the medium instead.</summary>
     public sealed record Case(string Name, FileSharing? ClauseSharing, FileLockMode? ClauseLock,
         FileSharing? PhraseSharing, FileRetryKind Retry, bool Participates, long ExpectedOrdinalBase)
     {
@@ -131,7 +131,7 @@ public sealed class RecordLockingParticipationDriftTests
             Assert.Equal("00", OpenAs(reg, "F", c, FileOpenMode.Extend));
 
             var f = Connector(reg, "F");
-            Assert.NotNull(f.Physical);   // the medium's state reaches EVERY connector (kb/Work PB753)
+            Assert.NotNull(f.Physical);   // the medium's state reaches EVERY connector
             Assert.Equal(c.Participates, f.SharedPhysical is not null);
             Assert.Equal(c.ExpectedOrdinalBase, f.Physical!.ReleasedOrdinal);
 

@@ -69,7 +69,7 @@ public sealed partial class SpecialNamesBinder
         // §2023:8.8.3.3 GR3 makes a concatenation expression "equivalent to a literal of the same class and value,
         // [usable] anywhere a literal of that class may be used", so `IS "ISO " & "14651_2020_TABLE1"` is legal
         // here and folds to the one literal SR10 then classes. Refusing it would reject conforming source.
-        // ⛔ THE ONE DECODE (kb/Work PB3218): the literal's class is OperandLiteralClass's (a concatenation's by the
+        // ⛔ THE ONE DECODE: the literal's class is OperandLiteralClass's (a concatenation's by the
         // §2023:8.8.3.3 GR1 fold, a plain literal's by its prefix) and its characters LiteralCharsOf's — the pair the
         // ALPHABET / CLASS operands decode through — where this screen kept an inline copy of both. A figurative
         // HIGH-/LOW-VALUE written INSIDE SPECIAL-NAMES takes the NATIVE extremes (§2023:12.3.7.4 GR10 — one pair for both
@@ -149,7 +149,7 @@ public sealed partial class SpecialNamesBinder
             item == LengthItem ? Rule1985Length : item == OrdinalItem || item == ClassItem ? Rule1985Numeric : $"§2023:12.3.7.3 {Rule(item)}",
             $"§2023:12.3.7.3 {Rule(item)}");
 
-        /// <summary><see cref="Cite"/> as a message prints it, the standard named by <see cref="EditionInfo.Designated"/> (kb/Work PB6013).</summary>
+        /// <summary><see cref="Cite"/> as a message prints it, the standard named by <see cref="EditionInfo.Designated"/>.</summary>
         public string CiteRule(EditionInfo edition, char item) => EditionInfo.Designated(Cite(edition, item));
 
         /// <summary>The class every noninteger operand shall be (SR14 b2/c2, SR17 b3/c3).</summary>
@@ -217,7 +217,7 @@ public sealed partial class SpecialNamesBinder
                 // `int.TryParse` failed on an 11-digit ordinal and sent it to the CLASS rule below, which reported
                 // "each noninteger literal shall be an alphanumeric literal" for a literal that is an integer. A
                 // NONINTEGER numeric literal (1.5) is not an integer, so it is the class rule's noninteger literal and
-                // falls through to it (kb/Work PB770).
+                // falls through to it.
                 if (lit.numericLiteral() is { } numeric && IntegerLiteralDigits(numeric) is ({ } digits, var signed))
                     return Ordinal(digits, signed, text);
                 if (OperandLiteralClass(lit) == r.LiteralClass)
@@ -259,7 +259,7 @@ public sealed partial class SpecialNamesBinder
                 if (AlphabetFigurative(w.GetText()) is { } wordValue) return Of(wordValue);
                 // §2023:12.3.7.3 SR11 — literal-1 … literal-6 "shall specify neither a symbolic-character figurative
                 // constant nor a zero-length literal": a symbolic-character name reaches here as a word, and it is
-                // THAT rule it breaks, not the class rule below (kb/Work PB226).
+                // THAT rule it breaks, not the class rule below.
                 if (IsSymbolicCharacterName(w.GetText()))
                 {
                     Edition.Error(r.Code, $"{r.What}: {w.GetText()} — an operand shall not be a symbolic-character "
@@ -333,7 +333,7 @@ public sealed partial class SpecialNamesBinder
 
     /// <summary>⛔ WHERE A FIGURATIVE CONSTANT STANDS IN A SPECIAL-NAMES LITERAL SLOT, as data — what the slot is
     /// called, how it reports a refusal, what class it demands of an <c>ALL literal-1</c> operand and how it phrases
-    /// the §2023:12.3.7.3 SR11 symbolic-character bar. One value per CLAUSE KIND (kb/Work PB1537): the ALPHABET / CLASS
+    /// the §2023:12.3.7.3 SR11 symbolic-character bar. One value per CLAUSE KIND: the ALPHABET / CLASS
     /// operands (<see cref="FigurativeSlotOf"/>) and the ORDER TABLE / LOCALE text literals
     /// (<see cref="TryClauseTextLiteral"/>) read their figurative constants through the ONE
     /// <see cref="SpecialNamesFigurative"/>, which had been written only for the first two — the third screen refused
@@ -373,7 +373,7 @@ public sealed partial class SpecialNamesBinder
     /// constant nor a zero-length literal</i>": <c>ALL symbolic-character-1</c> is the symbolic-character figurative
     /// constant a literal-slot can still spell (Format 7), and was reported as "not a character" before — a real
     /// rule answering a different question. ⛔ It used to be REFUSED outright in an ALPHABET literal phrase under that
-    /// same SR11 (kb/Work PB976's sweep) and, in the ORDER TABLE / LOCALE screen, STILL was (kb/Work PB1537).</summary>
+    /// same SR11 (kb/Work PB976's sweep) and, in the ORDER TABLE / LOCALE screen, STILL was.</summary>
     private string? SpecialNamesFigurative(Core.FigurativeConstantContext fig, FigurativeSlot slot)
     {
         if (fig.ALL() is null) return AlphabetFigurative(fig.GetText()) ?? FigurativeNotACharacter(fig, slot);
@@ -418,9 +418,9 @@ public sealed partial class SpecialNamesBinder
     /// word that is no quoted literal. ⛔ ONE classifier, <see cref="CobolLiteral.ClassOf"/>, keyed on the parsed
     /// PREFIX: the former alphanumeric test asked <c>CobolLiteral.IsStringLiteral</c>, which answers true for EVERY
     /// prefixed quoted literal, so N"A" and B"1" passed as alphanumeric and <c>ALPHABET A IS N"A"</c> /
-    /// <c>CLASS C IS N"0" THRU N"9"</c> compiled clean (kb/Work PB976). A §2023:8.8.3.3 concatenation expression is of
+    /// <c>CLASS C IS N"0" THRU N"9"</c> compiled clean. A §2023:8.8.3.3 concatenation expression is of
     /// the class §2023:8.8.3.3 GR1 folds pairwise — THE ConcatFolder answer, never the leading operand's prefix, which
-    /// called <c>SPACE &amp; N"A"</c> alphanumeric (kb/Work PB1406).</summary>
+    /// called <c>SPACE &amp; N"A"</c> alphanumeric.</summary>
     internal LiteralClass? OperandLiteralClass(Core.LiteralContext lit)
     {
         if (lit.nonNumericLiteral()?.concatenationExpression() is { } ce)
@@ -457,7 +457,7 @@ public sealed partial class SpecialNamesBinder
         constant.Category is not PicCategory.Numeric && CobolLiteral.IsZeroLength(constant.RawText);
 
     /// <summary>Whether <paramref name="word"/> is a symbolic-character name of this paragraph — declared by any
-    /// SYMBOLIC CHARACTERS clause, read syntactically because the clauses are order-free (kb/Work PB226), or already
+    /// SYMBOLIC CHARACTERS clause, read syntactically because the clauses are order-free, or already
     /// bound. The ONE recognition §2023:12.3.7.3 SR11 asks, of a bare operand and of a concatenation operand alike.</summary>
     internal bool IsSymbolicCharacterName(string word) =>
         _host.Symbols.Configuration.IsSymbolicCharacterName(word);
@@ -468,7 +468,7 @@ public sealed partial class SpecialNamesBinder
     /// pairwise, otherwise the literal's own characters. ⛔ It never resolves an ORDINAL — that is SR14 b1/c1's job
     /// and it lives in <see cref="AlphabetOperands"/>, so the ALPHABET path can no longer inherit the CLASS clause's
     /// descriptor, message and rule number (kb/Work PB770 leg d).
-    /// <para>⛔ A word that is not a literal is not a literal (kb/Work PB791): this used to END with <c>return text</c>,
+    /// <para>⛔ A word that is not a literal is not a literal: this used to END with <c>return text</c>,
     /// the SPELLING of whatever it was handed, which is how <c>ALPHABET X IS SPACE</c> positioned S, P, A, C, E
     /// (PB770 fixed that arm) and <c>CURRENCY SIGN IS SPACE PICTURE SYMBOL "#"</c> bound the currency string "SPACE"
     /// (the other caller). Both callers screen the operand's class first (<see cref="LiteralPhraseOperand"/>,
@@ -496,7 +496,7 @@ public sealed partial class SpecialNamesBinder
     /// character set" between the bounds and GR7 k5 (ALPHABET) "the set of consecutive characters in the native character
     /// set", and the native national set is the 65,536 UTF-16 code units (DOC-A.1-188; docs/CONFORMANCE.md) — so a
     /// numeric ordinal under <c>IN</c> UCS-4 / UTF-8 that names a SUPPLEMENTARY character (two code units) is a character
-    /// with no position in that run, and is refused under the rule that says so, not under c4 (kb/Work PB1091). An ALSO
+    /// with no position in that run, and is refused under the rule that says so, not under c4. An ALSO
     /// phrase (ALPHABET only, GR7 k6: the operands share ONE ordinal position) asks the same of each operand.</para></summary>
     /// <param name="through">True for a THROUGH phrase, false for an ALSO phrase — the rule the supplementary-character
     /// refusal names.</param>

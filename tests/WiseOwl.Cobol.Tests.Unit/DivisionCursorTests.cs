@@ -89,7 +89,7 @@ public sealed class DivisionCursorTests
         Assert.False(cursor.InIdentificationDivisionAt(block2, block2.IndexOf("COPY", StringComparison.Ordinal)));
     }
 
-    [Theory] // the operands of a COPY or REPLACE statement are not text that stands in a division (kb/Work PB4241): the
+    [Theory] // the operands of a COPY or REPLACE statement are not text that stands in a division: the
              // pseudo-text names a division; the text did not. The statement runs to its separator period outside the
              // pseudo-text (a period inside it ends nothing), across lines
     [InlineData("COPY BOOK REPLACING ==A== BY ==PROCEDURE DIVISION==.\nREMARKS.")]
@@ -207,12 +207,12 @@ public sealed class DivisionCursorTests
              // carries a comment-entry candidate it cannot place (CommentEntryCarrier) for CommentEntryResolver to decide.
              // Lines are separated by '|'
     [InlineData(false, ">>IF X IS DEFINED|IDENTIFICATION DIVISION.|>>END-IF", null)]   // the omitted branch enters: it may be the selected one
-    [InlineData(true, ">>IF X IS DEFINED|PROCEDURE DIVISION.|>>END-IF", null)]         // … or leaves: the SELECTED branch may be it (R1-3)
+    [InlineData(true, ">>IF X IS DEFINED|PROCEDURE DIVISION.|>>END-IF", null)]         // … or leaves: the SELECTED branch may be it
     [InlineData(true, ">>IF X|PROCEDURE DIVISION USING A.|>>ELSE|PROCEDURE DIVISION.|>>END-IF", false)]   // both leave
     [InlineData(false, ">>IF X|ID DIVISION.|>>ELSE|IDENTIFICATION DIVISION.|>>END-IF", true)]            // both enter
     [InlineData(true, ">>EVALUATE X|>>WHEN 1|PROCEDURE DIVISION.|>>WHEN OTHER|PROCEDURE DIVISION.|>>END-EVALUATE", false)]
     [InlineData(true, ">>EVALUATE X|>>WHEN 1|PROCEDURE DIVISION.|>>WHEN 2|PROCEDURE DIVISION.|>>END-EVALUATE", null)]   // no OTHER
-    [InlineData(true, ">>EVALUATE X|>>WHEN 1|PROCEDURE DIVISION.|>>WHEN OTHERV|PROCEDURE DIVISION.|>>END-EVALUATE", null)]   // OTHERV is no default (R1-2)
+    [InlineData(true, ">>EVALUATE X|>>WHEN 1|PROCEDURE DIVISION.|>>WHEN OTHERV|PROCEDURE DIVISION.|>>END-EVALUATE", null)]   // OTHERV is no default
     [InlineData(true, ">>EVALUATE X|>>WHEN 1|IDENTIFICATION DIVISION.|>>WHEN OTHER|ID DIVISION.|>>END-EVALUATE", true)]   // all agree, OTHER is the default
     [InlineData(false, ">>IF A|>>IF B|IDENTIFICATION DIVISION.|>>END-IF|>>ELSE|IDENTIFICATION DIVISION.|>>END-IF", null)]
     [InlineData(true, ">>END-IF|>>ELSE|PROCEDURE DIVISION.", false)]   // a phrase with no group open moves nothing
@@ -297,7 +297,7 @@ public sealed class DivisionCursorTests
 
     [Fact] // the omitted branch of a >>IF spells IDENTIFICATION DIVISION: which division the text is in after >>END-IF depends on
            // the condition, so the converter CARRIES the REMARKS paragraph it cannot place — and CommentEntryResolver, on the
-           // compiled text (the branch is gone), finds a paragraph of the PROCEDURE DIVISION (kb/Work PB4241, PB4281)
+           // compiled text (the branch is gone), finds a paragraph of the PROCEDURE DIVISION
     public void OmittedBranchSpellingAnIdentificationDivision_DoesNotMakeLaterRemarksAComment()
     {
         string[] lines = Convert("000100 IDENTIFICATION DIVISION.\n000200 PROGRAM-ID. P.\n000300 PROCEDURE DIVISION.\n"

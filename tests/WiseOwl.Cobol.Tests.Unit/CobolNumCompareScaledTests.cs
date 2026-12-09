@@ -78,7 +78,7 @@ public sealed class CobolNumCompareScaledTests
     }
 
     /// <summary>The cap TEST changed from a digit-count loop to a power-of-ten compare when the CALL ABI put
-    /// this on a per-access path (kb/Work PB288). Equivalence is asserted against the reference meaning — the
+    /// this on a per-access path. Equivalence is asserted against the reference meaning — the
     /// low-order 38 digits of the exact shifted magnitude — across the whole boundary neighbourhood, so the
     /// O(1) rewrite cannot drift by one digit at the 38-digit edge.</summary>
     [Theory]

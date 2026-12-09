@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE EXCEPTION-SELECTION OPERANDS ARE WRITTEN ONCE, AND THE USE AND PERFORM STATEMENTS BOTH NAME THEM (kb/Work PB6139).
+/// ⛔ THE EXCEPTION-SELECTION OPERANDS ARE WRITTEN ONCE, AND THE USE AND PERFORM STATEMENTS BOTH NAME THEM.
 ///
 /// <para><b>The rule.</b> §2023:14.9.28.4 GR17: "The rules for determining a match are specified in General rules 3a to 3g of
 /// the USE statement." A Format-3 PERFORM's WHEN operand is therefore a USE operand: <c>exception-name-1 | exception-name-2

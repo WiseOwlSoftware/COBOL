@@ -139,7 +139,7 @@ public sealed class TypedefStrongTests
     /// bits". GA (bit 0) and GB (bit 24) are two subgroups of ONE declaration at DIFFERENT positions, so a
     /// cross-position MOVE is COBOL1533.
     /// <para>⚠ This test stated the criterion correctly while the code it pinned matched member-NAME PATHS, and it
-    /// passed only because this fixture's paths and positions happen to agree (kb/Work PB427). Its companions
+    /// passed only because this fixture's paths and positions happen to agree. Its companions
     /// <see cref="MoveSameOffsetDifferentlyNamedSubgroups_Accepted"/> (paths differ, positions agree → legal) and
     /// <see cref="MoveSamePathDifferentPosition_Rejected1533"/> (paths agree, positions differ → refused) are the
     /// pair that tells the two criteria apart, and neither existed before.</para></summary>
@@ -203,7 +203,7 @@ public sealed class TypedefStrongTests
             + string.Join("; ", diag));
     }
 
-    // ── ISO §2023:8.5.3.1, THE SAME-TYPE TEST ITSELF (kb/Work PB427) ──────────────────────────────────────────────
+    // ── ISO §2023:8.5.3.1, THE SAME-TYPE TEST ITSELF ──────────────────────────────────────────────
     // TypedefSameTypeTests-PB427. The clause has TWO alternatives over typed items and ONE relation under them:
     //   "Two typed items are of the same type when:
     //    — The items are described with TYPE clauses that reference equivalent type declarations; or
@@ -291,7 +291,7 @@ public sealed class TypedefStrongTests
     /// <summary>§2023:8.5.3.1's equivalence relation: a matching type-NAME is ONE conjunct. Two source elements each
     /// declare SHAPE-T; the names match and nothing else does (one 6-byte elementary item against two 3-byte ones),
     /// so the declarations are not equivalent and the whole-record MOVE is refused. Under the name-string criterion
-    /// this program COMPILED AND RAN, depositing "ABC"/"DEF" into two PIC 9(3) items (kb/Work PB427).</summary>
+    /// this program COMPILED AND RAN, depositing "ABC"/"DEF" into two PIC 9(3) items.</summary>
     [Fact]
     public void MoveNonEquivalentSameNamedDeclarations_Rejected1533()
     {

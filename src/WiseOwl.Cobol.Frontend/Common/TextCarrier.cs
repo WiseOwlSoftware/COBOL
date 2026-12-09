@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// THE CATALOGUE OF IN-BAND TEXT CARRIERS (kb/Work PB6443): the lines a text stage writes into the text for a LATER stage to
+/// THE CATALOGUE OF IN-BAND TEXT CARRIERS: the lines a text stage writes into the text for a LATER stage to
 /// decide, each a comment to every reader that does not know it — the floating comment indicator, then a Unicode
 /// NONCHARACTER (reserved for process-internal use and never in interchanged text, so no comment a programmer writes is one;
 /// kb/Work PB1350), then the kind's name. Every writer spells a carrier with <see cref="Text"/> and every reader asks
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// COBOL-85), and the lexer reads the carrier as the hidden <c>DEBUG_LINE</c> marker (<c>CobolLexer.g4</c>, whose spelling
 /// <see cref="Text"/> must equal: every <c>DebuggingLineRewriterTests</c> case finds its line by that token), which
 /// <c>DebuggingLineRewriter</c> then keeps (the unit's SOURCE-COMPUTER says WITH DEBUGGING MODE) or hides as a comment
-/// (kb/Work PB1705).</item>
+///.</item>
 /// <item><see cref="CommentEntry"/>: a COBOL-85 comment-entry candidate the logical conversion cannot place
 /// (docs/CONFORMANCE.md D-CE2; kb/Work PB4281); <c>CommentEntryCarrier</c> is the codec of its body.</item>
 /// <item><see cref="CopyNote"/>: the compiler's own note in place of a COPY statement that brought in no text.</item>
@@ -36,7 +36,7 @@ public sealed class TextCarrier
 
     /// <summary>The one-line note the compiler writes in place of a COPY statement that brought in no library text (not found,
     /// circular, unreadable, unparsable): its body is the compiler's message, inert. A note spelled with the plain
-    /// <c>*&gt;</c> was a floating comment the COBOL-85 gate refused as the 2002 indicator (kb/Work PB5588).</summary>
+    /// <c>*&gt;</c> was a floating comment the COBOL-85 gate refused as the 2002 indicator.</summary>
     public static readonly TextCarrier CopyNote = new((char)0xFDD2, "COPY ", bodyIsProgramText: false);
 
     /// <summary>Every carrier, the set a scanner skips (<see cref="At"/>).</summary>

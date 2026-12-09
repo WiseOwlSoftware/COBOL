@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// these pins remain as the citation-bearing documentation of WHY each golden diverges from the legacy.
 /// <para>ONE pair of pins is of a different KIND and is marked as such: <see cref="NC201A_VaryingAfterFromOuterInductionVariable_At1985_RunsSixBodies"/>
 /// and <see cref="NC201A_VaryingAfterFromOuterInductionVariable_From2002_RunsEightBodies"/> pin a PER-EDITION ORDER, not a legacy artefact: NC201A is a COBOL-85 program and the 1985 text orders the two
-/// operations of an AFTER step the way its CCVS check asserts (kb/Work PB5101).</para>
+/// operations of an AFTER step the way its CCVS check asserts.</para>
 /// </summary>
 public sealed class SpecPinnedNistTests
 {
@@ -122,7 +122,7 @@ public sealed class SpecPinnedNistTests
         Assert.Contains("NO  TEST(S) FAILED", output, StringComparison.Ordinal);
     }
 
-    /// <summary>NC201A PFM-TEST-F4-23 from 2002 (kb/Work PB436, PB5101): §2023:14.9.28.4 GR13e 2 a–c reset the inner
+    /// <summary>NC201A PFM-TEST-F4-23 from 2002: §2023:14.9.28.4 GR13e 2 a–c reset the inner
     /// variable before augmenting the outer one, so the body runs EIGHT times and the CCVS check, which asserts the
     /// 1985 order, FAILs; that report is the per-edition golden <c>tests/nist/valid-editions/2002/NC201A.txt</c> the
     /// INV-1-strong run at 2023 compares against (<see cref="CorpusManifest.GoldenPath"/>). The golden masks the

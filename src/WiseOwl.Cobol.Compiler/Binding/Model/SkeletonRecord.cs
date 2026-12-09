@@ -56,6 +56,6 @@ internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<boo
 /// digests of the components the key is made of (<c>ExpansionKey.Of</c>), so a compilation that finds this expansion stale can say
 /// which component changed. <see cref="Homes"/> are the simple names of the assemblies the classes it names lived in when it was made (each
 /// resolution in turn, then each actual; empty for a class the standard supplies): the key hashes a class's record, not its home, so
-/// they say which classes the expansion's code was compiled against (kb/Work PB4650).</summary>
+/// they say which classes the expansion's code was compiled against.</summary>
 internal sealed record ExpansionIdentity(string DefinitionIdentity, RecordList<string> ActualIdentities, string Key, RecordList<string> Parts,
     RecordList<string> Homes, bool OwnAssembly);

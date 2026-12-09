@@ -8,7 +8,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ THE ONE CLASSIFICATION OF A STATEMENT AS AN INPUT-OUTPUT STATEMENT (kb/Work PB6032): the parse tree's statement sorted
+/// <summary>⛔ THE ONE CLASSIFICATION OF A STATEMENT AS AN INPUT-OUTPUT STATEMENT: the parse tree's statement sorted
 /// into its <see cref="IoStatementForms"/> member here, and asked of the edition's own set (<see cref="InputOutputStatementSet"/>), so
 /// "is this an input-output statement" has one answer per edition: COBOL-85's fifteen (§1985:III.2 p139), the later editions' eight
 /// (§2023:9.1.13.1). A rule that names the term asks <see cref="Of"/>; none spells its own list of statement contexts.</summary>

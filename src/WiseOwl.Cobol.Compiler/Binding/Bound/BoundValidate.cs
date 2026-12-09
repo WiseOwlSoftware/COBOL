@@ -35,7 +35,7 @@ public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> St
 }
 
 /// <summary>One step of an expanded VALIDATE operand: an element, or the loop over one table dimension. A <c>[BoundNode]</c> CONTAINER root
-/// (kb/Work PB6233): the generated <c>IValidateStepVisitor&lt;T&gt;</c> is the one dispatch over its leaves, and the generated value walk reads
+///: the generated <c>IValidateStepVisitor&lt;T&gt;</c> is the one dispatch over its leaves, and the generated value walk reads
 /// each element's test through it.</summary>
 [BoundNode]
 public closed record ValidateStep

@@ -37,7 +37,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="CobolDynStructure.FromCodes"/>, never <c>code != 0</c>; the pad and trim space of a component derives from the
 /// code's unit (<see cref="CobolDynStructure.UnitOf"/>), as a width of two cannot say whether it is a national item
 /// or a table of two-character elements.
-/// <para>⛔ THE LAYOUT HAS TWO FORMS OF THE ONE RECORD (kb/Work PB1094). The CONTIGUOUS image is what a procedural
+/// <para>⛔ THE LAYOUT HAS TWO FORMS OF THE ONE RECORD. The CONTIGUOUS image is what a procedural
 /// operation on the group sees (§2023:8.5.1.11.2) — the data alone. The MEDIUM image is what a file or a sort store holds:
 /// the contiguous image with each structured component replaced by its length field, data and delimiter
 /// (<see cref="CobolDynStructure.Frame"/>). A WRITE / REWRITE / RELEASE converts once on the way out
@@ -65,7 +65,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
 {
     private readonly CobolDynStructure?[]? _structure = CobolDynStructure.FromCodes(StructureCodes);
 
-    /// <summary>⛔ THE ONE BUILDER OF A VARIABLE-LENGTH GROUP'S LAYOUT FROM ITS COMPONENT LIST (kb/Work PB2746): a declared
+    /// <summary>⛔ THE ONE BUILDER OF A VARIABLE-LENGTH GROUP'S LAYOUT FROM ITS COMPONENT LIST: a declared
     /// group's emitted layout field and a cell-backed group's layout (<c>StorageCell</c>) both call it, so the unit rule
     /// below exists once. <paramref name="runWidth"/> is the group's FIXED run, which holds an OCCURS DEPENDING table of
     /// fixed-image elements at its maximum. Component k sits at <paramref name="fixedAt"/>[k] of that run;
@@ -81,7 +81,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// LAST component (§2023:13.18.38.3 SR22: the trailing storage), taken out of the fixed run: one element per unit up to
     /// its maximum (<see cref="OdoTail.RecordUnit"/>, <see cref="OdoTail.RecordMaxUnits"/>). A table of VARIABLE-LENGTH
     /// elements stays in the fixed run at its maximum, its components already listed, and the layout cuts both to the
-    /// count a record holds (kb/Work PB2497).</item>
+    /// count a record holds.</item>
     /// </list></summary>
     [GeneratedCodeCallable]
     public static CobolContiguousLayout Of(int runWidth, ReadOnlySpan<int> fixedAt, ReadOnlySpan<int> maxSize,
@@ -109,7 +109,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
         return new CobolContiguousLayout(tableIsComponent ? runWidth - odo.Width : runWidth, at, units, max, structure, odo);
     }
 
-    /// <summary>Component k's SPACE in image characters a position (kb/Work PB3441): the unit its layout code names
+    /// <summary>Component k's SPACE in image characters a position: the unit its layout code names
     /// (<see cref="CobolDynStructure.UnitOf"/>; two for a national item, whose space is the national space, the pair 00 20),
     /// null when no component's code names one. A component's <see cref="Unit"/> is something else for a table (its
     /// element width), so the space is never read off it.</summary>
@@ -212,7 +212,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// layout, the OCCURS DEPENDING table of fixed-image elements last; for a table of variable-length elements, one per
     /// component of the occurrences the record holds (this layout's first <paramref name="lengths"/>.Length). The door
     /// for a record held in a storage cell, which reads each component's length off its own slot rather than off a
-    /// composed carrier (kb/Work PB244).</summary>
+    /// composed carrier.</summary>
     /// <exception cref="ArgumentException">More lengths than this layout has components.</exception>
     public RecordExtents ExtentsFrom(int[] lengths) =>
         lengths.Length == FixedAt.Length ? new(FixedAt, lengths, this)
@@ -370,7 +370,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
         return new CobolVarGroup(fixedRun.ToString(), dyn);
     }
 
-    /// <summary>⛔ THE ONE STEP OF THE RECORD WALK (kb/Work PB981, PB1025, PB1094): how many characters component
+    /// <summary>⛔ THE ONE STEP OF THE RECORD WALK: how many characters component
     /// <paramref name="k"/> occupies in <paramref name="record"/> at <paramref name="pos"/>, and — for a component
     /// laid out by a DYNAMIC LENGTH STRUCTURE (<paramref name="structure"/>[k], §2023:12.3.7.4 GR18/GR19) — its DATA in
     /// <paramref name="data"/> (null for a plain component, whose data IS the characters). Three sources, in order:
@@ -418,7 +418,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
         return take;
     }
 
-    /// <summary>⛔ THE ONE TAKE STEP of a contiguous record image (kb/Work PB981, PB1025): how many characters the
+    /// <summary>⛔ THE ONE TAKE STEP of a contiguous record image: how many characters the
     /// next variable-length component takes — whole units of <paramref name="unit"/> characters, as many as the
     /// remaining <paramref name="excess"/> (the record's length beyond its FIXED run, less what earlier components
     /// took) holds, up to <paramref name="maxUnits"/> — charged to <paramref name="excess"/>.

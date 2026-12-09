@@ -152,7 +152,7 @@ public sealed class WideArgumentBodiesTests
         Assert.Equal(exp, mean.Exp);
     }
 
-    /// <summary>⛔ MEAN of an exact wide sum is ONE rounding of the exact quotient (kb/Work PB4075): the oracle is
+    /// <summary>⛔ MEAN of an exact wide sum is ONE rounding of the exact quotient: the oracle is
     /// <c>Decimal</c> division in a 34-digit context. The first row is the report's own: the sum of the 39-digit product and 1
     /// halved, whose exact …000500 the old two-step (image, then SDIDI quotient) made …000100000.</summary>
     [Fact]

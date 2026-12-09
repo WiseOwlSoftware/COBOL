@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ ISO §2023:9.3.8.2.3's per-method conformance rules are written ONCE — <c>OoConformance.MethodConformanceMismatches</c>
-/// (plus its rule-9 helper <c>RaisingMismatches</c>) — and every asker CALLS it (kb/Work PB972). The §2023:11.7.3 SR9
+/// (plus its rule-9 helper <c>RaisingMismatches</c>) — and every asker CALLS it. The §2023:11.7.3 SR9
 /// override pass <c>ValidateOverrideSignatures</c> was a second hand-written copy of rules 1–6 and 8 with its own
 /// wording, and rule 9 (RAISING) was missing from BOTH copies. This pins the shape: the askers' bodies call the one
 /// rule set and contain no per-rule comparison or rule citation of their own.

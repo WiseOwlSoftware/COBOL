@@ -34,7 +34,7 @@ public static class HtmlListingRenderer
     /// <summary>Render <paramref name="document"/> as the HTML listing: the identification, a bar of links to each section the
     /// document holds with the filter, then each section in <see cref="ListingSections.Order"/>, a section that could not be
     /// produced saying why. <paramref name="request"/>'s page length and width shape only the text listing. Written to
-    /// <paramref name="page"/> as it is rendered (kb/Work PB5941): the page is never held whole.</summary>
+    /// <paramref name="page"/> as it is rendered: the page is never held whole.</summary>
     public static void Write(ListingDocument document, ListingRequest request, TextWriter page)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -796,7 +796,7 @@ public static class HtmlListingRenderer
                 Escape(page, text);
                 return;
             }
-            // The text between two boundaries (a span's start or end, a marked position) is escaped as one run (kb/Work PB5941).
+            // The text between two boundaries (a span's start or end, a marked position) is escaped as one run.
             int position = 1, next = 0, closeAt = 0, run = 0;
             bool linked = false;
             for (int at = 0; at < text.Length; position++)
@@ -847,7 +847,7 @@ public static class HtmlListingRenderer
         }
     }
 
-    /// <summary>A stretch's instructions and the lines of its method's exception-handling structure among them (kb/Work PB5951), in the
+    /// <summary>A stretch's instructions and the lines of its method's exception-handling structure among them, in the
     /// one order the text listing prints them (<see cref="ObjectCodeText.CodeLines"/>), each indented by its nesting depth.</summary>
     private static void Instructions(TextWriter page, ListingObjectRange range, ListingMethod method)
     {

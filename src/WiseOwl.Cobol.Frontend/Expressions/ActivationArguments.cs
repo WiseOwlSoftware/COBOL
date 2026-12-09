@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 using Core = CobolParserCore;
 
 /// <summary>⛔ THE PARSE-TREE REDUCTIONS OF AN OPERAND THE <c>{boolExprAhead()}?</c>-GATED <c>booleanExpression</c> MAY HOLD
-/// (kb/Work PB6331): the activation argument of §2023:14.9.4.4 GR8 / §2023:14.9.23.4 GR4 (<see cref="Reduce"/>) and the bare
+///: the activation argument of §2023:14.9.4.4 GR8 / §2023:14.9.23.4 GR4 (<see cref="Reduce"/>) and the bare
 /// operand a condition re-binds (<see cref="UnwrapBareBool"/>). They read parse contexts, resolve nothing and report
 /// nothing, so they live beside <see cref="SoleOperand"/> in the layer the parse trees are defined in, not in the
 /// condition binder that once hosted them; CALL, INVOKE, the storage-claim scan and the condition binder ask them.</summary>
@@ -40,14 +40,14 @@ public static class ActivationArguments
     /// <summary>⛔ THE ONE PARSE-TREE REDUCTION OF AN ACTIVATION ARGUMENT, ISO §2023:14.9.4.4 GR8 (CALL) and §2023:14.9.23.4 GR4
     /// (INVOKE), the same sentence: "An argument that consists merely of a single identifier or literal is regarded as
     /// an identifier or literal rather than an arithmetic or boolean expression". Every CALL spelling (BY CONTENT, BY
-    /// VALUE, keyword-less) and every INVOKE argument asks it (kb/Work PB613, PB3101).
+    /// VALUE, keyword-less) and every INVOKE argument asks it.
     /// <para>The parse node an operand lands in is not its meaning. <c>arithmeticExpression</c> subsumes a
     /// <c>dataReference</c> and every numeric literal, and the <c>{boolExprAhead()}?</c>-gated
     /// <c>booleanExpression</c> subsumes both, its leaf being <c>valueOperand</c> (<c>arithmeticExpression |
     /// nonNumericLiteral</c>). The predicate's scan runs to the statement's period, so in <c>USING BY CONTENT "AB"
     /// BY CONTENT B1 B-AND B2</c> the first argument reaches the boolean node on the second one's operator. A boolean
     /// node with no boolean operator therefore reduces to its bare <c>valueOperand</c> (its <see cref="SoleFactor"/>),
-    /// BOTH legs: the CALL copy once recovered only the arithmetic leg, and "AB" then bound as nothing (PB238).</para>
+    /// BOTH legs: the CALL copy once recovered only the arithmetic leg, and "AB" then bound as nothing.</para>
     /// <para>It used to be written twice, <c>CallBinder.Gr8Classify</c> and an inline block in
     /// <c>OoBinder.OoBindInvocationArg</c>, and only the INVOKE copy folded a sole numeric literal. Pure: it reads
     /// parse contexts, resolves nothing and reports nothing. It has NO bound-tree twin, and must not regain one (kb/Work
@@ -85,7 +85,7 @@ public static class ActivationArguments
         return new(literal, nonNumeric, soleNumeric, reference ?? SoleOperand.DataRef(arith), boolExpr, arith, grouped);
     }
 
-    /// <summary>The reduction of the ONE <c>expressionArgument</c> operand brace (kb/Work PB6437) — CALL's keyword-less and BY
+    /// <summary>The reduction of the ONE <c>expressionArgument</c> operand brace — CALL's keyword-less and BY
     /// CONTENT operand, the INVOKE statement's, and the inline method invocation's argument — read off the rule that writes
     /// it once. Null (an argument written with another phrase) reduces to no operand. Its address-identifier arm is not an
     /// operand shape: the caller reads it first.</summary>

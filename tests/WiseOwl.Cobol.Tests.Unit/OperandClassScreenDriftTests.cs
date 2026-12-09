@@ -121,7 +121,7 @@ public sealed class OperandClassScreenDriftTests
 
     /// <summary>The design doc's entry-point table names every row: the document's side is
     /// <c>scripts/docchecks/design.py</c> (<c>operand_position_findings</c>), which reads the row names from the facts file;
-    /// this test holds the facts file to the compiler's rows, so it opens no Markdown (kb/Work PB4453).</summary>
+    /// this test holds the facts file to the compiler's rows, so it opens no Markdown.</summary>
     [Fact]
     public void EveryRow_IsNamedInTheDesignDocEntryPointTable()
     {
@@ -171,7 +171,7 @@ public sealed class OperandClassScreenDriftTests
             + $"; errors were: {string.Join(" | ", errors)}");
     }
 
-    /// <summary>The FUNCTION-IDENTIFIER shapes (kb/Work PB1421), each with the classes of the temporary item it
+    /// <summary>The FUNCTION-IDENTIFIER shapes, each with the classes of the temporary item it
     /// references (§2023:8.4.3.2.4 GR1): an integer function's item is an integer numeric elementary item, a numeric
     /// function's a numeric one that §2023:8.4.3.2.3 SR11 keeps out of every integer position, an alphanumeric
     /// function's neither.</summary>

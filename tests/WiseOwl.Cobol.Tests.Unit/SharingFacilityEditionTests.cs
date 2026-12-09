@@ -151,7 +151,7 @@ public sealed class SharingFacilityEditionTests
     }
 
     /// <summary>A process outside the run unit holds the file exclusively. Where the facility is in effect that is
-    /// §2023:9.1.13.9 GR1's '61' (kb/Work PB860); at COBOL-85 '61' is a status the edition does not define, and the host's
+    /// §2023:9.1.13.9 GR1's '61'; at COBOL-85 '61' is a status the edition does not define, and the host's
     /// refusal is §2023:9.1.13.6 GR1's '30'. §2023:14.9.27.4 GR25 holds at both: the unsuccessful OPEN leaves the file as it
     /// was, OUTPUT's truncation included.</summary>
     [Theory]

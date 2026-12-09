@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// emits (REDEFINES views collapse to their class backing) and each field's image-width contribution. The
 /// memoization turns the otherwise-exponential nested-group emission into linear time (the ~49-level CCVS
 /// nesting).
-/// <para>⛔ A LAYOUT OF THE DECLARATION ALONE (kb/Work PB6279). A field's INITIALIZER is not part of it: it varies with
+/// <para>⛔ A LAYOUT OF THE DECLARATION ALONE. A field's INITIALIZER is not part of it: it varies with
 /// the occurrence context, the seed recipe, the OPTIONS clause in force and the activation's LOCAL-STORAGE roots, so it
 /// is asked of <see cref="FieldInitializer.InitOf"/> where a field is written. Holding it here made this layout depend on
 /// both initializers, which depend on it — a four-type cycle closed by set-once <c>null!</c> properties — and forced the
@@ -92,11 +92,11 @@ internal sealed class PhysicalModel(EmitContext ctx)
     /// <summary>How many physical-field lists this model has BUILT — the work the memo bounds. With the memo it is one
     /// per group plus one for the root forest, i.e. linear in the
     /// DATA DIVISION; the DEVLOG 502 regression (width and init recomputing each other) roughly doubles it per nesting
-    /// level. A deterministic measure of the growth rate, read by <c>DeepNestingTests</c> (kb/Work PB1590) instead of a
+    /// level. A deterministic measure of the growth rate, read by <c>DeepNestingTests</c> instead of a
     /// wall-clock ceiling that a loaded CI runner turned red twice.</summary>
     internal int ListBuilds { get; private set; }
 
-    /// <summary>Test seam (kb/Work PB1590): when set, receives each model a <see cref="DataEmitter"/> creates. An
+    /// <summary>Test seam: when set, receives each model a <see cref="DataEmitter"/> creates. An
     /// <see cref="AsyncLocal{T}"/>, so only the test's own compilation reports to it — the Unit assembly compiles in
     /// parallel, and a process-global hook would hear every other test's models.</summary>
     internal static readonly AsyncLocal<Action<PhysicalModel>?> Observer = new();
@@ -110,7 +110,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
         // a maximal stretch of consecutive USAGE BIT leaves at the SAME level: exactly the items the standard puts
         // at successive bit positions, i.e. the ones that share bytes. Computed once so the emit loop below can
         // stay a straight per-child walk — and computed by BitLayout, because the compile-time image SEED needs
-        // the same answer and used to have none (kb/Work PB584).
+        // the same answer and used to have none.
         var siblings = items as IList<DataItem> ?? items.ToList();
         var runs = BitLayout.RunsOf(siblings);
         // The owner's stored implicit filler (§2023:8.5.1.6.3, kb/Work PB3564): the root forest has no owner and no filler.
@@ -132,13 +132,13 @@ internal sealed class PhysicalModel(EmitContext ctx)
                     // continues one (BitImageCodec.BitCarrierOf / EmitRunMemberFromBits read the bits out of and
                     // back into it). Yielding it as a byte field of its own while the run still counted the item
                     // made the group's image one byte wider than its storage and named a field the run packer
-                    // did not have (kb/Work PB3166).
+                    // did not have.
                     if (runs.IsInRun(c))
                     {
                         var run = runs.RunLedBy(c);
                         yield return new Physical(cls.BackingClrName, "string", run is null ? 0 : BitLayout.RunCharacters(run), false,
                             c, $"REDEFINES backing for {c.CobolName}", 0, null, run);
-                        // The canonical may LEAD a run whose tail follows its bits in THIS group's layout (kb/Work PB3597).
+                        // The canonical may LEAD a run whose tail follows its bits in THIS group's layout.
                         foreach (var filler in FillerFieldsOf(fillers, c, c.CobolName ?? "FILLER"))
                             yield return filler;
                     }
@@ -153,7 +153,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
             // For a group child, use its PHYSICAL image width (skips its own redefines views, counts a contained
             // backing once) — the raw DataItem.ImageWidth over-counts a group that contains a redefines class. A fixed
             // OCCURS table contributes its per-occurrence image width × the count to the group image (ISO §2023:14.9).
-            // ⛔ BYTES, NOT CARRIER POSITIONS (kb/Work PB327): AsImage()/FromImage() is the STORAGE face of a
+            // ⛔ BYTES, NOT CARRIER POSITIONS: AsImage()/FromImage() is the STORAGE face of a
             // group — a numeric leaf contributes its radix-2 / BCD / IEEE bytes, a USAGE BIT run its packed bytes —
             // and a NATIONAL position occupies TWO of those bytes (ISO §2023:13.18.60.4 GR8 leaves the size to the
             // implementor; D-N1 pins two, UTF-16BE). ByteWidth IS ImageWidth for every other leaf kind, so this is
@@ -173,7 +173,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
             // BINARY-DOUBLE leaf carries ulong/UInt128, got NumLeaf null, and the codec emitted
             // string-member code over a ulong field — uncompilable generated C#). StoreAsImage leaves are
             // string-stored and take the pass-through arm.
-            // ⛔ A NATIONAL LEAF'S SLICE IS ITS BYTES (kb/Work PB327) — THE ONE national test, so the codec, the
+            // ⛔ A NATIONAL LEAF'S SLICE IS ITS BYTES — THE ONE national test, so the codec, the
             // byte-window gate and the Tier-B window geometry share one answer about which leaves are national.
             // ⛔ THE TWO ARE ORTHOGONAL, AND COMPOSE (design D-N7, kb/Work PB646): natLeaf says how a
             // CHARACTER is serialized (UTF-16BE pairs), numLeaf says how the CARRIER becomes characters (the
@@ -199,8 +199,8 @@ internal sealed class PhysicalModel(EmitContext ctx)
                     yield return filler;
                 continue;
             }
-            // A class pointer/object leaf (kb/Work PB244): its slice of the one-way transfer image is its pointer image
-            // (PB1071) or its reserved placeholder positions (D-SLOT) - GroupImageCodec.SlotImageOf, the same recipe
+            // A class pointer/object leaf: its slice of the one-way transfer image is its pointer image
+            // or its reserved placeholder positions (D-SLOT) - GroupImageCodec.SlotImageOf, the same recipe
             // the storage seed uses.
             yield return new Physical(c.ClrName, c.EmitFieldType(), width, c.IsGroup, c, comment, occurs, numLeaf, null, natLeaf,
                 SlotWindow.CarriedBySlot(c) ? c : null);

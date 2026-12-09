@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE STORAGE-CLAIM OPERANDS OF A COMPILATION ARE FOUND BY ONE WALK OF ITS PARSE TREE AND SLICED PER SOURCE ELEMENT
-/// (kb/Work PB4302). A container asks which <c>ADDRESS OF</c> heads and which BY REFERENCE operands every program it
+///. A container asks which <c>ADDRESS OF</c> heads and which BY REFERENCE operands every program it
 /// contains takes (ISO §2023:13.18.27.4 GR2: a contained program references a GLOBAL name "without describing it again", so the
 /// storage it names is the container's), and the question used to be a fresh recursive walk of each contained subtree from
 /// every container above it — N(N+1)/2 program walks for a chain of N, each charging a node its depth in MoveNext calls
@@ -142,7 +142,7 @@ public sealed class StorageClaimScanTests
         var scan = new StorageClaimScan();
 
         // §2023:14.9.4.4 GR5 is Format 1's rule; in Format 2, GR9 takes a keyword-less argument's mode from its formal, which is
-        // bound after the claim, so GA and GB are claimed as a) 1. passes them to a BY REFERENCE formal (kb/Work PB3227). The
+        // bound after the claim, so GA and GB are claimed as a) 1. passes them to a BY REFERENCE formal. The
         // bare word PROTO makes the second CALL Format 2 only when the asking element names it a program prototype; the literal
         // target of the third keeps Format 1, where BY CONTENT carries to GA. In the last two statements the later argument's
         // B-AND steers the keyword-less GB and GC into the boolean node, and §2023:14.9.4.4 GR8 (§2023:14.9.23.4 GR4) still makes each
@@ -215,7 +215,7 @@ public sealed class StorageClaimScanTests
             .ToList();
         Assert.Equal(["BindSession.cs", "DataBinder.Ptr.cs"], sites);
 
-        // Every element's binder is seeded by BindSession.NewDataBinder (kb/Work PB2626), which hands it the session's one scan.
+        // Every element's binder is seeded by BindSession.NewDataBinder, which hands it the session's one scan.
         string session = StripComments(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "BindSession.cs")));
         Assert.Matches(@"NewDataBinder\([^)]*\)\s*=>\s*new\(Edition\)\s*\{[^}]*\bClaimScans\s*=\s*ClaimScans\b", session);
     }

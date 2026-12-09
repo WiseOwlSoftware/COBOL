@@ -861,7 +861,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // §2023:9.3.12, §2023:10.5 (kb/Work PB4457): the warnings of an expansion compiled in an assembly of its own are kept, at the EXPANDS entry.
+    [Fact]   // §2023:9.3.12, §2023:10.5: the warnings of an expansion compiled in an assembly of its own are kept, at the EXPANDS entry.
     public void AWarningOfAnExpansionInAnAssemblyOfItsOwn_IsCarriedAndReportedAtTheExpandsEntry()
     {
         // NEXT SENTENCE is obsolete at COBOL-2023 (COBOL0903, a warning, Annex F.1): the skeleton's text carries it into the expansion.
@@ -903,7 +903,7 @@ public sealed class ExternalRepositoryExpansionTests
 
     /// <summary>kb/Work PB4502 review R3-1: when the host refuses the GROUP's own `.g.cs` after the expansion's assembly is written,
     /// the OutputNotWritable result keeps what the write phase had gathered: the expansion's warning, which the group's report has
-    /// already withdrawn (PB4469), and the expansion's files.</summary>
+    /// already withdrawn, and the expansion's files.</summary>
     [Fact]
     public void AGroupOutputTheHostRefuses_KeepsTheExpansionsWarningAndFiles()
     {
@@ -1151,7 +1151,7 @@ public sealed class ExternalRepositoryExpansionTests
 
     /// <summary>The library of the skeleton, and a client that writes its own class LBOX in the group (so the expansion is placed in the group's
     /// assembly, never apart) and expands HOLD with it, the expansion named <paramref name="name"/> and the specifier phrase after the name
-    /// <paramref name="asPhrase"/> (kb/Work PB4721).</summary>
+    /// <paramref name="asPhrase"/>.</summary>
     private static string GroupClient(string name, string asPhrase = "")
     {
         string written = name.Replace("BOX", "LBOX", StringComparison.Ordinal);   // the class the client declares is LBOX, and so is each word that names it

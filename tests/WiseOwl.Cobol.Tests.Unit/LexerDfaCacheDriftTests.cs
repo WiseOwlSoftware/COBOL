@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>Not asserted, REPORTED: a character above 127 (<c>LexerATNSimulator.MAX_DFA_EDGE</c>) has no DFA edge,
 /// so a non-ASCII source is simulated at each such character; and ANTLR never caches the EOF transition, so
 /// the token that reaches the end of its input is simulated once per input.</para>
-/// <para>The warm-up is also the suite's one lex for <see cref="LexerTotalityDriftTests"/>' rule (kb/Work PB4233): it
+/// <para>The warm-up is also the suite's one lex for <see cref="LexerTotalityDriftTests"/>' rule: it
 /// lexes through the front end's <see cref="LexerErrorListener"/> and holds every source to no COBOL5704, so the corpus
 /// is lexed twice per run, never a third time for a second question.</para>
 /// </summary>

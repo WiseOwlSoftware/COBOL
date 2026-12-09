@@ -24,7 +24,7 @@ using Core = CobolParserCore;
 /// what the key says) — provided it was made over the assemblies THIS compilation's classes live in, which the key does not say
 /// (it hashes a class's record, not its home): the <see cref="ExpansionIdentity.Homes"/> it recorded equal this compilation's. The home of
 /// a class written here is this group's own output — a reference cycle the CLR and Roslyn accept when a later build imports it — and of an
-/// imported class the assembly it came from (kb/Work PB4650).</item>
+/// imported class the assembly it came from.</item>
 /// <item><b>Otherwise (a) an assembly of its own</b> when its code names no class or interface of THIS group — every actual and every
 /// resolution lies outside it: the driver compiles the expansion's text under the skeleton's recorded state into
 /// <c>&lt;externalized name&gt;.dll</c> beside the output; <b>or (b) this group's assembly</b>, because an assembly of its own would need
@@ -171,7 +171,7 @@ internal static class ExpansionPlacementPass
                     // The same class over the same published surfaces, but made over ANOTHER assembly's classes than the ones this
                     // compilation names (or by a compiler that recorded no homes): importing it would type this compilation's callers with classes it does not hold (CS0012, or a type
                     // no argument of this compilation converts to). It is no stale copy and no other class, so nothing is reported; this
-                    // compilation makes its own, and never over the file that holds that one (kb/Work PB4650).
+                    // compilation makes its own, and never over the file that holds that one.
                     targetHeldElsewhere |= OnTarget(other);
                 else if (sameTriple)
                 {

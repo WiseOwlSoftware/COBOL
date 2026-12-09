@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The instrument that holds a child process open while a test acts (<see cref="LiveProcess"/>): every stdout line the program prints is kept in order for the step
-/// that asks and for a failure message, so a non-observation in a two-process test can say what the other process had printed (kb/Work PB6134).
+/// that asks and for a failure message, so a non-observation in a two-process test can say what the other process had printed.
 /// </summary>
 public sealed class LiveProcessTests
 {
@@ -78,7 +78,7 @@ public sealed class LiveProcessTests
         public void Dispose() => Disposed = true;
     }
 
-    /// <summary>⛔ THE OBSERVER'S RETRY RULE ON A LIVE START (kb/Work PB6076), over planted attempts, no child and no clock: a
+    /// <summary>⛔ THE OBSERVER'S RETRY RULE ON A LIVE START, over planted attempts, no child and no clock: a
     /// first line that comes is returned at once; one that does not is the first attempt killed and ONE retry, whose line is
     /// returned; two misses are the non-observation naming both attempts, each attempt killed.</summary>
     [Fact]

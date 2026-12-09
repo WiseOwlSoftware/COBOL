@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Self-test for figure_raster.py on PLANTED images (kb/Work PB4817): pages drawn here with known underlines, brackets,
+"""Self-test for figure_raster.py on PLANTED images: pages drawn here with known underlines, brackets,
 choice bars and braces, then given a scan's skew and speckle, and measured. No PDF is opened: the licensed 1985 and
 2002 PDFs are never read by a self-test (PB4812's standing requirement).
 Run: python scripts/spec/test_figure_raster.py   (every gate and CI run it through scripts/self_tests.py.)
 
 The drawn geometry is the measured shape of the 2023 vector figures (`test_figure_geometry.py`): 0.5 pt strokes,
-3.5 pt feet, SEND's choice bars 0.70 pt clear of the bracket's feet (kb/Work PB3530).
+3.5 pt feet, SEND's choice bars 0.70 pt clear of the bracket's feet.
 """
 import json
 import math
@@ -274,7 +274,7 @@ def main() -> int:
     check("an underlined word with unpaired components is a disagreement",
           len(rp.disagreements) == 1 and rp.disagreements[0].get("components") == 4, f"got {rp.disagreements}")
 
-    # 8. Planted cases for what the real pages taught (kb/Work PB4848).
+    # 8. Planted cases for what the real pages taught.
     # 8a. An underline FUSED to a descender (a 'g' crosses the rule): the rule is found whole and the word keeps its
     #     letters, which a bar-only test could not do (the word and its rule were one component).
     img = canvas()
@@ -354,7 +354,7 @@ def main() -> int:
           [(sd, x) for sd, x, _, _ in sides] == [("L", 20), ("R", 100)] and all(near(y0, 20, 1.0) and near(y1, 40.6, 1.0)
                                                                               for _, _, y0, y1 in sides), f"got {sides}")
 
-    # 8h. A box that WRAPS A LINE (kb/Work PB4898): the boxes of two printed lines drawn as one outline, a polygon of two
+    # 8h. A box that WRAPS A LINE: the boxes of two printed lines drawn as one outline, a polygon of two
     #     joined rectangles open where they meet (1985 PDF pages 389 and 684, first paragraph). Each line's rectangle is a
     #     box; every rule is erased, so none is read as an underline, and the words of each line are in its own box.
     img = canvas()
@@ -378,7 +378,7 @@ def main() -> int:
           rp.rules == [] and all(s["kind"] != "bar" for s in R.classify_page(rp)), f"got {rp.rules} {R.classify_page(rp)}")
 
     # 8i. A drawn DIAGRAM (a table of ruled cells, PDF pages 297 and 298) is no level-2 box per cell: its cells share
-    #     rules, several faces of one component, and it is judged whole as before (kb/Work PB4898).
+    #     rules, several faces of one component, and it is judged whole as before.
     img = canvas()
     for y in (20, 40, 60):
         fill(img, 20, y, 200, y + 0.6)
@@ -390,7 +390,7 @@ def main() -> int:
     total += 1
     check("a ruled table's cells are not a box each", len(rp.boxes) <= 1, f"got {rp.boxes}")
 
-    # 10. Reading the converted figure's words onto the scan (kb/Work PB4849).
+    # 10. Reading the converted figure's words onto the scan.
     def dot(img, x, y):
         fill(img, x, y, x + 1.8, y + 1.6)
 
@@ -471,7 +471,7 @@ def main() -> int:
           frame.cost(0, 0, said("{"), None) - frame.cost(0, 0, said("}"), None) == R.PAIR_W_HINT,
           f"got {frame.cost(0, 0, said('{'), None)}")
     # ... and an OCR misreading of no delimiter at all (page 182 reads a typed `}` as `1`) is no evidence of its side:
-    #     it costs what a dropped one does (kb/Work PB4849).
+    #     it costs what a dropped one does.
     total += 1
     check("an OCR `1` neither supports nor contradicts a typed `}`",
           frame.cost(0, 0, said("1"), None) == frame.cost(0, 0, {0: []}, None) == frame.cost(0, 0, said("}"), None) + R.PAIR_W_HINT / 2,
@@ -479,7 +479,7 @@ def main() -> int:
 
     # 10h. A typed delimiter that ends its printed line, the word drawn after it on its row printed half a line below
     #      (a brace's alternative: `[USAGE IS] {COMP ...`, PDF page 205): the missing neighbour contradicts nothing,
-    #      and the `]` is read (kb/Work PB4849).
+    #      and the `]` is read.
     img = canvas()
     delim(img, 10, 20)
     right = word(img, 13.7, 20, 5)                              # USAGE
@@ -608,7 +608,7 @@ def main() -> int:
     tall = [g for g in got if g[1] >= 9]
     check("a single tall brace is not cut", len(tall) == 1 and tall[0][0] == "L" and near(tall[0][2], 50, 1.5), f"got {got}")
 
-    # 8b. Underlined words of running text (kb/Work PB5041): hint boxes are 12 pt tall, the baseline 3.5 pt above a box's
+    # 8b. Underlined words of running text: hint boxes are 12 pt tall, the baseline 3.5 pt above a box's
     #     bottom. A rule under the word is found; a word with no rule, a word whose letters' feet cover 93 % of its width
     #     (bold Times), a short word whose rule stops at its own width and a rule above the window (the box's top) are not.
     img = canvas()
@@ -648,13 +648,13 @@ def main() -> int:
     check("a short word is underlined by the rule across its spaces and a monospaced word by its ragged rule",
           got == ["XX", "TO", "YY", "QQ", "A", "RR", "MONO"], f"got {got}")
 
-    # 9. REAL 1985 pages (kb/Work PB4848, PB4897, PB4899): general-format regions cropped from the licensed scan, binarized,
+    # 9. REAL 1985 pages: general-format regions cropped from the licensed scan, binarized,
     #    the stamp margins excluded, each counted BY EYE against the rendered page. The calibration table is
     #    figure_raster_pages/calibration.json; a crop is measured with its page's skew. PDF page 222's crop holds no
     #    box: its underline fused to `SEQUENCE`'s Q read as a box 1.3 pt tall, and erased, until `find_boxes` required
-    #    the rectangle its rules enclose to be a box's size (kb/Work PB4849). The prose crops of pages 389 and 684 hold
+    #    the rectangle its rules enclose to be a box's size. The prose crops of pages 389 and 684 hold
     #    boxes that wrap a line, one outline around two lines' boxes: read as choice bars and no boxes (page 389) until
-    #    `find_boxes` took each rectangle of a face for a box (kb/Work PB4898).
+    #    `find_boxes` took each rectangle of a face for a box.
     pages = pathlib.Path(__file__).resolve().parent / "figure_raster_pages"
     cal = json.loads((pages / "calibration.json").read_text(encoding="utf-8"))
     for e in cal["pages"]:

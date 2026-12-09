@@ -132,7 +132,7 @@ public sealed class CobolBoolTests
         Assert.True(CobolBool.Equal(null, ""));
     }
 
-    // ── §2023:14.9.8.4 GR3 — the largest ITEM referenced, carried at run time (kb/Work PB589) ───────────────────
+    // ── §2023:14.9.8.4 GR3 — the largest ITEM referenced, carried at run time ───────────────────
 
     /// <summary>A literal wider than every item widens the COMBINED value (rule 10) but not the GR3 width: the
     /// 3-position item fixes it, so the 7-position literal's extra ones are dropped.</summary>
@@ -155,7 +155,7 @@ public sealed class CobolBoolTests
     public void ItemWidth_LiteralOnlyKeepsItsLength() =>
         Assert.Equal("0101", CobolBool.ToItemWidth(CobolBool.And(CobolBool.Literal("1111"), CobolBool.Literal("0101"))));
 
-    // ── The boolean-receiver store: docs/CONFORMANCE.md D-B5 (kb/Work PB3666) ──────────────────────────────
+    // ── The boolean-receiver store: docs/CONFORMANCE.md D-B5 ──────────────────────────────
     // ISO §2023:14.6.8.6 transfers the data "after any necessary conversion, into the corresponding boolean positions
     // of the receiving data item, with zero fill or truncation to the right"; §2023:13.18.32.4 GR1/GR2 align a
     // JUSTIFIED receiver on the right. A boolean character is the value zero or one (§2023:3.21), and the standard

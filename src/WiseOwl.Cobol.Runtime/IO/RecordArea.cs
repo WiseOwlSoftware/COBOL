@@ -52,13 +52,13 @@ internal sealed class RecordArea
     public bool National { get; internal set; }
 
     /// <summary>⛔ THE FD's RECORD CLAUSE CARRIES A DEPENDING PHRASE — set by the emitter right after registration for
-    /// exactly those files (kb/Work PB1191), the <see cref="National"/> pattern. §2023:14.9.51.4 GR21 strips a
+    /// exactly those files, the <see cref="National"/> pattern. §2023:14.9.51.4 GR21 strips a
     /// line sequential record's trailing spaces only for a file description "not containing a RECORD clause with the
     /// DEPENDING phrase"; GR22 says such a record is transferred at data-name-1's length, spaces included. So an
     /// area with this property never trims (<see cref="TrimRecordEnd"/>).</summary>
     public bool LengthFromDepending { get; internal set; }
 
-    /// <summary>⛔ THE ONE TEST OF A READ'S RECORD LENGTH CONFLICT, FOR EVERY ORGANIZATION (kb/Work PB5480): true when the
+    /// <summary>⛔ THE ONE TEST OF A READ'S RECORD LENGTH CONFLICT, FOR EVERY ORGANIZATION: true when the
     /// <paramref name="length"/> of the record just read lies outside the minimum and maximum record size of THIS connector's
     /// description — the RECORD IS VARYING bounds (<see cref="VaryMin"/>, <see cref="VaryMax"/>), else the record area's width
     /// and the largest the description's records reach (<see cref="MaxRecordSize"/>). §1985:VIII.4.5.4 GR16 and §1985:IX.4.5.4 GR18:
@@ -79,7 +79,7 @@ internal sealed class RecordArea
     /// than the RECORD IS VARYING maximum is delivered truncated to that maximum (§1985:VIII.4.5.4 GR16; kb/Work PB5480), so
     /// after such a READ it is <see cref="VaryMax"/> and less than <see cref="CurrentRecord"/>'s length. ⛔ A rule about the
     /// PHYSICAL record — the size of the record a REWRITE replaces (§2023:14.9.35.4 GR16) — asks
-    /// <see cref="CurrentRecord"/>'s length, never this (kb/Work PB5528). Written only through
+    /// <see cref="CurrentRecord"/>'s length, never this. Written only through
     /// <see cref="NoteRecordRead"/>, beside the record it measures.</summary>
     public int LastReadLength { get; private set; }
 
@@ -107,7 +107,7 @@ internal sealed class RecordArea
         CurrentRecordExtents = extents;
         // A record longer than the RECORD IS VARYING maximum is delivered truncated on the right to it (§1985:VIII.4.5.4 GR16,
         // §1985:IX.4.5.4 GR18, §1985:VII.4.4.4 GR13), so "the number of character positions in the record just read" that the
-        // DEPENDING ON item indicates (§1985:VII.3.8.4 GR11) is the delivered record's, never above the maximum (kb/Work PB5480).
+        // DEPENDING ON item indicates (§1985:VII.3.8.4 GR11) is the delivered record's, never above the maximum.
         LastReadLength = IsVarying && record.Length > VaryMax ? VaryMax : record.Length;
     }
 
@@ -126,16 +126,16 @@ internal sealed class RecordArea
     /// U+2020 characters — the identical trap <c>NationalImage.WriteWindow</c> documents on the write side.</para></summary>
     public string Fit(string s) => FitRecord(s, Width, National);
 
-    /// <summary>⛔ THE ONE RECORD FIT (kb/Work PB327): the alphanumeric fill (§2023:14.9.30.4 GR15: "a trailing space
+    /// <summary>⛔ THE ONE RECORD FIT: the alphanumeric fill (§2023:14.9.30.4 GR15: "a trailing space
     /// is defined to be the alphanumeric space character"), or GR15's national one — both
-    /// <see cref="RecordFill.Fit"/>, which the SORT/MERGE transfers' own short-record fill shares (kb/Work PB1140).
+    /// <see cref="RecordFill.Fit"/>, which the SORT/MERGE transfers' own short-record fill shares.
     /// Every site that pads a record image to a declared span routes through it, so the two fills cannot diverge.
     /// Truncation is identical in both (GR15's over-length arm truncates "on the right to the maximum size", in bytes).
     /// <para>⛔ <paramref name="national"/> says WHICH category the rule being applied keys on, and each caller names
     /// it: the READ side and a record area at rest are the AREA's category (<see cref="National"/>, GR15
     /// — "the record-area associated with file-name-1"), while a WRITE or REWRITE is keyed on record-name-1
     /// (§2023:14.9.51.4 GR22, §2023:14.9.35.4 GR17c) — its own category, which an FD with both a national and an alphanumeric
-    /// record description does not share with the area (kb/Work PB1191).</para></summary>
+    /// record description does not share with the area.</para></summary>
     public static string FitRecord(string s, int width, bool national) => RecordFill.Fit(s, width, national);
 
     /// <summary>⛔ THE RECORD AREA IN ITS ALL-SPACES STATE — what an unsuccessful READ hands back in place of a
@@ -143,7 +143,7 @@ internal sealed class RecordArea
     /// <see cref="FitRecord"/> of the empty image, so a NATIONAL record area holds national spaces and never
     /// U+2020 positions a byte-level <c>new string(' ', n)</c> manufactures (kb/Work PB679, the sibling of the key
     /// pad fixed in <see cref="IndexedConnector"/>): ONE pad, ONE trim, keyed on the area's category.
-    /// <para>Built once per category and kept (kb/Work PB6530): a string is immutable and the width is fixed for the
+    /// <para>Built once per category and kept: a string is immutable and the width is fixed for the
     /// area's life, so every READ that hands back the blank area (and every READ that starts from it) shares
     /// one instance instead of allocating a record-sized string per statement.</para></summary>
     public string BlankRecordArea()
@@ -162,7 +162,7 @@ internal sealed class RecordArea
     private bool _blankRecordAreaNational;
 
     /// <summary>⛔ THE ONE TRAILING-SPACE TRIM of a record image on the way OUT to a line-oriented stream — the
-    /// inverse of <see cref="FitRecord"/>'s pad, and it has to shed the SAME space (kb/Work PB327). A national
+    /// inverse of <see cref="FitRecord"/>'s pad, and it has to shed the SAME space. A national
     /// record area's trailing space is the national space, the two bytes 0x00 0x20 (§2023:14.9.30.4 GR15;
     /// §2023:13.18.60.4 GR8 / D-N1), so it sheds in PAIRS from the area's own even byte boundary: a plain
     /// <c>TrimEnd()</c> removed only the 0x20 of the last pair and stopped at its 0x00, leaving an odd-length
@@ -172,7 +172,7 @@ internal sealed class RecordArea
     /// record-name-1 is specified implicitly or explicitly as alphanumeric, a space is defined to be the alphanumeric
     /// space character. If record-name-1 is specified implicitly or explicitly as national, a space is defined to be
     /// the national space character" — and not the area's category: an FD that carries a national record
-    /// description AND an alphanumeric one writes each with its own space (kb/Work PB1191).</para></summary>
+    /// description AND an alphanumeric one writes each with its own space.</para></summary>
     public string TrimRecordEnd(string image, bool national)
     {
         // §2023:14.9.51.4 GR22: a DEPENDING-phrase file keeps the record at data-name-1's length — GR21's strip does not apply.
@@ -210,7 +210,7 @@ internal sealed class RecordArea
         if (!IsVarying) return Fit(image);
         int len = length >= 0 ? length : image.Length;
         if (len < VaryMin || len > VaryMax) return null;
-        return image.Length == len ? image : image.Length > len ? image[..len] : FitRecord(image, len, National);   // the ONE pad (kb/Work PB679)
+        return image.Length == len ? image : image.Length > len ? image[..len] : FitRecord(image, len, National);   // the ONE pad
     }
 
     /// <summary>A record about to be stored, with the EXTENT TABLE it was sent with (determination D-FRA (v);

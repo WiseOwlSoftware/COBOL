@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class DeclarativesStructuralRulesTests
 {
-    // ── SR1 — a USE statement anywhere but the first sentence of a declarative section (PB361) ────────────────
+    // ── SR1 — a USE statement anywhere but the first sentence of a declarative section ────────────────
 
     [Theory]
     [InlineData(85)]
@@ -56,7 +56,7 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.Single(d, x => x.Contains("COBOL2377") && x.Contains("inside a declarative section"));
     }
 
-    // ── SR4 — INTO a declarative section, PERFORM only (PB362) ──────────────────────────────────────────────
+    // ── SR4 — INTO a declarative section, PERFORM only ──────────────────────────────────────────────
 
     [Theory]
     [InlineData(85)]
@@ -176,7 +176,7 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.True(d.Count == 0, string.Join("\n", d));
     }
 
-    // ── SR3 — OUT of a declarative, RESUME only (PB362) — a WARNING by determination ─────────────────────────
+    // ── SR3 — OUT of a declarative, RESUME only — a WARNING by determination ─────────────────────────
 
     [Theory]
     [InlineData(85)]
@@ -212,7 +212,7 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.DoesNotContain(d, x => x.Contains("COBOL2375") || x.Contains("COBOL2376"));
     }
 
-    // ── SR10 / SR11 — USE BEFORE REPORTING (PB363) ─────────────────────────────────────────────────────────
+    // ── SR10 / SR11 — USE BEFORE REPORTING ─────────────────────────────────────────────────────────
 
     [Theory]
     [InlineData("GENERATE DET-A")]
@@ -231,7 +231,7 @@ public sealed class DeclarativesStructuralRulesTests
     [InlineData("MOVE 1 TO WS-GRP-LO")]           // an item subordinate to it
     [InlineData("INITIALIZE WS-CTL-REC")]
     [InlineData("IF WS-N = 0 MOVE 9 TO WS-GRP END-IF")]   // nested: one diagnostic, not two
-    [InlineData("MOVE \"22\" TO WS-CTL-RED")]            // a REDEFINES of the record holding it: shared bytes (kb/Work PB5808)
+    [InlineData("MOVE \"22\" TO WS-CTL-RED")]            // a REDEFINES of the record holding it: shared bytes
     [InlineData("MOVE \"2\" TO WS-CR (1)")]              // one occurrence of the redefining table, a byte of the control item
     [InlineData("MOVE \"2\" TO WS-CR (WS-IX)")]          // a run-time subscript may reach it
     [InlineData("MOVE \"2\" TO WS-CTL-REC (1:1)")]       // a window over the record that covers its byte
@@ -243,7 +243,7 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.Single(d, x => x.Contains("COBOL2378") && x.Contains("§2023:14.9.49.3 SR11"));
     }
 
-    /// <summary>SR11 is in every edition, each under its own citation (kb/Work PB5808): a store through a REDEFINES of the record
+    /// <summary>SR11 is in every edition, each under its own citation: a store through a REDEFINES of the record
     /// holding the control data item is refused at 85, 2002, 2014 and 2023.</summary>
     [Theory]
     [InlineData(85, "§1985:XIII.4.9.3 SR4")]
@@ -274,7 +274,7 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.DoesNotContain(d, x => x.Contains("COBOL2378"));
     }
 
-    /// <summary>A statement that names only a FILE stores through its connector (kb/Work PB5885): a READ makes the record
+    /// <summary>A statement that names only a FILE stores through its connector: a READ makes the record
     /// available in the record area (§2023:14.9.30.4 GR13) of every record description of the file and of a SAME RECORD AREA
     /// file, moves the relative record number into the RELATIVE KEY item (GR25) and the record's length into the DEPENDING ON
     /// item (§2023:13.18.43.4 GR15); CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK and WRITE set the FILE STATUS item
@@ -307,7 +307,7 @@ public sealed class DeclarativesStructuralRulesTests
 
     /// <summary>A CORRESPONDING statement stores only the receiving item of each corresponding pair (§1985:VI.6.19.4 GR1), and
     /// INITIALIZE ... REPLACING only the elementary items of the category it names (§1985:VI.6.17.4 GR2): neither alters WS-CCTL,
-    /// the alphanumeric control data item of the group they name, which has no corresponding item in WS-CSRC (kb/Work PB5890).
+    /// the alphanumeric control data item of the group they name, which has no corresponding item in WS-CSRC.
     /// The same at 85 and 2023.</summary>
     [Theory]
     [InlineData("MOVE CORRESPONDING WS-CSRC TO WS-CGRP", 85)]
@@ -326,7 +326,7 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.DoesNotContain(d, x => x.Contains("COBOL2378"));
     }
 
-    /// <summary>The refusals that stay (kb/Work PB5890): a corresponding pair whose receiving item IS the control data item; an
+    /// <summary>The refusals that stay: a corresponding pair whose receiving item IS the control data item; an
     /// INITIALIZE whose expansion stores it (no REPLACING phrase sets an alphanumeric item to spaces, §1985:VI.6.17.4 GR5; REPLACING
     /// ALPHANUMERIC selects it, GR2); a MOVE to the group that holds it.</summary>
     [Theory]
@@ -415,7 +415,7 @@ public sealed class DeclarativesStructuralRulesTests
         string rw = File.ReadAllText(
             TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ReportWriterBinder.cs"));
         Assert.Contains("RejectInBeforeReporting(\"GENERATE\")", rw);
-        // INITIATE and TERMINATE bind through the one report-name series, which asks the guard with its verb's word (kb/Work PB2158).
+        // INITIATE and TERMINATE bind through the one report-name series, which asks the guard with its verb's word.
         Assert.Contains("RejectInBeforeReporting(verb.Word)", rw);
         foreach (string verb in new[] { "INITIATE", "TERMINATE" })
             Assert.Contains($"new(\"{verb}\", ", rw);
@@ -458,7 +458,7 @@ public sealed class DeclarativesStructuralRulesTests
             {{body}}
             """;
 
-    /// <summary>A report whose control data item WS-CCTL (alphanumeric) is the first item of the group WS-CGRP (kb/Work PB5890).
+    /// <summary>A report whose control data item WS-CCTL (alphanumeric) is the first item of the group WS-CGRP.
     /// WS-CSRC corresponds to WS-CGRP in WS-OTH and WS-OTA only; WS-CSRC2 corresponds in WS-CCTL and WS-OTH.</summary>
     private static string CorrespondingReportProgram(string statement) => $$"""
                    IDENTIFICATION DIVISION.
@@ -549,7 +549,7 @@ public sealed class DeclarativesStructuralRulesTests
                        STOP RUN.
             """;
 
-    /// <summary>A report whose control data items are each an item a file connector stores into (kb/Work PB5885): IN-KEY in the
+    /// <summary>A report whose control data items are each an item a file connector stores into: IN-KEY in the
     /// record of INF (whose record area INF2 shares), STF's FILE STATUS item WS-FS, RELF's RELATIVE KEY item WS-RK and VARF's
     /// DEPENDING ON item WS-LEN. OTF has none of them. The USE BEFORE REPORTING procedure's one paragraph holds
     /// <paramref name="statement"/>.</summary>

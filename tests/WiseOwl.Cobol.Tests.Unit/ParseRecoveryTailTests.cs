@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A FAULT FOUND AFTER ITS STATEMENTS CLOSED IS ONE DIAGNOSTIC, NOT ONE AND THE RECOVERY'S OWN (kb/Work PB3843).
+/// ⛔ A FAULT FOUND AFTER ITS STATEMENTS CLOSED IS ONE DIAGNOSTIC, NOT ONE AND THE RECOVERY'S OWN.
 /// An explicit scope terminator is optional (ISO §2023:14.5.3.2), so a statement ends wherever its next token is not its own
 /// and the refusal is deferred to the sentence's period. By then the IF around <c>IF c MOVE 1 TO N END-ADD MOVE 2 TO N
 /// END-IF.</c> is closed, and ANTLR's recovery parsed the rest of the sentence as new statements of a sentence the IF
@@ -167,7 +167,7 @@ public sealed class ParseRecoveryTailTests
     [InlineData("EVALUATE W-N WHEN 1 DISPLAY \"1\" WHEN OTHER DISPLAY \"O\" WHEN OTHER DISPLAY \"P\" END-EVALUATE.", "COBOL2073", "WHEN")]
     [InlineData("STRING W-A DELIMITED BY SIZE INTO W-B ON OVERFLOW DISPLAY \"1\" ON OVERFLOW DISPLAY \"2\" END-STRING.", "COBOL2269", "ON")]
     // An identifier operand leaves ACCEPT Format 3 (screen) possible to the parser, so the phrases are the ACCEPT's
-    // and the BINDER names the shape once it sees W-A is no screen-name (kb/Work PB1528): one diagnostic, naming W-A.
+    // and the BINDER names the shape once it sees W-A is no screen-name: one diagnostic, naming W-A.
     [InlineData("ACCEPT W-A ON EXCEPTION DISPLAY \"E\" NOT ON EXCEPTION DISPLAY \"OK\" END-ACCEPT.", "COBOL2269", "W-A")]
     [InlineData("DISPLAY W-A ON EXCEPTION DISPLAY \"E\" NOT ON EXCEPTION DISPLAY \"OK\" END-DISPLAY.", "COBOL2269", "W-A")]
     [InlineData("DISPLAY \"A\" ON EXCEPTION DISPLAY \"E\" NOT ON EXCEPTION DISPLAY \"OK\" END-DISPLAY.", "COBOL2269", "ON")]

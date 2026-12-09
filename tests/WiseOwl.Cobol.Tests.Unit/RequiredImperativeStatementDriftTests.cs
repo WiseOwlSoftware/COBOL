@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ AN IMPERATIVE-STATEMENT OPERAND THE GENERAL FORMAT LEAVES UNBRACKETED IS REQUIRED, AND THE QUANTIFIER IS
-/// WHERE THAT RULE LIVES (kb/Work PB396).
+/// WHERE THAT RULE LIVES.
 ///
 /// <para><b>The rule, one sentence.</b> ISO §2023:5.2.6.2 gives the omission licence to BRACKETED portions only —
 /// "Brackets, [ ], enclosing a portion of a general format indicate that the syntax element contained within the
@@ -152,7 +152,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     /// shape that drew only the generic parse error: with no <c>performInlineHead</c> to commit the parse, the failure is
     /// a no-viable-alternative on <c>performStatement</c>'s own alternatives decision, with the parser still before
     /// PERFORM, and the old test read the PARSER's expected set there. The test now re-simulates the parse to the
-    /// offending END-PERFORM and asks whether one statement there would let it follow (kb/Work PB3832).</summary>
+    /// offending END-PERFORM and asks whether one statement there would let it follow.</summary>
     [Fact]
     public void AWhollyEmptyInlinePerform_IsRejected_WithTheNamedDiagnostic()
     {
@@ -177,7 +177,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     private const string FailsInside = "IF LENGTH OF X = 4 DISPLAY \"C\" END-IF";
 
     /// <summary>The one diagnostic <see cref="FailsInside"/> draws at OF: where the reserved LENGTH stands in a condition
-    /// the parse expects only the opening parenthesis of its argument list, and COBOL5506 says so (kb/Work PB3428).</summary>
+    /// the parse expects only the opening parenthesis of its argument list, and COBOL5506 says so.</summary>
     private const string FailsInsideCode = "COBOL5506";
 
     /// <summary>⛔ A TRULY EMPTY BLOCK DRAWS COBOL2072 NAMING ITS OWN STATEMENT, AT DEPTH 0 AND INSIDE THE OPEN NEST.
@@ -226,13 +226,13 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         Assert.DoesNotContain("appears without a matching", detail, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ A BLOCK THAT HOLDS A FAILING STATEMENT IS NOT EMPTY, AT ANY DEPTH (kb/Work PB3832). Each block below
+    /// <summary>⛔ A BLOCK THAT HOLDS A FAILING STATEMENT IS NOT EMPTY, AT ANY DEPTH. Each block below
     /// begins with a statement that fails inside its condition, and each nested row used to draw COBOL2072, "the IF
     /// statement's general format shows an imperative-statement here", where the IF has its statement. The condition
     /// rows are the second witness: the fault of <c>IF X NOT &lt;&gt; 1</c> is the NOT that §2023:8.8.4.2.2 Format 1 does
     /// not print before <c>&lt;&gt;</c>, and the old test read the IF's next position, after the condition it had
     /// closed at X, as an empty block. None of these is a missing statement, so none draws COBOL2072; and since kb/Work
-    /// PB3832's review (R1-2) each draws exactly the one diagnostic the lone failing statement draws, at the token where
+    /// PB3832's review each draws exactly the one diagnostic the lone failing statement draws, at the token where
     /// the parse dies, at both depths: the depth-0 SIZE ERROR row used to draw COBOL0307 "A period may be missing" at ON,
     /// a phrase ISO §2023:14.9.2.2 prints, because the parse closed the ADD before it.</summary>
     [Theory]
@@ -322,7 +322,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
 
     /// <summary>The r14 repro and the lone IF draw the SAME diagnostic, once: the nested parse used to report the fault
     /// at OF twice (the recovery resumed at the dangling END-IF and met it again), with a false COBOL2072 on the
-    /// first (kb/Work PB3832).</summary>
+    /// first.</summary>
     [Fact]
     public void TheNestedFailure_DrawsTheLoneIfsOneDiagnostic()
     {
@@ -338,7 +338,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     /// written with that rule's imperative-statement EMPTY and the owner's next token (its terminator or next phrase)
     /// right after it. PERFORM carries four rules of Format 3 beside Format 2's (§2023:14.9.28.2: imperative-statement-1 is
     /// printed unbracketed, and so are the bodies of the WHEN, WHEN OTHER, WHEN COMMON and FINALLY phrases), which the
-    /// first draft of this table lacked, so the Format-3 positions were never exercised (kb/Work PB911).</summary>
+    /// first draft of this table lacked, so the Format-3 positions were never exercised.</summary>
     private static readonly Dictionary<string, string[]> EmptyBlockWitnesses = new(StringComparer.Ordinal)
     {
         ["conditionalPhrase"] = ["ADD 1 TO X ON SIZE ERROR END-ADD"],
@@ -386,7 +386,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         return data;
     }
 
-    /// <summary>⛔ AN EMPTY REQUIRED BLOCK DRAWS ONE DIAGNOSTIC, AT EVERY POSITION AND BOTH DEPTHS (kb/Work PB911). The
+    /// <summary>⛔ AN EMPTY REQUIRED BLOCK DRAWS ONE DIAGNOSTIC, AT EVERY POSITION AND BOTH DEPTHS. The
     /// Format-2 and Format-3 PERFORM positions drew COBOL2072 but not ONE diagnostic: the statement after the PERFORM
     /// (<c>STOP RUN</c> in <see cref="Program"/>) drew a second COBOL0001 at its period. The recovery deleted the stray
     /// END-PERFORM (single-token deletion: the token after it begins a statement), the next statement became the body, and
@@ -404,7 +404,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         Assert.DoesNotContain("appears without a matching", detail, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ THE COMPLEMENT: THE SAME FORMAT-3 STATEMENT WITH EVERY BODY WRITTEN COMPILES (kb/Work PB911), so the rows
+    /// <summary>⛔ THE COMPLEMENT: THE SAME FORMAT-3 STATEMENT WITH EVERY BODY WRITTEN COMPILES, so the rows
     /// above cannot pass because Format 3 is refused outright. Compiled, not run: the exception-checking PERFORM's
     /// runtime is staged work and this table asserts only that the printed format is accepted.</summary>
     [Fact]
@@ -441,7 +441,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         Assert.Equal(expected, stdout);
     }
 
-    // ── §2023:14.5.1: an imperative-statement operand admits no CONDITIONAL statement (kb/Work PB351) ──────────
+    // ── §2023:14.5.1: an imperative-statement operand admits no CONDITIONAL statement ──────────
 
     /// <summary>⛔ THE OPERAND IS AN IMPERATIVE-STATEMENT IN EVERY PHRASE BUT IF'S. §2023:14.5.1: "Any statement with a
     /// conditional phrase that is not terminated by its explicit scope terminator is a conditional statement", and an

@@ -345,7 +345,7 @@ public sealed class VariableLengthGroupArgumentPermissiveTests
     }
 
     /// <summary>The CONVERT ANY source takes the group's bits (§2023:15.19.3 AR7: argument-1 of any usage; §2023:15.19.4 RV2: the digits of the bits of argument-1), and the current-extent image IS
-    /// the storage (kb/Work PB3441). A FIXED national member is composed as its UTF-16BE byte pairs (D-N1), so the group
+    /// the storage. A FIXED national member is composed as its UTF-16BE byte pairs (D-N1), so the group
     /// "ab" + N"cd" + COMP 258 is 61 62 | 00 63 00 64 | 01 02 (hand-derived: a=61 b=62 c=63 d=64, 258 = 0x0102); the
     /// dynamic-length item beside it is one byte a character.</summary>
     [Fact]

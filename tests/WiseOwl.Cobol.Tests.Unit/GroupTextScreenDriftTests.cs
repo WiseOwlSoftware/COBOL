@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SCREEN OF THE SOURCE TEXT WALKS EVERY TEXT THE GROUP COMPILES, NOT ONLY THE WRITTEN TREE (kb/Work PB4483). The text of an expansion
+/// ⛔ A SCREEN OF THE SOURCE TEXT WALKS EVERY TEXT THE GROUP COMPILES, NOT ONLY THE WRITTEN TREE. The text of an expansion
 /// of a skeleton read from the repository is lexed from the recorded text and parsed apart (<c>OoExpansion</c>), so the written tree does
 /// not hold it. Every parse-tree screen walked <c>GroupBindContext.Tree</c>, and an expansion of such a skeleton in the group's own assembly
 /// was therefore never asked the edition pass's parse-tree arm (COBOL0903 for NEXT SENTENCE), the expression-formation, declined-facility

@@ -75,7 +75,7 @@ public sealed class CodeWriter
     private EmitUnit Unit(int index, string name, int start, int end, string site, string? selfType)
     {
         var types = _declared.Where(d => d.Unit == index).Select(d => d.Type.Name).ToImmutableArray();
-        // a unit that recorded nothing holds no code: its body is the empty block, of the family that declared the module (kb/Work PB6939), which every printer takes
+        // a unit that recorded nothing holds no code: its body is the empty block, of the family that declared the module, which every printer takes
         EmitStmt body = end == start
             ? new Block([]) { Origin = _module?.Origin ?? EmitFamily.Unconverted }
             : new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted };
@@ -141,7 +141,7 @@ public sealed class CodeWriter
     {
         internal MemberRun(CodeWriter writer, string site) : base(writer, site) { }
 
-        /// <summary>⛔ End the run: the members written since it opened, in the order they were written (kb/Work PB6939). Each member node written into it
+        /// <summary>⛔ End the run: the members written since it opened, in the order they were written. Each member node written into it
         /// (<see cref="CodeWriter.Member"/>) is itself; the text between two of them is the door (<see cref="UnconvertedMembers"/>) that stands where it was written, unless it
         /// is only blank lines before a member node, which are that member's <see cref="EmitMember.BlankLinesBefore"/>. Empty text is no member.</summary>
         public ImmutableArray<EmitMember> Close()
@@ -265,7 +265,7 @@ public sealed class CodeWriter
         else _operations.Add(new RecordedOperation(RecordedKind.Line, text));
     }
 
-    /// <summary>⛔ WRITE A CONVERTED MEMBER (kb/Work PB6939): inside a run of members (<see cref="OpenMembers"/>) the node becomes one of the type's members where it was
+    /// <summary>⛔ WRITE A CONVERTED MEMBER: inside a run of members (<see cref="OpenMembers"/>) the node becomes one of the type's members where it was
     /// written (<see cref="MemberRun.Close"/>); in a unit's text (a type an unconverted emitter still declares as text) the C# printer prints it where the recording stands. A
     /// member cannot stand inside a captured text or a run of statements.</summary>
     public void Member(EmitMember member)
@@ -299,7 +299,7 @@ public sealed class CodeWriter
 
     private DeferredBlock? _deferred;   // the innermost block whose header waits for the first line of code inside it
 
-    /// <summary>⛔ A BLOCK WHOSE HEADER IS WRITTEN ONLY IF SOMETHING IS WRITTEN INSIDE IT (kb/Work PB6821): like <see cref="Block"/>, but the
+    /// <summary>⛔ A BLOCK WHOSE HEADER IS WRITTEN ONLY IF SOMETHING IS WRITTEN INSIDE IT: like <see cref="Block"/>, but the
     /// header and its brace wait for the first line of code written while the block is not <see cref="DeferredBlock.Suspend"/>ed. A caller
     /// that wraps a body in a guard the body may not need (the outer try of a COBOL-85 arithmetic statement whose every evaluation sits
     /// inside its receivers' own tries) learns from <see cref="DeferredBlock.Opened"/> whether the guard exists, and the text it would

@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <summary>
 /// ⛔ WHICH RUNTIME BODY SERVES A FUNCTION ON EACH EXACT CARRIER IS ONE TABLE: A ROW PER FUNCTION, A COLUMN PER CARRIER (kb/Work
 /// PB6267). <see cref="IntrinsicRenderer"/> reads a function's row and builds only each body's argument list; it never spells a
-/// function's body in a switch of its own. Keyed on the catalog function name (kb/Work PB4370), each body named through its
-/// <c>nameof</c>-anchored <see cref="RuntimeApi.IntrinsicBody"/> constant (kb/Work PB2627), so a renamed or deleted body fails the
+/// function's body in a switch of its own. Keyed on the catalog function name, each body named through its
+/// <c>nameof</c>-anchored <see cref="RuntimeApi.IntrinsicBody"/> constant, so a renamed or deleted body fails the
 /// build and the reachability census sees each one a program can reach. The table lives in the backend, never in
 /// <c>intrinsics.json</c>: the catalog row carries no runtime member name (DESIGN-architecture-review §8.3 (5)).
 /// </summary>
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// each of its arms takes its arguments its own way (the unsigned-wide twins, the receiver-bound selection, the aligned pair, the
 /// date intake).</para>
 /// <para>Which column a call takes is not this table's question: the lane choice is <c>RenderNum</c>'s and
-/// <c>IntrinsicCarrierRules</c>' (kb/Work PB6257). The bound layer's restatements of the SDIDI column
+/// <c>IntrinsicCarrierRules</c>'. The bound layer's restatements of the SDIDI column
 /// (<c>IntrinsicCarrierRules.NativeSdidiBodies</c> and its two result sets) are held to these rows by
 /// <c>FunctionValueLaneDriftTests</c>, which reads the rows themselves.</para>
 /// </remarks>
@@ -50,7 +50,7 @@ internal static class IntrinsicCarrierBodies
         /// <summary>The body over the exact wide intermediate (<c>NumX.Wide</c>, kb/Work PB3953).</summary>
         public WideBody? Wide { get; init; }
 
-        /// <summary>The body of a native cross-aligning list whose alignment may leave the Int128 carrier (kb/Work PB4792, PB4826):
+        /// <summary>The body of a native cross-aligning list whose alignment may leave the Int128 carrier:
         /// the exact arguments in, the whole value out.</summary>
         public string? WholeAligned { get; init; }
 
@@ -64,14 +64,14 @@ internal static class IntrinsicCarrierBodies
 
     /// <summary>How a <see cref="SdidiBody"/>'s arguments enter it. <c>Mode</c> is the intermediate rounding mode (the exact-value
     /// bodies round once in it), <c>Arithmetic</c> the decimal engine's mode, <c>Dec</c> an SDIDI operand, <c>Exact</c> the argument's
-    /// exact value (kb/Work PB4111, PB4568), <c>Int</c> the §2023:15.3 integer landing.</summary>
+    /// exact value, <c>Int</c> the §2023:15.3 integer landing.</summary>
     internal enum SdidiIntake
     {
         /// <summary>NUMVAL's string, comma flag and digit cap.</summary>
         Numval,
         /// <summary>NUMVAL-C's string and currency (or LOCALE) operand and its flags.</summary>
         NumvalC,
-        /// <summary>NUMVAL-F's mode, string, comma flag, digit cap and exponent width (kb/Work PB5719).</summary>
+        /// <summary>NUMVAL-F's mode, string, comma flag, digit cap and exponent width.</summary>
         NumvalF,
         /// <summary>COMBINED-DATETIME's mode, integer date, SDIDI seconds and LEAP-SECOND state (a date body).</summary>
         CombinedDatetime,
@@ -132,7 +132,7 @@ internal static class IntrinsicCarrierBodies
     internal sealed record WideBody(string Body, WideShape Shape);
 
     /// <summary>The shape of a <see cref="WideBody"/>: its argument list (each argument aligned to the common scale), its value's
-    /// scale and the digits its work needs, which must fit the wide form's <c>CobolWide.MaxDigits</c> (kb/Work PB3953).</summary>
+    /// scale and the digits its work needs, which must fit the wide form's <c>CobolWide.MaxDigits</c>.</summary>
     internal enum WideShape
     {
         /// <summary>ABS: argument-1, at its own scale, the widest argument's digits.</summary>
@@ -163,7 +163,7 @@ internal static class IntrinsicCarrierBodies
         Halved,
     }
 
-    /// <summary>⛔ THE ROWS (kb/Work PB6267). The SDIDI column's reasons are stated on the bodies' renderer
+    /// <summary>⛔ THE ROWS. The SDIDI column's reasons are stated on the bodies' renderer
     /// (<c>IntrinsicRenderer.RenderDec</c>) and on each runtime body; a row says only which body serves which carrier.</summary>
     /// <remarks>
     /// <para>SQRT and FACTORIAL have a STANDARD-mode SDIDI body only (§2023:15.84.4 RV2, kb/Work PB116; §2023:15.36.4 RV1c, kb/Work
@@ -205,7 +205,7 @@ internal static class IntrinsicCarrierBodies
         },
         ["INTEGER-PART"] = new()
         {
-            Sdidi = new(RuntimeApi.IntrinsicBody.TruncDec, SdidiIntake.ArithmeticDec, SdidiResult.Sdidi),   // the arithmetic: INTEGER-PART's equivalent expression under ARITHMETIC IS STANDARD (kb/Work PB6069)
+            Sdidi = new(RuntimeApi.IntrinsicBody.TruncDec, SdidiIntake.ArithmeticDec, SdidiResult.Sdidi),   // the arithmetic: INTEGER-PART's equivalent expression under ARITHMETIC IS STANDARD
             Exact = new(RuntimeApi.IntrinsicBody.TruncateExact, ExactShape.Integral),
             Wide = new(RuntimeApi.IntrinsicBody.TruncateWide, WideShape.Truncate),
         },

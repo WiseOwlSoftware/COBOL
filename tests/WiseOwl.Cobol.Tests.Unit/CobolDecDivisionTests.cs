@@ -50,7 +50,7 @@ public sealed class CobolDecDivisionTests
     [Fact]
     public void ExactIntegerRemainder_StaysExact_OnTheSdidi()
     {
-        // MOD/REM over two exact integers that fit Int128 take the exact remainder (kb/Work PB69) — a 30-digit
+        // MOD/REM over two exact integers that fit Int128 take the exact remainder — a 30-digit
         // native power reaches ModDec as an exact SDIDI, and the SDIDI EAE would round the 30-digit product.
         var a2 = CobolExact.Pow(CobolExact.FromDec(CobolDec.From(999999999999999, 0)), 2).Image;   // 999999999999998000000000000001
         var m = CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), a2, CobolDec.From(1000000007, 0));
@@ -136,7 +136,7 @@ public sealed class CobolDecDivisionTests
         // A³ for a 15-digit A is 45 digits, 999999999999997000000000000002999999999999999: the SDIDI carries its 34-digit
         // round-to-odd image 9999999999999970000000000000029999E11 (the 34th digit is odd already; kb/Work PB4569), and two
         // different powers compare as their magnitudes — the saturated Int128.MaxValue sentinel that made
-        // `A ** 4 > A ** 3` FALSE and `A ** 3 = A ** 4` TRUE is gone (kb/Work PB69).
+        // `A ** 4 > A ** 3` FALSE and `A ** 3 = A ** 4` TRUE is gone.
         var a3 = CobolExact.Pow(CobolExact.FromDec(CobolDec.From(999999999999999, 0)), 3).Image;
         var a4 = CobolExact.Pow(CobolExact.FromDec(CobolDec.From(999999999999999, 0)), 4).Image;
         Assert.True(CobolDec.Compare(a4, a3) > 0);

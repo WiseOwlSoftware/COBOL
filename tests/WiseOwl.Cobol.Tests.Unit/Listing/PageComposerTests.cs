@@ -52,7 +52,7 @@ public sealed class PageComposerTests
         Assert.Equal(["H1 OUTER\n--\na\n", "H2 INNER\n--\nb\nc\n", "H3 INNER\n--\nd\n"], Pages(text));
     }
 
-    /// <summary>The paginator streams (kb/Work PB5941): a page is written to the writer when it closes, before a row after it is
+    /// <summary>The paginator streams: a page is written to the writer when it closes, before a row after it is
     /// read, so no section is held whole on its way to its file.</summary>
     [Fact]
     public void APage_IsWritten_BeforeTheRowsAfterItAreRead()

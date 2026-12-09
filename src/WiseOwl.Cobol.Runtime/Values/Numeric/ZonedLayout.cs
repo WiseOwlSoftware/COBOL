@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE LAYOUT OF A SIGNED ZONED (USAGE DISPLAY) IMAGE (kb/Work PB6556): where a <see cref="NumericSign"/> puts the
+/// ⛔ THE ONE LAYOUT OF A SIGNED ZONED (USAGE DISPLAY) IMAGE: where a <see cref="NumericSign"/> puts the
 /// operational sign, how many characters it adds to the digits, and whether it is a character of its own or an over-punch
 /// of a digit (§2023:13.18.52.4 GR5a, GR6a; with no SIGN clause, the implementor's placement of GR4). The writer (<c>CobolNum.FormatZoned</c>), the parser
 /// (<c>CobolNum.ParseDisplayMagnitude</c>), the device reader (<c>CobolNum.DisplayDecimal</c>), the de-signing read

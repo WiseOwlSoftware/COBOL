@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
-/// ⛔ THE ONE DEFINITION OF "A SPACE" IN SOURCE TEXT (kb/Work PB1543, PB1660). ISO §2023:8.3.5 SR1: "The COBOL character space
+/// ⛔ THE ONE DEFINITION OF "A SPACE" IN SOURCE TEXT. ISO §2023:8.3.5 SR1: "The COBOL character space
 /// is a separator" — and it is the ONLY character that is (<c>cite.py --check 8.3.5 "The COBOL character space is a
 /// separator"</c> → OK 1)). Here the separator characters are the space and the LINE END: exactly the lexer's skipped
 /// <c>WS</c> rule (<c>CobolLexer.g4</c>: <c>[ \n]</c>), so a word the text stages end is a word the lexer ends. No tab

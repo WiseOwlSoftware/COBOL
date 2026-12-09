@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// unit executes may change what the host set.
 /// <para>Both defects had the same shape and neither was visible to a corpus golden, because every golden's activator
 /// is the operating system, where the run unit and the process are one: the <c>RunUnit.ExitStatus</c> setter wrote
-/// <c>Environment.ExitCode</c> (PB3163), and every <c>RunMain</c> called <c>StandardStreams.EnsureUtf8</c>, which set
-/// the host's console to UTF-8 or replaced its writers (PB3193). The behavioural witnesses are
+/// <c>Environment.ExitCode</c>, and every <c>RunMain</c> called <c>StandardStreams.EnsureUtf8</c>, which set
+/// the host's console to UTF-8 or replaced its writers. The behavioural witnesses are
 /// <c>RunUnitHostExitCodeTests</c> and <c>RunUnitHostConsoleTests</c> (Conformance), each a real host in its own
 /// process. This sweep is what keeps the NEXT host entry from reaching either write: each process-owned write is
 /// listed once in <see cref="Owners"/>, with the one file and the members allowed to make it.</para>
@@ -37,7 +37,7 @@ public sealed class ProcessStateOwnerDriftTests
         ("a process exit", new Regex(@"\bEnvironment\.(?:Exit|FailFast)\s*\("), "", []),
         ("the process console", new Regex(@"\bConsole\.(?:SetOut|SetError|SetIn)\s*\(|\bConsole\.(?:OutputEncoding|InputEncoding)\s*=(?!=)"),
             Path.Combine("WiseOwl.Cobol.Runtime", "IO", "StandardStreams.cs"), []),
-        // `cobol serve` (kb/Work PB6808) IS its process, entered only from the CLI's Main: it routes the console to each request's captures.
+        // `cobol serve` IS its process, entered only from the CLI's Main: it routes the console to each request's captures.
         ("the process console", new Regex(@"\bConsole\.(?:SetOut|SetError|SetIn)\s*\(|\bConsole\.(?:OutputEncoding|InputEncoding)\s*=(?!=)"),
             Path.Combine("WiseOwl.Cobol.Cli", "CompileWorker.cs"), ["RouteConsole"]),
         ("the process console's configuration", new Regex(@"\bStandardStreams\.EnsureUtf8\s*\("),

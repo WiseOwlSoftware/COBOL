@@ -65,7 +65,7 @@ public abstract class NistDifferentialTestsBase<TSlot>
         Assert.True(run.Ok, run.Detail);
         Assert.Equal(NistRunner.Normalize(File.ReadAllText(goldenPath)), run.Report);
 
-        // ⛔ AND EVERYTHING ELSE THE PROGRAM WROTE (kb/Work PB804): the report is one file of the run. RW104A's
+        // ⛔ AND EVERYTHING ELSE THE PROGRAM WROTE: the report is one file of the run. RW104A's
         // report-writer output, a SORT/MERGE or file-I/O program's data files and the console output beside a print
         // file are graded against tests/nist/valid-files/<TEST>/ — see NistOutputs.
         AssertWrittenFilesMatch(testName, run);

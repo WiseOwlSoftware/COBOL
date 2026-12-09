@@ -8,11 +8,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// the SDIDI (§2023:8.8.1.5.2), with per-operation intermediate rounding, landing at the receiver ONCE.
 /// </summary>
 /// <remarks>
-/// <para>⛔ EVERY BODY THAT EVALUATES AN EXPRESSION TAKES ITS ARITHMETIC AS A <see cref="DecArithmetic"/> (kb/Work PB5575): the SDIDI's
+/// <para>⛔ EVERY BODY THAT EVALUATES AN EXPRESSION TAKES ITS ARITHMETIC AS A <see cref="DecArithmetic"/>: the SDIDI's
 /// 34 digits under STANDARD-DECIMAL, or the 32-digit standard intermediate data item of ARITHMETIC IS STANDARD, each operation's
 /// result truncated (§2002:8.8.1.3.2), so one body is each function's value in both models. MOD and REM take the exact integer
 /// remainder only on the SDIDI: the 2002 expression's 32-digit quotient is the value there.</para>
-/// <para>⛔ THE DEFECT THIS PARTIAL REMOVES (kb/Work PB56): under a standard arithmetic mode, a Dec or float
+/// <para>⛔ THE DEFECT THIS PARTIAL REMOVES: under a standard arithmetic mode, a Dec or float
 /// operand used to LAND to unscaled Int128 at ws = max(receiver scale, 6) with truncation BEFORE the exact
 /// body saw it, so <c>FUNCTION SIGN(A − 0)</c> of a 1e-9 operand returned 0 where §2023:15.81.4 RV1a and
 /// §2023:15.4.1 r1 ("the returned value shall equal the value of the equivalent arithmetic expression") require
@@ -50,7 +50,7 @@ public static partial class CobolIntrinsics
     public static CobolDec AbsDec(CobolDec a) => a.Sig < 0 ? new CobolDec(-a.Sig, a.Exp) : a;
 
     /// <summary>§2023:15.44 INTEGER — the greatest integer not greater than the argument (floor).</summary>
-    /// <remarks>⛔ ON THE DECIMAL, NEVER THROUGH AN Int128 LANDING (kb/Work PB2630): <c>ToUnscaled</c> is the UNCHECKED
+    /// <remarks>⛔ ON THE DECIMAL, NEVER THROUGH AN Int128 LANDING: <c>ToUnscaled</c> is the UNCHECKED
     /// final-transfer arm, which keeps only the low-order digits of a magnitude of 10^38 or more - INTEGER(10 ** 40)
     /// answered 0 where §2023:15.44.4 RV1 requires 10^40, which the SDIDI holds exactly. The ONE rule is
     /// <see cref="CobolDec.FloorToInteger"/>.</remarks>
@@ -73,13 +73,13 @@ public static partial class CobolIntrinsics
     public static CobolDec ModDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.Sig == 0) return CobolDec.From(ModZeroDivisor(), 0);
-        // Two EXACT integers within the Int128 carrier take the exact remainder (kb/Work PB69): a native integer
+        // Two EXACT integers within the Int128 carrier take the exact remainder: a native integer
         // power of up to 38 digits arrives here as an exact SDIDI (CobolDec.From keeps the significand), and the
         // SDIDI equivalent-arithmetic-expression rounds its 34-digit products — the exact remainder IS the value
         // §2023:15.64.1 defines ("argument-1 modulo argument-2"), and for every operand pair a program can write it is
         // the §2023:15.64.4 EAE's value as well.
         // Not under ARITHMETIC IS STANDARD: there the expression's 32-digit quotient is the value (§2002:15.52.3 RV1), and
-        // MOD (-99999999999999999999999999999997, 3) is -1 where the exact remainder is 2 (kb/Work PB5575).
+        // MOD (-99999999999999999999999999999997, 3) is -1 where the exact remainder is 2.
         if (!ar.StandardIntermediate && ExactIntegers(a, b, out Int128 ia, out Int128 ib)) return CobolDec.From(ModScaled(ia, ib), 0);
         // The expression's FUNCTION INTEGER rounds its argument to 31 digits at 2014 (DecArithmetic.Integer, kb/Work PB6069).
         return ar.Sub(a, ar.Mul(b, ar.Integer(ar.Div(a, b))));
@@ -185,13 +185,13 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.98 VARIANCE under STANDARD-DECIMAL — Σ(xᵢ − mean)² / n (§2023:15.98.4 RV1's equivalent arithmetic expression over
-    /// MEAN), each step on the SDIDI as §2023:15.4.1 1) requires; the native value is <see cref="VarianceExact"/>'s (kb/Work PB4111).
+    /// MEAN), each step on the SDIDI as §2023:15.4.1 1) requires; the native value is <see cref="VarianceExact"/>'s.
     /// ⚠ The clause number was §2023:15.97 here until kb/Work PB257: §2023:15.97 is UPPER-CASE — the derivation was right
     /// and the number was inherited without ever being re-derived, CLAUDE.md rule 1's own failure mode.</summary>
     [GeneratedCodeCallable]
     public static CobolDec VarianceDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
-        RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument (kb/Work PB257)
+        RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
         CobolDec mean = MeanDec(ar, xs);
         CobolDec acc = CobolDec.From(0, 0);
         foreach (CobolDec x in xs)
@@ -251,7 +251,7 @@ public static partial class CobolIntrinsics
     /// Domain per §2023:15.9.3 AR2/r3, through the SAME raise site as the double carrier (one site per rule).
     /// <para>⛔ <paramref name="periods"/> IS A <see cref="CobolDec"/> HOLDING AN INTEGER — the SDIDI integer the §2023:15.3
     /// type-6 position intake already produced (<see cref="IntegerArgUnboundedDec"/>), never narrowed to a native
-    /// carrier (kb/Work PB637). Argument-2 is a TOTAL integer argument: §2023:15.9.3 AR3 constrains it to "a positive
+    /// carrier. Argument-2 is a TOTAL integer argument: §2023:15.9.3 AR3 constrains it to "a positive
     /// integer" and nothing about its magnitude, so §2023:15.3 AR14 has no "incorrect value for that argument" to fire on
     /// and the value is the returned-value rule's: §2023:15.4.1 r1 makes the standard-decimal result EQUAL the equivalent
     /// arithmetic expression's. An SDIDI integer reaches past <c>long</c> AND past <see cref="Int128"/> (34
@@ -274,7 +274,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.74 PRESENT-VALUE under STANDARD-DECIMAL — Σ argument-2ₖ / (1 + argument-1)^k, k = 1…n (§2023:15.74.4 RV1), each term
-    /// on the SDIDI; the native value is <see cref="PresentValueExact"/>'s (kb/Work PB4111).
+    /// on the SDIDI; the native value is <see cref="PresentValueExact"/>'s.
     /// Domain per §2023:15.74.3 AR2 (rate &gt; −1), through the same raise site as the double carrier.</summary>
     [GeneratedCodeCallable]
     public static CobolDec PresentValueDec(DecArithmetic ar, CobolDec rate, params ReadOnlySpan<CobolDec> amounts)

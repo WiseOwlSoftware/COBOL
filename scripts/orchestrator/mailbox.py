@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The two attended sessions' mailbox (`<coord>/mailbox`): send, list, take, finish and watch messages, and keep
-`<coord>/operator-session.json`, always through a JSON library and an atomic write (kb/Work PB2482).
+`<coord>/operator-session.json`, always through a JSON library and an atomic write.
 
     python scripts/orchestrator/mailbox.py send --to operator --kind land --subject "..." --body "..." --ref kb/Work/PB1.md [--ref ...]
                                                 [--from mythos] [--needs-owner] [--owner-quote "..."] [--session NAME] [--unless-pending]
@@ -293,7 +293,7 @@ def lane(cdir: pathlib.Path, env: dict[str, str] | None = None) -> str | None:
 
 #: `send --to account`: the lane of the account the sending process runs under (account_lane). The supervisor's
 #: `publish` message names it, because the ledger artifact it asks for belongs to the account that runs the loop
-#: (PB2481), whichever lane that is (kb/Work PB6094: account 1's loop posted to `operator`, account 2's inbox, which
+#:, whichever lane that is (kb/Work PB6094: account 1's loop posted to `operator`, account 2's inbox, which
 #: cannot publish account 1's artifact).
 TO_ACCOUNT = "account"
 

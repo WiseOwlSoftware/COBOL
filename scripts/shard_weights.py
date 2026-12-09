@@ -17,7 +17,7 @@ group's wall time is the slowest shard's. The day's verdict is the WORST spread 
 A spread above THRESHOLD is OVER: the division no longer matches the cost of the work (a class grew, a class was added)
 and the weights file is regenerated; this command exits 1 so the nightly run is red, and it files nothing itself.
 
-STALE (kb/Work PB5552). Beside the spread the line reports the worst UNWEIGHTED work of the measured (run, OS): the
+STALE. Beside the spread the line reports the worst UNWEIGHTED work of the measured (run, OS): the
 seconds its shards spent in test classes the weights file does not name (each shard's trx read by `class_seconds`, the
 reader `generate` keys the weights by) over the mean shard's class seconds, and the heaviest such class. The deal meets
 those classes blind, at `default_seconds`, after every named class, so a heavy new class lands whole on one shard. Above
@@ -37,7 +37,7 @@ runs, so `report` never holds the window at once: it downloads ONE run at a time
 run's shard walls and deletes the directory before the next, and it reads at most MAX_RUNS shard runs, the newest of the
 window. The verdict line says when the cap applied.
 
-WHAT IS MEASURED, AND WHAT IS NOT. The spread is measured only over the population the weights deal (kb/Work PB5468).
+WHAT IS MEASURED, AND WHAT IS NOT. The spread is measured only over the population the weights deal.
 tests/_shared/Gate/TestWeights.cs `TestWeights.Deal` balances the SUM over every assembly the weights file names, in one pass, not each
 assembly alone. Since PB5235 a Windows leg runs only the target assemblies with no published pass at the merged tree's
 key, so its shards may run one assembly's share of a deal balanced over three, and that spread is the deal's design,
@@ -86,11 +86,11 @@ from typing import Callable, Mapping, NamedTuple, TypeVar
 import one_leg_families
 from one_leg_families import Family
 from standard_streams import ensure_utf8  # (scripts/, this file's own directory)
-from test_population import UnreadableTrx, trx_root  # THE one trx reader, which names a file it cannot read (kb/Work PB3661)
+from test_population import UnreadableTrx, trx_root  # THE one trx reader, which names a file it cannot read
 
 #: The spread above which the division is OVER (PIPELINE-REVIEW section 3.1: "above 1.5 times is a kb/Work note").
 THRESHOLD = 1.5
-#: The UNWEIGHTED work above which the weights file is STALE (kb/Work PB5552): the seconds one OS's shards of one run
+#: The UNWEIGHTED work above which the weights file is STALE: the seconds one OS's shards of one run
 #: spent in test classes the file does not name, over the mean shard's class seconds. The deal gives each such class
 #: `default_seconds` whatever it costs and deals them after every named class, so this is the most the deal's
 #: blindness can add to one shard, as a share of a shard. At 0.10 the file is regenerated before that blindness alone
@@ -227,7 +227,7 @@ def spreads(walls: dict[str, Shard], weights: Weights) -> tuple[list[tuple[float
     slowest shard, mean wall, shard count, the work the deal was blind to); and each OS left out as PARTIAL, spelled
     `<OS> ran <assemblies>`. One shard cannot be unevenly divided, so an OS with one has no spread; an OS that ran a
     subset of the dealt assemblies ran a share of a deal balanced over all of them, whose spread no regeneration
-    changes (kb/Work PB5468)."""
+    changes."""
     dealt = weights.assemblies
     grouped: dict[str, dict[str, Shard]] = {}
     for name, shard in walls.items():
@@ -426,7 +426,7 @@ def run_class_seconds(run_dir: Path) -> dict[str, dict[tuple[str, str], float]]:
 def weights(observations: list[tuple[str, dict[tuple[str, str], float]]],
             families: list[Family]) -> dict[tuple[str, str], float]:
     """Each class's MEDIAN over the observations that ran it, rounded to a tenth of a second. An observation is (the OS
-    that ran it, its class seconds); a one-leg family (kb/Work PB6592) is weighed on its own leg's observations only, so
+    that ran it, its class seconds); a one-leg family is weighed on its own leg's observations only, so
     the other leg's (a run before the family left it, or a stray) never moves its weight."""
     seen: dict[tuple[str, str], list[float]] = {}
     for os_name, observation in observations:
@@ -489,7 +489,7 @@ def weighted_shards_in_force(repo: Path = REPO_ROOT) -> bool:
 def report(from_dir: Path | None, hours: int, threshold: float, max_runs: int = MAX_RUNS, gh: Gh = _gh,
            repo: Path = REPO_ROOT, now: datetime.datetime | None = None) -> tuple[str, int]:
     """The verdict line and exit code of the `report` command. `now` is the window's end (the wall clock when None); a
-    caller with planted runs passes the clock they were dated against, or the window leaves them behind (kb/Work PB4353)."""
+    caller with planted runs passes the clock they were dated against, or the window leaves them behind."""
     if from_dir is None and not weighted_shards_in_force(repo):
         return (f"=== SHARD SPREAD: NOT MEASURED -- the merge group does not shard by {WEIGHTS_FILE} yet (PB4328, PB4329): "
                 "its spread is the name split's, which no regeneration changes ===", 0)
@@ -590,7 +590,7 @@ def self_test() -> int:
         check("one shard of an OS has no spread, and a window that read shards and measured none is UNMEASURED",
               (code, "UNMEASURED" in line, "no spread was measured" in line), (2, True, True))
 
-        # THE POPULATION (kb/Work PB5468): the spread is measured over the assemblies the weights deal, never a subset.
+        # THE POPULATION: the spread is measured over the assemblies the weights deal, never a subset.
         # Run 43430492045 of 2026-11-13 as it ran: Windows ran Unit alone (the store held Conformance's and
         # Characterization's passes, PB5235), its shards' walls the deal's Unit share; Linux ran every assembly.
         three = Weights(frozenset({"Characterization", "Conformance", "Unit"}), frozenset(), ())
@@ -633,7 +633,7 @@ def self_test() -> int:
         check("the trx of an assembly the deal gave the shard nothing of names no assembly",
               shard_walls(replay / "e")["test-results-Linux-shard-1"].assemblies, frozenset())
 
-        # STALE (kb/Work PB5552): the population outgrew the weights. Two shards of an even 100 s wall each (spread
+        # STALE: the population outgrew the weights. Two shards of an even 100 s wall each (spread
         # 1.00x); 20 s of their 180 class seconds are a class the file does not name, 0.22 of the mean shard's 90 s.
         # The deal meets that class blind, so the report says so before the spread does, names it and the remedy.
         grown = Path(scratch) / "grown"
@@ -777,7 +777,7 @@ def self_test() -> int:
         line, code = report(None, 24, THRESHOLD, 8, fake_gh, repo, now + datetime.timedelta(days=2))
         check("the live report's window ends at the clock it is given", (code, "NOT MEASURED" in line), (0, True))
 
-        # generate: the weights file (kb/Work PB4329).
+        # generate: the weights file.
         win = "D:\\a\\COBOL\\COBOL\\tests\\WiseOwl.Cobol.Tests.Unit\\bin\\Release\\net11.0\\WiseOwl.Cobol.Tests.Unit.dll"
         lin = "/home/runner/work/COBOL/COBOL/tests/WiseOwl.Cobol.Tests.Conformance/bin/Debug/net11.0/WiseOwl.Cobol.Tests.Conformance.dll"
         check("duration_seconds reads hours, minutes, fractions and days",
@@ -801,7 +801,7 @@ def self_test() -> int:
               weights([("Windows", {("U", "A"): 5.0, ("U", "B"): 10.0}), ("Linux", {("U", "A"): 7.0, ("U", "B"): 1.0}),
                        ("Linux", {("U", "A"): 6.04})], []),
               {("U", "A"): 6.0, ("U", "B"): 5.5})
-        # ONE-LEG FAMILIES (kb/Work PB6592): a family is weighed on its own leg's observations only; every other class
+        # ONE-LEG FAMILIES: a family is weighed on its own leg's observations only; every other class
         # on both legs'. A Windows observation of the Linux family (a run before it left Windows) moves nothing.
         linux_family = [Family("U", "N.Fam_P", "Linux")]
         check("weights weighs a one-leg family on its own leg's observations only, every other class on both",

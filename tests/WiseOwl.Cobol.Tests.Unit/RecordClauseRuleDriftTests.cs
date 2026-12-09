@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT GUARD ON <see cref="RecordClauseRules"/>'S TABLE (kb/Work PB721) — the sibling of
+/// ⛔ THE DRIFT GUARD ON <see cref="RecordClauseRules"/>'S TABLE — the sibling of
 /// <see cref="FileControlKeyRuleDriftTests"/>, over the RECORD clause's own size syntax rules
 /// (ISO/IEC 1989:2023 §2023:13.18.43.3).
 /// <para>The table is the compiler's whole statement of what a RECORD clause's integers require, and it carries
@@ -168,7 +168,7 @@ public sealed class RecordClauseRuleDriftTests
         Assert.DoesNotContain(RecordClauseRules.Catalog, r => r.RuleId is $"SR-{Clause}-7" or $"SR-{Clause}-8");
     }
 
-    /// <summary>⛔ THE EDITION COLUMN IS RE-DERIVED TOO (kb/Work PB5196). A row marked <c>Since</c> 2002 is in
+    /// <summary>⛔ THE EDITION COLUMN IS RE-DERIVED TOO. A row marked <c>Since</c> 2002 is in
     /// §2002:13.16.41.2's own printed rules and NOT in §1985:VII.3.8.3's, so a row that really belongs to every edition
     /// cannot be narrowed, nor a 2002 rule leaked down to 1985, without a test going red. The 1985 side reads the
     /// whole RECORD clause region: its syntax rules, printed in a box, carry none of the ordering sentences.</summary>
@@ -209,7 +209,7 @@ public sealed class RecordClauseRuleDriftTests
             // size and section is exercised down the branch a program actually reads rather than down a fallback.
             var subject = new RecordClauseSubject(record, 3, 7, depending);
             Assert.Contains(rule.Citation, rule.Render(file, clause, subject, new EditionContext(2023)));
-            // ...and at COBOL-85 it names the 1985 rule where the row has one, never the 2023 clause (kb/Work PB5361).
+            // ...and at COBOL-85 it names the 1985 rule where the row has one, never the 2023 clause.
             string at85 = rule.Render(file, clause, subject, new EditionContext(85));
             if (rule.Of1985 is { } r85)
             {
@@ -220,7 +220,7 @@ public sealed class RecordClauseRuleDriftTests
         }
     }
 
-    /// <summary>⛔ THE 1985 DESIGNATIONS ARE RE-DERIVED FROM <c>specs/ANSI_COBOL_1985.md</c> (kb/Work PB5361), as the 2023 rows are
+    /// <summary>⛔ THE 1985 DESIGNATIONS ARE RE-DERIVED FROM <c>specs/ANSI_COBOL_1985.md</c>, as the 2023 rows are
     /// from the 2023 text: each <see cref="RecordClauseRule.Of1985"/> and each LINAGE rule names a NUMBERED syntax rule of the
     /// "Syntax Rules" subsection its clause names, quoting a span the 2023 text does not print, so a 1985 designation can be
     /// neither an inherited 2023 clause nor a drifted ordinal. A row with none must be one 1985 does not print (Since above 85).</summary>
@@ -257,7 +257,7 @@ public sealed class RecordClauseRuleDriftTests
     }
 
     /// <summary>⛔ SR6 STATES THREE OBLIGATIONS — ELEMENTARY, UNSIGNED INTEGER, AND THE SECTION — and the table has a
-    /// row for each (kb/Work PB858), the SR4 clamp one rule over. The arms are re-derived from the printed rule, so
+    /// row for each, the SR4 clamp one rule over. The arms are re-derived from the printed rule, so
     /// a rule that is reworded or grows a fourth conjunct makes this red instead of shipping a silent arm.</summary>
     [Fact]
     public void Sr6StatesThreeObligations_AndTheTableHasARowForEach()

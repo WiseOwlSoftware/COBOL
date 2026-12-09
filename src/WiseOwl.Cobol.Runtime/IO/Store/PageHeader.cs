@@ -12,10 +12,10 @@ internal enum PageKind : byte
     /// <summary>Pages 0 and 1 (the two COMMITTED slots) and page 2 (the WORK slot): <see cref="MetaPage"/>.</summary>
     Meta = (byte)'M',
 
-    /// <summary>A B+ tree internal page (kb/Work PB3332).</summary>
+    /// <summary>A B+ tree internal page.</summary>
     Internal = (byte)'I',
 
-    /// <summary>A B+ tree leaf page (kb/Work PB3332).</summary>
+    /// <summary>A B+ tree leaf page.</summary>
     Leaf = (byte)'L',
 
     /// <summary>A page of an overflow value's chain: 8 bytes of the next page's generation, then payload, chained by

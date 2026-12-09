@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 
 /// <summary>
-/// ⛔ THE ONE WAY A LOWERED MODULE NAMES A TYPE OR MEMBER IT DOES NOT DEFINE (kb/Work PB6834, PB6850): from an entry of the
+/// ⛔ THE ONE WAY A LOWERED MODULE NAMES A TYPE OR MEMBER IT DOES NOT DEFINE (kb/Work PB6834): from an entry of the
 /// generated catalogue <see cref="RuntimeMembers"/>, by its canonical signature text (<see cref="SignatureReader"/>). No
 /// reflection object is read: a lowering holds <see cref="TypeEntry"/> and <see cref="MemberEntry"/> values, a runtime member's
 /// entry exists only when the runtime marks it <c>[GeneratedCodeCallable]</c> (so a member removed or re-shaped there stops the

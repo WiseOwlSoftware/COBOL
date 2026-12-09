@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ⛔ THE DRIFT GUARD ON A DETERMINATION: the Format-1 USE selection tiers of ISO/IEC 1989:2023 §2023:14.9.49.4 —
 /// GR3 a)/GR5 (file-name scope) and GR3 b)/GR6 b)–e) (open-mode scope) — are the SAME at 85, 2002, 2014 and
-/// 2023, so the generated selector must be TEXTUALLY IDENTICAL at all four (kb/Work PB344).
+/// 2023, so the generated selector must be TEXTUALLY IDENTICAL at all four.
 ///
 /// <para><b>Why this test exists.</b> Annex E.2 item 19 a)/b) reads as if the open-mode tier were a 2023
 /// change, and it was once implemented as a <c>&lt;=2014</c> guard. It is not one: Annex E is INFORMATIVE,
