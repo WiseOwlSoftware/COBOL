@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
 /// ⛔ THE SET STATEMENT IS EMIT-TREE NODES WHERE ITS OPERANDS HAVE A TREE (kb/Work PB6874; the plan's P1a-4). An index-name or index-data-item SET with an integer-literal,
-/// index-name or index-data-item amount, an external-switch SET, and a pointer copy are recorded statement nodes with no hole and no text of their own: the amount is
+/// index-name, index-data-item or fixed-point numeric-item amount, an external-switch SET, and a pointer copy are recorded statement nodes with no hole and no text of their own: the amount is
 /// landed ONCE through <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1 and GR3: a value that is not an integer, or lies outside the implementor range, is the unsuccessful
-/// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg. A SET whose amount is a numeric data item, an arithmetic expression, or whose
+/// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg. A SET whose amount is an arithmetic expression, or whose
 /// receiver is a numeric data item keeps the text <c>SetEmitter</c> writes, so one program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
 /// (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
@@ -60,7 +60,7 @@ public sealed class SetNodesTests
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement).ToList();
-        Assert.Equal(4, nodes.Count(o => o.Node!.Origin == EmitFamily.Set && o.Node is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
+        Assert.Equal(6, nodes.Count(o => o.Node!.Origin == EmitFamily.Set && o.Node is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
         Assert.Contains(nodes, o => o.Node!.Origin == EmitFamily.Set && o.Node is ExprStmt);
         Assert.Equal(4, nodes.Count(o => o.Node!.Origin == EmitFamily.PointersAndAllocation));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
@@ -94,12 +94,14 @@ public sealed class SetNodesTests
         Assert.Equal(2, printed.Split("(Int128)(__set1), false, 5L", StringSplitOptions.None).Length - 1);
     }
 
-    /// <summary>An amount that is a numeric data item (read through its PICTURE) is not a literal or an index: the statement keeps its text, landing it exactly as before.</summary>
+    /// <summary>An amount that is a fixed-point numeric data item is its value at its picture's scale, widened to the landing's <c>Int128</c> (B2), and landed once like a
+    /// literal (§2023:14.9.39.4 GR2a.1; kb/Work PB6874).</summary>
     [Fact]
-    public void ASetWithANumericItemAmount_KeepsItsText()
+    public void ASetWithANumericItemAmount_LandsItsValueAsNodes()
     {
         var (_, printed) = Lower();
         Assert.Contains("Int128 __amt4 = (Int128)(N);", printed, StringComparison.Ordinal);
-        Assert.Contains("out long __set4)", printed, StringComparison.Ordinal);
+        Assert.Contains("SetAmountRule.IndexBy, \"SET index-name DOWN BY\", out __set4)", printed, StringComparison.Ordinal);
+        Assert.Contains("SetAmountRule.IndexTo, \"SET index-name TO\", out __set5)", printed, StringComparison.Ordinal);
     }
 }

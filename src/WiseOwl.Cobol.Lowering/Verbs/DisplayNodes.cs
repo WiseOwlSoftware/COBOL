@@ -20,11 +20,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// alphanumeric representation, §2023:14.9.11.4 GR3), or an elementary data item held in its own carrier (not stored as its image, not a REDEFINES view, not reference-modified):
 /// an alphanumeric, numeric-edited or national item is its characters; a boolean item its checked characters (<c>CobolBool.Sending</c>, §2023:14.6.13.2 GR1); a fixed-point numeric
 /// item DISPLAY's GR1 device form (<c>CobolNum.DisplayDecimal</c> under <c>--numeric-display decimal</c>, <c>CobolNum.FormatDisplay</c> under <c>digits</c>; kb/Work PB3505); a
-/// floating-point item <c>CobolFloat.Display</c> of its read, checked for a standard floating-point usage (§2023:14.6.13.2 GR3).</para>
+/// floating-point item <c>CobolFloat.Display</c> of its read, checked for a standard floating-point usage (§2023:14.6.13.2 GR3); and a fixed-length group held as a record struct, its characters (kb/Work PB6895).</para>
 /// <para><b>What it refuses, and keeps as text.</b> The statement is built whole or not at all: one operand of another shape keeps the whole statement on
 /// <see cref="AcceptDisplayEmitter"/>'s text. Refused, with the owner kb/Work PB6895 names: a numeric function's returned value that is no folded literal (<see cref="FunctionDeviceText"/>: those arms read
-/// their value from <see cref="NumericRenderer"/>'s text lanes), a counter register, an arithmetic or boolean expression, a group (its record image), the current record, a reference-modified
-/// item, a REDEFINES view and an item stored as its image (window places, kb/Work PB6878), a GLOBAL item of a containing program (its profile is the container's), and a place
+/// their value from <see cref="NumericRenderer"/>'s text lanes), a counter register, an arithmetic or boolean expression, a variable-length group, the current record, a reference-modified
+/// item, a REDEFINES view and an item stored as its image (window places, kb/Work PB6878), and a place
 /// <see cref="PlaceTree"/> has no tree for.</para>
 /// </summary>
 internal static class DisplayNodes
@@ -33,7 +33,6 @@ internal static class DisplayNodes
     private static readonly PrimitiveType Char = new(Primitive.Char);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
-    private static readonly PrimitiveType Wide = new(Primitive.Int128);
     private static readonly CtorRef StringOfFill = new(Text, [Char, Int]);
 
     /// <summary>The DISPLAY statement <paramref name="d"/> as one node, or false when any operand is refused.</summary>
@@ -74,9 +73,22 @@ internal static class DisplayNodes
         BoundNumericLiteral n => b.Constant(Text, n.Image),
         BoundAllLiteral all => b.Constant(Text, all.Literal),
         BoundFigurative f => b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(Int, 1)),
+        BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.IsGroup: true } field => Group(places, field.Place),
         BoundFieldOperand { Place: MemberPlace or DynTablePlace } field => Item(b, places, field.Place, form, comma),
         _ => null,
     };
+
+    /// <summary>A fixed-length group's characters as <c>OperandText.AsTransferString</c> reads them (DOC-A.1-56): a group with only the one-way transfer image (a class pointer
+    /// or object leaf) is that image (<see cref="PlaceTree.GroupImage"/>), and every other group its value (<see cref="PlaceTree.SendingGroupValue"/>): an alphanumeric group its
+    /// storage image, a bit group its boolean positions, a national group its national positions (§2023:13.18.29.4 GR1b, GR2b and GR3). Null for a variable-length group, whose
+    /// current-extent image (<c>PlaceRenderer.VarGroupOperandImage</c>, DOC-A.1-57) has no node, and for a group the place tree refuses (a view, an alias, an occurs-depending
+    /// extent, a group with no image: the loud Tier-C island).</summary>
+    private static EmitExpr? Group(PlaceTree places, Place group)
+    {
+        if (group is { ImageCapable: false, Item.CurrentExtentTransferImageCapable: true }) return null;
+        bool transferOnly = group is { ImageCapable: false, TransferImageCapable: true };
+        return PlaceTree.TryBuild(() => transferOnly ? places.GroupImage(group, transfer: true) : places.SendingGroupValue(group), out var characters) ? characters : null;
+    }
 
     /// <summary>A folded call's returned value under the decimal form: <c>CobolNum.DeviceFunctionText(unscaled, scale, comma)</c>, the temporary its value describes (DOC-A.1-92,
     /// kb/Work PB3514), its scaled value <see cref="NumericMove.Literal"/>'s (a <c>long</c> widened to <c>Int128</c> explicitly, B2); null for a literal past <c>Int128</c> (the
@@ -84,9 +96,7 @@ internal static class DisplayNodes
     private static EmitExpr? FoldedFunction(EmitBuilder b, BoundNumericLiteral literal, bool comma)
     {
         if (NumericMove.Literal(b, literal.Text) is not { } value) return null;
-        var unscaled = value.Unscaled.Type is PrimitiveType { Kind: Primitive.Int64 }
-            ? b.Convert(value.Unscaled, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64)
-            : value.Unscaled;
+        var unscaled = NumValue.Widened(b, value.Unscaled) ?? value.Unscaled;
         return b.Call(RuntimeRefs.CobolNum.DeviceFunctionText_Int128_Int32_Boolean, null, unscaled, b.Constant(Int, value.Scale), b.Constant(Bool, comma));
     }
 
@@ -124,14 +134,7 @@ internal static class DisplayNodes
                 ? b.Call(RuntimeRefs.CobolNum.DisplayDecimalU, null, read, profile, b.Constant(Bool, comma))
                 : b.Call(RuntimeRefs.CobolNum.FormatDisplayU, null, read, profile);
         }
-        EmitExpr? unscaled = read.Type switch
-        {
-            PrimitiveType { Kind: Primitive.Int128 } => read,
-            PrimitiveType { Kind: Primitive.Int64 } => b.Convert(read, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64),
-            PrimitiveType { Kind: Primitive.UInt64 } => b.Convert(read, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_UInt64),
-            _ => null,
-        };
-        if (unscaled is null) return null;
+        if (NumValue.Widened(b, read) is not { } unscaled) return null;
         return decimalForm
             ? b.Call(RuntimeRefs.CobolNum.DisplayDecimal_Int128_RefNumProfile_Boolean, null, unscaled, profile, b.Constant(Bool, comma))
             : b.Call(RuntimeRefs.CobolNum.FormatDisplay_Int128_RefNumProfile, null, unscaled, profile);

@@ -103,8 +103,9 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Lowering/Roslyn/LocalNames.cs"] = 2,
         ["WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs"] = 1,
         // PlaceTree: Read and Write over the open Place (a place kind with no tree refuses by name), and the PositionOperator enum (a partial function over an enum);
-        // the group channel's GroupImage, WriteGroupImage, GroupLeaves and WriteGroupLeaves, each a partial function over the open Place for the same reason (kb/Work PB6873).
-        ["WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs"] = 8,
+        // the group channel's GroupImage, WriteGroupImage, GroupLeaves and WriteGroupLeaves, each a partial function over the open Place for the same reason (kb/Work PB6873),
+        // and SendingGroupValue's bit and national arms, the same partial function (kb/Work PB6894, PB6895).
+        ["WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs"] = 9,
         ["WiseOwl.Cobol.Lowering/Tree/StorageEmitTypes.cs"] = 1,
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpExprPrinter.cs"] = 2,
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpStmtPrinter.cs"] = 1,
