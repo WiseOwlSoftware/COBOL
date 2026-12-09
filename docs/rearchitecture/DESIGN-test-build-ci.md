@@ -1896,16 +1896,36 @@ of one, and the longest pattern a path lies under wins:
 - `case`: `conformance-suite/cases/`, `conformance-suite/wiseowl/cases/`, `wiseowl/diagnostics/`, `wiseowl/options/`. A
   file there reaches a case as a file its entry names (staged byte for byte by `ConformanceSuiteRunner.Stage`, so in its
   digest), as library text its compile reads (so in its program digest), or through the generator into its entry.
+- `uncarried` (kb/Work PB6938): no carried case reads it. The two carried theories judge in process
+  (`ConformanceSuiteRunner.JudgeObserved` through `JudgedSuite`) and read only the generated manifest, the files an entry
+  names, the adapter and the profile (`ConformanceSuite.LoadCompiler`); a file only the generator reads reaches them through
+  the manifest, which the harness key and the case digests already name. So the class is in neither key, and the tests of no
+  carried family that do read it always run. It holds the compiler-neutral runner and its modules (`conformance-suite/harness/`,
+  run by `ConformanceSuiteRunnerDriftTests` and the runner-drift comparison), the suite's baselines, measurements, points and
+  status-read records, `measured-scope.json` and `implementor-defined.json` (generator inputs), the NIST corpus, the
+  differential goldens, the construct catalogue, the doc facts, the guard scripts and the Python modules `run.py` imports.
+  `buildgraph._differential` refuses it for code compiled into the test host or a build input (the target's project, a C#
+  source, any `@build` input): every class of the host runs in the one process the carried theories run in, so such a file
+  reaches them through that process (its environment, working directory, static caches) and stays `everything`.
 - `everything`: the runtime (`src/WiseOwl.Cobol.Runtime/`, which the program digest leaves out: the runtime copy beside a
   program is its build output), the harness (`tests/WiseOwl.Cobol.Tests.Conformance/`, `tests/_shared/`), the rest of
-  `conformance-suite/` (adapters, profiles, baselines, implementor-defined values, harness/run.py), every build input, and
-  every other declared input. In doubt, `everything`.
+  `conformance-suite/` (the adapters and profiles a carried theory reads, and any path not classed narrower), every build
+  input, and every other declared input. In doubt, `everything`; a path leaves it only on a measured cost and a stated
+  reader.
+
+*Why `uncarried` was added (kb/Work PB6938, measured 2026-12-08).* The differential carried 0 cases in 29 of the 35 gates
+on this host's worktrees that ran it: every carry needs a pass recorded at the same harness key, and the key moved with
+most landings. Over the 50 landings to `0e2a861d0c`, 22 moved it; re-classing the paths above leaves 15 (the runtime 11,
+the Conformance project 4, `tests/_shared/` 4, `Directory.Build.props` 2, the differential's own inputs 1, some landings
+several). The project and `tests/_shared/` were left `everything` for the reason the refusal states; together they cost 3
+of the 50 landings.
 
 `buildgraph.load_targets` refuses a declared input with no class and a class under no declared input, so the BUILD TARGETS
 audit (`buildgraph.py check`) is the drift test: an input added to the target and left unclassified fails every gate. This
 is the failure class that ended the impact map (kb/Work PB2696, PB4228: a hand list of "what a change can reach" that a new
 read escaped). Here the list is the target's own declared inputs, whose completeness the BUILD TARGETS audit already holds,
-and a path is classed by structure, never by a guess about what reads it.
+and a path is classed by structure; the one class that rests on what reads a path, `uncarried`, names that reader in its
+reason and is refused for anything compiled into the host or building it.
 
 *The capture* (`WiseOwl.Cobol.ArchOracle digests [--only IDS]`, through `Host.oracle_digests`): the oracle's compiles
 (`ArchOracle.Population`, the suites' own option builders), with the compiled-program cache off, in the test host's scrubbed
@@ -1943,7 +1963,13 @@ a digest no pass made); a set not written for 21 days is pruned. It never travel
 carried as byte-identical to passed cases at harness key <12> (program differential, kb/Work PB4333)`; the record keeps
 `differential` (the harness key, whether a set stood, how many carried, how many ran by which rule, how many recorded). A
 carried selection hides no red: a case that runs and fails is RED, and the population check is the one of kb/Work PB5099.
-A differential gate writes no growth sample (it is not a whole-population measurement).
+A differential gate writes no growth sample (it is not a whole-population measurement). Every gate whose differential
+made a selection, of any verdict, writes a DIFFERENTIAL sample instead (kb/Work PB6938; `Host.record_differential`,
+`gate_growth.record_differential`, `<git common dir>/cobol-gate-growth/differential/`): its harness key, whether a pass set
+stood there, the cases carried and the carriable ones (the carried families' cases with a digest). `gate_growth.py status`
+prints their window as a second line, `=== PROGRAM DIFFERENTIAL: carried C of D carriable cases (P %) over N gates; K
+carried none (J with no pass at their harness key, over H distinct keys) ===`, a reading never judged, so a key that stops
+recurring is seen in every session's probe instead of in a hand count of gate logs.
 
 *What a case's compile and run read beyond its digest* (the independent review of 2026-11-16,
 `HUNT-gate-differential.md`, F1 to F3; each rule below has a self-test arm that fails with it removed):
@@ -2240,6 +2266,35 @@ declares) and runs. It runs each whose measured weight is at most `GOVERNED_CLAS
 On PB6912's step-4a diff that is 200 of 201 governing classes, about 600 s of class time across four parallel hosts. It prints
 the classes it leaves to the gate by name, and one verdict line over both sets. This is the implementer's helper only: the
 gate's own preflight stays the declared classes under their budget, because the gate runs the whole population anyway.
+
+**On a change the Conformance target reads, it also runs the compile-through classes (kb/Work PB6936).** Many Conformance classes compile a
+program held in their own source: ExternalRepositoryResolutionTests, the NIST differential, the version matrix, the
+differential classes. No drift index names them for the compiler code they reach, and the conversion oracle reads only the
+suite. PB6912 step 4b reported READY on the oracle, its targeted tests and the preflight, and its first whole gate was RED on
+REPO-11 (PB6927): a whole re-gate, a slot wait and a review round. So when the committed diff holds a path the Conformance
+target reads that its program differential does not class `case` (`reaching_paths`: build_targets.json's `differential`,
+never a hand list; the compiler, the runtime its programs run on, the harness and the build all trigger, because the
+oracle's digests leave the runtime out, review R1-1), `preflight.py` lists the built Conformance assembly after the build (`Host.listing`, the gate's
+own, so a class the branch adds is in it) and runs every listed class (`compile_through`) except two kinds:
+- the suite's partition classes, whose every case is one of the two theories the program differential carries
+  (`gate_differential.CARRIED_THEORY`, the one statement of them);
+- `SUITE_JUDGEMENT`, BothRunnersVerdictDriftTests: it judges every suite test in process (`JudgedSuite`) to compare
+  run.py's replay with it.
+
+The oracle's digests cover both kinds. A class holding a carried theory's case and another case is an error naming it: the
+retry selects whole classes, and the other case must not be skipped silently. A failed listing is RED. The step's classes are
+handed to the Conformance preflight host with the declared ones, and each host's wall time is printed.
+**Measured 2026-12-08 on this 32-processor host** (the whole preflight at PB6912 step 4b's head 28d0c7f29f and at its fix
+ba1c96b731, each against its pre-landing base 0e2a861d0c, after an incremental build):
+- First shape, the suite judgement included, under full load (the self-tests beside it read the host 100 % busy): 377
+  classes, the Conformance host 729 s. BothRunnersVerdictDriftTests was 8,208 of the 21,102 s of class time, and its
+  partitions were the run's longest cases. That is over the note's 8-minute line, so the suite judgement left the run.
+- The shape above, on a lighter host (58 % busy just after): 345 classes, listed in 27 to 38 s. At 28d0c7f29f the
+  Conformance host took 149 s and the run was RED on `AnEntryNamingAClassNoEntryPublishes_IsRepo11` alone (3 min 27 s
+  whole). At ba1c96b731 it took 226 s and the run was GREEN (4 min 19 s whole).
+
+The note's other narrowing, by each class's declared inputs, has no source to read: build_targets.json declares inputs per
+target, not per class.
 
 #### 3.14.16 The hang watchdog: a host that stops making progress is HUNG, named and killed (kb/Work PB6487)
 
