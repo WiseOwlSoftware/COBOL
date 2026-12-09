@@ -94,3 +94,17 @@ The wiring, the deletion of the interim lowering, PB6877's decision and the meas
 **Self-review (this half).** One mechanism per job: the member run's split is one method; the header is one node printed
 by one printer; D3's grammar lives once and B8 reads it. Siblings: every `w.Member` caller writes inside the class's one
 run; the other record-struct emitters' members stay text (their families are not the pilot's).
+
+**Finisher: the imported carried class's interface.** The branch's whole gate at `17e0d8d68c` was RED in one case,
+`ExternalRepositoryClassImportTests.AClassOfSeveralSuperclasses_IsImportedWithItsWholeLineage`: the tree's check refused
+`global::Cobol.P5580LIB.__CLASSIF_P5580A`, the type of a record field `OBJECT REFERENCE P5580A` where P5580A is a carried
+class imported from another group. Typing an object-reference field as a node (`CarrierTypes.Of`, a `ModuleType`) put the
+name in front of the checker; `ProgramEmitter.Emit` admitted a carried class's interfaces for the group's own classes only.
+The census is now one member, `OoClassSymbol.ReferenceClrNames` (the two halves, and both interfaces when the class is
+carried), read for the group's classes and the imported ones alike; `OoClassReferenceClrNamesTests` holds every typed
+reference shape (§2023:13.18.60.4 GR22 d), e): FACTORY OF, ONLY, ACTIVE-CLASS) to it. This is the interim kb/Work PB6947
+names: a type of another assembly should be typed by that assembly, which needs a new tree type the IL printer can resolve
+outside the runtime catalogue (PB6947's addendum of 2026-12-08), so PB6947 stays open. Two review leads rode along: the CIL
+section of DESIGN-backend-abstraction.md now states the shell is nodes and the next package is wire, promote and delete;
+`IlPrinterProgramTests` reads the pilot's PDB from both writers (one visible point per reachable statement at its line, lines
+10 to 14), which a printer that stops marking `StatementScope` points fails (measured by removing the call: 2 red).

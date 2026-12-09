@@ -357,9 +357,12 @@ framework refs), and hands packaging to `AssemblyPackager` (kb/Work PB6838, PB68
 Today their lowering still reads the bound program itself, once, in `Backend.Cil` (`CilBackend.Emit`, `CilLowering`),
 and hands a writer one `IlModule`; this is the interim the emit tree retires (kb/Work PB6838). The IL printer that
 retires it exists (`Backend.Cil/Printing/IlPrinter.cs`, plan r2 P3, kb/Work PB6939): it prints the same `EmitModule` the
-C# printer prints, lowering its structured control to branches privately, and admission is the tree's (§3.6). It
-reaches no COBOL program until the program shell's member runs and the module header are nodes, so the interim lowering
-stays until then; its tests print hand-built trees through both writers, verify and run them. No library's types cross the writer seam (§3.5). The
+C# printer prints, lowering its structured control to branches privately, and admission is the tree's (§3.6). The
+program shell (its member runs and the module header) is nodes, and the printer prints a COBOL program end to end: its
+tests print hand-built trees and the pilot program through both writers, verify them, and run them against Roslyn's
+build (`IlPrinterProgramTests`). The live CIL back ends do not call it yet, because no family is Converted and the
+explicit back ends admit only Converted families: the next package wires `CilBackend` to `IlPrinter`, promotes the pilot
+rows and deletes the interim lowering in one change (kb/Work PB6939). No library's types cross the writer seam (§3.5). The
 branch-level lowering is shared by the two CIL writers and by no other back end, so DESIGN.md §1.1's "no shared
 branch-level IR" holds: the C# printer preserves structure and has no lowered form.
 

@@ -141,6 +141,8 @@ internal static class BackendContract
             "Model.NamingConvention.InstanceFileKeyName()", "Model.NamingConvention.InstanceFileKeyPrefix",
             "Model.NamingConvention.SetAccessorName()", "Model.NamingConvention.SumCounterName()",
             "Model.NamingConvention.SumCounterPrefix", "Model.OoClassSymbol.FactoryOrInstanceClrNames",
+            // every type an object reference to a class may be typed by, its interfaces when it is carried (kb/Work PB6939, PB6947)
+            "Model.OoClassSymbol.ReferenceClrNames",
             // the class interfaces and copies of multiple class inheritance (kb/Work PB5580): allocated CLR names of one family
             "Model.NamingConvention.ClassInterfaceName()", "Model.NamingConvention.ClassInterfacePrefix",
             "Model.NamingConvention.FactoryInterfaceName()", "Model.NamingConvention.FactoryInterfacePrefix",
