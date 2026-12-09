@@ -40,12 +40,23 @@ public enum CarrierKind
     Unstored,
 }
 
+/// <summary>The runtime-declared type of the standard class BASE a reference is typed by (<see cref="ClassRef.Standard"/>).</summary>
+public enum StandardClass
+{
+    /// <summary>A class the group declares or imports, or the universal reference.</summary>
+    None,
+    /// <summary>BASE's object half, <c>WiseOwl.Cobol.Runtime.BASE</c>.</summary>
+    Base,
+    /// <summary>BASE's factory half, <c>WiseOwl.Cobol.Runtime.__FACTORY_BASE</c> (FACTORY OF BASE).</summary>
+    BaseFactory,
+}
+
 /// <summary>The emitted type name of the class an object reference is bound to (<see cref="ObjectRefDescriptor.ClrTypeName"/>), a
 /// value so two carriers of one class compare equal whoever built them. A built one always names a class; <c>default(ClassRef)</c>
 /// names none, and <see cref="Carrier.ObjectReference"/> refuses it.</summary>
 public readonly record struct ClassRef
 {
-    public ClassRef(string typeName, bool standard = false)
+    public ClassRef(string typeName, StandardClass standard = StandardClass.None)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(typeName);
         (TypeName, Standard) = (typeName, standard);
@@ -53,10 +64,10 @@ public readonly record struct ClassRef
 
     public string TypeName { get; }
 
-    /// <summary>The class is the standard class BASE (§2023:16.1; <c>OoSymbolOrigin.Standard</c>), whose type the RUNTIME declares (kb/Work PB6947), so a tree type names it by the
-    /// runtime's type and never as a type of the module. A group's own class that shadows the name is not standard. It rides beside <see cref="TypeName"/> and is no part of
-    /// <see cref="Carrier.KeyText"/>, which is a wire contract.</summary>
-    public bool Standard { get; }
+    /// <summary>Which type of the standard class BASE (§2023:16.1; <c>OoSymbolOrigin.Standard</c>) the reference is typed by, or <see cref="StandardClass.None"/>: the RUNTIME declares them (kb/Work PB6947),
+    /// so a tree type names them by the runtime's type and never as a type of the module. A group's own class that shadows the name is none. It rides beside <see cref="TypeName"/> and is no
+    /// part of <see cref="Carrier.KeyText"/>, which is a wire contract.</summary>
+    public StandardClass Standard { get; }
 }
 
 /// <summary>⛔ THE TYPE AN ELEMENTARY ITEM'S VALUE IS HELD IN, AS A FACT (kb/Work PB6849, plan finding F7). The binder decides it

@@ -42,13 +42,13 @@ internal static class CarrierTypes
     /// with its first converted OO family, PB6947's residue).</summary>
     private static EmitType ObjectReferenceType(ClassRef cls) =>
         cls.TypeName == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject
-        : cls.Standard ? StandardClassType(cls.TypeName)
-        : new ModuleType(cls.TypeName);
-
-    private static EmitType StandardClassType(string typeName) =>
-        typeName == OoStandardClasses.BaseName ? RuntimeRefs.Types.BASE
-        : typeName == OoStandardClasses.BaseFactoryClrName ? RuntimeRefs.Types.__FACTORY_BASE
-        : throw new InvalidOperationException($"the standard class's reference is typed '{typeName}', which is neither BASE nor its factory");
+        : cls.Standard switch
+        {
+            StandardClass.None => new ModuleType(cls.TypeName),
+            StandardClass.Base => RuntimeRefs.Types.BASE,
+            StandardClass.BaseFactory => RuntimeRefs.Types.__FACTORY_BASE,
+            _ => throw new ArgumentOutOfRangeException(nameof(cls), cls.Standard, "a standard class with no runtime type"),
+        };
 }
 
 /// <summary>⛔ THE TREE TYPE OF A <see cref="StorageType"/> (kb/Work PB6869): a scalar by its carrier (<see cref="CarrierTypes"/>), a record struct by the name the data division declares it

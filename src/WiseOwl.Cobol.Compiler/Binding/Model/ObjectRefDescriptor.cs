@@ -187,6 +187,10 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     /// (<c>OoEmitter.OoReturnClrType</c>, kb/Work PB1499) both read.</summary>
     public const string UniversalClrName = "CobolObject";
 
+    /// <summary>The class a reference of this description is typed by, as the carrier holds it (<see cref="Carrier.ObjectReference"/>): its emitted type name, and which runtime type of the
+    /// standard class BASE it is when <see cref="Standard"/> (kb/Work PB6947).</summary>
+    public ClassRef Class => new(ClrTypeName, !Standard ? StandardClass.None : Factory ? StandardClass.BaseFactory : StandardClass.Base);
+
     /// <summary>True when the emitted C# type is an INTERFACE (<c>OoEmitter.EmitInterfaceUnit</c>) — the one description
     /// kind C# cannot convert to <see cref="UniversalClrName"/> without a cast (a class type converts up implicitly; an
     /// interface type to a class type does not, CS0266), and so the one a COVARIANT RETURN needs the explicit
