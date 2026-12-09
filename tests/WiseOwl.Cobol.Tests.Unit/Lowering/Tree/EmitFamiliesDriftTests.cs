@@ -126,9 +126,9 @@ public sealed class EmitFamiliesDriftTests
     [Fact]
     public void ASource_IsWrittenAsItsTableEntry()
     {
-        Assert.Equal("src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", new FamilySource("Verbs/MoveEmitter.cs").TableEntry);
-        Assert.Equal("src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitAccept",
-            new FamilySource("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAccept").TableEntry);
+        const string whole = "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs";
+        Assert.Equal(whole, new FamilySource("Verbs/MoveEmitter.cs").TableEntry);
+        Assert.Equal(whole + "#MoveEmitter.Emit", new FamilySource("Verbs/MoveEmitter.cs", "MoveEmitter.Emit").TableEntry);
     }
 
     /// <summary>⛔ THE TEXT BRIDGE HAS A DELETION DATE (kb/Work PB6863, review R1-2): EmitHole (a node inside text) and EmitBuilder.Text (text inside a
