@@ -57,7 +57,7 @@ public sealed class ModuleStack : IActivationIdentity
         var running = context ?? Running;
         // The run unit's edition is its main program's (kb/Work PB6712): the context outside every activation takes the main's
         // COBOL-85 answer, so the run unit's epilogue, which runs after the main frame is popped (the implicit CLOSE of every open
-        // file, §2023:14.6.11 2); §1985:VI.6.24.4 GR2), cites the rules of the run unit's edition. Nothing else reads the root.
+        // file, §2023:14.6.11 GR2; §1985:VI.6.24.4 GR2), cites the rules of the run unit's edition. Nothing else reads the root.
         if (_stack.Count == 0) _root = _root with { IsCobol85 = running.IsCobol85 };
         Add(new(name, name, IsNested: false, IsMain: true, recursive, ++_lastActivation, running));
     }
