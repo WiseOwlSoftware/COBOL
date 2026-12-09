@@ -1,4 +1,4 @@
-## PB4696: the NIST-85 crosswalk carries NIST's Nucleus numbering to the held text's; S10 (PB4689) waits on Stage 4
+## Entry 4560 — 2026-12-09 01:24 PST — PB4696: the NIST-85 crosswalk carries NIST's Nucleus numbering to the held text's; S10 (PB4689) waits on Stage 4
 
 Wave 20262409 group A held ten conformance-suite slices (PB4683, PB4685-PB4687, PB4689-PB4692, PB4696, PB4697). Eight wait
 on another in the chain; PB4689 (S10) and PB4696 (S17, Stage 4) were the two the register showed unblocked.
@@ -27,3 +27,4 @@ format-keyed example uses NIST's own number. `crosswalk.py --check`: GREEN.
 **Self-review.** The table is a fact about NIST's references, the map's job, so it lives in the mechanical map and not in
 per-unit adjudications. `parse_reference` stays a pure reader of NIST's tokens. No second copy of the shift remains:
 `by_name`'s docstring no longer describes it.
+
