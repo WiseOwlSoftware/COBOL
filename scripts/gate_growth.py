@@ -35,8 +35,9 @@ THE READING (`evaluate`), over the samples of the trailing WINDOW_DAYS:
                 MIN_SAMPLES. The median is shown, never judged: one heavy afternoon of a dozen concurrent gates is not
                 a week (the first reading, 2026-11-01, was 7.7 min over 16 gates in a single day);
   NOT MEASURED  no sample in the window.
-FIRED names the next step: measure the fraction of programs whose emitted C# changes per non-runtime landing
-(`python scripts/arch/emit_fraction.py`), and build the differential only if its median is under 10 %.
+FIRED names the levers still open, never the differential (PB4333 built it and PB6938 widened it; kb/Work PB6941): read
+the PROGRAM DIFFERENTIAL line `status` prints next, then carry more cases (the families no digest covers) or move fewer
+gates' keys (a runtime change keeps the key `everything`).
 
 THE CARRIED FRACTION (kb/Work PB6938). The differential that the trigger built carries only from a pass recorded at the
 same HARNESS KEY, so a key that stops recurring makes it carry nothing while every gate still looks healthy (it carried 0
@@ -81,9 +82,12 @@ POPULATION_FACTOR = 1.5
 POPULATION_LIMIT = int(POPULATION_BASIS * POPULATION_FACTOR)
 #: A sample is kept this long (twice the window, so a pause in landing never empties the window it is judged over).
 RETAIN_DAYS = 2 * WINDOW_DAYS
-#: The step the trigger names, and the criterion that step is built on (PIPELINE-REVIEW.md section 3.4).
-STEP = "step 10 of PB4323 (kb/Work PB4333)"
-BUILD_IF_FRACTION_UNDER = 0.10
+#: What FIRED tells the reader to do next. The program differential of PB4333 is built (it is the thing whose carried
+#: fraction the next status line reports), so the text names the levers still open and no landed work (PB6941).
+NEXT_STEP = ("the program differential is built (kb/Work PB4333, PB6938): read the PROGRAM DIFFERENTIAL line of "
+             "`python scripts/gate_growth.py status` for what it carries, then raise it: put the cases of a family no "
+             "digest covers under a digest, or keep fewer gates' harness keys moving (a runtime change keeps the key "
+             "`everything`, scripts/build_targets.json conformance.differential)")
 
 #: The UTC stamp a run directory's name carries: `<n>-<yyyymmddThhmmssZ>`.
 _RUN_STAMP = re.compile(r"(\d{8}T\d{6}Z)")
@@ -253,13 +257,11 @@ def evaluate(history: list[Sample], now: dt.datetime) -> Reading:
     facts = (f"test phase median {median:.0f} s = {_minutes(median)} over {len(window)} gates (limit "
              f"{TIME_LIMIT_S:.0f} s = {_minutes(TIME_LIMIT_S)}); Conformance {newest.conformance} cases (limit "
              f"{POPULATION_LIMIT})")
-    next_step = (f"build {STEP}: measure the changed-program fraction first (python scripts/arch/emit_fraction.py), "
-                 f"build the differential only if its median is under {BUILD_IF_FRACTION_UNDER:.0%}")
     complete = span_days >= WINDOW_DAYS and len(window) >= MIN_SAMPLES
     over_time, over_population = median > TIME_LIMIT_S, newest.conformance > POPULATION_LIMIT
     if over_population or (complete and over_time):
         arms = " and ".join(a for a, over in (("population", over_population), ("time", over_time and complete)) if over)
-        return Reading("FIRED", f"{VERDICT_PREFIX}FIRED ({arms}) -- {facts}; {next_step} ===", 1)
+        return Reading("FIRED", f"{VERDICT_PREFIX}FIRED ({arms}) -- {facts}; {NEXT_STEP} ===", 1)
     if not complete:
         return Reading("PARTIAL", f"{VERDICT_PREFIX}PARTIAL -- {facts}; the window is not a week yet (samples span "
                                   f"{span_days:.1f} of {WINDOW_DAYS} days, {len(window)} of {MIN_SAMPLES} needed), so the "
@@ -294,8 +296,9 @@ def self_test() -> int:
     expect("a complete window under the limit is WITHIN, exit 0", (within.state, within.exit_code), ("WITHIN", 0))
     over = evaluate(week(400), now)
     expect("a complete window over the limit FIRES, exit 1", (over.state, over.exit_code), ("FIRED", 1))
-    expect("FIRED names the step and its criterion", all(t in over.line for t in
-           ("PB4333", "emit_fraction.py", "under 10%", "(time)")), True)
+    expect("FIRED names the levers still open and no step already built", all(t in over.line for t in
+           ("PROGRAM DIFFERENTIAL", "harness keys", "(time)")) and not any(t in over.line for t in
+           ("build step 10", "emit_fraction.py", "under 10%")), True)
     expect("the limit is 'exceeds': a median of exactly 360 s is WITHIN", evaluate(week(360), now).state, "WITHIN")
     expect("360.1 s FIRES", evaluate(week(360.1), now).state, "FIRED")
     # One heavy day is not a week: the same slow samples, all within a day, are PARTIAL and exit 0.
