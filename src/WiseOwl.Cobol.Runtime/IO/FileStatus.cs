@@ -28,7 +28,7 @@ public static class FileStatusCode
     /// <see cref="LineSequentialCharacterSet"/> (Annex A.1 item 115; docs/CONFORMANCE.md DOC-A.1-115), the SAME
     /// set the '71' WRITE/REWRITE rules below use. ⛔ GR16 is stated AFTER GR15 and its only condition is "the
     /// execution of the READ statement is successful", so it also lands on a truncated ('06') read: '09' is the
-    /// status a bad character produces whether or not the line was over-length (kb/Work PB329).</summary>
+    /// status a bad character produces whether or not the line was over-length.</summary>
     public const string LineRecordInvalidCharRead = "09";
     /// <summary>05 — successful completion, §2023:9.1.13.2 GR4: an OPEN of an OPTIONAL file whose physical file is not
     /// present (created on OUTPUT/EXTEND/I-O, EOF on INPUT) (a), or a DELETE FILE whose referenced file is not
@@ -63,12 +63,12 @@ public static class FileStatusCode
     /// 0x80070013) or a read-only mount (Unix EROFS = errno 30, which .NET surfaces as the IOException's
     /// HResult) — is the '37' GR17 states; anything else is the generic permanent error '30'. Annex E.3.3
     /// item 35 lists '37' (never '30' from a medium refusal) among the statuses DELETE FILE sets. Public so
-    /// the mapping is directly unit-testable (kb/Work PB140).</summary>
+    /// the mapping is directly unit-testable.</summary>
     public static string ForDeleteFileFailure(IOException ex) =>
         ex.HResult is unchecked((int)0x80070013) or 30 ? PermissionDenied
         // §2023:9.1.13.9 GR2 — "a DELETE FILE statement is attempted on a physical file and that physical file is
         // currently open by another file connector": the host's sharing refusal, when the other connector is
-        // not this run unit's (kb/Work PB860).
+        // not this run unit's.
         : HostFile.IsSharingRefusal(ex) ? DeleteFileSharing
         : PermanentError;
 
@@ -148,7 +148,7 @@ public static class FileStatusCode
     /// <see cref="DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError"/>).</summary>
     public const string PermanentBoundary = "34";
 
-    /// <summary>The I-O status of a WRITE or REWRITE whose bytes the host refused to store (kb/Work PB1192): the
+    /// <summary>The I-O status of a WRITE or REWRITE whose bytes the host refused to store: the
     /// medium's boundary ('34', §2023:9.1.13.6 GR3 — <see cref="HostFile.IsMediumBoundary"/>) or, for any other
     /// host failure, §2023:9.1.13.6 GR1's '30' — never an escaping .NET exception.</summary>
     public static string ForWriteFailure(IOException ex) =>

@@ -32,7 +32,7 @@ internal sealed class CompilerTemps(DataBinder data)
         Create(model, "__INV-TEMP-", "__inv", method);
 
     /// <summary>The §2002:8.4.2.4.3 GR1 temporary of an inline invocation of the standard class BASE's New or FactoryObject
-    /// below the 2014 ACTIVE-CLASS ban (kb/Work PB5598): described <paramref name="result"/>, the class view the method's
+    /// below the 2014 ACTIVE-CLASS ban: described <paramref name="result"/>, the class view the method's
     /// ACTIVE-CLASS returning item stands for, since that item has no description of its own to clone.</summary>
     internal DataItem ForInvocationObject(ObjectRefDescriptor result) =>
         ForObjectReference(result, "__INV-TEMP-", "__inv");
@@ -43,7 +43,7 @@ internal sealed class CompilerTemps(DataBinder data)
     internal DataItem ForObjectView(ObjectRefDescriptor view) =>
         ForObjectReference(view, "__VIEW-TEMP-", "__view");
 
-    /// <summary>Synthesize the temporary SELF references when it is written as an operand (kb/Work PB1425): §2023:8.4.3.8.3
+    /// <summary>Synthesize the temporary SELF references when it is written as an operand: §2023:8.4.3.8.3
     /// SR7 makes SELF class object and category object reference, not universal, and §2023:8.4.3.8.4 GR1 the object the
     /// method was invoked on — the description ACTIVE-CLASS spells (§2023:13.18.60.4 GR22e), FACTORY OF in a factory
     /// method.</summary>
@@ -89,7 +89,7 @@ internal sealed class CompilerTemps(DataBinder data)
     /// post-bind <c>StoreAsImage</c> re-sync (see <see cref="Clones"/>); a group temp's
     /// numeric-DISPLAY leaves are promoted by the <c>UsageCollectionPass</c> whole-group collection instead
     /// (the temp is a <c>BoundCallProgram.Returning</c> whole-group operand).
-    /// <para>⛔ THE DESCRIPTION IS NOT LISTED HERE (kb/Work PB888). §2023:8.4.3.2.4 GR1 gives the temporary "the
+    /// <para>⛔ THE DESCRIPTION IS NOT LISTED HERE. §2023:8.4.3.2.4 GR1 gives the temporary "the
     /// description, class, and category" of the RETURNING item — the whole entry, not a chosen subset — and
     /// this constructor used to spell five clauses of it (PICTURE, SIGN, JUSTIFIED, BLANK WHEN ZERO, plus USAGE
     /// on a subordinate), so GROUP-USAGE was lost and a <c>GROUP-USAGE NATIONAL</c> result measured 8 where
@@ -104,7 +104,7 @@ internal sealed class CompilerTemps(DataBinder data)
             CobolName = cobolPrefix + data.NextUid,
             ClrName = csPrefix + data.NextUid + "_" + DataItem.WordIdentifier(tag),
             IsCompilerTemp = true,   // kb/Work R26 — the positive is-a-declared-item discrimination
-            IsImported = model.IsImported,   // an imported model has no entry, so no edition gate, in THIS compilation (kb/Work PB4837)
+            IsImported = model.IsImported,   // an imported model has no entry, so no edition gate, in THIS compilation
             // (P5.7: the clone-time StoreAsImage seed is gone — StorageFormPass's promoted-set re-sync derives
             //  the temp's storage from its model's PRE-whole-group facts, the fused pipeline's re-sync ordering.)
         };
@@ -118,7 +118,7 @@ internal sealed class CompilerTemps(DataBinder data)
         return t;
     }
 
-    /// <summary>A compiler-temp TABLE (kb/Work PB4162): a level-1 group holding ONE table whose element is a clone of
+    /// <summary>A compiler-temp TABLE: a level-1 group holding ONE table whose element is a clone of
     /// <paramref name="element"/>'s description - the held form of a table(ALL) function argument (<c>BoundHoldTableAll</c>). The
     /// table has <paramref name="occurs"/> occurrences, or - when that is null - is a dynamic-capacity table (§2023:8.5.1.9) whose
     /// capacity the holder sets. It goes through <see cref="Create"/> like every other temporary, over a scratch group
@@ -167,7 +167,7 @@ internal sealed class CompilerTemps(DataBinder data)
             Level = src.Level,
             DeclaredAt = src.DeclaredAt,
             CobolName = src.CobolName,
-            ClrName = src.ClrName,   // the base name: newParent.AddMember allocates it among the NEW siblings (PB2093)
+            ClrName = src.ClrName,   // the base name: newParent.AddMember allocates it among the NEW siblings
             Occurs = table is { } t ? t.Occurs : src.Occurs,
             OccursSpec = table is { } u ? u.Spec : src.OccursSpec is { } os ? DataBinder.CloneOccursSpec(os) : null,
         };

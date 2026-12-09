@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""scratch_repo.py — THE ONE FIXTURE THROUGH WHICH EVERY SCRIPT SELF-TEST BUILDS AND DRIVES A SCRATCH GIT REPOSITORY
-(kb/Work PB3584).
+"""scratch_repo.py — THE ONE FIXTURE THROUGH WHICH EVERY SCRIPT SELF-TEST BUILDS AND DRIVES A SCRATCH GIT REPOSITORY.
+
 
     from scratch_repo import ScratchRepo            # a self-test under scripts/ (sys.path holds scripts/ for it)
     repo = ScratchRepo.init(tmp / "repo")           # `git init -b main`, the fixture's settings in its own config
@@ -23,7 +23,7 @@ self-test drives git reached one helper and left the others behind. Measured: ru
 WHAT IT GUARANTEES, for every repository it creates and every command it runs:
   ISOLATION   git's repository-selection variables (`git rev-parse --local-env-vars`: GIT_DIR, GIT_WORK_TREE,
               GIT_INDEX_FILE, …) are dropped from every command's environment, so a self-test run from inside a hook or
-              a linked worktree never acts on the caller's repository (kb/Work PB1719); `isolate()` drops them from the
+              a linked worktree never acts on the caller's repository; `isolate()` drops them from the
               process's own environment for a self-test whose CODE UNDER TEST runs git itself.
   SETTINGS    `init` writes REPO_CONFIG into the new repository's own config file (no extra git process): one identity,
               no automatic maintenance or `gc --auto` (NO_AUTO_MAINTENANCE carries the measurement, kb/Work PB1957)
@@ -92,7 +92,7 @@ IDENTITY = ("self-test", "self-test@localhost")
 #: push; in git 2.55 (CI's runner, WSL) that background process packs refs (`pack-refs --all --prune --auto`) and
 #: repacks (`repack -d -l`, `multi-pack-index write`) in the very scratch repository a self-test is still building and
 #: surveying. Measured: one prune_worktrees self-test run started 60 of them, and 15 of its own git commands (switch,
-#: add, commit) ran while one did; run by hand, outside the runner's private global config, it started 74 (PB3584). A
+#: add, commit) ran while one did; run by hand, outside the runner's private global config, it started 74. A
 #: self-test's repository is then changed by a process it neither started nor waits for, at a moment that differs on
 #: every run and every host. It was the one such actor in the fixture when merge-group run 39193754708 read a fixture
 #: branch MERGED, an ancestor of main it was built not to be, on the CI runner while every local run passed (kb/Work
@@ -132,9 +132,9 @@ def local_env_vars() -> list[str]:
 
 
 def git_env(base: Mapping[str, str] | None = None) -> dict[str, str]:
-    """`base` (default: this process's environment) without git's repository-selection variables (kb/Work PB1719): the one
+    """`base` (default: this process's environment) without git's repository-selection variables: the one
     environment a git child of a self-test or an audit runs under. NOT the dotnet-test scrub (`test_population.scrubbed_env`,
-    kb/Work PB1718), which drops the gate's leg handshake and the VSTest filters; the two jobs are unrelated (kb/Work PB3821)."""
+    kb/Work PB1718), which drops the gate's leg handshake and the VSTest filters; the two jobs are unrelated."""
     drop = set(local_env_vars())
     return {k: v for k, v in (os.environ if base is None else base).items() if k not in drop}
 
@@ -147,7 +147,7 @@ def isolate() -> None:
 
 
 def remove_tree(path: Path | str) -> None:
-    """Remove a scratch directory WHOLE, read-only entries included, and say so when it cannot (kb/Work PB3194).
+    """Remove a scratch directory WHOLE, read-only entries included, and say so when it cannot.
 
     git writes its objects read-only, which `shutil.rmtree` cannot delete on Windows, and `ignore_errors=True` hid
     that: every self-test that built a scratch repository left its objects in the machine-wide temp directory, 7,359
@@ -361,7 +361,7 @@ def _inits(node: ast.AST) -> bool:
 
 
 def _scratch_leak(node: ast.AST) -> str | None:
-    """The SCRATCH arm (kb/Work PB3194): a scratch directory made in the machine-wide temp directory with
+    """The SCRATCH arm: a scratch directory made in the machine-wide temp directory with
     `tempfile.mkdtemp` (no `dir=`: one inside a directory the self-test already owns goes with it), which nothing
     removes on every way out, or a removal through `shutil.rmtree(..., ignore_errors=True)`, which leaves git's
     read-only objects behind on Windows and says nothing."""
@@ -436,7 +436,7 @@ def audit(repo: Path = REPO) -> list[str]:
     return findings
 
 
-# ── THE FIXTURE'S RULES ARE WRITTEN ONCE (kb/Work PB3584, PB3821, PB4395): a text net broader than the audit's tree ──
+# ── THE FIXTURE'S RULES ARE WRITTEN ONCE: a text net broader than the audit's tree ──
 
 #: The commonest shape of a repository made by hand, `["git", "-C", d, "init", "-q"]`: a quoted `git` and a quoted
 #: `init` on one code line.
@@ -447,9 +447,9 @@ LOCAL_ENV_VARS_LITERAL = re.compile(r"""["']--local-env-vars["']""")
 #: A second declaration of the self-test identity or the no-maintenance settings (self_tests.py imports the fixture's).
 OWN_IDENTITY_OR_MAINTENANCE = re.compile(
     r"""^\s*(GIT_)?(IDENTITY|NO_AUTO_MAINTENANCE)\s*=|["']maintenance["']\s*,\s*["']auto["']""", re.MULTILINE)
-#: The two environment scrubs, each defined only at its home (kb/Work PB3821): the git child's, which drops git's
+#: The two environment scrubs, each defined only at its home: the git child's, which drops git's
 #: repository-selection variables, and `dotnet test`'s, which drops the gate's handshake and the VSTest filters
-#: (kb/Work PB1718): two jobs, named apart so a caller cannot take one for its twin.
+#:: two jobs, named apart so a caller cannot take one for its twin.
 ENVIRONMENT_SCRUBS = (("git_env", THIS), ("scrubbed_env", "scripts/test_population.py"))
 #: The runner's private global config takes the fixture's identity and maintenance settings from here.
 RUNNER_IMPORT = ("scripts/self_tests.py", "from scratch_repo import IDENTITY, NO_AUTO_MAINTENANCE")
@@ -591,7 +591,7 @@ def self_test() -> int:
                                    "    v = scratch_dir('y-')\n    remove_tree(v)\n") == ["SCRATCH", "SCRATCH"]
               and arms("scripts/test_x.py", "TMP = pathlib.Path(tempfile.mkdtemp())\n") == ["SCRATCH"])
 
-        # remove_tree and scratch_dir (kb/Work PB3194): git's read-only objects go too, on every way out of a process.
+        # remove_tree and scratch_dir: git's read-only objects go too, on every way out of a process.
         ro = tmp / "ro"
         (ro / "objects").mkdir(parents=True)
         (ro / "objects" / "pack").write_bytes(b"x")

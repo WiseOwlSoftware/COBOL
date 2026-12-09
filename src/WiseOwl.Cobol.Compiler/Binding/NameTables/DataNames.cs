@@ -140,11 +140,11 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     internal bool TryResolve(CobolName key, Scope scope, out List<DataItem> items)
     {
         bool declared = Nearest(key, scope, new(tiers, static (own, k) => own.DataNames.TryGetValue(k, out var l) && l.Count > 0 ? l : null), _dataNames, out var found, out var tier);
-        items = declared ? types.WithLapsedTypeMembers(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
+        items = declared ? types.WithLapsedTypeMembers(key, found, tier) : found;   // the tier's own type declarations
         return declared;
     }
 
-    /// <summary>A multimap class's answer by <see cref="TieredNames{T}"/>'s one precedence (kb/Work PB6275, PB2157): the method's
+    /// <summary>A multimap class's answer by <see cref="TieredNames{T}"/>'s one precedence: the method's
     /// own entry of <paramref name="key"/>, nothing when the method declares the spelling in another class, else the element's
     /// <paramref name="elementTable"/> entry. <paramref name="tier"/> is the method whose table answered, or null for the
     /// element's, so the caller adds that tier's lapsed type members. False, with an empty <paramref name="found"/>, when neither

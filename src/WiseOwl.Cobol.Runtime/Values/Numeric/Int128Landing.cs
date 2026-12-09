@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE LANDING OF AN EXACT VALUE IN THE <see cref="Int128"/> CARRIER (kb/Work PB6532): a magnitude that fits (the
+/// ⛔ THE ONE LANDING OF AN EXACT VALUE IN THE <see cref="Int128"/> CARRIER: a magnitude that fits (the
 /// carrier's limit is <see cref="Int128.MaxValue"/> on both signs) lands as itself; one past it raises the §2023:14.7.5 case-3
 /// size error under a checked transfer (EC-SIZE-TRUNCATION, <see cref="CobolSizeError.BeyondCarrier"/>: no fixed-point receiver
 /// can hold what the carrier cannot) and otherwise keeps its low-order 38 decimal digits, the most a native store can use, to

@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE §2023:15.5 DATE FORMS, OWNED BY ONE TYPE (kb/Work PB2634): the integer date form (§2023:15.5.2 — day 1 is
+/// ⛔ THE §2023:15.5 DATE FORMS, OWNED BY ONE TYPE: the integer date form (§2023:15.5.2 — day 1 is
 /// 1601-01-01 and a value "shall be less than or equal to the value of FUNCTION INTEGER-OF-DATE (99991231), which is
 /// 3,067,671"), the standard date form (§2023:15.5.3) and the Julian date form (§2023:15.5.4) over the years 1601 to 9999,
 /// with the Gregorian calendar of §2023:15.5.1. Every date intrinsic (<see cref="CobolDate"/>) and every LOCALE-* body

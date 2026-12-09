@@ -12,7 +12,7 @@ hand-kept usage tally. Claude Code exports with
 POSTed body, one JSON line per export, to ~/.claude/telemetry/<UTC date>.jsonl (`OUT_DIR`).
 `python scripts/telemetry/usage_report.py` summarizes it.
 
-The sink is per MACHINE, never per account (kb/Work PB2479): one listener on the one port receives every account's
+The sink is per MACHINE, never per account: one listener on the one port receives every account's
 export, so OUT_DIR is deliberately NOT the account's config dir. Each event names its account (`user.account_uuid`),
 and a consumer that needs one account filters on it (`usage_report.py --account-uuid`, `budget.py`).
 

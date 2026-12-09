@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// spelling plainly intends — a literal or expression crosses as a detached BY CONTENT value, BY VALUE as the Value
 /// mode. GnuCOBOL accepts all of these on a CALL naming no prototype, and IBM / Micro Focus accept BY VALUE and a
 /// BY CONTENT literal (CLAUDE.md rule 1's precedence for implementor latitude). OMITTED passed BY REFERENCE is the
-/// sixth vendor spelling (kb/Work PB4012); docs/CONFORMANCE.md D-CALLV records the survey and the owner's decision.
+/// sixth vendor spelling; docs/CONFORMANCE.md D-CALLV records the survey and the owner's decision.
 /// </summary>
 public sealed class FormatOneVendorCallPermissiveTests
 {

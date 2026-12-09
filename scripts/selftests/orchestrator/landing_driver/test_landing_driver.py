@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of landing_driver.py (kb/Work PB6580): the driver's cycle runs the landing step and the review step back to back
+"""Cases of landing_driver.py: the driver's cycle runs the landing step and the review step back to back
 (the run record names the step BEFORE it runs), waits FAST_S while a path is in flight and IDLE_S when none is, ends under a
 stop, is ONE per coordination directory (an OS lock a dead process releases, so `ensure` resumes a dead driver and never
 starts a second), measures a wait between steps as a defect, names every path in flight with the step that moves it next

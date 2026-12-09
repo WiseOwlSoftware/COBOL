@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE NIST RUN ENVIRONMENT IS DATA, WRITTEN ONCE (kb/Work PB3199): <c>tests/nist/run-environment.tsv</c>, which this
+/// ⛔ THE NIST RUN ENVIRONMENT IS DATA, WRITTEN ONCE: <c>tests/nist/run-environment.tsv</c>, which this
 /// reads for <see cref="NistRunner"/> and <c>scripts/guard-run-group.sh</c> (<c>guard_run_environment</c>) reads for
 /// the CLI leg. The two legs used to write the environment in two languages: the shell exported <c>COBOL_SWITCH_1</c>
 /// alone, while every program the C# leg ran also had its default locales pinned and its own MCS directory, so a program

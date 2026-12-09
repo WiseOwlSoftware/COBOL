@@ -13,7 +13,7 @@
 # drove the whole NIST compile-and-run leg — plus its audit and its forensics — through it. That binary's
 # dependency closure did not contain `WiseOwl.Cobol.Compiler` (the Roslyn code generator that IS WiseOwl COBOL), so
 # every battery's headline `guard NIST: 353 MATCH, 0 REGRESSION(S)` said nothing about the compiler this project
-# ships. Battery #58 proved it: `NC215A` printed a wrong answer (PB741) that NistDifferentialTests caught and the
+# ships. Battery #58 proved it: `NC215A` printed a wrong answer that NistDifferentialTests caught and the
 # guard's NIST leg could not see. The legacy engine is retired from every gate (kb/Work R69, PB2109); the guard
 # drives `cobol` (src/WiseOwl.Cobol.Cli) and nothing else, and every verdict line still NAMES it.
 #

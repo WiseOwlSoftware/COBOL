@@ -53,7 +53,7 @@ internal enum ConstructOperand
 ///   <item><description><c>FileControlBinder.ResolveFileCollating</c> — ISO §2023:12.4.5.7.3 SR8 ("Neither data-name-1 nor
 ///     record-key-name-1 shall be specified in more than one COLLATING SEQUENCE clause"); the construct is the
 ///     Format-2 COLLATING SEQUENCE CLAUSE, whose §2023:12.4.5.7.2 figure writes
-///     <c>OF { data-name-1 | record-key-name-1 } … IS alphabet-name-3</c> (kb/Work PB703).</description></item>
+///     <c>OF { data-name-1 | record-key-name-1 } … IS alphabet-name-3</c>.</description></item>
 /// </list>
 /// </summary>
 /// <typeparam name="TKey">The operand identity the rule compares — a name, an index, a model reference.</typeparam>

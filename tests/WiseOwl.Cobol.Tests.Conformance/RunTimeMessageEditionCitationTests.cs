@@ -52,7 +52,7 @@ public sealed class RunTimeMessageEditionCitationTests
         Assert.Contains("(ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND)", stderr, StringComparison.Ordinal);
     }
 
-    /// <summary>A contained program that CALLs its active container, which has no RECURSIVE attribute (kb/Work PB6760).</summary>
+    /// <summary>A contained program that CALLs its active container, which has no RECURSIVE attribute.</summary>
     private const string RecursiveSource = """
         IDENTIFICATION DIVISION.
         PROGRAM-ID. PB6760A.
@@ -99,7 +99,7 @@ public sealed class RunTimeMessageEditionCitationTests
         """;
 
     /// <summary>The CALL whose activation the stack cannot hold cites, at each edition that has the RECURSIVE attribute, that edition's
-    /// rule (kb/Work PB6760): §2002:14.8.4.3 GR3c and §2014:14.9.4.3 GR3c, "If the program is located but the resources necessary to
+    /// rule: §2002:14.8.4.3 GR3c and §2014:14.9.4.3 GR3c, "If the program is located but the resources necessary to
     /// execute the program are not available, the EC-PROGRAM-RESOURCES exception condition is set to exist"; §2023:14.9.4.4 GR3c, the
     /// same rule. COBOL-85 has no RECURSIVE attribute, so only a chain of distinct programs deeper than the stack could reach its arm,
     /// §1985:X.5.2.4 GR3, which the not-found arm above already cites.</summary>
@@ -116,7 +116,7 @@ public sealed class RunTimeMessageEditionCitationTests
         if (edition != 2023) Assert.DoesNotContain("§2023", stderr, StringComparison.Ordinal);
     }
 
-    /// <summary>A CALL through a program-pointer that still holds the predefined address NULL (kb/Work PB6782).</summary>
+    /// <summary>A CALL through a program-pointer that still holds the predefined address NULL.</summary>
     private const string PointerNullSource = """
         IDENTIFICATION DIVISION.
         PROGRAM-ID. PB6782N.
@@ -143,7 +143,7 @@ public sealed class RunTimeMessageEditionCitationTests
             STOP RUN.
         """;
 
-    /// <summary>A CALL through a program-pointer cites, as a CALL by name does, the rule of its own edition (kb/Work PB6782):
+    /// <summary>A CALL through a program-pointer cites, as a CALL by name does, the rule of its own edition:
     /// the NULL pointer is the first sentence of CALL GR3 b in §2002:14.8.4.3 and §2014:14.9.4.3 (EC-PROGRAM-PTR-NULL) and
     /// §2023:14.9.4.4 GR3b; the active program without the RECURSIVE attribute is §2002:14.8.4.3 GR3e, §2014:14.9.4.3 GR3e and
     /// §2023:14.9.4.4 GR3f. COBOL-85 has no program-pointer.</summary>
@@ -198,7 +198,7 @@ public sealed class RunTimeMessageEditionCitationTests
         Assert.Contains("I-O status 35 on IOF (OPEN); the file has no FILE STATUS clause and no USE procedure", stderr, StringComparison.Ordinal);
         Assert.Contains(expected, stderr, StringComparison.Ordinal);
         if (edition != 2023) Assert.DoesNotContain("§2023", stderr, StringComparison.Ordinal);
-        // COBOL-85 has no exception conditions: the report names no EC- exception-name (kb/Work PB6783); 2023 names the status's condition.
+        // COBOL-85 has no exception conditions: the report names no EC- exception-name; 2023 names the status's condition.
         if (edition == 85) Assert.DoesNotContain("EC-", stderr, StringComparison.Ordinal);
         else Assert.Contains("EC-I-O-PERMANENT-ERROR (fatal)", stderr, StringComparison.Ordinal);
     }

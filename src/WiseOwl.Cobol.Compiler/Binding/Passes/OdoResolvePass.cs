@@ -37,7 +37,7 @@ internal sealed class OdoResolvePass : IBindPass
     /// </summary>
     public void Run(DataBinder binder)
     {
-        // §2023:13.18.38.3 SR10 / §2023:8.4.2.3.3 SR3 (kb/Work PB1260): "as long as the number of subscripts required does not
+        // §2023:13.18.38.3 SR10 / §2023:8.4.2.3.3 SR3: "as long as the number of subscripts required does not
         // exceed seven" — a table nested under seven others needs eight. Reported ONCE, at the first entry that
         // exceeds it (an eighth dimension), not again for everything beneath it.
         // ⛔ THE DEPTH IS A PROPERTY OF THE COMPOSED ENTRY (kb/Work PB1629; the CompositionForest's contract): a TYPE or
@@ -67,7 +67,7 @@ internal sealed class OdoResolvePass : IBindPass
             string depName = dependingOperand.Name;
             using var _ = binder.Edition.At(item);
             string subject = item.CobolName ?? item.ClrName;
-            // ⛔ A TYPE DECLARATION IS SCREENED, NOT PLACED (kb/Work PB2548). Its OCCURS DEPENDING ON phrase is source (§2023:4.3),
+            // ⛔ A TYPE DECLARATION IS SCREENED, NOT PLACED. Its OCCURS DEPENDING ON phrase is source (§2023:4.3),
             // so every rule that is a fact of the declaration alone — SR16's bounds, the counter's own SR17/SR2 when it
             // resolves — is asked of it; a use site is asked again through its clone. But §2023:13.18.57.4 GR1 makes a TYPE
             // clause "as though the data description … had been coded in place", so data-name-1 is looked up where the
@@ -94,9 +94,9 @@ internal sealed class OdoResolvePass : IBindPass
             // Otherwise the scope-aware set (M2-OO-1h): a method table's data-name-1 resolves in the owning
             // method's scope first (§2023:11.7.4 GR5), then a visible object/program item.
             // A data-name-1 the capture REFUSED (§2023:13.18.38.3 SR2 — subscripted, or not a data-name at all) was
-            // reported there; one fault, one verdict (kb/Work PB885).
+            // reported there; one fault, one verdict.
             if (binder.State.Clauses.RefusedClauseOperands.Contains(depName)) continue;
-            // ⛔ THE SET IS COUNTED (kb/Work PB978) — one survivor, or §2023:8.4.2.2.3 SR1's ambiguity through the ONE
+            // ⛔ THE SET IS COUNTED — one survivor, or §2023:8.4.2.2.3 SR1's ambiguity through the ONE
             // verdict; never the first declared, which the unqualified fallback here used to take (`cands[0]`): with
             // CNT declared under two groups `OCCURS 1 TO 9 DEPENDING ON CNT` compiled clean and ran on the first.
             string writtenDep = dependingOperand.Written;
@@ -108,7 +108,7 @@ internal sealed class OdoResolvePass : IBindPass
             // review: an unused template beside two unrelated CNTs drew COBOL1639).
             if (declaration) tier = tier.Where(c => ReferenceEquals(c.Root, item.Root));
 
-            // ⛔ EVERY RULE FROM HERE DOWN IS A FACT OF THE PLACEMENT (kb/Work PB1629): the counter is found from where the
+            // ⛔ EVERY RULE FROM HERE DOWN IS A FACT OF THE PLACEMENT: the counter is found from where the
             // description is PLACED (above), and the nesting, REDEFINES and trailing-storage rules ask what surrounds
             // it. A table a TYPE or SAME AS clause copies in is legal in its declaration and wrong at the reference, so
             // these are positioned at the entry that wrote the clause (DataItem.ReferenceSite), never at the
@@ -123,26 +123,26 @@ internal sealed class OdoResolvePass : IBindPass
             // involves the reference's own entry, or anything outside the copy, is the PLACEMENT's and is reported here.
             bool DeclarationFact(params DataItem[] involved) =>
                 item.IsCopiedUnder(placedAt) && Array.TrueForAll(involved, i => i.IsCopiedUnder(placedAt));
-            // A name the report section declares is not undefined (kb/Work PB1046): §2023:13.8.6.2.3 bars this clause, of a
+            // A name the report section declares is not undefined: §2023:13.8.6.2.3 bars this clause, of a
             // section other than the report section, from referring to a report item. Asked for a reference that reaches no
             // data item or several (a declaration's is asked by each clone, below), before the ambiguity, which it leaves
             // standing unless a report entry of a NEARER source element hides the data items (kb/Work PB3767's order, kept by the lookup itself since PB4196,
             // ISO §2023:8.4.6.2.1 GR3a).
             // At COBOL-85 that rule is not the edition's: §1985:XIII.3.9.3 SR10d lets a sum counter be referenced, wherever the
-            // reference is written, so a counter is data-name-1 (kb/Work PB5310).
+            // reference is written, so a counter is data-name-1.
             DataItem? counter = null;
             bool counterAmbiguityReported = false;
             if (!declaration && tier.Count == 0)
                 counter = binder.ReportSection.SumCounterOperand85(dependingOperand,
                     $"OCCURS DEPENDING ON '{writtenDep}' on '{subject}'", out counterAmbiguityReported);
-            if (counterAmbiguityReported) continue;   // the ONE verdict of the reference (kb/Work PB5627)
+            if (counterAmbiguityReported) continue;   // the ONE verdict of the reference
             if (counter is null && !declaration && tier.Count != 1
                 && binder.ReportSection.ReportEntryReferenceRefused(tier, $"OCCURS DEPENDING ON '{writtenDep}' on '{subject}'", depName, dependingOperand.Qualifiers))
                 continue;
             if (counter is null && tier.Count == 0)
             {
                 if (declaration) continue;   // placed, and so checked, by each clone (above)
-                // Nor is a name declared as something other than a data item (kb/Work PB1906): the one query of what it is.
+                // Nor is a name declared as something other than a data item: the one query of what it is.
                 // A refused declaration was reported at its entry.
                 var nonData = binder.Symbols.Declared.OtherThanData(depName, dependingOperand.Qualifiers, binder.ScopeOf(item.Root));
                 if (nonData is { DeclarationRefused: true }) continue;
@@ -164,7 +164,7 @@ internal sealed class OdoResolvePass : IBindPass
             if ((counter ?? binder.UniqueOrReportAmbiguous(tier, depFace, writtenDep, out bool _, report: !ambiguityIsDeclarationFact))
                 is not { } dep) continue;
 
-            // ⛔ THE LINK IS RECORDED ONLY WHEN data-name-1 IS WHAT §2023:13.18.38.3 REQUIRES OF IT (kb/Work PB3510): an
+            // ⛔ THE LINK IS RECORDED ONLY WHEN data-name-1 IS WHAT §2023:13.18.38.3 REQUIRES OF IT: an
             // integer (SR17), not subscripted (SR2), and outside the range from the table's first byte to its record's
             // last (SR20). Every OccursSpec.Depending consumer — the GR8 group-operand slice
             // (PlaceBuilder.WrapIfOdoGroup), the extent freeze (SendingValueTemp), the GR7 counts — resolves
@@ -185,7 +185,7 @@ internal sealed class OdoResolvePass : IBindPass
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectNotInteger, $"OCCURS DEPENDING ON '{depName}' on '{subject}': data-name-1 "
                     + $"shall describe an integer ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR17")})" + via);
 
-            // SR18 / SR21 (kb/Work PB1261, PB5797): data-name-1 must share the table record's SCOPE and RESIDENCE attributes,
+            // SR18 / SR21: data-name-1 must share the table record's SCOPE and RESIDENCE attributes,
             // or the table's current extent would depend on a counter that a program sharing the record cannot see
             // (GLOBAL) or that is not shared with it (EXTERNAL — two run-unit programs would disagree about the
             // record's length), AND be described in the SAME DATA DIVISION. That second half does NOT hold by
@@ -198,7 +198,7 @@ internal sealed class OdoResolvePass : IBindPass
 
             // SR2: data-name-1 shall not be subscripted (it cannot lie within any table, nor BE one: a table's own
             // entry is referenced with a subscript too, kb/Work PB3510). A TABLE is any OCCURS — a Format-4 DYNAMIC one
-            // leaves Occurs null (kb/Work PB1260) — and "is or lies within a table" is the ONE arity answer,
+            // leaves Occurs null — and "is or lies within a table" is the ONE arity answer,
             // DataItem.SubscriptArity (a walk written nowhere else: SubscriptAdmissionDriftTests); the fault involves
             // data-name-1 and the innermost table that makes it subscripted.
             if (subscripted && !DeclarationFact(dep, dep.SubscriptLevels()[^1]))
@@ -289,7 +289,7 @@ internal sealed class OdoResolvePass : IBindPass
     /// GR4b), while the table's side asks the narrower "containing the EXTERNAL clause" the rule writes.</para></summary>
     private static string? DependingAttributeFault(DataBinder binder, DataItem table, DataItem dep)
     {
-        // A sum counter (kb/Work PB5310) is a global name when its report is (§2023:13.18.27.4 GR1), whatever its register's root.
+        // A sum counter is a global name when its report is (§2023:13.18.27.4 GR1), whatever its register's root.
         bool globalDep = binder.SumCounterReportOf(dep) is ({ } counterReport, _) ? counterReport.IsGlobal : dep.IsGlobalName;
         bool tableGlobal = table.IsGlobalName, tableExternal = table.Root.HasExternalClause || table.Root.ExternalFromType;
         var ed = binder.Edition.Edition;

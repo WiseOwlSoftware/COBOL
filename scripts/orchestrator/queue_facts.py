@@ -20,7 +20,7 @@ WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not
     with the workflow run of each;
   - the newest check-run of EVERY context on the head commit, read only from the NEWEST workflow run of each workflow
     there: an older run of the same workflow on the same head was superseded (a reopen's run cancels it), so its
-    check-runs, its cancelled `ci-gate` among them, are history and never this head's facts (kb/Work PB4052). The
+    check-runs, its cancelled `ci-gate` among them, are history and never this head's facts. The
     REQUIRED contexts' (ruleset.required_contexts: the committed ruleset's `required_status_checks`) are `checks`; the
     others are `others`, the jobs a required check `needs:` (build-and-test.yml's `ci-gate` has no check-run at all
     until they end, so without them a long `audits` job read as no work running). Only while a check-run is
@@ -28,10 +28,10 @@ WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not
     GitHub Actions check-run the check-run id IS the job id). A check-run still in progress whose job has completed is
     a PROPAGATION FAULT (PR #385, 2026-10-22: job `ci-gate` completed success at 18:46:46Z, its check-run on the head
     commit stayed in_progress for 50 minutes, the queue empty, the merge state BLOCKED): `CheckRun.stuck`.
-`fetch_bounce_results` asks for the REDS of a bounce (kb/Work PB3644): it downloads the test results of the
+`fetch_bounce_results` asks for the REDS of a bounce: it downloads the test results of the
 newest failed merge-group run of a branch's open pull request into the worktree (`gate_host.CI_BOUNCE_RESULTS`), where the
 gate runs their classes first (`gate_host.Host.fetch_bounce_results`, called before every gate's order is drawn).
-`live_heads` asks which commits the queue is TESTING (kb/Work PB3769): it returns the head commit of each of the
+`live_heads` asks which commits the queue is TESTING: it returns the head commit of each of the
 queue's current entries (`mergeQueue(branch: "main").entries.headCommit`: the merge-group commit its workflow run tests)
 for CI's `supersede` job (scripts/orchestrator/cancel_superseded.py), which cancels every unfinished merge-group run whose
 head commit no entry heads any more; an unreadable, absent or incomplete queue is None there too.
@@ -124,7 +124,7 @@ class PullRequest:
     @property
     def head_runs(self) -> tuple[CheckRun, ...]:
         """Every context's newest check-run on the head commit, the required ones first: the head's checks' WORK, which
-        is still running while any of them runs, whether or not a required context has a check-run yet (kb/Work PB4052)."""
+        is still running while any of them runs, whether or not a required context has a check-run yet."""
         return self.checks + self.others
 
     @property
@@ -249,7 +249,7 @@ def read(gh: Gh | None = None, required: tuple[str, ...] | None = None) -> dict[
         return None
 
 
-# ── THE COMMITS THE QUEUE IS TESTING (kb/Work PB3769) ─────────────────────────────────────────────────────────────
+# ── THE COMMITS THE QUEUE IS TESTING ─────────────────────────────────────────────────────────────
 #: Each current entry's head commit: the merge-group commit (`gh-readonly-queue/main/pr-<n>-<sha>`) its workflow run
 #: tests. `pageInfo`, so a queue longer than one page is an INCOMPLETE read, never a short one.
 LIVE_QUERY = ('query($owner:String!,$name:String!){repository(owner:$owner,name:$name){'
@@ -284,7 +284,7 @@ def live_heads(gh: Gh | None = None, repo: str = '') -> dict[str, int] | None:
         return None
 
 
-# ── THE REDS OF A MERGE-QUEUE BOUNCE (kb/Work PB3644) ──────────────────────────────────────────────────────────────
+# ── THE REDS OF A MERGE-QUEUE BOUNCE ──────────────────────────────────────────────────────────────
 #: A merge group's workflow run is on the branch `gh-readonly-queue/<base>/pr-<number>-<sha>`.
 MERGE_GROUP_BRANCH = re.compile(r'^gh-readonly-queue/[^/]+/pr-(\d+)-[0-9a-f]+$')
 #: A workflow run conclusion (REST) that is a test failure, so its artifacts hold the reds. `cancelled` is not one: the
@@ -293,7 +293,7 @@ FAILED_RUNS = ('failure', 'timed_out')
 #: The artifacts of build-and-test.yml's test jobs (./.github/actions/upload-results): the TRX files of every shard.
 RESULTS_PATTERN = 'test-results-*'
 BOUNCE_SOURCE = 'SOURCE.txt'
-#: The sibling directory a download lands in before it replaces the results directory (kb/Work PB3716).
+#: The sibling directory a download lands in before it replaces the results directory.
 STAGING_SUFFIX = '.fetching'
 
 
@@ -307,7 +307,7 @@ def bounce_run(runs: list, number: int) -> dict | None:
 @dataclasses.dataclass(frozen=True)
 class BounceFetch:
     """What `fetch_bounce_results` answers: the line saying what the results directory now holds, and `run`, the failed
-    merge-group run whose results it now holds (kb/Work PB4271). 0 means it holds none of the newest failed run's:
+    merge-group run whose results it now holds. 0 means it holds none of the newest failed run's:
     emptied, left as it was (a download that failed, GitHub unreachable) or not observed, so whatever is still in the
     directory belongs to an OLDER bounce and a reader of it (the landing lane's `red_facts`) must not trust it."""
     line: str
@@ -391,7 +391,7 @@ def bounce_source(dest: pathlib.Path) -> BounceSource | None:
     """THE ONE READER of `dest`'s provenance marker (BOUNCE_SOURCE): which failed merge-group run's results it holds,
     or None when it holds none or no readable marker. The landing lane reads it after `fetch_bounce_results` and trusts it
     only when it names the run that fetch answered (`BounceFetch.run`), so it classifies a red only on the results of
-    the run it is classifying (kb/Work PB4271), never a stale bounce's."""
+    the run it is classifying, never a stale bounce's."""
     try:
         m = SOURCE_MARKER.match((dest / BOUNCE_SOURCE).read_text(encoding='utf-8'))
     except OSError:
@@ -556,7 +556,7 @@ def self_test() -> int:
     lost = read(fake([node(8, 'lost', 'h1', auto='t', runs=[gate(81, 'IN_PROGRESS')])], jobs={}), required=req) or {}
     expect("a job the jobs API cannot read leaves the check-run unknown, never stuck",
            not lost['lost'].checks[0].stuck and lost['lost'].checks[0].job_status == '', str(lost))
-    # PR #777's shape (kb/Work PB4052): the lane's reopen started run 960 on the head and cancelled run 950, whose
+    # PR #777's shape: the lane's reopen started run 960 on the head and cancelled run 950, whose
     # ci-gate then FAILED ("audits=cancelled"); the new run's audits still runs and its ci-gate does not exist yet.
     named = lambda name, job, status, concl='', done='': {**gate(job, status, concl, done), 'name': name}  # noqa: E731
     reopened = read(fake([node(20, 'reopened', 'n1', auto='t', suites=[
@@ -584,7 +584,7 @@ def self_test() -> int:
            and read(lambda a: (0, 'o/r' if a[0] == 'repo' else '{"data":{}}', ''), required=req) is None)
     expect("the required contexts come from the committed ruleset (ruleset.required_contexts)",
            ruleset.required_contexts(ruleset.load_committed()) == ('ci-gate',))
-    # THE REDS OF A BOUNCE (kb/Work PB3644): the failed merge-group run's artifacts, into the worktree.
+    # THE REDS OF A BOUNCE: the failed merge-group run's artifacts, into the worktree.
     import tempfile  # noqa: PLC0415
     group = lambda n, rid, concl, sha='abc123': {'id': rid, 'head_branch': f'gh-readonly-queue/main/pr-{n}-{sha}',  # noqa: E731
                                                   'conclusion': concl, 'created_at': f'2026-10-24T10:{rid % 60:02d}:00Z'}
@@ -708,7 +708,7 @@ def self_test() -> int:
                "branches or malformed items",
                bounce_run(runs, 547)['id'] == 800 and bounce_run(runs, 5)['id'] == 900 and bounce_run(runs, 9) is None
                and bounce_run([None, {}, 'x', {'head_branch': 'main'}], 547) is None, str(bounce_run(runs, 547)))
-    # THE COMMITS THE QUEUE IS TESTING (kb/Work PB3769): CI's supersede job keeps exactly these runs.
+    # THE COMMITS THE QUEUE IS TESTING: CI's supersede job keeps exactly these runs.
     def queue_gh(queue: object, rc: int = 0) -> Gh:
         def gh(args: list[str]) -> tuple[int, str, str]:
             if args[:2] == ['repo', 'view']:

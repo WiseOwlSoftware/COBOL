@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A FLOATING-POINT EDITED RECEIVER OF 33 TO 36 SIGNIFICAND DIGITS STILL ROUNDS THE FINAL-TRANSFER QUOTIENT ONCE (kb/Work PB4975).
+/// ⛔ A FLOATING-POINT EDITED RECEIVER OF 33 TO 36 SIGNIFICAND DIGITS STILL ROUNDS THE FINAL-TRANSFER QUOTIENT ONCE.
 /// <para>Round-to-odd at 34 digits serves the receiver's one rounding only while the receiver is at least two digits coarser, so
 /// <c>CobolDec.DivFinal</c> and <c>CobolExact.DivToOdd</c> keep the receiver's significand plus two digits when it passes 32
 /// (<c>CobolBig.QuotientToOdd</c>, an <see cref="Int128"/> significand of up to 38 digits). The exact quotients below are derived

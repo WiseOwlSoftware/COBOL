@@ -95,7 +95,7 @@ public sealed class UnterminatedLiteralTokenTests
         Assert.True(LiteralScreen.ReportUnterminated(Tokens("DISPLAY \"OK\"."), EditionInfo.Latest, _ => Assert.Fail("reported")));
     }
 
-    /// <summary>A fixed-form debugging line is a COMMENT unless its unit declares WITH DEBUGGING MODE (kb/Work PB1705):
+    /// <summary>A fixed-form debugging line is a COMMENT unless its unit declares WITH DEBUGGING MODE:
     /// an open literal on it is no literal, so nothing is reported; with the clause the line is source and it is.</summary>
     [Theory]
     [InlineData("SOURCE-COMPUTER. IBM-PC.", 0)]

@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// asks <c>OoDataBinder.EntryOptions</c> (the binding method's model, else the unit's), the data-phase twin of the statement
 /// half (<c>ProcedureBindState.Options</c>) and the emission half (<c>EmitContext.Options</c>); a new OPTIONS fact an entry
 /// reads goes through it too, and this test refuses the entry binder reading the unit's slice directly. The entry binder is
-/// every file the tree declares as one (<see cref="EntryBinderFiles"/>), not a list of names (kb/Work PB4472).
+/// every file the tree declares as one (<see cref="EntryBinderFiles"/>), not a list of names.
 /// </summary>
 public sealed partial class EntryOptionsReaderDriftTests
 {
@@ -75,7 +75,7 @@ public sealed partial class EntryOptionsReaderDriftTests
         Assert.Contains("Oo.EntryOptions.FloatBinaryEndianness", code);
     }
 
-    /// <summary>The reader test is not vacuous (kb/Work PB4472): the function that guards the tree reports a direct read planted
+    /// <summary>The reader test is not vacuous: the function that guards the tree reports a direct read planted
     /// in any partial, however the slice is spelled, and passes the legal write, the entry-options route and a mention in prose.</summary>
     [Theory]
     [InlineData("var e = State.Configuration.Options.FloatBinaryEndianness;", 1)]

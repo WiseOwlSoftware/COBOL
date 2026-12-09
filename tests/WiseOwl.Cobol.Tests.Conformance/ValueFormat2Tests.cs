@@ -270,7 +270,7 @@ public sealed class ValueFormat2Tests
     /// SR13 onto it and §2023:13.18.63.4 GR5 initializes "the group area … without consideration for the individual
     /// elementary or group items contained within this group", so "ABCD" lands positionally as P="AB", Q="CD" in
     /// BOTH occurrences. It used to be discarded silently at every edition — the group arm read only the Format-1
-    /// carrier (kb/Work PB505).</summary>
+    /// carrier.</summary>
     [Fact]
     public void GroupLevelTableValue_InitializesTheAreaPerOccurrence()
     {
@@ -325,7 +325,7 @@ public sealed class ValueFormat2Tests
         EditionHarness.AssertHasDiagnostic(diag, "COBOL0900");
     }
 
-    // ── The ALL-FORMATS literal screen (kb/Work PB208) ──
+    // ── The ALL-FORMATS literal screen ──
 
     private static string Format1(string pic, string literal) => Prog($"01 W {pic} VALUE {literal}.", "    DISPLAY \"X\".");
 
@@ -335,7 +335,7 @@ public sealed class ValueFormat2Tests
     private static IReadOnlyList<string> Codes(IEnumerable<string> diagnostics) =>
         [.. diagnostics.SelectMany(d => Regex.Matches(d, @"COBOL\d{4}").Select(m => m.Value)).Distinct().Order()];
 
-    /// <summary>⛔ THE DRIFT TEST FOR "ONE SCREEN, EVERY FORMAT" (kb/Work PB208). §2023:13.18.63.3 SR2 is an ALL FORMATS
+    /// <summary>⛔ THE DRIFT TEST FOR "ONE SCREEN, EVERY FORMAT". §2023:13.18.63.3 SR2 is an ALL FORMATS
     /// rule — "If the category of the subject of the entry is numeric, all literals in the VALUE clause shall be
     /// numeric and shall be permissible values within the range indicated by the PICTURE clause or the USAGE
     /// clause" — and SR16 carries SRs 10–15 into format 2 as well, so a literal FORMAT 1 rejects, FORMAT 2 shall
@@ -370,7 +370,7 @@ public sealed class ValueFormat2Tests
         Assert.Equal(perm1.Ok, perm2.Ok);
     }
 
-    /// <summary>⛔ THE SAME DRIFT TEST FOR THE GROUP SUBJECT (kb/Work PB505). A GROUP entry's VALUE has its own
+    /// <summary>⛔ THE SAME DRIFT TEST FOR THE GROUP SUBJECT. A GROUP entry's VALUE has its own
     /// screen — §2023:13.18.63.3 SR13 sentence 1 ("literal-1 shall be of the same category as the group item or shall
     /// be a figurative constant that is permitted in a MOVE statement to a receiving item of that category") plus
     /// SR4/SR5/SR10's group SIZE sentences — and SR16 carries SR13 onto the format 2 (table) VALUE. That arm read
@@ -428,7 +428,7 @@ public sealed class ValueFormat2Tests
         Assert.Contains("[0012][0012][CC]", stdout);
     }
 
-    /// <summary>⛔ THE DRIFT TEST FOR "ONE OCCURRENCE MAP, EVERY STORAGE LANE" (kb/Work PB505). The identical
+    /// <summary>⛔ THE DRIFT TEST FOR "ONE OCCURRENCE MAP, EVERY STORAGE LANE". The identical
     /// declaration is compiled TWICE — once alone (the typed-native record-struct fields) and once with a
     /// REDEFINES alias over it, which moves the whole group onto its IMAGE lane (a Tier-B backing: characters for
     /// an ordinary group, PACKED BOOLEAN POSITIONS for a bit group) — and the two runs must print the same thing,

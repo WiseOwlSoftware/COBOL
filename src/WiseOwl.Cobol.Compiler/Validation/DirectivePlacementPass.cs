@@ -208,7 +208,7 @@ internal static class DirectivePlacementPass
         return null;
     }
 
-    /// <summary>The ONE boundary predicate for both walks of <see cref="InnermostContainer"/> (kb/Work PB6387). A statement
+    /// <summary>The ONE boundary predicate for both walks of <see cref="InnermostContainer"/>. A statement
     /// is a container everywhere; a <c>…Clause</c> rule is a container only OUTSIDE the procedure division: there the rule
     /// admits the directive only between STATEMENTS (§2023:7.3.22.3 SR3, §2023:7.3.15.3 SR1), so neither a statement's own
     /// phrase (evaluateWhenClause, searchWhenClause, searchAllWhenClause, openClause) nor a phrase of the procedure division

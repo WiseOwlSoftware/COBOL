@@ -27,8 +27,8 @@ internal static class RepositoryPrototypeBinder
     /// <item>every §2023:12.3.8.2 program-specifier visible to the element (its own and its container's; for a CLASS's OBJECT or
     /// FACTORY forest, the class-level REPOSITORY, which §2023:12.3.4 GR1 applies to every method, kb/Work PB1100), resolved
     /// through GR10 by <paramref name="repository"/> AS OF <paramref name="position"/>: a definition specified LATER in the group
-    /// is not a) and takes the element down to b) / c) (kb/Work PB989), c) being the external repository's entry; a specifier
-    /// none answers is REPO-1 and is not registered (kb/Work PB2103);</item>
+    /// is not a) and takes the element down to b) / c), c) being the external repository's entry; a specifier
+    /// none answers is REPO-1 and is not registered;</item>
     /// <item>for a program <paramref name="unit"/>, its own name and every containing program definition's name, which §2023:8.4.6.8
     /// admits with no specifier at all, and which is also exactly what §2023:12.3.8.3 SR15 means by "references to
     /// program-prototype-name-1 are to the named program definition and this program-specifier is ignored": a self- or
@@ -48,7 +48,7 @@ internal static class RepositoryPrototypeBinder
             // reference's target.
             if (table.Prototypes.NamesContainingDefinition(word, function: false)) continue;
             // GR10 a) / b): the in-group definition SPECIFIED PREVIOUSLY, else the in-group program PROTOTYPE definition
-            // (kb/Work PB894), supplies the details; c) the external repository entry that publishes the externalized name. None
+            //, supplies the details; c) the external repository entry that publishes the externalized name. None
             // is REPO-1 (SR14), at the specifier, and registers no prototype: a CALL through it is COBOL1760.
             using var _ = data.Edition.At(spec.At);
             if (repository.ResolveProgram(spec.ExternalizedName, position) is { } details)
@@ -56,14 +56,14 @@ internal static class RepositoryPrototypeBinder
             else
             {
                 repository.ReportUnanswered(spec, function: false, spec.Name, spec.ExternalizedName, data.Edition);
-                // The refusal's route, for the CALL / CANCEL sentence (kb/Work PB4708): the external repository's finding
+                // The refusal's route, for the CALL / CANCEL sentence: the external repository's finding
                 // suppresses REPO-1, so no SR14 refusal exists to cite. The fact is position-independent.
                 if (repository.External.Refused(RepositoryFamily.Program, spec.Name, spec.ExternalizedName))
                     table.Prototypes.RefuseProgramSpecifier(word, ProgramSpecifierRefusal.RepositoryFinding);
             }
         }
         // §2023:8.4.6.8's other spelling, registered LAST (it also realizes SR15's "ignored", kb/Work PB3121). The prototype NAME
-        // is the referable word, its EXTERNALIZED name what a CALL activates (kb/Work PB303).
+        // is the referable word, its EXTERNALIZED name what a CALL activates.
         // Each prototype answers the entry of what declared its name: the specifier, or the containing definition's program-name.
         foreach (var u in BinderDriver.ContainingDefinitions(unit))
             if (!u.IsFunction)
@@ -73,7 +73,7 @@ internal static class RepositoryPrototypeBinder
     }
 
     /// <summary>Make the user-defined functions ONE source element may reference, by the function-prototype-name it WRITES -- the
-    /// function twin of <see cref="ResolvePrograms"/> (kb/Work PB974, PB989), resolved by
+    /// function twin of <see cref="ResolvePrograms"/>, resolved by
     /// <see cref="RepositoryResolver.ResolveFunction"/> as of <paramref name="position"/> (determination D-R3,
     /// DESIGN-external-repository §8.3): §2023:12.3.8.4 GR11 a) / b) keyed by the EXTERNALIZED name -- literal-5 when the specifier
     /// writes <c>AS literal-5</c>, else the name itself (NOTE 2) -- over the definitions specified BEFORE this element and then the

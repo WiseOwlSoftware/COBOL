@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (§2023:14.9.23.4 GR7c) — EC-OO-UNIVERSAL when it does not; conformance through a universal receiver is checked AT
 /// RUNTIME, §2023:9.3.8.2.1 NOTE). <see cref="Value"/> is the argument in its canonical box form — everything crossing a
 /// universal dispatch is implicitly BY REFERENCE (§2023:14.9.23.3 SR6), and ISO §2023:14.2.3 GR8 makes the formal occupy "the same
-/// storage area as the argument", so an identifier argument's box is LIVE (kb/Work PB2087): its accessors read and write
+/// storage area as the argument", so an identifier argument's box is LIVE: its accessors read and write
 /// the argument's own storage on every access, the callee's formal is a converting view over it, and its
 /// <see cref="Area"/> is the cell an area formal is laid over. A box built from a value (a RETURNING slot) holds it.
 /// </summary>
@@ -24,7 +24,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     private readonly Func<object?>? _get;
     private readonly Action<object?>? _set;
 
-    /// <summary>A LIVE identifier argument (kb/Work PB2087): <paramref name="get"/> / <paramref name="set"/> read and write
+    /// <summary>A LIVE identifier argument: <paramref name="get"/> / <paramref name="set"/> read and write
     /// the argument's own storage in its canonical box form, and <paramref name="area"/> is the cell it lives in.</summary>
     [GeneratedCodeCallable]
     public CobolInvokeArg(ActivationDescription description, Func<object?> get, Action<object?> set, CellPointer? area)
@@ -40,7 +40,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     [GeneratedCodeCallable]
     public CellPointer? Area { get; }
 
-    /// <summary>A spelled OMITTED argument (kb/Work PB757): it has no description (§2023:14.9.23.2), and §2023:9.3.6 match rule
+    /// <summary>A spelled OMITTED argument: it has no description (§2023:14.9.23.2), and §2023:9.3.6 match rule
     /// 3 b) admits it only against an OPTIONAL formal, "and this parameter is considered to match exactly".</summary>
     [GeneratedCodeCallable]
     public static CobolInvokeArg OmittedArgument() => new(ActivationDescription.Omitted, null, omitted: true);
@@ -80,7 +80,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 
 /// <summary>
 /// The callee side of a GROUP crossing a universal dispatch whose two descriptions are not the same shape — the
-/// carriers ISO §2023:14.8.2.2 admits once <see cref="ArgumentConformance"/> has decided the pair conforms (kb/Work PB480):
+/// carriers ISO §2023:14.8.2.2 admits once <see cref="ArgumentConformance"/> has decided the pair conforms:
 /// <list type="bullet">
 /// <item>rule 1's PREFIX: an alphanumeric group formal no larger than the argument sees the argument's leading
 /// character positions, and its stores reach only those (§2023:14.2.3 GR8 — "as if the formal parameter occupies the same

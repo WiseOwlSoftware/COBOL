@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Editions;
 
-/// <summary>How a compiler directive's operand is checked — the TOTAL partition (kb/Work PB794).</summary>
+/// <summary>How a compiler directive's operand is checked — the TOTAL partition.</summary>
 public enum DirectiveOperandForm
 {
     /// <summary>A closed set of words, given by the directive's own general format: the operand is validated
@@ -78,7 +78,7 @@ public sealed record DirectiveOperandSyntax
     public bool OperandRequired { get; init; }
 
     /// <summary>The directive words of THIS row whose own general format writes NO operand at all, whatever the row's
-    /// <see cref="Form"/> says about its other words (kb/Work PB806): a row is a directive FAMILY — <c>IF</c> /
+    /// <see cref="Form"/> says about its other words: a row is a directive FAMILY — <c>IF</c> /
     /// <c>ELSE</c> / <c>END-IF</c>, <c>EVALUATE</c> / <c>WHEN</c> / <c>END-EVALUATE</c> — and its stage-owned
     /// operand is true of <c>&gt;&gt;IF</c> only. <see cref="CompilerDirectiveCatalog.CheckOperand"/> rejects any
     /// operand word after one of these, ISO §2023:7.3.3 SR3/SR4 (only spaces and an inline comment may follow a

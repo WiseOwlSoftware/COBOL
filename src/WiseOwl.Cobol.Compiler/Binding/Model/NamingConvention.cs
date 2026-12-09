@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// first or last character in such words", so <see cref="DataItem.Sanitize"/> never yields a leading <c>__</c>), so a
 /// name that BEGINS with one of these tags never collides with a user name — the §2023:8.4.5/§2023:11.7.4 GR1a
 /// implementor-defined externalized-name license. ⛔ A <c>__</c> INSIDE or AT THE END of a name is no such guarantee:
-/// the word mapping writes each hyphen as an underscore, so <c>X--FACTORY</c> is <c>X__FACTORY</c> (kb/Work PB2921).
+/// the word mapping writes each hyphen as an underscore, so <c>X--FACTORY</c> is <c>X__FACTORY</c>.
 /// Every name synthesized from a user word is therefore a PREFIX family, never a suffix.
 /// NOTE — the <c>::EXT::</c> band is a WIRE CONTRACT with the runtime: <c>CobolFile.Register*</c> and
 /// <c>ExternalStore</c> recognize the prefix on the emitted key (ISO §2023:13.18.22.4 GR4a run-unit sharing), so the
@@ -22,7 +22,7 @@ public static class NamingConvention
     /// <summary>The factory singleton class of the class whose C# name is <paramref name="classClrName"/> (brief D11 —
     /// <c>__FACTORY_FOO</c>, a REAL sibling class; the runtime's standard class BASE is <c>__FACTORY_BASE</c>). A
     /// prefix family, so no class-name can spell it: the suffix form <c>FOO__FACTORY</c> it replaced was also the
-    /// spelling of the legal class-name <c>FOO--FACTORY</c> (kb/Work PB2921).
+    /// spelling of the legal class-name <c>FOO--FACTORY</c>.
     /// <para>A class IMPORTED from another assembly is named by its full CLR name under <c>global::</c>
     /// (<c>global::Cobol.LIB.LEDGER</c>; DESIGN-external-repository §10.1, §10.2), and its factory is the sibling in the
     /// SAME namespace, so the prefix goes on the last segment: <c>global::Cobol.LIB.__FACTORY_LEDGER</c>.</para></summary>
@@ -151,11 +151,11 @@ public static class NamingConvention
     /// prefix already keeps the name off every C# keyword and every leading digit, so <see cref="DataItem.Sanitize"/>'s two
     /// guards (the underscore of a digit-leading word, the verbatim <c>@</c> of a keyword) have nothing to guard here, and
     /// they made the emitted name (<c>__GET__1LONG</c>) differ from the documented one (docs/CONFORMANCE.md DOC-A.1-121,
-    /// <c>__GET_1LONG</c>) for a property-name that starts with a digit (kb/Work PB929).</summary>
+    /// <c>__GET_1LONG</c>) for a property-name that starts with a digit.</summary>
     private static string AccessorSuffix(string propertyName) =>
         DataItem.IdentifierCharacters(CobolNames.UpperFold(propertyName));
 
-    // ── COBOL-word-derived synthesized C# names (kb/Work PB973) ────────────────────────────────────────────
+    // ── COBOL-word-derived synthesized C# names ────────────────────────────────────────────
     // A synthesized member whose C# name EMBEDS a user-defined word lives in the same identifier space as the
     // emitter's own fixed `__X` members (`__N` the paragraph count, `__pc`, `__V`, `__NEW`, `__PROP`, …). A family
     // is collision-free only when it carries a NON-EMPTY TAG that no fixed emitter name starts with: the bare

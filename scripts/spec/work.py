@@ -57,7 +57,7 @@ replaced. The spelling is `closes_rows`, not the decision's `closes-rows`: every
 frontmatter is snake_case, so no key needs quoting in any reader. Checked against the inventory by `work_inventory.py` (the
 landed-note and the closed-row halves); the SHAPE half is :func:`closes_rows_shape` here.
 
-⭐ `editions:` — THE EDITIONS WHOSE COMPLETION A NOTE BLOCKS (kb/Work PB5995). A defect names the `--std` values at
+⭐ `editions:` — THE EDITIONS WHOSE COMPLETION A NOTE BLOCKS. A defect names the `--std` values at
 which the wrong behaviour occurs; a tooling, analysis or decision note names the editions whose inventory, catalog,
 reads or status it must change before that edition can be called complete; `[]` is a note no edition's completion waits
 on. `check` refuses a non-terminal note without it, a value outside `EDITIONS`, and an open note that cites an
@@ -65,7 +65,7 @@ edition's text (`§1985:` ...) without declaring it unless a recorded judgment (
 the check, the seed and the narrowing are `work_editions.py`; `declared_editions` here is the field's one reader, and
 `edition_status.py` part 3 reads nothing else.
 
-⭐ `kind: upstream` — A RECORD OF ANOTHER PROJECT'S DEFECT (kb/Work PB3838), the register's newest kind. GnuCOBOL's
+⭐ `kind: upstream` — A RECORD OF ANOTHER PROJECT'S DEFECT, the register's newest kind. GnuCOBOL's
 departures from ISO and its defects, found by our differentials, are kept as notes carrying a minimal repro, the exact
 command, the observed result, a checked ISO citation and a draft report, so an issue or a patch can be filed later.
 :func:`upstream_problems` holds each to that bar and keeps it OUT of every list of our work (`process_only`, no
@@ -118,7 +118,7 @@ EDITIONS = (1985, 2002, 2014, 2023)
 
 
 def declared_editions(it: dict) -> frozenset[int] | None:
-    """THE ONE READER of a note's `editions:` field (kb/Work PB5995): the editions it declares, or None when the note
+    """THE ONE READER of a note's `editions:` field: the editions it declares, or None when the note
     declares none or a value that is not a list of `EDITIONS` (which `work.py check` refuses). None is never an empty
     set: a reader that meets it reports the note, never counts it as touching no edition."""
     v = it.get("editions")
@@ -294,7 +294,7 @@ _YAML_ESCAPE = re.compile(r"\\(x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.
 
 
 def _scalar(v: str) -> tuple[str, str]:
-    r"""`(value, error)` of a one-line scalar as YAML reads it (kb/Work PB3812): a double-quoted one with its escapes
+    r"""`(value, error)` of a one-line scalar as YAML reads it: a double-quoted one with its escapes
     decoded (`\"` is a quote, `\\` a backslash, `′` a code point), a single-quoted one with `''` as a quote, a
     plain one as written. `error` is `""` or a code: `unknown-escape` (a backslash YAML 1.2 does not define) or
     `unterminated-quote` (an opening quote the value never closes). The value stays as written when it is in error,
@@ -439,7 +439,7 @@ def addendum_dir(work_dir: pathlib.Path, note_file: str) -> pathlib.Path:
 
 
 def read_addenda(work_dir: pathlib.Path, note_file: str) -> tuple[list[tuple[str, str]], list[str]]:
-    """`([(file name, text)] in name order, the refusals)` of the addenda of one note (PB5110). A finding, lead or landing
+    """`([(file name, text)] in name order, the refusals)` of the addenda of one note (kb/Work PB5110). A finding, lead or landing
     paragraph added to a note after it is filed is a NEW FILE in the note's directory, so two branches that each add one
     never edit one file. An addendum is plain Markdown: it carries NO frontmatter (the note's frontmatter is the note's
     own, edited by its owner), and its name is `ADDENDUM_FILE`'s. A file that is neither is a refusal, never skipped: an
@@ -466,7 +466,7 @@ def note_text(note_id: str, work_dir: pathlib.Path = WORK) -> str | None:
     """The whole text of the note `note_id` as the register reads it (`fold_text`: its file, then its addenda), or None when
     `work_dir` has no such file. THE READER for every consumer of a note's BODY outside `read_notes`: the planner's declared
     sets, the landing check's computed file set, the member-index CLI. A reader of `<id>.md` alone sees a different note
-    than the register does, because a reopen or a landing paragraph is an addendum file (PB5110)."""
+    than the register does, because a reopen or a landing paragraph is an addendum file (kb/Work PB5110)."""
     p = work_dir / f"{note_id}.md"
     if not p.is_file():
         return None
@@ -498,7 +498,7 @@ def read_notes(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[str]]:
 def load(work_dir: pathlib.Path = WORK) -> list[dict]:
     """Every note under `work_dir` (the register; a test passes a fixture directory), or `SystemExit` naming each file
     named like a note that cannot be read: a register missing a note answers `next` wrongly and says nothing, so no
-    reader of it runs on one (kb/Work PB3654). `check` reports the same files without stopping (read_notes)."""
+    reader of it runs on one. `check` reports the same files without stopping (read_notes)."""
     items, refused = read_notes(work_dir)
     if refused:
         raise SystemExit("⛔ the work register has " + str(len(refused)) + " unreadable note(s):\n      "
@@ -511,7 +511,7 @@ def load(work_dir: pathlib.Path = WORK) -> list[dict]:
 # their frontmatter said landed) — because flipping `status:` is what `work.py next` reads, so nothing ever
 # contradicted the heading. A reader opening the note sees the heading first.
 HEADING_STATUS = re.compile(r"^#\s+\S+\s+—\s+(?P<status>[A-Z][A-Z\- ]*?)\s+—", re.M)
-#: A hold written in prose (kb/Work PB6183): the phrase unquoted in the title (a quoted one names another note's hold),
+#: A hold written in prose: the phrase unquoted in the title (a quoted one names another note's hold),
 #: or opening the body's first line of text after its heading.
 PROSE_HOLD_TITLE = re.compile(r"(?<!['\"‘“])\bNOT to be fixed now\b", re.I)
 PROSE_HOLD_OPENING = re.compile(r"^[*_\W]*NOT TO BE FIXED NOW\b", re.I)
@@ -584,13 +584,13 @@ def closes_rows_shape(it: dict) -> list[str]:
     return bad
 
 
-# ── the `upstream` kind: a record of ANOTHER implementation's defect (kb/Work PB3838) ────────────────────────────
+# ── the `upstream` kind: a record of ANOTHER implementation's defect ────────────────────────────
 #
 # ⭐ WHY A KIND, NOT A DEFECT. Our two differentials find GnuCOBOL's departures from ISO and its outright defects, and the
 # findings lived as counted prose in evidence documents, with the witness programs in git-ignored run directories on one
-# machine (kb/Work PB3838). An `upstream` note is the record that survives them: a minimal repro, the exact `cobc`
+# machine. An `upstream` note is the record that survives them: a minimal repro, the exact `cobc`
 # command, the observed result, a checked ISO citation, our compiler's result, the fix site in the other project's
-# source and the state of the report, to the owner's eight-item bar (PB3838). It is a note about a GnuCOBOL user, never
+# source and the state of the report, to the owner's eight-item bar. It is a note about a GnuCOBOL user, never
 # about ours, so it is kept OUT of every list that plans our work by ONE rule, checked below: it is `process_only`
 # (`actionable`, `next`, the ledger's compiler-work counts and the fuzz cadence's open-note rule already read that flag,
 # and its harm flags describe the GnuCOBOL user) and it is in no cluster, tier or blocking chain (so no campaign lane,
@@ -628,14 +628,14 @@ _DRAFT_TITLE = re.compile(r"\A\s*\*\*Title:\*\*[ \t]+(?P<title>\S[^\n]*)\n[ \t]*
 _UNAPPLIED_CORRECTION = re.compile(r"this paragraph governs", re.IGNORECASE)
 #: A fence line: a run of three or more backticks or tildes (CommonMark 0.31 section 4.5, fenced code blocks), with
 #: whatever follows it. Any indentation is accepted, so a fence inside a list item counts too: the guard below would
-#: rather see one fence too many than miss a block (kb/Work PB3938).
+#: rather see one fence too many than miss a block.
 _FENCE = re.compile(r"^[ \t]*(?P<run>`{3,}|~{3,})(?P<rest>.*)$")
 _SECTION_HEADING = re.compile(r"^(#{1,2})[ \t]+(.*?)\s*$")
 _SPEC_REF = re.compile(r"\A[0-9A-Z][0-9A-Za-z.]*\Z")
 
 
 def fenced_blocks(body: str) -> tuple[set[int], list[tuple[int, bool]]]:
-    """THE ONE FENCE TRACKER of a note body (kb/Work PB3938): `(the indexes of the lines a fenced block opens, holds or
+    """THE ONE FENCE TRACKER of a note body: `(the indexes of the lines a fenced block opens, holds or
     closes, every block as (its line count, whether it closed))`.
 
     ⛔ ONE TRACKER, BECAUSE TWO DRIFTED. `body_sections` and the GPL size guard each kept their own toggle on a
@@ -716,7 +716,7 @@ def draft_title(draft_issue: str) -> str | None:
 def upstream_problems(it: dict) -> list[str]:
     """What is wrong with one note as an `upstream` record, or (for any other kind) with an `upstream_*` key it carries.
 
-    ⛔ THE BAR IS CHECKED, NOT HOPED FOR: a record that cannot yet meet the owner's eight items (PB3838) stays in the
+    ⛔ THE BAR IS CHECKED, NOT HOPED FOR: a record that cannot yet meet the owner's eight items stays in the
     harvest and is never filed half, so a note missing one is refused here rather than waved through as "partial". What
     is checked is what the note alone can show: the structured fields, the eight body sections non-empty, a spelled
     citation, the GPL size guard on fenced blocks, and the planning exclusion. Whether the citation is the right clause
@@ -792,7 +792,7 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
     """`(the notes under work_dir, every problem of the register)`: the unreadable notes (read_notes), each note's own
     schema, the topology and the site blocks, duplicate ids and, for the repository's OWN register only, the audits
     that compare it with the rest of the tree (the inventory, the R3 program): a fixture directory
-    (`--work`, this module's cases) has none of those to be compared with (kb/Work PB3654)."""
+    (`--work`, this module's cases) has none of those to be compared with."""
     items, bad = read_notes(work_dir)
     for it in items:
         for f in ("id", "kind", "status", "area"):
@@ -815,7 +815,7 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
                 bad.append(f'{it["_file"]}: heading says {h.group("status").strip()!r} but '
                            f'status is {it.get("status")!r} — a landed note that still reads OPEN is how the '
                            f'register lies to a reader (the frontmatter is what work.py next reads)')
-        # ⛔ A HOLD IS A STATUS, NEVER PROSE (kb/Work PB6183). `waiting_on` reads `status: owner` / `blocked`; a note
+        # ⛔ A HOLD IS A STATUS, NEVER PROSE. `waiting_on` reads `status: owner` / `blocked`; a note
         # whose title or opening line says "NOT to be fixed now" under `status: open` is planned anyway, and PB5900 was
         # planned twelve times, each implementer reading the hold and returning with no work done.
         if it.get("status") in ("open", "half") and prose_hold(it):
@@ -826,7 +826,7 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
         # `actionable` selects on HARM_FLAGS, so a note that sets none of them is filed and then never
         # ranked — the same disappearance the two-flag predicate used to cause for every false-reject. An item
         # that genuinely does nothing to a user's program says so with `process_only: true`. ANALYSES ARE HELD TO
-        # IT TOO (kb/Work PB4949): on 2026-11-07, 37 open analyses set neither, and an audit found 8 of them
+        # IT TOO: on 2026-11-07, 37 open analyses set neither, and an audit found 8 of them
         # describing a user-visible defect (three wrong answers, three under-rejections, a misleading
         # diagnostic, a lost commit) that `next` never showed.
         if (it.get("kind") in HARM_CHECKED_KINDS and it.get("status") in ("open", "half")
@@ -887,7 +887,7 @@ def check(work_dir: pathlib.Path = WORK) -> int:
 #: frontmatter has not said what it actually does. `process_only` is likewise not here — it marks an item that
 #: does nothing to a user's program by definition.
 #:
-#: ⭐ `misleads_diagnosis` (kb/Work PB3836) IS THE HARM OF A DIAGNOSTIC THAT NAMES THE WRONG FAULT: the program is
+#: ⭐ `misleads_diagnosis` IS THE HARM OF A DIAGNOSTIC THAT NAMES THE WRONG FAULT: the program is
 #: refused or warned about correctly, and the message names a wrong cause, position or rule, so the user is sent to
 #: the wrong place to fix their program. It had no word in this vocabulary, so a filer satisfied `check` with
 #: `process_only: true` ("does nothing to a user's program"), which is false and hid the note from `next`. It ranks
@@ -933,7 +933,7 @@ INHERITING_STATUSES = ("open", "half", "blocked")
 
 def inherited_harm(items: list[dict]) -> dict[str, list[str]]:
     """The harm flags each open note owes to the open harmed notes that wait on it, directly or through a chain of
-    `blocked_by` (open_blockers), in HARM_FLAGS' order (kb/Work PB4769). A prerequisite does to a user's program what
+    `blocked_by` (open_blockers), in HARM_FLAGS' order. A prerequisite does to a user's program what
     the defect it unblocks does: PB4734 and PB4739 are `process_only` with no harm of their own, yet PB4736 (a wrong
     answer) waits on PB4734 and PB4735, and PB4744 (rejected legal source) and the PB4700 umbrella wait, through
     PB4741 and PB4742, on PB4739, so a register that ranked only stored flags listed neither in `next` and the fix lane
@@ -971,8 +971,8 @@ def fixable(it: dict) -> bool:
     """Whether the fix lane works the note once it is open and waits on nothing: it sets a harm flag and is not
     `process_only`, read on `with_inherited_harm`'s copy, so a prerequisite counts with the harm it owes. Whatever its
     `kind`: `next` ranks a harmed analysis as it ranks a harmed defect, and the fix lane's population was once
-    `.agent-fleet.json`'s `kind: defect`, so the harmed analyses `next` listed first (PB4929, PB4923) no lane ever
-    planned (kb/Work PB4951). The ONE predicate `actionable` and the planner's view (clusters.ready_notes_view)
+    `.agent-fleet.json`'s `kind: defect`, so the harmed analyses `next` listed first no lane ever
+    planned. The ONE predicate `actionable` and the planner's view (clusters.ready_notes_view)
     share."""
     return any(it.get(f) for f in HARM_FLAGS) and not it.get("process_only")
 
@@ -1058,7 +1058,7 @@ def print_view(items: list[dict], view: str, as_json: bool, top: int | None = No
     return 0
 
 
-# ── clusters and the blocked_by topology (kb/Work PB2120) ─────────────────────────────────────────────────────
+# ── clusters and the blocked_by topology ─────────────────────────────────────────────────────
 #
 # ⭐ A NAMED CLUSTER IS A PLANNABLE UNIT. `actionable` answers "what harms a user's program"; a campaign (the legacy
 # retirement, the architecture review) is `process_only` work that ranks nowhere there, so it was dispatched by
@@ -1066,7 +1066,7 @@ def print_view(items: list[dict], view: str, as_json: bool, top: int | None = No
 # `blocked_by:` orders the campaign. `cluster_order` is the ONE reader of both: `work.py next --cluster`,
 # `plan_wave.py --cluster` and `next_unit.py` all call it, so "ready" means one thing everywhere.
 #
-# ⛔ WHETHER A NOTE IS BLOCKED IS DERIVED, NEVER STORED (kb/Work PB3389). A stored `blocked:` flag was a second spelling
+# ⛔ WHETHER A NOTE IS BLOCKED IS DERIVED, NEVER STORED. A stored `blocked:` flag was a second spelling
 # of `blocked_by:` and drifted both ways: a flag left true after its blocker landed HID a live defect from every work
 # list (PB1940 after PB2087 landed, PB1956 after PB322), and `check` answered by holding the flag to the list, which made
 # its verdict depend on OTHER notes' status, so a blocker landing ahead of its dependent in the merge queue turned a
@@ -1077,7 +1077,7 @@ def print_view(items: list[dict], view: str, as_json: bool, top: int | None = No
 # a hold on something that is not a note (the owner, a document) is spelled with that status and said in the body. `check` REFUSES a stored `blocked:` key
 # (`topology_problems`), so the old spelling cannot silently stop holding anything.
 #
-# ⭐ `tier:` IS THE OWNER'S ORDER INSIDE A CAMPAIGN (kb/Work PB3423). `blocked_by` says what CANNOT start before
+# ⭐ `tier:` IS THE OWNER'S ORDER INSIDE A CAMPAIGN. `blocked_by` says what CANNOT start before
 # something else; a tier says what SHOULD start first among notes that are all ready (PB3420: the owner's ten known
 # SORT and file I/O defects before the rest of cluster PB3353, which the planner had ranked by inventory rows and harm
 # alone). It is a list of `CAMPAIGN:N` entries, `tier: ["PB3353:1"]`, N a positive integer, 1 first, each naming a
@@ -1132,7 +1132,7 @@ def open_led(it: dict, by_id: dict[str, dict]) -> list[str]:
     """The open members of the campaign `it` leads that hold it, empty unless `it` is the campaign's UMBRELLA: a lead
     whose own `cluster` list does not name itself, so its campaign never plans it and its work is its members (PB2119,
     a member of PB1754, leading the Delete program). A lead that names itself is a working member of its own campaign
-    (PB2108, PB3353), ordered there by `blocked_by` like any member, and nothing holds it here. A member is every
+    (kb/Work PB3353), ordered there by `blocked_by` like any member, and nothing holds it here. A member is every
     non-terminal note but `it` whose `cluster` list names it (cluster_members' rule), less one that cannot hold it
     without a deadlock: a member whose `blocked_by` names `it` (it waits on the lead), and a SIBLING, a member whose
     campaign `it`'s own `cluster` names (PB1320 and PB1321 each name the other: siblings, neither one's umbrella)."""
@@ -1151,7 +1151,7 @@ def waiting_on(it: dict, by_id: dict[str, dict]) -> list[str]:
     `cluster <id>: N open member(s)` when the note is the umbrella of a campaign with open members (open_led: its
     work is its members and it lands when its last member lands, so a group made of it alone has nothing to do;
     kb/Work PB6129, PB2119 dispatched empty three times), then `status: owner` or `status: blocked` when the status
-    holds it (a hold on something that is not a note). THE ONE answer to "is this note blocked" (kb/Work PB3389):
+    holds it (a hold on something that is not a note). THE ONE answer to "is this note blocked":
     `actionable`, `cluster_order`, the ledger and the fix lane's population read it, and no note stores the answer."""
     led = open_led(it, by_id)
     campaign = [f"cluster {it['id']}: {len(led)} open member(s)"] if led else []
@@ -1311,7 +1311,7 @@ _PATH_CHAR = r"[^\s`'\"()\[\],;|]"
 _PLACEHOLDER = re.compile(r"[<>{}…]|\.\.\.")
 @dataclasses.dataclass(frozen=True)
 class NoteSites:
-    """What a note DECLARES it works on (kb/Work PB3242): the repo-relative `paths` of its site blocks (files and
+    """What a note DECLARES it works on: the repo-relative `paths` of its site blocks (files and
     folders; `:line`, `#member` and `(member)` suffixes dropped), the `names` it moves or changes (member_index.py
     resolves them to files and adds their callers), its `**Wave kind:**` (`wave`, empty for a fix-lane note): only
     a restructuring note with no names falls back to the types its sites declare (member_index.note_names), and the
@@ -1323,7 +1323,7 @@ class NoteSites:
     #: sites_problems accepts, while a note with no block at all reserves nothing and is dispatched UNPARTITIONED
     #: (groups.unpartitioned, kb/Work PB3263, PB3670).
     declared: bool = False
-    #: {path: the members its site blocks name in it} (kb/Work PB3670), for a path EVERY mention of which names its
+    #: {path: the members its site blocks name in it}, for a path EVERY mention of which names its
     #: members: `path#Member`, or `path (`member`, `Type.Member`, …)` (a parenthesis right after the path that opens
     #: with a code span; `(§8.7)` for a document's section). A path mentioned bare, with a `:line`, or with a prose (citation-audit: example)
     #: parenthesis is the whole file and is absent here: the partition reads it whole (scripts/arch/source_units.py).
@@ -1334,7 +1334,7 @@ class NoteSites:
     #: A site block says `none (why)`: the note changes no code file, so a claim of nothing is its declaration.
     no_code: bool = False
     #: The code files (CODE_SUFFIXES) the block names bare: some mention gives neither members nor a `(whole: why)`
-    #: reason (kb/Work PB3797). With `repo`, only a file the tree has and no glob sweep claims counts: a file the change
+    #: reason. With `repo`, only a file the tree has and no glob sweep claims counts: a file the change
     #: creates has no members to name, and a sweep is whole by its pattern.
     unnamed: tuple[str, ...] = ()
     #: {path: the member names its block gives that the file does not declare}, read only with `repo` and only for a
@@ -1405,7 +1405,7 @@ def frontier_model_shape(it: dict) -> list[str]:
     """`frontier_model:`, when present, names one frontier family (model_rules.json `routing.frontier`). It is the ONE
     signal that a note's work runs on a frontier model under the owner's per-dispatch approval (MANDATORY-PRACTICES P1):
     the planner holds such a note (plan_wave.py item 8). A regex over the body decided it before, and held every note
-    that recorded an approval the owner gave in the Mythos session (kb/Work PB3941)."""
+    that recorded an approval the owner gave in the Mythos session."""
     fm = it.get("frontier_model")
     # Any value but a string (a list, a number) is refused by name: a membership test on it would raise and stop
     # `work.py check` instead of naming the note.
@@ -1483,7 +1483,7 @@ def note_sites(text: str, roots: tuple[str, ...] | None = None, repo: pathlib.Pa
     misspelt or prose name claims the file WHOLE, never a part of it no code matches (kb/Work PB3670 review R1-3); and
     a GLOB a block names (`scripts/**/*.py`: `globs`, always) is a sweep that claims every tracked file it matches
     whole (expand_globs; added to `paths`, and a file a sweep matches loses any member claim), which is read only on a
-    tree: without `repo`, `paths` holds the literal paths and `globs` the patterns (kb/Work PB3721)."""
+    tree: without `repo`, `paths` holds the literal paths and `globs` the patterns."""
     text = text.replace(chr(13) + chr(10), chr(10))
     blocks = _site_blocks(text)
     token = _path_token(roots or campaign_domain().roots)
@@ -1527,7 +1527,7 @@ def note_sites(text: str, roots: tuple[str, ...] | None = None, repo: pathlib.Pa
 
 
 def expand_globs(globs: tuple[str, ...], repo: pathlib.Path) -> tuple[str, ...]:
-    """The tracked files of `repo` that `globs` match, sorted (kb/Work PB3721): git's own `:(glob)` pathspec, where `*`
+    """The tracked files of `repo` that `globs` match, sorted: git's own `:(glob)` pathspec, where `*`
     stays inside a folder and `**/` crosses folders (`scripts/**/*.py` matches `scripts/a.py` too), over the COMMITTED
     tree, never the filesystem, so a build output or a worktree copy is no match and the answer is the same in CI. A
     sweep note (PB3637: every `scripts/**/*.py` that calls `sys.stdout.reconfigure`, 71 files) is claimed through its
@@ -1555,7 +1555,7 @@ def _says_none(block: str) -> bool:
 #: names a finalizer. A code span that names a file (`Foo.cs`) or holds a space is no member.
 _MEMBER_NAME = re.compile(r"~?(?:<[a-z]+>|[A-Za-z_][A-Za-z0-9_-]*)(?:\.(?:<own>|[A-Za-z_][A-Za-z0-9_-]*))*(?:\(\))?")
 _FILE_NAME = re.compile(r"\.(?:cs|py|md|json|ps1|psm1|g4|js|ts|txt|ya?ml|sh|csproj|props|targets|sln)$", re.I)
-#: The files whose site mention must name its members or say why the whole file changes (kb/Work PB3797): the code the
+#: The files whose site mention must name its members or say why the whole file changes: the code the
 #: wave planner partitions by unit (source_units.READERS) and the code kinds a note names beside it. A Markdown file is
 #: named by a section number (`(§8.7)`) or the file whole, a data file (json, yml) by the file. (citation-audit: example)
 CODE_FILE = re.compile(r"\.(?:cs|py|ps1|psm1|js|g4|sh)$", re.I)
@@ -1609,7 +1609,7 @@ def _mention_members(raw: str, block: str, end: int) -> tuple[tuple[str, ...], b
 #: 2026-10-19 198 open notes naming 218 clusters declared no site block, most of them in long-idle clusters: refusing
 #: those would turn the check into a backlog, so they stay readable (the planner reads each one's set as empty: it
 #: holds nothing and is planned UNPARTITIONED, inflight.collision, kb/Work PB3670), and the open notes of the RUNNING campaigns
-#: (PB3353, PB3160) were given their site blocks by hand in the change that added this rule. From here on, a note filed
+#: (kb/Work PB3353) were given their site blocks by hand in the change that added this rule. From here on, a note filed
 #: into a cluster carries its block from its first commit. A note of a cluster the owner RANKS AS A CAMPAIGN needs one
 #: whatever its id (campaign_leads, kb/Work PB3640): the campaign's notes are planned side by side, and two of them
 #: planned unsited ran in parallel on one function (wave 20261030: PB3628 and PB3275 on prune_worktrees.lifecycle).
@@ -1630,7 +1630,7 @@ SITES_RULE = ("an open note that names a cluster declares its sites: a `**Sites:
 def undeclared_names(path: pathlib.Path, names: tuple[str, ...]) -> tuple[str, ...]:
     """The `names` no unit of the file `path` matches (source_units.match), or () when there is nothing to check them
     against: a file not on the tree (one the change creates), a folder, or a file with no unit reader or that the reader
-    cannot balance (kb/Work PB3797)."""
+    cannot balance."""
     if not path.is_file():
         return ()
     try:
@@ -1663,7 +1663,7 @@ def _members_located(path: pathlib.Path, names: tuple[str, ...]) -> bool:
 
 @functools.lru_cache(maxsize=1)
 def _source_units():
-    """scripts/arch/source_units.py, the one reader of a file's units (kb/Work PB3670)."""
+    """scripts/arch/source_units.py, the one reader of a file's units."""
     sys.path.append(str(REPO / "scripts" / "arch"))
     import source_units  # noqa: PLC0415
     return source_units
@@ -1685,12 +1685,12 @@ def campaign_leads(items: list[dict]) -> set[str]:
 
 
 def sites_problems(items: list[dict], repo: pathlib.Path = REPO) -> list[str]:
-    """SITES_RULE for every open note from SITES_REQUIRED_FROM on (kb/Work PB3263), and for every open note of a
+    """SITES_RULE for every open note from SITES_REQUIRED_FROM on, and for every open note of a
     campaign cluster or that tiers a campaign, whatever its id (campaign_leads, kb/Work PB3640): a note with no site
     block gives the planner's partition nothing to hold or check (kb/Work PB3670: it is planned UNPARTITIONED). A
     `decision` note changes no file by itself and is exempt.
 
-    ⛔ A BLOCK THAT NAMES SOMETHING MUST DECLARE IT (kb/Work PB3721). The reader drops a path it cannot claim without a
+    ⛔ A BLOCK THAT NAMES SOMETHING MUST DECLARE IT. The reader drops a path it cannot claim without a
     word (a path outside every campaign root, a glob that matches no tracked file), and a note whose block names its
     files that way declares an EMPTY set, which meets nothing: wave 20261107 planned PB3637 (71 scripts, named by a
     glob) beside five groups on files it rewrites. So a note held to a site block must also CLAIM something: a path
@@ -1734,7 +1734,7 @@ def sites_problems(items: list[dict], repo: pathlib.Path = REPO) -> list[str]:
                        f"UNPARTITIONED beside every group on the files it changes (kb/Work PB3721): name each file "
                        f"under a campaign root ({', '.join(campaign_domain().roots)}), or a glob over tracked files "
                        f"such as `scripts/**/*.py`, or write `**Sites:** none (why)` when it changes no code file")
-        # ⛔ A CODE FILE NAMED BARE IS CLAIMED WHOLE (kb/Work PB3797). The planner partitions on members; a file named
+        # ⛔ A CODE FILE NAMED BARE IS CLAIMED WHOLE. The planner partitions on members; a file named
         # without them holds every other group on it, and nineteen PB1957 notes waited behind one dispatch for it on
         # 2026-10-25. Naming the members, or saying why the whole file changes, is what R3 asks, so `check` asks it.
         bad += [f"{it['_file']}: its site block names the code file `{p}` without the members the fix changes in it: "
@@ -1754,7 +1754,7 @@ COMPILER_ROOT = "src/"
 
 
 def process_only_problems(it: dict) -> list[str]:
-    """A not-yet-done note that sets `process_only: true` while every site it declares is under `src/` (kb/Work PB3836).
+    """A not-yet-done note that sets `process_only: true` while every site it declares is under `src/`.
 
     ⛔ `process_only` WAS THE FILER'S WAY THROUGH THE CHECK, NOT A FACT. The check refuses an open defect with no harm
     flag and offers `process_only` as the other way out, so a defect whose message names the wrong fault (which does
@@ -1836,7 +1836,7 @@ def named_missing_paths(body: str, repo: pathlib.Path = REPO, tracked: frozenset
 
 def build_output_problems(body: str) -> list[str]:
     """A note that names a generated parser file must also name a grammar file (`*.g4`): the wave edits the grammar,
-    and the planner's file set is only as good as the source paths the note names (kb/Work PB2197)."""
+    and the planner's file set is only as good as the source paths the note names."""
     paths = [p for p, _ in named_paths(body)]
     outputs = sorted({p for p in paths if is_build_output(p)})
     if outputs and not any(p.endswith(".g4") and not is_build_output(p) for p in paths):

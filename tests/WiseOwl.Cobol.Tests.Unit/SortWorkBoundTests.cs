@@ -412,7 +412,7 @@ public sealed class SortWorkBoundTests : IDisposable
         Assert.Equal(Path.GetTempPath(), SortMemory.From(text, "  ").Directory);   // a blank directory is the host's temporary one
     }
 
-    /// <summary>A limit that is not a size STOPS THE RUN, naming the variable (kb/Work PB5918): it used to sort under the
+    /// <summary>A limit that is not a size STOPS THE RUN, naming the variable: it used to sort under the
     /// 128M default with no message.</summary>
     [Theory]
     [InlineData("lots")]

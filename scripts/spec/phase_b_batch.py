@@ -456,7 +456,7 @@ def named(files, kws: list[str]) -> dict:
 def quotable_rules() -> tuple[dict, ...]:
     """Every ANTLR rule in the grammar, as {file, line, name, text}, with the comment block above it.
 
-    The rules are `grammar_source.read`'s — THE reader (kb/Work PB3204). This dossier's own line-by-line reader
+    The rules are `grammar_source.read`'s — THE reader. This dossier's own line-by-line reader
     ended a rule only at a line ENDING in `;`, so a `;` followed by a trailing comment (`methodDefinition`,
     `cceRelationOrBoolean`) ran the rule on into the next one and swallowed it: `methodName` and the DISPLAY
     directive's rule were missing from every dossier, and another rule's text was quoted in their place.
@@ -535,7 +535,7 @@ def conformance_statement() -> conformance_source.Conformance:
 def register_rows_by_line(conformance: conformance_source.Conformance) -> dict[int, str]:
     """`{line -> row key}` for the §7 Annex A.1 register (`DOC-A.1-<n>`) in this conformance statement.
 
-    ⛔ THE REGISTER HAS ONE READER, `conformance_source.Conformance.a1_rows_at` (kb/Work PB3209, PB5395). This dossier once
+    ⛔ THE REGISTER HAS ONE READER, `conformance_source.Conformance.a1_rows_at`. This dossier once
     kept its own pattern for "an A.1 row" — a first cell that is a bare number — written before §7 was re-keyed to
     `DOC-A.1-<n>`: it matched no §7 row at all and every row of §2's Annex A.3 table, so each dossier handed an
     adjudicator an A.3 item number labelled as an A.1 item and withheld the real one.
@@ -664,7 +664,7 @@ def dossier_counts(d: dict) -> dict:
 
 
 def self_test() -> int:
-    """The dossier's register tagging, on a planted CONFORMANCE.md (kb/Work PB3209): a §7 Annex A.1 row carries
+    """The dossier's register tagging, on a planted CONFORMANCE.md: a §7 Annex A.1 row carries
     its `DOC-A.1-<n>` key, and a §2 Annex A.3 row and a §8 derivation row citing the same clause carry none."""
     planted = (
         "# Conformance",

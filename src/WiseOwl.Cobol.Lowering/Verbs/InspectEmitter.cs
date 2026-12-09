@@ -24,11 +24,11 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     /// writes identifier-1 UNLESS a counter shares its storage — GR13's undefined overlap, which docs/CONFORMANCE.md
     /// D-INS1/D-INS2 define as: each later tallying operand, and the replacing pass, read identifier-1 and the
     /// operand data items again after the counters stored so far; a function-identifier, a temporary item no counter
-    /// occupies, is evaluated once (kb/Work PB4115) — so the one snapshot is exact whenever no counter can
+    /// occupies, is evaluated once — so the one snapshot is exact whenever no counter can
     /// overlap what the statement reads, and the statement is then the single shared cycle). Tally counts ADD into their counters (GR11); a
     /// REPLACING/CONVERTING result stores back through the target's <see cref="Place"/>, re-signing a signed
     /// numeric target with its retained original sign (GR4d).
-    /// <para>An object-property identifier-1 or tally counter (kb/Work PB2078) needs no placement here: GR6 identifies every
+    /// <para>An object-property identifier-1 or tally counter needs no placement here: GR6 identifies every
     /// identifier once, as the first operation, and INSPECT has no phrase body, so the statement-level accessors
     /// (<c>OoBinder.OoWrapPropertyOps</c>: identifier-3 evaluated once, the GET before the statement, the SET after it) are
     /// exactly that identification.</para>
@@ -36,7 +36,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     public void Emit(BoundInspect statement)
     {
         var w = ctx.Writer;
-        // ⛔ GR6 — ITEM IDENTIFICATION IS THE FIRST OPERATION, AND IT IS DONE ONCE (kb/Work PB1123): every operand's
+        // ⛔ GR6 — ITEM IDENTIFICATION IS THE FIRST OPERATION, AND IT IS DONE ONCE: every operand's
         // subscripts / reference modifier are evaluated HERE, left to right, before identifier-1 is read or any counter
         // is stored — so a subscript that names a TALLYING counter (`YE(J) … TALLYING J`) still addresses the item
         // the statement identified when the replaced image is stored, and a REPLACING operand `T(ND)` reads the
@@ -45,13 +45,13 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         int id = ctx.Names.NextInspectTmp();
         string img = $"__ins{id}";
         // identifier-1 is read as its character image whatever its SHAPE — a field, or (Format 1 only) a
-        // function-identifier (PB10). AsString already dispatches on the operand kind, so admitting the function
+        // function-identifier. AsString already dispatches on the operand kind, so admitting the function
         // case cost nothing here; it is the STORE below that the shape constrains.
         string readImage = OperandText.AsItemCharacters(ins.Target, num, deSign: true);
         w.Line($"string {img} = {readImage};");
         // ⛔ GR2 — a ZERO-LENGTH identifier-1 (a dynamic-length item at length 0, an occurs-depending group at count
         // 0, a function returning a zero-length value — §2023:8.5.4) leaves identifier-1 AND identifier-2 unchanged and
-        // "control is immediately transferred to the end of the INSPECT statement" (kb/Work PB1128). Without the
+        // "control is immediately transferred to the end of the INSPECT statement". Without the
         // test the tallying pass still ran `counter := counter + 0`, which is not a no-op: the arithmetic store
         // re-encodes identifier-2, so a counter holding a non-canonical image ("7 " in a PIC 99) came back "07".
         // The one image read above is the whole of item identification this statement then owes (GR6).
@@ -174,7 +174,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
             var r = ins.Replacing;
             string kinds = string.Join(", ", r.Select(x => RuntimeApi.InspectReplaceKindText(x.Kind)));
             // GR14: a figurative literal-3 takes the size of ITS pattern, which the runtime knows and the binder may
-            // not (kb/Work PB1126) — so the flags travel, and the runtime fills.
+            // not — so the flags travel, and the runtime fills.
             string? figs = r.Any(x => x.ReplacementIsFigurative)
                 ? string.Join(", ", r.Select(x => x.ReplacementIsFigurative ? "true" : "false"))
                 : null;
@@ -188,7 +188,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
             mutated = true;
         }
 
-        // ⛔ THE INVARIANT, ASSERTED RATHER THAN ASSUMED (PB10). `mutated` is true exactly for Formats 2/3/4 —
+        // ⛔ THE INVARIANT, ASSERTED RATHER THAN ASSUMED. `mutated` is true exactly for Formats 2/3/4 —
         // the formats in which §2023:14.9.22.4 GR7/GR20 make identifier-1 a RECEIVING operand — and §2023:8.4.3.2.3 SR1
         // bars a function-identifier from precisely those. So a non-field target reaching here means the
         // binder's COBOL1632 screen was bypassed, not that this statement needs a fallback: fail loud rather
@@ -221,7 +221,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
 
     /// <summary>Does reading <paramref name="op"/> again possibly read the storage <paramref name="counter"/> names? Only a
     /// data-item reference can: it does when <see cref="StorageOverlap"/> cannot prove it disjoint. A literal or a
-    /// figurative reads no storage. ⛔ A FUNCTION-IDENTIFIER NEVER DOES, WHATEVER ITS ARGUMENTS (kb/Work PB4115): it
+    /// figurative reads no storage. ⛔ A FUNCTION-IDENTIFIER NEVER DOES, WHATEVER ITS ARGUMENTS: it
     /// "references a temporary data item whose value is determined when the function is referenced at runtime"
     /// (§2023:8.4.3.2.4 GR1), and INSPECT references each identifier once (§2023:14.9.22.4 GR6) — identifier-1 into the
     /// statement's image, any other operand into its own local (<c>EmitBody</c>'s <c>Once</c>, kb/Work PB5184) — so no counter can
@@ -254,7 +254,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     /// <summary>The REPLACING operands' texts for <see cref="RuntimeApi.InspectReplace"/> (patterns, replacements, BEFORE
     /// and AFTER delimiters), each operand taken through <paramref name="once"/> in source order, phrase by phrase — the
     /// twin of <see cref="TallyOperandTexts"/>, so a format 3's REPLACING function is evaluated with the TALLYING half's
-    /// (kb/Work PB5184).</summary>
+    ///.</summary>
     private static (string Patterns, string Replacements, string Befores, string Afters) ReplaceOperandTexts(
         IReadOnlyList<BoundInspectReplace> replacing, Func<BoundOperand?, string> once)
     {
@@ -301,7 +301,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         // image went through a `long` and `S9(3) VALUE -5` `REPLACING ALL "5" BY "0"` came back +0 (`00{` for `00}`).
         // A Tier-B view and a promoted leaf are the whole shape set (the invariant below). An OCCURS DYNAMIC element
         // is a promoted leaf too: its occurrence is promoted by the same rule (StorageFormPass.Classify), so the
-        // table is a CobolDynTable<string> and the element holds the negative zero (kb/Work PB2004).
+        // table is a CobolDynTable<string> and the element holds the negative zero.
         if (p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false } pic)
         {
             if (!(p.Item.StoreAsImage || p is RedefViewPlace))
@@ -333,7 +333,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     /// pattern / an omitted delimiter). An identifier operand reads its FULL raw image at run time — current
     /// content, no trimming (GR5; a PIC X(2) holding "A " is the two-character pattern "A "); a signed numeric
     /// operand reads de-signed (GR4d).
-    /// <para>⛔ <paramref name="cat"/> IS THE INSPECTED ITEM'S CATEGORY (kb/Work PB1414): an INSPECT operand's
+    /// <para>⛔ <paramref name="cat"/> IS THE INSPECTED ITEM'S CATEGORY: an INSPECT operand's
     /// context is identifier-1's characters, so a figurative HIGH-/LOW-VALUE operand is read from the NATIONAL
     /// program collating sequence when identifier-1 is national and from the alphanumeric one otherwise
     /// (§2023:8.3.3.6.4 GR6/GR7 — the same rule <c>OperandText.AsString</c>'s characterCategory answers for STRING and

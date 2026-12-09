@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Runtime;
 public static class CobolLocale
 {
     /// <summary>⛔ THE SUBSTITUTED RESULT OF A REJECTED <c>LOCALE-DATE</c> / <c>LOCALE-TIME</c> /
-    /// <c>LOCALE-TIME-FROM-SECONDS</c> IS <b>ONE SPACE</b>, NOT A ZERO-LENGTH VALUE (kb/Work PB470) — the number
+    /// <c>LOCALE-TIME-FROM-SECONDS</c> IS <b>ONE SPACE</b>, NOT A ZERO-LENGTH VALUE — the number
     /// of character positions the three §2023:15.3 AR14 guards below hand back when EC-ARGUMENT-FUNCTION checking
     /// is off. The class and the length are decided HERE, once, and the guards cite this member.
     /// <para>⚖ The derivation, from docs/CONFORMANCE.md row <c>DOC-A.1-90</c>, which settles the class by asking

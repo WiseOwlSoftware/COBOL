@@ -157,7 +157,7 @@ public sealed class CollationTable
     /// Katakana → "Hira Kana") lists every code. What a CLDR <c>[reorder …]</c> permutes; the primaries below the
     /// first group (U+FFFE's) and above the last (unassigned implicit weights, the trailing U+FFFD..U+FFFF) belong to
     /// no group and never move.</summary>
-    public ImmutableArray<ReorderGroup> ReorderGroups => ImmutableCollectionsMarshal.AsImmutableArray(_groups);   // a view, never the array (kb/Work PB2776)
+    public ImmutableArray<ReorderGroup> ReorderGroups => ImmutableCollectionsMarshal.AsImmutableArray(_groups);   // a view, never the array
 
     /// <summary>The group named by a CLDR reorder code — a script code (case-insensitive; <c>Hrkt</c> = the Kana group,
     /// <c>Zyyy</c>/<c>Zinh</c> name no group) or one of the special codes — or false.</summary>
@@ -393,7 +393,7 @@ public sealed class CollationTable
     {
         ArgumentNullException.ThrowIfNull(rules);
         // A site file left at the previous UCA after a runtime upgrade: a DATA problem of that file, raised as the one
-        // resolution failure every consumer turns into its defined outcome (kb/Work PB2773), never a crash.
+        // resolution failure every consumer turns into its defined outcome, never a crash.
         if (rules.UcaVersion is { } v && !string.Equals(v, UcaVersion, StringComparison.Ordinal))
             throw new LocaleCollationException(rules.Source, null,
                 $"tailoring '{rules.Name}' was written for UCA {v} but the base table is UCA {UcaVersion} — its numeric weights are not comparable");
@@ -402,7 +402,7 @@ public sealed class CollationTable
         var entries = new List<(int[] CodePoints, CollationElement[] Elements)>(rules.Entries.Length);
         foreach (var e in rules.Entries)
         {
-            // The entry's own arrays, read and never written: the plan copies what it keeps (kb/Work PB2776).
+            // The entry's own arrays, read and never written: the plan copies what it keeps.
             var mapped = ImmutableCollectionsMarshal.AsArray(e.Elements)!;
             if (IsRenumbered)
             {
@@ -432,7 +432,7 @@ public sealed class CollationTable
         });
     }
 
-    /// <summary>⛔ THE INVARIANT OF <see cref="NumericLead"/> (kb/Work PB4264): no character of the table carries its
+    /// <summary>⛔ THE INVARIANT OF <see cref="NumericLead"/>: no character of the table carries its
     /// primary, the digit zero's primary - 1. The small-integer count and digit elements after a number's lead would
     /// meet that weight, so a number would compare equal to a character at the first of them, or sort INSIDE the words
     /// that start with it. It holds of every table this one derives, whoever placed the weights: a hand-written

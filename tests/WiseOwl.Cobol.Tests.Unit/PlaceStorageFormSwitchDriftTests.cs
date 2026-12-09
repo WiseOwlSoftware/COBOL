@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A SWITCH OVER A <c>Place</c>'s STORAGE FORM MUST NOT MEET A <c>PlaceDecorator</c> IN ITS DEFAULT ARM
-/// (kb/Work PB393).
+///.
 /// <para>A <c>Place</c> is either a STORAGE form — <c>MemberPlace</c>, <c>RedefViewPlace</c>,
 /// <c>DynTablePlace</c>, <c>CapacityRegisterPlace</c>, <c>RenamesPlace</c> — or a <c>PlaceDecorator</c> over one,
 /// which answers a question about the OPERAND (its occurs-depending extent, its reference modifier, its as-if

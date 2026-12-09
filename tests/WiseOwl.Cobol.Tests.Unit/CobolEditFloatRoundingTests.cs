@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>A store into a FLOATING-POINT numeric-edited item rounds its significand by the statement's mode
-/// (kb/Work PB2638). §2023:14.7.4.3 GR4: "the arithmetic value is rounded to the nearest value that can be
+///. §2023:14.7.4.3 GR4: "the arithmetic value is rounded to the nearest value that can be
 /// represented in the resultant identifier" — for <c>+9.99E+99</c> a three-digit significand — and rules 3, 5, 6, 8 and 9
 /// give the other modes; rule 7: PROHIBITED and an inexact value is the size error condition with the resultant
 /// unchanged. A MOVE passes TRUNCATION (§2023:14.6.8.4 GR2). §2023:14.7.5 case 3 is tested "after … any applicable

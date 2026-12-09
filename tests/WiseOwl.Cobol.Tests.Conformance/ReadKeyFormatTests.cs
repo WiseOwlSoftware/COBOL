@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// A READ with a KEY phrase is a Format 2 (random) READ, and the diagnostic that refuses one on an indexed file
-/// names what the statement actually does wrong (kb/Work PB3569). ISO §2023:14.9.30.2 prints the KEY phrase in Format
+/// names what the statement actually does wrong. ISO §2023:14.9.30.2 prints the KEY phrase in Format
 /// 2 only, and Format 2 prints none of ADVANCING, AT END, NEXT, NOT AT END or PREVIOUS; §2023:14.9.30.4 GR19: "An
 /// implicit or explicit NEXT phrase or a PREVIOUS phrase results in a sequential read: otherwise, the read is a
 /// random read and the rules for format 2 apply." Two spellings are refused, each with its own message:

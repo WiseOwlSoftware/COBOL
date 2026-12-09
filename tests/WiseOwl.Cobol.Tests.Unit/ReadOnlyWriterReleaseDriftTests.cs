@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A RECORD A WRITE RELEASED IS IN THE PHYSICAL FILE WHEN THE WRITE RETURNS, FOR EVERY WRITER WHOSE SHARING MODE
-/// ADMITS ANY OTHER FILE CONNECTOR — A READER AS WELL AS A WRITER (kb/Work PB1587).
+/// ADMITS ANY OTHER FILE CONNECTOR — A READER AS WELL AS A WRITER.
 ///
 /// <para><b>The derivation.</b> §2023:14.9.51.4 GR12: <i>"The successful execution of a WRITE statement releases a logical
 /// record to the operating environment."</i> §2023:9.1.15 GR2: <i>"The sharing with read only mode restricts concurrent

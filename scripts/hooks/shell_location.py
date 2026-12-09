@@ -26,7 +26,7 @@ following every location change the two shells accept:
                (`WT=/e/x`, `$wt = 'E:\\x'`) is substituted.
   cmd.exe      (a `cmd /c "…"` payload) `cd [/d] dir`, `chdir`, `pushd`, `popd`; `&` runs the next command after it.
 
-It is also the ONE model of a command line that every guard rule reads (kb/Work PB3198): a step's `text` and `words` are
+It is also the ONE model of a command line that every guard rule reads: a step's `text` and `words` are
 its command without the BODIES of the heredocs it introduces (a body is cut at its own delimiter line, never at the first
 `<<`, and a `<<` inside quotes or `$(( … ))` is no heredoc), the bodies ride beside it in `heredocs`, quoted text is one
 word, `expands` marks each word the shell expands at run time and `shell` names the shell that runs the step (a `cmd /c`
@@ -49,7 +49,7 @@ PB3198 closed in four rules at once; a model that skips any of those places hide
 
 A directory the line does not determine (a target spelled with an unknown variable or a command substitution, `popd`
 with nothing pushed in this call) is `None`, and so is every later step of that shell until an absolute location
-change: a caller treats it as UNKNOWN, never as the payload's cwd. Paths: an MSYS drive path (`/e/x`, `/cygdrive/e/x`) is `E:/x` on Windows (PB474);
+change: a caller treats it as UNKNOWN, never as the payload's cwd. Paths: an MSYS drive path (`/e/x`, `/cygdrive/e/x`) is `E:/x` on Windows;
 a path absolute on EITHER platform is kept as written; anything else is joined to the directory in effect.
 
 Self-test: `python scripts/hooks/test_shell_location.py` (the gate's audits, CI's audits job, the Linux gate's hooks leg).
@@ -85,7 +85,7 @@ _ASSIGN_BASH = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", re.S)
 _ASSIGN_PS = re.compile(r"^\$([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$", re.S)
 _VAR = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$(?:env:)?([A-Za-z_][A-Za-z0-9_]*)")
 # Git Bash / MSYS spell a Windows drive path `/e/COBOL/…` (or `/cygdrive/e/…`); one letter, then `/` or the end, so a
-# POSIX path such as `/tmp/x` is left alone (kb/Work PB474).
+# POSIX path such as `/tmp/x` is left alone.
 _MSYS_DRIVE = re.compile(r"^/(?:cygdrive/)?([A-Za-z])(?=/|$)(.*)$")
 
 
@@ -138,7 +138,7 @@ def native_path(target: str) -> str:
 
 def is_absolute(p: str) -> bool:
     """Absolute on EITHER platform (a POSIX root or a drive): `Path.is_absolute` answers for the host only, and a hook's
-    self-test runs on Linux CI with Windows spellings in it (kb/Work PB2142)."""
+    self-test runs on Linux CI with Windows spellings in it."""
     return pathlib.PurePosixPath(p).is_absolute() or pathlib.PureWindowsPath(p).is_absolute()
 
 
@@ -487,7 +487,7 @@ def _walk(command: str, state: _State, shell: str, depth: int, out: list[Step], 
             continue
         if sep == "&":
             # A single `&` ends the and-or list and runs ALL of it in a background subshell (Bash) or job (PowerShell
-            # 7): its location changes and variables never reach the calling shell (kb/Work PB3095).
+            # 7): its location changes and variables never reach the calling shell.
             # The moves it strands are the ones that would have reached the shell without the `&` (a `{ … }` group's
             # too; a `( … )` subshell's, a pipeline side's or a `-c` payload's never would).
             stranded = tuple(state.moved[len(began.moved):])

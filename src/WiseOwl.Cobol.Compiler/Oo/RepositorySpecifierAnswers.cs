@@ -58,7 +58,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
 
     /// <summary>The PROPERTY specifiers awaiting <see cref="CheckPropertySpecifiers"/>, each once: a property is "part of one of the
     /// classes or interfaces that are declared in this REPOSITORY paragraph" (§2023:12.3.8.3 SR16), and a class's accessors — a
-    /// PROPERTY clause's synthesized pair included — exist only once its data has bound (kb/Work PB1274), so the question is asked
+    /// PROPERTY clause's synthesized pair included — exist only once its data has bound, so the question is asked
     /// when every roster is complete.</summary>
     private readonly List<(Core.RepositoryEntryContext Entry, string Word, string? Externalized)> _propertySpecifiers = [];
 

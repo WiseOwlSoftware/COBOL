@@ -168,7 +168,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal("habcef ", formal.Value);
         // A store reaches only the storage the formal overlays: the argument's IT keeps its three occurrences, so "d" survives.
         // The store of "G" into the second element's second IF occurrence is a receiving reference past that element's IT
-        // capacity of one, so §2023:8.5.1.9.3 creates the occurrence (kb/Work PB2690).
+        // capacity of one, so §2023:8.5.1.9.3 creates the occurrence.
         formal.Value = "HABCEFG";
         var stored = vg.Value!.ElementCarriersAt(0);
         Assert.Equal("H", vg.Value.Fixed);
@@ -302,7 +302,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Single(caller.Value!.ElementCarriersAt(0));
     }
 
-    /// <summary>The creation a storage carrier states is the table's own (kb/Work PB2690): the seed a receiving reference
+    /// <summary>The creation a storage carrier states is the table's own: the seed a receiving reference
     /// past the capacity grows with (§2023:8.5.1.9.3), the INITIALIZED phrase's (§2023:8.5.1.9.5), at the occurrence's own number,
     /// even when it composes the opening element. A table WITHOUT the phrase states none (review finding R1-1): §2023:8.5.1.9.5
     /// leaves that content "undefined", and the view's space fill is what lets the write-back see a store of the element's
@@ -430,7 +430,7 @@ public sealed class BoundaryGroupCorrespondenceTests
         Assert.Equal("ghkl ij", formal.Value);
         // §2023:14.2.3 GR8 — the formal overlays the argument's storage: the fixed material and the occurrences the
         // argument HAS are stored, and the store into the third, which it has not, is a receiving reference past the
-        // table's capacity that §2023:8.5.1.9.3 creates (kb/Work PB2690).
+        // table's capacity that §2023:8.5.1.9.3 creates.
         formal.Value = "qqmnoij";
         Assert.Equal("qqij", vg.Value!.Fixed);
         Assert.Equal(["mno"], vg.Value.Contents());

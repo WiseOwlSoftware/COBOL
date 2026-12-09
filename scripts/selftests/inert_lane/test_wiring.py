@@ -13,7 +13,7 @@ REPO = lane_classification.REPO
 
 
 def _wiring(root: Path) -> list[str]:
-    """⛔ ONE CLASSIFICATION DECIDES THE LANES, AND EVERY LINUX TEST RUN PROVES IT (kb/Work PB2878, PB4326, PB4395): the
+    """⛔ ONE CLASSIFICATION DECIDES THE LANES, AND EVERY LINUX TEST RUN PROVES IT: the
     WIRING a refactor of a workflow step or a gate script would silently drop, read from the real tree's scripts and
     workflow (all tooling). A `dotnet test` step that loses its watch stops proving the classification, and a runner that
     grows its own path list stops agreeing with the others (the CI invariant, kb/Work PB1957). Returns the findings."""

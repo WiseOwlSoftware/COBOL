@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
 . (Join-Path $Here 'testdata/orchestrate_test_lib.ps1')
 # A failed check quotes the run's adoption line: adopt_main's outcome and its reason, the supervisor's line when
-# adopt_main.py itself failed, and any tool's stderr the supervisor said (kb/Work PB4046).
+# adopt_main.py itself failed, and any tool's stderr the supervisor said.
 $script:Evidence = 'adopt main:|main not adopted|wrote to stderr'
 
 function G { & git -c user.email=t@t -c user.name=t @args 2>&1 | Out-Null; if ($LASTEXITCODE) { throw "git $args failed" } }
@@ -85,7 +85,7 @@ Check 'restart: the lock was handed over, not left behind' (Test-Path (Join-Path
 Check 'restart: the exit code is the successors' $r.code 0
 Check 'restart: the checkout is origin/main' (Head $Checkout) (Head $Lander)
 
-# 5. A TOOL'S STDERR IS SAID, NEVER PARSED (kb/Work PB4046): adopt_main.py writes a line to stderr and still answers.
+# 5. A TOOL'S STDERR IS SAID, NEVER PARSED: adopt_main.py writes a line to stderr and still answers.
 #    Folded into its JSON answer, that line made the answer unreadable. adopt_main.py had already fast-forwarded the
 #    checkout, so the harm was the supervisor's: a false "main not adopted" and NO RESTART although the landing changed
 #    its own script. So this landing changes the supervisor, and the restart is what the case holds.
@@ -101,7 +101,7 @@ Check 'stderr: the supervisor still restarts from the adopted checkout' ($r.out 
 Check 'stderr: no unit ran in the predecessor' $r.runs 0
 Check 'stderr: the checkout is origin/main' (Head $Checkout) (Head $Lander)
 
-# 6. THE SUPERVISOR'S FETCHES WRITE NO REF THE LANDING DRIVER'S TICKS WRITE (kb/Work PB4046, PB6580): the driver's landing
+# 6. THE SUPERVISOR'S FETCHES WRITE NO REF THE LANDING DRIVER'S TICKS WRITE: the driver's landing
 #    step surveys, and so fetches the checkout's shared remote-tracking ref, every 30 s while a path is in flight, at any
 #    moment of the supervisor's own git work; two fetches that update one ref at once fail one of them ("cannot lock ref"),
 #    which kept an old commit for a whole unit (CI merge-group runs 40918334805 and 40987962746). So the adoption fetches

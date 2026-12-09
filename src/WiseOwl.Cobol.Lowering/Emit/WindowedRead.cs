@@ -5,9 +5,9 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>What a read of a windowed numeric leaf is FOR, the one intent <see cref="NumericRenderer.WindowedNum"/> takes
-/// (kb/Work PB6287): it decides only the carrier a FLOAT window decodes onto. <see cref="Arithmetic"/> widens to binary64,
+///: it decides only the carrier a FLOAT window decodes onto. <see cref="Arithmetic"/> widens to binary64,
 /// because arithmetic evaluates there (D16). <see cref="Content"/> keeps the item's own carrier, <c>float</c> for binary32,
-/// for a copy of the content or its text (kb/Work PB961): an ISO/IEC 60559 widening quiets a signaling NaN, and a transfer
+/// for a copy of the content or its text: an ISO/IEC 60559 widening quiets a signaling NaN, and a transfer
 /// §2023:14.9.25.4 GR6c makes "without change" must not take it. A fixed-point window decodes the same way for both.</summary>
 internal enum WindowedRead { Arithmetic, Content }
 

@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The COBOL-85 object time switch, end to end through <see cref="RunUnit.DebugSwitchVariable"/> (kb/Work PB4997).
+/// The COBOL-85 object time switch, end to end through <see cref="RunUnit.DebugSwitchVariable"/>.
 ///
 /// <para>§1985:XV.1.3.4: "An object time switch dynamically activates the debugging code inserted by the compiler. This
 /// switch cannot be addressed in the program; it is controlled outside the COBOL environment. If the switch is on, all

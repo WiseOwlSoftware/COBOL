@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>NameTableOwnershipDriftTests</c>): a name a SYMBOL carries resolves from the carrier (<c>ClassOf</c>, <c>InterfaceOf</c>,
 /// re-lookups of names scope-checked where they were written), and a written word reaches a class either through the funnel or
 /// through <c>ResolveSpecifier</c>, which answers what a REPOSITORY specifier ITSELF stands for (a declaration, not a reference:
-/// it records no use) by the one word-to-symbol rule the funnel also asks (kb/Work PB6293). The group-wide readers
+/// it records no use) by the one word-to-symbol rule the funnel also asks. The group-wide readers
 /// <c>GroupClassNamed</c> and <c>GroupInterfaceNamed</c>, which ignored the scope and the import, are deleted. This guard
 /// adjudicates the specifier readers: each caller with its reason and its call count. A new reading of a written name outside the
 /// funnel fails here until it goes through the funnel or is adjudicated.</para>
@@ -94,11 +94,11 @@ public sealed class OoNameResolutionDriftTests
                  {
                      Path.Combine("Oo", "OoClassTableBuilder.cs"),                   // INHERITS, IMPLEMENTS
                      Path.Combine("Binding", "Procedure", "UseStatementBinder.cs"),   // USE Format 4
-                     // USAGE OBJECT REFERENCE and the object-view's AS phrase: OoDataBinder.DescribeNamedReference (kb/Work PB389).
+                     // USAGE OBJECT REFERENCE and the object-view's AS phrase: OoDataBinder.DescribeNamedReference.
                      Path.Combine("Binding", "OoDataBinder.cs"),
-                     Path.Combine("Binding", "RaisingPhrase.cs"),                     // PD-header + METHOD-ID RAISING (PB815)
+                     Path.Combine("Binding", "RaisingPhrase.cs"),                     // PD-header + METHOD-ID RAISING
                      Path.Combine("Binding", "Procedure", "Verbs", "OoBinder.cs"),    // INVOKE / SET class-name
-                     Path.Combine("Binding", "ObjectPropertyResolver.cs"),  // property-ref class-name object (PB1425)
+                     Path.Combine("Binding", "ObjectPropertyResolver.cs"),  // property-ref class-name object
                  })
         {
             string text = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), rel));

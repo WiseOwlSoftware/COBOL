@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// <see cref="DynamicTablePath"/> builds, the occurs-depending bound <c>OdoModel.SearchDepending</c>).</summary>
 internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
 {
-    /// <summary>⛔ IDENTIFIER-1, FOR BOTH FORMATS, RESOLVED AND SCREENED IN ONE PLACE (kb/Work PB443). Format 1
+    /// <summary>⛔ IDENTIFIER-1, FOR BOTH FORMATS, RESOLVED AND SCREENED IN ONE PLACE. Format 1
     /// and Format 2 print the SAME operand and are bound by the SAME three ALL-FORMATS syntax rules, and they had
     /// two copies of the same eight lines — the literal shape of this project's most reproducible defect, a
     /// dispatch with two arms of which only one ever gets fixed.
@@ -47,7 +47,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     private DataItem? Identifier1(Core.DataReferenceContext dref, string verb, out BoundStatement bail,
         out IReadOnlyList<Position>? written)
     {
-        bail = null!;   // assigned on each null return below — a refusal is put on the ledger only when it is one (PB1029)
+        bail = null!;   // assigned on each null return below — a refusal is put on the ledger only when it is one
         written = null;
         if (ctx.Validation.ResolveSearchTable(dref, verb, ctx.Refs) is not { } operand)   // fixed OR dynamic (D9)
         {
@@ -91,7 +91,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         }
         // A WHEN-named occurrence whose subscripts bear a function or an object property reads a temp the WHEN condition
         // stores only when it is evaluated, and the scan bound is read before that: the subscripts' own evaluation runs
-        // first, in the order a per-evaluation window drains it - the property GETs, then the pre-ops (R1-1, R2-1).
+        // first, in the order a per-evaluation window drains it - the property GETs, then the pre-ops.
         if (written is null && fromWhens is not null)
             prelude = host.Window.OperandSteps([.. host.Oo.OoReplayPropertyGets(fromWhens.PropertyOps), .. fromWhens.PreOps]);
         path = PlaceBuilder.BuildTablePath(table, enclosing);
@@ -188,13 +188,13 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     {
         if (Identifier1(s.dataReference(), "SEARCH", out var bail, out var written) is not { } table) return bail;
 
-        string searchIx = table.Indexes[0].Cell;   // the table's OWN first declaration (kb/Work PB919)
+        string searchIx = table.Indexes[0].Cell;   // the table's OWN first declaration
         BoundSetTarget? also = null;
         SetIndexTarget? varyingIndex = null;
         if (s.receivingIdentifier() is { } varying)   // the VARYING phrase
         {
             // identifier-2 is incremented — a RECEIVING operand, so a format that is never one (SELF, NULL, an
-            // address-identifier, a view) is refused by its own rule at the chokepoint (kb/Work PB1551).
+            // address-identifier, a view) is refused by its own rule at the chokepoint.
             if (varying.dataReference() is not { } v)
             {
                 _ = host.Expr.ResolveReceiving(varying);
@@ -207,7 +207,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
             }
             else if (host.Expr.ResolveReceiving(v) is { } p)                                       // data item (GR3 b)
             {
-                // §2023:14.9.37.3 SR5, BOTH sentences (kb/Work PB211): identifier-2 is a class-closed position — "a
+                // §2023:14.9.37.3 SR5, BOTH sentences: identifier-2 is a class-closed position — "a
                 // data item whose usage is index or a data item that is an integer" — screened by the ONE
                 // operand-class screen; and it "shall not be subscripted by the first or only index-name" of
                 // identifier-1, whose occurrence would otherwise move with every step of the scan (measured: the
@@ -224,10 +224,10 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
                     admitted = false;
                 }
                 if (!admitted) return BoundRejected.Reported(ctx.Edition);
-                ctx.Data.Procedure.ClaimInterleavedReceiver(p);   // SET with each increment, before the next WHEN reads it (kb/Work PB2078)
+                ctx.Data.Procedure.ClaimInterleavedReceiver(p);   // SET with each increment, before the next WHEN reads it
                 also = new SetPlaceTarget(p);
             }
-            else return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral (kb/Work PB236, PB881)
+            else return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         }
 
         var (atEnd, whens, whenEnclosing) = Phrases("SEARCH", table, s.conditionalPhrases(), s.END_SEARCH(),
@@ -242,7 +242,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
             // sets the nonfatal range EC when checking is enabled — captured at the statement line (F10/CONTINUE template).
             CheckSearchIndex: ctx.EcState.Turn.Enabled("EC-RANGE-SEARCH-INDEX", null, s.Start.Line),
             CheckSearchNoMatch: ctx.EcState.Turn.Enabled("EC-RANGE-SEARCH-NO-MATCH", null, s.Start.Line),
-            // §2023:14.9.37.4 GR4 vs §1985:VI.6.22.4 GR2: the lower bound of the start test is a 2002 rule (kb/Work PB5121).
+            // §2023:14.9.37.4 GR4 vs §1985:VI.6.22.4 GR2: the lower bound of the start test is a 2002 rule.
             IndexBelowTableIsUnsuccessful: DialectBehaviors.IsActive(DialectBehavior.SearchIndexBelowTableUnsuccessful, ctx.Edition.Edition.Year),
             VaryingIndex: varyingIndex));
     }
@@ -256,7 +256,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// set to a value that exceeds the value that corresponds to the last element of the table or is less than
     /// the value that corresponds to the first element of the table" — is a hard bound on whatever technique is
     /// chosen, and it is why <c>ControlFlowEmitter.EmitAllScan</c> is a SEPARATE lowering from the Format-1
-    /// serial scan rather than the same loop under a flag (kb/Work PB447).</para>
+    /// serial scan rather than the same loop under a flag.</para>
     /// <para>⛔ THE CONFORMANCE ARGUMENT DOES NOT REST ON SYNTAX RULE 7, AND MUST NOT BE "RESTORED" TO (kb/Work
     /// PB445). SR7 requires only that the OCCURS clause CARRY a KEY phrase — a requirement on the data
     /// description entry, saying nothing about how the data is ordered at run time. The proposition a search

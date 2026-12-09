@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ ISO §2023:13.18.60.3 SR14 AS A MATRIX, over every phrase it names and both of the spellings that put the phrase
-/// below level 1 (kb/Work PB819): "A USAGE clause with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER,
+/// below level 1: "A USAGE clause with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER,
 /// or PROGRAM-POINTER phrase may be specified only for an elementary data item at level 1 or an elementary data item
 /// subordinate to a type declaration that includes the STRONG phrase."
 /// <code>
@@ -70,7 +70,7 @@ public sealed class UsageDeclarationPlacementMatrixTests
         return detail.Split('\n').Count(l => l.Contains("COBOL1724"));
     }
 
-    /// <summary>⛔ ONE WRITTEN SR14 VIOLATION DRAWS ONE COBOL1724, THROUGH EVERY COPY OF ITS GROUP (kb/Work PB4705).
+    /// <summary>⛔ ONE WRITTEN SR14 VIOLATION DRAWS ONE COBOL1724, THROUGH EVERY COPY OF ITS GROUP.
     /// §2023:13.18.49.4 GR1 reproduces a level-1 group's members under each SAME AS subject (§2023:13.18.49.3 SR7 admits only an
     /// elementary item or a level 1 group), and a copied member carries the position of the member it copies, so a screen
     /// that asked the clones drew a second COBOL1724 per copy at that one position. The member is judged where it is

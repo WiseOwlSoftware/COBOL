@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A NUMERIC FUNCTION'S VALUE MAY NOT DEPEND ON THE SHAPE OF ITS RECEIVER, AND THE PLACES THAT READ THE RECEIVER ARE A
-/// CLOSED, JUSTIFIED SET (kb/Work PB3839).
+/// CLOSED, JUSTIFIED SET.
 /// <para>
 /// The standard states the rule for the standard modes only: §2023:15.4.1 "the returned value is the same for all instances of a
 /// given function within a single execution of the runtime element so long as the value and order of the arguments, the
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// receiver-capped working scale: <c>DISPLAY</c> and a COMP-2 got the full value, a fixed-point receiver got nine places and
 /// then rounded them again, and ROUNDED MODE AWAY-FROM-ZERO of NUMVAL-F("0.12340000000001") into a <c>PIC 9V9(4)</c> stored
 /// 0.1234 where NUMVAL stored 0.1235. MAX and MIN had the sibling: a selected value truncated at a coarser receiver's scale
-/// before the receiver's ROUNDED phrase saw it, and MEAN a quotient cut at the receiver's scale (kb/Work PB3860). No runtime test can see a function that reads its receiver and happens to
+/// before the receiver's ROUNDED phrase saw it, and MEAN a quotient cut at the receiver's scale. No runtime test can see a function that reads its receiver and happens to
 /// agree for ordinary pictures; this reads the renderer.
 /// </para>
 /// <para>
@@ -79,7 +79,7 @@ public sealed class ReceiverShapeReaderDriftTests
     /// <summary>The functions whose value is the exact parse of their argument
     /// (<see cref="IntrinsicCarrierRules.ExactParseFunctions"/>) or the SDIDI quotient of their equivalent arithmetic expression
     /// (<see cref="IntrinsicCarrierRules.SdidiQuotientFunctions"/>, kb/Work PB3860) have no <c>RenderNum</c> arm of their own - an
-    /// arm is where a receiver test lives - and an SDIDI body in every mode in their <c>IntrinsicCarrierBodies</c> row (kb/Work PB6267), the one body every mode, channel and receiver
+    /// arm is where a receiver test lives - and an SDIDI body in every mode in their <c>IntrinsicCarrierBodies</c> row, the one body every mode, channel and receiver
     /// shares.</summary>
     [Fact]
     public void TheReceiverIndependentSdidiFunctions_HaveNoArmOfTheirOwn_AndOneSdidiBody()
@@ -89,7 +89,7 @@ public sealed class ReceiverShapeReaderDriftTests
         Assert.True(IntrinsicCarrierRules.SdidiQuotientFunctions.Count >= 1);
         foreach (string fn in IntrinsicCarrierRules.ExactParseFunctions.Concat(IntrinsicCarrierRules.SdidiQuotientFunctions))
         {
-            // The sets name the FUNCTION (kb/Work PB4370); the renderer's arms are labelled with its runtime body.
+            // The sets name the FUNCTION; the renderer's arms are labelled with its runtime body.
             string method = IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn);
             Assert.DoesNotContain($"case \"{method}\"", code, StringComparison.Ordinal);
             var row = IntrinsicCarrierBodies.Of(method);

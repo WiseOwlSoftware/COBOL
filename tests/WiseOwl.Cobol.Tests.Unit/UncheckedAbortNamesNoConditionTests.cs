@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A LOUD ABORT WITH CHECKING OFF RAISES NO CONDITION, SO IT NAMES NONE TO A STATEMENT GUARD (kb/Work PB6298).
+/// ⛔ A LOUD ABORT WITH CHECKING OFF RAISES NO CONDITION, SO IT NAMES NONE TO A STATEMENT GUARD.
 ///
 /// <para><b>The rule.</b> §2023:14.6.13.1.1: "If no exception is detected during the execution of a statement or if checking for
 /// an exception that occurs is not enabled, no exception condition is raised", and §2023:14.9.18.4 GR1b raises a condition in the
@@ -143,7 +143,7 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
             "A condition whose checking is not enabled is not raised (ISO §2023:14.6.13.1.1): emit the runtime's unchecked abort "
             + "(ExceptionState.RaiseNotEnabled or a …Violation helper), or list the site with the gate that makes the condition exist.");
 
-    /// <summary>The census counts the I-O bridge's site; this checks its GATE on the program the generator emits (kb/Work PB6298, PB6908). The one named raise of
+    /// <summary>The census counts the I-O bridge's site; this checks its GATE on the program the generator emits (kb/Work PB6908). The one named raise of
     /// <c>__IoCheckEc</c> is the <c>Dispatched</c> throw, after the selection (the USE tiers' <c>__EcDispatch</c>), behind <c>__en</c>, the statement's checking of the
     /// condition: a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), and a fatal one no procedure resumed terminates the run unit
     /// (§2023:14.6.13.1.3 GR5/GR7).</summary>

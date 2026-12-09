@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sharedfile.py — THE ONE WINDOWS SHARE-RETRY RULE for files several processes read and replace (kb/Work PB2564).
+"""sharedfile.py — THE ONE WINDOWS SHARE-RETRY RULE for files several processes read and replace.
 
 Windows refuses to replace, remove or open a file that another process is opening, reading or replacing at that
 instant, because Python opens files without FILE_SHARE_DELETE: a reader can make a writer's `os.replace` fail with

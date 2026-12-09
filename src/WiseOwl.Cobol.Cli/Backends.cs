@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Cli;
 /// THE HOST'S COMPOSITION OF THE BACK ENDS (kb/Work PB6832; docs/rearchitecture/DESIGN-backend-abstraction.md): the compiler
 /// references no back end, so the command line, which ships them, constructs the one a compilation uses and hands it to
 /// <c>CompilerDriver.Compile</c>. Each is constructed by name, never found by reflection, so trimming, ahead-of-time compilation
-/// and the ReadyToRun images of the compiler process (kb/Work PB6808) see every back end the host can run.
+/// and the ReadyToRun images of the compiler process see every back end the host can run.
 /// </summary>
 internal static class Backends
 {

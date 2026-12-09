@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// The GR17 b) length of an indexed START's temporary key area, carried to the connector AS THE SOURCE WROTE IT —
-/// arithmetic-expression-1's exact value, not an emit-time narrowing of it (kb/Work PB357).
+/// arithmetic-expression-1's exact value, not an emit-time narrowing of it.
 /// <para>⛔ §2023:14.9.41.4 GR14 IS A PREDICATE ON arithmetic-expression-1 ITSELF: "If arithmetic-expression-1 does not
 /// evaluate to a positive nonzero integer that is less than or equal to the length of the associated key, the I-O
 /// status value in the file connector referenced by file-name-1 is set to '23', the invalid key condition exists,
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <see cref="TryCompareLength"/>, which <see cref="IndexedConnector.Start"/> asks exactly once.</para>
 /// <para>§2023:14.9.41.4 GR13 makes the count a number of CHARACTER POSITIONS of data-name-1's class ("if data-name-1
 /// or record-key-name-1 is of class national, arithmetic-expression-1 is the number of national character
-/// positions"); <see cref="UnitWidth"/> is the storage width of one such position (kb/Work PB327), applied only
+/// positions"); <see cref="UnitWidth"/> is the storage width of one such position, applied only
 /// AFTER the GR14 test, on the exact integer, so the product can never wrap.</para>
 /// </summary>
 [GeneratedCodeCallable]
@@ -48,7 +48,7 @@ public readonly record struct StartKeyLength
     public static StartKeyLength OfReal(double value, int unitWidth) =>
         new(SetAmount.Land(value, out Int128 whole), whole, unitWidth);
 
-    /// <summary>arithmetic-expression-1 on the STANDARD-DECIMAL lane (kb/Work PB5619): the SDIDI value, integrality tested on
+    /// <summary>arithmetic-expression-1 on the STANDARD-DECIMAL lane: the SDIDI value, integrality tested on
     /// its own exponent.</summary>
     [GeneratedCodeCallable]
     public static StartKeyLength OfDec(CobolDec value, int unitWidth) =>

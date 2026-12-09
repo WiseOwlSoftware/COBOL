@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A ROW'S <c>EDITIONS AS ADJUDICATED</c> SENTENCE AND ITS <c>editions</c> FIELD AGREE (kb/Work PB672, PB659). A traceability-inventory
+/// ⛔ A ROW'S <c>EDITIONS AS ADJUDICATED</c> SENTENCE AND ITS <c>editions</c> FIELD AGREE. A traceability-inventory
 /// row states its edition reach twice: the <c>editions</c> field, which every per-edition view and burn-down reads, and the
 /// adjudicator's <c>EDITIONS AS ADJUDICATED:</c> sentence in <c>notes</c>. The sentence is the adjudication and the field is derived
 /// from it, so every edition the sentence names is in the field; a field narrower than its sentence hides a rule from an edition

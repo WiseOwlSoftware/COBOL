@@ -102,7 +102,7 @@ class Problem(NamedTuple):
     rule_id: str
     text: str
     drifted: bool = False
-    #: A row field the schema requires and the store does not decide (kb/Work PB4688): a record that decides it cures it.
+    #: A row field the schema requires and the store does not decide: a record that decides it cures it.
     row_field: bool = False
 
     def __str__(self) -> str:
@@ -454,7 +454,7 @@ def self_test() -> int:
     except SystemExit as e:
         named = str(e.code)
     ok("GR-9.9-1: adjudicates no rule" in named, "a refusal names each refused rule")
-    # The row fields (kb/Work PB4688): each rule of a kind the schema names carries them, decided and legal.
+    # The row fields: each rule of a kind the schema names carries them, decided and legal.
     sr = [{"id": "SR-4.2-1", "section": "4.2", "kind": "SR", "ordinal": 1, "sublist": None, "subject": "s", "text": "It shall be."},
           {"id": "DOC-A.1-1", "section": "A.1", "kind": "DOC", "ordinal": 1, "sublist": None, "subject": "d", "text": "Doc."}]
     sr_rec = {"rule-id": "SR-4.2-1", "rule-digest": rule_digest("It shall be."), "restricts": "yes", "restricts-by": "shall",
@@ -545,14 +545,14 @@ def self_test() -> int:
         refute_rel: head.text(refute_rel), "no/such/file.json": None},
        "a read-ahead holds every path it was asked: a file the commit lacks as None")
     # The merge-queue bounce of PB4992 (inert watch): the view, states included, opens no document. The conformance
-    # manifest's generator runs it inside the compiler tests, where a document is inert (kb/Work PB4453, PB4395). Asked of
+    # manifest's generator runs it inside the compiler tests, where a document is inert. Asked of
     # a FRESH interpreter whose hook is armed before the view is imported (review R4-1): in this one, earlier arms have
     # already filled every lazy input, so a hook armed here could see nothing.
     opened = markdown_opened()
     ok(opened == [], f"the view and the state rule open no Markdown document (opened {opened[:3]})")
     planted = markdown_opened("import conformance_source; inventory_schema.Schema.register_items = "
                               "lambda self: set(conformance_source.load().a1_determinations())")
-    ok(any("docs/conformance/" in p.replace("\\", "/") for p in planted),   # the statement's sources (kb/Work PB5430)
+    ok(any("docs/conformance/" in p.replace("\\", "/") for p in planted),   # the statement's sources
        f"the probe sees a state input that reads the Markdown register (planted; opened {planted[:3]})")
     # Branch review R2-1: a tree main never held (a WIP checkpoint whose schema predates `editions.of`) is refused by name.
     old_raw = raw_schema()

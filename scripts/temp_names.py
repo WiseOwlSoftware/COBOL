@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""temp_names.py — NO SCRIPT PUTS A FIXED NAME IN THE MACHINE-WIDE TEMP DIRECTORY (kb/Work PB2922).
+"""temp_names.py — NO SCRIPT PUTS A FIXED NAME IN THE MACHINE-WIDE TEMP DIRECTORY.
 
     python scripts/temp_names.py --check        # every tracked script under live_tools.ROOTS; exit 1 on a finding
     python scripts/temp_names.py --self-test    # the planted cases, then --check's scan of this tree
@@ -335,7 +335,7 @@ def self_test() -> int:
     for path, source, want in CASES:
         found = scan(path, source)
         expect(f"{path} {source.splitlines()[0][:70]!r} -> {want} finding(s)", len(found), want)
-    # Review finding R2-1 (kb/Work PB3176): this scan kept its own copy of the live trees and missed the conformance
+    # Review finding R2-1: this scan kept its own copy of the live trees and missed the conformance
     # suite's harness, which the self-test runner and line_endings.py's WRITERS arm both read as live.
     reached = sorted(r for r in live_tools.ROOTS if any(p.startswith(r) for p in live_scripts(REPO)))
     expect("the scan reaches every live tree (live_tools.ROOTS), the conformance suite's harness among them",

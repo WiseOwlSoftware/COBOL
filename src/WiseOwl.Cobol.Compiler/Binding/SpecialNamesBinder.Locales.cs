@@ -29,7 +29,7 @@ public sealed partial class SpecialNamesBinder
     {
         using var _ = Edition.At(cc);
         LocalePhrase? alphanumeric = null, national = null;
-        // The FOR pair — each class at most once (§2023:5.2.6.4) — through the one reader (kb/Work PB1075).
+        // The FOR pair — each class at most once (§2023:5.2.6.4) — through the one reader.
         var (alnumFor, natFor) = ChoiceIndicators.ForPhrasePair(Edition, cc.classificationForPhrase(),
             f => f.NATIONAL() is not null, "CHARACTER CLASSIFICATION", "12.3.6.2", ConstructRegistry.Row(Constructs.CharacterClassification2002));
         if (alnumFor is not null || natFor is not null)
@@ -78,7 +78,7 @@ public sealed partial class SpecialNamesBinder
     {
         var words = loc.cobolWord();                  // [0] = locale-name-1, [1] = external-locale-name-1 (word branch); LOCALE is the formatWord
         string name = words[0].GetText();
-        _host.Words.DeclareUserWord(name, UserWordKind.LocaleName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+        _host.Words.DeclareUserWord(name, UserWordKind.LocaleName);   // §2023:8.3.2.2 — the one declaration funnel
         string external;
         // literal-4 is written as a literal, or as a constant-name standing for one (§2023:13.10.3 SR2; kb/Work PB1942). The
         // word branch is ALSO external-locale-name-1, a system-name: ⚠ DETERMINATION — a word this unit declares as a
@@ -103,7 +103,7 @@ public sealed partial class SpecialNamesBinder
     /// <summary>Resolve a locale-name reference (ISO §2023:12.3.7.3 SR24 for the ALPHABET clause; §2023:14.9.39.3 SR26 for SET
     /// LOCALE; the later increments' sites) to its symbol, or null after COBOL1664 — the ONE undeclared-locale-name
     /// diagnostic, with the citing site named (DESIGN-locale-facility §7 rule a).</summary>
-    /// <param name="written">The reference as written, identified through <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, whose source element's §2023:8.3.2.2 census records the use (kb/Work PB3153).</param>
+    /// <param name="written">The reference as written, identified through <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, whose source element's §2023:8.3.2.2 census records the use.</param>
     /// <param name="name">The name as the diagnostic prints it.</param>
     internal LocaleSymbol? ResolveLocaleName(Antlr4.Runtime.ParserRuleContext written, string name, string site, string rule)
     {

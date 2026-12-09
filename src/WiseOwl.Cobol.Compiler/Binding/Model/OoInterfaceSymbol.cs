@@ -63,7 +63,7 @@ public sealed class OoInterfaceSymbol
 
     internal bool TryAddPrototype(OoMethodSymbol m)
     {
-        if (!_protos.TryAdd(m.RosterKey, m)) return false;   // the roster key (PB303)
+        if (!_protos.TryAdd(m.RosterKey, m)) return false;   // the roster key
         _protoList.Add(m);
         return true;
     }
@@ -72,7 +72,7 @@ public sealed class OoInterfaceSymbol
     /// or null — the question §2023:11.7.3 SR4b asks of every interface in the INHERITS closure.</summary>
     internal OoMethodSymbol? FindOwnPrototype(ExternalizedMethodName key) => _protos.GetValueOrDefault(key);
 
-    /// <summary>⛔ THE ONE WALK OF AN INTERFACE'S INHERITS GRAPH (kb/Work PB6249): every interface this one inherits from,
+    /// <summary>⛔ THE ONE WALK OF AN INTERFACE'S INHERITS GRAPH: every interface this one inherits from,
     /// directly or indirectly (§2023:9.3.10 — "the inheriting interface has all the method specifications defined for the
     /// inherited interface definition or definitions"), each once, preceded by this interface itself when
     /// <paramref name="includeSelf"/>. The ONE order is nearest first: breadth-first over each INHERITS clause in the order it

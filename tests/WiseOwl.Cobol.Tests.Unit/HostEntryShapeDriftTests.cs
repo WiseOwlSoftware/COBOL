@@ -198,7 +198,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                      && b.Parent is not ForStatementSyntax);
             var get = record.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__TryGet");
             Assert.All(get.Body!.DescendantNodes().OfType<IfStatementSyntax>(),
-                i => Assert.Matches(@"^(HostLanding\.TryDecode\(|HostLanding\.TryOccurrences\(|(global::)?[\w.]+_Record\.__TryGet\()", i.Condition.ToString()));   // a nested record is named qualified, rooted at the module namespace (kb/Work PB6912, PB6919)
+                i => Assert.Matches(@"^(HostLanding\.TryDecode\(|HostLanding\.TryOccurrences\(|(global::)?[\w.]+_Record\.__TryGet\()", i.Condition.ToString()));   // a nested record is named qualified, rooted at the module namespace (kb/Work PB6912)
         }
 
         // A VARIABLE-LENGTH group (ISO §2023:8.5.1.12) crosses as the CALL lane's variable-length carrier of its description: its
@@ -265,7 +265,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
     /// <summary>⛔ A GROUP HOLDING A VARIABLE-LENGTH COMPONENT AND A REFERENCE HAS ITS ENTRY, AS THE DESCRIPTION'S OWN CELL AREA
     /// (DESIGN-external-repository §4.3; kb/Work PB3273). ISO §2023:14.2.3 GR13 obliges the implementor to STATE the restrictions
     /// of a non-COBOL activator, and this one once stood only because the published record composed no area: the COBOL
-    /// boundary carries such a group as a cell area holding its references and its components together (kb/Work PB3139), and
+    /// boundary carries such a group as a cell area holding its references and its components together, and
     /// the activated program's formal is laid over an area only when it states the group's shape. So the record must (1)
     /// build its area from the DESCRIPTION'S fresh cell (<c>DataEmitter.FreshArea</c>, the factory the program's own area
     /// formal takes — its tables present with their element recipe, §2023:8.5.1.9.5 — never a second recipe written in the

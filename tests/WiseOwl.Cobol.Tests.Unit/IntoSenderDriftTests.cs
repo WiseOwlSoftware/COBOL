@@ -19,10 +19,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the sequential READ, the keyed READ, and the sort/merge RETURN.
 /// <para>All three used to build the implicit MOVE themselves, and all three were wrong the same way for years:
 /// each sent the whole space-padded record area, which is observationally identical to the current record for a
-/// LEFT-justified receiver and destroys the data for a JUSTIFIED one (kb/Work PB339). A per-arm fix would have
+/// LEFT-justified receiver and destroys the data for a JUSTIFIED one. A per-arm fix would have
 /// left the next arm free to re-derive it a fourth time. So the builder is singular, and this is the test that
 /// keeps it singular.</para>
-/// <para>⛔ <b>THE BUILDER MOVED, AND THIS TEST MOVED WITH IT (kb/Work PB348).</b> It used to name
+/// <para>⛔ <b>THE BUILDER MOVED, AND THIS TEST MOVED WITH IT.</b> It used to name
 /// <c>SequentialIoEmitter.IntoSender</c> and the three EMITTERS. The implicit move of an INTO phrase is now
 /// BOUND, not synthesized at emission — an operand is a bind-time object, and building it downstream of the
 /// binder is what kept the §2023:14.9.25.3 MOVE syntax rules and the <c>DataBindState.ImageForcedItems</c> storage facts off it —

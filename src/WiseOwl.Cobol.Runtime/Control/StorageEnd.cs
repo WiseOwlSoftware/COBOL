@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// WHY a <see cref="StorageCell"/>'s life ended (kb/Work PB1216). ISO §2023:13.18.5.4 GR4 makes EC-BOUND-PTR the answer to a
+/// WHY a <see cref="StorageCell"/>'s life ended. ISO §2023:13.18.5.4 GR4 makes EC-BOUND-PTR the answer to a
 /// reference "while its address is not NULL and not a valid address of storage", and §2023:8.6.5 says the association of a
 /// pointer with its storage "may cease to exist because the actual data no longer exists, as specified 8.6.4". §2023:8.6.4
 /// names three ways data stops existing that this implementation models on a cell — and FREE (§2023:14.9.15.4 GR1a), the

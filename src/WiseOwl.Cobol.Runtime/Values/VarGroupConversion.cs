@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public static class VarGroupConversion
 {
-    // ── A FIXED-LENGTH group meeting a variable-length group's carrier (kb/Work PB2690) ───────────────────────────
+    // ── A FIXED-LENGTH group meeting a variable-length group's carrier ───────────────────────────
     //
     // ISO §2023:8.5.1.12.1 admits the pair ("either both operands may be variable-length groups or only one of the operands
     // may be a variable-length group"), and §2023:8.5.1.12.3 sentence 3 says how: a table corresponding to the other group's
@@ -69,7 +69,7 @@ public static class VarGroupConversion
     public static string OverlaidImage(string current, GroupAtom[] imageShape, CobolVarGroup view, GroupAtom[] viewShape) =>
         CobolString.Store(Overlay(CobolVarGroup.OfImage(current), view, imageShape, viewShape, received: null).Fixed, current.Length);
 
-    /// <summary>⛔ ONE VARIABLE-LENGTH GROUP'S CARRIER IN THE SHAPE OF ANOTHER, COMPATIBLE ONE (kb/Work PB480). Two
+    /// <summary>⛔ ONE VARIABLE-LENGTH GROUP'S CARRIER IN THE SHAPE OF ANOTHER, COMPATIBLE ONE. Two
     /// variable-length groups are compatible when their variable-length items correspond and match (ISO §2023:8.5.1.12.1),
     /// which leaves them free to differ in everything else: the shape and, after the last variable-length item, the
     /// length of their fixed material, and — §2023:8.5.1.12.3 sentence 3 — a dynamic-capacity table in one where the other
@@ -88,7 +88,7 @@ public static class VarGroupConversion
     ///     (superfluous elements not moved, missing ones space filled), as <see cref="ToImage"/> applies it;</item>
     ///   <item>a dynamic-capacity table beyond the shorter group's last character corresponds to "a space-filled
     ///     fixed-length table" (§2023:8.5.1.12.2): it gets no component (<see cref="CobolVarGroup.HasDyn"/> false).</item>
-    /// <item>a corresponding pair of tables at least one of which holds VARIABLE-LENGTH ELEMENTS (kb/Work PB2496):
+    /// <item>a corresponding pair of tables at least one of which holds VARIABLE-LENGTH ELEMENTS:
     ///   each occurrence is reshaped from the one element's shape into the other's, §2023:14.6.9.2's "Correspondingly
     ///   numbered elements are moved according to the rules of the MOVE statement"; a fixed table's occurrences are
     ///   its characters cut at its element width, each a fixed-length element's carrier.</item>
@@ -201,7 +201,7 @@ public static class VarGroupConversion
     ///     (<see cref="OverlaidTable"/>, §2023:8.5.1.9.3), each the element the table creates (<see cref="VarComponent.Created"/>,
     ///     §2023:8.5.1.9.5) with the callee's stores in it, and a component of the formal opposite the argument's fixed table is
     ///     fitted to it — it cannot grow;</item>
-    ///   <item>a pair of tables at least one of which holds VARIABLE-LENGTH ELEMENTS (kb/Work PB2496) takes the same rules
+    ///   <item>a pair of tables at least one of which holds VARIABLE-LENGTH ELEMENTS takes the same rules
     ///     one level down: each occurrence of the view overlays the argument's occurrence of the same number, because the
     ///     formal's element occupies that element's storage; an occurrence the argument lacked (one a FIXED table of the
     ///     formal creates, or one a variable table of the formal brings) is the created element with the view's element
@@ -335,14 +335,14 @@ public static class VarGroupConversion
     private static string Overlaid(string was, string now) =>
         now.Length >= was.Length ? now[..was.Length] : now + was[now.Length..];
 
-    /// <summary>⛔ A FIXED TABLE OF THE FORMAL STORED OVER THE ARGUMENT'S DYNAMIC-CAPACITY TABLE (kb/Work PB2690):
+    /// <summary>⛔ A FIXED TABLE OF THE FORMAL STORED OVER THE ARGUMENT'S DYNAMIC-CAPACITY TABLE:
     /// <paramref name="now"/> is the formal's table (a whole number of <paramref name="elementChars"/>-wide occurrences),
     /// <paramref name="was"/> the argument's current occurrences. Its leading occurrences overlay the argument's
     /// (<see cref="Overlaid"/>); an occurrence PAST the argument's capacity that the callee stored into is created —
     /// §2023:14.2.3 GR8 makes the formal occupy the argument's storage, so the store is a receiving reference to the dynamic
     /// table with a subscript that "exceeds the current capacity of the table", and §2023:8.5.1.9.3 then creates "a new
     /// element" and raises the capacity "to the value given by the subscript" (intermediate occurrences too).
-    /// <para>THE STORE IS THE CALLEE'S RECEIVING REFERENCE (kb/Work PB2690): the formal's fresh area records every position a
+    /// <para>THE STORE IS THE CALLEE'S RECEIVING REFERENCE: the formal's fresh area records every position a
     /// store through it reached (<paramref name="received"/>, positions of the formal's table; <see cref="ReceivingReferences"/>),
     /// so the capacity becomes the highest occurrence the callee referenced as a receiving item, whatever image it stored
     /// there — the INITIALIZED default or spaces included.</para>

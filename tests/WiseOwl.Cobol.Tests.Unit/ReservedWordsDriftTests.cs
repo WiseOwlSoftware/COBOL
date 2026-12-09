@@ -85,7 +85,7 @@ public sealed class ReservedWordsDriftTests
         Assert.All(entries, e => Assert.True(e.Confidence is "high" or "medium", $"bad confidence: {e.Word}"));
     }
 
-    /// <summary>⛔ THE 85 FLAG IS THE 1985 TEXT'S OWN LIST (kb/Work PB5138): the words the table reserves at 85 are exactly the
+    /// <summary>⛔ THE 85 FLAG IS THE 1985 TEXT'S OWN LIST: the words the table reserves at 85 are exactly the
     /// cells of ANSI X3.23-1985 Section IV paragraph 8 (<c>specs/ANSI_COBOL_1985.md</c>, as amended in place), read here
     /// independently of the generator, and no row names GnuCOBOL's 85 list as its source (that list is the generator's net,
     /// which must equal the text, never the flag's source). The 2023 flag is read from §2023:8.9 the same way.</summary>
@@ -113,7 +113,7 @@ public sealed class ReservedWordsDriftTests
         Assert.True(gnuSourced.Count == 0, $"{gnuSourced.Count} row(s) name GnuCOBOL's 85 list as the 85 flag's source (first: {gnuSourced.FirstOrDefault()})");
     }
 
-    /// <summary>⛔ THE 85 FLAG IS ALSO HELD TO THE 2002 TEXT (kb/Work PB3957). The 2002
+    /// <summary>⛔ THE 85 FLAG IS ALSO HELD TO THE 2002 TEXT. The 2002
     /// standard's Annex F.1 item 6 ("The following reserved words have been added") names every reserved word 2002 added
     /// to the previous standard's, so a word of the 2002 §2002:8.9 list that the item does not name was already reserved at
     /// 1985. ORDER sat outside that on a "CCVS proof" that misread ST127A (the SORT keyword, not a data-name), and
@@ -137,7 +137,7 @@ public sealed class ReservedWordsDriftTests
         Assert.True(table["ORDER"].R85, "ORDER is reserved at COBOL-85: SORT's WITH DUPLICATES IN ORDER prints it and F.1 does not add it");
     }
 
-    /// <summary>A row's provenance may not contradict its own flags (kb/Work PB656): the generator once labelled every
+    /// <summary>A row's provenance may not contradict its own flags: the generator once labelled every
     /// word reserved at 85 and not at 2023 "removed post-85", whatever its 2002/2014 flags said, so 35 rows — COBOL and
     /// SEGMENT-LIMIT among them — read as unreserved at editions their flags reserve them at, and a reader of the
     /// label (the registrar's refuter on SR-8.3.2.1-2) could not tell which was wrong. Each label's claim about an

@@ -79,7 +79,7 @@ public sealed class MonetaryFactsTests
     public void ForPicture_NoCurrencySymbol_AddsNoSeparatorSpace_PB5650(bool csPrecedes, int sep, int posn)
     {
         // §2002:13.16.38.3 GR17: with no currency symbol in the picture there is no currency string, so no
-        // sep_by_space slot is emitted, whatever the convention (kb/Work PB5650).
+        // sep_by_space slot is emitted, whatever the convention.
         string r = MonetaryPlacement.Render(MonetaryPlacement.ForPicture(new(csPrecedes, sep, posn), false), "", "N", "1");
         Assert.DoesNotContain(' ', r);
     }
@@ -173,7 +173,7 @@ public sealed class MonetaryFactsTests
     [Fact]
     public void EveryHostCulture_GroupingWalk_AgreesWithDotNetsOwnGroupSizeRendering()
     {
-        // The drift oracle for the ONE mon_grouping reading (kb/Work PB835): .NET's "N0" formatter applied with the
+        // The drift oracle for the ONE mon_grouping reading: .NET's "N0" formatter applied with the
         // culture's CurrencyGroupSizes is an INDEPENDENT implementation of the same size-list semantics (repeat
         // the last size; a trailing 0 stops). For every culture and every integer width 1..16, the runs it
         // writes must be exactly grouped (the de-edit's test), admitted whole and at every prefix (the NUMVAL-C

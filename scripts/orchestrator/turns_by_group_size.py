@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """turns_by_group_size.py — the turns a fix-lane agent spent against the number of notes its group carried: the
-measurement `model_rules.json` `wave.group_turns_source` cites (kb/Work PB3641, PB4396).
+measurement `model_rules.json` `wave.group_turns_source` cites (kb/Work PB4396).
 
 WHY. PB3611 raised the group cap from 5 to 8 notes on a fit computed by an untracked scratch script that counted the
 note ids in each REPORT's title: 188 of the 316 reports it read counted 0 notes (their titles name none), so the line
@@ -15,7 +15,7 @@ letter carries its digit, `w1021b2-…`); its spec is `msg-w<wave>-<letter>.txt`
 three levels down: the wave's own scratch, or the operator's `op/`). A `w*-report.md` that is no group report (a train,
 refute or filing report) is left out and counted as such. A spec name found more than once with different note
 sets is AMBIGUOUS and left out (counted); a report with no spec, or no turns figure, is left out (counted). Every
-`w*-report.md` is therefore either joined or counted under exactly one cause (kb/Work PB3711). The turns
+`w*-report.md` is therefore either joined or counted under exactly one cause. The turns
 are the agent's own figure in its report header (`**turns:** ~N of 220`, `**turns:** about N`, `turns ~N` or
 `Turns used: about N`): an estimate the agent writes, never a transcript count, so the fit is a planning figure, not a cost.
 

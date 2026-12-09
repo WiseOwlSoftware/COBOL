@@ -62,7 +62,7 @@ internal static class ConformanceSuiteRunner
 
     /// <summary>The verdict of <paramref name="test"/> at <paramref name="edition"/> with what the runner observed on the way: each compile
     /// and the run, as the adapter's operations (<see cref="SuiteObservation"/>), which the runner-drift comparison replays to
-    /// <c>run.py</c> (kb/Work PB6829). A manifest test is judged through <see cref="JudgedSuite.Of"/>, once per host.</summary>
+    /// <c>run.py</c>. A manifest test is judged through <see cref="JudgedSuite.Of"/>, once per host.</summary>
     internal static JudgedTest JudgeObserved(string edition, SuiteTest test)
     {
         var seen = new SuiteObservation();

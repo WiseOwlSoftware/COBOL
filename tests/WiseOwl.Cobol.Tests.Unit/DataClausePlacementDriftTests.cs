@@ -150,7 +150,7 @@ public sealed class DataClausePlacementDriftTests
         Assert.Equal("A", binder.Linkage.ExternalBackings[0].Record.CobolName);
     }
 
-    /// <summary>§2023:13.18.38.3 SR1a (kb/Work PB1260) — "The OCCURS clause shall not be specified in a data description
+    /// <summary>§2023:13.18.38.3 SR1a — "The OCCURS clause shall not be specified in a data description
     /// entry that: a) Has a level-number of 01, 66, 77, or 88". The row refuses a level-01 or level-77 table in every
     /// section, and its legal twin (the table one level below a group) binds clean.</summary>
     [Theory]
@@ -167,7 +167,7 @@ public sealed class DataClausePlacementDriftTests
                                     && d.Contains("§2023:13.18.38.3 SR1 a)", StringComparison.Ordinal));
     }
 
-    /// <summary>§2023:13.16.3 SR16 (kb/Work PB516) — "The BASED clause may be specified only in data description entries in
+    /// <summary>§2023:13.16.3 SR16 — "The BASED clause may be specified only in data description entries in
     /// the linkage section, in the working-storage section, and in the local-storage section. The level number of
     /// such data description entries shall be 1 or 77." Both sentences are the one Residence row: the file section
     /// and a level-05 entry are refused (and the entry binds as ordinary storage), level 1 and 77 in the three

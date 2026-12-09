@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ "THE SUBORDINATES THAT OCCUPY STORAGE" IS DECIDED ONCE (kb/Work PB6659). A REDEFINES entry overlays its target and adds no
+/// ⛔ "THE SUBORDINATES THAT OCCUPY STORAGE" IS DECIDED ONCE. A REDEFINES entry overlays its target and adds no
 /// storage (§2023:13.18.44.4 GR1), and every walk over a group's storage skips it. The filter was a lambda written about forty times,
 /// in two spellings: most read the written clause (<c>RedefinesTargetName</c>), one read the linked target (<c>RedefinesTarget</c>),
 /// and the two differ before the REDEFINES pass links the target. <see cref="DataItem.StorageChildren"/> is the one answer, decided on

@@ -25,11 +25,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// halves of the picture-PLACEMENT rule:</para>
 /// <list type="bullet">
 ///   <item>NEITHER — an entry with no PICTURE and no subordinates. ISO §2023:13.16.3 SR8's last sentence forbids it;
-///   <c>CheckPictureRequiredPass</c> reports it and gives the entry a recovery profile (kb/Work PB487).</item>
+///   <c>CheckPictureRequiredPass</c> reports it and gives the entry a recovery profile.</item>
 ///   <item>BOTH — an entry with a PICTURE clause AND subordinates. ISO §2023:13.18.40.3 SR1 forbids it ("The PICTURE
 ///   clause may be specified only at the elementary level", read with §2023:8.5.1.3.1's "those not further
 ///   subdivided, are called elementary items"); <c>CheckPictureRequiredPass.CheckElementaryOnlyClauses</c> (the table's PICTURE row) reports it and
-///   clears the PICTURE so the entry becomes the group its hierarchy declares (kb/Work PB527).</item>
+///   clears the PICTURE so the entry becomes the group its hierarchy declares.</item>
 /// </list>
 ///
 /// <para><b>Why the invariant is asserted here and not only through a golden.</b> The BOTH shape had no
@@ -59,7 +59,7 @@ public sealed class PicturePlacementInvariantDriftTests
         { "GROUPUSAGE", "       01  G  USAGE PACKED-DECIMAL.\r\n           05  A  PIC 9(4).\r\n" },
         { "TYPEDEF", "       01  T  TYPEDEF.\r\n           05  A  PIC X(3).\r\n       01  R  TYPE T.\r\n" },
         { "SAMEAS", "       01  G.\r\n           05  A  PIC X(3).\r\n       01  S  SAME AS G.\r\n" },
-        { "VALUEIMPLIED", "       01  W  VALUE \"AB\".\r\n" },   // §2023:13.16.3 SR9's implied PICTURE (kb/Work PB504)
+        { "VALUEIMPLIED", "       01  W  VALUE \"AB\".\r\n" },   // §2023:13.16.3 SR9's implied PICTURE
     };
 
     [Theory]
@@ -84,7 +84,7 @@ public sealed class PicturePlacementInvariantDriftTests
     /// the invariant above true for a program that violates the rule, so nothing downstream of the binder can
     /// meet an unclassifiable entry even under an already-failed compile.
     /// <para>⛔ Both halves are asserted. A guard that only REPORTS would leave the model holding the shape it
-    /// cannot represent, which is exactly how this defect reached Roslyn instead of the user (kb/Work PB527).</para></summary>
+    /// cannot represent, which is exactly how this defect reached Roslyn instead of the user.</para></summary>
     [Theory]
     [InlineData("       01  G  PIC X(3).\r\n           05  A  PIC X.\r\n")]
     [InlineData("       01  G  PIC 9(3).\r\n           05  A  PIC 9.\r\n")]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""standard_streams.py — EVERY REPOSITORY PYTHON PROGRAM PUTS ITS STANDARD STREAMS IN UTF-8 AT STARTUP, IN ONE PLACE
-(kb/Work PB3637, PB1546).
+"""standard_streams.py — EVERY REPOSITORY PYTHON PROGRAM PUTS ITS STANDARD STREAMS IN UTF-8 AT STARTUP, IN ONE PLACE.
+
 
     from standard_streams import ensure_utf8         # every entry point: the FIRST statement of its __main__ block
     python scripts/standard_streams.py --check       # the rule below over every live tool, its --help probes included
@@ -31,7 +31,7 @@ THE RULE (--check), over every tracked .py file under live_tools.ROOTS:
              self-test) calls it at module level before its first such statement. A module of definitions needs none.
   3. HELP    every file of 2 that builds an argparse parser prints `--help` (exit 0) and a usage error (exit 2) with no
              traceback while its stdout and stderr are encoded cp1252 (PYTHONIOENCODING=cp1252, PYTHONUTF8=0): run, not
-             read, because a scan cannot see a help text built another way (kb/Work PB2615). A parser that accepts
+             read, because a scan cannot see a help text built another way. A parser that accepts
              unknown options (`parse_known_args`) gets the --help probe only, since an unknown option would run it.
              A probe has NO time limit (the owner's no-wall-clock rule, 2026-09-25): the self-test harness stops a
              self-test still running after its HANG_AFTER_S and reports it HANG, never RED. A fixed limit per probe made
@@ -58,7 +58,7 @@ def _is_utf8(stream) -> bool:
 
 def ensure_utf8(line_buffering: bool = False) -> None:
     """Put stdin, stdout and stderr in UTF-8; with `line_buffering`, also flush stdout at every newline (a gate's log
-    that another process tails). IDEMPOTENT BY CONSTRUCTION (kb/Work PB3823): a stream already in the target state, as
+    that another process tails). IDEMPOTENT BY CONSTRUCTION: a stream already in the target state, as
     every stream is under UTF-8 mode (PEP 540) or after an earlier call, is not touched, so a second call is a no-op
     even after the stream was read (`TextIOWrapper.reconfigure` refuses to change the encoding then, with
     io.UnsupportedOperation). That refusal still propagates for a stream that is NOT yet UTF-8: a call that comes
@@ -127,7 +127,7 @@ def _runs_at_import(node) -> bool:
 
 
 def _copy_lines(tree) -> set[int]:
-    """The line of each COPY (rule 1) in a parsed file, however it is written (kb/Work PB3822): a call of `reconfigure`
+    """The line of each COPY (rule 1) in a parsed file, however it is written: a call of `reconfigure`
     (as `x.reconfigure(...)`, or a bare name bound to it) with an `encoding=` or `errors=` keyword or any `**`
     keywords, wrapped over any number of lines; and, in a string constant, the COPY_RE match, at the line it is on.
     A method bound to a name other than `reconfigure` and called through that name is not followed."""

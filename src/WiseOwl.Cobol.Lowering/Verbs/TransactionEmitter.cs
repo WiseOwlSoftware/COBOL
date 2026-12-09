@@ -22,7 +22,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// <see cref="SequentialIoEmitter.EmitImageInto"/> — the one record-area channel and its receiving inverse, arm for arm,
 /// which carry every usage and shape a record area can have. The restore deposits the saved image VERBATIM
 /// (<c>storesIntoOwnItem: false</c>, <see cref="ReceivingStore.VerbatimStorageArea"/>): it returns the item to the state it was
-/// in at the COMMIT (§2023:14.9.36.4 GR3), so a boolean item is not re-converted (kb/Work PB3697). The usage pass makes each such group take the image round
+/// in at the COMMIT (§2023:14.9.36.4 GR3), so a boolean item is not re-converted. The usage pass makes each such group take the image round
 /// trip and each elementary item a character channel (<c>UsageCollectionPass.Collect</c>).</para>
 /// </summary>
 internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, SequentialIoEmitter seqIo)

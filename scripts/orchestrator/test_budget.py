@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-test for budget.py: the week and day boundaries, fixed UTC instants read here in America/Los_Angeles across a
-daylight saving change (kb/Work PB4746), the anchor, the token-to-point
-conversion, each of the four decisions, borrowing, --record, and the ACCOUNT (kb/Work PB2478): each account's own
+daylight saving change, the anchor, the token-to-point
+conversion, each of the four decisions, borrowing, --record, and the ACCOUNT: each account's own
 weekly reset, readings and telemetry.
 Run: python scripts/orchestrator/test_budget.py   (no submodule, no build, no telemetry sink)."""
 import copy
@@ -165,7 +165,7 @@ r = subprocess.run([sys.executable, str(HERE / "budget.py"), "--json", "--accoun
                    capture_output=True, text=True)
 check("CLI: an account the table lacks is refused", r.returncode, 2)
 
-# 7. two accounts (kb/Work PB2478). Account 2's week resets Saturday 17:00 UTC, 10:00 Los Angeles in daylight saving time
+# 7. two accounts. Account 2's week resets Saturday 17:00 UTC, 10:00 Los Angeles in daylight saving time
 #    (2026-10-10 is a Saturday).
 check("account 2 week start, Saturday after 10:00", budget.week_start(at(2026, 10, 10, 11), RESET2), at(2026, 10, 10, 10))
 check("account 2 week start, Saturday before 10:00", budget.week_start(at(2026, 10, 10, 9), RESET2), at(2026, 10, 3, 10))

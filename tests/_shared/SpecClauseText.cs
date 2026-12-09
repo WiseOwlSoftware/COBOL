@@ -26,7 +26,7 @@ internal static class SpecClauseText
     private static readonly Regex Heading =
         new(@"^#{2,6}\s+([0-9]+(?:\.[0-9]+)*|[A-Z](?:\.[0-9]+)+)(\s|$)", RegexOptions.Compiled);
 
-    /// <summary>⛔ THE ONE SPELLING of a general-format heading's title, both nouns and both numbers (kb/Work PB284):
+    /// <summary>⛔ THE ONE SPELLING of a general-format heading's title, both nouns and both numbers:
     /// the standard heads 321 clauses "General format(s)", one "General forms" (§2023:14.9.7.2) and one "General format."
     /// with a period (§2023:7.3.23.2). Four drift guards each wrote <c>General formats?</c> privately and all four skipped
     /// the other two. Compose a pattern from this; the Python reader of the same question is

@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Emit;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ <b>THE ONE PLACE A RECEIVER'S OBJECT-PROPERTY ACCESSORS ARE PLACED</b> (kb/Work PB2078). A statement whose binder
+/// ⛔ <b>THE ONE PLACE A RECEIVER'S OBJECT-PROPERTY ACCESSORS ARE PLACED</b>. A statement whose binder
 /// CLAIMED its receivers (<c>ProcedureBindState.ClaimInterleavedReceiver</c>) places each claimed receiver's
 /// <see cref="ReceiverBracket"/> — identifier-3's evaluation into the identified-object temporary and the §2023:8.4.3.9.4 GR1
 /// GET (the OPEN steps), the GR2 SET (the CLOSE steps) — where the statement's own rules identify and store that receiver,
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </list>
 /// <para>A size error ends the receiver's participation: §2023:14.7.7 GR4b leaves "only that data item … unchanged", so the
 /// SET does not run for a receiver whose store raised one (<paramref name="sizeErrorFlag"/>, the statement's flag).</para>
-/// <para>⛔ THE SAME PLACEMENT SERVES A DATA-ITEM RECEIVER WHOSE IDENTIFICATION EVALUATES SOMETHING (kb/Work PB5386): a subscript or
+/// <para>⛔ THE SAME PLACEMENT SERVES A DATA-ITEM RECEIVER WHOSE IDENTIFICATION EVALUATES SOMETHING: a subscript or
 /// reference modifier lowered to a §2023:15.4 temporary is that receiver's bracket, keyed on its written reference
 /// (<see cref="WrittenReceiverKey"/>) and opened by the same <see cref="Receive"/>, so a statement that identifies the receiver
 /// as it stores it (MOVE, the arithmetic statements, READ / RETURN … INTO) evaluates the subscript after the earlier stores of

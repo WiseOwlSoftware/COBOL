@@ -163,7 +163,7 @@ guard_output_verdict() {
         fi
     done
 
-    # ⛔ THE EXIT STATUS DECIDES BEFORE THE REPORT DOES (kb/Work PB3199). NistRunner fails a run that did not exit zero
+    # ⛔ THE EXIT STATUS DECIDES BEFORE THE REPORT DOES. NistRunner fails a run that did not exit zero
     # before it reads the report, and this arm used to score a matching report MATCH whatever the exit status was, so
     # a run that crashed after writing its last line was green on this leg and red on the C# one. A matched report is
     # a MATCH only from a run that ended normally; otherwise the RUN arm below decides, the report's match named. (A row
@@ -233,7 +233,7 @@ guard_output_verdict() {
     return 0
 }
 
-# THE REPORT (kb/Work PB804).  guard_report_file RUN_DIR REPORT_NAME STDOUT_FILE  -> prints the path
+# THE REPORT.  guard_report_file RUN_DIR REPORT_NAME STDOUT_FILE  -> prints the path
 # A CCVS program's report is its print file, `<test>.txt` in the run directory; a DISPLAY-only program has no print
 # file and its report is its stdout. That is the whole discovery rule, shared with NistDifferentialTests (NistRunner):
 # the former candidate list (`<test>.txt`, `print-file.txt`, stdout, any of which could match) let a stream the
@@ -242,7 +242,7 @@ guard_report_file() {
     if [ -f "$1/$2" ]; then printf '%s' "$1/$2"; else printf '%s' "$3"; fi
 }
 
-# THE WRITTEN-FILES ARM (kb/Work PB804).  guard_files_apply TEST GOLDEN_DIR RUN_DIR MARKER REPORT_NAME STDOUT_FILE PROBLEMS_FILE
+# THE WRITTEN-FILES ARM.  guard_files_apply TEST GOLDEN_DIR RUN_DIR MARKER REPORT_NAME STDOUT_FILE PROBLEMS_FILE
 # The report is ONE file of the run, and grading only it left every other file a CCVS program writes outside the
 # evidence base: RW104A's report-writer output (xxxxx049.txt), the contents of the sequential, relative and indexed
 # files the SQ/RL/IX/ST programs write, the console output beside a print file. PB792 lost a report field's COLUMN 20
@@ -345,14 +345,14 @@ guard_files_apply() {
     return 0
 }
 
-# THE TERMINATION ARM (kb/Work PB1955).  guard_termination_verdict TEST EC RRC ERRFILE RUN_TIMEOUT
+# THE TERMINATION ARM.  guard_termination_verdict TEST EC RRC ERRFILE RUN_TIMEOUT
 # For a row tests/nist/corpus.tsv declares `TERMINATES EC-…` (read through scripts/guard-population.sh), the
 # observation that counts is the run unit's END, not its report: the golden records a run that continued past a
 # fatal I-O status nothing covers, and WiseOwl COBOL's documented choice under ISO §2023:9.1.13.1 ends the run unit
 # there (Annex A.1 item 103). So the run must exit non-zero on the declared ending — the same two facts
 # NistDifferentialTests asserts for the row (CorpusManifest.AssertAbnormalEndNames). The guard compiles at the NIST
-# edition, COBOL-85, whose report names the I-O status and no exception (kb/Work PB6783), so the ending is read as
-# CorpusManifest reads an 85 run (kb/Work PB6787): an I-O status of the declared condition's COBOL-85 class
+# edition, COBOL-85, whose report names the I-O status and no exception, so the ending is read as
+# CorpusManifest reads an 85 run: an I-O status of the declared condition's COBOL-85 class
 # (guard_cobol85_status_class, scripts/guard-population.sh) and no `EC-` name. The evidence rules hold here as on every other arm: a timeout, a
 # signal, or a non-zero exit with nothing on stderr observed nothing, so none of them is scored.
 guard_termination_verdict() {
@@ -377,7 +377,7 @@ guard_termination_verdict() {
         GUARD_CLASS="no-verdict"
         GUARD_VERDICT="RUN NO-VERDICT (rc=$rrc with NO diagnostic — a failure with no reason is a lost result) — NOT SCORED"
     elif grep -q "EC-" "$errfile"; then
-        # COBOL-85 has no exception conditions: a report naming one is another edition's report (kb/Work PB6783).
+        # COBOL-85 has no exception conditions: a report naming one is another edition's report.
         GUARD_CLASS="regression"
         GUARD_VERDICT="DIFF — REGRESSION! (exited $rrc, but a COBOL-85 report names an EC- exception: $(guard_first_line "$errfile"))"
     elif grep -qE "I-O status ${class}[0-9]([^0-9]|\$)" "$errfile"; then
@@ -390,7 +390,7 @@ guard_termination_verdict() {
     return 0
 }
 
-# THE CHAIN-PREDECESSOR ARMS (kb/Work PB3385). A consumer's declared predecessors (corpus.tsv's chain-preds column) run
+# THE CHAIN-PREDECESSOR ARMS. A consumer's declared predecessors (corpus.tsv's chain-preds column) run
 # ungraded in the consumer's directory before it, to leave the files it reads; NistRunner FAILS the consumer when one
 # does not run to a normal end (`[chain p] run exit non-zero`, `[chain p] compile …`). A predecessor that did not
 # finish — or never compiled — leaves a partial file or none, so the consumer's report is no observation of the

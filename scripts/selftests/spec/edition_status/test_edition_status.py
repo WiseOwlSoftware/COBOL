@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Is edition N complete (kb/Work PB5924): the verdict is COMPLETE only when all four parts are measured and zero, and
+"""Is edition N complete: the verdict is COMPLETE only when all four parts are measured and zero, and
 NOT COMPLETE when any one is nonzero or unmeasured; a reader's refusal is an unmeasured part and never a zero, for the
 real readers too (an unheld edition, an unreadable register); the work part reads the notes' declared `editions:` and
-nothing else, and an open note that declares none leaves it unmeasured (kb/Work PB5995); and the prose holes are measured on a planted 1985 transcription through the catalog's own walk:
-every printed paragraph in no row AT OR UNDER its locator counts (R1-2, R1-4), the deontic sentences are a floor inside
-it, a catalog row the walk does not reach refuses (R1-3), and an edition no reader here reads is refused; and on a
-planted 2002 transcription through the ISO clause walk and the ISO units (kb/Work PB6775): what is left out is counted
+nothing else, and an open note that declares none leaves it unmeasured; and the prose holes are measured on a planted 1985 transcription through the catalog's own walk:
+every printed paragraph in no row AT OR UNDER its locator counts, the deontic sentences are a floor inside
+it, a catalog row the walk does not reach refuses, and an edition no reader here reads is refused; and on a
+planted 2002 transcription through the ISO clause walk and the ISO units: what is left out is counted
 by class, a NOTE is never excluded, a disposition covers only on its UPHELD record, and each counted paragraph says why."""
 import sys
 

@@ -26,7 +26,7 @@ public closed record StorageType
     /// <summary>An OCCURS DYNAMIC table's field: a <c>CobolDynTable</c> of <paramref name="Element"/> (§2023:8.5.1.9).</summary>
     public sealed record DynTable(StorageType Element) : StorageType;
 
-    /// <summary>A <c>StorageCell</c>: the cell of a cell-backed area, or one element of a dynamic-capacity table of cells (kb/Work PB1042).</summary>
+    /// <summary>A <c>StorageCell</c>: the cell of a cell-backed area, or one element of a dynamic-capacity table of cells.</summary>
     public sealed record Cell : StorageType;
 
     /// <summary>A formal parameter's <c>ManagedPointer&lt;T&gt;</c> carrier, whose value is <paramref name="Value"/> (§2023:14.2.3 GR8).</summary>

@@ -71,7 +71,7 @@ public static class AsyncMessaging
         Outcome(RunUnit.Current.Messaging.SendResponse(to, MessageBody.Carrying(image, extents, slots), raisingLast ? LastExceptionName() : raising), checking);
 
     /// <summary>The capacity of a message area that holds an OCCURS DYNAMIC table: it has no allocated maximum (§2023:8.5.1.9.1 - the number of occurrences is the implementor's
-    /// maximum), and a RECEIVE recreates the table to the message, so no message is too long for it (kb/Work PB4744). The size the area then took, which the run unit's end
+    /// maximum), and a RECEIVE recreates the table to the message, so no message is too long for it. The size the area then took, which the run unit's end
     /// answers an unanswered message with (§2023:14.6.11 GR7), is stated by the program after its store (<see cref="Received"/>).</summary>
     public const int UnboundedCapacity = int.MaxValue;
 

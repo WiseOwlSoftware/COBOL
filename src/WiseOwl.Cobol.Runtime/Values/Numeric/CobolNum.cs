@@ -145,7 +145,7 @@ public static partial class CobolNum
             return false;
 
         // §2023:14.7.5 case 3 on the ALIGNMENT itself: a widening the Int128 carrier cannot form is further from zero
-        // than ANY fixed-point receiver permits (kb/Work PB639) — storing rule 2 leaves the receiver unchanged.
+        // than ANY fixed-point receiver permits — storing rule 2 leaves the receiver unchanged.
         if (!WideningFits(value, receiver.FractionScale - valueScale)) return false;
 
         return TryCommit(Rescale(value, valueScale, receiver.FractionScale, mode), receiver, out stored);
@@ -157,7 +157,7 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static Int128 Store(CobolDec value, in NumProfile receiver, CobolRounding mode = CobolRounding.Truncation)
     {
-        // The UNSIGNED 16-BYTE container (kb/Work PB2966): its magnitude range [0, 2^128) is past the Int128 landing.
+        // The UNSIGNED 16-BYTE container: its magnitude range [0, 2^128) is past the Int128 landing.
         if (HoldsPastInt128(receiver))
             return unchecked((Int128)value.ToUnscaledMagnitude(receiver.FractionScale, mode, checkedTransfer: false));
         return Commit(value.ToUnscaled(receiver.FractionScale, mode), receiver);
@@ -177,14 +177,14 @@ public static partial class CobolNum
         stored = 0;
         if (HoldsPastInt128(receiver))
         {
-            // The UNSIGNED 16-BYTE container (kb/Work PB2966): every magnitude below 2^128 is in its range (DOC-A.1-208),
+            // The UNSIGNED 16-BYTE container: every magnitude below 2^128 is in its range (DOC-A.1-208),
             // so only the PROHIBITED-inexact transfer (§2023:14.7.4.3 GR7) and a value past every container fail.
             try { stored = unchecked((Int128)value.ToUnscaledMagnitude(receiver.FractionScale, mode, checkedTransfer: true)); }
             catch (CobolSizeError) { return false; }
             return true;
         }
         Int128 v;
-        // The CHECKED transfer (kb/Work PB74): a magnitude past the Int128 carrier is a size error here, never the
+        // The CHECKED transfer: a magnitude past the Int128 carrier is a size error here, never the
         // low-order digits the unchecked ToUnscaled keeps — those passed the capacity check below as 0 and stored,
         // so COMPUTE X5 = 10 ** 100 ON SIZE ERROR ran NOT ON SIZE ERROR under STANDARD-DECIMAL.
         try { v = value.ToUnscaledChecked(receiver.FractionScale, mode); }
@@ -194,7 +194,7 @@ public static partial class CobolNum
 
     /// <summary>⛔ THE RAISING FINAL TRANSFER — the store for a receiver whose statement has EC-SIZE checking
     /// enabled but NO <c>ON SIZE ERROR</c> flag to latch, because the store is not inside an arithmetic
-    /// statement at all (kb/Work PB640). The two dispositions of a §2023:14.7.5 case-3 overflow are already written
+    /// statement at all. The two dispositions of a §2023:14.7.5 case-3 overflow are already written
     /// once each: <see cref="Store(Int128, int, in NumProfile, CobolRounding)"/> is the checking-OFF one
     /// (<c>CONFORMANCE.md</c> DOC-A.1-70 — the result's LOW-ORDER digits) and
     /// <see cref="TryStore(Int128, int, in NumProfile, CobolRounding, out Int128)"/> is the phrase-driven one
@@ -237,7 +237,7 @@ public static partial class CobolNum
         CobolSizeError.Truncation($"the value is further from zero than the {receiver.Digits}-digit receiving item permits "
             + "(ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)");
 
-    // ── ⛔ THE RECEIVER'S CAPACITY DISCIPLINE (kb/Work PB2644): ONE truncating commit and ONE checked commit over a value
+    // ── ⛔ THE RECEIVER'S CAPACITY DISCIPLINE: ONE truncating commit and ONE checked commit over a value
     // already ALIGNED at the receiver's scale. The capacity of a receiver is a property of its NumProfile, never of the
     // carrier the result arrived on: every Store / TryStore / StoreOrRaise lane (Int128, the SDIDI's CobolDec, the
     // unsigned-wide UInt128) does only its own alignment and ends here, and the class test's range half
@@ -443,7 +443,7 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static Int128 RescaleEscape(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
-        // The bound is the shared WideningFits predicate (kb/Work PB639) — written on the SIGNED value rather
+        // The bound is the shared WideningFits predicate — written on the SIGNED value rather
         // than through Int128.Abs, which throws on Int128.MinValue, a value the R10 bits contract can deliver
         // here (kb/Work PB288's sibling sweep). One rule, one place: this arm, RescaleChecked and TryStore all
         // ask the same question and differ only in what they do with the answer.
@@ -645,7 +645,7 @@ public static partial class CobolNum
     /// <summary>The <see cref="PositionOf(Int128, int)"/> twin for an UNSIGNED-WIDE value (a 16-byte unsigned
     /// COMP-5 item's [0, 2^128) range, kb/Work R10): truncated toward zero and SATURATED to <c>long</c>, never
     /// wrapped — the <c>(Int128)</c> cast of a value at or above 2^127 is negative, which is how a huge unsigned
-    /// interval or position read as "less than one" (kb/Work PB1529). A positive scale divides (exact);
+    /// interval or position read as "less than one". A positive scale divides (exact);
     /// a NEGATIVE scale multiplies by 10^|scale| and saturates once the product leaves the <c>long</c> range.</summary>
     public static long PositionOf(UInt128 unscaled, int scale)
     {
@@ -675,7 +675,7 @@ public static partial class CobolNum
     public static long Position(UInt128 value) =>
         value > (UInt128)long.MaxValue ? long.MaxValue : (long)value;
 
-    // ── The position of an EXPRESSION, on the carrier the expression evaluated on (kb/Work PB1890) ─────────────
+    // ── The position of an EXPRESSION, on the carrier the expression evaluated on ─────────────
     // A subscript or reference-modifier bound that is an arithmetic expression (or a floating-point item) is
     // evaluated once, as a statement pre-operation, and these intakes ask the integrality question of the value the
     // native or standard intermediate HOLDS — docs/CONFORMANCE.md DOC-A.1-124 — before anything stores it. The
@@ -709,7 +709,7 @@ public static partial class CobolNum
         : value <= -9.2e18 ? long.MinValue
         : (long)Math.Truncate(value);
 
-    // ── The position of an EXPRESSION, at the capacity of the 38-digit segment temporary (kb/Work PB2695) ────────
+    // ── The position of an EXPRESSION, at the capacity of the 38-digit segment temporary ────────
     // The statement pre-operation that materializes a subscript expression stores its integer position into a
     // compiler temporary (BoundPositionValue). The temporary holds up to 38 digits, so the position it carries is
     // the EXACT integer for every value a native intermediate can form, where the 19-digit temporary it replaced
@@ -760,7 +760,7 @@ public static partial class CobolNum
 
     /// <summary>The <see cref="Position(Int128)"/> narrowing to an <c>int</c> — for the consumers whose host
     /// parameter is an <c>int</c>: a reference-modifier position or length, a GO TO … DEPENDING selector, an
-    /// ADVANCING or LINAGE line count, an OCCURS DEPENDING current count (kb/Work PB1033). The same rule, the same
+    /// ADVANCING or LINAGE line count, an OCCURS DEPENDING current count. The same rule, the same
     /// reason: those consumers used to take a bare <c>(int)(…)</c> of the integer landing, and a C# cast WRAPS —
     /// <c>GO TO P1 P2 DEPENDING ON G</c> with <c>G = 4294967297</c> went to P1 where ISO §2023:14.9.17.4 GR2 transfers
     /// nowhere, and a leftmost position of 4294967297 read position 1 where §2023:8.4.3.3.4 GR5c raises
@@ -826,11 +826,11 @@ public static partial class CobolNum
     /// engine itself (HIGHEST-ALGEBRAIC of PIC S9(19) COMP-5 is exactly <see cref="Int128.MaxValue"/>, so
     /// <c>ADD 1</c> overflows the CARRIER, not merely the receiver), and an unchecked <c>+</c> would wrap to
     /// the far end of the container and store "in range" with NO size error. Emitted inside a statement that
-    /// carries an ON SIZE ERROR phrase and (kb/Work PB91) in the receiver-less renders of an EC-SIZE-checked
+    /// carries an ON SIZE ERROR phrase and in the receiver-less renders of an EC-SIZE-checked
     /// statement — elsewhere an add stays a bare unchecked <c>+</c>. (A product has no checked twin: the renderer forms
     /// one whose digit bound may leave the carrier exactly, on the 256-bit lane or the SDIDI, kb/Work PB1143, PB3538.) Raises
     /// <see cref="CobolSizeError"/> (the size error condition), never a bare OverflowException.
-    /// <para><paramref name="taken"/> (kb/Work PB4092): the raise is EC-SIZE-OVERFLOW, so it stands only where that
+    /// <para><paramref name="taken"/>: the raise is EC-SIZE-OVERFLOW, so it stands only where that
     /// condition's checking is enabled; without <see cref="SizeChecks.Overflow"/> the not-enabled disposition is the bare
     /// operator's wrap (DOC-A.1-70), exactly as in a statement that checks nothing. A statement chooses this kernel at
     /// compile time only when it takes the condition; the report compose, compiled once for every presenting statement,
@@ -864,7 +864,7 @@ public static partial class CobolNum
             ? FormatDisplaySigned(unscaled, receiver)
             : FormatUnsignedDisplay(unscaled, receiver.Digits);
 
-    /// <summary>The characters of a numeric item in STANDARD DATA FORMAT (§1985:IV.4.3.4), the size SEND counts (kb/Work PB5378): the
+    /// <summary>The characters of a numeric item in STANDARD DATA FORMAT (§1985:IV.4.3.4), the size SEND counts: the
     /// zero-padded magnitude digits, and for a signed item the sign fused onto the last digit as a DISPLAY item of the same picture
     /// holds it (the S is "not counted in determining the size", §1985:VI.5.9.4 GR8d, so no character is added for it, unlike
     /// <see cref="FormatDisplay(Int128, in NumProfile)"/> whose binary sign is a leading minus).</summary>
@@ -933,7 +933,7 @@ public static partial class CobolNum
     private static string FormatDisplaySigned(Int128 unscaled, bool neg, in NumProfile receiver) =>
         FormatZoned(unscaled, neg, receiver.Digits, receiver.SignKind, receiver.SignEncoding);
 
-    // ── THE ONE ZONED IMAGE WRITER (kb/Work PB2656) ──────────────────────────────────────────────────────────────
+    // ── THE ONE ZONED IMAGE WRITER ──────────────────────────────────────────────────────────────
     //
     // Every DISPLAY image of a fixed-point value (unsigned, over-punched, separate-signed or binary-minus, and the
     // STANDARD DATA FORMAT image SEND counts) is ONE string written in place: the low digits straight into the
@@ -952,7 +952,7 @@ public static partial class CobolNum
     private static string FormatZoned(Int128 unscaled, bool neg, int digits, NumericSign kind, SignEncoding encoding)
     {
         if (digits < 0) digits = 0;
-        var layout = new ZonedLayout(kind);   // where the sign sits and how wide it is (kb/Work PB6556)
+        var layout = new ZonedLayout(kind);   // where the sign sits and how wide it is
         int length = digits + layout.ExtraWidth(neg);
         if (length == 0) return "";
         return string.Create(length, (Magnitude: LowDigits(unscaled, digits), Neg: neg, Layout: layout, Encoding: encoding),
@@ -1028,7 +1028,7 @@ public static partial class CobolNum
     /// MAGNITUDE travels, never the sign. This is a GENERAL rule with no implementor latitude — the §2023:15.4.1 /
     /// §2023:14.9.11.4 GR1 latitude this determination rests on covers the FORM of the text, not whether the sign
     /// travels. False for DISPLAY, where the sign IS part of the value being shown.</param>
-    /// <param name="commaMode">⛔ The decimal separator is the PROGRAM'S (kb/Work PB2507): under DECIMAL-POINT IS COMMA
+    /// <param name="commaMode">⛔ The decimal separator is the PROGRAM'S: under DECIMAL-POINT IS COMMA
     /// "the character written in numeric literals to represent the decimal separator shall be the comma" (§2023:12.3.7.4
     /// GR14 a), and this text IS the literal form of the value — the same image <c>DISPLAY 1,5</c> gives the literal
     /// (kb/Work PB1643, DOC-A.1-56), which is why <c>DISPLAY FUNCTION NUMVAL("1,5")</c> must agree with it, as it does
@@ -1038,7 +1038,7 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static string FormatFunctionText(Int128 unscaled, int scale, bool deSign = false, bool commaMode = false) =>
         // The magnitude is the UNSIGNED one: negating the signed value leaves Int128.MinValue (-2^127) NEGATIVE
-        // (kb/Work PB2641), which printed as "--170141…" here.
+        //, which printed as "--170141…" here.
         FunctionText(unscaled < 0, CobolDec.UAbs(unscaled).ToString(CultureInfo.InvariantCulture), scale, deSign, commaMode);
 
     /// <summary>The same text for a returned value carried on the EXACT WIDE intermediate (<paramref name="value"/> at
@@ -1250,7 +1250,7 @@ public static partial class CobolNum
         FormatDisplaySigned(DigitMagnitude(digits), ImageIsNegative(current, receiver), receiver);
 
     /// <summary>The magnitude half of <see cref="ParseDisplay"/>, with the decoded sign returned apart from it.
-    /// <para>It reads the image in place (kb/Work PB2656): the digit scan is
+    /// <para>It reads the image in place: the digit scan is
     /// <see cref="DigitMagnitude(ReadOnlySpan{char})"/>'s, and only the sign carrier is read apart from it. A separate
     /// sign or a binary minus is not a digit, so the scan passes over it. An over-punched position decodes through
     /// <paramref name="receiver"/>'s <see cref="ZonedSign"/> tables (kb/Work PB803, the program's §2023:13.18.52.4 GR5b

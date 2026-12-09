@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A NAME DECLARED AS SOMETHING OTHER THAN A DATA ITEM IS NEVER "NOT DEFINED" (kb/Work PB1906). ISO §2023:8.4.2.1: "a
+/// ⛔ A NAME DECLARED AS SOMETHING OTHER THAN A DATA ITEM IS NEVER "NOT DEFINED". ISO §2023:8.4.2.1: "a
 /// statement shall contain a reference that uniquely identifies that resource", so a reference whose word names no data
 /// item is refused — but the word IS declared, and "no declaration in this source element gives the name … Check the
 /// spelling" sends the user hunting a typo. <c>Declarations.OtherThanData</c> is the one answer to what the word

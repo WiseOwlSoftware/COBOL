@@ -90,7 +90,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         }
         _phrases = phraseIndices.Count > 0 ? flags : null;
         // The fires of the item alone run only when the statement stored into it: each owns a flag, true unless the verb's emitter finds its store skipped
-        // (StoreFlagFor: a receiver whose ON SIZE ERROR path kept its content), so a verb with no such path needs no cooperation (kb/Work PB5296).
+        // (StoreFlagFor: a receiver whose ON SIZE ERROR path kept its content), so a verb with no such path needs no cooperation.
         var stored = new Dictionary<DebugFire, string>(ReferenceEqualityComparer.Instance);
         foreach (var f in fires.Where(f => f.WhenStored)) stored[f] = $"__dbgStored{ctx.Names.NextDebugPhrases()}";
         foreach (var name in stored.Values) ctx.Writer.Line($"bool {name} = true, {name}Ok = false;");
@@ -158,7 +158,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// RECEIVE identify their operands by; kb/Work PB5294, PB5279). Not frozen: a loop phase (each evaluation of a VARYING, AFTER or UNTIL phrase is the
     /// statement that references the item, so its own subscripts are read then), a fire guarded by a phrase (the phrase may never be evaluated, and
     /// identifying its operands first could raise an exception the statement would not), and a fire with no data place (file-name, cd-name, counter register).
-    /// <para>⛔ A RECEIVER ITS STATEMENT IDENTIFIES AT ITS STORE IS IDENTIFIED AGAIN THERE, INTO THE SAME LOCALS (kb/Work PB5385). The statement-start rule
+    /// <para>⛔ A RECEIVER ITS STATEMENT IDENTIFIES AT ITS STORE IS IDENTIFIED AGAIN THERE, INTO THE SAME LOCALS. The statement-start rule
     /// holds "unless otherwise specified by the rules for a statement" (§1985:IV.4.3.8), and MOVE ("Any length evaluation or subscripting associated with
     /// identifier-2 is evaluated immediately before the data is moved to the respective data item", §1985:VI.6.19.4 GR2), the arithmetic statements with
     /// several results (§1985:VI.6.4.6 GR2), DIVIDE's REMAINDER (§1985:VI.6.11.4 GR4) and SET (§1985:VI.6.23.4 GR3d) specify otherwise: <c>MOVE 3 TO SUB TE
@@ -206,7 +206,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// <summary>Emits the identification of <paramref name="written"/> again, into the locals a debugging section of the statement now being emitted
     /// reads, where an implicit statement of its own begins — the INITIALIZE of one identifier-1 (§2023:14.9.20.4 GR3: "the same as if a separate
     /// INITIALIZE statement had been written for each identifier-1 in the same order"), whose elementary stores are places of the expansion and never
-    /// the written reference <see cref="IdentifiedAtStore"/> keys on (kb/Work PB5385). Emits nothing when no section describes it.</summary>
+    /// the written reference <see cref="IdentifiedAtStore"/> keys on. Emits nothing when no section describes it.</summary>
     public void IdentifyAgain(Place written)
     {
         if (!_identified.TryGetValue(written, out var locals) || locals.Count == 0) return;
@@ -328,7 +328,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         {
             DebugContents.Register => StorageImage.OfCounterRegister(new BoundComputedOperand(fire.Target.Register!), num),   // rule 24 c: the register has no place
             DebugContents.Spaces => "\"\"",   // rule 23 d: the register is space-filled, and nothing is moved into it
-            // rule 23 c: "the entire record read" - the WHOLE area, never cut to its widest record's OCCURS DEPENDING extent (kb/Work PB5217)
+            // rule 23 c: "the entire record read" - the WHOLE area, never cut to its widest record's OCCURS DEPENDING extent
             DebugContents.FileRecord => places.RecordArea(fire.Target.File!) is { } area ? RecordAreaImage.Of(area, use: AreaUse.Whole) : "\"\"",
             _ when fire.Target.Kind is DebugTargetKind.CdName => RecordAreaImage.Of(fire.Referenced!),
             _ => DataItemImage(fire.Referenced!),

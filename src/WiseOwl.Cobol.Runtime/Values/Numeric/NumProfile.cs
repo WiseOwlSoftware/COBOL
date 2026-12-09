@@ -207,12 +207,12 @@ public readonly record struct NumProfile
     /// represent: an UNSIGNED 16-byte radix-2 image, whose [0, 2^128) container range (kb/Work R10 — the item
     /// owns its full container) reaches past <see cref="Int128.MaxValue"/>. <see cref="CobolNum.ParseImage"/> returns such a value
     /// reinterpreted — bit-identical but NEGATIVE at or above 2^127 — so a reader that ORDERS decoded values (a
-    /// SORT/MERGE key column) must take the <see cref="CobolNum.ParseImageU128"/> lane instead (kb/Work PB186). The
+    /// SORT/MERGE key column) must take the <see cref="CobolNum.ParseImageU128"/> lane instead. The
     /// runtime twin of the compiler's <c>PicInfo.IsUnsignedWideBinary</c>, stated over the image rather than the
     /// carrier: a narrower unsigned binary image fits Int128 whole, and a signed one is ordered by its sign.</summary>
     public bool ImageExceedsInt128 => ByteForm == NumericByteForm.Binary && !Signed && StorageLength >= 16;
 
-    /// <summary>⛔ THE RUN-TIME STATEMENT OF "THE SAME PICTURE, SIGN AND USAGE" for two numeric items (kb/Work PB1040):
+    /// <summary>⛔ THE RUN-TIME STATEMENT OF "THE SAME PICTURE, SIGN AND USAGE" for two numeric items:
     /// §2023:14.8.3.3 requires a RETURNING receiver to have "the same … PICTURE, SIGN, and USAGE clauses" as the sender and
     /// §2023:14.8.2.3.2 rule 2 the same for a BY REFERENCE formal; it is what a dynamic Format-1 CALL can compare, since
     /// the two sides are compiled apart and the compile-time check (<c>PictureClauseIdentity</c>, over

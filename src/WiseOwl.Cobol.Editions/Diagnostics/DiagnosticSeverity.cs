@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 /// <summary>
-/// ⛔ THE ONE SEVERITY OF A DIAGNOSTIC (kb/Work PB6421): the column a <see cref="DiagnosticDescriptor"/> declares, the
+/// ⛔ THE ONE SEVERITY OF A DIAGNOSTIC: the column a <see cref="DiagnosticDescriptor"/> declares, the
 /// severity an <see cref="EditionDiagnostic"/> and an <see cref="EditionVerdict"/> carry, and the severity every stage's
 /// diagnostic record keeps, so a diagnostic reaches the frontend's bag, the binder's records and the listing with the
 /// severity it was raised with and no bridge between two enums. It lives here, in layer 1, beside the descriptor whose
