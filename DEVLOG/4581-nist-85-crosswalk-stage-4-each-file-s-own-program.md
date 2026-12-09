@@ -1,4 +1,4 @@
-## NIST-85 crosswalk, Stage 4: each file's own program
+## Entry 4581 — 2026-12-09 11:06 PST — NIST-85 crosswalk, Stage 4: each file's own program
 
 PB4696 (the NIST-85 crosswalk, design section 6.3), wave 20262424 group A. The Sort-Merge and Source Text Manipulation
 tranches both left the same lead for the reader: `crosswalk.parse_program` read a chain file whole.
@@ -32,3 +32,4 @@ NIST 5381 · second compiler 0 · transcription 0 ===`). `crosswalk.py --build` 
 conflicts, `--check` printed `=== CROSSWALK 85: GREEN: 0 problem(s) over 459 programs ===`, and the self-test printed
 `PASS (26 cases, 115 expectations)`. The design's section 6.3 gives the mechanical map's new counts and the "Stage 4, eighth
 step" paragraph, and `kb/Work/PB4696/2026-12-09-each-files-own-program.md` carries the forensic detail.
+
