@@ -118,4 +118,52 @@ public sealed class AlphanumericMoveTests
         Assert.Contains("G.FromImage(CobolString.Store(A, 2));", printed, StringComparison.Ordinal);
         Assert.Contains("B = CobolString.Store(G.AsImage(), 8);", printed, StringComparison.Ordinal);
     }
+
+    private const string NationalSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMOVE2.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 N1 PIC N(4).
+               01 N2 PIC N(6) JUSTIFIED RIGHT.
+               01 X1 PIC X(3) VALUE "abc".
+               01 NG GROUP-USAGE NATIONAL.
+                  05 NA PIC N(2).
+                  05 NB PIC N(2).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE N"XY" TO N1.
+                   MOVE N1 TO N2.
+                   MOVE X1 TO N1.
+                   MOVE ALL N"Z" TO N1.
+                   MOVE N"PQRSTU" TO NG.
+                   MOVE HIGH-VALUE TO NG.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A national receiver takes the same fit as an alphanumeric one (§2023:14.9.25.4 GR6: "When an alphanumeric, alphanumeric-edited, national, or national-edited data
+    /// item is a receiving operand, alignment and any necessary space filling shall take place as defined in 14.6.8"; right-justified for a JUSTIFIED receiver), and a national
+    /// group receives as its as-if elementary item N(m) (§2023:13.18.29.4 GR2b), its value distributed by the record struct's <c>FromNat</c> (kb/Work PB6894): each MOVE is
+    /// one Move statement node with no hole and no text.</summary>
+    [Fact]
+    public void ANationalReceiver_AndANationalGroup_AreMoveStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(NationalSource, 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(6, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string[] expected =
+        [
+            "N1 = CobolString.Store(\"XY\", 4);",
+            "N2 = CobolString.Store(N1, 6, true);",
+            "N1 = CobolString.Store(X1, 4);",
+            "N1 = \"ZZZZ\";",
+            "NG.FromNat(CobolString.Store(\"PQRSTU\", 4));",
+            "NG.FromNat(new string('\\uffff', 4));",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
 }
