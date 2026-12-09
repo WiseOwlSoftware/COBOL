@@ -175,8 +175,7 @@
   {
    "unit": "SORT-TEST-1",
    "lines": [
-    640,
-    1416
+    640
    ],
    "feature": "SORT --- FIVE KEYS",
    "ansi": "XI-19 4.4.4 GR(7)",
@@ -189,8 +188,7 @@
   {
    "unit": "SORT-TEST-2",
    "lines": [
-    655,
-    1431
+    655
    ],
    "feature": "SORT --- FIVE KEYS",
    "ansi": "XI-19 4.4.4 GR(7)",
@@ -203,8 +201,7 @@
   {
    "unit": "SORT-TEST-3",
    "lines": [
-    670,
-    1446
+    670
    ],
    "feature": "SORT --- FIVE KEYS",
    "ansi": "XI-19 4.4.4 GR(7)",
@@ -217,8 +214,7 @@
   {
    "unit": "SORT-TEST-4",
    "lines": [
-    686,
-    1461
+    686
    ],
    "feature": "SORT --- FIVE KEYS",
    "ansi": "XI-19 4.4.4 GR(7)",
@@ -231,8 +227,7 @@
   {
    "unit": "SORT-TEST-5",
    "lines": [
-    701,
-    1476
+    701
    ],
    "feature": "SORT --- FIVE KEYS",
    "ansi": "XI-19 4.4.4 GR(7)",
@@ -245,8 +240,7 @@
   {
    "unit": "SORT-TEST-6",
    "lines": [
-    722,
-    1491
+    722
    ],
    "feature": "SORT --- FIVE KEYS",
    "ansi": "XI-19 4.4.4 GR(7)",
@@ -259,8 +253,7 @@
   {
    "unit": "SORT-TEST-7",
    "lines": [
-    737,
-    1506
+    737
    ],
    "feature": "SORT --- FIVE KEYS",
    "ansi": "XI-19 4.4.4 GR(7)",
@@ -273,8 +266,7 @@
   {
    "unit": "SORT-TEST-8",
    "lines": [
-    752,
-    1521
+    752
    ],
    "feature": "SORT --- FIVE KEYS",
    "ansi": "XI-19 4.4.4 GR(7)",
@@ -287,8 +279,7 @@
   {
    "unit": "SORT-TEST-9",
    "lines": [
-    766,
-    1534
+    766
    ],
    "feature": "SORT --- FIVE KEYS",
    "ansi": "XI-19 4.4.4 GR(7)",
@@ -340,8 +331,7 @@
   {
    "unit": "BAD-FILE",
    "lines": [
-    845,
-    1542
+    845
    ],
    "feature": "GO TO EXTERNAL CODE",
    "ansi": "XI-19 4.4.4 GR(10)",
@@ -358,11 +348,9 @@
     "1985-FMT-XI.4.2.2",
     "1985-GR-XI.4.2.4-1",
     "1985-FMT-XI.4.3.2",
-    "1985-GR-XI.4.3.4-2",
-    "1985-GR-XI.4.4.4-9",
-    "1985-GR-XI.4.4.4-12"
+    "1985-GR-XI.4.3.4-2"
    ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1A at line 344 of ST119A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2); and by SORT SORTFILE-1B at line 1070 of ST119A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.4.4-10; its rows are the rules that statement, as written, invokes (PB4696)"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1A at line 344 of ST119A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.4.4-10; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "RET-3",
