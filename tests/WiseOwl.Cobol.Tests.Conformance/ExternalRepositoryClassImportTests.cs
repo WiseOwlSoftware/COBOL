@@ -409,6 +409,99 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
+    [Fact]   // kb/Work PB5580: a method of an imported CARRIED class (P5584A, copied above P5584C's emitted base P5584B) that returns
+             // ACTIVE-CLASS: "the object referenced by this data item shall be of the same class as the object that was used to invoke
+             // the method" (§2023:13.18.60.4 GR22e). The importer receives it into a P5584C, a P5584D and a reference to the carried
+             // P5584A; the last two hold the P5584D object itself (SET R TO SELF), whose WHO override answers (§2002:9.3.5 GRL2.2), and
+             // the returned reference is that object (SAME). Before this case no cross-assembly witness reached a carried class's
+             // ACTIVE-CLASS returning item (the repository decodes its class from the word, RepositoryCodec.ObjectIdentity).
+    public void AnImportedCarriedClassesMethodReturningActiveClass_IsTypedByTheInvokingReference()
+    {
+        WithDirectory("class-carried-active", dir =>
+        {
+            var lib = Compile(dir, "P5584LIB", """
+                CLASS-ID. P5584A.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. ME.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 R USAGE OBJECT REFERENCE ACTIVE-CLASS.
+                PROCEDURE DIVISION RETURNING R.
+                    SET R TO SELF.
+                END METHOD ME.
+                METHOD-ID. WHO.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5584A".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5584A.
+                CLASS-ID. P5584B INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                END CLASS P5584B.
+                CLASS-ID. P5584C INHERITS FROM P5584A P5584B.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5584A
+                    CLASS P5584B.
+                END CLASS P5584C.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P5584M", """
+                CLASS-ID. P5584D INHERITS FROM P5584C.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5584C.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. WHO OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5584D".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5584D.
+                PROGRAM-ID. P5584M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5584A
+                    CLASS P5584C
+                    CLASS P5584D.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 C USAGE OBJECT REFERENCE P5584C.
+                01 C2 USAGE OBJECT REFERENCE P5584C.
+                01 D USAGE OBJECT REFERENCE P5584D.
+                01 D2 USAGE OBJECT REFERENCE P5584D.
+                01 A USAGE OBJECT REFERENCE P5584A.
+                01 A2 USAGE OBJECT REFERENCE P5584A.
+                PROCEDURE DIVISION.
+                    INVOKE P5584C "NEW" RETURNING C.
+                    INVOKE C "ME" RETURNING C2.
+                    INVOKE C2 "WHO".
+                    INVOKE P5584D "NEW" RETURNING D.
+                    INVOKE D "ME" RETURNING D2.
+                    INVOKE D2 "WHO".
+                    SET A TO D.
+                    INVOKE A "ME" RETURNING A2.
+                    INVOKE A2 "WHO".
+                    IF A2 = D DISPLAY "SAME" ELSE DISPLAY "OTHER" END-IF.
+                    STOP RUN.
+                END PROGRAM P5584M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5584M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "WHO P5584A", "WHO P5584D", "WHO P5584D", "SAME"),
+                stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
     [Fact]   // kb/Work PB5580 (decision 2026-12-05-decision-copy-of-no-source-class.md): the shape the copy model does not build. P5583C
              // INHERITS FROM two imported classes on two lineages; no class of its lineage holds both, so one would have to be copied,
              // and an imported class's record carries no method bodies: refused COBOL8989 at the INHERITS clause (line 1, the class
