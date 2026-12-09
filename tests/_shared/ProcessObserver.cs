@@ -230,6 +230,11 @@ internal static class ProcessObserver
                 // What it had written when it ran out of time goes to the observation log, never to the caller: a hung
                 // build's last lines name the target or node it waited on (kb/Work PB6641).
                 HarnessLog.Record($"KILLED-TAIL  {CommandLine(psi)} :: {KilledTail(Snapshot(outText), Snapshot(errText))}");
+                // ⛔ Where it waits, BEFORE the kill (kb/Work PB6964): the managed stacks of the child and of each process it
+                // started, in a file beside the observation log, named in the line. A kill ends the evidence.
+                string stacks = HungChildStacks.Capture(proc.Id);
+                HarnessLog.Record($"KILLED-STACKS  {CommandLine(psi)} :: {stacks}");
+                used = $"{used}; {stacks}";
                 try { proc.Kill(entireProcessTree: true); } catch { /* already gone */ }
                 // ⛔ The partial stdout is DELIBERATELY NOT RETURNED as output. Handing a caller a truncated
                 // report is what turned a contention timeout into a golden mismatch in the first place.
