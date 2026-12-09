@@ -1,4 +1,4 @@
-## NIST-85 crosswalk Stage 4: the Sort-Merge module's units read through the statement they check
+## Entry 4566 — 2026-12-09 04:20 PST — NIST-85 crosswalk Stage 4: the Sort-Merge module's units read through the statement they check
 
 kb/Work PB4696 (design `DESIGN-conformance-suite.md` §6.3), wave 20262414 group A. The group named ten notes; nine (PB4683,
 PB4685, PB4686, PB4687, PB4689, PB4690, PB4691, PB4692, PB4697) wait on PB4696 directly or through it, so the work is PB4696's
@@ -33,3 +33,4 @@ entries kept verbatim, 0 conflict(s)`; `crosswalk.py`: `5632 of 6909 ISO-languag
 unmapped 2166, excluded 199 ...)`. 32 `tests/nist/crosswalk/ST*.json` files change; no harness code changes. PB4696 stays open
 (4,573 open units, the `nist:` refs and the NIST axis); no inventory row changes. A lead filed in the addendum: a chain file is read
 as one program, so a follower's units are listed twice and a chain unit joins two programs' tests.
+
