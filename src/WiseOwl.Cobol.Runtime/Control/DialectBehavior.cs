@@ -463,8 +463,8 @@ public enum DialectBehavior
     /// DETAIL (§1985:XIII.3.10.6 GR2a); a page heading the same (§1985:XIII.3.8.4 GR1c); a page footing and a report
     /// footing the page limit (§1985:XIII.3.10.9 GR2, §1985:XIII.3.10.10 GR2), and a relative report footing or page
     /// heading is placed from the final LINE-COUNTER setting the preceding group's NEXT GROUP leaves (§1985:XIII.3.10.10
-    /// GR3b, §1985:XIII.3.10.6 GR5) (kb/Work PB5981). The consumers are <c>ReportSectionBinder.RelativeGroupLowerLimit</c>,
-    /// <c>ReportSectionBinder.Cobol85FinalLineCounter</c> and <c>ReportSectionBinder.GroupLimits</c>.</summary>
+    /// GR3b, §1985:XIII.3.10.6 GR5) (kb/Work PB5981). The consumers are <c>ReportPageGeometry.RelativeGroupLowerLimit</c>,
+    /// <c>ReportPageGeometry.Cobol85FinalLineCounter</c> and <c>ReportPageGeometry.GroupLimits</c>.</summary>
     ReportGroupVerticalLimits = 43,
     /// <summary>§2002:13.16.33.3 GR5 places a relative first line of a page footing: "If the report group is a page
     /// footing, the line number is given by (FOOTING integer + integer-2)" (§2023:13.18.35.4 GR5b.4 the same).
@@ -591,7 +591,7 @@ public enum DialectBehavior
     /// program as the function format, method format, or program format EXIT statement respectively, the EC-FLOW-GLOBAL-EXIT exception
     /// condition is set to exist" (a GOBACK in a function or method operates as that EXIT, §2002:14.8.17.3 GR3 and GR4). §2023:14.9.14.4
     /// states no such rule — GR3 imports only GOBACK's GR3 and GR4, not GR6 — so from 2023 the condition is never set
-    /// (docs/conformance/3/D-GLOBAL-EXIT.md). Both editions are QUOTED. The consumer is <c>EcBinder.NodeKindRaises</c>, which
+    /// (docs/conformance/3/D-GLOBAL-EXIT.md). Both editions are QUOTED. The consumer is <c>StatementRaiseDeclarations.NodeKindRaises</c>, which
     /// declares the raise only while this behaviour is inactive, so <c>CallEmitter.EmitExitProgram</c> and <c>EmitGoback</c>
     /// write the check only at 2002 and 2014 (kb/Work PB5715; VCR row 7.118).</summary>
     FlowGlobalExitIsNeverSet = 62,

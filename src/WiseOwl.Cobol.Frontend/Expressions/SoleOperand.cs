@@ -22,21 +22,37 @@ using Core = CobolParserCore;
 /// <c>WiseOwl.Cobol.Frontend</c>. The descent operates on PARSE TREES and on nothing else, so the frontend is where
 /// it belongs and both layers can read it. The fifth copy was <c>IntrinsicBinder.SoleDataReference</c>, an
 /// independently-written tier-by-tier list-pattern version that agreed with the others by coincidence rather
-/// than by construction; the sixth was this file's former twin inside the compile-time evaluator.</para></summary>
+/// than by construction; the sixth was this file's former twin inside the compile-time evaluator.</para>
+/// <para>⛔ AND EVERY CALLER READS IT HERE, UNDER ITS OWN NAME (kb/Work PB6331). A seventh copy survived in
+/// <c>SearchAllFormat2Rules</c> (the same tier-by-tier list walk, deciding SEARCH ALL Format 2's data-name positions),
+/// and four forwarders (<c>ConditionBinder.SoleDataRef</c> / <c>SoleDataReference</c> / <c>SolePrimary</c>,
+/// <c>IntrinsicBinder.SoleDataReference</c>, the evaluator's <c>SoleDataRef</c>) gave one question five names. The sole
+/// function-call, OO-identifier, predefined-object and literal-or-ZERO reductions moved here from the condition binder
+/// with them: they are this descent with a different accessor on the last line, and a parse-tree reduction has no
+/// binder state to need.</para></summary>
 public static class SoleOperand
 {
     /// <summary>The sole unparenthesized <c>primaryExpression</c> of <paramref name="expr"/>, or
     /// <see langword="null"/> when the expression is compound, signed, or parenthesized (or absent).</summary>
-    public static Core.PrimaryExpressionContext? Primary(Core.ArithmeticExpressionContext? expr)
+    public static Core.PrimaryExpressionContext? Primary(Core.ArithmeticExpressionContext? expr) =>
+        Unary(expr)?.primaryExpression();
+
+    /// <summary>The sole <c>unaryExpression</c> of <paramref name="expr"/>, or <see langword="null"/> when the expression has an
+    /// operator at the additive, multiplicative or power tier (or is absent). It is the same sole-child descent
+    /// <see cref="Primary"/> makes, stopped one tier higher so a sign is still visible: a signed operand
+    /// (<c>unaryExpression : addOp unaryExpression</c>) answers its unary node here and no primary there. The
+    /// questions that read a sign — <see cref="NumericLiteral(Core.ArithmeticExpressionContext?)"/> and the COBOL-85
+    /// signed-integer readers (kb/Work PB6673) — ask it, so no caller walks the tiers itself.</summary>
+    public static Core.UnaryExpressionContext? Unary(Core.ArithmeticExpressionContext? expr)
     {
         IParseTree? n = expr;
         if (n is null) return null;
-        while (n is not Core.PrimaryExpressionContext)
+        while (n is not Core.UnaryExpressionContext)
         {
             if (n.ChildCount != 1) return null;
             n = n.GetChild(0);
         }
-        return (Core.PrimaryExpressionContext)n;
+        return (Core.UnaryExpressionContext)n;
     }
 
     /// <summary>The expression INSIDE the enclosing parentheses of <paramref name="expr"/> — through any number of
@@ -58,6 +74,41 @@ public static class SoleOperand
     /// <summary>The sole <c>dataReference</c> primary of <paramref name="expr"/>, or null.</summary>
     public static Core.DataReferenceContext? DataRef(Core.ArithmeticExpressionContext? expr) =>
         Primary(expr)?.dataReference();
+
+    /// <summary>The sole <c>functionCall</c> primary of <paramref name="expr"/> (no operators, signs or parentheses around
+    /// it), or null — the function-identifier twin of <see cref="DataRef"/>. A function-identifier IS an identifier
+    /// referencing a temporary data item whose category is the function's type (§2023:15.2), so a position that admits an
+    /// identifier reads a sole one here before the expression spine (kb/Work PB68, PB172).</summary>
+    public static Core.FunctionCallContext? FunctionCall(Core.ArithmeticExpressionContext? expr) =>
+        Primary(expr)?.functionCall();
+
+    /// <summary>The sole primary of <paramref name="expr"/> when it is an OO identifier — an INLINE METHOD INVOCATION
+    /// (§2023:8.4.3.1.2 Format 4; kb/Work PB428), an object-view (Format 5) or SELF / SUPER (Format 6; kb/Work PB1425) — else
+    /// null. The construct is an IDENTIFIER that <c>arithmeticExpression</c> subsumes, and a caller that reads the parse node
+    /// instead of the meaning applies an expression rule to an identifier. Every consumer binds the answer through the ONE
+    /// door, <c>OoBinder.OoBindOoIdentifier</c>; a consumer whose rule treats SELF by name (SET Format 5, the INVOKE
+    /// argument) asks <see cref="PredefinedObject"/> first. It only RECOGNIZES the shape: the edition question of the SELF
+    /// and SUPER words (kb/Work PB4153) is its consumers'.</summary>
+    public static Antlr4.Runtime.ParserRuleContext? OoIdentifier(Core.ArithmeticExpressionContext? expr) =>
+        Primary(expr) is { } p
+            ? (Antlr4.Runtime.ParserRuleContext?)p.inlineMethodInvocation()
+              ?? (Antlr4.Runtime.ParserRuleContext?)p.objectView() ?? p.selfAndSuper()
+            : null;
+
+    /// <summary>An expression that is nothing but SELF or [object-class-name-1 OF] SUPER (§2023:8.4.3.1.2 Format 6) — for
+    /// the positions whose rules name SELF itself (§2023:14.9.39.3's SELF sender, §2023:14.8.2.3.3's SET-rule argument).</summary>
+    public static Core.SelfAndSuperContext? PredefinedObject(Core.ArithmeticExpressionContext? expr) =>
+        Primary(expr)?.selfAndSuper();
+
+    /// <summary>The raw text of an arithmetic expression that CONSISTS OF a sole numeric literal — sign included — else
+    /// null, with the figurative ZERO in an arithmetic context answering that literal's <c>"0"</c> (§2023:8.3.3.6.4 GR1).
+    /// The literal half is <see cref="NumericLiteral(Core.ArithmeticExpressionContext?)"/>, deliberately NOT
+    /// <see cref="Primary"/> (kb/Work PB400): "consists of a single literal" puts an adjacent sign INSIDE the literal
+    /// (§2023:8.3.3.3.2 SR2), where the single-data-item question makes it compound. ZERO has no sign to carry, so its
+    /// half is the primary descent. The EVALUATE operand kind (§2023:14.9.13.4 GR1), the relation operand and the activation
+    /// argument (§2023:14.9.4.4 GR8) ask it.</summary>
+    public static string? NumericLiteralOrZero(Core.ArithmeticExpressionContext? expr) =>
+        NumericLiteral(expr) ?? (Primary(expr)?.ZERO_ARITH() is not null ? "0" : null);
 
     /// <summary>The sole primary of <paramref name="expr"/> when it is an identifier that references a TEMPORARY rather than
     /// a declared data item — a function-identifier (§2023:8.4.3.1.2 Format 1's <c>FUNCTION</c> form), an inline method
@@ -97,19 +148,7 @@ public static class SoleOperand
     /// <c>-5</c> a single literal here are ONE test: <c>-5</c> is a literal, <c>- 5</c> (separated) is a unary
     /// operator applied to one, and <c>- -5</c> is a unary operator applied to the literal <c>-5</c> — an
     /// expression under all three clauses, since it does not CONSIST OF a single literal.</para></summary>
-    public static string? NumericLiteral(Core.ArithmeticExpressionContext? expr)
-    {
-        IParseTree? n = expr;
-        if (n is null) return null;
-        // The sole-child spine down to the unary tier — the same descent Primary makes, stopped one tier
-        // higher so the sign is still visible.
-        while (n is not Core.UnaryExpressionContext)
-        {
-            if (n.ChildCount != 1) return null;
-            n = n.GetChild(0);
-        }
-        return NumericLiteral((Core.UnaryExpressionContext)n);
-    }
+    public static string? NumericLiteral(Core.ArithmeticExpressionContext? expr) => NumericLiteral(Unary(expr));
 
     /// <summary>The same question asked of a unary-tier operand directly — the VALUE clause's
     /// <c>valueClauseOperand : unaryExpression</c> slot, whose every format writes <i>literal-n</i> (§2023:13.18.63.2), so

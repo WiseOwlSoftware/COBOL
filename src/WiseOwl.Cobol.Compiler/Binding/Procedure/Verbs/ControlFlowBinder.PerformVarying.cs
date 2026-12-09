@@ -225,10 +225,10 @@ internal sealed partial class ControlFlowBinder
         // of a variable-length group binds to a BoundBinary sum, which the tree-shape Classify below can only read as an
         // arithmetic expression. §2023:8.4.3.1.2 Format 1 makes a function-identifier an identifier (§2023:15.4: it references a temporary
         // data item), so the WRITTEN shape decides, through the one sole-primary reader every sender position asks
-        // (ConditionBinder.SoleFunctionCall, SetSenders.Classify); a PARENTHESIZED function stays an arithmetic expression
+        // (SoleOperand.FunctionCall, SetSenders.Classify); a PARENTHESIZED function stays an arithmetic expression
         // (§2023:8.8.1.1) and keeps the Classify verdict.
         var soleFunction = e is not BoundExprError && op.arithmeticExpression() is { } written
-            ? ConditionBinder.SoleFunctionCall(written) : null;
+            ? SoleOperand.FunctionCall(written) : null;
         bool functionIdentifier = soleFunction is not null;
         // FROM and BY print an identifier, not an arithmetic expression, so a numeric or integer function there is the COBOL-85
         // placement rule's (§1985:IV.4.3.8.3.3 SR4; IntrinsicBinder.ScreenIdentifierPlacement, kb/Work PB5108).

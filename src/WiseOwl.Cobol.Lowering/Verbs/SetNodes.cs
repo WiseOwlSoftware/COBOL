@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -16,14 +17,15 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ⛔ THE SET STATEMENT AS EMIT-TREE NODES (kb/Work PB6874; the plan's P1a-4; DESIGN-emit-tree.md section 4). The second family conversion of the PB6838 pilot, after
 /// <see cref="AlphanumericMove"/>: each format is built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime call, with no hole and no text of its own.
 /// <para><b>What it converts.</b> SET Format 1 and 2 (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name and native index-data-item receivers with an amount that is an
-/// integer literal, an index-name or an index data item; Format 3 (external switches); Format 10 (a pointer moved by the same amounts); Format 13 (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a
+/// integer literal, an index-name or an index data item; Format 3 (external switches); Format 4 (condition-names TO TRUE or FALSE, the VALUE recipe's node stored into the
+/// conditional variable); Format 10 (a pointer moved by the same amounts); Format 13 (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a
 /// dynamic table's capacity) with the same amounts; Formats 7 (identifier receivers, no <c>ADDRESS OF</c> sender), 8, 9 and 17 (a handle copy); Formats 11 and 12 (the run unit's locale state);
 /// and the canonical floating-point values of Format 15. The amount is evaluated ONCE through the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not
 /// result in an integer", or lies outside the implementor range, is the unsuccessful statement with every receiver unchanged), and every receiver is stored inside the landing's success leg.</para>
 /// <para><b>What it refuses, and keeps as text.</b> An amount that is a numeric data item or an arithmetic expression (their value is <c>NumericRenderer</c>'s text, the arithmetic family's
 /// to convert), a receiver that is a numeric data item (<c>ArithmeticEmitter.StoreArith</c>), an index data item or a float stored through an image window, a receiver with object-property accessors
 /// around its store or identified again at its store for a debugging section, a place <see cref="PlaceTree"/> has no tree for. A refusal builds nothing and allocates nothing, and the
-/// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: condition-names (Format 4), Format 5, ENTRY and ADDRESS OF FUNCTION,
+/// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: a conditional variable that is a REDEFINES view, an occurs-depending group or a group with no image, Format 5, ENTRY and ADDRESS OF FUNCTION,
 /// the numeric-content arm of Format 15, and SIZE (Format 16).</para>
 /// </summary>
 internal static class SetNodes
@@ -49,6 +51,35 @@ internal static class SetNodes
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Set);
         statements = [.. s.Switches.Select(sw => (EmitStmt)b.Do(b.Call(RuntimeRefs.ExternalSwitches.Set, null, b.Constant(Text, sw.Name), b.Constant(Bool, sw.On))))];
+        return true;
+    }
+
+    // ── Format 4 ───────────────────────────────────────────────────────────────────────────────
+
+    /// <summary><c>SET condition-name… TO {TRUE | FALSE}</c> (§2023:14.9.39 Format 4): one store per (conditional variable, condition-name) pair, in source order, of the
+    /// literal <see cref="SetEmitter.ConditionLiteral"/> chooses (GR6 the first VALUE literal, GR7 the FALSE literal), "placed in the conditional variable according to the rules for
+    /// the VALUE clause": the one §2023:13.18.63 VALUE recipe's node (<see cref="DataEmitter.ValueOf"/>), stored into an ordinary group through its image
+    /// (<see cref="PlaceTree.WriteGroupImage"/>, §2023:14.9.25.4 GR4) and into any other variable through <see cref="PlaceTree.Write"/> (a bit or national group by its
+    /// value, §2023:13.18.29.4 GR1b and GR2b). False, and nothing is written, when any variable is stored as its image (its access path states a carrier the recipe's image is not, kb/Work PB6890) or is a place
+    /// <see cref="PlaceTree"/> builds no store for (a REDEFINES view, an
+    /// occurs-depending group, a group with no image): the statement keeps <see cref="SetEmitter.EmitSet"/>'s text.</summary>
+    public static bool TryConditions(EmitContext ctx, DataEmitter data, BoundSetConditions set, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
+    {
+        statements = default;
+        if (ctx.Tree is not { } tree) return false;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.Set);
+        var stores = ImmutableArray.CreateBuilder<EmitStmt>(set.Sets.Count);
+        foreach (var (variable, condition, toTrue) in set.Sets)
+        {
+            // An item stored as its image takes the recipe's image, while its access path states its carrier (kb/Work PB6890): its store keeps the text.
+            if (variable.Item.StoreAsImage) return false;
+            var value = data.ValueOf(variable.Item, SetEmitter.ConditionLiteral(condition, toTrue));
+            bool image = SetEmitter.TakesGroupImage(variable.Item);
+            if (!PlaceTree.TryBuild(() => image ? tree.Places.WriteGroupImage(variable, value) : tree.Places.Write(variable, value), out var store)) return false;
+            stores.Add(store);
+        }
+        statements = stores.ToImmutable();
         return true;
     }
 

@@ -297,7 +297,7 @@
       "reason": "compares a written word with a fixed word of the standard or the implementor (FILLER, ZERO, NEW, an intrinsic function, exception or implementor-name, a register keyword): no user-defined name is resolved"
     },
     {
-      "site": "SAME Binding/ReportSectionBinder.cs WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder.HasWord CobolNames.Same(t.GetText(), word)",
+      "site": "SAME Binding/ReportSection/ReportGroupRules.cs WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules.HasWord CobolNames.Same(t.GetText(), word)",
       "class": "KEYWORD",
       "reason": "compares a written word with a fixed word of the standard or the implementor (FILLER, ZERO, NEW, an intrinsic function, exception or implementor-name, a register keyword): no user-defined name is resolved"
     },
@@ -397,14 +397,9 @@
       "reason": "orders the header's RAISING exception-names (§2023:14.2.1) for the bound statement: words of the standard's exception table"
     },
     {
-      "site": "CMP Binding/ExternalFileConnectorRules.cs WiseOwl.Cobol.Compiler.Binding.ExternalFileConnectorRules.Check Comparer",
+      "site": "CMP Binding/ExternalFileConnectorRules.cs WiseOwl.Cobol.Compiler.Binding.ExternalFileConnectorRules.Connectors Comparer",
       "class": "EXTERNAL",
-      "reason": "groups EXTERNAL file connectors by externalized name across the compilation group (§2023:8.3.2.2: the same externalized name is the same instance), identity across source elements, not a reference written in one"
-    },
-    {
-      "site": "CMP Binding/ExternalFileConnectorRules.cs WiseOwl.Cobol.Compiler.Binding.ExternalFileConnectorRules.ShareAdvancing Comparer",
-      "class": "EXTERNAL",
-      "reason": "groups EXTERNAL file connectors by externalized name across the compilation group (§2023:8.3.2.2), identity across source elements, not a reference written in one"
+      "reason": "groups EXTERNAL file connectors by externalized name across the compilation group, programs and classes alike (§2023:8.3.2.2: the same externalized name is the same instance), identity across source elements, not a reference written in one; Check and ShareAdvancing read this one grouping"
     },
     {
       "site": "CMP Binding/ExternalRecordNameRules.cs WiseOwl.Cobol.Compiler.Binding.ExternalRecordNameRules.Check Comparer",
@@ -412,7 +407,7 @@
       "reason": "groups EXTERNAL records by externalized name across the compilation group's elements (§2023:8.3.2.2), identity across source elements, not a reference written in one"
     },
     {
-      "site": "SAME Validation/VersionConformancePass.cs WiseOwl.Cobol.Compiler.Validation.VersionConformancePass.CalledFromRange CobolNames.Same(u.ExternalizedName, name)",
+      "site": "SAME Validation/ProcedureRangeRules.cs WiseOwl.Cobol.Compiler.Validation.ProcedureRangeRules.CalledFromRange CobolNames.Same(u.ExternalizedName, name)",
       "class": "EXTERNAL",
       "reason": "a CALL literal against the programs' externalized names (§2023:8.3.2.2), identity across compilations, not a name the program declares"
     },

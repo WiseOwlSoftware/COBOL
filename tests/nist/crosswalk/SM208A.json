@@ -9,13 +9,16 @@
    ],
    "feature": "",
    "ansi": "XII-6 3.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-XII.3.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.3.2",
+    "1985-GR-XII.3.4-1",
+    "1985-GR-XII.3.4-3",
+    "1985-GR-XII.3.4-6",
+    "1985-GR-XII.3.4-9",
+    "1985-GR-XII.3.4-10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: REPLACE at line 332 (format, GR1, GR3, GR6, GR9-10): in the region (PB4696)"
   },
   {
    "unit": "REP-TEST-2",
@@ -24,15 +27,19 @@
    ],
    "feature": "",
    "ansi": "XII-6 3.3 (SR5&6) AND XII-8 3.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.3.2",
+    "1985-GR-XII.3.4-1",
+    "1985-GR-XII.3.4-3",
+    "1985-GR-XII.3.4-6",
+    "1985-GR-XII.3.4-9",
+    "1985-GR-XII.3.4-10",
+    "1985-GR-XII.3.4-11",
     "1985-SR-XII.3.3-5",
-    "1985-SR-XII.3.3-6",
-    "1985-GR-XII.3.4-11"
+    "1985-SR-XII.3.3-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: REPLACE at line 361 (format, GR1, GR3, GR6, GR9-10; GR11 (pseudo-text-2 introduces lines)): in the region; the rows its ANSI-REFERENCE names: SR-XII.3.3-5, SR-XII.3.3-6 (PB4696)"
   },
   {
    "unit": "REP-TEST-3",
@@ -41,15 +48,19 @@
    ],
    "feature": "",
    "ansi": "XII-6 3.3 (SR5&6) AND XII-8 3.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.3.2",
+    "1985-GR-XII.3.4-1",
+    "1985-GR-XII.3.4-3",
+    "1985-GR-XII.3.4-6",
+    "1985-GR-XII.3.4-9",
+    "1985-GR-XII.3.4-10",
+    "1985-GR-XII.3.4-11",
     "1985-SR-XII.3.3-5",
-    "1985-SR-XII.3.3-6",
-    "1985-GR-XII.3.4-11"
+    "1985-SR-XII.3.3-6"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: REPLACE at line 415 (format, GR1, GR3, GR6, GR9-10; GR11 (pseudo-text-2 introduces lines)): in the region; the rows its ANSI-REFERENCE names: SR-XII.3.3-5, SR-XII.3.3-6 (PB4696)"
   },
   {
    "unit": "REP-TEST-4",
@@ -58,13 +69,18 @@
    ],
    "feature": "",
    "ansi": "XII-8 3.4 (GR10)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XII.3.4-10"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.3.2",
+    "1985-GR-XII.3.4-1",
+    "1985-GR-XII.3.4-3",
+    "1985-GR-XII.3.4-6",
+    "1985-GR-XII.3.4-9",
+    "1985-GR-XII.3.4-10",
+    "1985-GR-XII.3.4-7",
+    "1985-GR-XII.3.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: REPLACE at line 467 (format, GR1, GR3, GR6, GR9-10; GR7 (comment or blank lines in its scope); GR11 (pseudo-text-2 introduces lines)): in the region (PB4696)"
   },
   {
    "unit": "REP-TEST-5",
@@ -73,13 +89,17 @@
    ],
    "feature": "",
    "ansi": "XII-6 3.3 (SR4)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.3.2",
+    "1985-GR-XII.3.4-1",
+    "1985-GR-XII.3.4-3",
+    "1985-GR-XII.3.4-6",
+    "1985-GR-XII.3.4-9",
+    "1985-GR-XII.3.4-10",
     "1985-SR-XII.3.3-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: REPLACE at line 497 (format, GR1, GR3, GR6, GR9-10): in the region; the rows its ANSI-REFERENCE names: SR-XII.3.3-4 (PB4696)"
   },
   {
    "unit": "REP-TEST-6",
@@ -88,13 +108,17 @@
    ],
    "feature": "",
    "ansi": "XII-7/8 3.4 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.3.2",
+    "1985-GR-XII.3.4-1",
+    "1985-GR-XII.3.4-3",
+    "1985-GR-XII.3.4-6",
+    "1985-GR-XII.3.4-9",
+    "1985-GR-XII.3.4-10",
     "1985-GR-XII.3.4-7"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: REPLACE at line 521 (format, GR1, GR3, GR6, GR9-10; GR7 (comment or blank lines in its scope)): in the region (PB4696)"
   },
   {
    "unit": "REP-TEST-7",
@@ -103,13 +127,9 @@
    ],
    "feature": "",
    "ansi": "XII-8 3.4 (GR8)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XII.3.4-8"
-   ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED), so it checks no statement (PB4696)"
   },
   {
    "unit": "REP-TEST-8",
@@ -118,13 +138,16 @@
    ],
    "feature": "",
    "ansi": "XII-7 3.4 GR6(b)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XII.3.4-6"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.3.2",
+    "1985-GR-XII.3.4-1",
+    "1985-GR-XII.3.4-3",
+    "1985-GR-XII.3.4-6",
+    "1985-GR-XII.3.4-9",
+    "1985-GR-XII.3.4-10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: REPLACE at line 595 (format, GR1, GR3, GR6, GR9-10): in the region (PB4696)"
   },
   {
    "unit": "REP-TEST-9",
@@ -133,13 +156,23 @@
    ],
    "feature": "",
    "ansi": "XII-7 3.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-XII.3.4-4"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.3.2",
+    "1985-GR-XII.3.4-1",
+    "1985-GR-XII.3.4-3",
+    "1985-GR-XII.3.4-6",
+    "1985-GR-XII.3.4-9",
+    "1985-GR-XII.3.4-10",
+    "1985-GR-XII.3.4-4",
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: REPLACE at line 621 (format, GR1, GR3, GR6, GR9-10; GR4 (a COPY in its scope)): in the region; COPY KK208A at line 622 (format, GR1-3, GR8-9): in the region (PB4696)"
   }
  ]
 }

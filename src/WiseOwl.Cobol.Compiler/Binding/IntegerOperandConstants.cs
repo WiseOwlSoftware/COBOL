@@ -21,7 +21,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// a "data-name-1 or integer-1" operand parsed a constant-name as (LINAGE), and the repetition count of a PICTURE
 /// character-string (SR2's second sentence). Each reads the constant through the symbol table and holds the substituted
 /// value to the limits the written literal meets.</summary>
-internal sealed class IntegerOperandConstants(EditionContext edition, SymbolTable symbols)
+internal sealed partial class IntegerOperandConstants(EditionContext edition, SymbolTable symbols)
 {
     /// <summary>The constants' substituted <c>integer-n</c> values, by operand node — so an operand the report binder
     /// reads once per REPETITION of its entry (§2023:13.18.38.4 GR10 replays the subtree) is judged, and reported, once.
@@ -152,7 +152,7 @@ internal sealed class IntegerOperandConstants(EditionContext edition, SymbolTabl
     /// leaves the diagnosis to the binder of the same entry, so one bad repetition word is reported once.</param>
     internal string ExpandPicConstants(Antlr4.Runtime.IToken picture, string where, bool diagnose = true)
     {
-        return ParenthesizedRun.Replace(picture.Text,
+        return ParenthesizedRun().Replace(picture.Text,
             m =>
             {
                 string word = m.Groups[1].Value;
@@ -185,6 +185,6 @@ internal sealed class IntegerOperandConstants(EditionContext edition, SymbolTabl
 
     /// <summary>A parenthesized run of a PICTURE character-string, the candidate repetition position
     /// <see cref="ExpandPicConstants"/> reads (group 1 is its text, the blanks around it trimmed).</summary>
-    private static readonly System.Text.RegularExpressions.Regex ParenthesizedRun =
-        new(@"\(\s*([^()\s]+)\s*\)", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    [System.Text.RegularExpressions.GeneratedRegex(@"\(\s*([^()\s]+)\s*\)", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex ParenthesizedRun();
 }

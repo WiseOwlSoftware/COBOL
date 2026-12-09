@@ -182,6 +182,10 @@ public static class MoveTable16
         BoundFieldOperand f when f.Place.DenotedItem is not null && f.Place.Item.OperandPic is null =>
             new Table16Operand(PicCategory.Group),   // GR4 — an ALPHANUMERIC group moves without conversion (D20)
         BoundFieldOperand f => Table16Operand.Of(f.Place),
+        // A FOLDED function value (HIGHEST-ALGEBRAIC of PIC ZZ9 folds to 999, kb/Work PB6377) is the function, not a literal: its row is
+        // its §2023:15.2 TYPE, asked of the ONE integer classifier exactly as the unfolded call below asks it, never its text's form.
+        BoundNumericLiteral { FunctionValue: true } =>
+            new Table16Operand(PicCategory.Numeric, IsNonInteger: !IntrinsicResultType.IsIntegerOperand(source)),
         BoundNumericLiteral nl => new Table16Operand(PicCategory.Numeric, IsNonInteger: nl.Text.Contains('.')),
         // An INTRINSIC sender's Table-16 row is its §2023:15.2 TYPE (kb/Work PB73, adjudicated 2026-08-18): an
         // INTEGER function ("no digits to the right of the decimal point", §2023:15.2 GR5 — resolved per call by

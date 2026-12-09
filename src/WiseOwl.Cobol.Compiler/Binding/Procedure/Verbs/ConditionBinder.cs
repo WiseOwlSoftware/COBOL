@@ -29,7 +29,7 @@ using WiseOwl.Cobol.Runtime;
 /// P7 Step 10o: the WHOLE condition/relation/boolean channel as ONE collaborator over
 /// <see cref="BinderContext"/> — the .Boolean partial + the core channel (AbbrevCarry / BindCondition family
 /// / BindComparison / BindSoleOperandCondition / <see cref="CheckedRelational"/> [THE one BoundRelational
-/// checkpoint] / ConditionOf / SoleDataRef / SoleNumLiteral) merged, because the two halves are
+/// checkpoint] / ConditionOf) merged, because the two halves are
 /// bidirectionally coupled (BindPrimary→BindPrimaryBoolean; the boolean alt→CheckedRelational/
 /// ComparisonOperandOf). AbbrevCarry is hoisted out of the god class WITH its source-order threading intact.
 /// RECORDED deviations from the plan text: (a) the collaborator host edges did NOT flip here — the host keeps
@@ -158,7 +158,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     internal BoundBoolExpr? BindSoleBooleanOperand(Core.ArithmeticExpressionContext? whole)
     {
         if (SoleOperand.Unparenthesized(whole) is not { } expr) return null;
-        if (SoleDataRef(expr) is { } dref)
+        if (SoleOperand.DataRef(expr) is { } dref)
         {
             // A constant-name is NOT a data item: "the effect of specifying constant-name-1 … is as if literal-1 … were
             // written where constant-name-1 is written" (§2023:13.10.4 GR1), and it "may be used anywhere that a format
@@ -187,7 +187,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // data item": a function-identifier IS an identifier (§2023:8.4.3.1.2) referencing a temporary data item
         // (§2023:8.4.3.2.4 GR1) whose category is the function's type (§2023:15.13.1 BOOLEAN-OF-INTEGER; kb/Work PB68 — it
         // fell to the 1511 default below, "not a valid boolean operand", on legal source).
-        if (SoleFunctionCall(expr) is { } fc)
+        if (SoleOperand.FunctionCall(expr) is { } fc)
         {
             var bound = host.Intrinsic.BindIntrinsic(fc);
             if (bound is BoundIntrinsicCall { ResultCategory: PicCategory.Boolean } bic) return new BoundBoolCall(bic);
@@ -236,9 +236,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // The alias question is the ONE literal-alias resolution (LiteralAliasResolutionDriftTests): it records at most
         // the §2023:8.3.2.2 use the bind of the same word records again, so asking it here stays diagnostic-free.
         if (SoleOperand.Unparenthesized(whole) is not { } sole) return false;
-        if (SoleDataRef(sole) is { } kref && host.Expr.LiteralAliasOf(kref) is { } kalias)
+        if (SoleOperand.DataRef(sole) is { } kref && host.Expr.LiteralAliasOf(kref) is { } kalias)
             return kalias.Constant is { Category: PicCategory.Boolean };
-        if (SoleDataRef(sole) is { } dref
+        if (SoleOperand.DataRef(sole) is { } dref
             && ctx.Refs.Probe(dref) is { } p)   // Probe — a predicate is diagnostic-free (R30)
             // ProbeResult.OperandCategory IS the one category reader for a probed reference (kb/Work PB157 +
             // PB221): §2023:8.4.3.3.4 GR6 for a ref-modified reference, else DataItem.OperandPic, so a bit group
@@ -250,7 +250,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             return p.OperandCategory is PicCategory.Boolean;
         // A sole FUNCTION-keyword reference whose result is boolean, through the enclosing parentheses like the arms
         // above (§2023:8.8.2: "a boolean expression enclosed in parentheses" — kb/Work PB1928).
-        return SoleFunctionCall(sole) is { } sfc && IsBooleanFunction(sfc);
+        return SoleOperand.FunctionCall(sole) is { } sfc && IsBooleanFunction(sfc);
     }
 
     /// <summary>True when a function-identifier's result is boolean, asked diagnostic-free in the bind path's own
@@ -270,18 +270,6 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             ? returning.OperandPic?.Category is PicCategory.Boolean
             : sfc.functionName() is { } fn && FunctionWord.OfToken(fn.Start, ctx.CobolWords).Canonical is { } canonical
               && IntrinsicCatalog.TryGet(canonical, out var sig) && sig.Type == IntrinsicType.Boolean;
-
-    /// <summary>The sole <c>functionCall</c> primary of an arithmetic expression (no operators, signs or
-    /// parentheses around it), or null — the function-identifier twin of <see cref="SoleDataRef"/>, over the ONE
-    /// <see cref="SolePrimary"/> descent.
-    /// <para>⛔ IT ALREADY EXISTED, AND THAT IS THE POINT (kb/Work PB172). PB68 wrote it for the BOOLEAN operand
-    /// path — "a function-identifier IS an identifier referencing a temporary data item whose category is the
-    /// function's type" — which is the identical §2023:15.2 argument the RELATION path needed. The comparand binder
-    /// simply never called it, so a sole function comparand went down the expression spine into
-    /// <c>BindPrimary</c>'s arithmetic screen. The missing thing was never the helper; it was the fourth member
-    /// of <see cref="ComparisonOperandOf"/>'s short-circuit family.</para></summary>
-    public static Core.FunctionCallContext? SoleFunctionCall(Core.ArithmeticExpressionContext expr) =>
-        SolePrimary(expr)?.functionCall();
 
     // ⚠ THREE LENGTH QUESTIONS RIDE THIS NODE SHAPE, AND THEY ARE THREE DIFFERENT RULES — do not fold them.
     // §2023:14.9.8.4 GR3's COMPUTE store width counts ITEMS only and is a RUN-TIME quantity, so it is not answered
@@ -358,7 +346,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (opCtx is not null && be.Length >= 2)
         {
             BoundOperand left = BindBoolOrValueOperand(be[0]);
-            string op = BoundOperatorOf(RelationalOperators.Of(opCtx));
+            RelationalOperator op = RelationalOperators.Of(opCtx);
             BoundOperand right = BindBoolOrValueOperand(be[1]);
             // A relation of boolean expressions is a boolean relation (§2023:8.8.4.2.2 Format 2): no abbreviation follows
             // it (§2023:8.8.4.12.3 SR1; kb/Work PB1391). The carry holds no subject — the relation is not one an
@@ -373,7 +361,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (HasBoolOp(be[0])) return BindSimpleBooleanCondition(BindBoolExpr(be[0]));
         // Defensive: a B-op-free bare operand (the predicate should have excluded it) unwraps to the normal
         // sole-operand resolution.
-        var vo = UnwrapBareBool(be[0]);
+        var vo = ActivationArguments.UnwrapBareBool(be[0]);
         return BindSoleOperandCondition(vo, () => vo is not null ? ComparisonOperandOf(vo) : BoundOperandError.Refused(ctx.Edition, "operand"), carry);
     }
 
@@ -381,7 +369,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// <see cref="BoundBoolOperand"/>; a B-op-free operand → its normal comparison-operand binding (so a plain
     /// boolean-item / literal / numeric operand rides its existing channel).</summary>
     private BoundOperand BindBoolOrValueOperand(Core.BooleanExpressionContext ctx) =>
-        HasBoolOp(ctx) ? new BoundBoolOperand(BindBoolExpr(ctx)) : ComparisonOperandOf(UnwrapBareBool(ctx));
+        HasBoolOp(ctx) ? new BoundBoolOperand(BindBoolExpr(ctx)) : ComparisonOperandOf(ActivationArguments.UnwrapBareBool(ctx));
 
     /// <summary>True when a bound relation operand is of CLASS boolean. §2023:8.8.4.2.1 calls a relation "involving operands of
     /// class boolean" a boolean relation condition, so this is the question that seeds <see cref="AbbrevCarry.BooleanRelation"/>.
@@ -399,115 +387,6 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// (<c>IF A B-SHIFT-L 1 = B"1000"</c>) was taken for a bare operand and refused (kb/Work PB1412).</summary>
     private static bool HasBoolOp(Antlr4.Runtime.Tree.IParseTree t) => BooleanOperatorTokens.ContainsOperator(t);
 
-    /// <summary>One activation argument's operand after <see cref="ReduceArgument"/>: at most one of the shapes is the
-    /// operand's meaning, and the consumer reads them in its own order.</summary>
-    /// <param name="Literal">The <c>literal</c> alternative as written.</param>
-    /// <param name="NonNumericLiteral">The nonnumeric literal the operand consists of: the written one, or the one an
-    /// operator-free boolean node held.</param>
-    /// <param name="SoleNumericLiteral">The text of the numeric literal (sign included) the arithmetic operand consists
-    /// of, else null. <see cref="Arith"/> still carries the node, so a consumer that binds it as an expression keeps
-    /// it.</param>
-    /// <param name="Reference">The identifier the operand consists of: the written <c>dataReference</c>, or the sole one
-    /// of the arithmetic operand.</param>
-    /// <param name="Bool">A genuine boolean expression (one that carries a boolean operator), else null.</param>
-    /// <param name="Arith">The arithmetic operand, the one an operator-free boolean node held bare included. Its sole shapes
-    /// (a function-identifier, an OO identifier, a keyword-omitted function) are GR8's identifiers.</param>
-    /// <param name="Grouped">The CONTENT of the grouping parentheses an operator-free boolean node held an arithmetic
-    /// operand in, else null. The argument is "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1), so it does
-    /// not consist merely of a single identifier or literal: no sole shape is read of it, and every lane binds it as the
-    /// computed operand it is (<see cref="CompoundOperand"/>), never as the literal or identifier it encloses. The
-    /// boolean node holds no context for the parenthesized expression itself, which is why it is a field of its own and
-    /// <see cref="Arith"/> is then null (kb/Work PB3760 review R1-1).</param>
-    internal readonly record struct ArgumentOperand(
-        Core.LiteralContext? Literal, Core.NonNumericLiteralContext? NonNumericLiteral, string? SoleNumericLiteral,
-        Core.DataReferenceContext? Reference, Core.BooleanExpressionContext? Bool, Core.ArithmeticExpressionContext? Arith,
-        Core.ArithmeticExpressionContext? Grouped);
-
-    /// <summary>⛔ THE ONE PARSE-TREE REDUCTION OF AN ACTIVATION ARGUMENT, ISO §2023:14.9.4.4 GR8 (CALL) and §2023:14.9.23.4 GR4
-    /// (INVOKE), the same sentence: "An argument that consists merely of a single identifier or literal is regarded as
-    /// an identifier or literal rather than an arithmetic or boolean expression". Every CALL spelling (BY CONTENT, BY
-    /// VALUE, keyword-less) and every INVOKE argument asks it (kb/Work PB613, PB3101).
-    /// <para>The parse node an operand lands in is not its meaning. <c>arithmeticExpression</c> subsumes a
-    /// <c>dataReference</c> and every numeric literal, and the <c>{boolExprAhead()}?</c>-gated
-    /// <c>booleanExpression</c> subsumes both, its leaf being <c>valueOperand</c> (<c>arithmeticExpression |
-    /// nonNumericLiteral</c>). The predicate's scan runs to the statement's period, so in <c>USING BY CONTENT "AB"
-    /// BY CONTENT B1 B-AND B2</c> the first argument reaches the boolean node on the second one's operator. A boolean
-    /// node with no boolean operator therefore reduces to its bare <c>valueOperand</c> (its <see cref="SoleFactor"/>),
-    /// BOTH legs: the CALL copy once recovered only the arithmetic leg, and "AB" then bound as nothing (PB238).</para>
-    /// <para>It used to be written twice, <c>CallBinder.Gr8Classify</c> and an inline block in
-    /// <c>OoBinder.OoBindInvocationArg</c>, and only the INVOKE copy folded a sole numeric literal. Pure: it reads
-    /// parse contexts, resolves nothing and reports nothing. It has NO bound-tree twin, and must not regain one (kb/Work
-    /// PB3760): the expression binder drops grouping parentheses, so a literal "recovered" from a bound expression took
-    /// <c>(3)</c> for the literal 3. Each lane binds the <see cref="ArgumentOperand.SoleNumericLiteral"/> this answers as the
-    /// literal operand (<c>-1.5E-3</c>, which the expression binder takes as a negation, included).</para>
-    /// <para>⛔ THE REDUCTION NEVER CROSSES A GROUPING PARENTHESIS. A condition may unwrap one (§2023:8.8.4.2.1: parentheses
-    /// around a simple condition change nothing, which is <see cref="UnwrapBareBool"/>'s job); an argument may not, because
-    /// GR8's test is what the argument CONSISTS of. <c>(3)</c> and <c>(N)</c> held in the boolean node's
-    /// <c>( booleanExpression )</c> factor are the arithmetic expression <see cref="ArgumentOperand.Grouped"/> names, as they
-    /// are when no later B-operator steers them there; unwrapped, <c>(3)</c> was the literal 3 into a plain-group formal and
-    /// <c>(N)</c> crossed BY REFERENCE, so the callee's store reached N (kb/Work PB3760 review R1-1). A parenthesized
-    /// NONNUMERIC operand stays the boolean expression it is written as: <c>(B"1")</c> is "a boolean expression enclosed in
-    /// parentheses" (§2023:8.8.2), never literal-2.</para></summary>
-    internal static ArgumentOperand ReduceArgument(Core.LiteralContext? literal, Core.DataReferenceContext? reference,
-        Core.BooleanExpressionContext? boolExpr, Core.ArithmeticExpressionContext? arith)
-    {
-        var nonNumeric = literal?.nonNumericLiteral();
-        Core.ArithmeticExpressionContext? grouped = null;
-        if (boolExpr is not null && SoleFactor(boolExpr) is { } factor)
-        {
-            if (factor.valueOperand() is { } bare)
-            {
-                boolExpr = null;
-                arith = bare.arithmeticExpression();
-                nonNumeric = bare.nonNumericLiteral();
-            }
-            else if (factor.booleanExpression() is { } inner && UnwrapBareBool(inner)?.arithmeticExpression() is { } content)
-            {
-                boolExpr = null;
-                grouped = content;
-            }
-        }
-        string? soleNumeric = arith is not null ? SoleNumLiteral(arith) : null;
-        return new(literal, nonNumeric, soleNumeric, reference ?? SoleDataReference(arith), boolExpr, arith, grouped);
-    }
-
-    /// <summary>The reduction of the ONE <c>expressionArgument</c> operand brace (kb/Work PB6437) — CALL's keyword-less and BY
-    /// CONTENT operand, the INVOKE statement's, and the inline method invocation's argument — read off the rule that writes
-    /// it once. Null (an argument written with another phrase) reduces to no operand. Its address-identifier arm is not an
-    /// operand shape: the caller reads it first.</summary>
-    internal static ArgumentOperand ReduceArgument(Core.ExpressionArgumentContext? argument) =>
-        ReduceArgument(argument?.literal(), null, argument?.booleanExpression(), argument?.arithmeticExpression());
-
-    /// <summary>The single leaf <c>valueOperand</c> of a B-op-FREE boolean expression (walking single-child
-    /// tiers and paren groups), for re-binding as a normal operand; null if the shape is not a bare operand.</summary>
-    /// <remarks>THE discriminator for every <c>{boolExprAhead()}?</c>-gated alternative, not just this one:
-    /// the predicate's scan is condition-shaped and may fire on a B-operator that belongs elsewhere in the
-    /// statement, so a parse tree reaching a boolean alternative is not proof of a boolean expression. A
-    /// non-null result means "this operand carries NO boolean operator and is a bare operand" — reduce it and
-    /// bind it through the ordinary channel. An activation argument is reduced by <see cref="ReduceArgument"/>
-    /// instead, which stops at the grouping parentheses this walks through (fix-queue PB46, kb/Work PB613, PB3760).</remarks>
-    internal static Core.ValueOperandContext? UnwrapBareBool(Core.BooleanExpressionContext ctx) =>
-        SoleFactor(ctx) switch
-        {
-            { } f when f.valueOperand() is { } vo => vo,
-            { } f when f.booleanExpression() is { } inner => UnwrapBareBool(inner),   // ( … ) group
-            _ => null,   // a B-NOT factor carries a B-op
-        };
-
-    /// <summary>The ONE <c>booleanFactor</c> of a boolean expression with no binary or shift operator, else null — the
-    /// node <see cref="UnwrapBareBool"/> walks through and <see cref="ReduceArgument"/> stops at.</summary>
-    private static Core.BooleanFactorContext? SoleFactor(Core.BooleanExpressionContext ctx)
-    {
-        var xor = ctx.booleanXorTerm();
-        if (xor.Length != 1) return null;
-        var and = xor[0].booleanAndTerm();
-        if (and.Length != 1) return null;
-        var shift = and[0].booleanShiftTerm();
-        // A bare operand has a single shift term with NO shift suffix (a shift op means it is a real expression).
-        if (shift.Length != 1 || shift[0].booleanShiftSuffix().Length != 0) return null;
-        return shift[0].booleanFactor();
-    }
-
     /// <summary>The carried subject + relational operator for ABBREVIATED COMBINED RELATION CONDITIONS (ISO §2023:8.8.4.12).
     /// In a paren-free sequence of relations joined by AND/OR/XOR, a succeeding relation may omit the subject (operator
     /// stated, e.g. the <c>&lt; C</c> in <c>A &gt; B OR &lt; C</c>) or the subject AND operator (a bare operand, e.g.
@@ -524,7 +403,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         /// (<see cref="RecordInsertedSubject"/>), so a post-bind reader of a written relation reads the subject this binder
         /// inserted and never carries the abbreviation a second time (kb/Work PB6679).</summary>
         public Core.ValueOperandContext? SubjectNode;
-        public string? Op;
+        public RelationalOperator? Op;
         /// <summary>ISO §2023:14.9.13.3 SR8 — the EVALUATE SELECTION SUBJECT that the leftmost, elided portion of a
         /// partial-expression is spliced from ("condition-2 is the conditional expression that results from
         /// preceding partial-expression-1 by the selection subject"). Null in every ordinary condition context,
@@ -781,17 +660,17 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // simple condition, never abbreviated) and their SUCCEEDING spelling (every connective's operand, whose
         // leftmost element may be §2023:8.8.4.12's abbreviated relation — kb/Work PB1390). Both fold with the ONE
         // sequence binder, which threads the abbreviation carry through the whole sequence in source order.
-        Core.LogicalOrExpressionContext orExpr => BindFlatSequence(orExpr, "||", carry),
-        Core.LogicalXorExpressionContext xorExpr => BindFlatSequence(xorExpr, "^", carry),
-        Core.LogicalAndExpressionContext andExpr => BindFlatSequence(andExpr, "&&", carry),
-        Core.SucceedingXorExpressionContext sXor => BindFlatSequence(sXor, "^", carry),
-        Core.SucceedingAndExpressionContext sAnd => BindFlatSequence(sAnd, "&&", carry),
+        Core.LogicalOrExpressionContext orExpr => BindFlatSequence(orExpr, LogicalOperator.Or, carry),
+        Core.LogicalXorExpressionContext xorExpr => BindFlatSequence(xorExpr, LogicalOperator.Xor, carry),
+        Core.LogicalAndExpressionContext andExpr => BindFlatSequence(andExpr, LogicalOperator.And, carry),
+        Core.SucceedingXorExpressionContext sXor => BindFlatSequence(sXor, LogicalOperator.Xor, carry),
+        Core.SucceedingAndExpressionContext sAnd => BindFlatSequence(sAnd, LogicalOperator.And, carry),
         Core.SucceedingConditionContext sc => BindCondition(sc.GetChild(0), carry),
         // §2023:14.9.13.3 SR5's spine — the SAME three logical tiers with only the leading element elided, so they
         // fold with the SAME sequence binder and inherit its short-circuit / user-function cardinality rules.
-        Core.PartialExpressionContext pOr => BindFlatSequence(pOr, "||", carry),
-        Core.PartialXorExpressionContext pXor => BindFlatSequence(pXor, "^", carry),
-        Core.PartialAndExpressionContext pAnd => BindFlatSequence(pAnd, "&&", carry),
+        Core.PartialExpressionContext pOr => BindFlatSequence(pOr, LogicalOperator.Or, carry),
+        Core.PartialXorExpressionContext pXor => BindFlatSequence(pXor, LogicalOperator.Xor, carry),
+        Core.PartialAndExpressionContext pAnd => BindFlatSequence(pAnd, LogicalOperator.And, carry),
         Core.PartialComparisonContext pc => BindPartialComparison(pc, carry),
         Core.UnaryLogicalExpressionContext u => u.NOT() is not null
             ? new BoundNot(BindCondition(u.primaryCondition(), carry)) : BindCondition(u.primaryCondition(), carry),
@@ -864,7 +743,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// short-circuit reaches it. The FIRST operand always evaluates — its activations stay statement-hoisted
     /// (exact) unless an ENCLOSING repeated window drains them. XOR is exempt: both operands are always
     /// required (§2023:8.8.4.9), so a hoist is exact for every XOR operand.</summary>
-    private BoundCondition BindFlatSequence(IParseTree ctx, string op, AbbrevCarry carry)
+    private BoundCondition BindFlatSequence(IParseTree ctx, LogicalOperator op, AbbrevCarry carry)
     {
         var parts = new List<BoundCondition>();
         for (int i = 0; i < ctx.ChildCount; i++)
@@ -874,7 +753,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             if (ch is ITerminalNode or Core.XorOperatorContext) continue;
             var udfMark = host.Window.Mark;
             parts.Add(BindCondition(ch, carry));
-            if (parts.Count > 1 && op != "^")
+            if (parts.Count > 1 && op != LogicalOperator.Xor)
                 parts[^1] = host.Window.AttachPerEvaluation(parts[^1], udfMark);
         }
         return parts.Count == 1 ? parts[0] : new BoundLogical(op, parts);
@@ -957,7 +836,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             return Refused("abbreviated relation with no preceding relation subject");
         }
         RelationalOperator written = RelationalOperators.Of(ar.comparisonOperator());
-        string op = BoundOperatorOf(negateOperator ? written.Negated() : written);
+        RelationalOperator op = negateOperator ? written.Negated() : written;
         carry.Op = op;
         statedObject = ComparisonOperand(ar.comparisonOperand());
         RecordInsertedSubject(ar.comparisonOperand().valueOperand(), carry);
@@ -1332,7 +1211,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // A fully-stated relation establishes the subject + operator for any following abbreviated relation in the
             // sequence (ISO §2023:8.8.4.12.4 GR1 — "the last preceding stated subject … and the last stated operator").
             BoundOperand subject = ComparisonOperand(operands[0]);
-            string op = BoundOperatorOf(RelationalOperators.Of(opCtx));
+            RelationalOperator op = RelationalOperators.Of(opCtx);
             carry.Subject = subject;
             carry.SubjectNode = operands[0].valueOperand();
             carry.Op = op;
@@ -1419,7 +1298,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="RecordInsertedSubject"/>).</summary>
     private BoundCondition BindObjectOfRelation(Core.ValueOperandContext? vo, System.Func<BoundOperand> bindOperand, AbbrevCarry carry)
     {
-        var bound = WrittenRelational(carry.Subject!, carry.Op!, bindOperand());
+        var bound = WrittenRelational(carry.Subject!, carry.Op!.Value, bindOperand());
         RecordInsertedSubject(vo, carry);
         return bound;
     }
@@ -1439,7 +1318,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     private BoundConditionError RefuseNonCondition(Core.ValueOperandContext? vo)
     {
         string text = vo is null ? "operand" : WrittenSource.Of(vo);
-        var dref = ConditionOperandExpression(vo) is { } expr ? SoleDataRef(expr) : null;   // `(X)` names X (kb/Work PB1464)
+        var dref = ConditionOperandExpression(vo) is { } expr ? SoleOperand.DataRef(expr) : null;   // `(X)` names X (kb/Work PB1464)
         string? what = null;
         // A constant-name is the literal it substitutes (§2023:13.10.4 GR1), and a symbolic-character a figurative constant
         // (§2023:12.3.7.4 GR11a): neither is a data item, and neither is a condition — a boolean constant never gets
@@ -1547,7 +1426,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // THROUGH its enclosing parentheses: `(X1)`, `NOT (S1-OFF)` and `(BW)` are the level-88, the switch-status
         // condition-name and the boolean item they enclose.
         var inner = ConditionOperandExpression(vo);
-        if (inner is { } expr && SoleDataRef(expr) is { } dref && ConditionOf(dref) is { } cond)
+        if (inner is { } expr && SoleOperand.DataRef(expr) is { } dref && ConditionOf(dref) is { } cond)
             // The reference's subscripts identify the CONDITIONAL VARIABLE's occurrence (§2023:8.4.2.3 Format 2).
             // Capture EC-RANGE-INVALID checking (§2023:14.7.8 GR2 — an inverted alphanumeric/national VALUE THRU range).
             return BareOperandAnalysis.OfCondition(BareOperandForm.ConditionName,
@@ -1559,7 +1438,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // the §2023:8.4.6.1 own item that a CONTAINER's switch name yields to; a switch declared in the SAME element as a
         // level-88 of the spelling never gets here, ConditionOf having refused the pair as non-unique (§2023:8.4.2.2.1;
         // kb/Work PB3347). BEFORE the abbreviated-carry fallback.
-        if (inner is { } swx && SoleDataRef(swx) is { } swr && host.Alter.SwitchCondOf(swr) is { } swCond)
+        if (inner is { } swx && SoleOperand.DataRef(swx) is { } swr && host.Alter.SwitchCondOf(swr) is { } swCond)
             return BareOperandAnalysis.OfCondition(BareOperandForm.SwitchStatus, swCond);
         // ⛔ §2023:13.16.3 SR23's NEGATIVE side (kb/Work PB567): a declared level-88 written under qualifiers its
         // conditional variable is not subordinate to — and that no DATA-name under those qualifiers answers
@@ -1571,7 +1450,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // wrong with it, such as a subscript on a scalar (§2023:8.4.2.3.3 SR2, COBOL2096; kb/Work PB4433). A constant-name,
         // index-name, CAPACITY register or file-name of a NEARER source element is the referenced item the same way
         // (kb/Work PB4432 review R1-1), and the value arm refuses it as the operand it is.
-        if (inner is { } mqx && SoleDataRef(mqx) is { } mqr && ctx.Refs.Probe(mqr) is null
+        if (inner is { } mqx && SoleOperand.DataRef(mqx) is { } mqr && ctx.Refs.Probe(mqr) is null
             && !NamesHidingDataItem(mqr) && HidingClassPhrase(mqr) is null && ReportMisqualifiedCondition(mqr))
             return BareOperandAnalysis.OfCondition(BareOperandForm.ConditionName,
                 Refused($"condition-name '{WrittenSource.Of(mqr)}'"));
@@ -1613,9 +1492,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         be is not null && HasBoolOp(be) ? be : null;
 
     /// <summary>The bare operand a boolean-expression node reduces to when it carries NO boolean operator, else null
-    /// — <see cref="OperatorBearing"/>'s complement, over <see cref="UnwrapBareBool"/>.</summary>
+    /// — <see cref="OperatorBearing"/>'s complement, over <see cref="ActivationArguments.UnwrapBareBool"/>.</summary>
     internal static Core.ValueOperandContext? BareOperandOf(Core.BooleanExpressionContext? be) =>
-        be is not null && !HasBoolOp(be) ? UnwrapBareBool(be) : null;
+        be is not null && !HasBoolOp(be) ? ActivationArguments.UnwrapBareBool(be) : null;
 
     /// <summary>The expression a bare operand denotes AS A CONDITION OPERAND: its arithmetic expression with the
     /// parentheses that enclose the whole of it removed, because §2023:8.8.4.2.1 says parentheses around a simple
@@ -1633,7 +1512,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// (dictionary lookups and the diagnostic-free <see cref="ReferenceResolver.DescribesOwnItem"/>), so a
     /// classifier may ask it before anything is bound.</summary>
     public Core.CobolWordContext? BareClassWord(Core.ValueOperandContext? vo) =>
-        vo?.arithmeticExpression() is { } expr && SoleDataRef(expr) is { } dref && dref.dataReferenceSuffix().Length == 0
+        vo?.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref && dref.dataReferenceSuffix().Length == 0
             && ReferenceResolver.WrittenWordOf(dref) is { } word && ctx.Data.SpecialNames.IsClassConditionWord(word) && !ctx.Refs.DescribesOwnItem(dref)
             ? dref.cobolWord() : null;   // WrittenWordOf: a counter register's cobolWord() is its QUALIFIER (kb/Work PB4154, PB4947)
 
@@ -1718,7 +1597,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// kb/Work PB1470), of the operands as WRITTEN (an EVALUATE subject's intermediate reads through to the operand it
     /// holds) — then builds the node through <see cref="CheckedRelational"/>. EVALUATE's subject/object pairs and
     /// ranges reach <see cref="CheckedRelational"/> directly: §2023:14.9.13.3 SR10's Table 15 governs them.</summary>
-    private BoundCondition WrittenRelational(BoundOperand left, string op, BoundOperand right)
+    private BoundCondition WrittenRelational(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
         ctx.Validation.CheckRelationHasNonLiteralOperand(Written(left), Written(right));
         return CheckedRelational(left, op, right);
@@ -1731,7 +1610,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// on boolean operands is COBOL5995; an EVALUATE THRU range over a boolean subject trips the same check,
     /// §2023:14.9.13.3 SR4). Figurative ZERO is boolean zeros by context (§2023:8.3.3.6.4 GR4); every other figurative
     /// against a boolean operand is non-boolean.</summary>
-    public BoundCondition CheckedRelational(BoundOperand left, string op, BoundOperand right)
+    public BoundCondition CheckedRelational(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
         // The edition-invariant §2023:8.8.4.2.2 / §2023:8.8.4.2.3 SR band (class-boolean comparability + the
         // strongly-typed-group rules) is the ONE StatementValidation home (10t/3 — the 10o deviation-(b)
@@ -1762,8 +1641,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     public BoundCondition CheckedRangeMembership(BoundOperand subject, BoundOperand lo, BoundOperand hi, bool checkInvalid,
         RangeCollationId? collation)
     {
-        ctx.Validation.CheckRelationalOperands(Written(subject), ">=", lo);
-        ctx.Validation.CheckRelationalOperands(Written(subject), "<=", hi);
+        ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.GreaterOrEqual, lo);
+        ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.LessOrEqual, hi);
         return new BoundRangeMembership(subject, lo, hi, CheckInvalid: checkInvalid, Collation: collation);
     }
 
@@ -1800,7 +1679,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // written operand itself on the single-use path, or the operand an intermediate stands for (Written) when
         // §2023:14.9.13.4 GR3 materialized one (two or more uses, or one use in a later arm).
         var writtenValue = value is BoundFieldOperand fv ? Written(fv) : value;
-        if (writtenValue is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleDataReference(node?.arithmeticExpression()) is { } ixRef)
+        if (writtenValue is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleOperand.DataRef(node?.arithmeticExpression()) is { } ixRef)
         {
             using var __ = ctx.Edition.At(node);
             var screenedIx = host.Expr.ScreenIndexNameSignOperand(ix, ixRef);
@@ -1831,49 +1710,12 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// unary-signed expression stays Format 1 (the algebraic test). The paren distinction is invisible in the
     /// bound tree (<c>(FL)</c> and <c>FL</c> bind identically), so it is decided on the PARSE shape here.</summary>
     private bool IsFormat2FloatSign(Core.ValueOperandContext? operand) =>
-        SoleDataReference(operand?.arithmeticExpression()) is { } dref
+        SoleOperand.DataRef(operand?.arithmeticExpression()) is { } dref
         && ctx.Refs.Probe(dref) is { Item.Pic: { } pic }      // Probe — a routing predicate is diagnostic-free (R30)
         // ⛔ STANDARD float (§2023:3.166 / §2023:3.167), never PicInfo.IsFloat: FLOAT-SHORT / FLOAT-LONG / FLOAT-EXTENDED and
         // COMP-1 / COMP-2 are floating-point but NOT standard, so SR1 makes a bare one arithmetic-expression-1 and
         // GR1's ALGEBRAIC test answers (a FLOAT-LONG zero IS POSITIVE is false — kb/Work PB1471).
         && UsageFamilies.IsStandardFloat(pic.Usage);
-
-    /// <summary>The operand's sole unparenthesized data reference, or null when the arithmetic expression carries
-    /// any operator, a unary sign, or enclosing parentheses (the list patterns fail for ≥2 sub-terms, and
-    /// <c>primaryExpression().dataReference()</c> is null for the unary-sign and <c>LPAREN … RPAREN</c> primaries —
-    /// GROUPING-PAREN-ONLY: a <c>primaryExpression</c> parenthesis is always the arithmetic grouping one, never
-    /// the §2023:8.4.3.2.3 SR6 argument-list twin, which belongs to <c>functionCall</c>)
-    /// — the SR2 "single data item … not enclosed in parentheses" reduction, mirroring
-    /// <see cref="IntrinsicBinder"/>.SoleDataReference. Subscript/ref-mod parens inside the dataReference are fine.
-    /// <para>⚠ NULL-TOLERANT WRAPPER over the ONE <see cref="SolePrimary"/> descent. It used to be a second,
-    /// independently-written implementation (tier-by-tier list patterns) that agreed with
-    /// <see cref="SoleDataRef"/> by coincidence rather than by construction — one mechanism written twice, and a
-    /// live drift hazard the moment the family grew a third member (kb/Work PB172).</para></summary>
-    internal static Core.DataReferenceContext? SoleDataReference(Core.ArithmeticExpressionContext? arith) =>
-        SolePrimary(arith)?.dataReference();
-
-    /// <summary>The FOURTH member of the sole-operand family — an expression that is nothing but an INLINE
-    /// METHOD INVOCATION (ISO §2023:8.4.3.1.2 Format 4; kb/Work PB428). Same reason as its three siblings: the
-    /// construct is an IDENTIFIER, <c>arithmeticExpression</c> subsumes it, and a caller that reads the parse
-    /// node instead of the meaning applies an expression rule to an identifier — which is precisely how an
-    /// alphanumeric-returning invocation came to be refused as a method ARGUMENT (§2023:14.8.2.3.3 rule 2a's
-    /// COMPUTE lane instead of rule 2d's MOVE lane). Over the ONE <see cref="SolePrimary"/> descent, never a
-    /// second walk.
-    /// <para>⛔ AND ITS TWO OO SIBLINGS RIDE WITH IT (kb/Work PB1425): an object-view (Format 5) and SELF / SUPER
-    /// (Format 6) are identifiers the expression tier now carries too, and a sole one is an identifier of class
-    /// object, never an arithmetic expression. Every consumer of the family reads all three through this one
-    /// reduction and binds them through the ONE door, <c>OoBinder.OoBindOoIdentifier</c>; a consumer whose rule
-    /// treats SELF by name (SET Format 5, the INVOKE argument) asks <see cref="SolePredefinedObject"/> first.</para></summary>
-    internal static Antlr4.Runtime.ParserRuleContext? SoleOoIdentifier(Core.ArithmeticExpressionContext? arith) =>
-        SolePrimary(arith) is { } p
-            ? (Antlr4.Runtime.ParserRuleContext?)p.inlineMethodInvocation()
-              ?? (Antlr4.Runtime.ParserRuleContext?)p.objectView() ?? p.selfAndSuper()
-            : null;
-
-    /// <summary>An expression that is nothing but SELF or [object-class-name-1 OF] SUPER (§2023:8.4.3.1.2 Format 6) — for
-    /// the positions whose rules name SELF itself (§2023:14.9.39.3's SELF sender, §2023:14.8.2.3.3's SET-rule argument).</summary>
-    internal static Core.SelfAndSuperContext? SolePredefinedObject(Core.ArithmeticExpressionContext? arith) =>
-        SolePrimary(arith)?.selfAndSuper();
 
     /// <summary>Bind a comparison operand: a non-numeric literal, a sole data reference, or a numeric expression.</summary>
     /// <para>⛔ AN ADDRESS-IDENTIFIER IS A RELATION OPERAND (kb/Work PB1021): §2023:8.8.4.2.2 Format 3 prints
@@ -1900,7 +1742,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             || ReferenceEquals(whole, enclosed) || !IsBooleanValueOperand(vo))
             return null;
         // ExpressionAsWritten: the enclosed item's own operand carries no trace of the parentheses (kb/Work PB4763).
-        return SoleDataRef(enclosed) is { } enclosedRef ? host.Expr.FieldOperand(enclosedRef) with { ExpressionAsWritten = true }
+        return SoleOperand.DataRef(enclosed) is { } enclosedRef ? host.Expr.FieldOperand(enclosedRef) with { ExpressionAsWritten = true }
             : new BoundBoolOperand(BindBoolOperandValue(vo)) { ExpressionAsWritten = true };
     }
 
@@ -1926,7 +1768,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (host.Expr.NullAdmittingOperand(vo?.nonNumericLiteral()) is { } litOp) return litOp;
         if (EnclosedBooleanOperand(vo) is { } enclosedBoolean) return enclosedBoolean;
         if (vo?.arithmeticExpression() is { } expr)
-            return SoleDataRef(expr) is { } dref ? host.Expr.FieldOperand(dref)
+            return SoleOperand.DataRef(expr) is { } dref ? host.Expr.FieldOperand(dref)
                 // ⛔ THE SOLE-FUNCTION SHORT-CIRCUIT (kb/Work PB172), the fourth member of the family above and
                 // the one whose absence made the §2023:8.8.1.1 intrinsic screen unwidenable. §2023:15.2 gives a function
                 // "the class and category" of its result and says it "may be used anywhere a sending data item
@@ -1936,7 +1778,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                 // which is why PB155's widening had to be reverted. A PARENTHESIZED form is deliberately NOT
                 // short-circuited: `(FUNCTION LOWER-CASE(X))` is "an arithmetic expression enclosed in
                 // parentheses" (§2023:8.8.1.1) and the single-child descent gives that for free.
-                : SoleFunctionCall(expr) is { } sfc
+                : SoleOperand.FunctionCall(expr) is { } sfc
                     ? IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(sfc), functionValue: true)
                 // Its §2023:8.4.3.1.2 Format-4 twin (kb/Work PB1142): a SOLE inline method invocation "references a
                 // temporary data item with the same class, category, and content as the temp-identifier" (ISO
@@ -1945,11 +1787,11 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                 // too, so the sole form must be short-circuited here for the same reason PB172 gave the function.
                 // An object-view and SELF ride the same reduction (kb/Work PB1425): §2023:8.8.4.2.15, "An operand of class
                 // object may be compared with another operand of class object" — `IF O = SELF`, `IF U AS C = D`.
-                : SoleOoIdentifier(expr) is { } soi ? host.Oo.OoIdentifierOperand(soi)
+                : SoleOperand.OoIdentifier(expr) is { } soi ? host.Oo.OoIdentifierOperand(soi)
                 // A sole numeric LITERAL stays a literal operand — against an alphanumeric/group operand it
                 // participates as its WRITTEN character form, leading zeros intact (ISO §2023:8.8.4.2.1), which a
                 // computed wrapper would lose.
-                : SoleNumLiteral(expr) is { } lit ? host.Expr.NumericLiteralOperand(lit)
+                : SoleOperand.NumericLiteralOrZero(expr) is { } lit ? host.Expr.NumericLiteralOperand(lit)
                 : CompoundOperand(expr);
         return BoundOperandError.Refused(ctx.Edition, role);
     }
@@ -2132,63 +1974,4 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     private bool CapacityRegisterHides(Core.DataReferenceContext dref, List<Condition88> tier) =>
         tier.Count != 0 && ctx.Refs.CapacityRegisterFor(dref, report: false) is { Reached.Count: > 0 } cap
         && ctx.Data.State.Forest.DeclaringDepth(cap.Table) < ctx.Data.State.Forest.DeclaringDepth(tier[0].Parent);
-
-
-    // ── Helpers ─────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>The spelling a relation takes in the bound tree: the comparison <see cref="BoundRelational.Op"/> and
-    /// <see cref="BoundKeyedStart.Op"/> carry (the tolerated L9 leak of DESIGN-backend-abstraction §1.3: a C# operator on
-    /// the bound tree). The relation itself is decided once, by <see cref="RelationalOperators.Of"/> (kb/Work PB6334);
-    /// this is the one place the binder spells it.</summary>
-    public static string BoundOperatorOf(RelationalOperator op) => op switch
-    {
-        RelationalOperator.Equal => "==",
-        RelationalOperator.NotEqual => "!=",
-        RelationalOperator.Less => "<",
-        RelationalOperator.LessOrEqual => "<=",
-        RelationalOperator.Greater => ">",
-        RelationalOperator.GreaterOrEqual => ">=",
-        _ => throw new ArgumentOutOfRangeException(nameof(op), op, "not a relational operator"),
-    };
-
-    public static Core.DataReferenceContext? SoleDataRef(Core.ArithmeticExpressionContext expr) =>
-        SolePrimary(expr)?.dataReference();
-
-    /// <summary>The raw text of an arithmetic expression that CONSISTS OF a sole numeric literal — sign
-    /// included — else null. Figurative ZERO in an arithmetic context is that literal's <c>"0"</c>
-    /// (§2023:8.3.3.6.4 GR1).
-    /// <para>⛔ THIS MEMBER DOES NOT RIDE <see cref="SolePrimary"/>, AND THAT IS THE RULE, NOT AN EXCEPTION
-    /// (kb/Work PB400). Its siblings answer §2023:8.8.4.7.3 SR2's "a single data item … not enclosed in
-    /// parentheses", for which a leading sign makes the operand compound; this one answers "consists of a
-    /// single literal", and §2023:8.3.3.3.2 SR2 puts an ADJACENT sign INSIDE the literal. Sharing the
-    /// primary-only descent answered the second question with the first one's answer, so
-    /// <c>EVALUATE -5 WHEN 6</c> classified as an arithmetic expression (Table 15 accepted a blank cell) and
-    /// <c>EVALUATE WS-X WHEN -5</c> over a <c>PIC X</c> item bound the object as a COMPUTED expression instead
-    /// of the literal §2023:8.8.4.2.1 makes participate as its written character form — a run-time fault on
-    /// conforming source, in EVALUATE and in the plain relation alike. The contiguity test itself is
-    /// <see cref="SoleOperand.NumericLiteral"/>, shared with the §2023:7.3.11.4 GR5 / §2023:13.10.3 SR1 arms.</para></summary>
-    public static string? SoleNumLiteral(Core.ArithmeticExpressionContext expr) =>
-        SoleOperand.NumericLiteral(expr)
-        ?? (SolePrimary(expr)?.ZERO_ARITH() is not null ? "0" : null);
-
-    /// <summary>⛔ THE ONE "is this expression a single unparenthesized primary" DESCENT — the shared body of
-    /// <see cref="SoleDataRef"/>, <see cref="SoleNumLiteral"/>, <see cref="SoleFunctionCall"/> and
-    /// <see cref="SoleDataReference"/>. Any operator, unary sign, or enclosing parenthesis gives the node more
-    /// than one child and stops the descent, which IS the §2023:8.8.4.7.3 SR2 "single data item … not enclosed in
-    /// parentheses" reduction and the §2023:8.8.1.1 sole-vs-compound boundary at once.
-    /// <para>⚠ IT REPLACES FOUR COPIES OF ITSELF, not the two the cluster analysis predicted — the fourth,
-    /// <see cref="SoleFunctionCall"/>, was found only because adding a fifth collided with it at compile time
-    /// (kb/Work PB172). Three were this single-child descent written out again; the former
-    /// <see cref="SoleDataReference"/> was an independently-written tier-by-tier list-pattern version that agreed
-    /// with them by coincidence rather than by construction. A family of four near-duplicates around a boundary
-    /// this load-bearing is a drift hazard, and the collision was luck: two of them were byte-identical bodies
-    /// differing only in the accessor on the last line (feedback_one_mechanism_per_job).</para>
-    /// <para>⛔ AND THE BODY NOW LIVES ONE LAYER DOWN, in <see cref="SoleOperand"/> (kb/Work PB224). Two more
-    /// copies survived the PB172 collapse because they were out of reach of a compiler-side helper —
-    /// <c>IntrinsicBinder.SoleDataReference(FunctionArgumentContext)</c> (same assembly, a list-pattern
-    /// re-implementation) and <c>CompileTimeExpressionEvaluator.SoleDataRef</c> (a DIFFERENT assembly,
-    /// <c>WiseOwl.Cobol.Frontend</c>). The descent reads PARSE TREES and nothing else, so the frontend is its
-    /// correct home and both layers now read the same body.</para></summary>
-    private static Core.PrimaryExpressionContext? SolePrimary(Core.ArithmeticExpressionContext? expr) =>
-        SoleOperand.Primary(expr);
 }

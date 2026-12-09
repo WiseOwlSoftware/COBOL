@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// families that call them are converted, and each is deleted in the change that converts its last caller (kb/Work PB6869, "Deletions owed"): this class is then the one
 /// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
 /// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (no program class's code names it), a
-/// window or view place, a decorator, a bit or national group, and a position whose type the model does not state (a pointer displacement, a window offset) throw
+/// window or view place, a decorator, a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement, a window offset) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
 internal sealed class PlaceTree
@@ -81,11 +81,11 @@ internal sealed class PlaceTree
     };
 
     /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>: <c>PlaceRenderer.Write</c> of the same two places. A member stores through the sending
-    /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3), exactly as the text does.</summary>
+    /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3), exactly as the text does. A bit or national group receiving as an elementary item takes
+    /// its value through <see cref="WriteGroupValue"/>.</summary>
     public EmitStmt Write(Place p, EmitExpr rhs)
     {
-        if (p.Item.IsAsIfElementary)
-            throw Unbuilt("a store into a bit or national group (it takes the generated FromBits / FromNat distribution, not a field store)");
+        if (p.Item.IsAsIfElementary) return WriteGroupValue(p, rhs);
         return p switch
         {
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
@@ -268,6 +268,24 @@ internal sealed class PlaceTree
         _ => throw Unbuilt($"the value of a bit or national {group.GetType().Name}"),
     };
 
+    /// <summary>⛔ THE STORE OF A BIT OR NATIONAL GROUP'S VALUE: <c>PlaceRenderer.ElementaryWrite</c>'s record-struct arm, the receiving twin of <see cref="SendingGroupValue"/>. A bit
+    /// group receiving as "an elementary data item of usage bit … described with PICTURE 1(m)" (§2023:13.18.29.4 GR1b) takes its boolean positions through the struct's
+    /// <c>FromBits</c>, a national group (GR2b) its national positions through <c>FromNat</c>, each called on the receiving accessor of a dynamic-table element
+    /// (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>) and on the place otherwise. A REDEFINES view's window, an alias, the DEBUG-ITEM register and a decorator (an
+    /// occurs-depending group, whose store splices the current extent, §2023:13.18.38.4 GR8) refuse, as <see cref="SendingGroupValue"/>'s arms do.</summary>
+    private EmitStmt WriteGroupValue(Place group, EmitExpr value) => group switch
+    {
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name} (its write is a window splice)"),
+        PlaceDecorator d => throw Unbuilt($"a store of the value of a bit or national {d.GetType().Name} (an occurs-depending extent)"),
+        MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, StoreMember(group.Item), value)),
+        DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, StoreMember(group.Item), value)),
+        _ => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name}"),
+    };
+
+    /// <summary>The struct member that stores a bit or national group's value (<c>PlaceRenderer.ElementaryStore</c>'s two channels).</summary>
+    private static Func<ModuleType, MethodRef> StoreMember(DataItem group) =>
+        group.GroupUsage is GroupUsage.Bit ? RecordStructMembers.FromBits : RecordStructMembers.FromNat;
+
     /// <summary>The struct member that answers a bit or national group's value (<c>PlaceRenderer.ChannelOf</c>'s two as-if-elementary channels).</summary>
     private static Func<ModuleType, MethodRef> ChannelMember(DataItem group) =>
         group.GroupUsage is GroupUsage.Bit ? RecordStructMembers.AsBits : RecordStructMembers.AsNat;
@@ -300,6 +318,7 @@ internal sealed class PlaceTree
     /// arm, the place's <c>WithLeaves</c> stored back through <see cref="Write"/>.</summary>
     public EmitStmt WriteGroupLeaves(Place group, EmitExpr leaves) => group switch
     {
+        { Item.IsAsIfElementary: true } => throw Unbuilt("the leaf vector stored into a bit or national group (its store is its value's, FromBits / FromNat)"),
         _ when PlaceRenderer.IsCellBacked(group) => throw Unbuilt("the leaf vector stored into a group in a storage cell (each member through its window)"),
         MemberPlace m => Write(group, StructCall(m.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
         DynTablePlace d => Write(group, StructCall(d.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
