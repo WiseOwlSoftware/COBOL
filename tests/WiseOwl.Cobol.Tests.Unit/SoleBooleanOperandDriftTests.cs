@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The shape that makes the next host automatic: <c>ConditionBinder.BindSoleBooleanOperand</c> and its
 /// diagnostic-free twin <c>IsSoleBooleanOperand</c> are the only readers of the sole-identifier forms; the boolean
 /// expression's own leaf (<c>BindBoolOperandValue</c> and the routing predicate <c>IsBooleanValueOperand</c>) and
-/// COMPUTE's re-route all ask them. This pins that wiring: the re-route may not read <c>SoleDataRef</c> or
-/// <c>SoleFunctionCall</c> itself again. It cannot see a host that calls the pair and ignores the answer; the
+/// COMPUTE's re-route all ask them. This pins that wiring: the re-route may not read <c>SoleOperand.DataRef</c> or
+/// <c>SoleOperand.FunctionCall</c> itself again. It cannot see a host that calls the pair and ignores the answer; the
 /// golden <c>pb3565_compute_boolean_sole_identifier</c> covers the behaviour.</para>
 /// </summary>
 public sealed class SoleBooleanOperandDriftTests
@@ -45,8 +45,8 @@ public sealed class SoleBooleanOperandDriftTests
     }
 
     [Theory]
-    [InlineData(@"\bSoleDataRef\s*\(")]
-    [InlineData(@"\bSoleFunctionCall\s*\(")]
+    [InlineData(@"\bSoleOperand\.DataRef\s*\(")]
+    [InlineData(@"\bSoleOperand\.FunctionCall\s*\(")]
     public void TheComputeReroute_DoesNotReadASoleIdentifierItself(string reader)
     {
         Assert.False(Regex.IsMatch(Source("ArithmeticBinder.cs"), reader),

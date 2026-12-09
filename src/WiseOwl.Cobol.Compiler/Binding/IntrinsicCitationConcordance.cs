@@ -53,7 +53,6 @@ internal static class IntrinsicCitationConcordance
         new("15.17.3", "COMBINED-DATETIME", null, null, "§2014:15.16.2"),
         new("15.18.3", "CONCAT", null, null, null),
         new("15.19", "CONVERT", null, null, null),
-        new("15.19.1", "CONVERT", null, null, null),
         new("15.19.2", "CONVERT", null, null, null),
         new("15.19.3", "CONVERT", null, null, null),
         new("15.20.3", "COS", null, "§2002:15.15.2", "§2014:15.17.2"),

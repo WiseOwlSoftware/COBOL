@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime.Communication;
 using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -332,7 +333,7 @@ internal static class SymbolTableFinish
         var chain = new List<(int Level, object Symbol)>();
         foreach (var entry in report.WrittenEntries)
         {
-            int level = int.TryParse(entry.levelNumber().GetText(), out int written) ? written : 0;
+            int level = entry.levelNumber().Value() ?? 0;
             while (chain.Count > 0 && chain[^1].Level >= level) chain.RemoveAt(chain.Count - 1);
             object owner = chain.Count > 0 ? chain[^1].Symbol : report;
             var item = report.ItemOf(entry);
