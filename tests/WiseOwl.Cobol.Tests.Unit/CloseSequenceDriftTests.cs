@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// PB5847 the CANCEL's close was a second, smaller close (one runtime call per file, no status store), and the FILE STATUS
 /// item kept the last statement's '10' where '00' is due. So:
 /// <list type="bullet">
-/// <item>no code-generator source but <c>SequentialIoEmitter.EmitCloseStatement</c> renders a CLOSE's runtime entry
+/// <item>no code-generator source but <c>OpenCloseEmitter.EmitCloseStatement</c> renders a CLOSE's runtime entry
 /// (<c>RuntimeApi.FileClose</c>) or its scope (<c>RuntimeApi.FileBeginClose</c>), and that member stores the status;</item>
 /// <item>the program's implicit-close block reaches it through <c>EmitImplicitClose</c>, which alone renders the
 /// "that is open" guard (<c>RuntimeApi.FileIsOpen</c>) and passes no USE hook (GR9 / GR10: no USE procedure is
@@ -57,7 +57,7 @@ public sealed class CloseSequenceDriftTests
         Assert.True(sites.Count > 0, $"no code-generator source calls RuntimeApi.{member}; re-point this drift test.");
         var offenders = sites.Where(s => s is not { File: "SequentialIoEmitter.cs", Member: "EmitCloseStatement" }).ToList();
         Assert.True(offenders.Count == 0,
-            $"RuntimeApi.{member} is rendered outside SequentialIoEmitter.EmitCloseStatement, THE ONE CLOSE, from: "
+            $"RuntimeApi.{member} is rendered outside OpenCloseEmitter.EmitCloseStatement, THE ONE CLOSE, from: "
             + string.Join(", ", offenders.Select(o => $"{o.File}#{o.Member}"))
             + " — a CLOSE reached another way must go through EmitCloseStatement so it stores the I-O status "
             + "(§2023:14.9.6.4 GR4; kb/Work PB5847).");

@@ -68,7 +68,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 reportWriter.EmitReportMembers(w);      // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
                 return run.Close();
             },
-            FileRegistration: () => Text(() => seqIo.EmitFileRegistration(w, keyedIo)),   // the file connectors' registrations: the sequential and keyed I-O emitters' text
+            FileRegistration: () => Text(() => seqIo.Registration.EmitFileRegistration(w, keyedIo)),   // the file connectors' registrations: the sequential and keyed I-O emitters' text
             ReportConstruction: () => Text(() => reportWriter.EmitReportConstruction(w)),   // the report engines: the report writer's text
             Activation: () => Text(() =>
             {

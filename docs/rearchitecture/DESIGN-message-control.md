@@ -430,7 +430,7 @@ outcome back through the ordinary channels:
   (`AsyncMessaging.TagOf(image, slots)`): the sender's tag when they hold its token, NULL when they are eight X"00".
 - RECEIVE stores the message by the receiving inverse a READ uses, arm for arm. An identifier-1 that is a
   variable-length group decomposes the image by the received extent table through
-  `PlaceRenderer.WriteVarGroupContiguous` (the group arm of `SequentialIoEmitter.EmitOutOfLineInto`), which honours the
+  `PlaceRenderer.WriteVarGroupContiguous` (the group arm of `ReadEmitter.EmitOutOfLineInto`), which honours the
   table only when the components correspond and splits by the D-FRA take step otherwise (`RecordExtents`). Any other
   identifier-1 takes the image through `SequentialIoEmitter.EmitImageInto`, the one record-area store, left-justified
   and space-filled as a group move is (§2023:14.9.25.4). The slots follow. data-name-2 takes the length through the

@@ -84,7 +84,7 @@ internal static class RecordAreaImage
     /// (<c>CobolContiguousLayout.MediumImage</c>). Every emitter that hands a record to a connector or the sort store —
     /// WRITE, REWRITE, RELEASE, and the keyed READ / START / DELETE whose key is read out of the same image — asks
     /// THIS, never <see cref="Of"/>, and the READ / RETURN landing
-    /// (<c>SequentialIoEmitter.EmitOutOfLineInto</c>) is its exact inverse. A record with no structured member answers
+    /// (<c>ReadEmitter.EmitOutOfLineInto</c>) is its exact inverse. A record with no structured member answers
     /// <see cref="Of"/> and renders as before (<see cref="RecordLayout.CarriesStructure"/> is the gate). The
     /// READ INTO sender (<see cref="CurrentRecord"/>) is a procedural operation and keeps the contiguous view.
     /// <para><paramref name="use"/> is how much of an OCCURS DEPENDING record the image spans (<see cref="AreaUse"/>): a
