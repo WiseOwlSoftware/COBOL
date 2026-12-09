@@ -29,7 +29,11 @@ name. DISPLAY's remaining shapes (kb/Work PB6895: a function, a reference-modifi
 variable; the occurs-depending group keeps its text; the struct declares `FromBits` and `FromNat`). `NumericMoveTests` counts thirteen nodes (`E = CobolEdit.Format((Int128)(A), 2, "ZZ9.99");`),
 and `AMaskEditedReceiver_IsAMoveStatementNode_WithItsEditingConfiguration` holds the currency string, the comma mode and BLANK WHEN ZERO, with the float-edited receiver as text.
 `AlphanumericMoveTests.ANationalReceiver_AndANationalGroup_AreMoveStatementNodes` holds six national MOVEs. `PlaceTreeDriftTests` stores a string into every bit or national
-group of its witness set, and a census floor requires at least one. No file was re-recorded.
+group of its witness set, and a census floor requires at least one. `ConditionValueRecipeDriftTests` now holds the text and the node path to the one VALUE recipe
+(`DataEmitter.ValueOf`), and it scans `SetNodes` as well as `SetEmitter` for a private copy. `ThrowArmRatchetDriftTests` raises `PlaceTree.cs`'s pin from 9 to 10 for
+`WriteGroupValue`, a partial function over the open `Place` like its sending twin. One file was re-recorded, as this change intends:
+`tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_move_basic.85.g.cs.txt`. Its edited MOVE now prints the B2 widening `CobolEdit.Format((Int128)(WS_SIGNED), …)`;
+the oracle proves the IL is unchanged.
 
 **Self-review.** Architecture: each shape sits in its family's existing class, and the group channel's store stays in `PlaceTree`, beside its read. Full code: each node arm
 cites the text arm it twins (`ElementaryWrite`, `ConvertSource`'s edited arm, `ReceivingStore.Characters`) and refuses what that arm handles differently. Duplication: the literal
