@@ -8,8 +8,8 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ A BOUND SHARING MODE BECOMES A RUNTIME <c>FileSharing</c> MEMBER IN ONE SWITCH, <c>SequentialIoEmitter.RuntimeSharing</c>
-///. The file-control registration once spelled its own copy of the switch, and the two copies
+/// <summary>⛔ A BOUND SHARING MODE BECOMES A RUNTIME <c>FileSharing</c> MEMBER IN ONE SWITCH, <c>SequentialIoEmitter.RuntimeSharing</c>.
+/// The file-control registration once spelled its own copy of the switch, and the two copies
 /// disagreed on their default: a <see cref="SharingMode"/> member added later would have registered as the undetermined
 /// implementor default and opened as ALL OTHER, silently. These guards keep the one rendering: the two restricting
 /// modes are written into emitted C# by that switch alone, every named mode renders to its own member, and

@@ -39,8 +39,8 @@ internal enum ValueSubjectKind
 /// subject's kind — spelled twice, and a caller was free to spell a combination the standard does not have. It
 /// did: the three level-88 call sites in <c>BindCondition</c> each computed a size from the CONDITIONAL
 /// VARIABLE's picture and handed it to the screen, so `01 XV PIC X. 88 XC VALUE "cd".` was rejected
-/// (COBOL1740 / COBOL0898) where the standard makes it a legal, permanently-false condition
-///. A new subject kind now has to add a factory below and state its size rule with its citation;
+/// (COBOL1740 / COBOL0898) where the standard makes it a legal, permanently-false condition.
+/// A new subject kind now has to add a factory below and state its size rule with its citation;
 /// it cannot inherit one by accident.</para></summary>
 /// <param name="Kind">Which of §2023:13.18.63.3's three subjects this is.</param>
 /// <param name="SizePositions">The number of positions the SR4/SR5/SR10 size sentences measure a literal against,

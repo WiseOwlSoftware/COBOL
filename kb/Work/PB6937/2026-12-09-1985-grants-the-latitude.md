@@ -13,7 +13,7 @@ Status: retired.
 **1985-GR-VII.4.4.4-13 (READ of a record whose size differs from the record area).** The refuter overturned the reader on
 one probe: a file WRITTEN as `RECORD IS VARYING 1 TO 20` and READ through an FD `RECORD CONTAINS 10` returns 00 with the
 4-byte length header in the record area. That program describes one file with two conflicting record types. The record
-type and the minimum and maximum record size are FIXED FILE ATTRIBUTES (§1985:II.1, Amendment 2's text), and
+type and the minimum and maximum record size are FIXED FILE ATTRIBUTES (§1985:II.2.1, Amendment 2's text), and
 §1985:VII.4.3.4 GR8: "The implementor defines which of the fixed file attributes are validated during the execution of the
 OPEN statement." The owner's decision PB802 ("match GnuCOBOL's implementation in spirit. No sidecar of any type") is this
 implementation's choice: OPEN validates no record type, as GnuCOBOL does not, so the READ of a file described against its
@@ -21,5 +21,5 @@ own attributes is outside what any rule of READ governs; §1985:II.2.1.4's sente
 file read under its own attributes. The rule as read (truncation and size of a correctly described file) conforms, upheld
 by the refuter's own probe p1a. Code read adjudicated CONFORMS on this note.
 
-Citations checked with `cite.py`: §1985:II.2.1.4.3 (OK), §1985:II.2.1.4 (located by --find), §1985:VII.4.3.4 GR8 (the
+Citations checked with `cite.py`: §1985:II.2.1.4.3 (OK), §1985:II.2.1.4 and §1985:II.2.1 (located by --find), §1985:VII.4.3.4 GR8 (the
 refuter's check, OK).

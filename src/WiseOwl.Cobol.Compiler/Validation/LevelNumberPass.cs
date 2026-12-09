@@ -186,8 +186,8 @@ internal static class LevelNumberRules
     }
 
     /// <summary>The NAME obligation of the §2023:13.16.2 format this entry is written in — the requirement text when
-    /// the entry's name slot breaks it, <see langword="null"/> when it does not. The ONE place the rule lives
-    ///: every format is read off its printed figure (§2023:13.16.2, PDF p394 rendered), so a new
+    /// the entry's name slot breaks it, <see langword="null"/> when it does not. The ONE place the rule lives:
+    /// every format is read off its printed figure (§2023:13.16.2, PDF p394 rendered), so a new
     /// level-number format is one more arm here, not one more hand-written case in the pass.
     /// <list type="bullet">
     /// <item>Format 1 is <c>level-number [ entry-name-clause ]</c>: the entry-name clause — data-name OR FILLER

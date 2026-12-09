@@ -335,8 +335,8 @@ public sealed class RunUnit
     /// never two).
     /// <para>The host exit code is a 32-bit integer, so the entry boundary CLAMPS the status to that range through the one
     /// saturating narrowing (<see cref="CobolNum.Position32"/>), never wraps it: a bare <c>(int)</c> turned
-    /// <c>STOP RUN WITH ERROR STATUS 4294967296</c> into exit 0 — a NORMAL termination for an ERROR phrase
-    ///. docs/CONFORMANCE.md item 192 documents the range (and a POSIX host's own low-8-bit
+    /// <c>STOP RUN WITH ERROR STATUS 4294967296</c> into exit 0 — a NORMAL termination for an ERROR phrase.
+    /// docs/CONFORMANCE.md item 192 documents the range (and a POSIX host's own low-8-bit
     /// report).</para></summary>
     public long ExitStatus
     {

@@ -59,8 +59,8 @@ public sealed class CobolWordsReachDriftTests
     /// removed. ANTLR publishes a literal NAME only for a token defined by exactly ONE literal, so the words of a
     /// multi-spelling rule (<c>PIC : 'PICTURE' | 'PIC'</c>) are absent
     /// from the vocabulary walk and reachable only by asking the lexer itself. Before that fallback existed the
-    /// test above failed with 17 such words and <c>&gt;&gt;COBOL-WORDS UNDEFINE "ZERO"</c> was silently inert
-    ///. Since kb/Work PB510 the figurative spellings are ONE TOKEN EACH (they are distinct §2023:8.9
+    /// test above failed with 17 such words and <c>&gt;&gt;COBOL-WORDS UNDEFINE "ZERO"</c> was silently inert.
+    /// Since kb/Work PB510 the figurative spellings are ONE TOKEN EACH (they are distinct §2023:8.9
     /// reserved words, and a general format may name one of them as its keyword), so PICTURE is the surviving
     /// witness of the multi-spelling shape and the figurative words now carry literal names of their own.</summary>
     [Fact]

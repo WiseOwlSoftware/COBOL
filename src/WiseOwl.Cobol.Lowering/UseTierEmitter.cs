@@ -93,8 +93,8 @@ internal static class UseTierEmitter
         return tiers.ToImmutable();
     }
 
-    /// <summary><c>{ var __sel_u = CobolFile.UseSelected(__f); try { <paramref name="body"/> } finally { __sel_u.End(); } }</c>: the I-O status trace's selection scope
-    ///, naming the file <paramref name="file"/> whose status selected the procedure <paramref name="body"/> invokes, so the declarative's start names the file
+    /// <summary><c>{ var __sel_u = CobolFile.UseSelected(__f); try { <paramref name="body"/> } finally { __sel_u.End(); } }</c>: the I-O status trace's selection scope,
+    /// naming the file <paramref name="file"/> whose status selected the procedure <paramref name="body"/> invokes, so the declarative's start names the file
     /// and a declined invocation names nothing. The ONE builder of the scope: every file-name and open-mode case above and <c>__IoCheckEc</c>'s Format-3 tier
     /// (<see cref="EcEmitter"/>) take it from here.</summary>
     public static Block SelectionScope(EmitBuilder b, EmitExpr file, ImmutableArray<EmitStmt> body)

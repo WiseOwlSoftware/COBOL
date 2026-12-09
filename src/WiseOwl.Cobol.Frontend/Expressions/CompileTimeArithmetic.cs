@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// THE mode of arithmetic in which a compile-time arithmetic expression is evaluated (ISO/IEC 1989:2023 §2023:7.3.6.3
 /// GR2), SELECTED ONCE PER EDITION by <see cref="For"/> — the one selection every consumer of the shared
 /// <see cref="CompileTimeExpressionEvaluator"/> (a constant entry's <c>AS</c>, <c>&gt;&gt;DEFINE</c>,
-/// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c>) reaches, because the evaluator asks it and nothing else does
-///.
+/// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c>) reaches, because the evaluator asks it and nothing else does.
+///
 /// <para>⛔ THREE MODES, BECAUSE THE STANDARD HAS THREE RULES. §2002:7.2.5.2 GR1 says "Standard arithmetic shall be
 /// used for all arithmetic operations" — <see cref="Standard2002"/>: the 2002 standard intermediate data item of 32
 /// significant digits, each operation's result TRUNCATED to 32 (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5) in the

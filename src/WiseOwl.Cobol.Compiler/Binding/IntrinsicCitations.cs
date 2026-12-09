@@ -33,8 +33,8 @@ internal static partial class IntrinsicCitations
     public static string ClauseSince2002(EditionInfo edition, string function, string clause2023) =>
         edition.Cite(clause2023, clause2023, OfEdition(edition, 2002, function, clause2023), OfEdition(edition, 2014, function, clause2023));
 
-    /// <summary>The argument-domain rule of a catalog row (<see cref="IntrinsicSig.Domain"/>) as the run-time screen's message prints it
-    ///: through <see cref="EditionInfo.CiteRule"/>, the 1989 amendment's rule at COBOL-85 — the paragraph
+    /// <summary>The argument-domain rule of a catalog row (<see cref="IntrinsicSig.Domain"/>) as the run-time screen's message prints it:
+    /// through <see cref="EditionInfo.CiteRule"/>, the 1989 amendment's rule at COBOL-85 — the paragraph
     /// <see cref="IntrinsicCatalog.Paragraph1989"/> derives, with the row's rule number (<c>§1989:A.2.40.3 AR2</c>) — and the row's
     /// COBOL-2023 rule (<see cref="IntrinsicSig.DomainRule"/>) after it. The 1989 paragraph is derived here, as <see cref="Clause"/>
     /// derives it, so no row writes it a second time.</summary>

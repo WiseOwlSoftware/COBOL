@@ -72,8 +72,8 @@ public sealed class LiteralScreenDriftTests
 
     /// <summary>The three rule predicates are asked only through <c>CobolLiteral.SyntaxViolation</c>, their one order;
     /// that is asked by <c>LiteralScreen</c> alone, over the unit's tree and over each compiler-directive fragment (lexed
-    /// apart from the unit); a directive fragment is parsed only in the conditional-compilation stage's three funnels
-    ///, each of which screens it; the descriptors have ONE emit site, and no emit site spells a code as
+    /// apart from the unit); a directive fragment is parsed only in the conditional-compilation stage's three funnels,
+    /// each of which screens it; the descriptors have ONE emit site, and no emit site spells a code as
     /// a bare string. The closing-delimiter rule (COBOL5563, kb/Work PB3245) is asked of the tokens before the parse: its
     /// one question is asked by LiteralScreen alone, and LiteralScreen's one report is called by the two lexings — the
     /// unit's (Frontend) and each directive fragment's — and by the text-manipulation stage for the literal text-words of a

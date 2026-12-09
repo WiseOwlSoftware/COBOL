@@ -446,8 +446,8 @@ internal static class OperandText
             // ride the alphanumeric/national arm, and a shared arm cannot carry a rule that applies to only one of
             // its categories. §2023:14.6.13.2 GR1 makes a boolean sending item whose content is not all '0'/'1'
             // EC-DATA-INCOMPATIBLE, and `DISPLAY B` references that content exactly as `COMPUTE R = B` does — this
-            // is the STRING half of the boolean chokepoint pair, the twin of BooleanRenderer's numeric-channel half
-            //. Fixing one channel and not the other is the two-arm shape, again.
+            // is the STRING half of the boolean chokepoint pair, the twin of BooleanRenderer's numeric-channel half.
+            // Fixing one channel and not the other is the two-arm shape, again.
             { Category: PicCategory.Boolean } => SendingVerbatim(p, sending),
             // National items are string-stored (D-N1) — the value IS the character image; an alphanumeric or
             // numeric-edited item is its own storage. None of the three is a subject of §2023:14.6.13.2 (its rules name

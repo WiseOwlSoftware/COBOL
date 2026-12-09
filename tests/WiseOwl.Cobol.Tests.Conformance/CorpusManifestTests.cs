@@ -256,8 +256,8 @@ public sealed class CorpusManifestTests
     }
 
     /// <summary>
-    /// ⛔ A <c>divergent</c> ROW IS ONE OF TWO KINDS, AND BOTH NIST RUNNERS TELL THEM APART BY ONE GRAMMAR
-    ///.
+    /// ⛔ A <c>divergent</c> ROW IS ONE OF TWO KINDS, AND BOTH NIST RUNNERS TELL THEM APART BY ONE GRAMMAR.
+    ///
     /// </summary>
     /// <remarks>
     /// A note beginning <c>TERMINATES EC-…</c> inverts the reading of a <c>divergent</c> row: the golden records a

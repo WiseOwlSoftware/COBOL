@@ -84,8 +84,8 @@ internal interface IRegionLockHost
 }
 
 /// <summary>
-/// ⛔ THE MAP OF EVERY BYTE A RUN UNIT PUBLISHES ABOUT A PHYSICAL FILE, AND THE CHOICE OF HOST THAT CARRIES THEM
-///. The endpoint is <see cref="RegionLocks"/>; this class is the byte map
+/// ⛔ THE MAP OF EVERY BYTE A RUN UNIT PUBLISHES ABOUT A PHYSICAL FILE, AND THE CHOICE OF HOST THAT CARRIES THEM.
+/// The endpoint is <see cref="RegionLocks"/>; this class is the byte map
 /// (<see cref="StoreMutexByte"/>, <see cref="LockPresenceByte"/>, <see cref="RecordLockByte"/>) and the one choice of
 /// host, made once from facts of the process:
 /// <list type="bullet">

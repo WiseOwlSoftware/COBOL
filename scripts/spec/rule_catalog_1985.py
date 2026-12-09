@@ -151,8 +151,8 @@ CHANGE_PROSE_ROW = re.compile(r"^\*\*(?P<page>\(?(?:[IVX]+|[A-F])-\d+\)?(?: thru
 CHANGE_HEADER = re.compile(r"^\**Page No\.")
 #: A line of a change table that OPENS WITH A PAGE CELL but is in neither row shape ("IX-30 — Paragraph 4.5.4 ...",
 #: "IV-21 Paragraph 4.3.8.2.3, ..."): a change row transcribed as prose, which no reader would count and the open row
-#: would swallow as its own new text, so a change the transcription applied in place would record no amendment
-#:. It is a finding, never read.
+#: would swallow as its own new text, so a change the transcription applied in place would record no amendment.
+#: It is a finding, never read.
 CHANGE_UNREAD = re.compile(r"^\(?(?:[IVX]+|[A-F])-\d+\)?(?:\s+thru\s+\(?(?:[IVX]+|[A-F])-\d+\)?)?\s+(?:[—–-]\s+)?[A-Z]")
 CHANGE_PAGE = re.compile(r"(?P<amd>\()?(?P<folio>(?:[IVX]+|[A-F])-\d+)\)?")
 #: The paragraph a change names: "Paragraph 4.5.4 ...", or "New paragraph 4.3.8.4.4, ..." (X3.23a-1989 IV-22).

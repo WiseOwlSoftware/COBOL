@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// ("Identifier-2 shall not reference a variable-length group"), which is why the relation belongs at the
 /// Format-2 / INVOKE boundary and nowhere else.</para>
 /// <para>THE THREE RULES are ONE positional walk rather than three passes, because they are three statements about
-/// the SAME left-to-right byte accounting — and that walk is the RUNTIME's <see cref="GroupCompatibility.Walk"/>
-///, over the atoms this class builds from a data description, so the bind-time screens here and the
+/// the SAME left-to-right byte accounting — and that walk is the RUNTIME's <see cref="GroupCompatibility.Walk"/>,
+/// over the atoms this class builds from a data description, so the bind-time screens here and the
 /// run-time relation a universal dispatch asks of two descriptions compiled apart are one copy of the rule. This class
 /// owns the atoms (<see cref="GroupAtoms"/>) and words the walk's reasons with item names:</para>
 /// <list type="number">
@@ -212,8 +212,8 @@ internal static class VariableLengthCompatibility
     }
 
     /// <summary>⛔ THE GROUP'S §2023:8.5.1.12 ATOMS as the run time reads them (<see cref="GroupAtom"/>) — what a universal
-    /// dispatch carries in an <see cref="ActivationDescription"/> so the ONE walk can decide a pair compiled apart
-    ///. A USAGE BIT member is laid by §2023:8.5.1.6.3's bit runs (<see cref="Atoms"/>; kb/Work PB2691), so a
+    /// dispatch carries in an <see cref="ActivationDescription"/> so the ONE walk can decide a pair compiled apart.
+    /// A USAGE BIT member is laid by §2023:8.5.1.6.3's bit runs (<see cref="Atoms"/>; kb/Work PB2691), so a
     /// group holding one has atoms like any other, a dynamic-capacity table of bit items included.
     /// <see langword="null"/> for a non-group.</summary>
     public static GroupAtom[]? GroupAtoms(DataItem g) =>

@@ -85,8 +85,8 @@ internal readonly record struct ReceiverContext(
     /// <see cref="None"/>'s scale 0 / no capacity, still bearing a receiver.
     /// <para>It is what an ARITHMETIC statement builds for each resultant identifier (<c>ArithmeticEmitter.RcvFor</c>)
     /// and what a CALL or INVOKE argument expression builds for its FORMAL PARAMETER: §2023:14.2.3 GR9/GR10 make the
-    /// crossing "a COMPUTE statement without the ROUNDED phrase" into a record of the formal's description
-    ///, so the expression is evaluated FOR that description — a quotient to the formal's own
+    /// crossing "a COMPUTE statement without the ROUNDED phrase" into a record of the formal's description,
+    /// so the expression is evaluated FOR that description — a quotient to the formal's own
     /// fraction digits, a floating-point formal in binary64 — and never at the receiver-less working scale, which
     /// silently dropped the digits the formal could hold. Two lanes, one rule: before this factory the arithmetic
     /// statement and the argument crossing each derived the context, and the crossing derived none.</para></summary>

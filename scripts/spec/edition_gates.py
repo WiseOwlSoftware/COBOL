@@ -96,8 +96,8 @@ _WORD = re.compile(r"(?<![\w-])[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*[A-Z0-9](?![\w-])")
 #: docstring); each was searched for a rule of its own (branch review R2-1, wave 20261935 C). The fix is a catalog that
 #: numbers each format's alternatives, which no note carries yet (the report's lead names it for the registrar).
 FORMAT_ONLY = "the catalog holds the general format as one rule and no SR or GR names this construct (lead R2-1, w20261935 C)"
-#: A construct whose 1985 rules the 1985 mint left without a change record: rows minted open, or parents a split reopened
-#:. Each closes when kb/Work PB5453 records their change records; the audit refuses the entry then.
+#: A construct whose 1985 rules the 1985 mint left without a change record: rows minted open, or parents a split reopened.
+#: Each closes when kb/Work PB5453 records their change records; the audit refuses the entry then.
 UNCLASSIFIED_AT_MINT = ("its 1985 rules were minted open or reopened by the 1985 mint and have no change record yet "
                         "(kb/Work PB5452; recorded by PB5453)")
 HELD_OPEN: dict[str, str] = {f"constructs/{c}": FORMAT_ONLY for c in (

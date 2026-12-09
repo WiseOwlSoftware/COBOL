@@ -159,8 +159,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // (CobolIntrinsics.ExactValue.cs, kb/Work PB4568: MOD (BIG * BIG * K3, 2 ** 10) is 999 with every dividend digit).
         // ⚠ The native Dec producers are THREE, not one — an integer power (past or within the Int128 window), a
         // floating-point numeric-EDITED sender, and a floating-point LITERAL operand, which owner decision D-B
-        // made much the most common of them. This comment named only the first, and so did CombineCore's
-        //; the census is written out there.
+        // made much the most common of them. This comment named only the first, and so did CombineCore's;
+        // the census is written out there.
         // ⛔ AN ARGUMENT EXPRESSION PAST THE Int128 CARRIER IS TAKEN EXACT BY THE EXACT FAMILY, BEFORE THE SDIDI ARM (kb/Work
         // PB3953). Such an argument (a nested product of 39 to 77 digits, NumX.Wide) would otherwise reach the SDIDI arm below
         // lowered to its 34-digit round-to-odd image, and ABS (BIG * BIG * K3) answered from the image (…100000 for …000999);
@@ -615,8 +615,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
 
     /// <summary>
     /// The binary64-family bodies that take argument-1 on its EXACT carrier instead of its binary64 — a
-    /// <c>CobolDec</c> overload in <c>CobolIntrinsics.Float.cs</c> — and which carriers each takes that way
-    ///.
+    /// <c>CobolDec</c> overload in <c>CobolIntrinsics.Float.cs</c> — and which carriers each takes that way.
+    ///
     /// </summary>
     /// <remarks>
     /// <para>The §2023:15.4.1 licence makes the RETURNED value an implementor-defined approximation; it does not make
@@ -937,8 +937,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // `FUNCTION ACOS(-1) + 0` already landed 3.1416, the nested arm above, and so did standard-decimal.
         // The quantizer's landing form past the carrier is the STATEMENT's: saturate under ON SIZE
         // ERROR / EC-SIZE checking (the capacity check raises), the low-order digits for the no-phrase store.
-        // ⛔ THE VALUE IT LANDS IS THE APPROXIMATION'S, THE SAME ONE THE OPERAND LIFT AND THE RECEIVER-LESS LANDINGS READ
-        //: FromDouble takes the binary64's shortest round-trip decimal (CobolDec.FromApproximation),
+        // ⛔ THE VALUE IT LANDS IS THE APPROXIMATION'S, THE SAME ONE THE OPERAND LIFT AND THE RECEIVER-LESS LANDINGS READ:
+        // FromDouble takes the binary64's shortest round-trip decimal (CobolDec.FromApproximation),
         // as the `Approximate: true` NumX of the keep-the-binary64 arm above does when a store or an alignment lands it
         // (NumericRenderer.StoreArgs / EditedLanding / Align read NumX.Approximate). Landing the binary EXPANSION stored
         // 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` and 0.000001 for `COMPUTE R = 0 + FUNCTION EXP10(-6)`.
@@ -1084,8 +1084,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// integer passes as it stands), a float past the Int128 carrier raising rather than changing its value.</para>
     /// <para>⛔ AN ARITHMETIC EXPRESSION PAST THE Int128 CARRIER (a nested product of 39 to 77 digits, <c>NumX.Wide</c>) IS
     /// LOWERED HERE, and only here, for the consumers that have no wide form: <see cref="RawWideArg"/> keeps it exact and this
-    /// settles it into the SDIDI by round-to-odd, as <c>NumericRenderer.Settle</c> does for every receiver-less operand
-    ///. The exact family never reads it lowered: <see cref="RenderWide"/> evaluates such a call on the wide form
+    /// settles it into the SDIDI by round-to-odd, as <c>NumericRenderer.Settle</c> does for every receiver-less operand.
+    /// The exact family never reads it lowered: <see cref="RenderWide"/> evaluates such a call on the wide form
     /// first, so <c>ABS (BIG * BIG * K3)</c> of 18-, 18- and 3-digit items is the exact 39-digit product, as
     /// GnuCOBOL's arbitrary-precision argument temporary is. The bounded integer positions still take the image, and rightly:
     /// a value past 34 significant digits is outside the function's domain on either form. MEAN divides the exact wide sum ONCE

@@ -292,8 +292,8 @@ def lane(cdir: pathlib.Path, env: dict[str, str] | None = None) -> str | None:
 
 
 #: `send --to account`: the lane of the account the sending process runs under (account_lane). The supervisor's
-#: `publish` message names it, because the ledger artifact it asks for belongs to the account that runs the loop
-#:, whichever lane that is (kb/Work PB6094: account 1's loop posted to `operator`, account 2's inbox, which
+#: `publish` message names it, because the ledger artifact it asks for belongs to the account that runs the loop,
+#: whichever lane that is (kb/Work PB6094: account 1's loop posted to `operator`, account 2's inbox, which
 #: cannot publish account 1's artifact).
 TO_ACCOUNT = "account"
 

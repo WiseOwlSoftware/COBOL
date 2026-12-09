@@ -49,8 +49,8 @@ internal sealed class MarkFileRecordImageLeavesPass : IBindPass
             foreach (var child in item.Children)
             {
                 if (child.IsGroup) MarkImageLeaves(child);
-                // ⛔ THE CARRIAGE QUESTION IS NOT THE IMAGE-FORM QUESTION, and this arm asks the CARRIAGE one
-                //. Promotion REPLACES the leaf's native carrier with a string of its
+                // ⛔ THE CARRIAGE QUESTION IS NOT THE IMAGE-FORM QUESTION, and this arm asks the CARRIAGE one.
+                // Promotion REPLACES the leaf's native carrier with a string of its
                 // ImageWidth CHARACTER positions; for usage DISPLAY that string IS the leaf's storage, so every
                 // width the model holds stays one number. A national-form numeric's carrier positions and its
                 // STORAGE are two numbers (D-N1 — two bytes per position), and promoting one was MEASURED to

@@ -34,8 +34,8 @@ FINISHER = agent("cobol-finisher", "Resolve the conflict in x.cs and land it")
 REFUTER = agent("cobol-refuter", "Try to overturn this verdict")
 
 # The cases choose the session kind themselves (UNIT adds COBOL_LOOP_UNIT), so the caller's own kind never leaks in: a gate
-# run inside a loop unit made the "attended session" case a loop unit and turned this self-test red on a correct hook
-#.
+# run inside a loop unit made the "attended session" case a loop unit and turned this self-test red on a correct hook.
+#
 ATTENDED = {k: v for k, v in os.environ.items() if k != "COBOL_LOOP_UNIT"} | {"COBOL_COORD_DIR": str(COORD)}
 UNIT = dict(ATTENDED, COBOL_LOOP_UNIT="wave")
 

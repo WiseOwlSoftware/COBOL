@@ -323,8 +323,8 @@ internal sealed partial class EcBinder
         Ban<Core.CloseStatementContext>(regionA, s => s.closeFilePhrase().Length > 1,
             DiagnosticCatalog.ExceptionPerformCloseMultiFile, "a multi-file CLOSE shall not appear in imperative-statement-1 "
             + "of an exception-checking PERFORM (ISO §2023:14.9.6.3 SR3)");
-        // ⛔ §2023:14.9.20.3 SR2 AND §2023:14.9.27.3 SR3 COUNT THE METAVARIABLE'S OCCURRENCES, NOT REPEATED VALUES
-        //. "Identifier-1 shall be specified only once" and "An OPEN statement that
+        // ⛔ §2023:14.9.20.3 SR2 AND §2023:14.9.27.3 SR3 COUNT THE METAVARIABLE'S OCCURRENCES, NOT REPEATED VALUES.
+        // "Identifier-1 shall be specified only once" and "An OPEN statement that
         // specifies file-name-1 more than once" speak of the FORMAT TERM, which the general format repeats with
         // its ellipsis — the statement's own general rules use the same words for the multi-operand form:
         // §2023:14.9.20.4 GR3 "If more than one identifier-1 is specified in an INITIALIZE statement" and §2023:14.9.27.4

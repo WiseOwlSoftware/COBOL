@@ -116,8 +116,8 @@ internal enum SetDirections
 /// <para><b>The sender does not select — except against Format 1's catch-all brace.</b> §2023:14.9.39.2 writes the
 /// format's identity into its receiving brace; the sending brace is then constrained by that format's own syntax
 /// rules (SR9 for Format 5, SR17/SR20/SR21 for the carriers). Routing on the sender is what let <c>SET U TO 5</c>
-/// — an object-reference receiver with a literal sender — escape every operand rule and abort at run time
-///: the re-route's precondition was "the sender is exactly one bare data reference", so it
+/// — an object-reference receiver with a literal sender — escape every operand rule and abort at run time:
+/// the re-route's precondition was "the sender is exactly one bare data reference", so it
 /// declined, and nothing stood behind it. The ONE case where the sender still decides is the one where the
 /// receiving brace says nothing: Format 1's <c>identifier-1</c> admits any identifier, so a receiving list can
 /// select Format 1 while the SENDER is of a category Format 1's own sending brace cannot hold —
@@ -146,8 +146,8 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// statement in the program, and the set algebra it needs ("are all present kinds admitted", "is any") is a
     /// single machine instruction over a mask where it would otherwise allocate a <c>HashSet</c> per statement.
     /// <para><see cref="IntroducedIn"/> is the first edition (85/2002/2014/2023, the <see cref="EditionInfo"/> year)
-    /// whose general-format list prints this format; the diagnostics name only the rows the compiled edition has
-    ///. Formats 5, 7, 9 and 10 begin at 2002 (§2002:14.8.35.1 prints them; the registry rows
+    /// whose general-format list prints this format; the diagnostics name only the rows the compiled edition has.
+    /// Formats 5, 7, 9 and 10 begin at 2002 (§2002:14.8.35.1 prints them; the registry rows
     /// <c>set-object-reference-2002</c>, <c>set-program-pointer-2002</c>, <c>pointer-arithmetic-2002</c>), Format 8 at
     /// 2014 (<c>set-function-pointer-2014</c>), Format 14 at 2014 (<c>occurs-dynamic-2014</c>: Annex E compares only
     /// 2014 with 2023 and lists no SET Format 14), Formats 16 and 17 at 2023 (VERSION_CHANGE_REFERENCE row 60;

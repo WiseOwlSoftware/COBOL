@@ -206,8 +206,8 @@ public abstract class VersionMatrixTestsBase<TSlot>
             // row (introduced ≥2002 AND removed — e.g. EXIT METHOD, method WS) rejects with DIFFERENT codes at
             // the two edges: expectDiagnosticBelow (0900 not-yet-introduced) below introducedIn,
             // expectDiagnostic (0902 removed) at/after removedIn (the exit-method-window reactivation
-            // contract, landed with OO slice 2). A DECLINED row names its decline from its introduction
-            //. ExpectedRejection is the one statement of that choice.
+            // contract, landed with OO slice 2). A DECLINED row names its decline from its introduction.
+            // ExpectedRejection is the one statement of that choice.
             if (VersionMatrixCatalogue.ExpectedRejection(c, edition) is { } code)
             {
                 EditionHarness.AssertHasDiagnostic(diagnostics, code);

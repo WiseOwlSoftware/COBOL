@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ HOW MUCH OF AN OCCURS DEPENDING GROUP A STATEMENT USES OF ITS RECORD AREA IS ASKED OF <c>AreaUse</c>, ONCE
-///. §1985:VI.5.8.4 GR3 sizes the part of the table used from the DEPENDING item (GR3a) or, for a group
+/// ⛔ HOW MUCH OF AN OCCURS DEPENDING GROUP A STATEMENT USES OF ITS RECORD AREA IS ASKED OF <c>AreaUse</c>, ONCE.
+/// §1985:VI.5.8.4 GR3 sizes the part of the table used from the DEPENDING item (GR3a) or, for a group
 /// that holds its own DEPENDING item and is a receiving item, at its maximum (GR3b); a READ ... INTO sender is fixed by
 /// §1985:VII.3.8.4 GR12 alone. The three arms of that choice are one enum, so the two consumers that name one cannot each
 /// re-derive it: the INTO sender reads the area <c>Whole</c>, and RECEIVE's receiving area <c>Receiving</c>.

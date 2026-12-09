@@ -654,8 +654,8 @@ guard_leg() {
   # `cobol` CLI from bash, the manifest audit, the baseline check and the guard's own self-tests — the one CI Linux
   # job that runs a SCRIPT rather than `dotnet test`, so it was the one no local gate ran. Train 1013's CI red on PB322's TERMINATES rows was invisible to
   # every local leg. Its scratch is private to this clone (guard-fast.sh's own mktemp directory and every
-  # group's lie under TMPDIR, and implementers run this gate concurrently; kb/Work PB2922). It runs in the AUDIT clone
-  #, whose build its own `dotnet build` of the CLI finds up to date.
+  # group's lie under TMPDIR, and implementers run this gate concurrently; kb/Work PB2922). It runs in the AUDIT clone,
+  # whose build its own `dotnet build` of the CLI finds up to date.
   # ⛔ The scratch lies BESIDE the clone, never inside it: `selftests-built` runs at the same time and
   # keys its inputs by every untracked file of the clone (scripts/self_test_inputs.py), so a guard temp file listed by
   # `git ls-files -o` and deleted before `git hash-object` read it made that leg NOT RUN (train 1056b, 2026-10-11).

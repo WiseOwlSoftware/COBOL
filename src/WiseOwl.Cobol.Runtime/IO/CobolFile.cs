@@ -423,8 +423,8 @@ public static class CobolFile
 
     /// <summary>⛔ THE ONE WRITE ENTRY THE EMITTER RENDERS, every organization and every print-control shape
     /// (§2023:14.9.51.4 GR10/GR11). <paramref name="advance"/> carries the statement's ADVANCING phrases as DATA —
-    /// see <see cref="WriteAdvanceKind"/> for why a WRITE's presentation shape may not pick its own entry
-    ///. <paramref name="nationalRecord"/> is the category of the record the statement sends
+    /// see <see cref="WriteAdvanceKind"/> for why a WRITE's presentation shape may not pick its own entry.
+    /// <paramref name="nationalRecord"/> is the category of the record the statement sends
     /// (§2023:14.9.51.4 GR21 / GR22: record-name-1 "implicitly or explicitly as national"), which only a LINE SEQUENTIAL
     /// file's rules key on. <paramref name="namedEntry"/> is the record description entry record-name-1 names, for a file
     /// whose records are translated by entry (<see cref="RecordFormat.BySelectWhen"/>: the statement selects the entry by its SELECT WHEN clauses).</summary>

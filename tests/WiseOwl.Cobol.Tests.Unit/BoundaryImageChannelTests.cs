@@ -127,8 +127,8 @@ public sealed class BoundaryImageChannelTests
             string body = src[at..(src.IndexOf("};", at, StringComparison.Ordinal) + 2)];
             Assert.Contains("RedefViewPlace", body);
             Assert.Contains("OdoGroupPlace", body);
-            // ⛔ The capability is asked of the OPERAND (Place.ImageCapable), never of the declaring entry
-            //: `group.Item.IsImageCapable` refused a subscripted dynamic-capacity-table ELEMENT —
+            // ⛔ The capability is asked of the OPERAND (Place.ImageCapable), never of the declaring entry:
+            // `group.Item.IsImageCapable` refused a subscripted dynamic-capacity-table ELEMENT —
             // an ordinary fixed-length group, §2023:8.5.1.12.1 — although its struct carries AsImage().
             Assert.Contains("group.ImageCapable", body);
             Assert.DoesNotContain("Item.IsImageCapable", body);

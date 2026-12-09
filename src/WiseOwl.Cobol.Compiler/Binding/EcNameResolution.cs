@@ -162,8 +162,8 @@ internal static class EcNameResolution
         // directive). Putting it in the resolution
         // funnel is what makes it cover all of them at once — and the header RAISING partition that calls Advise
         // DIRECTLY (RaisingPhrase.Partition — once two arms, kb/Work PB815) is exactly the arm a per-site check would have missed
-        // (feedback_two_arm_dispatch). This is the shape the EC-LOCALE family had while A.4.9 was declined
-        //, removed when PB64 T1 claimed that module and gave its names real raise sites.
+        // (feedback_two_arm_dispatch). This is the shape the EC-LOCALE family had while A.4.9 was declined,
+        // removed when PB64 T1 claimed that module and gave its names real raise sites.
         if (DeclinedModuleOf(info.Name) is { } declined)
         {
             // The row's descriptor decides under this compile's options, by the ONE rule EditionContext.Declined

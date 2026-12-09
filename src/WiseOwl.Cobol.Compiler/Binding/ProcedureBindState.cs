@@ -31,8 +31,8 @@ internal sealed class ProcedureBindState
     /// (<c>ExpressionBinder</c>) and the arithmetic mode (<c>IntrinsicBinder</c>, <c>SetBinder</c>).</summary>
     public Scoped<OptionsModel> Options { get; } = new();
 
-    /// <summary>Whether the statement or operation now binding is evaluated by native arithmetic under ARITHMETIC IS STANDARD
-    ///: pushed by <c>StatementBinder.BindStatement</c> around each statement of a source element whose
+    /// <summary>Whether the statement or operation now binding is evaluated by native arithmetic under ARITHMETIC IS STANDARD:
+    /// pushed by <c>StatementBinder.BindStatement</c> around each statement of a source element whose
     /// arithmetic is STANDARD, and inside it by <c>BinderContext.InOperationArithmetic</c> around each operation of its own,
     /// and read only through <see cref="InForce"/>.</summary>
     public Scoped<bool> NativeArithmeticOperation { get; } = new();
@@ -67,8 +67,8 @@ internal sealed class ProcedureBindState
     /// the statement that names the property.</summary>
     public DrainQueue<OoPendingPropertyOp> PropertyOps { get; } = new();
 
-    /// <summary>The identifications of the RECEIVING data references the statement now binding identifies as it stores each one
-    ///: what a receiver's subscripts and reference modifiers registered on <see cref="PendingPreOps"/> while it
+    /// <summary>The identifications of the RECEIVING data references the statement now binding identifies as it stores each one:
+    /// what a receiver's subscripts and reference modifiers registered on <see cref="PendingPreOps"/> while it
     /// resolved, taken off that queue by <c>ExpressionBinder.ResolveReceivingAtStore</c> so it is not hoisted before the
     /// statement, each keyed on the receiver's place. Statement-scoped like the two queues above, and drained by
     /// <c>StatementBinder.BindStatement</c> into the statement's <see cref="Bound.BoundReceiverBrackets"/>, which the emitter

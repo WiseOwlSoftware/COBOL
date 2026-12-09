@@ -276,8 +276,8 @@ public sealed class CobolFileLockTests : IDisposable
         finally { FileRegistry.PauseObserver.Value = null; }
     }
 
-    /// <summary>⛔ THE §2023:14.9.30.4 GR9 DRIFT TEST — the READ's OWN binding to §2023:14.7.9, on BOTH read formats
-    ///. GR9 is three sentences and the last two are delegations: <i>"If the RETRY phrase is
+    /// <summary>⛔ THE §2023:14.9.30.4 GR9 DRIFT TEST — the READ's OWN binding to §2023:14.7.9, on BOTH read formats.
+    /// GR9 is three sentences and the last two are delegations: <i>"If the RETRY phrase is
     /// specified, additional attempts may be made to read the record as specified in the rules in 14.7.9,
     /// RETRY phrase"</i> and <i>"The I-O status is set in accordance with the rules for the RETRY phrase"</i>.
     /// Every other RETRY test in this file reaches <c>RetryLoop</c> through DELETE FILE, REWRITE or DELETE

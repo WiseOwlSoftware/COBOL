@@ -214,8 +214,8 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
             if (!(addend is BoundNumLiteral { Carrier: null } literal && ProgramLowering.IntegerLiteral(literal.Text, out BigInteger value) && Narrow(value))
                 && !(addend is BoundNumRef reference && _program.ItemOf(reference.Place) is { Wide: false }))
                 return Refuse(n, "an operand that is neither an integer literal nor an elementary numeric DISPLAY integer item of at most 18 digits");
-        // Receiver.Rounded (whether the ROUNDED phrase is written) decides only ARITHMETIC IS STANDARD's 31-digit transfer rounding
-        //; an OPTIONS paragraph is refused at admission (CilLowering.Admit), so the mode is native here and the
+        // Receiver.Rounded (whether the ROUNDED phrase is written) decides only ARITHMETIC IS STANDARD's 31-digit transfer rounding;
+        // an OPTIONS paragraph is refused at admission (CilLowering.Admit), so the mode is native here and the
         // receiver's Rounding is the whole of its store.
         foreach (Receiver receiver in n.Targets)
             if (_program.ItemOf(receiver.Place) is not { Wide: false })
