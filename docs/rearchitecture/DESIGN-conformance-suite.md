@@ -1189,6 +1189,30 @@ every row's page or section named by the reference): 332 checked, 0 refuted; giv
 subject's, it refuted 332 of 332. Two units (NC108M, `5.3`, the data description entry) stay open. Mapped 1,706 to 2,038,
 ambiguous 2,786 to 2,454; the NIST term 5,752 to 5,734, since a `rows` unit stays owed until a cleared test witnesses each row.
 
+**Stage 4, fifth step: the Sort-Merge module** (kb/Work PB4696). The 313 open units of ST101A to ST147A, 266 of them in programs
+that set no ANSI-REFERENCE, are adjudicated. A unit's test examines the records one SORT or MERGE statement made available: its
+PAR-NAME move lies in that statement's output procedure, or its window READs the statement's GIVING file or RETURNs its sort file
+(directly or through a paragraph it PERFORMs), or the program sorts once; a program of a chain that sorts nothing (ST103A, ST107A,
+ST111A, ST114M, ST117A, ST121A, ST124A) checks the GIVING file of the chain's program before it, read from the file that
+concatenates the chain (ST101A.cob holds ST101A, ST102A and ST103A, so its unit `SORT-TEST-1` names both programs' tests). The unit
+maps to the rows that statement, as written, invokes: SORT's format, GR2 (the keys), GR5 (the collating sequence) and GR6 (the three
+phases), with GR3 for DUPLICATES, GR7 and GR8 for an input procedure, GR9 for USING, GR10 and GR11 for an output procedure and GR12
+for GIVING (§1985:XI.4.4.4); MERGE's format, GR1, GR3, GR4, GR5 and GR7, with GR8 and GR9 for an output procedure and GR11 for
+GIVING (§1985:XI.4.1.4); the RELEASE statements of the input procedure (format, GR1; GR3 and GR4 with FROM; GR2 under a SAME
+RECORD AREA naming the sort file) and the RETURN statements of the output procedure (format, GR2; GR3 with NOT AT END, GR4 with
+END-RETURN, GR6 with INTO); the SAME RECORD/SORT/SORT-MERGE AREA clause naming the sort file (§1985:XI.2.5.4 GR1 or GR2); and every
+chapter XI row the unit's own reference names (ST119A's procedure-range units, ST127A's DUPLICATES, ST147A's MERGE GIVING). A rule a
+statement's phrases do not invoke (SORT GR1 and GR13, the padding of a shorter record; GR14, Segmentation) and the syntax rules are
+not the unit's. 22 units are `excluded`, `ccvs-scaffolding`: the file-building step whose one check is the program's own count of
+the records it wrote or released (`WRITE-COUNTER`, `XRECORD-NUMBER`, `UTIL-CTR`), or that checks nothing (ST115A's FILE-CREATE),
+and the USE AFTER STANDARD ERROR or EXCEPTION declarative that reports any I-O error of an open mode and stops the run; neither
+checks a statement's result, and the SORT units of the same program read the file the build wrote. The refuter is a second
+extraction sharing no code with the first (its own fixed-form reading, PAR-NAME moves, procedure ranges, phrase reading, SAME
+clauses and rule table read from the catalog by locator), and it refutes a proposal whose statement is not tied to every move of
+the unit as well as one whose rows differ: 313 checked, 0 refuted; given every proposal's rows swapped for another statement's, it
+refuted 313 of 313, and given another program's statement with its own rows, 313 of 313. Mapped 2,038 to 2,329, ambiguous 2,454 to
+2,407, unmapped 2,432 to 2,166, excluded 177 to 199; the NIST term 5,734 of 6,931 to 5,632 of 6,909.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
