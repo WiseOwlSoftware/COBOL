@@ -34,6 +34,11 @@ internal sealed class TypeInventory
         {
             foreach (INamedTypeSymbol type in AllTypes(project.Compilation.Assembly.GlobalNamespace))
             {
+                if (CompiledPopulation.IsFileLocalChain(type))
+                {
+                    continue;
+                }
+
                 var partials = type.DeclaringSyntaxReferences
                     .Select(r => (Document: DocumentOf(r.SyntaxTree), Syntax: r))
                     .ToList();
