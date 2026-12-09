@@ -107,12 +107,14 @@ public sealed class AdmissionTests
     public void ARealLoweredProgram_IsDeclined_ByTheEmitterThatStillWritesItsText()
     {
         EmitModule module = EmitTreeLoweringTests.Lowered();
-        foreach (AdmissionPolicy policy in Enum.GetValues<AdmissionPolicy>())
-        {
-            AdmissionResult result = Admission.Decide(module, policy);
-            Assert.False(result.Admitted);
-            Assert.Contains(result.Reasons, r => r.Site is not null && Regex.IsMatch(r.Site, @"^WiseOwl\.Cobol\.Lowering/\w+\.cs#\w+$")
-                && r.Text.StartsWith("raw C# text recorded by", StringComparison.Ordinal));
-        }
+        // auto stops at the first decline: the module header's unit, an empty block of the program shell, a family still unconverted (kb/Work PB6939)
+        AdmissionResult first = Admission.Decide(module, AdmissionPolicy.Auto);
+        Assert.False(first.Admitted);
+        Assert.Equal(EmitFamily.ProgramShell, Assert.Single(first.Reasons).Family);
+        // explicit reports every decline, among them each emitter that still records text
+        AdmissionResult every = Admission.Decide(module, AdmissionPolicy.Explicit);
+        Assert.False(every.Admitted);
+        Assert.Contains(every.Reasons, r => r.Site is not null && Regex.IsMatch(r.Site, @"^WiseOwl\.Cobol\.Lowering/\w+\.cs#\w+$")
+            && r.Text.StartsWith("raw C# text recorded by", StringComparison.Ordinal));
     }
 }
