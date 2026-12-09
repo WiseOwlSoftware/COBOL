@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The import of a disposition campaign's records (kb/Work PB5452) on planted data: the latest slice's record wins, an
+"""The import of a disposition campaign's records on planted data: the latest slice's record wins, an
 OVERTURNED refuter record's correction wins over its reader's disposition, a `restates` or `not-a-rule` stands only on
 an UPHELD record of its own slice, a hold leaves its unit pending, a `restates` chain resolves, the `not-rules` blocks
 take their records; and each refusal fires on its planted failure: a stale key imported, a refutation ignored, a
@@ -57,7 +57,7 @@ def case_01_the_records_decide_every_unit(expect):
     out = _decide()
     expect.equal("no refusal", out.refusals, [])
     e = {(c, k[0]): v for c, es in out.entries.items() for k, v in es.items()}
-    # A reader's `definitional` advice never rides into the manifest: the arm is the store derivation's (kb/Work PB6001).
+    # A reader's `definitional` advice never rides into the manifest: the arm is the store derivation's.
     expect.equal("a reader's row stands, its definitional advice left behind", e["§1985:IV.1", "aaa"],
                  {"unit": "p1", "digest": "aaa", "order": 0, "disposition": "GR"})
     expect.equal("an OVERTURNED record's correction wins over its reader", e["§1985:IV.1", "ccc"]["disposition"], "SR")
@@ -145,7 +145,7 @@ def case_05_the_blocks_take_their_records(expect):
         _b, _c, refused = M.dispose_blocks(declared, measured, slices[:1] + [("02u-02", [bad], [])], path_of)
         expect(f"refused: {why}", any(why in f for f in refused), refused)
     # A several-list block takes a `sublists` map naming each list; an `items` map numbered on across its lists (the
-    # reader record of §2002:8.3.1.1.1, five lists) would type only the first list's rules (kb/Work PB5456).
+    # reader record of §2002:8.3.1.1.1, five lists) would type only the first list's rules.
     listed = {"7.3": {"disposition": "pending", "ordinals": 4, "lists": 2}}
     for kind, why in (({"items": {"1": "GR", "2": "GR", "3": "SR", "4": "SR"}}, "an items map of a block of 2 lists"),
                       ({"sublists": {"1": "GR"}}, "not the block's 2 lists"),

@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ ONE SHAPE PER VERDICT for the report-writer / SIGN clause format screens (kb/Work PB483, PB537). The
+/// ⛔ ONE SHAPE PER VERDICT for the report-writer / SIGN clause format screens. The
 /// negative goldens hold several violations each and so only prove that SOMETHING rejects; these tests compile
 /// each shape ALONE, at every edition, so a screen that stops seeing one arm goes red here by name.
 /// <list type="bullet">
@@ -129,7 +129,7 @@ public sealed class ReportClauseFormatScreenTests
     [InlineData("01 A PIC S9(4) SIGN IS LEADING SEPARATE VALUE -12.")]
     [InlineData("01 A PIC S9(4) USAGE NATIONAL SIGN IS TRAILING SEPARATE.")]
     [InlineData("01 G SIGN IS LEADING SEPARATE.\n          05 A PIC S9(3).\n          05 B PIC X.")]
-    // SEPARATE: §2023:13.18.29.3 SR3 requires it of a signed numeric item under a national group (kb/Work PB5711).
+    // SEPARATE: §2023:13.18.29.3 SR3 requires it of a signed numeric item under a national group.
     [InlineData("01 G GROUP-USAGE IS NATIONAL SIGN IS LEADING SEPARATE.\n          05 A PIC S9(3).")]
     [InlineData("01 G SIGN IS LEADING.\n          05 A PIC S9(3) COMP.")]
     [InlineData("01 G USAGE COMP SIGN IS LEADING.\n          05 A PIC S9(3).")]

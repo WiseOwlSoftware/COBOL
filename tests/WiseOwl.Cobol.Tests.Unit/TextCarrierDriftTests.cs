@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN IN-BAND TEXT CARRIER IS DECLARED ONCE, IN TextCarrier, AND EVERY READER ASKS IT (kb/Work PB6443). The text stages
+/// ⛔ AN IN-BAND TEXT CARRIER IS DECLARED ONCE, IN TextCarrier, AND EVERY READER ASKS IT. The text stages
 /// pass facts a later stage decides (a debugging line, a COBOL-85 comment-entry candidate, the note for a COPY statement
 /// that brought in nothing) through the text itself, as comment lines that begin with a Unicode noncharacter. Before
 /// PB6443 the three prefixes were declared in three types and each reader wrote its own prefix compare, so a scanner that

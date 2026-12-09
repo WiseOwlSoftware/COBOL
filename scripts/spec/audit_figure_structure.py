@@ -59,7 +59,7 @@ import pathlib
 import re
 import sys
 
-from spec_headings import GENERAL_FORMAT_PRINTED   # THE one spelling of the heading (kb/Work PB284)
+from spec_headings import GENERAL_FORMAT_PRINTED   # THE one spelling of the heading
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 

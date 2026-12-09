@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The static reads of compiler test sources (kb/Work PB5397; kb/Work PB4453): `markdown_readers`, which refuses a compiler test that opens a Markdown file, on planted test sources."""
+"""The static reads of compiler test sources: `markdown_readers`, which refuses a compiler test that opens a Markdown file, on planted test sources."""
 import sys
 import tempfile
 from pathlib import Path

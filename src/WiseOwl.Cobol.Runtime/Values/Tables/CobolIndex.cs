@@ -62,7 +62,7 @@ public enum SetAmountRule
 /// raise. A table-bounds test there would reject conforming programs. COBOL-2002 is the exception: its SET makes such a value
 /// the EC-BOUND-SUBSCRIPT condition (§2002:14.8.35.3 GR2a.1, GR3b), tested by <see cref="SetIndexTableRange"/>, a
 /// statement-level raise outside this layer, which the emitter reaches only where
-/// <see cref="DialectBehavior.SetIndexOutsideTableStored"/> is not active (kb/Work PB5674).</para>
+/// <see cref="DialectBehavior.SetIndexOutsideTableStored"/> is not active.</para>
 ///
 /// <para><b>Checking off.</b> Every raise routes through an <c>ExceptionState</c> helper that returns when
 /// checking for the condition is not enabled at this statement (§2023:14.6.13.1.1). The callers here then still apply
@@ -104,13 +104,13 @@ public static class CobolIndex
         => Land(SetAmount.Land(v, out Int128 whole), whole, rule, detail, out value);
 
     /// <summary>The STANDARD-DECIMAL lane of <see cref="TryAmount(System.Int128,int,SetAmountRule,string,out long)"/>
-    /// (kb/Work PB5619): the amount arrived as an SDIDI value and the integrality test runs on its own exponent.</summary>
+    ///: the amount arrived as an SDIDI value and the integrality test runs on its own exponent.</summary>
     [GeneratedCodeCallable]
     public static bool TryAmountDec(CobolDec v, SetAmountRule rule, string detail, out long value)
         => Land(SetAmount.Land(v, out Int128 whole), whole, rule, detail, out value);
 
     /// <summary>Map <see cref="SetAmount"/>'s carrier-neutral landing onto THIS format's exception conditions —
-    /// the only part of the four rules that differs between them (kb/Work PB465). <c>false</c> is "the execution
+    /// the only part of the four rules that differs between them. <c>false</c> is "the execution
     /// of the SET statement is unsuccessful", so the caller stores nothing and every receiving operand is
     /// unchanged.</summary>
     private static bool Land(SetAmountLanding landing, Int128 whole, SetAmountRule rule, string detail,

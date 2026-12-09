@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A REPORT PRINTABLE ITEM'S VALUE/SOURCE OPERANDS ARE A LIST, CYCLED BY ONE READER, AND A VALUE IS NOT A
-/// MOVE (kb/Work PB506) — and this keeps all three true.
+/// MOVE — and this keeps all three true.
 ///
 /// <para>ISO writes the same two rules twice, once per clause: §2023:13.18.63.3 SR35 / §2023:13.18.53.3 SR6 (a
 /// multi-operand clause requires a repeating entry and an operand count that matches its repetitions) and

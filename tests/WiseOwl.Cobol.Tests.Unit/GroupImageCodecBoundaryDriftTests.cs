@@ -96,10 +96,10 @@ public sealed class GroupImageCodecBoundaryDriftTests
             + "there alone (kb/Work PB3564):\n  " + string.Join("\n  ", offenders));
     }
 
-    /// <summary>⛔ THE PHYSICAL LAYOUT IS THE DECLARATION'S ALONE (kb/Work PB6279). It used to carry each field's initializer
+    /// <summary>⛔ THE PHYSICAL LAYOUT IS THE DECLARATION'S ALONE. It used to carry each field's initializer
     /// text, so it held set-once <c>null!</c> back-edges to the VALUE and image initializers that walk it (a four-type cycle
     /// any construction outside one order turned into a NullReferenceException) and keyed its memo on every context an
-    /// initializer varies with (kb/Work PB1134). It names no initializer now, and the VALUE recipe names neither the slicer nor
+    /// initializer varies with. It names no initializer now, and the VALUE recipe names neither the slicer nor
     /// the field initializer above it, so every dependency is a constructor parameter.</summary>
     [Fact]
     public void TheLayout_NamesNoInitializer_AndTheRecipeHasNoBackEdge()
@@ -115,7 +115,7 @@ public sealed class GroupImageCodecBoundaryDriftTests
             + "FieldInitializer's, asked where the field is written (kb/Work PB6279):\n  " + string.Join("\n  ", offenders));
     }
 
-    /// <summary>⛔ AN AREA'S INITIAL STORAGE IS COMPOSED IN ONE PLACE (kb/Work PB6262): the Tier-B backing's declaration, its
+    /// <summary>⛔ AN AREA'S INITIAL STORAGE IS COMPOSED IN ONE PLACE: the Tier-B backing's declaration, its
     /// static reset and its method-local declaration, an ADDRESS-OF cell's declaration, per-activation re-seed and static
     /// re-seed, a formal's fresh area and an EXTERNAL record's seed each wrote <c>StrStore(ImageInitOf(…), width)</c> (and a
     /// cell its dynamic-length half) for itself, so agreement between the first activation and the state after a CANCEL

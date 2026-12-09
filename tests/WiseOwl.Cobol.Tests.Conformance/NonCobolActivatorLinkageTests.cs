@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// The witness for Annex A.1 item 116 — "Linkage section (whether access to linkage section items is meaningful when
 /// called from a non-COBOL program)" (cite.py OK §2023:A.1 116)) — and the determination <c>docs/CONFORMANCE.md</c>
-/// DOC-A.1-116 records for it (kb/Work PB2671). ISO/IEC 1989:2023 §2023:13.7.4 GR3 (cite.py OK): "If a program is activated
+/// DOC-A.1-116 records for it. ISO/IEC 1989:2023 §2023:13.7.4 GR3 (cite.py OK): "If a program is activated
 /// by a non-COBOL runtime element, the implementor defines whether access to formal parameters and the returning item
 /// is guaranteed"; §2023:13.7.4 GR5 (cite.py OK): "If the runtime element containing the linkage section is activated by a
 /// non-COBOL runtime element, the initial value of a linkage section data item is defined by the implementor".

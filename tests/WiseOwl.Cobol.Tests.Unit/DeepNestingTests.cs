@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// group ~49 levels deep with a leaf and a subgroup at each level. The DATA-DIVISION emitter recomputed each node's
 /// physical width and composed initializer independently, each recursing — O(2^depth) time, so the compiler HUNG.
 /// <see cref="PhysicalModel"/> now memoizes the per-item physical-field list, making emission linear.
-/// <para>⛔ This test measures the GROWTH RATE, never the clock (kb/Work PB1590). It used to time a full compile
+/// <para>⛔ This test measures the GROWTH RATE, never the clock. It used to time a full compile
 /// (Roslyn included) against a 20-second ceiling, and a loaded hosted CI runner turned that red twice with no compiler
 /// change (26.4 s for a 1-second compile). It now counts the work the memo bounds —
 /// <see cref="PhysicalModel.ListBuilds"/>, one physical-field list per group plus the root forest — at two depths and

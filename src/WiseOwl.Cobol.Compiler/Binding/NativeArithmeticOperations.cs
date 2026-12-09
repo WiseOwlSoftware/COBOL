@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;              // CobolParserCore
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ONE RULE OF WHICH OPERATIONS USE NATIVE ARITHMETIC UNDER ARITHMETIC IS STANDARD (kb/Work PB5648, PB5744).
+/// ⛔ THE ONE RULE OF WHICH OPERATIONS USE NATIVE ARITHMETIC UNDER ARITHMETIC IS STANDARD.
 /// §2002:8.8.1.3 (and §2014:8.8.1.3, word for word): "When a data item described with a usage of binary-char, binary-short,
 /// binary-long, binary-double, float-short, float-long, or float-extended is an operand in an arithmetic expression, an
 /// arithmetic statement, the SUM clause, or certain integer and numeric functions, the techniques used shall be those
@@ -57,7 +57,7 @@ internal static class NativeArithmeticOperations
         }
     }
 
-    // The ONE query for "is this an arithmetic operation of its own" (kb/Work PB5744). §2002:8.8.1.3 makes an operation use
+    // The ONE query for "is this an arithmetic operation of its own". §2002:8.8.1.3 makes an operation use
     // native arithmetic when a native-usage item "is an operand in an arithmetic expression, an arithmetic statement, the SUM
     // clause, or certain integer and numeric functions"; the operations asked are therefore
     //   - the arithmetic statements and the report SUM clause;
@@ -120,7 +120,7 @@ internal static class NativeArithmeticOperations
     /// reference-modification position of a data reference. N counts the arguments the way the function's schema does
     /// (<see cref="ArgSchema.WrittenAt"/>): a phrase word of the format (<c>fnArgPhraseWord</c>: TRIM's LEADING, FIND-STRING's
     /// LAST and START AFTER, §2023:15.96.2, §2023:15.37.2) is written among the arguments but is no position of the schema,
-    /// so it is not counted (kb/Work PB6648). A phrase word that arrives as a plain name (ANYCASE, HEX …) is not skipped here:
+    /// so it is not counted. A phrase word that arrives as a plain name (ANYCASE, HEX …) is not skipped here:
     /// each follows every operand of the function it belongs to, or (SUBSTITUTE's ANYCASE) precedes a pair of a uniform tail.</summary>
     internal static (CobolParserCore.FunctionCallContext? Call, int Position) ArgumentPosition(CobolParserCore.FunctionArgumentContext arg)
     {

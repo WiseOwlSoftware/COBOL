@@ -49,7 +49,7 @@ public sealed class ImplicitRegisters
     /// DEBUG-* references inside the debugging section, and again by <c>FinalizeDebug</c> once the targets are known, to
     /// WIDEN DEBUG-CONTENTS to the largest of 30 and every data-name or cd-name target's image width (general rule 15:
     /// "large enough to contain the data required"; docs/CONTROL_FLOW_DESIGN.md D20).
-    /// <para>⛔ DEBUG-ITEM IS A GROUP, AND IS MODELED AS ONE (kb/Work PB4903). General rule 10 describes
+    /// <para>⛔ DEBUG-ITEM IS A GROUP, AND IS MODELED AS ONE. General rule 10 describes
     /// <c>01 DEBUG-ITEM</c> with eleven subordinate entries (the six members and the single-space FILLER between each pair), so
     /// the item is a <see cref="DataItem"/> group whose <see cref="DataItem.Children"/> are exactly those entries: every consumer
     /// that walks a group by its children (INITIALIZE's receiver walk, MOVE CORRESPONDING's pair matcher, the group image width)

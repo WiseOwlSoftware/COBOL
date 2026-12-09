@@ -9,9 +9,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>The page layer's test caller and its AUDITOR (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.12).
-/// <para>The caller writes records into the store's prime tree — the engine's own <see cref="BTree"/> (kb/Work PB3332)
+/// <para>The caller writes records into the store's prime tree — the engine's own <see cref="BTree"/>
 /// under the ordinal order, keyed by the record id (4 bytes big-endian) — one statement per record the way every
-/// connector will (PB3333): the coherent entry, the edit in memory, <see cref="PagedFile.Begin"/> sized to exactly the
+/// connector will: the coherent entry, the edit in memory, <see cref="PagedFile.Begin"/> sized to exactly the
 /// pages the edit will flush, the flush, the root, the completion. A record's value is its text (UTF-8, after a 2-byte
 /// length); a record of <c>blobPages</c> k &gt; 0 pads its value to k overflow pages' payload, so its statement writes k
 /// overflow pages beside the tree's path.</para>

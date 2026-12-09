@@ -86,7 +86,7 @@ def outcome(record: dict[str, Any], rows: dict[str, Row], shared: dict[str, str]
     """The outcome of `record` against the edition's `rows` by id (module docstring): `stale` when the rule's text moved
     under it, else the adjudication's, else the reader's (an UNDECIDED reader leaves it undecided) and the refuter's. A
     resolving non-CONFORMS verdict (a documented decline) is confirmed by the verdict the row `shared` and contradicts a
-    different one; where the row shares none the record is undecided (kb/Work PB5865)."""
+    different one; where the row shares none the record is undecided."""
     row = rows.get(record["rule-id"])
     if row is None or row["rule-digest"] != record["rule-digest"]:
         return STALE
@@ -108,8 +108,8 @@ def owed(rows: dict[str, Row], schema: Schema, shared: dict[str, str], records: 
     """The KEPT rows of `rows` (in their order) that no confirmed or contradicted record decides: a stale or an undecided
     record is still owed. `witnessed` keeps those that carry a test-ref of their own (`lineage.own_witness_refs`). A chained
     row the view computes OK with no test-ref of its own is closed on a derivation of its own (kb/Work PB5822, the one
-    predicate `lineage.derivation_refusals`, asked through the state): it needs no code read and is not owed one
-    (kb/Work PB5842)."""
+    predicate `lineage.derivation_refusals`, asked through the state): it needs no code read and is not owed one.
+   """
     decided = {rid for rid, r in records.items() if outcome(r, rows, shared, schema) in (CONFIRMED, CONTRADICTED)}
     return [rid for rid, row in rows.items() if lineage.chained(row, schema) and rid not in decided
             and not (row.get("state") == "OK" and not lineage.own_witness_refs(row, schema))

@@ -101,7 +101,7 @@ public sealed class OoSpineTests
     /// <summary>Trap #10 — cross-method PERFORM: a method definition is its own SOURCE ELEMENT (§2023:3.164 with
     /// §2023:3.165 and §2023:11.7.1), so §2023:8.4.6.1 confines its paragraph-names to it and a PERFORM
     /// of a sibling method's paragraph is REFUSED, never a silent cross-method transfer.
-    /// <para>⛔ THE STAGE MOVED, AND THE INTENT DID NOT (kb/Work PB390). This test used to require the RUN to
+    /// <para>⛔ THE STAGE MOVED, AND THE INTENT DID NOT. This test used to require the RUN to
     /// die — it asserted the <c>NotImplementedCobolFeatureException</c> text "unknown procedure 'PARA-C'" — so
     /// a GREEN test was pinning the broken stage: the program COMPILED, shipped an assembly, and blamed a gap
     /// in WiseOwl COBOL for what is an error in the source (ISO §2023:4.2.2 ¶2 requires the compile-time mechanism).
@@ -834,7 +834,7 @@ public sealed class OoSpineTests
         Assert.True(ok, detail);
         // OD unchanged (auto-CONTENT — SR 10); the driver's WS item updated (BY REFERENCE — SR 9).
         Assert.Equal("OD=05\nWN=06", CutRunner.Normalize(stdout));
-        // SR10's own code on every receiver lane (kb/Work PB1136): typed, NULL, and universal (bare = BY REFERENCE, SR6).
+        // SR10's own code on every receiver lane: typed, NULL, and universal (bare = BY REFERENCE, SR6).
         EditionHarness.AssertHasDiagnostic(ErrorsOf(Program("OOSP20", "OSPC20", "LK-SELF", "BY REFERENCE ")),
             "COBOL4269");
         EditionHarness.AssertHasDiagnostic(ErrorsOf(Program("OOSP20N", "OSPC20N", "NULL", "BY REFERENCE ")),
@@ -1262,7 +1262,7 @@ public sealed class OoSpineTests
             END CLASS S27.
             """), "COBOL0829");
         // SUPER in a ROOT class: written without the DriverAndClass helper, whose class inherits the standard class
-        // BASE (kb/Work PB1548) — a class that INHERITS FROM BASE is not a root, and its SUPER searches BASE.
+        // BASE — a class that INHERITS FROM BASE is not a root, and its SUPER searches BASE.
         EditionHarness.AssertHasDiagnostic(ErrorsOf("""
             IDENTIFICATION DIVISION.
             CLASS-ID. OSPC28.
@@ -1744,7 +1744,7 @@ public sealed class OoSpineTests
     /// <summary>An instance method and a factory method may SHARE a name (§2023:9.3.6 — two interfaces): INVOKE
     /// through the class-name resolves the FACTORY roster, through an object the INSTANCE roster — dual
     /// dispatch, no collision. A factory METHOD-ID named NEW in a BASE subclass without OVERRIDE is the §2023:11.7.3
-    /// SR4 a) 0837 (kb/Work PB1582); INVOKE class-name
+    /// SR4 a) 0837; INVOKE class-name
     /// of a method in NEITHER factory roster is the SR3 0825; SUPER in a ROOT class's factory method is the
     /// trap-#7 COBOL6002 (factory flavor); a BY REFERENCE argument reading FACTORY WS violates SR 10 (COBOL4269).</summary>
     [Fact]
@@ -1874,7 +1874,7 @@ public sealed class OoSpineTests
             END METHOD DRIVE.
             END FACTORY.
             END CLASS OSPC40.
-            """), "COBOL4269");   // SR10's own code (kb/Work PB1136); FW and LN otherwise conform
+            """), "COBOL4269");   // SR10's own code; FW and LN otherwise conform
     }
 
     /// <summary>FACTORY is a legal USER WORD at COBOL-85 (§2023:8.9 reserves it only from 2002) — the continuity
@@ -2034,7 +2034,7 @@ public sealed class OoSpineTests
             REPOSITORY.
                 CLASS BAS46.
             END CLASS SUB46.
-            """), "COBOL2791");   // a FINAL superclass is §2023:11.3.3 SR5, the INHERITS clause's rule (kb/Work PB1784)
+            """), "COBOL2791");   // a FINAL superclass is §2023:11.3.3 SR5, the INHERITS clause's rule
     }
 
     /// <summary>OVERRIDE is a legal USER word at COBOL-85 (§2023:8.9 reserves it from 2002) — the continuity
@@ -2592,11 +2592,11 @@ public sealed class OoSpineTests
     {
         // U holds a CUH8B (formal 9(8)); the caller crosses N4 (9(4)) — same C# type, WRONG description. §2023:9.3.6 match
         // rule 3 e) makes the description a condition of RESOLUTION, so BUMP is not bound and step 6) sets EC-OO-METHOD
-        // (kb/Work PB1500) — never silently wrong data, and never GR7c's conformance violation of an unbound method.
+        // — never silently wrong data, and never GR7c's conformance violation of an unbound method.
         var (ok, stdout, detail) = CompileAndRun(UnivHazard("OOUV10", """
             INVOKE CUH8B "NEW" RETURNING U.
             INVOKE U "BUMP" USING N4.
-        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name
         Assert.False(ok, "a non-matching universal INVOKE must FAIL: " + stdout);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
@@ -2621,7 +2621,7 @@ public sealed class OoSpineTests
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUV12", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "BUMP".
-        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
@@ -2631,11 +2631,11 @@ public sealed class OoSpineTests
     public void Universal_ReturningPresenceMismatch_NoMatch_EcOoMethod()
     {
         // BUMP declares no RETURNING — §2023:9.3.6 match rule 1: "if there is a returning item in the invocation there shall be
-        // a returning item in the invoked method", so BUMP is not bound (kb/Work PB1500).
+        // a returning item in the invoked method", so BUMP is not bound.
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUV13", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "BUMP" USING N4 RETURNING N8.
-        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
@@ -2646,7 +2646,7 @@ public sealed class OoSpineTests
     {
         // RD4 RETURNING PIC 9(4) into the caller's PIC 9(8): the pair can meet in a MOVE, so §2023:9.3.6 match rule 7 BINDS
         // GET — and §2023:14.8.3.3 then requires the SAME PICTURE, which §2023:14.9.23.4 GR7c checks of the bound method:
-        // EC-OO-UNIVERSAL, checking being enabled in both elements (kb/Work PB1500).
+        // EC-OO-UNIVERSAL, checking being enabled in both elements.
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUVRD", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "RD4" RETURNING N8.
@@ -2659,11 +2659,11 @@ public sealed class OoSpineTests
     public void Universal_ReturningReferenceClassMismatch_NoMatch_EcOoMethod()
     {
         // RD4 RETURNING PIC 9(4) into an OBJECT REFERENCE: no MOVE or SET can deliver it, so §2023:9.3.6 match rules 6/7
-        // fail and nothing is bound (kb/Work PB1500).
+        // fail and nothing is bound.
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUVRC", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "RD4" RETURNING U.
-        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
     }

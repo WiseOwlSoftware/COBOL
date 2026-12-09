@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Self-test for transcribe_pdf.py (kb/Work PB4816): a planted 2-page PDF and a FAKE Message Batches client. It makes no API
+"""Self-test for transcribe_pdf.py: a planted 2-page PDF and a FAKE Message Batches client. It makes no API
 call and opens no licensed PDF. The stamp shapes it plants are built from pieces, so no tracked file carries one.
 Run: python scripts/spec/test_transcribe_pdf.py   (every gate and CI run it through scripts/self_tests.py.)
 
 Cases: submit; a crash between `create` and the state write, adopted on the next run; collect before and after the batch
 ends; an errored page and a cut-off page retried; a written page never overwritten, and replaced only by `--replace` (the
 old text kept); the stamp line dropped; the cost guard; the key never printed or stored; a key file of labeled keys, the
-account chosen by --api-account, recorded on each batch and kept while a batch is uncollected (kb/Work PB4916), another
-account once every batch is collected, and each account's spend (kb/Work PB4995); the local backend;
+account chosen by --api-account, recorded on each batch and kept while a batch is uncollected, another
+account once every batch is collected, and each account's spend; the local backend;
 adoption of a run that already exists; a reply that declines or summarises the page recorded as failed and never written,
-by its refusal shape or by word agreement with the text layer (kb/Work PB4917); the check numbers; the assembly and its
+by its refusal shape or by word agreement with the text layer; the check numbers; the assembly and its
 refusals.
 """
 import base64
@@ -487,7 +487,7 @@ def main() -> int:
             check("a page outside the document is refused", False)
         except SystemExit:
             check("a page outside the document is refused", True)
-        # 2002 reads its own stamp row (kb/Work PB4813): an invented stamp of its shape, assembled from pieces so the tree
+        # 2002 reads its own stamp row: an invented stamp of its shape, assembled from pieces so the tree
         # check never reads it whole, is dropped from a page and the page's text is kept.
         stamp_2002 = ("Copyright by INCITS. Licensed to " + "Ann Example.  ANSI store order # X_" + "9876543. Downloaded "
                       + "1/2/" + "2026.  Single user license only. Copying and networking prohibited.")

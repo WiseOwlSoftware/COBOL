@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ ISO §2023:14.9.4.4 GR3d AT THE ACTIVATION BOUNDARY, AND §2023:14.2.3 GR9/GR10's LANDING THERE (kb/Work PB6607): the
+/// <summary>⛔ ISO §2023:14.9.4.4 GR3d AT THE ACTIVATION BOUNDARY, AND §2023:14.2.3 GR9/GR10's LANDING THERE: the
 /// argument count, each argument and the RETURNING item checked against the activated unit's registered formals, and the
 /// arguments the activating element could not land itself landed through them. <see cref="ProgramTable"/>'s activation asks it
 /// once the program is located, its resources are there and its recursion is admitted, before anything of the activation is
@@ -31,7 +31,7 @@ internal static class ActivationConformance
                 $"CALL '{n.Name}': {args.Length} argument(s) against {n.FormalCount} formal parameter(s) "
                 + $"({n.RequiredCount} required) — ISO §2023:14.8.2.1 via §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
                 "EC-PROGRAM-ARG-MISMATCH");
-        // §2023:14.8.2 via §2023:14.9.4.4 GR3d (kb/Work PB165): each ARGUMENT meets its FORMAL's registered description at the same
+        // §2023:14.8.2 via §2023:14.9.4.4 GR3d: each ARGUMENT meets its FORMAL's registered description at the same
         // point, for the same reason — a violation makes "the program call … not successful", so the callee never runs
         // and never sees a window of the wrong length over the caller's storage. The activating element states each
         // argument's description (and length) and the activated unit its formals' (BoundaryItem.ArgumentViolation over
@@ -53,7 +53,7 @@ internal static class ActivationConformance
                         + $"and the corresponding formal parameter ({formals[i].Describe()}) do not conform: {why} — "
                         + "ISO §2023:14.8.2 via §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
                         "EC-PROGRAM-ARG-MISMATCH");
-        // §2023:14.8.3 via §2023:14.9.4.4 GR3d (kb/Work PB1040, PB165): the RETURNING items' conformance, the same check at the same
+        // §2023:14.8.3 via §2023:14.9.4.4 GR3d: the RETURNING items' conformance, the same check at the same
         // point — "the program call is not successful", so the callee never runs. §2023:14.8.3 does not split on the
         // program-specifier, so every lane asks the whole rule over the two descriptions (BoundaryItem.ReturningViolation
         // over ReturningConformance.CallReturningViolation), and a result a string carrier takes at the wrong length can
@@ -64,7 +64,7 @@ internal static class ActivationConformance
                 $"CALL '{n.Name}': the RETURNING item of the called program ({sent.Describe()}) and the receiving item "
                 + $"({rcv.Item.Describe()}) do not conform: {retWhy} — ISO §2023:14.8.3.3 via §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
                 "EC-PROGRAM-ARG-MISMATCH");
-        // §2023:14.2.3 GR9 / GR10 (kb/Work PB2549): the records the activating element allocates "during the process of
+        // §2023:14.2.3 GR9 / GR10: the records the activating element allocates "during the process of
         // initiating the activation", filled once the program is located and its arguments conform — still before GR3g's
         // transfer, so an EC-SIZE-TRUNCATION the COMPUTE raises is this CALL statement's.
         // A site that states no program-specifiers has no argument left to land here (ProgramTable.CallProgram's parameter).
@@ -73,7 +73,7 @@ internal static class ActivationConformance
             : args;
     }
 
-    /// <summary>⛔ ISO §2023:14.2.3 GR9 AND GR10 AT A CALL WHOSE ACTIVATING ELEMENT DID NOT KNOW THE FORMALS (kb/Work PB2549). GR9
+    /// <summary>⛔ ISO §2023:14.2.3 GR9 AND GR10 AT A CALL WHOSE ACTIVATING ELEMENT DID NOT KNOW THE FORMALS. GR9
     /// splits a BY CONTENT crossing on the program reached: for "a program for which there is no program-specifier in the
     /// REPOSITORY paragraph of the activating runtime element" the argument "is moved to this allocated record without
     /// conversion" (the argument passes untouched — the formal's adapter reads its image), while for "a program for which
@@ -84,7 +84,7 @@ internal static class ActivationConformance
     /// with the CALL statement's own EC-SIZE-TRUNCATION state (<paramref name="checking"/>). An omitted argument (§2023:14.9.4.4
     /// GR11) has nothing to send, and a BY REFERENCE one is GR8's shared storage. The caller's array is never written: the
     /// landed arguments are a copy, made only when one changes.
-    /// <para>⛔ …EXCEPT THAT A COMPUTED VALUE HAS NOTHING TO MOVE "WITHOUT CONVERSION" (kb/Work PB3969): a BY CONTENT argument
+    /// <para>⛔ …EXCEPT THAT A COMPUTED VALUE HAS NOTHING TO MOVE "WITHOUT CONVERSION": a BY CONTENT argument
     /// whose <see cref="MoveSending.Computed"/> is set - a numeric function's returned value - has no representation of its own
     /// (§2023:15.4.1), so the untouched crossing the first regime describes would hand the formal's adapter the value's 38-digit
     /// container image (<c>CALL "Q" USING BY CONTENT FUNCTION MAX(W 0)</c>, W 1.25, showed <c>+0.00</c> in a PIC S9V99 formal). It

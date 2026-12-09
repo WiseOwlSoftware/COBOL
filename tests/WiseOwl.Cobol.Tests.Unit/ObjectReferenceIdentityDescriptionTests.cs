@@ -58,7 +58,7 @@ public sealed class ObjectReferenceIdentityDescriptionTests
         """;
 
     /// <summary>The two formals of P2104D and the class table of the bind that bound them (the unit's data binder holds it),
-    /// with the unit, whose host entry carries the descriptions the binder built for the backend (kb/Work PB2403).</summary>
+    /// with the unit, whose host entry carries the descriptions the binder built for the backend.</summary>
     private static (DataItem Class, DataItem Interface, OoClassTable Classes, BoundUnit Unit) Bind()
     {
         string path = Path.Combine(Path.GetTempPath(), $"objrefidentity_{Guid.NewGuid():N}.cob");
@@ -119,7 +119,7 @@ public sealed class ObjectReferenceIdentityDescriptionTests
         Assert.Equal(["I1"], operand.Interfaces);
     }
 
-    /// <summary>The descriptions the backend renders are the builder's, written at bind time (kb/Work PB2403): P2104D publishes a
+    /// <summary>The descriptions the backend renders are the builder's, written at bind time: P2104D publishes a
     /// host entry, so its formals carry the class-table answer, identities and all, and no emitter asks the table.</summary>
     [Fact]
     public void TheBoundFormalDescriptions_AreTheBuildersAnswer()

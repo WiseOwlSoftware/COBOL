@@ -46,7 +46,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// ADD GR5 §2023:14.9.2.4 / SUBTRACT GR5 §2023:14.9.44.4 — "the same as if the user had referred to each pair … in
     /// separate statements"). The entire Format-2/Format-3 surface is COBOL-85 (no edition gate on the forms
     /// themselves).
-    /// <para>⛔ THE "NO REPRESENTATION IN THIS DATA MODEL YET" CLAIM THAT STOOD HERE WAS FALSE (kb/Work PB391).
+    /// <para>⛔ THE "NO REPRESENTATION IN THIS DATA MODEL YET" CLAIM THAT STOOD HERE WAS FALSE.
     /// It covered the SR6/SR12 operand categories AND "the rule-4 object/pointer/message-tag exclusion classes",
     /// and the model carries all of them: <see cref="GroupUsage"/> for bit and national groups,
     /// <see cref="StrongTypeModel"/> and <see cref="VariableLengthCompatibility"/> for the other two kinds, and
@@ -58,7 +58,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         CorrVerb verb, Core.DataReferenceContext? sending, Core.ReceivingIdentifierContext? receiving,
         CobolRounding rounding, bool rounded, SizeErrorPhrase? sizeErr)
     {
-        // ⛔ EACH VERB ASKS ITS OWN RULE, NOT A SHARED APPROXIMATION (kb/Work PB392). What stood here was a
+        // ⛔ EACH VERB ASKS ITS OWN RULE, NOT A SHARED APPROXIMATION. What stood here was a
         // verb-NAME switch here and a CLAUSE-STRING switch below, so the three rules differed only in the
         // citation the message printed while the predicate — a boolean `IsGroup` — was the intersection of none
         // of them: it admitted a GROUP-USAGE BIT group to ADD and SUBTRACT, whose SR6 names four group kinds and
@@ -87,7 +87,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         if (host.Expr.ResolveSending(sending) is var srcR && srcR.Place is not { } src)
             return srcR.Refusal(ctx.Edition);   // kb/Work PB1030
         if (host.Expr.ResolveReceiving(receiving) is not { } dst)
-            return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral (kb/Work PB236, PB881)
+            return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // ⛔ BOTH OPERANDS SHALL BE GROUP ITEMS, AND THAT IS A SYNTAX RULE, SO IT IS DECIDED AT BIND TIME
         // (kb/Work PB236, row SR-14.9.2.3-6). MOVE §2023:14.9.25.3 SR12 — "Identifier-3 and identifier-4 shall
         // specify group data items and shall not be reference-modified" — and ADD §2023:14.9.2.3 SR6 / SUBTRACT
@@ -101,15 +101,15 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // no Children into `_lastRoot.Renames66`, so DataItem.IsGroup is false for it and it landed in the
         // elementary-operand arm — rejected for a reason the rule does not give. SR6 excludes it BY NAME, and
         // StatementValidation now says so. MOVE's SR12 names no level number, and a THROUGH alias IS an
-        // alphanumeric group item (§2023:13.18.45.4 GR2), so it is admitted there (kb/Work PB966) and its members are
+        // alphanumeric group item (§2023:13.18.45.4 GR2), so it is admitted there and its members are
         // the elementary items GR2 says it includes (CorrMembers).
-        // ⛔ AND SR12's SECOND HALF IS NOW CHECKED INSTEAD OF ASSUMED (kb/Work PB390). What stood here claimed
+        // ⛔ AND SR12's SECOND HALF IS NOW CHECKED INSTEAD OF ASSUMED. What stood here claimed
         // SR12's "not reference-modified" half "DOES hold structurally: reference modification resolves only over
         // elementary character items, never a group" — false. A group item IS reference-modifiable and has its own
         // golden (conformance-suite/cases/8.4.3.3-Reference-modification/pb70_group_reference_modification.cob). Nothing checked the prohibition;
         // the shape was refused only by an accident of CorrOperand.Create's default arm, under a storage-shape
         // message naming neither the rule nor reference modification — and once that factory switched on
-        // Place.Undecorated (kb/Work PB393) the accident stopped refusing it at all, so `MOVE CORRESPONDING
+        // Place.Undecorated the accident stopped refusing it at all, so `MOVE CORRESPONDING
         // G1(1:3) TO G2` moved the WHOLE group with the modifier silently discarded. The screen below reads the
         // PLACE, decorations intact, which is the only level at which a reference modifier is visible.
         // Both operands are screened before the verdict — a statement with two bad operands reports two
@@ -155,7 +155,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         var dstByName = new CorrespondingMembers<CorrMember>(CorrMembers(dst), d => d.Item);
         // Rule 6 is SYMMETRIC ("the name … is unique after application of the implied qualifiers"): a duplicated
         // name on EITHER side makes the implied qualified reference ambiguous — excluded, not an error. The count is
-        // over EVERY namesake the qualified reference could identify (kb/Work PB1111), not over the rule-1/4/5
+        // over EVERY namesake the qualified reference could identify, not over the rule-1/4/5
         // eligible set: an OCCURS / REDEFINES / class-excluded twin still defeats uniqueness, because the rule's
         // subject is the eligible item and its predicate is the uniqueness of that item's NAME.
         List<CorrMember> srcMembers = CorrMembers(src);
@@ -208,7 +208,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             // corresponding operands for each separate pair".
             if (verb is not CorrVerb.Move)
                 ctx.Validation.CheckComposite(verbName, [new BoundNumRef(sp)], [new Receiver(dp, rounding, rounded)]);
-            // MOVE CORRESPONDING's implied MOVE is BOUND here, with the pair (kb/Work PB880) — §2023:14.9.25.4 GR11
+            // MOVE CORRESPONDING's implied MOVE is BOUND here, with the pair — §2023:14.9.25.4 GR11
             // makes it "the same as if the user had referred to each pair … in separate MOVE statements".
             pairs.Add(new CorrespondingPair(sp, dp)
             {
@@ -235,7 +235,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     }
 
     /// <summary>⛔ THE DATA ITEMS "IN" ONE LEVEL OF A CORRESPONDING OPERAND, rule 1/4/5-eligible, in declaration
-    /// order — the ONE place the matcher asks, so both operands (D1 AND D2) answer the same way (kb/Work PB966).
+    /// order — the ONE place the matcher asks, so both operands (D1 AND D2) answer the same way.
     /// For an ordinary group they are its eligible subordinate entries, and the eligible entries of every
     /// nameless group subordinate to it, which stand at this level (below). For a level-66 THROUGH alias —
     /// §2023:13.18.45.4 GR2, "data-name-1 defines an alphanumeric group item that includes all elementary items
@@ -344,7 +344,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// contains an OCCURS, REDEFINES, or RENAMES clause or is of class index, message-tag, object, or pointer"</i>.
     /// Level-66 entries never join <see cref="DataItem.Children"/>, so rule 4's RENAMES leg is structural; the
     /// <see cref="DataItem.Renames"/> test is defensive.
-    /// <para>⛔ RULE 4'S CLASS LEG IS THE WHOLE FOUR-CLASS SET, THROUGH THE ONE PREDICATE (kb/Work PB391). What
+    /// <para>⛔ RULE 4'S CLASS LEG IS THE WHOLE FOUR-CLASS SET, THROUGH THE ONE PREDICATE. What
     /// stood here was <c>Pic?.Usage is not Usage.Index</c> under a comment claiming "the 2002+/2014 exclusion
     /// classes (object, pointer, message-tag) have no representation in this data model yet" — a premise
     /// <see cref="PicInfo"/> contradicts (it carries Pointer / ProgramPointer / FunctionPointer /
@@ -376,7 +376,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// time here is how the two answers drift. The "at least one elementary" half is structural: the caller
     /// descends every group × group namesake pair (NOTE 5 under §2023:14.9.25.4 GR11) and only reaches this filter
     /// when one side is elementary.
-    /// <para>⛔ THEY HAD DRIFTED, IN BOTH DIRECTIONS AT ONCE, WHICH IS WHY THIS IS ONE LINE (kb/Work PB391).
+    /// <para>⛔ THEY HAD DRIFTED, IN BOTH DIRECTIONS AT ONCE, WHICH IS WHY THIS IS ONE LINE.
     /// The private copy that stood here had no alphabetic row or column, no national and no boolean row (its
     /// sender switch ended <c>_ =&gt; false</c>), and a receiver axis that was ONE boolean folding National and
     /// Boolean receivers into Table 16's "Numeric, Numeric-edited" column. Five cells were measured wrong
@@ -414,10 +414,10 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// identification (including the group's subscripts) at statement START, so the group is anchored exactly once — a
     /// member-path group by a <c>ref var</c> local, a Tier-B REDEFINES view group by a <c>long</c> local pinning its window
     /// offset, each hoisted lazily on first use so no unused local is emitted. WHERE a pair item lives is not its own
-    /// (kb/Work PB6327): the anchor is a <see cref="PlaceCursor"/> over the group — re-anchored on the hoisted local — and
+    ///: the anchor is a <see cref="PlaceCursor"/> over the group — re-anchored on the hoisted local — and
     /// a pair item is that cursor walked down the relative chain, the ONE walk INITIALIZE, VALIDATE, the group MOVE and the
     /// strong-group comparison take, so a member path, a view's class-offset delta and its cell scope and component
-    /// ordinal (kb/Work PB1042) are read from one layout law. The chain never crosses an OCCURS level (rules 4/5 exclude
+    /// ordinal are read from one layout law. The chain never crosses an OCCURS level (rules 4/5 exclude
     /// them).
     /// </summary>
     private sealed class CorrOperand
@@ -437,10 +437,10 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         /// <summary>The operand over a resolved group place, or <see langword="null"/> for a storage shape no CORRESPONDING
         /// pair can be reached in (the caller fails loud — a genuine DEFERRAL: this factory is about storage forms a pair
         /// item can be reached in). A <see cref="RefModPlace"/> operand never arrives, because §2023:14.9.25.3 SR12's second
-        /// half REFUSES it at bind in the syntax-rule catalog (kb/Work PB390) — not, as the claim here used to read, because
+        /// half REFUSES it at bind in the syntax-rule catalog — not, as the claim here used to read, because
         /// a group "cannot" be reference-modified. It can, and this switch's <see cref="Place.Undecorated"/> would have let
         /// it straight through.
-        /// <para>⛔ THE SWITCH IS OVER THE STORAGE FORM, SO IT ASKS <see cref="Place.Undecorated"/> (kb/Work PB393). An
+        /// <para>⛔ THE SWITCH IS OVER THE STORAGE FORM, SO IT ASKS <see cref="Place.Undecorated"/>. An
         /// occurs-depending group operand resolves to an <c>OdoGroupPlace</c> WRAPPING the member place, and a decoration
         /// answers a question about the group's whole-group IMAGE EXTENT — a question CORRESPONDING never asks, because
         /// §2023:14.7.6 GR4 excludes every OCCURS item from correspondence, so the pairs are exactly the fixed members at
@@ -462,12 +462,12 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
                     ? new CorrOperand(v, ViewCursor.Over(v), hoist: null, hoists, refs)
                     : new CorrOperand(v, ViewCursor.Over(v) with { Base = new PositionLocal(local) },
                         new CorrespondingHoist(local, RefGroup: null, ViewOffset: v.Offset), hoists, refs),
-                // A level-66 THROUGH alias (kb/Work PB966): its members are the elementary items §2023:13.18.45.4 GR2
+                // A level-66 THROUGH alias: its members are the elementary items §2023:13.18.45.4 GR2
                 // says it includes, none subject to an OCCURS clause (§2023:13.18.45.3 SR3 keeps both endpoints out of
                 // one, and CorrMembers excludes an item under an OCCURS inside the window), so each is identified
                 // by its own unsubscripted reference — there is nothing to anchor at statement start.
                 RenamesPlace n => new CorrOperand(n, anchor: null, hoist: null, hoists, refs),
-                // The X3.23-1985 DEBUG-ITEM group (kb/Work PB4903): a VIEW over the program instance's register, whose
+                // The X3.23-1985 DEBUG-ITEM group: a VIEW over the program instance's register, whose
                 // members are the entries X3.23-1985 USE FOR DEBUGGING general rule 10 lists, each reached as the register
                 // member that entry is, not as a struct member path, and with nothing to anchor at statement start.
                 DebugRegisterPlace { Member: DebugRegisterMember.Item } d => new CorrOperand(d, anchor: null, hoist: null, hoists, refs),

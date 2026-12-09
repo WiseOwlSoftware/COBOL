@@ -54,5 +54,5 @@ internal interface IStatementSite
 
 /// <summary>The statement site's answer to <see cref="IStatementSite.MaterializeSegment"/>: the temporary, or none, and
 /// whether none means the position's own operand is a DEFERRED shape (its expression came back unbuilt), so the
-/// reference is deferred rather than refused (kb/Work PB1030).</summary>
+/// reference is deferred rather than refused.</summary>
 internal readonly record struct SegmentValue(DataItem? Temp, bool Unbuilt);

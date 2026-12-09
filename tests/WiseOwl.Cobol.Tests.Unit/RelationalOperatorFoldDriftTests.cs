@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A WRITTEN RELATIONAL OPERATOR IS FOLDED ONCE, BY RelationalOperators.Of OVER comparisonOperator's TOKEN TYPES, NEVER FROM ITS TEXT (kb/Work PB6334).
+/// ⛔ A WRITTEN RELATIONAL OPERATOR IS FOLDED ONCE, BY RelationalOperators.Of OVER comparisonOperator's TOKEN TYPES, NEVER FROM ITS TEXT.
 /// <para>The procedure division (<c>ConditionBinder.MapOperator</c>) and the <c>&gt;&gt;IF</c> evaluator
 /// (<c>CompileTimeExpressionEvaluator.MapOperator</c>) each stripped <c>IS</c> / <c>THAN</c> / <c>TO</c> from
 /// <c>GetText()</c> and searched the rest for <c>NOT</c>, <c>GREATER</c> and <c>OREQUAL</c>, in two layers with two

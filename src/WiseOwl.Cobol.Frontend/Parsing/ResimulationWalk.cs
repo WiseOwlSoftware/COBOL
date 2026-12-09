@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE WALK IS ANTLR'S OWN FULL-CONTEXT SIMULATION, NOT A COPY OF IT (kb/Work PB3489). The re-simulation
+/// <summary>⛔ THE WALK IS ANTLR'S OWN FULL-CONTEXT SIMULATION, NOT A COPY OF IT. The re-simulation
 /// runs on the runtime's <see cref="ParserATNSimulator"/>: its <c>Closure</c> in full-context mode, its
 /// graph-structured call stacks (<see cref="PredictionContext"/>, seeded from the parser's real invocation stack by
 /// <see cref="PredictionContext.FromRuleContext"/>) and its merge of the configurations reaching one state. The walk
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the error production is a frame of some stack, and a period in the parser's own context is a period edge whose
 /// stack is one of the parser's own, <see cref="_own"/>); <see cref="Expected"/> and <see cref="EmptyBlockOwner"/>
 /// read the position of the offending token itself for the hints that used to read the PARSER's position, which a
-/// failed prediction leaves at the decision's first token, not at the token it reports (kb/Work PB3832).</para></summary>
+/// failed prediction leaves at the decision's first token, not at the token it reports.</para></summary>
 internal sealed class ResimulationWalk : ParserATNSimulator
 {
     /// <summary>How far past the parser a closed format's residue may stand (<c>ParseErrorDiagnoses.ClosedFormatResidue</c>,
@@ -63,7 +63,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     }
 
     /// <summary>⛔ TAKES THE PHRASE THAT BEGINS AT TOKEN <paramref name="first"/>, AND THE IMPERATIVE BLOCK THAT FOLLOWS ITS
-    /// WORDS AS ONE STATEMENT (kb/Work PB4449). The words are the tokens from <paramref name="first"/> up to where a
+    /// WORDS AS ONE STATEMENT. The words are the tokens from <paramref name="first"/> up to where a
     /// statement may begin (<c>ELSE</c>; <c>WHEN OTHER</c>; <c>WHEN</c> and its selection objects; <c>NOT ON SIZE
     /// ERROR</c>): the walk takes them one at a time, and the first position that takes a statement (CONTINUE, the
     /// no-operation statement, ISO §2023:14.9.9.1, as <see cref="EmptyBlockOwner"/> uses it) is the block's, which one CONTINUE
@@ -133,7 +133,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
             EveryWordStandsForALiteral(recognizer.Atn, configs));
     }
 
-    /// <summary>⛔ THE RULES WHOSE USER-DEFINED WORD STANDS WHERE A FORMAT SPECIFIES A LITERAL (kb/Work PB4435). ISO
+    /// <summary>⛔ THE RULES WHOSE USER-DEFINED WORD STANDS WHERE A FORMAT SPECIFIES A LITERAL. ISO
     /// §2023:13.10.3 SR2: "constant-name-1 may be used anywhere that a format specifies a literal of the class and category
     /// of constant-name-1". The parse cannot tell a constant-name from another word, so these positions are a literal
     /// OR <c>cobolWord</c>, and the binder substitutes the constant: <c>integerOperand</c>, every <c>integer-n</c> a
@@ -269,7 +269,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// configurations that took the token before the position (<see cref="_entered"/>): the rule of each one's state
     /// and of every frame on its stack, over all of its paths, where that invocation can still take a token of its
     /// own (<see cref="Continues"/>). The rule invocation stack AT the offending token, for the hints that ask
-    /// whether a construct is open there (kb/Work PB3832).
+    /// whether a construct is open there.
     /// <para>⛔ Never the closed configurations at the position, and never a complete invocation (kb/Work PB3832,
     /// review R2-2). The closure at the position enters every rule that may BEGIN there, the rule of every statement
     /// where a statement may begin among them, and none of those has taken a token; and the statement whose
@@ -310,7 +310,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return next.Count > (next.Contains(TokenConstants.EPSILON) ? 1 : 0);
     }
 
-    /// <summary>⛔ THE EMPTY-BLOCK TEST ASKS THE PARSE, NOT THE EXPECTED SET (kb/Work PB3832). The statement whose
+    /// <summary>⛔ THE EMPTY-BLOCK TEST ASKS THE PARSE, NOT THE EXPECTED SET. The statement whose
     /// required imperative-statement is EMPTY at the walk's position, named for the message (<c>IF</c>,
     /// <c>SEARCH ALL</c>), or null when no block is empty there.
     /// <para>A block is empty exactly when ONE statement written here would let <paramref name="offending"/> follow:
@@ -448,7 +448,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         _configs = Close(_entered);
     }
 
-    /// <summary>Does this walk leave the error productions out of what it takes (kb/Work PB4214)?</summary>
+    /// <summary>Does this walk leave the error productions out of what it takes?</summary>
     private readonly bool _skipsErrorProductions;
 
     /// <summary>The configurations of <paramref name="closed"/> that stand in a rule of a general format: a walk that
@@ -555,10 +555,10 @@ internal sealed class ResimulationWalk : ParserATNSimulator
 
 /// <summary>What a position admits at a token (<see cref="ResimulationWalk.AdmittedAt"/>): the tokens its
 /// configurations take with their predicates evaluated there, and the context words the refusing text predicates
-/// tested (kb/Work PB3428); <c>WordChangesNothing</c> says whether a word of the set is an optional word, one after
-/// which the walk admits exactly the set without it (kb/Work PB4225). <c>WordsStandForLiterals</c> says that every
+/// tested; <c>WordChangesNothing</c> says whether a word of the set is an optional word, one after
+/// which the walk admits exactly the set without it. <c>WordsStandForLiterals</c> says that every
 /// configuration taking a user-defined word takes it where a format specifies a literal, so the word is a
-/// constant-name (kb/Work PB4435).</summary>
+/// constant-name.</summary>
 internal readonly record struct Admitted(IntervalSet Tokens, IReadOnlyCollection<string> Words,
     Func<int, bool> WordChangesNothing, bool WordsStandForLiterals);
 

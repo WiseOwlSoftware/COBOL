@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 public static partial class CobolEdit
 {
-    /// <summary>⭐ THE MASK'S DIGIT-POSITION FACTS — written ONCE (kb/Work PB2639). Which symbols of an edited
+    /// <summary>⭐ THE MASK'S DIGIT-POSITION FACTS — written ONCE. Which symbols of an edited
     /// PICTURE are digit positions is the question <see cref="Format"/> (the render), <see cref="TryFormat"/> (the
     /// size-error bound), <see cref="MaskCapacity"/>, <see cref="MaskScale"/> and <see cref="DeEdit"/> must all
     /// answer identically, and each used to re-derive it from the mask text: three of the five dropped the
@@ -82,7 +82,7 @@ public static partial class CobolEdit
         /// negative P-run scale of a trailing P, or P-count plus digit positions for a leading P. A FLOATING
         /// extended editing sign control symbol is a digit position on exactly the same footing as a floating
         /// currency symbol (rule 6 lists both among the floating insertion symbols), and §2023:13.18.40.3 SR29 lets a
-        /// floating string reach past the decimal point, so it counts in both branches (kb/Work PB491, PB2639).
+        /// floating string reach past the decimal point, so it counts in both branches.
         /// <paramref name="picture"/> is dot-canonical and still holds V and P.</summary>
         public int FractionDigits(string picture)
         {

@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ACTIVATION-ARGUMENT OPERAND BRACE IS WRITTEN ONCE, AS <c>expressionArgument</c> (kb/Work PB6437). CALL Format 2's
+/// ⛔ THE ACTIVATION-ARGUMENT OPERAND BRACE IS WRITTEN ONCE, AS <c>expressionArgument</c>. CALL Format 2's
 /// keyword-less and BY CONTENT operand (ISO §2023:14.9.4.2), the INVOKE statement's (§2023:14.9.23.2) and the inline method
 /// invocation's argument (§2023:8.4.3.4.2) are one brace: address-identifier, the <c>{boolExprAhead()}?</c>-gated boolean
 /// expression, the <c>{!numericLiteralIsLeftOperand()}?</c>-guarded literal and the arithmetic expression, in that measured

@@ -6,12 +6,12 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ §2023:14.6.13.1.3 ITEM 8's ROLLBACK IS EMITTED BY ONE RULE, IN ONE PLACE (kb/Work PB3542, PB3543, PB3544). Item 8
+/// <summary>⛔ §2023:14.6.13.1.3 ITEM 8's ROLLBACK IS EMITTED BY ONE RULE, IN ONE PLACE. Item 8
 /// (<i>"If checking for the exception condition is not enabled, … However, if there is a fatal exception condition for a
 /// file subject to an active APPLY COMMIT clause, then a ROLLBACK statement is executed unconditionally."</i>) has three
 /// parts, and each was once wrong at a different call site: the ROLLBACK was written after the hook, so a RESUME AT
-/// procedure-name jumped past it (PB3542); it never asked whether checking was enabled (PB3543); and the SORT/MERGE
-/// transfer hooks emitted it although item 2 hands those statements to their own rules (PB3544).
+/// procedure-name jumped past it; it never asked whether checking was enabled; and the SORT/MERGE
+/// transfer hooks emitted it although item 2 hands those statements to their own rules.
 /// <c>SequentialIoEmitter.Item8Applies</c>, <c>EmitItem8Question</c> and <c>EmitItem8Rollback</c> are now the rule, and
 /// every hook arm consumes them. These guards keep it so: the runtime's question and ROLLBACK are written into emitted C#
 /// by exactly one method each, in <c>SequentialIoEmitter</c>; the runtime entry points are named only by

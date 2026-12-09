@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SECOND RUN UNIT IS ARBITRATED BY TABLE 19 TOO (kb/Work PB833). ISO §2023:9.1.15: <i>"The successful opening of a
+/// ⛔ A SECOND RUN UNIT IS ARBITRATED BY TABLE 19 TOO. ISO §2023:9.1.15: <i>"The successful opening of a
 /// file establishes a file lock for the applicable sharing rules, thereby preventing other run units from opening
 /// that file with incompatible sharing rules."</i> The "applicable sharing rules" are rules 1)–3), which Table 19
 /// prints cell by cell, so for EVERY (sharing mode × open mode) on the existing side crossed with every one on the
@@ -32,7 +32,7 @@ public abstract class RunUnitFileLockPairDriftTestsBase<TSlot>
 {
     /// <summary>Partition count: the pairs in eighths, about 96 a partition (768 pairs in 2026-10). The stride gives each
     /// partition an eighth whatever the number of pairs, so a sharing or open mode added later grows every partition
-    /// alike (kb/Work PB4146).</summary>
+    /// alike.</summary>
     public const int Partitions = 8;
 
     [PartitionedRowSource(nameof(Pairs))]

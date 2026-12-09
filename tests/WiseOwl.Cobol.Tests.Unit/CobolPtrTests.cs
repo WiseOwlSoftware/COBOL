@@ -104,7 +104,7 @@ public sealed class CobolPtrTests
     [Fact]
     public void Deref_Null_And_OutOfBounds_AreLoud()
     {
-        // Checking OFF: no condition is raised (§2023:14.6.13.1.1), so the stop is the one that names none (kb/Work PB6298).
+        // Checking OFF: no condition is raised (§2023:14.6.13.1.1), so the stop is the one that names none.
         Assert.Contains("EC-DATA-PTR-NULL",
             Assert.Throws<CobolImplementorFatalException>(() => CobolPtr.Deref(ManagedPointer.Null, 1)).Message);   // §2023:13.18.5.4 GR3
         var cell = new StorageCell { Ref = "ABCDE" };

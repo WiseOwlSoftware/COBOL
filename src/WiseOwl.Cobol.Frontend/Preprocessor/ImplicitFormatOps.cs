@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE REFERENCE FORMAT'S SHARE OF ISO §2023:14.9.28.4 GR14's IMPLICIT PUSH ALL / POP ALL (kb/Work PB1066): "An implicit
+/// ⛔ THE REFERENCE FORMAT'S SHARE OF ISO §2023:14.9.28.4 GR14's IMPLICIT PUSH ALL / POP ALL: "An implicit
 /// PUSH ALL followed by TURN OFF ALL is assumed at the end of imperative-statement-1. Immediately preceding the END
 /// PERFORM phrase, there is an implicit POP ALL". ALL is every pushable directive (§2023:7.3.22.4 GR2), and the SOURCE FORMAT
 /// directive is one — so a <c>&gt;&gt;SOURCE FORMAT</c> written in a WHEN phrase's handler is undone before END-PERFORM,

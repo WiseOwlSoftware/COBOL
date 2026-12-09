@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A SUBSCRIPTED data-name-n OPERAND IS REFUSED BY ITS OWN CLAUSE'S RULE, IN THE EDITION IN FORCE (kb/Work PB2041). The one
+/// ⛔ A SUBSCRIPTED data-name-n OPERAND IS REFUSED BY ITS OWN CLAUSE'S RULE, IN THE EDITION IN FORCE. The one
 /// data-name-n screen (<c>DataBinder.ScreenDataNameShape</c>, COBOL2024) used to close every clause operand's refusal with one
 /// fixed sentence, "the operand shall not be subject to any OCCURS clauses", which is false for an OCCURS KEY data-name-2 (it
 /// lies under the table's OCCURS by definition) and is not the rule OCCURS DEPENDING, CAPACITY or RENAMES state; and at

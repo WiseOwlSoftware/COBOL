@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A DYNAMIC-CAPACITY TABLE WHOSE ELEMENTS ARE VARIABLE-LENGTH GROUPS IS ONE NESTED COMPONENT OF THE §2023:8.5.1.12
-/// CARRIER (kb/Work PB2496). Its occurrences ride as their own carriers (<see cref="CobolVarGroup.Elements"/>), so the
+/// CARRIER. Its occurrences ride as their own carriers (<see cref="CobolVarGroup.Elements"/>), so the
 /// operations the standard defines over it are element by element: ISO §2023:14.6.9.2 "Correspondingly numbered elements are
 /// moved according to the rules of the MOVE statement" (<see cref="VarGroupConversion.Reshape"/>,
 /// <see cref="VarGroupConversion.Overlay"/>) and §2023:14.6.9.3's comparison, "each successive remaining element of the larger

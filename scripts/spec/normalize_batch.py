@@ -44,7 +44,7 @@ CS_REF = re.compile(r"^tests/(?P<proj>[A-Za-z0-9_.]+)/(?:.*/)?(?P<cls>[A-Za-z0-9
 #: <folder>/<id>`, the SPEC-DERIVED suite form, the one that can actually CLOSE a row) is spelled by the schema's own
 #: inverse of its path templates (`Schema.ref_for_path`), never by a pattern of this file's: dropping such a path
 #: would remove a legitimate closing reference and leave the row open for a reason that had nothing to do with the
-#: compiler, and a copy of the template here is how the corpus's old spelling outlived its tree (kb/Work PB3177).
+#: compiler, and a copy of the template here is how the corpus's old spelling outlived its tree.
 
 
 def normalize_ref(ref: str, schema: Schema) -> tuple[str | None, str | None]:
@@ -114,7 +114,7 @@ def normalize(doc: dict, name: str, log: list[str], schema: Schema) -> dict:
                     log.append(f"  {name}[{i}] {rec.get('rule-id','?')}: test-ref {part!r} -> {canon!r}")
                 refs.append(canon)
             # A kept ref's commentary and a dropped ref's reason both go to `notes` (normalize_ref's contract): a kept
-            # ref's commentary was once discarded here, losing the remark its writer attached (kb/Work PB6098).
+            # ref's commentary was once discarded here, losing the remark its writer attached.
             if note:
                 ref_notes.append(note)
                 log.append(f"  {name}[{i}] {rec.get('rule-id','?')}: {note}")
@@ -149,7 +149,7 @@ def normalize(doc: dict, name: str, log: list[str], schema: Schema) -> dict:
         if loc_notes:
             notes = f"{notes} [{'; '.join(loc_notes)}]".strip()
 
-        # `editions` in its ONE spelling (kb/Work PB3172), which record_verdicts now refuses any other: agents
+        # `editions` in its ONE spelling, which record_verdicts now refuses any other: agents
         # write "85, 2002, 2014, 2023", an out-of-order list, or a JSON list. Spelled by the schema's own writer;
         # an edition the schema lacks or names twice is left as written, for the validator to name.
         if ed := rec.get("editions"):

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// information, never part of the record (§2023:12.4.5.11.4 GR1).
 /// <para><paramref name="Ordinals"/> is an INDEXED record's release-ordinal vector (the prime key's slot first, then
 /// one per alternate key, as the prime tree of <c>IndexedStore</c> holds it): the §2023:14.9.30.4 GR26 order of its duplicates
-/// under every key, carried with the record (kb/Work PB2693, PB3334). Null for every other frame.</para>
+/// under every key, carried with the record. Null for every other frame.</para>
 /// <para><paramref name="Carried"/> is a SORT/MERGE record's TICKET for its managed slots (a message tag, an object
 /// reference or a pointer in a strongly-typed record has no byte form — the managed slots of D-SLOT, DOC-A.1-210; kb/Work PB4772): the
 /// index into <c>SortWork</c>'s carried list, which holds the slot values for the statement's life while the frame —
@@ -60,7 +60,7 @@ internal interface IFrameMedium
 /// followed by that many Latin-1 payload bytes. Explicit length framing carries a record soundly — the legacy's
 /// fixed-format all-0x00/0xFF heuristic could vanish a legitimate all-zero binary record — and the physical format is
 /// implementor-defined by the spec, so only self-consistency matters: producer and consumer both run on this framing.
-/// <para>⛔ THE LICENCE IS §2023:9.1.7.2, NOT §2023:9.1.13.6, and the correction matters (kb/Work PB292). This comment
+/// <para>⛔ THE LICENCE IS §2023:9.1.7.2, NOT §2023:9.1.13.6, and the correction matters. This comment
 /// cited §2023:9.1.13.6's "externally-defined boundaries" until 2026-09-05 — a real sentence about a DIFFERENT
 /// question: it is the I-O status 34 rule for writing past a physical FILE's boundary, not a statement about
 /// record framing (feedback_a_real_clause_can_answer_a_different_question). The clause that actually grants
@@ -79,14 +79,14 @@ internal interface IFrameMedium
 /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4), with an indexed record's release ordinals in its head. The
 /// store's own fixed file attributes, roots and coherence stamp live in its META PAGES (<c>Store.MetaPage</c>), never in a
 /// header of frames: the whole-store image that once preceded the frames with a header, and was composed and loaded whole
-/// at OPEN and CLOSE, is gone (kb/Work PB3335), and no reader of it is kept.</item>
+/// at OPEN and CLOSE, is gone, and no reader of it is kept.</item>
 /// <item><b>A stream-level file</b> (<see cref="ReadStreamFrame"/>/<see cref="CountFrames"/>/<see cref="StreamFramingParses"/>)
 /// — the incremental prefix-per-record shape the sequential connector streams through its Latin-1 reader/writer
 /// (chars 0–255 map 1:1 to bytes under Latin-1, so the head it writes and reads is the value's head bytes, converted once
 /// at the channel). It has NO header, deliberately: a header would stop a record sequential file being plain bytes and
 /// a line sequential file being plain text, which is the interchange property those shapes exist for.</item>
 /// </list>
-/// <para>⛔ ONE ENCODER AND ONE DECODER OF A FRAME HEAD, for both media (kb/Work PB2754): <see cref="EncodeFrameHead"/>
+/// <para>⛔ ONE ENCODER AND ONE DECODER OF A FRAME HEAD, for both media: <see cref="EncodeFrameHead"/>
 /// writes it and <see cref="ReadFrame"/> reads it, through an <see cref="IFrameMedium"/>. The decoder alone says that a
 /// torn tail ends the data, so the record count, the backward-READ index, the forward READ and the OPEN's framing check
 /// cannot disagree about which records a file holds (<c>FrameDecoderDriftTests</c>).</para>
@@ -106,7 +106,7 @@ internal interface IFrameMedium
 /// (§2023:12.4.5.11.4 GR1): it reaches the program only as <c>RecordArea.CurrentRecordExtents</c>, which the
 /// generated decomposition of a CORRESPONDING variable-length group reads (<c>CobolContiguousLayout.Decompose</c>).
 /// A line sequential line and a fixed-length block have no frame and therefore carry no table.</para>
-/// <para>⛔ AN INDEXED VALUE CARRIES ITS RECORD'S RELEASE ORDINALS (kb/Work PB2693): key count × 8 bytes, the prime
+/// <para>⛔ AN INDEXED VALUE CARRIES ITS RECORD'S RELEASE ORDINALS: key count × 8 bytes, the prime
 /// key's slot first, after the length word and the extent table and before the payload. §2023:14.9.30.4 GR26 orders an
 /// alternate key's duplicates by release, and §2023:14.9.35.4 GR24b moves a rewritten record last under each key it
 /// changed, independently per key — so the order is one number per record PER KEY, which no single physical order of
@@ -133,7 +133,7 @@ internal static class RecordFraming
     /// section 2.2.1.3, decision 3: <i>"The leaf entry's value is the ONE frame shape"</i>). The payload is converted by the
     /// file's §2023:13.18.13 CODE-SET (<paramref name="codeSet"/>, null for the native character set); the head is the §2023:9.1.7.2
     /// information this processor adds and is never converted (2.2.1.5).
-    /// <para>The file coded character set's STRICT encoding (kb/Work PB690): the keyed WRITE/REWRITE refused any record
+    /// <para>The file coded character set's STRICT encoding: the keyed WRITE/REWRITE refused any record
     /// holding a character with no byte image ('91'), so an exception here is a missed refusal — loud, raised before the
     /// file is touched — never a silent '?'.</para></summary>
     /// <exception cref="InvalidOperationException">The frame carries a number of release ordinals other than
@@ -279,12 +279,12 @@ internal static class RecordFraming
     private static bool FillExactly(Stream s, Span<byte> buf) =>
         s.ReadAtLeast(buf, buf.Length, throwOnEndOfStream: false) == buf.Length;
 
-    // ── THE frame head — one encoder, one decoder, for both media (kb/Work PB2754) ────────────────────────────
+    // ── THE frame head — one encoder, one decoder, for both media ────────────────────────────
 
     /// <summary>⛔ THE ONE FRAME DECODER. Reads the frame at <paramref name="medium"/>'s position — its length word,
     /// its EXTENT TABLE when bit 31 says one follows, <paramref name="ordinalSlots"/> release ordinals, and its
     /// payload — and answers true for a record's frame. It alone decides what a damaged file means, so no reader can
-    /// answer it differently (kb/Work PB2754): a frame the data ends inside — or whose head this writer cannot have
+    /// answer it differently: a frame the data ends inside — or whose head this writer cannot have
     /// produced (a table component of negative length) — is the END of the data, false: a torn tail ends the data. A
     /// count or a length is checked against what the medium still holds (<see cref="IFrameMedium.Holds"/>) BEFORE
     /// anything is sized by it. ⛔ THE FRAMED DATA ENDS HERE, for every reader of every medium: the record count, the

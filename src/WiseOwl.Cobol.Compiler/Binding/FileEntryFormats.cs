@@ -44,7 +44,7 @@ internal static class FileEntryFormats
         new("a RELATIVE KEY clause", FileFormats.Format2, f => f.RelativeKeyOperand is not null),
         new("ORGANIZATION IS LINE SEQUENTIAL", FileFormats.Format3, f => f.LineSequentialPhraseWritten),
         new("a RECORD DELIMITER clause", FileFormats.Format3, f => f.RecordDelimiter is not null),
-        // ⛔ A CLAUSE NO 2023 DIAGRAM PRINTS (kb/Work PB5565): §1985:VII.2.3.2 and §2002:12.3.4.1 Format 3 print PADDING CHARACTER,
+        // ⛔ A CLAUSE NO 2023 DIAGRAM PRINTS: §1985:VII.2.3.2 and §2002:12.3.4.1 Format 3 print PADDING CHARACTER,
         // and §1985:IX.2.3.2, §1985:VIII.2.3.2 and §2002:12.3.4.1 Formats 1 and 2 do not (the clause "specifies the character
         // which is to be used for block padding on sequential files", §1985:VII.2.7.4 GR1). 2014 deleted it, so a 2014 or
         // 2023 entry writes no clause of any format (FileControlBinder captures it as `InEdition`) and the version gate
@@ -87,7 +87,7 @@ internal static class FileEntryFormats
         new("ASSIGN", FileFormats.Format1 | FileFormats.Format2 | FileFormats.Format3 | FileFormats.Format4,
             f => f.HasSelect, f => f.AssignWritten),
         // The prime key of the indexed entry; an indexed file without an FD is the FD's own diagnostic. Either key
-        // form (data-name-5, or record-key-name-2 SOURCE …) names the clause (kb/Work PB358, PB1099).
+        // form (data-name-5, or record-key-name-2 SOURCE …) names the clause (kb/Work PB1099).
         new("RECORD KEY", FileFormats.Format1, f => f.HasFd, f => f.RecordKeyOperand is not null),
     ];
 

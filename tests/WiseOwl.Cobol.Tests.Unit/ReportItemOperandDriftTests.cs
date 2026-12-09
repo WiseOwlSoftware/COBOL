@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A CLAUSE ARM THAT NAMES A REPORT ENTRY TAKES THE EDITION'S OWN VERDICT (kb/Work PB5361). The refusal
+/// ⛔ A CLAUSE ARM THAT NAMES A REPORT ENTRY TAKES THE EDITION'S OWN VERDICT. The refusal
 /// <c>ReportSectionBinder.ReportEntryReferenceRefused</c> is §2023:13.8.6.2.3's section rule, which COBOL-85 does not have
 /// (§1985:XIII.3.9.3 SR10d lets a sum counter be referenced wherever it is written), so an arm that asked it directly refused a
 /// COBOL-85 program under a rule of another edition (LINAGE, RECORD DEPENDING ON, RECORD KEY and ALTERNATE RECORD KEY did, until
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class ReportItemOperandDriftTests
 {
-    /// <summary>The key every file of the report section's binder is listed under (kb/Work PB6669): any of them may call the raw
+    /// <summary>The key every file of the report section's binder is listed under: any of them may call the raw
     /// refusal, its home and its one wrapper's.</summary>
     private const string ReportSection = "the report section's binder (TestRepo.ReportSectionSources)";
 

@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The parse-error recovery hints say only what is TRUE (kb/Work PB2770). A hint keyed on a word's spelling used to win
+/// The parse-error recovery hints say only what is TRUE. A hint keyed on a word's spelling used to win
 /// the message wherever the parse happened to fail at that word, and each such hint claimed a limitation the compiler
 /// does not have: <c>MOVE 1 SET X TO 2</c> (MOVE lacks its TO) answered "This SET form may not be supported",
 /// <c>MOVE 1 SEARCH …</c> "SEARCH statement may not be fully supported", and <c>EVALUATE X ALSO ALSO X …</c>
@@ -84,7 +84,7 @@ public sealed class ParseRecoveryHintTruthTests
     /// statement the header fails a prediction that looked past it ("cannot parse construct near", PBHT37); at depth 0
     /// the header is the token the sentence's statement loop cannot take ("unexpected"), in a section exactly as in a
     /// division without sections, since a section's paragraphs are its own in the grammar's shape and no prediction
-    /// there looks past a header (kb/Work PB4230).</summary>
+    /// there looks past a header.</summary>
     [Theory]
     [InlineData("PBHT31", "MOVE 1 TO W-N", "S2 SECTION.", "unexpected 'SECTION'")]
     [InlineData("PBHT32", "DISPLAY \"X\"", "S2 SECTION.", "unexpected 'SECTION'")]
@@ -94,7 +94,7 @@ public sealed class ParseRecoveryHintTruthTests
     [InlineData("PBHT36", "IF W-N = 0 MOVE 1 TO W-N", "S2 SECTION.", "unexpected 'SECTION'")]
     [InlineData("PBHT37", "IF W-N = 0 DISPLAY \"A\" ELSE IF W-N = 2 DISPLAY \"B\" END-IF DISPLAY \"C\"", "S2 SECTION.",
         "cannot parse construct near 'SECTION'")]
-    // a context-sensitive word is a legal paragraph-name, so this header IS the next sentence (kb/Work PB906): the
+    // a context-sensitive word is a legal paragraph-name, so this header IS the next sentence: the
     // negative of PBHT42, whose IGNORING is followed by a LOCK no paragraph header takes
     [InlineData("PBHT38", "CONTINUE", "IGNORING.", "unexpected 'IGNORING'")]
     public void AMissingSeparatorPeriod_IsNamedOnTheFaultsOneReport(string pid, string statement, string header, string report)

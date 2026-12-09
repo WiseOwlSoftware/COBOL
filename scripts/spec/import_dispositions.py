@@ -43,7 +43,7 @@ refused from then on.
 The committed refuter files are `<--into>/<slice>-refute.jsonl`, one record per line, a record's `unit` the unit's label
 on the tree now (the label it was read under kept as `unit_read` when a re-segmentation relabelled it).
 
-EVERY EDITION, ONE READING (kb/Work PB5456): the tree's units, the row id a unit takes and the content-keyed scan's
+EVERY EDITION, ONE READING: the tree's units, the row id a unit takes and the content-keyed scan's
 blocks come from `extract_rule_catalog.manifest_units(<edition>, ...)`: 1985's reader keyed as its manifest keys a
 clause (`§1985:IV.1`), an ISO edition's units (`units_by_locator`, 2002's margin paragraphs placed) by the bare clause
 number (`8.8.1.3.1.3`). The records key a unit the same way, and every edition's scan keeps the block key.
@@ -77,7 +77,7 @@ EDITIONS = (1985, 2002, 2023)
 
 
 def into(edition: int) -> str:
-    """Where an edition's committed refuter records live: beside its content-keyed manifest (kb/Work PB5452)."""
+    """Where an edition's committed refuter records live: beside its content-keyed manifest."""
     return f"docs/rearchitecture/spec-dispositions-{edition}"
 
 Key = tuple[str, str, int]   # (clause, digest, order): a unit's key on the tree (decision PB5448 point 3)
@@ -120,7 +120,7 @@ def corrected(rec: dict) -> dict:
 
 def judged_fields(rec: dict, reader: dict | None) -> dict:
     """What an UPHELD refuter record of a `restates` or `not-a-rule` reading is committed with beside its own fields: the
-    rule list or the class it upheld, the reader record's, when the record spells only the kind or none (kb/Work PB6036),
+    rule list or the class it upheld, the reader record's, when the record spells only the kind or none,
     so the dispositions audit can tell an entry edited after its refutation (`text_units.disposition_refusal`). A record
     whose kind is not its reader's judged something else and gains nothing."""
     read = (reader or {}).get("disposition")
@@ -392,7 +392,7 @@ def dispose_blocks(declared: dict[str, dict], measured: dict[str, dict],
 
 
 def block_row_ids(blocks: dict[str, dict], measured: dict[str, dict], row_id) -> set[str]:
-    """The row ids the `rules` blocks of `blocks` mint (kb/Work PB5456): item n of a one-list block is the row
+    """The row ids the `rules` blocks of `blocks` mint: item n of a one-list block is the row
     `row_id(<its kind>, clause, n)`, the id the extraction writes (`extract_rule_catalog.rule_kind`, `rule_id`), for n up
     to the scan's `ordinals`. A `restates` may name such a row as it may a unit's of the same import (`decide`'s
     `catalog_ids`): 7.1 p1 restates 2002-GR-7.1-1..3, the items of the block 7.1 the same import decides `rules`. A list

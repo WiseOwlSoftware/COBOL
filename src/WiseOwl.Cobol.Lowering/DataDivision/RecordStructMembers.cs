@@ -19,10 +19,10 @@ internal static class RecordStructMembers
     /// <summary>The name of <c>public void FromImage(string)</c>: the group's storage taken from an image (§2023:14.9.25.4 GR4's receiving area).</summary>
     public const string FromImageName = "FromImage";
 
-    /// <summary>The name of <c>public readonly object?[] AsLeaves()</c>: the leaf vector of a strongly-typed group (kb/Work PB1116).</summary>
+    /// <summary>The name of <c>public readonly object?[] AsLeaves()</c>: the leaf vector of a strongly-typed group.</summary>
     public const string AsLeavesName = "AsLeaves";
 
-    /// <summary>The name of <c>public readonly T WithLeaves(object?[])</c>: the struct with every field made from a leaf vector (kb/Work PB1116, PB3139).</summary>
+    /// <summary>The name of <c>public readonly T WithLeaves(object?[])</c>: the struct with every field made from a leaf vector.</summary>
     public const string WithLeavesName = "WithLeaves";
 
     /// <summary>The name of a bit group's <c>public readonly string AsBits()</c>: its value, the m boolean positions of "an elementary data item of usage bit … described

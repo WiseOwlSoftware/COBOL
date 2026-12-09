@@ -23,7 +23,7 @@ public readonly record struct CommentEntryPin(string File, int Inclusion, int Li
 /// program text, and the stages run again with that candidate's lines converted as the ordinary program text they are —
 /// to a fixed point, which is reached at once when no candidate is program text (the usual case, and every program with
 /// no candidate) and otherwise after one more run per candidate that is.
-/// <para><b>Why one pin per run, the earliest (kb/Work PB4487).</b> Reading a pinned candidate as program text changes the
+/// <para><b>Why one pin per run, the earliest.</b> Reading a pinned candidate as program text changes the
 /// text AFTER it — its COPY statements bring library text in, its REPLACE statements and directives act on what follows —
 /// and never the text before it, so the earliest candidate a run proves to be program text was decided on text that no pin
 /// still to come can change, and every candidate before it is a comment-entry for the same reason. A LATER candidate was

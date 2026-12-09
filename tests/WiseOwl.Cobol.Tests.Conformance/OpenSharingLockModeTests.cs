@@ -9,14 +9,14 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// is omitted from the OPEN statement and the ALL phrase is specified in the SHARING clause of the file control
 /// entry for file-name-1 or if the ALL phrase is specified on the OPEN statement, the LOCK MODE clause shall be
 /// specified in the file control entry for file-name-1." — asserted on the two axes the .cob corpus cannot
-/// reach (kb/Work PB319).
+/// reach.
 ///
 /// <para>⛔ WHY THESE ARE xUnit FACTS AND NOT CORPUS ENTRIES. (1) The negative corpus matches its <c>.err</c>
 /// file as a SUBSTRING of the diagnostic stream, so it is blind to the rule being reported TWICE — which is
 /// exactly what happened while SR8 was written down in two places, and exactly the drift a future re-addition
 /// would reintroduce. Only a COUNT catches it. (2) The APPLY COMMIT exemption and its control arm must be the SAME
 /// program but for the I-O-CONTROL paragraph, which a pair of corpus files cannot guarantee. The file is RELATIVE: the
-/// APPLY COMMIT clause is accepted for it (kb/Work PB3338), as for a SEQUENTIAL one (kb/Work PB3340).</para>
+/// APPLY COMMIT clause is accepted for it, as for a SEQUENTIAL one.</para>
 ///
 /// <para>The behaviour these guard is pinned from the other side by <c>conformance:cases/14.9.27-OPEN/pb319_sr8_antecedent</c>
 /// (the antecedent falsified by a non-ALL phrase and by a file never opened),

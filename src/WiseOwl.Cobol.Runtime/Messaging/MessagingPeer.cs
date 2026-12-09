@@ -79,7 +79,7 @@ internal sealed class MessagingPeer
     internal void Received(MessageTag tag, int size) => _protocol?.Received(tag, size);
 
     /// <summary>The run unit ends (design 5.6): the protocol answers each active message and closes its links; then the transport unpublishes its files. Idempotent, and a peer that
-    /// never started has nothing to end. It never throws, by construction (kb/Work PB6887): it runs last in the run unit's end (<see cref="RunUnit.Terminate"/>), after
+    /// never started has nothing to end. It never throws, by construction: it runs last in the run unit's end (<see cref="RunUnit.Terminate"/>), after
     /// everything the program delivered, so an exception here would only turn the run unit's own termination status into the CLR's abort (134 on Linux) and lose the steps
     /// after it. Each step is <see cref="Ending"/>'s: a socket's end there is the normal end of a link already gone, and any other exception is reported on standard error,
     /// as <see cref="RunUnit.EndAtProcessExit"/> reports a close that fails when the process has no caller to hand it to, and the next step runs.</summary>
@@ -233,7 +233,7 @@ internal sealed class MessagingPeer
 
     private void Arm(ArmDeadline deadline)
     {
-        // ⛔ THE INTERVAL IS CONTINUE'S (kb/Work PB4921): the RECEIVE's CONTINUE AFTER value has already been taken through CobolTiming.Interval, the one rule for
+        // ⛔ THE INTERVAL IS CONTINUE'S: the RECEIVE's CONTINUE AFTER value has already been taken through CobolTiming.Interval, the one rule for
         // "the maximum meaningful value" the implementor specifies (§2023:14.9.9.4 GR1; one day, CobolTiming.MaxSeconds), so a wait is never longer than that - far
         // inside one timer's range (uint.MaxValue - 1 milliseconds), and one timer is the whole wait. A host that builds a MessageWait itself is held to the same rule.
         TimeSpan due = TimeSpan.FromSeconds(Math.Clamp(deadline.Seconds, 0, CobolTiming.MaxSeconds));

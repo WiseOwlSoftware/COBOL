@@ -16,7 +16,7 @@ internal enum ReplaceKind { Whole, Leading, Trailing }
 /// place it was written at (<see cref="To"/>; kb/Work PB5313), whether it is pseudo-text (<see cref="ToIsPseudoText"/>),
 /// and — for a whole pseudo-text-2 — what its replacing action would introduce that its statement's rule forbids
 /// (<see cref="Introduces"/>; null when nothing), and the literals the replacement text holds (<see cref="Literals"/>),
-/// each with the area it begins in, for the COBOL-85 continued-literal rule (kb/Work PB5382).</summary>
+/// each with the area it begins in, for the COBOL-85 continued-literal rule.</summary>
 internal readonly record struct Replacement(IReadOnlyList<TextWord> From, MappedText To, bool ToIsPseudoText,
     ReplaceKind Kind, string? Introduces = null, IReadOnlyList<IntroducedLiteral>? Literals = null);
 
@@ -26,7 +26,7 @@ internal readonly record struct Replacement(IReadOnlyList<TextWord> From, Mapped
 /// of the leftmost text-word it replaces (the same rule).</summary>
 internal readonly record struct IntroducedLiteral(string Value, int Positions, bool? BeginsInAreaA);
 
-/// <summary>The rule on the text a replacing action produces (kb/Work PB1356) — §2023:7.2.3.4 GR13 for COPY, §2023:7.2.4.4
+/// <summary>The rule on the text a replacing action produces — §2023:7.2.3.4 GR13 for COPY, §2023:7.2.4.4
 /// GR9 for REPLACE, which differ only in that a COPY replacing action MAY produce a REPLACE statement (REPLACE
 /// statements "shall be syntactically correct after the action of the replacing phrase of the COPY statement",
 /// §2023:7.2.1). Which lines of the produced text are debugging lines is the same for both (<see cref="IntroducedText"/>).</summary>
@@ -42,7 +42,7 @@ internal sealed record ResultRule(string Statement, bool ForbidsReplaceStatement
 /// <summary>The replacing action of a COPY REPLACING phrase (§2023:7.2.3.4 GR9) and of a REPLACE statement
 /// (§2023:7.2.4.4 GR8): the operand pairs applied over the text-words of a text, what the action produces screened by
 /// its statement's result rule, and the layout and debugging-line indicator of the text it places
-/// (DESIGN-architecture-review §8.3, R0-0029). One matcher for both statements, so the two can never disagree about
+/// (DESIGN-architecture-review §8.3). One matcher for both statements, so the two can never disagree about
 /// what matches.</summary>
 internal static class ReplacingMatcher
 {
@@ -57,7 +57,7 @@ internal static class ReplacingMatcher
         "The text produced as a result of the processing of a REPLACE statement must contain neither a COPY statement nor a "
         + "REPLACE statement.");
 
-    /// <summary>The text a whole replacement writes in place of the matched text (kb/Work PB5382), its lines carrying the
+    /// <summary>The text a whole replacement writes in place of the matched text, its lines carrying the
     /// debugging-line indicator the standard gives them. The first line of <paramref name="to"/> lands on the line the
     /// replaced text begins on, so it is that line's; a carrier written at its start is dropped where the line decides
     /// alone. Every further line is a line the replacement INTRODUCES: when the replaced text begins on a debugging line
@@ -66,7 +66,7 @@ internal static class ReplacingMatcher
     /// specified on a debugging line", §1985:XII.2.4 GR9), and otherwise it is what pseudo-text-2 wrote: a debugging line of
     /// pseudo-text-2 stays a debugging line, for COPY and REPLACE alike and at every edition ("only those text words that are
     /// specified on debugging lines where the debugging line is within pseudo-text-2 appear on debugging lines in the resultant
-    /// program", §1985:XII.2.4 GR9; §2002:7.1.2.3 GR13). ⚖ For COBOL-85's REPLACE the text is OPEN (kb/Work PB5887): its GR11,
+    /// program", §1985:XII.2.4 GR9; §2002:7.1.2.3 GR13). ⚖ For COBOL-85's REPLACE the text is OPEN: its GR11,
     /// "the indicator area of the introduced lines contains the same character as the line on which the text being replaced
     /// begins" (§1985:XII.3.4 GR11), can be read to give such a line the replaced line's indicator (kb/Work PB5382's reading)
     /// or, as the same sentence must be read in COPY beside GR9 (§1985:XII.2.4 GR11), to speak only of the additional lines a
@@ -74,8 +74,8 @@ internal static class ReplacingMatcher
     /// CLAUDE.md rule 1's precedence decides it: GnuCOBOL keeps the line a debugging line, so REPLACE takes COPY's rule here
     /// (determination D-85-REPLACE-DEBUGGING-LINES, docs/conformance/3/). <paramref name="takesReplacedIndicator"/> makes every
     /// line a source line for an operand that is not pseudo-text: only debugging lines "within pseudo-text-2" stay debugging
-    /// lines, so identifier-2 written over a debugging line does not (kb/Work PB5471). The text keeps the origins
-    /// <paramref name="to"/> was written at (kb/Work PB5313), which lay out the words a replacement places.</summary>
+    /// lines, so identifier-2 written over a debugging line does not. The text keeps the origins
+    /// <paramref name="to"/> was written at, which lay out the words a replacement places.</summary>
     private static MappedText IntroducedText(MappedText to, bool onDebuggingLine, bool takesReplacedIndicator)
     {
         bool decided = onDebuggingLine || takesReplacedIndicator;   // every line's indicator is the replaced line's
@@ -107,7 +107,7 @@ internal static class ReplacingMatcher
     /// <remarks>⛔ The comment and SOURCE FORMAT arms are the 2002 rule's: COBOL-85 names only the COPY (and, for REPLACE, the REPLACE)
     /// statement (§1985:XII.2.4 GR12, §1985:XII.3.4 GR5) and has neither an in-line comment nor a compiler directive, so at
     /// COBOL-85 a "*&gt;" or "&gt;&gt;SOURCE" in replacement text is ordinary text and no rule of the edition is broken
-    /// (kb/Work PB6028).</remarks>
+    ///.</remarks>
     internal static string? ForbiddenIn(string produced, ResultRule rule, EditionInfo edition)
     {
         bool laterArms = edition.HasCompilerDirectives;   // the 2002 rule's comment and directive arms
@@ -134,13 +134,13 @@ internal static class ReplacingMatcher
     /// leftmost, so inserted text is never rescanned (f)). Two text-words compare by
     /// <see cref="TextWord.MatchesForReplacing"/> (c) 3.–4.). A match's source span is replaced verbatim by the
     /// replacement text, so white space and line breaks between the matched words vanish with them; the unmatched
-    /// text keeps its origins (kb/Work PB82) and a replacement takes the origin of the line its match started on.
+    /// text keeps its origins and a replacement takes the origin of the line its match started on.
     /// </summary>
     /// <para><paramref name="rule"/> screens what each replacing action produces (§2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9, kb/Work
     /// PB1356): a forbidden result is reported (COBOL2574, once per operand pair per call) and still produced, so the
     /// downstream parse stays coherent — the diagnostic is the verdict.</para>
     /// <para>A whole replacement's lines carry the debugging-line indicator <see cref="IntroducedText"/> gives them
-    /// (kb/Work PB5382), decided by the line the match begins on: <paramref name="firstLineIsDebugging"/> says whether the
+    ///, decided by the line the match begins on: <paramref name="firstLineIsDebugging"/> says whether the
     /// text's first line is (the rest of) a debugging line, for a slice that begins inside a line. When the replacement
     /// ends on a debugging line the replaced line is not, the text after the match starts a line of its own, so it keeps
     /// its own line's indicator. <paramref name="edition"/> decides whether the resultant text is laid out in fixed-form
@@ -165,7 +165,7 @@ internal static class ReplacingMatcher
                 mapped.LocateAt(at), default);
         }
 
-        // COBOL7039 (kb/Work PB5382): the replacement is placed on a debugging line, and the program-text area from the
+        // COBOL7039: the replacement is placed on a debugging line, and the program-text area from the
         // margin of the area a literal begins in (§1985:XII.2.4 GR9) to margin R cannot hold it, so it would have to be
         // continued on a debugging line.
         void ContinuedLiterals(IReadOnlyList<IntroducedLiteral>? literals, int at)
@@ -234,14 +234,14 @@ internal static class ReplacingMatcher
                     // A replacement that BEGINS on a debugging line of its own (pseudo-text-2 written with its D indicator, which COPY
                     // and REPLACE keep) starts a line: the carrier makes every text word after it on the resultant line debugging text, so
                     // library text ahead of the match on the same line would be hidden with it and the program with the debugging lines
-                    // "considered as comment lines" (§1985:VI.7.3) would lose words that are not on one (kb/Work PB5472).
+                    // "considered as comment lines" (§1985:VI.7.3) would lose words that are not on one.
                     if (TextCarrier.DebugLine.IsAt(introduced, 0) && !CobolSpace.IsBlank(text.AsSpan(lineStart, matchStart - lineStart)))
                         sb.NewLine(mapped.PointAt(matchStart));
-                    // The replacement is written here, so it stands at the position of the text it replaced (kb/Work PB1801).
+                    // The replacement is written here, so it stands at the position of the text it replaced.
                     // A word of pseudo-text-2 "begins in the same area of the resultant program as it appears in
                     // pseudo-text-2", and identifier-2, literal-2 and word-2 in that of the leftmost word replaced
                     // (§1985:XII.2.4 GR9; REPLACE's pseudo-text-2 the same, §1985:XII.3.4 GR10): pseudo-text-2 is laid out
-                    // where it was written (kb/Work PB5313).
+                    // where it was written.
                     if (toIsPseudoText) sb.AppendLaidOut(introducedText, mapped.PointAt(matchStart));
                     else sb.Append(introduced.AsSpan(), mapped.PointAt(matchStart));
                     if (introduces is not null) Forbidden(operand, matchStart, introduces);

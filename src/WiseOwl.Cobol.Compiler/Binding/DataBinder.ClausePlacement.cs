@@ -31,7 +31,7 @@ internal enum ClausePlacementKind
 /// <summary>The sections a <see cref="ClausePlacementKind.Residence"/> rule admits, one bit per
 /// <see cref="EntrySection"/>. ⛔ THERE IS NO "ALL": a residence sentence lists its sections, the row lists the same ones, and a
 /// section added later is refused by every row until a sentence admits it. An `All` widened the GLOBAL row silently when the communication
-/// section arrived (kb/Work PB4677).</summary>
+/// section arrived.</summary>
 [Flags]
 internal enum EntrySections
 {
@@ -119,7 +119,7 @@ internal static class ClausePlacementRules
     /// <summary>The rules, in §2023:13.16.3 order where they come from §2023:13.16.3.</summary>
     public static readonly IReadOnlyList<ClausePlacementRule> Rules =
     [
-        // §2023:13.18.40.3 SR1 — the PICTURE row predates the table (kb/Work PB527) and keeps its own code.
+        // §2023:13.18.40.3 SR1 — the PICTURE row predates the table and keeps its own code.
         new(DataClauseKind.Picture, ClausePlacementKind.ElementaryOnly, "§2023:13.18.40.3 SR1",
             "The PICTURE clause may be specified only at the elementary level.",
             DiagnosticCatalog.PictureAtElementaryLevel,
@@ -147,7 +147,7 @@ internal static class ClausePlacementRules
             DiagnosticCatalog.DataClausePlacement,
             Sections: EntrySections.File | EntrySections.WorkingStorage | EntrySections.LocalStorage | EntrySections.Linkage,
             // The GLOBAL clause's own SR1 states both halves at 85, the level and the sections; the data description skeleton's
-            // X.4.3.3 SR4 states the level alone, so a GLOBAL record of the communication section cited it wrongly (kb/Work PB6010).
+            // X.4.3.3 SR4 states the level alone, so a GLOBAL record of the communication section cited it wrongly.
             Rule1985: "§1985:X.4.6.3 SR1",
             Sentence1985: "The GLOBAL clause may be specified only in data description entries whose level-number is 01 in the "
                 + "File Section or the Working-Storage Section, file description entries, or report description entries."),
@@ -266,17 +266,17 @@ public sealed partial class DataBinder
     }
 
     /// <summary>⛔ §2023:13.16.3 SR12 and SR14 — THE REFERENCE-COMPOSITION SCREEN, the twin pair over the WRITTEN clause set
-    /// (kb/Work PB487): a SAME AS or TYPE clause shall share its entry with only the clauses
+    ///: a SAME AS or TYPE clause shall share its entry with only the clauses
     /// <see cref="DataClauseKinds.SameAsCoPermitted"/> / <see cref="DataClauseKinds.TypeCoPermitted"/> name. Returns
     /// the clauses REFUSED, one diagnostic per violated rule, and the caller DROPS each refused clause's effect
     /// (the <see cref="ScreenClausePlacement"/> discipline).
-    /// <para>⛔ <b>The recovery drops the co-clauses and KEEPS the reference</b> (kb/Work PB4602). The entry's
+    /// <para>⛔ <b>The recovery drops the co-clauses and KEEPS the reference</b>. The entry's
     /// description is the referenced one (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1/GR2), and it is the co-clause that is
     /// wrong, so the written TYPE / SAME AS name stays and the entry expands as a legal one would. The former
     /// recovery cleared the REFERENCE: the entry reached the later screens as a PICTURE-less leaf, so
     /// <c>01 X TYPE T ALIGNED.</c> drew COBOL1942 and COBOL0881 beside the one real refusal, COBOL2150. Dropping the
     /// co-clause is also what makes <c>CopyEntryDescription</c>'s receiver-wins copy (<c>to.Pic ??= from.Pic</c>)
-    /// safe: the subject owns none of the clauses that copy carries (kb/Work PB513) — an illegal PICTURE / USAGE /
+    /// safe: the subject owns none of the clauses that copy carries — an illegal PICTURE / USAGE /
     /// REDEFINES can no longer DISCARD the type's declared description.</para>
     /// <para>⛔ <b>What is dropped is the DESCRIPTION, never the ROLE.</b> SR12 also names TYPEDEF, BASED and PROPERTY as
     /// refused beside SAME AS, and each is reported, but <see cref="DataClauseKinds.EntryRoleClauses"/> are not part of
@@ -347,7 +347,7 @@ public sealed partial class DataBinder
 
 /// <summary>
 /// ⛔ <b>THE CLAUSE-SUBJECT RULES — what a clause's SUBJECT must be, asked of its analyzed PICTURE and usage profile</b>
-/// (kb/Work PB6448). Each rule is a function of a <see cref="PicInfo"/> and the edition and reads no binder state, so it is
+///. Each rule is a function of a <see cref="PicInfo"/> and the edition and reads no binder state, so it is
 /// a static type of its own and every asker reaches it without the data binder: the data description entry's post-forest
 /// screen (<see cref="Passes.CheckClauseSubjectsPass"/>, <see cref="Passes.CheckSignClausesPass"/>) and the report group
 /// description entry's walk (<c>ReportSectionBinder.BindReportEntry</c>) ask the same function, so the two entry kinds
@@ -381,7 +381,7 @@ internal static class ClauseSubjectRules
     /// be specified for data items whose usage is INDEX." The other four are refused at every edition (a usage-INDEX item
     /// has no category either of them admits, and its PICTURE and VALUE are barred by their own rules); SYNCHRONIZED is the
     /// one that was not, because the 2002 and later texts state no usage exclusion for it and leave an index item's alignment
-    /// to the implementor (§2002:13.16.58.3 GR9). So the rule is asked of the edition (kb/Work PB5189); the usage is the
+    /// to the implementor (§2002:13.16.58.3 GR9). So the rule is asked of the edition; the usage is the
     /// item's, written or inherited (§1985:VI.5.14.4 GR1).</summary>
     public static string? SynchronizedViolation(PicInfo pic, int dialectLevel) =>
         dialectLevel < 2002 && pic.Usage is Usage.Index
@@ -412,7 +412,7 @@ internal static class ClauseSubjectRules
     /// <param name="entryKind">"data description entry" / "report group description entry", for the message.</param>
     /// <param name="reportGroup">Whether the entry is a report group description entry: COBOL-85 states the two rules once for the
     /// Nucleus's data description entry (§1985:VI.5.12.3) and once for the Report Writer's (§1985:XIII.3.17.3), and the message
-    /// cites the one of the entry's own module (kb/Work PB5993).</param>
+    /// cites the one of the entry's own module.</param>
     public static string? SignClauseElementaryDefect(PicInfo? pic, string? pictureText, string entryKind, EditionInfo edition,
         bool reportGroup)
     {
@@ -421,7 +421,7 @@ internal static class ClauseSubjectRules
         // usage such as BINARY-LONG SIGNED or FLOAT-LONG has no character-string to hold an S). The rule asks the PICTURE,
         // not the item's category: at --std 85 BLANK WHEN ZERO makes PIC S9(5) numeric edited (§1985:VI.5.4.4 GR2) and the
         // PICTURE still contains the 'S', and Table 1 of §1985:XIII.3.9.3 SR11 marks SIGN and BLANK WHEN ZERO permitted
-        // together (kb/Work PB5790). The 2002 and later texts refuse that PICTURE under the BLANK WHEN ZERO rule first.
+        // together. The 2002 and later texts refuse that PICTURE under the BLANK WHEN ZERO rule first.
         if (!pic.PictureIsSignedNumeric || pictureText is null)
             return $"the SIGN clause may be specified for an elementary {entryKind} only when it is numeric and its "
                 + $"picture character-string contains the symbol 'S' ({edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR1" : "§1985:VI.5.12.3 SR1", "§2023:13.18.52.3 SR1")}) — this entry "

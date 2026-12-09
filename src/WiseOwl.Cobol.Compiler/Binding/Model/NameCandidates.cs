@@ -31,7 +31,7 @@ public readonly struct NameCandidates<T> where T : class
 
     /// <summary>The survivors, the REPORT SECTION entries and the condition-names beside them, and <paramref name="dataItems"/> ordinary
     /// DATA ITEMS of the same spelling that a set of ANOTHER name class counts: the report groups of a GENERATE, USE BEFORE REPORTING or
-    /// UPON operand (kb/Work PB5775), whose homonym data item is one more declaration of the name and no member of the set
+    /// UPON operand, whose homonym data item is one more declaration of the name and no member of the set
     /// (<see cref="DataItemCount"/>; kb/Work PB6302).</summary>
     private NameCandidates(List<T>? items, int reportEntries, int conditionNames, int dataItems)
     {
@@ -69,13 +69,13 @@ public readonly struct NameCandidates<T> where T : class
     /// <summary>How many survivors are ITEMS (<see cref="Count"/> less the report entries, which resolve to no <typeparamref name="T"/>).</summary>
     public int ItemCount => _items?.Count ?? 0;
 
-    /// <summary>How many of <see cref="Count"/> are REPORT SECTION entries (kb/Work PB5775).</summary>
+    /// <summary>How many of <see cref="Count"/> are REPORT SECTION entries.</summary>
     public int ReportEntryCount => _reportEntries;
 
-    /// <summary>How many of <see cref="Count"/> are condition-names of COBOL-85's shared disjoint set (kb/Work PB5972).</summary>
+    /// <summary>How many of <see cref="Count"/> are condition-names of COBOL-85's shared disjoint set.</summary>
     public int ConditionNameCount => _conditionNames;
 
-    /// <summary>How many of <see cref="Count"/> are ordinary data items a set of another name class counts (kb/Work PB6302).</summary>
+    /// <summary>How many of <see cref="Count"/> are ordinary data items a set of another name class counts.</summary>
     public int DataItemCount => _dataItems;
 
     /// <summary>These survivors with <paramref name="reportEntries"/> REPORT SECTION entries of the same spelling counted beside them, in
@@ -97,7 +97,7 @@ public readonly struct NameCandidates<T> where T : class
 
     /// <summary>The containment depth of the nearest survivor's declaring source element (<paramref name="depthOf"/>,
     /// <see cref="ForestSlice.DeclaringDepth"/>'s measure), 0 when none survives: the tier ISO §2023:8.4.6.2.1 GR3 ranks the
-    /// set in against a declaration of another name class (kb/Work PB4219).</summary>
+    /// set in against a declaration of another name class.</summary>
     internal int NearestDepth(Func<T, int> depthOf) => _items is { Count: > 0 } items ? items.Min(depthOf) : 0;
 
     /// <summary>The first survivor, in declaration order, that satisfies <paramref name="predicate"/>, or null: for a position that

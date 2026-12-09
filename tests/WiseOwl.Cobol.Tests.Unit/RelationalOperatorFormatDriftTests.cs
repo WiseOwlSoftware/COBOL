@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ONE RELATIONAL-OPERATOR RULE IS THE PRINTED SET OF ISO §2023:8.8.4.2.2 FORMAT 1, AND NOTHING WIDER (kb/Work PB1034).
+/// ⛔ THE ONE RELATIONAL-OPERATOR RULE IS THE PRINTED SET OF ISO §2023:8.8.4.2.2 FORMAT 1, AND NOTHING WIDER.
 /// <para>The standard prints eleven alternatives, read off the RENDERED page (PDF p217, printed folio 187) because
 /// the diagram's brackets decide it: <c>IS [NOT] GREATER THAN</c>, <c>IS [NOT] &gt;</c>, <c>IS [NOT] LESS THAN</c>,
 /// <c>IS [NOT] &lt;</c>, <c>IS [NOT] EQUAL TO</c>, <c>IS [NOT] =</c>, <c>IS &lt;&gt;</c>, <c>IS GREATER THAN OR EQUAL

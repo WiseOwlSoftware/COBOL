@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A NAMED OCCURS DYNAMIC CAPACITY REGISTER IS REACHED THROUGH EXACTLY ONE LOOKUP, AND THAT LOOKUP JUDGES THE
-/// WRITTEN REFERENCE (kb/Work PB457). The register is not in <c>ByName</c> — it is a view over the table's
+/// WRITTEN REFERENCE. The register is not in <c>ByName</c> — it is a view over the table's
 /// capacity, never storage — so whatever <c>ReferenceResolver.CapacityRegisterFor</c> refuses is not handed to a
 /// slower path: it is the END of resolution, and the general resolver then said COBOL1639 "is not defined"
 /// about a name ISO §2023:13.18.38.3 SR30 declares. The old hook refused on two PARSE-shape conjuncts —
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The behavioural half lives in the conformance corpus —
 /// <c>conformance-suite/cases/14.9.39-SET/pb457_capacity_register_qualified.cob</c> and the three negatives
 /// <c>pb457-capacity-register-subscripted</c> / <c>-under-table</c> / <c>-bad-qualifier</c>, and for the method
-/// scope <c>conformance-suite/cases/_unassigned/pb3165_method_capacity_register_scope.cob</c> (kb/Work PB3165).</para>
+/// scope <c>conformance-suite/cases/_unassigned/pb3165_method_capacity_register_scope.cob</c>.</para>
 /// <para><b>A tree-wide sweep</b> (at every gate): the one-lookup scan reads all of <c>src</c>, so a second
 /// lookup added in ANY file breaks it.</para>
 /// </summary>
@@ -35,7 +35,7 @@ public sealed class CapacityRegisterReferenceDriftTests
     private static readonly string OdoBinderPath =
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.Odo.cs");
     /// <summary>The register names' one home since listing step 6b (kb/Work PB5932), a type of its own since the decomposition's step
-    /// 11 (kb/Work PB6483): the table, its insert, its one lookup and its declaration questions.</summary>
+    /// 11: the table, its insert, its one lookup and its declaration questions.</summary>
     private static readonly string RegistersPath =
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "CapacityRegisterNames.cs");
     private static readonly string TokensPath =
@@ -152,7 +152,7 @@ public sealed class CapacityRegisterReferenceDriftTests
         Assert.DoesNotContain("dataReferenceSuffix(", body, StringComparison.Ordinal);
         Assert.DoesNotContain("HasNoSuffix", body, StringComparison.Ordinal);
         Assert.Contains("ReadWritten(", body, StringComparison.Ordinal);
-        // The §2023:8.4.2.2 qualifier rule is the binder's ONE matcher, not a copy (kb/Work PB489).
+        // The §2023:8.4.2.2 qualifier rule is the binder's ONE matcher, not a copy.
         Assert.Contains("QualifierChainMatches(", body, StringComparison.Ordinal);
     }
 

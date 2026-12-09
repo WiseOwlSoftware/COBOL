@@ -177,7 +177,7 @@ public sealed class RoslynBackend : TreePrinterBackend
                 optimizationLevel: OptimizationLevel.Release,
                 // The generated source is machine-emitted and self-consistent; nullable warnings on it are noise.
                 nullableContextOptions: NullableContextOptions.Disable,
-                // §2023:15.99.3 RV3's object-code half, decided EXPLICITLY (kb/Work PB120): deterministic PE — the
+                // §2023:15.99.3 RV3's object-code half, decided EXPLICITLY: deterministic PE — the
                 // COFF TimeDateStamp becomes a content hash and the MVID is content-derived, so the generated
                 // object code provides NO compilation date and time and r3's "if provided in … the generated
                 // object code" condition is not engaged (the only compilation time a produced program carries
@@ -215,7 +215,7 @@ public sealed class RoslynBackend : TreePrinterBackend
         return new Result(emit!.Success, emit.Diagnostics);
     }
 
-    /// <summary>The generated source length above which Roslyn compiles the program's methods on several threads (kb/Work PB6823).
+    /// <summary>The generated source length above which Roslyn compiles the program's methods on several threads.
     /// Below it, one thread does the work in less CPU and, for a program this small, about the same wall time: the worker threads
     /// of a cold process spin and contend on the JIT of the same Roslyn methods and add only overhead. Measured on a loaded
     /// 32-processor host, cold process, Release host compiling the emitted C#: a 9 KB program (9 methods) 1.6 s CPU with

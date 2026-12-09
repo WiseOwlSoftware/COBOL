@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>⛔ ISO §2023:8.8.4.2.12 — THE COMPARISON OF TWO STRONGLY-TYPED GROUP ITEMS, lowered at bind to the comparisons
-/// of their elementary items (kb/Work PB1469):
+/// of their elementary items:
 /// <para>"When two strongly-typed group items are compared, each elementary item of the first operand is compared
 /// with the corresponding elementary item of the second operand, in accordance with the rules for comparison of
 /// elementary items and in the order in which the elementary items are specified in the strongly-typed group items.

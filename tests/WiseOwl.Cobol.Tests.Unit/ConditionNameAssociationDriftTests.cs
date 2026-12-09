@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The ISO §2023:13.16.3 SR24 condition-name association screen's SHAPE, held against drift (kb/Work PB488).
+/// The ISO §2023:13.16.3 SR24 condition-name association screen's SHAPE, held against drift.
 ///
 /// <para><b>Why this test exists.</b> The screen REJECTS source, so its failure mode is not a missing
 /// diagnostic — it is a compiler that refuses a legal program. SR24 is an EXCLUSION list, and every letter is
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ConditionNameAssociationDriftTests
 {
-    // ⛔ SR24 e)'s class test and SR4's phrase reader live on ItemCategory (kb/Work PB391) — the ONE §2023:8.5.2
+    // ⛔ SR24 e)'s class test and SR4's phrase reader live on ItemCategory — the ONE §2023:8.5.2
     // class/category reader — because §2023:14.7.6 GR4 names the SAME four classes with the same words and its
     // asker, CorrespondingBinder, is outside DataBinder. Public there, so no reflection.
     private static bool ExcludedClass(DataItem d) => ItemCategory.IsIndexMessageTagObjectOrPointer(d);
@@ -101,7 +101,7 @@ public sealed class ConditionNameAssociationDriftTests
         Assert.Equal('d', Excl(Group("G", 1, sync)));
         // §2023:13.18.55.3 SR1 permits SYNCHRONIZED on the GROUP and §2023:13.18.55.4 GR1 makes that a description of its
         // members: DataBinder.InheritSynchronized writes the group's clause onto each member for which it is
-        // permitted (kb/Work PB539), and d) reads the members — the shape that walk leaves is what fires here.
+        // permitted, and d) reads the members — the shape that walk leaves is what fires here.
         var syncMember = Elem("A", Alnum(), 5);
         syncMember.Synchronized = SynchronizedPhrase.Unqualified;
         var syncGroup = Group("G", 1, syncMember);
@@ -166,7 +166,7 @@ public sealed class ConditionNameAssociationDriftTests
             new DataItem { Level = 1, CobolName = "W", ClrName = "W", IsTypedef = true }));
     }
 
-    /// <summary>⛔ c)'s SUBJECT IS §2023:3.11's "ALPHANUMERIC GROUP ITEM", WHICH EXCLUDES FOUR KINDS (kb/Work PB947). The
+    /// <summary>⛔ c)'s SUBJECT IS §2023:3.11's "ALPHANUMERIC GROUP ITEM", WHICH EXCLUDES FOUR KINDS. The
     /// predicate was "a group with no GROUP-USAGE clause" — two of the four — so a VARIABLE-LENGTH group holding a
     /// non-DISPLAY member answered c) and the first-match walk never reached h), the letter it violates; a
     /// STRONGLY-TYPED group instance answered c) too, though SR24 letter g) is the type DECLARATION's and the

@@ -161,7 +161,7 @@ public sealed class ExceptionCatalogTests
         Assert.True(ExceptionCatalog.IsFatalIoStatus("35"));
         Assert.True(ExceptionCatalog.IsFatalIoStatus("48"));
         Assert.True(ExceptionCatalog.IsFatalIoStatus("90"));
-        // ⛔ AND THE BOUNDARY OF THE CORRESPONDENCE (kb/Work PB526). '90' is this implementation's
+        // ⛔ AND THE BOUNDARY OF THE CORRESPONDENCE. '90' is this implementation's
         // §2023:9.1.13.11 implementor-defined status, which it uses for the §2023:13.18.34.4 GR6b LINAGE
         // value-rule violation — and the correspondence answers EC-I-O-IMP for it, because a '9' is
         // all a status can say. The condition §2023:13.18.34.4 GR6b 2 NAMES is EC-I-O-LINAGE, which is
@@ -184,7 +184,7 @@ public sealed class ExceptionCatalogTests
         }
     }
 
-    /// <summary>⛔ THE DIRECTION THAT WAS MISSING (kb/Work PB854): every level-3 EC-I-O name Table 13 catalogues
+    /// <summary>⛔ THE DIRECTION THAT WAS MISSING: every level-3 EC-I-O name Table 13 catalogues
     /// is a condition a file connector can set to exist, so every one needs a mask bit — without one,
     /// <c>&gt;&gt;TURN … CHECKING ON</c> enables nothing and a declarative for it silently never runs.
     /// EC-I-O-EOP and EC-I-O-EOP-OVERFLOW were catalogued with none; a name added to the catalog later fails

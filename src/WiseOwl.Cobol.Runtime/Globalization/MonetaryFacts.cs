@@ -85,7 +85,7 @@ public sealed class MonetaryFacts
     /// <see cref="GroupStops"/> — or there is no grouping at all), in which case every digit further left is
     /// ungrouped. ⛔ THE one reading of the size list: format-2 editing's separator placement
     /// (<c>CobolLocaleEdit</c>, §2023:13.18.40.5 GR12), its de-edit (§2023:14.6.13.2 GR4) and the NUMVAL-C LOCALE scan
-    /// (§2023:15.68.3 AR5b.6) all walk it through here (kb/Work PB835).</summary>
+    /// (§2023:15.68.3 AR5b.6) all walk it through here.</summary>
     public int GroupSize(int g)
     {
         if (ThousandsSep.Length == 0 || GroupSizes.Length == 0) return 0;
@@ -100,7 +100,7 @@ public sealed class MonetaryFacts
     /// grouping of its digits: every run but the leftmost is its group's size and the leftmost is 1..its size
     /// (any length once the list has terminated). Without it the runs are a PREFIX still being scanned — the last
     /// run may be short and further groups may follow — and the answer is whether SOME completion is grouped.
-    /// No separator at all (one run) is always admitted: r5b.6 "may contain". ⚖ DETERMINATION (kb/Work PB835):
+    /// No separator at all (one run) is always admitted: r5b.6 "may contain". ⚖ DETERMINATION:
     /// once a separator appears, EVERY mon_grouping position carries one — a partially grouped run ("1234 567"
     /// under fr-FR) is not in accordance with the size list; the reading "each separator at SOME legal boundary"
     /// is rejected.</summary>

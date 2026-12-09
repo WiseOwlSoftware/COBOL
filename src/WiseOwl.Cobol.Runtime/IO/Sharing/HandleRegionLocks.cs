@@ -5,11 +5,11 @@ using Microsoft.Win32.SafeHandles;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE REGION LOCKS THAT ARE A PROPERTY OF THE CONNECTOR'S OWN OPEN HANDLE (kb/Work PB2660): the locks are taken
+/// ⛔ THE REGION LOCKS THAT ARE A PROPERTY OF THE CONNECTOR'S OWN OPEN HANDLE: the locks are taken
 /// through the handle that IS the connector's §2023:9.1.15 file lock (<c>KeyedConnector</c>'s store; the handle beneath a
 /// <c>SequentialConnector</c>'s reader or writer, kb/Work PB2692), never through a second handle on the path: a second
 /// handle would have to be admitted by the connector's own share mode, and every other open of a host path is
-/// <c>HostFile</c>'s (kb/Work PB713, PB771). Both expressions are owned by the HANDLE (the open file description on
+/// <c>HostFile</c>'s. Both expressions are owned by the HANDLE (the open file description on
 /// Linux, the file handle on Windows), so two connectors of one run unit, and two run units in one process, conflict
 /// exactly as two processes do.
 /// <list type="bullet">
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// MANDATORY for the bytes they cover, which is harmless here because every byte <see cref="HostRegionLocks"/> names
 /// lies at 2^62 or beyond.</item>
 /// </list>
-/// <para>⛔ EVERY BYTE IS GIVEN BACK EXPLICITLY, NEVER LEFT TO THE HANDLE'S CLOSE (kb/Work PB3549). The endpoint records
+/// <para>⛔ EVERY BYTE IS GIVEN BACK EXPLICITLY, NEVER LEFT TO THE HANDLE'S CLOSE. The endpoint records
 /// every hold it took, and <see cref="Dispose"/> unlocks each one while the handle is still open; every owner of an
 /// endpoint disposes it before it closes the handle. Closing alone is no release a successor can rely on: a Linux
 /// open-file-description lock lives until EVERY descriptor on the description is closed, and a <c>fork</c> in another

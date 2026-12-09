@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class NumvalCLocaleScanTests
 {
     /// <summary>The LOCALE value at two fraction digits. ⛔ THE FUNCTION HAS ONE VALUE PROJECTION, AND IT CARRIES
-    /// ITS OWN SCALE (kb/Work PB251): §2023:15.68.4 RV1 fixes the returned value with no arithmetic-mode qualification,
+    /// ITS OWN SCALE: §2023:15.68.4 RV1 fixes the returned value with no arithmetic-mode qualification,
     /// so the SDIDI is the value in every mode and the scale-2 rendering is this TEST's convenience — it used to
     /// be a scaled-<c>Int128</c> twin of the same rule, and a twin only one caller reaches is a copy nothing
     /// contradicts.</summary>
@@ -48,7 +48,7 @@ public sealed class NumvalCLocaleScanTests
     [InlineData("0 1", 3)]                     // §2023:15.94.4 RV1 b.1's own worked example — position of the '1'
     [InlineData("1,234.5,6", 8)]               // a grouping separator right of the decimal separator (§2023:8.2.2)
     [InlineData("1..5", 3)]                    // a second decimal separator
-    [InlineData("1,23,4.5", 5)]                // r5b.6 mon_grouping {3}: a 2-digit group ends at this ',' (kb/Work PB835)
+    [InlineData("1,23,4.5", 5)]                // r5b.6 mon_grouping {3}: a 2-digit group ends at this ','
     [InlineData("1,2,3,4.5", 4)]               // the second separator follows a 1-digit group
     [InlineData("12,34.5", 6)]                 // "12,34" still completes to "12,345"; the '.' ends it short
     [InlineData("1,23", 5)]                    // valid characters, incomplete grouping — r1 c LENGTH+1
@@ -127,7 +127,7 @@ public sealed class NumvalCLocaleScanTests
         Assert.Equal(0, CobolIntrinsics.TestNumvalCLocale("1 234,56", "fr-FR"));
     }
 
-    /// <summary>DETERMINATION L12 is ONE equivalence for both sides (kb/Work PB2766): the snapshot drops every Cf
+    /// <summary>DETERMINATION L12 is ONE equivalence for both sides: the snapshot drops every Cf
     /// character, so a Cf character in argument-1 is ignorable too, and every position TEST-NUMVAL-C reports is still
     /// the ORIGINAL argument's ordinal (§2023:15.94.4 RV1).</summary>
     [Fact]
@@ -144,7 +144,7 @@ public sealed class NumvalCLocaleScanTests
     }
 
     /// <summary>DETERMINATION L12: U+00A0 / U+202F / U+2009 is the plain space wherever r5b.7 or a token adjacency admits
-    /// a space, not only where it matches a normalized separator (kb/Work PB2766).</summary>
+    /// a space, not only where it matches a normalized separator.</summary>
     [Fact]
     public void L12Equivalence_ANoBreakSpaceIsASpaceWhereverASpaceIsAdmitted()
     {

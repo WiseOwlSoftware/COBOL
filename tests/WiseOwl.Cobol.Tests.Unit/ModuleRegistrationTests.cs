@@ -181,7 +181,7 @@ public sealed class ModuleRegistrationTests
         Assert.False(Located(table, "P2843X"));
     }
 
-    /// <summary>DESIGN-external-repository §11.2 (kb/Work PB2101): EVERY registrar fault is the CALL's own condition,
+    /// <summary>DESIGN-external-repository §11.2: EVERY registrar fault is the CALL's own condition,
     /// EC-PROGRAM-NOT-FOUND with the fault named (a registrar that throws for any reason, the PB154
     /// containee-before-container guard, a static reset that throws as its unit is adopted), and the module registers
     /// NOTHING: not the units its registrar staged before the fault, and not the module itself, so the same module may be

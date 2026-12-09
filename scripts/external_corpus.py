@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""external_corpus.py — THE ONE RULE for obtaining the git-ignored GnuCOBOL corpus in a tree (kb/Work PB2611).
+"""external_corpus.py — THE ONE RULE for obtaining the git-ignored GnuCOBOL corpus in a tree.
 
     python scripts/external_corpus.py ensure [--repo <tree>]   # fetch when absent; exit 1 on a failed fetch
     python scripts/external_corpus.py --self-test    # the rule's arms, the fetch's own -SelfTest, the real scripts
 
-⚖ The corpus is GPL-3.0, never committed, and lives per WORKTREE (and per clone) in `tests/external/gnucobol/`
-(kb/Work PB209, PB277). `scripts/fetch-gnucobol-tests.ps1` is the fetch itself (pinned 3.2, sha256-verified,
+⚖ The corpus is GPL-3.0, never committed, and lives per WORKTREE (and per clone) in `tests/external/gnucobol/`.
+`scripts/fetch-gnucobol-tests.ps1` is the fetch itself (pinned 3.2, sha256-verified,
 extraction staged so a failed fetch never empties the tree, PB897); THIS module is the rule every caller applies
 around it:
 
@@ -78,7 +78,7 @@ def ensure(tree: Path, say: Callable[[str], None] = print, run: Runner = _attach
     return []
 
 
-# ── the fetch's own gate (kb/Work PB897) ─────────────────────────────────────────────────────────────────────────
+# ── the fetch's own gate ─────────────────────────────────────────────────────────────────────────
 # The fetch carried three faults that together made the population gate RED in every fresh worktree, permanently: it
 # DELETED the corpus before an extraction it then failed to perform; it passed the archive as a drive-letter path, which GNU
 # tar reads as `host:path` and Windows' bsdtar accepts; and Git-for-Windows' GNU tar cannot read a `.tar.xz` at all. Which
@@ -124,7 +124,7 @@ def tracked_scripts(repo: Path = REPO) -> list[str]:
 
 def fetch_invocations(repo: Path = REPO) -> tuple[set[str], list[str]]:
     """(the owners that name the fetch script outside a comment, every other script line that does): ONE fetch rule in
-    ONE place (kb/Work PB2611), so every gate, the battery, the Linux gate and the cloud hook obtain the corpus the same
+    ONE place, so every gate, the battery, the Linux gate and the cloud hook obtain the corpus the same
     way. Battery #89 read NOT GREEN at a green tree because battery.sh had no fetch while the gate driver had one."""
     name = FETCH_SCRIPT.name
     seen: set[str] = set()

@@ -120,7 +120,7 @@ public sealed class Format4UseObjectSelectorDriftTests
     }
 
     /// <summary>Every C# type the backend emits FOR a COBOL class is one this class symbol's census names.
-    /// No COBOL-derived name begins with `__` (kb/Work PB2921), so `F4CBASE` and a `NamingConvention` prefix family
+    /// No COBOL-derived name begins with `__`, so `F4CBASE` and a `NamingConvention` prefix family
     /// over it (`__FACTORY_F4CBASE`) are exactly that class's emitted halves — the census must equal them, in both
     /// directions.</summary>
     [Fact]

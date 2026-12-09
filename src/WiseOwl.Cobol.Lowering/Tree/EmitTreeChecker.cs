@@ -17,7 +17,7 @@ public sealed record EmitTreeFinding(EmitFamily Family, StatementSpan? Span, str
         $"[{Family}] {Where}{(Span is null ? "" : $" ({Span.File}:{Span.Line})")}: {Message}";
 }
 
-/// <summary>The tree failed its check: an internal error of the lowering, never of the COBOL program (kb/Work PB6838, PB6848).</summary>
+/// <summary>The tree failed its check: an internal error of the lowering, never of the COBOL program (kb/Work PB6838).</summary>
 public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findings)
     : InvalidOperationException($"the emit tree failed its check, {findings.Length} finding(s): {string.Join(" | ", findings.Take(5))}")
 {

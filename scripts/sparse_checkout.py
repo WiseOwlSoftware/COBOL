@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """sparse_checkout.py — ⛔ A CI JOB THAT CHECKS OUT ONLY SOME PATHS LISTS EVERY REPOSITORY FILE ITS SCRIPTS REACH
-(kb/Work PB3787, PB3810, PB4395, PB5230).
+ (kb/Work PB5230).
 
     python scripts/sparse_checkout.py --check       # every sparse job of every workflow; exit 1 naming each file left out
     python scripts/sparse_checkout.py --self-test   # each arm on a planted workflow, then the real workflows
@@ -37,7 +37,7 @@ sibling of the last).
 THE LIST is read as `git sparse-checkout` reads it in non-cone mode (gitignore patterns: a name covers the file or
 directory and everything beneath it; `*`, `**` and `?` glob; a leading `/` anchors), so a job that does not set
 `sparse-checkout-cone-mode: false` is refused (the action defaults to cone mode, where the same lines name directories
-only), and a `!` pattern is refused as unmodelled. A job's checkout and the checkout's one retry (kb/Work PB4324) each
+only), and a `!` pattern is refused as unmodelled. A job's checkout and the checkout's one retry each
 carry a list, and scripts/ci_bounds.py holds the two equal: the patterns are the first list's, and NO list is part of the
 steps' text the scripts are read from.
 

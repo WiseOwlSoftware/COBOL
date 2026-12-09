@@ -115,7 +115,7 @@ public sealed class GobackStatusArmParityTests
         EditionHarness.AssertHasDiagnostic(methErrors, code);
     }
 
-    // ── §2023:14.9.18.3 SR5 — the LAST phrase's PLACEMENT, on BOTH arms (kb/Work PB410) ───────────────────────
+    // ── §2023:14.9.18.3 SR5 — the LAST phrase's PLACEMENT, on BOTH arms ───────────────────────
     //
     // SR5: "The LAST phrase may be specified only in a declarative procedure or WHEN phrase of a PERFORM
     // statement." It carries NO method qualifier, and §2023:14.9.18.4 GR4 makes a method's GOBACK a GOBACK — so the
@@ -127,7 +127,7 @@ public sealed class GobackStatusArmParityTests
 
     /// <summary>A WHEN phrase of an exception-checking PERFORM is one of SR5's two admitted positions, so the
     /// statement is LEGAL on both arms. This is the row that was RED on the method arm (COBOL0899).
-    /// <para>⛔ THE HEAD IS A BARE `PERFORM`, AND HAS TO BE (kb/Work PB431). This fixture used to spell it
+    /// <para>⛔ THE HEAD IS A BARE `PERFORM`, AND HAS TO BE. This fixture used to spell it
     /// `PERFORM UNTIL 1 = 1 … WHEN EC-SIZE …`, which ISO §2023:14.9.28.2 Format 3 does not print: Format 3's head is
     /// `PERFORM [ WITH LOCATION ]` and nothing else, so an exception-checking PERFORM carries NO loop-control
     /// phrase. The until-phrase was incidental scaffolding — this fact measures WHERE a GOBACK RAISING LAST may

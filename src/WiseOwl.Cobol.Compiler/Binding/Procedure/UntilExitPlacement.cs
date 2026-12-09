@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// <summary>
 /// The OUT-OF-LINE half of ISO §2023:14.9.28.3 SR8 — "The UNTIL EXIT phrase shall not be specified in a PERFORM
 /// statement with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER
-/// phrase" (kb/Work PB434).
+/// phrase".
 ///
 /// <para>The "with" arm and the LEXICAL "under" arm are decided where the PERFORM binds
 /// (<c>ControlFlowBinder.CheckUntilExitPlacement</c>, asking <see cref="EnclosingContext.UnderVaryingOrTestPerform"/>).

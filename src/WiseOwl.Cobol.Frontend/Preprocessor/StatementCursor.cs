@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// (§2023:7.2.3.2 / §2023:7.2.4.2) reads through it. Separator commas and semicolons "may be used anywhere the separator
 /// space is used" (§2023:8.3.5 SR2), so <see cref="TryPeek"/> steps over them. Only a statement's FIRST syntax error is
 /// reported; recovery (<see cref="ExpectSeparatorPeriod"/>) skips to the statement's separator period.
-/// <para>⛔ A LITERAL ITS LINE ENDS INSIDE IS NAMED WHERE IT IS CONSUMED (kb/Work PB4176). The text-word scanner makes
+/// <para>⛔ A LITERAL ITS LINE ENDS INSIDE IS NAMED WHERE IT IS CONSUMED. The text-word scanner makes
 /// an open literal run to the end of its line, as the lexer does (ISO §2023:6.3.5 SR1) and §2023:6.4.2 let a literal stay open at
 /// a line's end only where a continuation line continues it, and the reference-format stage has joined every one that
 /// was), so a COPY or REPLACE statement holding one has lost the rest of its line: <c>COPY "ABC</c> drew COBOL2450 "not
@@ -51,13 +51,13 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
 
     /// <summary>The COPY or REPLACE statement that <paramref name="text"/> ENDS INSIDE — its keyword and its position —
     /// or null when every statement the text starts is finished. A statement ends at its separator period (§2023:7.2.3.4 GR6,
-    /// the REPLACE general formats of §2023:7.2.4.2 both end with their period), and a period inside pseudo-text is a text-word of the operand and ends nothing (kb/Work PB1354), so
+    /// the REPLACE general formats of §2023:7.2.4.2 both end with their period), and a period inside pseudo-text is a text-word of the operand and ends nothing, so
     /// the walk is the statements' own: the same <see cref="TextWordScanner"/> words, a statement opened by the keyword
     /// <see cref="FindStatementKeyword"/> finds, the pseudo-text delimiters toggling. The merged driver asks it of the
     /// text before each compiler directive line (§2023:7.3.3 SR8b): "within a source text manipulation statement",
     /// kb/Work PB1384), so the question has ONE answer for COPY and REPLACE alike. <c>InPseudoText</c> says the text ends
     /// between a pair of pseudo-text delimiters — the place §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 bar a directive line from
-    /// (kb/Work PB1353).</summary>
+    ///.</summary>
     internal static (string Keyword, int Start, bool InPseudoText)? OpenStatementAt(string text, EditionInfo edition)
     {
         int pos = 0;
@@ -140,7 +140,7 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
         public int ProgramTextOffset(int at) => ProgramTextOffsetAt(formats, mapped.LocateAt(at));
 
         /// <summary>The statement's text from <paramref name="from"/> up to <paramref name="to"/>, with the origins of the
-        /// place it was written at (kb/Work PB5313).</summary>
+        /// place it was written at.</summary>
         public MappedText Slice(int from, int to) => mapped.Slice(from, to - from);
 
         /// <summary>Record that the caller reported an error of its own, so no syntax error follows it.</summary>

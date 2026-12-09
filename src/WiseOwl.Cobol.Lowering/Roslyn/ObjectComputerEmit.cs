@@ -43,7 +43,7 @@ internal static class ObjectComputerEmit
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         if (data.Configuration.Collating is { } collate)
             // The NON-native alphanumeric program collating sequence (ISO §2023:12.3.6) as the type's ONE CobolCollation
-            // carrier (kb/Work PB101): an AlphanumericCollation for a literal phrase (positions + the §2023:15.15.4 RV2
+            // carrier: an AlphanumericCollation for a literal phrase (positions + the §2023:15.15.4 RV2
             // representative array + NextFree + the GR8/GR9 extremes — PB59) or a LocaleCollation for the LOCALE
             // phrase; every comparison consumer, MAX/MIN, CHAR/ORD take the object.
             members.Add(Carrier(b, ProgramCollation, CollationEmit.Node(b, collate.Table, collate.Locale, collate.IsNational), null));
@@ -95,7 +95,7 @@ internal static class ObjectComputerEmit
     /// <summary>Each range-collation carrier <paramref name="data"/>'s unit made, as its identity and its field's spelling
     /// (<see cref="RangeCollationField"/>), in the order the carriers were made: what the range reader
     /// (<c>RangeCollationFields</c>) indexes, so the reader names the identities alone and never the carrier, which only the
-    /// declaration above reads (kb/Work PB3214).</summary>
+    /// declaration above reads.</summary>
     public static IEnumerable<(RangeCollationId Id, string? Field)> RangeCollationFieldsOf(DataBindResult data)
         => data.RangeCollations.Select(c => (c.Id, RangeCollationField(c.Id)));
 
@@ -122,7 +122,7 @@ internal static class ObjectComputerEmit
     public static string ClassificationLocal(ClassificationSpec cls)
         => $"var __CLASSIFY = {ClassificationResolve(cls)};   // CHARACTER CLASSIFICATION of the class (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2 — per method activation)";
 
-    /// <summary>⛔ THE ONE SELECTOR of which character classification governs an operand (kb/Work PB760) — the
+    /// <summary>⛔ THE ONE SELECTOR of which character classification governs an operand — the
     /// argument text <c>, __CLASSIFY.For(national)</c> that BOTH consumers ISO §2023:12.3.6.4 GR7 names append: a) "the
     /// uppercase and lowercase mappings of characters for the UPPER-CASE and LOWER-CASE intrinsic functions" and
     /// b) "the classification of characters for class tests ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER".

@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// §2023:8.3.2.2 2) then makes every source element that names the same externalized name refer to the same
 /// instance. The comparer is 2023's at every edition, so a name below 2023 is first written in its edition's
 /// spelling (<see cref="FormInEdition"/>) — by the binder for a literal, by the emitted C# for a data item's value
-/// (kb/Work PB2840, PB2991) — and then meets the registered name by this one equality.</item>
+/// — and then meets the registered name by this one equality.</item>
 /// </list>
 /// </summary>
 [GeneratedCodeCallable]

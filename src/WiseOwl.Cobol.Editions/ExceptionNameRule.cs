@@ -50,7 +50,7 @@ public static class ExceptionNameRule
     /// <summary>The per-name edition window: the 2023-only families (VERSION_CHANGE_REFERENCE rows 40/61) are not
     /// exception-names at <paramref name="dialectLevel"/> 2002/2014. Null when the name exists there, else
     /// <see cref="DiagnosticCatalog.EcNameIntroducedLater"/> (COBOL0878).</summary>
-    /// <remarks>The availability is the name's <see cref="EditionWindow"/>'s (kb/Work PB2620): the catalog carries an
+    /// <remarks>The availability is the name's <see cref="EditionWindow"/>'s: the catalog carries an
     /// introduction edition only, so the one verdict it can give is not-yet-introduced, an error at every severity axis.</remarks>
     public static ExceptionNameViolation? Window(EcInfo info, int dialectLevel, string where) =>
         new EditionWindow(info.IntroducedIn).StatusAt(dialectLevel) == ConstructAvailability.NotYetIntroduced
@@ -59,7 +59,7 @@ public static class ExceptionNameRule
                 + $"requires --std {info.IntroducedIn} or later (targeting COBOL-{dialectLevel})")
             : null;
 
-    /// <summary>⛔ THE CONDITIONS THAT HAVE A DIFFERENT NAME BEFORE THE EDITION THAT INTRODUCED THEIRS (kb/Work PB6107): the 2002 text states
+    /// <summary>⛔ THE CONDITIONS THAT HAVE A DIFFERENT NAME BEFORE THE EDITION THAT INTRODUCED THEIRS: the 2002 text states
     /// one omitted-argument condition for a called program, an activated function and an invoked method, <c>EC-PROGRAM-ARG-OMITTED</c>
     /// (§2002:8.4.2.2.3 GR7, §2002:14.8.22.3 GR10, §2002:14.8.4.3 GR12), and one not-found condition for a program and a user function,
     /// <c>EC-PROGRAM-NOT-FOUND</c> (§2002:8.4.2.2.3 GR5); §2014 (§2014:E.2 item 18) and §2023 split each by element kind
@@ -73,7 +73,7 @@ public static class ExceptionNameRule
         ["EC-FUNCTION-NOT-FOUND"] = "EC-PROGRAM-NOT-FOUND",
     }.ToFrozenDictionary(CobolNames.Comparer);
 
-    /// <summary>⛔ THE ONE ANSWER TO "WHICH EXCEPTION-NAME DOES THE EDITION'S TEXT RAISE FOR THIS CONDITION" (kb/Work PB6107):
+    /// <summary>⛔ THE ONE ANSWER TO "WHICH EXCEPTION-NAME DOES THE EDITION'S TEXT RAISE FOR THIS CONDITION":
     /// <paramref name="name"/> — the condition's name from 2014 or 2023 — when <paramref name="dialectLevel"/> is an edition that has
     /// it (its <see cref="EditionWindow"/> is the one <see cref="Window"/> asks), else the name the earlier edition raises for the same
     /// event (<c>EC-FUNCTION-NOT-FOUND</c> is <c>EC-PROGRAM-NOT-FOUND</c> at 2002). The binder declares and gates a raise, and the emitters

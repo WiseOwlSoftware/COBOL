@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <c>ProgramRegistry.RunModule</c> ("A standalone <c>cobol</c> executable IS its own host", docs/CONFORMANCE.md
 /// DOC-A.1-167), which set UTF-8 there (DOC-A.1-59; kb/Work PB59, PB899). Under a host, the standard display device
 /// is the host's standard output exactly as the host configured it (DOC-A.1-59), and the run unit only writes to it.
-/// This is the console twin of <see cref="RunUnitHostExitCodeTests"/> (kb/Work PB3163), and the rule behind both is
+/// This is the console twin of <see cref="RunUnitHostExitCodeTests"/>, and the rule behind both is
 /// §2023:14.6.1's "A run unit is an independent entity that may be executed without communicating with, or being
 /// coordinated with, any other run unit": a run unit that rewrote a process-wide cell would coordinate with the host
 /// through it.

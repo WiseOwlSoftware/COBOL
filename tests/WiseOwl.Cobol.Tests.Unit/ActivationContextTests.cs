@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE FACTS THAT BELONG TO ONE ACTIVATION RIDE ON ITS FRAME (kb/Work PB6294). The running activation's selector, edition
+/// ⛔ THE FACTS THAT BELONG TO ONE ACTIVATION RIDE ON ITS FRAME. The running activation's selector, edition
 /// answer and the two activator halves are one <see cref="ActivationContext"/> carried by the activation's
 /// <see cref="ModuleStack"/> frame: a boundary pushes it with the frame, a method inherits what it does not install, and the
 /// frame's pop hands back the activator's. These tests pin that record, and the drift test pins that no boundary writes an
@@ -64,7 +64,7 @@ public sealed class ActivationContextTests
         s.PushMain("MAIN85", recursive: false, new ActivationContext(null, IsCobol85: true, 0, false));
         Assert.True(e.IsCobol85);
         s.Push("SUB23", "SUB23", isNested: false, recursive: false, new ActivationContext(null, IsCobol85: false, 0, false));
-        Assert.False(e.IsCobol85);   // a CALLed element of another edition answers by its own text (kb/Work PB6019)
+        Assert.False(e.IsCobol85);   // a CALLed element of another edition answers by its own text
         s.Pop();
         Assert.True(e.IsCobol85);
     }

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
 /// THE roster of ISO §2023:7.3 compiler directives, keyed by the compiler-directive word that heads the line —
-/// DERIVED from <see cref="ConstructRegistry.Entries"/>, never hand-written (kb/Work PB725).
+/// DERIVED from <see cref="ConstructRegistry.Entries"/>, never hand-written.
 ///
 /// <para>ISO/IEC 1989:2023 §2023:7.3.2 gives one general format for every directive — <c>&gt;&gt;compiler-instruction</c>
 /// — and §2023:7.3.3 SR6 says compiler-instruction opens with a compiler-directive word (§2023:8.12). So "which word may
@@ -64,7 +64,7 @@ public static class CompilerDirectiveCatalog
     }
 
     /// <summary>
-    /// THE operand check for a compiler-directive line (kb/Work PB794): §2023:7.3.3 SR6 composes compiler-instruction
+    /// THE operand check for a compiler-directive line: §2023:7.3.3 SR6 composes compiler-instruction
     /// "as specified in the syntax of each directive", and for the ten directives whose syntax is a closed word
     /// set that specification is DATA on the row — <see cref="ConstructDialectStatus.DirectiveOperand"/>. One
     /// producer, <c>COBOL1911</c>, for the whole family; before PB794 seven directive lines that violate their
@@ -84,7 +84,7 @@ public static class CompilerDirectiveCatalog
         if (Map.Value.GetValueOrDefault(word) is not { } row) return;
         if (!row.Window.IsInForceAt(edition.Year)) return;
         if (row.DirectiveOperand is not { } syntax) return;
-        // A word of a multi-word row whose own format writes no operand (kb/Work PB806): §2023:7.3.3 SR3/SR4 — only spaces
+        // A word of a multi-word row whose own format writes no operand: §2023:7.3.3 SR3/SR4 — only spaces
         // and an optional inline comment may follow the directive, so ANY operand word is a violation, whatever the
         // row's Form says about the row's other words.
         if (operand.Length > 0 && syntax.NoOperandWords.Contains(word, CobolKeywords.Comparer))
@@ -97,7 +97,7 @@ public static class CompilerDirectiveCatalog
                 row.Display, syntax.Citation));
             return;
         }
-        // PRESENCE is the format's own fact and is checked here whoever reads the content (kb/Work PB807): a Text row
+        // PRESENCE is the format's own fact and is checked here whoever reads the content: a Text row
         // checks nothing more, a Stage row's owner checks the rest, a Words row checks the closed set.
         string? complaint = syntax.Form == DirectiveOperandForm.Words
             ? CheckWords(syntax, operand, edition)
@@ -166,7 +166,7 @@ public static class CompilerDirectiveCatalog
     /// the catalog: every recognized directive word except those §2023:7.3.20.3 SR1 / §2023:7.3.22.3 SR1 exclude. The
     /// exclusion names a DIRECTIVE, so excluding EVALUATE excludes its whole row — a <c>&gt;&gt;PUSH WHEN</c>
     /// names the EVALUATE directive by one of its own words and is excluded with it. A directive-name names a
-    /// directive of the targeted EDITION (kb/Work PB1377): FLAG-85 and FLAG-NATIVE-ARITHMETIC were removed at 2023
+    /// directive of the targeted EDITION: FLAG-85 and FLAG-NATIVE-ARITHMETIC were removed at 2023
     /// (Annex E.2 item 21), the only edition with PUSH and POP, so neither is a compiler directive there and neither
     /// is admissible — the rows available at the edition ARE the set, so a removed or not-yet-introduced row drops
     /// out by itself.</summary>
@@ -180,7 +180,7 @@ public static class CompilerDirectiveCatalog
     }
 
     /// <summary>The row ids of every directive whose STATE a <c>&gt;&gt;PUSH ALL</c> saves — ISO §2023:7.3.22.4 GR2:
-    /// "the state of all of the directives other than EVALUATE, IF, PAGE, POP, or PUSH are saved" (kb/Work PB941).
+    /// "the state of all of the directives other than EVALUATE, IF, PAGE, POP, or PUSH are saved".
     /// DERIVED, never hand-written: the catalog's rows minus the PUSH row's own
     /// <see cref="DirectiveOperandSyntax.ExcludedDirectives"/> (the §2023:7.3.22.3 SR1 list, which is the same five), so a
     /// new directive row joins the pushed set by existing. Ordered by row id.</summary>

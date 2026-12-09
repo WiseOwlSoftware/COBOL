@@ -27,7 +27,7 @@ public readonly record struct KeyedDirectiveOp(int BeforeEncounter, DirectiveSta
 /// The conditional-compilation driver's product (<see cref="ConditionalCompilationProcessor.Manipulate"/>): the
 /// resultant text and every state encounter, placed in the resultant frame — what the front end needs to carry
 /// §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL, which only the parse of this text can place, back into the state
-/// the driver holds (kb/Work PB1066) — and every change a DEFINE made to the compilation-variable table, placed in
+/// the driver holds — and every change a DEFINE made to the compilation-variable table, placed in
 /// the same frame: the events the front end replays into the table's <see cref="DirectiveTimeline{T}"/> for the uses
 /// that read a compilation variable outside conditional compilation (§2023:7.3.11.4 GR1; kb/Work PB1368).
 /// </summary>

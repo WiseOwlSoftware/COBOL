@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""ci_workflow.py — ⭐ THE ONE READER OF A CI WORKFLOW'S SHAPE for the script self-tests (kb/Work PB3819, PB4395).
+"""ci_workflow.py — ⭐ THE ONE READER OF A CI WORKFLOW'S SHAPE for the script self-tests.
 
     from ci_workflow import jobs, job, steps     # a self-test under scripts/ (sys.path holds scripts/ for it)
     python scripts/ci_workflow.py --self-test
 
 The jobs under a workflow's top-level `jobs:` key, each job's steps and the comments between them, for every check that
 audits `.github/workflows/*.yml` (or a composite action's `steps:`). Ten C# drift classes once split the workflow their
-own way, and a workflow edit one reader tolerated another misread (kb/Work PB3819), so there is one reader. It is a port
+own way, and a workflow edit one reader tolerated another misread, so there is one reader. It is a port
 of the C# reader `tests/_shared/CiWorkflow.cs`, which the compiler's tests that still read a workflow keep until the
 pipeline's checks have all left the compiler's test assembly (kb/Work PB4395 item 1: they become the self-tests of the
 scripts they check, and the C# reader is deleted with its last caller).
@@ -36,7 +36,7 @@ from standard_streams import ensure_utf8
 
 from standard_streams import ensure_utf8
 
-from standard_streams import ensure_utf8  # this directory's: the one UTF-8 switch for the standard streams (PB3637)
+from standard_streams import ensure_utf8  # this directory's: the one UTF-8 switch for the standard streams
 
 JOBS_KEY = re.compile(r"^jobs:[ \t]*(?:#.*)?$")
 JOB_HEADER = re.compile(r"^  (?P<id>[A-Za-z0-9_.-]+):[ \t]*(?:#.*)?$")

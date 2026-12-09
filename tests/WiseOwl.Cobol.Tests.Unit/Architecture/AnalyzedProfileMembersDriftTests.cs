@@ -8,7 +8,7 @@ using Compare = WiseOwl.Cobol.Compiler.Binding.Model.StrongTypeModel.ProfileComp
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ THE ANALYZED PROFILE'S MEMBERS ARE ONE LIST, AND EVERY <see cref="PicInfo"/> MEMBER IS CLASSIFIED (kb/Work PB6369).
+/// ⛔ THE ANALYZED PROFILE'S MEMBERS ARE ONE LIST, AND EVERY <see cref="PicInfo"/> MEMBER IS CLASSIFIED.
 /// §2023:8.5.3.1's PICTURE / SIGN / USAGE conjunct is answered by <c>StrongTypeModel.SameAnalyzedProfile</c>, and the
 /// type-identity key two separately compiled programs compare (§2023:14.8.2.2) renders the same facts. Both read
 /// <see cref="StrongTypeModel.AnalyzedProfile"/> through <see cref="StrongTypeModel.ProfileMemberOf"/>; this test holds
@@ -72,7 +72,7 @@ public sealed class AnalyzedProfileMembersDriftTests
         foreach (var name in stored)
             Assert.True(listed.ContainsKey(name) || NotEssential.Contains(name), $"PicInfo stores '{name}', which is in neither list");
         // A computed property is a function of the stored facts, so comparing it would be a second, hand-kept compare.
-        // DigitPositions is the resolved read of the stored WrittenDigitPositions and is the one compared (PB6415).
+        // DigitPositions is the resolved read of the stored WrittenDigitPositions and is the one compared.
         foreach (var (name, m) in listed.Where(e => !stored.Contains(e.Key) && e.Key != nameof(PicInfo.DigitPositions)))
             Assert.True(StrongTypeModel.ProfileMemberOf(Samples[0], m).Compare is Compare.Not,
                 $"'{name}' is computed, so the relation does not compare it");

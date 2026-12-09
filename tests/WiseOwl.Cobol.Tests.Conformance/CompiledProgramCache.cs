@@ -56,13 +56,13 @@ internal static class CompiledProgramCache
         BackendSelection.Resolve(null, out string? problem) ?? throw new InvalidOperationException(problem);
 
     /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
-    private const int FormatVersion = 8;   // 2: an entry carries the compilation's own output (kb/Work PB2116); 3: whether the assembly is a library (kb/Work PB2099); 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11, kb/Work PB5947); 6: each record's catalog descriptor (kb/Work PB2652), so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded); 8: the key line is the back end's composition, which names a composite's parts, its admission floor and the family statuses it reads (kb/Work PB6855)
+    private const int FormatVersion = 8;   // 2: an entry carries the compilation's own output; 3: whether the assembly is a library; 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11, kb/Work PB5947); 6: each record's catalog descriptor, so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded); 8: the key line is the back end's composition, which names a composite's parts, its admission floor and the family statuses it reads (kb/Work PB6855)
 
     /// <summary>Whether this process uses the cache (see the class remarks).</summary>
     internal static bool Enabled { get; } =
         ResolveEnabled(Environment.GetEnvironmentVariable(SwitchVariable), Environment.GetEnvironmentVariable("CI"));
 
-    /// <summary>A scope in which <see cref="Compile"/> compiles for real and takes nothing from the store (kb/Work PB5862):
+    /// <summary>A scope in which <see cref="Compile"/> compiles for real and takes nothing from the store:
     /// the architecture oracle observes the COMPILER, and a hit returns a result whose <see cref="CompilerDriver.Result.Inputs"/>
     /// is empty, so an observation made through a warm store would differ from one made through a cold store. Staging
     /// (<see cref="StageSource"/>) is unchanged: its directory is named by the staged content alone.</summary>
@@ -192,14 +192,14 @@ internal static class CompiledProgramCache
     /// written to <paramref name="plannedPath"/> itself, exactly as the harness always did, so a cold run keeps the
     /// historical layout. Returns the path to compile.
     /// <para>⛔ <paramref name="companions"/> (a copybook set the program COPYs from its own directory) are staged
-    /// WITH the program, into the directory the program AND its companions name (kb/Work PB1755): they are part of
+    /// WITH the program, into the directory the program AND its companions name: they are part of
     /// the compile's input, and writing them into a directory named by the program text alone made every case
     /// that compiles the same program a second writer of the same file — the version matrix compiles one construct
     /// at four editions in parallel, and the loser read a half-written copybook ("being used by another process").
     /// Every file is placed write-if-absent through a temporary file and an atomic move, so a concurrent stager of
     /// the identical content never sees a partial file.</para>
     /// <para>A companion is its BYTES, never re-encoded text: a library text stored in UTF-16 or UTF-32 is what a
-    /// conformance test of the compiler's reading of it witnesses (kb/Work PB3177). Its name is a path relative to the
+    /// conformance test of the compiler's reading of it witnesses. Its name is a path relative to the
     /// program's directory, so a library folder beside the program (<c>COPY X OF LIB</c>, a library-name's directory
     /// under DOC-A.1-40) is staged as one.</para></summary>
     public static string StageSource(string plannedPath, string sourceText,
@@ -424,7 +424,7 @@ internal static class CompiledProgramCache
         string? File, int Position, int Line, int Column, int SpanStart, int SpanLength, Editions.EditionFlag? Flag, string? DescriptorId)
     {
         /// <summary>The catalog descriptors by their stable id (<see cref="Editions.Diagnostics.DiagnosticDescriptor.Id"/>): several descriptors
-        /// share a code, so a stored record names its descriptor by id and a cache hit resolves it here (kb/Work PB2652).</summary>
+        /// share a code, so a stored record names its descriptor by id and a cache hit resolves it here.</summary>
         private static readonly Dictionary<string, Editions.Diagnostics.DiagnosticDescriptor> s_descriptors =
             Editions.Diagnostics.DiagnosticCatalog.All.ToDictionary(d => d.Id, StringComparer.Ordinal);
 

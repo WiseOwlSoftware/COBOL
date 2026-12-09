@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <see cref="ConsoleInputReader"/>: the end-of-input signal of an interactive Windows console (kb/Work PB3294). The
+/// <see cref="ConsoleInputReader"/>: the end-of-input signal of an interactive Windows console. The
 /// console's own line read reports Ctrl+Z at the start of a line as end of input and discards that line; reading the
 /// console through <c>ReadConsoleW</c> (what carries characters outside its input code page) delivers U+001A as a
 /// character instead, and this reader restores the signal. The expected values are the console's measured behaviour

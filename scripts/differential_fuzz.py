@@ -15,25 +15,25 @@ each confirmed compiler defect a `kb/Work/` note tagged `fuzz`), then every one 
 then the judge (`--cobol`) rebuilt from that main, and only then the next run. The harness holds the third step: a run
 (`--model`) REFUSES to start while any `kb/Work/` note tagged `fuzz` that is not `process_only` is still open (any status
 the register does not call terminal, `work.TERMINAL_STATUSES`), and names those notes; `--force-open-notes` starts it
-anyway and names them. A bake-off, `--report` and `--self-test` are not runs and are never refused (kb/Work PB3523).
+anyway and names them. A bake-off, `--report` and `--self-test` are not runs and are never refused.
 
 THE MORNING'S TRIAGE is ONE tool in the tree, scripts/fuzz_triage.py (kb/Work PB3972; docs/rearchitecture/DESIGN-differential-fuzz.md):
 it takes this run directory and the judge as arguments, slices the survivors, renders the adjudicators' briefs, and files an
-upheld GnuCOBOL-side verdict as an `upstream` note (kb/Work PB3838). The Workflow that runs the agents is
+upheld GnuCOBOL-side verdict as an `upstream` note. The Workflow that runs the agents is
 .claude/workflows/fuzz-triage.js.
 
 WHAT THE MODEL IS FOR, AND WHAT IT IS NOT. The owner's rule (2026-10-03, kept by every local-model experiment since): the
 ISO spec decides (CLAUDE.md rule 1); a local model produces LEADS, and nothing it writes enters `kb/Work/`, a golden or the
 conformance suite without a Claude or human check against the standard. Here the model needs no judgment at all: it only
 has to write plausible standard COBOL. Two compilers judge the program, and GnuCOBOL 3.2 is a NET, never authority — an
-OUTPUT_DIFFERS row says the compilers disagree, not which one is right. The 2026-10-09 one-shot (kb/Work PB2886) sank on a
+OUTPUT_DIFFERS row says the compilers disagree, not which one is right. The 2026-10-09 one-shot sank on a
 test program that used four constructs the standard does not have; here such a program is one BOTH compilers refuse
 (BOTH_REJECT), counted against the model and dropped. A program only GnuCOBOL refuses is KEPT (THEY_REJECT): WiseOwl is the
-compiler built to the standard, so its acceptance is a reading GnuCOBOL's refusal cannot override (kb/Work PB3488). The
+compiler built to the standard, so its acceptance is a reading GnuCOBOL's refusal cannot override. The
 model's commonest invention is an intrinsic function the standard does not have (TRANSLATE, NATIONAL, SUBSTRING), so the
 prompt carries the standard's own function list, read from specs/ISO_COBOL_2023.md (15.6 and the 15.n function clauses).
 
-A REFUSED PROGRAM COSTS FOUR GENERATIONS, SO THE PROMPT AIMS AT THE FIRST ONE (kb/Work PB3523). The second night's model
+A REFUSED PROGRAM COSTS FOUR GENERATIONS, SO THE PROMPT AIMS AT THE FIRST ONE. The second night's model
 wrote a program both compilers refused 47 % of the time, and about 65 % of its generations went to programs that never
 compiled: invented phrases, reserved words used as names, TRUE as a value, a SPECIAL-NAMES "section", 2023 words under
 `--std 2014`. So the seed's clause reaches the model cut at its structure (`seed_text`: the general format and the syntax
@@ -82,12 +82,12 @@ THE VERDICT CLASSES, per program (one JSON line each in `results.jsonl`, appende
   NO_PROGRAM       the reply held no program, was cut off, or degenerated into an enumeration loop that the harness (or
                    Ollama) ended, after every correction: counted against the model.
   BOTH_HANG        both compilers' compiles or programs exceeded the hang guard: the model's program (an unsigned PERFORM
-                   VARYING counter, a loop that changes neither bound), not a lead. Counted against the model (kb/Work PB3490).
+                   VARYING counter, a loop that changes neither bound), not a lead. Counted against the model.
   UNDEFINED_RESULT both ran and the outputs differ, in a program whose result the standard leaves undefined, which its text
                    proves (scripts/fuzz_undefined.py: it DISPLAYs storage no VALUE clause initialises and no statement writes, ISO
                    A.2 19; a literal subscript outside its OCCURS; an alphanumeric literal with a letter MOVEd to a numeric item).
-                   The difference is neither compiler's: the model's non-conforming program, counted against it, never a lead
-                   (kb/Work PB3862). The row records the findings (`undefined`).
+                   The difference is neither compiler's: the model's non-conforming program, counted against it, never a lead.
+                  The row records the findings (`undefined`).
   THEY_REJECT      WiseOwl compiled it, GnuCOBOL refused: a lead — GnuCOBOL 3.2 lacks the construct, or WiseOwl accepts a
                    program the standard forbids (an under-rejection); the spec decides at triage.
   AGREE            both compiled and ran, same normalized output (CutRunner.Normalize). Dropped.
@@ -149,14 +149,14 @@ sys.path.insert(0, str(REPO / "scripts" / "spec"))
 import toolchain  # noqa: E402  (THE target framework: kb/Work PB5971)
 import config as suite_config  # noqa: E402
 import run as suite_run  # noqa: E402
-from spec_headings import GENERAL_FORMAT_NOUN  # noqa: E402  — THE one spelling of the heading (kb/Work PB284)
+from spec_headings import GENERAL_FORMAT_NOUN  # noqa: E402  — THE one spelling of the heading
 import api_key  # noqa: E402  (THE reader of an API key file and its accounts, kb/Work PB4916)
 import conformance_source  # noqa: E402  (the ONE reader of the conformance claim, kb/Work PB5395)
 import fuzz_claude  # noqa: E402  (the Claude program writer, kb/Work PB4504)
 from fuzz_ollama import (ABORTED, DEGENERATE, DEGENERATE_FORMS, DEGENERATE_LINES, DEGENERATE_REASONS, MODEL_ERRORS,  # noqa: E402
                          NUM_CTX, NUM_PREDICT, OllamaError, PauseGate, lossless, ollama_chat, parse_model_options,
                          read_pauses, unload)  # — the model's side: the streaming chat, the degenerate-reply watch, the PAUSE file
-from fuzz_undefined import CITATIONS as UNDEFINED_CITATIONS, undefined_results  # noqa: E402  — the programs whose result is undefined (kb/Work PB3862)
+from fuzz_undefined import CITATIONS as UNDEFINED_CITATIONS, undefined_results  # noqa: E402  — the programs whose result is undefined
 from standard_streams import ensure_utf8  # noqa: E402
 
 import spec_pdf  # noqa: E402  (scripts/spec, on sys.path above: the one edition table, kb/Work PB4815)
@@ -171,7 +171,7 @@ HEADING = re.compile(r"^#{2,6} ((?:\d+|[A-Z])(?:\.\d+)+|\d+) (.*)$")
 #: any info string: a model was seen to write "```cob注释"; the program is the fenced block that has a PROCEDURE DIVISION
 CODE_FENCE = re.compile(r"```[^\n]*\n(.*?)(?:```|\Z)", re.DOTALL)   # a truncated reply never closes its fence
 #: the structural sub-clauses every statement, function and clause has; each folds into its parent seed. The general-format
-#: heading's spelling is THE one in spec_headings.py (kb/Work PB284), composed, never re-typed.
+#: heading's spelling is THE one in spec_headings.py, composed, never re-typed.
 STRUCTURAL = re.compile(r"^(General|" + GENERAL_FORMAT_NOUN + r"|Syntax rules?|General rules?|Format \d+.*|Arguments?(?: rules?)?"
                         r"|Returned values?(?: rules?)?)\s*$", re.IGNORECASE)
 #: The spellings are the spec's own, counted over its headings under 15 and 14.9 (2026-10-20): "Argument rules" 45,
@@ -303,7 +303,7 @@ def declined_modules(conformance: conformance_source.Conformance) -> dict[str, s
 
 
 def declined_seed_titles(spec_text: str, conformance: conformance_source.Conformance) -> set[str]:
-    """The seed titles that are a WHOLE clause or statement of a declined optional module (kb/Work PB3523): the Annex A.4
+    """The seed titles that are a WHOLE clause or statement of a declined optional module: the Annex A.4
     items of each module `declined_modules` names. WiseOwl refuses such a construct by name (the screen section's
     COBOL1560, VALIDATE's, COMMIT's …), so a program seeded there ends BOTH_REJECT or as a WE_REJECT the conformance
     claim already explains, never a lead. In the second night's run (fuzz-20261021-211424) these seeds wrote 450 of the
@@ -751,7 +751,7 @@ def seed_text(number: str, title: str, body: str, budget: int = CLAUSE_BUDGET) -
 
     The general formats it sends ARE the printed page's: `scripts/spec/sweep_figures.py` generates the general formats in
     specs/ISO_COBOL_2023.md from the PDF (`render_figure.py`); the ones it leaves are §2023:12.3.6.2's, which carries the Addendum's
-    correction C3, and §2023:13.18.35.2 Format 1, re-drawn by hand from the rendered page (kb/Work PB1221). So the OCR's lossy
+    correction C3, and §2023:13.18.35.2 Format 1, re-drawn by hand from the rendered page. So the OCR's lossy
     diagrams never reach the model, and no PDF is read here (review R1-3)."""
     head = f"Clause {number} {title}\n\n"
     whole = clean_spec_text(body)
@@ -888,10 +888,10 @@ def classify(we: Observation, they: Observation, display_fold: bool = False, und
     by both is the model's failure (BOTH_REJECT); an unobserved compiler on either side is never a verdict, and a crash of
     ours outranks every refusal. `display_fold` is display_fold_allowed() of the program's source: without it an output
     difference is never OUTPUT_LATITUDE. `undefined` is "undefined_results() found something in the program's source": an
-    output difference in such a program is UNDEFINED_RESULT, the model's and never a lead (kb/Work PB3862)."""
+    output difference in such a program is UNDEFINED_RESULT, the model's and never a lead."""
     if we.hung and they.hung:
         # A program both compilers run (or compile) forever is the generator's, whichever side was observed first: the first
-        # overnight report presented three of the model's infinite loops as WiseOwl hangs (kb/Work PB3490).
+        # overnight report presented three of the model's infinite loops as WiseOwl hangs.
         return "BOTH_HANG"
     if they.compiled is None:
         return "THEY_HANG" if they.hung else "RUNNER_ERROR"
@@ -1040,9 +1040,9 @@ class Settings:
                            # 40-program run walked the spec in order and never left §2023:8.8); `in_order` keeps the spec's order
     in_order: bool = False
     #: Ollama options per model tag (`--model-option MODEL:KEY=VALUE`, fuzz_ollama.MODEL_OPTION_TYPES): a sampler setting
-    #: that damps a model's repetition belongs to that model, so a bake-off gives each its own (kb/Work PB3537)
+    #: that damps a model's repetition belongs to that model, so a bake-off gives each its own
     model_options: dict[str, dict[str, float | int]] = dataclasses.field(default_factory=dict)
-    #: Who writes the programs (kb/Work PB4504): "ollama", a local model through fuzz_ollama.ollama_chat, or "claude", a Claude
+    #: Who writes the programs: "ollama", a local model through fuzz_ollama.ollama_chat, or "claude", a Claude
     #: model through fuzz_claude.claude_chat (the Claude Code CLI; a cloud session's own account pays). `model` names the
     #: writer's model: an Ollama tag, or a Claude alias or id.
     writer: str = "ollama"
@@ -1064,7 +1064,7 @@ class Settings:
 def prompt_plan(prefixes: tuple[str, ...], seed: int, in_order: bool) -> tuple[list[tuple[str, str, str]], int, dict[str, str]]:
     """(the seed clauses in walk order, how many were declined, the system prompt per family): what every program of a run
     is written from. ONE builder, read by the run and by scripts/fuzz_batch.py, so a batch's request i and the judge's
-    row i name the same clause (kb/Work PB4506)."""
+    row i name the same clause."""
     spec_text = SPEC.read_text(encoding="utf-8")
     conformance = conformance_source.load(REPO)
     declined = declined_seed_titles(spec_text, conformance)
@@ -1112,7 +1112,7 @@ def batch_plan_problems(batch: dict[str, Any]) -> list[str]:
 
 
 def writer_reply(s: Any, model_options: dict[str, Any], messages: list[dict[str, str]], name: str = "") -> tuple[str, float, str, int]:
-    """One reply from the run's writer (kb/Work PB4504, PB4506): the writers return the same shape, so nothing after the
+    """One reply from the run's writer: the writers return the same shape, so nothing after the
     generation knows which one wrote the program. `files` reads the reply a batch already wrote (scripts/fuzz_batch.py
     collect: `<replies>/<name>.json`), so a batch's programs are judged by this same path."""
     if s.writer == "claude":
@@ -1149,7 +1149,7 @@ class Fuzz:
         self.deadline = time.monotonic() + s.hours * 3600 if s.hours else None
         self.done = 0
         self.model_options = s.model_options.get(s.model, {})
-        self.pause = PauseGate(self.out)      # the wrapper's PAUSE file (kb/Work PB3561)
+        self.pause = PauseGate(self.out)      # the wrapper's PAUSE file
 
     def spent_out(self) -> bool:
         """True once the Claude writer has spent the run's ceiling (`--max-usd`): no new program starts."""
@@ -1200,7 +1200,7 @@ class Fuzz:
 
         for attempt in range(self.s.repairs + 1):
             # One generation, after any pause and asked again as often as a pause ends it, and once if the runner restarted: a
-            # PAUSE loses no program (kb/Work PB3561). A failure that is neither, or the second runner failure, is the row's
+            # PAUSE loses no program. A failure that is neither, or the second runner failure, is the row's
             # RUNNER_ERROR.
             this_generation.clear()
             if attempt and self.spent_out():
@@ -1336,7 +1336,7 @@ class Fuzz:
 def cut_off_reason(done: str, thinking_chars: int, content_chars: int, writer: str = "ollama") -> str:
     """Why a reply yielded no program: cut off at the output cap, with the thinking that spent the cap named when the content
     is empty (a model that ignores `think: false`), or simply no program in it. An enumeration loop is named as its own
-    shape (kb/Work PB3537), whoever ended it: the harness's watch or Ollama's repeat limit."""
+    shape, whoever ended it: the harness's watch or Ollama's repeat limit."""
     if done == ABORTED:
         return "Ollama aborted the reply: the model fell into a repeating loop (token repeat limit reached)"
     if done == DEGENERATE:
@@ -1475,7 +1475,7 @@ def rederived(rec: dict[str, Any], out: Path) -> dict[str, Any]:
     classes the harness has NOW (kb/Work PB3490: the first night's rows were re-read under BOTH_HANG and OUTPUT_LATITUDE
     without a second night). A row that recorded no observations (NO_PROGRAM, a model RUNNER_ERROR) or an output the record
     cut keeps its verdict; a recorded compiler crash keeps its class whichever way the record's fields read. The display
-    fold is row_display_fold()'s: a row compiled with the decimal form has none (kb/Work PB3505), a digit-image row follows
+    fold is row_display_fold()'s: a row compiled with the decimal form has none, a digit-image row follows
     the recorded `display_fold` or the program's source under `out`."""
     we, they = rec.get("we"), rec.get("they")
     if not we or not they or rec["verdict"] in ("WE_CRASH", "RUNNER_ERROR") or rec.get("pair") or \
@@ -1646,7 +1646,7 @@ class BakeOffScore(typing.NamedTuple):
     median_model_seconds: float
     leads: int
     first_attempt: int               # usable without a correction round
-    degenerate_replies: int          # replies ended as an enumeration loop (kb/Work PB3537), by the harness or by Ollama
+    degenerate_replies: int          # replies ended as an enumeration loop, by the harness or by Ollama
 
 
 def bake_off_score(rows: list[dict[str, Any]]) -> BakeOffScore:
@@ -2191,7 +2191,7 @@ def self_test() -> int:
           rec_changing["verdict"] == "BOTH_REJECT" and "stopped_early" not in rec_changing and rec_changing["repairs"] == 3
           and calls == ["model", "they", "we"] * 4 and [r["code"] for r in rec_changing["repair_rounds"]] == ["COBOL0001", "COBOL0002", "COBOL0003", "COBOL0004"],
           (rec_changing.get("verdict"), calls))
-    # A degenerate reply (kb/Work PB3537): the front of a program, cut where the harness's watch ended an enumeration
+    # A degenerate reply: the front of a program, cut where the harness's watch ended an enumeration
     front = ("```cobol\nIDENTIFICATION DIVISION.\nPROGRAM-ID. FUZZ.\nPROCEDURE DIVISION.\nDISPLAY 1\nDISPLAY 1\n", 3.0, DEGENERATE, 0)
     agree = {"they": lambda k: ok_run, "we": lambda k: ok_run}
     rec_loop, calls, asked, _options = stubbed_one(agree, [front] * 4)
@@ -2263,7 +2263,7 @@ def self_test() -> int:
     check("run: a harness failure inside one program is a RUNNER_ERROR row with its traceback, never the end of the run",
           rec["verdict"] == "RUNNER_ERROR" and rec["reason"].startswith("harness: FileNotFoundError") and "boom" in rec["traceback"]
           and rec["id"] == "fz00002", rec)
-    # The run cadence (kb/Work PB3523): a fixture register with one note of each kind that must and must not hold a run.
+    # The run cadence: a fixture register with one note of each kind that must and must not hold a run.
     with tempfile.TemporaryDirectory() as td3:
         reg = Path(td3)
         for nid, status, tags, process_only, kind in (("PB9001", "open", "[work, defect, fuzz]", "false", "defect"), ("PB9002", "landed", "[work, defect, fuzz]", "false", "defect"),
@@ -2299,7 +2299,7 @@ def self_test() -> int:
               and "PB9001" in outputs["forced"][1] and "PB9005" in outputs["forced"][1], outputs["forced"])
         check("cadence: a bake-off is not a run and is never refused", outputs["bake-off"][0] == "exit 2" and outputs["bake-off"][1] == "",
               outputs["bake-off"])
-    # --model-option (kb/Work PB3537): a bad item and an option for a model the run does not use are argparse errors, before anything starts
+    # --model-option: a bad item and an option for a model the run does not use are argparse errors, before anything starts
     option_errors: dict[str, str] = {}
     for case, argv in (("key", ["--model", "m", "--count", "1", "--model-option", "m:top_k=3"]),
                        ("unused", ["--bake-off", "a,b", "--count", "1", "--model-option", "c:repeat_penalty=1.1"]),
@@ -2316,7 +2316,7 @@ def self_test() -> int:
           option_errors["key"].startswith("2|") and "--model-option 'm:top_k=3'" in option_errors["key"]
           and option_errors["unused"].startswith("2|") and "names c, which this run does not use (it runs a, b)" in option_errors["unused"]
           and option_errors["ok"].startswith("2|") and "compiler not found" in option_errors["ok"], option_errors)
-    # --writer claude (kb/Work PB4504): one Claude model, no Ollama-only option, and --max-usd only for the writer that spends
+    # --writer claude: one Claude model, no Ollama-only option, and --max-usd only for the writer that spends
     writer_errors: dict[str, str] = {}
     from scratch_repo import scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture, removed at exit)
     files_run = scratch_dir("fz-files-")
@@ -2327,7 +2327,7 @@ def self_test() -> int:
         "plan": plan_entries(tuple(DEFAULT_CLAUSES), 20261020, False, Settings.__dataclass_fields__["variations"].default, 1)}),
         encoding="utf-8", newline="\n")
     # these cases and every later one reach the cadence gate, which reads WORK_DIR: an empty planted register to the end of
-    # the self-test, never the real one, which keyed its PASS on every note (kb/Work PB5227); so is the directory with no
+    # the self-test, never the real one, which keyed its PASS on every note; so is the directory with no
     # batch record a planted one
     (files_run / "register").mkdir()
     (files_run / "no-record" / "replies").mkdir(parents=True)   # its parent holds no batch.json

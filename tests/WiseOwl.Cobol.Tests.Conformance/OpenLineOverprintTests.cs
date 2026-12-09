@@ -280,8 +280,8 @@ public sealed class OpenLineOverprintTests
     [Theory]
     // A print line of spaces has no characters, so it is a presented line (CLOSE or the next travel ends it) with
     // nothing after its text: the BBBB presented onto it is at the same vertical position with no return to write
-    // (GR25 c), e), f)); a return there would be a character of the next record (kb/Work PB1540). Asserted on a LINE
-    // SEQUENTIAL file: only a text stream's blank record has no characters (kb/Work PB2509).
+    // (GR25 c), e), f)); a return there would be a character of the next record. Asserted on a LINE
+    // SEQUENTIAL file: only a text stream's blank record has no characters.
     [InlineData("OLBL1", "BEFORE ADVANCING 1 LINE", "\r\nBBBB\r\n")]
     [InlineData("OLBL2", "AFTER ADVANCING 0 LINES", "\r\nBBBB\r\n")]
     // BEFORE 0 presents BBBB (no return before it) and then returns the carriage once, after it.
@@ -293,7 +293,7 @@ public sealed class OpenLineOverprintTests
             """), bytes, "FS=00\nFS=00\nCLOSE=00");
 
     [Theory]
-    // A record sequential print stream is NOT text (kb/Work PB2509): its blank record is the four spaces of its
+    // A record sequential print stream is NOT text: its blank record is the four spaces of its
     // record size, so it has characters, BBBB presented onto its open line overprints them with a return of its own,
     // and the line it leaves open is the one the zero advance or the CLOSE ends.
     [InlineData("OLRB1", "BEFORE ADVANCING 1 LINE", "\r\n    \rBBBB\r\n")]
@@ -323,7 +323,7 @@ public sealed class OpenLineOverprintTests
             """), "\r\nAAAA\r\r\n", "FS=00\nFS=00\nCLOSE=00");
 
     [Fact]
-    // The record sequential twin (kb/Work PB2509): the blank record is four spaces presented onto the text line, so
+    // The record sequential twin: the blank record is four spaces presented onto the text line, so
     // it overprints from column 1 with its own return, and the zero advance that follows returns the carriage once.
     public void RecordSequential_BlankRecordOntoATextLine_IsWholeAndOverprints()
         => Assert2(Cn85, "OLRB5", Source("OLRB5", "", "", "", "", $"""

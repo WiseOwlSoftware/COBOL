@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""IS EDITION N COMPLETE? A computed answer, never a claim (kb/Work PB5924).
+"""IS EDITION N COMPLETE? A computed answer, never a claim.
 
     python scripts/spec/edition_status.py --edition {1985,2002,2014,2023} [--json]
 

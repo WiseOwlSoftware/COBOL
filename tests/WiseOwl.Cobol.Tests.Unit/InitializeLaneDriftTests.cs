@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// receiver list's) each dropped an action they did not know WITHOUT a diagnostic, so the store the standard requires simply never
 /// happened. The vocabulary grew (PB393's loop, PB418's per-occurrence select, PB4512's VALUE store) and will grow again, so the
 /// steps are a <c>[BoundNode]</c> container root dispatched by the generated visitor, and no type switch over them may come back
-/// (kb/Work PB6233).</para>
+///.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class InitializeLaneDriftTests
@@ -70,7 +70,7 @@ public sealed class InitializeLaneDriftTests
                 + "declaration lane and the INITIALIZE lane cannot disagree (§2023:14.9.20.4 GR6a.3).");
     }
 
-    /// <summary>⛔ THE EXPANSION'S STEPS ARE DISPATCHED ONLY THROUGH THE GENERATED VISITOR (kb/Work PB6233). <c>InitializeAction</c> and
+    /// <summary>⛔ THE EXPANSION'S STEPS ARE DISPATCHED ONLY THROUGH THE GENERATED VISITOR. <c>InitializeAction</c> and
     /// <c>ValidateStep</c> are <c>[BoundNode]</c> container roots, so the generated <c>IInitializeActionVisitor</c> and
     /// <c>IValidateStepVisitor</c> make a new step a compile error in every consumer that implements them, and each step's receivers
     /// (<c>InitializeAction.Receivers</c>) and elements (<c>ValidateStep.Elements</c>) are abstract members every leaf overrides. A
@@ -120,7 +120,7 @@ public sealed class InitializeLaneDriftTests
         new($@"\b(?:case|is)\s+(?:{string.Join("|", leaves.Select(Regex.Escape))})\b");
 
     /// <summary>⛔ AN <c>InitializeSetFrom</c> IS THE IMPLICIT SET OF §2023:14.9.20.4 GR4, SO IT IS BUILT ONLY BEHIND THE
-    /// ONE SET-RULE SCREEN OF ITS RECEIVER (kb/Work PB3817). The phrase-level category check cannot see a restricted
+    /// ONE SET-RULE SCREEN OF ITS RECEIVER. The phrase-level category check cannot see a restricted
     /// pointer's type or signature, or an object reference's class; those are the receiver's, so each construction
     /// site has to ask <c>ScreenImplicitSet</c> in the same expression. A second construction site that skips it is
     /// the regression this pins (INITIALIZE … REPLACING PROGRAM-POINTER DATA BY an unrestricted pointer compiled
@@ -140,7 +140,7 @@ public sealed class InitializeLaneDriftTests
         }
     }
 
-    // ── 3. THE CATEGORY-NAME SET (kb/Work PB415) ──────────────────────────────────────────────────────────────
+    // ── 3. THE CATEGORY-NAME SET ──────────────────────────────────────────────────────────────
     //    ISO §2023:14.9.20.2's figure lists THIRTEEN category names and §2023:5.2.6.4 makes a category-name one or more of
     //    them. The grammar carried FIVE for years behind a comment claiming the rest "require lexer tokens not
     //    yet defined" — stale the day three of those tokens landed for other reasons, and invisible because
@@ -282,7 +282,7 @@ public sealed class InitializeLaneDriftTests
         Assert.Equal(5, words.Count(w => reserved[w] <= 85));
     }
 
-    // ── 4. THE FOUR §2023:14.9.20.3 OPERAND SCREENS (kb/Work PB416) ────────────────────────────────────────────────
+    // ── 4. THE FOUR §2023:14.9.20.3 OPERAND SCREENS ────────────────────────────────────────────────
     //    SR1 (identifier-1's class), SR4 (the implied MOVE's validity), SR5 (no RENAMES on identifier-1) and SR7
     //    (identifier-1 IS the receiving operand) were ALL unasked at the one place identifier-1 and its REPLACING
     //    operands are resolved. Two of the four repairs are STRUCTURAL rather than local — SR7 is a routing

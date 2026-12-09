@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A DECLARED FREE WORD DOES NOT HIDE ITS CONSTRUCT'S DIAGNOSIS (kb/Work PB4933, PB4958). The §2023:8.9 reservation gate
+/// ⛔ A DECLARED FREE WORD DOES NOT HIDE ITS CONSTRUCT'S DIAGNOSIS. The §2023:8.9 reservation gate
 /// retypes every occurrence of a reservation-gated word the program declares where the edition leaves it free, and the
 /// union grammar spells a later (or a deleted) edition's clause and paragraph with that word at the editions that lack
 /// them, so its named edition refusal can answer. Before PB4958 a declared word turned its clause into an unknown one:

@@ -43,7 +43,7 @@ public sealed class WholeRangeBodiesDriftTests
     }
 
     /// <summary>⛔ A WHOLE-RANGE body takes the EXACT WIDE value of an argument expression past the <c>Int128</c> carrier exactly when
-    /// its <see cref="IntrinsicRenderer.ExactIntake.Wide"/> says so (kb/Work PB4075): each such member names its wide body in
+    /// its <see cref="IntrinsicRenderer.ExactIntake.Wide"/> says so: each such member names its wide body in
     /// <see cref="IntrinsicRenderer.WideBodies"/> (kb/Work PB6559: the emitter looks it up, never composes it), a public
     /// <c>double (CobolWide[?], int)</c> — nullable exactly when the row carries a §15.x.3 domain, as the SDIDI overload's
     /// <c>CobolDec?</c> is — and no other member has an entry or a <c>{Name}Wide</c> body, so a new ill-conditioned body decides its
@@ -127,7 +127,7 @@ public sealed class WholeRangeBodiesDriftTests
         Assert.Equal(Math.Sin(0.5), CobolIntrinsics.Sin(new CobolDec(5, -1)));                  // below π/4: the double body
     }
 
-    /// <summary>⛔ Every EXACT-INTAKE arm (kb/Work PB1041), each against an independent oracle — Python
+    /// <summary>⛔ Every EXACT-INTAKE arm, each against an independent oracle — Python
     /// <c>decimal</c> at 140 digits, π by Machin — to within two binary64 ulps. The rows sit where each body is
     /// ILL-CONDITIONED (sin / cos / tan within 10^−18 … 10^−34 of a multiple of π/2, in all four quadrants and both
     /// signs; LOG / LOG10 at 1 ± 10^−26; ACOS / ASIN at ±(1 − 10^−26); EXP / EXP10 at |x| ≈ 700 / 22), where
@@ -199,7 +199,7 @@ public sealed class WholeRangeBodiesDriftTests
     }
 
     /// <summary>⛔ ANNUITY's §2023:15.9.4 RV1b denominator 1 − (1 + rate)^−n, evaluated without forming 1 + rate in
-    /// binary64 (kb/Work PB1310): a rate below 2^−53 made it 1 − 1 = 0 and the value 0 where it is about 1/n.
+    /// binary64: a rate below 2^−53 made it 1 − 1 = 0 and the value 0 where it is about 1/n.
     /// Oracle: Python <c>decimal</c> at 80 digits, to within two ulps.</summary>
     [Theory]
     [InlineData(1e-17, 12, 0.08333333333333334)]
@@ -214,7 +214,7 @@ public sealed class WholeRangeBodiesDriftTests
         Assert.True(Math.Abs(actual - expected) <= 2 * ulp, $"ANNUITY({rate:R} {periods}) = {actual:R}, oracle {expected:R}");
     }
 
-    /// <summary>⛔ The VARIADIC arm of the exact intake (kb/Work PB1565): every variadic Float catalog row is an
+    /// <summary>⛔ The VARIADIC arm of the exact intake: every variadic Float catalog row is an
     /// <see cref="IntrinsicRenderer.ExactListBodies"/> member — so a new variadic float function cannot silently
     /// take the narrowing body — and every member has the <c>(CobolRounding, …CobolExact…)</c> overload the renderer
     /// emits (kb/Work PB4111: the exact values, divided once), PRESENT-VALUE's rate leading the amounts.</summary>
@@ -250,7 +250,7 @@ public sealed class WholeRangeBodiesDriftTests
     private static CobolExact X(string sig, int exp = 0) => CobolExact.FromDec(D(sig, exp));
 
     /// <summary>The list bodies answer for the EXACT arguments (Python <c>decimal</c> at 80 digits, <c>fractions.Fraction</c>): the
-    /// narrowing body cancelled the first five to 0, and the 34-digit SDIDI body lost the last two (kb/Work PB4111).</summary>
+    /// narrowing body cancelled the first five to 0, and the 34-digit SDIDI body lost the last two.</summary>
     [Fact]
     public void ExactListBodies_DoNotCancelTheArgumentsLowDigits()
     {

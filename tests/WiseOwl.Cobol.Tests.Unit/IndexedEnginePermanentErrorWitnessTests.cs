@@ -280,7 +280,7 @@ public sealed class IndexedEnginePermanentErrorWitnessTests : WiseOwlCobolTestBa
         Assert.Equal("OPEN 00", stdout);
     }
 
-    // ── '30': an OPEN I-O whose fence the format's last page refuses (kb/Work PB3396) ───────────────────────────
+    // ── '30': an OPEN I-O whose fence the format's last page refuses ───────────────────────────
 
     [Fact]   // A USE procedure and a FILE STATUS clause: the OPEN's '30' runs the procedure; the OPEN INPUT reads the file.
     public void FenceRefused_UseAndFileStatus_RunsTheUseProcedureAtTheOpen_AndTheFileIsStillReadable()

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Diagnostics;
 /// §7, Annex A.1 items 25 and 26; kb/Work PB1397): the main source (<c>FrontendDriver.Parse</c>) and every library text
 /// (<c>CopyTextLocator.ReadLibraryText</c>) are read here, so the two can never report a reading differently. The read
 /// itself, and its record, is the compilation's ambient-input gateway's (<see cref="CompilationInputs.ReadSourceText"/>);
-/// the report is this layer's, because the gateway is a common type below the diagnostics layer (kb/Work PB2407).</summary>
+/// the report is this layer's, because the gateway is a common type below the diagnostics layer.</summary>
 public static class SourceTextFindings
 {
     /// <summary>Read <paramref name="path"/> through <paramref name="inputs"/> and report its reading into

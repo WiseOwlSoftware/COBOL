@@ -157,7 +157,7 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
     /// <summary>⛔ THE ONE WAIT FOR A STARTED SERVER'S NOTIFICATION (design 5.4.5 step 4): takes the one connection the server makes to <paramref name="listener"/>, or returns null when the command
     /// has ended without one. A server connects before it ends and a Unix-socket connect is complete in the listener's backlog when it returns, so the order is structural: the command's end is
     /// read FIRST and the backlog SECOND, and a connection that exists by the time the end is seen is in the backlog to be taken (a server that connects and ends at once is started, kb/Work PB6828).
-    /// The wait is this thread's own, a slice at a time, and takes no thread of the pool's nor a thread that races the end for the connection (kb/Work PB6793, PB6828). Throws
+    /// The wait is this thread's own, a slice at a time, and takes no thread of the pool's nor a thread that races the end for the connection. Throws
     /// <see cref="OperationCanceledException"/> when <paramref name="stop"/> is cancelled (the run unit was killed) and <see cref="SocketException"/> when the accept fails.</summary>
     internal static Socket? AwaitNotification(Socket listener, Func<bool> hasEnded, CancellationToken stop)
     {
@@ -170,7 +170,7 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
         }
     }
 
-    /// <summary>Copies what the started command writes into the log until its pipe ends, on a dedicated thread (kb/Work PB6793); the returned task completes when the pipe ends. Both pipes share the one
+    /// <summary>Copies what the started command writes into the log until its pipe ends, on a dedicated thread; the returned task completes when the pipe ends. Both pipes share the one
     /// <see cref="SharedAppendLog"/>, which appends each write whole.</summary>
     private static Task Drain(Stream pipe, SharedAppendLog log, string name)
     {

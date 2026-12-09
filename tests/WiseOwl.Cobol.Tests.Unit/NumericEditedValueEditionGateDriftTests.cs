@@ -39,7 +39,7 @@ public sealed class NumericEditedValueEditionGateDriftTests
 {
     /// <summary>Every general format of the VALUE clause that §2023:13.18.63.3 SR6 reaches, each carrying a numeric
     /// literal on a numeric-edited subject — the exact construct Annex E.3.3 item 43 introduced. The literal zero
-    /// is a numeric literal like any other (kb/Work PB3566): SR6's last sentence ("the integer and decimal forms
+    /// is a numeric literal like any other: SR6's last sentence ("the integer and decimal forms
     /// of the literal zero may also be specified for either format") separates the fixed-point from the
     /// floating-point formats inside the 2023 permission and exempts nothing below it.</summary>
     public static TheoryData<string, string> GatedFormats() => new()

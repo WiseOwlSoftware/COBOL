@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// tag), and the gating (nothing raised with checking off; the documented stand-in answers). The golden
 /// conformance-suite/cases/14.6.6-Locale-identification/pb64t4_locale_functions proves the same through compiled COBOL.
 /// </summary>
-[Collection("process-globals")]   // was "site-tailoring-directory"; widened (kb/Work PB126) — this class
+[Collection("process-globals")]   // was "site-tailoring-directory"; widened — this class
                                   // clears the process-global locale/collation caches (LocaleCollationResolver.ClearLocaleCache),
                                   // which races any parallel identity-assert on the same caches.
 public sealed class CobolLocaleTests
@@ -51,7 +51,7 @@ public sealed class CobolLocaleTests
             Assert.Equal(new DateTime(2026, 8, 19).ToString(CultureInfo.GetCultureInfo("fr-FR").DateTimeFormat.ShortDatePattern, CultureInfo.GetCultureInfo("fr-FR")),
                 CobolLocale.Date("20260819", "fr-FR"));
             // ⛔ EC-ARGUMENT-FUNCTION checking OFF: the §2023:15.3 AR14 substituted result is ONE
-            // SPACE, not a zero-length value (kb/Work PB470). §2023:15.52.4 RV3 makes the returned length
+            // SPACE, not a zero-length value. §2023:15.52.4 RV3 makes the returned length
             // depend on the LOCALE, which rejecting argument-1 leaves intact, so docs/CONFORMANCE.md row
             // DOC-A.1-90's zero-length class (a length derived from the REJECTED argument) does not reach
             // here and its general "spaces" clause does — one position, on §2023:15.30.3 RV1's own
@@ -122,7 +122,7 @@ public sealed class CobolLocaleTests
             Assert.Equal(" ", CobolLocale.TimeFromSeconds(86400, 0, null));      // §2023:7.3.17.4 GR5 — not standard form
             // GR4 (LEAP-SECOND ON): 86 400 IS the day's leap second, the time 23:59:60 (§2023:15.54.4 RV2 — "the hours,
             // minutes, and seconds of the time specified by argument-1"; §2023:15.3.3.3 lets the seconds subfield be 60),
-            // the same reading FORMATTED-TIME gives it. It was "24:00:00" — a time the day does not have (PB1379).
+            // the same reading FORMATTED-TIME gives it. It was "24:00:00" — a time the day does not have.
             Assert.Equal("23:59:60", CobolLocale.TimeFromSeconds(86400, 0, null, leapSecond: true));
             Assert.Equal("23:59:60.5", CobolLocale.TimeFromSeconds(864005, 1, null, leapSecond: true));
             Assert.Equal(" ", CobolLocale.TimeFromSeconds(-1, 0, null));         // GR5 — negative

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""doc_audits.py — THE DOCUMENTATION AUDITS: what the Markdown says is checked HERE, never by a compiler test (kb/Work PB4453).
+"""doc_audits.py — THE DOCUMENTATION AUDITS: what the Markdown says is checked HERE, never by a compiler test.
 
     python scripts/doc_audits.py --check            # every check, over the committed tree (the gate's audit, CI's too)
     python scripts/doc_audits.py --write-register   # regenerate tests/version-matrix/conformance-register.json

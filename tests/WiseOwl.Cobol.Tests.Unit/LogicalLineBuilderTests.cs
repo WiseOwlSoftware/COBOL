@@ -235,7 +235,7 @@ public sealed class LogicalLineBuilderTests
     }
 
     [Fact] // a fixed-form program-text area is space-filled to margin R (DOC-A.1-157), so a bare >>D is followed by spaces there,
-           // and a debugging line of spaces is a blank line (6.5 2)) whose slot holds the bare carrier (kb/Work PB4412)
+           // and a debugging line of spaces is a blank line (6.5 2)) whose slot holds the bare carrier
     public void FloatingDebuggingIndicator_AloneOnAFixedFormLine_IsABlankDebuggingLine()
     {
         var (m, bag) = Normalize("000100     >>D\n000200     STOP RUN.\n", InitialReferenceFormat.Fixed, 2002);
@@ -362,7 +362,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Empty(bag.Diagnostics);
     }
 
-    [Theory] // §1985:VI.3.2.1.2 SR1 (kb/Work PB5169): "The continuation of the comment-entry by the use of the hyphen in the
+    [Theory] // §1985:VI.3.2.1.2 SR1: "The continuation of the comment-entry by the use of the hyphen in the
              // indicator area is not permitted" — COBOL7165 at the hyphen line (column 7), the entry still discarded.
     [InlineData("AUTHOR")]
     [InlineData("DATE-COMPILED")]
@@ -386,7 +386,7 @@ public sealed class LogicalLineBuilderTests
         Assert.DoesNotContain("COBOL7165", bag.Diagnostics.Select(d => d.Code));
     }
 
-    [Theory] // §1985:III "A reserved word, followed by the separator period" and §1985:IV.2.1.6 (kb/Work PB5168): a fixed-form
+    [Theory] // §1985:III "A reserved word, followed by the separator period" and §1985:IV.2.1.6: a fixed-form
              // comment-entry paragraph header with no separator period is COBOL7166 at its word; a period after spaces, or a header
              // alone on its line, is a header; a period glued to the entry's first word is no separator period.
     [InlineData("AUTHOR JOHN SMITH.", true)]
@@ -425,7 +425,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal(body, lines[1].Trim());
     }
 
-    [Theory] // §2023:7.3.3 SR1 (kb/Work PB1360): a compiler directive is specified on ONE line, so a continuation line after a
+    [Theory] // §2023:7.3.3 SR1: a compiler directive is specified on ONE line, so a continuation line after a
              // directive line — fixed hyphen, or the line after a floating literal indicator — is diagnosed (COBOL2696),
              // NOT joined: the directive keeps what its own line says and the line takes a discarded slot.
     [InlineData(true, ">>DEFINE XX AS \"AB\"-", "    \"CD\"")]
@@ -583,7 +583,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal(Carrier + "    BC.", lines[1]);
     }
 
-    [Fact] // a debugging line of spaces is a blank line (§2023:6.5 GR2): never the join target, its slot the BARE carrier (kb/Work PB4412)
+    [Fact] // a debugging line of spaces is a blank line (§2023:6.5 GR2): never the join target, its slot the BARE carrier
     public void DebuggingLine_OfSpaces_IsABlankLine()
     {
         string src = "000100     MOVE A TO X\n000200D\n000300-    Y.\n";

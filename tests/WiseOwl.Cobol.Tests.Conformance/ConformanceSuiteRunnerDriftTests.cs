@@ -119,7 +119,7 @@ public sealed class ConformanceSuiteRunnerDriftTests
 }
 
 /// <summary>
-/// Both runners give THIS PARTITION'S share of the suite's tests the same verdict (kb/Work PB3176, PB4325, PB6829): the
+/// Both runners give THIS PARTITION'S share of the suite's tests the same verdict: the
 /// in-process runner judges each test, <c>run.py</c> judges what the in-process runner observed of it (the replay,
 /// <see cref="RunnerReplay"/>), and every test whose two verdicts differ, or that only one side ran, is named with both
 /// reasons. The same replay holds that <c>run.py</c> builds the in-process runner's compile options, environment, input and files.
@@ -147,10 +147,10 @@ public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
 {
     /// <summary>Partition count: 32, by the rule of DESIGN-test-build-ci.md section 3.11 (P ≥ T × the family's share of
     /// the leg), never by the row total: the stride gives each partition a 32nd of the rows whatever the suite's size, so
-    /// the suite grows with no edit here (kb/Work PB4146). The family's cost is the in-process judgement of its tests (a
+    /// the suite grows with no edit here. The family's cost is the in-process judgement of its tests (a
     /// compile and a program run each), which the partitions spread across the host's threads exactly as
     /// <c>ConformanceSuiteTests</c> spreads it; <c>ConformancePartitioningDriftTests</c> holds the count at its floor
-    /// of 16 (kb/Work PB6581, PB6582, PB6829).</summary>
+    /// of 16.</summary>
     public const int Partitions = 32;
 
     [PartitionedRowSource(nameof(Tests))]
@@ -220,7 +220,7 @@ internal static class RunPyHarness
     /// <summary>run.py's thread ceiling, stated here so its budget and its run agree: eight, run.py's own default. ⛔ It is a
     /// ceiling on THIS run's threads, never a count of processes: every child run.py starts holds one slot of the host-wide
     /// child budget for its life (<see cref="ChildSlotPool"/>, sized to the processors and shared by every partition, test host
-    /// and gate), so 32 partitions of eight threads start at most that many processes, not 256 (kb/Work PB6807). Sizing it
+    /// and gate), so 32 partitions of eight threads start at most that many processes, not 256. Sizing it
     /// from the processors, as each partition did, multiplied it by the partitions instead.</summary>
     internal const int Jobs = 8;
 
@@ -249,7 +249,7 @@ internal static class RunPyHarness
 
     /// <summary>
     /// run.py over the tests <paramref name="ids"/> of ONE edition's suite, within the budget of the work it does
-    /// (kb/Work PB3108): one harness unit for run.py itself and one per round of its at most
+    ///: one harness unit for run.py itself and one per round of its at most
     /// <see cref="ProcessesPerTest"/> processes per test. One observation per edition and partition, so a retry re-runs
     /// one partition's share of one edition and no observation covers the whole suite. Until PB3108 one run.py process
     /// ran every edition under one program's 120 s, and went RED on load alone at least eight times between 2026-10-18

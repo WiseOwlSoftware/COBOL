@@ -159,7 +159,7 @@ public sealed class BooleanOperatorTests
     }
 
     /// <summary>A relation of boolean EXPRESSIONS takes the Format 2 rules at the ONE relation checkpoint (COBOL5995), once: the copy
-    /// <c>BindPrimaryBoolean</c> carried drew COBOL1511 beside it for the one fault (kb/Work PB6330).</summary>
+    /// <c>BindPrimaryBoolean</c> carried drew COBOL1511 beside it for the one fault.</summary>
     [Theory]
     [InlineData("BOP06", "IF (A B-AND B) < B\"1111\" DISPLAY \"X\".")]
     [InlineData("BOP06N", "IF (A B-AND B) = 4 DISPLAY \"X\".")]

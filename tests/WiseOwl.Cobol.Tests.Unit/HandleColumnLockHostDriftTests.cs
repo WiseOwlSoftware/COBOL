@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WINDOWS ARBITRATES A SECOND RUN UNIT BY TABLE 19 TOO, NOT BY ITS SHARE MODES ALONE (kb/Work PB3482). ISO §2023:9.1.15 GR2:
+/// ⛔ WINDOWS ARBITRATES A SECOND RUN UNIT BY TABLE 19 TOO, NOT BY ITS SHARE MODES ALONE. ISO §2023:9.1.15 GR2:
 /// <i>"The sharing with read only mode restricts concurrent access to a physical file through file connectors other than
 /// this one, to input mode"</i> — and an INPUT connector can still owe writes, which a share mode cannot say, so a
 /// <see cref="FileShare.Read"/> connector was refused ('61') by the HOST beside an INPUT opener that Table 19 prints
