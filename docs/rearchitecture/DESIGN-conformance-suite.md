@@ -1303,6 +1303,39 @@ statement's own program and line (`at line 70 of ST102A`). Units 7,101 to 6,896;
 6,893 to 5,381 of 6,687 (`suite_status.py --edition 85`: `NIST 5381`). `--build` keeps 1,517 adjudicated entries verbatim, 0
 conflicts; `--check` GREEN.
 
+**Stage 4, ninth step: the Relative I-O module** (kb/Work PB4696). The 165 open units of RL101A to RL302M, 92 of them under no
+ANSI-REFERENCE, are adjudicated: 163 to `rows`, 2 `excluded` (`ccvs-scaffolding`). A unit's test executes
+input-output statements on a relative file (its file control entry says ORGANIZATION IS RELATIVE) and checks their effect: the
+records read back, the I-O status, the invalid key or at end branch taken, the count a USE procedure kept. Its region is the
+CCVS paragraphs of its test number in the file's own program (REL-INIT-009, REL-TEST-009-R and REL-TEST-009-2; RL107A's
+TEST-13-INIT, TEST-13 and TEST-13-EXIT for REL-TEST-013), with each paragraph the region PERFORMs, or PERFORMs THRU, outside the
+CCVS scaffolding; when those paragraphs hold no relative-file statement (RL211A's REL-TEST-2 to 6 check the record their loop's
+REL-INIT-1 read), the region reaches back to the nearest paragraph before it that holds one; a unit whose `PAR-NAME` move lies in
+a declarative procedure (RL113A's RL-FD2-01-01, a USE procedure that must not run) is that procedure's section. It maps to each
+relative-file statement's format and every general rule of its section (OPEN, CLOSE, READ, WRITE, REWRITE, DELETE, START:
+§1985:VIII.4, the overclaim side, as the IF tranche), the invalid key condition for an INVALID KEY phrase (§1985:VIII.1.3.5),
+the at end condition for an AT END phrase (§1985:VIII.1.3.6), the RECORD clause's format and general rules for a file whose
+RECORD clause is variable (§1985:VIII.3.2.4 GR5 takes it from §1985:VII.3.8.4), the I-O status for a FILE STATUS item the region
+reads (§1985:VIII.1.3.4), and the USE statement's format and general rules (§1985:VIII.4.8.4) for a USE procedure applying to a
+file or open mode of the region whose data items the region reads or which reports the test's result itself (RL119A's checks
+the status the failed OPEN set). The rows of the unit's own reference join them when it is chapter VIII's or a chapter VII
+record-description clause the relative file description entry takes from chapter VII (§1985:VIII.3.2.4 GR2 to GR6): NIST's
+`VIII-31 3.8.4` (chapter VIII has no 3.8) is the RECORD clause, and a chapter VII reference to another section (`VII-3 1.3.4`,
+the sequential module's file position indicator; `VII-26 4.5.4`) is not the unit's, its relative counterpart read from the
+statements. RL116A's and RL118A's REL-TEST-009 are `excluded`, `ccvs-scaffolding`: CCVS names the test while it builds a file
+and the next unit renames it before any check, so the golden never reports it and its paragraph holds no IF and performs no
+PASS, FAIL or PRINT-DETAIL. RL302M's four OBSOLETE flags describe TFIL, a relative file, so each takes its element's chapter VIII
+candidates and the chapter VII rows of the clause the chapter VIII rule defers to (§1985:VIII.2.6.3 GR1 for RERUN, §1985:VIII.3.2.4
+GR3, GR4 and GR6 for DATA RECORDS, LABEL RECORDS and VALUE OF), not the sequential module's own I-O-CONTROL paragraph or file
+description entry rows nor the indexed or sort modules'. RL109A's REL-TEST-003 and RL208A's REL-TEST-014, open again since the
+eighth step, map by their own statements. The refuter is a second extraction sharing no code with the adjudicator (its own
+fixed-form reader and end program cut, tokenizer, paragraph table, test-number reading, statement and phrase scan, USE reading
+and reference reading, its rows looked up in the catalog by locator): 165 checked, 0 refuted; given every proposal's rows
+swapped for another's, one row dropped, or each disposition flipped between `rows` and `excluded`, it refuted 165 of 165 each
+time. Mapped 2,408 to 2,571, ambiguous 2,354 to 2,285, unmapped 1,919 to 1,823, excluded 215 to 217; the NIST term 5,381 of 6,687
+to 5,374 of 6,685, since a `rows` unit stays owed until a cleared test witnesses each row. `--build` keeps 1,682 adjudicated
+entries verbatim, 0 conflicts; `--check` GREEN.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
