@@ -9,9 +9,20 @@
    ],
    "feature": "PSEUDO-TEXT/IDENTIFR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY KP002 REPLACING at line 361 (format, GR1-3, GR8-9; GR5-6, GR10-11 (REPLACING)): in the region (PB4696)"
   },
   {
    "unit": "PST-TEST-003",
@@ -20,9 +31,20 @@
    ],
    "feature": "PSEUDO-TEXT/LITERAL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY KP003 REPLACING at line 425 (format, GR1-3, GR8-9; GR5-6, GR10-11 (REPLACING)): in the region (PB4696)"
   },
   {
    "unit": "PST-TEST-004",
@@ -31,9 +53,20 @@
    ],
    "feature": "PSEUDO-TEXT/LITERAL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY KP004 REPLACING at line 471 (format, GR1-3, GR8-9; GR5-6, GR10-11 (REPLACING)): in the region (PB4696)"
   },
   {
    "unit": "PST-TEST-005",
@@ -42,9 +75,20 @@
    ],
    "feature": "CASCADED REPLACE PST",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY KP005 REPLACING at line 506 (format, GR1-3, GR8-9; GR5-6, GR10-11 (REPLACING)): in the region (PB4696)"
   },
   {
    "unit": "PST-TEST-006",
@@ -53,9 +97,20 @@
    ],
    "feature": "CONT LIT/PST PART RPL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY KP006 REPLACING at line 535 (format, GR1-3, GR8-9; GR5-6, GR10-11 (REPLACING)): in the region (PB4696)"
   },
   {
    "unit": "PST-TEST-007",
@@ -64,9 +119,20 @@
    ],
    "feature": "PST/EMBEDDED COMMENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY KP007 REPLACING at line 566 (format, GR1-3, GR8-9; GR5-6, GR10-11 (REPLACING)): in the region (PB4696)"
   },
   {
    "unit": "PST-TEST-008",
@@ -75,9 +141,9 @@
    ],
    "feature": "COPY IN DEBUG LINE",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED), so it checks no statement (PB4696)"
   },
   {
    "unit": "PST-TEST-009",
@@ -86,9 +152,21 @@
    ],
    "feature": "DEBUG LINE IN TEXT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11",
+    "1985-GR-XII.2.4-7"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY KP008 REPLACING at line 609 (format, GR1-3, GR8-9; GR5-6, GR10-11 (REPLACING); GR7 (a debugging line in the library text)): in the region (PB4696)"
   },
   {
    "unit": "PST-TEST-10",
@@ -97,22 +175,21 @@
    ],
    "feature": "DEBUG LINE IN TEXT",
    "ansi": "XII-2 2.3 SR8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
-    "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11",
+    "1985-SR-XII.2.3-8"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY KP009 REPLACING at line 637 (format, GR1-3, GR8-9; GR5-6, GR10-11 (REPLACING)): in the region; the rows its ANSI-REFERENCE names: SR-XII.2.3-8 (PB4696)"
   },
   {
    "unit": "PST-TEST-11",
@@ -121,23 +198,9 @@
    ],
    "feature": "DEBUG LINE IN TEXT",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
-    "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
-    "1985-GR-XII.2.4-11"
-   ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED), so it checks no statement (PB4696)"
   },
   {
    "unit": "PST-TEST-11-1",
@@ -146,23 +209,9 @@
    ],
    "feature": "DEBUG LINE IN TEXT",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
-    "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
-    "1985-GR-XII.2.4-11"
-   ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (control never reaches it: its paragraph follows the deleted test's unconditional GO TO and no statement names it, and its golden never prints it), so it checks no statement (PB4696)"
   },
   {
    "unit": "PST-TEST-11-2",
@@ -171,23 +220,9 @@
    ],
    "feature": "DEBUG LINE IN TEXT",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
-    "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
-    "1985-GR-XII.2.4-11"
-   ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (control never reaches it: its paragraph follows the deleted test's unconditional GO TO and no statement names it, and its golden never prints it), so it checks no statement (PB4696)"
   },
   {
    "unit": "PST-TEST-11-3",
@@ -196,23 +231,9 @@
    ],
    "feature": "DEBUG LINE IN TEXT",
    "ansi": "XII-2 2.3 (SR8) AND XII-5 2.4(GR11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-XII.2.3-1",
-    "1985-SR-XII.2.3-2",
-    "1985-SR-XII.2.3-3",
-    "1985-SR-XII.2.3-4",
-    "1985-SR-XII.2.3-5",
-    "1985-SR-XII.2.3-6",
-    "1985-SR-XII.2.3-7",
-    "1985-SR-XII.2.3-8",
-    "1985-SR-XII.2.3-9",
-    "1985-SR-XII.2.3-10",
-    "1985-GR-XII.2.4-11"
-   ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (control never reaches it: its paragraph follows the deleted test's unconditional GO TO and no statement names it, and its golden never prints it), so it checks no statement (PB4696)"
   }
  ]
 }

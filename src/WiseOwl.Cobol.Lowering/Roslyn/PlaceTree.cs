@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// families that call them are converted, and each is deleted in the change that converts its last caller (kb/Work PB6869, "Deletions owed"): this class is then the one
 /// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
 /// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition (kb/Work PB971: its presence flag is still C# text on the model, so no typed access to it exists), a
-/// window or view place, a decorator, a bit or national group, and a position whose type the model does not state (a pointer displacement, a window offset) throw
+/// window or view place, a decorator, a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement, a window offset) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
 internal sealed class PlaceTree
@@ -44,19 +44,20 @@ internal sealed class PlaceTree
     private readonly ModuleType _self;
     private readonly IReadOnlySet<string> _staticRootFields;
     private readonly IReadOnlySet<string> _staticIndexCells;
-    private readonly IReadOnlySet<string> _ownProfiles;
+    private readonly IReadOnlyDictionary<string, string> _profileOwners;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="staticRootFields"/> and <paramref name="staticIndexCells"/> are the unit's
-    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="ownProfiles"/> are the <c>NumProfile</c> fields the class declares
-    /// (<c>RecordStructEmitter.ProfiledItems</c>): a profile outside them is a containing program's, which no tree names yet.</summary>
-    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, IReadOnlySet<string> ownProfiles)
+    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
+    /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.</summary>
+    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells,
+        IReadOnlyDictionary<string, string> profileOwners)
     {
         _b = builder;
         _self = new ModuleType(selfType);
         _staticRootFields = staticRootFields;
         _staticIndexCells = staticIndexCells;
-        _ownProfiles = ownProfiles;
+        _profileOwners = profileOwners;
     }
 
     /// <summary>Declare that the statement local <paramref name="identity"/> is <paramref name="local"/> of the method being built: every place and position that names the
@@ -77,11 +78,11 @@ internal sealed class PlaceTree
     };
 
     /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>: <c>PlaceRenderer.Write</c> of the same two places. A member stores through the sending
-    /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3), exactly as the text does.</summary>
+    /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3), exactly as the text does. A bit or national group receiving as an elementary item takes
+    /// its value through <see cref="WriteGroupValue"/>.</summary>
     public EmitStmt Write(Place p, EmitExpr rhs)
     {
-        if (p.Item.IsAsIfElementary)
-            throw Unbuilt("a store into a bit or national group (it takes the generated FromBits / FromNat distribution, not a field store)");
+        if (p.Item.IsAsIfElementary) return WriteGroupValue(p, rhs);
         return p switch
         {
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
@@ -223,6 +224,41 @@ internal sealed class PlaceTree
         _ => throw Unbuilt($"the image of a {group.GetType().Name}"),
     };
 
+    /// <summary>⛔ THE VALUE OF A GROUP OPERAND IN A SENDING CONTEXT: <c>PlaceRenderer.SendingGroupValue</c>'s dispatch over §2023:13.18.29.4's three kinds of group, for the
+    /// record-struct places. An alphanumeric group (GR3) sends its storage image (<see cref="GroupImage"/>); a bit group (GR1b) its boolean positions, the struct's
+    /// <c>AsBits()</c>; a national group (GR2b) its national positions, the struct's <c>AsNat()</c>. A REDEFINES view's window, an alias, the DEBUG-ITEM register and a
+    /// decorator (an occurs-depending group's current extent, §2023:13.18.38.4 GR8) refuse, as <see cref="GroupImage"/>'s arms do.</summary>
+    public EmitExpr SendingGroupValue(Place group) => !group.Item.IsAsIfElementary ? GroupImage(group, transfer: false) : group switch
+    {
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"the value of a bit or national {group.GetType().Name} (its read is the value)"),
+        PlaceDecorator d => throw Unbuilt($"the value of a bit or national {d.GetType().Name} (an occurs-depending extent)"),
+        MemberPlace m => StructCall(m.Path, AccessDir.Sending, ChannelMember(group.Item)),
+        DynTablePlace d => StructCall(d.Path, AccessDir.Sending, ChannelMember(group.Item)),
+        _ => throw Unbuilt($"the value of a bit or national {group.GetType().Name}"),
+    };
+
+    /// <summary>⛔ THE STORE OF A BIT OR NATIONAL GROUP'S VALUE: <c>PlaceRenderer.ElementaryWrite</c>'s record-struct arm, the receiving twin of <see cref="SendingGroupValue"/>. A bit
+    /// group receiving as "an elementary data item of usage bit … described with PICTURE 1(m)" (§2023:13.18.29.4 GR1b) takes its boolean positions through the struct's
+    /// <c>FromBits</c>, a national group (GR2b) its national positions through <c>FromNat</c>, each called on the receiving accessor of a dynamic-table element
+    /// (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>) and on the place otherwise. A REDEFINES view's window, an alias, the DEBUG-ITEM register and a decorator (an
+    /// occurs-depending group, whose store splices the current extent, §2023:13.18.38.4 GR8) refuse, as <see cref="SendingGroupValue"/>'s arms do.</summary>
+    private EmitStmt WriteGroupValue(Place group, EmitExpr value) => group switch
+    {
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name} (its write is a window splice)"),
+        PlaceDecorator d => throw Unbuilt($"a store of the value of a bit or national {d.GetType().Name} (an occurs-depending extent)"),
+        MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, StoreMember(group.Item), value)),
+        DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, StoreMember(group.Item), value)),
+        _ => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name}"),
+    };
+
+    /// <summary>The struct member that stores a bit or national group's value (<c>PlaceRenderer.ElementaryStore</c>'s two channels).</summary>
+    private static Func<ModuleType, MethodRef> StoreMember(DataItem group) =>
+        group.GroupUsage is GroupUsage.Bit ? RecordStructMembers.FromBits : RecordStructMembers.FromNat;
+
+    /// <summary>The struct member that answers a bit or national group's value (<c>PlaceRenderer.ChannelOf</c>'s two as-if-elementary channels).</summary>
+    private static Func<ModuleType, MethodRef> ChannelMember(DataItem group) =>
+        group.GroupUsage is GroupUsage.Bit ? RecordStructMembers.AsBits : RecordStructMembers.AsNat;
+
     /// <summary>The statement that distributes <paramref name="image"/> into the group <paramref name="group"/>: <c>PlaceRenderer.WriteGroupImage</c>'s record-struct arm, the
     /// struct's <c>FromImage</c>, called on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>) and on the place otherwise.
     /// Its other arms refuse as <see cref="GroupImage"/>'s do (a group with no image is the loud Tier-C island).</summary>
@@ -251,6 +287,7 @@ internal sealed class PlaceTree
     /// arm, the place's <c>WithLeaves</c> stored back through <see cref="Write"/>.</summary>
     public EmitStmt WriteGroupLeaves(Place group, EmitExpr leaves) => group switch
     {
+        { Item.IsAsIfElementary: true } => throw Unbuilt("the leaf vector stored into a bit or national group (its store is its value's, FromBits / FromNat)"),
         _ when PlaceRenderer.IsCellBacked(group) => throw Unbuilt("the leaf vector stored into a group in a storage cell (each member through its window)"),
         MemberPlace m => Write(group, StructCall(m.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
         DynTablePlace d => Write(group, StructCall(d.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
@@ -341,13 +378,13 @@ internal sealed class PlaceTree
         return _b.Call(read, null, value, Profile(item));
     }
 
-    /// <summary>The numeric profile of <paramref name="item"/> (the program class's static <c>NumProfile</c> field the text names <c>_P_n</c>), passed by <c>in</c> reference as
-    /// every runtime member that takes a profile declares it. A profile the class does not declare (a GLOBAL item of a containing program, §2023:13.18.27.4 GR2, whose
-    /// profile is the container's, which the text reaches by C#'s lookup through the enclosing class) is refused (<see cref="UnbuiltPlaceException"/>): the tree names a
-    /// field by the type that declares it, and the model states no owner for a container's profile yet (kb/Work PB6872).</summary>
-    public EmitExpr Profile(DataItem item) => _ownProfiles.Contains(item.ProfileName)
-        ? _b.AddressOf(_b.FieldAt(null, new FieldRef(_self, item.ProfileName, NumProfileType, true)), EmitRefKind.In)
-        : throw Unbuilt($"the profile of {item.CobolName}, which a containing program's class declares (kb/Work PB6872)");
+    /// <summary>The numeric profile of <paramref name="item"/> (the static <c>NumProfile</c> field the text names <c>_P_n</c>), passed by <c>in</c> reference as every runtime
+    /// member that takes a profile declares it, named by the program class that declares it: the unit's own, or for a GLOBAL item of a containing program
+    /// (§2023:13.18.27.4 GR2) the container's, which the text reaches by C#'s lookup through the enclosing class (kb/Work PB6886). A profile no class of the unit's chain
+    /// declares (an item outside the program's data) is refused (<see cref="UnbuiltPlaceException"/>).</summary>
+    public EmitExpr Profile(DataItem item) => _profileOwners.TryGetValue(item.ProfileName, out var owner)
+        ? _b.AddressOf(_b.FieldAt(null, new FieldRef(owner == _self.QualifiedName ? _self : new ModuleType(owner), item.ProfileName, NumProfileType, true)), EmitRefKind.In)
+        : throw Unbuilt($"the profile of {item.CobolName}, which no program class of the unit's containment chain declares");
 
     /// <summary><see cref="Profile"/> of <paramref name="item"/>, or false for a profile the class does not declare (<see cref="TryRead"/>).</summary>
     public bool TryProfile(DataItem item, [NotNullWhen(true)] out EmitExpr? profile)

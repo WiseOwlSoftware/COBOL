@@ -51,7 +51,7 @@ public sealed class CommunicationSlice
 
     public IReadOnlyList<CommunicationDescription> Declared => _declared;
 
-    /// <summary>Appends an entry in the order written; its cd-name joins the name table through <c>SymbolTable.Declare</c>, the
+    /// <summary>Appends an entry in the order written; its cd-name joins the name table through <c>CommunicationNames.Declare</c>, the
     /// one caller.</summary>
     internal void Declare(CommunicationDescription description) => _declared.Add(description);
 }

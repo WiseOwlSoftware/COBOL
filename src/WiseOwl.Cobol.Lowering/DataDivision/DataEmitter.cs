@@ -125,7 +125,10 @@ internal sealed class DataEmitter
 
     /// <summary>See <see cref="ValueInitializer.InitializerFrom"/> — the §2023:13.18.63 VALUE recipe over an operand
     /// the caller supplies (the report section's format-4 lane; kb/Work PB506).</summary>
-    public string ValueImageOf(DataItem item, string raw) => EmitHole.Text(_values.InitializerFrom(item, raw));
+    public string ValueImageOf(DataItem item, string raw) => EmitHole.Text(ValueOf(item, raw));
+
+    /// <summary><see cref="ValueImageOf"/> as the node a converted family stores (SET condition-name TO TRUE or FALSE, kb/Work PB6874).</summary>
+    public EmitExpr ValueOf(DataItem item, string raw) => _values.InitializerFrom(item, raw);
 
     /// <summary>The SEED image of one EXTERNAL record's run-unit cell — the expression handed to
     /// <c>ExternalStore.Cell(name, seed)</c>. ⛔ THE ONE COMPOSER, because there are TWO call sites that must

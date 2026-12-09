@@ -42,9 +42,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "XVII-70 2.2.37",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED: the source reaches its DE-LETE paragraph unconditionally, its checks commented out or bypassed), so it checks no statement (PB4696)"
   },
   {
    "unit": "REL-8X-TEST-2",
@@ -209,14 +209,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -227,14 +222,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -245,14 +235,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -263,14 +248,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -281,14 +261,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -299,14 +274,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -317,14 +287,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -335,14 +300,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -353,14 +313,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -371,14 +326,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -389,14 +339,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -407,14 +352,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -425,14 +365,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -443,14 +378,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -461,14 +391,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -479,14 +404,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -497,14 +417,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -515,14 +430,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -533,14 +443,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -551,14 +456,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -569,14 +469,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -587,14 +482,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -605,14 +495,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   },
@@ -623,14 +508,9 @@
    ],
    "feature": "START  INVALID KEY",
    "ansi": "VIII-33 4.7.2 (GR7)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VIII.4.7.2"
-   ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-FMT-VIII.4.7.2"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.7.4-7"
    ],
    "basis": "mechanical"
   }

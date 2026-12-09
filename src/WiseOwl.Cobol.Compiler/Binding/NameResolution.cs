@@ -112,7 +112,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         if (data.ReportSection.ReportEntryReferenceRefused(dataItems, $"'{text}'", name, qualifiers)) return;
         // A report entry of the data items' own source element is a data-name §2023:8.4.2.2.3 SR1 counts with them, so the
         // ambiguity's text counts it too (review R1-2).
-        int reportEntries = dataItems.Count > 1 ? data.ReportSection.ReportEntriesInTierOf(dataItems, name, qualifiers) : 0;
+        int reportEntries = dataItems.Count > 1 ? data.Symbols.ReportEntriesInTier(dataItems, name, qualifiers) : 0;
         static string ReportEntriesWording(int count) => count == 0
             ? ""
             : $" (counting {(count == 1 ? "a REPORT SECTION entry" : $"{count} REPORT SECTION entries")} of that spelling)";

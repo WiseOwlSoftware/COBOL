@@ -191,7 +191,7 @@ exactly `new C()`.
 
 **Rejected alternatives.** A separate static `NEW()` factory method calling a parameterless ctor + an Initialize method (the legacy InitializeState shape) — rejected: redundant in C#; the ctor IS the initializer and field initializers + ctor body cover VALUE.
 
-### D5. INVOKE call-form table: Class "New" RETURNING o → `o = null; o = (C?)__FACTORY_C.__Instance.__New()` (a FACTORY OF reference or SELF/SUPER in a factory method name the factory instead); obj "M" → `obj.M(args)` (virtual); SELF "M" → `this.M()`; SUPER "M" → `base.M()`; Class "M" (non-New) → the factory singleton's virtual member; dynamic/universal → `recv.__CobolInvoke(name,args)`, whose object-reference deliveries narrow through `CobolObject.NarrowUniversal` (a non-conforming class is EC-OO-UNIVERSAL, §2023:14.9.23.4 GR7c); NULL "M" → `CobolObject.RequireNonNull((CobolObject?)null)`, the one null-receiver guard, raising EC-OO-NULL (kb/Work PB1136). INVOKE NULL is legal source: §2023:14.9.23.3 SR1 asks only for an object reference, and §2023:8.4.3.7.3 SR2 makes NULL one that "is not a universal object reference", so literal-1 is required (SR4, SR7) but no SR4 a)–i) roster constrains it, BY CONTENT / BY VALUE stay legal (SR6 is the universal receiver's), and SR5 / SR18 have no formal to compare with. `OoBinder.OoBindNullInvoke` asks the syntax rules that read only the operand (SR9–SR17) and binds `BoundInvokeNull`, which carries nothing: §2023:14.9.23.4 GR5 terminates the statement before an argument crosses or a result is delivered. Its EC-OO-NULL row is its own in `EcBinder.NodeKindRaises`; the inline form refuses NULL outright (§2023:8.4.3.4.3 SR2).
+### D5. INVOKE call-form table: Class "New" RETURNING o → `o = null; o = (C?)__FACTORY_C.__Instance.__New()` (a FACTORY OF reference or SELF/SUPER in a factory method name the factory instead); obj "M" → `obj.M(args)` (virtual); SELF "M" → `this.M()`; SUPER "M" → `base.M()`; Class "M" (non-New) → the factory singleton's virtual member; dynamic/universal → `recv.__CobolInvoke(name,args)`, whose object-reference deliveries narrow through `CobolObject.NarrowUniversal` (a non-conforming class is EC-OO-UNIVERSAL, §2023:14.9.23.4 GR7c); NULL "M" → `CobolObject.RequireNonNull((CobolObject?)null)`, the one null-receiver guard, raising EC-OO-NULL (kb/Work PB1136). INVOKE NULL is legal source: §2023:14.9.23.3 SR1 asks only for an object reference, and §2023:8.4.3.7.3 SR2 makes NULL one that "is not a universal object reference", so literal-1 is required (SR4, SR7) but no SR4 a)–i) roster constrains it, BY CONTENT / BY VALUE stay legal (SR6 is the universal receiver's), and SR5 / SR18 have no formal to compare with. `OoBinder.OoBindNullInvoke` asks the syntax rules that read only the operand (SR9–SR17) and binds `BoundInvokeNull`, which carries nothing: §2023:14.9.23.4 GR5 terminates the statement before an argument crosses or a result is delivered. Its EC-OO-NULL row is its own in `StatementRaiseDeclarations.NodeKindRaises`; the inline form refuses NULL outright (§2023:8.4.3.4.3 SR2).
 
 **Rationale.** Direct, idiomatic, statically-resolved (AOT-safe) for the literal-method 90% path; matches §2023:9.3.6 (object→instance/factory resolution, SUPER restricted search), §2023:8.4.3.8 (SELF virtual on runtime class, SUPER non-virtual).
 
@@ -393,7 +393,7 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    arms and the rest of the family are deleted with PB3101 (CLAUDE.md rule 4: no shim survives; §2023:8.5.3.1's structural
    walk, `StrongTypeModel.SameElementaryLayout`, is a different rule and stays — see the design correction below). The
    PARSE-TREE half of §2023:14.9.4.4 GR8 / §2023:14.9.23.4 GR4 (which node an argument's identifier or literal landed in) is one
-   reduction too, `ConditionBinder.ReduceArgument`, asked by every CALL spelling and every INVOKE argument (kb/Work
+   reduction too, `ActivationArguments.Reduce`, asked by every CALL spelling and every INVOKE argument (kb/Work
    PB613). Drift: `ActivationConformanceDriftTests` (every activation lane asks
    `CheckArgument`), `ActivationDescriptionFieldDriftTests` (every description field is read by a relation) and
    `OneRelationDriftTests` (a Roslyn walk: no member outside the builder reads two `DataItem`s' picture, usage, ANY
@@ -422,7 +422,7 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    (`MoveValidity.FigurativeRefusal`, the one copy the compiler's MOVE chain asks too; an ALL literal of boolean
    characters is `ActivationCategory.FigurativeBoolean`), and a MOVE refusal that names its rule (`MoveViolation`) —
    and the bind-time copy's one refusal the standard does not make is gone (a group argument BY CONTENT into a numeric
-   formal: §2023:14.8.2.2 SR2's MOVE admits it). Wave 1079 wrote the GR8 reduction once (`ConditionBinder.ReduceArgument`,
+   formal: §2023:14.8.2.2 SR2's MOVE admits it). Wave 1079 wrote the GR8 reduction once (`ActivationArguments.Reduce`,
    PB613); reducing a keyword-less CALL argument before dispatching its shape fixed CALL's boolean arm, which passed an
    identifier that reached a boolean node on a later argument's B-operator BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes
    BY REFERENCE. Wave 1080 moved pair mode OUTSIDE the prototype signature classification to the relation:
@@ -1086,7 +1086,7 @@ THE OO IDENTIFIERS IN THE EXPRESSION TIER (§2023:8.4.3.1.3 SR1; live — kb/Wor
   NULL and the view only as a `nonReceivableIdentifier`, refused by §2023:8.4.3.8.3 SR2 (COBOL3978), §2023:8.4.3.7.3 SR1
   (COBOL3977) and §2023:8.4.3.5.3 SR2 (COBOL2871) at the receiving chokepoint (kb/Work PB1551).
   BINDER: ONE door, `OoBinder.OoBindOoIdentifier` (Formats 4, 5, 6) — every consumer of a SOLE identifier
-  (`ConditionBinder.SoleOoIdentifier`: the relation and EVALUATE operand binders, the INVOKE / inline argument
+  (`SoleOperand.OoIdentifier`: the relation and EVALUATE operand binders, the INVOKE / inline argument
   reduction, `SetSenders.Classify`, `ExpressionBinder.BindPrimary`) asks it. SELF binds to a compiler temporary
   described ACTIVE-CLASS (FACTORY OF in a factory method — §2023:8.4.3.8.3 SR7 / §2023:8.4.3.8.4 GR1;
   `CompilerTemps.ForSelf`) filled by the pre-op `BoundSelfReference` (`this`, no check). The positions whose
@@ -1131,13 +1131,21 @@ definitions"):
   as written in the INHERITS clause"), recorded in `docs/conformance/` (A.4.10).
 - **Emission.** The C# class derives from its EMITTED BASE (`OoClassSymbol.EmittedBase`): the first superclass, unless the
   lineage holds a class the compilation has no source for (the standard class BASE, an imported class) off that
-  superclass's lineage; then the first superclass whose lineage holds every such class, in the order the subclass's
-  lineage inspects them, so C# dispatch below the copies follows §2002:9.3.5 GRL2.2 (`OoClassTableBuilder.ChooseEmittedBase`).
+  superclass's lineage; then the first class of the lineage, every superclass before any other ancestor, whose lineage
+  holds every such class, in the order the subclass's lineage inspects them, so C# dispatch below the copies follows
+  §2002:9.3.5 GRL2.2 (`OoClassTableBuilder.ChooseEmittedBase`). An ancestor serves where no superclass does: a class
+  whose lineage reaches BASE only through a superclass that orders a shared class otherwise (C INHERITS FROM A B, A and
+  B each inheriting Z, B also BASE: lineage C A Z B BASE) derives from BASE itself (`pb5580_base_through_an_ancestor`).
   Single-inheritance output is unchanged. Every other class on the lineage (`CopiedSuperclasses()`) is re-emitted
-  from its OWN bound unit as a copy type stacked above the base (`__COPY_{k}_<CLASS>`, factory
+  from its OWN bound unit as a copy type stacked above the base in lineage order (`__COPY_{k}_<CLASS>`, factory
   `__FACTORY___COPY_{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
   (§2002:11.2.3 GR4) and its methods; a copy omits a method an emitted-base lineage class that the lineage inspects
-  before it defines (`CopyRenders`), and a method a base call there reaches is a C# `override` in the copy.
+  before it defines (`CopyRenders`), and a method a base call there reaches is a C# `override` in the copy, whatever
+  its OVERRIDE clause (so a copy of an override stacked above nothing of its name is a fresh slot with a universal
+  dispatch case, and `BackendAnswers` describes every method). A copy implements its class's interfaces, unless a class
+  of its lineage is a copy stacked above it (only when the base is not the first superclass: Z above B in the example);
+  then the highest such copy implements them, since C# admits an interface only on a type that holds every member
+  (`OoClassSymbol.CopiesImplementedAt`).
 - **SUPER: the selected method's body.** A SUPER call reaches the method it selected (§2023:8.4.3.8.4 GR3/GR4) by a C# base
   call when the derivation reaches it below the calling definition (`OoClassSymbol.SuperCallReaches`). Where it does not
   (chiefly `class-name-1 OF SUPER` naming a later superclass whose method an earlier lineage defines), the type that holds
@@ -1177,16 +1185,16 @@ definitions"):
   prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
   method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several
   superclasses) is COBOL8990.
-- **The repository.** A class's record lists every superclass in INHERITS order, the superclass its type derives from when
-  that is not the first, whether it is carried, and the method names its unqualified SUPERs search for
+- **The repository.** A class's record lists every superclass in INHERITS order, the class of its lineage its type
+  derives from when that is not the first superclass (the importer finds it on the completed lineage), whether it is carried, and the method names its unqualified SUPERs search for
   (`ClassRecord.Superclasses`, `ClassRecord.EmittedBase`, `ClassRecord.Carried`, `ClassRecord.SuperSearches`,
   `ClassRecord.FactorySuperSearches`; schema version 4, the SUPER contract of DESIGN-external-repository §6.2), so an
   importing compilation sees an imported class's whole lineage and where its module emitted each copy, types a reference to
   an imported carried class by its class interfaces, and overrides the imported class's SUPER entries.
 - **One narrow shape not built** (decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md, its addendum
   kb/Work/PB5580/2026-12-05-addendum-super-targets-and-emitted-base.md, and kb/Work/PB5580/2026-12-05-decision-copy-of-no-source-class.md):
-  a lineage no one superclass's lineage holds every no-source class of, in the subclass's order (two imported classes on
-  two lineages), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
+  a lineage no one class's lineage holds every no-source class of, in the subclass's order (two imported classes on
+  two lineages; BASE alone always serves, so only an imported class reaches it), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
   into BASE or an imported class, and an unqualified SUPER whose answer the runtime class changes).
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.
@@ -1341,7 +1349,7 @@ arithmetic verb asks through the ONE `ArithmeticOperandRole` classification (COB
 `ArithmeticOperandRoleDriftTests`). As an arithmetic SENDING operand the invocation takes the same §2023:8.8.1.1 class screen
 a function-identifier does (`ExpressionBinder.BindIdentifierOperand`, COBOL0844): the temporary carries the method's
 RETURNING class (§2023:8.4.3.4.4 GR1), so an alphanumeric result is not an arithmetic operand; a SOLE invocation stays a
-legal relation / EVALUATE comparand (`ConditionBinder.SoleInlineInvocation`).
+legal relation / EVALUATE comparand (`SoleOperand.OoIdentifier`).
 
 INVOKE binds via `OoBindInvoke` (`Binding/Procedure/Verbs/OoBinder.cs`): identifier-1-shadows-class-name resolution, literal
 selector, `BoundInvoke(Form, …)` for NEW (RETURNING required + §2023:14.8 receiver conformance — 0826) and the

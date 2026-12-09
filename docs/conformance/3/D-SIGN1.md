@@ -8,7 +8,7 @@
   keeps its own representation (`01 G SIGN IS LEADING SEPARATE. 05 A PIC S9(4) COMP.` leaves A two bytes): the
   standard's own sign positions decide it, so the CLAUDE.md rule 1 precedence never reaches an implementation
   survey. (COBOL-85 instead refuses that group, D-SIGN2.) ONE rule decides it for every route by which an item acquires a clause it did not write
-  (`DataBinder.WithInheritedSign`): a data division group (`InheritSignClauses`), the §2023:13.18.49.4 GR5 SAME AS
+  (`DescriptionInheritance.WithInheritedSign`): a data division group (`InheritSignClauses`), the §2023:13.18.49.4 GR5 SAME AS
   ancestor transform, and a REPORT GROUP description entry that is a group, whose clause reaches its printable items
   through the report entry's description (`DataBinder.EnclosingReportItem`; GR2 and GR3 precedence included).
   Witnessed by `conformance:cases/13.18.52-SIGN/pb493_report_group_sign_inherited` and
