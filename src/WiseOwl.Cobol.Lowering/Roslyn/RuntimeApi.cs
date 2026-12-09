@@ -2823,12 +2823,6 @@ internal static class RuntimeApi
     public static string ArgAdaptAreaOf(string sharedArea, string present, int areaWidth, string formalShape, string fresh) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Area)}({sharedArea}, {present}, {areaWidth}, {formalShape}, {fresh})";
 
-    /// <summary>The storage of an AREA formal at the main-program entry (ISO §2023:13.7.4 GR3/GR5; kb/Work PB2671) —
-    /// <c>CobolArgAdapt.Unbound</c>: <paramref name="carrier"/> unchanged when an earlier Call set it, else a fresh area
-    /// from <paramref name="fresh"/>, the formal's category-default cell.</summary>
-    public static string ArgAdaptUnboundArea(string carrier, int areaWidth, string formalShape, string fresh) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Unbound)}({carrier}, {areaWidth}, {formalShape}, {fresh})";
-
     /// <summary>The storage area a carrier-resident BY REFERENCE formal occupies (§2023:14.2.3 GR8; kb/Work PB2089) —
     /// <c>CobolArgAdapt.ArgumentArea</c>: its argument's <c>CobolArg.Area</c>, or null.</summary>
     public static string ArgAdaptArgumentArea(string args, int position) =>
@@ -3722,7 +3716,6 @@ internal static class RuntimeApi
         public const string AcceptSourceDeviceFloat = $"{nameof(AcceptSource)}.{nameof(AcceptSource.DeviceFloat)}";
         public const string AcceptSourceTime = $"{nameof(AcceptSource)}.{nameof(AcceptSource.Time)}";
 
-        public const string CharacterClassificationNone = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.None)}";
         public const string CharacterClassificationResolve = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.Resolve)}";
 
         public const string DispatchResultHandledNonfatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.HandledNonfatal)}";
@@ -3800,8 +3793,6 @@ internal static class RuntimeApi
 
         public const string FunctionPointerNull = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.Null)}";
         public const string FunctionPointerSameTarget = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.SameTarget)}";
-
-        public const string INonfatalSelectorNonfatalDispatch = $"{nameof(INonfatalSelector)}.{nameof(INonfatalSelector.NonfatalDispatch)}";
 
         public const string LocaleCategorySetAll = $"{nameof(LocaleCategorySet)}.{nameof(LocaleCategorySet.All)}";
 
