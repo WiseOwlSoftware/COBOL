@@ -138,7 +138,7 @@ public sealed class RuntimeRefsPrinterTests
             b.Constant(RuntimeRefs.Types.Action, null), b.Constant(Int, 1), b.Constant(Int, 1), b.Constant(Bool, false), b.Constant(Bool, true), b.Constant(Str, "k-ext"),
             b.New(new CtorRef(nullableItem, [RuntimeRefs.Types.BoundaryItem]), item), b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [item]));
         Assert.Equal("ProgramRegistry.Register(\"K\", \"N\", null, false, true, false, null, formalCount: 1, requiredCount: 1, "
-            + "returning: new global::System.Nullable<BoundaryItem>(new BoundaryItem(null)), formals: new BoundaryItem[] { new BoundaryItem(null) }, isFunction: true, externalizedName: \"k-ext\")",
+            + "returning: new BoundaryItem?(new BoundaryItem(null)), formals: new BoundaryItem[] { new BoundaryItem(null) }, isFunction: true, externalizedName: \"k-ext\")",
             Print(call));
         // every option at its default: none is named
         var bare = b.Call(RuntimeRefs.ProgramRegistry.Register, null, b.Constant(Str, "K"), b.Constant(Str, "N"), b.Constant(Str, null), b.Constant(Bool, false), b.Constant(Bool, false),

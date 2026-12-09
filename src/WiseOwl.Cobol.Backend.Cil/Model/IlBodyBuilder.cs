@@ -330,7 +330,7 @@ public sealed class IlBodyBuilder
         foreach (int index in order) orderedRegions.Add(regions[index]);
 
         // 4. Max stack.
-        int maxStack = MaxStackOf(code, regions, signature);
+        int maxStack = MaxStackOf(code, regions, signature, _locals);
 
         // 5. Sequence points and scopes.
         foreach (IlSequencePoint point in _points)
@@ -413,74 +413,71 @@ public sealed class IlBodyBuilder
             + IlOpInfo.OperandSize(ins.Op, kind == IlOperandKind.Switch ? ((ImmutableArray<int>)ins.Reference!).Length : 0);
     }
 
-    /// <summary>The greatest evaluation-stack depth, by a walk of control flow that checks the body as it goes.</summary>
-    private static int MaxStackOf(IlInstruction[] code, List<IlExceptionRegion> regions, IlMethodSignature signature)
+    /// <summary>The greatest evaluation-stack depth, by a walk of control flow that checks the body as it goes: every path's depth, and the verification type of every slot
+    /// (<see cref="IlStackTypes"/>, kb/Work PB6939: an ill-typed operand or join is an <see cref="IlStackTypeException"/>, the back end's CIL0002).</summary>
+    private static int MaxStackOf(IlInstruction[] code, List<IlExceptionRegion> regions, IlMethodSignature signature, IReadOnlyList<IlLocal> locals)
     {
         int n = code.Length, max = 0;
-        var depthAt = new int[n];
-        Array.Fill(depthAt, -1);
-        var work = new Stack<(int Instruction, int Depth)>();
+        var stateAt = new StackSlot[]?[n];
+        var work = new Stack<(int Instruction, StackSlot[] Stack)>();
+        ImmutableArray<StackSlot> arguments = IlStackTypes.Arguments(signature, null);
+        StackSlot returns = signature.ReturnsValue ? IlStackTypes.Of(signature.ReturnType) : StackSlot.Unknown;
         // Pushed in reverse so the entry is walked first; a handler is entered with the exception on the stack
         // (catch and filter) or with it empty (finally and fault).
         for (int r = regions.Count - 1; r >= 0; r--)
         {
             IlExceptionRegion region = regions[r];
-            work.Push((region.HandlerStart, region.Kind is IlRegionKind.Catch or IlRegionKind.Filter ? 1 : 0));
-            if (region.Kind == IlRegionKind.Filter) work.Push((region.FilterStart, 1));
+            work.Push((region.HandlerStart, region.Kind is IlRegionKind.Catch or IlRegionKind.Filter ? [StackSlot.ObjectRef] : []));
+            if (region.Kind == IlRegionKind.Filter) work.Push((region.FilterStart, [StackSlot.ObjectRef]));
         }
-        work.Push((0, 0));
+        work.Push((0, []));
         int scan = 0;
+        var stack = new List<StackSlot>();
         while (true)
         {
             if (work.Count == 0)
             {
                 // ECMA-335 III.1.7.5: code no walked path reaches is entered with an empty stack.
-                while (scan < n && depthAt[scan] >= 0) scan++;
+                while (scan < n && stateAt[scan] is not null) scan++;
                 if (scan == n) break;
-                work.Push((scan, 0));
+                work.Push((scan, []));
             }
-            (int i, int depth) = work.Pop();
+            (int i, StackSlot[] entry) = work.Pop();
+            stack.Clear();
+            stack.AddRange(entry);
             while (true)
             {
                 if (i >= n) throw new IlModelException("control falls off the end of the method body");
-                if (depthAt[i] >= 0)
+                if (stateAt[i] is { } seen)
                 {
-                    if (depthAt[i] != depth)
-                        throw new IlModelException($"instruction {i} ({code[i].Op}) is reached with stack depths {depthAt[i]} and {depth}");
+                    if (seen.Length != stack.Count)
+                        throw new IlModelException($"instruction {i} ({code[i].Op}) is reached with stack depths {seen.Length} and {stack.Count}");
+                    for (int k = 0; k < seen.Length; k++)
+                        if (!IlStackTypes.Merges(seen[k], stack[k]))
+                            throw new IlStackTypeException($"instruction {i} ({code[i].Op}) is reached with {seen[k]} and {stack[k]} in stack slot {k} (ECMA-335 III.1.7.5)");
                     break;
                 }
-                depthAt[i] = depth;
+                stateAt[i] = [.. stack];
                 IlInstruction ins = code[i];
                 IlOpInfo info = IlOpInfo.Of(ins.Op);
-                int pops = info.Pops, pushes = info.Pushes;
-                if (info.Pops == IlOpInfo.Variable)
-                {
-                    if (ins.Op == IlOp.Ret)
-                    {
-                        pops = signature.ReturnsValue ? 1 : 0;
-                        if (depth != pops) throw new IlModelException($"ret at instruction {i} with stack depth {depth}; the method returns {(pops == 1 ? "a value" : "nothing")}");
-                    }
-                    else
-                    {
-                        IlMethodSignature callee = ((IlMethod)ins.Reference!).Signature;
-                        pops = callee.Parameters.Length + (callee.HasThis && ins.Op != IlOp.Newobj ? 1 : 0);
-                        pushes = ins.Op == IlOp.Newobj || callee.ReturnsValue ? 1 : 0;
-                    }
-                }
-                if (depth < pops) throw new IlModelException($"instruction {i} ({ins.Op}) pops {pops} with stack depth {depth}");
-                depth = depth - pops + pushes;
-                if (depth > max) max = depth;
+                int before = stack.Count;
+                if (info.Pops != IlOpInfo.Variable && before < info.Pops)
+                    throw new IlModelException($"instruction {i} ({ins.Op}) pops {info.Pops} with stack depth {before}");
+                Step(ins, i, stack, arguments, locals, signature, returns);
+                if (info.Pops != IlOpInfo.Variable && stack.Count != before - info.Pops + info.Pushes)
+                    throw new IlModelException($"the stack-type rule of {ins.Op} disagrees with its stack behaviour");
+                if (stack.Count > max) max = stack.Count;
                 switch (info.Flow)
                 {
                     case IlFlow.Next or IlFlow.Prefix:
                         i++;
                         continue;
                     case IlFlow.ConditionalBranch:
-                        work.Push(((int)ins.Value, depth));
+                        work.Push(((int)ins.Value, [.. stack]));
                         i++;
                         continue;
                     case IlFlow.Switch:
-                        foreach (int target in (ImmutableArray<int>)ins.Reference!) work.Push((target, depth));
+                        foreach (int target in (ImmutableArray<int>)ins.Reference!) work.Push((target, [.. stack]));
                         i++;
                         continue;
                     case IlFlow.Branch:
@@ -488,12 +485,258 @@ public sealed class IlBodyBuilder
                         continue;
                     case IlFlow.Leave:
                         i = (int)ins.Value;
-                        depth = 0;
+                        stack.Clear();
                         continue;
                 }
                 break;   // IlFlow.Exit
             }
         }
         return max;
+    }
+
+    /// <summary>One instruction's effect on the typed stack (<see cref="IlStackTypes"/>; ECMA-335 III.1.5 and each instruction's own clause in Partition III).</summary>
+    private static void Step(IlInstruction ins, int i, List<StackSlot> stack, ImmutableArray<StackSlot> arguments, IReadOnlyList<IlLocal> locals,
+        IlMethodSignature signature, StackSlot returns)
+    {
+        StackSlot Pop()
+        {
+            if (stack.Count == 0) throw new IlModelException($"instruction {i} ({ins.Op}) pops an empty stack");
+            StackSlot top = stack[^1];
+            stack.RemoveAt(stack.Count - 1);
+            return top;
+        }
+        void Push(StackSlot slot) => stack.Add(slot);
+        IlStackTypeException Bad(string what) => new($"instruction {i} ({ins.Op}): {what}");
+        void Store(StackSlot target, string where)
+        {
+            StackSlot value = Pop();
+            if (!IlStackTypes.Assignable(value, target)) throw Bad($"stores {value} to {where} of {target} (ECMA-335 III.1.8.1.2.3)");
+        }
+        void Expect(Func<StackSlot, bool> rule, string what)
+        {
+            StackSlot value = Pop();
+            if (!rule(value)) throw Bad($"takes {value} where {what} is required");
+        }
+        StackSlot Local(long index) => IlStackTypes.Of(locals[(int)index].Type);
+        StackSlot Argument(long index) => (int)index < arguments.Length ? arguments[(int)index] : throw new IlModelException($"instruction {i} ({ins.Op}) names argument {index}");
+        IlType Operand() => ins.Reference as IlType ?? throw new IlModelException($"instruction {i} ({ins.Op}) carries no type");
+        IlType FieldType() => ((IlField)ins.Reference!).FieldType;
+        void Binary(bool pointers, bool integersOnly)
+        {
+            StackSlot b = Pop(), a = Pop();
+            StackSlot? result = IlStackTypes.Binary(a, b, pointers);
+            if (result is null || (integersOnly && result.Value.Kind == StackKind.Float)) throw Bad($"combines {a} and {b} (ECMA-335 III.1.5 Table {(integersOnly ? 5 : 2)})");
+            Push(result.Value);
+        }
+        void Compare(bool equality)
+        {
+            StackSlot b = Pop(), a = Pop();
+            if (!IlStackTypes.Comparable(a, b, equality)) throw Bad($"compares {a} with {b} (ECMA-335 III.1.5 Table 4)");
+        }
+        void Convert(StackSlot to)
+        {
+            Expect(IlStackTypes.Numeric, "a number");
+            Push(to);
+        }
+        bool Address(StackSlot s) => s.Kind is StackKind.Unknown or StackKind.ManagedPointer or StackKind.NativeInt;
+        bool Reference(StackSlot s) => s.Kind is StackKind.Unknown or StackKind.ObjectRef;
+        void LoadIndirect(StackSlot result)
+        {
+            Expect(Address, "an address");
+            Push(result);
+        }
+        void StoreIndirect(StackSlot value)
+        {
+            Store(value, "a location");
+            Expect(Address, "an address");
+        }
+        void LoadElement(StackSlot result)
+        {
+            Expect(IlStackTypes.Integer, "an index");
+            Expect(Reference, "an array");
+            Push(result);
+        }
+        void StoreElement(StackSlot value)
+        {
+            Store(value, "an element");
+            Expect(IlStackTypes.Integer, "an index");
+            Expect(Reference, "an array");
+        }
+        void Invoke(bool construct)
+        {
+            var callee = (IlMethod)ins.Reference!;
+            IlMethodSignature called = callee.Signature;
+            for (int k = called.Parameters.Length - 1; k >= 0; k--) Store(IlStackTypes.Of(called.Parameters[k]), $"parameter {k} of {callee}");
+            if (called.HasThis && !construct) Pop();   // the receiver: an object reference, or a managed pointer to a value type
+            if (construct)
+                Push(callee switch
+                {
+                    IlMethodRef r => IlStackTypes.Of(r.DeclaringType),
+                    IlMethodDef d => IlStackTypes.Of(d.DeclaringType),
+                    _ => StackSlot.Unknown,
+                });
+            else if (called.ReturnsValue) Push(IlStackTypes.Of(called.ReturnType));
+        }
+
+        switch (ins.Op)
+        {
+            case IlOp.Nop or IlOp.Break or IlOp.Volatile or IlOp.Readonly or IlOp.Constrained or IlOp.Br or IlOp.Br_S or IlOp.Leave or IlOp.Leave_S
+                or IlOp.Endfinally or IlOp.Rethrow:
+                break;
+            case IlOp.Ldarg_0 or IlOp.Ldarg_1 or IlOp.Ldarg_2 or IlOp.Ldarg_3 or IlOp.Ldarg_S or IlOp.Ldarg: Push(Argument(ins.Value)); break;
+            case IlOp.Ldarga_S or IlOp.Ldarga or IlOp.Ldloca_S or IlOp.Ldloca or IlOp.Ldflda or IlOp.Ldsflda:
+                if (ins.Op == IlOp.Ldflda) Pop();
+                Push(StackSlot.ManagedPointer);
+                break;
+            case IlOp.Starg_S or IlOp.Starg: Store(Argument(ins.Value), $"argument {ins.Value}"); break;
+            case IlOp.Ldloc_0 or IlOp.Ldloc_1 or IlOp.Ldloc_2 or IlOp.Ldloc_3 or IlOp.Ldloc_S or IlOp.Ldloc: Push(Local(ins.Value)); break;
+            case IlOp.Stloc_0 or IlOp.Stloc_1 or IlOp.Stloc_2 or IlOp.Stloc_3 or IlOp.Stloc_S or IlOp.Stloc: Store(Local(ins.Value), $"local {ins.Value}"); break;
+            case IlOp.Ldnull or IlOp.Ldstr: Push(StackSlot.ObjectRef); break;
+            case >= IlOp.Ldc_I4_M1 and <= IlOp.Ldc_I4: Push(StackSlot.Int32); break;
+            case IlOp.Ldc_I8: Push(StackSlot.Int64); break;
+            case IlOp.Ldc_R4 or IlOp.Ldc_R8: Push(StackSlot.Float); break;
+            case IlOp.Dup:
+                StackSlot top = Pop();
+                Push(top);
+                Push(top);
+                break;
+            case IlOp.Pop: Pop(); break;
+            case IlOp.Call or IlOp.Callvirt: Invoke(construct: false); break;
+            case IlOp.Newobj: Invoke(construct: true); break;
+            case IlOp.Ret:
+                if (signature.ReturnsValue)
+                {
+                    if (stack.Count == 0) throw new IlModelException($"ret at instruction {i} with stack depth 0; the method returns a value");
+                    Store(returns, "the return value");
+                }
+                if (stack.Count != 0)
+                    throw new IlModelException($"ret at instruction {i} with stack depth {stack.Count + (signature.ReturnsValue ? 1 : 0)}; the method returns {(signature.ReturnsValue ? "a value" : "nothing")}");
+                break;
+            case IlOp.Brfalse or IlOp.Brfalse_S or IlOp.Brtrue or IlOp.Brtrue_S: Expect(IlStackTypes.Testable, "an integer, a reference or a pointer"); break;
+            case IlOp.Beq or IlOp.Beq_S or IlOp.Bne_Un or IlOp.Bne_Un_S: Compare(equality: true); break;
+            case (>= IlOp.Bge_S and <= IlOp.Blt_S) or (>= IlOp.Bge_Un_S and <= IlOp.Blt_Un_S) or (>= IlOp.Bge and <= IlOp.Blt) or (>= IlOp.Bge_Un and <= IlOp.Blt_Un):
+                Compare(equality: false);
+                break;
+            case IlOp.Switch: Expect(IlStackTypes.Integer, "an integer"); break;
+            case IlOp.Ldind_I1 or IlOp.Ldind_U1 or IlOp.Ldind_I2 or IlOp.Ldind_U2 or IlOp.Ldind_I4 or IlOp.Ldind_U4: LoadIndirect(StackSlot.Int32); break;
+            case IlOp.Ldind_I8: LoadIndirect(StackSlot.Int64); break;
+            case IlOp.Ldind_I: LoadIndirect(StackSlot.NativeInt); break;
+            case IlOp.Ldind_R4 or IlOp.Ldind_R8: LoadIndirect(StackSlot.Float); break;
+            case IlOp.Ldind_Ref: LoadIndirect(StackSlot.ObjectRef); break;
+            case IlOp.Stind_I1 or IlOp.Stind_I2 or IlOp.Stind_I4: StoreIndirect(StackSlot.Int32); break;
+            case IlOp.Stind_I8: StoreIndirect(StackSlot.Int64); break;
+            case IlOp.Stind_I: StoreIndirect(StackSlot.NativeInt); break;
+            case IlOp.Stind_R4 or IlOp.Stind_R8: StoreIndirect(StackSlot.Float); break;
+            case IlOp.Stind_Ref: StoreIndirect(StackSlot.ObjectRef); break;
+            case IlOp.Add or IlOp.Sub: Binary(pointers: true, integersOnly: false); break;
+            case IlOp.Mul or IlOp.Div or IlOp.Rem: Binary(pointers: false, integersOnly: false); break;
+            case IlOp.Div_Un or IlOp.Rem_Un or IlOp.And or IlOp.Or or IlOp.Xor or IlOp.Add_Ovf or IlOp.Add_Ovf_Un or IlOp.Mul_Ovf or IlOp.Mul_Ovf_Un
+                or IlOp.Sub_Ovf or IlOp.Sub_Ovf_Un:
+                Binary(pointers: ins.Op is IlOp.Add_Ovf_Un or IlOp.Sub_Ovf_Un, integersOnly: true);
+                break;
+            case IlOp.Shl or IlOp.Shr or IlOp.Shr_Un:
+                Expect(IlStackTypes.Integer, "a shift amount");
+                StackSlot shifted = Pop();
+                if (shifted.Kind is not (StackKind.Unknown or StackKind.Int32 or StackKind.Int64 or StackKind.NativeInt or StackKind.ValueType))
+                    throw Bad($"shifts {shifted} (ECMA-335 III.1.5 Table 6)");
+                Push(shifted);
+                break;
+            case IlOp.Neg:
+                StackSlot negated = Pop();
+                if (!IlStackTypes.Numeric(negated) || negated.Kind == StackKind.ManagedPointer) throw Bad($"negates {negated} (ECMA-335 III.1.5 Table 3)");
+                Push(negated);
+                break;
+            case IlOp.Not:
+                StackSlot inverted = Pop();
+                if (!IlStackTypes.Integer(inverted) && inverted.Kind != StackKind.Int64) throw Bad($"inverts {inverted} (ECMA-335 III.1.5 Table 5)");
+                Push(inverted);
+                break;
+            case IlOp.Conv_I1 or IlOp.Conv_I2 or IlOp.Conv_I4 or IlOp.Conv_U1 or IlOp.Conv_U2 or IlOp.Conv_U4 or IlOp.Conv_Ovf_I1 or IlOp.Conv_Ovf_U1 or IlOp.Conv_Ovf_I2
+                or IlOp.Conv_Ovf_U2 or IlOp.Conv_Ovf_I4 or IlOp.Conv_Ovf_U4 or IlOp.Conv_Ovf_I1_Un or IlOp.Conv_Ovf_I2_Un or IlOp.Conv_Ovf_I4_Un or IlOp.Conv_Ovf_U1_Un
+                or IlOp.Conv_Ovf_U2_Un or IlOp.Conv_Ovf_U4_Un:
+                Convert(StackSlot.Int32);
+                break;
+            case IlOp.Conv_I8 or IlOp.Conv_U8 or IlOp.Conv_Ovf_I8 or IlOp.Conv_Ovf_U8 or IlOp.Conv_Ovf_I8_Un or IlOp.Conv_Ovf_U8_Un: Convert(StackSlot.Int64); break;
+            case IlOp.Conv_I or IlOp.Conv_U or IlOp.Conv_Ovf_I or IlOp.Conv_Ovf_U or IlOp.Conv_Ovf_I_Un or IlOp.Conv_Ovf_U_Un: Convert(StackSlot.NativeInt); break;
+            case IlOp.Conv_R4 or IlOp.Conv_R8 or IlOp.Conv_R_Un: Convert(StackSlot.Float); break;
+            case IlOp.Ckfinite:
+                Expect(s => s.Kind is StackKind.Unknown or StackKind.Float, "a float");
+                Push(StackSlot.Float);
+                break;
+            case IlOp.Ldobj: LoadIndirect(IlStackTypes.Of(Operand())); break;
+            case IlOp.Stobj: StoreIndirect(IlStackTypes.Of(Operand())); break;
+            case IlOp.Castclass or IlOp.Isinst:
+                Expect(Reference, "an object reference");
+                Push(StackSlot.ObjectRef);
+                break;
+            case IlOp.Box:
+                // the value must be the operand type's; a reference or by-ref operand is no value type to box (a no-op for a reference, a writer refusal for a by-ref)
+                if (Operand().IsValueType) Store(IlStackTypes.Of(Operand()), "a box");
+                else Pop();
+                Push(StackSlot.ObjectRef);
+                break;
+            case IlOp.Unbox:
+                Expect(Reference, "an object reference");
+                Push(StackSlot.ManagedPointer);
+                break;
+            case IlOp.Unbox_Any:
+                Expect(Reference, "an object reference");
+                Push(IlStackTypes.Of(Operand()));
+                break;
+            case IlOp.Throw: Expect(Reference, "an exception object"); break;
+            case IlOp.Ldfld:
+                Pop();
+                Push(IlStackTypes.Of(FieldType()));
+                break;
+            case IlOp.Stfld:
+                Store(IlStackTypes.Of(FieldType()), $"the field {ins.Reference}");
+                Pop();
+                break;
+            case IlOp.Ldsfld: Push(IlStackTypes.Of(FieldType())); break;
+            case IlOp.Stsfld: Store(IlStackTypes.Of(FieldType()), $"the field {ins.Reference}"); break;
+            case IlOp.Newarr:
+                Expect(IlStackTypes.Integer, "a length");
+                Push(StackSlot.ObjectRef);
+                break;
+            case IlOp.Ldlen:
+                Expect(Reference, "an array");
+                Push(StackSlot.NativeInt);
+                break;
+            case IlOp.Ldelema: LoadElement(StackSlot.ManagedPointer); break;
+            case IlOp.Ldelem_I1 or IlOp.Ldelem_U1 or IlOp.Ldelem_I2 or IlOp.Ldelem_U2 or IlOp.Ldelem_I4 or IlOp.Ldelem_U4: LoadElement(StackSlot.Int32); break;
+            case IlOp.Ldelem_I8: LoadElement(StackSlot.Int64); break;
+            case IlOp.Ldelem_I: LoadElement(StackSlot.NativeInt); break;
+            case IlOp.Ldelem_R4 or IlOp.Ldelem_R8: LoadElement(StackSlot.Float); break;
+            case IlOp.Ldelem_Ref: LoadElement(StackSlot.ObjectRef); break;
+            case IlOp.Ldelem: LoadElement(IlStackTypes.Of(Operand())); break;
+            case IlOp.Stelem_I: StoreElement(StackSlot.NativeInt); break;
+            case IlOp.Stelem_I1 or IlOp.Stelem_I2 or IlOp.Stelem_I4: StoreElement(StackSlot.Int32); break;
+            case IlOp.Stelem_I8: StoreElement(StackSlot.Int64); break;
+            case IlOp.Stelem_R4 or IlOp.Stelem_R8: StoreElement(StackSlot.Float); break;
+            case IlOp.Stelem_Ref: StoreElement(StackSlot.ObjectRef); break;
+            case IlOp.Stelem: StoreElement(IlStackTypes.Of(Operand())); break;
+            // cgt.un also compares an object reference with null (III.3.25), as the equality comparisons do
+            case IlOp.Ceq or IlOp.Cgt_Un:
+                Compare(equality: true);
+                Push(StackSlot.Int32);
+                break;
+            case IlOp.Cgt or IlOp.Clt or IlOp.Clt_Un:
+                Compare(equality: false);
+                Push(StackSlot.Int32);
+                break;
+            case IlOp.Ldftn: Push(StackSlot.NativeInt); break;
+            case IlOp.Ldvirtftn:
+                Expect(Reference, "an object reference");
+                Push(StackSlot.NativeInt);
+                break;
+            case IlOp.Initobj: Expect(Address, "an address"); break;
+            case IlOp.Sizeof: Push(StackSlot.Int32); break;
+            default:
+                // an instruction this model does not type: its counts, its results unknown
+                IlOpInfo info = IlOpInfo.Of(ins.Op);
+                for (int k = 0; k < info.Pops; k++) Pop();
+                for (int k = 0; k < info.Pushes; k++) Push(StackSlot.Unknown);
+                break;
+        }
     }
 }

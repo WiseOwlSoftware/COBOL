@@ -544,6 +544,22 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D14")]
     public void TheRoundFiveProbeCasesStillStatable_AreRefused(string rule) => Assert.NotEmpty(EmitTreeChecker.Check(Planted(rule)));
 
+    /// <summary>D3 is the C# identifier grammar, Unicode included (kb/Work PB6939): a COBOL word of extended letters keeps a Roman numeral (Nl) and a decomposed accent (Mn),
+    /// which C# accepts; a punctuation character, a leading digit or a keyword is no identifier.</summary>
+    [Theory]
+    [InlineData("CAFÉ", true)]
+    [InlineData("XⅫY", true)]
+    [InlineData("Ⅻ", true)]
+    [InlineData("_A1", true)]
+    [InlineData("A‍B", true)]
+    [InlineData("X?Y", false)]
+    [InlineData("1A", false)]
+    [InlineData("́A", false)]
+    [InlineData("class", false)]
+    [InlineData("", false)]
+    public void D3_IsTheCSharpIdentifierGrammar(string name, bool identifier) =>
+        Assert.Equal(identifier, EmitDeclarationChecker.IsIdentifier(name));
+
     /// <summary>A module of the shapes the narrowed set states is clean: a public sealed program class listing a runtime interface and implementing its one
     /// member implicitly (a public <c>Dispose</c>; the explicit form and its rules are InterfaceImplementationRulesTests'), with a constant, static, readonly
     /// and instance fields, a static and an instance method (a defaulted parameter), a get-only property read through its getter, a private nested record struct used by
