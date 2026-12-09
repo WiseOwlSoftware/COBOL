@@ -38,7 +38,7 @@ def _entry(*, d4: str = "equal", d5: str = "equal", twin: str = "equal", skeleto
         if refused:
             return {"status": "refused", "reason": "not covered"}
         return {"d4": _column(d4, ["standard output differs"] if d4 == "differs" else []), "d5_surface": _column(d5, ["- a"] if d5 == "differs" else []),
-                "d5_visible_points": _column(), "d5_hidden_points": _column()}
+                "d5_visible_points": _column()}
     return {"cecil": per_writer(), "srm": per_writer(),
             "skeleton": {w: {"status": skeleton, "statements": 2, "hidden_reference": 3, "hidden_writer": 2,
                              "differences": ["range"] if skeleton == "differs" else [], "excused": []} for w in ("cecil", "srm")},
