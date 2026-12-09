@@ -44,19 +44,20 @@ internal sealed class PlaceTree
     private readonly ModuleType _self;
     private readonly IReadOnlySet<string> _staticRootFields;
     private readonly IReadOnlySet<string> _staticIndexCells;
-    private readonly IReadOnlySet<string> _ownProfiles;
+    private readonly IReadOnlyDictionary<string, string> _profileOwners;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="staticRootFields"/> and <paramref name="staticIndexCells"/> are the unit's
-    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="ownProfiles"/> are the <c>NumProfile</c> fields the class declares
-    /// (<c>RecordStructEmitter.ProfiledItems</c>): a profile outside them is a containing program's, which no tree names yet.</summary>
-    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, IReadOnlySet<string> ownProfiles)
+    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
+    /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.</summary>
+    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells,
+        IReadOnlyDictionary<string, string> profileOwners)
     {
         _b = builder;
         _self = new ModuleType(selfType);
         _staticRootFields = staticRootFields;
         _staticIndexCells = staticIndexCells;
-        _ownProfiles = ownProfiles;
+        _profileOwners = profileOwners;
     }
 
     /// <summary>Declare that the statement local <paramref name="identity"/> is <paramref name="local"/> of the method being built: every place and position that names the
@@ -341,13 +342,13 @@ internal sealed class PlaceTree
         return _b.Call(read, null, value, Profile(item));
     }
 
-    /// <summary>The numeric profile of <paramref name="item"/> (the program class's static <c>NumProfile</c> field the text names <c>_P_n</c>), passed by <c>in</c> reference as
-    /// every runtime member that takes a profile declares it. A profile the class does not declare (a GLOBAL item of a containing program, §2023:13.18.27.4 GR2, whose
-    /// profile is the container's, which the text reaches by C#'s lookup through the enclosing class) is refused (<see cref="UnbuiltPlaceException"/>): the tree names a
-    /// field by the type that declares it, and the model states no owner for a container's profile yet (kb/Work PB6872).</summary>
-    public EmitExpr Profile(DataItem item) => _ownProfiles.Contains(item.ProfileName)
-        ? _b.AddressOf(_b.FieldAt(null, new FieldRef(_self, item.ProfileName, NumProfileType, true)), EmitRefKind.In)
-        : throw Unbuilt($"the profile of {item.CobolName}, which a containing program's class declares (kb/Work PB6872)");
+    /// <summary>The numeric profile of <paramref name="item"/> (the static <c>NumProfile</c> field the text names <c>_P_n</c>), passed by <c>in</c> reference as every runtime
+    /// member that takes a profile declares it, named by the program class that declares it: the unit's own, or for a GLOBAL item of a containing program
+    /// (§2023:13.18.27.4 GR2) the container's, which the text reaches by C#'s lookup through the enclosing class (kb/Work PB6886). A profile no class of the unit's chain
+    /// declares (an item outside the program's data) is refused (<see cref="UnbuiltPlaceException"/>).</summary>
+    public EmitExpr Profile(DataItem item) => _profileOwners.TryGetValue(item.ProfileName, out var owner)
+        ? _b.AddressOf(_b.FieldAt(null, new FieldRef(owner == _self.QualifiedName ? _self : new ModuleType(owner), item.ProfileName, NumProfileType, true)), EmitRefKind.In)
+        : throw Unbuilt($"the profile of {item.CobolName}, which no program class of the unit's containment chain declares");
 
     /// <summary><see cref="Profile"/> of <paramref name="item"/>, or false for a profile the class does not declare (<see cref="TryRead"/>).</summary>
     public bool TryProfile(DataItem item, [NotNullWhen(true)] out EmitExpr? profile)
