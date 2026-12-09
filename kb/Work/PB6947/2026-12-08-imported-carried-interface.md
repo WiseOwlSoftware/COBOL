@@ -12,6 +12,6 @@ interfaces when the class is carried), read for the group's classes and the impo
 runtime catalogue (`IlReferences.Runtime`: a type in no catalogue entry is an `IlModelException`), so a type of an imported
 assembly needs a tree type of its own (an assembly the module references, by `ImportedFrom.AssemblyName` and
 `ClrNamespace`), resolved by both printers. The binder's `ClassRef` carries the type name alone, and `Carrier.KeyText` is a
-wire contract (§2023:14.8.2.2), so the origin has to ride beside it, not in it. BASE is the runtime's unless the group declares
+wire contract (separately compiled programs compare it), so the origin has to ride beside it, not in it. BASE is the runtime's unless the group declares
 its own, so its type is decided per group. No OO family is converted, so no IL printer reads these types yet; the change
 belongs with the first OO family's conversion.
