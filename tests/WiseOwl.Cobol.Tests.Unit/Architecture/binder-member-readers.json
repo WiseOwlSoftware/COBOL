@@ -800,7 +800,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.IntrinsicBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
+      "WiseOwl.Cobol.Compiler.Binding.PositionBinder",
       "WiseOwl.Cobol.Compiler.Oo.OoDriver",
       "WiseOwl.Cobol.Compiler.Oo.OoExpansion"
     ],
@@ -1160,7 +1160,7 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.UserWordDeclarations::IsRepositoryIntrinsic": [
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.IntrinsicBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder"
+      "WiseOwl.Cobol.Compiler.Binding.PositionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.UserWordDeclarations::RecordConfigurationNameUse": [
       "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
