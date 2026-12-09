@@ -31,9 +31,9 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
 
     /// <summary>The log this process was started to write (<c>WISEOWL_COBOL_MCS_LOG</c>), opened; null when the process was not started by a requestor. Called by the process entry
     /// (<see cref="StandardStreams.EnsureUtf8"/>) alone, which sends the console to it. The requestor drains the started command's pipes into the same file, so each side appends
-    /// through <see cref="ServerLog"/>.</summary>
-    internal static ServerLog? OpenLogOfThisProcess() =>
-        Environment.GetEnvironmentVariable(LogVariable) is { Length: > 0 } path ? ServerLog.Open(path) : null;
+    /// through <see cref="SharedAppendLog"/>.</summary>
+    internal static SharedAppendLog? OpenLogOfThisProcess() =>
+        Environment.GetEnvironmentVariable(LogVariable) is { Length: > 0 } path ? SharedAppendLog.Open(path) : null;
 
     /// <summary>How long the wait for the server's notification sleeps before it looks again at whether the command has ended and the run unit was killed.</summary>
     private static readonly TimeSpan PollSlice = TimeSpan.FromMilliseconds(20);
@@ -84,7 +84,7 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
         string logDirectory = Path.Combine(mcsDirectory, "servers");
         Directory.CreateDirectory(logDirectory);
         string logPath = Path.Combine(logDirectory, $"{spelling}.{runId}.log");
-        var log = ServerLog.Open(logPath);
+        var log = SharedAppendLog.Open(logPath);
         using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         Process? process = null;
         try
@@ -171,8 +171,8 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
     }
 
     /// <summary>Copies what the started command writes into the log until its pipe ends, on a dedicated thread (kb/Work PB6793); the returned task completes when the pipe ends. Both pipes share the one
-    /// <see cref="ServerLog"/>, which appends each write whole.</summary>
-    private static Task Drain(Stream pipe, ServerLog log, string name)
+    /// <see cref="SharedAppendLog"/>, which appends each write whole.</summary>
+    private static Task Drain(Stream pipe, SharedAppendLog log, string name)
     {
         var done = new TaskCompletionSource();
         MessagingThreads.Start($"activation drain {name}", () =>
@@ -189,7 +189,7 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
             {
                 done.SetResult();
             }
-        });
+        }, MessagingThreads.ReportFault);
         return done.Task;
     }
 

@@ -1305,7 +1305,7 @@ public sealed record BoundRejected : BoundStatement
     public static BoundRejected Report(EditionContext edition, Editions.Diagnostics.DiagnosticDescriptor rule,
         string message)
     {
-        if (rule.Severity != Editions.EditionSeverity.Error)
+        if (rule.Severity != Editions.Diagnostics.DiagnosticSeverity.Error)
             throw new InvalidOperationException(
                 $"BoundRejected needs an error-severity descriptor; {rule.Code} is {rule.Severity} (kb/Work PB909).");
         edition.Error(rule, message);
@@ -2158,20 +2158,16 @@ public sealed record BoundSetSize(Place Target, BoundExpr Amount, int MaxSize) :
 /// own description (already carrying its sign, GR32 c / GR36 c) into it — the ONE store path, so conversion,
 /// truncation and an unsigned receiver's sign drop are the ordinary store rules and not a second copy of them.
 /// ⛔ BUILT AT BIND TIME like every other <see cref="BoundMove"/> (kb/Work PB348): a move constructed in the
-/// emitter is downstream of the storage facts codegen itself consumes. Null exactly when <paramref name="Ieee"/>
+/// emitter is downstream of the storage facts codegen itself consumes. Null exactly when <paramref name="IeeeBits"/>
 /// is set.</param>
-/// <param name="Ieee">WHICH canonical value GR33/GR34/GR35 names — an infinity, a quiet NaN or a signaling NaN.
-/// None of the three can be spelled by any COBOL numeric literal, so this arm writes the receiver's carrier
-/// directly instead of routing through a numeric store; §2023:14.9.39.3 SR32 has already confined that carrier to a
-/// standard floating-point usage, i.e. to the ISO/IEC 60559:2020 basic interchange format the rules name.
-/// ⛔ The ENUM rides here, not the backend expression: a bound node states what the standard requires, and how
-/// to spell an infinity is the code generator's question (a second backend behind <c>CodeGenBackend</c> spells
-/// it differently). <c>RuntimeApi.FloatFromBits</c> does the spelling, over <c>IeeeSpecials.Bits</c>. Null exactly when <paramref name="Store"/> is
-/// set.</param>
-/// <param name="NegativeSign">GR33/GR34/GR35's own last sentence — the SIGN phrase's sign, false when the phrase
-/// is absent ("otherwise the sign is positive"). Meaningless, and always false, on a <paramref name="Store"/>
-/// arm, whose sign is already inside the literal the binder computed.</param>
-public sealed record SetContentStore(Place Target, BoundMove? Store, IeeeSpecial? Ieee, bool NegativeSign = false);
+/// <param name="IeeeBits">The canonical encoding GR33/GR34/GR35 name, in the receiver's own ISO/IEC 60559:2020 basic interchange
+/// format (binary32 or binary64, by the receiver's description): an infinity, a quiet NaN or a signaling NaN, with the SIGN phrase's
+/// sign applied ("otherwise the sign is positive"). None of the three can be spelled by any COBOL numeric literal, so this arm writes
+/// the receiver's carrier directly instead of routing through a numeric store; §2023:14.9.39.3 SR32 has already confined that carrier to a
+/// standard floating-point usage. ⛔ The bound node states the FACT the standard requires, and the binder computes it from the
+/// receiver's description (<c>IeeeSpecials.Bits</c>, DOC-A.1-176), so a code generator reads the bits and never the binding rule.
+/// How to spell them is the code generator's question (<c>RuntimeApi.FloatFromBits</c>). Null exactly when <paramref name="Store"/> is set.</param>
+public sealed record SetContentStore(Place Target, BoundMove? Store, ulong? IeeeBits = null);
 
 /// <summary><c>SET CONTENT OF identifier-14 … TO { FARTHEST-FROM-ZERO | NEAREST-TO-ZERO } [IN-ARITHMETIC-RANGE]
 /// [SIGN …]</c> / <c>… TO { FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING } [SIGN …]</c>

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>An explicit RECORD CONTAINS integer-1 (§2023:13.18.43.4 GR6) keeps the file FIXED, and §2023:9.1.6 makes its record type and
 /// size attributes every program shares, so a record with dynamic-length members can neither be framed nor carry an extent
 /// table: it is its <c>CobolContiguousLayout.ToFixedForm</c>. The form is asked ONCE on the way out —
-/// <c>FileConnector.FixedForm</c> by the registry's governed WRITE and REWRITE and by <c>IndexedConnector.AreaKey</c> — and
+/// <c>RecordArea.FixedForm</c> by the registry's governed WRITE and REWRITE and by <c>IndexedConnector.AreaKey</c> — and
 /// ONCE on the way in — <c>FileModel.FixedFormRecords</c> by the READ landing. A new organization, a new governed entry or an
 /// edit that "just fits the image" re-opens the defect (a second program reads the framing, or the writing program reads
 /// its own record mis-split) while every existing test stays green, so this gate pins the structure; the behaviour is
@@ -41,10 +41,10 @@ public sealed class FixedFormRecordDriftTests
     {
         string registry = Runtime("FileRegistry.cs");
         Assert.True(MemberAsks(registry, "private string WriteSharedInStatement(", ".FixedForm("),
-            "FileRegistry.WriteShared (its body, WriteSharedInStatement — kb/Work PB2660) must pass the record through FileConnector.FixedForm before the connector sees it — "
+            "FileRegistry.WriteShared (its body, WriteSharedInStatement — kb/Work PB2660) must pass the record through RecordArea.FixedForm before the connector sees it — "
             + "a file of fixed-length records cannot frame the record or carry its extent table (D-FRA (vi)).");
         Assert.True(MemberAsks(registry, "private string RewriteSharedInStatement(", ".FixedForm("),
-            "FileRegistry.RewriteShared must pass the record through FileConnector.FixedForm, as WriteShared does.");
+            "FileRegistry.RewriteShared must pass the record through RecordArea.FixedForm, as WriteShared does.");
     }
 
     [Fact]

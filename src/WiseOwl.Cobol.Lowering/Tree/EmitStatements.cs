@@ -43,6 +43,11 @@ public sealed record If(EmitExpr Condition, Block Then, Block? Else) : EmitStmt;
 /// <summary><c>while</c>.</summary>
 public sealed record While(EmitExpr Condition, Block Body) : EmitStmt;
 
+/// <summary><c>for (init; condition; step) body</c> (kb/Work PB6912 step 3: the published record's walk over a table's occurrences): <paramref name="Init"/> declares the
+/// loop's variable, in scope in <paramref name="Condition"/>, <paramref name="Step"/> and <paramref name="Body"/> only; <paramref name="Step"/> runs after each pass of the body.
+/// An IL printer lowers it as C# does: the init, a branch to the condition, the body, the step, and the condition's branch back to the body.</summary>
+public sealed record For(LocalDecl Init, EmitExpr Condition, EmitExpr Step, Block Body) : EmitStmt;
+
 /// <summary><c>do … while</c>.</summary>
 public sealed record DoWhile(Block Body, EmitExpr Condition) : EmitStmt;
 
@@ -55,10 +60,22 @@ public sealed record SwitchSection(ImmutableArray<int> Values, Block Body) : Emi
 /// <summary>A jump on an <c>int</c>; <paramref name="Default"/> runs when no section matches.</summary>
 public sealed record Switch(EmitExpr Value, ImmutableArray<SwitchSection> Sections, Block? Default) : EmitStmt;
 
-/// <summary>One arm of a <see cref="StringSwitch"/>.</summary>
-public sealed record StringSwitchSection(ImmutableArray<string> Values, Block Body) : EmitNode;
+/// <summary>One case label of a <see cref="StringSwitchSection"/> (kb/Work PB6882 decision 3, PB6908). The labels of a switch are tried in the order they are written, so a
+/// guard sees only a value no earlier label took.</summary>
+[EmitNode]
+public abstract record SwitchCase : EmitNode;
 
-/// <summary>A jump on a string by ordinal equality, which the IL printer emits as an equality chain.</summary>
+/// <summary><c>case "F":</c>: the switch's value equals <paramref name="Value"/> (a non-null string, by ordinal equality).</summary>
+public sealed record ConstantCase(Constant Value) : SwitchCase;
+
+/// <summary><c>case var _ when guard:</c>: <paramref name="Guard"/>, a <c>bool</c> the case evaluates, holds; the value itself is tested by nothing (the USE file-name tier's
+/// key of an object's file, a field and not a constant, kb/Work PB1010). An IL printer may lower it as a test in an if-chain.</summary>
+public sealed record GuardCase(EmitExpr Guard) : SwitchCase;
+
+/// <summary>One arm of a <see cref="StringSwitch"/>: its case labels, in order, and the body they reach. When its body completes control leaves the switch.</summary>
+public sealed record StringSwitchSection(ImmutableArray<SwitchCase> Cases, Block Body) : EmitNode;
+
+/// <summary>A jump on a string by ordinal equality and guards, tried in the order the cases are written, which the IL printer emits as an equality chain.</summary>
 public sealed record StringSwitch(EmitExpr Value, ImmutableArray<StringSwitchSection> Sections, Block? Default) : EmitStmt;
 
 /// <summary>A label.</summary>

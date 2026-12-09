@@ -48,6 +48,13 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // argument cannot answer "what are this group's characters" differently.
         // A fixed-point numeric item is DISPLAY's GR1 device conversion, in the form the compilation selected
         // (--numeric-display, kb/Work PB3505, DOC-A.1-56); every other operand is the transfer reader's, as above.
+        // The statement is nodes when every operand is a shape DisplayNodes builds (kb/Work PB6892), and this text otherwise; the option is read
+        // here, once, and handed to both paths.
+        if (DisplayNodes.TryBuild(ctx, d, ctx.NumericDisplay, num.UnitDecimalPointIsComma, out var node))
+        {
+            ctx.Writer.Node(node);
+            return;
+        }
         var parts = d.Operands.Select(o => DisplayDeviceText.Of(o, num, ctx.NumericDisplay, "DISPLAY of")).ToList();
         string image = parts.Count == 0 ? "\"\"" : string.Join(" + ", parts);
         string sink = d.ToStdErr ? "global::System.Console.Error" : "global::System.Console";
@@ -148,9 +155,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
                     ? RuntimeApi.AcceptDeviceNumeric(item.ProfileName, size, num.UnitDecimalPointIsComma)
                     : RuntimeApi.NumParseDisplay($"{RuntimeApi.Access.AcceptSourceDevice}({size})", item.ProfileName);
                 string value = ArithmeticEmitter.Narrow(converted, item);
-                w.Line(item.StoreAsImage || target is RedefViewPlace
-                    ? PlaceRenderer.Write(target, RuntimeApi.NumFormatImage(value, item.ProfileName))
-                    : PlaceRenderer.Write(target, value));
+                w.Line(PlaceRenderer.WriteCarrier(target, value));
                 return;
             case { Category: PicCategory.Numeric } fpic:   // COMP-1/COMP-2/FLOAT-* — a float receiver
                 // §2023:14.9.1.4 GR1 leaves the device conversion to the implementor, and §2023:14.9.1.3 SR1 does not
@@ -163,9 +168,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
                 // conversion, NOT a MOVE (GR1–GR4 are explicitly not the MOVE rules), so no EC-DATA-OVERFLOW; a
                 // WINDOWED receiver re-encodes its IEEE window bytes.
                 string fvalue = $"({fpic.EmitType()}){RuntimeApi.Access.AcceptSourceDeviceFloat}({(fpic.IsSingle ? "true" : "false")})";
-                w.Line(PlaceRenderer.Write(target, item.StoreAsImage
-                    ? RuntimeApi.NumFormatImageFloat(fvalue, item.ProfileName, fpic.IsSingle)
-                    : fvalue));
+                w.Line(PlaceRenderer.WriteCarrier(target, fvalue));
                 return;
             case { Category: PicCategory.Boolean }:
                 // A BOOLEAN device receiver (SR1 does not exclude it): GR1's implementor-defined conversion is
@@ -214,9 +217,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // The clock value is an unsigned integer that fits the conceptual item by construction (each AcceptSource
         // reading is at most GR7–GR12's digit count), so the fill is the plain scale-0 numeric store.
         string stored = ArithmeticEmitter.Narrow(RuntimeApi.NumStore(call, "0", item.ProfileName), item);
-        ctx.Writer.Line(PlaceRenderer.Write(conceptual, item.StoreAsImage
-            ? RuntimeApi.NumFormatImage(stored, item.ProfileName)
-            : stored));
+        ctx.Writer.Line(PlaceRenderer.WriteCarrier(conceptual, stored));
         move.Emit(a.Store!);
     }
 }

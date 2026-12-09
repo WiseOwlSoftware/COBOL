@@ -37,7 +37,7 @@ For a change that reaches a SORT, MERGE or file I/O path: one line per test of a
 Notes flipped (id → status). Rows deliberately NOT closed, each with the residual and its owner.
 
 ## Gate
-READY: the `=== GATE AUDITS: GREEN — … ===` line of `python scripts/gate.py --audits-only` at your HEAD verbatim (kb/Work PB6401:
+READY: the `=== PREFLIGHT: GREEN — … ===` line of `python scripts/preflight.py` (kb/Work PB6889) and the `=== GATE AUDITS: GREEN — … ===` line of `python scripts/gate.py --audits-only` at your HEAD verbatim (kb/Work PB6401:
 no READY without it). DONE: the gate's run directory, its three `=== POPULATION` lines and the `=== BUILD-LOCAL GATE: … ===` line
 verbatim. Each red on the way named and attributed in one line.
 

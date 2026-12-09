@@ -18,8 +18,13 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// the H1 staleness class by construction.
 /// </summary>
 internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAllocator names, GroupAtomTable atoms,
-    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, TreeEmission? tree = null)
+    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, TreeEmission? tree = null, string? unitType = null)
 {
+    /// <summary>The name of the type the unit's static members (its numeric profiles) belong to: the program class a <see cref="Tree"/> stands in, the class or interface an OO unit emits into,
+    /// or a host entry's class, whose data <c>ProgramEmitter</c> emits with the entry class as its unit (kb/Work PB6882, the profile a seed names); null only where no unit is open,
+    /// and a seed that names a profile there is refused.</summary>
+    public string? UnitType { get; } = tree?.SelfType ?? unitType;
+
     /// <summary>The unit's emit-tree builder and place builder (<see cref="TreeEmission"/>), or null for a unit that stands in no program class: a converted
     /// family writes its nodes through it and keeps its text where it is null.</summary>
     public TreeEmission? Tree { get; } = tree;
@@ -100,15 +105,19 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     public string SendOnce(string expr, int receivers, string stem)
     {
         if (receivers <= 1) return expr;
-        string tmp = $"__{stem}{Names.NextStoreTmp()}";
+        string tmp = SendOnceName(stem);
         Writer.Line($"var {tmp} = {expr};   // ONE evaluation of the sending operand (ISO §2023:14.9.39.4 GR16)");
         return tmp;
     }
 
+    /// <summary>The name of the local that carries a sender evaluated once: <c>__</c>, <paramref name="stem"/> and the unit's next store-temporary number. The one spelling of it
+    /// for the text (<see cref="SendOnce"/>) and the tree (<c>SetNodes</c>).</summary>
+    public string SendOnceName(string stem) => $"__{stem}{Names.NextStoreTmp()}";
+
     /// <summary>⛔ THE COMPILATION'S DISPLAY OVER-PUNCH CONVENTION (kb/Work PB803, owner decision 2026-09-09;
     /// Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b) — the CLI's <c>--sign-encoding</c>, read from the ONE
     /// per-compilation context the driver set it on. EVERY emitted <c>NumProfile</c>
-    /// (<c>PicInfo.ProfileInitializer</c>) and every emitted signed class condition
+    /// (<c>NumProfileTree.Of</c>) and every emitted signed class condition
     /// (<c>ConditionRenderer.RenderClass</c>) states it, which is what makes the convention a property of the
     /// COMPILED PROGRAM rather than of the process: two programs of one run unit compiled under different options
     /// each read storage by their own convention, exactly as two vendors' programs do.</summary>
@@ -304,14 +313,12 @@ internal static class EmitText
     /// <summary>The C# expression evaluating to file <paramref name="f"/>'s runtime connector key — the ONE way a
     /// connector is addressed at OPEN/READ/WRITE/CLOSE/registration/STATUS/USE-selection (feedback_one_mechanism_per_job).
     /// For a program, EXTERNAL or SD file it is the qualified-name literal; for a per-object instance or factory file
-    /// (M2-OO-1i; ISO §2023:9.3.9) it is the object's minted-key field <c>this.__fkey_X</c> (ISO §2023:9.1.4 — one connector per object
+    /// (M2-OO-1i; ISO §2023:9.3.9) it is the object's minted-key field <c>this.__fkey_X</c> (ISO §2023:9.3.1 — one connector per object
     /// instance). Until an instance file sets <see cref="FileModel.InstanceKeyField"/> this is byte-identical to
     /// <c>CsLiteral(f.CobolName)</c>, so routing every connector-key site through this helper is behaviour-neutral
     /// for all existing files (the refactor is proven by the full battery, not a new golden).</summary>
     public static string FileKeyExpr(FileModel f) =>
         f.InstanceKeyField is { } fld ? $"this.{fld}" : CsLiteral(f.CobolName);
-
-    // FigurativeFill lives in FigurativeLiterals.Fill(kind, null) since P7 Step 4.
 
     /// <summary>The character value of a figurative <c>ALL literal-1</c> in a WIDTH-SPECIFIED context (a VALUE clause /
     /// a fixed-length receiver / a compared-with operand; ISO §2023:8.3.3.6.4 GR2): the literal is repeated character by
@@ -390,11 +397,11 @@ internal static class EmitText
         return ($"UInt128.Parse(\"{signedDigits}\")", true, "UInt128");
     }
 
-    /// <summary>Render a numeric literal as a C# <c>long</c> holding its UNSCALED value at <paramref name="scale"/>
-    /// fractional digits — e.g. <c>"3.5"</c> at scale 2 → <c>350L</c>, <c>"12"</c> at scale 0 → <c>12L</c>. A NEGATIVE
-    /// scale (a PICTURE-P trailing-scaled item, e.g. <c>99P(4) VALUE 990000</c> at scale −4 → <c>99L</c>) drops the
-    /// low <c>|scale|</c> integer digits (the stored value is a multiple of 10^|scale|).</summary>
-    public static string UnscaledAtScale(string raw, int scale)
+    /// <summary>The signed digit string of a numeric literal's UNSCALED value at <paramref name="scale"/> fractional digits, the
+    /// value a node states as a constant (kb/Work PB6882) — e.g. <c>"3.5"</c> at scale 2 → <c>350</c>, <c>"12"</c> at scale 0 →
+    /// <c>12</c>. A NEGATIVE scale (a PICTURE-P trailing-scaled item, e.g. <c>99P(4) VALUE 990000</c> at scale −4 → <c>99</c>) drops
+    /// the low <c>|scale|</c> integer digits (the stored value is a multiple of 10^|scale|).</summary>
+    internal static string UnscaledDigitsAtScale(string raw, int scale)
     {
         string t = raw.Trim().TrimStart('+');
         bool neg = t.StartsWith('-');
@@ -418,6 +425,6 @@ internal static class EmitText
             digits = all.Length > drop ? all[..^drop] : "0";
         }
         digits = digits.TrimStart('0');
-        return IntLiteral($"{(neg ? "-" : "")}{(digits.Length == 0 ? "0" : digits)}");
+        return $"{(neg ? "-" : "")}{(digits.Length == 0 ? "0" : digits)}";
     }
 }

@@ -166,18 +166,18 @@ internal static class RuntimeApi
     /// <summary>The device text of a returned value carried as a scaled integer - <c>CobolNum.DeviceFunctionText(unscaled, scale, commaMode)</c>:
     /// the temporary's description derived from the value (GnuCOBOL 3.2.0's <c>cob_alloc_field</c>).</summary>
     public static string FunctionDeviceTextScaled(string unscaled, int scale, bool commaMode) =>
-        $"{nameof(CobolNum)}.{nameof(CobolNum.DeviceFunctionText)}({unscaled}, {scale}, {(commaMode ? "true" : "false")})";
+        ConstantFold.Call($"{nameof(CobolNum)}.{nameof(CobolNum.DeviceFunctionText)}({unscaled}, {scale}, {(commaMode ? "true" : "false")})");
 
     /// <summary>The same for an SDIDI returned value - <c>CobolNum.DeviceFunctionText(value, commaMode)</c>.</summary>
     public static string FunctionDeviceTextDec(string value, bool commaMode) =>
-        $"{nameof(CobolNum)}.{nameof(CobolNum.DeviceFunctionText)}({value}, {(commaMode ? "true" : "false")})";
+        ConstantFold.Call($"{nameof(CobolNum)}.{nameof(CobolNum.DeviceFunctionText)}({value}, {(commaMode ? "true" : "false")})");
 
     /// <summary>The element type of a selecting function's argument array (<c>FunctionValueField</c>).</summary>
     public const string FunctionFieldType = nameof(FunctionValueField);
 
     /// <summary>The characters DISPLAY writes for a <c>FunctionValueField</c> expression.</summary>
     public static string FunctionFieldText(string field, bool commaMode) =>
-        $"({field}).{nameof(FunctionValueField.DeviceText)}({(commaMode ? "true" : "false")})";
+        ConstantFold.Call($"({field}).{nameof(FunctionValueField.DeviceText)}({(commaMode ? "true" : "false")})");
 
     /// <summary>An argument that is a data item: the temporary copies the item's description, and has the item's length in
     /// <paramref name="positions"/> (FUNCTION LENGTH) and <paramref name="bytes"/> (FUNCTION BYTE-LENGTH).</summary>
@@ -212,7 +212,7 @@ internal static class RuntimeApi
     /// <summary>The length of a <c>FunctionValueField</c> expression - what FUNCTION LENGTH (positions, §2023:15.50.4) or, with
     /// <paramref name="bytes"/>, FUNCTION BYTE-LENGTH (§2023:15.14.4 RV1) of a numeric or integer function call answers (kb/Work PB3951).</summary>
     public static string FunctionFieldLength(string field, bool bytes) =>
-        $"({field}).{(bytes ? nameof(FunctionValueField.ByteLength) : nameof(FunctionValueField.Length))}";
+        ConstantFold.Call($"({field}).{(bytes ? nameof(FunctionValueField.ByteLength) : nameof(FunctionValueField.Length))}");
 
     /// <summary>ABS: the argument's description holding the magnitude.</summary>
     public static string FunctionFieldAbs(string field) => $"({field}).{nameof(FunctionValueField.Abs)}()";
@@ -754,7 +754,6 @@ internal static class RuntimeApi
     /// <c>NumericRenderer.DeU</c> before it reaches the intake.</summary>
     public enum IntegerArgCarrier { Scaled, Dec, Real }
 
-
     /// <summary>⛔ THE argument-1 domain screen (ISO §2023:15.3 AR14; kb/Work PB952) — <c>CobolIntrinsics.DomainScaled</c>
     /// / <c>DomainDec</c> / <c>DomainReal</c> over the operand on its OWN carrier, returning the binary64 the body
     /// computes on. The carrier picks the overload by NAME (an integer expression converts to Int128 and to double
@@ -1227,7 +1226,7 @@ internal static class RuntimeApi
     /// counterpart of <see cref="NumStoreOrRaise"/>, for a final transfer that has no SIZE ERROR flag to latch (a report
     /// printable item's implicit COMPUTE under the presenting statement's checking, kb/Work PB4031).</summary>
     public static string SizeRaisingImage(string tryCall, string imgVar, string detail) =>
-        $"({tryCall} ? {imgVar} : throw new {nameof(CobolSizeError)}({Emit.EmitText.CsLiteral(detail)}, \"EC-SIZE-TRUNCATION\"))";
+        $"({tryCall} ? {imgVar} : throw {nameof(CobolSizeError)}.{nameof(CobolSizeError.Truncation)}({Emit.EmitText.CsLiteral(detail)}))";
 
     /// <summary>The presenting statement's EC-SIZE enablement as the report compose reads it at run time —
     /// <c>ExceptionState.SizeChecksEnabled</c> (kb/Work PB4031, PB4092): the <see cref="SizeChecks"/> it passes to every
@@ -1727,11 +1726,6 @@ internal static class RuntimeApi
     /// every accessor positions by, with the literal's exact text for the diagnostic (kb/Work PB2938).</summary>
     public static string OccurrenceOfLiteral(string integerText) =>
         $"{nameof(Occurrence)}.{nameof(Occurrence.OfLiteral)}({EmitText.CsLiteral(integerText)})";
-
-    /// <summary>A fixed table's initial elements — <c>CobolTable.Fill&lt;T&gt;(count, (int param) =&gt; element)</c>,
-    /// the element composed afresh per occurrence (kb/Work PB1722).</summary>
-    public static string TableFill(string elementType, int count, string param, string element) =>
-        $"{nameof(CobolTable)}.{nameof(CobolTable.Fill)}<{elementType}>({count}, (int {param}) => {element})";
 
     /// <summary>The INITIALIZE … TO VALUE occurrence test over one Format-2 phrase's rank range —
     /// <c>CobolTable.InSpan(rank, lo, hi, modulus, residue)</c> (kb/Work PB1722).</summary>
@@ -2360,11 +2354,6 @@ internal static class RuntimeApi
     public static string SortAfterUseProcedure(string useScope, string action) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.AfterUseProcedure)}({useScope}, {action})";
 
-    /// <summary>§2023:14.9.40.4 GR17's question when a declarative of the scope <paramref name="useScope"/> ends in EXIT
-    /// PROGRAM or GOBACK — <c>CobolSort.UseProcedureExited</c>, a declining exception filter (kb/Work PB1177).</summary>
-    public static string SortUseProcedureExited(string useScope) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.UseProcedureExited)}({useScope})";
-
     /// <summary>§2023:14.9.40.4 GR17's question at an activating site (a CALL, an INVOKE) once the activation has returned, its
     /// RETURNING item is delivered and its propagation pickup has run — <c>CobolSort.AfterActivationReturn</c> (kb/Work
     /// PB1177, PB3246; emitted by <c>CallEmitter.EmitActivationReturned</c>, the one tail of the CALL and INVOKE lanes).
@@ -2695,41 +2684,20 @@ internal static class RuntimeApi
     /// variable-length member precedes (kb/Work PB1025).</summary>
     public static string ContiguousLayoutOf(string record) => $"{record}.{ContiguousLayoutProperty}";
 
-    /// <summary>A carrier's <c>Elements</c> as a list of one entry per component (null for a plain one) — what a group
-    /// splices in for a nested variable-length group's carrier (kb/Work PB2496): <c>CobolVarGroup.ElementList</c>.</summary>
-    public static string VarGroupElementList(string carrier) => $"{carrier}.{nameof(CobolVarGroup.ElementList)}";
+    /// <summary>A carrier's components (<c>CobolVarGroup.Components</c>, kb/Work PB6534) — what a group splices in place when
+    /// it flattens a nested variable-length group's carrier into its own, every fact of each component with it (its content,
+    /// its occurrence carriers, kb/Work PB2496, and its element creation, kb/Work PB2690).</summary>
+    public static string VarGroupComponents(string carrier) => $"{carrier}.{nameof(CobolVarGroup.Components)}";
 
-    /// <summary>A carrier's <c>Created</c> as one entry per component — what an enclosing group splices beside
-    /// <see cref="VarGroupElementList"/> when it flattens a nested carrier into its own (kb/Work PB2690).</summary>
-    public static string VarGroupCreatedList(string carrier) => $"{carrier}.{nameof(CobolVarGroup.CreatedList)}";
+    /// <summary>One component of a carrier the composer states whole (kb/Work PB6534): <paramref name="content"/>, the
+    /// occurrence carriers <paramref name="elements"/> of a nested one (or <c>null</c>) and the element creation
+    /// <paramref name="created"/> of a table of storage (or <c>null</c>) — <c>new VarComponent(…)</c>. A plain component with
+    /// neither is written as its content alone, which converts (<c>VarComponent</c>'s implicit conversion).</summary>
+    public static string VarComponentOf(string content, string elements, string created) =>
+        $"new {nameof(VarComponent)}({content}, {elements}, {created})";
 
     /// <summary>The empty carrier value (an unbound formal's seed).</summary>
     public static string VarGroupEmpty => $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Empty)}";
-
-    /// <summary>A variable-length group's FIXED RUN from its window image — <c>CobolVarGroup.RunOf</c>, the one fixed-run
-    /// rule (ISO §2023:8.5.1.12.3); <paramref name="dynTable"/> is each component's table element width, 0 for a dynamic-length
-    /// item.</summary>
-    public static string VarGroupRunOf(string window, IEnumerable<int> dynFixedAt, IEnumerable<int> dynTable) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.RunOf)}({window}, {IntSpan(dynFixedAt)}, {IntSpan(dynTable)})";
-
-    /// <summary>The inverse of <see cref="VarGroupRunOf"/> — <c>CobolVarGroup.WindowOf</c>: a fixed run laid back around
-    /// the tables' reservations of <paramref name="window"/>.</summary>
-    public static string VarGroupWindowOf(string run, string window, IEnumerable<int> dynFixedAt, IEnumerable<int> dynTable) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.WindowOf)}({run}, {window}, {IntSpan(dynFixedAt)}, {IntSpan(dynTable)})";
-
-    /// <summary>A carried dynamic-capacity table's occurrence images — <c>CobolVarGroup.Occurrences</c>.</summary>
-    public static string VarGroupOccurrences(string content, int elementWidth) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Occurrences)}({content}, {elementWidth})";
-
-    /// <summary>Component <paramref name="ordinal"/>'s content in a carrier — <c>CobolVarGroup.Dyn</c>.</summary>
-    public static string VarGroupDyn(string carrier, string ordinal) => $"{carrier}.{nameof(CobolVarGroup.Dyn)}({ordinal})";
-
-    /// <summary>Component <paramref name="ordinal"/>'s occurrence carriers — <c>CobolVarGroup.ElementCarriersAt</c>.</summary>
-    public static string VarGroupElementCarriersAt(string carrier, string ordinal) =>
-        $"{carrier}.{nameof(CobolVarGroup.ElementCarriersAt)}({ordinal})";
-
-    /// <summary>A carrier's fixed run — <c>CobolVarGroup.Fixed</c>.</summary>
-    public static string VarGroupFixed(string carrier) => $"{carrier}.{nameof(CobolVarGroup.Fixed)}";
 
     /// <summary>A FIXED-length group's record image as a §2023:8.5.1.12 carrier in its OWN shape — no components, the whole
     /// image its fixed run (kb/Work PB2496); a statement pairs it with a variable-length group by the two shapes
@@ -2738,45 +2706,45 @@ internal static class RuntimeApi
 
     /// <summary>A FIXED-length group's record image <paramref name="image"/> (of shape <paramref name="imageShape"/>) as the
     /// carrier of the variable-length group shape <paramref name="to"/> (ISO §2023:8.5.1.12.3 sentence 3 / §2023:14.6.9.1 — its
-    /// table is treated as a dynamic-capacity table of its fixed or DEPENDING count) — <c>CobolVarGroup.FromImage</c>
+    /// table is treated as a dynamic-capacity table of its fixed or DEPENDING count) — <c>VarGroupConversion.FromImage</c>
     /// (kb/Work PB393, PB2690).</summary>
     public static string VarGroupFromImage(string image, string imageShape, string to) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.FromImage)}({image}, {imageShape}, {to})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.FromImage)}({image}, {imageShape}, {to})";
 
     /// <summary>The ISO §2023:8.8.4.2.17 comparison of two compatible groups' carriers, each in its own shape —
-    /// <c>CobolVarGroup.Compare</c>, &lt;0 / 0 / &gt;0; <paramref name="collateArg"/> is the <c>, __COLLATE</c> suffix or
+    /// <c>VarGroupComparison.Compare</c>, &lt;0 / 0 / &gt;0; <paramref name="collateArg"/> is the <c>, __COLLATE</c> suffix or
     /// empty (kb/Work PB1467, PB2496).</summary>
     public static string VarGroupCompare(string left, string leftShape, string right, string rightShape,
                                          string collateArg) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Compare)}({left}, {leftShape}, {right}, {rightShape}{collateArg})";
+        $"{nameof(VarGroupComparison)}.{nameof(VarGroupComparison.Compare)}({left}, {leftShape}, {right}, {rightShape}{collateArg})";
 
     /// <summary>The inverse of <see cref="VarGroupFromImage"/> — a variable-length carrier (of shape <paramref name="from"/>)
     /// as the record image of <paramref name="totalWidth"/> characters of the fixed group of shape
-    /// <paramref name="imageShape"/>: <c>CobolVarGroup.ToImage</c>.</summary>
+    /// <paramref name="imageShape"/>: <c>VarGroupConversion.ToImage</c>.</summary>
     public static string VarGroupToImage(string carrier, string from, string imageShape, int totalWidth) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.ToImage)}({carrier}, {from}, {imageShape}, {totalWidth})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.ToImage)}({carrier}, {from}, {imageShape}, {totalWidth})";
 
     /// <summary>A fixed-length formal's store back over a variable-length argument's storage (§2023:14.2.3 GR8;
-    /// kb/Work PB965) — <c>CobolVarGroup.OverlayImage</c>; <paramref name="received"/> is the receiving references the
+    /// kb/Work PB965) — <c>VarGroupConversion.OverlayImage</c>; <paramref name="received"/> is the receiving references the
     /// activated element made through the formal (kb/Work PB2690).</summary>
     public static string VarGroupOverlayImage(string current, string currentShape, string image, string imageShape,
         string received) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.OverlayImage)}({current}, {currentShape}, {image}, {imageShape}, {received})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.OverlayImage)}({current}, {currentShape}, {image}, {imageShape}, {received})";
 
     /// <summary>A variable-length formal's carrier stored back over a fixed-length argument's record image (§2023:14.2.3 GR8;
-    /// kb/Work PB2690) — <c>CobolVarGroup.OverlaidImage</c>.</summary>
+    /// kb/Work PB2690) — <c>VarGroupConversion.OverlaidImage</c>.</summary>
     public static string VarGroupOverlaidImage(string currentImage, string imageShape, string view, string viewShape) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.OverlaidImage)}({currentImage}, {imageShape}, {view}, {viewShape})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.OverlaidImage)}({currentImage}, {imageShape}, {view}, {viewShape})";
 
     /// <summary>A variable-length group's carrier rebuilt in the shape of another, compatible one (ISO §2023:8.5.1.12;
-    /// kb/Work PB480) — <c>CobolVarGroup.Reshape</c>.</summary>
+    /// kb/Work PB480) — <c>VarGroupConversion.Reshape</c>.</summary>
     public static string VarGroupReshape(string carrier, string from, string to) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Reshape)}({carrier}, {from}, {to})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.Reshape)}({carrier}, {from}, {to})";
 
     /// <summary>A variable-length view's store back over the variable-length storage it views (ISO §2023:14.2.3 GR8;
-    /// kb/Work PB480) — <c>CobolVarGroup.Overlay</c>; <paramref name="received"/> is <see cref="VarGroupOverlayImage"/>'s.</summary>
+    /// kb/Work PB480) — <c>VarGroupConversion.Overlay</c>; <paramref name="received"/> is <see cref="VarGroupOverlayImage"/>'s.</summary>
     public static string VarGroupOverlay(string current, string view, string currentShape, string viewShape, string received) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Overlay)}({current}, {view}, {currentShape}, {viewShape}, {received})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.Overlay)}({current}, {view}, {currentShape}, {viewShape}, {received})";
 
     /// <summary>A DETACHED variable-length carrier cell (BY CONTENT / BY VALUE, §2023:14.2.3 GR9/GR10).</summary>
     public static string VarGroupCell(string value) => $"ManagedPointer<{VarGroupType}>.Cell({value})";
@@ -2934,16 +2902,6 @@ internal static class RuntimeApi
     /// spelling the emitters compare a <c>CallEmitter.BoundaryLength</c> against.</summary>
     public const int UnstatedBoundaryLength = CobolArg.Unstated;
 
-    /// <summary>A registered formal that states nothing (<see cref="BoundaryItem"/>): neither compared nor landed, and present
-    /// only so the registered array stays positional.</summary>
-    public const string UnstatedBoundaryItem = "new " + nameof(BoundaryItem) + "(null)";
-
-    /// <summary>The registered CARRIER of a numeric formal (<see cref="WiseOwl.Cobol.Runtime.CarrierLanding{T}"/>; kb/Work PB2549):
-    /// <paramref name="clrType"/> is the formal's <c>PicInfo.Carrier</c>, the type argument <see cref="ArgLandForFormal"/>
-    /// lands with.</summary>
-    public static string CarrierLanding(string clrType) =>
-        $"{nameof(WiseOwl.Cobol.Runtime.CarrierLanding)}<{clrType}>.{nameof(WiseOwl.Cobol.Runtime.CarrierLanding<long>.Instance)}";
-
     /// <summary>The registered RECORD BUILDER of a non-numeric elementary formal (<see cref="WiseOwl.Cobol.Runtime.MoveLanding"/>;
     /// kb/Work PB2587): a static lambda over the sending operand <paramref name="parameter"/> whose body
     /// <paramref name="record"/> is the receiving half of §2023:14.2.3 GR9's MOVE (<c>MovedRecordBuilder.MovedRecord</c>).</summary>
@@ -3030,8 +2988,7 @@ internal static class RuntimeApi
         $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.RegisterModule)}({EmitText.CsLiteral(registrarClrName)}, "
         + $"{EmitText.CsLiteral(RuntimeAbi.Version.ToString())}, {RuntimeAbi.CallAbi}, {registerBody})";
 
-
-    /// <summary>Mint a per-object instance-file connector key (§2023:9.1.4) — <c>CobolFile.MintInstanceKey</c>.</summary>
+    /// <summary>Mint a per-object instance-file connector key (§2023:9.3.1) — <c>CobolFile.MintInstanceKey</c>.</summary>
     public static string FileMintInstanceKey(string baseKeyLiteral) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.MintInstanceKey)}({baseKeyLiteral})";
 
@@ -3066,10 +3023,6 @@ internal static class RuntimeApi
     /// carrier type, as for <see cref="PtrSlotRead"/>.</summary>
     public static string PtrSlotWrite(string cellExpr, string byteOffsetExpr, string carrierType, string valueExpr) =>
         $"{nameof(CobolPtr)}.{nameof(CobolPtr.SlotWrite)}<{carrierType}>({cellExpr}, {byteOffsetExpr}, {valueExpr})";
-
-    /// <summary>The NULL pointer image — <c>PointerImage.NullImage</c>, eight zero positions (DOC-A.1-216): what a
-    /// pointer member's reserved positions hold in a freshly seeded shared area (kb/Work PB1071).</summary>
-    public static string PointerNullImage() => $"{nameof(PointerImage)}.{nameof(PointerImage.NullImage)}";
 
     /// <summary>The storage image of the VALUE expression of the slot-carried item <paramref name="slot"/> (a
     /// <see cref="SlotWindow.CarriesTokenImage"/> item): <c>MessageTagImage.Of</c> for a message tag, else <c>PointerImage.Of</c>
@@ -3119,12 +3072,6 @@ internal static class RuntimeApi
     /// minimum and element width (ISO §2023:14.6.13.2 GR6) — <c>StorageCell.DynTableAt</c> (kb/Work PB1042).</summary>
     public static string CellDynTable(string cellExpr, string ordinal, int min, int elementWidth) =>
         $"{cellExpr}.{nameof(StorageCell.DynTableAt)}((int)({ordinal}), {min}, {elementWidth})";
-
-    /// <summary>Seed a cell's dynamic-capacity table component — the chained <c>.SeedDynTable(ordinal, table)</c> of a
-    /// cell initializer (kb/Work PB1042). <paramref name="tableExpr"/> is the table's construction from its own OCCURS
-    /// clause, <c>ValueInitializer.DynTableNew</c> — the one construction site.</summary>
-    public static string CellSeedDynTable(int ordinal, string tableExpr) =>
-        $".{nameof(StorageCell.SeedDynTable)}({ordinal}, {tableExpr})";
 
     /// <summary>A C# collection expression of int constants — the <c>ReadOnlySpan&lt;int&gt;</c> layout arguments
     /// of the cell's variable-length group helpers (constant data, so no allocation at the call).</summary>
@@ -3266,44 +3213,6 @@ internal static class RuntimeApi
     public static string ObjLiveArgument(string descriptionExpr, string getExpr, string setStatement, string areaExpr) =>
         $"new {nameof(CobolInvokeArg)}({descriptionExpr}, () => {getExpr}, __v => {{ {setStatement} }}, {areaExpr})";
 
-    /// <summary>⛔ THE ONE C# RENDERING OF AN <see cref="ActivationDescription"/> (kb/Work PB480): an object initializer
-    /// naming every member that differs from its default, so the generated code rebuilds exactly the description the
-    /// compiler's <c>ActivationDescriptions</c> built. Every member is rendered (reflection over the init properties),
-    /// so a member added to the description cannot be dropped on its way to the run-time relations.</summary>
-    public static string ActivationDescriptionNew(ActivationDescription d)
-    {
-        if (d.Shape is ActivationShape.Omitted) return $"{nameof(ActivationDescription)}.{nameof(ActivationDescription.Omitted)}";
-        var members = new List<string>();
-        foreach (var prop in typeof(ActivationDescription).GetProperties(
-                     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
-        {
-            object? v = prop.GetValue(d);
-            string? text = v switch
-            {
-                null => null,
-                string s => s.Length == 0 ? null : CSharpLiteral.Format(s, quote: true),
-                bool b => b ? "true" : null,
-                int n => n == 0 ? null : n.ToString(),
-                int[] a => $"new int[] {{ {string.Join(", ", a.Select(x => x.ToString()))} }}",
-                string[] names => $"new string[] {{ {string.Join(", ", names.Select(x => CSharpLiteral.Format(x, quote: true)))} }}",
-                GroupAtom[] atoms => GroupAtomsNew(atoms),
-                Enum e =>Convert.ToInt32(e) == 0 ? null : $"{e.GetType().Name}.{e}",
-                _ => throw new InvalidOperationException(
-                    $"ActivationDescription.{prop.Name} is of a type ({v.GetType().Name}) the renderer does not spell"),
-            };
-            if (text is not null) members.Add($"{prop.Name} = {text}");
-        }
-        return $"new {nameof(ActivationDescription)} {{ {string.Join(", ", members)} }}";
-    }
-
-    /// <summary>The C# expression constructing a group's ISO §2023:8.5.1.12 atoms (<see cref="GroupAtom"/>, element atoms
-    /// included) — the ONE rendering of the layout the run-time compatibility walk and carrier reshaping read (kb/Work
-    /// PB480).</summary>
-    public static string GroupAtomsNew(GroupAtom[] atoms) =>
-        $"new {nameof(GroupAtom)}[] {{ {string.Join(", ", atoms.Select(a =>
-            $"new {nameof(GroupAtom)}({nameof(GroupAtomKind)}.{a.Kind}, {a.Bytes}, {a.Chars}, {a.ElementBytes}, "
-            + $"{a.ElementChars}, {(a.Element is { } e ? GroupAtomsNew(e) : "null")})"))} }}";
-
     /// <summary>⛔ THE ONE WAY A NAME HELD IN A DATA ITEM REACHES THE RUN TIME'S NAME LOOKUPS (kb/Work PB2991): the item's
     /// character image <paramref name="valueExpr"/>, formed and written in the compiled program's edition spelling
     /// (<see cref="ExternalizedNames.FormInEdition"/>) exactly as the binder writes a literal that names a program or
@@ -3356,12 +3265,6 @@ internal static class RuntimeApi
     /// same-level bit members that SHARE a byte (§2023:8.5.1.6.3) independent receivers.</summary>
     public static string BitsWriteWindow(string imageExpr, string startBitExpr, string bitsExpr) =>
         $"{nameof(CobolBits)}.{nameof(CobolBits.WriteWindow)}({imageExpr}, {startBitExpr}, {bitsExpr})";
-
-    /// <summary>The in-place form of <see cref="BitsWriteWindow"/> over a record image held in a mutable buffer —
-    /// <c>CobolBits.WriteWindowInto</c>, which a .NET host entry's published record composes its image with
-    /// (DESIGN-external-repository §4.3).</summary>
-    public static string BitsWriteWindowInto(string bufferExpr, string startBitExpr, string bitsExpr) =>
-        $"{nameof(CobolBits)}.{nameof(CobolBits.WriteWindowInto)}({bufferExpr}, {startBitExpr}, {bitsExpr})";
 
     /// <summary>The national read of a Tier-B window over the class's one byte backing —
     /// <c>NationalImage.ReadWindow</c> (kb/Work PB231). A national character position occupies TWO bytes of the
@@ -3627,7 +3530,7 @@ internal static class RuntimeApi
     /// <summary>A <c>CobolIntrinsics</c> call. <paramref name="method"/> is an <see cref="IntrinsicBody"/> constant (kb/Work PB2627), so a
     /// renamed member and the TYPE both break the build here.</summary>
     public static string Intrinsic(string method, string args) =>
-        $"{nameof(CobolIntrinsics)}.{method}({args})";
+        ConstantFold.Call($"{nameof(CobolIntrinsics)}.{method}({args})");
 
     /// <summary>A <c>CobolLocale</c> call (the §2023:15.51–§2023:15.54 LOCALE functions; kb/Work PB64 T4 — same catalog-name discipline).</summary>
     public static string LocaleFn(string method, string args) =>
@@ -3635,7 +3538,7 @@ internal static class RuntimeApi
 
     /// <summary>A <c>CobolDate</c> call (the §15 date/time family — same catalog-name discipline).</summary>
     public static string DateFn(string method, string args) =>
-        $"{nameof(CobolDate)}.{method}({args})";
+        ConstantFold.Call($"{nameof(CobolDate)}.{method}({args})");
 
     /// <summary>The membership-preserving landing of a FLOAT or SDIDI seconds argument into the formatted-time
     /// family's (unscaled, scale) pair — <c>CobolDate.SecondsOfReal</c> / <c>SecondsOfDec</c> (kb/Work PB1379): both
@@ -3673,7 +3576,6 @@ internal static class RuntimeApi
     /// string literals.</summary>
     public static string MethodActivationResources(string methodLiteral, string classLiteral) =>
         $"{nameof(ActivationStack)}.{nameof(ActivationStack.RequireForMethod)}({methodLiteral}, {classLiteral})";
-
 
     /// <summary>FUNCTION MODULE-NAME's runtime read (§2023:15.65) — <c>CobolModule.Name(ModuleNameKeyword.X)</c>, the member named
     /// (kb/Work PB2742).</summary>
@@ -3806,7 +3708,8 @@ internal static class RuntimeApi
     /// rename breaks THIS file at compile time instead of every compiled program at Roslyn time. An emitter writes
     /// <c>{RuntimeApi.Access.ExceptionStateSet}(…)</c> where it once wrote <c>ExceptionState.Set(…)</c>, and the text it
     /// emits is the same. <c>RuntimeApiGuardTests</c> counts every runtime type name (read from the runtime assembly, not
-    /// by a <c>Cobol</c> prefix) in a CodeGen file's string literals, so a new bare one fails there.</summary>
+    /// by a <c>Cobol</c> prefix) in a CodeGen file's string literals, so a new bare one fails there. A constant no source in
+    /// <c>src/</c> reads fails <c>RuntimeAccessReaderDriftTests</c>, so the change that converts its last emitter deletes it (kb/Work PB6928).</summary>
     public static class Access
     {
         public const string AcceptSourceDate = $"{nameof(AcceptSource)}.{nameof(AcceptSource.Date)}";
@@ -3822,16 +3725,10 @@ internal static class RuntimeApi
         public const string CharacterClassificationNone = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.None)}";
         public const string CharacterClassificationResolve = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.Resolve)}";
 
-        public const string DebugCauseStartProgram = $"{nameof(DebugCause)}.{nameof(DebugCause.StartProgram)}";
-        public const string DebugCauseTransfer = $"{nameof(DebugCause)}.{nameof(DebugCause.Transfer)}";
-        public const string DebugCauseUseProcedure = $"{nameof(DebugCause)}.{nameof(DebugCause.UseProcedure)}";
-
-        public const string DispatchResultForHandledWarning = $"{nameof(DispatchResult)}.{nameof(DispatchResult.ForHandledWarning)}";
         public const string DispatchResultHandledNonfatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.HandledNonfatal)}";
         public const string DispatchResultIsTransfer = $"{nameof(DispatchResult)}.{nameof(DispatchResult.IsTransfer)}";
         public const string DispatchResultNoHandler = $"{nameof(DispatchResult)}.{nameof(DispatchResult.NoHandler)}";
         public const string DispatchResultNormal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.Normal)}";
-        public const string DispatchResultNotNormal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.NotNormal)}";
         public const string DispatchResultRanAHandler = $"{nameof(DispatchResult)}.{nameof(DispatchResult.RanAHandler)}";
         public const string DispatchResultResumeNext = $"{nameof(DispatchResult)}.{nameof(DispatchResult.ResumeNext)}";
         public const string DispatchResultSuppressesFatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.SuppressesFatal)}";
@@ -3840,7 +3737,6 @@ internal static class RuntimeApi
         public const string ElementReturnReturned = $"{nameof(ElementReturn)}.{nameof(ElementReturn.Returned)}";
 
         public const string ExceptionCatalogIoBit = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IoBit)}";
-        public const string ExceptionCatalogIsEndOfPage = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IsEndOfPage)}";
         public const string ExceptionCatalogIsFatalIoStatus = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IsFatalIoStatus)}";
         public const string ExceptionCatalogIsIoName = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IsIoName)}";
         public const string ExceptionCatalogUnderLevel2 = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.UnderLevel2)}";
@@ -3850,16 +3746,12 @@ internal static class RuntimeApi
         public const string ExceptionStateDataIncompatibleDeferBegin = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DataIncompatibleDeferBegin)}";
         public const string ExceptionStateDataIncompatibleDeferEnd = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DataIncompatibleDeferEnd)}";
         public const string ExceptionStateDataIncompatibleError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DataIncompatibleError)}";
-        public const string ExceptionStateDeclarativeNotNormal = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DeclarativeNotNormal)}";
-        public const string ExceptionStateEnterDeclarative = $"{nameof(ExceptionState)}.{nameof(ExceptionState.EnterDeclarative)}";
         public const string ExceptionStateEnterStatement = $"{nameof(ExceptionState)}.{nameof(ExceptionState.EnterStatement)}";
         public const string ExceptionStateExceptionObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.ExceptionObject)}";
         public const string ExceptionStateExitStatement = $"{nameof(ExceptionState)}.{nameof(ExceptionState.ExitStatement)}";
         public const string ExceptionStateFlowGlobalExitError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.FlowGlobalExitError)}";
         public const string ExceptionStateFlowGlobalGobackError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.FlowGlobalGobackError)}";
-        public const string ExceptionStateFlowUseError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.FlowUseError)}";
         public const string ExceptionStateLastStatement = $"{nameof(ExceptionState)}.{nameof(ExceptionState.LastStatement)}";
-        public const string ExceptionStateLeaveDeclarative = $"{nameof(ExceptionState)}.{nameof(ExceptionState.LeaveDeclarative)}";
         public const string ExceptionStateMarkDeclarativesNotNormal = $"{nameof(ExceptionState)}.{nameof(ExceptionState.MarkDeclarativesNotNormal)}";
         public const string ExceptionStateOoUniversalChecking = $"{nameof(ExceptionState)}.{nameof(ExceptionState.OoUniversalChecking)}";
         public const string ExceptionStatePerformVaryingIndexError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.PerformVaryingIndexError)}";
@@ -3871,7 +3763,6 @@ internal static class RuntimeApi
         public const string ExceptionStateRunTopFrame = $"{nameof(ExceptionState)}.{nameof(ExceptionState.RunTopFrame)}";
         public const string ExceptionStateSaveChecking = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SaveChecking)}";
         public const string ExceptionStateSet = $"{nameof(ExceptionState)}.{nameof(ExceptionState.Set)}";
-        public const string ExceptionStateSetIo = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetIo)}";
         public const string ExceptionStateSetObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetObject)}";
         public const string ExceptionStateSetPropagating = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetPropagating)}";
         public const string ExceptionStateSetPropagatingLast = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetPropagatingLast)}";
@@ -3907,24 +3798,6 @@ internal static class RuntimeApi
         public const string FunctionPointerNull = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.Null)}";
         public const string FunctionPointerSameTarget = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.SameTarget)}";
 
-        public const string HostLandingDec = $"{nameof(HostLanding)}.{nameof(HostLanding.Dec)}";
-        public const string HostLandingDecimal = $"{nameof(HostLanding)}.{nameof(HostLanding.Decimal)}";
-        public const string HostLandingInteger = $"{nameof(HostLanding)}.{nameof(HostLanding.Integer)}";
-        public const string HostLandingLand = $"{nameof(HostLanding)}.{nameof(HostLanding.Land)}";
-        public const string HostLandingLandText = $"{nameof(HostLanding)}.{nameof(HostLanding.LandText)}";
-        public const string HostLandingLandVariable = $"{nameof(HostLanding)}.{nameof(HostLanding.LandVariable)}";
-        public const string HostLandingLandedOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.LandedOccurrences)}";
-        public const string HostLandingRequireCapacity = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireCapacity)}";
-        public const string HostLandingRequireDistinct = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireDistinct)}";
-        public const string HostLandingRequireImage = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireImage)}";
-        public const string HostLandingRequireOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireOccurrences)}";
-        public const string HostLandingTryDec = $"{nameof(HostLanding)}.{nameof(HostLanding.TryDec)}";
-        public const string HostLandingTryDecode = $"{nameof(HostLanding)}.{nameof(HostLanding.TryDecode)}";
-        public const string HostLandingTryOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.TryOccurrences)}";
-
-        public const string ICobolProgramActivate = $"{nameof(ICobolProgram)}.{nameof(ICobolProgram.Activate)}";
-        public const string ICobolProgramIsCobol85 = $"{nameof(ICobolProgram)}.{nameof(ICobolProgram.IsCobol85)}";
-
         public const string INonfatalSelectorNonfatalDispatch = $"{nameof(INonfatalSelector)}.{nameof(INonfatalSelector.NonfatalDispatch)}";
 
         public const string LocaleCategorySetAll = $"{nameof(LocaleCategorySet)}.{nameof(LocaleCategorySet.All)}";
@@ -3958,7 +3831,6 @@ internal static class RuntimeApi
         public const string ProgramRegistryFunctionAddressOf = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.FunctionAddressOf)}";
         public const string ProgramRegistryFunctionSignatureMatches = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.FunctionSignatureMatches)}";
         public const string ProgramRegistryRegister = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.Register)}";
-        public const string ProgramRegistryReset = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.Reset)}";
 
         public const string RecordFormatKindsNone = $"{nameof(RecordFormatKinds)}.{nameof(RecordFormatKinds.None)}";
 

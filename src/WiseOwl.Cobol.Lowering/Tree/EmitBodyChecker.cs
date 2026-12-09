@@ -34,6 +34,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     private readonly Dictionary<string, TypeDecl> _types;
+    private readonly IReadOnlySet<string> _ooTypes;                   // the object types the module does not declare (EmitModule.OoTypes): references a null test may test (B9)
     private readonly List<EmitTreeFinding> _findings;
     private readonly string _where;
     private readonly string? _selfType;
@@ -41,31 +42,38 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly bool _isLambda;
     private readonly ImmutableArray<ParameterDecl> _parameters;
     private readonly EmitType? _returns;
+    private readonly string? _lambdaReturn;                             // a lambda's: the canonical shape of its delegate's Invoke return (B4), null when the delegate is unknown
     private readonly bool _open;                                        // a fragment of an unconverted body: names the surrounding text declares (locals, labels, this, parameters) are not known here
 
     private readonly HashSet<int> _declared = [];                       // every local declared so far in this body (a second declaration is a defect)
     private readonly List<HashSet<int>> _localScopes = [];              // the locals each open block declares, outermost first (a local ends with its block)
     private readonly HashSet<int> _labelsSeen = [];                     // every label whose position has been passed
     private readonly HashSet<int> _labelsDeclared = [];                 // every label of the body (duplicates)
+    private readonly HashSet<string> _labelNames = new(StringComparer.Ordinal);   // every label name of the body (B8: C# names a label, so two of one name are one)
     private readonly Dictionary<int, Flow> _forward = [];               // the flow into a label from the gotos that precede it
     private readonly List<HashSet<int>> _blockLabels = [];              // the labels of each enclosing block, outermost first
     private readonly Dictionary<int, DisplayClassDecl> _environments;   // the closure environments in scope (shared with the lambdas inside)
     private readonly Stack<int> _finallyDepthMarks = new();             // block-label depth at each enclosing finally entry
-    private int _catchDepth;
+    private readonly Stack<bool> _handlers = new();                     // the enclosing handler bodies, innermost on top: true a catch, false a finally (B6)
     private Flow _flow = new();
     private StatementSpan? _span;
     private EmitFamily _family;
+    private EmitExpr? _throwSite;                                       // the throw expression that stands where C# admits one (a conditional's arm, the right of ??)
     private EmitExpr? _target;                                          // the value now checked at a typed target, the one place an implicit conversion may stand (B2)
 
-    public EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method)
-        : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, []) { }
+    public EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, IReadOnlySet<string>? ooTypes = null)
+        : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, [], ooTypes: ooTypes) { }
 
     private EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
-        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments, bool open = false)
+        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments, bool open = false, string? lambdaReturn = null,
+        IReadOnlySet<string>? ooTypes = null)
     {
-        (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _open) =
-            (types, findings, where, selfType, method, isLambda, parameters, returns, environments, open);
+        (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _open, _lambdaReturn) =
+            (types, findings, where, selfType, method, isLambda, parameters, returns, environments, open, lambdaReturn);
+        _ooTypes = ooTypes ?? EmptyNames;
     }
+
+    private static readonly IReadOnlySet<string> EmptyNames = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>⛔ A checker for a CONVERTED FRAGMENT OF UNCONVERTED TEXT (kb/Work PB6863): a statement or an expression a recording holds. What it can check without the text around it
     /// it checks (every type, argument, operator, conversion and constant rule, and the members of declared module types); what only the text around it knows, it does not
@@ -98,6 +106,30 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         _localScopes.Add([]);                   // the body's own scope, for a body that is not a block
         Statement(body);
         _localScopes.RemoveAt(_localScopes.Count - 1);
+        if (!_isLambda) OutAssigned(body, "the end of the body");
+    }
+
+    /// <summary>The flow id of the variable an <c>out</c> parameter names (kb/Work PB6912): a local's id is never negative, so parameter <c>i</c> is <c>-1 - i</c>.</summary>
+    private static int OutParameterId(int index) => -1 - index;
+
+    /// <summary>The flow id of the variable <paramref name="place"/> names when the checker holds it to definite assignment: a local, a captured variable, or a method's
+    /// <c>out</c> parameter; null for every other place.</summary>
+    private int? AssignedId(EmitPlace place) => place switch
+    {
+        LocalPlace local => local.Local.Id,
+        CapturedPlace captured => captured.Variable.Id,
+        ParamPlace param when !_open && !_isLambda && param.Index >= 0 && param.Index < _parameters.Length && _parameters[param.Index].RefKind == EmitRefKind.Out => OutParameterId(param.Index),
+        _ => null,
+    };
+
+    /// <summary>⛔ AN OUT PARAMETER IS ASSIGNED WHEN THE METHOD RETURNS (C# CS0177; kb/Work PB6912): at a <c>return</c>, and where a body of no return value falls off its end,
+    /// every <c>out</c> parameter is definitely assigned, as the caller reads it next.</summary>
+    private void OutAssigned(EmitNode at, string where)
+    {
+        if (_flow.Dead) return;
+        for (int i = 0; i < _parameters.Length; i++)
+            if (_parameters[i].RefKind == EmitRefKind.Out && !_flow.Assigned.Contains(OutParameterId(i)))
+                Report(at, $"the out parameter '{_parameters[i].Name}' is not definitely assigned at {where}");
     }
 
     private void Report(EmitNode node, string message) => _findings.Add(new(node.Origin, _span, _where, message));
@@ -121,6 +153,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             if (statement is Label label)
             {
                 if (!_labelsDeclared.Add(label.Target.Id)) Report(label, $"label '{label.Target.Name}' is declared twice in this body");
+                // B8 (kb/Work PB6906): the C# printer writes a label by its name, so the name is an identifier and no other label of the body has it (CS0140 in one block, CS0158 nested)
+                else if (!_labelNames.Add(label.Target.Name)) Report(label, $"B8: two labels of this body are named '{label.Target.Name}'");
+                if (!EmitDeclarationChecker.IsIdentifier(label.Target.Name)) Report(label, $"B8: the label name '{label.Target.Name}' is no C# identifier");
                 here.Add(label.Target.Id);
             }
         _blockLabels.Add(here);
@@ -147,12 +182,33 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
-    Unit IEmitStmtVisitor<Unit>.Visit(ExprStmt n) { n.Expr.Accept(this); return default; }
+    Unit IEmitStmtVisitor<Unit>.Visit(ExprStmt n)
+    {
+        StatementExpression(n.Expr, "an expression statement");
+        TypeArguments(n.Expr, n.Expr.Accept(this));
+        return default;
+    }
+
+    /// <summary>⛔ B11 (kb/Work PB6914): C# admits as a statement, and as a <c>for</c>'s step, only an assignment, a call, an increment or decrement, an <c>await</c> and an object
+    /// creation (CS0201 otherwise). The tree's nodes that print as one: a <see cref="Store"/>, a <see cref="Call"/> of an ordinary method or a property's setter (a getter prints
+    /// as the bare property, an operator as an operator), a <see cref="New"/>, an <see cref="ObjectInit"/>, and an <see cref="UnconvertedExpr"/>, whose text the checker cannot read.
+    /// The tree has no increment, decrement or await node.</summary>
+    private void StatementExpression(EmitExpr expr, string where)
+    {
+        bool admitted = expr switch
+        {
+            Store or New or ObjectInit or UnconvertedExpr => true,
+            Call call => call.Target.Definition.Role is MethodRole.Ordinary or MethodRole.Setter,
+            _ => false,
+        };
+        if (!admitted) Report(expr, $"B11: {expr.GetType().Name} stands as {where}, where C# admits only an assignment, a call, an increment or decrement, an await or an object creation");
+    }
 
     Unit IEmitStmtVisitor<Unit>.Visit(If n)
     {
         Boolean(n, Value(n.Condition), "an if's condition");
         var entry = _flow.Copy();
+        WhenTrue(n.Condition);
         BlockBody(n.Then);
         var afterThen = _flow;
         _flow = entry;
@@ -167,6 +223,22 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var exit = _flow.Copy();
         BlockBody(n.Body);
         _flow = exit;
+        return default;
+    }
+
+    /// <summary>A <c>for</c> (kb/Work PB6912): its variable is in scope in the condition, the step and the body only; what the body or the step assigns may not have run when the
+    /// loop exits, which happens only where the condition fails.</summary>
+    Unit IEmitStmtVisitor<Unit>.Visit(For n)
+    {
+        _localScopes.Add([]);
+        Statement(n.Init);
+        Boolean(n, Value(n.Condition), "a for's condition");
+        var exit = _flow.Copy();
+        BlockBody(n.Body);
+        StatementExpression(n.Step, "a for's step");
+        TypeArguments(n.Step, n.Step.Accept(this));       // a statement expression may be void: not a value
+        _flow = exit;
+        _localScopes.RemoveAt(_localScopes.Count - 1);
         return default;
     }
 
@@ -187,10 +259,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(Switch n)
     {
         Same(n, Value(n.Value), new PrimitiveType(Primitive.Int32), "a switch's value");
+        // B7 (kb/Work PB6906): every section is reached by a case value of its own (C# prints a section by its labels), and no value names two sections (CS0152)
         var seen = new HashSet<int>();
         foreach (var section in n.Sections)
-            foreach (int value in section.Values)
-                if (!seen.Add(value)) Report(section, $"case {value} appears in two sections of a switch");
+        {
+            if (section.Values.IsDefaultOrEmpty) Report(section, "B7: a switch section has no case value");
+            foreach (int value in section.Values.IsDefault ? [] : section.Values)
+                if (!seen.Add(value)) Report(section, $"B7: case {value} appears in two sections of a switch");
+        }
         Sections(n.Sections.Select(s => s.Body), n.Default);
         return default;
     }
@@ -198,10 +274,33 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(StringSwitch n)
     {
         Same(n, Value(n.Value), new PrimitiveType(Primitive.String), "a string switch's value");
+        // B7 (kb/Work PB6906, PB6908): the value is no null literal (CS8119: a switch on null has no type); every section has a case label (CS1513); a constant case is a
+        // non-null string (CS0029; the tree's switch is by ordinal equality) and names one section (CS0152); a guard is a bool (CS0029) and no constant expression of C#
+        // (ECMA-334 clause 12.23: `true`, `true && true`, `1 == 1`, `"a" == "a"`), since a guard C# folds to true takes every value and it refuses each later case as
+        // unreachable (CS8120; review R1-3). Each guard is evaluated in the flow before the switch: a value no earlier label took reaches it.
+        if (n.Value is Constant { Value: null }) Report(n, "B7: a string switch's value is the null literal");
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var section in n.Sections)
-            foreach (string value in section.Values)
-                if (!seen.Add(value)) Report(section, $"case \"{value}\" appears in two sections of a string switch");
+        {
+            if (section.Cases.IsDefaultOrEmpty) Report(section, "B7: a switch section has no case value");
+            foreach (var label in section.Cases.IsDefault ? [] : section.Cases)
+                switch (label)
+                {
+                    case ConstantCase { Value: var c }:
+                        var type = Value(c);
+                        if (!EmitTypeText.Is(type, Primitive.String) || c.Value is not string value) Report(label, $"B7: a string switch's case is {(c.Value is null ? "null" : T(type))}, not a string");
+                        else if (!seen.Add(value)) Report(label, $"B7: case \"{value}\" appears in two sections of a string switch");
+                        break;
+                    case GuardCase { Guard: var guard }:
+                        if (FoldsToConstant(guard)) Report(label, "B7: a case guard is a constant (a true guard takes every later case, CS8120)");
+                        var test = Value(guard);
+                        if (!EmitTypeText.Is(test, Primitive.Boolean)) Report(label, $"B7: a case guard is {T(test)}, not a bool");
+                        break;
+                    default:
+                        Report(label, $"B7: a case of kind {label.GetType().Name} the checker has no rule for");
+                        break;
+                }
+        }
         Sections(n.Sections.Select(s => s.Body), n.Default);
         return default;
     }
@@ -250,7 +349,18 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             else if (!isVoid && n.Value is null) Report(n, $"a return of a method returning {T(returns)} has no value");
             else if (n.Value is { } value) Same(n, TargetValue(value), returns, "the returned value");
         }
-        else if (n.Value is { } lambdaValue) Value(lambdaValue);
+        else if (n.Value is { } lambdaValue)
+        {
+            var type = Value(lambdaValue);
+            // B4: a lambda's value is of its delegate's return type, by the runtime's metadata (PB6882 review R1-3)
+            if (_isLambda && _lambdaReturn is { } expected)
+            {
+                if (expected == "void") Report(n, "B4: a lambda of a void delegate returns a value");
+                else if (RuntimeInterfaceMembers.Shape(type) != expected) Report(n, $"B4: the lambda's returned value is {T(type)}, its delegate returns {expected}");
+            }
+        }
+        else if (_isLambda && _lambdaReturn is { } expected && expected != "void") Report(n, $"B4: a lambda of a delegate returning {expected} returns no value");
+        if (!_isLambda) OutAssigned(n, "a return");
         _flow = new Flow { Dead = true };
         return default;
     }
@@ -262,16 +372,34 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
+    /// <summary>B6 (kb/Work PB6902 review R1-2): <c>throw;</c> stands in a catch body (CS0156; a lambda's body is its own, so a catch around a lambda does not count), and no finally
+    /// stands between it and its nearest catch (CS0724). A fragment's surrounding text may hold the catch, but never undoes a finally the nodes state.</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(Rethrow n)
     {
-        if (_catchDepth == 0 && !_open) Report(n, "a rethrow outside a catch");
+        if (_handlers.Count > 0 && !_handlers.Peek()) Report(n, "B6: a rethrow stands in a finally (no catch body is nearer to it)");
+        else if (_handlers.Count == 0 && !_open) Report(n, "B6: a rethrow outside a catch");
         _flow = new Flow { Dead = true };
         return default;
     }
 
+    /// <summary>B6 (kb/Work PB6902 review R1-2): a try has a catch or a finally (CS1524); each catch type is <c>System.Exception</c> or a class derived from it, by the runtime's
+    /// metadata (CS0155); and no catch follows an earlier catch with no filter of its type or a base of it, which would catch everything it does first (CS0160). The catch
+    /// variable's type and the filter's are the type rules every value is held to.</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(Try n)
     {
-        if (n.Catches.IsDefaultOrEmpty && n.Finally is null) Report(n, "a try with neither a catch nor a finally");
+        if (n.Catches.IsDefaultOrEmpty && n.Finally is null) Report(n, "B6: a try with neither a catch nor a finally");
+        var classes = new List<(Type Class, bool Filtered)>();
+        foreach (var clause in n.Catches.IsDefault ? [] : n.Catches)
+        {
+            if (RuntimeInterfaceMembers.ExceptionClass(clause.ExceptionType) is not { } caught)
+            {
+                Report(clause, $"B6: the catch type {T(clause.ExceptionType)} is no class derived from Exception");
+                continue;
+            }
+            if (classes.FirstOrDefault(earlier => !earlier.Filtered && earlier.Class.IsAssignableFrom(caught)) is { Class: { } general })
+                Report(clause, $"B6: the catch of {T(clause.ExceptionType)} is unreachable: an earlier catch of {general.FullName} with no filter catches it first");
+            classes.Add((caught, clause.Filter is not null));
+        }
         var entry = _flow.Copy();
         BlockBody(n.Body);
         var result = _flow;
@@ -287,9 +415,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
                 _flow.Assigned.Add(variable.Id);
             }
             if (clause.Filter is { } filter) Boolean(clause, Value(filter), "a catch filter");
-            _catchDepth++;
+            _handlers.Push(true);
             BlockBody(clause.Body);
-            _catchDepth--;
+            _handlers.Pop();
             _localScopes.RemoveAt(_localScopes.Count - 1);
             result = Flow.Join(result, _flow);
         }
@@ -297,7 +425,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         {
             _flow = entry.Copy();
             _finallyDepthMarks.Push(_blockLabels.Count);
+            _handlers.Push(false);
             BlockBody(final);
+            _handlers.Pop();
             _finallyDepthMarks.Pop();
             if (_flow.Dead) result = new Flow { Dead = true };
             else if (!result.Dead) result.Assigned.UnionWith(_flow.Assigned);
@@ -316,7 +446,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(DisplayClassDecl n)
     {
         if (!_environments.TryAdd(n.Id, n)) Report(n, $"closure environment {n.Id} is declared twice");
-        foreach (var field in n.Fields) _flow.Assigned.Add(field.Id);     // an environment's fields start at their default
+        // ⛔ a captured variable is a variable (kb/Work PB6912): definitely assigned by a store before it is read, as C# holds the local it prints as (CS0165), so the C# printer
+        // declares it with no initializer and Roslyn's IL stores nothing the tree does not
+        foreach (var field in n.Fields)
+        {
+            if (!_declared.Add(field.Id)) Report(n, $"captured variable '{field.Name}' is declared twice");
+            _flow.Assigned.Remove(field.Id);
+        }
         BlockBody(n.Scope);
         _environments.Remove(n.Id);
         return default;
@@ -328,6 +464,20 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     private EmitType Place(EmitPlace place, bool reading)
     {
+        if (place is CapturedPlace captured)
+        {
+            var type = place.Accept(this);
+            if (reading && !_flow.Dead && !_flow.Assigned.Contains(captured.Variable.Id))
+                Report(place, _isLambda ? $"captured variable '{captured.Variable.Name}' is read by a lambda made before it is definitely assigned"
+                    : $"captured variable '{captured.Variable.Name}' is read before it is definitely assigned");
+            return type;
+        }
+        if (place is ParamPlace && AssignedId(place) is { } outId)
+        {
+            var type = place.Accept(this);
+            if (reading && !_flow.Dead && !_flow.Assigned.Contains(outId)) Report(place, $"the out parameter '{((ParamPlace)place).Name}' is read before it is definitely assigned");
+            return type;
+        }
         if (place is LocalPlace local)
         {
             if (_open && !InScope(local.Local)) return local.Type;      // declared by the text around the fragment
@@ -344,7 +494,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         if (_open) return n.Type;
         if (n.Index < 0 || n.Index >= _parameters.Length) Report(n, $"parameter {n.Index} does not exist (the body has {_parameters.Length})");
-        else Same(n, n.ParameterType, _parameters[n.Index].Type, $"parameter {n.Index}");
+        else
+        {
+            Same(n, n.ParameterType, _parameters[n.Index].Type, $"parameter {n.Index}");
+            if (n.Name != _parameters[n.Index].Name) Report(n, $"parameter {n.Index} is named '{_parameters[n.Index].Name}', not '{n.Name}'");
+        }
         return n.Type;
     }
 
@@ -405,7 +559,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         var type = expr.Accept(this);
         if (EmitTypeText.Is(type, Primitive.Void)) Report(expr, "a void expression is used as a value");
+        TypeArguments(expr, type);
         return type;
+    }
+
+    /// <summary>D11 over the type of an expression, a value's or a statement expression's: no type argument annotates a value type (PB6882 review R1-4).</summary>
+    private void TypeArguments(EmitExpr expr, EmitType type)
+    {
+        if (EmitDeclarationChecker.NullableValueArgument(_types, type) is { } annotated) Report(expr, EmitDeclarationChecker.NullableValueArgumentMessage(annotated, $"the value's type {T(type)}"));
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Constant n)
@@ -474,7 +635,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitExprVisitor<EmitType>.Visit(AddressOf n)
     {
         EmitType type = Place(n.Place, reading: n.Kind != EmitRefKind.Out);
-        if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);     // taking an address to pass as ref or out: the callee assigns, or the local was already assigned
+        if (AssignedId(n.Place) is { } id) _flow.Assigned.Add(id);     // taking an address to pass as ref or out: the callee assigns, or the variable was already assigned
+        if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out) ReadOnlyThisWrite(n, n.Place, "takes the address of");
         if (n.Kind == EmitRefKind.None) Report(n, "the address of a place is not a by-value reference");
         if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out && n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true);
         return new ByRefType(type, n.Kind);
@@ -485,8 +647,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var value = TargetValue(n.Value);
         var place = Place(n.Place, reading: false);
         Same(n, value, place, "the value stored");
-        if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);
-        if (n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true);
+        if (AssignedId(n.Place) is { } id) _flow.Assigned.Add(id);
+        ReadOnlyThisWrite(n, n.Place, "stores to");
+        if (n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true, OwnConstructorStore(field));
         return place;
     }
 
@@ -497,6 +660,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.Target is MethodInstance && n.Target.TypeArguments.Length != method.GenericArity) Report(n, $"'{method.Name}' has {method.GenericArity} type parameter(s), {n.Target.TypeArguments.Length} given");
         if (n.Target is MethodRef && method.GenericArity != 0) Report(n, $"generic method '{method.Name}' is called without its type arguments");
         ModuleMethod(n, method);
+        ReadOnlyThisCall(n, method, n.Receiver);
         if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
         Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams);
         return n.Type;
@@ -551,6 +715,19 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitExprVisitor<EmitType>.Visit(ArrayInit n)
     {
         foreach (var element in n.Elements) Same(element, TargetValue(element), n.Element, "an array element");
+        return n.Type;
+    }
+
+    /// <summary>B10 (kb/Work PB6912): a span of constants holds constants of its element type, a primitive integral type.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(SpanInit n)
+    {
+        if (n.Element is not PrimitiveType { Kind: Primitive.Int32 or Primitive.Int64 or Primitive.Byte or Primitive.Char })
+            Report(n, $"B10: a span of constants of {T(n.Element)}, which is no primitive integral type");
+        foreach (var element in n.Elements)
+        {
+            if (element is not Constant) Report(element, "B10: a span element is no constant");
+            Same(element, TargetValue(element), n.Element, "B10: a span element");
+        }
         return n.Type;
     }
 
@@ -646,7 +823,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         EmitType fallback = n.Op.IsComparison() ? new PrimitiveType(Primitive.Boolean) : left;
         if (left is not PrimitiveType l || right is not PrimitiveType r || !IsOperand(l.Kind) || !IsOperand(r.Kind))
         {
-            if (!(n.Op is BinaryOp.Equal or BinaryOp.NotEqual && EmitTypeText.Same(left, right) && IsReferenceComparison(left)))
+            if (!(n.Op is BinaryOp.Equal or BinaryOp.NotEqual && EmitTypeText.Same(left, right) && (IsReferenceComparison(left) || IsRuntimeEnum(left))))
                 Report(n, $"{n.Op} of {T(left)} and {T(right)}: an operator works on primitives only, and == and != of anything else only on a class compared for identity "
                     + "(object, an array, an interface, a module class with no equality operator); a struct, a record, a delegate, a generic parameter, a runtime type, and "
                     + "Int128, UInt128, decimal and string compare by a call of their operator or Equals method");
@@ -677,13 +854,179 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         Boolean(n, Value(n.Condition), "a conditional's condition");
         var entry = _flow.Copy();
-        var whenTrue = Value(n.WhenTrue);
+        WhenTrue(n.Condition);
+        var whenTrue = Operand(n.WhenTrue, throwAllowed: true);
         var afterTrue = _flow;
         _flow = entry;
-        Same(n, Value(n.WhenFalse), whenTrue, "the false arm of a conditional");
+        Same(n, Operand(n.WhenFalse, throwAllowed: true), whenTrue, "the false arm of a conditional");
         _flow = Flow.Join(afterTrue, _flow);
         return whenTrue;
     }
+
+    /// <summary><c>a ?? b</c> (kb/Work PB6912): the left is a value of a reference type (as B9 holds a null test's operand: C# would lift a value type's <c>??</c> through
+    /// <c>Nullable&lt;T&gt;</c>, which the node does not state), and the right, which may not run, is of its type or a throw expression.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(Coalesce n)
+    {
+        var left = Value(n.Left);
+        if (left is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, left) || EmitTypeText.Is(left, Primitive.Void) || n.Left is Constant { Value: null })
+            Report(n, $"the left of ?? is a value of type {T(left)}, which is no reference");
+        var entry = _flow.Copy();
+        Same(n, Operand(n.Right, throwAllowed: true), left, "the right of ??");
+        _flow = entry;                                  // the right operand may not run: its assignments do not count
+        return left;
+    }
+
+    /// <summary>The length of a one-dimensional array (kb/Work PB6912): its operand is an array.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(ArrayLength n)
+    {
+        var array = Value(n.Array);
+        if (array is not ArrayType) Report(n, $"the length of a value of type {T(array)}, which is no array");
+        return n.Type;
+    }
+
+    /// <summary>⛔ A PATTERN TEST (kb/Work PB6912): its subject is held to the pattern; a property pattern tests a reference (as B9 holds a null test's operand). Its designation is
+    /// a local declared in the enclosing scope, of the subject's type, assigned only where the test is true (<see cref="WhenTrue"/>; C# CS0165 elsewhere).</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(IsPattern n)
+    {
+        var subject = Value(n.Operand);
+        if (n.Pattern is PropertyPattern && (subject is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, subject) || n.Operand is Constant { Value: null }))
+            Report(n, $"a property pattern tests a value of type {T(subject)}, which is no reference");
+        Pattern(n.Pattern, subject);
+        if (n.Designation is { } designation)
+        {
+            if (n.Pattern is not PropertyPattern) Report(n, "a designation follows a pattern other than a property pattern");
+            if (!_declared.Add(designation.Id)) Report(n, $"local '{designation.Name}' is declared twice");
+            _localScopes[^1].Add(designation.Id);
+            Same(n, designation.Type, subject, $"the designation '{designation.Name}'");
+        }
+        return n.Type;
+    }
+
+    /// <summary>The flow where <paramref name="condition"/> is true: a pattern test's designation is assigned there.</summary>
+    private void WhenTrue(EmitExpr condition)
+    {
+        if (condition is IsPattern { Designation: { } designation } && !_flow.Dead) _flow.Assigned.Add(designation.Id);
+    }
+
+    /// <summary><c>x?.P</c> (kb/Work PB6912): the receiver is a reference and the getter an instance getter of no parameters of the receiver's type, returning a reference.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(NullConditionalGet n)
+    {
+        var receiver = Value(n.Receiver);
+        if (receiver is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, receiver)) Report(n, $"the receiver of ?. is a value of type {T(receiver)}, which is no reference");
+        var getter = n.Getter;
+        if (getter.IsStatic || !getter.ParameterTypes.IsEmpty || getter.Role != MethodRole.Getter) Report(n, $"'{getter.Name}' read through ?. is no instance getter of no parameters");
+        if (EmitDeclarationChecker.IsValueType(_types, getter.ReturnType) || getter.ReturnType is GenericParameter or ByRefType)
+            Report(n, $"the property '{getter.Name}' read through ?. is of a value type {T(getter.ReturnType)}, which C# lifts to Nullable");
+        ModuleMethod(n, getter);
+        Instance(n, receiver, getter.DeclaringType, $"the receiver of '{getter.Name}'");
+        return n.Type;
+    }
+
+    /// <summary>A throw expression stands only as an arm of a conditional or the right of <c>??</c> (C# CS8115), which <see cref="Operand"/> marks.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(ThrowExpr n)
+    {
+        if (!ReferenceEquals(n, _throwSite)) Report(n, "a throw expression stands where C# admits none (only as an arm of a conditional or the right of ??)");
+        _throwSite = null;
+        Value(n.Exception);
+        _flow = new Flow { Dead = true };
+        return n.Type;
+    }
+
+    /// <summary>An operand of a conditional's arm or of <c>??</c>'s right: where a <see cref="ThrowExpr"/> may stand.</summary>
+    private EmitType Operand(EmitExpr operand, bool throwAllowed)
+    {
+        if (throwAllowed && operand is ThrowExpr) _throwSite = operand;
+        return Value(operand);
+    }
+
+    /// <summary>⛔ A SWITCH EXPRESSION (kb/Work PB6882): its subject is an integer, every arm's pattern tests constants of the subject's own type (a relational pattern by an ordering operator only), and every arm's value is
+    /// the type of the discard arm. Each arm runs from the flow at the switch, and the flow after it is the join of the arms, as a <see cref="Conditional"/>'s.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(SwitchExpr n)
+    {
+        var subject = Value(n.Subject);
+        Integral(n, subject, "a switch expression's subject");
+        var entry = _flow.Copy();
+        Flow? joined = null;
+        foreach (var arm in n.Arms)
+        {
+            _flow = entry.Copy();
+            Pattern(arm.Pattern, subject);
+            Same(arm, Value(arm.Value), n.Type, "the value of a switch expression arm");
+            joined = joined is null ? _flow : Flow.Join(joined, _flow);
+        }
+        _flow = entry.Copy();
+        var result = Value(n.Default);
+        _flow = joined is null ? _flow : Flow.Join(joined, _flow);
+        return result;
+    }
+
+    /// <summary>A pattern over a subject of type <paramref name="subject"/>: its constants are of that type, and a relational pattern is one of the four ordering operators.</summary>
+    private void Pattern(EmitPattern pattern, EmitType subject)
+    {
+        switch (pattern)
+        {
+            case ConstantPattern c:
+                Same(c, Value(c.Value), subject, "a constant pattern's value");
+                break;
+            case RelationalPattern r:
+                if (r.Op is not (BinaryOp.Less or BinaryOp.LessOrEqual or BinaryOp.Greater or BinaryOp.GreaterOrEqual)) Report(r, $"a relational pattern by {r.Op}, not an ordering operator");
+                Same(r, Value(r.Bound), subject, "a relational pattern's bound");
+                break;
+            case AndPattern a:
+                Pattern(a.Left, subject);
+                Pattern(a.Right, subject);
+                break;
+            case PropertyPattern p:
+                foreach (var sub in p.Subpatterns)
+                {
+                    var property = sub.Property;
+                    bool ofSubject = EmitTypeText.Same(property.DeclaringType, subject)
+                        || (subject is ArrayType && property.DeclaringType is RuntimeType { Type: { Namespace: "System", Name: "Array" } });
+                    if (!ofSubject) Report(sub, $"the property '{property.Name}' of {T(property.DeclaringType)} is no property of the subject's type {T(subject)}");
+                    if (property.Getter is not { } getter || getter.IsStatic || !getter.ParameterTypes.IsEmpty || !EmitTypeText.Same(getter.ReturnType, property.Type))
+                        Report(sub, $"the property '{property.Name}' of a property pattern has no instance getter of its type");
+                    else ModuleMethod(sub, getter);
+                    Pattern(sub.Pattern, property.Type);
+                }
+                break;
+            default:
+                Report(pattern, $"a pattern of kind {pattern.GetType().Name} the checker has no rule for");
+                break;
+        }
+    }
+
+    /// <summary>B9 (kb/Work PB6908): a null test's operand is of a reference type: a value type is never null (CS0037), and a generic parameter or a by-ref is none the tree
+    /// can test. <c>Nullable&lt;T&gt;</c>, which C# would test by its <c>HasValue</c>, is refused with the value types: the tree states that call. A module type no
+    /// declaration of this module states (a fragment's) is refused too: it may be a record struct (CS0037); an object type the module does not declare (<see cref="EmitModule.OoTypes"/>: an object
+    /// class or interface, written as text or imported, kb/Work PB6912, PB6927) is a reference. The operand is a value: not the null literal (CS8117), and no
+    /// lambda or method group, which C# refuses as the operand of <c>is</c> (CS0837; review R1-4).</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(IsNull n)
+    {
+        var type = Value(n.Operand);
+        if (n.Operand is Constant { Value: null }) Report(n, "B9: a null test of the null literal");
+        else if (n.Operand is Lambda or MethodGroup) Report(n, $"B9: a null test of a {n.Operand.GetType().Name.ToLowerInvariant()}, which is no value");
+        else if (type is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, type) || EmitTypeText.Is(type, Primitive.Void))
+            Report(n, $"B9: a null test of a value of type {T(type)}, which is no reference");
+        else if (type is ModuleType m && !_types.ContainsKey(m.QualifiedName) && !_ooTypes.Contains(m.QualifiedName))
+            Report(n, $"B9: a null test of a value of type {T(type)}, which no declaration of the module states a reference");
+        return n.Type;
+    }
+
+    /// <summary>Whether C# evaluates <paramref name="e"/> at compile time (ECMA-334 clause 12.23, constant expressions), as far as the tree can state one: a constant; a
+    /// unary, binary, logical or conditional operator over constant operands; a conversion of one to a primitive type other than object; a concatenation of constant strings; and <c>string</c>'s <c>==</c> and
+    /// <c>!=</c> over constant strings, which the C# printer prints as the operators.</summary>
+    private static bool FoldsToConstant(EmitExpr e) => e switch
+    {
+        Constant => true,
+        Unary u => FoldsToConstant(u.Operand),
+        Binary bin => FoldsToConstant(bin.Left) && FoldsToConstant(bin.Right),
+        Logical l => FoldsToConstant(l.Left) && FoldsToConstant(l.Right),
+        Conditional c => FoldsToConstant(c.Condition) && FoldsToConstant(c.WhenTrue) && FoldsToConstant(c.WhenFalse),
+        Conversion { UserMethod: null, To: PrimitiveType { Kind: not Primitive.Object } } c => FoldsToConstant(c.Operand),   // a boxing is no constant
+        StringConcat sc => sc.Parts.All(FoldsToConstant),
+        Call { Target: MethodRef { Role: MethodRole.Operator, DeclaringType: PrimitiveType { Kind: Primitive.String } }, Receiver: null } call => call.Args.All(FoldsToConstant),
+        _ => false,
+    };
 
     EmitType IEmitExprVisitor<EmitType>.Visit(IsType n)
     {
@@ -708,9 +1051,37 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         if (n.EnvironmentId is { } id && !_environments.ContainsKey(id)) Report(n, $"closure environment {id} is not in scope");
         if (n.IsStatic && n.EnvironmentId is not null) Report(n, "a static lambda captures an environment");
-        EmitDeclarationChecker.Parameters(_types, n.Parameters, _findings, _where + " (lambda)");
-        var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments);
+        EmitDeclarationChecker.Parameters(_types, n.Parameters, _findings, _where + " (lambda)", ofLambda: true);
+        // D12 (kb/Work PB6906): a parameter array is a method's; a lambda's parameters are its delegate's Invoke parameters, which state none
+        foreach (var p in n.Parameters.Where(p => p.IsParams)) Report(n, $"D12: the lambda's parameter '{p.Name}' is a parameter array");
+        // B4 (PB6882 review R1-3): the lambda is the delegate's Invoke, so its parameters and its returned value are held to the signature the runtime's metadata states
+        var signature = RuntimeInterfaceMembers.DelegateSignature(n.DelegateType);
+        if (signature is null) Report(n, $"B4: the lambda's delegate type {T(n.DelegateType)} is no runtime delegate");
+        else if (!n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)).SequenceEqual(signature.Value.Parameters))
+            Report(n, $"B4: the lambda's parameters ({string.Join(", ", n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)))}) are not its delegate's ({string.Join(", ", signature.Value.Parameters)})");
+        var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments,
+            lambdaReturn: signature?.Return, ooTypes: _ooTypes);
+        // what the lambda reads of any environment in scope, its own or an enclosing one, is what is definitely assigned where it is made (C#: CS0165 at the lambda;
+        // kb/Work PB6912 review R1-1: a lambda of an inner environment reads an outer one's variable)
+        foreach (var captures in _environments.Values)
+            foreach (var field in captures.Fields.Where(f => _flow.Dead || _flow.Assigned.Contains(f.Id))) body._flow.Assigned.Add(field.Id);
         body.CheckBody(n.Body);
+        return n.Type;
+    }
+
+    /// <summary>B5 (kb/Work PB6902): a method group is a static method whose parameters and return are its delegate's Invoke signature, by the runtime's metadata; a module
+    /// method is held to its declaration (B1).</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(MethodGroup n)
+    {
+        ModuleMethod(n, n.Method);
+        if (!n.Method.IsStatic) Report(n, $"B5: the method group {n.Method.Name} is an instance method (the node binds a static method)");
+        if (n.Method.GenericArity != 0) Report(n, $"B5: the method group {n.Method.Name} is generic");
+        var signature = RuntimeInterfaceMembers.DelegateSignature(n.DelegateType);
+        if (signature is null) Report(n, $"B5: the method group's delegate type {T(n.DelegateType)} is no runtime delegate");
+        else if (!n.Method.ParameterTypes.Select(RuntimeInterfaceMembers.Shape).SequenceEqual(signature.Value.Parameters)
+            || RuntimeInterfaceMembers.Shape(n.Method.ReturnType) != signature.Value.Return)
+            Report(n, $"B5: the method {EmitDeclarationChecker.Signature(n.Method.Name, n.Method.ParameterTypes)}:{T(n.Method.ReturnType)} does not fit its delegate's "
+                + $"({string.Join(", ", signature.Value.Parameters)}):{signature.Value.Return}");
         return n.Type;
     }
 
@@ -727,11 +1098,20 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── B1: a body names a module member as the module declares it ─────────────────────────────────────────────────────────────────────────────
 
-    private TypeDecl? ModuleDeclOf(EmitType declaring) => declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) ? decl : null;
+    /// <summary>The declaration B1 holds a reference into <paramref name="declaring"/> to, or null when there is none to hold it to: no module type, or one whose class-body
+    /// door (<see cref="UnconvertedMembers"/>, kb/Work PB6902) may declare the member as text the checker cannot see.</summary>
+    private TypeDecl? ModuleDeclOf(EmitType declaring) =>
+        declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) && !decl.HasUnconvertedMembers ? decl : null;
+
+    /// <summary>Whether <paramref name="field"/> is an instance field of the type whose constructor this body is, stored through <c>this</c> (kb/Work PB6902): the one store to a
+    /// readonly field C# and the CLI allow (CS0191; ECMA-335 II.16.1.2, <c>initonly</c>). A lambda inside the constructor is another method, and may not.</summary>
+    private bool OwnConstructorStore(FieldPlace field) =>
+        _method is { Name: ConstructorDecl.MetadataName } && !_isLambda && !field.Field.IsStatic && field.Instance is Load { Place: ThisPlace }
+        && field.Field.DeclaringType is ModuleType m && m.QualifiedName == _selfType;
 
     /// <summary>A field reference into a module type names a declared field of its type and staticness, never a constant (a use of a constant is the
-    /// <see cref="Constant"/>: a literal field has no storage, ECMA-335 II.16.1.2), and writes no readonly field (the node set declares no constructor).</summary>
-    private void ModuleField(EmitNode at, FieldRef field, bool writes)
+    /// <see cref="Constant"/>: a literal field has no storage, ECMA-335 II.16.1.2), and writes no readonly field outside a constructor of its type through <c>this</c>.</summary>
+    private void ModuleField(EmitNode at, FieldRef field, bool writes, bool inOwnConstructor = false)
     {
         if (ModuleDeclOf(field.DeclaringType) is not { } decl) return;
         if (decl.Constants.Any(c => c.Name == field.Name)) { Report(at, $"B1: constant '{field.Name}' is read through a field reference (a use of a constant is the Constant)"); return; }
@@ -739,7 +1119,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (declared is null) Report(at, $"B1: {T(field.DeclaringType)} declares no field '{field.Name}'");
         else if (!EmitTypeText.Same(declared.Type, field.Type) || declared.IsStatic != field.IsStatic)
             Report(at, $"B1: field '{field.Name}' is declared {Static(declared.IsStatic)}{T(declared.Type)}, referenced as {Static(field.IsStatic)}{T(field.Type)}");
-        else if (writes && declared.IsReadOnly) Report(at, $"B1: readonly field '{field.Name}' is written (the module declares no constructor)");
+        else if (writes && declared.IsReadOnly && !inOwnConstructor) Report(at, $"B1: readonly field '{field.Name}' is written outside a constructor of its type through this");
     }
 
     /// <summary>A method reference into a module type names a declared method, or a property's getter, of its exact signature and staticness.</summary>
@@ -747,9 +1127,10 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         if (ModuleDeclOf(method.DeclaringType) is not { } decl) return;
         // an explicit implementation is no member a body can name: it is reached through its interface (kb/Work PB6879, rule D16)
-        bool declared = method.GenericArity == 0 && decl.Methods.Where(m => m.ExplicitInterface is null).Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name
+        bool declared = method.GenericArity == 0 && decl.Methods.Where(m => m.ExplicitInterface is null).Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter))
+            .Concat(decl.AutoProperties.SelectMany(EmitDeclarationChecker.Accessors)).Any(m => m.Name == method.Name
             && m.IsStatic == method.IsStatic && EmitTypeText.Same(m.Return, method.ReturnType) && m.Parameters.Length == method.ParameterTypes.Length
-            && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.Type, x.Second)));
+            && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second)));
         if (!declared)
             Report(at, $"B1: {T(method.DeclaringType)} declares no {Static(method.IsStatic)}method {EmitDeclarationChecker.Signature(method.Name, method.ParameterTypes)}:{T(method.ReturnType)}"
                 + (method.GenericArity == 0 ? "" : $" of {method.GenericArity} type parameter(s)"));
@@ -759,6 +1140,17 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private void ModuleProperty(EmitNode at, PropertyRef property)
     {
         if (ModuleDeclOf(property.DeclaringType) is not { } decl) return;
+        if (decl.AutoProperties.FirstOrDefault(p => p.Name == property.Name) is { } auto)
+        {
+            // an auto-implemented property (kb/Work PB6912): its getter and, when the reference states one, its setter, never an init accessor
+            bool Accessor(MethodRef? accessor, MethodDecl declared) => accessor is null || (accessor.Name == declared.Name && EmitTypeText.Same(accessor.DeclaringType, property.DeclaringType)
+                && accessor.ParameterTypes.Length == declared.Parameters.Length && accessor.ParameterTypes.Zip(declared.Parameters).All(x => EmitTypeText.Same(x.First, x.Second.Type))
+                && EmitTypeText.Same(accessor.ReturnType, declared.Return) && accessor.IsStatic == declared.IsStatic && accessor.GenericArity == 0);
+            var accessors = EmitDeclarationChecker.Accessors(auto).ToArray();
+            if (!EmitTypeText.Same(auto.Type, property.Type) || property.Getter is null || !Accessor(property.Getter, accessors[0]) || !Accessor(property.Setter, accessors[1]) || property.InitOnly)
+                Report(at, $"B1: property '{property.Name}' is declared auto-implemented {Static(auto.IsStatic)}{T(auto.Type)} with {auto.GetterName} and {auto.SetterName}, and referenced otherwise");
+            return;
+        }
         var declared = decl.Properties.FirstOrDefault(p => p.ExplicitInterface is null && p.Name == property.Name);
         if (declared is null) { Report(at, $"B1: {T(property.DeclaringType)} declares no property '{property.Name}'"); return; }
         bool getterMatches = property.Getter is { } g && g.Name == declared.GetterName && EmitTypeText.Same(g.DeclaringType, property.DeclaringType)
@@ -767,12 +1159,49 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             Report(at, $"B1: property '{property.Name}' is declared get-only {Static(declared.IsStatic)}{T(declared.Type)} with getter {declared.GetterName}, and referenced otherwise");
     }
 
-    /// <summary>A constructor of a module type is the parameterless one C# gives a sealed class or a record struct; a static class has none.</summary>
+    /// <summary>⛔ D20, the body half (kb/Work PB6912): a readonly method of a record struct writes nothing through <c>this</c>. A store to (or the address of) <c>this</c> itself,
+    /// or an instance field reached from <c>this</c> through instance fields of value type (<c>this.a.b</c> with <c>a</c> a struct), is CS1604 (its address, CS1605); C# reads the
+    /// struct's <c>this</c> there as a readonly reference, and a field of a value-typed field is part of that same storage. A field of a reference-typed field is another object's.</summary>
+    private void ReadOnlyThisWrite(EmitNode at, EmitPlace place, string what)
+    {
+        if (_method is not { IsReadOnly: true } || _isLambda) return;
+        if (ThroughThis(place) is { } reached) Report(at, $"D20: the readonly method '{_method.Name}' {what} {reached} through this");
+    }
+
+    /// <summary>The storage of <c>this</c> a place names, as the message spells it, or null when the place is not <c>this</c>'s own storage (see <see cref="ReadOnlyThisWrite"/>).</summary>
+    private string? ThroughThis(EmitPlace place) => place switch
+    {
+        ThisPlace => "this itself",
+        FieldPlace { Field: { IsStatic: false } field, Instance: Load { Place: var inner } }
+            when inner is ThisPlace || (inner is FieldPlace outer && EmitDeclarationChecker.IsValueType(_types, outer.Field.Type) && ThroughThis(inner) is not null)
+            => $"the instance field '{field.Name}'",
+        _ => null,
+    };
+
+    /// <summary>D20, the body half: a readonly method calls through <c>this</c> neither the setter of its type's auto-implemented property (CS1604) nor an instance method of its
+    /// type that is not readonly (C# would call it on a defensive copy, CS8656, which no printer of the tree makes); an auto-implemented property's getter is readonly.</summary>
+    private void ReadOnlyThisCall(EmitNode at, MethodRef method, EmitExpr? receiver)
+    {
+        if (_method is not { IsReadOnly: true } || _isLambda || receiver is not Load { Place: ThisPlace } || method.IsStatic || ModuleDeclOf(method.DeclaringType) is not { } decl) return;
+        if (decl.AutoProperties.Any(p => p.SetterName == method.Name)) Report(at, $"D20: the readonly method '{_method.Name}' calls the setter {method.Name} through this");
+        else if (decl.AutoProperties.Any(p => p.GetterName == method.Name)) return;
+        // a get-only property's getter is no readonly member either: the node set states none (PropertyDecl), so C# would copy for it too
+        else if (decl.Methods.Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name && !m.IsStatic && !m.IsReadOnly && m.Parameters.Length == method.ParameterTypes.Length
+            && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second))))
+            Report(at, $"D20: the readonly method '{_method.Name}' calls the instance method {method.Name} through this, which is not readonly");
+    }
+
+    /// <summary>A constructor of a module type is one it declares (<see cref="ConstructorDecl"/>, by its parameter types), or, when it declares none, the parameterless one C# gives
+    /// a sealed class or a record struct; a static class has none (kb/Work PB6902).</summary>
     private void ModuleCtor(EmitNode at, CtorRef ctor)
     {
         if (ModuleDeclOf(ctor.DeclaringType) is not { } decl) return;
-        if (decl.Kind == TypeDeclKind.StaticClass || !ctor.ParameterTypes.IsEmpty)
-            Report(at, $"B1: {T(ctor.DeclaringType)} has no constructor ({string.Join(", ", ctor.ParameterTypes.Select(T))}): a sealed class or record struct has only the parameterless one, a static class none");
+        var declared = decl.Constructors;
+        bool exists = decl.Kind != TypeDeclKind.StaticClass && (declared.IsEmpty
+            ? ctor.ParameterTypes.IsEmpty
+            : declared.Any(c => c.Parameters.Length == ctor.ParameterTypes.Length && c.Parameters.Zip(ctor.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second))));
+        if (!exists)
+            Report(at, $"B1: {T(ctor.DeclaringType)} has no constructor ({string.Join(", ", ctor.ParameterTypes.Select(T))}): a type has the constructors it declares, a sealed class or record struct that declares none the parameterless one, a static class none");
     }
 
     private static string Static(bool isStatic) => isStatic ? "static " : "";
@@ -800,16 +1229,21 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     /// operators are methods), not string or object.</summary>
     private static bool IsOperand(Primitive p) => p == Primitive.Boolean || EmitOperators.Promoted(p) is not null;
 
+    /// <summary>A runtime enum, by the runtime's metadata: its <c>==</c> and <c>!=</c> compare the underlying integers in C# (ECMA-334 clause 12.12.6, the enumeration comparison
+    /// operators) and are <c>ceq</c> of them in the CLI (ECMA-335 III.1.5: an enum is its underlying type on the stack), so the two back ends agree (kb/Work PB6906: the debug
+    /// runner's <c>__dbgCause == DebugCause.StartProgram</c>).</summary>
+    private static bool IsRuntimeEnum(EmitType type) => type is RuntimeType r && RuntimeInterfaceMembers.IsEnum(r.Type);
+
     /// <summary>An identity comparison: <c>==</c> or <c>!=</c> of two references of one type, which C# binds to reference equality and the CLI executes as <c>ceq</c>
     /// on two object references (ECMA-335 III.1.5, Table 4: <c>ceq</c> takes <c>O</c>, never a value type). Only these qualify: <c>object</c>, an array, and a module
     /// sealed class declaring no <c>op_Equality</c> or <c>op_Inequality</c> (it has no base class whose operator C# could bind, ECMA-334 clause 12.4.6).
-    /// Everything else is refused: a record struct (C# binds its synthesized <c>op_Equality</c>; <c>ceq</c> has no value-type form), a generic parameter (CS0019 unconstrained), a by-ref, a generic instance or a runtime type (whose kind and operators the tree
+    /// Everything else is refused: a record struct (C# binds its synthesized <c>op_Equality</c>; <c>ceq</c> has no value-type form), a generic parameter (CS0019 unconstrained), a by-ref, a generic instance or a runtime type other than an enum (whose kind and operators the tree
     /// does not state), and <c>string</c>, <c>Int128</c>, <c>UInt128</c> and <c>decimal</c>, whose equality is a call. Such an equality is an explicit <see cref="Call"/>.</summary>
     private bool IsReferenceComparison(EmitType type) => type switch
     {
         PrimitiveType p => p.Kind == Primitive.Object,
         ArrayType => true,
-        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.SealedClass
+        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.SealedClass && !decl.HasUnconvertedMembers
             && !decl.Methods.Any(x => x.Name is "op_Equality" or "op_Inequality"),
         _ => false,
     };

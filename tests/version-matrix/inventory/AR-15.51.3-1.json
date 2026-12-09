@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
  "test-ref": "conformance-test:LocaleDispositionTests.LocaleFunctions_AreLive; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB64 T4: the Verified schema screens argument-1 as class alphabetic/alphanumeric/national ('s'); a numeric argument is COBOL1627."
+ "notes": "kb/Work PB64 T4: the Verified schema screens argument-1 as class alphabetic/alphanumeric/national ('s'); a numeric argument is COBOL1627.",
+ "sets-exception": "no"
 }

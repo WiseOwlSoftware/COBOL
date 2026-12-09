@@ -1,4 +1,5 @@
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Lowering.Verbs;
@@ -34,7 +35,32 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal static class IoStatusClass
 {
     /// <summary>Successful completion — the <c>'0x'</c> class (§2023:9.1.13.2 / §2023:9.1.13.3).</summary>
-    public static string Successful(string status) => $"{status}[0] == '0'";
+    public static string Successful(string status) => $"{status}[0] == '{SuccessfulClass}'";
+
+    /// <summary>The first character of every successful status (the <c>'0x'</c> class).</summary>
+    private const char SuccessfulClass = '0';
+
+    /// <summary>The first character of every at end status (§2023:9.1.13.4's '10' and '14').</summary>
+    private const char AtEndClass = '1';
+
+    /// <summary>The first character of every invalid key status (§2023:9.1.13.5's <c>'2x'</c>).</summary>
+    private const char InvalidKeyClass = '2';
+
+    /// <summary>⛔ <see cref="Successful"/> AS EMIT-TREE NODES (kb/Work PB6906, the program shell's <c>__IoCheck</c>): <c>status[0] == '0'</c> of the string <paramref name="status"/>.</summary>
+    public static EmitExpr Successful(EmitBuilder b, EmitExpr status) => FirstIs(b, status, SuccessfulClass);
+
+    /// <summary><see cref="AtEnd"/> as emit-tree nodes.</summary>
+    public static EmitExpr AtEnd(EmitBuilder b, EmitExpr status) => FirstIs(b, status, AtEndClass);
+
+    /// <summary><see cref="InvalidKey"/> as emit-tree nodes.</summary>
+    public static EmitExpr InvalidKey(EmitBuilder b, EmitExpr status) => FirstIs(b, status, InvalidKeyClass);
+
+    /// <summary>The node twin of <see cref="Fatal(string)"/>: <c>ExceptionCatalog.IsFatalIoStatus(status)</c> (kb/Work PB6908, the EC-I-O hook).</summary>
+    public static EmitExpr Fatal(EmitBuilder b, EmitExpr status) => b.Call(RuntimeRefs.ExceptionCatalog.IsFatalIoStatus, null, status);
+
+    /// <summary>The class test: the status's first character (<c>string</c>'s indexer) is <paramref name="first"/>.</summary>
+    private static EmitExpr FirstIs(EmitBuilder b, EmitExpr status, char first) =>
+        b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.String.get_Chars, status, b.Constant(new PrimitiveType(Primitive.Int32), 0)), b.Constant(new PrimitiveType(Primitive.Char), first));
 
     /// <summary>Successful completion with a status that is NOT <c>'00'</c> — §2023:9.1.13.1: <i>"The exception-name for
     /// successful completion with an I-O status value that is not '00' is EC-I-O-WARNING"</i>. The one test that
@@ -45,10 +71,10 @@ internal static class IoStatusClass
     public static string Unsuccessful(string status) => $"{status}[0] != '0'";
 
     /// <summary>The at end condition — §2023:9.1.13.4's '10' and '14'.</summary>
-    public static string AtEnd(string status) => $"{status}[0] == '1'";
+    public static string AtEnd(string status) => $"{status}[0] == '{AtEndClass}'";
 
     /// <summary>The invalid key condition — §2023:9.1.13.5's <c>'2x'</c> values.</summary>
-    public static string InvalidKey(string status) => $"{status}[0] == '2'";
+    public static string InvalidKey(string status) => $"{status}[0] == '{InvalidKeyClass}'";
 
     /// <summary>An attempt to WRITE outside the externally defined boundaries of the file — the '34' of
     /// §2023:14.9.51.4 GR20 (sequential organization: "the I-O status value of the write file connector is set to '34'") and

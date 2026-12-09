@@ -12,6 +12,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -145,7 +146,8 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         var path = place is MemberPlace m ? m.Path : ((DynTablePlace)place).Path;
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, Self.QualifiedName, unit.Data.StorageTier.StaticRootFields, unit.Data.StorageTier.StaticIndexCells, _ => Self.QualifiedName);
+        var tree = new PlaceTree(b, Self.QualifiedName, unit.Data.StorageTier.StaticRootFields, unit.Data.StorageTier.StaticIndexCells,
+            TreeEmission.ProfileOwners(unit.Data, Self.QualifiedName, []));
         var printer = new CSharpExprPrinter(Self.QualifiedName);
         string readText, writeText;
         string readTree, writeTree;
@@ -224,7 +226,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         var vector = new LocalVector(new StatementLocal(StatementLocalRole.TableAllIndices, 2));
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, Self.QualifiedName, new HashSet<string>(), new HashSet<string> { "IX2" }, _ => Self.QualifiedName);
+        var tree = new PlaceTree(b, Self.QualifiedName, new HashSet<string>(), new HashSet<string> { "IX2" }, new Dictionary<string, string> { [item.ProfileName] = Self.QualifiedName });
         tree.Declare(counter, b.NewLocal(LocalNames.Of(counter), new PrimitiveType(Primitive.Int32)));
         tree.Declare(vector.Local, b.NewLocal(LocalNames.Of(vector.Local), new ArrayType(new PrimitiveType(Primitive.Int64))));
         var printer = new CSharpExprPrinter(Self.QualifiedName);

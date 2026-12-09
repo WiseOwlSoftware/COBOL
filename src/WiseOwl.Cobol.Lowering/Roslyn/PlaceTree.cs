@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
@@ -15,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// <para><b>Ownership.</b> The text members <c>PlaceRenderer.Read</c>, <c>PlaceRenderer.Write</c>, <c>PlaceRenderer.RenderPath</c> and <c>PositionRenderer.Render</c> stay until the
 /// families that call them are converted, and each is deleted in the change that converts its last caller (kb/Work PB6869, "Deletions owed"): this class is then the one
 /// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
-/// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (kb/Work PB6872 built the program and function formal's), a
+/// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (no program class's code names it), a
 /// window or view place, a decorator, a bit or national group, and a position whose type the model does not state (a pointer displacement, a window offset) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
@@ -36,7 +37,7 @@ internal sealed class PlaceTree
     private static readonly MethodRef DigitsOfLong = RuntimeRefs.CobolPosition.Digits_Int64;
     private static readonly MethodRef OmittedRef = RuntimeRefs.OmittedFormal.Ref;
     private static readonly MethodRef OmittedCarrier = RuntimeRefs.OmittedFormal.Carrier;
-    private static readonly PrimitiveType BoolType = new(Primitive.Boolean);
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly EmitType OccurrenceType = RuntimeRefs.Types.Occurrence;
     private static readonly EmitType NumProfileType = RuntimeRefs.Types.NumProfile;
     private static readonly PrimitiveType Long = new(Primitive.Int64);
@@ -46,23 +47,27 @@ internal sealed class PlaceTree
     private readonly ModuleType _self;
     private readonly IReadOnlySet<string> _staticRootFields;
     private readonly IReadOnlySet<string> _staticIndexCells;
-    private readonly Func<DataItem, string> _profileOwner;
+    private readonly IReadOnlyDictionary<string, string> _profileOwners;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="staticRootFields"/> and <paramref name="staticIndexCells"/> are the unit's
-    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="profileOwner"/> names the class that declares an item's numeric profile.</summary>
-    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, Func<DataItem, string> profileOwner)
+    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
+    /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.</summary>
+    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells,
+        IReadOnlyDictionary<string, string> profileOwners)
     {
         _b = builder;
-        _profileOwner = profileOwner;
         _self = new ModuleType(selfType);
         _staticRootFields = staticRootFields;
         _staticIndexCells = staticIndexCells;
+        _profileOwners = profileOwners;
     }
 
     /// <summary>Declare that the statement local <paramref name="identity"/> is <paramref name="local"/> of the method being built: every place and position that names the
-    /// identity is the local. An undeclared one is a defect of the family that built the binder's place without declaring its local, and is refused when read.</summary>
-    public void Declare(MethodLocal identity, Local local) => _locals.Add(identity, local);
+    /// identity is the local, and a local of a <c>ref</c> type (a CORRESPONDING operand's anchor, kb/Work PB6873) is the storage it refers to. An undeclared one is a defect of
+    /// the family that built the binder's place without declaring its local, and is refused when read. A statement emitted again declares its local again, and the later
+    /// declaration is the one its places name.</summary>
+    public void Declare(MethodLocal identity, Local local) => _locals[identity] = local;
 
     /// <summary>The value of <paramref name="p"/>: <c>PlaceRenderer.Read</c> of an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>).</summary>
     public EmitExpr Read(Place p) => p switch
@@ -89,15 +94,6 @@ internal sealed class PlaceTree
             _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
         };
     }
-
-    /// <summary>The type of the value an elementary or table-element place holds, from its path's last segment (the storage type the binder stated): the type <see cref="Read"/> yields and
-    /// <see cref="Write"/> stores. A family that converts a store of a computed value asks it to choose the conversion into the place.</summary>
-    public static EmitType ValueTypeOf(Place p) => p switch
-    {
-        MemberPlace m => StorageTypes.Of(m.Path.Segments[^1].Type),
-        DynTablePlace d => StorageTypes.Of(d.Path.Segments[^1].Type),
-        _ => throw Unbuilt($"the value type of a {p.GetType().Name}"),
-    };
 
     /// <summary>The place <paramref name="path"/> designates for a reference of direction <paramref name="dir"/>: <c>PlaceRenderer.RenderPath</c>. A path that ends in the value
     /// of a carrier designates a property, which is no place: it is read with <see cref="Read"/> and written with <see cref="Write"/>.</summary>
@@ -127,7 +123,7 @@ internal sealed class PlaceTree
     {
         RootSegment { Guard: { } guard } root => Guarded(root, guard),
         RootFieldSegment root => RootField(root),
-        LocalRootSegment local => Placed(_b.LocalAt(Local(local.Local)), segment),
+        LocalRootSegment local => Placed(StorageOf(Local(local.Local)), segment),
         // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
         MemberSegment member => Placed(_b.FieldAt(_b.AddressOf(Place(at, "a member")),
             new FieldRef(StorageTypes.Of(at.Type), member.MemberClrName, StorageTypes.Of(segment.Type), false)), segment),
@@ -144,16 +140,16 @@ internal sealed class PlaceTree
             _b.Constant(Int, cellTable.Min), _b.Constant(Int, cellTable.ElementWidth)), null, segment.Type),
     };
 
-    /// <summary>A root guarded by a *-ARG-OMITTED condition (kb/Work PB971; §2023:14.9.4.4 GR12: referencing a parameter whose argument was omitted raises the condition): the root's storage passed
-    /// through the runtime guard, which raises when the argument was omitted and yields the same storage. A storage root goes through by <c>ref</c> and the guard's <c>ref</c> result is the place; a
-    /// carrier-resident formal's root IS its carrier, which the guard passes through as a value (<see cref="OmittedFormalGuard.PassesCarrier"/>) and the step to the carrier's value then reads.</summary>
+    /// <summary>A root guarded by a *-ARG-OMITTED condition (kb/Work PB971; §2023:14.9.4.4 GR12: referencing a parameter whose argument was omitted raises the condition): the root's
+    /// storage passed through the runtime guard, which raises when the argument was omitted and yields the same storage. A storage root goes through by <c>ref</c> and the guard's
+    /// <c>ref</c> result is the place; a carrier-resident formal's root IS its carrier, which the guard passes through as a value (<see cref="OmittedFormalGuard.PassesCarrier"/>) and
+    /// the step to the carrier's value then reads. The text's own form, <c>PlaceRenderer.GuardedRoot</c>.</summary>
     private Access Guarded(RootSegment root, OmittedFormalGuard guard)
     {
         var storage = root switch
         {
             RootFieldSegment field => RootField(field),
-            LocalRootSegment local => Placed(_b.LocalAt(Local(local.Local)), root),
-            _ => throw Unbuilt($"a guarded {root.GetType().Name}"),
+            LocalRootSegment local => Placed(StorageOf(Local(local.Local)), root),
         };
         var type = StorageTypes.Of(root.Type);
         var presence = Presence(guard.Presence);
@@ -164,12 +160,13 @@ internal sealed class PlaceTree
         return Placed(_b.DerefAt(_b.Call(new MethodInstance(OmittedRef, [type]), null, _b.AddressOf(Place(storage, "a guarded root"), EmitRefKind.Ref), presence, kind, formal)), root);
     }
 
-    /// <summary>The boolean that is true when the argument was omitted: a program or function formal's presence member of the program class, read through its getter. A method formal's presence is a
-    /// parameter of the method, which no program class's code can name: the OO classes keep their text (no <see cref="TreeEmission"/>), so it refuses rather than prints a name no tree declares.</summary>
-    private EmitExpr Presence(OmittedPresence presence) => presence switch
+    /// <summary>The boolean that is TRUE when the argument was omitted (<see cref="OmittedProbe"/>, the formal's one presence fact): a program or function formal's presence member
+    /// of the program class (<see cref="OmittedProbe.Carrier.PresenceMember"/>), read through its getter. A method formal's presence is a parameter of the method, which no program
+    /// class's code names: the OO classes keep their text (no <see cref="TreeEmission"/>), so it refuses rather than print a name no tree declares.</summary>
+    private EmitExpr Presence(OmittedProbe presence) => presence switch
     {
-        OmittedPresence.Member member => _b.Call(new MethodRef(_self, "get_" + member.Name, [], BoolType, false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))),
-        OmittedPresence.Parameter parameter => throw Unbuilt($"the presence parameter {parameter.Name} of a method formal (the OO classes carry no tree)"),
+        OmittedProbe.Carrier carrier => _b.Call(new MethodRef(_self, "get_" + carrier.PresenceMember, [], Bool, false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))),
+        OmittedProbe.MethodFlag flag => throw Unbuilt($"the presence parameter {flag.FlagParam} of a method formal (the OO classes carry no tree)"),
     };
 
     private Access RootField(RootFieldSegment root)
@@ -186,7 +183,7 @@ internal sealed class PlaceTree
     }
 
     /// <summary><paramref name="method"/>, a member of an open generic runtime type, as the member of that type applied to <paramref name="declaring"/>'s arguments.</summary>
-    private static MethodRef Instance(MethodRef method, GenericInstance declaring) => method.On([.. declaring.Args]);
+    internal static MethodRef Instance(MethodRef method, GenericInstance declaring) => method.On([.. declaring.Args]);
 
     private static Access Placed(EmitPlace place, AccessSegment segment) => new(place, null, null, segment.Type);
 
@@ -204,6 +201,9 @@ internal sealed class PlaceTree
         { Carrier: { } carrier } => _b.Do(_b.Call(Instance(CarrierSet, (GenericInstance)carrier.Type), carrier, rhs)),
         _ => throw Unbuilt("a store into nothing"),
     };
+
+    /// <summary>The storage a declared local stands for: the local itself, or for a <c>ref</c> local the place it refers to.</summary>
+    private EmitPlace StorageOf(Local local) => local.Type is ByRefType ? _b.DerefAt(_b.Load(_b.LocalAt(local))) : _b.LocalAt(local);
 
     private Local Local(MethodLocal identity) =>
         _locals.TryGetValue(identity, out var local) ? local : throw Unbuilt($"the local {identity} that no family declared (PlaceTree.Declare)");
@@ -231,6 +231,90 @@ internal sealed class PlaceTree
         catch (UnbuiltPlaceException) { statement = null; return false; }
     }
 
+    /// <summary><paramref name="build"/>'s node, or false when a place it reaches has no tree (<see cref="UnbuiltPlaceException"/>, as <see cref="TryRead"/>): the caller keeps its
+    /// text.</summary>
+    public static bool TryBuild<T>(Func<T> build, [NotNullWhen(true)] out T? node) where T : EmitNode
+    {
+        try { node = build(); return true; }
+        catch (UnbuiltPlaceException) { node = null; return false; }
+    }
+
+    // ── a group's storage image and leaf vector (the tree twin of PlaceRenderer's group channel, kb/Work PB6873) ───────────────────────────────
+
+    /// <summary>The character image of the group <paramref name="group"/>: <c>PlaceRenderer.GroupImage</c>'s record-struct arm, the struct's <c>AsImage()</c>. The same arms
+    /// refuse in the same order: a REDEFINES view's window, a level-66 alias's span and the DEBUG-ITEM register are their reads, which have no tree; an occurs-depending
+    /// group is its inner's image sliced to its current extent (a decorator); a group with no image is the Tier-C island. <paramref name="transfer"/> asks the one-way capability
+    /// (<see cref="Place.TransferImageCapable"/>), as a MOVE's sending group does.</summary>
+    public EmitExpr GroupImage(Place group, bool transfer) => group switch
+    {
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"the image of a {group.GetType().Name} (its read is the image)"),
+        PlaceDecorator d => throw Unbuilt($"the image of a {d.GetType().Name} (an occurs-depending extent, a slice or an image view)"),
+        _ when !(transfer ? group.TransferImageCapable : group.ImageCapable) => throw Unbuilt("the image of a group that has none (the Tier-C island)"),
+        MemberPlace m => StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsImage),
+        DynTablePlace d => StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsImage),
+        _ => throw Unbuilt($"the image of a {group.GetType().Name}"),
+    };
+
+    /// <summary>⛔ THE VALUE OF A GROUP OPERAND IN A SENDING CONTEXT: <c>PlaceRenderer.SendingGroupValue</c>'s dispatch over §2023:13.18.29.4's three kinds of group, for the
+    /// record-struct places. An alphanumeric group (GR3) sends its storage image (<see cref="GroupImage"/>); a bit group (GR1b) its boolean positions, the struct's
+    /// <c>AsBits()</c>; a national group (GR2b) its national positions, the struct's <c>AsNat()</c>. A REDEFINES view's window, an alias, the DEBUG-ITEM register and a
+    /// decorator (an occurs-depending group's current extent, §2023:13.18.38.4 GR8) refuse, as <see cref="GroupImage"/>'s arms do.</summary>
+    public EmitExpr SendingGroupValue(Place group) => !group.Item.IsAsIfElementary ? GroupImage(group, transfer: false) : group switch
+    {
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"the value of a bit or national {group.GetType().Name} (its read is the value)"),
+        PlaceDecorator d => throw Unbuilt($"the value of a bit or national {d.GetType().Name} (an occurs-depending extent)"),
+        MemberPlace m => StructCall(m.Path, AccessDir.Sending, ChannelMember(group.Item)),
+        DynTablePlace d => StructCall(d.Path, AccessDir.Sending, ChannelMember(group.Item)),
+        _ => throw Unbuilt($"the value of a bit or national {group.GetType().Name}"),
+    };
+
+    /// <summary>The struct member that answers a bit or national group's value (<c>PlaceRenderer.ChannelOf</c>'s two as-if-elementary channels).</summary>
+    private static Func<ModuleType, MethodRef> ChannelMember(DataItem group) =>
+        group.GroupUsage is GroupUsage.Bit ? RecordStructMembers.AsBits : RecordStructMembers.AsNat;
+
+    /// <summary>The statement that distributes <paramref name="image"/> into the group <paramref name="group"/>: <c>PlaceRenderer.WriteGroupImage</c>'s record-struct arm, the
+    /// struct's <c>FromImage</c>, called on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>) and on the place otherwise.
+    /// Its other arms refuse as <see cref="GroupImage"/>'s do (a group with no image is the loud Tier-C island).</summary>
+    public EmitStmt WriteGroupImage(Place group, EmitExpr image) => group switch
+    {
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a group image stored into a {group.GetType().Name} (its write distributes it)"),
+        PlaceDecorator d => throw Unbuilt($"a group image stored into a {d.GetType().Name} (an occurs-depending extent, a slice or an image view)"),
+        _ when !group.ImageCapable => throw Unbuilt("a group image stored into a group that has none (the Tier-C island)"),
+        MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
+        DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, image)),
+        _ => throw Unbuilt($"a group image stored into a {group.GetType().Name}"),
+    };
+
+    /// <summary>The leaf vector of the strongly-typed group <paramref name="group"/>: <c>PlaceRenderer.GroupLeaves</c>' record-struct arm, the struct's <c>AsLeaves()</c>. A group in a
+    /// storage cell composes its vector member by member through windows (<c>PlaceRenderer.CellLeaves</c>), which has no tree.</summary>
+    public EmitExpr GroupLeaves(Place group) => group switch
+    {
+        _ when PlaceRenderer.IsCellBacked(group) => throw Unbuilt("the leaf vector of a group in a storage cell (composed member by member, PlaceRenderer.CellLeaves)"),
+        MemberPlace m => StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsLeaves),
+        DynTablePlace d => StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsLeaves),
+        PlaceDecorator d => throw Unbuilt($"the leaf vector of a {d.GetType().Name}"),
+        _ => throw Unbuilt($"the leaf vector of a {group.GetType().Name}"),
+    };
+
+    /// <summary>The statement that makes every field of the strongly-typed group <paramref name="group"/> from <paramref name="leaves"/>: <c>PlaceRenderer.WriteGroupLeaves</c>' record-struct
+    /// arm, the place's <c>WithLeaves</c> stored back through <see cref="Write"/>.</summary>
+    public EmitStmt WriteGroupLeaves(Place group, EmitExpr leaves) => group switch
+    {
+        _ when PlaceRenderer.IsCellBacked(group) => throw Unbuilt("the leaf vector stored into a group in a storage cell (each member through its window)"),
+        MemberPlace m => Write(group, StructCall(m.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
+        DynTablePlace d => Write(group, StructCall(d.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
+        PlaceDecorator d => throw Unbuilt($"the leaf vector stored into a {d.GetType().Name}"),
+        _ => throw Unbuilt($"the leaf vector stored into a {group.GetType().Name}"),
+    };
+
+    /// <summary>A call of the record struct's member <paramref name="member"/> on the place <paramref name="path"/> designates in direction <paramref name="dir"/>.</summary>
+    private Call StructCall(AccessPath path, AccessDir dir, Func<ModuleType, MethodRef> member, params EmitExpr[] args)
+    {
+        var place = PathPlace(path, dir);
+        if (place.Type is not ModuleType structType) throw new InvalidOperationException($"a group's path designates a {EmitTypeText.Format(place.Type)}, not a record struct");
+        return _b.Call(member(structType), _b.AddressOf(place), [.. args]);
+    }
+
     // ── positions (the tree twin of PositionRenderer.Render) ─────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The tree of <paramref name="p"/>: a <c>long</c>, or an <see cref="Occurrence"/> where the position is a numeric item read through its profile or an integer past
@@ -256,10 +340,14 @@ internal sealed class PlaceTree
         ? _b.Convert(_b.Constant(Int, (int)value), Long, ConversionKind.NumericWiden)
         : _b.Constant(Long, value);
 
-    private EmitExpr IndexCell(string cell)
+    private EmitExpr IndexCell(string cell) => _b.Load(IndexCellPlace(cell));
+
+    /// <summary>The <c>long</c> occurrence-number cell of an index-name (§2023:3.5: an index IS its 1-based occurrence number), as a place: the field a position reads
+    /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into (kb/Work PB6874).</summary>
+    public EmitPlace IndexCellPlace(string cell)
     {
         bool isStatic = _staticIndexCells.Contains(cell);
-        return _b.Load(_b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, cell, Long, isStatic)));
+        return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, cell, Long, isStatic));
     }
 
     private EmitExpr LocalPosition(PositionLocal l)
@@ -299,13 +387,23 @@ internal sealed class PlaceTree
         }
         var use = form == PositionReadForm.RefMod ? RuntimeRefs.Types.PositionUse_RefMod : RuntimeRefs.Types.PositionUse_Subscript;
         var read = PositionRead(value.Type)?.On(use) ?? throw Unbuilt($"a position read of a {EmitTypeText.Format(value.Type)}");
-        return _b.Call(read, null, value, ProfileOf(item));
+        return _b.Call(read, null, value, Profile(item));
     }
 
-    /// <summary>The numeric profile of <paramref name="item"/> passed by <c>in</c>: the static <c>_P_n</c> field of the class that declares the item (§2023:14.6.13.2 GR2 reads and stores an item through its
-    /// own profile). A GLOBAL item of a containing program is declared by the container, whose profile a contained class names through it.</summary>
-    public EmitExpr ProfileOf(DataItem item) =>
-        _b.AddressOf(_b.FieldAt(null, new FieldRef(new ModuleType(_profileOwner(item)), item.ProfileName, NumProfileType, true)), EmitRefKind.In);
+    /// <summary>The numeric profile of <paramref name="item"/> (the static <c>NumProfile</c> field the text names <c>_P_n</c>), passed by <c>in</c> reference as every runtime
+    /// member that takes a profile declares it, named by the program class that declares it: the unit's own, or for a GLOBAL item of a containing program
+    /// (§2023:13.18.27.4 GR2) the container's, which the text reaches by C#'s lookup through the enclosing class (kb/Work PB6886). A profile no class of the unit's chain
+    /// declares (an item outside the program's data) is refused (<see cref="UnbuiltPlaceException"/>).</summary>
+    public EmitExpr Profile(DataItem item) => _profileOwners.TryGetValue(item.ProfileName, out var owner)
+        ? _b.AddressOf(_b.FieldAt(null, new FieldRef(owner == _self.QualifiedName ? _self : new ModuleType(owner), item.ProfileName, NumProfileType, true)), EmitRefKind.In)
+        : throw Unbuilt($"the profile of {item.CobolName}, which no program class of the unit's containment chain declares");
+
+    /// <summary><see cref="Profile"/> of <paramref name="item"/>, or false for a profile the class does not declare (<see cref="TryRead"/>).</summary>
+    public bool TryProfile(DataItem item, [NotNullWhen(true)] out EmitExpr? profile)
+    {
+        try { profile = Profile(item); return true; }
+        catch (UnbuiltPlaceException) { profile = null; return false; }
+    }
 
     private EmitExpr ToOccurrence(EmitExpr e) =>
         EmitTypeText.Same(e.Type, OccurrenceType) ? e : _b.Convert(e, OccurrenceType, ConversionKind.UserDefined, false, OccurrenceOfLong);

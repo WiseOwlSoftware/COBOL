@@ -22,9 +22,6 @@ internal readonly struct CodePointKey : IEquatable<CodePointKey>
         _hash = h.ToHashCode();
     }
 
-    /// <summary>The sequence.</summary>
-    public ReadOnlySpan<int> CodePoints => _codePoints;
-
     public bool Equals(CodePointKey other) => _hash == other._hash && _codePoints.AsSpan().SequenceEqual(other._codePoints);
 
     public override bool Equals(object? obj) => obj is CodePointKey other && Equals(other);

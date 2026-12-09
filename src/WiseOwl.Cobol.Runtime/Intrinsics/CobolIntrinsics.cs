@@ -139,7 +139,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>The check of an undecided binary64 integer argument (see <see cref="CheckedIntegerArgumentScaled"/>).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double CheckedIntegerArgumentReal(double v, string function, int argument)
     {
         if (CobolNum.HasFraction(v))
@@ -317,7 +317,7 @@ public static partial class CobolIntrinsics
     /// a value whose reference is §2023:14.6.13.2 GR3's EC-DATA-NOT-FINITE and which transfers unchanged with that checking
     /// off (DOC-A.1-70). Screening it here named the wrong condition and replaced the value by 0.</para>
     /// </summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double RealResult(double d) => double.IsNaN(d)
         ? Exceptions.ExceptionState.ArgumentError("floating-point intrinsic argument out of domain (NaN result)")
         : d;
@@ -455,7 +455,7 @@ public static partial class CobolIntrinsics
     /// <param name="checkedLanding">The LANDING's form (kb/Work PB77 — the same two-form rule as
     /// <c>CobolFloat.ToScaled</c> / <c>ToScaledUnchecked</c> and <c>CobolDec.ToUnscaledChecked</c> / <c>ToUnscaled</c>):
     /// <c>true</c> under ON SIZE ERROR / EC-SIZE checking, where a value past the carrier RAISES the size error
-    /// (<see cref="CobolFloat.BeyondCarrier"/>, EC-SIZE-TRUNCATION — kb/Work PB2967; it used to saturate and leave
+    /// (<see cref="CobolSizeError.BeyondCarrier"/>, EC-SIZE-TRUNCATION — kb/Work PB2967; it used to saturate and leave
     /// the receiver's capacity check to notice, which a receiver as wide as the carrier cannot); <c>false</c> for the no-phrase store (§2023:14.6.13.1.3 GR8 — the receiver takes the
     /// LOW-ORDER digits of the result, the documented disposition), where the sentinel had no check to expose it and
     /// its low digits were stored as the answer (<c>COMPUTE X = FUNCTION EXP10(40)</c> stored 03715 in PIC 9(5)). An

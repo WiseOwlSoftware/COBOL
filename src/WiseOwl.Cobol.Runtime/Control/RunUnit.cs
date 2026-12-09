@@ -35,6 +35,31 @@ public sealed class RunUnit
     /// <summary>The ambient current run unit, or null when none has been established (diagnostic/host use).</summary>
     internal static RunUnit? TryCurrent => _current.Value;
 
+    /// <summary>⛔ THE ONE QUESTION A COMPILE-TIME FOLD ASKS OF A RUNTIME BODY (kb/Work PB6898): does it complete from its arguments
+    /// alone? <paramref name="body"/> runs with NO ambient run unit established; if it reads <see cref="Current"/> at all (the clock,
+    /// the random sequence, the locale, the last-exception register, the checking flags an argument error consults, the activation's
+    /// edition) the lazily created run unit shows it, and a body that throws is not constant either. Either answers false and the
+    /// caller keeps the run-time call, so a call that can raise an exception condition, or whose value is run-unit state, keeps exactly
+    /// its run-time behaviour: the same body, not a second implementation, decides. The prior ambient run unit is restored.</summary>
+    public static bool TryRunAmbientFree(Action body)
+    {
+        var prior = _current.Value;
+        _current.Value = null;
+        try
+        {
+            body();
+            return _current.Value is null;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+        finally
+        {
+            _current.Value = prior;
+        }
+    }
+
     public RunUnit()
     {
         Files.Owing = NoteOwing;
@@ -243,6 +268,7 @@ public sealed class RunUnit
     public void Terminate()
     {
         lock (_openRunUnits) _openRunUnits.Remove(this);
+        IoStatusTrace.End(Exceptions);   // the I-O status trace's last event (kb/Work PB6883)
         try
         {
             // §2023:14.6.12: "If commit and rollback is in effect, a rollback is executed. This rollback differs from user

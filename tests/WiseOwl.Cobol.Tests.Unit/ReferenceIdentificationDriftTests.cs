@@ -123,7 +123,7 @@ public sealed class ReferenceIdentificationDriftTests
     {
         var noProcedureReference = new Dictionary<string, string>
         {
-            ["ConstantEntryBinder.cs"] = "data-division constant entries resolve other entries' names, never a procedure-division operand",
+            ["ConstantLengthOperand.cs"] = "a constant entry's LENGTH OF / BYTE-LENGTH OF operand resolves a data-division entry's name, never a procedure-division operand",
             ["ObjectPropertyResolver.cs"] = "probes whether a qualified head resolves, to choose the property-chain reading; the head is identified through Identify",
             ["PtrBindBasedAndAddressablesPass.cs"] = "the whole-unit storage-claim scan of ADDRESS OF targets, which reads a declaration's depth, not a reference",
             ["CounterResolver.cs"] = "counts the data items spelled as a sum counter's name (an ambiguity count, no item used); the counter's own subscripts go through ReadSubscripts",

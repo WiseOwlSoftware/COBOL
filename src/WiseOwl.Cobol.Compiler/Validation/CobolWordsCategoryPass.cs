@@ -74,6 +74,6 @@ internal static class CobolWordsCategoryPass
         || (IntrinsicCatalog.TryGet(w, out var function) && function.IsDefinedAt(CobolWordsMap.DirectiveEdition));
 
     private static void Invalid(IDiagnosticSink sink, string message) =>
-        sink.Report(new EditionDiagnostic(DiagnosticCatalog.CobolWordsDirectiveInvalid.Code, EditionSeverity.Error,
+        sink.Report(new EditionDiagnostic(DiagnosticCatalog.CobolWordsDirectiveInvalid.Code, DiagnosticSeverity.Error,
             "cobol-words-directive-invalid", message, "", "ISO §2023:7.3.10.3"));
 }

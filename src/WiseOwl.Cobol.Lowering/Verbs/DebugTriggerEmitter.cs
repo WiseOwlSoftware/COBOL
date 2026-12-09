@@ -125,6 +125,10 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         }
     }
 
+    /// <summary>Whether a transfer here owes any section (<see cref="LandBeforeTransfer"/> would write a statement): a converted transfer that owes none is built whole as
+    /// nodes, and one that owes some keeps its text (kb/Work PB6893).</summary>
+    public bool OwesBeforeTransfer => _owedAfter.Any(owed => owed.Fires.Count > 0);
+
     /// <summary>⛔ The statement emitter calls this immediately before it emits a statement that transfers control away
     /// (<see cref="IBoundTransfersControl"/>) from inside the statements now being emitted: a statement that triggers an after-statement
     /// debugging section and holds the transfer in one of its imperative phrases (<c>IF D = 1 GO TO P</c>, <c>ADD 1 TO E NOT ON SIZE ERROR

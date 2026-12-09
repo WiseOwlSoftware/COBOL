@@ -1,0 +1,84 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Backend.Cil.Printing;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Compiler.Backend;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
+
+/// <summary>
+/// ⛔ THE IL PRINTER PRINTS THE EMIT TREE (kb/Work PB6939, plan r2 P3): a module built of tree nodes, printed by <see cref="IlPrinter"/>, written by each IL writer, verified by
+/// ILVerify and run. The values are what the C# the tree prints computes. Two carried rules are pinned by their IL: a statement after an unconditional transfer is not printed
+/// (kb/Work PB6867: C# warns CS0162 and emits none) and an identity conversion of a <c>float</c> or <c>double</c> rounds to its precision
+/// with <c>conv.r4</c>/<c>conv.r8</c> (kb/Work PB6918; ECMA-334 clause 12.9.7: an explicit cast to the operand's own floating type narrows an extended-precision value).
+/// </summary>
+public sealed class IlPrinterTests
+{
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Single = new(Primitive.Single);
+
+    private static EmitModule Probe()
+    {
+        var acc = new Local(0, "acc", Int);
+        var i = new Local(1, "i", Int);
+        var n = new ParamPlace(0, "n", Int);
+        EmitExpr L(Local l) => new Load(new LocalPlace(l));
+        EmitStmt Set(Local l, EmitExpr v) => new ExprStmt(new WiseOwl.Cobol.Lowering.Tree.Store(new LocalPlace(l), v));
+        Constant K(int v) => new(Int, v);
+        EmitExpr Add(EmitExpr a, EmitExpr b) => new Binary(BinaryOp.Add, a, b, false);
+
+        var loop = new While(new Binary(BinaryOp.Less, L(i), new Load(n), false), new Block([
+            new Switch(L(i), [
+                new SwitchSection([0], new Block([Set(acc, Add(L(acc), K(10)))])),
+                new SwitchSection([1, 2], new Block([Set(acc, Add(L(acc), K(1)))])),
+            ], new Block([Set(acc, Add(L(acc), K(100)))])),
+            Set(i, Add(L(i), K(1))),
+        ]));
+        var run = new MethodDecl("Run", [new ParameterDecl("n", Int, Nullability.Oblivious, null)], Int, Nullability.Oblivious, true, Visibility.Public, new Block([
+            new LocalDecl(acc, K(0)),
+            new LocalDecl(i, K(0)),
+            loop,
+            new Try(new Block([Set(acc, new Binary(BinaryOp.Multiply, L(acc), K(2), false))]), [], new Block([Set(acc, Add(L(acc), K(1)))])),
+            new Return(L(acc)),
+            Set(acc, K(999)),   // unreachable: never printed (PB6867)
+        ]), []);
+        var f = new ParamPlace(0, "f", Single);
+        var round = new MethodDecl("Round", [new ParameterDecl("f", Single, Nullability.Oblivious, null)], Single, Nullability.Oblivious, true, Visibility.Public, new Block([
+            new Return(new Conversion(new Binary(BinaryOp.Multiply, new Load(f), new Load(f), false), Single, ConversionKind.Identity, false, null)),
+        ]), []);
+        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round], []);
+        return new EmitModule([], new ModuleDecl("IlPrinterProbe", [type], []));
+    }
+
+    private static Emitted Print(string writer) =>
+        Emitted.Write(Writers.Of(writer), IlPrinter.Print(Probe(), new BackendOptions("IlPrinterProbe.dll", "IlPrinterProbe", EditionInfo.Latest, EmitPdb: false)));
+
+    [Theory]
+    [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
+    public void PrintedModule_Verifies_AndComputesWhatTheTreeSays(string writer)
+    {
+        Emitted emitted = Print(writer);
+        Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
+        emitted.Run(a =>
+        {
+            Type probe = a.GetTypes().Single(t => t.Name == "Probe");
+            int Run(int n) => (int)probe.GetMethod("Run")!.Invoke(null, [n])!;
+            Assert.Equal(1, Run(0));       // (0 * 2) + 1
+            Assert.Equal(225, Run(4));     // (10 + 1 + 1 + 100) * 2 + 1
+            Assert.Equal(0.25f, (float)probe.GetMethod("Round")!.Invoke(null, [0.5f])!);
+        });
+    }
+
+    [Theory]
+    [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
+    public void UnreachableStatement_IsNotPrinted_AndIdentityFloat_RoundsWithConvR4(string writer)
+    {
+        string view = Print(writer).View;
+        Assert.DoesNotContain("999", view, StringComparison.Ordinal);
+        Assert.Contains("conv.r4", view, StringComparison.Ordinal);
+    }
+}

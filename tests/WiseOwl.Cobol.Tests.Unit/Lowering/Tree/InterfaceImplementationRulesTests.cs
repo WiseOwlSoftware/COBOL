@@ -19,7 +19,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// </summary>
 public sealed class InterfaceImplementationRulesTests
 {
-    private const string ProgramName = "ICobolProgram";
     private static readonly RuntimeType Program = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "ICobolProgram", 0));
     private static readonly RuntimeType Selector = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime.Exceptions", "INonfatalSelector", 0));
     private static readonly RuntimeType Arg = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "CobolArg", 0));
@@ -107,7 +106,7 @@ public sealed class InterfaceImplementationRulesTests
         var module = Sound();
         Assert.Empty(EmitTreeChecker.Check(module));
         string text = CSharpPrinter.Print(module);
-        Assert.Contains("void " + ProgramName + ".Activate()", text);
+        Assert.Contains("void ICobolProgram.Activate()", text);
         Assert.Contains("int global::WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector.NonfatalDispatch(string ec)", text);
         Assert.Contains("bool ICobolProgram.IsCobol85", text);
         Assert.Contains("private readonly int __limit = 7;", text);
@@ -185,12 +184,54 @@ public sealed class InterfaceImplementationRulesTests
         Assert.Contains("WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector", RuntimeInterfaceMembers.Bases(Program.Type)!.Value);
     }
 
-    private static List<string> CSharpErrors(string text)
+    /// <summary>PB6882 review R1-6: two interfaces that each give a default body for one base member, neither inheriting the other, leave no most specific implementation
+    /// (CS8705) only when the type does not implement the member itself; a class's own implementation, explicit or public, is the most specific one and C# accepts it. The runtime
+    /// declares no such pair, so the rule's decision (<c>AmbiguousDefaults</c>) is driven directly, and C# states the expected answer for both shapes.</summary>
+    [Fact]
+    public void TwoDefaultBodiesForOneMember_AreAmbiguous_OnlyWhenTheTypeDoesNotImplementItItself()
     {
-        string source = "using WiseOwl.Cobol.Runtime;\nusing System;\nnamespace Cobol.T;\n" + text.Replace("[Expected]", "");
-        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Select(p => MetadataReference.CreateFromFile(p)).ToList();
-        var compilation = CSharpCompilation.Create("Shell", [CSharpSyntaxTree.ParseText(source)], references,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Disable));
-        return [.. compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.Id)];
+        const string Interfaces = "public interface IB { int D(); } public interface IL : IB { int IB.D() => 1; } public interface IR : IB { int IB.D() => 2; } ";
+        Assert.Contains("CS8705", CSharpErrors(Interfaces + "public sealed class C : IL, IR { }"));
+        Assert.Empty(CSharpErrors(Interfaces + "public sealed class C : IL, IR { public int D() => 3; }"));
+        Assert.Empty(CSharpErrors(Interfaces + "public sealed class C : IL, IR { int IB.D() => 3; }"));
+
+        var givers = new Dictionary<string, List<string>>(StringComparer.Ordinal) { ["N.IB|D()"] = ["N.IL", "N.IR"] };
+        static bool Inherits(string derived, string baseKey) => baseKey == "N.IB" && derived is "N.IL" or "N.IR";
+        Assert.Equal([("N.IB|D()", "N.IL", "N.IR")], EmitDeclarationChecker.AmbiguousDefaults(givers, Inherits, _ => false));
+        Assert.Empty(EmitDeclarationChecker.AmbiguousDefaults(givers, Inherits, d => d == "N.IB|D()"));
+        // one giver deriving from the other is the most specific one itself
+        Assert.Empty(EmitDeclarationChecker.AmbiguousDefaults(givers, (derived, baseKey) => Inherits(derived, baseKey) || (derived, baseKey) is ("N.IR", "N.IL"), _ => false));
+    }
+
+    /// <summary>⛔ The class-body door (kb/Work PB6902): a program class whose interface members and fields stand in its door as text is not refuted by D17 or B1, which cannot
+    /// see them; the printer writes the door after the declared members and before the nested types, so the class compiles as the text did; and admission refuses the type.</summary>
+    [Fact]
+    public void AClassWhoseMembersStandInItsDoor_IsNotRefuted_PrintsInPlace_AndIsNotAdmitted()
+    {
+        UnconvertedMembers Door(EmitBuilder b) => b.Stamp(new UnconvertedMembers([
+            new RecordedOperation(RecordedKind.Line, "public void Call(CobolArg[] args, CobolArg? returning) { }"),
+            new RecordedOperation(RecordedKind.Line, "void ICobolProgram.Activate() { }"),
+            new RecordedOperation(RecordedKind.Line, "public void CloseFiles() { }"),
+            new RecordedOperation(RecordedKind.Line, "private int __fromDoor;")], "test"));
+        // a body that names a field only the door declares: B1 cannot see it, so it does not refute it
+        MethodDecl Reader(EmitBuilder b) => b.Stamp(new MethodDecl("Read", [], Int, Nullability.Oblivious, false, Visibility.Private,
+            b.Block(b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "__fromDoor", Int, false))))), []));
+        var module = Module(b =>
+        {
+            var type = ProgramClass(b, methods: [Reader(b)], properties: []);
+            return [type with { Members = [type.Fields[0], Door(b), type.Methods[0], TypeOf(b, "Inner", visibility: Visibility.Internal)] }];
+        });
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = CSharpPrinter.Print(module);
+        // printed in declaration order: the field, the door, the method that follows it, the nested type
+        Assert.True(text.IndexOf("__limit", StringComparison.Ordinal) < text.IndexOf("void ICobolProgram.Activate()", StringComparison.Ordinal), text);
+        Assert.True(text.IndexOf("private int __fromDoor;", StringComparison.Ordinal) < text.IndexOf("Read()", StringComparison.Ordinal), text);
+        Assert.True(text.IndexOf("Read()", StringComparison.Ordinal) < text.IndexOf("class Inner", StringComparison.Ordinal), text);
+        Assert.Empty(CSharpErrors(text));
+        Assert.Contains(Admission.Decide(module, AdmissionPolicy.Explicit).Reasons, r => r.Text.Contains("raw C# text", StringComparison.Ordinal) || r.Text.Contains("still writes raw", StringComparison.Ordinal));
+        // without its door the same class is refuted: its interface members are missing (D17) and the field it reads is undeclared (B1)
+        var bare = Module(b => [ProgramClass(b, methods: [Reader(b)], properties: [])]);
+        Assert.Contains(EmitTreeChecker.Check(bare), f => f.Message.StartsWith("D17:", StringComparison.Ordinal));
+        Assert.Contains(EmitTreeChecker.Check(bare), f => f.Message.Contains("B1: ", StringComparison.Ordinal) && f.Message.Contains("__fromDoor", StringComparison.Ordinal));
     }
 }

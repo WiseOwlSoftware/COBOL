@@ -97,9 +97,20 @@ public sealed class RuntimeRefsPrinterTests
     {
         var b = Builder(out var family);
         using var scope = family;
-        var made = b.New(RuntimeRefs.CobolSizeError.New, b.Constant(Str, "detail"), b.Constant(Str, "EC-SIZE-TRUNCATION"));
-        Assert.Equal("new CobolSizeError(\"detail\", \"EC-SIZE-TRUNCATION\")", Print(made));
-        Assert.Contains(Print(made), RuntimeApi.SizeRaisingImage("t", "i", "detail"));
+        var made = b.New(RuntimeRefs.CobolDecWithPrecision.New, Name(b, "v", RuntimeRefs.Types.CobolDec), b.Constant(Int, 2));
+        Assert.Equal(RuntimeApi.DecWithKnownPrecision("v", 2), Print(made));
+    }
+
+    /// <summary>A size error is raised through its named factory (kb/Work PB6557: the constructor is private): the call
+    /// <c>RuntimeApi.SizeRaisingImage</c> throws.</summary>
+    [Fact]
+    public void ASizeErrorFactory_PrintsAsTheThrowRuntimeApiWrote()
+    {
+        var b = Builder(out var family);
+        using var scope = family;
+        var raised = b.Call(RuntimeRefs.CobolSizeError.Truncation, null, b.Constant(Str, "detail"));
+        Assert.Equal("CobolSizeError.Truncation(\"detail\")", Print(raised));
+        Assert.Contains($"throw {Print(raised)}", RuntimeApi.SizeRaisingImage("t", "i", "detail"));
     }
 
     [Fact]
@@ -111,13 +122,39 @@ public sealed class RuntimeRefsPrinterTests
         Assert.Equal(RuntimeApi.VarGroupEmpty, Print(empty));
     }
 
+    /// <summary>The registrar's <c>ProgramRegistry.Register</c> names its options (kb/Work PB6902 review round 1; <c>CallStyle.NamedArguments</c>): the tree states every argument by
+    /// position, and the C# names each option that is not at its default, <c>returning</c> and <c>formals</c> before <c>isFunction</c> and <c>externalizedName</c>, the order every
+    /// module was compiled with, since Roslyn spills a non-constant argument written out of parameter order to a temporary and the order is therefore IL.</summary>
+    [Fact]
+    public void TheRegistrarsCall_NamesItsOptionsInTheCompiledOrder_AndLeavesOutTheDefaults()
+    {
+        var b = Builder(out var family);
+        using var scope = family;
+        var item = b.New(RuntimeRefs.BoundaryItem.New, b.Constant(new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.NumProfile]), null), b.Constant(Int, -1),
+            b.Constant(RuntimeRefs.Types.ActivationDescription, null), b.Constant(RuntimeRefs.Types.CarrierLanding, null));
+        var nullableItem = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.BoundaryItem]);
+        var call = b.Call(RuntimeRefs.ProgramRegistry.Register, null, b.Constant(Str, "K"), b.Constant(Str, "N"), b.Constant(Str, null), b.Constant(Bool, false), b.Constant(Bool, true),
+            b.Constant(Bool, false), b.Constant(new GenericInstance(RuntimeRefs.Types.Func_2, [RuntimeRefs.Types.ICobolProgram, RuntimeRefs.Types.ICobolProgram]), null),
+            b.Constant(RuntimeRefs.Types.Action, null), b.Constant(Int, 1), b.Constant(Int, 1), b.Constant(Bool, false), b.Constant(Bool, true), b.Constant(Str, "k-ext"),
+            b.New(new CtorRef(nullableItem, [RuntimeRefs.Types.BoundaryItem]), item), b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [item]));
+        Assert.Equal("ProgramRegistry.Register(\"K\", \"N\", null, false, true, false, null, formalCount: 1, requiredCount: 1, "
+            + "returning: new BoundaryItem?(new BoundaryItem(null)), formals: new BoundaryItem[] { new BoundaryItem(null) }, isFunction: true, externalizedName: \"k-ext\")",
+            Print(call));
+        // every option at its default: none is named
+        var bare = b.Call(RuntimeRefs.ProgramRegistry.Register, null, b.Constant(Str, "K"), b.Constant(Str, "N"), b.Constant(Str, null), b.Constant(Bool, false), b.Constant(Bool, false),
+            b.Constant(Bool, false), b.Constant(new GenericInstance(RuntimeRefs.Types.Func_2, [RuntimeRefs.Types.ICobolProgram, RuntimeRefs.Types.ICobolProgram]), null),
+            b.Constant(RuntimeRefs.Types.Action, null), b.Constant(Int, -1), b.Constant(Int, 0), b.Constant(Bool, false), b.Constant(Bool, false), b.Constant(Str, null),
+            b.Constant(nullableItem, null), b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null));
+        Assert.Equal("ProgramRegistry.Register(\"K\", \"N\", null, false, false, false, null)", Print(bare));
+    }
+
     [Fact]
     public void AFieldOfAGenericType_AppliedToItsArguments_PrintsTheInstantiatedType()
     {
         var b = Builder(out var family);
         using var scope = family;
         var instance = b.Load(b.FieldAt(null, RuntimeRefs.CarrierLanding_1.Instance.On(Long)));
-        Assert.Equal(RuntimeApi.CarrierLanding("long"), Print(instance));
+        Assert.Equal("CarrierLanding<long>.Instance", Print(instance));
     }
 
     [Fact]

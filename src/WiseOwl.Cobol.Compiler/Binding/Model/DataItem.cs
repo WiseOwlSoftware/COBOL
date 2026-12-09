@@ -573,15 +573,14 @@ public sealed class DataItem
     }
 
     /// <summary>The identity of ONE OCCURRENCE of this item, for a COBOL-2002 clause operand written with integer-literal
-    /// subscripts (<c>RELATIVE KEY IS RK(2)</c>, §2002:5.1.3; kb/Work PB5602): the record and the item's name, the occurrence the
-    /// subscripts select, and that occurrence's storage, so two occurrences of one external table are two items. No subscripts
+    /// subscripts (<c>RELATIVE KEY IS RK(2)</c>, §2002:5.1.3; kb/Work PB5602): the record and that occurrence's storage (the
+    /// offset the subscripts select, so two occurrences of one external table are two items; no occurrence is a part of its own, kb/Work PB6860). No subscripts
     /// is the item's own identity (<see cref="ExternalItemIdentity()"/>).</summary>
     public ExternalDataItemIdentity? ExternalItemIdentity(IReadOnlyList<int> occurrence)
     {
         var storage = ExternalStorageRecord;
         if (storage is null) return null;   // not an external data item
         return new ExternalDataItemIdentity(storage.ExternalStorageName(),
-            string.Join(",", occurrence.Select(o => o.ToString(System.Globalization.CultureInfo.InvariantCulture))),
             RecordLayout.OffsetOf(this, occurrence), ByteWidth);
     }
 
@@ -621,7 +620,7 @@ public sealed class DataItem
     /// <summary>The type-name the entry's OWN TYPE clause wrote (ISO §2023:13.18.57), or null — the source fact, which
     /// expansion never clears (<see cref="TypeRefName"/> is the pending-expansion mark it clears). §2023:8.4.2.2.1 SR4's
     /// "type declaration … not referenced in any TYPE clause" asks it, so the answer does not depend on whether a
-    /// constant's length phrase expanded the entry ahead of the pipeline (<c>DataBinder.CompleteDescriptionAhead</c>,
+    /// constant's length phrase expanded the entry ahead of the pipeline (<c>DescriptionDemand.CompleteDescriptionAhead</c>,
     /// kb/Work PB2465).</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact about the entry the programmer wrote — a copy writes no TYPE clause of its own, and the carried type identity is TypeName")]
@@ -667,7 +666,7 @@ public sealed class DataItem
     /// item is not a table. For a fixed (Format 1) table this is the OCCURS count; for an occurs-depending (Format 2)
     /// table it is the MAXIMUM, integer-2 (ISO §2023:8.5.1.8 — "the physical capacity is fixed at compile time; the
     /// logical capacity may vary"). The variable current count lives in <see cref="OccursSpec"/>. A data description
-    /// entry's table gets it once its item exists (<see cref="BindTableBounds"/>, kb/Work PB1941).</summary>
+    /// entry's table gets it once its item exists (<see cref="DataBinder.BindTableBounds"/>, kb/Work PB1941).</summary>
     [DescriptionCopy(DescriptionCopyKind.MemberOnly,
         "ISO §2023:13.18.49.3 SR5 forbids OCCURS on data-name-1 and §2023:13.16.3 SR12/SR14 make a SUBJECT's own OCCURS the array-of-description form; a cloned SUBORDINATE's OCCURS is part of the type (§2023:13.18.58.4 GR1)")]
     public int? Occurs { get => _occurs; init => _occurs = value; }
@@ -688,7 +687,7 @@ public sealed class DataItem
     /// "The length of data-name-1 or data-name-2 shall not be dependent, directly or indirectly, upon the value of
     /// constant-name-1" — is not violated, since an element's length does not depend on the occurrence count). The
     /// operand bound ahead then sees this item as the table it is (<see cref="IsTable"/>), so its subscripts are
-    /// screened against the real dimensions. Only the binder sets it, and <see cref="BindTableBounds"/> clears it, so
+    /// screened against the real dimensions. Only the binder sets it, and <see cref="DataBinder.BindTableBounds"/> clears it, so
     /// it is false on every item after binding.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "binder-transient: false once the entry's bounds are bound, before any copy is made")]
@@ -1537,7 +1536,7 @@ public sealed class DataItem
     /// carrier's component for a dynamic table was its occurrences' concatenated images, which cannot be split back into
     /// elements that each hold components of their own — and MOVE, comparison and CALL were a run-time loud on source
     /// §2023:14.6.9.2 and §2023:14.6.9.3 define. The carrier now holds such a table as ONE nested component whose occurrences ride
-    /// as their own carriers (<c>CobolVarGroup.Elements</c>), so the one-way image and the carrier admit exactly the same
+    /// as their own carriers (<c>VarComponent.Elements</c>), so the one-way image and the carrier admit exactly the same
     /// groups and are one capability. (Since the R40 INDEX pin no LEAF KIND excludes a group — only the shapes here
     /// do.)</para>
     /// <para>⛔ A RECORD IS THE SAME CAPABILITY (kb/Work PB2497). A file or sort record — WRITE, REWRITE, RELEASE, READ,

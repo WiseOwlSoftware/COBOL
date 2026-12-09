@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -18,6 +19,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, PtrEmitter ptr, MoveEmitter move,
     ReceiverBracketEmitter brackets, DebugTriggerEmitter debug)
 {
+    /// <summary>The stems of the locals a several-receiver pointer SET evaluates its one sender into (<see cref="EmitContext.SendOnceName"/>), in the text and in <c>SetNodes</c>.</summary>
+    internal const string PointerStem = "setPtr", ProgramPointerStem = "setPp", FunctionPointerStem = "setFp";
+
     /// <summary>The DATA DIVISION emitter of THIS unit, built once on first use — the SET lane reaches it for
     /// exactly one thing: <see cref="DataEmitter.ValueImageOf"/>, the ONE §2023:13.18.63 VALUE recipe §2023:14.9.39.4 GR6
     /// places a level-88 literal by (kb/Work PB560). Lazy and cached for the same reason the report lane's twin
@@ -47,12 +51,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     public void EmitSetTo(BoundSetTo s)
     {
         var w = ctx.Writer;
+        bool tableRange = s.ValueIsArithmeticExpression && SetIndexTableRange;
+        if (SetNodes.TryIndexes(ctx, brackets, debug, s.Targets, s.Value, null, tableRange, out var nodes)) { WriteNodes(nodes); return; }
         string guard = LandAmount(s.Value, SetAmountRule.IndexTo, "SET index-name TO", out string tmp, "set");
         // GR2: each receiver is identified as it is changed, so an object-property receiver's accessors go around ITS store
         // (kb/Work PB2078), and a debugging section that describes it reads the identification its store made (§1985:VI.6.23.4 GR3d: "Any
         // subscripting associated with identifier-1 is evaluated immediately before the value of the respective data item is changed";
         // kb/Work PB5385).
-        bool tableRange = s.ValueIsArithmeticExpression && SetIndexTableRange;
         using (w.Block($"if ({guard})"))
             foreach (var t in s.Targets)
             {
@@ -64,6 +69,12 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
                 }
                 else brackets.Receive(t, () => StoreSetTarget(IdentifiedAtStore(t), new NumX(tmp, 0)));
             }
+    }
+
+    /// <summary>Write the statements of a converted SET (<see cref="SetNodes"/>) where the text it replaces would stand.</summary>
+    private void WriteNodes(IEnumerable<EmitStmt> nodes)
+    {
+        foreach (var node in nodes) ctx.Writer.Node(node);
     }
 
     /// <summary>Whether this edition's SET of an index-name tests the table range: where checking for EC-BOUND-SUBSCRIPT can be
@@ -99,9 +110,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     public string LandAmount(NumX x, SetAmountRule rule, string detail, out string valueVar, string prefix)
     {
         x = num.LandedAmount(x);
-        int id = ctx.Names.NextSet();
-        valueVar = $"__{prefix}{id}";
-        string raw = $"__amt{id}";
+        (string raw, valueVar) = LandingNames(ctx.Names.NextSet(), prefix);
         switch (x.Carrier)
         {
             case NumXCarrier.Binary64:
@@ -114,6 +123,10 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         ctx.Writer.Line($"Int128 {raw} = (Int128)({x.Expr});");
         return RuntimeApi.IndexTryAmount(raw, $"{x.Scale}", rule, detail, valueVar);
     }
+
+    /// <summary>The names of the two locals one landing declares, from the statement's number <paramref name="id"/> (<see cref="NameAllocator.NextSet"/>): the raw amount and the landed occurrence
+    /// number. The one spelling of them for the text (<see cref="LandAmount(NumX,SetAmountRule,string,out string,string)"/>) and the tree (<c>SetNodes</c>).</summary>
+    internal static (string Raw, string Value) LandingNames(int id, string prefix) => ($"__amt{id}", $"__{prefix}{id}");
 
     /// <inheritdoc cref="LandAmount(NumX,SetAmountRule,string,out string,string)"/>
     private string LandAmount(BoundExpr amount, SetAmountRule rule, string detail, out string valueVar, string prefix) =>
@@ -129,12 +142,19 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// half at arity one, and a mixed statement could not be expressed at all.</para></summary>
     public void EmitSetPointer(BoundSetPointer s)
     {
+        // A copy of one data pointer into identifier-5 receivers is emit-tree nodes; an ADDRESS OF sender and a based data-name-1 receiver keep the text (kb/Work PB6874).
+        if (s.Address is null && s.Receivers.All(r => r.Based is null)
+            && SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.DataPointer, [.. s.Receivers.Select(r => r.Pointer!)], s.Source, s.ToNull, out var nodes))
+        {
+            WriteNodes(nodes);
+            return;
+        }
         // The sender is ONE operand OUTSIDE the printed repetition, so it is evaluated ONCE (kb/Work PB394) —
         // which also makes `SET P1 P2 TO ADDRESS OF R` and a receiver that names the sender's own item agree
         // with the rule. A TO NULL sender is the constant and needs no local.
         string src = s.ToNull ? $"{RuntimeApi.Access.ManagedPointerNull}"
             : ctx.SendOnce(s.Address is { } a ? ptr.AddressOfText(a)   // §2023:8.4.3.11 data-address-identifier sender
-                                              : PlaceRenderer.Read(s.Source!), s.Receivers.Count, "setPtr");
+                                              : PlaceRenderer.Read(s.Source!), s.Receivers.Count, PointerStem);
         BoundOperand? sender = s.ToNull ? null : s.Address is { } ad ? new BoundAddressOperand(ad, null) : new BoundFieldOperand(s.Source!);
         foreach (var r in s.Receivers)
             if (r.Based is { } based) ptr.EmitSetAddressOfBased(based, src);       // GR13 — data-name-1
@@ -158,6 +178,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// locale-name / a saved locale / the defaults); GR24 / GR21 are the runtime's EC-LOCALE-MISSING / -INVALID-PTR.</summary>
     public void EmitSetLocale(BoundSetLocale s)
     {
+        if (SetNodes.TrySetLocale(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
         string state = $"{RuntimeApi.Access.RunUnitCurrent}.Locale";
         string cats = s.Categories == LocaleCategorySet.All ? $"{RuntimeApi.Access.LocaleCategorySetAll}"
             : string.Join(" | ", Enum.GetValues<LocaleCategorySet>().Where(c => c is not (LocaleCategorySet.None or LocaleCategorySet.All) && s.Categories.HasFlag(c)).Select(c => $"LocaleCategorySet.{c}"));
@@ -175,9 +196,15 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
 
     /// <summary><c>SET identifier TO LOCALE {LC_ALL | USER-DEFAULT}</c> (ISO §2023:14.9.39 Format 12; GR26/GR27): a saved-locale
     /// handle into the data-pointer.</summary>
-    public void EmitSaveLocale(BoundSaveLocale s) =>
+    public void EmitSaveLocale(BoundSaveLocale s)
+    {
+        if (SetNodes.TrySaveLocale(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
         ctx.Writer.Line(PlaceRenderer.Write(s.Target, $"{RuntimeApi.Access.RunUnitCurrent}.Locale.Save(userDefault: {(s.UserDefault ? "true" : "false")})")
             + $"   // SET … TO LOCALE {(s.UserDefault ? "USER-DEFAULT" : "LC_ALL")} (ISO §2023:14.9.39 Format 12)");
+    }
+
+    /// <summary>The name of the local one SET pointer UP/DOWN BY carries its amount in, from the unit's pointer-statement number.</summary>
+    internal static string PointerAmountName(int id) => $"__ptrBy{id}";
 
     private static string CsLiteral(string s) => CSharpLiteral.Format(s, quote: true);
 
@@ -185,8 +212,9 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// a straight carrier copy — the Format-4 data-pointer twin over <c>ProgramPointer</c>.</summary>
     public void EmitSetProgramPointer(BoundSetProgramPointer s)
     {
+        if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.ProgramPointer, s.Targets, s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
         string src = s.ToNull ? $"{RuntimeApi.Access.ProgramPointerNull}"
-            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, "setPp");   // §2023:14.9.39.4 GR16 (PB394)
+            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, ProgramPointerStem);   // §2023:14.9.39.4 GR16 (PB394)
         BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
         foreach (var t in s.Targets)
             ctx.Writer.Line(StorePointer(sender, s.Targets.Count, t, src) + "   // SET program-pointer (ISO §2023:14.9.39 Format 9)");
@@ -199,8 +227,9 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// content NULL-or-same-signature by construction. kb/Work PB452.</summary>
     public void EmitSetFunctionPointer(BoundSetFunctionPointer s)
     {
+        if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.FunctionPointer, s.Targets, s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
         string src = s.ToNull ? $"{RuntimeApi.Access.FunctionPointerNull}"
-            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, "setFp");   // §2023:14.9.39.4 GR14 (PB394)
+            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, FunctionPointerStem);   // §2023:14.9.39.4 GR14 (PB394)
         BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
         foreach (var t in s.Targets)
             ctx.Writer.Line(StorePointer(sender, s.Targets.Count, t, src) + "   // SET function-pointer (ISO §2023:14.9.39.2 Format 8)");
@@ -212,6 +241,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// is a plain value, so the store is in place. kb/Work PB4740.</summary>
     public void EmitSetMessageTag(BoundSetMessageTag s)
     {
+        if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.MessageTag, [s.Target], s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
         string src = s.ToNull ? $"{RuntimeApi.Access.MessageTagNull}" : PlaceRenderer.Read(s.Source!);
         ctx.Writer.Line(PlaceRenderer.Write(s.Target, src) + "   // SET message-tag (ISO §2023:14.9.39 Format 17)");
     }
@@ -225,9 +255,10 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     public void EmitSetUpDown(BoundSetUpDown s)
     {
         var w = ctx.Writer;
+        bool tableRange = SetIndexTableRange;
+        if (SetNodes.TryIndexes(ctx, brackets, debug, s.Targets, s.Amount, s.Down, tableRange, out var nodes)) { WriteNodes(nodes); return; }
         string verb = $"SET index-name {(s.Down ? "DOWN" : "UP")} BY";
         string guard = LandAmount(s.Amount, SetAmountRule.IndexBy, verb, out string tmp, "set");
-        bool tableRange = SetIndexTableRange;
         using (w.Block($"if ({guard})"))
             foreach (var t in s.Targets)
             {
@@ -244,6 +275,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// active (GR31). The register carries no storage; the operation is on the <c>CobolDynTable&lt;T&gt;</c> itself.</summary>
     public void EmitSetCapacity(BoundSetCapacity s)
     {
+        if (SetNodes.TryCapacity(ctx, s, out var nodes)) { WriteNodes(nodes); return; }
         var w = ctx.Writer;
         string call = s.Kind switch
         {
@@ -311,13 +343,12 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     {
         foreach (var st in s.Stores)
         {
-            if (st.Ieee is { } which)
+            if (SetNodes.TryIeeeStore(ctx, st, out var node)) { ctx.Writer.Node(node); continue; }
+            if (st.IeeeBits is { } bits)
             {
                 bool single = st.Target.Item.Pic!.IsSingle;
-                string ieee = RuntimeApi.FloatFromBits(IeeeSpecials.Bits(which, single, st.NegativeSign), single);
-                ctx.Writer.Line(PlaceRenderer.Write(st.Target, st.Target.Item.StoreAsImage
-                    ? RuntimeApi.NumFormatImageFloat(ieee, st.Target.Item.ProfileName, st.Target.Item.Pic!.IsSingle)
-                    : ieee));
+                string ieee = RuntimeApi.FloatFromBits(bits, single);
+                ctx.Writer.Line(PlaceRenderer.WriteCarrier(st.Target, ieee));
                 continue;
             }
             move.Emit(st.Store!);
@@ -348,9 +379,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
                 // A WINDOWED index data item (Tier-B / image-stored — the Step D arm-1 dissolution) stores
                 // its 8 occurrence-number bytes (the R40 pin); a native one takes the raw long unchanged
                 // (§2023:14.9.39.4 GR2b). The raw arm against a window was CS1503 in generated code.
-                ctx.Writer.Line(PlaceRenderer.Write(p, p.Item.StoreAsImage
-                    ? RuntimeApi.NumFormatImage(NumericRenderer.Align(value, 0), p.Item.ProfileName)
-                    : NumericRenderer.Align(value, 0)));
+                ctx.Writer.Line(PlaceRenderer.WriteCarrier(p, NumericRenderer.Align(value, 0)));
                 break;
             case SetPlaceTarget { Place: var p }:
                 arith.StoreArith(p, value, CobolRounding.Truncation);
@@ -397,9 +426,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
                     ? RuntimeApi.NumParseImage(PlaceRenderer.Read(p), p.Item.ProfileName, sending: false)
                     : PlaceRenderer.Read(p);
                 string augmented = RuntimeApi.IndexAugment($"(long)({cur})", by, down, detail);
-                ctx.Writer.Line(PlaceRenderer.Write(p, p.Item.StoreAsImage
-                    ? RuntimeApi.NumFormatImage(augmented, p.Item.ProfileName)
-                    : augmented));
+                ctx.Writer.Line(PlaceRenderer.WriteCarrier(p, augmented));
                 break;
             case SetPlaceTarget { Place: var p }:
                 arith.StoreArith(p, num.Combine(num.FieldNum(p), op, amount, ReceiverContext.None), CobolRounding.Truncation);
@@ -430,7 +457,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             // <para>What the private recipe deleted here could not answer, each MEASURED on its own probe:
             // a NUMERIC-EDITED variable took the raw literal text (`88 E-TEN VALUE 10` over `PIC ZZ9.99` stored
             // `10    `, not ` 10.00` — §2023:13.18.63.3 SR6 converts it "according to the rules for the MOVE
-            // statement"); a FLOAT variable took `UnscaledAtScale(…, 0)`, dropping the fraction (`VALUE 0.5`
+            // statement"); a FLOAT variable took the literal's unscaled integer at scale 0, dropping the fraction (`VALUE 0.5`
             // stored 0 — §2023:13.18.63.4 GR17/GR1's "approximation of the arithmetic value"); BLANK WHEN ZERO was
             // ignored (`88 B-ZERO VALUE 0` over `PIC ZZ9 BLANK WHEN ZERO` stored `0  `, not spaces —
             // §2023:13.18.63.3 SR8 NOTE 2); a PICTURE format-2 (LOCALE) variable had no runtime compose at all

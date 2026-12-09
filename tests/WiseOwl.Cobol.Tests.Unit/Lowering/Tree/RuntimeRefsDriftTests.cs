@@ -84,7 +84,7 @@ public sealed class RuntimeRefsDriftTests
         foreach ((string name, EmitValue reference) in References)
         {
             EmitType declaring = reference switch { MethodRef m => m.DeclaringType, CtorRef c => c.DeclaringType, FieldRef f => f.DeclaringType, PropertyRef p => p.DeclaringType, _ => throw new InvalidOperationException(name) };
-            Assert.True(known.Contains(EmitTypeText.Format(declaring)), $"{name} declares a type absent from RuntimeRefs.AllTypes");
+            Assert.True(declaring is PrimitiveType || known.Contains(EmitTypeText.Format(declaring)), $"{name} declares a type absent from RuntimeRefs.AllTypes");
         }
     }
 
@@ -142,9 +142,29 @@ public sealed class RuntimeRefsDriftTests
     [Fact]
     public void TheTreeCatalogue_AndTheCilCatalogue_HoldTheSameRuntimeMembers()
     {
-        int tree = References.Count(r => r.Reference is MethodRef or CtorRef or FieldRef);
+        int tree = References.Count(r => r.Reference is MethodRef or CtorRef or FieldRef && IsRuntimeMember(r.Reference));
         int cil = RuntimeMembers.AllMembers.Count(m => m.Declaring.Assembly == RuntimeAssemblyName);
         Assert.Equal(cil, tree);
+    }
+
+    /// <summary>The base-library members the tree names (the Lowering project's <c>base-library.members.txt</c>, kb/Work PB6872) are members the IL printers resolve too: each is a
+    /// member of the CIL catalogue's base-library list, so a lowering never names one an IL printer has no reference for.</summary>
+    [Fact]
+    public void EveryBaseLibraryReference_IsInTheCilCatalogue()
+    {
+        var baseLibrary = References.Where(r => r.Reference is MethodRef or CtorRef or FieldRef && !IsRuntimeMember(r.Reference)).ToList();
+        Assert.NotEmpty(baseLibrary);
+        var cil = RuntimeMembers.AllMembers.Where(m => m.Declaring.Assembly != RuntimeAssemblyName).Select(m => (m.Declaring.FullName, m.Name, m.Parameters.Length)).ToHashSet();
+        foreach ((string name, EmitValue reference) in baseLibrary)
+            Assert.True(cil.Contains((TypeOf(reference), NameOfMember(reference), ParameterCount(reference))), $"{name} names a base-library member the CIL catalogue does not hold");
+    }
+
+    private static int ParameterCount(EmitValue reference) => reference switch { MethodRef m => m.ParameterTypes.Length, CtorRef c => c.ParameterTypes.Length, _ => 0 };
+
+    private static bool IsRuntimeMember(EmitValue reference)
+    {
+        EmitType declaring = reference switch { MethodRef m => m.DeclaringType, CtorRef c => c.DeclaringType, FieldRef f => f.DeclaringType, PropertyRef p => p.DeclaringType, _ => throw new InvalidOperationException() };
+        return DeclaringTypeRef(declaring).Assembly == RuntimeAssemblyName;
     }
 
     // ── reading a reference against reflection ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -152,7 +172,7 @@ public sealed class RuntimeRefsDriftTests
     private static string TypeOf(EmitValue reference)
     {
         EmitType declaring = reference switch { MethodRef m => m.DeclaringType, CtorRef c => c.DeclaringType, FieldRef f => f.DeclaringType, PropertyRef p => p.DeclaringType, _ => throw new InvalidOperationException() };
-        TypeRef type = ((RuntimeType)declaring).Type;
+        TypeRef type = DeclaringTypeRef(declaring);
         return type.Namespace + "." + type.Name;
     }
 
@@ -165,12 +185,25 @@ public sealed class RuntimeRefsDriftTests
         _ => throw new InvalidOperationException(),
     };
 
+    /// <summary>The reflected type a reference's declaring type names: a runtime type from the built runtime, a base-library type (a line of the Lowering project's
+    /// <c>base-library.members.txt</c>) from the base library the tests run on, by the assembly the line names (<c>System.Console</c> is no type of the core library; a
+    /// <c>System.Runtime</c> type forwards to it; kb/Work PB6892, PB6893).</summary>
     private static Type DeclaringOf(EmitType declaring)
     {
-        TypeRef type = ((RuntimeType)(declaring is GenericInstance g ? g.Definition : declaring)).Type;
-        Assert.Equal(RuntimeAssemblyName, type.Assembly);
-        return Runtime.GetType((type.Namespace.Length == 0 ? "" : type.Namespace + ".") + type.Name, throwOnError: true)!;
+        TypeRef type = DeclaringTypeRef(declaring);
+        string fullName = (type.Namespace.Length == 0 ? "" : type.Namespace + ".") + type.Name;
+        return type.Assembly == RuntimeAssemblyName ? Runtime.GetType(fullName, throwOnError: true)! : Type.GetType($"{fullName}, {type.Assembly}", throwOnError: true)!;
     }
+
+    /// <summary>The type a reference's declaring type names: a runtime or base-library type as it is stated, a generic instance by its definition, and a primitive (a
+    /// member of <c>string</c> or <c>int</c>, which the tree states as the primitive, kb/Work PB6906) as the core library's type of that name.</summary>
+    private static TypeRef DeclaringTypeRef(EmitType declaring) => declaring switch
+    {
+        RuntimeType r => r.Type,
+        GenericInstance { Definition: RuntimeType d } => d.Type,
+        PrimitiveType p => new TypeRef("System.Runtime", "System", p.Kind.ToString(), 0),
+        _ => throw new InvalidOperationException($"a reference declared by {EmitTypeText.Format(declaring)}"),
+    };
 
     private static void Check(EmitValue reference, List<string> findings, string name)
     {
@@ -260,8 +293,17 @@ public sealed class RuntimeRefsDriftTests
         if (type.IsByRef) return new ByRefType(Shape(type.GetElementType()!), byRef);
         if (type.IsArray) return new ArrayType(Shape(type.GetElementType()!));
         if (type.IsGenericParameter) return new GenericParameter(type.GenericParameterPosition, type.DeclaringMethod is null ? GenericOwner.Type : GenericOwner.Method);
-        if (type.IsConstructedGenericType) return new GenericInstance(Shape(type.GetGenericTypeDefinition()), [.. type.GetGenericArguments().Select(a => Shape(a))]);
+        // a generic type in a member's signature is an instance: reflection gives a definition's own self-instantiation (ManagedPointer<T> in ManagedPointer<T>) as the
+        // definition, which the generator writes as the instance over the definition's parameters (kb/Work PB6912)
+        if (type.IsConstructedGenericType || type.IsGenericTypeDefinition)
+            return new GenericInstance(Definition(type.IsConstructedGenericType ? type.GetGenericTypeDefinition() : type), [.. type.GetGenericArguments().Select(a => Shape(a))]);
         if (Primitives.TryGetValue(type, out Primitive primitive)) return new PrimitiveType(primitive);
+        return Definition(type);
+    }
+
+    /// <summary>A named type itself, a generic one as its definition.</summary>
+    private static RuntimeType Definition(Type type)
+    {
         string name = type.Name;
         for (Type? outer = type.DeclaringType; outer is not null; outer = outer.DeclaringType) name = outer.Name + "+" + name;
         string ns = (type.DeclaringType is null ? type : OutermostOf(type)).Namespace ?? "";

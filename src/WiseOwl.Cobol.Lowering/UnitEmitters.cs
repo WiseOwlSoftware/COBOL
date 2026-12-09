@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Verbs;
 
@@ -58,11 +59,13 @@ internal sealed class UnitEmitters
 
     public UnitEmitters(CodeWriter w, DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
         DispatchState dispatchState, EcState ecState, CallUnitState callState, OoEmitter oo,
-        Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, string? selfType = null, Func<DataItem, string>? profileOwner = null)
+        Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, IEnumerable<(DataBindResult Data, string Class)> containers,
+        string? selfType = null, string? unitType = null)
     {
         Places = places;
         Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations,
-            selfType is null ? null : new TreeEmission(selfType, data.StorageTier.StaticRootFields, data.StorageTier.StaticIndexCells, profileOwner ?? (_ => selfType)));
+            selfType is null ? null : new TreeEmission(selfType, data.StorageTier.StaticRootFields, data.StorageTier.StaticIndexCells,
+                TreeEmission.ProfileOwners(data, selfType, containers)), unitType);
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);

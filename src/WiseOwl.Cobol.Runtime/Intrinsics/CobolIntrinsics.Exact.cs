@@ -61,8 +61,8 @@ public static partial class CobolIntrinsics
         if (n < 0)                                           // EC-ARGUMENT-FUNCTION raise point / §2023:15.3 default 0
             return Exceptions.ExceptionState.ArgumentError($"FACTORIAL argument {n} violates {Exceptions.ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 rule 1")} (shall be an integer greater than or equal to zero)");
         if (n > 33)
-            throw new CobolSizeError($"FACTORIAL({n}) exceeds the native Int128 intermediate (33! is the "
-                + "largest representable factorial; ISO §2023:15.36.4 r1c evaluated per §2023:8.8.1.3)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow($"FACTORIAL({n}) exceeds the native Int128 intermediate (33! is the "
+                + "largest representable factorial; ISO §2023:15.36.4 r1c evaluated per §2023:8.8.1.3)");
         Int128 r = 1;
         for (long i = 2; i <= n; i++) r *= i;
         return r;
@@ -277,8 +277,8 @@ public static partial class CobolIntrinsics
     /// <summary>The §2023:14.7.5 rule 5 condition itself, for the bodies whose carrier is not <see cref="Int128"/>
     /// (the unsigned-wide <see cref="IntegerPartU"/>) — the ONE message and EC name (see <see cref="SizeEscape"/>).</summary>
     private static CobolSizeError SizeEscapeError(string fn) =>
-        new($"FUNCTION {fn}: an arithmetic operation took the intermediate outside the Int128 carrier's range "
-            + "(NUMERIC_DESIGN.md D1; ISO §2023:14.7.5 rule 5)", "EC-SIZE-OVERFLOW");
+        CobolSizeError.Overflow($"FUNCTION {fn}: an arithmetic operation took the intermediate outside the Int128 carrier's range "
+            + "(NUMERIC_DESIGN.md D1; ISO §2023:14.7.5 rule 5)");
 
     /// <summary>The sum of two aligned unscaled operands at the exact carrier's boundary
     /// (see <see cref="SizeEscape"/>).</summary>
@@ -476,6 +476,7 @@ public static partial class CobolIntrinsics
     /// midpoint in binary64 and the cast then ties to even. The result is returned as the binary64 that holds the
     /// binary32 EXACTLY, so the caller's <c>(float)</c> cast is exact (the <see cref="FloatResultant"/>
     /// convention). Same scan and reject projection as <see cref="NumvalFDouble"/>.</summary>
+    [CorrectlyRounded]
     public static double NumvalFSingle(string text, bool commaMode = false, int digitCap = 31)
     {
         NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits: 4, capacityExponent: null);
@@ -495,6 +496,7 @@ public static partial class CobolIntrinsics
     /// conversion (as <see cref="NumvalFSingle"/> is <see cref="CobolFloat.ScaledToSingle"/>; kb/Work PB2658) — never a
     /// multiply chain of two roundings; a magnitude past binary64 is ±Infinity. Same scan, same reject projection as the
     /// twins.</summary>
+    [CorrectlyRounded]
     public static double NumvalFDouble(string text, bool commaMode = false, int digitCap = 31)
     {
         NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits: 4, capacityExponent: null);

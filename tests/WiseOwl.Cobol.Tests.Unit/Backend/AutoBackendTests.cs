@@ -84,7 +84,8 @@ public sealed class AutoBackendTests
         {
             Assert.True(result.Success, string.Join("\n", result.Errors));
             Assert.Equal(BackendId.CSharp, result.Backend);
-            Assert.Contains("raw C# text recorded by", result.BackendReason, StringComparison.Ordinal);
+            // the first decline: the program shell, whose module header is a node, is not lowered (kb/Work PB6939)
+            Assert.Contains("is unconverted, below the lowered the auto back end needs", result.BackendReason, StringComparison.Ordinal);
             Assert.Equal(0, constructed);
         }
         finally { ScratchDirectory.Remove(dir); }

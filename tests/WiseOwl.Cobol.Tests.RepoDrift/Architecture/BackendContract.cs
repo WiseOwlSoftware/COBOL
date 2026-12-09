@@ -98,8 +98,8 @@ internal static class BackendContract
         ]),
         new(NeutralKind.ClrName,
         [
-            // where a guarded formal's omitted boolean lives: the identifier the compiler allocated (kb/Work PB6872)
-            "Model.OmittedPresence.Name", "Model.OmittedPresence+Member.MemberName", "Model.OmittedPresence+Member.Name", "Model.OmittedPresence+Parameter.ParameterName", "Model.OmittedPresence+Parameter.Name",
+            // the identifier of a guarded formal's omitted boolean: the program class's presence member or the method's presence parameter (kb/Work PB971, PB6878)
+            "Model.OmittedProbe+Carrier.PresenceMember", "Model.OmittedFormalGuard.PresenceName",
             // the generated operand walk's manifest: the field and property names of each walked node, read by its drift test only
             // (BoundOperandWalkDriftTests, kb/Work PB6224)
             "Bound.BoundOperandWalk.Manifest()",
@@ -125,6 +125,9 @@ internal static class BackendContract
             "Model.CsNameScope.RecordStructReserved",
             "Model.CsNames.Allocate()", "Model.CsNames.DeriveImportedTypeNames()", "Model.CsNames.SimpleName()", "Model.CsNames.CSharpNamespace()",
             "Model.CsNames.CSharpReservedKeywords", "Model.CsNames.HostEntryMembers", "Model.CsNames.ImportedNamespaces",
+            // the CLR namespaces a module imports, by name (ModuleDecl.Imports, kb/Work PB6939): metadata names, which each back end spells
+            "Model.CsNames.SystemNamespace", "Model.CsNames.RuntimeNamespace", "Model.CsNames.RuntimeIoNamespace",
+            "Model.CsNames.RuntimeExceptionsNamespace", "Model.CsNames.RuntimeGlobalizationNamespace",
             "Model.CsNames.ImportedTypeNames", "Model.CsNames.ProgramClassMembers", "Model.CsNames.RecordStructMembers",
             "Model.DataItem.Sanitize()", "Model.DataItem.IdentifierCharacters()", "Model.DataItem.WordIdentifier()",
             // the synthesized CLR names of the OO model (NamingConvention, the one naming of every compiler-made member and
@@ -140,6 +143,8 @@ internal static class BackendContract
             "Model.NamingConvention.InstanceFileKeyName()", "Model.NamingConvention.InstanceFileKeyPrefix",
             "Model.NamingConvention.SetAccessorName()", "Model.NamingConvention.SumCounterName()",
             "Model.NamingConvention.SumCounterPrefix", "Model.OoClassSymbol.FactoryOrInstanceClrNames",
+            // every type an object reference to a class may be typed by, its interfaces when it is carried (kb/Work PB6939, PB6947)
+            "Model.OoClassSymbol.ReferenceClrNames",
             // the class interfaces and copies of multiple class inheritance (kb/Work PB5580): allocated CLR names of one family
             "Model.NamingConvention.ClassInterfaceName()", "Model.NamingConvention.ClassInterfacePrefix",
             "Model.NamingConvention.FactoryInterfaceName()", "Model.NamingConvention.FactoryInterfacePrefix",
@@ -263,12 +268,12 @@ internal static class BackendContract
         [
             "Model.DataItem.PointerRestrictionIdentity", "Model.PictureClauseIdentity.Key",
             // the corresponding external data item an external file's clauses name, compared across describers (kb/Work PB2418)
-            // a value whose parts stay apart (kb/Work PB5888 review R1-1): the external record's externalized name, the
-            // selected occurrence, and the length-prefixed Key the run-time descriptor carries
+            // a value whose parts stay apart (kb/Work PB5888 review R1-1): the external record's externalized name and the
+            // length-prefixed Key the run-time descriptor carries
             "Model.DataItem.ExternalizedRecordName()", "Model.ExternalDataItemIdentity.Record",
             // ... and the one ISO §2023:13.18.22.4 GR5 reading both that name and an FD's ExternalName are formed by (kb/Work PB2724)
             "Model.ExternalClauseName.Of()",
-            "Model.ExternalDataItemIdentity.Occurrence", "Model.ExternalDataItemIdentity.Key",
+            "Model.ExternalDataItemIdentity.Key",
             // the run-unit storage an external record lies in, the Record part of that identity: an FD IS EXTERNAL file's
             // record-area cell, keyed FD::<file> for every describer of the file (kb/Work PB3212)
             "Model.DataItem.ExternalStorageName()", "Model.FileModel.ExternalAreaName()", "Model.FileModel.ExternalAreaPrefix",
@@ -322,7 +327,7 @@ internal static class BackendContract
         // L9: C# source text, runtime type and member spellings, and C# operators on the model and the bound tree.
         new("L9", ["PB3252"],
         [
-            "Model.PicInfo.DefaultInitializer", "Model.PicInfo.ProfileInitializer()",
+            "Model.PicInfo.DefaultInitializer",
             "Model.ObjectRefDescriptor.ClrTypeName",
             "Model.OmittedProbe+Carrier.CarrierField",
             "Model.OmittedProbe+MethodFlag.FlagParam", "Model.DataItem.ListedFieldType",

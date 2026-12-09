@@ -46,6 +46,11 @@ public sealed class CodeWriterTests
                     new Constant(new PrimitiveType(Primitive.Int32), 1) { Origin = EmitFamily.Move }) { Origin = EmitFamily.Move }) { Origin = EmitFamily.Move }))),
             // An EndStatement with no statement open is the writer's refusal: a skipped kind would not throw.
             [RecordedKind.EndStatement] = () => Assert.ThrowsAny<System.Exception>(() => Replayed(Op(RecordedKind.EndStatement))),
+            // A converted member in a type's text is printed where the recording stands, with its trivia (kb/Work PB6939).
+            [RecordedKind.Member] = () => Assert.Equal("\n    private long N = 7L;   // N\n", Replayed(Op(RecordedKind.Indent), new RecordedOperation(RecordedKind.Member,
+                Member: new FieldDecl("N", new PrimitiveType(Primitive.Int64), Nullability.Oblivious, false, false, Visibility.Private, [],
+                    new Constant(new PrimitiveType(Primitive.Int64), 7L) { Origin = EmitFamily.ZonedIntegerData })
+                { Origin = EmitFamily.ZonedIntegerData, BlankLinesBefore = 1, Comments = [new Comment("N", CommentPlacement.EndOfLine) { Origin = EmitFamily.ZonedIntegerData }] }))),
         };
         Assert.Equal(System.Enum.GetValues<RecordedKind>().Order(), probes.Keys.Order());
         foreach (var probe in probes.Values) probe();
@@ -91,6 +96,65 @@ public sealed class CodeWriterTests
             write(w);
             return [.. w.ToModule("test").Units.Select(u => u.Name)];
         }
+    }
+
+    /// <summary>kb/Work PB6902: a nested recording holds what its action wrote, apart from the unit, and a declared type is printed by the unit that declared it, after its
+    /// recording, in the order the units were written.</summary>
+    [Fact]
+    public void ANestedRecording_IsNotTheUnits_AndADeclaredTypePrintsAfterItsUnit()
+    {
+        var w = new CodeWriter();
+        w.StartUnit("first");
+        w.Line("// first;");
+        var run = w.OpenMembers();
+        using (w.Block("public void M()")) w.Line("return;");
+        Assert.Throws<InvalidOperationException>(() => w.StartUnit("inside"));
+        var inner = w.OpenMembers();
+        Assert.Throws<InvalidOperationException>(() => run.Close());   // innermost first
+        Assert.Empty(inner.Close());
+        var door = Assert.IsType<UnconvertedMembers>(Assert.Single(run.Close()));
+        Assert.Throws<InvalidOperationException>(() => run.Close());
+        var b = new EmitBuilder();
+        using (b.Family(EmitFamily.ProgramShell))
+            w.Declare(b.Stamp(new TypeDecl("C", TypeDeclKind.SealedClass, Visibility.Internal, [], [door], [])));
+        w.StartUnit("second");
+        w.Line("// second;");
+        var module = w.ToModule("M");
+        Assert.Equal("C", Assert.Single(module.Declaration.Types).Name);
+        Assert.Equal("C", Assert.Single(module.Units[0].Types));
+        Assert.True(module.Units[1].Types.IsDefault);
+        Assert.Equal(EmitFamily.Unconverted, door.Origin);
+        Assert.Equal("// first;\ninternal sealed class C\n{\n    public void M()\n    {\n        return;\n    }\n}\n// second;\n", Print(w));
+    }
+
+    /// <summary>kb/Work PB6939: a run of members holds the member nodes written into it where they were written; the text between two of them is a door, unless it is only
+    /// blank lines before a member, which become that member's trivia; a member cannot stand in a run of statements.</summary>
+    [Fact]
+    public void AMemberRun_SplitsAtItsMemberNodes_AndBlankLinesBeforeOneAreItsTrivia()
+    {
+        var w = new CodeWriter();
+        w.StartUnit("u");
+        var run = w.OpenMembers();
+        var b = new EmitBuilder();
+        FieldDecl Field(string name)
+        {
+            using (b.Family(EmitFamily.ProgramShell)) return b.Stamp(new FieldDecl(name, new PrimitiveType(Primitive.Boolean), Nullability.Oblivious, false, false, Visibility.Private, []));
+        }
+        w.Line("private int a;");
+        w.Member(Field("b"));
+        w.Line();
+        w.Line();
+        w.Member(Field("c"));
+        w.Line();
+        var statements = w.OpenStatements();
+        Assert.Throws<InvalidOperationException>(() => w.Member(Field("d")));
+        statements.Close();
+        var members = run.Close();
+        Assert.Collection(members,
+            m => Assert.Equal("private int a;", Assert.Single(Assert.IsType<UnconvertedMembers>(m).Recording).Text),
+            m => Assert.Equal(("b", 0), (Assert.IsType<FieldDecl>(m).Name, m.BlankLinesBefore)),
+            m => Assert.Equal(("c", 2), (Assert.IsType<FieldDecl>(m).Name, m.BlankLinesBefore)),
+            m => Assert.Equal(RecordedKind.Line, Assert.Single(Assert.IsType<UnconvertedMembers>(m).Recording).Kind));   // a blank line no member follows stays text
     }
 
     [Fact]

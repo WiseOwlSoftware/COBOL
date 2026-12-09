@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -50,7 +51,7 @@ internal sealed class DataEmitter
 
     /// <summary>See <see cref="ImageInitializer.NewCell"/>: an ADDRESS-OF-taken record's cell, declared and re-made per
     /// activation (<c>OoEmitter</c>).</summary>
-    public string NewCell(DataItem root, int width) => _images.NewCell(root, width);
+    public string NewCell(DataItem root, int width) => EmitHole.Text(_images.NewCell(root, width));
 
     /// <summary>⛔ THE ONE STATEMENT OF WHAT AN AREA FORMAL BRINGS TO ITS AREA DECISION (kb/Work PB2094, PB2671), for the
     /// program ABI and the method ABI alike: its §2023:8.5.1.12 atoms when it is a VARIABLE-LENGTH group
@@ -66,7 +67,7 @@ internal sealed class DataEmitter
     public (string Shape, string Fresh) AreaFormalShape(DataItem formal) =>
         (VarGroupWindow.Applies(formal) && VariableLengthCompatibility.GroupAtoms(formal) is { } atoms
                 ? _ctx.Atoms.Ref(atoms) : "null",
-            FreshArea(formal, formal.Class!.Width));
+            EmitHole.Text(FreshArea(formal, formal.Class!.Width)));
 
     /// <summary>⛔ THE FACTORY OF A FORMAL'S FRESH CELL (<c>static () =&gt; new StorageCell …</c>): the description's
     /// category-default record image of <paramref name="width"/> positions (<see cref="UnboundFormalRecord"/>) with every
@@ -74,9 +75,18 @@ internal sealed class DataEmitter
     /// formal takes it whenever no argument's area is laid over (<see cref="AreaFormalShape"/>), and a .NET host entry
     /// builds the area it passes from it (kb/Work PB3273), so a table the host's area holds is created, grown and
     /// initialized by the description exactly as the program's own is. <paramref name="firstOrdinal"/> is
-    /// <see cref="CellDynSeeds"/>'s.</summary>
-    public string FreshArea(DataItem formal, int width, int? firstOrdinal = null) =>
-        $"static () => {_images.NewCell(formal, width, useValues: false, firstOrdinal)}";
+    /// <see cref="CellDynSeeds"/>'s. The factory is a node, a static lambda of <c>Func&lt;StorageCell&gt;</c> (kb/Work PB6912 step 3b), so the host entry
+    /// class takes it as one; a text caller takes its hole.</summary>
+    public EmitExpr FreshArea(DataItem formal, int width, int? firstOrdinal = null) => CellFactory(_images.NewCell(formal, width, useValues: false, firstOrdinal));
+
+    /// <summary><c>static () =&gt; cell</c>: the factory of a fresh cell, a <c>Func&lt;StorageCell&gt;</c> the runtime calls when it needs the cell
+    /// (<c>CallAbi</c>'s fresh area, <c>ExternalStore.Cell</c>'s first creation).</summary>
+    private static Lambda CellFactory(EmitExpr cell)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.GroupRecords);
+        return OccurrenceRunEmit.Lambda(b, new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.StorageCell]), [], cell);
+    }
 
     /// <summary>⛔ THE UNBOUND VALUE OF A LINKAGE FORMAL (kb/Work PB2671; docs/CONFORMANCE.md DOC-A.1-116): what a formal
     /// refers to when no activation bound an argument to it — the main-program entry <c>ICobolProgram.Activate</c>, or
@@ -90,18 +100,18 @@ internal sealed class DataEmitter
     /// floating-point elementary one included) holds the record image (<see cref="ImageInitializer.AreaImage"/>, where a national
     /// position is two byte characters). Choosing by <c>IsElementary</c> gave an addressed <c>PIC N(2)</c> area a
     /// 2-character image in a 4-position cell, and its first reference died with EC-BOUND-PTR.</summary>
-    public string UnboundFormalRecord(DataItem formal, int width) => _images.AreaImage(formal, width, useValues: false);
+    public string UnboundFormalRecord(DataItem formal, int width) => EmitHole.Text(_images.AreaImage(formal, width, useValues: false));
 
     /// <summary>The unbound value of a CARRIER-resident formal's <c>ManagedPointer&lt;string&gt;</c> (see
     /// <see cref="UnboundFormalRecord"/>): an elementary carrier holds the item's own field string with no VALUE applied, which
     /// is the linkage item's category baseline (<see cref="ValueInitializer.InitializerFrom"/>); a group carrier holds
     /// its record image.</summary>
     public string UnboundFormalCarrier(DataItem formal, int width) =>
-        formal.IsElementary ? _values.InitializerFrom(formal, effRaw: null) : UnboundFormalRecord(formal, width);
+        formal.IsElementary ? EmitHole.Text(_values.InitializerFrom(formal, effRaw: null)) : UnboundFormalRecord(formal, width);
 
     /// <summary>See <see cref="ValueInitializer.InitializerFrom"/> — the §2023:13.18.63 VALUE recipe over an operand
     /// the caller supplies (the report section's format-4 lane; kb/Work PB506).</summary>
-    public string ValueImageOf(DataItem item, string raw) => _values.InitializerFrom(item, raw);
+    public string ValueImageOf(DataItem item, string raw) => EmitHole.Text(_values.InitializerFrom(item, raw));
 
     /// <summary>The SEED image of one EXTERNAL record's run-unit cell — the expression handed to
     /// <c>ExternalStore.Cell(name, seed)</c>. ⛔ THE ONE COMPOSER, because there are TWO call sites that must
@@ -114,11 +124,11 @@ internal sealed class DataEmitter
     /// <para>The seed is the record's image (<see cref="ImageInitializer.AreaImage"/>), or, when the record has a dynamic-length
     /// half to seed (only a CONSTANT RECORD's VALUE does, §2023:13.18.63.4 GR4a; kb/Work PB1026), the factory of the fresh
     /// cell holding both (<see cref="ImageInitializer.NewCell"/>) — seeded ONCE, when the run unit creates the cell.</para></summary>
-    public string ExternalCellSeed(CallExternalBacking ext)
+    public EmitExpr ExternalCellSeed(CallExternalBacking ext)
     {
         bool values = ext.Record.IsConstantRecord;
-        return _images.CellDynSeeds(ext.Record, values).Length > 0
-            ? $"static () => {_images.NewCell(ext.Record, ext.Width, values)}"
+        return _images.HasCellDynSeeds(ext.Record, values)
+            ? CellFactory(_images.NewCell(ext.Record, ext.Width, values))
             : _images.AreaImage(ext.Record, ext.Width, values);
     }
 }

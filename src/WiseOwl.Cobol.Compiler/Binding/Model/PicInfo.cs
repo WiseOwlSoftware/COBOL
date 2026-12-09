@@ -496,7 +496,7 @@ public sealed record PicInfo(
     /// merge at the single call site and screens the phrase's applicability (COBOL1716/1717/1718). Always
     /// <c>false</c> for the implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED,
     /// GR13/GR21 — pinned big-endian; GR19c scopes the clause AND the phrase to the standard usages). Rides
-    /// <see cref="ProfileInitializer"/> into the runtime's <c>NumProfile.FloatLittleEndian</c>, the one switch the
+    /// <see cref="ProfileValues"/> into the runtime's <c>NumProfile.FloatLittleEndian</c>, the one switch the
     /// IEEE image lanes read — so §2023:14.9.25.4 GR6 item 2c ("When the usage specifications of the receiving data
     /// item differ from those of the sending operand only in endianness specifications, the data … is transferred
     /// … in the endianness of the receiving operand, but without any other change") is satisfied structurally by
@@ -991,7 +991,7 @@ public sealed record PicInfo(
         // emitted class derives from it (D2), GR2b defers non-COBOL interop, dispatch sites need no cast,
         // and a non-CobolObject can never leak in). The name mapping matches the ClassUnit emission convention
         // (Sanitize + uppercase — COBOL class names are case-insensitive, §2023:8.3.2.2).
-        PicCategory.ObjectReference => Carrier.ObjectReference(new ClassRef((ObjectRef ?? ObjectRefDescriptor.Universal).ClrTypeName)),
+        PicCategory.ObjectReference => Carrier.ObjectReference((ObjectRef ?? ObjectRefDescriptor.Universal).Class),
         // A data pointer is the runtime ManagedPointer carrier; its COBOL initial state is NULL (the Null
         // singleton), so the field is non-nullable and always at least Null.
         PicCategory.Pointer => Carrier.Pointer,
@@ -1084,7 +1084,7 @@ public sealed record PicInfo(
     /// <see cref="NumericTruncation.DigitCount"/> yet occupy entirely different bytes.</para>
     /// <para>Consulted only where a <c>NumProfile</c> is emitted (every numeric item, floats included since
     /// kb/Work PB164 wave 2 and USAGE INDEX since the R40 owner decision — see
-    /// <c>RecordStructEmitter.EmitProfiles</c>); <see cref="NumericByteForm.None"/> remains only for the
+    /// <c>RecordStructEmitter.ProfiledItems</c>); <see cref="NumericByteForm.None"/> remains only for the
     /// usages that carry no profile at all. <c>NumericByteFormDriftTests</c> pins the whole table.</para>
     /// </summary>
     public NumericByteForm ByteForm => Usage switch
@@ -1221,27 +1221,10 @@ public sealed record PicInfo(
         _ => 0,
     };
 
-    /// <summary>
-    /// The C# initializer text for this item's runtime <c>NumProfile</c> (threaded into every numeric store so
-    /// arithmetic obeys the receiver's PICTURE+USAGE). Emitted once per numeric item as a static readonly field.
-    /// <para>⛔ A METHOD, NOT A PROPERTY, BECAUSE THE PROFILE CARRIES A COMPILE OPTION (kb/Work PB803): the
-    /// over-punch convention (<c>--sign-encoding</c>, Annex A.1 items 177/178) is a property of the COMPILED
-    /// PROGRAM, and <see cref="ProfileValues"/> is the ONE place a <c>NumProfile</c> is stated, so a required parameter here is what
-    /// makes every emitted profile state the program's convention — a settable field on <c>PicInfo</c> would have
-    /// to be remembered at every one of its construction sites instead.</para>
-    /// </summary>
-    /// <param name="signEncoding">The compilation's over-punch convention (<c>EmitContext.SignEncoding</c>).</param>
-    public string ProfileInitializer(SignEncoding signEncoding) =>
-        "new NumProfile { " + string.Join(", ", ProfileValues(signEncoding).Select(v => $"{v.Member} = {v.Value switch
-        {
-            bool flag => flag ? "true" : "false",
-            Enum member => $"{member.GetType().Name}.{member}",
-            var number => number.ToString(),
-        }}")) + " }";
-
-    /// <summary>⛔ THE ONE STATEMENT OF AN ITEM'S RUNTIME <c>NumProfile</c> (kb/Work PB6834, review R1-1): each member the
+    /// <summary>⛔ THE ONE STATEMENT OF AN ITEM'S RUNTIME <c>NumProfile</c> (kb/Work PB6834, review R1-1), threaded into every numeric store so arithmetic obeys the receiver's PICTURE+USAGE. A METHOD, NOT A PROPERTY, because the profile
+    /// carries a compile option (kb/Work PB803): the over-punch convention (<c>--sign-encoding</c>, Annex A.1 items 177/178) is a property of the COMPILED PROGRAM, so a required parameter makes every emitted profile state it. Each member the
     /// profile states and its value (an <see cref="int"/>, a <see cref="bool"/> or one of the runtime's enums), in the
-    /// order written. <see cref="ProfileInitializer"/> spells them as C#; a CIL back end calls each member's init setter
+    /// order written. The C# back end builds them as <c>NumProfileTree.Of</c>'s node (printed <c>new NumProfile { … }</c>); a CIL back end calls each member's init setter
     /// with the value. A member is absent when the runtime's default is the value:
     /// HIGH-ORDER-RIGHT (§2023:13.18.60.4 GR19b via §2023:11.9.8, kb/Work PB164 wave 2) is stated only when set, and the
     /// over-punch convention only when it is not <c>SignEncoding.Ibm</c>, the documented default (kb/Work PB803), so an

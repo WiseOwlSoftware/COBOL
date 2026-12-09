@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding;               // EditionContext
-using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / EditionSeverity
+using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore
 
@@ -422,7 +422,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
         string requirement)
     {
         string where = $"level-number {text} on '{LevelNumberRules.EntryName(ctx.Parent)}'";
-        Sink.Report(new EditionDiagnostic(descriptor.Code, EditionSeverity.Error, descriptor.Id,
+        Sink.Report(new EditionDiagnostic(descriptor.Code, DiagnosticSeverity.Error, descriptor.Id,
             $"{where}: {requirement}", where, descriptor.IsoSection));
     }
 }

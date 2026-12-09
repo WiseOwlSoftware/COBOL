@@ -33,9 +33,10 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/NumericLanes.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/DataBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/EcRaiseSite.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/EditionContext.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/FactSetKind.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs"] = 13,
         ["WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs"] = 2,
@@ -86,25 +87,32 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Validation/RecordAreaRule.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/DataDivision/GroupImageCodec.cs"] = 4,
+        ["WiseOwl.Cobol.Lowering/ActivationDescriptionTree.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/DataDivision/SeedNodes.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Emit/CSharpTypes.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs"] = 4,
         ["WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Emit/OperandText.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/ExceptionSelectionEmitter.cs"] = 2,
-        ["WiseOwl.Cobol.Lowering/HostEntryEmitter.cs"] = 3,
-        ["WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Lowering/HostEntryEmitter.cs"] = 3,   // partial functions: NumericDecode's node twin of its text arm (the text arm goes with Call), and Land over the host value's tree type (PB6912)
+        ["WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs"] = 3,   // partial function: a host type kind the published record holds no member of (PB6912)
+        ["WiseOwl.Cobol.Lowering/RepositoryAttributeNodes.cs"] = 1,   // partial function: an attribute argument value is an object; a value the schema cannot hold is refused, as RepositoryAttributeRenderer's twin arm (PB6912)
         ["WiseOwl.Cobol.Lowering/RepositoryAttributeRenderer.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Roslyn/ConstantEvaluator.cs"] = 2,   // partial functions: the default arm declines the fold (FoldDeclined), PB6898
+        ["WiseOwl.Cobol.Lowering/Roslyn/ConstantExpression.cs"] = 1,   // partial function: an unknown escape declines the fold, PB6898
         ["WiseOwl.Cobol.Lowering/Roslyn/LocalNames.cs"] = 2,
         ["WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs"] = 1,
-        // PlaceTree: Read and Write over the open Place (a place kind with no tree refuses by name), and the PositionOperator enum (a partial function over an enum).
-        ["WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs"] = 4,
+        // PlaceTree: Read and Write over the open Place (a place kind with no tree refuses by name), and the PositionOperator enum (a partial function over an enum);
+        // the group channel's GroupImage, WriteGroupImage, GroupLeaves and WriteGroupLeaves, each a partial function over the open Place for the same reason (kb/Work PB6873),
+        // and SendingGroupValue's bit and national arms, the same partial function (kb/Work PB6894, PB6895).
+        ["WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs"] = 9,
         ["WiseOwl.Cobol.Lowering/Tree/StorageEmitTypes.cs"] = 1,
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpExprPrinter.cs"] = 2,
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpStmtPrinter.cs"] = 1,
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpTypeText.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs"] = 3,
         ["WiseOwl.Cobol.Lowering/Roslyn/PositionRenderer.cs"] = 2,
-        ["WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs"] = 12,
+        ["WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs"] = 11,
         ["WiseOwl.Cobol.Backend.CSharp/RoslynBackend.cs"] = 1,
         // The C# printer's arms (kb/Work PB6863), each over an open domain: an AddressOf's EmitRefKind (an enum, whose by-value member is no address) and a constant's
         // boxed value (an object; the checker's ConstantProblem bounds it, and the printer names a type it cannot spell yet); the statements that are one line (a partial

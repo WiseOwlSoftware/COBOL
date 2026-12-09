@@ -18,6 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 public sealed class PlaceTreeTests
 {
     private static readonly IReadOnlySet<string> None = new HashSet<string>();
+    private static readonly IReadOnlyDictionary<string, string> NoProfiles = new Dictionary<string, string>();
     private static readonly StorageType Long = new StorageType.Scalar(Carrier.Int64);
     private static readonly StorageType Str = new StorageType.Scalar(Carrier.String);
 
@@ -76,6 +77,16 @@ public sealed class PlaceTreeTests
         Assert.Throws<InvalidOperationException>(() => CarrierTypes.Of(default));
     }
 
+    /// <summary>⛔ A REFERENCE TO THE STANDARD CLASS BASE IS THE RUNTIME'S TYPE, NEVER A TYPE OF THE MODULE (§2023:16.1; kb/Work PB6947): the module declares no BASE, so an IL printer could not
+    /// resolve a <see cref="ModuleType"/> of that name. A group's own class that shadows the name stays a module type, and so does every other class.</summary>
+    [Fact]
+    public void AReferenceToTheStandardClassBase_IsTheRuntimesType()
+    {
+        Assert.Same(RuntimeRefs.Types.BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE", StandardClass.Base))));
+        Assert.Same(RuntimeRefs.Types.__FACTORY_BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("__FACTORY_BASE", StandardClass.BaseFactory))));
+        Assert.Equal(new ModuleType("BASE"), CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE"))));   // the group's own BASE shadows the standard one
+    }
+
     [Fact]
     public void AStorageType_IsTheTypeOfTheFieldTheDataDivisionDeclares()
     {
@@ -86,11 +97,48 @@ public sealed class PlaceTreeTests
         Assert.Equal("ManagedPointer<long>", CSharpTypeText.Of(StorageTypes.Of(new StorageType.CarrierPointer(Long))));
     }
 
-    private static (PlaceTree Tree, EmitBuilder Builder, CSharpExprPrinter Printer, EmitBuilder.FamilyScope Scope) Make(params string[] staticRoots)
+    private static (PlaceTree Tree, EmitBuilder Builder, CSharpExprPrinter Printer, EmitBuilder.FamilyScope Scope) Make(params string[] staticRoots) =>
+        MakeDeclaring(NoProfiles, staticRoots);
+
+    /// <summary><see cref="Make"/> for a unit whose code may name the profiles <paramref name="profileOwners"/>, each mapped to the class that declares it.</summary>
+    private static (PlaceTree Tree, EmitBuilder Builder, CSharpExprPrinter Printer, EmitBuilder.FamilyScope Scope) MakeDeclaring(IReadOnlyDictionary<string, string> profileOwners,
+        params string[] staticRoots)
     {
         var b = new EmitBuilder();
         var scope = b.Family(EmitFamily.Move);
-        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots), None, _ => "P"), b, new CSharpExprPrinter("P"), scope);
+        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots), None, profileOwners), b, new CSharpExprPrinter("P"), scope);
+    }
+
+    /// <summary>A profile is a static field of the class that declares it (kb/Work PB6872, PB6886): the unit's own class, or for a GLOBAL item of a containing program
+    /// (§2023:13.18.27.4 GR2) the container's, which the text reaches by C#'s lookup through the enclosing class and the tree names by its declaring type; a profile no class of
+    /// the chain declares is refused by name and the caller keeps its text.</summary>
+    [Fact]
+    public void AProfileIsTheFieldOfItsDeclaringClass_AndAnUndeclaredOneIsRefused()
+    {
+        var item = new DataItem { Level = 1, CobolName = "N", ClrName = "N", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
+        var (foreign, _, _, foreignScope) = Make();
+        using (foreignScope)
+        {
+            Assert.False(foreign.TryProfile(item, out _));
+            Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => foreign.Profile(item));
+        }
+        var (own, _, _, ownScope) = MakeDeclaring(new Dictionary<string, string> { [item.ProfileName] = "P" });
+        using (ownScope)
+        {
+            Assert.True(own.TryProfile(item, out var profile));
+            var address = Assert.IsType<AddressOf>(profile);
+            Assert.Equal(EmitRefKind.In, address.Kind);
+            var field = Assert.IsType<FieldPlace>(address.Place);
+            Assert.Null(field.Instance);
+            Assert.Equal((item.ProfileName, "P", true), (field.Field.Name, ((ModuleType)field.Field.DeclaringType).QualifiedName, field.Field.IsStatic));
+        }
+        var (contained, _, _, containedScope) = MakeDeclaring(new Dictionary<string, string> { [item.ProfileName] = "Outer" });
+        using (containedScope)
+        {
+            var address = Assert.IsType<AddressOf>(contained.Profile(item));
+            var field = Assert.IsType<FieldPlace>(address.Place);
+            Assert.Equal((item.ProfileName, "Outer", true), (field.Field.Name, ((ModuleType)field.Field.DeclaringType).QualifiedName, field.Field.IsStatic));
+        }
     }
 
     /// <summary>The path of a cell-backed area's dynamic-capacity table element's backing (kb/Work PB1042): a method local that is the area's cell, the table component, the element's
@@ -119,7 +167,7 @@ public sealed class PlaceTreeTests
     public void AnOccursDependingElement_AndADynamicElement_PrintAsTheTextDoes()
     {
         var depending = new DataItem { Level = 1, CobolName = "N", ClrName = "N", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
-        var (tree, b, printer, scope) = Make("T");
+        var (tree, b, printer, scope) = MakeDeclaring(new Dictionary<string, string> { [depending.ProfileName] = "P" }, "T");
         using var scoped = scope;
         var dependingPlace = new MemberPlace(new AccessPath([TestSegments.RootField("N", StorageType.OfField(depending))]), depending);
         var odo = new AccessPath([
@@ -134,28 +182,28 @@ public sealed class PlaceTreeTests
         Assert.Contains("RefReceiving", printer.Print(tree.PathPlace(dynamic, AccessDir.Receiving)));
     }
 
-    /// <summary>A root guarded by a *-ARG-OMITTED condition (§2023:14.9.4.4 GR12) is the runtime guard around the root's storage, the text's own form: a storage root through the guard's <c>ref</c> result,
-    /// a carrier-resident formal's carrier passed through the guard and then read for its value; and a method formal's presence parameter, which no program class can name, refuses.</summary>
+    /// <summary>A root guarded by a *-ARG-OMITTED condition (§2023:14.9.4.4 GR12) is the runtime guard around the root's storage, the text's own form: a storage root through the
+    /// guard's <c>ref</c> result, a carrier-resident formal's carrier passed through the guard and then read for its value, each reading the presence member its carrier's
+    /// <see cref="OmittedProbe"/> names; a method formal's presence parameter, which no program class can name, refuses.</summary>
     [Fact]
     public void AGuardedRoot_IsTheRuntimeGuard_AndAMethodFormalsPresenceRefuses()
     {
         var (tree, _, printer, scope) = Make();
         using var _ = scope;
-        var guard = new OmittedFormalGuard(new OmittedPresence.Member("__omit1"), ActivatedElementKind.Program, "F");
+        var guard = new OmittedFormalGuard(new OmittedProbe.Carrier("__lnk1"), ActivatedElementKind.Program, "F");
         var guarded = new AccessPath([TestSegments.RootField("F", Long, guard)]);
         PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(guarded, AccessDir.Sending), printer, tree.PathPlace(guarded, AccessDir.Sending));
-        Assert.Equal("OmittedFormal.Ref(ref F, __omit1, ActivatedElementKind.Program, \"F\")", printer.Print(tree.PathPlace(guarded, AccessDir.Sending)));
+        Assert.Equal("OmittedFormal.Ref(ref F, __lnk1Omitted, ActivatedElementKind.Program, \"F\")", printer.Print(tree.PathPlace(guarded, AccessDir.Sending)));
 
-        // a carrier-resident formal: the guard passes the carrier through, and the carrier's value is what is read and written
+        // a carrier-resident formal: the guard passes the carrier through, and the carrier's value is what is read
         var item = new DataItem { Level = 1, CobolName = "X", ClrName = "X", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
-        var carrierGuard = new OmittedFormalGuard(new OmittedPresence.Member("__omit3"), ActivatedElementKind.Program, "X", PassesCarrier: true);
+        var carrierGuard = new OmittedFormalGuard(new OmittedProbe.Carrier("__lnk3"), ActivatedElementKind.Function, "X", PassesCarrier: true);
         var resident = new MemberPlace(new AccessPath([TestSegments.RootField("__lnk3", new StorageType.CarrierPointer(Long), carrierGuard), TestSegments.CarrierValue(Long)]), item);
         Assert.Equal(PlaceRenderer.Read(resident), printer.Print(tree.Read(resident)));
-        Assert.Equal("OmittedFormal.Carrier(__lnk3, __omit3, ActivatedElementKind.Program, \"X\").Value", printer.Print(tree.Read(resident)));
+        Assert.Equal("OmittedFormal.Carrier(__lnk3, __lnk3Omitted, ActivatedElementKind.Function, \"X\").Value", printer.Print(tree.Read(resident)));
 
-        var parameter = new OmittedFormalGuard(new OmittedPresence.Parameter("__omitted2"), ActivatedElementKind.Method, "G");
-        var method = new AccessPath([TestSegments.RootField("G", Long, parameter)]);
-        Assert.Contains("presence parameter", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(method, AccessDir.Sending)).Message);
+        var method = new AccessPath([TestSegments.RootField("G", Long, new OmittedFormalGuard(new OmittedProbe.MethodFlag("__omitted2"), ActivatedElementKind.Method, "G"))]);
+        Assert.Contains("presence parameter __omitted2", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(method, AccessDir.Sending)).Message);
     }
 
     /// <summary>A position that the model states with no type (a pointer displacement) and a local no family declared refuse by name; none prints.</summary>

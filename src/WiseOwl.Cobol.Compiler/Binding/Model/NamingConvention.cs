@@ -131,7 +131,7 @@ public static class NamingConvention
     /// the runtime recognizes this prefix: the wire contract noted above).</summary>
     public const string ExternalFileBand = "::EXT::";
 
-    /// <summary>The per-object INSTANCE file-connector key band (M2-OO-1i, §2023:9.1.4 — one connector per object).</summary>
+    /// <summary>The per-object INSTANCE file-connector key band (M2-OO-1i, §2023:9.3.1 — one connector per object).</summary>
     public const string InstanceFileBand = "::INST::";
 
     /// <summary>The FACTORY file-connector key band (one connector per class singleton).</summary>

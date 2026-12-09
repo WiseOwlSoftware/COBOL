@@ -6,6 +6,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
+using WiseOwl.Cobol.Lowering.Tree;
+using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -92,7 +94,15 @@ internal sealed class DispatchState
     /// EC-FLOW-GLOBAL-GOBACK (<c>CallEmitter.EmitGoback</c>) and §2023:14.9.33.4 GR1's RESUME-is-CONTINUE
     /// (<c>EcEmitter.EmitResume</c>, kb/Work PB1160).</para></summary>
     public string? InGlobalDeclarativeRangeTest =>
-        GlobalDeclIds.Count == 0 ? null : string.Join(" || ", GlobalDeclIds.Select(i => $"__useActive[{i}]"));
+        GlobalDeclIds.Count == 0 ? null : string.Join(" || ", GlobalDeclIds.Select(i => $"{UseActiveField}[{i}]"));
+
+    /// <summary>The program class's <c>bool[]</c> field of the activated-and-not-yet-returned flag of each USE procedure (<c>DispatchEmitter.EmitUseMachinery</c>; a local of
+    /// the method in a COBOL-class method body), which <see cref="InGlobalDeclarativeRangeTest"/> and its tree twin (<c>TerminationNodes</c>) read.</summary>
+    public const string UseActiveField = "__useActive";
+
+    /// <summary>The program class's <c>bool</c> field that is true during a CALL activation (declared by <c>ProgramClassEmitter</c>, whose line the traceability inventory cites as written): EXIT PROGRAM is CONTINUE otherwise
+    /// (§2023:14.9.14.4 GR2), and a GOBACK passes its status only when it is false (§2023:14.9.18.4 GR3).</summary>
+    public const string AsCalledField = "__asCalled";
 
     /// <summary>The goto target NEXT SENTENCE jumps to (null in the last sentence). Written per sentence by the
     /// paragraph-body emission.</summary>
@@ -145,6 +155,10 @@ internal sealed class DispatchState
     /// its result for <c>ElementReturn.Returned</c> (<see cref="DispatchCall"/> and the activation entry's own call).</summary>
     public const string DirectParam = "__direct";
 
+    /// <summary>The index of <see cref="DirectParam"/> among a dispatch method's parameters (<c>this</c> not counted): every dispatch method is declared
+    /// <c>(int __startPc, int __exitPc, bool __direct = false, …)</c>, the order <c>DispatchEmitter</c> and <c>OoEmitter</c> write and the tree's parameter place names.</summary>
+    public const int DirectParamIndex = 2;
+
     /// <summary>The direct return value, as emitted C#.</summary>
     private const string Returned = $"{RuntimeApi.Access.ElementReturnReturned}";
 
@@ -154,13 +168,28 @@ internal sealed class DispatchState
 
     /// <summary>Render the return of the element being emitted to its activator, from a statement of a dispatch frame: the
     /// direct return when the frame's <see cref="DirectParam"/> says every frame above it tests for it, the thrown
-    /// <see cref="ReturnSignal"/> otherwise. The ONE spelling of that return for GOBACK, EXIT PROGRAM, a method's GOBACK and
-    /// the dispatcher's implicit GOBACK. An operand-evaluation step may run inside a lambda, where no <c>return</c> leaves
+    /// <see cref="ReturnSignal"/> otherwise. The ONE spelling of that return, as text for the dispatcher's implicit GOBACK, a method's GOBACK and
+    /// the termination statements a converted family refuses, and as nodes in <see cref="ReturnToActivatorNodes"/> beside it. An operand-evaluation step may run inside a lambda, where no <c>return</c> leaves
     /// the frame, so it always throws (the rule <see cref="TransferJump"/> states for its <c>goto</c>).</summary>
     public string ReturnToActivator(bool inMethod) =>
         InOperandEvaluation
             ? $"throw new {ReturnSignal(inMethod)}();"
             : $"if ({DirectParam}) return {Returned}; throw new {ReturnSignal(inMethod)}();";
+
+    /// <summary>⛔ THE SAME RETURN AS EMIT-TREE NODES (kb/Work PB6893; a method's too, PB6906): <c>if (__direct) return ElementReturn.Returned;</c> then <c>throw new ProgramReturn()</c>
+    /// (<c>MethodReturn</c> in a method, <paramref name="inMethod"/>), and the throw alone inside an operand-evaluation step. <see cref="DirectParam"/> is the dispatch method's parameter, which the program shell's text declares, so the
+    /// tree names it by index and name; <c>ElementReturn.Returned</c> is a <c>const</c>, a constant of the tree, commented with its name. <paramref name="comment"/> is the
+    /// throw's trailing citation. The text twin above keeps the callers no family has converted (kb/Work PB6896).</summary>
+    public ImmutableArray<EmitStmt> ReturnToActivatorNodes(EmitBuilder b, string? comment, bool inMethod = false)
+    {
+        EmitStmt signal = b.Throw(b.New(inMethod ? RuntimeRefs.MethodReturn.New : RuntimeRefs.ProgramReturn.New));
+        if (comment is not null) signal = b.Commented(signal, comment);
+        if (InOperandEvaluation) return [signal];
+        var direct = b.Load(b.ParamAt(DirectParamIndex, DirectParam, new PrimitiveType(Primitive.Boolean)));
+        var returned = b.Commented(b.Return(b.Constant(new PrimitiveType(Primitive.Int32), ElementReturn.Returned)),
+            $"{Returned}: every frame above returns it in turn (kb/Work PB6140)");
+        return [b.If(direct, b.Block(returned)), signal];
+    }
 
     /// <summary>Render the invocation of ONE selected declarative's use procedure — the single place a
     /// <see cref="BoundDeclarative"/> becomes a <c>__RunUse(id, start, end)</c> expression, for every selection
@@ -185,11 +214,23 @@ internal sealed class DispatchState
     /// <see cref="DispatchCall"/>'s callers must. If that invariant is ever relaxed, the selector arms — not this
     /// renderer — are what must learn to say "selected, ran nothing".</para></summary>
     public string RunUseCall(int id, PcRange range) =>
+        $"__RunUse({id}, {NonEmpty(id, range).Start}, {range.End})";
+
+    /// <summary>The same call as a node (kb/Work PB6908): <c>this.__RunUse(id, start, end)</c> of the program class <paramref name="self"/>, whose <c>__RunUse</c> returns the
+    /// declarative's resume action under the EC model (<paramref name="returnsAction"/>) and nothing otherwise (DispatchEmitter.EmitUseMachinery declares it).</summary>
+    public EmitExpr RunUseNode(EmitBuilder b, ModuleType self, int id, PcRange range, bool returnsAction)
+    {
+        var @int = new PrimitiveType(Primitive.Int32);
+        var method = new MethodRef(self, "__RunUse", [@int, @int, @int], returnsAction ? @int : new PrimitiveType(Primitive.Void), false, 0);
+        return b.Call(method, b.Load(b.ThisAt(self)), b.Constant(@int, id), b.Constant(@int, NonEmpty(id, range).Start), b.Constant(@int, range.End));
+    }
+
+    private static PcRange NonEmpty(int id, PcRange range) =>
         range.IsEmpty
             ? throw new InvalidOperationException(
                 $"internal: __RunUse({id}, …) requested for an EMPTY declarative range — a declarative section "
                 + "always carries at least one pc so its bounded dispatch can run (ISO §2023:14.9.49.3 SR1)")
-            : $"__RunUse({id}, {range.Start}, {range.End})";
+            : range;
 
     // ── Leaving the paragraph body: ONE idiom, one label (kb/Work PB405/PB414) ────────────────────────────────
     //  ⛔ A transfer of control OUT of the current paragraph is spelled `__pc = <target>; goto <TransferLabel>;`
@@ -353,6 +394,10 @@ internal sealed class DispatchState
     /// <c>__IoCheck</c> walks outward). Set per unit by the program-class emission.</summary>
     public bool OuterGlobalUse { get; set; }
 
+    /// <summary>The qualified name of the containing program's class, whose <c>__RunGlobalUse</c> the outward walk calls through <c>__outer</c>; null for an outermost
+    /// program. Set per unit by the program-class emission, with <see cref="OuterGlobalUse"/>.</summary>
+    public string? OuterClass { get; set; }
+
     /// <summary>The reports whose GENERATE / TERMINATE statements in the unit being emitted pass a USE BEFORE
     /// REPORTING selector (ISO §2023:14.9.49.4 GR4 / GR8; kb/Work PB369) — the reports the unit emitted a selector
     /// member for. Written per unit by <c>ReportWriterEmitter.EmitBeforeReportingSelectors</c> before any statement
@@ -398,6 +443,39 @@ internal sealed class DispatchState
         w.Line(DebugCauseAssignments(cause, causingLine, performed));
     }
 
+    /// <summary>⛔ THE SAME ASSIGNMENTS AS EMIT-TREE NODES (kb/Work PB6906, the dispatcher's own transfers: a paragraph's fall-through and the first activation's START PROGRAM): the
+    /// fields of the program class <paramref name="self"/> that the dispatcher declares (<see cref="DebugCauseField"/> and its siblings), in the order the text writes them. None
+    /// when the debug facility is not active, as <see cref="EmitDebugCause"/> writes none.</summary>
+    public ImmutableArray<EmitStmt> DebugCauseNodes(EmitBuilder b, ModuleType? self, string cause, int causingLine = 0, PcRange? performed = null)
+    {
+        if (!DebugActive) return [];
+        if (self is null) throw new InvalidOperationException("internal: a debug trigger's cause is recorded in a program class, and this unit stands in none");
+        var number = new PrimitiveType(Primitive.Int32);
+        EmitStmt Set(string field, EmitType type, object value) =>
+            b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, field, type, false)), b.Constant(type, value)));
+        var set = ImmutableArray.CreateBuilder<EmitStmt>();
+        set.Add(Set(DebugCauseField, RuntimeRefs.Types.DebugCause, (int)Enum.Parse<DebugCause>(cause)));
+        if (causingLine > 0) set.Add(Set(DebugLineField, number, causingLine));
+        set.Add(Set(DebugFromField, number, DebugEntryFrom(cause, performed)));
+        set.Add(Set(DebugInSectionField, new PrimitiveType(Primitive.Boolean), cause != "StartProgram" && InDebugSection));
+        return set.ToImmutable();
+    }
+
+    /// <summary>The program class's field of the next debug trigger's transfer cause (<c>DebugCause</c>), which the dispatcher declares.</summary>
+    public const string DebugCauseField = "__dbgCause";
+
+    /// <summary>The program class's field of the causing statement's source line, DEBUG-LINE for a non-START-PROGRAM trigger.</summary>
+    public const string DebugLineField = "__dbgLine";
+
+    /// <summary>The program class's field of the paragraph (pc) a transfer was made from, -1 for none (§1985:XV.3.2.4 GR3a).</summary>
+    public const string DebugFromField = "__dbgFrom";
+
+    /// <summary>The <c>__dbgFrom</c> of a transfer made from no paragraph: START PROGRAM, a CALL's entry, a USE procedure's (§1985:XV.3.2.4 GR3a).</summary>
+    public const int NoDebugSource = -1;
+
+    /// <summary>The program class's field that says the transfer was written in a debugging section (§1985:XV.3.2.4 GR1).</summary>
+    public const string DebugInSectionField = "__dbgInSection";
+
     /// <summary>The statements that record a transfer's cause for the next debug trigger: <see cref="EmitDebugCause"/>'s text, for a transfer written inside another construct's
     /// own arm (GO TO ... DEPENDING's in-range case), where every transfer arm gives <c>__dbgInSection</c> its value with the cause (kb/Work PB5292).</summary>
     public string DebugCauseAssignments(string cause, int causingLine = 0, PcRange? performed = null)
@@ -414,11 +492,11 @@ internal sealed class DispatchState
     /// paragraph that makes it, and START PROGRAM and a CALL's entry come from no paragraph (-1). A PERFORM or SORT/MERGE procedure that names
     /// only part of the section (<paramref name="performed"/> ends before the section's last pc) executes some of its paragraphs, not the section:
     /// it is "from" its own first pc, inside the section (kb/Work PB5414).</summary>
-    private string DebugEntryFrom(string cause, PcRange? performed)
+    private int DebugEntryFrom(string cause, PcRange? performed)
     {
-        if (cause == "StartProgram") return "-1";
-        if (performed is { } r && DebugByPc[r.Start].Any(s => s.IsSection && s.SubjectEndPc > r.End)) return r.Start.ToString();
-        return CurrentPc.ToString();
+        if (cause == "StartProgram") return NoDebugSource;
+        if (performed is { } r && DebugByPc[r.Start].Any(s => s.IsSection && s.SubjectEndPc > r.End)) return r.Start;
+        return CurrentPc;
     }
 
     /// <summary>Whether the statement being emitted lies in a debugging section (§1985:XV.3.2.4 GR1).</summary>

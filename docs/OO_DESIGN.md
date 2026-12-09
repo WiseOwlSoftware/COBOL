@@ -516,9 +516,10 @@ and C# forbids the covariant interface-implementation returns that rules 5a/5c2 
 over-rejects — cured by `AdapterPairs` → explicit interface implementations
 `PROTO_RET IFACE.M(…) => (PROTO_RET)this.M(…);` as headerExtras on the instance half; the cast is what rule 5 a)
 needs when the implementation's RETURNING item is INTERFACE-typed and the prototype's universal — an interface type has
-no implicit conversion to the universal class, CS0266). The OVERRIDE of a universal-returning method by an
-INTERFACE-typed one has no C# covariant spelling either (CS0508), so `OoEmitter.OoReturnClrType` keeps the overridden
-method's projected return type and `OoReturnConversion` casts at the `return` (kb/Work PB1499; every
+no implicit conversion to the universal class, CS0266). The OVERRIDE of a method whose C# return type is a CLASS (the
+universal class, BASE's runtime members, or a class-name) by one whose result crosses as an INTERFACE (an interface-name
+or a carried class) has no C# covariant spelling either (CS0508), so `OoEmitter.OoReturnClrType` keeps the overridden
+method's projected return type and `OoReturnConversion` casts at the `return` (kb/Work PB1499, PB6804; every
 `ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance`, pinned by
 `ReturnCovarianceKindDriftTests`). EMISSION: `public interface
 IFOO [: BASES]` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
@@ -664,7 +665,7 @@ kb/Work PB480): shape, §2023:8.5.2 class and category, the §2023:9.3.6 3 e) cl
 ANY LENGTH, positions, the §2023:8.5.3.1 strong-type identity, the §2023:8.5.1.12 layout and signature, the object-reference
 phrases and, on a formal, OPTIONAL and BY VALUE. The compiler builds every description in ONE place
 (`Oo/ActivationDescriptions` — caller arguments and RETURNING in the binder, method formals and returning items as
-`static readonly` fields of the class half) and renders it through ONE renderer (`RuntimeApi.ActivationDescriptionNew`).
+`static readonly` fields of the class half) and renders it through ONE node form (`ActivationDescriptionTree.Of`).
 The same description crosses a CALL whose activated program the activating element holds no signature for
 (`BoundaryItem.Description`, `ArgumentConformance.CallArgumentViolation` / `ReturningConformance.CallReturningViolation`; kb/Work PB165 —
 INTERPROGRAM_DESIGN), which shares the §2023:14.8.2.2 group core and the §2023:14.8.3 returning core with this lane.
@@ -766,9 +767,9 @@ BOTH sides (kb/Work PB1781): `OoEmitter.OoUnivCallerRead` reads it through `Call
 INVOKE lanes use — and `UniversalCrossingShapeDriftTests` holds the universal lane to the typed lane shape by shape. A
 group FORMAL the relations admitted in another shape is converted by the callee (`UniversalGroupCarrier`): §2023:14.8.2.2
 rule 1's PREFIX (the formal sees the argument's leading positions; its write-back is spliced over them and the tail
-survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's two shapes, `CobolVarGroup.FromImage` / `ToImage` /
-`OverlayImage` / `OverlaidImage`, both directions, and the RETURNING delivery) and two variable-length groups of different shapes (`CobolVarGroup.Reshape` rebuilds the argument's
-carrier in the formal's shape segment by segment of the walk's correspondence, `CobolVarGroup.Overlay` stores the
+survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's two shapes, `VarGroupConversion.FromImage` / `ToImage` /
+`OverlayImage` / `OverlaidImage`, both directions, and the RETURNING delivery) and two variable-length groups of different shapes (`VarGroupConversion.Reshape` rebuilds the argument's
+carrier in the formal's shape segment by segment of the walk's correspondence, `VarGroupConversion.Overlay` stores the
 formal's back over the argument's storage, keeping what the formal does not reach — the typed INVOKE lane uses the same
 pair, `OoEmitter.VarGroupShapes`). A REFERENCE-MODIFIED argument is the §2023:8.4.3.3.4 GR6 unique data item — no PICTURE, so it matches
 only a group formal of its class. Drift protection: `PictureClauseIdentityDriftTests.ActivationMatch_AgreesWithThePairModeRelation_OverEveryElementaryPair`
@@ -1165,7 +1166,13 @@ definitions"):
   entry, so a subclass compiled in a later module overrides the imported class's entries by the same name.
 - **Carried classes.** A carried class also emits its class and factory INTERFACES (`__CLASSIF_<CLASS>`, `__FACTORYIF_<CLASS>`; `EmitClassInterfaces`), which every class that
   carries it implements; an object reference of a carried class (all but ONLY) is typed by that interface
-  (`ObjectRefDescriptor.Carried`), so an object of the subclass is assignable to it.
+  (`ObjectRefDescriptor.Carried`), so an object of the subclass is assignable to it. The interfaces declare the standard
+  class BASE's New and FactoryObject too, so they are invoked through such a reference, and each member's return type is
+  the C# return type of the root of its override chain: C# implements an interface member through an override's
+  overridden member, so a copy whose slot is the OTHER arm's covariant override still implements it. A carried class's
+  override, whose ACTIVE-CLASS result crosses as its class interface, keeps the overridden method's class return type
+  (`OoReturnClrType`, the rule of the paragraph on covariant returns above), so a second arm may override BASE's New or a
+  common superclass's method (kb/Work PB6804; `pb6804_second_arm_overrides_new`).
 - **Rules.** §2023:11.3.3 SR6 (two different same-named inherited methods, one FINAL) and §2002:11.2.2 SR7 (inherited
   prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
   method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several
