@@ -65,5 +65,17 @@
   "evidence": "Attacked the connector association across nested scopes the reader did not try. src/r5glob.cob --std 85: an FD IS GLOBAL in the outer program; a contained program with no FD writes through it (IN1-GLOBAL-WRITE 00, record IG2 lands between OG1 and OG3 on read-back: G OG1, G IG2, G OG3, G END 10), so the inherited name reaches the outer connector; a second contained program declaring its own local FD of the same file-name gets its own connector (IN2-LOCAL-WRITE 48 into its own FS-L before its OPEN, FS-G untouched; then OPEN/WRITE/CLOSE 00 on r5local.dat, the global file's records unaffected). src/r5nonglob.cob: a non-GLOBAL outer FD referenced from a contained program is refused (COBOL1639 'FN' is not defined as a file; 'RN' is not defined), and a second FD of one file-name in one program is refused (COBOL4250). With the reader's EXTERNAL probe (shared connector) and FD/SELECT mismatch refusals, every way 1985 lets an FD name a connector is covered. cite.py: OK §1985:VII.3.2.4 GR1 the text is in GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
+  }
+ ]
 }

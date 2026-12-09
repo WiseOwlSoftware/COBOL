@@ -1,246 +1,261 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.CodeGen;
-using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Tests.Shared;
+using System.Linq;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
-/// The Roslyn backend's reading of where a line's first sequence point lies (DESIGN-listing.md section 6.9;
-/// <see cref="CodeWriter.FirstSequencePoint(string)"/>): the fast reading of a simple statement (<see cref="CodeWriter.SimpleStatement"/>)
-/// is held equal to Roslyn's parse (<see cref="CodeWriter.ParsedSequencePoint"/>) on every line of a real program's generated source and on
-/// hand-written shapes, so the fast path can never place a point the parser would not.
+/// The recorder and its replay (kb/Work PB6839; the plan's §2.5): the emitters' writer calls are recorded, the C# printer replays them into the
+/// line-directive writer, and the two answers the emitters ask during emission (a deferred block's <c>Opened</c>, a captured text) come from the
+/// recorder's own operations. The PB2116 oracle holds the whole population's text byte-identical; these tests hold each rule of the recorder alone.
 /// </summary>
-public sealed class CodeWriterTests : WiseOwlCobolTestBase
+public sealed class CodeWriterTests
 {
-    [Theory]
-    [InlineData("    B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation));", 4, 69)]
-    [InlineData("Foo(a, b);", 0, 10)]
-    [InlineData("    X.Y[3] = Z == W;  ", 4, 20)]
-    public void ASimpleStatement_IsTheWholeLine_AsTheParserReadsIt(string line, int start, int end)
-    {
-        Assert.Equal((start, end), CodeWriter.SimpleStatement(line));
-        Assert.Equal((start, end), CodeWriter.ParsedSequencePoint(line));
-    }
+    private static string Print(CodeWriter w) => CSharpPrinter.Print(w.ToModule("test"));
 
-    [Theory]
-    [InlineData("bool __sizeErr0 = false;")]          // a declaration: the parser decides (a constant initializer's point is droppable)
-    [InlineData("__pc = 5; goto __xfer;")]           // two statements
-    [InlineData("x = F(() => { y = 2; return y; });")] // a lambda
-    [InlineData("s = \"a;b\";")]                    // a string
-    [InlineData("Foo<int, long>(x);")]               // a generic call with a space before its parenthesis
-    [InlineData("if (A > 1L)")]                      // a header
-    [InlineData("x++;")]                             // neither an assignment nor a call
-    [InlineData("return;")]
-    public void AnythingElse_IsLeftToTheParser(string line) => Assert.Null(CodeWriter.SimpleStatement(line));
+    private static RecordedOperation Op(RecordedKind kind, string? text = null, StatementSpan? span = null) => new(kind, text, span);
 
-    /// <summary>A line that continues a statement an earlier line began (kb/Work PB5925 review R1-1: an EVALUATE's second WHEN compiles to
-    /// an <c>else if (...)</c> line, which a parse of the line alone reads as no statement) is read as Roslyn compiles it: the expected point
-    /// is the first visible sequence point Roslyn itself writes on that line, in an optimized build with a portable PDB, read back here with
-    /// <c>System.Reflection.Metadata</c>; none when Roslyn writes none.</summary>
-    [Theory]
-    [InlineData("if (a == 1)\n{\nF();\n}", "else if (a == 2)", "{\nF();\n}")]
-    [InlineData("if (a == 1) G = 2;", "else G = 3;", "")]
-    [InlineData("if (a == 1) G = 2;", "else F();", "")]
-    [InlineData("if (a == 1) {\nF();", "} else {", "F();\n}")]
-    [InlineData("if (a == 1) {\nF();", "} else if (a == 3) {", "F();\n}")]
-    [InlineData("if (a == 1) G = 2;", "else", "F();")]
-    [InlineData("try { F(); }", "catch (System.InvalidOperationException e) when (e.Message == \"x\")", "{ G = 1; }")]
-    [InlineData("try { F(); }", "catch (System.InvalidOperationException) { G = 1; }", "")]
-    [InlineData("try { F(); }", "catch (System.InvalidOperationException)", "{ G = 1; }")]
-    [InlineData("try { F(); }", "catch { G = 1; }", "")]
-    [InlineData("try {\nF();", "} catch (System.InvalidOperationException e) {", "G = 1;\n}")]
-    [InlineData("try {\nF();", "} finally {", "G = 2;\n}")]
-    [InlineData("if (a == 1)\n{\nG = 1;", "}", "")]
-    [InlineData("while (a == 1)\n{\nG = 1;", "}", "")]
-    [InlineData("for (int i = 0; i < a; i++)\n{\nG = 1;", "}", "")]
-    [InlineData("foreach (var c in \"ab\")\n{\nG = 1;", "}", "")]
-    [InlineData("switch (a)\n{\ncase 1:\n{\nG = 1;", "}", "break;\n}")]
-    [InlineData("{\nG = 1;", "}", "")]
-    [InlineData("try { F(); }", "finally { G = 2; }", "")]
-    [InlineData("try { F(); }\ncatch (System.InvalidOperationException) { G = 1; }", "finally", "{ G = 2; }")]
-    [InlineData("do\n{\nF();", "} while (G < 3);", "")]
-    [InlineData("switch (a)\n{", "case 1: G = 3; break;", "default: break;\n}")]
-    [InlineData("switch (a)\n{", "case 1:", "G = 3; break;\ndefault: break;\n}")]
-    [InlineData("switch (a)\n{\ncase 1: G = 3; break;", "default: G = 4; break;", "}")]
-    [InlineData("", "elsewhere = 3;", "")]   // a name that begins with a keyword is no continuation
-    public void AContinuationLine_IsReadAsRoslynCompilesIt(string before, string line, string after)
-    {
-        string[] head = before.Length == 0 ? [] : before.Split('\n');
-        string source = "class C\n{\nstatic int G;\nstatic int elsewhere;\nstatic void F() { G++; }\nstatic void M(int a)\n{\n"
-            + string.Join("", head.Select(l => l + "\n")) + line + "\n" + after + "\n}\n}\n";
-        int lineNumber = 7 + head.Length + 1;   // 1-based: the class's seven lines, the lines before, then the line
-        var onLine = VisiblePoints(source)
-            .Where(p => p.Line == lineNumber)
-            .Select(p => (Start: p.Column - 1, End: p.EndLine == lineNumber ? p.EndColumn - 1 : line.Length))
-            .OrderBy(p => p.Start).ToList();
-        (int Start, int End)? expected = onLine.Count == 0 ? null : onLine[0];
-        Assert.Equal(expected, CodeWriter.FirstSequencePoint(line));
-    }
+    private static string Replayed(params RecordedOperation[] operations) =>
+        CSharpPrinter.Print(new EmitModule([new EmitUnit("u", new UnconvertedStatements([.. operations], "test"))], new ModuleDecl("m", [], [])));
 
-    /// <summary>Every visible sequence point Roslyn writes for <paramref name="source"/>, compiled optimized with a portable PDB: its document,
-    /// 1-based start and end, and its method and IL offset.</summary>
-    private static List<(string Document, int Line, int Column, int EndLine, int EndColumn, int Method, int Offset)> VisiblePoints(string source)
+    /// <summary>Each <see cref="RecordedKind"/> has a replay arm in the printer, proved by replaying one operation sequence per kind and reading the effect only that
+    /// kind can have: a kind the printer skips (its <c>switch</c> has no default, a hand throw arm over a closed enum being the shape kb/Work PB6169 forbids) leaves the
+    /// text unchanged and fails here, and a kind with no probe fails the coverage assertion, so a new kind is a red test whichever file the person forgets.</summary>
+    [Fact]
+    public void EveryRecordedKind_HasAReplayArm()
     {
-        var tree = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source);
-        var compilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create("probe", [tree],
-            [Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
-            new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary,
-                optimizationLevel: Microsoft.CodeAnalysis.OptimizationLevel.Release));
-        using var pe = new MemoryStream();
-        using var pdb = new MemoryStream();
-        var emit = compilation.Emit(pe, pdb, options: new Microsoft.CodeAnalysis.Emit.EmitOptions(
-            debugInformationFormat: Microsoft.CodeAnalysis.Emit.DebugInformationFormat.PortablePdb));
-        Assert.True(emit.Success, string.Join("\n", emit.Diagnostics));
-        pdb.Position = 0;
-        using var provider = System.Reflection.Metadata.MetadataReaderProvider.FromPortablePdbStream(pdb);
-        var reader = provider.GetMetadataReader();
-        return [.. reader.MethodDebugInformation.SelectMany(m => reader.GetMethodDebugInformation(m).GetSequencePoints()
-                .Where(p => !p.IsHidden)
-                .Select(p => (reader.GetString(reader.GetDocument(p.Document).Name), p.StartLine, p.StartColumn, p.EndLine, p.EndColumn,
-                    System.Reflection.Metadata.Ecma335.MetadataTokens.GetRowNumber(m), p.Offset)))];
-    }
-
-    /// <summary>The brace that ends a try, catch, finally, lock or using block is a sequence point of an optimized build (the leave, the
-    /// release, the dispose), which a reading of the line alone cannot tell from an if's; the writer reads it from the blocks its lines
-    /// opened. A statement that writes such a block around a nested statement owns that code: the brace takes the statement's point once
-    /// more, after the nested statement's (kb/Work PB5925 review R1-1's sweep). After an if block, nothing of the statement's follows.</summary>
-    [Theory]
-    [InlineData("try", "finally { G = 2; }", true)]
-    [InlineData("lock (typeof(C))", "", true)]
-    [InlineData("using (var d = new System.IO.MemoryStream())", "", true)]
-    [InlineData("try   // a comment", "catch (System.InvalidOperationException) { }", true)]
-    [InlineData("if (G == 1)", "", false)]
-    [InlineData("while (G == 1)", "", false)]
-    public void TheBraceEndingABlock_IsTheEnclosingStatementsCode_WhenRoslynGivesItAPoint(string header, string trailer, bool resumed)
-    {
-        string file = Path.Combine(TempDir, "brace.cob");
-        var outer = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 1, 8, 1, 20, 12);
-        var inner = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 2, 12, 2, 24, 16);
-        var w = new CodeWriter();
-        w.HideUnmappedLines(TempDir);
-        using (w.Block("class C"))
+        var span = new StatementSpan("prog.cob", 12, 8, 12, 30, 15);
+        var probes = new Dictionary<RecordedKind, Action>
         {
-            w.Line("static int G;");
-            using (w.Block("static void M()"))
-            using (w.MapStatement(outer))
-            {
-                w.Line("G = 0;");
-                using (w.Block(header))
-                using (w.MapStatement(inner))
-                    w.Line("G = 1;");
-                if (trailer.Length > 0) w.Line(trailer);
-            }
-        }
-        var points = VisiblePoints(w.ToString());
-        Assert.All(points, p => Assert.Equal("brace.cob", p.Document));
-        var atOuter = points.Where(p => (p.Line, p.Column) == (1, 8)).OrderBy(p => p.Offset).ToList();
-        var atInner = Assert.Single(points, p => (p.Line, p.Column) == (2, 12));
-        Assert.Equal(points.Count, atOuter.Count + 1);
-        Assert.Equal(resumed ? 2 : 1, atOuter.Count);
-        Assert.True(atOuter[0].Offset < atInner.Offset);
-        if (resumed) Assert.True(atInner.Offset < atOuter[1].Offset && atOuter[1].EndColumn < atOuter[0].EndColumn);   // the later point spans the verb
-    }
-
-    /// <summary>A statement whose C# begins with a local declared with a constant (an ADD ON SIZE ERROR's <c>bool __sizeErr0 = false;</c>,
-    /// kb/Work PB5925 review R2-1), which an optimized build keeps or drops as the code after it reads the local: either way the statement's
-    /// first point is at its first code, so the statement before it holds its own code alone (a call, five bytes of IL), and where the writer
-    /// can show the store kept (the local read, and used in a try or catch block, an if's body or a loop) the statement has one point; with a nested statement, the
-    /// statement's own first code is a call too, and so is the nested one's. The expected points are the
-    /// ones Roslyn itself writes, read back from its PDB; the stops are each shape's: kept and shown (one), kept but not shown (two, the
-    /// store's and the next line's), dropped (one: Roslyn keeps the last point of an IL offset). After a nested statement the same holds
-    /// for the enclosing statement's resumed point.</summary>
-    [Theory]
-    [InlineData("try { if (G > 3) e = true; else G = 1; } catch (System.Exception) { e = true; }|if (e) F();", 1, false)]
-    [InlineData("F();|if (G > 2) e = true;|if (e) F();", 1, false)]
-    [InlineData("while (G < 3) { if (e) F(); G++; }", 1, false)]
-    [InlineData("F();|if (e) F();", 2, false)]
-    [InlineData("e = G > 5;|if (e) F();", 1, false)]
-    [InlineData("try { F(); } catch (System.Exception) { e = true; }", 1, false)]
-    [InlineData("try { if (G > 3) e = true; else G = 1; } catch (System.Exception) { e = true; }|if (e) F();", 1, true)]
-    [InlineData("e = G > 5;|if (e) F();", 1, true)]
-    public void AStatementBeginningWithAConstantStore_OwnsItsFirstCode(string lines, int stops, bool resumed)
-    {
-        string file = Path.Combine(TempDir, "flag.cob");
-        var before = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 1, 8, 1, 20, 12);
-        var statement = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 2, 8, 2, 30, 11);
-        var nested = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 3, 12, 3, 24, 16);
-        var w = new CodeWriter();
-        w.HideUnmappedLines(TempDir);
-        using (w.Block("class C"))
-        {
-            w.Line("static int G;");
-            w.Line("static void F() { G++; }");
-            using (w.Block("static void M()"))
-            {
-                using (w.MapStatement(before)) w.Line("F();");   // call: 5 bytes of IL
-                using (w.MapStatement(statement))
-                {
-                    if (resumed)
-                    {
-                        w.Line("F();");                              // the statement's own first code: 5 bytes
-                        using (w.MapStatement(nested)) w.Line("F();");   // the nested statement's: 5 bytes
-                    }
-                    w.Line("bool e = false;");
-                    foreach (string line in lines.Split('|')) w.Line(line);
-                }
-            }
-        }
-        var points = VisiblePoints(w.ToString());
-        Assert.Equal(0, Assert.Single(points, p => p.Line == 1).Offset);
-        if (resumed)
-        {
-            Assert.Equal(10, Assert.Single(points, p => p.Line == 3).Offset);
-            var own = points.Where(p => p.Line == 2).OrderBy(p => p.Offset).ToList();
-            Assert.Equal(5, own[0].Offset);   // the statement's first point spans the statement
-            var verb = own.Skip(1).ToList();
-            Assert.Equal(stops, verb.Count);
-            Assert.Equal(15, verb[0].Offset);   // the resumed point: the store after the nested statement is the enclosing one's
-            Assert.All(verb, p => Assert.Equal(11, p.EndColumn));   // spanning the verb
-        }
-        else
-        {
-            var own = points.Where(p => p.Line == 2).OrderBy(p => p.Offset).ToList();
-            Assert.Equal(stops, own.Count);
-            Assert.Equal(5, own[0].Offset);
-            Assert.All(own, p => Assert.Equal(30, p.EndColumn));   // each spanning the statement
-        }
-    }
-
-    /// <summary>The points of a copybook's statement at one position, paired with its copies' listing lines (DESIGN-listing.md section 6.9):
-    /// "S" a first point (spanning the statement, end (1, 30)), "V" a later one (its verb, end (1, 15)). One first point per copy, or two
-    /// (a droppable store kept and not shown kept, <see cref="AStatementBeginningWithAConstantStore_OwnsItsFirstCode"/>), each copy takes
-    /// its own; a verb point goes with the first point before it; counts that do not divide fall back to k-th to k-th, the rest to the
-    /// last.</summary>
-    [Theory]
-    [InlineData("S S", 2, "0 1")]
-    [InlineData("S V S V", 2, "0 0 1 1")]
-    [InlineData("S S V S S V", 2, "0 0 0 1 1 1")]
-    [InlineData("S S S S", 2, "0 0 1 1")]
-    [InlineData("S S S", 2, "0 1 1")]
-    [InlineData("S S V", 1, "0 0 0")]
-    public void ACopybooksPoints_GoToTheirCopies(string points, int lines, string expected)
-    {
-        var ends = points.Split(' ').Select(p => p == "S" ? (1, 30) : (1, 15)).ToList();
-        Assert.Equal(expected, string.Join(" ", WiseOwl.Cobol.Compiler.Listing.ObjectCodeMapBuilder.Copies(ends, lines)));
+            [RecordedKind.Line] = () => Assert.Equal("x\n", Replayed(Op(RecordedKind.Line, "x"))),
+            [RecordedKind.Indent] = () => Assert.Equal("    x\n", Replayed(Op(RecordedKind.Indent), Op(RecordedKind.Line, "x"))),
+            [RecordedKind.Outdent] = () => Assert.Equal("    x\n",
+                Replayed(Op(RecordedKind.Indent), Op(RecordedKind.Indent), Op(RecordedKind.Outdent), Op(RecordedKind.Line, "x"))),
+            [RecordedKind.HideUnmappedLines] = () => Assert.StartsWith("#line hidden\n", Replayed(Op(RecordedKind.HideUnmappedLines), Op(RecordedKind.Line, "x"))),
+            [RecordedKind.BeginStatement] = () => Assert.Contains("#line (12, 8) - (12, 29)",
+                Replayed(Op(RecordedKind.HideUnmappedLines), Op(RecordedKind.BeginStatement, span: span), Op(RecordedKind.Line, "int a = 1;"), Op(RecordedKind.EndStatement)),
+                StringComparison.Ordinal),
+            // A converted statement is printed where the recording stands (kb/Work PB6863): `x = 1;` is the statement's own text, in no operation's.
+            [RecordedKind.Statement] = () => Assert.Equal("    x = 1;\n", Replayed(Op(RecordedKind.Indent), new RecordedOperation(RecordedKind.Statement,
+                Node: new ExprStmt(new WiseOwl.Cobol.Lowering.Tree.Store(new LocalPlace(new Local(0, "x", new PrimitiveType(Primitive.Int32))) { Origin = EmitFamily.Move },
+                    new Constant(new PrimitiveType(Primitive.Int32), 1) { Origin = EmitFamily.Move }) { Origin = EmitFamily.Move }) { Origin = EmitFamily.Move }))),
+            // An EndStatement with no statement open is the writer's refusal: a skipped kind would not throw.
+            [RecordedKind.EndStatement] = () => Assert.ThrowsAny<System.Exception>(() => Replayed(Op(RecordedKind.EndStatement))),
+            // A converted member in a type's text is printed where the recording stands, with its trivia (kb/Work PB6939).
+            [RecordedKind.Member] = () => Assert.Equal("\n    private long N = 7L;   // N\n", Replayed(Op(RecordedKind.Indent), new RecordedOperation(RecordedKind.Member,
+                Member: new FieldDecl("N", new PrimitiveType(Primitive.Int64), Nullability.Oblivious, false, false, Visibility.Private, [],
+                    new Constant(new PrimitiveType(Primitive.Int64), 7L) { Origin = EmitFamily.ZonedIntegerData })
+                { Origin = EmitFamily.ZonedIntegerData, BlankLinesBefore = 1, Comments = [new Comment("N", CommentPlacement.EndOfLine) { Origin = EmitFamily.ZonedIntegerData }] }))),
+        };
+        Assert.Equal(System.Enum.GetValues<RecordedKind>().Order(), probes.Keys.Order());
+        foreach (var probe in probes.Values) probe();
     }
 
     [Fact]
-    public void OnAProgramsGeneratedSource_TheFastReadingAgreesWithTheParse()
+    public void ABlock_IsItsHeader_ABrace_AnIndentedBody_AndTheClosingBrace()
     {
-        string dll = Path.Combine(TempDir, "NC101A.dll");
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.Nist("programs", "NC101A.cob"), EditionInfo.Of(85), dll, NistTestName: "NC101A"));
-        Assert.True(result.Success);
-        int simple = 0;
-        foreach (string line in File.ReadLines(result.GeneratedCsPath!))
+        var w = new CodeWriter();
+        using (w.Block("class C"))
         {
-            if (line.TrimStart().StartsWith('#') || CodeWriter.SimpleStatement(line) is not { } fast) continue;
-            simple++;
-            Assert.True(CodeWriter.ParsedSequencePoint(line) == fast, line);
+            w.Line("int x;");
+            w.Line();
+            using (w.Block("void M()")) w.Line("x++;");
         }
-        Assert.True(simple > 500, $"only {simple} simple lines were compared");
+        const string expected = "class C\n{\n    int x;\n\n    void M()\n    {\n        x++;\n    }\n}\n";
+        Assert.Equal(expected, Print(w));
+        Assert.Equal(expected, w.ToString());   // no directive was asked for: the plain text is the printed text
+    }
+
+    [Fact]
+    public void TheRecording_ReplaysTheSameTextAsOneUnitOrMany()
+    {
+        var whole = new CodeWriter();
+        var split = new CodeWriter();
+        foreach (var w in new[] { whole, split })
+        {
+            if (w == split) w.StartUnit("a");
+            w.Line("// header");
+            if (w == split) w.StartUnit("b");
+            using (w.Block("class C")) w.Line("int x;");
+            if (w == split) w.StartUnit("c");
+            w.Line("// trailer");
+        }
+        Assert.Equal(Print(whole), Print(split));
+        Assert.Equal(["a", "b", "c"], split.ToModule("test").Units.Select(u => u.Name));
+        Assert.Equal(["module"], whole.ToModule("test").Units.Select(u => u.Name));
+        Assert.Equal(["module", "a"], Units(w => { w.Line("x"); w.StartUnit("a"); w.Line("y"); }));
+
+        static string[] Units(System.Action<CodeWriter> write)
+        {
+            var w = new CodeWriter();
+            write(w);
+            return [.. w.ToModule("test").Units.Select(u => u.Name)];
+        }
+    }
+
+    /// <summary>kb/Work PB6902: a nested recording holds what its action wrote, apart from the unit, and a declared type is printed by the unit that declared it, after its
+    /// recording, in the order the units were written.</summary>
+    [Fact]
+    public void ANestedRecording_IsNotTheUnits_AndADeclaredTypePrintsAfterItsUnit()
+    {
+        var w = new CodeWriter();
+        w.StartUnit("first");
+        w.Line("// first;");
+        var run = w.OpenMembers();
+        using (w.Block("public void M()")) w.Line("return;");
+        Assert.Throws<InvalidOperationException>(() => w.StartUnit("inside"));
+        var inner = w.OpenMembers();
+        Assert.Throws<InvalidOperationException>(() => run.Close());   // innermost first
+        Assert.Empty(inner.Close());
+        var door = Assert.IsType<UnconvertedMembers>(Assert.Single(run.Close()));
+        Assert.Throws<InvalidOperationException>(() => run.Close());
+        var b = new EmitBuilder();
+        using (b.Family(EmitFamily.ProgramShell))
+            w.Declare(b.Stamp(new TypeDecl("C", TypeDeclKind.SealedClass, Visibility.Internal, [], [door], [])));
+        w.StartUnit("second");
+        w.Line("// second;");
+        var module = w.ToModule("M");
+        Assert.Equal("C", Assert.Single(module.Declaration.Types).Name);
+        Assert.Equal("C", Assert.Single(module.Units[0].Types));
+        Assert.True(module.Units[1].Types.IsDefault);
+        Assert.Equal(EmitFamily.Unconverted, door.Origin);
+        Assert.Equal("// first;\ninternal sealed class C\n{\n    public void M()\n    {\n        return;\n    }\n}\n// second;\n", Print(w));
+    }
+
+    /// <summary>kb/Work PB6939: a run of members holds the member nodes written into it where they were written; the text between two of them is a door, unless it is only
+    /// blank lines before a member, which become that member's trivia; a member cannot stand in a run of statements.</summary>
+    [Fact]
+    public void AMemberRun_SplitsAtItsMemberNodes_AndBlankLinesBeforeOneAreItsTrivia()
+    {
+        var w = new CodeWriter();
+        w.StartUnit("u");
+        var run = w.OpenMembers();
+        var b = new EmitBuilder();
+        FieldDecl Field(string name)
+        {
+            using (b.Family(EmitFamily.ProgramShell)) return b.Stamp(new FieldDecl(name, new PrimitiveType(Primitive.Boolean), Nullability.Oblivious, false, false, Visibility.Private, []));
+        }
+        w.Line("private int a;");
+        w.Member(Field("b"));
+        w.Line();
+        w.Line();
+        w.Member(Field("c"));
+        w.Line();
+        var statements = w.OpenStatements();
+        Assert.Throws<InvalidOperationException>(() => w.Member(Field("d")));
+        statements.Close();
+        var members = run.Close();
+        Assert.Collection(members,
+            m => Assert.Equal("private int a;", Assert.Single(Assert.IsType<UnconvertedMembers>(m).Recording).Text),
+            m => Assert.Equal(("b", 0), (Assert.IsType<FieldDecl>(m).Name, m.BlankLinesBefore)),
+            m => Assert.Equal(("c", 2), (Assert.IsType<FieldDecl>(m).Name, m.BlankLinesBefore)),
+            m => Assert.Equal(RecordedKind.Line, Assert.Single(Assert.IsType<UnconvertedMembers>(m).Recording).Kind));   // a blank line no member follows stays text
+    }
+
+    [Fact]
+    public void ACapturedText_IsReturnedAtIndentZero_AndIsNotRecorded()
+    {
+        var w = new CodeWriter();
+        w.Indent();
+        w.Line("before;");
+        string captured = w.CaptureText(() =>
+        {
+            w.Line("a;");
+            using (w.Block("if (x)")) w.Line("b;");
+            w.Indent();                    // the capture's own indentation: restored at its end
+        });
+        w.Line("after;");
+        Assert.Equal("a;\nif (x)\n{\n    b;\n}\n", captured);
+        Assert.Equal("    before;\n    after;\n", Print(w));
+    }
+
+    [Fact]
+    public void ANestedCapture_HasItsOwnText_AndTheOuterContinuesAtItsOwnIndent()
+    {
+        var w = new CodeWriter();
+        string inner = "";
+        string outer = w.CaptureText(() =>
+        {
+            w.Indent();
+            w.Line("o1;");
+            inner = w.CaptureText(() => w.Line("i1;"));
+            w.Line("o2;");
+        });
+        Assert.Equal("i1;\n", inner);
+        Assert.Equal("    o1;\n    o2;\n", outer);
+        Assert.Equal("", Print(w));
+    }
+
+    [Fact]
+    public void ADeferredBlock_IsWrittenOnlyWhenALineOfCodeIsWrittenInsideIt()
+    {
+        var w = new CodeWriter();
+        using (var unused = w.DeferBlock("try"))
+            Assert.False(unused.Opened);
+        Assert.Equal("", Print(w));
+
+        var v = new CodeWriter();
+        using (var used = v.DeferBlock("try"))
+        {
+            Assert.False(used.Opened);
+            v.Line("x;");
+            Assert.True(used.Opened);
+        }
+        Assert.Equal("try\n{\n    x;\n}\n", Print(v));
+    }
+
+    [Fact]
+    public void ASuspendedDeferredBlock_DoesNotOpen_AndTheOuterOnesOpenInOrder()
+    {
+        var w = new CodeWriter();
+        using (var outer = w.DeferBlock("try"))
+        using (var inner = w.DeferBlock("lock (g)"))
+        {
+            using (inner.Suspend()) Assert.False(inner.Opened);
+            Assert.False(outer.Opened);
+            using (inner.Suspend()) w.Line("a;");
+            Assert.True(outer.Opened);    // the enclosing block opens for code written inside its inner block's suspended stretch
+            Assert.False(inner.Opened);
+            w.Line("b;");
+            Assert.True(inner.Opened);
+        }
+        Assert.Equal("try\n{\n    a;\n    lock (g)\n    {\n        b;\n    }\n}\n", Print(w));
+    }
+
+    [Fact]
+    public void ANodeAtTheSameSpan_MapsNothingOfItsOwn_AndANodeWithNoSpanMapsNothing()
+    {
+        var span = new StatementSpan("a.cob", 3, 8, 3, 20, 12);
+        var w = new CodeWriter();
+        using (w.MapStatement(span))
+        {
+            using (w.MapStatement(span)) w.Line("F();");
+            using (w.MapStatement(null)) w.Line("G();");
+        }
+        var kinds = w.ToModule("test").Units.SelectMany(u => ((WiseOwl.Cobol.Lowering.Tree.UnconvertedStatements)u.Body).Recording).Select(o => o.Kind).ToList();
+        Assert.Equal([RecordedKind.BeginStatement, RecordedKind.Line, RecordedKind.Line, RecordedKind.EndStatement], kinds);
+    }
+
+    [Fact]
+    public void AMappedStatement_IsPrintedWithItsLineDirective()
+    {
+        var span = new StatementSpan("a.cob", 3, 8, 3, 20, 12);
+        var w = new CodeWriter();
+        w.Line("// header");
+        w.HideUnmappedLines(null);
+        using (w.Block("class C"))
+        using (w.Block("void M()"))
+        using (w.MapStatement(span))
+            w.Line("F();");
+        string text = Print(w);
+        Assert.StartsWith("// header\n#line hidden\n", text);
+        Assert.Contains("#line (3, 8) - (3, 19) ", text);
+        Assert.EndsWith("}\n", text);
+        Assert.DoesNotContain("#line", w.ToString());   // the recorder's plain text carries no directive: the printer writes them
     }
 }

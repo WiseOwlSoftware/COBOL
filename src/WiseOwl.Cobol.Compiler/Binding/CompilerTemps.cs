@@ -47,8 +47,9 @@ internal sealed class CompilerTemps(DataBinder data)
     /// SR7 makes SELF class object and category object reference, not universal, and §2023:8.4.3.8.4 GR1 the object the
     /// method was invoked on — the description ACTIVE-CLASS spells (§2023:13.18.60.4 GR22e), FACTORY OF in a factory
     /// method.</summary>
-    internal DataItem ForSelf(string containingClass, bool factory) =>
-        ForObjectReference(ObjectRefDescriptor.ActiveClass(containingClass, factory), "__SELF-TEMP-", "__self");
+    internal DataItem ForSelf(OoClassSymbol containingClass, bool factory) =>
+        ForObjectReference(ObjectRefDescriptor.ActiveClass(containingClass.Name, factory) with { Carried = containingClass.IsCarried },
+            "__SELF-TEMP-", "__self");
 
     /// <summary>Synthesize the temporary that holds the object a RECEIVING object-property reference identified (kb/Work
     /// PB2078): identifier-3 is evaluated into it once, when the statement identifies the receiver, and the property's GET

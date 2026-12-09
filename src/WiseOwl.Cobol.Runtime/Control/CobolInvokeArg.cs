@@ -16,6 +16,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// the argument's own storage on every access, the callee's formal is a converting view over it, and its
 /// <see cref="Area"/> is the cell an area formal is laid over. A box built from a value (a RETURNING slot) holds it.
 /// </summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed class CobolInvokeArg(ActivationDescription description, object? value = null, bool omitted = false)
 {
     private object? _value = value;
@@ -24,6 +26,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 
     /// <summary>A LIVE identifier argument (kb/Work PB2087): <paramref name="get"/> / <paramref name="set"/> read and write
     /// the argument's own storage in its canonical box form, and <paramref name="area"/> is the cell it lives in.</summary>
+    [GeneratedCodeCallable]
     public CobolInvokeArg(ActivationDescription description, Func<object?> get, Action<object?> set, CellPointer? area)
         : this(description)
     {
@@ -34,25 +37,30 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 
     /// <summary>The storage area the argument occupies when it lives in a cell (ISO §2023:14.2.3 GR8 — an area formal is laid
     /// over it), else null.</summary>
+    [GeneratedCodeCallable]
     public CellPointer? Area { get; }
 
     /// <summary>A spelled OMITTED argument (kb/Work PB757): it has no description (§2023:14.9.23.2), and §2023:9.3.6 match rule
     /// 3 b) admits it only against an OPTIONAL formal, "and this parameter is considered to match exactly".</summary>
+    [GeneratedCodeCallable]
     public static CobolInvokeArg OmittedArgument() => new(ActivationDescription.Omitted, null, omitted: true);
 
     /// <summary>A REFERENCE-MODIFIED argument: the unique data item ISO §2023:8.4.3.3.4 GR5 creates, whose length is the
     /// EVALUATED length (GR5 c) "The evaluation of length specifies the number of bit positions or character positions
     /// of the data item"), so its description carries the evaluated slice's own positions — a non-literal reference
     /// modifier's length is known only here, and §2023:14.8.2.2 SR1 compares it with the formal's.</summary>
+    [GeneratedCodeCallable]
     public static CobolInvokeArg ReferenceModified(ActivationDescription description, Func<object?> get, Action<object?> set,
         CellPointer? area) =>
         new(description with { Positions = ((string?)get())?.Length ?? 0 }, get, set, area);
 
     /// <summary>The caller's description of the operand.</summary>
+    [GeneratedCodeCallable]
     public ActivationDescription Description { get; } = description;
 
     /// <summary>The argument in its canonical box form — read from and written to the argument's own storage when the
     /// box is live.</summary>
+    [GeneratedCodeCallable]
     public object? Value
     {
         get => _get is null ? _value : _get();
@@ -66,6 +74,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     /// <summary>True when the omitted-argument condition for the corresponding formal shall be true in the
     /// invoked method (ISO §2023:14.9.23.4 GR9; §2023:8.8.4.8.4 GR1) — a spelled OMITTED argument, or an identifier that
     /// is itself a formal parameter for which that condition is true (GR1 c), whose description still conforms.</summary>
+    [GeneratedCodeCallable]
     public bool Omitted { get; } = omitted;
 }
 
@@ -79,70 +88,76 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 /// positions and keeps the tail;</item>
 /// <item>§2023:8.5.1.12's fixed / variable-length pair: one side crosses as the variable-length carrier
 /// (<see cref="CobolVarGroup"/>), the other as a fixed record image, converted over the pair's two shapes
-/// (<see cref="CobolVarGroup.FromImage"/>, <see cref="CobolVarGroup.ToImage"/>, <see cref="CobolVarGroup.OverlayImage"/>,
-/// <see cref="CobolVarGroup.OverlaidImage"/>) exactly as the CALL boundary converts them;</item>
+/// (<see cref="VarGroupConversion.FromImage"/>, <see cref="VarGroupConversion.ToImage"/>, <see cref="VarGroupConversion.OverlayImage"/>,
+/// <see cref="VarGroupConversion.OverlaidImage"/>) exactly as the CALL boundary converts them;</item>
 /// <item>two variable-length groups of different shapes (§2023:8.5.1.12.1 constrains only where their variable-length items
-/// lie): the argument's carrier is rebuilt in the formal's shape (<see cref="CobolVarGroup.Reshape"/>) and the formal's
-/// stores are overlaid back onto it (<see cref="CobolVarGroup.Overlay"/>).</item>
+/// lie): the argument's carrier is rebuilt in the formal's shape (<see cref="VarGroupConversion.Reshape"/>) and the formal's
+/// stores are overlaid back onto it (<see cref="VarGroupConversion.Overlay"/>).</item>
 /// </list>
 /// The caller's box is always in the ARGUMENT's own form, so a caller needs nothing of the method it reaches.
 /// </summary>
+[GeneratedCodeCallable]
 public static class UniversalGroupCarrier
 {
     /// <summary>The fixed record image a FIXED-length group formal of <paramref name="formal"/> sees of the argument
     /// box <paramref name="box"/> (described by <paramref name="argument"/>).</summary>
+    [GeneratedCodeCallable]
     public static string FixedImage(object? box, ActivationDescription argument, ActivationDescription formal) =>
         box is CobolVarGroup v
-            ? CobolVarGroup.ToImage(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
+            ? VarGroupConversion.ToImage(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
                 formal.Positions)
             : CobolString.Store((string)box!, formal.Positions);
 
     /// <summary>The argument box after the FIXED-length group formal's image <paramref name="image"/> is stored back
     /// over it: the formal's positions replace the argument's leading ones and the rest survives. <paramref name="received"/>
-    /// is the receiving references the method made through the formal (<see cref="CobolVarGroup.Overlay"/>; kb/Work
+    /// is the receiving references the method made through the formal (<see cref="VarGroupConversion.Overlay"/>; kb/Work
     /// PB2690).</summary>
+    [GeneratedCodeCallable]
     public static object WriteBackFixed(object? box, ActivationDescription argument, ActivationDescription formal,
         string image, ReceivingReferences? received)
     {
         if (box is CobolVarGroup v)
-            return CobolVarGroup.OverlayImage(v, ActivationClauses.AtomsOf(argument), image,
+            return VarGroupConversion.OverlayImage(v, ActivationClauses.AtomsOf(argument), image,
                 ActivationClauses.AtomsOf(formal), received);
         string current = (string)box!;
         return image.Length >= current.Length ? image[..current.Length] : image + current[image.Length..];
     }
 
     /// <summary>The variable-length carrier a VARIABLE-length group formal sees of the argument box.</summary>
+    [GeneratedCodeCallable]
     public static CobolVarGroup VariableCarrier(object? box, ActivationDescription argument,
         ActivationDescription formal) =>
         box is CobolVarGroup v
-            ? CobolVarGroup.Reshape(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal))
-            : CobolVarGroup.FromImage((string)box!, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal));
+            ? VarGroupConversion.Reshape(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal))
+            : VarGroupConversion.FromImage((string)box!, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal));
 
     /// <summary>The argument box after the VARIABLE-length group formal's carrier <paramref name="carrier"/> is stored
     /// back: a variable-length argument takes the carrier, a fixed one the record image it rebuilds.
     /// <paramref name="received"/> is <see cref="WriteBackFixed"/>'s.</summary>
+    [GeneratedCodeCallable]
     public static object WriteBackVariable(object? box, ActivationDescription argument, ActivationDescription formal,
         CobolVarGroup carrier, ReceivingReferences? received) =>
         box is CobolVarGroup v
-            ? CobolVarGroup.Overlay(v, carrier, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
+            ? VarGroupConversion.Overlay(v, carrier, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
                 received)
-            : CobolVarGroup.OverlaidImage((string)box!, ActivationClauses.AtomsOf(argument), carrier,
+            : VarGroupConversion.OverlaidImage((string)box!, ActivationClauses.AtomsOf(argument), carrier,
                 ActivationClauses.AtomsOf(formal));
 
     /// <summary>A group RETURNING value <paramref name="value"/> (the method's item, described by
     /// <paramref name="sending"/>) in the form of the invocation's receiving item (<paramref name="receiving"/>) — the
     /// fixed / variable-length pair §2023:14.8.3.2 admits subject to §2023:8.5.1.12 compatibility; every other pair already has the
     /// receiving item's form.</summary>
+    [GeneratedCodeCallable]
     public static object? Deliver(object? value, ActivationDescription receiving, ActivationDescription sending) =>
         value switch
         {
             CobolVarGroup v when receiving.Shape is ActivationShape.AlphanumericGroup =>
-                CobolVarGroup.ToImage(v, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving),
+                VarGroupConversion.ToImage(v, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving),
                     receiving.Positions),
             string s when receiving.Shape is ActivationShape.VariableLengthGroup =>
-                CobolVarGroup.FromImage(s, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving)),
+                VarGroupConversion.FromImage(s, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving)),
             CobolVarGroup v when receiving.Shape is ActivationShape.VariableLengthGroup =>
-                CobolVarGroup.Reshape(v, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving)),
+                VarGroupConversion.Reshape(v, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving)),
             _ => value,
         };
 }

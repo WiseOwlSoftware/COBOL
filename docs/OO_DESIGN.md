@@ -36,7 +36,7 @@
 
 ## Summary
 
-OO COBOL → idiomatic .NET classes, designed fresh for the C#-native (Roslyn) target. The byte-model legacy kept its whole data engine and only swapped `ldsfld State`→`ldfld State`; the C#-native target instead emits ONE real C# class per CLASS-ID (the driver PROGRAM stays the static `Program` class), instance fields per OBJECT data item, real C# methods per METHOD-ID, and INVOKE → real C# `new`/`obj.M(...)`/`base.M(...)`. This is a major simplification: the one thing the byte model needed Mono.Cecil two-pass resolution for (cross-type method/type binding, virtual dispatch, parameter-conformance checks) Roslyn now gives for free — the residual "two-pass" belongs to the BINDER: pass-1 builds the class/method symbol table (class → method-name → {param modes, return}), pass-2 binds bodies, so each BoundInvoke carries its resolved call form (new/virtual/base/static/dynamic) and per-arg marshal mode (ref/value/copy) as bound-tree facts; BOTH backends (Roslyn primary, future CIL — G4 `ICodeGenBackend`) only render those facts, and the C# compiler merely re-resolves what the binder already validated.
+OO COBOL → idiomatic .NET classes, designed fresh for the C#-native (Roslyn) target. The byte-model legacy kept its whole data engine and only swapped `ldsfld State`→`ldfld State`; the C#-native target instead emits ONE real C# class per CLASS-ID (the driver PROGRAM stays the static `Program` class), instance fields per OBJECT data item, real C# methods per METHOD-ID, and INVOKE → real C# `new`/`obj.M(...)`/`base.M(...)`. This is a major simplification: the one thing the byte model needed Mono.Cecil two-pass resolution for (cross-type method/type binding, virtual dispatch, parameter-conformance checks) Roslyn now gives for free — the residual "two-pass" belongs to the BINDER: pass-1 builds the class/method symbol table (class → method-name → {param modes, return}), pass-2 binds bodies, so each BoundInvoke carries its resolved call form (new/virtual/base/static/dynamic) and per-arg marshal mode (ref/value/copy) as bound-tree facts; BOTH backends (Roslyn primary, future CIL — G4 `CodeGenBackend`) only render those facts, and the C# compiler merely re-resolves what the binder already validated.
 
 TYPE-EMISSION MODEL: every CLASS-ID Foo → `public class Foo : CobolObject` (or `: Base`; the standard class BASE is the runtime `BASE`, D4); a `CobolObject` runtime base hosts universal/dynamic dispatch + NULL/IS semantics reflection-free (rejected: derive from System.Object → universal dispatch then needs reflection). The "emit fields+paragraphs+statements into a type" routine is parameterized by (type, instance-vs-static, storage-source), so a driver program and a class emit their members on the SAME statement/PC-dispatch machinery. STORAGE SCOPES (two counterintuitive): OBJECT-para WORKING-STORAGE → INSTANCE fields; METHOD WORKING-STORAGE → STATIC fields (pre-2023 editions ONLY — **ILLEGAL in 2023 per §2023:13.5.3 SR 1, see Spec corrections #1**; where legal: method WS persists across activations, shared across instances — NOT per-instance; per RUN UNIT: the class half emits `__ResetStatics` and the factory object adopts it into the run unit that creates it, reset at run-unit start and again at termination — kb/Work PB1069, DESIGN-runtime-library); METHOD LOCAL-STORAGE → C# locals (re-init each call); LINKAGE → method parameters; method-local names SHADOW object data (§2023:11.7.4 GR5). New (the standard class BASE's factory method, D4) creates through the ctor: chain base ctor first (C# default, matches COBOL base-then-derived init), then VALUE-init this class's instance fields. FACTORY → a REAL sibling singleton class per CLASS-ID (`__FACTORY_FOO : __FACTORY_BASE | CobolObject` with `__Instance` + a covariant `__Create` when FOO inherits BASE — NOT C# statics: §2023:8.6.4 gives every class its OWN copy of inherited factory data, SELF-in-factory is polymorphic per §2023:14.9.23.3 SR4f + §2023:8.4.3.8.4 GR2, and §2023:9.3.6 factory resolution walks INHERITS — three facts statics cannot satisfy).
 
@@ -63,7 +63,7 @@ tag (`__formal_` for a method formal's `ref` parameter, `__addr_`, `__fkey_`, `_
 `__sum_`), listed once in `CobolWordDerivedPrefixes`; `SynthesizedNameFamilyDriftTests` proves no emitter-fixed
 `__X` member enters a family and no site derives an untagged `"__" + word` — the shape that turned a formal named
 N into the paragraph-count constant `__N`, kb/Work PB973). Statement binding is the P7 collaborator `Binding/Procedure/Verbs/OoBinder.cs`; emission is the P7
-collaborator `CodeGen/Verbs/OoEmitter.cs`. The former ambient flags are gone: `ActiveMethodScope` push/pops
+collaborator `Lowering/Verbs/OoEmitter.cs`. The former ambient flags are gone: `ActiveMethodScope` push/pops
 via `BinderContext.EnterMethodScope`; the class-unit and owner-class facts (`OoDataBinder.IsClassUnit`, `OoDataBinder.OwnerClassName`) are read from the `init`-only `DataBinder.OoRole`;
 per-binder configuration set by `OoDriver` at construction. P9's feature closes: ANY LENGTH §2023:13.18.2
 (all three unit-kind legs; `IsAnyLength` + the runtime-length store/LENGTH channels + the `CobolArgAdapt.Text`
@@ -321,7 +321,13 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    rules 3 a)-c), 3 d) 1.-3., 3 e), null or the reason; `Matches` is it plus the ACTIVE-CLASS value half, which the typed
    lane answers statically by §2023:14.8.2.3.2 rule 4 with `invokedWith`) and
    `ArgumentConformance.ParameterViolation` (§2023:14.8.2.2's group rules; GR7 c)'s ANY LENGTH ban bans the bound METHOD's
-   description, not a pair, so it is the universal switch's unconditional stop and never the typed lane's). A BY REFERENCE INVOKE argument has NO second comparator; a reference-modified argument BY CONTENT takes
+   description, not a pair, so it is the universal switch's unconditional stop and never the typed lane's). The relation's reasons cite the
+   chapter's clauses as the edition in force numbers them (§2002:14.7.1, §2014:14.8.1, §2023:14.8.2), and every rule of another chapter a
+   reason cross-references (the type equivalence, variable-length groups, NULL, the group MOVE, the SET rules, arithmetic expressions, the
+   universal INVOKE's ANY LENGTH ban) likewise, a rule COBOL-2002 lacks at the edition that introduced it: `ConformanceClauses` is the one table,
+   the binding model chooses the edition's (`ConformanceChapter.Of`, over `EditionInfo.Choose`), the binder passes it and the generated case names its field (`ConformanceClauses.Field`), the
+   COBOL-2002 name-bound relation is §2002's by definition, and a caller that names none (the run-time CALL lane, which has no edition)
+   cites §2023 (kb/Work PB6717). A BY REFERENCE INVOKE argument has NO second comparator; a reference-modified argument BY CONTENT takes
    §2023:14.8.2.3.3's MOVE rules like any operand (§2023:9.3.6 4 d)). This item is the INVOKE step of item 7, whose pair mode
    (override, implements, property, RETURNING) asks `ActivationSignature.SignatureDifference` over the same
    descriptions. What the one relation settles by
@@ -510,9 +516,10 @@ and C# forbids the covariant interface-implementation returns that rules 5a/5c2 
 over-rejects — cured by `AdapterPairs` → explicit interface implementations
 `PROTO_RET IFACE.M(…) => (PROTO_RET)this.M(…);` as headerExtras on the instance half; the cast is what rule 5 a)
 needs when the implementation's RETURNING item is INTERFACE-typed and the prototype's universal — an interface type has
-no implicit conversion to the universal class, CS0266). The OVERRIDE of a universal-returning method by an
-INTERFACE-typed one has no C# covariant spelling either (CS0508), so `OoEmitter.OoReturnClrType` keeps the overridden
-method's projected return type and `OoReturnConversion` casts at the `return` (kb/Work PB1499; every
+no implicit conversion to the universal class, CS0266). The OVERRIDE of a method whose C# return type is a CLASS (the
+universal class, BASE's runtime members, or a class-name) by one whose result crosses as an INTERFACE (an interface-name
+or a carried class) has no C# covariant spelling either (CS0508), so `OoEmitter.OoReturnClrType` keeps the overridden
+method's projected return type and `OoReturnConversion` casts at the `return` (kb/Work PB1499, PB6804; every
 `ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance`, pinned by
 `ReturnCovarianceKindDriftTests`). EMISSION: `public interface
 IFOO [: BASES]` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
@@ -634,9 +641,9 @@ implementing one interface, polymorphic dispatch through an interface-typed refe
 
 **Rejected alternatives.** Keep throwing StopRun and catch it at each method boundary — rejected: a caught StopRun loses the RETURNING value and is fragile across nested INVOKEs; an explicit method return is correct and idiomatic.
 
-**Signal architecture.** STOP RUN and GOBACK are distinct signals: STOP → `BoundStop` (`Binding/Procedure/Verbs/ControlFlowBinder.cs`) → `throw new StopRun()` (`CodeGen/StatementEmitter.cs`) unwinding to Main; GOBACK binds separately to `BoundGoback` → `CallEmitter.EmitGoback` (`CodeGen/Verbs/CallEmitter.cs`), which moves the RETURNING source, stages RAISING, and throws `ProgramReturn` — caught at the program's own `__Activate` (`CodeGen/DispatchEmitter.cs`), never crossing a CALL boundary (ProgramReturn = the settled SSOT §18 #10 carrier, `src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs`). A method-context GOBACK becomes `BoundMethodReturn` (D8); EXIT METHOD is edition-dependent — a method-return synonym at 2002/2014, REMOVED in 2023 (**Spec corrections #2**, specs/ISO_COBOL_2023.md:27346-27381, :49034).
+**Signal architecture.** STOP RUN and GOBACK are distinct signals: STOP → `BoundStop` (`Binding/Procedure/Verbs/ControlFlowBinder.cs`) → `throw new StopRun()` (`Lowering/StatementEmitter.cs`) unwinding to Main; GOBACK binds separately to `BoundGoback` → `CallEmitter.EmitGoback` (`Lowering/Verbs/CallEmitter.cs`), which moves the RETURNING source, stages RAISING, and throws `ProgramReturn` — caught at the program's own `__Activate` (`Lowering/DispatchEmitter.cs`), never crossing a CALL boundary (ProgramReturn = the settled SSOT §18 #10 carrier, `src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs`). A method-context GOBACK becomes `BoundMethodReturn` (D8); EXIT METHOD is edition-dependent — a method-return synonym at 2002/2014, REMOVED in 2023 (**Spec corrections #2**, specs/ISO_COBOL_2023.md:27346-27381, :49034).
 
-**Realization — the catch-at-entry form (chosen over the `return` form).** A method-context GOBACK executes inside however many NESTED bounded dispatch frames its out-of-line PERFORMs have stacked — a C# `return` exits ONE frame, resuming the outer PERFORM's loop (a silent wrong-control-flow miscompile; the test `OoSpineTests.MethodGoback_ReturnsFromMethodOnly_UnwindingNestedPerformFrames` reproduces exactly this shape). So the realization mirrors ProgramReturn precisely: `BoundMethodReturn` → `throw new MethodReturn()` (`src/WiseOwl.Cobol.Runtime/Control/MethodReturn.cs`), caught at the method's public entry — `try { __MDispatch(entry, last); } catch (MethodReturn) { }` (`CodeGen/Verbs/OoEmitter.cs`) — after which the entry returns the method's RETURNING item (the RETURNING LINKAGE local is the C# return value). The RETURNING value is NOT lost (the D8 rejection concerned conflation with StopRun, not the signal mechanism). STOP RUN inside a method deliberately stays `StopRun` — it must NOT be caught at the method boundary (§2023:14.9.42). EXIT METHOD binds to the same `BoundMethodReturn` in a method (`OoBindExitMethod`), 0827 outside one; its 2023 removal rides the `exit-method-window` registry row (0900 below 2002 / 0902 at 2023).
+**Realization — the catch-at-entry form (chosen over the `return` form).** A method-context GOBACK executes inside however many NESTED bounded dispatch frames its out-of-line PERFORMs have stacked — a C# `return` exits ONE frame, resuming the outer PERFORM's loop (a silent wrong-control-flow miscompile; the test `OoSpineTests.MethodGoback_ReturnsFromMethodOnly_UnwindingNestedPerformFrames` reproduces exactly this shape). So the realization mirrors ProgramReturn precisely: `BoundMethodReturn` → `throw new MethodReturn()` (`src/WiseOwl.Cobol.Runtime/Control/MethodReturn.cs`), caught at the method's public entry — `try { __MDispatch(entry, last); } catch (MethodReturn) { }` (`Lowering/Verbs/OoEmitter.cs`) — after which the entry returns the method's RETURNING item (the RETURNING LINKAGE local is the C# return value). The RETURNING value is NOT lost (the D8 rejection concerned conflation with StopRun, not the signal mechanism). STOP RUN inside a method deliberately stays `StopRun` — it must NOT be caught at the method boundary (§2023:14.9.42). EXIT METHOD binds to the same `BoundMethodReturn` in a method (`OoBindExitMethod`), 0827 outside one; its 2023 removal rides the `exit-method-window` registry row (0900 below 2002 / 0902 at 2023).
 
 ### D9. Defer parametric polymorphism (method overloading by signature); v1 requires unique method names per class.
 
@@ -658,7 +665,7 @@ kb/Work PB480): shape, §2023:8.5.2 class and category, the §2023:9.3.6 3 e) cl
 ANY LENGTH, positions, the §2023:8.5.3.1 strong-type identity, the §2023:8.5.1.12 layout and signature, the object-reference
 phrases and, on a formal, OPTIONAL and BY VALUE. The compiler builds every description in ONE place
 (`Oo/ActivationDescriptions` — caller arguments and RETURNING in the binder, method formals and returning items as
-`static readonly` fields of the class half) and renders it through ONE renderer (`RuntimeApi.ActivationDescriptionNew`).
+`static readonly` fields of the class half) and renders it through ONE node form (`ActivationDescriptionTree.Of`).
 The same description crosses a CALL whose activated program the activating element holds no signature for
 (`BoundaryItem.Description`, `ArgumentConformance.CallArgumentViolation` / `ReturningConformance.CallReturningViolation`; kb/Work PB165 —
 INTERPROGRAM_DESIGN), which shares the §2023:14.8.2.2 group core and the §2023:14.8.3 returning core with this lane.
@@ -760,9 +767,9 @@ BOTH sides (kb/Work PB1781): `OoEmitter.OoUnivCallerRead` reads it through `Call
 INVOKE lanes use — and `UniversalCrossingShapeDriftTests` holds the universal lane to the typed lane shape by shape. A
 group FORMAL the relations admitted in another shape is converted by the callee (`UniversalGroupCarrier`): §2023:14.8.2.2
 rule 1's PREFIX (the formal sees the argument's leading positions; its write-back is spliced over them and the tail
-survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's two shapes, `CobolVarGroup.FromImage` / `ToImage` /
-`OverlayImage` / `OverlaidImage`, both directions, and the RETURNING delivery) and two variable-length groups of different shapes (`CobolVarGroup.Reshape` rebuilds the argument's
-carrier in the formal's shape segment by segment of the walk's correspondence, `CobolVarGroup.Overlay` stores the
+survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's two shapes, `VarGroupConversion.FromImage` / `ToImage` /
+`OverlayImage` / `OverlaidImage`, both directions, and the RETURNING delivery) and two variable-length groups of different shapes (`VarGroupConversion.Reshape` rebuilds the argument's
+carrier in the formal's shape segment by segment of the walk's correspondence, `VarGroupConversion.Overlay` stores the
 formal's back over the argument's storage, keeping what the formal does not reach — the typed INVOKE lane uses the same
 pair, `OoEmitter.VarGroupShapes`). A REFERENCE-MODIFIED argument is the §2023:8.4.3.3.4 GR6 unique data item — no PICTURE, so it matches
 only a group formal of its class. Drift protection: `PictureClauseIdentityDriftTests.ActivationMatch_AgreesWithThePairModeRelation_OverEveryElementaryPair`
@@ -1019,7 +1026,7 @@ OBJECT GROUP + OCCURS per-instance (from oo_object_group.cob):
 
 OBJECT REFERENCE storage — the §2023:13.18.60.2 general format is a TUPLE (kind × FACTORY × ONLY × name),
 carried by ONE `ObjectRefDescriptor` on PicInfo.ObjectRef; `ObjectRefDescriptor.ClrTypeName` is the SINGLE
-derivation of the emitted type (PicInfo.ClrType and StorageForm.ObjectRef both read it):
+derivation of the emitted type (PicInfo.Carrier and StorageForm.ObjectRef both read it):
   01 U USAGE OBJECT REFERENCE.                     → private CobolObject? U = null;   // GR22 b) universal (D-U1)
   01 R USAGE OBJECT REFERENCE IFOO.                → private IFOO? R = null;          // GR22 c) interface-name-1
   01 G USAGE OBJECT REFERENCE GREETER.             → private GREETER? G = null;       // GR22 d)1.b.
@@ -1109,7 +1116,78 @@ DYNAMIC/UNIVERSAL dispatch (live; goldens oo_universal / _name / _inherit / _rel
 
 ### COBOL permits MULTIPLE class inheritance — §2023:11.3.2: `CLASS-ID. name … [INHERITS FROM { object-class-name-2 } … ]`. C# has only single class inheritance, so `: Base` cannot express two+ COBOL superclasses.
 
-v1 RESTRICTS to single inheritance (every conformance/NIST program uses single `INHERITS FROM` — verified). Reject 2+ bases LOUDLY with a dedicated diagnostic. Settled in SSOT §18 item 18 (deferred owner decision — triggered only when a multi-base program actually appears). The decided escape hatch when it is needed: linearize the inheritance graph to one C# base chain + extract the secondary supers' instance interfaces into C# interfaces the class IMPLEMENTS, copying/forwarding the secondary supers' members — but that is design-deferred until a program demands it.
+Implemented at every edition that has classes (kb/Work PB5580; mandatory at 2002, where §2002:3.1 makes only the
+communication facility optional; COBOL0849, the old decline, is retired). The design is the standard's own
+**copy model** (§2002:9.3.9 NOTE: "the subclasses are treated as if their source code had a copy of the superclass
+definitions"):
+
+- **Links.** `OoClassSymbol.Superclasses` holds every written superclass in INHERITS order; `Base` is the first.
+  `OoClassTable` resolves each, refuses a repeat (SR7, COBOL2791, asked on the written names first), a cycle through
+  any of them, and a FINAL one, and marks each class reached off a subclass's first lineage as **carried**.
+- **Lineage.** `OoClassSymbol.Lineage()` is the one linearization every walk uses (method lookup, conformance,
+  roster marking, property screens, the RETURNING reach): the class, then each superclass depth-first in the order the
+  INHERITS clause writes them, each class once (the diamond's shared class at its first reach). That is the reading of
+  §2002:9.3.5 GRL2.2 ("each inherited class upward in the hierarchy of inheritance is inspected in left to right order
+  as written in the INHERITS clause"), recorded in `docs/conformance/` (A.4.10).
+- **Emission.** The C# class derives from its EMITTED BASE (`OoClassSymbol.EmittedBase`): the first superclass, unless the
+  lineage holds a class the compilation has no source for (the standard class BASE, an imported class) off that
+  superclass's lineage; then the first superclass whose lineage holds every such class, in the order the subclass's
+  lineage inspects them, so C# dispatch below the copies follows §2002:9.3.5 GRL2.2 (`OoClassTableBuilder.ChooseEmittedBase`).
+  Single-inheritance output is unchanged. Every other class on the lineage (`CopiedSuperclasses()`) is re-emitted
+  from its OWN bound unit as a copy type stacked above the base (`__COPY_{k}_<CLASS>`, factory
+  `__FACTORY___COPY_{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
+  (§2002:11.2.3 GR4) and its methods; a copy omits a method an emitted-base lineage class that the lineage inspects
+  before it defines (`CopyRenders`), and a method a base call there reaches is a C# `override` in the copy.
+- **SUPER: the selected method's body.** A SUPER call reaches the method it selected (§2023:8.4.3.8.4 GR3/GR4) by a C# base
+  call when the derivation reaches it below the calling definition (`OoClassSymbol.SuperCallReaches`). Where it does not
+  (chiefly `class-name-1 OF SUPER` naming a later superclass whose method an earlier lineage defines), the type that holds
+  the selected method's definition (`DefinitionSite`) renders the method's body under a non-virtual name, a SUPER TARGET
+  (`__SUPER_<n>_<OWNER>_<METHOD>`, `NamingConvention.SuperTargetName`, OWNER the owner's externalized name in its one
+  upper-case spelling made identifier characters, `NamingConvention.SuperClassKey`: two classes of one run unit never share
+  one, §2023:8.3.2.2, where two modules' classes may share a C# type name), the method's slot there calls it, and the SUPER call reaches it directly through a cast to
+  that type. A class of the compilation renders the targets `OoClassTable.ResolveSuperCalls` records
+  (`OoClassSymbol.SuperTargets`); a class whose module publishes its repository record (every class a module can import)
+  renders EVERY method's target in every type of its derivation, and the runtime's BASE renders New's and FactoryObject's
+  (`__SUPER_4_BASE___New`, `__SUPER_4_BASE___FactoryObject`), so a SUPER selecting a method of BASE or of an imported
+  class, even one an imported class's module emitted in a copy, reaches its body.
+- **SUPER: the runtime class.** An unqualified SUPER searches the methods of the RUNTIME class, ignoring the containing
+  class and its subclasses (§2023:8.4.3.8.4 GR3; docs/conformance/3/D-SUPER-RUNTIME-CLASS.md;
+  `OoClassSymbol.SuperSearchAnswer`), where `class-name-1 OF SUPER` (GR4) does not depend on it; the bound tree keeps them
+  apart (`InvokeForm.Super` and `NewSuper`, `InvokeForm.SuperOf` and `NewSuperOf`). Each class that is not FINAL declares a
+  virtual SUPER ENTRY per method-name its unqualified SUPERs search for, in each half (`OoClassSymbol.SuperEntries`,
+  `NamingConvention.SuperEntryName`, `protected virtual __SUPERCALL_<n>_<CLASS>_<METHOD>`, CLASS the class's
+  `SuperClassKey`, as for a target), in the type that renders its
+  definitions (its own type, or a copy of it); its body reaches the method its superclass resolves the name to, and the
+  SUPER call is `this.<entry>(…)`. Each class of the compilation, as the runtime class, overrides in its own type each
+  entry of its lineage whose answer it changes from what reaches it from below (`OoClassSymbol.SuperEntryBelow`, the
+  emitted base's answer or the entry's default; `SuperEntryOverrides`), reaching its answer as any SUPER does: a diamond's
+  second arm's SUPER in an object of the subclass selects the first arm's method. A FINAL class has no subclass, so it
+  declares no entry and its SUPER reaches the method directly. An imported class's searches come from its repository
+  entry, so a subclass compiled in a later module overrides the imported class's entries by the same name.
+- **Carried classes.** A carried class also emits its class and factory INTERFACES (`__CLASSIF_<CLASS>`, `__FACTORYIF_<CLASS>`; `EmitClassInterfaces`), which every class that
+  carries it implements; an object reference of a carried class (all but ONLY) is typed by that interface
+  (`ObjectRefDescriptor.Carried`), so an object of the subclass is assignable to it. The interfaces declare the standard
+  class BASE's New and FactoryObject too, so they are invoked through such a reference, and each member's return type is
+  the C# return type of the root of its override chain: C# implements an interface member through an override's
+  overridden member, so a copy whose slot is the OTHER arm's covariant override still implements it. A carried class's
+  override, whose ACTIVE-CLASS result crosses as its class interface, keeps the overridden method's class return type
+  (`OoReturnClrType`, the rule of the paragraph on covariant returns above), so a second arm may override BASE's New or a
+  common superclass's method (kb/Work PB6804; `pb6804_second_arm_overrides_new`).
+- **Rules.** §2023:11.3.3 SR6 (two different same-named inherited methods, one FINAL) and §2002:11.2.2 SR7 (inherited
+  prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
+  method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several
+  superclasses) is COBOL8990.
+- **The repository.** A class's record lists every superclass in INHERITS order, the superclass its type derives from when
+  that is not the first, whether it is carried, and the method names its unqualified SUPERs search for
+  (`ClassRecord.Superclasses`, `ClassRecord.EmittedBase`, `ClassRecord.Carried`, `ClassRecord.SuperSearches`,
+  `ClassRecord.FactorySuperSearches`; schema version 4, the SUPER contract of DESIGN-external-repository §6.2), so an
+  importing compilation sees an imported class's whole lineage and where its module emitted each copy, types a reference to
+  an imported carried class by its class interfaces, and overrides the imported class's SUPER entries.
+- **One narrow shape not built** (decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md, its addendum
+  kb/Work/PB5580/2026-12-05-addendum-super-targets-and-emitted-base.md, and kb/Work/PB5580/2026-12-05-decision-copy-of-no-source-class.md):
+  a lineage no one superclass's lineage holds every no-source class of, in the subclass's order (two imported classes on
+  two lineages), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
+  into BASE or an imported class, and an unqualified SUPER whose answer the runtime class changes).
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.
 
@@ -1131,7 +1209,7 @@ A genuine two-PASS over the compilation group, owned by the BINDER (G4): pass-1 
 
 ### INVOKE on a NULL object reference must raise EC-OO-NULL (§2023:14.9.23.4 GR5) through the EC engine, not throw a raw NullReferenceException.
 
-For a typed INVOKE emit a guard `recv ?? throw new CobolException(EC.OO_NULL)` (or a small `CobolObject.RequireNonNull(recv)` helper) before the call. **CORRECTION (Spec corrections #3):** INVOKE has NO exception phrase in ISO (the §2023:14.9.23.2 format ends at RETURNING, specs/ISO_COBOL_2023.md:28376-28390; the dead sketch's `invokeOnException` must not be revived). INVOKE failures route exclusively through the §2023:14.6.13 EC machinery: EC-OO-NULL (:28506) / EC-OO-METHOD (:28528) raised as fatal exception conditions, handled by USE declaratives / >>TURN checking like every other EC — no per-statement handler. The full EC-OO family (Table 13, :24748-24756) is integrated.
+For a typed INVOKE emit a guard `recv ?? throw new CobolException(EC.OO_NULL)` (or a small `CobolObject.RequireNonNull(recv)` helper) before the call. **CORRECTION (Spec corrections #3):** INVOKE has NO exception phrase in ISO (the §2023:14.9.23.2 format ends at RETURNING, specs/ISO_COBOL_2023.md:28376-28390; the dead sketch's `invokeOnException` must not be revived). INVOKE failures route exclusively through the §2023:14.6.13 EC machinery: EC-OO-NULL (:28506) / EC-OO-METHOD (:28528) raised as fatal exception conditions, handled by USE declaratives / >>TURN checking like every other EC — no per-statement handler. The full EC-OO family (Table 13, :24748-24756) is integrated. EC-OO-NULL and EC-OO-METHOD are raised only when checking for them is enabled at the INVOKE; unchecked, no condition is raised (§2023:14.6.13.1.1) and the run unit terminates (`ExceptionEngine.OoNullViolation` / `OoMethodViolation`, kb/Work PB6353).
 
 ### Method LINKAGE + PROCEDURE DIVISION USING/RETURNING: the live grammar carries USING on procedureDivision and RETURNING gated {is2002()} — but mapping positional COBOL params (BY REFERENCE default) to typed C# params requires per-method param-mode info at the INVOKE site, across units.
 
@@ -1149,11 +1227,11 @@ The pass-1 symbol table records each method's ordered formal parameters with mod
 - ~~NEW on an ABSTRACT class~~ — DROPPED (Spec corrections #4): ABSTRACT is not ISO; no ISO construct produces an abstract class, so this case cannot arise on the ISO surface (revisit only if a vendor-dialect ABSTRACT extension is ever added).
 - OVERRIDE without a matching base signature, or overriding a FINAL method → compile-time error (§2023:11.7 SR3; C# `override` of a non-existent/sealed base is a compile error — reject at bind for a COBOL-worded diagnostic).
 - Object data that is a GROUP or fixed OCCURS table → per-instance record struct / array, byte-identical mapping to PROGRAM data except instance-vs-static (proven by oo_object_group: R1 filled, untouched R2 keeps defaults).
-- SELF in a FACTORY method resolves on the factory interface; SELF in an instance method on the instance interface (§2023:14.9.23.3 SR4f/g) — pick `this` consistently; SUPER must name object-class-name when INHERITS lists 2+ bases (§2023:8.4.3.8.3 SR5) — moot under the v1 single-inheritance restriction.
+- SELF in a FACTORY method resolves on the factory interface; SELF in an instance method on the instance interface (§2023:14.9.23.3 SR4f/g) — pick `this` consistently; SUPER must name object-class-name when INHERITS lists 2+ bases (§2023:8.4.3.8.3 SR5) — COBOL8990 (kb/Work PB5580).
 - Universal object reference (`OBJECT REFERENCE` with no class) → C# `CobolObject?` (D-U1); INVOKE through it forbids BY CONTENT/BY VALUE (§2023:14.9.23.3 SR6) and uses the __CobolInvoke dynamic path; `identifier-2` (method-name in a data item) is allowed only for a universal reference (§2023:14.9.23.3 SR7).
 - `SET o TO NULL` → `o=null`; `IF o = NULL`/`o = q` → reference comparison `o is null`/`ReferenceEquals` (`o IS Class` is NOT an ISO condition — see the C# mapping note above).
 - INVOKE arg is a literal or BY CONTENT → synthesize a copy (a temp local) so the method cannot mutate the caller's literal/source — mirrors the §2023:14.9.23.4 GR6 content semantics.
-- Same class inherited indirectly twice (diamond, §2023:11.3.4 GR4) → one copy of its data; under single-inheritance v1 this cannot arise via direct INHERITS, but note it for the eventual multiple-inheritance design.
+- Same class inherited indirectly twice (diamond, §2023:11.3.4 GR4) → one copy of its data: the lineage holds it once, so the first superclass's chain or one copy type carries it (Hard problems, multiple inheritance).
 - Method-name AS literal-1 (externalized name, §2023:11.7.4 GR1b) is MANDATORY for a conforming 2023 implementation — §2023:A.4.10 enumerates EXACTLY three optional OO items (CLASS-ID INHERITS repetition, INTERFACE-ID INHERITS repetition, parametric polymorphism §2023:9.3.5.3) and this is not among them — so it is a sequenced obligation, never optional scope; v1 currently uses the COBOL method-name directly as the C# method name (sanitized). CALL-CONVENTION/ENTRY-CONVENTION naming rides the same sequencing.
 
 ## Legacy port map
@@ -1216,8 +1294,8 @@ The LIVE fragment is `src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4:18-98`:
 `CallCollectUnits` collects `classDefinition` units and builds the pass-1 `OoClassTable`
 (`src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs` — class → base link → method roster with HasUsing/HasReturning;
 structural diagnostics, one descriptor per rule (kb/Work PB1784): 0820 duplicate class/interface name, 0821
-unknown-INHERITS-base [trap #8], 2791 the INHERITS clauses' own rules, 0822 duplicate-method [D9], 0849 a
-multi-base class) BEFORE any unit binds, so a class defined anywhere in the group is RESOLVABLE from any
+unknown-INHERITS-base [trap #8], 2791 the INHERITS clauses' own rules, 0822 duplicate-method [D9], 8989 a
+multi-superclass class whose copied superclass has no source here) BEFORE any unit binds, so a class defined anywhere in the group is RESOLVABLE from any
 unit — the cross-unit forward reference D1 exists for.
 
 ⛔ **RESOLVABLE IS NOT REFERENCEABLE, and `ObjectClassNames` (`src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs`)
@@ -1282,7 +1360,7 @@ per method between `BindDeclarations`/`BindResolve`, so signatures exist before 
 order — then `BindClassBody`). `BinderDriver.Bind` runs `BindClassBody` only after EVERY program unit's DATA division
 has bound and the group's REPOSITORY tables (`BindSession.Repository`) exist, and hands each class binder the class
 REPOSITORY's user functions and program prototypes (`RepositoryPrototypeBinder.ResolveFunctions` / `RepositoryPrototypeBinder.ResolvePrograms`) — §2023:12.3.4
-GR1 applies a class definition's configuration section to its factory, object and methods (kb/Work PB1100). OO emission lives in `CodeGen/Verbs/OoEmitter.cs`: `OoEmitter.EmitClassUnit` — the SAME per-unit
+GR1 applies a class definition's configuration section to its factory, object and methods (kb/Work PB1100). OO emission lives in `Lowering/Verbs/OoEmitter.cs`: `OoEmitter.EmitClassUnit` — the SAME per-unit
 emitter-state switch as the program-class emitter renders `public class FOO : CobolObject` with FieldEmitter
 INSTANCE fields (VALUE → field initializers; the implicit public ctor IS New's creation step — D4) and
 method-WS STATIC fields (D3).
@@ -1301,7 +1379,7 @@ unit emits classes + an empty Main.
 The per-unit emitter machinery this builds on emits one `internal sealed class _PRG_<NAME> : ICobolProgram` per program into ONE `.g.cs` (every emitted type — the program classes, each CLASS-ID and INTERFACE-ID type, `__CobolModule` — lives in the module's namespace `Cobol.<assembly>`, and every name outside it is `global::`-qualified, DESIGN-external-repository §4.5) — each with INSTANCE fields, a ctor taking the container, instance `__Activate()` + `__Dispatch(int,int)` PC-loop methods, and `private ref T fld => ref __outer.fld` bridge properties. The per-unit emitter-state switch IS the "emit fields+paragraphs+statements into a type parameterized by (type, instance-vs-static, storage-source)" shape this doc's Summary calls for. The pass-1 class symbol table (D1) is built after `CallCollectUnits`, before per-unit binding, so a driver INVOKE sees later classes; methodDefinition contexts (which own their own data/procedure divisions) take a synthetic reshaping (direct-children-only accessor discipline); LINKAGE-formal resolution before field emission is where method LINKAGE→parameters slots in; the EC group gate spans all units and INVOKE sites emit EC propagation pickups (per Spec corrections #3 they surface EC-OO conditions, participating in the same propagation as CALL sites).
 
 ### Registry/GOBACK seam — OO bypasses the registry
-`ProgramRegistry` (`src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs`) owns §2023:8.4.6.3 program-name resolution, §2023:14.6.2.3 instance-state, CANCEL, ExternalStore, and cross-assembly discovery via each module's one registration member `__CobolModule.EnsureRegistered()` (`CodeGen/ProgramEmitter.cs`; DESIGN-external-repository §11.2) — all on the opaque `ICobolProgram.Call(CobolArg[], ManagedPointer?)` ABI, which D6 explicitly REJECTS for methods. So OO INVOKE bypasses the registry entirely (direct typed C# calls); classes need only type emission alongside program classes — registry involvement returns only if dynamic-name class lookup is ever wanted. Signals: STOP RUN → `BoundStop` → `throw new StopRun()` unwinds to Main; GOBACK → `BoundGoback` → `CallEmitter.EmitGoback` (`CodeGen/Verbs/CallEmitter.cs`: RETURNING move, RAISING staging, `throw new ProgramReturn()`) caught at the program's own `__Activate` (`CodeGen/DispatchEmitter.cs`); EXIT PROGRAM is `__asCalled`-gated. The method context adds the third signal: method GOBACK → `BoundMethodReturn` → `throw new MethodReturn()` caught at the method entry (D8), with EXIT METHOD edition-gated per Spec corrections #2.
+`ProgramRegistry` (`src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs`) owns §2023:8.4.6.3 program-name resolution, §2023:14.6.2.3 instance-state, CANCEL, ExternalStore, and cross-assembly discovery via each module's one registration member `__CobolModule.EnsureRegistered()` (`Lowering/ProgramEmitter.cs`; DESIGN-external-repository §11.2) — all on the opaque `ICobolProgram.Call(CobolArg[], ManagedPointer?)` ABI, which D6 explicitly REJECTS for methods. So OO INVOKE bypasses the registry entirely (direct typed C# calls); classes need only type emission alongside program classes — registry involvement returns only if dynamic-name class lookup is ever wanted. Signals: STOP RUN → `BoundStop` → `throw new StopRun()` unwinds to Main; GOBACK → `BoundGoback` → `CallEmitter.EmitGoback` (`Lowering/Verbs/CallEmitter.cs`: RETURNING move, RAISING staging, `throw new ProgramReturn()`) caught at the program's own `__Activate` (`Lowering/DispatchEmitter.cs`); EXIT PROGRAM is `__asCalled`-gated. The method context adds the third signal: method GOBACK → `BoundMethodReturn` → `throw new MethodReturn()` caught at the method entry (D8), with EXIT METHOD edition-gated per Spec corrections #2.
 
 ## ISO citations
 
@@ -1330,9 +1408,9 @@ The per-unit emitter machinery this builds on emits one `internal sealed class _
 - Conformance is TWO distinct rule sets: §2023:14.8 (:25245, params :25270, returning :25419 — argument↔formal at INVOKE sites, cited by INVOKE SR 5c :28433; ANY LENGTH pairing :25375/:25377/:25414/:25503-25505) vs §2023:9.3.6 (:12105) + §2023:9.3.8.2 (:12294) / §2023:9.3.8.2.3 interfaces (:12309) — method-SIGNATURE conformance for override/implements (:12177,:12247); inline-invocation RETURNING may not be ANY LENGTH/ACTIVE-CLASS :7151; ANY LENGTH clause §2023:13.18.2 :17576 (SR 2 :17593).
 - §2023:A.4.10 :40408-40414 — EXACTLY three optional OO items (CLASS-ID INHERITS repetition, INTERFACE-ID INHERITS repetition, parametric polymorphism §2023:9.3.5.3 :12102); ALL other OO surface (FACTORY/OBJECT, interfaces, PROPERTY, universal refs, object views, SELF/SUPER/NULL/EXCEPTION-OBJECT, INVOKE + inline invocation, ACTIVE-CLASS, single-INHERITS, RAISE with objects, EC-OO) is MANDATORY for a conforming 2023 implementation. Single INHERITS is mandatory; only the repetition is optional.
 
-## Open questions (multiple inheritance settled in `DESIGN.md` §18 item 18; the rest are live here)
+## Open questions (multiple inheritance is implemented, Hard problems; the rest are live here)
 
-- OWNER-LEVEL: COBOL allows MULTIPLE class inheritance (§2023:11.3.2 `INHERITS FROM {object-class-name-2}…`); C# allows only one base class. v1 restricts to single inheritance (sufficient for the entire current corpus). When a multi-base program appears, choose: (a) linearize to one C# base + extract secondary supers as C# interfaces the class IMPLEMENTS (with member forwarding), or (b) declare multiple inheritance unsupported. Needs an owner decision before any multi-base program is targeted.
+- Multiple class inheritance — RESOLVED: the copy model (Hard problems), kb/Work PB5580.
 - Parametric polymorphism (overloading by method-resolution-signature, §2023:9.3.5.3) is OPTIONAL and currently deferred (no corpus use). If targeted, decide between C# name-mangling by signature vs leaning on the processor's object-management-system methodology the spec permits — an owner/architecture call about generated-name idiomaticity.
 - Grammar extension scope/ordering — MOSTLY RESOLVED: FACTORY, OVERRIDE/[IS] FINAL, INTERFACE-ID/IMPLEMENTS, and PROPERTY (clause + GET/SET selector) are ALL implemented behind `{is2002()}?` gates with paired pre-2002 diagnostics and matrix rows. Still missing: method-name `AS literal` (the qualified `object-class-name OF SUPER` landed with kb/Work PB1425) (per §2023:A.4.10 :40408-40414 both MANDATORY for a conforming 2023 implementation — sequencing, never optional scope).
 - INTERFACE-ID + IMPLEMENTS → C# interfaces — RESOLVED: an explicit BINDER conformance pass is REQUIRED, not optional; Roslyn satisfaction is provably insufficient in both directions (lossy projections under-reject: 9(4)/9(8) both `ref long`; covariant returns over-reject: rules 5a/5c2 permit what C# interface implementations forbid — cured by explicit-implementation adapters). See the INTERFACE/PROPERTY implementation note.

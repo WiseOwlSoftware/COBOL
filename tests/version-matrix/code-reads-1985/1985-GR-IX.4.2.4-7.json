@@ -71,5 +71,17 @@
   "evidence": "cl2.cob at --std 85 mixes INDEXED (dynamic and random), RELATIVE and SEQUENTIAL files. (1) In CLOSE XA XB with XA not open, XA's USE procedure itself closes XB: output 'USE-A 42 B=99', 'USE-A closed XB 00', then the implicit second CLOSE finds XB closed: 'USE-B 42 A=42', 'C1 42 42'. The series is evaluated file by file at execution, with no pre-captured open state, exactly as separate statements would be. (2) In CLOSE XR WITH LOCK XA XS WITH LOCK, each phrase stays with its file: C2 00 00 00, and the re-OPEN gives C3 38 00 38. (3) In CLOSE XS XR with neither open and no USE procedure for either (only FILE STATUS), both get 42 and the run continues (C4 42 42), so a failure on the first file does not skip the second. That continuation is the documented implementor choice the reader cites. The only edition consult I found in SequentialIoEmitter (DialectBehavior.SelectWhenOnlyForFilePhraseStatements, NamedRecordEntry) is on the WRITE/REWRITE record-selection path, not CLOSE. cite.py: OK §1985:IX.4.2.4 GR7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "3b43851932012ca78bd62b591ff7557da8255cbc35de24d2dbb5ab50f1ab36ba"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitCloseStatement",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitCloseStatement",
+   "digest": "f4401a37dcd4d365247ff10738903ef63dd0d84fb0f722806256ed2df77ff80a"
+  }
+ ]
 }

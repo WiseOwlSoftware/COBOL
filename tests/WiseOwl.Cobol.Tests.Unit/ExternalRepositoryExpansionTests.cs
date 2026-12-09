@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime.Repository;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -113,7 +114,7 @@ public sealed class ExternalRepositoryExpansionTests
         string src = Path.Combine(dir, name + ".cob");
         File.WriteAllText(src, source);
         return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(level, permissive), Path.Combine(dir, name + ".dll"),
-            SourceFormat: InitialReferenceFormat.Free));
+            SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
     }
 
     /// <summary>Run the compiled program <paramref name="dll"/> in <paramref name="dir"/> (the repository directory is the run unit's
@@ -304,7 +305,7 @@ public sealed class ExternalRepositoryExpansionTests
                 string src = Path.Combine(outs, id + ".cob");
                 File.WriteAllText(src, Client(id));
                 return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), Path.Combine(outs, id + ".dll"),
-                    SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [holds, boxes, outs]));
+                    SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [holds, boxes, outs]), new RoslynBackend());
             }
             var first = Make("CLIENT1", boxes1);
             Assert.True(first.Success, Codes(first));
@@ -407,7 +408,7 @@ public sealed class ExternalRepositoryExpansionTests
                 string src = Path.Combine(at, id + ".cob");
                 File.WriteAllText(src, source);
                 return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), Path.Combine(at, id + ".dll"),
-                    SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [.. searched]));
+                    SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [.. searched]), new RoslynBackend());
             }
             // HOLD's code uses HELPER; BOX is in two libraries and HELPER in one of them: CLIENT1 holds {LIBB's BOX, LIBA's HELPER},
             // CLIENT2 holds {LIBA's BOX, LIBA's HELPER}: the same assembly set is not the same two homes.
@@ -442,7 +443,7 @@ public sealed class ExternalRepositoryExpansionTests
                 string src = Path.Combine(outs, id + ".cob");
                 File.WriteAllText(src, Client(id));
                 return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(level), Path.Combine(outs, id + ".dll"),
-                    SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [holds, boxes, outs]));
+                    SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [holds, boxes, outs]), new RoslynBackend());
             }
             Assert.True(Make("CLIENT1", boxes1, 2014).Success);
             var r = Make("CLIENT4", boxes2, 2023);   // HOLD is of 2014: its expansion cannot be bound in this group, and the file it would go to is taken
@@ -645,7 +646,7 @@ public sealed class ExternalRepositoryExpansionTests
         string src = Path.Combine(dir, name + ".cob");
         File.WriteAllText(src, source);
         return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(level), Path.Combine(dir, name + ".dll"),
-            SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [repository]));
+            SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [repository]), new RoslynBackend());
     }
 
     [Fact]   // §2023:9.3.12 "shall not": a different class under the name of the file placement (a) would overwrite is refused, and the file stays.
@@ -927,7 +928,7 @@ public sealed class ExternalRepositoryExpansionTests
             string src = Path.Combine(dir, "CLIENT1.cob");
             File.WriteAllText(src, Client("CLIENT1"));
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "CLIENT1.dll"),
-                SourceFormat: InitialReferenceFormat.Free, CheckOnly: true));
+                SourceFormat: InitialReferenceFormat.Free, CheckOnly: true), new RoslynBackend());
             Assert.True(r.Success, Codes(r));
             Assert.False(File.Exists(Path.Combine(dir, "HOLD-BOX.dll")));
             string warning = Assert.Single(r.Warnings, w => w.Contains("COBOL3146", StringComparison.Ordinal));
@@ -1030,7 +1031,7 @@ public sealed class ExternalRepositoryExpansionTests
             string src = Path.Combine(dir, "CLIENT1.cob");
             File.WriteAllText(src, Client("CLIENT1"));
             var checkOnly = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "CLIENT1.dll"),
-                SourceFormat: InitialReferenceFormat.Free, CheckOnly: true));   // the group's bind is the only report
+                SourceFormat: InitialReferenceFormat.Free, CheckOnly: true), new RoslynBackend());   // the group's bind is the only report
             var ownAssembly = Compile(dir, "CLIENT1", Client("CLIENT1"), level: 2023);   // the expansion's own compilation reports
             Assert.True(File.Exists(Path.Combine(dir, "HOLD-BOX.dll")));
             string apart = Path.Combine(dir, "in-group");   // a search space of its own: one skeleton HOLD in each
@@ -1246,7 +1247,7 @@ public sealed class ExternalRepositoryExpansionTests
         string temp = Path.Combine(Path.GetTempPath(), "expansion-0123456789abcdef.cob");
         var entry = new WiseOwl.Cobol.Frontend.Common.SourceLocation("client.cob", 0, 7, 4);   // line 8, column 5 as a user reads it
         string At(string code, string message, WiseOwl.Cobol.Frontend.Common.SourceLocation? at,
-            WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity severity = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity.Error) =>
+            WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity severity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity.Error) =>
             ExpansionAssemblies.AtTheEntry(new WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic(code, severity, message, at, default),
                 temp, "HOLD-BOX", entry).ToString();
         WiseOwl.Cobol.Frontend.Common.SourceLocation InTemp(int line, int column) => new(temp, 0, line - 1, column - 1);
@@ -1255,7 +1256,7 @@ public sealed class ExternalRepositoryExpansionTests
         Assert.Equal("client.cob(8,5): error COBOL2690: boom (ISO §2023:6.4.2) [in the expansion 'HOLD-BOX']",
             At("COBOL2690", "boom (ISO §2023:6.4.2)", InTemp(41, 9)));
         Assert.Equal("client.cob(8,5): warning COBOL0903: obsolete [in the expansion 'HOLD-BOX']",
-            At("COBOL0903", "obsolete", InTemp(3, 1), WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity.Warning));
+            At("COBOL0903", "obsolete", InTemp(3, 1), WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity.Warning));
         // A diagnostic that names no position takes the entry's.
         Assert.Equal("client.cob(8,5): error COBOL5962: nothing [in the expansion 'HOLD-BOX']", At("COBOL5962", "nothing", null));
         // A mention of the file inside a message is not left pointing at a file that is gone.
@@ -1266,7 +1267,7 @@ public sealed class ExternalRepositoryExpansionTests
         Assert.Equal("HOLD-BOX.g.cs(12,3): error CS0103: no", At("CS0103", "no", new("HOLD-BOX.g.cs", 0, 11, 2)));
         // A line of the compilation's report with no record (an output the host refused) names no source: it is kept, with a
         // mention of the throw-away file made the expansion's name; each line with a record is that record, moved.
-        var record = new WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic("COBOL2690", WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity.Error,
+        var record = new WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic("COBOL2690", WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity.Error,
             "boom", InTemp(41, 9), default);
         var result = new CompilerDriver.Result(CompilerDriver.Outcome.OutputNotWritable, "", null,
             [record.ToString(), $"cannot write the output of '{temp}': denied"], []) { Diagnostics = [record] };

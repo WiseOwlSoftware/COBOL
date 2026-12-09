@@ -25,7 +25,7 @@ driver's `review` step runs this tick right after its `land` step, again within 
 this lane's own finisher rules (`conflict_cause`, `plan_conflict`, `plan_findings`) to know a finisher is due.
 
 THE TICK follows the landing lane's (the landing driver runs it right after its `land` step), because it reads
-the survey that tick wrote (`<coord>/land-lane/survey.json`; a survey older than land_lane.SURVEY_MAX_AGE_MIN launches nothing)
+the survey that tick wrote (`<coord>/land-lane/survey-<this account's lane>.json`, kb/Work PB6956; a survey older than land_lane.SURVEY_MAX_AGE_MIN launches nothing)
 and no second survey is taken. In order:
   1. REAP: a run whose runner is gone without an rc is DIED. Every finished run is JUDGED once: a CONFLICT finisher
      that ended with its branch's head unchanged is a HOLD (the enqueue unit decides: a stop resolved with no commit is
@@ -37,7 +37,9 @@ and no second survey is taken. In order:
      (a stopped landing, already past its gate and review, costs most to leave), then the reviews in survey order. Each
      candidate is decided by `plan_review` / `plan_conflict`, from the disk: the survey row, this lane's runs, and every
      findings file that names the branch (the lease below). The tip is read again just before the launch; a branch that
-     moved since the survey is left for the next tick.
+     moved since the survey is left for the next tick. A branch another account owns, or whose owner cannot be read,
+     reads OTHER ACCOUNT or OWNER UNKNOWN in the survey (owner.py, kb/Work PB6759) and no `findings_file`, so it is no
+     candidate of any arm, and the tick says each one it passes over (`owner.passed_over`, kb/Work PB6757).
 
 THE LEASE, per branch HEAD (review_findings.py is the one reader of the findings files, `rounds`):
     a run of this lane alive at the head                          wait
@@ -124,6 +126,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own, kb/Work PB6759)
 import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts)
 import review_findings  # noqa: E402  (the one reader of the findings files)
 from detached import kill_tree, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, kb/Work PB3536)
@@ -135,6 +138,9 @@ PROMPTS = "prompts"
 TICK_LOCK = "tick.lock"
 LAST_TICK = "last-tick.json"
 REVIEW, CONFLICT, FINDINGS = "review", "conflict", coord.REVIEW_LANE_FINDINGS
+#: The survey states this lane acts on for a branch's owner (a review, a conflict finisher): a row another account owns,
+#: or whose owner cannot be read, that reads one of these for its owner is passed over with a line (kb/Work PB6759).
+REVIEWS = ("WAITING FOR REVIEW", "STOPPED", "BOUNCED")
 #: The agent each kind runs: `.claude/agents/<role>.md` (its model, effort, hooks and turn cap are the role's own).
 ROLE = {REVIEW: "cobol-reviewer", CONFLICT: "cobol-finisher", FINDINGS: "cobol-finisher"}
 #: The loop-session mark (coord.LOOP_UNIT_ENV) every session the lane starts carries, as orchestrate.ps1 marks a unit's: a
@@ -602,6 +608,11 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         if why:
             say(f"review lane: {why}: no agent starts")
             return 0
+        # Another account's branch, or one whose owner cannot be read, reads OTHER ACCOUNT or OWNER UNKNOWN in the survey:
+        # no reviewer, conflict finisher or findings finisher of this account starts on it (owner.py, kb/Work PB6759),
+        # and each one is said once per tick (kb/Work PB6757)
+        for line in owner.passed_over(rows, REVIEWS, "review lane"):
+            say(line)
         slots = max_agents - sum(1 for r in rs if not finished(r))
         if slots <= 0:
             return 0
@@ -811,7 +822,7 @@ def self_test() -> int:
 
     def survey(c: pathlib.Path, rows: list[dict[str, Any]], at: dt.datetime = t0) -> None:
         land_lane.lane_dir(c).mkdir(parents=True, exist_ok=True)
-        coord.write_json(land_lane.lane_dir(c) / land_lane.SURVEY, {"at": at.isoformat(timespec="seconds"), "rows": rows,
+        coord.write_json(land_lane.survey_path(c), {"at": at.isoformat(timespec="seconds"), "rows": rows,
                                                                   "landing_order": []})
 
     class Fake:

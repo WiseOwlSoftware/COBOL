@@ -61,7 +61,7 @@ public sealed class BoundIoPhraseConsumptionDriftTests
     {
         Type node = typeof(BoundRead).Assembly.GetTypes().Single(t => t.Name == nodeName);
         string source = StripComments(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", emitterFile)));
+            TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", emitterFile)));
 
         // The identifiers the emitter binds to this node type — a parameter or a local declared with the type.
         var receivers = Regex.Matches(source, $@"\b{Regex.Escape(nodeName)}\??\s+(?<id>[a-z]\w*)\b")

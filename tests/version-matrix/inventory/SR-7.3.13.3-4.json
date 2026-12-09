@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs#Parse; src/WiseOwl.Cobol.Frontend/Parsing/DirectiveExpressionFragment.cs#Parse",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-text-on-line; conformance:cases/7.3.13-EVALUATE/pb5736-evaluate-when-trailing-semicolon",
  "editions": "2002,2014,2023",
- "notes": "CONFORMS, kb/Work PB5736 landed: '>>WHEN 1;' and '>>EVALUATE 1;' are refused COBOL1619 like the comma forms (the shared fragment funnel rejects a trailing hidden SEMICOLON, §2023:7.3.3 SR3). Re-run on the PB5736 build at --std 2002 and 2023 (PEV, PEVC probes)."
+ "notes": "CONFORMS, kb/Work PB5736 landed: '>>WHEN 1;' and '>>EVALUATE 1;' are refused COBOL1619 like the comma forms (the shared fragment funnel rejects a trailing hidden SEMICOLON, §2023:7.3.3 SR3). Re-run on the PB5736 build at --std 2002 and 2023 (PEV, PEVC probes).",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

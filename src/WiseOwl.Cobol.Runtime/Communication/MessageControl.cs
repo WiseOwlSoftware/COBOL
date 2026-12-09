@@ -49,7 +49,8 @@ public enum SendIndicator
 
 /// <summary>What one RECEIVE statement leaves behind: the CD's area, the receiving item's image, and whether control
 /// passes as if data had been made available (§2002:A.2.5.3 GR4, GR5c) or to the NO DATA phrase (GR5a).</summary>
-public readonly record struct CommunicationReceipt(string Area, string Into, bool DataAvailable);
+[GeneratedCodeCallable]
+public readonly record struct CommunicationReceipt([property: GeneratedCodeCallable] string Area, [property: GeneratedCodeCallable] string Into, [property: GeneratedCodeCallable] bool DataAvailable);
 
 /// <summary>
 /// ⛔ THE STATEMENTS OF THE COMMUNICATION FACILITY AT RUN TIME (§2002:A.2; COBOL-85's communication module;
@@ -60,39 +61,48 @@ public readonly record struct CommunicationReceipt(string Area, string Into, boo
 /// has released or begun to receive) is <see cref="MessageControlSession"/>; everything the MCS holds is
 /// <see cref="MessageStore"/>.
 /// </summary>
+[GeneratedCodeCallable]
 public static class MessageControl
 {
     private static MessageControlSession Session => RunUnit.Current.MessageControl;
 
     /// <summary>The ACCEPT MESSAGE COUNT statement (A.2.1).</summary>
+    [GeneratedCodeCallable]
     public static string AcceptMessageCount(string area) => Session.AcceptMessageCount(area);
 
     /// <summary>The ENABLE statement (A.2.3). <paramref name="key"/> is the COBOL-85 KEY phrase's value, or null.</summary>
+    [GeneratedCodeCallable]
     public static string Enable(CdActivation cd, CommunicationFormat format, CommunicationPath path, string area, string? key) =>
         Session.SetPath(cd, format, path, area, key, enable: true);
 
     /// <summary>The DISABLE statement (A.2.2). <paramref name="key"/> is the COBOL-85 KEY phrase's value, or null.</summary>
+    [GeneratedCodeCallable]
     public static string Disable(CdActivation cd, CommunicationFormat format, CommunicationPath path, string area, string? key) =>
         Session.SetPath(cd, format, path, area, key, enable: false);
 
     /// <summary>The PURGE statement (A.2.4).</summary>
+    [GeneratedCodeCallable]
     public static string Purge(CdActivation cd, CommunicationFormat format, string area) => Session.Purge(cd, format, area);
 
     /// <summary>The SEND statement (A.2.6). <paramref name="text"/> is the image of identifier-1, or null when FROM is not written.</summary>
+    [GeneratedCodeCallable]
     public static string Send(CdActivation cd, CommunicationFormat format, string area, string? text, SendIndicator indicator) =>
         Session.Send(cd, format, area, text, indicator);
 
     /// <summary>The RECEIVE statement (A.2.5). <paramref name="noDataPhrase"/> is whether the NO DATA phrase is written: without
     /// it, "execution of the run unit is suspended until data is made available" (GR5 b).</summary>
+    [GeneratedCodeCallable]
     public static CommunicationReceipt Receive(CdActivation cd, CommunicationFormat format, string area, bool segment, string into, bool noDataPhrase) =>
         Session.Receive(cd, format, area, segment, into, noDataPhrase);
 
     /// <summary>The area of a CD with the INITIAL clause before the first procedure division statement (A.1.2.3 GR6, GR28). Only the program that establishes the run unit
     /// can have been scheduled by the MCS; a CALLed program's INITIAL CD is initialized to spaces "in all other cases" (§1985:XIV.2.2.4 GR28; kb/Work PB5282).</summary>
+    [GeneratedCodeCallable]
     public static string InitialArea(CdActivation cd, CommunicationFormat format, string area) =>
         Session.InitialArea(cd, format, area, scheduledProgram: RunUnit.Current.Modules.RunningIsMain);
 
     /// <summary>Table A.3: "Any character other than 1, 2, or 3 will be interpreted as 0."</summary>
+    [GeneratedCodeCallable]
     public static SendIndicator IndicatorOf(string image) =>
         image.Length == 1 && image[0] is >= '1' and <= '3' ? (SendIndicator)(image[0] - '0') : SendIndicator.None;
 }

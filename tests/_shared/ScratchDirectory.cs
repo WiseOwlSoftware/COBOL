@@ -69,10 +69,14 @@ public static class ScratchDirectory
 
     /// <summary>Load the assembly at <paramref name="path"/> into the default load context FROM ITS BYTES: the host keeps
     /// no mapping of the file, so the scratch directory holding it can be removed while the host still runs.</summary>
-    public static Assembly LoadAssembly(string path)
+    public static Assembly LoadAssembly(string path) => LoadAssembly(AssemblyLoadContext.Default, path);
+
+    /// <summary>Load the assembly at <paramref name="path"/> into <paramref name="context"/> FROM ITS BYTES, for the same reason: a test's own load context
+    /// (an isolated, collectible one) holds no mapping of a build output the next build in the worktree overwrites.</summary>
+    public static Assembly LoadAssembly(AssemblyLoadContext context, string path)
     {
         using var image = new MemoryStream(File.ReadAllBytes(path));
-        return AssemblyLoadContext.Default.LoadFromStream(image);
+        return context.LoadFromStream(image);
     }
 
     /// <summary>Under <paramref name="root"/>, remove the directory of every test host that has ended, and return their

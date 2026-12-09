@@ -78,8 +78,7 @@ public sealed class MoveTable16AskerDriftTests
     public void Table16Alone_IsAskedOnlyByTheKnownNonItemSenders()
     {
         var found = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 || Path.GetFileName(file) == "MoveTable16.cs") continue;

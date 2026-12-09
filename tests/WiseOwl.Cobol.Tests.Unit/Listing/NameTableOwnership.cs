@@ -7,8 +7,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
@@ -93,13 +94,15 @@ internal sealed record NameFinding(int Rule, string Key, string Where, string Wh
 /// </summary>
 internal static class NameTableOwnership
 {
-    /// <summary>The compiler's own sources (<paramref name="sources"/>: each file's path relative to the project and its
-    /// text, read by the caller), compiled by Roslyn against the framework's reference set and every assembly the compiler
+    /// <summary>The compiler's own sources, its lowering's and its C# back end's (<paramref name="sources"/>: each file's path relative to its
+    /// project and its text, read by the caller), as one compilation, compiled by Roslyn against the framework's reference set and every assembly the compiler
     /// references (resolved through the ones this host has loaded), with the implicit usings the SDK adds and the compiler's
-    /// own source generator (<paramref name="generatorDll"/>) run over them, as the build runs it. The caller lists the
+    /// own source generator (<paramref name="generatorDll"/>) run over them with the projects' additional files the generator reads
+    /// (<paramref name="additionalTexts"/>: the Lowering project's <c>*.members.txt</c>, kb/Work PB6872), as the build runs it. The caller lists the
     /// files, so the test class names the tree it sweeps (the tests tree's walk guard, <c>TrackedTreeScopeDriftTests</c>,
     /// and the <c>Sweep</c> trait's rule, <c>scripts/spec/drift_rules.py</c>, both read it there).</summary>
-    public static CSharpCompilation CompileCompiler(IEnumerable<(string Path, string Text)> sources, string generatorDll)
+    public static CSharpCompilation CompileCompiler(IEnumerable<(string Path, string Text)> sources, IEnumerable<(string Path, string Text)> additionalTexts,
+        string generatorDll)
     {
         var options = new CSharpParseOptions(LanguageVersion.Preview);
         var trees = new List<SyntaxTree>
@@ -128,9 +131,18 @@ internal static class NameTableOwnership
             .Select(t => ((IIncrementalGenerator)Activator.CreateInstance(t)!).AsSourceGenerator())];
         if (generators.Length == 0)
             throw new InvalidOperationException($"{generatorDll} holds no incremental generator");
-        CSharpGeneratorDriver.Create(generators, parseOptions: options)
+        CSharpGeneratorDriver.Create(generators, additionalTexts: [.. additionalTexts.Select(t => (AdditionalText)new ManifestText(t.Path, t.Text))], parseOptions: options)
             .RunGeneratorsAndUpdateCompilation(compilation, out Compilation generated, out _);
         return (CSharpCompilation)generated;
+    }
+
+    /// <summary>An additional file of a project, as the build hands it to a generator.</summary>
+    private sealed class ManifestText(string path, string text) : AdditionalText
+    {
+        public override string Path { get; } = path;
+
+        public override Microsoft.CodeAnalysis.Text.SourceText GetText(CancellationToken cancellationToken = default) =>
+            Microsoft.CodeAnalysis.Text.SourceText.From(text);
     }
 
     /// <summary>The framework's reference set the compiler compiles against: the set the backend compiles a COBOL program
@@ -138,12 +150,13 @@ internal static class NameTableOwnership
     public static IEnumerable<MetadataReference> FrameworkReferences() =>
         AssemblyPackager.ReferenceAssemblyPaths.Order(StringComparer.Ordinal).Select(p => (MetadataReference)MetadataReference.CreateFromFile(p));
 
-    /// <summary>Every assembly the compiler references, directly or through another, that is not the framework's: the
-    /// product's own (front end, editions, listing, runtime), Roslyn and ANTLR, each as this host loaded it.</summary>
+    /// <summary>Every assembly the compiler or its C# back end references, directly or through another, that is not the
+    /// framework's and is not one of the three whose sources are compiled here: the product's own (front end, editions, listing,
+    /// runtime), Roslyn (the back end's, kb/Work PB6832) and ANTLR, each as this host loaded it.</summary>
     private static IEnumerable<MetadataReference> CompilerReferences()
     {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var pending = new Stack<System.Reflection.Assembly>([typeof(SymbolTable).Assembly]);
+        var seen = new HashSet<string>(StringComparer.Ordinal) { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp" };
+        var pending = new Stack<System.Reflection.Assembly>([typeof(SymbolTable).Assembly, typeof(RoslynBackend).Assembly]);
         var found = new List<string>();
         while (pending.Count > 0)
         {

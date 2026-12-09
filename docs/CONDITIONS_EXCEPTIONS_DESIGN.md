@@ -104,7 +104,7 @@ OO mechanism (feedback_one_mechanism_per_job):
 
 Decision-complete design for the conditions + exception subsystem of the greenfield COBOL→C#/Roslyn compiler (src/WiseOwl.Cobol.{Frontend,Compiler,Runtime,Cli}; C# namespaces `WiseOwl.Cobol.*`). Covers IF/ELSE/END-IF; EVALUATE (all forms); level-88 condition-names + SET cond TO TRUE/FALSE; class/sign/relational/abbreviated-combined conditions with NOT>AND>XOR>OR precedence; and the COBOL-2002/2023 EC exception model (EC-* hierarchy, >>TURN, RAISE/RESUME, USE…EXCEPTION/ERROR declaratives, EXCEPTION-OBJECT, ON SIZE ERROR/AT END/INVALID KEY/ON OVERFLOW/ON EXCEPTION).
 
-Two C# code shapes — both are the Roslyn backend's rendering of the ONE backend-neutral bound tree (G4/ICodeGenBackend: all semantics live in the BoundCondition/EC bound nodes + the binder-computed TurnState; emitters only render; the future CIL backend lowers the SAME bound nodes to branches with its own private lowering): (1) conditions are PURE C# boolean expressions (ConditionRenderer.Render(BoundCondition)→string, no side effects) so they compose into if/while/?:/EVALUATE-arms and level-88 bool properties; (2) the exception model is stateful runtime (WiseOwl.Cobol.Runtime.Exceptions) plus emitted guards that appear ONLY when a program uses the feature — EC checking is OFF by default (§2023:14.6.13.1.1, §2023:7.3.25.4 GR1), so the typed-native fast path emits zero exception scaffolding in the common case.
+Two C# code shapes — both are the Roslyn backend's rendering of the ONE backend-neutral bound tree (G4/CodeGenBackend: all semantics live in the BoundCondition/EC bound nodes + the binder-computed TurnState; emitters only render; the future CIL backend lowers the SAME bound nodes to branches with its own private lowering): (1) conditions are PURE C# boolean expressions (ConditionRenderer.Render(BoundCondition)→string, no side effects) so they compose into if/while/?:/EVALUATE-arms and level-88 bool properties; (2) the exception model is stateful runtime (WiseOwl.Cobol.Runtime.Exceptions) plus emitted guards that appear ONLY when a program uses the feature — EC checking is OFF by default (§2023:14.6.13.1.1, §2023:7.3.25.4 GR1), so the typed-native fast path emits zero exception scaffolding in the common case.
 
 Correct behavior is defined by the ISO spec (specs/ISO_COBOL_2023.md — cite the §); the legacy engine's ConditionLowerer.cs and PicRuntime.cs (364 NIST green; deleted from `main`, archived) were a differential regression net and reference ONLY, never authority; the byte IMPLEMENTATION is rejected and re-derived over native string/long(/Int128)/bool — the numeric design's scaled integers; System.Decimal is rejected (docs/NUMERIC_DESIGN.md). THIS document is that full prose (condensed view: docs/DESIGN.md §11; brief overview: docs/ARCHITECTURE.md). New diagnostics occupy a COBOL07xx band. New runtime classes: CobolClass (class-condition predicates over UTF-16 chars), ExceptionCatalog (generated from ISO Table 13: level-3→level-2→EC-ALL hierarchy + fatality), ExceptionState (last-exception register, EXCEPTION-OBJECT, file/location/statement), CobolException/CobolFatalException, ExceptionDispatch (declarative registry). Implementation is mechanical from here.
 
@@ -125,13 +125,13 @@ declined-module postures, the §2023:15.33 width advisory — `EcNameResolution.
 `AdviseResolved` for names the stage already resolved (a refused name never enters the `TurnEvent`).
 Compiler: `Binding/TurnState.cs` (the compile-time §2023:7.3.25.4 fold),
 `Binding/Procedure/Verbs/EcBinder.cs` (RAISE/RESUME/SET LAST EXCEPTION/RAISING binds + the per-statement
-`EcWrap` fold → `BoundEcChecked`), `CodeGen/EcEmitter.cs` (guards + the generated `__EcDispatch` /
-`__IoCheckEc`), `CodeGen/Verbs/CallEmitter.cs` (RAISING staging, the CALL-site propagation pickup, the EC-PROGRAM
+`EcWrap` fold → `BoundEcChecked`), `Lowering/EcEmitter.cs` (guards + the generated `__EcDispatch` /
+`__IoCheckEc`), `Lowering/Verbs/CallEmitter.cs` (RAISING staging, the CALL-site propagation pickup, the EC-PROGRAM
 catch). Runtime: `Runtime/Exceptions/` — `ExceptionCatalog` (Table 13 + `DirectiveCovers`, the §2023:7.3.25.4
 GR2/GR3/GR4 expansion), `EcCheckingProfile` (an activating statement's checking state, folded at run time for a
 run-time name — §2023:14.9.18.4 GR1b), `ExceptionState` (last-exception register +
 propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023:15.28/30/32/33), `CobolFatalException`,
-`ResumeSignal`. `CompilerDriver` hands `Frontend.Directives` (whose `TurnEvents` build the TurnState) to `BinderDriver.Bind`; `EmitBound` renders the bound tree via `ProgramEmitter`.
+`ResumeSignal`. `CompilerDriver` hands `Frontend.Directives` (whose `TurnEvents` build the TurnState) to `BinderDriver.Bind`; `Lowerer.Lower` lowers the bound tree via `ProgramEmitter` and the C# printer renders it.
 
 **EC engine specifics:**
 - **The declarative dispatch-result protocol.** Declaratives are pc
@@ -244,7 +244,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   (`EcState.FlagsStanding`), so a list no flag guard encloses — every paragraph, every unchecked program — emits no
   scope at all. §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL for imp-2..imp-5 is one instance of the baseline
   scope, not a separate mechanism. `CheckingScopeDriftTests` pins every boundary and the absence of any reset.
-- **The §2023:14.6.13.2 EXEMPTION TABLE IS A STRUCTURE, not a per-rule flag (`CodeGen/Emit/SendingRef.cs`).** The
+- **The §2023:14.6.13.2 EXEMPTION TABLE IS A STRUCTURE, not a per-rule flag (`Lowering/Emit/SendingRef.cs`).** The
   clause states five sibling conditions over ONE subject — the content of a sending operand that is not valid —
   and each carries its own list of contexts in which the reference is exempt. `SendingRef` names the context ONCE
   at the reference site (`Normal` · `ClassCondition` · `SignCondition` · `SameUsageMove` · `Validate`) and each
@@ -431,7 +431,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   subscript, an INVOKE argument, all rendered inline — and without a phrase "processing proceeds as specified in
   14.6.13.1.3". So `CobolSizeError` IS a `CobolFatalException` (its EcName the Table 13 level-3 name); the binder's
   ambient tail queries the family for every non-arithmetic statement (`EcBinder.EcWrap`) and `EcEmitter.
-  FatalAmbientGates` carries the four names with no flag (unconditional raise sites, like EC-OO-NULL) — a checked
+  FatalAmbientGates` carries the four names with no flag (unconditional raise sites, like EC-PROGRAM-NOT-FOUND) — a checked
   IF / DISPLAY / MOVE gets the generic guard: status set, the F3 selection (USE F3 / the enclosing PERFORM's WHEN,
   #4/#5), RESUME or the abnormal termination (#7). ARITHMETIC statements are excluded from that guard by the
   structural marker `IArithmeticStatement` (every bound statement carrying a `SizeErrorPhrase`; `EmitArith` owns
@@ -561,7 +561,7 @@ repertoire translator, result category National; golden `exception_file_n`, matr
 
 ## Decisions
 
-### D1. Conditions are bound to backend-neutral BoundCondition nodes (BoundRelational/BoundLogical/BoundNot/BoundCondition88/BoundSignCondition/BoundClassCondition); the Roslyn backend's ConditionRenderer.Render(BoundCondition)→string emits them as pure, side-effect-free C# boolean expressions. The grammar's rule cascade (logicalOr→logicalXor→logicalAnd→unaryLogical→primaryCondition) fixes precedence at parse/bind time. (src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs.)
+### D1. Conditions are bound to backend-neutral BoundCondition nodes (BoundRelational/BoundLogical/BoundNot/BoundCondition88/BoundSignCondition/BoundClassCondition); the Roslyn backend's ConditionRenderer.Render(BoundCondition)→string emits them as pure, side-effect-free C# boolean expressions. The grammar's rule cascade (logicalOr→logicalXor→logicalAnd→unaryLogical→primaryCondition) fixes precedence at parse/bind time. (src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs.)
 
 **Rationale.** COBOL condition precedence NOT>AND>XOR>OR is already encoded by the grammar's rule cascade, so precedence is preserved by construction without us re-grouping. Pure expressions compose into if/while(!(…))/?:/EVALUATE arms/level-88 properties — one translator serves every consumer.
 

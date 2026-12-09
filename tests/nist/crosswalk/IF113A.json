@@ -9,16 +9,14 @@
    ],
    "feature": "INTEGER-OF-DAY",
    "ansi": "See ref. A-46 2.17",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.17.1-p1",
     "1989-FMT-A.2.17.2",
     "1989-AR-A.2.17.3-1",
     "1989-RV-A.2.17.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-OF-DAY, whose rules are the rows of A.2.17 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTOFDAY-02",
@@ -27,16 +25,14 @@
    ],
    "feature": "INTEGER-OF-DAY",
    "ansi": "See ref. A-46 2.17",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.17.1-p1",
     "1989-FMT-A.2.17.2",
     "1989-AR-A.2.17.3-1",
     "1989-RV-A.2.17.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-OF-DAY, whose rules are the rows of A.2.17 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTOFDAY-03",
@@ -45,16 +41,14 @@
    ],
    "feature": "INTEGER-OF-DAY",
    "ansi": "See ref. A-46 2.17",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.17.1-p1",
     "1989-FMT-A.2.17.2",
     "1989-AR-A.2.17.3-1",
     "1989-RV-A.2.17.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-OF-DAY, whose rules are the rows of A.2.17 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTOFDAY-04",
@@ -63,16 +57,14 @@
    ],
    "feature": "INTEGER-OF-DAY",
    "ansi": "See ref. A-46 2.17",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.17.1-p1",
     "1989-FMT-A.2.17.2",
     "1989-AR-A.2.17.3-1",
     "1989-RV-A.2.17.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-OF-DAY, whose rules are the rows of A.2.17 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTOFDAY-05",
@@ -81,16 +73,14 @@
    ],
    "feature": "INTEGER-OF-DAY",
    "ansi": "See ref. A-46 2.17",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.17.1-p1",
     "1989-FMT-A.2.17.2",
     "1989-AR-A.2.17.3-1",
     "1989-RV-A.2.17.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-OF-DAY, whose rules are the rows of A.2.17 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTOFDAY-06",
@@ -99,16 +89,14 @@
    ],
    "feature": "INTEGER-OF-DAY",
    "ansi": "See ref. A-46 2.17",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.17.1-p1",
     "1989-FMT-A.2.17.2",
     "1989-AR-A.2.17.3-1",
     "1989-RV-A.2.17.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-OF-DAY, whose rules are the rows of A.2.17 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTOFDAY-07",
@@ -117,16 +105,14 @@
    ],
    "feature": "INTEGER-OF-DAY",
    "ansi": "See ref. A-46 2.17",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.17.1-p1",
     "1989-FMT-A.2.17.2",
     "1989-AR-A.2.17.3-1",
     "1989-RV-A.2.17.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-OF-DAY, whose rules are the rows of A.2.17 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-INTOFDAY-08",
@@ -135,16 +121,14 @@
    ],
    "feature": "INTEGER-OF-DAY",
    "ansi": "See ref. A-46 2.17",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.17.1-p1",
     "1989-FMT-A.2.17.2",
     "1989-AR-A.2.17.3-1",
     "1989-RV-A.2.17.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION INTEGER-OF-DAY, whose rules are the rows of A.2.17 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

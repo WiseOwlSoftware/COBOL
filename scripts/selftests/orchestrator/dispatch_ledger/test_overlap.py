@@ -95,6 +95,83 @@ def case_050_the_hold_text_says_member(expect):
     expect.equal("the planner's hold text names a member", dl.COLLISION_WAIT, "same-member collision with in-flight work ")
 
 
+def case_060_a_claim_holds_a_note_from_the_other_account_and_never_from_its_own(expect):
+    # kb/Work PB6792: account 2's loop dispatched PB6789 after acknowledging account 1's MAILED claim; a claim is a
+    # ledger entry both accounts' planners and renderers read
+    import owner  # noqa: PLC0415
+    d = _ledger([])
+    status = {"PB1": "open", "PB2": "open", "PB3": "landed"}
+    e = owner.claim(d, ["PB1", "PB2"], "it blocks my branch", status, "mythos", lambda: "77")
+    expect.equal("the claim is one ledger entry: letter C of its own wave, the claimant's lane and the reason",
+                 {k: e.get(k) for k in ("wave", "letter", "slug", "notes", "lane", "claim")},
+                 {"wave": "77", "letter": "C", "slug": "w77c", "notes": ["PB1", "PB2"], "lane": "mythos",
+                  "claim": "it blocks my branch"})
+    held = lambda lane: dl.held_by_dispatch(d, [], LIVE, lane)   # noqa: E731
+    expect.equal("the OTHER account's planner holds the claimed notes, naming the claimant and the reason; the claimant's "
+                 "own planner holds none", (sorted(held("operator")), "`mythos`'s claim w77c (it blocks my branch)"
+                                            in held("operator").get("PB1", ""), held("mythos")),
+                 (["PB1", "PB2"], True, {}))
+    render = lambda lane: dl.in_flight_overlaps(d, "78", [{"letter": "A", "notes": ["PB2"], "files": ["src/Z.cs"]}], [],   # noqa: E731
+                                                LIVE, lane)
+    expect.equal("the OTHER account's renderer refuses a group on a claimed note; the claimant's own renders it",
+                 (len(render("operator")), render("mythos")), (1, []))
+    expect.equal("a reader that names no lane (a caller that predates claims) is held by every claim, never passed",
+                 sorted(dl.held_by_dispatch(d, [], LIVE)), ["PB1", "PB2"])
+    refused = []
+    for ids, reason in ((["PB3"], "x"), (["PB9"], "x"), (["PB1"], "  ")):
+        try:
+            owner.claim(d, ids, reason, status, "mythos", lambda: "79")
+            refused.append(False)
+        except ValueError:
+            refused.append(True)
+    expect.equal("a terminal note, a note that does not exist and a claim with no reason are refused", refused,
+                 [True, True, True])
+    expect.equal("a note the OTHER account already claimed is refused, naming its claim (the review's R1-3)",
+                 _refusal(lambda: owner.claim(d, ["PB2"], "mine too", status, "operator", lambda: "80")),
+                 "already held, so not claimed: PB2 (held by account lane `mythos`'s claim w77c (it blocks my branch))")
+    expect.equal("the release the claim prints is what plan_wave.py --release takes (the review's R1-2)",
+                 (owner.release_selector(e), [g["slug"] for g in dl.release_dispatch(d, owner.release_selector(e))]),
+                 ("77c", ["w77c"]))
+    expect.equal("the claim ends when its notes are terminal, as a dispatch does",
+                 sorted(dl.held_by_dispatch(d, [], lambda i: True, "operator")), [])
+
+
+def _refusal(call) -> str:
+    try:
+        call()
+    except ValueError as e:
+        return str(e)
+    return "not refused"
+
+
+def case_065_a_dispatch_its_report_answered_refuses_no_claim(expect):
+    # the review's R2-4: the planner holds nothing for an answered dispatch, so the claim check reads the reports too
+    import owner  # noqa: PLC0415
+    d = _ledger([_entry("50", "a", ["PB1"], ["src/A.cs"], at=time.time() - 3600)])
+    for e in coord.ledger_groups(d):
+        e["lane"] = "operator"
+    coord.write_json(d / coord.DISPATCH_LEDGER, {"groups": coord.ledger_groups(d)})
+    rp = scratch_dir("ledger-claim-reports-") / "w50a-PB1-report.md"
+    rp.write_text("DONE\n# x\n**Status:** DONE · **branch:** `b` · **HEAD:** `1234567`\n", encoding="utf-8", newline="\n")
+    rep = reports.parse_report(rp)
+    status = {"PB1": "open"}
+    expect.equal("an UNANSWERED dispatch of the other lane refuses the claim", _refusal(
+        lambda: owner.claim(d, ["PB1"], "x", status, "mythos", lambda: "90")).startswith("already held"), True)
+    e = owner.claim(d, ["PB1"], "x", status, "mythos", lambda: "91", [rep])
+    expect.equal("an ANSWERED one refuses none, as the planner holds none for it", e["slug"], "w91c")
+
+
+def case_070_a_claim_is_no_dispatch_to_the_progress_report(expect):
+    # the review's R1-1: progress read a claim as NOT STARTED and mailed "release it", which would undo the claim
+    import owner  # noqa: PLC0415
+    import progress  # noqa: PLC0415
+    d = _ledger([])
+    owner.claim(d, ["PB1"], "x", {"PB1": "open"}, "mythos", lambda: "81")
+    got = progress.progress(d, NOW - 7200, now=NOW + 7200, work_dir=d, agent_dirs=[])
+    expect.equal("a claim two hours old is no group of the progress report: not NOT STARTED, not queued, not running",
+                 {k: v for k, v in got["groups"].items() if v}, {})
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

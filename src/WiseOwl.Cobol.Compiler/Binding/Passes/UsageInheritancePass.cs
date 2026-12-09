@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <summary>
 /// The UsageInheritancePass pass: row 4 of the per-unit resolve pipeline (TypesExpanded to UsageResolved).
 /// </summary>
-internal sealed class UsageInheritancePass : IBindPass
+internal sealed class UsageInheritancePass : IDescriptionCompletion
 {
     /// <inheritdoc/>
     public string Name => "UsageInheritancePass";
@@ -21,6 +21,16 @@ internal sealed class UsageInheritancePass : IBindPass
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
+    /// <summary>The pass's place in the description-completion order.</summary>
+    public DescriptionStage Stage => DescriptionStage.Inheritance;
+
+    /// <summary>The §2023:13.18.60.4 GR1 walk started at the subtree with what its ancestors hand down.</summary>
+    public void CompleteAhead(DataBinder binder, DataItem subtree) =>
+        binder.UsageInheritanceWalk(subtree, DataBinder.InheritedUsageAt(subtree));
 
     /// <summary>
     /// ⛔ THE USAGE-INHERITANCE PASS (P5.11e, DESIGN-data-model §2.7) — ISO §2023:13.18.60.4 GR1, run ONCE over the

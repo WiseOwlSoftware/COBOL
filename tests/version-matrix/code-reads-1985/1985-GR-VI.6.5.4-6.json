@@ -127,5 +127,12 @@
   "evidence": "racc1.cob at --std 85 pinned 1986-12-25T14:41: P-scaled 999PPP FROM DATE holds 861 (W-P3/1000 = 0861 in a 9(4) COMP), PPP999 FROM DATE = 0, 9(4) COMP FROM DATE = 1225, 9 COMP FROM DAY = 9, alphanumeric-edited XBXBX FROM DAY = [8 6 3], BLANK WHEN ZERO 9(6) = 861225, SIGN LEADING SEPARATE = +861225, $$$,$$9 FROM DATE = $61,225, ***,**9 FROM DAY = *86,359, 9(3)/9(3) = 861/225, 99 FROM TIME = 00 (low-order truncation of 14410000), variable reference modification W-XS(W-IX:W-L) FROM DATE = AB86EFGH, subscripted table elements take 86359. Every result is the MOVE statement's for an unsigned integer sender. Refusals at 85: condition-name (COBOL1639), function-identifier (COBOL5506), every GnuCOBOL/Micro Focus source name (COBOL0817/5506/0307), END-ACCEPT (COBOL0816), DATE YYYYMMDD (rx14 COBOL0815). cite.py: OK §1985:VI.6.5.4 GR6 [\"according to the rules for the MOVE statement\"]. (DISPLAY of 999PPP prints 861000: a DISPLAY rule matter, not this one.)",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptTemporal",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptTemporal",
+   "digest": "63ce5b90e30c1e449d55c8f3f90798b8dec3cc6e8b1e24c1908de7aa7dbe9236"
+  }
+ ]
 }

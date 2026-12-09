@@ -52,7 +52,8 @@ The default run names it `deferred to --built` in its verdict; `--built` runs ex
 gate's audits, which run outside the gate slot, and the slot is what rations builds.
 
 POPULATION (kb/Work PB4326): every self-test that passes is held to the tooling flag (scripts/lane_classification.py): what it read
-must be tooling, a TOOLING_READS entry or an inert corpus, else it is RED naming the path. The one exemption is a self-test
+must be tooling, a TOOLING_READS entry or under a CORPORA entry (DEVLOG/, kb/), else it is RED naming the path; an
+INERT path is judged too (kb/Work PB6899: the inert lane runs no self-test, so a self-test may read no inert path). The one exemption is a self-test
 that reads the tracked tree as a population, declared the same way and checked against the trace (a declaration whose
 trace shows no git command over the whole repository is RED; a whole-tree git command without the declaration is judged):
     # SELF-TEST-POPULATION: tree — <why it reads the whole tracked tree>

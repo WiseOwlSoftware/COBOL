@@ -67,5 +67,12 @@
    "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect: DialectBehavior.FileSharingFacility (off at 85) governs how a second connector's OPEN after the CLOSE is arbitrated (FileRegistry.cs lines 2007/2053); it is on the reader's dissociation check, not on the CLOSE itself, and the probes show the 85 arm opens the second connector"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
+  }
+ ]
 }

@@ -25,7 +25,7 @@ internal static class RuntimeFeatures
     /// registered module answers is EC-PROGRAM-NOT-FOUND with the reason. A native-AOT application MUST set it false: the default
     /// does not follow <c>RuntimeFeature.IsDynamicCodeSupported</c> (a trimmed self-contained application threw
     /// <c>TypeLoadException</c> on it), and one that leaves it on finds no assembly loader by path, which the probe reports as
-    /// that EC-PROGRAM-NOT-FOUND (<c>ProgramTable.ProbeFaultReason</c>).</summary>
+    /// that EC-PROGRAM-NOT-FOUND (<c>SiblingModuleProbe.ProbeFaultReason</c>).</summary>
     [FeatureSwitchDefinition(DynamicProbeSwitch)]
     internal static bool DynamicProbe =>
         !AppContext.TryGetSwitch(DynamicProbeSwitch, out bool configured) || configured;

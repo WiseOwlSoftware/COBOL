@@ -50,10 +50,8 @@ public enum DeclinedAnnex
 /// <c>COBOL1533</c> strong-type rules) — the code is what the user sees, <see cref="Id"/> is the identity.</param>
 /// <param name="Id">The STABLE, unique kebab-case slug — survives code renumbering; the addressable identity used
 /// by <c>--suppress</c>, the version matrix, and snapshot review.</param>
-/// <param name="Severity">Error | Warning. Uses <see cref="EditionSeverity"/> (the Editions-native two-value
-/// severity) — every P2-catalogued diagnostic is one of those two. The eventual unification with the frontend's
-/// three-value <c>WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity</c> (which adds Info) is the P7 diagnostic
-/// merge; deferred so P2 adds no third parallel severity type (feedback_one_mechanism_per_job).</param>
+/// <param name="Severity">The ONE <see cref="DiagnosticSeverity"/> every stage's diagnostic record carries (kb/Work PB6421);
+/// every catalogued diagnostic is <see cref="DiagnosticSeverity.Error"/> or <see cref="DiagnosticSeverity.Warning"/>.</param>
 /// <param name="Title">A short human summary of what the diagnostic reports — the <c>docs/DIAGNOSTICS.md</c> row
 /// text and the eventual <c>--explain</c> text. NOT the runtime message: the emitted message is composed at the
 /// call site (many of these diagnostics interpolate item names / ISO §s that only the site has). Converting the
@@ -88,7 +86,7 @@ public enum DeclinedAnnex
 public sealed record DiagnosticDescriptor(
     string Code,
     string Id,
-    EditionSeverity Severity,
+    DiagnosticSeverity Severity,
     string Title,
     string IsoSection,
     string? SuppressKey = null,

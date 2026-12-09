@@ -21,3 +21,13 @@ order: 22
 > `2002/pb1001_line_next_page` (R-BF's `RF2` on line 2 for (1); page 5's `N05` for (3)) and by
 > `negative/pb1002-unpaged-next-page` for (2). The mechanism is in
 > `docs/REPORT_WRITER_DESIGN.md` (the LINE NEXT PAGE row).
+>
+> **An edition difference, not a determination (kb/Work PB6778; no latitude used).** A report footing whose first LINE
+> clause has NEXT PAGE takes a page advance before it whatever the current page holds only from COBOL-2002
+> (§2023:13.18.35.4 GR5a, "printed beginning on a new page"; §2002:13.16.33.3 GR5a the same). COBOL-85 presents it on
+> the page the report is positioned to when no other report group has been presented on that page
+> (§1985:XIII.3.10.10 GR3c), so a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1; a
+> report heading, page heading, body group or the closing page footing on the page still sends it to a new page. The
+> placement on that page is the one above at every edition: the sentence "A report footing is on a page by itself, so
+> it begins at that footing's upper limit" holds at 1985 too. `DialectBehavior.ReportFootingNextPageAlwaysAdvances` (VCR
+> row 7.140); pinned by `13.18.35-LINE/pb6778_report_footing_next_page_empty_page` (`.85.out` and `.out`).

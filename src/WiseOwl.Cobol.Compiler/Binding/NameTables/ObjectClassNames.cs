@@ -188,8 +188,8 @@ internal sealed class ObjectClassNames
         : $"'{nameWritten}' is a parameterized class or interface (its CLASS-ID / INTERFACE-ID paragraph has a USING clause), "
           + "which may be specified only in the REPOSITORY paragraph — reference an expansion of it, declared with the EXPANDS "
           + $"phrase ({(ruleCitation is null ? "" : ruleCitation + "; ")}"
-          + EditionInfo.Designated(edition.Cite("§2002:9.3.12; §2002:9.3.13", "§2023:12.3.8.4 GR1/GR7",
-              y2002: "§2002:9.3.12; §2002:9.3.13; determination D-PARAMETERIZED-UNEXPANDED", y2014: "§2014:12.3.7.3 GR1/GR7"))
+          + EditionInfo.Designated(edition.CiteFrom2002("§2002:9.3.12; §2002:9.3.13; determination D-PARAMETERIZED-UNEXPANDED", "§2023:12.3.8.4 GR1/GR7",
+              "§2014:12.3.7.3 GR1/GR7"))
           + ")";
 
     /// <summary>WHY a written <paramref name="name"/> that <see cref="Lookup"/> did not resolve and that names no parameterized
@@ -406,7 +406,7 @@ internal sealed class ObjectClassNames
             {
                 foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
                     if (ReturningReference(m) is { } r) queue.Enqueue(r);
-                if (cls.Base is { } b) queue.Enqueue(b.Name);
+                foreach (var b in cls.Superclasses) queue.Enqueue(b.Name);
                 foreach (var i in cls.Implements.Concat(cls.FactoryImplements)) queue.Enqueue(i.Name);
             }
             else if (InterfaceKeyed(node) is { } iface)

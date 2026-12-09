@@ -53,6 +53,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'the store: a pass recorded at a key (worktree A) is up to date at that key for another reader (worktree B)',
         'a record that is not a pass is not up to date',
         'every worktree of a repository has the ONE store',
+        "the store's directory is gate_slot's git common dir, the one reader of it",
         'the BUILD TARGETS audit: sources whose reads lie in the declared inputs are clean',
         # kb/Work PB5235: the store's transport, the ref
         "the transport: a pass published from the host's store is read back from the remote ref by a partial clone",
@@ -274,6 +275,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'a killed holder releases its slot',
         'a dead waiter leaves the queue',
         'an orphaned tree is killed (Windows) or keeps its slot until it exits (Linux)',
+        "the common dir is read from the checkout's pointer files, a Windows drive path as the WSL mount on Linux (kb/Work PB6845)",
         'the slots are shared across worktrees',
         'one shared cap: a raise from another worktree reaches the queued gates at once, no head-of-line block',
         'an expired setting is the default again; a malformed file stops the gate; bad values are refused',
@@ -286,6 +288,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'a first ticket with a slot free waits for COMMIT while the admission refuses, then takes it (kb/Work PB5697)',
         'a waiting gate says why a later ticket is served first (fix before implementer) and what the gate next in line waits for',
         'a queued gate whose place does not move still writes a heartbeat line at every interval (kb/Work PB5097)',
+        'the host-wide child budget: threads and processes hold at most the cap, waits are ledgered, a killed holder frees its slot (kb/Work PB6807)',
     ),
     'scripts/spec/audit_code_citations.py': (
         '("SUBJECT",', '("HEADER",', '("PHANTOM",', '("FORMAT-NAME",', '("FORMAT-RULE",',

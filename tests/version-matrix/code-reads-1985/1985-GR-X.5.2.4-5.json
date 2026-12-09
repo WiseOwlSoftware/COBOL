@@ -78,5 +78,12 @@
   "evidence": "g5red (MATCH): a non-initial SUB5 with a REDEFINES over a VALUE item, an OCCURS item with VALUE (legal at 85 per the 1985 Annex item 46), a group VALUE, COMP and ALL-literal VALUEs keeps its changed state on the next call and returns to every VALUE after CANCEL; an EXTERNAL item persists through CANCEL (101,102,103); a contained IN5 with an ALTERed GO TO and a counter keeps both across calls of OUT5 and is initial again after CANCEL OUT5. cite.py: OK §1985:X.5.2.4 GR5 the text is in GR5; OK §1985:X.2.4.1 the text is in the clause (GR1).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "digest": "8cbb781234482b091e797f567fada9d5a47e53a39a133e3afdb812305232ab39"
+  }
+ ]
 }

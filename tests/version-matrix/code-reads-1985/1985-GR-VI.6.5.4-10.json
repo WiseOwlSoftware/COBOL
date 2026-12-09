@@ -129,5 +129,12 @@
   "evidence": "Read §1985:VI.6.5.4 GR6-GR10 and the format 2 diagram (bare DATE/DAY/DAY-OF-WEEK/TIME, no END-ACCEPT, no exception phrase); read AcceptSource.DayOfWeek (((int)DayOfWeek+6)%7+1) and SystemClock (one pinned clock read per ACCEPT). Probe racc1.cob at --std 85, WISEOWL_COBOL_CLOCK=1986-12-25T14:41 (Thursday): VP PIC V9 =[.0], NE Z9.99- =[ 4.00 ], ST S9 TRAILING =+4, W-E(W-D) with W-D just ACCEPTed FROM DAY-OF-WEEK lands in element 4; all by the MOVE rules. Class c refusals at 85: rx11 (DAY-OF-WEEK ON EXCEPTION) COBOL2269, rx7 END-ACCEPT COBOL0816, rx1/rx3/rx4/rx10 GnuCOBOL forms (COMMAND-LINE, CENTURY-DATE, YYYYMMDD, MICROSECOND-TIME) COBOL0817, rx2 FROM ENVIRONMENT and rx13 FROM EXCEPTION STATUS COBOL5506, rx12 USER NAME COBOL0307; class b: rx5 condition-name receiver COBOL1639, rx6 FUNCTION CURRENT-DATE receiver COBOL5506, rx9 two receivers COBOL5506. cite.py: OK §1985:VI.6.5.4 GR10 [\"the value 1 represents Monday\"]. No arm found that differs from the reader's account.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptTemporal",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptTemporal",
+   "digest": "63ce5b90e30c1e449d55c8f3f90798b8dec3cc6e8b1e24c1908de7aa7dbe9236"
+  }
+ ]
 }

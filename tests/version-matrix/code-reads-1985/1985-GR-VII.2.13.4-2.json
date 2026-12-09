@@ -69,5 +69,22 @@
   "evidence": "Probe refute-1985-118/sra2.cob at --std 85 (sra2-002): subscripted MOVEs into the ODO record FV-T(1..3) appear in FA and FB at the leftmost positions (FA[3xyz--] FB[3xyz--------]); WRITE FA-REC FROM WS leaves FROMWS in FB (§1985:VII.4.7.4 GR2); a file open I-O read then REWRITE shows the record in FB and FA; READ INTO fills both area and identifier; READ of the ODO file FV gives FB[4abcd ----  ] FA[4abcd ] and a later subscripted MOVE into FV-T(2) changes FB byte 3; a READ of another input file then replaces the whole area. Bytes beyond a shorter record read are undefined by §1985:VII.4.4.4 GR6, so the stale tail is permitted. Refusal half: sra3.cob (SAME RECORD AREA with a GLOBAL FD) refused COBOL2738 at 85 (the message cites §2023 text, a diagnostic-text matter). cite.py: OK §1985:VII.2.13.4 GR2; OK §1985:VII.4.4.4 GR6; OK §1985:VII.4.7.4 GR2. Not probed: sort files in the area (a Sort-Merge module rule, not this one).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore",
+   "digest": "2f7640007d7902554f09e8f5937dad6c36ab79251b1b59e0321f9de8898a4cc5"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
+   "digest": "fb7c178d5a292ddc76a9f9077412c8427a8602a148a6d0ef3492fca4b03da302"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "digest": "aefea4d19723f9ba75f86317258e33224fc2b67cf9fa09e29f456d286c0bac29"
+  }
+ ]
 }

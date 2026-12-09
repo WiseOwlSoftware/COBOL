@@ -2,72 +2,67 @@
  "rule-id": "1985-GR-XIII.4.5.4-10",
  "rule-digest": "3a41564c1fa6",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-204",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-h",
   "sources": {
-   "reader": "dffb0e24abb8dbf7a5dca9f2740d667c494a7beae275ada08d1fc408f2742f3c",
-   "refuter": "cf5adc8b29c2f9f8c7b939135d61e7541a5ad8d238409d167c4ec071b65784a6"
+   "reader": "06e7c27a1ec0edddb8e529c6b54b5edf21a531f56e09103a2ddca7d997f5c1c0",
+   "refuter": "81eda4d7664570fa4e770a100ff35898412fd61f09ef147aa89d0733d0edfe3e"
   },
   "imported": {
-   "reader": "b712f62b0792ee3fad973f426a2a37ce63e67c5e1fb15a3ba34846ef4b7749d2",
-   "refuter": "ad505b64865937f54d5a428d7a597d18d33d06aa3e9c6e753e77933bd6075664"
+   "reader": "8f9a86e958efefa09071109f75dee001039bca41ed9d39d5ce9cc5321336bed0",
+   "refuter": "1735622e0b1ad7d164d82bc0ecb688a2669514f6645d5cc1ad20dffc9f8ea619"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.5.4-10",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 an OPEN EXTEND of a report file must position the file immediately after the last logical record written in it, so the report lines a later INITIATE/GENERATE/TERMINATE produce follow every record already there (an empty file: from its start; an absent OPTIONAL file: created per GR1 Table 1; an absent non-optional file: the OPEN is unsuccessful).",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed",
+  "requirement": "An OPEN EXTEND of a report file must position the file after the last record written in it, so the records the new opening writes follow every record already there, with none lost or reordered; this holds for paged and unpaged reports, for repeated EXTEND openings, and for an OPTIONAL file that EXTEND creates (GR14). The witness covers one unpaged OUTPUT-then-EXTEND sequence.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenWriter; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#Print; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#FlushPendingLine",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
-    "switches": "DialectBehavior.FileSharingFacility (2002): at 85 the implementor default sharing is AllOther (no Table 19), from 2002 NoOther for an EXTEND",
+    "switches": "DialectBehavior.FileSharingFacility (from 2002): at 85 the default sharing is AllOther (a host handle that admits another writer), from 2002 NoOther for EXTEND; the 85 writer takes the repositioning write stream instead of a plain Append, but both write at the end of the file",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
-    "switches": "FileConnector.SharingFacilityInEffect: at 85 no Table 19 arbitration and sibling connectors release buffered records before the OPEN; from 2002 Table 19 arbitrates",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
-    "switches": "the posture-derived HostShare, which selects the writer stream kind (a repositioning append stream when another writer is admitted, plain FileMode.Append otherwise); both append at the end of the medium",
+    "switches": "c.SharingFacilityInEffect: at 85 a second connector's OPEN of a physical file held open answers 41; from 2002 Table 19 arbitrates (61). Not reached by a single report connector's EXTEND",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|DialectBehavior in SequentialConnector.cs, FileConnector.cs, FileRegistry.cs; the EXTEND arm of SequentialConnector.OpenCore itself consults no edition",
-  "behaviour-differs-by-edition": "no: the sharing posture differs (85 AllOther, 2023 NoOther) but the EXTEND position is the end of the medium in both; ext1.cob prints identical output at --std 85 and --std 2023",
-  "witnesses-cover": "part: g85_z02 covers one OUTPUT then one EXTEND of a nonempty unpaged file; repeated EXTEND, a paged file ending after a page feed, an empty existing file, an absent OPTIONAL file and an absent non-optional file were probed here",
+  "edition-search": "grep DialectBehavior/Edition in SequentialConnector.OpenCore (Extend arm: none) and the FileRegistry open path (ImplementorDefaultSharing, SharedOpenAttempt).",
+  "behaviour-differs-by-edition": "no: the position after OPEN EXTEND is the end of the file at every edition; only the sharing posture of the host handle differs (FileSharingFacility), which does not change where the records go",
+  "witnesses-cover": "part: g85_z02 covers one unpaged OUTPUT, CLOSE, EXTEND sequence; not exercised there are a paged report with page heading and footing, a second EXTEND of the same file, an absent non-optional file (35) and an absent OPTIONAL file created by EXTEND (05)",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/ext1.cob",
-    "printed": "EXTEND R STATUS 00 / EXTEND O (EMPTY) STATUS 00 / EXTEND M (ABSENT) STATUS 35 / AFTER FAILED OPEN / EXT1R: A1 A2 A3 <FF> A4 B1 C1 C2 (od: 'A3 FF A4 CR LF B1 CR LF C1 CR LF C2 CR LF') / EXT1O: O1 / OPEN INPUT EXT1M STATUS 35",
-    "expected": "each EXTEND appends after the last record written (B1 after A4, C1 C2 after B1); an empty existing file takes O1 as its first record; an absent non-optional file: OPEN unsuccessful (35), the INITIATE/GENERATE after it produce nothing and no file is created"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/w_z02.cob",
+    "printed": "REC 1 [FIRST-A] / REC 2 [FIRST-B] / REC 3 [SECOND]",
+    "expected": "the two earlier records followed by the new one (GR10)"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p1a_extend_paged.cob",
+    "printed": "OUTPUT FS=00, EXTEND FS=00; file: [HEAD 1][FIRST-A][FIRST-B] 4 blanks [FOOT], then [HEAD 1][SECOND] 5 blanks [FOOT], then [HEAD 1][THIRD] 5 blanks [FOOT]",
+    "expected": "each EXTEND run's lines follow the previous run's last record (the FOOT line); nothing overwritten (GR10)"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/ext2.cob",
-    "printed": "EXTEND O (EMPTY) STATUS 05 ... report file EXT2O read back: REC 01 [O1]",
-    "expected": "an absent OPTIONAL file opened EXTEND is created (Table 1) and the report line is its first record"
-   },
-   {
-    "class": "b,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/ext3.cob",
-    "printed": "error COBOL1803: OPEN EXTEND 'RPT-FILE' WITH NO REWIND - the phrase may be specified only when the INPUT or OUTPUT phrase is specified",
-    "expected": "refused: the 1985 format gives NO REWIND to the OUTPUT phrase only"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p1b_extend_absent.cob",
+    "printed": "EXTEND ABSENT FS=35; EXTEND OPTIONAL ABSENT FS=05; EXTEND OPTIONAL PRESENT FS=00; file [OPT-1][OPT-2]",
+    "expected": "GR1 Table 1: EXTEND of an unavailable non-optional file is unsuccessful; GR14: an unavailable OPTIONAL file is created; the second EXTEND appends after OPT-1 (GR10)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/ext1.cob (--std 2023)",
-    "printed": "identical to the --std 85 output",
-    "expected": "same positioning at the latest edition"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p1c_extend_later_phrase.cob",
+    "printed": "error COBOL2072 near 'OTHER' (OPEN EXTEND ... SHARING WITH NO OTHER refused at 85)",
+    "expected": "the 2002 SHARING phrase is not in the 1985 report OPEN format (XIII.4.5.2)"
    },
    {
-    "class": "witness",
-    "file": "conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/g85_z02.cob",
-    "printed": "EXPECT: MATCH",
-    "expected": "REC 1 [FIRST-A] / REC 2 [FIRST-B] / REC 3 [SECOND]"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p1d_extend_no_rewind.cob",
+    "printed": "error COBOL1803: OPEN EXTEND 'RPT-FILE' WITH NO REWIND - the phrase may be specified only when the INPUT or OUTPUT phrase is specified",
+    "expected": "the 1985 report OPEN format writes NO REWIND only in the OUTPUT group (XIII.4.5.2)"
    }
   ],
   "citations": [
@@ -78,9 +73,13 @@
    {
     "cite": "§1985:XIII.4.5.4 GR1",
     "check": "OK  §1985:XIII.4.5.4 GR1  (4.5.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:XIII.4.5.4 GR14",
+    "check": "OK  §1985:XIII.4.5.4 GR14  (4.5.4 General Rules)  the text is in GR14"
    }
   ],
-  "notes": "A report file is a sequential file; its EXTEND arm opens the writer with FileMode.Append (CreateNew for an absent OPTIONAL file) after the 35 check for an absent non-optional file. The seed sites in IndexedConnector/KeyedConnector are not on a report file's path. Variable-length (class a) and numeric (class f) probe classes do not apply to this positioning rule.",
+  "notes": "The sequential connector's EXTEND arm opens the writer with FileMode.Append (CreateNew for an absent optional file) after the 35 check, and the report engine writes through CobolFile.WriteAdvancing on that connector; PageAdvance.Print (with CobolFile.DeviceOnOpenLine) starts the new run's first line below the last record. Seed sites ReportWriter.cs#Initiate and #PageFeed now live at ReportWriter.cs#Initiate (CobolReport), PageAdvance.cs#Initiate and ReportGroupPresentation.cs#PageFeed; none positions the file.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -93,8 +92,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.4.5.4-10",
   "refutation": "UPHELD",
-  "classes": "c,e",
-  "evidence": "refute-1985-204/ex1.cob at --std 85 (runs/ex1-002): OPEN OUTPUT of two report files in one statement, then OPEN EXTEND R1-FILE R2-FILE (GR17 multi-file form) status 00 00, a re-INITIATE in the other order, then a third OPEN EXTEND of one file. The paged file (PAGE LIMIT 6, PF at line 5) reads back as the first report's lines 1-5 followed immediately by the second report's lines (no padding of the unwritten page bottom, no extra form feed), and the unpaged file reads B1 B2 B3 contiguous: each EXTEND writes immediately after the last record written. Grepped SequentialConnector/FileConnector/FileRegistry/CobolFile for Edition/DialectBehavior: only the sharing posture sites the reader listed. cite.py: OK §1985:XIII.4.5.4 GR10 'positions the file immediately after the last logical record for that file'; OK §1985:XIII.4.5.4 GR17 'the same as if a separate OPEN statement had been written for each file-name'.",
+  "classes": "e,c,b",
+  "evidence": "Read XIII.4.5.4 GR1/GR10/GR14 and SequentialConnector.cs#OpenCore/#CloseCore, PageAdvance.cs#Print/#FlushPendingLine. CloseCore ends an unterminated AFTER-written line, and OpenCore resets the device line state, so a new run unit's EXTEND starts on a fresh line. Probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-h/r4a_ext_write.cob (OUTPUT, unpaged, last line a LINE PLUS 0 overprint held back) then r4b_ext_extend.cob twice, each as a SEPARATE run unit on the same physical file ../R4EXT: the file holds RUN1-A / RUN1-B OVR / RUN2-A / RUN2-B OVR / RUN2-A / RUN2-B OVR, with no record lost, merged or reordered across run units. The reader's in-run-unit, paged, OPTIONAL and refusal probes stand. cite.py: OK §1985:XIII.4.5.4 GR10 (the text is in GR10).",
   "edition-sites-missed": [],
   "corrected": ""
  }

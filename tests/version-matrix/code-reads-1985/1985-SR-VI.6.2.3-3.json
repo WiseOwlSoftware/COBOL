@@ -2,44 +2,145 @@
  "rule-id": "1985-SR-VI.6.2.3-3",
  "rule-digest": "ce567c63faae",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-158",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-a",
   "sources": {
-   "reader": "e524ade77929a094b6df368b7c91463a453eb8a7e9b869f3c7a6a5f7f2a04e17",
-   "refuter": "b4e5b5f6a92461ee143f3d37b758a7c315051cd071178f5173ad872aec149ed4"
+   "reader": "28d3dcc59b0a8317dc69a8d5ad56767aa67be8bf3e07b8d8a7d63e4863d7861a",
+   "refuter": "53fbabb57d97b7b50f7ceaaa337609d3c22db9c4ab52e6406fee6aa20d086db8"
   },
   "imported": {
-   "reader": "ba6feae1955f2efca0b5ea1e7b3ee5a1e18ace9873e170609656837d67b1192a",
-   "refuter": "8528dfdd96b42f012310541a44e4c405ffdba4ad21596681da1653f7df2309ac"
+   "reader": "26859dc70e019597aae87067f1dd3b66d67e0c1f89b833b15ceef7054f64ec5c",
+   "refuter": "7da1c4583406516b793c07504bb5befd94d861271c85b8f524649040ceff83d7"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.6.2.3-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 every arithmetic expression (COMPUTE, conditions, EVALUATE objects, PERFORM UNTIL) must admit exactly the P pairs of Table 1 (binary then unary, '(' then unary, unary then '(' or operand, and so on) and refuse each '-' pair: operand-operand, binary-binary, binary-')', unary-unary, unary-binary, unary-')', '('-binary, '('-')', ')'-operand, ')'-unary, ')'-'('; a sign adjacent to digits is part of the literal, so '- -2' is unary-literal.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#powerExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryExpression; src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#StackedUnarySign; src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#SignIsPartOfLiteral; src/WiseOwl.Cobol.Compiler/Validation/ExpressionFormationPass.cs#VisitUnaryExpression; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#Bind",
-  "edition-consulted": [],
-  "edition-search": "Read ArithmeticFormationRules.cs and ExpressionFormationPass.cs whole (no Edition, CobolVersion or Construct reference; the pass doc states the tables have no introducedIn), the arithmetic tiers of CobolExpressions.g4 (no is2002()/is2023() predicate in additive..primary), and the BinderDriver call site, which runs the pass unconditionally.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness pins precedence and three P cells (binary-unary, '('-unary via - (A + B), unary-literal - -2); it exercises none of the eleven invalid cells and no expression outside COMPUTE",
+  "requirement": "At COBOL-85 every arithmetic expression (in COMPUTE, relation conditions and every other expression slot) must admit exactly the symbol pairs Table 1 marks P (operand-operator, operator-operand, operator-unary, operator-'(', unary-operand, unary-'(', '('-operand, '('-unary, '('-'(', ')'-operator, ')'-')') and refuse the thirteen '-' pairs, a sign adjacent to digits being part of a numeric literal (so '- -2' is unary-literal, P); the witness covers only legal precedence, none of the invalid pairs.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#powerExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryExpression; src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#StackedUnarySign; src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#SignIsPartOfLiteral; src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#StackedUnaryMessage; src/WiseOwl.Cobol.Compiler/Validation/ExpressionFormationPass.cs#OnUnaryExpression; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#ArithmeticOperatorViolations",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#StackedUnaryMessage",
+    "switches": "the cited table only (§1985:VI.6.2.3 SR3 vs §2023:8.8.1.2 Table 3)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#ArithmeticOperatorViolations",
+    "switches": "EditionInfo.UnaryOperatorMayTouchParenthesis (Year >= 2002): at 85 a unary operator needs a space on both sides even beside a parenthesis (VI.6.2.2, a neighbouring rule); this decides how '(-A)' must be spelled, not whether the pair is permissible",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no for the pair table itself (grammar tiers plus the one (unary,unary) screen are edition-blind; only the citation switches); the neighbouring spacing rule differs: at 85 '(-A)' and '-B' without a space are refused under VI.6.2.2.",
+  "witnesses-cover": "part: pb158 exercises legal precedence only; no invalid cell and no unary-literal subtlety is witnessed",
   "probes": [
    {
-    "class": "d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-158/arxok2.cob",
-    "printed": "P1=+000002 P2=+000002 P3=-000015 P4=-000001 P5=+0000.5000 P6=-000015 P7=-000002 P8=+000008 P9=+000022 P10=+000002 P11=+000005",
-    "expected": "§1985:VI.6.2.3 SR3 P cells compile and evaluate per GR1/GR2 (A=5, B=3; - ZERO is unary-literal)"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_ii.cob",
+    "printed": "error COBOL0307 unexpected 'B'",
+    "expected": "(identifier, identifier) invalid"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-158/arxbad1.cob .. arxbad13.cob",
-    "printed": "each refused, exit 65: A B COBOL0307; A + * B COBOL0001; - - A COBOL1719; - * A COBOL0001; ( ) COBOL0001; ( * A ) COBOL0001; (A) B COBOL0307; (A) (B) COBOL2269; ( A + ) COBOL0001; ( - ) COBOL0001; + + 2 COBOL1719; A ** * B COBOL0001; - + A COBOL1719",
-    "expected": "§1985:VI.6.2.3 SR3b: every '-' cell is an invalid pair"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_lit_paren.cob",
+    "printed": "error COBOL2269 unexpected '('",
+    "expected": "(literal, '(') invalid"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-158/arxcond.cob",
-    "printed": "COBOL1719 at IF A = - - B, at EVALUATE A WHEN - + 1 THRU 9, and at PERFORM UNTIL A > - - B",
-    "expected": "the table governs every arithmetic expression, not only COMPUTE"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_opop.cob",
+    "printed": "error COBOL0001 cannot parse construct near '*'",
+    "expected": "(operator, operator) invalid"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_opclose.cob",
+    "printed": "error COBOL0001 near ')'",
+    "expected": "(operator, ')') invalid"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_unop.cob",
+    "printed": "error COBOL0001 near '*'",
+    "expected": "(unary, operator) invalid"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_ununa.cob",
+    "printed": "error COBOL1719 §1985:VI.6.2.3 SR3 ... (unary, unary) is an invalid pair",
+    "expected": "(unary, unary) invalid"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_ununb.cob",
+    "printed": "error COBOL1719 at the second sign of 'A * - + B'",
+    "expected": "invalid"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_ununlit.cob",
+    "printed": "error COBOL1719 for '+ - 2'",
+    "expected": "invalid: the separated second sign is a unary operator"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_if_unun.cob",
+    "printed": "error COBOL1719 in an IF relation condition",
+    "expected": "invalid in a condition's arithmetic expression too"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_unclose.cob",
+    "printed": "error COBOL0001 near ')'",
+    "expected": "(unary, ')') invalid"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_openop.cob",
+    "printed": "error COBOL0001 near '*'",
+    "expected": "('(', operator) invalid"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_empty.cob",
+    "printed": "error COBOL0001 near ')'",
+    "expected": "('(', ')') invalid"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_closeid.cob",
+    "printed": "error COBOL0307 unexpected 'B'",
+    "expected": "(')', identifier) invalid"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_closeopen.cob",
+    "printed": "error COBOL2269 unexpected '('",
+    "expected": "(')', '(') invalid"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_closesigned.cob",
+    "printed": "error COBOL2993 binary operator '-' not followed by a separator space",
+    "expected": "'(A) -5' refused ((')', literal) or the VI.6.2.2 spacing)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_lit_signedlit.cob",
+    "printed": "85 and 2023: error COBOL2993",
+    "expected": "'3 -5' refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_id_signedlit.cob",
+    "printed": "error COBOL2993",
+    "expected": "'A -5' refused"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c3_legal.cob",
+    "printed": "-10 / 34 / 33 / 6 / T1 / T2",
+    "expected": "every P cell accepted with correct values: '- -2 + A * - B - ( - A ) * - ( B )' = -10, '((A)) ** 2 + (A + B) / B * 10' = 34, '100 * A ** - 1' = 33, '+ A - -3' = 6, negative and unary forms in IF conditions true"
    }
   ],
   "citations": [
@@ -48,11 +149,15 @@
     "check": "OK  §1985:VI.6.2.3 SR3  (║6.2.3 Formation and Evaluation Rules║)  the text is in SR3"
    },
    {
-    "cite": "§1985:VI.6.2.3 SR3b",
-    "check": "OK  §1985:VI.6.2.3 SR3b  (║6.2.3 Formation and Evaluation Rules║)  the text is in SR3b"
+    "cite": "§1985:VI.6.2.2",
+    "check": "OK  §1985:VI.6.2.2  (║6.2.2 Arithmetic Operators║)  the text is in the clause; it lies in p1"
+   },
+   {
+    "cite": "§1985:IV.4.2.2.2.2 SR2",
+    "check": "OK  §1985:IV.4.2.2.2.2 SR2  (4.2.2.2.2 Numeric Literals)  the text is in SR2"
    }
   ],
-  "notes": "The 1985 Table 1 has the same P and '-' cells as the later table; twelve invalid cells are excluded by the grammar tiers or by subscript reading, and the (unary, unary) cell is screened post-parse by ArithmeticFormationRules.StackedUnarySign with the literal-sign contiguity test. The COBOL1719 message cites §2023:8.8.1.2 Table 3 even at --std 85, which names the later edition's locator but the same rule; SR4 (a leading unary after an identifier needs '(') was not judged here.",
+  "notes": "Twelve of the thirteen invalid cells are excluded by the expression grammar tiers (parse errors), and the (unary, unary) cell by ArithmeticFormationRules.StackedUnarySign through ExpressionFormationPass.OnUnaryExpression (COBOL1719), which reads the literal-sign adjacency off the tokens so '- -2' stays legal. The seed member ExpressionFormationPass#VisitUnaryExpression is now OnUnaryExpression (the PB6816 ParseTreeWalk change); behaviour is the same. A sign touching digits after an operand is refused by the 85 spacing rule (COBOL2993).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -65,8 +170,8 @@
  "refuter": {
   "rule-id": "1985-SR-VI.6.2.3-3",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "Read §1985:VI.6.2.2 (operators preceded and followed by a space) and VI.6.2.3 SR3 Table 1, SR4. Attacked the cells the reader did not reach, where a sign touching digits makes the literal: rx1 A -2, rx2 A +2, rx6 3 -2, rx7 -2 -2, rx3 (A) -2 (identifier/literal/')' followed by a signed literal: '-' pairs) each refused COBOL2993 exit 65; rx4 5 (A) (literal then '(') refused COBOL2269; rx5 A (B) on a non-table refused COBOL2096. P cells outside COMPUTE and with function-identifiers and subscripts (rxok.cob): - FUNCTION MOD (A 3) = -2, A * - E (B - 1) = -35, - A ** 2 = +25, IF - A < 0 true, IF A + - B = 2 true, + ( - ( + A ) ) = -5, FUNCTION INTEGER (- A / 2) - - 1 = -2, all correct. cite.py: OK §1985:VI.6.2.3 SR3b; OK §1985:VI.6.2.2.",
+  "classes": "b,c,d",
+  "evidence": "Tried expression slots the reader did not. In 1985 reference modification (arithmetic expressions): c3_refmod_unun S(- - A : 2) was refused with COBOL1719; c3_refmod_ii S(A B : 2) was refused with COBOL0001; c3_refmod_ok2 S((A + 1) : (B - 1)) printed CD. In the EVALUATE subject: c3_eval_unun 'A + - - B' was refused with COBOL1719, and c3_eval_ii was refused. In a sign condition: c3_sign_unun '- + A IS NEGATIVE' was refused with COBOL1719. Legal pairs: in c3_legal, 'A ** - 1' gave +000000.50, '- ( - A ) * + ( B )' gave +000006.00, '( ( A ) ) - - 2' gave +000004.00 (an operator followed by a unary operator is P), and '- A IS NEGATIVE' printed NEG. c3_lit_lit '2 3' was refused with COBOL0307. cite.py: OK  §1985:VI.6.2.3 SR3  (6.2.3 Formation and Evaluation Rules)  the text is in SR3",
   "edition-sites-missed": [],
   "corrected": ""
  }

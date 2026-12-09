@@ -2,49 +2,38 @@
  "rule-id": "1985-GR-VII.4.6.4-5",
  "rule-digest": "f516f6d02c75",
  "read": {
-  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
-  "slice": "1985-pe1",
+  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
+  "slice": "1985-cx02",
   "sources": {
-   "reader": "80ac9e85261f3ac7ea3539dd25e57b141e9381b71ae6e4723a6303113abeabac",
-   "refuter": "6619cf2b17fe7ade66410978d8c5d4988b063d511ff744493328fd78859b17ab"
+   "reader": "dca81b6e81d7fc4f688d06ff97ae5338c96267accccda609989f512f7d2006a5",
+   "refuter": "63ce3821c52be719d296f20a4970dda99344694d083e1e2e7b287d05baa26b4e"
   },
   "imported": {
-   "reader": "ba1b540439bb5b029576a974f94ae85746c09328c93c6559533af213e374339c",
-   "refuter": "7303dfb206375fea901c82ab191729f45607d4e0e01d54f13285877f5296b894"
+   "reader": "12d8a6796ca60157c9d1ebff05fb5adb5c7527b7d6cd3297e5f117d295602627",
+   "refuter": "687ea16dd77d8e499fefb51e8810c6c8712b763249cd9ac23c2e892cf6d18f91"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.6.4-5",
   "verdict": "CONFORMS",
-  "requirement": "At 85, after an unsuccessful I-O operation (unless an AT END phrase takes precedence) the file-name procedure runs for its file, and the INPUT/OUTPUT/I-O/EXTEND procedure runs for a file open in, or being opened in, that mode, except files named in another USE.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/CodeGen/ExceptionSelectionEmitter.cs#OpenModeSelected; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenModeView; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#BeginOpen; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#BeginClose",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
-    "switches": "DialectLevel >= 2002 adds the SORT GR17 ProgramReturn exit filter to the EC-free __RunUse; a 1985 group takes the plain try/finally arm. It does not change which declarative is selected",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
-    "switches": "only the edition citation text of the duplicate-open-mode diagnostic (EditionCite §1985:VII.4.6.3 SR6 / §2023:14.9.49.3 SR7); binding of file-name, mode and GLOBAL is edition-free",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep Edition|DialectLevel|CobolVersion|DialectBehavior over UseTierEmitter.cs, DispatchEmitter.cs, ProgramClassEmitter.cs (ChainHasGlobalUse, EmitRunGlobalUse), UseStatementBinder.cs, ProcedureTableBuilder.cs and the FileConnector mode views: the selection tiers are edition-invariant by a recorded determination on UseTierEmitter (kb/Work PB344); the two hits listed do not change selection",
+  "requirement": "At 1985 a USE AFTER STANDARD EXCEPTION procedure runs after an unsuccessful I-O operation unless an AT END phrase takes precedence: the file-name-1 procedure for its files, and the INPUT, OUTPUT, I-O or EXTEND procedure for any other file open in, or being opened in, that mode; never for a successful completion and never for a file in no open mode.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/ExceptionSelectionEmitter.cs#OpenModeSelected; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeView",
+  "edition-consulted": [],
+  "edition-search": "grep Dialect/EditionContext/CobolVersion in src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs, ExceptionSelectionEmitter.cs and src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs: only a doc-comment mention of IndexedReadPreviousAfterOpenAtEnd; the mode tier has no edition arm",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb344 covers a READ exception reaching the INPUT procedure and pb5878 the both-modes OPEN 41; the probes add EXTEND, I-O, AT END precedence and the not-open CLOSE and WRITE",
+  "witnesses-cover": "part: no witnesses at the edition; probes cover a, b, c, d and e, file-name precedence over the mode procedure, AT END precedence, successful 05, a READ on a file open OUTPUT, and conditions on a file in no open mode (after a failed OPEN, never opened)",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u1.cob",
-    "printed": "T1 OPEN INPUT missing F1: USE-F1 35 only; T2 READ F1 not open: USE-F1 47; T4 READ with AT END: AT-END 10, no USE; T5 READ at end without phrase: USE-INPUT (46); T6 OPEN OUTPUT on file open INPUT: USE-INPUT (41); T7 READ of file open OUTPUT: USE-OUTPUT (47); T8 OPEN EXTEND missing: USE-EXTEND (35); T9 OPEN I-O missing: USE-IO (35); T10 CLOSE not open: no USE (42); T11 WRITE not open: no USE",
-    "expected": "the file-name procedure alone for F1; the mode procedure for a file open or being opened in that mode; AT END takes precedence; a file in no mode reaches no mode procedure"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/us1.cob",
+    "printed": "OPEN INPUT FA absent -> DECL-FA 35 only; OPEN INPUT FB -> DECL-INPUT 35; OPEN OUTPUT FC + READ FC -> DECL-OUTPUT 47; OPEN I-O absent -> DECL-IO 35; OPEN EXTEND absent -> DECL-EXTEND 35; optional absent OPEN 05 -> no declarative; READ at end without AT END -> DECL-INPUT G=10; READ with AT END -> AT-END FG 10 only",
+    "expected": "§1985:VII.4.6.4 GR5 a-e and its AT END precedence; GR4 file-name excludes other USE; 05 is successful (§1985:VII.1.3.5)"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u2.cob",
-    "printed": "OUTER: O1 OUTER-GF 35; O2 OUTER-GLOBAL-INPUT; MID: M1 MID-IO-NONGLOBAL; INNER (no USE): I1 OUTER-GLOBAL-INPUT, I2 MID-GLOBAL-OUTPUT (41), I3 none (35; MID's I-O procedure is not GLOBAL), I4 none (35; GF is named in OUTER's non-GLOBAL USE), I5 OUTER-GLOBAL-EXTEND; INNER2 J1 INNER2-INPUT; separately compiled SEP: S1 35 and S2 35, no declarative",
-    "expected": "only declaratives of the separately compiled program containing the failing statement; none of OUTER's for SEP; the nearest qualifying GLOBAL one for contained programs"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/us2.cob",
+    "printed": "READ FB after failed OPEN INPUT -> 47, no declarative; CLOSE of never-opened FD1 -> 42, no declarative",
+    "expected": "a file neither open in nor being opened in a mode selects no mode procedure"
    }
   ],
   "citations": [
@@ -53,7 +42,7 @@
     "check": "OK  §1985:VII.4.6.4 GR5  (4.6.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "The mode switch keys on FileConnector.UseModeView: the open mode, else the mode the executing OPEN attempts (BeginOpen), else -1 for a file in no mode, which matches 'open in ... or in the process of being opened in'. When a file open INPUT fails OPEN OUTPUT (41) and both modes have procedures, the open mode's runs (documented choice, kb/Work PB5878); the 1985 text names no order, so this is not a nonconformance.",
+  "notes": "The seed sites under src/WiseOwl.Cobol.Compiler/CodeGen are stale; the emitters live in src/WiseOwl.Cobol.Lowering. Selection uses OpenModeMachine.UseModeView (open mode, else the mode being opened), which yields every arm of GR5 at --std 85 with no edition test.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -65,10 +54,10 @@
  },
  "refuter": {
   "rule-id": "1985-GR-VII.4.6.4-5",
-  "refutation": "UPHELD",
-  "classes": "e",
-  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q1.cob (run q1-001): READ with AT END on a not-open file (47) runs the USE, not AT END; READ after AT END already reached (46) with an AT END phrase runs USE-INPUT, AT END not taken; OPEN INPUT of a missing OPTIONAL file (05, successful in 1985) runs no USE, then AT END 10 takes precedence; OPEN INPUT FA FB with FB missing runs USE-INPUT once for FB (35, FA 00); indexed WRITE/READ with duplicate alternate key (02, successful) runs no USE in OUTPUT or I-O mode. cite: OK  §1985:VII.4.6.4 GR5.",
+  "refutation": "DOUBTFUL",
+  "classes": "b,e",
+  "evidence": "us4.cob (USE ON INPUT, OUTPUT, I-O and EXTEND; reserved word DE avoided). READ at end with no AT END: DECL-INPUT 10. WRITE on a file open INPUT: DECL-INPUT 48. OPEN EXTEND then READ: DECL-EXTEND 47. OPEN I-O, READ at end: DECL-IO 10. A further READ with AT END: DECL-IO 46, AT END not run, which is right because 46 is not the at-end condition. CLOSE twice: 42 with no declarative (no open mode). Absent non-optional OPEN INPUT: DECL-INPUT 35. Relative random READ after an optional 05 OPEN: file-name declarative 23 (rs6). The dispute: OPEN OUTPUT on a file already open INPUT fails 41 and runs only DECL-INPUT. GR5b ('any file open in the input mode') and GR5c ('in the process of being opened in the output mode') both describe that file. The text names no precedence and does not say that only one procedure runs. OpenModeMachine.UseModeView picks the mode the file is open in, following a recorded GnuCOBOL-order determination (kb/Work PB5878, docs/conformance/3/D-USE-OPEN-MODE-BOTH.md), so CONFORMS rests on that reading. cite.py: OK §1985:VII.4.6.4 GR5 ('or in the process of being opened in the output mode').",
   "edition-sites-missed": [],
-  "corrected": ""
+  "corrected": "DOUBTFUL. Under a literal reading of GR5b and GR5c, the OUTPUT procedure (or both procedures) runs for OPEN OUTPUT failing 41 on a file open INPUT; the compiler runs only USE ON INPUT (us4.cob step S3). CONFORMS stands only on the recorded determination PB5878."
  }
 }

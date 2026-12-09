@@ -2,50 +2,54 @@
  "rule-id": "1985-GR-XIII.3.19.4-12",
  "rule-digest": "2fa21cb643a2",
  "read": {
-  "pin": "a05cc533dc71b8875b14f48db632f610014f78ec",
-  "slice": "1985-250",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-e",
   "sources": {
-   "reader": "e0eed3f705dfb2a90fe0df9dd236ea3a447256afca7a34f6a550a7cba6a9d917",
-   "refuter": "13b851ab30b0140c836035bcb153c21ff86be64ba419c7a2ad35d678f68935a5"
+   "reader": "efffe29f075ee2bf532b68bca4e6ec0601f554c64521c9ade68b7d9346bbb008",
+   "refuter": "2e08655a29f901b1cc6c5a277c686a1901954b4672eea876a59a6cb932932164"
   },
   "imported": {
-   "reader": "731ef084b297499a0ad3dab278af3254b8575c4d7ab0d8db5609b85b76a552ca",
-   "refuter": "42793942e9c280c3dec2eb3b0c7cb2aaf73acac97235a00c41ef8c9a5457bd9a"
+   "reader": "9780ecbb9527bfc17cad494b846150af447eb6b27ab1743b74b429f5eda9fdcb",
+   "refuter": "06e3ff466d8c4a8344475ef9f7d817598ed1f5acf6652933ef52be65375a0e15"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.19.4-12",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a sum counter without RESET is set to zero when its own control footing is processed (also when that footing is SUPPRESSed); with RESET ON data-name-2 or FINAL it is set to zero when that control level is processed, whether or not a control footing is defined for the level; and INITIATE sets every sum counter to zero.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#EndOfGroupSumReset; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenResetLevel",
+  "requirement": "A sum counter without RESET is set to zero when the control footing that defines it is processed (step f of §1985:XIII.3.20.4 GR10, after crossfoot, roll forward and presentation, and also when the footing is suppressed); with RESET ON data-name-2 or FINAL it is zeroed when that level of the hierarchy is processed, whether or not a footing is defined there; INITIATE zeroes every sum counter.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#EndOfGroupSumReset; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#ResetLevel; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#ResetAll; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenResetLevel",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+    "switches": "bakes the --std DialectLevel into CobolReport.Edition, the argument of every DialectBehaviors.IsActive question of the engine",
+    "same-arm-as-latest": true
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenResetLevel",
-    "switches": "DialectLevel < 2002: RESET ON may name the footing's own level (must not be lower, §1985:XIII.3.19.3 SR4); from 2002 it must be higher",
+    "switches": "DialectBehavior.SumResetLevelOrder: the 85 arm applies §1985:XIII.3.19.3 SR4 (data-name-2 not a lower level than the footing's control, so the footing's own level is admitted) where 2002+ requires a strictly higher level; the runtime reset (SumCounters.ResetLevel, EndOfGroupSumReset) is edition-neutral",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#RegisterCrossEngineAdditions",
+    "switches": "DialectBehavior.SumAdditionsInDependencyOrder (from 2002): the order of a group's crossfoot/rolled additions; at 85 counter by counter in definition order (§1985:XIII.3.19.4 GR9a); not the reset",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "EndOfGroupSumReset, ProcessControlFootings and Initiate read no edition (grep Edition|DialectBehavior in ReportWriter.cs)",
-  "behaviour-differs-by-edition": "yes: RESET ON the footing's own control is accepted at 85 and behaves as the default reset (p6c), refused at 2023 (COBOL6824)",
-  "witnesses-cover": "part: g85_bf09_09 covers RESET ON a higher control; not exercised: RESET ON a level with no control footing defined, RESET ON FINAL, a SUPPRESSed footing's reset, INITIATE zeroing a counter the procedure division altered, RESET ON the footing's own level",
+  "edition-search": "grep DialectBehavior|Edition in SumCounters.cs (only Accumulate and Presentable ask), ProcessControlFootings, Initiate, BeginGroup and PresentBody's reset tail: the resets consult no edition",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf09_09 exercises the default reset; not RESET ON a data-name, RESET ON FINAL with no CF FINAL, a suppressed footing's reset, or INITIATE zeroing a counter the program altered",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p6a.cob",
-    "printed": "CF A1B1 suppressed; CF 12: 4 7 7; CF 21: 8 8 15; F 15; AFTER TERMINATE 0 0 0; ALTERED 50 50 50 50; AFTER INITIATE 0 0 0 0; run 2 CF 21: 16 16 16; F 16",
-    "expected": "S1 reset at its own (suppressed) CF: 4; S2 RESET ON A reset at A level though no CF A: 7 then 8; S3 RESET ON FINAL: 15; INITIATE zeroes altered counters"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p6b.cob",
-    "printed": "COBOL6824 RESET ON B is a lower level control than 'FINAL' (§1985:XIII.3.19.3 SR4)",
-    "expected": "refused: SR4"
-   },
-   {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p6c.cob",
-    "printed": "at 85: same report as p6a; at 2023: COBOL6824 not a higher level control",
-    "expected": "1985 permits RESET ON the footing's own control (not lower), reset at that level"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-e/src/sum1.cob",
+    "printed": "S4 RESET ON WS-MAJ keeps 2 across the minor break and is 8 (not 10) after the major break; S5 RESET ON FINAL (no CF FINAL defined) keeps 5 across both breaks and is 0 after TERMINATE; T1 rolled forward from S1 before S1's reset (5); MOVE 77 TO S3 then INITIATE -> 0",
+    "expected": "§1985:XIII.3.19.4 GR12 and §1985:XIII.3.20.4 GR10 a-f: G3 S4 2 S5 5, G4 S4 8 S5 5, TERM 0 0, INITIATE S3 0"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-e/src/sum2.cob",
+    "printed": "MATCH sum2.out: a SUPPRESSed CF still resets (next footing shows 4 and -9, not 7 and -11); signed addends -3, 1 / -9 / -1 sum correctly",
+    "expected": "§1985:XIII.3.20.4 GR10d then f: FC 4 -  9, FC 0 -  1"
    }
   ],
   "citations": [
@@ -54,11 +58,15 @@
     "check": "OK  §1985:XIII.3.19.4 GR12  (3.19.4 General Rules)  the text is in GR12"
    },
    {
-    "cite": "§1985:XIII.3.20.4 GR10f",
-    "check": "OK  §1985:XIII.3.20.4 GR10f  (3.20.4 General Rules)  the text is in GR10f"
+    "cite": "§1985:XIII.3.20.4 GR10",
+    "check": "OK  §1985:XIII.3.20.4 GR10  (3.20.4 General Rules)  the text is in GR10"
+   },
+   {
+    "cite": "§1985:XIII.4.4.4 GR1",
+    "check": "OK  §1985:XIII.4.4.4 GR1  (4.4.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "A counter with no RESET carries level -1 and is reset at the end of its own group's processing (EndOfGroupSumReset, reached also from BeginGroup for a suppressed group); a RESET level is reset in ProcessControlFootings for every level from minor to the break, declared footing or not. Classes a, d, e, f do not apply to reset timing.",
+  "notes": "ProcessControlFootings walks every level minor to the break level and calls ResetLevel(i) whether or not a CF is declared; EndOfGroupSumReset runs at the end of PresentBody and, for a suppressed or nonprintable group, in BeginGroup. INITIATE calls ResetAll.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -71,8 +79,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.19.4-12",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "Read §1985:XIII.3.19.4 GR12, XIII.3.20.4 GR10b/10f and XIII.4.7.4 GR2. r6a: S2 in CF B with RESET ON A, rolled into S3 in CF A. CB printed 1, 3, 4 (no reset at B) and CA printed 4, 4, so the cumulative S2 rolls forward each time and resets at level A. After TERMINATE, S2 and S3 are 0 0. INITIATE, MOVE 50/60 to the counters, TERMINATE with no GENERATE left them 50 60: the TERMINATE did no CF processing and no reset, which XIII.4.7.4 GR2 requires. Class c (r6c): at 85, RESET ON FINAL in CF FINAL is accepted (not a lower level) and SUM in a DETAIL is refused COBOL6763 citing §1985:XIII.3.19.3 SR3; at 2023, RESET ON FINAL is refused COBOL6824. Runs r6a-001, r6c-001, r6c-002. cite.py: 'OK  §1985:XIII.3.19.4 GR12  (3.19.4 General Rules)  the text is in GR12'; 'OK  §1985:XIII.4.7.4 GR2  (4.7.4 General Rules)  the text is in GR2'; 'OK  §1985:XIII.3.19.3 SR3  (3.19.3 Syntax Rules)  the text is in SR3'.",
+  "classes": "c,f",
+  "evidence": "Probe rfc.cob R3 (CONTROLS WS-MAJ WS-MIN; CF-MIN S4 SUM WS-V RESET ON WS-MAJ; CF-MAJ T4 SUM S4 and SOURCE S4): CFMIN 1, 3, 7 (no reset at minor breaks); CFMAJ T4 11 = 1+3+7 (S4 rolled forward at each CF-MIN processing, §1985:XIII.3.19.4 GR9b, unreset) and SOURCE S4 7 (the reset at step 10f comes AFTER CF-MAJ is presented); after the major break S4 restarts: CFMIN 8, CFMAJ 8 8 at TERMINATE. Probe rfb.cob RE: a USE BEFORE REPORTING on CF-MIN that ADDs 100 to S1 prints 101/102 while CF-MAJ T1 = 3, so the roll-forward (10b) precedes the USE (10c) and the reset (10f) follows the presentation. cite.py: OK §1985:XIII.3.19.4 GR12; OK §1985:XIII.3.20.4 GR10.",
   "edition-sites-missed": [],
   "corrected": ""
  }

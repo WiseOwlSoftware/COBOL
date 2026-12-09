@@ -147,13 +147,17 @@ public sealed class FrontendDriver
             // Every stage from the normalizer on reports into THIS pass's bag; only the converged pass's diagnostics
             // are the compilation's (a DEFINE's SR2 redefinition, a FLAG warning or a line's reference-format gate
             // depends on the state in effect).
+            var preprocessSpan = PhaseTimings.Begin(CompilePhase.Preprocess);   // kb/Work PB6810
             var (passDiagnostics, referenceFormatGates, processed, directives, encounters, formats, copyNames, trace) =
                 RunTextStages(raw, sourcePath, implicitOps, formatOps);
+            preprocessSpan.Dispose();
             var passLineMap = new SourceLineMap(processed.Lines);
             LineMap = passLineMap;
             var passAreas = new FixedFormAreas(passLineMap, formats);
             int diagnosticsBeforeLexing = passDiagnostics.Diagnostics.Count;
+            var lexParseSpan = PhaseTimings.Begin(CompilePhase.LexParse);
             var (tree, parsed, sourceDebuggingLines, commentLines, textClasses) = LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
+            lexParseSpan.Dispose();
             // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as LineMap.
             var listed = new ListedPass(trace, formats, RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
                 textClasses);
@@ -606,6 +610,18 @@ public sealed class FrontendDriver
         var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, diagnostics,
             bag => new CobolErrorListener(bag, sourcePath, LineMap, areas, edition)).Tree;
 
+        // ISO §1985:IV.7.3.3 / §1985:IV.7.4 — each separator period the reference format shows forgotten before an area-A
+        // opening, reported once at the opening, after the foreign run it ends refused by name (kb/Work PB4301), and placed among
+        // the parse's reports by position (kb/Work PB6811, PB6011, PB6018).
+        if (parser.MissingPeriods > 0)
+        {
+            var missingPeriods = new DiagnosticBag();
+            var missingListener = new CobolErrorListener(missingPeriods, sourcePath, LineMap, areas, edition);
+            foreach (var (at, error) in MissingPeriodStream.Violations(tokens, tree, edition))
+                missingListener.ParseError(parser, at, error);
+            diagnostics.AddBeforeEffects(missingPeriods.Diagnostics, parseStart);
+        }
+
         // ISO §2023:4.2.14 — each embedded precompiler block, reported once at its EXEC and placed among the parse's reports by
         // position (kb/Work PB4341); a source that holds one did not parse, whatever the parse's own errors.
         if (embeddedBlocks.Any)
@@ -651,10 +667,10 @@ public sealed class FrontendDriver
         {
             ReportMisplacedDebuggingLines(misplacedDebuggingLines, diagnostics, sourcePath);
             if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any)
-                ReportDebuggingLinesBreakingTheProgram(tokens.GetTokens(), sourceDebuggingLines, retypes, edition, cobolWordsMap,
+                ReportDebuggingLinesBreakingTheProgram(tree, tokens.GetTokens(), sourceDebuggingLines, retypes, edition, cobolWordsMap,
                     sourcePath, areas, diagnostics);
             if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any && hiddenDebuggingLines.Count > 0)
-                ReportDebuggingLinesBreakingTheProgramAsSource(text, sourceDebuggingLines,
+                ReportDebuggingLinesBreakingTheProgramAsSource(tree, text, sourceDebuggingLines,
                     hiddenDebuggingLines.Where(h => misplacedDebuggingLines.All(m => m.Line != h.Line)).ToList(), retypes, edition,
                     cobolWordsMap, sourcePath, areas, diagnostics);
         }
@@ -683,7 +699,8 @@ public sealed class FrontendDriver
     /// the lines of a unit without the mode, read as source). A program that no longer parses is COBOL7061 at the last debugging line
     /// before the first syntax error (the one whose change left what the error found), or at the first when none precedes it
     /// (kb/Work PB5212, PB5466, PB5990).</summary>
-    private void ReportDebuggingLinesBreakingTheProgram(IList<IToken> tokens, List<IToken> sourceLines, TokenRetypes retypes,
+    private void ReportDebuggingLinesBreakingTheProgram(CobolParserCore.CompilationUnitContext tree, IList<IToken> tokens,
+        List<IToken> sourceLines, TokenRetypes retypes,
         EditionInfo edition, CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas, DiagnosticBag diagnostics)
     {
         if (sourceLines.Count > 0)
@@ -693,7 +710,9 @@ public sealed class FrontendDriver
                 && t.Channel == TokenConstants.DefaultChannel
                 ? new CommonToken(t) { Channel = CobolLexer.ABSENT_DEBUG_LINE }
                 : t).ToList();
-            var verdict = ParseCopyOf(hidden, retypes, edition, cobolWordsMap, sourcePath, areas);
+            // Only the units that hold one of the lines can read differently (DebuggingLineUnits, kb/Work PB6814).
+            var verdict = ParseCopyOf(DebuggingLineUnits.Slice(tree, lineNumbers, hidden) ?? hidden, retypes, edition, cobolWordsMap,
+                sourcePath, areas);
             ReportIfDebuggingLinesBreak(verdict.Clean, verdict.Offender?.Line ?? int.MaxValue, sourceLines, sourcePath, diagnostics);
         }
     }
@@ -739,8 +758,8 @@ public sealed class FrontendDriver
     /// (<see cref="DebuggingLineRewriter.WithCarriersBlanked"/>), and a program that no longer parses is COBOL7061 at the last
     /// hidden line before the first syntax error, or at the first when none precedes it. A source that holds an embedded
     /// precompiler block is not asked: its parse is not the program's.</summary>
-    private void ReportDebuggingLinesBreakingTheProgramAsSource(string text, List<IToken> sourceLines, List<IToken> hiddenLines,
-        TokenRetypes retypes, EditionInfo edition, CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas,
+    private void ReportDebuggingLinesBreakingTheProgramAsSource(CobolParserCore.CompilationUnitContext tree, string text,
+        List<IToken> sourceLines, List<IToken> hiddenLines, TokenRetypes retypes, EditionInfo edition, CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas,
         DiagnosticBag diagnostics)
     {
         if (hiddenLines.Count == 0) return;   // every hidden line was a misplaced one, which COBOL7060 reports already
@@ -757,14 +776,16 @@ public sealed class FrontendDriver
             rewriteZero: true, CobolTokenStream.Retype.WholeText);
         if (EmbeddedBlockReading.Read(asSource, () => ParseCopyOf(asSource.GetTokens(), retypes, edition, cobolWordsMap, sourcePath, areas).Clean).Any)
             return;
+        var hiddenOn = hiddenLines.Select(t => t.Line).ToHashSet();
         // The screens source text gets, into a bag nothing reads: any error is a source-level refusal the line's being source causes.
         // Only an error ON a hidden line is that line's doing: one on a plain line is the program's own, reported by the main
         // pass, and must not blame a valid debugging line (review R2-2).
-        var hiddenOn = hiddenLines.Select(t => t.Line).ToHashSet();
         int screenLine = lexErrors.FirstLineWhere(hiddenOn.Contains) ?? int.MaxValue;
         void Note(ScreenViolation v) { if (hiddenOn.Contains(v.Token.Line)) screenLine = Math.Min(screenLine, v.Token.Line); }
         ReportTokenScreens(asSourceText, asSource.GetTokens(), edition, Note);
-        var verdict = ParseCopyOf(asSource.GetTokens(), retypes, edition, cobolWordsMap, sourcePath, areas);
+        // Only the units that hold one of the hidden lines can read differently (DebuggingLineUnits, kb/Work PB6814).
+        var verdict = ParseCopyOf(DebuggingLineUnits.Slice(tree, hiddenOn, asSource.GetTokens()) ?? asSource.GetTokens(), retypes,
+            edition, cobolWordsMap, sourcePath, areas);
         ReportArithmeticOperatorScreen(asSourceText, verdict.Tree, edition, Note);
         ReportIfDebuggingLinesBreak(verdict.Clean && screenLine == int.MaxValue,
             Math.Min(screenLine, verdict.Offender?.Line ?? int.MaxValue), hiddenLines, sourcePath, diagnostics);
@@ -779,8 +800,10 @@ public sealed class FrontendDriver
         FixedFormAreas areas)
     {
         var parser = CobolTokenStream.Parser(tokens, edition, cobolWordsMap);
-        parser.AreaAOpenings = areas.LineOpeningsInAreaA(tokens.GetTokens(),
+        var openings = areas.LineOpeningsInAreaA(tokens.GetTokens(),
             hasAreas: !ConstructRegistry.IsAvailable(edition, Constructs.FixedFormTextInAreaA2002));
+        // A separator period forgotten before an area-A opening is carried by the stream, one virtual period each (kb/Work PB6811).
+        (parser.AreaAOpenings, parser.MissingPeriods) = MissingPeriodStream.InsertInto(tokens, openings);
         return parser;
     }
 
