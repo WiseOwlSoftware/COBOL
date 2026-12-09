@@ -26,7 +26,7 @@ internal static class CarrierTypes
         CarrierKind.Decimal => new PrimitiveType(Primitive.Decimal),
         CarrierKind.String => new PrimitiveType(Primitive.String),
         // the universal object reference is the runtime root every class derives from (D-U1), never a type of the module
-        CarrierKind.ObjectReference => carrier.Class.TypeName == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject : new ModuleType(carrier.Class.TypeName),
+        CarrierKind.ObjectReference => ObjectReferenceType(carrier.Class),
         CarrierKind.Pointer => RuntimeRefs.Types.ManagedPointer,
         CarrierKind.ProgramPointer => RuntimeRefs.Types.ProgramPointer,
         CarrierKind.FunctionPointer => RuntimeRefs.Types.FunctionPointer,
@@ -36,6 +36,19 @@ internal static class CarrierTypes
         CarrierKind.None => throw new InvalidOperationException("default(Carrier) is not a carrier: it was read before the binder decided the item's storage type"),
         _ => throw new ArgumentOutOfRangeException(nameof(carrier), carrier.Kind, "a carrier kind with no emit type"),
     };
+
+    /// <summary>The type of a reference to <paramref name="cls"/>: the runtime's own type for the universal reference (D-U1) and for the standard class BASE and its factory
+    /// (§2023:16.1; kb/Work PB6947), which the module never declares, and a <see cref="ModuleType"/> for every class the group declares (an imported class's assembly rides
+    /// with its first converted OO family, PB6947's residue).</summary>
+    private static EmitType ObjectReferenceType(ClassRef cls) =>
+        cls.TypeName == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject
+        : cls.Standard ? StandardClassType(cls.TypeName)
+        : new ModuleType(cls.TypeName);
+
+    private static EmitType StandardClassType(string typeName) =>
+        typeName == OoStandardClasses.BaseName ? RuntimeRefs.Types.BASE
+        : typeName == OoStandardClasses.BaseFactoryClrName ? RuntimeRefs.Types.__FACTORY_BASE
+        : throw new InvalidOperationException($"the standard class's reference is typed '{typeName}', which is neither BASE nor its factory");
 }
 
 /// <summary>⛔ THE TREE TYPE OF A <see cref="StorageType"/> (kb/Work PB6869): a scalar by its carrier (<see cref="CarrierTypes"/>), a record struct by the name the data division declares it
