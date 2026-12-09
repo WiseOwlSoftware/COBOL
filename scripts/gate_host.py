@@ -327,7 +327,7 @@ class Host:
     def built_assembly(self, project: Path, name: str) -> Path:
         """`<project>/bin/<GATE_CONFIGURATION>/<tfm>/<name>.dll`, `tfm` the one target framework this tree's
         Directory.Build.props names: never a glob over `bin/<configuration>/*`, which a worktree's output of an earlier
-        framework (a `net10.0/` beside `net11.0/` after the move) made ambiguous and stopped the gate (kb/Work PB6951).
+        framework (its output directory left beside the current one after a framework move) made ambiguous and stopped the gate (kb/Work PB6951).
         Raises OSError unless that assembly is built."""
         tfm = toolchain.target_framework(self.repo / "Directory.Build.props")
         dll = project / "bin" / GATE_CONFIGURATION / tfm / f"{name}.dll"
