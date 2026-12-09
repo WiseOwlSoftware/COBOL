@@ -81,10 +81,9 @@ public sealed class PlaceTreeTests
     [Fact]
     public void AReferenceToTheStandardClassBase_IsTheRuntimesType()
     {
-        Assert.Same(RuntimeRefs.Types.BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE", standard: true))));
-        Assert.Same(RuntimeRefs.Types.__FACTORY_BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("__FACTORY_BASE", standard: true))));
+        Assert.Same(RuntimeRefs.Types.BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE", StandardClass.Base))));
+        Assert.Same(RuntimeRefs.Types.__FACTORY_BASE, CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("__FACTORY_BASE", StandardClass.BaseFactory))));
         Assert.Equal(new ModuleType("BASE"), CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("BASE"))));   // the group's own BASE shadows the standard one
-        Assert.Throws<InvalidOperationException>(() => CarrierTypes.Of(Carrier.ObjectReference(new ClassRef("ACCOUNT", standard: true))));
     }
 
     [Fact]
