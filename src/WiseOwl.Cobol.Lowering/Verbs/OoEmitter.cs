@@ -689,7 +689,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // (kb/Work PB111 — they were never declared here, a CS0103 on the first method that compared or cased). The
             // classification is NOT a field of a class: a method is re-entered on the same object, so each method body
             // resolves its own activation LOCAL (EmitMethod).
-            ObjectComputerEmit.EmitMembers(data, w, classificationField: false);
+            foreach (var member in ObjectComputerEmit.Members(new EmitBuilder(), data, classificationField: false)) w.Member(member);
             EmitExternalBackings(data, w);       // M2-OO-1i inc 5: a class EXTERNAL FD record → the shared run-unit cell
             // §2023:14.9.23.4 GR7d (kb/Work PB1138): each METHOD activation checks the external items its statements can
             // reference — this factory's or object's — so the half renders their registrations once, and every method

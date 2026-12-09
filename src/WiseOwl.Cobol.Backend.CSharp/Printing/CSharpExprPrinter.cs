@@ -21,8 +21,17 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// <para>A node kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm, so a family that starts building one fails its
 /// own test at once, never prints something else.</para>
 /// </summary>
-internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespace = null) : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
+internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespace = null, IReadOnlySet<string>? importedNamespaces = null)
+    : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
 {
+    /// <summary>⛔ THE SPELLING OF AN EXPLICIT INTERFACE SPECIFIER (kb/Work PB6902): C# names the method that implements an interface member explicitly by the
+    /// specifier AS WRITTEN, an alias qualifier included (<c>global::N.I.M</c> is the metadata name of <c>int global::N.I.M()</c>), while ECMA-335 II.22.27 names it by
+    /// the interface's full name (<c>N.I.M</c>, what the IL printer writes). So the specifier is the interface's simple name when the module imports its namespace
+    /// (a module type never spells an imported type's simple name, <c>CsNames.ImportedTypeNames</c>), and its <see cref="CSharpTypeText"/> spelling otherwise.</summary>
+    public string InterfaceSpecifier(RuntimeType type) =>
+        importedNamespaces?.Contains(type.Type.Namespace) == true && !type.Type.Name.Contains('`', StringComparison.Ordinal) && !type.Type.Name.Contains('+', StringComparison.Ordinal)
+            ? type.Type.Name : CSharpTypeText.Of(type);
+
     private PatternPrinter? _patterns;
     private MemberInitPrinter? _memberInits;
 
@@ -402,6 +411,7 @@ internal static class ConstantText
             char c => CSharpLiteral.Format(c, quote: true),
             bool b => b ? "true" : "false",
             int i => i.ToString(CultureInfo.InvariantCulture),
+            ushort us => us.ToString(CultureInfo.InvariantCulture),   // an element of a ushort[] initializer, a constant conversion (kb/Work PB6902: a collating table)
             long l => l.ToString(CultureInfo.InvariantCulture) + "L",
             uint u => u.ToString(CultureInfo.InvariantCulture) + "U",
             ulong ul => ul.ToString(CultureInfo.InvariantCulture) + "UL",
