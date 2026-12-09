@@ -53,7 +53,14 @@ public sealed class ModuleStack : IActivationIdentity
     /// <paramref name="recursive"/>: it carries the RECURSIVE attribute (§2023:8.6.6). <paramref name="context"/>: the
     /// activation's own facts (kb/Work PB6294); null inherits the running context.</summary>
     public void PushMain(string name, bool recursive, ActivationContext? context = null)
-        => Add(new(name, name, IsNested: false, IsMain: true, recursive, ++_lastActivation, context ?? Running));
+    {
+        var running = context ?? Running;
+        // The run unit's edition is its main program's (kb/Work PB6712): the context outside every activation takes the main's
+        // COBOL-85 answer, so the run unit's epilogue, which runs after the main frame is popped (the implicit CLOSE of every open
+        // file, §2023:14.6.11 2); §1985:VI.6.24.4 GR2), cites the rules of the run unit's edition. Nothing else reads the root.
+        if (_stack.Count == 0) _root = _root with { IsCobol85 = running.IsCobol85 };
+        Add(new(name, name, IsNested: false, IsMain: true, recursive, ++_lastActivation, running));
+    }
 
     /// <summary>Push a CALLed / referenced / INVOKEd element (its name, its compilation unit's outermost program-id, and
     /// whether it is a contained/nested program). <paramref name="recursive"/>: the element is a RECURSIVE runtime
@@ -100,7 +107,8 @@ public sealed class ModuleStack : IActivationIdentity
     // The facts that belong to one activation (ActivationContext) ride on its frame, so the pop that ends the activation
     // restores the activator's with nothing saved by hand at any boundary.
 
-    /// <summary>The context outside every activation (no frame): null selector, not COBOL-85, no activator half.</summary>
+    /// <summary>The context outside every activation (no frame): null selector, no activator half, and COBOL-85 exactly when the
+    /// run unit's main program is (<see cref="PushMain"/>; not COBOL-85 before a main activates, as under a .NET host).</summary>
     private ActivationContext _root;
 
     /// <inheritdoc/>
