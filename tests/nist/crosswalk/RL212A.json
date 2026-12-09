@@ -5,8 +5,7 @@
   {
    "unit": "REL-TEST-001",
    "lines": [
-    410,
-    872
+    410
    ],
    "feature": "FILE CREATE RL-FS1",
    "ansi": null,
@@ -17,32 +16,9 @@
   {
    "unit": "REL-TEST-002",
    "lines": [
-    437,
-    913
+    437
    ],
    "feature": "FILE CREATE RL-FS1",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "REL-TEST-002-1",
-   "lines": [
-    895
-   ],
-   "feature": "EXTEND FILE RL-FS1",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "REL-TEST-002-2",
-   "lines": [
-    907
-   ],
-   "feature": "EXTEND FILE RL-FS1",
    "ansi": null,
    "disposition": "open",
    "resolution": "unmapped",
