@@ -79,8 +79,12 @@
     "lines": 8,
     "at85": "the COBOL-2023 arm of a per-edition citation table; the compiler hands a COBOL-85 site its own edition's arm (EditionInfo.Choose), and the run time shows nothing from it"
   },
-  "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#ExternalTable.Describe": {
-    "lines": 3,
+  "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#ExternalTable.CheckFile": {
+    "lines": 2,
+    "at85": "an EC-EXTERNAL-* conformance answer, asked only under the gate the registering element's EC-EXTERNAL checking states (ExternalChecks, None when checking is off), which no COBOL-85 element can enable"
+  },
+  "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#ExternalTable.CheckRecord": {
+    "lines": 1,
     "at85": "an EC-EXTERNAL-* conformance answer, asked only under the gate the registering element's EC-EXTERNAL checking states (ExternalChecks, None when checking is off), which no COBOL-85 element can enable"
   },
   "src/WiseOwl.Cobol.Runtime/Control/HostLanding.cs#HostLanding.Lossy": {
