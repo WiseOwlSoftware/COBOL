@@ -2,70 +2,68 @@
  "rule-id": "1985-GR-VI.4.3.4-2",
  "rule-digest": "85d32a92093a",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-189",
+  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
+  "slice": "1985-57f1-a",
   "sources": {
-   "reader": "3af5318bf9ff3976f66ce74c54ffe674c4f422852c670fb921cfe8c4c13b3f15",
-   "refuter": "f1088f9ce80fd8fc6afebba27599237dfdb6a4bf42fb275ba450e4cef10d73c3"
+   "reader": "1305a8f9cb3be43da19238fe0062a827ecb179b10b0700a9741e5209296307dc",
+   "refuter": "0a307233b5ec08851dee50c14f965084b647b2a89c75fb59adc39358d209943d"
   },
   "imported": {
-   "reader": "41fd98e134a1c7182b5bd1e3877d022adc3fb28d150f76fb8fd238bdeb820cc6",
-   "refuter": "2190224f30bab11e5762463c0bff63b6b56ab070649dd75b03e1ee4e21b49398"
+   "reader": "16d5cf5a56bc3d00fa024c9f380b2b1024d637c4866b8d3ba662d435988ddb88",
+   "refuter": "e0e4d6539de93cb26d6f0c8f47f7b56960113a0f38520c5cdb87b86d8208e150"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.4.3.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a program with no SOURCE-COMPUTER paragraph, and not contained in a program that has one, is compiled for the host on which it is compiled: the compiler must accept it, compile it as for the host, and apply none of the paragraph's clauses (in particular, debugging lines are comment lines).",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#configurationParagraph; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#sourceComputerParagraph; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#Rewrite",
+  "requirement": "With no SOURCE-COMPUTER paragraph in the program or any container, the program compiles with the compiling host as source computer: the paragraph's absence must neither refuse the program nor change its meaning, and a contained program without one takes its container's (absent) paragraph.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#configurationParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#sourceComputerParagraph; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#Rewrite",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSourceComputerParagraph",
-    "switches": "Constructs.ComputerNameOptional2002: at 85 WITH DEBUGGING MODE without computer-name is refused (COBOL0900); ConfigurationParagraphLonePeriod2002 via GateLonePeriod",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateLonePeriod",
+    "switches": "refuses `SOURCE-COMPUTER. .` (second period, no entry) below 2002 via ConfigurationParagraphLonePeriod2002",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#ContainedFollowProcedureDivision",
-    "switches": "placement of contained programs (from 2002 inside the procedure-division bracket); reached by the contained-program probes only",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSourceComputerParagraph",
+    "switches": "refuses WITH DEBUGGING MODE without computer-name below 2002 (ComputerNameOptional2002); GateComputerName refuses an implementor-name as computer-name at 85 only",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|Version|Year in DebuggingLineRewriter.cs and ConfigurationStep.cs found none; DataBinder's DebuggingModeDeclared OR-in is edition-free. The default (no paragraph) path consults no edition: there is one source computer, the host.",
+  "edition-search": "the absent-paragraph path itself consults no edition: grep Edition/Year/CobolVersion in ConfigurationStep.cs and DebuggingLineRewriter.cs found none; the edition gates listed fire only on written SOURCE-COMPUTER forms",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f05_03 is one program; the contained-program half (no paragraph in container or containee) is not exercised",
+  "witnesses-cover": "part: no witnesses; the probes cover the omitted paragraph in an outer and a contained program and the refusal of a CONFIGURATION SECTION in a contained program",
   "probes": [
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-189/sc1.cob",
-    "printed": "SC1 NO ENVIRONMENT DIVISION (the D line not displayed)",
-    "expected": "compiled for the host; debugging line is a comment (GR2 with GR5)"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-189/sc2.cob",
-    "printed": "SC2 NO SOURCE-COMPUTER / SC2IN CONTAINED (no D lines)",
-    "expected": "container and containee without the paragraph compile for the host; no debugging lines compiled"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-189/sc6.cob",
-    "printed": "SC6 DEBUGGING MODE / DEBUG LINE COMPILED / SC6IN CONTAINED / DEBUG LINE COMPILED IN",
-    "expected": "contrast: a container WITH a SOURCE-COMPUTER paragraph carries its clause into the containee (GR1), the case GR2 excludes"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sc1.cob",
+    "printed": "EXIT 0; SC1-OK / IN1-OK; the D-indicator lines in both programs are treated as comments (COBOL0903 obsolete warning only)",
+    "expected": "compiles and runs; host is source computer; debugging lines are comments (GR5)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-189/sc7.cob",
-    "printed": "error COBOL1643: a CONFIGURATION SECTION is specified in a program contained within another program",
-    "expected": "refused: the 1985 Environment Division forbids a configuration section in a contained program, so a containee's source computer comes only from its container"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sc6.cob",
+    "printed": "COBOL1643 a CONFIGURATION SECTION is specified in a program contained within another program (§1985:VI.4.2)",
+    "expected": "refused: VI.4.2 forbids a Configuration Section in a contained program"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sc3.cob",
+    "printed": "COBOL0900 SOURCE-COMPUTER followed by a second separator period and no entry requires COBOL-2002",
+    "expected": "refused at 85: the period is inside the bracket in §1985:VI.4.3.2"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.4.3.4 GR2",
     "check": "OK  §1985:VI.4.3.4 GR2  (4.3.4 General Rules)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:VI.4.2",
+    "check": "OK  §1985:VI.4.2  (4.2 CONFIGURATION SECTION)  the text is in the clause; it lies in p3"
    }
   ],
-  "notes": "There is one source computer, the host the compiler runs on; an absent paragraph yields exactly that and no clause takes effect. The contained-program clause of the rule is honoured through ConfigurationStep.Inherit, which copies the container's slice, so a containee is never seeded with a clause its container lacks.",
+  "notes": "The rule has no runtime effect: the compiler always compiles on its host and keeps no source-computer state; the only state SOURCE-COMPUTER carries (WITH DEBUGGING MODE) is inherited through ConfigurationStep.Inherit, and with the paragraph absent the debugging lines of outer and contained programs are both comments. Probes ran at --std 85.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -79,7 +77,7 @@
   "rule-id": "1985-GR-VI.4.3.4-2",
   "refutation": "UPHELD",
   "classes": "b,c",
-  "evidence": "refute-1985-189/seqcfg.cob: SQA (SOURCE-COMPUTER ... WITH DEBUGGING MODE, END PROGRAM SQA) followed by a separately compiled SQB with no Environment Division and two D lines, one of them not COBOL ('THIS IS @@ NOT COBOL ((.') -> compiles; SQA's D line runs, SQB's do not (SQB is not contained in SQA, so the source computer is the host and its debugging lines are comments). The mode does not leak along the sequence: DebuggingLineRewriter#Rewrite pushes a fresh UnitFrame(inheritedMode: false) for an outermost PROGRAM-ID. cite.py: OK  §1985:VI.4.3.4 GR2 ... the text is in GR2; OK  §1985:VI.4.3.4 GR5 ... the text is in GR5.",
+  "evidence": "Probes at --std 85 (runs s4-001, s1-001, s5-001): s4 has no ENVIRONMENT DIVISION at all and a D line -> EXIT 0, S4-OK only (D line a comment, GR5). s1 supplies the SOURCE-COMPUTER paragraph through COPY SRCC (X WITH DEBUGGING MODE) -> S1-DEBUG/S1-OK, so a paragraph specified by COPY counts as specified (§1985:VI.7.2). s5 'SOURCE-COMPUTER. X' with no period -> COBOL3408 refused. Contained-program arm and refusal of a contained CONFIGURATION SECTION were already probed by the reader. cite.py: 'OK  §1985:VI.4.3.4 GR2  (4.3.4 General Rules)  the text is in GR2'; 'OK  §1985:VI.7.2  (7.2 COMPILE TIME SWITCH)  the text is in the clause; it lies in p3'. GateComputerName (VersionConformancePass.cs) fires only on a written computer-name, so it does not touch the absent-paragraph path.",
   "edition-sites-missed": [],
   "corrected": ""
  }

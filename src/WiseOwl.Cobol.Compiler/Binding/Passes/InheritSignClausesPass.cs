@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The InheritSignClauses pass: row 11 of the per-unit resolve pipeline (UsageResolved to SignResolved).
 /// </summary>
-internal sealed class InheritSignClausesPass : IBindPass
+internal sealed class InheritSignClausesPass : IDescriptionCompletion
 {
     /// <inheritdoc/>
     public string Name => "InheritSignClauses";
@@ -20,6 +21,16 @@ internal sealed class InheritSignClausesPass : IBindPass
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
+    /// <summary>The pass's place in the description-completion order.</summary>
+    public DescriptionStage Stage => DescriptionStage.Inheritance;
+
+    /// <summary>The §2023:13.18.52.4 GR1 walk started at the subtree with the SIGN its ancestors hand down.</summary>
+    public void CompleteAhead(DataBinder binder, DataItem subtree) =>
+        binder.InheritSignWalk(subtree, DataBinder.InheritedSignAt(subtree));
 
     /// <summary>Apply group-level SIGN clauses to subordinate signed numeric DISPLAY/NATIONAL items (ISO
     /// §2023:13.18.52.4 GR1–3): a SIGN on a group applies to every signed numeric item subordinate to it, the NEAREST

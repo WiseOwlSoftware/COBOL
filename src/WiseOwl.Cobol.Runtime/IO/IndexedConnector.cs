@@ -348,8 +348,8 @@ public sealed class IndexedConnector : KeyedConnector
     /// <summary><see cref="Decoded(byte[])"/> for a frame of a file whose frames carry <paramref name="frameSlots"/> ordinals.</summary>
     private StoredFrame? Decoded(int frameSlots, byte[] frame) =>
         RecordFraming.DecodeFrame(frame, frameSlots, CodeSet) is not { } stored ? null
-        : IsVarying ? stored
-        : stored with { Image = Fit(stored.Image), Extents = null };   // a fitted fixed record is not the image a table describes
+        : Area.IsVarying ? stored
+        : stored with { Image = Area.Fit(stored.Image), Extents = null };   // a fitted fixed record is not the image a table describes
 
     /// <summary>A record's release ordinal under <paramref name="keyIndex"/> (slot 0 the prime key's; a slot past the
     /// frame's — a key the file does not record, under the <c>WISEOWL_COBOL_KEYCHECK</c> opt-out — reads 0).</summary>
@@ -365,7 +365,7 @@ public sealed class IndexedConnector : KeyedConnector
     /// under the <c>WISEOWL_COBOL_KEYCHECK</c> opt-out, where a connector whose description omits a key the file records does
     /// not maintain that key's tree (IndexedStore): such an entry is not an access path to any record and is passed
     /// over. Null when the walk runs out.</summary>
-    private StoreStatus Resolve(BTree.Cursor cursor, int keyIndex, bool forward, Func<byte[], bool>? satisfies, out Found? found)
+    private StoreStatus Resolve(BTreeCursor cursor, int keyIndex, bool forward, Func<byte[], bool>? satisfies, out Found? found)
     {
         found = null;
         while (cursor.HasCurrent)
@@ -447,7 +447,7 @@ public sealed class IndexedConnector : KeyedConnector
         bool composite = _refKey >= 0;
         bool forward = !previous;
         StoreStatus status;
-        BTree.Cursor? cursor;
+        BTreeCursor? cursor;
         if (_positioner == 'O' && !previous)
             // §2023:14.9.27.4 GR14 — OPEN INPUT/I-O positions the FPI at the LOWEST record in the key of reference's
             // collating sequence, so the first READ NEXT yields it. The tree's first entry IS the lowest under its
@@ -540,7 +540,7 @@ public sealed class IndexedConnector : KeyedConnector
 
     private string ReadSequential(out string image, bool previous)
     {
-        image = BlankRecordArea();
+        image = Area.BlankRecordArea();
         if (SequentialReadGuard() is { } pre) return Unsuccessful(pre);   // '47'/'46'/'10' — FileConnector
         if (!FpiValid) return Unsuccessful(FileStatusCode.NoValidNextRecord);   // '46' §2023:9.1.13.7 6a (failed START)
         if (SelectSequentialRecord(previous, lookAhead: true, out var selected, out bool duplicate) != StoreStatus.Ok)
@@ -550,8 +550,8 @@ public sealed class IndexedConnector : KeyedConnector
         _readOrdinal = found.Ordinal;                                      // GR21 e)/f) — where in its set of duplicates
         FpiValid = true; _positioner = 'R';
         _lastReadPrime = found.Prime;
-        NoteRecordRead(found.Record.Image, found.Record.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
-        image = Fit(found.Record.Image);
+        Area.NoteRecordRead(found.Record.Image, found.Record.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
+        image = Area.Fit(found.Record.Image);
         return ReadSucceeded(IndexedReadStatus(found.Record.Image.Length, duplicate));
     }
 
@@ -563,7 +563,7 @@ public sealed class IndexedConnector : KeyedConnector
     /// invalid key '23'; an absent optional file → '23' (GR28).</summary>
     public string ReadRandom(int keyIndex, string keyedRecordImage, out string image, RecordExtents? areaExtents = null)
     {
-        image = BlankRecordArea();
+        image = Area.BlankRecordArea();
         if (ReadOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);            // '47' §2023:14.9.30.4 GR2
         _refKey = keyIndex;                                                // GR30/GR31
         if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3 b)
@@ -584,18 +584,18 @@ public sealed class IndexedConnector : KeyedConnector
         // duplicate-set position of the record made available is separate state (GR21 e)/f), kb/Work PB342).
         _fpiKey = value!; _readOrdinal = found.Ordinal; FpiValid = true; _positioner = 'R';
         _lastReadPrime = found.Prime;
-        NoteRecordRead(found.Record.Image, found.Record.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
-        image = Fit(found.Record.Image);
+        Area.NoteRecordRead(found.Record.Image, found.Record.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
+        image = Area.Fit(found.Record.Image);
         return ReadSucceeded(IndexedReadStatus(found.Record.Image.Length, duplicateFollows));
     }
 
     /// <summary>The status of a successful indexed READ (kb/Work PB5480): '04' when the record's length is outside the reader's
-    /// record size (§1985:IX.4.5.4 GR18, <see cref="FileConnector.RecordLengthConflicts"/>), else '02' when the next record
+    /// record size (§1985:IX.4.5.4 GR18, <see cref="RecordArea.RecordLengthConflicts"/>), else '02' when the next record
     /// duplicates the key of reference (§1985:IX.1.3.4 GRL2.1, §2023:14.9.30.4 GR27), else '00'. DETERMINATION: with both
     /// conditions true the one status is '04', the length conflict, which GR18 states as the READ's own outcome and which
     /// the delivered record's content depends on, while '02' only reports a neighbour (docs/CONFORMANCE.md).</summary>
     private string IndexedReadStatus(int recordLength, bool duplicateFollows) =>
-        RecordLengthConflicts(recordLength) ? FileStatusCode.RecordLengthShortLong
+        Area.RecordLengthConflicts(recordLength) ? FileStatusCode.RecordLengthShortLong
         : duplicateFollows ? FileStatusCode.DuplicateAlternateKey : FileStatusCode.Success;
 
     /// <summary>Whether the record after <paramref name="found"/> in alternate key <paramref name="keyIndex"/>'s order (key
@@ -669,7 +669,6 @@ public sealed class IndexedConnector : KeyedConnector
     public string Write(string image, int length = -1, RecordExtents? extents = null)
     {
         var (originalImage, originalExtents) = (image, extents);
-        if (PermanentErrorReplay() is { } stuck) return Status = stuck;   // §2023:9.1.13.1 — a permanent error in effect (kb/Work PB1541)
         // §2023:14.9.51.4 GR38 "If the access mode of the write file connector is sequential, records shall be
         // released … in ascending order of prime record key values" vs. GR39 "If the access mode … is random
         // or dynamic, WRITE statements may release records … in any order": the ACCESS MODE alone selects the
@@ -678,23 +677,16 @@ public sealed class IndexedConnector : KeyedConnector
         // in the extend mode is illegal source (§2023:14.9.27.3 SR2) but a REACHABLE runtime state, and Table 20
         // leaves its WRITE cell blank — item 8 b) is what it must answer, not GR38's append.
         bool sequentialRelease = Access == KeyedAccess.Sequential;
-        if (sequentialRelease)
-        {
-            if (!IsOpen || Mode is not (FileOpenMode.Output or FileOpenMode.Extend))
-                return Status = FileStatusCode.WriteNotOpenForOutput;      // '48' §2023:9.1.13.7 8a
-        }
-        // §2023:9.1.13.7 8 b) — "If the access mode is dynamic or random, the file connector is not open in the
-        // I-O or output mode"; Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank.
-        else if (!IsOpen || Mode is not (FileOpenMode.IO or FileOpenMode.Output))
-            return Status = FileStatusCode.WriteNotOpenForOutput;          // '48' §2023:9.1.13.7 8b
+        // '48' §2023:9.1.13.7 8 a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
+        if (WriteOpenModeGuard(sequentialRelease) is { } notOpen) return Status = notOpen;
         // ⛔ AFTER THE OPEN MODE, BEFORE THE KEYS (DOC-A.1-104; kb/Work PB2751): GR3's '48' is stated before GR14's
         // '44', which this statement used to test first — so a short record written through a connector open INPUT
         // answered '44' where its own REWRITE and DELETE answer the open mode.
         if (RecordRulesFailure(image, length, out string stored) is { } badRecord)
             return Status = badRecord;                                     // '44' §2023:14.9.51.4 GR14, then '91'
-        var framed = Framed(stored, image, extents);
+        var framed = RecordArea.Framed(stored, image, extents);
         extents = framed.Extents;
-        image = _layoutKeys ? stored : Fit(image);   // key slices come from the record-area image (KeyOf pads on demand)
+        image = _layoutKeys ? stored : Area.Fit(image);   // key slices come from the record-area image (KeyOf pads on demand)
         byte[] prime = KeyBytes(KeyOf(image, extents, PrimeKey))!;
         if (sequentialRelease && _lastWrittenPrime is { } lastPrime && _orders.Prime.Compare(prime, lastPrime) <= 0)
             return Status = FileStatusCode.SequenceError;                  // '21' GR38/GR42a
@@ -712,11 +704,10 @@ public sealed class IndexedConnector : KeyedConnector
         }
         // The transactions' HOLDINGS (2.2.1.10): the identity and every unique value this WRITE would insert, after the
         // invalid key conditions (GR42, which ignore locks) and before the record is touched.
-        if (HoldingsGate(() => [TransactionKeys.Record(prime),
-                .. alternates.Select((value, i) => UniqueValueHolding(i, value)).OfType<byte[]>()], out bool reevaluate) is { } locked)
-            return Status = locked;   // '51' (RETRY: GR16)
-        if (reevaluate) return Write(originalImage, length, originalExtents);   // against the file a rollback restored
-        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
+        if (MutationGate(() => [TransactionKeys.Record(prime),
+                .. alternates.Select((value, i) => UniqueValueHolding(i, value)).OfType<byte[]>()],
+                () => Write(originalImage, length, originalExtents), requestsRecordLock: true) is { } ended)
+            return ended;   // '51' (RETRY: GR16), '54' / '53'
         if (FileRemovedByRollback) return WriteCreatingTheFileAgain(() => Write(originalImage, length, originalExtents));   // 2.2.2.14 (R1-2)
         // §2023:14.9.51.4 GR40 — the WRITE RELEASES the record, so it is positioned last in the duplicate set of
         // EVERY key at once: one fresh ordinal stamped into every slot (the prime slot doubles as the record's
@@ -752,17 +743,15 @@ public sealed class IndexedConnector : KeyedConnector
     public string Rewrite(string image, int length = -1, RecordExtents? extents = null)
     {
         var (originalImage, originalExtents) = (image, extents);
-        bool wasRead = PrevOpWasSuccessfulRead;   // the terminal status assignment drops the gate (PB140)
-        if (MutationOpenModeGuard() is { } notIO) return Status = notIO;   // '49' §2023:14.9.35.4 GR3 / §2023:14.9.10.4 GR1
         // §2023:14.9.35.4 GR18 — an indexed record's size MAY differ from the replaced record's; GR20 still bounds it.
-        // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104; kb/Work PB2751): GR5's '43' is stated before GR20's '44'.
+        // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104; kb/Work PB2751): GR3's '49' and GR5's '43' are stated before GR20's '44'.
+        if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR3, '43' GR5
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.35.4 GR22 vs. GR23 — the ACCESS MODE alone
-        if (sequential && !wasRead) return Status = FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite;   // '43' GR5
         if (RecordRulesFailure(image, length, out string stored) is { } badRecord)
             return Status = badRecord;                                                          // '44' GR20, then '91'
-        var framed = Framed(stored, image, extents);
+        var framed = RecordArea.Framed(stored, image, extents);
         extents = framed.Extents;
-        image = _layoutKeys ? stored : Fit(image);   // the WRITE's key image rule (kb/Work PB1025)
+        image = _layoutKeys ? stored : Area.Fit(image);   // the WRITE's key image rule (kb/Work PB1025)
         byte[] prime = KeyBytes(KeyOf(image, extents, PrimeKey))!;
         // '21' §2023:14.9.35.4 GR22 — the prime key of the replaced record must EQUAL that of the last record read;
         // equality is collating-sequence-based per §2023:12.4.5.12.4 GR1 (the prime key's order), not ordinal.
@@ -799,11 +788,10 @@ public sealed class IndexedConnector : KeyedConnector
         }
         // 2.2.1.10 (finding R2-4): the identity and each unique value this REWRITE inserts are tested against the
         // holdings; under commit control each unique value it frees becomes a holding of the transaction.
-        if (HoldingsGate(() => [TransactionKeys.Record(prime),
-                .. moves.Select(m => UniqueValueHolding(m.Key, m.New)).OfType<byte[]>()], out bool reevaluate) is { } locked)
-            return Status = locked;   // '51
-        if (reevaluate) return Rewrite(originalImage, length, originalExtents);   // against the file a rollback restored
-        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
+        if (MutationGate(() => [TransactionKeys.Record(prime),
+                .. moves.Select(m => UniqueValueHolding(m.Key, m.New)).OfType<byte[]>()],
+                () => Rewrite(originalImage, length, originalExtents), requestsRecordLock: true) is { } ended)
+            return ended;   // '51', '54' / '53'
         // §2023:14.9.35.4 GR24a — "When the value of a specific alternate record key is not changed, the order of
         // retrieval when that key is the key of reference remains unchanged" — so ONLY the keys this REWRITE
         // actually changed are re-stamped and moved; b) puts the record "last within the set of duplicate records" of
@@ -830,16 +818,10 @@ public sealed class IndexedConnector : KeyedConnector
     /// record.</summary>
     public string Delete(string keyedRecordImage, RecordExtents? areaExtents = null)
     {
-        bool wasRead = PrevOpWasSuccessfulRead;   // the terminal status assignment drops the gate (PB140)
-        if (MutationOpenModeGuard() is { } notIO) return Status = notIO;   // '49' §2023:14.9.35.4 GR3 / §2023:14.9.10.4 GR1
-        byte[]? prime;
-        if (Access == KeyedAccess.Sequential)   // §2023:14.9.10.4 GR2 vs. GR3 — the ACCESS MODE alone
-        {
-            if (!wasRead) return Status = FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite;
-            prime = _lastReadPrime;
-        }
-        else
-            prime = KeyBytes(AreaKey(keyedRecordImage, areaExtents, PrimeKey));
+        if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR1, '43' GR2
+        byte[]? prime = Access == KeyedAccess.Sequential   // §2023:14.9.10.4 GR2 vs. GR3 — the ACCESS MODE alone
+            ? _lastReadPrime
+            : KeyBytes(AreaKey(keyedRecordImage, areaExtents, PrimeKey));
         if (prime is null) return Status = FileStatusCode.RecordNotFound;
         if (_st.Get(_orders, prime, out var storedPrime, out var frame) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (frame is null) return Status = FileStatusCode.RecordNotFound;
@@ -847,8 +829,8 @@ public sealed class IndexedConnector : KeyedConnector
         if (AlternateEntries(_st.FrameSlots, frame) is not { } entries) return Status = FileStatusCode.PermanentError;
         // 2.2.1.10: the record's identity is tested against the holdings after GR3's invalid key ('23'), and under commit
         // control the DELETE holds the identity (it stays held after the record is gone) and every unique value it frees.
-        if (HoldingsGate(() => [TransactionKeys.Record(prime)], out bool reevaluate) is { } locked) return Status = locked;   // '51'
-        if (reevaluate) return Delete(keyedRecordImage, areaExtents);   // against the file a rollback restored
+        if (MutationGate(() => [TransactionKeys.Record(prime)], () => Delete(keyedRecordImage, areaExtents), requestsRecordLock: false) is { } ended)
+            return ended;   // '51'
         var removed = _st.Remove(Entered, _orders, prime, entries, out bool done, TransactionFor(prime, frame,
             () => [.. entries.Select(e => UniqueValueHolding(e.Key, IndexedStore.Split(e.Entry).KeyPart)).OfType<byte[]>()]));
         if (Failed(removed) is { } refused) return Status = refused;       // '30' §2023:9.1.13.6 GR1, the boundary too
@@ -987,7 +969,7 @@ public sealed class IndexedConnector : KeyedConnector
         // (kb/Work PB679). The two defensive pads that note named were this one site after PB325 rewrote the
         // keyed connectors' base; the START operand and the stored key both come through here, so they cannot
         // be padded differently.
-        if (image.Length < off + len) image = FitRecord(image, off + len, NationalRecordArea);
+        if (image.Length < off + len) image = RecordArea.FitRecord(image, off + len, Area.National);
         return image.Substring(off, len);
     }
 
@@ -998,7 +980,7 @@ public sealed class IndexedConnector : KeyedConnector
     private string AreaKey(string areaImage, RecordExtents? areaExtents, int keyIndex)
     {
         // A file of FIXED-length records keys the record in its fixed form (D-FRA (vi)) — the shape it is stored in.
-        var (image, extents) = FixedForm(areaImage, areaExtents);
-        return KeyOf(_layoutKeys ? image : Fit(image), _layoutKeys ? extents : null, keyIndex);
+        var (image, extents) = Area.FixedForm(areaImage, areaExtents);
+        return KeyOf(_layoutKeys ? image : Area.Fit(image), _layoutKeys ? extents : null, keyIndex);
     }
 }

@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -98,7 +99,7 @@ public sealed class StageOwnedDirectiveOperandDriftTests : WiseOwlCobolTestBase
         string path = Path.Combine(TempDir, "sodo.cob");
         File.WriteAllText(path, text);
         var bag = new DiagnosticBag();
-        new WiseOwl.Cobol.Frontend.Frontend { InitialFormat = format, DialectLevel = dialect }.Parse(path, bag);
+        new WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver { InitialFormat = format, DialectLevel = dialect }.Parse(path, bag);
         return bag.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => $"{d.Code}: {d.Message}").ToList();
     }
 }

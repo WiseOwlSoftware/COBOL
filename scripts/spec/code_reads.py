@@ -8,6 +8,8 @@ a reader and a refuter (kb/Work PB5759, PB5683, PB5692; DESIGN-spec-conformance-
     python scripts/spec/code_reads.py withdraw --edition YEAR RULE-ID --reason TEXT  # remove a read defective as a read
     python scripts/spec/code_reads.py plan --edition YEAR [--witnessed] [--json]  # the KEPT rows owed a read, and the re-reads
     python scripts/spec/code_reads.py verify-pins --edition YEAR                  # every stored read resolved at its own pin
+    python scripts/spec/code_reads.py resite --edition YEAR RULE-ID [--from ENTRY --to LOCATION] [--base REV]
+                                                                                  # a PURE MOVE: re-point the read, no re-read
     python scripts/spec/code_reads.py --check [YEAR]                              # the gate's CODE READS audit
 
 WHY (kb/Work PB5692's ruling, 2026-11-15). A verdict shared from the 2023 adjudication does not close a 1985 row: every
@@ -47,7 +49,7 @@ the code was read at (`code_location.PinnedTree`, by the rule the gate holds the
 Python twin, kept one rule by a parity fixture and a whole-tree comparison in the C# gate) and refuses a slice with an
 entry that does not resolve there, naming the rule, the entry and the pin. That is the only time a read's locations are
 judged: code moves, and a read made at an older commit is not wrong because it did, it is OLD. `moved_since` (an entry no
-longer resolves in the working tree) puts such a row in `plan`'s RE-READ group beside a contradicted read whose fix has
+longer resolves in the working tree, or is declared in its file at the pin and only mentioned there now, kb/Work PB6212) puts such a row in `plan`'s RE-READ group beside a contradicted read whose fix has
 landed (`fixed_since`), each with its reason; nothing is red for it. `verify-pins` is the hand verb that resolves every
 stored record at its own pin (the records imported before the rule); it is not part of `--check`, because a pin's commit
 may be absent from a shallow checkout.
@@ -60,6 +62,31 @@ read none of whose citations is of the rule's own edition, its catalog citation'
 adjudication whose `ref` is no file of the tree; a contradicted record whose `work` is no note of kb/Work, or is a note
 already `landed` at the record's own pin (`landed_at_pin_problem`). Stale, undecided and owed are counted, never red, and so
 are the reads owed a RE-READ (`reread`: fixed since, kb/Work PB5854, or moved since, kb/Work PB5863).
+
+A PURE MOVE IS RE-SITED, NOT RE-READ (kb/Work PB6614; DESIGN-spec-conformance-review.md 10.6.1). A member that moved with its text
+unchanged (an extraction, a split of a god class) owes a re-read of code nobody has to read again. `resite` re-points the entry
+the read names to the member's new location and records it in the record's `resited` list ({from, to, digest}, appended beside the
+held parts, whose `imported` digests it leaves alone): it requires that the member's text at the READ'S PIN, at the entry as
+the reader named it, digests (`code_location.CSharpSymbols.member_digest`: the tokens of the member's declaration and body) to the
+text at the new location in the tree, that the member is declared once at the pin and no longer at the old location, and, when it
+finds the new location itself, that exactly one member of the files the change touched has that text. THE SECOND LAWFUL MOVE
+(kb/Work PB6832; `renamed_unchanged`): the change RENAMED the member's file (git's rename record) and did not touch the member
+(its text digest at the change's base, old path, is its digest in the tree, new path, same symbol). The member may have been
+edited on main since the read's pin: main keeps such a read as it stands, and a rename that changed nothing of it keeps it too; a read re-sited earlier and
+moved AGAIN is asked from the file it is sited in now (`sited_entries`), which is the one git's rename record names (kb/Work PB6839: the C# emitters' second move,
+CodeGen to Backend.CSharp to Lowering, left 464 reads refused until the rename was read from the site, not the first spelling). Every consumer of a read's
+locations (`moved_since`, `moved_by`, the plan, `edition_status.py`) asks `sited_entries`, so the one location resolver is unchanged.
+The move conditions belong to the change that records the re-site: `resite` asks them, and so does the landing check of a re-site
+new since its base (`resited_wrong`). THE THIRD LAWFUL MOVE (kb/Work PB6839; `DeclaredRenames`, `text_renames`): the member's
+text differs from the text the move compares (the pin's, or the base's in a renamed file) ONLY by identifiers the same change
+renamed at their DECLARATION: token for token, each differing token an identifier, one old name always to one new name, the old
+name declared at the base and nowhere at the head, the new one declared at the head and nowhere at the base, in its place (a file
+that declared the old name, at its path or the one git renamed it to; a type, a member, a field, a parameter:
+`code_location.CSharpSymbols.declares`). Any other token difference (a call, an argument, a literal, a
+name the change did not rename at its declaration) is an edit, and the read is re-read. The renames are named in the refusal's
+RE-SITE lines and by `resite`. `--check` and the landing verify every stored re-site only in what depends on the record and
+the pin (`resite_record_problems`: its shape, its entries, the member's digest at the pin); once landed, its `to` is an ordinary
+location, owed a re-read when it stops resolving and kept while it resolves (kb/Work PB6614 review R1-1).
 
 THE LANDING, NOT THE AUDIT, REFUSES A MOVE OF A READ'S CODE OR A CHANGE OF ITS RULE TEXT (kb/Work PB6056, PB6090). The audit holds one tree, so a read owed a re-read
 is information to it; `edition_status.py` counts the same row, so a landing that moves a member a read names re-opens the edition with
@@ -79,9 +106,10 @@ import re
 import subprocess
 import sys
 from collections import Counter
-from typing import Any, Iterable, Iterator
+from typing import Any, Callable, Iterable, Iterator, Mapping
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import audit_witness_loss  # noqa: E402  (THE reader of git's rename record: `renamed_from_name_status`)
 import cite  # noqa: E402  (THE checker of a citation)
 import citation  # noqa: E402  (THE citation parser)
 import code_location  # noqa: E402  (THE resolver of a code-location, the gate's rule: at a pin and in the working tree)
@@ -530,6 +558,12 @@ def record_problems(record: Any, ctx: Context) -> list[str]:
         if isinstance(read["imported"], dict):
             out += [f"its {k} was edited since its import (its digest is not the one it was imported with)"
                     for k, v in parts.items() if read["imported"].get(k) not in (None, lineage_reads.digest(v))]
+        if "resited" in record and isinstance(read["pin"], str) and PIN.match(read["pin"]):
+            with pins_open(ctx.root) as pins:
+                if not pins.is_commit(read["pin"]):
+                    out.append(f"`resited` cannot be verified: the pin {read['pin']} is no commit of the repository at {ctx.root}")
+                else:
+                    out += resite_record_problems(record, ctx, pins.at(read["pin"]))
     if (adj := record.get("adjudication")) is not None:
         if not isinstance(adj, dict) or set(adj) != {"verdict", "reason", "ref"}:
             out.append(f"`adjudication` is {{verdict, reason, ref}}, not {adj!r}")
@@ -740,6 +774,459 @@ def withdraw(ctx: Context, directory: pathlib.Path, rid: str, reason: str) -> tu
     return records, record
 
 
+# -- the re-site: a pure move keeps its read (kb/Work PB6614) ---------------------------------------------------------------
+
+#: The keys of one `resited` item: the entry as the reader named it, where the member is sited now, and the digest of the
+#: member's text (`code_location.CSharpSymbols.member_digest`), which is the same at the read's pin and at the new site.
+RESITED_KEYS = ("from", "to", "digest")
+
+
+def entries_of(record: dict[str, Any], ctx: Context) -> list[str]:
+    """The `code-location` entries as the reader named them (the held part, never edited)."""
+    return ctx.schema.split(record["reader"].get("code-location") or "", ctx.schema.code_location_sep)
+
+
+def sited_entries(record: dict[str, Any], ctx: Context) -> list[str]:
+    """Where each entry of the read is sited NOW, in the reader's order: the entry itself, or the `to` of its re-site."""
+    moved = {r["from"]: r["to"] for r in record.get("resited") or []}
+    return [moved.get(e, e) for e in entries_of(record, ctx)]
+
+
+def pin_digest(entry: str, at_pin: code_location.Tree) -> tuple[str | None, str | None]:
+    """The text digest of the member `entry` names at the read's pin, or why it has none of its own: `(digest, None)` when the
+    pin declares the member once in that file, else `(None, the reason)`. It depends on the pin alone, so it never changes."""
+    path, _, symbol = entry.partition("#")
+    suffix = pathlib.PurePosixPath(path).suffix.lower()
+    if not symbol or suffix not in (".cs", ".g4"):
+        return None, (f"{entry}: only a declared C# member or grammar rule has a text of its own to compare (a bare path and a "
+                      "document's anchor are re-read)")
+    if at_pin.text(path) is None:
+        return None, f"{entry}: no such file in {at_pin.label}"
+    if suffix == ".g4":   # a grammar rule's text is its tokens from its name to its `;` (kb/Work PB6683)
+        count = sum(r.name == symbol for r in at_pin.grammar_rules(path))
+        if count != 1:
+            return None, (f"{entry}: {at_pin.label} declares the rule '{symbol}' {'nowhere (it is only mentioned)' if not count else f'{count} times'} "
+                          "in that file, so there is no one rule whose text moved")
+        return at_pin.member_digest(path, symbol), None
+    keys = at_pin.symbols(path).member_keys(symbol)
+    if len(keys) != 1:
+        return None, (f"{entry}: {at_pin.label} declares '{symbol}' {'nowhere (it is only mentioned)' if not keys else f'as {keys}'} "
+                      "in that file, so there is no one member whose text moved")
+    return at_pin.member_digest(path, symbol), None
+
+
+#: The identifier renames a move carried, `(old, new)` pairs in order (`DeclaredRenames.align`); empty for a text unchanged.
+Renames = tuple[tuple[str, str], ...]
+#: An identifier token as the lexer gives it (a verbatim `@name` included): the only token a rename may change.
+_IDENTIFIER = re.compile(r"@?[A-Za-z_][A-Za-z0-9_]*\Z")
+
+
+class DeclaredRenames:
+    """THE THIRD LAWFUL MOVE's question (kb/Work PB6839): did the change RENAME a declaration from `old` to `new`? Yes when the
+    base declares `old` and the head declares it nowhere, the head declares `new` and the base declares it nowhere, and `new`
+    is declared IN ITS PLACE: in a file that declared `old` at the base, at its path or at the path git records it renamed to
+    (`renamed`). The files are every C# file of the tree (`git grep -w` finds the files that mention the name;
+    `code_location.CSharpSymbols.declares` decides which DECLARE it: a type, a member, a field, an enum member, a local function
+    or a parameter; a local variable is no declaration, so its rename is an edit). A type split in two, its old name kept by
+    one half, renamed nothing; nor did a change that deleted one type and added another elsewhere. `rev` None is the working
+    tree, its untracked files included. Each name's answer is asked of git once."""
+
+    def __init__(self, root: pathlib.Path, base: str, rev: str | None, base_tree: code_location.Tree,
+                 head_tree: code_location.Tree, renamed: Mapping[str, str]):
+        self.root, self.base, self.rev, self.base_tree, self.head_tree = root, base, rev, base_tree, head_tree
+        self.renamed = renamed
+        self._declared: dict[tuple[bool, str], frozenset[str]] = {}
+
+    def declared(self, at_base: bool, name: str) -> frozenset[str]:
+        """The C# files of the base (`at_base`) or the head that declare `name`."""
+        key = (at_base, name)
+        if key not in self._declared:
+            ref = self.base if at_base else self.rev
+            run = subprocess.run(["git", "-C", str(self.root), "grep", "-z", "-l", "-w", "-F", "-e", name.lstrip("@")]
+                                 + ([ref] if ref else ["--untracked"]) + ["--", "*.cs"],
+                                 capture_output=True, text=True, encoding="utf-8")
+            if run.returncode not in (0, 1):
+                raise SystemExit(f"{TOOL}: git grep {name} {ref or 'the working tree'}: {run.stderr.strip()}")
+            paths = [f[len(ref) + 1:] if ref else f for f in run.stdout.split("\0") if f]
+            tree = self.base_tree if at_base else self.head_tree
+            self._declared[key] = frozenset(path for path in paths if tree.symbols(path).declares(name.lstrip("@")))
+        return self._declared[key]
+
+    def holds(self, old: str, new: str) -> bool:
+        """Did the change rename the declaration `old` to `new`, in its place?"""
+        was, now = self.declared(True, old), self.declared(False, new)
+        return (bool(was) and not self.declared(False, old) and bool(now) and not self.declared(True, new)
+                and any(self.renamed.get(path, path) in now for path in was))
+
+    def align(self, was: list[str], now: list[str]) -> Renames | None:
+        """The renames under which the token list `now` is the token list `was`: `()` when they are equal; the `(old, new)`
+        pairs when they have one length and every token that differs is an identifier renamed, one old name always to the same
+        new one and no two to one, no old name left standing in `now` and no new name already standing in `was`, and the change
+        renamed each at its declaration (`holds`); None for any other difference."""
+        if was == now:
+            return ()
+        if len(was) != len(now):
+            return None
+        pairs: dict[str, str] = {}
+        for x, y in zip(was, now):
+            if x == y:
+                continue
+            if not (_IDENTIFIER.match(x) and _IDENTIFIER.match(y)) or x in code_location.KEYWORDS or y in code_location.KEYWORDS:
+                return None
+            if pairs.setdefault(x, y) != y:
+                return None
+        if len(set(pairs.values())) != len(pairs) or set(pairs) & set(now) or set(pairs.values()) & set(was):
+            return None
+        if not all(self.holds(x, y) for x, y in pairs.items()):
+            return None
+        return tuple(pairs.items())
+
+
+def renames_text(renames: Renames) -> str:
+    """How a re-site names the declared renames it carried (empty for none)."""
+    return f" (renamed declarations: {', '.join(f'{x} -> {y}' for x, y in renames)})" if renames else ""
+
+
+@dataclasses.dataclass(frozen=True)
+class Change:
+    """The change a re-site is recorded by: the tree at its base and git's rename record from that base ({old path: new
+    path}, `renamed_paths`) for the second lawful move (`renamed_unchanged`), and the declarations it renamed for the third
+    (`DeclaredRenames`; None asks no rename)."""
+    base: code_location.Tree
+    renamed: Mapping[str, str]
+    renames: DeclaredRenames | None = None
+
+
+def renamed_paths(root: pathlib.Path, base: str, rev: str | None = None) -> dict[str, str]:
+    """{old path: new path} for every file GIT records as renamed from `base` to `rev` (None: the working tree, whose renamed
+    files must be tracked or added): git's own similarity record, read by the one parser of it, never a likeness of names."""
+    run = subprocess.run(["git", "-C", str(root), "-c", "diff.renameLimit=0", "diff", "-M", "--name-status", "-z", base]
+                         + ([rev] if rev else []), capture_output=True, text=True, encoding="utf-8")
+    if run.returncode:
+        raise SystemExit(f"{TOOL}: git diff -M {base} {rev or ''}: {run.stderr.strip()}")
+    return audit_witness_loss.renamed_from_name_status(run.stdout)
+
+
+def renamed_unchanged(entry: str, to: str, tree: code_location.Tree, change: Change | None, site: str | None = None
+                      ) -> Renames | None:
+    """THE SECOND LAWFUL MOVE (kb/Work PB6832): a file the change RENAMED carries the read with it when the change did not
+    touch the member. `to` is the same symbol in the file git records `entry`'s file as renamed to, and the text of that MEMBER
+    (`member_digest`, never the file's) at the change's base, at the old path, is its text in `tree` at the new one. The read's
+    pin may be older than the base and the member edited on main since: main holds that read as it stands (an edit of a named
+    member in place owes no re-read, `moved_since`), and a change that only renames the file leaves the row what it was. A
+    member the change edited, a member the base declares more than once or not at all, and a namesake in any file git does not
+    record as the renamed one are not this move. `site` is where the read's entry is sited at the change's base when an earlier
+    re-site moved it (`sited_entries`): the rename git records is of that file, not of the entry's first spelling. The answer
+    is the declarations the change renamed in the member (`()` for none, the third lawful move's `DeclaredRenames.align`), None
+    when this is not the move."""
+    if change is None:
+        return None
+    here = site or entry
+    path, _, symbol = here.partition("#")
+    npath, _, nsymbol = to.partition("#")
+    if not symbol or nsymbol != symbol or change.renamed.get(path) != npath:
+        return None
+    was, why = pin_digest(here, change.base)
+    if why is not None or was is None:
+        return None
+    if was == tree.member_digest(npath, nsymbol):
+        return ()
+    if change.renames is None or (before := change.base.member_tokens(path, symbol)) is None \
+            or (after := tree.member_tokens(npath, nsymbol)) is None:
+        return None
+    return change.renames.align(before, after)
+
+
+def text_renames(entry: str, to: str, tree: code_location.Tree, at_pin: code_location.Tree, change: Change | None,
+                 site: str | None = None) -> Renames | None:
+    """THE TEXT CONDITION of a move, the three lawful moves in one answer: the declarations renamed between the text the move
+    compares and the member `to` names in `tree`. `()` when its text is the pin's (the first move); the renames when the pin's
+    text differs from it only by declarations the change renamed (the third, `DeclaredRenames.align`); else the second move's
+    answer for a file the change renamed (`renamed_unchanged`, the base's text, renames included). None: the member was edited."""
+    path, _, symbol = entry.partition("#")
+    npath, _, nsymbol = to.partition("#")
+    now = tree.member_digest(npath, nsymbol)
+    if now is not None and now == at_pin.member_digest(path, symbol):
+        return ()
+    if change is not None and change.renames is not None and (was := at_pin.member_tokens(path, symbol)) is not None \
+            and (after := tree.member_tokens(npath, nsymbol)) is not None \
+            and (renames := change.renames.align(was, after)) is not None:
+        return renames
+    return renamed_unchanged(entry, to, tree, change, site)
+
+
+def resite_check(entry: str, to: str, tree: code_location.Tree, at_pin: code_location.Tree,
+                 pattern: re.Pattern[str], change: Change | None = None, site: str | None = None) -> tuple[str | None, str | None]:
+    """THE MOVE CONDITIONS, asked only by the change that records the re-site (`resite`, and the landing check of a re-site new
+    since its base): the digest of the member `entry` named at the read's pin and, when `to` is not a re-site of it, why not:
+    `(digest, None)` when the member declared once at the pin has the same text as the member `to` declares in `tree`, or the
+    change renamed its file and did not touch it (`renamed_unchanged`, which needs `change`), or the texts differ only by
+    declarations the change renamed (`text_renames`, which needs `change`), and `tree` no longer declares it at `entry`.
+    Anything else is `(digest or None, the reason)`: the read is owed a re-read."""
+    digest, why = pin_digest(entry, at_pin)
+    if why:
+        return None, why
+    path, _, symbol = entry.partition("#")
+    if not pattern.match(to) or "#" not in to:
+        return digest, f"{to!r} is not '<repo-relative-path>#Symbol'"
+    if to == entry:
+        return digest, f"{entry}: the new site is the old one"
+    npath, _, nsymbol = to.partition("#")
+    now = tree.member_digest(npath, nsymbol)
+    if now is None:
+        return digest, f"{to}: {tree.label} holds no declaration of '{nsymbol}' in that file"
+    if now != digest and text_renames(entry, to, tree, at_pin, change, site) is None:
+        return digest, (f"{to}: the member's text there ({now[:12]}) is not the text the read saw at {at_pin.label} "
+                        f"({digest[:12]}): a changed member is re-read, not re-sited"
+                        + ("" if change is None else f" (nor is it the member of a file this change renamed with the text it "
+                                                     f"had at {change.base.label}: the change edited it, or git records no "
+                                                     "rename of its file to that one; nor do the texts differ only by "
+                                                     "declarations the change renamed)"))
+    if tree.symbol_declared(path, symbol):
+        return digest, f"{entry}: {tree.label} still declares '{symbol}' there, so nothing moved (a copy is no move)"
+    return digest, None
+
+
+@dataclasses.dataclass(frozen=True)
+class SiteOption:
+    """What a re-site would do for one moved entry: `to` is the unique new site, or None with `why` it cannot be re-sited;
+    `renames`, the declarations the change renamed in the member (`text_renames`)."""
+    entry: str
+    to: str | None
+    why: str
+    renames: Renames = ()
+
+
+def changed_paths(root: pathlib.Path, base: str, rev: str | None = None) -> list[str]:
+    """The files a change touched: `base` against `rev`, or against the working tree. A revision that is no commit fails loudly."""
+    run = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "--no-renames", base] + ([rev] if rev else []),
+                         capture_output=True, text=True)
+    if run.returncode:
+        raise SystemExit(f"{TOOL}: git diff {base} {rev or ''}: {run.stderr.strip()}")
+    files = [line for line in run.stdout.splitlines() if line]
+    if rev is None:   # the working tree: a file the change created and has not yet added is touched too
+        files += subprocess.run(["git", "-C", str(root), "ls-files", "--others", "--exclude-standard"],
+                                capture_output=True, text=True).stdout.splitlines()
+    return files
+
+
+def resite_options(ctx: Context, record: dict[str, Any], entries: Iterable[str], tree: code_location.Tree,
+                   at_pin: code_location.Tree, files: Iterable[str], change: Change | None = None) -> list[SiteOption]:
+    """For each ORIGINAL entry: the same symbol in the file the change renamed its file to, when the change did not touch the
+    member (`renamed_unchanged`: git's rename names the one site, so a twin of its text elsewhere is no ambiguity); else the
+    member of `files` (the files the change touched) with the text the read's pin saw. Exactly one is its new site; none, or
+    several, is no re-site (an ambiguity is never guessed), with the reason. When no member has that text, the members whose
+    text differs from it only by declarations the change renamed are searched the same way (`renamed_twins`, the third lawful
+    move), the member's own name included."""
+    pattern, out = ctx.schema.code_location_re, []
+    files = list(files)
+    sites = dict(zip(entries_of(record, ctx), sited_entries(record, ctx)))
+    for entry in entries:
+        path, _, symbol = entry.partition("#")
+        digest = at_pin.member_digest(path, symbol) if symbol else None
+        if digest is None:
+            out.append(SiteOption(entry, None, pin_digest(entry, at_pin)[1] or "no member text"))
+            continue
+        site = sites.get(entry, entry)
+        if change is not None and (npath := change.renamed.get(site.partition("#")[0])) \
+                and (renames := renamed_unchanged(entry, f"{npath}#{symbol}", tree, change, site)) is not None:
+            why = resite_check(entry, f"{npath}#{symbol}", tree, at_pin, pattern, change, site)[1]
+            out.append(SiteOption(entry, None if why else f"{npath}#{symbol}", why or "", () if why else renames))
+            continue
+        found = list(dict.fromkeys(c for f in files for c in tree.equal_members(f, digest) if c != entry))
+        if not found and change is not None and change.renames is not None:
+            found = [c for c in renamed_twins(tree, files, at_pin.member_tokens(path, symbol) or [], change.renames) if c != entry]
+        if not found:
+            out.append(SiteOption(entry, None, "no member of the files the change touched has the text the read saw"))
+        elif len(found) > 1:
+            out.append(SiteOption(entry, None, f"{len(found)} members have that text ({', '.join(found)}): state the one with --to"))
+        elif (why := resite_check(entry, found[0], tree, at_pin, pattern, change)[1]) is not None:
+            out.append(SiteOption(entry, None, why))
+        else:
+            out.append(SiteOption(entry, found[0], "", text_renames(entry, found[0], tree, at_pin, change) or ()))
+    return out
+
+
+def renamed_twins(tree: code_location.Tree, files: Iterable[str], tokens: list[str], renames: DeclaredRenames) -> list[str]:
+    """Every location `path#Symbol` among the C# `files` whose member's tokens are `tokens` but for declarations the change
+    renamed (`DeclaredRenames.align`), each named by its shortest suffix that does (as `Tree.equal_members` names them)."""
+    found = []
+    for path in files:
+        if pathlib.PurePosixPath(path).suffix.lower() != ".cs" or tree.text(path) is None:
+            continue
+        symbols = tree.symbols(path)
+        for key in sorted(symbols.spans):
+            parts = key.split(".")
+            for n in range(1, len(parts) + 1):
+                suffix = ".".join(parts[-n:])
+                now = symbols.member_tokens(suffix)
+                if now is not None and len(now) == len(tokens) and renames.align(tokens, now) is not None:
+                    found.append(f"{path}#{suffix}")
+                    break
+    return found
+
+
+def resite_record_problems(record: dict[str, Any], ctx: Context, at_pin: code_location.Tree) -> list[str]:
+    """Why a record's `resited` list is malformed, in what depends on the record and the read's pin alone (the audit, and the
+    landing for every stored re-site): its shape, its entries, a `to` of the location shape, and that each item's digest is the
+    text of the member its `from` names at the pin. No tree is asked: once a re-site has landed, its `to` is an ordinary
+    location, owed a re-read when it stops resolving (`moved_since`) and kept while it resolves, like an entry that never moved
+    (kb/Work PB6614 review R1-1). The move conditions are the recording change's (`resite_check`, `resited_wrong`)."""
+    held = record.get("resited")
+    if not isinstance(held, list) or not held:
+        return [f"`resited` is a non-empty list of {{{', '.join(RESITED_KEYS)}}}, not {held!r}"]
+    out, entries, seen = [], entries_of(record, ctx), set()
+    for item in held:
+        if not isinstance(item, dict) or set(item) != set(RESITED_KEYS) or not all(isinstance(v, str) for v in item.values()):
+            out.append(f"a `resited` item is {{{', '.join(RESITED_KEYS)}}} of text, not {item!r}")
+            continue
+        entry = item["from"]
+        if entry not in entries:
+            out.append(f"re-site of {entry}: no entry of the read's code-location")
+        elif entry in seen:
+            out.append(f"re-site of {entry}: listed twice")
+        elif not SHA256.match(item["digest"]):
+            out.append(f"re-site of {entry}: digest {item['digest']!r} is no SHA-256")
+        elif not ctx.schema.code_location_re.match(item["to"]) or "#" not in item["to"] or item["to"] == entry:
+            out.append(f"re-site of {entry}: {item['to']!r} is no other '<repo-relative-path>#Symbol'")
+        else:
+            digest, why = pin_digest(entry, at_pin)
+            if why:
+                out.append(f"re-site of {entry} does not hold: {why}")
+            elif digest != item["digest"]:
+                out.append(f"re-site of {entry}: the record's digest {item['digest'][:12]} is not the member's text digest "
+                           f"{(digest or '')[:12]} at the read's pin")
+        seen.add(entry)
+    return out
+
+
+def resited_wrong(ctx: Context, records: dict[str, dict[str, Any]], head: code_location.Tree,
+                  base_records: dict[str, dict[str, Any]], change: Change | None = None) -> list[tuple[str, str]]:
+    """Each `(rule-id, problem)` of the records' `resited` lists (the landing check's): every stored re-site is checked as the
+    audit checks it (`resite_record_problems`), and a re-site this change RECORDS (an item the base's record of the row does not
+    hold) must also meet the move conditions in `head` (`resite_check`, with the `change` being landed). One the base already holds landed with its move proven;
+    a later edit, removal or new namesake is that location's ordinary business (kb/Work PB6614 review R1-1)."""
+    out = []
+    with pins_open(ctx.root) as pins:
+        for rid in ctx.rows:
+            if (record := records.get(rid)) and "resited" in record:
+                pin = record["read"]["pin"]
+                if not pins.is_commit(pin):
+                    out.append((rid, f"the pin {pin} is no commit of the repository at {ctx.root}"))
+                    continue
+                at_pin = pins.at(pin)
+                if problems := resite_record_problems(record, ctx, at_pin):
+                    out += [(rid, e) for e in problems]
+                    continue
+                landed = (base_records.get(rid) or {}).get("resited") or []
+                earlier = {r["from"]: r["to"] for r in landed}
+                for item in record["resited"]:
+                    if item not in landed and (why := resite_check(item["from"], item["to"], head, at_pin,
+                                                                    ctx.schema.code_location_re, change,
+                                                                    earlier.get(item["from"]))[1]):
+                        out.append((rid, f"re-site of {item['from']} to {item['to']} does not hold: {why}"))
+    return out
+
+
+def resite(ctx: Context, directory: pathlib.Path, rid: str, base: str, only: str | None = None,
+           to: str | None = None) -> tuple[dict[str, dict[str, Any]], list[dict[str, str]], dict[str, Renames]]:
+    """The store with `rid`'s record re-sited, the re-sites made, and the declarations each renamed, by its `from`. Every entry of the read that no longer resolves in the
+    working tree (or that the pin declared and the tree only mentions: `moved_since`) is re-sited at the unique member with its
+    text among the files changed since `base`, or in the file the change since `base` renamed its file to when that change did
+    not touch the member (`resite_options`, `renamed_unchanged`), or at `to` (one entry, named with `only`); all or none. An
+    entry that was re-sited earlier and moved again is re-sited from the member the read's pin saw."""
+    records, record = _one(ctx, directory, rid)
+    if to is not None and only is None:
+        raise SystemExit(f"{TOOL}: resite {rid}: --to names the new site of one entry: say which with --from")
+    with pins_open(ctx.root) as pins:
+        if not pins.is_commit(base):
+            raise SystemExit(f"{TOOL}: resite {rid}: the base {base} is no commit of the repository at {ctx.root}")
+        tree = code_location.working_tree(ctx.root)
+        made = _resite(ctx, record, pins, tree, working_change(ctx.root, base, pins, tree), lambda: changed_paths(ctx.root, base),
+                       only, to)
+    records[rid] = _resited(ctx, record, [m for m, _ in made])
+    return records, [m for m, _ in made], {m["from"]: r for m, r in made}
+
+
+def working_change(root: pathlib.Path, base: str, pins: code_location.PinnedTrees, tree: code_location.Tree) -> Change:
+    """The change from `base` to the working tree `tree`, as a re-site asks it (`Change`)."""
+    renamed = renamed_paths(root, base)
+    return Change(pins.at(base), renamed, DeclaredRenames(root, base, None, pins.at(base), tree, renamed))
+
+
+def _resited(ctx: Context, record: dict[str, Any], made: list[dict[str, str]]) -> dict[str, Any]:
+    """`record` with the re-sites `made` beside the ones it keeps, in the reader's order of entries."""
+    originals = entries_of(record, ctx)
+    kept = [r for r in record.get("resited") or [] if r["from"] not in {m["from"] for m in made}]
+    return {**record, "resited": sorted(kept + made, key=lambda r: originals.index(r["from"]))}
+
+
+def _resite(ctx: Context, record: dict[str, Any], pins: code_location.PinnedTrees, tree: code_location.Tree, change: Change,
+            files: Callable[[], Iterable[str]], only: str | None = None, to: str | None = None
+            ) -> list[tuple[dict[str, str], Renames]]:
+    """The re-sites of one record (`resite`, `resite_all`), each with the declarations it renamed: every moved entry, all or
+    none; a refusal raises SystemExit."""
+    rid = record["rule-id"]
+    pattern, kinds = ctx.schema.code_location_re, code_location.document_kinds()
+    pin = record["read"]["pin"]
+    if not pins.is_commit(pin):
+        raise SystemExit(f"{TOOL}: resite {rid}: the pin {pin} is no commit of the repository at {ctx.root}")
+    at_pin = pins.at(pin)
+    originals = entries_of(record, ctx)
+    if only is not None and only not in originals:
+        raise SystemExit(f"{TOOL}: resite {rid}: --from {only!r} is no entry of the read's code-location {originals}")
+    now = dict(zip(originals, sited_entries(record, ctx)))
+    owed_entries = [e for e in originals if (only is None or e == only)
+                    and (code_location.location_problem(now[e], tree, pattern, kinds)
+                         or code_location.location_moved(now[e], tree, at_pin, pattern, kinds))]
+    if not owed_entries:
+        raise SystemExit(f"{TOOL}: resite {rid}: no entry of the read has moved (`plan --edition {ctx.ed.year}` lists the reads owed)")
+    if to is not None:
+        problem = resite_check(only, to, tree, at_pin, pattern, change)[1]
+        options = [SiteOption(only, None if problem else to, problem or "",
+                              () if problem else text_renames(only, to, tree, at_pin, change, now[only]) or ())]
+    else:
+        options = resite_options(ctx, record, owed_entries, tree, at_pin, files(), change)
+    refused = [o for o in options if o.to is None]
+    if refused:
+        raise SystemExit(f"{TOOL}: resite {rid}: not a pure move, re-read it (import --replace):\n  "
+                         + "\n  ".join(f"{o.entry}: {o.why}" for o in refused))
+    return [({"from": o.entry, "to": o.to, "digest": at_pin.member_digest(*o.entry.split("#", 1))}, o.renames) for o in options]
+
+
+def resite_all(ctx: Context, directory: pathlib.Path, base: str
+               ) -> tuple[dict[str, dict[str, Any]], dict[str, list[dict[str, str]]], dict[str, str], dict[str, dict[str, Renames]]]:
+    """`resite` for every read owed a re-read because its code moved (`reread`), the change read once: the store with each
+    record that is a lawful move re-sited, the re-sites made by row, why each other row was refused (it is re-read), and the
+    declarations each re-site renamed, by row and `from`."""
+    records = load(ctx, directory)
+    made: dict[str, list[dict[str, str]]] = {}
+    renamed: dict[str, dict[str, Renames]] = {}
+    refused: dict[str, str] = {}
+    with pins_open(ctx.root) as pins:
+        if not pins.is_commit(base):
+            raise SystemExit(f"{TOOL}: resite --all: the base {base} is no commit of the repository at {ctx.root}")
+        tree = code_location.working_tree(ctx.root)
+        change = working_change(ctx.root, base, pins, tree)
+        files: list[str] = []
+        def touched() -> list[str]:
+            if not files:
+                files.extend(changed_paths(ctx.root, base))
+            return files
+        for r in reread(ctx, records):
+            if not r.moved:
+                continue
+            try:
+                done = _resite(ctx, records[r.rule_id], pins, tree, change, touched)
+            except SystemExit as e:
+                refused[r.rule_id] = str(e.code)
+                continue
+            made[r.rule_id] = [m for m, _ in done]
+            renamed[r.rule_id] = {m["from"]: n for m, n in done if n}
+            records[r.rule_id] = _resited(ctx, records[r.rule_id], made[r.rule_id])
+    return records, made, refused, renamed
+
+
 # -- the plan, the counts, the audit ----------------------------------------------------------------------------------------
 
 def owed(ctx: Context, records: dict[str, dict[str, Any]], witnessed: bool = False) -> list[str]:
@@ -751,31 +1238,51 @@ def moved_since(record: dict[str, Any], ctx: Context, tree: code_location.Tree |
     """THE PREDICATE of kb/Work PB5863: the entries of `record`'s `code-location` that no longer resolve in the working tree
     (`tree`, by default the tree at `ctx.root`), each with why; empty when none has moved. The read resolved at its pin (the
     import's rule), so an entry that does not resolve now names code that moved since the read: the row is owed a re-read,
-    and nothing is wrong with the record."""
-    return location_problems(record["reader"], tree or code_location.working_tree(ctx.root), ctx)
+    and nothing is wrong with the record. An entry the pin DECLARES in its file and the tree only mentions there has moved
+    too (the member left, its caller stayed: `code_location.location_moved`, kb/Work PB6212): the resolving rule alone reads
+    it as unmoved, which counted ninety-seven such entries of the 1985 reads as confirmed. A pin that is no commit of the
+    repository fails loudly, as `status_at` does (a shallow checkout cannot say what the read saw)."""
+    tree = tree or code_location.working_tree(ctx.root)
+    sep, pattern, kinds = ctx.schema.code_location_sep, ctx.schema.code_location_re, code_location.document_kinds()
+    pin = record["read"]["pin"]
+    with pins_open(ctx.root) as pins:
+        if not pins.is_commit(pin):
+            raise SystemExit(f"{TOOL}: {record['rule-id']}: the pin {pin} is no commit of the repository at {ctx.root}, so "
+                             f"what the read's entries declared there cannot be told (fetch the history)")
+        at_pin = pins.at(pin)
+        entries = sited_entries(record, ctx)
+        return [p for e in entries
+                if (p := code_location.location_problem(e, tree, pattern, kinds)
+                    or code_location.location_moved(e, tree, at_pin, pattern, kinds))]
 
 
 def moved_by(ctx: Context, records: dict[str, dict[str, Any]], head: code_location.Tree,
              base: code_location.Tree) -> list["ReRead"]:
     """THE PREDICATE of kb/Work PB6056: the DECIDED reads (confirmed or contradicted, as `reread` takes them) whose code
     the change from `base` to `head` MOVED, in the catalog's order: each has an entry of its `code-location` that resolves
-    in `base` and does not resolve in `head`, and the ReRead names those entries (`moved`, as `moved_since` words them in
-    `head`). An entry that does not resolve in `base` either moved before: that is `moved_since`'s, never this change's.
+    in `base` and does not resolve in `head`, or that `base` DECLARES in its file and `head` only mentions there (the member
+    moved and its caller stayed: `code_location.location_moved`, kb/Work PB6212), and the ReRead names those entries (`moved`).
+    An entry that does not resolve in `base` either moved before: that is `moved_since`'s, never this change's.
     A change that carries the re-read (`import --replace`) holds a record whose entries resolve in `head`, so it is none."""
-    sep, pattern, kinds = ctx.schema.code_location_sep, ctx.schema.code_location_re, code_location.document_kinds()
     out = []
     with pins_open(ctx.root):
         for rid in ctx.rows:
             record = records.get(rid)
             if record is None or outcome(record, ctx) not in (CONFIRMED, CONTRADICTED):
                 continue
-            entries = ctx.schema.split(record["reader"].get("code-location") or "", sep)
-            gone = [p for e in entries
-                    if (p := code_location.location_problem(e, head, pattern, kinds))
-                    and code_location.location_problem(e, base, pattern, kinds) is None]
-            if gone:
+            if gone := [why for _, _, why in moved_entries(ctx, record, head, base)]:
                 out.append(ReRead(rid, None, gone))
     return out
+
+
+def moved_entries(ctx: Context, record: dict[str, Any], head: code_location.Tree,
+                  base: code_location.Tree) -> list[tuple[str, str, str]]:
+    """The entries of `record` the change from `base` to `head` moved, each `(the entry the reader named, the location it is
+    sited at now, why it moved)`: the one place `moved_by` and the landing's re-site options ask (a re-sited entry is judged at
+    its new location, `sited_entries`)."""
+    pattern, kinds = ctx.schema.code_location_re, code_location.document_kinds()
+    sited = {e: s for e, s in zip(entries_of(record, ctx), sited_entries(record, ctx))}
+    return [(e, s, why) for e, s in sited.items() if (why := code_location.location_moved(s, head, base, pattern, kinds))]
 
 
 def staled_by(ctx: Context, base: Context, records: dict[str, dict[str, Any]]) -> list[tuple[str, str, str]]:
@@ -801,6 +1308,20 @@ class ReRead:
     moved: list[str]
 
 
+def pin_reads(records: Iterable[dict[str, Any]], ctx: Context) -> list[tuple[str, str]]:
+    """Every `(pin, path)` the re-read predicates read at the records' own pins: the file of each entry of the read's
+    `code-location`, as the reader named it and as it is sited now (`moved_since`), and the note it names (`fixed_since`).
+    `PinnedTrees.read_ahead` reads them in one batch (kb/Work PB6776)."""
+    out = []
+    for record in records:
+        pin = record["read"]["pin"]
+        out += [(pin, e.partition("#")[0]) for e in dict.fromkeys(entries_of(record, ctx) + sited_entries(record, ctx))
+                if e.partition("#")[0]]
+        if isinstance(work := record.get("work"), str) and NOTE.match(work):
+            out.append((pin, f"{WORK_DIR}/{work}.md"))
+    return out
+
+
 def reread(ctx: Context, records: dict[str, dict[str, Any]], witnessed: bool = False) -> list[ReRead]:
     """The rows owed a RE-READ, in the catalog's order: each a DECIDED record (confirmed or contradicted: an undecided or
     stale one is in `owed` already) that is `fixed_since` its read (kb/Work PB5854) or `moved_since` it (kb/Work PB5863).
@@ -808,13 +1329,12 @@ def reread(ctx: Context, records: dict[str, dict[str, Any]], witnessed: bool = F
     its outcome, until the re-read replaces it (`import --replace`)."""
     tree = code_location.working_tree(ctx.root)
     out = []
-    with pins_open(ctx.root):
-        for rid in ctx.rows:
-            record = records.get(rid)
-            if record is None or outcome(record, ctx) not in (CONFIRMED, CONTRADICTED):
-                continue
-            if witnessed and not lineage.own_witness_refs(ctx.rows[rid], ctx.schema):
-                continue
+    asked = {rid: records[rid] for rid in ctx.rows
+             if rid in records and outcome(records[rid], ctx) in (CONFIRMED, CONTRADICTED)
+             and (not witnessed or lineage.own_witness_refs(ctx.rows[rid], ctx.schema))}
+    with pins_open(ctx.root) as pins:
+        pins.read_ahead(pin_reads(asked.values(), ctx))
+        for rid, record in asked.items():
             fixed = record["work"] if fixed_since(record, ctx) else None
             moved = moved_since(record, ctx, tree)
             if fixed or moved:
@@ -866,6 +1386,9 @@ def check_edition(ctx: Context, records: dict[str, dict[str, Any]]) -> bool:
     c = store.counts(ctx.rows, ctx.schema, ctx.shared, {rid: r for rid, r in records.items() if not problems[rid]})
     print(f"{ctx.ed.year}: {len(records)} code read(s); {store.count_text(c)}")
     if not errs:
+        if sited := sum(len(r.get("resited") or []) for r in records.values()):
+            print(f"  {sited} code-location entr(ies) re-sited after a pure move, each verified against its pin and the tree "
+                  "(kb/Work PB6614)")
         if again:
             print(f"  {len(again)} read(s) owed a re-read (information, never red): "
                   f"{sum(1 for r in again if r.fixed)} whose fix has landed since its read, "
@@ -929,6 +1452,14 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--edition", type=int, required=True)
     pl.add_argument("--witnessed", action="store_true", help="only the rows that carry a test-ref of their own")
     pl.add_argument("--json", action="store_true")
+    rs = sub.add_parser("resite", help="re-point a read whose member moved with its text unchanged (no re-read)")
+    rs.add_argument("--edition", type=int, required=True)
+    rs.add_argument("rule", nargs="?", help="the row to re-site (or --all)")
+    rs.add_argument("--all", action="store_true", help="every read whose code moved: re-site each lawful move, list the rest")
+    rs.add_argument("--from", dest="only", help="the entry as the reader named it (default: every entry that moved)")
+    rs.add_argument("--to", help="the new site `path#Symbol` of --from (default: the one member with the same text among the "
+                                 "files changed since --base)")
+    rs.add_argument("--base", default="origin/main", help="what the files changed are measured from")
     vp = sub.add_parser("verify-pins", help="resolve every stored read's code-location at its own pin (a hand verb; "
                                             "not part of --check)")
     vp.add_argument("--edition", type=int, required=True)
@@ -953,6 +1484,28 @@ def main(argv: list[str] | None = None) -> int:
                   f"{sum(1 for r in again if r.fixed)} whose fix has landed since the read, "
                   f"{sum(1 for r in again if r.moved)} whose code has moved since the read")
             print("\n".join(reread_text(r) for r in again))
+        return 0
+    if a.cmd == "resite" and (a.all or a.rule is None):
+        if not a.all or a.rule is not None or a.only or a.to:
+            raise SystemExit(f"{TOOL}: resite: name one RULE-ID, or --all alone")
+        records, made_by, refused, renamed_by = resite_all(ctx, tracked, a.base)
+        store.write(records, tracked)
+        for rid, why in refused.items():
+            print(why)
+        for rid, by_entry in renamed_by.items():
+            for entry, renames in by_entry.items():
+                print(f"resite {rid}: {entry}{renames_text(renames)}")
+        print(f"resite --all {a.edition}: {len(made_by)} read(s) re-sited ({sum(map(len, made_by.values()))} entr(ies), "
+              f"{sum(map(len, renamed_by.values()))} carrying declared renames); {len(refused)} refused, each owed a re-read (above)")
+        return 1 if refused else 0
+    if a.cmd == "resite":
+        records, made, renamed = resite(ctx, tracked, a.rule, a.base, a.only, a.to)
+        store.write(records, tracked)
+        for m in made:
+            print(f"resite {a.rule}: {m['from']} -> {m['to']} (member text {m['digest'][:12]} at the read's pin; the same now, "
+                  f"untouched by the change that renamed its file, or differing only by declarations it renamed)"
+                  f"{renames_text(renamed.get(m['from'], ()))}")
+        print(f"resite {a.rule}: {outcome(load(ctx)[a.rule], ctx)}, {len(moved_since(load(ctx)[a.rule], ctx))} entr(ies) still moved")
         return 0
     if a.cmd == "verify-pins":
         records = load(ctx)

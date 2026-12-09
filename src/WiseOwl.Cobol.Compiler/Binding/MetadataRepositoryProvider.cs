@@ -1,14 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Repository;
+using System.Diagnostics;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The external repository one compilation reads (ISO §2023:8.13; DESIGN-external-repository §8.6, §9.3): the
 /// <c>--repository</c> directories in the order given — the output directory when none is given — then the
@@ -78,7 +79,7 @@ internal sealed record RepositoryEntryOrigin(string Path, Guid Mvid, RepositoryU
 /// <item><b>Zero cost when unused (§16).</b> Nothing is listed or opened until the first question; a group whose specifiers the
 /// group answers asks none, except that a FUNCTION specifier the group answers still asks for a shadow (D-R3 step 3), which
 /// opens only an entry of ANOTHER externalized name and reports nothing of it. The first question marks the compilation's
-/// input record (<see cref="Frontend.CompilationInputs.ReadsRepository"/>).</item>
+/// input record (<see cref="Frontend.Pipeline.CompilationInputs.ReadsRepository"/>).</item>
 /// </list>
 /// The repository has no source order, so <c>position</c> is ignored (§8.0).
 /// </summary>
@@ -147,8 +148,9 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         public string Describe => IsDirectory ? $"the directory '{Path}'" : $"the assembly '{Path}'";
     }
 
-    /// <summary>An entry's records, by unit kind and folded externalized name.</summary>
-    private sealed record Loaded(IReadOnlyDictionary<(RepositoryUnitKind Kind, string Name), RepositoryRecord> Records);
+    /// <summary>What <see cref="Load"/> read: the records (by unit kind and folded externalized name), and the <paramref name="Entry"/> whose build they are (the located one, or
+    /// the one located again after another build replaced it, kb/Work PB6296).</summary>
+    private sealed record Loaded(RepositoryEntry Entry, IReadOnlyDictionary<(RepositoryUnitKind Kind, string Name), RepositoryRecord> Records);
 
     /// <summary>A unit an entry publishes: its record, where it was found (<paramref name="Origin"/>, <paramref name="Registrar"/>
     /// the entry's registrar type, which names the module's namespace) and — for a program or a function, whose record is
@@ -342,12 +344,14 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             }
             else
             {
-                var origin = new RepositoryEntryOrigin(entry.Path, entry.Mvid, unit.Kind, record.ExternalizedName, entry.AssemblyName);
+                // The build the records were read from (Load's re-locate, kb/Work PB6296), never the one the search first met.
+                var read = loaded.Entry;
+                var origin = new RepositoryEntryOrigin(read.Path, read.Mvid, unit.Kind, record.ExternalizedName, read.AssemblyName);
                 if (unit.Kind is RepositoryUnitKind.Class or RepositoryUnitKind.Interface or RepositoryUnitKind.Expansion
                     or RepositoryUnitKind.ParameterizedClass or RepositoryUnitKind.ParameterizedInterface)
-                    hit = new Hit(record, null, origin, entry.Registrar);   // decoded when imported (Class), once it can be named; a skeleton is source
-                else if (Decode(entry.Path, record, report) is { } decoded)
-                    hit = new Hit(record, decoded, origin, entry.Registrar);
+                    hit = new Hit(record, null, origin, read.Registrar);   // decoded when imported (Class), once it can be named; a skeleton is source
+                else if (Decode(read.Path, record, report) is { } decoded)
+                    hit = new Hit(record, decoded, origin, read.Registrar);
             }
         }
         // A refused answer is remembered only when it was reported, so a quiet look (a later entry's REPO-2 compare) never
@@ -357,13 +361,21 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>The entry's records, or null (the finding reported when <paramref name="report"/>): another runtime major or
-    /// call ABI, another schema, no signatures, an unreadable or malformed record (§14, §2023:15.4).</summary>
-    private Loaded? Load(RepositoryEntry entry, bool report)
+    /// call ABI, another schema, no signatures, an unreadable or malformed record (§14, §2023:15.4).
+    /// <para>⛔ THE RECORDS ARE THE LOCATED BUILD'S, OR THE ENTRY IS LOCATED AGAIN (DESIGN-external-repository §7.5; kb/Work
+    /// PB6296). The locator read the file's header and let it go (no lingering handle), and this opens it again to decode the
+    /// signatures: a build that replaced the file between the two reads is another build (another module version id), whose
+    /// compatibility, collisions and signatures the locator never judged. So a reopened index of another module version id is
+    /// never read as the located entry: the file is located again (<see cref="RepositoryLocator.FindInFile"/>, told the located build is
+    /// gone, so it reads the new build even when the replacement kept the file's length and last write time, kb/Work PB6652), and that entry is judged and loaded as any other; <see cref="Loaded.Entry"/> says which build answered.
+    /// <paramref name="relocated"/> stops a file that is replaced again meanwhile from being chased: it is reported unreadable,
+    /// to be compiled again.</para></summary>
+    private Loaded? Load(RepositoryEntry entry, bool report, bool relocated = false)
     {
         var key = (entry.Path, entry.Mvid);
         if (_loaded.TryGetValue(key, out var known)) return known;
         Loaded? loaded = null;
-        if (RuntimeAbi.Skew(entry.RuntimeVersion, entry.CallAbi) is { } skew)
+        if (RepositoryCompatibility.Skew(entry.SchemaVersion, entry.RuntimeVersion, entry.CallAbi) is { } skew)
         {
             if (report)
                 _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew,
@@ -381,12 +393,22 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             {
                 if (report) ReportFileFault(opened.Failure, opened.Detail ?? $"'{entry.Path}'");
             }
+            else if (index.Mvid != entry.Mvid)
+            {
+                index.Dispose();
+                var again = RepositoryLocator.FindInFile(entry.Path, entry.Unit.Kind, entry.Unit.ExternalizedName, replacedBuild: entry.Mvid);
+                if (!relocated && again.Entry is { } replacement && replacement.Mvid != entry.Mvid)
+                    loaded = Load(replacement, report, relocated: true);
+                else if (report)
+                    ReportFileFault(again.Entry is null ? again.Failure : RepositoryReadFailure.Unreadable,
+                        again.Entry is null ? again.Reason! : $"'{entry.Path}' was replaced while this compilation read it; compile again");
+            }
             else
                 using (index)
                 {
                     var outcome = RepositoryReader.Read(index);
                     if (outcome.Failure is RepositoryReadFailure.None)
-                        loaded = new Loaded(outcome.Records.ToDictionary(r => (r.Kind, CobolNames.Fold(r.ExternalizedName))));
+                        loaded = new Loaded(entry, outcome.Records.ToDictionary(r => (r.Kind, CobolNames.Fold(r.ExternalizedName))));
                     else if (report)
                         switch (outcome.Failure)
                         {
@@ -411,13 +433,20 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>A file the search read that cannot answer, by its typed outcome: REPO-3 for a file that is no readable managed
-    /// assembly, REPO-7 for another schema, REPO-4 otherwise (a malformed or oversized record or index).</summary>
+    /// assembly or no repository entry, or a readable entry the located unit has left (<see cref="RepositoryReadFailure.None"/>:
+    /// the file was replaced by a build that does not carry it, kb/Work PB6618), REPO-7 for another schema, REPO-4 otherwise (a
+    /// malformed or oversized record or index).</summary>
     private void ReportFileFault(RepositoryReadFailure failure, string reason)
     {
         switch (failure)
         {
-            case RepositoryReadFailure.NotManagedAssembly or RepositoryReadFailure.Unreadable:
+            case RepositoryReadFailure.NotManagedAssembly or RepositoryReadFailure.Unreadable or RepositoryReadFailure.NoRepositoryRecord
+                or RepositoryReadFailure.TooLarge:
                 _edition.Error(DiagnosticCatalog.RepositoryEntryUnreadable, $"{reason}: it cannot be read as a repository entry (ISO §2023:8.13)");
+                break;
+            case RepositoryReadFailure.None:   // a readable entry that no longer carries the unit: another build, never a damaged file
+                _edition.Error(DiagnosticCatalog.RepositoryEntryUnreadable,
+                    $"{reason}: the file was replaced while this compilation read it; compile again (ISO §2023:8.13)");
                 break;
             case RepositoryReadFailure.OtherSchemaVersion:
                 _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew, $"{reason} (ISO §2023:8.13; Annex A.1 item 67)");
@@ -500,6 +529,9 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             Imported = new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, module.ClrName, hit.Origin.AssemblyName),
             ExternalizedName = hit.Record.ExternalizedName,
             IsFinal = facts.Final,
+            // Set with the symbol, before any record is decoded: a decoded reference to this class is typed by its class
+            // interface when it is carried (RepositoryCodec.Names reads it), whichever record names it first (kb/Work PB6804).
+            IsCarried = facts.Carried,
             Record = hit.Record,
         };
         return new ImportedClass(symbol, () => Complete(symbol, hit, Table));
@@ -554,7 +586,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         if (!_space.Inputs.FileExists(path)) return (TargetFile.Absent, null);
         var find = RepositoryLocator.FindInFile(path, RepositoryUnitKind.Expansion, externalizedName);
         if (find.Entry is { } entry)
-            return RuntimeAbi.Skew(entry.RuntimeVersion, entry.CallAbi) is { } skew ? (TargetFile.Skewed, skew) : (TargetFile.Expansion, null);
+            return RepositoryCompatibility.Skew(entry.SchemaVersion, entry.RuntimeVersion, entry.CallAbi) is { } skew ? (TargetFile.Skewed, skew) : (TargetFile.Expansion, null);
         return find.Failure is RepositoryReadFailure.OtherSchemaVersion ? (TargetFile.Skewed, find.Reason)
             : (TargetFile.Foreign, find.Reason is { } reason ? $"is no expansion of that name ({reason})" : "is no expansion of that name");
     }
@@ -568,7 +600,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>The simple name of the assembly this compilation produces (its output file's name, which is what the backend names the
-    /// assembly, <c>ICodeGenBackend</c>), or null for a compilation with no output path.</summary>
+    /// assembly, <c>CodeGenBackend</c>), or null for a compilation with no output path.</summary>
     internal string? OutputAssemblyName => _output is null ? null : Path.GetFileNameWithoutExtension(_output);
 
     /// <summary>The namespace the types of the module whose registrar type is <paramref name="registrar"/> live in (§2023:4.5), or null.</summary>
@@ -653,11 +685,21 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     {
         var facts = hit.Record.Class!;
         string what = $"the repository entry '{hit.Origin.Path}', class \"{hit.Record.ExternalizedName}\", names";
-        if (facts.BaseIdentity is { } baseIdentity)
-        {
-            if (table.Names.ImportClass(baseIdentity) is { } baseSymbol) symbol.Base = baseSymbol;
-            else Unanswered($"{what} its superclass", isInterface: false, baseIdentity);
-        }
+        // Every superclass, in INHERITS order, so the imported class's lineage is the one its module resolved methods by
+        // (§2002:9.3.5 GRL2.2; kb/Work PB5580); a carried class is referenced through its class interfaces.
+        foreach (var identity in facts.Superclasses)
+            if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
+            else Unanswered($"{what} a superclass", isInterface: false, identity);
+        // The superclass the imported class's type derives from, so its copies are where its module emitted them (kb/Work PB5580).
+        // The reader refused a record whose emitted base is none of its superclasses; one that resolved to nothing is reported above.
+        // A resolved superclass keeps its own spelling of its externalized name (a class of this group as written), so the two are
+        // compared by the mapping rule, the Annex C fold (§2023:8.3.2.2; ExternalizedNames.Same), never ordinally.
+        if (facts.EmittedBase is { } emittedBase
+            && symbol.Superclasses.FirstOrDefault(c => ExternalizedNames.Same(c.ExternalizedName, emittedBase)) is { } derived)
+            symbol.DeriveFrom(derived);
+        // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them (kb/Work PB5580).
+        foreach (var name in facts.SuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: false);
+        foreach (var name in facts.FactorySuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: true);
         Implemented(symbol.Implements, facts.Implements);
         Implemented(symbol.FactoryImplements, facts.FactoryImplements);
         if (Decode(hit.Origin.Path, hit.Record, report: true) is not { } decoded) return;
@@ -669,7 +711,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
                     $"{hit.Origin.Path}: the class \"{hit.Record.ExternalizedName}\" records two {(dm.Record.IsFactory ? "factory " : "")}methods "
                     + $"externalized \"{m.ExternalizedName}\" (ISO §2023:8.13)");
             else if (dm.Record.Override)
-                m.OverrideOf = symbol.Base is { } inherited ? MethodRoster.Of(inherited, dm.Record.IsFactory).Find(m.RosterKey) : null;
+                m.OverrideOf = MethodRoster.Of(symbol, dm.Record.IsFactory).FindInherited(m.RosterKey);
         }
 
         void Implemented(List<OoInterfaceSymbol> into, RecordList<string> identities)
@@ -707,7 +749,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     private OoMethodSymbol MethodOf(OoClassSymbol? owner, DecodedMethod dm, string what)
     {
         var r = dm.Record;
-        char accessor = r.Accessor switch { RepositoryAccessor.Get => 'G', RepositoryAccessor.Set => 'S', _ => '\0' };
+        char accessor = RepositoryVocabulary.AccessorMark(r.Accessor);
         var m = new OoMethodSymbol(r.Name, hasUsing: dm.Formals.Count > 0, hasReturning: dm.Returning is not null, OoSymbolOrigin.Imported)
         {
             ClrName = r.ClrName, Owner = owner!, IsFactory = r.IsFactory, HasOverride = r.Override, IsFinal = r.Final,
@@ -721,19 +763,22 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         Passes.StorageFormPass.ClassifyImportedMethod(m);
         foreach (var raised in r.Raising)
         {
-            switch (raised.Kind)
+            var kind = RepositoryVocabulary.FromPersisted(raised.Kind);
+            switch (kind)
             {
-                case RepositoryRaisingKind.ExceptionName:
+                case RaisingTargetKind.ExceptionName:
                     m.Raising.Add(new RaisingTarget(RaisingTargetKind.ExceptionName, raised.Identity, Factory: false));
                     break;
-                case RepositoryRaisingKind.ObjectClass:
+                case RaisingTargetKind.ObjectClass:
                     if (Table.Names.ImportClass(raised.Identity) is { } cls) m.Raising.Add(new RaisingTarget(RaisingTargetKind.ObjectClass, cls.Name, raised.Factory));
                     else Unanswered($"{what} RAISING", isInterface: false, raised.Identity);
                     break;
-                default:
+                case RaisingTargetKind.Interface:
                     if (Table.Names.ImportInterface(raised.Identity) is { } iface) m.Raising.Add(new RaisingTarget(RaisingTargetKind.Interface, iface.Name, Factory: false));
                     else Unanswered($"{what} RAISING", isInterface: true, raised.Identity);
                     break;
+                default:
+                    throw new UnreachableException($"RaisingTargetKind.{kind} has no import arm");
             }
         }
         return m;

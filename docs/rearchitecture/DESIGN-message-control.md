@@ -184,7 +184,7 @@ of different machines do not (§5.1).
 | §2023:8.8.4.2.3 SR4; §2023:8.8.4.2.12 | "Strongly-typed group items that contain elementary items of class boolean, message-tag, object, or pointer, may be compared only for equality or inequality"; "each elementary item of the first operand is compared with the corresponding elementary item of the second operand" | `StatementValidation.ContainsNonOrderableLeaf` sees `CobolClass.MessageTag` (COBOL1535); `StrongGroupComparison` lowers a message-tag leaf pair to the Format 3 relation, so two groups whose tags name different parties compare unequal |
 | §2023:8.8.4.2.14 | "The operands are equal if they reference the same message requestor or message server of the same name or one is NULL and the other is NULL" | `MessageTag.SameParty`: two server tags of one server name, two requestor tags of one requestor run unit, two NULLs. A tag's message number does not take part. |
 | §2023:14.9.39 Format 17 | SR35 "Data-name-4 and data-name-5 shall be message-tag data items"; GR40, GR41 | Q1 |
-| FMT-14.9.20.2; §2023:14.9.20.3 SR1, SR3, SR4; §2023:14.9.20.4 GR4, GR5, GR6 | the MESSAGE-TAG category-name; SR3 "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be specified"; SR4 "a SET statement with identifier-2 as the sending operand and an item of the specified category as the receiving operand shall be valid"; GR5 c) 1. a. "Either the category of the elementary data item is data-pointer, message-tag, object-reference, or program-pointer"; GR6 "Message-tag \| Predefined content NULL" | `InitializeBinder` binds each form through its existing arms: VALUE and the default to `InitializeSetNull`, `REPLACING MESSAGE-TAG DATA BY tag2` to `InitializeSetFrom` after `SetBinder.ScreenImplicitSet`, SR3 and SR4 through COBOL1982 and COBOL1983. `InitializeEmitter` writes both through `PlaceRenderer`, so the emitter needs no arm; the "no elementary item can reach this test" remark on `QualifiesCategorically` goes. Witnessed in §7.1 |
+| FMT-14.9.20.2; §2023:14.9.20.3 SR1, SR3, SR4; §2023:14.9.20.4 GR4, GR5, GR6 | the MESSAGE-TAG category-name; SR3 "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be specified"; SR4 "a SET statement with identifier-2 as the sending operand and an item of the specified category as the receiving operand shall be valid"; GR5 c) 1. a. "Either the category of the elementary data item is data-pointer, message-tag, object-reference, or program-pointer"; GR6 "Message-tag \| Predefined content NULL" | `InitializeBinder` binds each form through its existing arms: VALUE and the default to `InitializeSetNull`, `REPLACING MESSAGE-TAG DATA BY tag2` to `InitializeSetFrom` after `SetPointerBinder.ScreenImplicitSet`, SR3 and SR4 through COBOL1982 and COBOL1983. `InitializeEmitter` writes both through `PlaceRenderer`, so the emitter needs no arm; the "no elementary item can reach this test" remark on `QualifiesCategorically` goes. Witnessed in §7.1 |
 | §2023:13.18.63.4 GR4 | "data items of class message-tag, class object, and class pointer are initialized to null" | the field's default is `MessageTag.Null` |
 | §2023:14.2.2 SR2; §2023:14.9.23.3 SR15; §2023:14.9.4.3 SR22 | "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, object, or pointer"; INVOKE: "identifier-5 shall be of class message-tag, numeric, object or pointer"; CALL: "identifier-4 shall be of class numeric, object, or pointer" | a BY VALUE formal and an INVOKE BY VALUE argument copy the struct; a CALL BY VALUE message-tag argument is refused by `CallBinder`'s SR22 screen once `CobolClass.MessageTag` exists (§4.2); BY REFERENCE passes the slot |
 | §2023:14.8.2.3.2 | "If neither the formal parameter nor the argument is of class message-tag, object, or pointer, the conformance rules are the following"; the pointer rule "shall be of class pointer and the corresponding items shall be of the same category" | message-tag is named only to exclude it from the length rules, so the pointer rule is applied to it: a message-tag argument for a formal of another class, or the reverse, is refused where a prototype makes it checkable and is EC-PROGRAM-ARG-MISMATCH at run time otherwise. An implementor choice, D-MCS-ARG (§3) |
@@ -305,7 +305,7 @@ no parse alternative reads (kb/Work PB4090).
   identity, the party's role (server or requestor), the server's name or the requestor run unit's identity, and the
   message's serial number. NULL is the value with no party.
 - **`StorageForm.MessageTagRef`** (`Binding/Model/StorageForm.cs`): zero image width, not a character image;
-  `StorageFormPass.BaseElementary` maps the category to it and `StorageElementType` renders `MessageTag`.
+  `StorageFormPass.BaseElementary` maps the category to it and `PicInfo.Carrier` renders `MessageTag`.
 - **`Place.SlotWindow.CarriedBySlot`** gains `PicCategory.MessageTag`, so a message tag in a strongly-typed group, a BASED
   area or an EXTERNAL item rides the managed slot exactly as a function-pointer does, and `MembersOf` carries it through
   SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one (kb/Work PB4772) carries it as the record's leaf vector
@@ -379,7 +379,7 @@ items, RECEIVE's integer item) and COBOL6266 `MessagingMessageArea` (screen 5). 
 communication facility's operands and its rule texts, so its message does not fit and it is not reused. The one
 operand-class helper (`MessagingBinder.RefuseOperandClass`) quotes the rule; the third allocated code is unused.
 
-**SET Format 17** stops being refused: `SetBinder.BindMessageTagSet` builds a `BoundSetMessageTag` (receiver, sender or
+**SET Format 17** stops being refused: `SetPointerBinder.BindMessageTagSet` builds a `BoundSetMessageTag` (receiver, sender or
 NULL) by Q1; `SetFormatSelection`'s F17 row stays as it is. **Relation Format 3** gains the message-tag arm in
 `RelationComparability` and the condition binder: equality and inequality only, same category, NULL admitted (§2023:8.4.3.10.3
 SR1 b); `StrongGroupComparison` reaches the arm for a message-tag leaf with no change of its own (§2.3). **INITIALIZE**
@@ -387,14 +387,14 @@ binds through its existing arms (§2.3), and its "no elementary item can reach t
 
 ### 4.4 Code generation
 
-`MessagingEmitter` (`CodeGen/Verbs/MessagingEmitter.cs`) renders one runtime call per statement and stores the
+`MessagingEmitter` (`Lowering/Verbs/MessagingEmitter.cs`) renders one runtime call per statement and stores the
 outcome back through the ordinary channels:
 
-- The message is identifier-1 as a file record is sent: its image, `OperandText.RecordAreaImage(place)`, and beside it
-  its extent table, `OperandText.RecordAreaExtents(place)`, decided by the same predicate. A national item sends two
+- The message is identifier-1 as a file record is sent: its image, `RecordAreaImage.Of(place)`, and beside it
+  its extent table, `RecordAreaImage.Extents(place)`, decided by the same predicate. A national item sends two
   positions per character. A variable-length group (one with an OCCURS DYNAMIC table, which SEND SR3 and RECEIVE SR2
   leave legal) sends its contiguous image at its current extent, and that image "carries no marker of where a dynamic
-  member ends" (`OperandText.cs#RecordAreaExtents`), so its `RecordExtents` table travels with it through the API, the
+  member ends" (`RecordAreaImage.cs#Extents`), so its `RecordExtents` table travels with it through the API, the
   `GRANT` and `REPLY` frames and the receiver's store, as it travels through a file frame. Every other identifier-1
   sends no table. The message-tag slots of a strongly-typed identifier-1 travel beside the image
   (`SlotWindow.MembersOf`).
@@ -430,7 +430,7 @@ outcome back through the ordinary channels:
   (`AsyncMessaging.TagOf(image, slots)`): the sender's tag when they hold its token, NULL when they are eight X"00".
 - RECEIVE stores the message by the receiving inverse a READ uses, arm for arm. An identifier-1 that is a
   variable-length group decomposes the image by the received extent table through
-  `PlaceRenderer.WriteVarGroupContiguous` (the group arm of `ReadEmitter.EmitOutOfLineInto`), which honours the
+  `PlaceRenderer.WriteVarGroupContiguous` (the group arm of `SequentialIoEmitter.EmitOutOfLineInto`), which honours the
   table only when the components correspond and splits by the D-FRA take step otherwise (`RecordExtents`). Any other
   identifier-1 takes the image through `SequentialIoEmitter.EmitImageInto`, the one record-area store, left-justified
   and space-filled as a group move is (§2023:14.9.25.4). The slots follow. data-name-2 takes the length through the
@@ -443,9 +443,9 @@ outcome back through the ordinary channels:
 
 ### 4.5 The exception conditions
 
-A statement's raisable names are one structure, `EcNameSetBinder.DeclaredRaisableNames`, the enumeration `EcWrap` filters by
+A statement's raisable names are one structure, `EcBinder.DeclaredRaisableNames`, the enumeration `EcWrap` filters by
 `TurnState.Enabled`; a name a statement can set and does not declare is "lost in silence". The three nodes therefore get
-`EcNameSetBinder.NodeKindRaises` rows:
+`EcBinder.NodeKindRaises` rows:
 
 | Node | Declared names |
 |---|---|
@@ -477,7 +477,7 @@ requires a raise site for each, so these retire in the slice that adds the raise
 |---|---|
 | COBOL1578 `McsFacilityUnsupported` | `DiagnosticCatalog`, `StatementBinder` arms, `EcNameResolution` |
 | COBOL1943 `MessageTagUsageUnsupported` | `PictureAnalyzer.ParseUsage` |
-| COBOL2205 `McsMessageTagSetUnsupported` | `SetBinder.BindMessageTagSet` |
+| COBOL2205 `McsMessageTagSetUnsupported` | `SetPointerBinder.BindMessageTagSet` |
 | `PicInfo.MessageTagRecovery`, the written-usage arm of `ItemCategory.IsMessageTag` | Binding/Model |
 | `DeclinedFacilityBinder`'s SEND and RECEIVE members | Binding/Procedure/Verbs |
 | `derived-verdicts.mcs-only`, `DerivedVerdictDriftTests.NoAsynchronousMessagingConditionedRow_Diverges` and `TheMcsSelector_IsStillSharp` | `tests/version-matrix/inventory-schema.json`; each slice narrows the selector to the rows still declined, and S4 deletes it |
@@ -678,8 +678,8 @@ EC-MCS-IMP. The requestor releases the lock, closes and deletes `n/<r>`, and con
 
 `ServerActivation.Run` does the lock and the second enumeration; `ServerActivation.Launch` does the rest and is the one launch (the conformance suite's `servers` field uses it, Q9).
 `start` is a command line or an array of the program and its arguments; the process gets no standard input, and its standard output and error are drained into the log
-while the start is awaited and for as long as its pipes last. The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
-`WISEOWL_COBOL_MCS_LOG`, appended (`ServerLog`: every writer positions at the end before each write, which .NET's `FileMode.Append` does not), so a server that outlives its requestor never writes to a closed pipe. A requestor killed during the wait ends the wait (`MessagingPeer.Abort`)
+while the start is awaited and for as long as its pipes last. **The wait for the start uses no thread-pool thread (kb/Work PB6793) and has one order (kb/Work PB6828):** each pipe's drain runs on a dedicated thread (`MessagingThreads.Start`), and the calling thread itself waits for the notification (`ServerActivation.AwaitNotification`): it polls the listener in 20 ms slices and takes the connection itself, with no accept thread to race. The command's end is read before the listener's backlog, so a server that connects and ends at once (its connection is already queued when its end is seen) is a started server, and a command that ends with nothing queued is a failed start; the kill is looked at between slices (`ServerActivationTests` start servers while every pool thread is blocked, and kill a requestor whose server never notifies). The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
+`WISEOWL_COBOL_MCS_LOG`, appended (`SharedAppendLog`, the runtime's one multi-writer diagnostic log: every writer positions at the end before each write, which .NET's `FileMode.Append` does not), so a server that outlives its requestor never writes to a closed pipe. A requestor killed during the wait ends the wait (`MessagingPeer.Abort`)
 and the launched process is killed; one whose server has published leaves it running.
 
 ### 5.5 The peer, its pumps and partner death
@@ -697,24 +697,47 @@ from outside the run unit and has no budget of its own, so `McsSocketDirectory.E
 fails at the start answers as §5.4 says (the first RECEIVE that needs a requestor is EC-MCS-IMP), and the server connects to no notify socket,
 because the connection says that the listener is published.
 
-The protocol stays single-threaded. Each `PeerLink` runs one thread-pool read pump, an awaited loop (`McsFrame.ReadAsync`)
-that holds no thread while its peer is silent, and posts a `FrameReceived` per frame and one `LinkLost` when the stream ends,
-to the transport's event queue; the accept loops post `LinkAccepted` and `BellRung`; every post signals the peer's wake. Pumps
+The protocol stays single-threaded. Each `PeerLink` runs one read pump on a dedicated thread (`MessagingThreads.Start`), a loop over `McsFrame.Read`
+that polls its socket in 250 ms slices while its peer is silent, and posts a `FrameReceived` per frame and one `LinkLost` when the stream ends,
+to the transport's event queue; each listener's accept loop has a thread of its own too, and `Connect` is a non-blocking connect that polls in 50 ms slices (no pool thread; a retry after a writable answer that finds the socket unconnected, Linux's answer to a full AF_UNIX backlog, waits out its slice, so no attempt spins), sees the transport's end between slices, and throws an `IOException` once 10 s pass with the listener not taking the connection (kb/Work PB6798: a stopped or hung listener leaves its backlog full).
+**No transport call waits on the thread pool (kb/Work PB6789):** a run unit's own blocking work can hold every pool thread, the pool adds one
+only about every half second, and the runtime completes an asynchronous socket operation on a pool thread, so a pool-based accept or pump made a
+SEND wait for as many injections as threads were blocked ahead of it (a gate's `MessagingPeerTests` SEND that did not return in 2 m 13 s;
+`MessagingPeerTests.ARequestAndItsReplyCrossTheSocketsWhileEveryThreadPoolThreadIsBlockedElsewhere` blocks the pool and runs the exchange).
+A link or listener costs one thread, never a pool thread, and the threads are background threads; the accept loops post `LinkAccepted` and `BellRung`; every post signals the peer's wake. Pumps
 touch no protocol state; only the run unit's thread runs the protocol and writes. `MessagingPeer` runs a statement by starting
 it and then taking, in this order, the answers owed to its own actions, the transport's events (decoded by
 `MessagingPeer.Decode`, which closes a link whose frame does not decode) and the deadlines that have passed, until the
 protocol completes it; events that arrived between statements are taken before the next begins. The pumps keep a server's
 reply from blocking on a busy requestor, at the price that unreceived replies stay in the requestor's memory. A bell's accept
-loop reads one `Ring` from each connection on its own task with a five-second limit, so a stalled connection costs a pending
-read and never the accept loop. A run unit started by a requestor connects to `WISEOWL_COBOL_MCS_NOTIFY` after it has
+loop reads one `Ring` from each connection on its own thread with a five-second limit, so a stalled connection costs a pending
+read and never the accept loop. **A transport thread lets no exception out, and names every one that is not a socket's end (kb/Work PB6887, PB6921):** the thread
+has no caller, so an exception leaving it is the CLR's abort of the whole process (134 on Linux). Each body (pump, accept loop, adoption, bell read, activation drain)
+catches every exception where it arises and recovers as from an end, and hands what it caught to `MessagingThreads.Sort`, the rule's one home: `IOException`, `SocketException`,
+`ObjectDisposedException`, `OperationCanceledException` and `InvalidDataException` are the ways a socket's life ends and stay quiet, and anything else is a fault of
+this implementation, reported as one stderr line with its stack (`SocketTransport.Fault`, and `MessagingPeer.Fault` for the steps of the run unit's end, by default `MessagingThreads.ReportFault`; a requestor-started server's
+stderr is its log). `MessagingThreads.Start` guards each body the same way. `MessagingProcessTests` asserts each process's end with `LiveProcess.ExpectCleanExit`
+(exit 0 and an empty stderr), so a reported fault fails the test carrying its text. A run unit started by a requestor connects to `WISEOWL_COBOL_MCS_NOTIFY` after it has
 published its listener (`SocketTransport.Notify`); the peer runs `Activate`, the requestor's side of §5.4.5, with `ServerActivation.Run` on the run unit's
 thread (the run unit's kill cancels the wait), and a failure that is not the command's own end answers `ActionFailed`, EC-MCS-IMP. The peer reads `mcs.json`'s `servers`
-once when it starts (`ServerDefinitions.Read`; `MessagingSettings.Definitions` replaces it for a host or a test), and an unusable file is a start failure, EC-MCS-IMP at the first statement.
+once when it starts (`ServerDefinitions.Read`, through the one reader of the file, `McsDefinitionsFile.Read`; `MessagingSettings.Definitions` replaces it for a host or a test), and an unusable file is a start failure, EC-MCS-IMP at the first statement.
 
 `LinkEnded` is a zero-byte read or any `SocketException`. `Socket.Receive` returns zero "only if zero bytes were requested
 or if no more bytes are available because the peer socket performed a graceful shutdown". That the OS closes a killed
 process's sockets so its peer reads end-of-stream or a reset is unverified from documentation, for Windows AF_UNIX above
 all, and S0 decides it first. Exactly once, as programs see it, follows from `ACK` preceding the server's return.
+
+**No read is left pending (kb/Work PB6486, PB6800).** The end can reach the socket and not a receive waiting on it. Under load,
+an asynchronous receive on Windows AF_UNIX can stay `STATUS_PENDING` for good after its peer is killed, while `Poll` reports the
+socket readable with nothing available (its peer gone); a pump waiting on that receive would post no `LinkLost`, and a RECEIVE with
+no CONTINUE AFTER would wait for ever. So the pump issues no receive that can wait: its read (`PeerLink.ReadWhenReadable`) is a `Socket.Poll`
+of at most 250 ms, repeated while the socket is silent, and then a read of at most the bytes the socket holds (`Socket.Available`),
+which completes at once; readable with nothing held is the stream's end. Every poll asks the OS afresh, so a link's end is posted
+within one slice, on the pump's own thread, whatever the thread pool is doing, and a statement's wait (`MessagingPeer.Run`) needs no
+bound of its own: it waits on the wake, which every post signals. A frame that arrives in pieces is assembled across reads
+(`McsFrame.Read` takes the pump's read as a function and keeps what it has filled).
+`MessagingPeerTests.AServerKilledWhileEveryThreadPoolThreadIsBlockedElsewhereIsAbnormalTerminationAtTheRequestor` kills a server
+with every pool thread held.
 
 ### 5.6 Run-unit end
 
@@ -726,7 +749,9 @@ attempts to perform the operations of normal termination as specified in 14.6.11
 temporary data item that is the size of the receiving data item in the associated RECEIVE statement for that message-tag"
 (§2023:14.6.11 GR7) that no statement set. It then closes links and listeners, its pending bell among them, and deletes
 their socket files, in that order. A run unit killed without `End` reaches its partners as `LinkEnded`, and the
-refusal rule of §5.4.1 deletes the files it left.
+refusal rule of §5.4.1 deletes the files it left. `End` never throws (kb/Work PB6887): it runs after everything the program delivered, so each of its steps (the answers and closes,
+the deadlines, the transport's close) runs under the fault rule of §5.5, and a fault in one is reported on stderr, as `RunUnit.EndAtProcessExit` reports a failed close,
+and the next step still runs; the run unit's termination status is its own, never the CLR's abort.
 
 ### 5.7 The runtime's public surface
 
@@ -742,7 +767,7 @@ public readonly record struct MessageOutcome(bool Successful, MessageTag Tag, st
 public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds);
 ```
 
-`extents` is `OperandText.RecordAreaExtents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
+`extents` is `RecordAreaImage.Extents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
 with the received message, which the emitter hands to `PlaceRenderer.WriteVarGroupContiguous` for a variable-length
 identifier-1.
 
@@ -806,7 +831,9 @@ to the enumeration. `MaxPathBytes` is pinned by S0.
 
 Nothing else is shared: no session, state, lock, thread or process. `RunUnit.MessageControl` stays the communication
 facility's and `RunUnit.Messaging` is this one's; under 2023 `--permissive` both run in one run unit independently. Each
-reads its own members of `mcs.json`; `MessageStoreState.FromDefinitions` reads its four by name and ignores `servers`.
+reads its own members of `mcs.json`; `MessageStoreState.FromDefinitions` reads its four by name and ignores `servers`. The file itself is read by one
+mechanism for both, `McsDefinitionsFile.Read` (kb/Work PB6553): its text is UTF-8 or what its byte order mark names, comments are skipped, an object
+that names a member twice is refused, and the top level is an object, so the two facilities never disagree about whether the file is usable.
 
 ## 7. Tests
 

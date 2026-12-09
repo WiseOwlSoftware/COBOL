@@ -242,6 +242,17 @@ def branches() -> list[str]:
     return [f"branch : {l}" for l in py("scripts/prune_worktrees.py", "--brief").lines]
 
 
+def holds() -> list[str]:
+    """Every operator's HOLD on a worktree (a lock reason beginning `HELD`, kb/Work PB6496), each past its re-ask date a ⛔
+    question for the owner, so no hold waits without an owner: on 2026-11-29 eight frozen branches held about 30 notes
+    for days, read as live agents. The rule (what a hold is, its setter, its re-ask date) lives once, in
+    prune_worktrees.py; the probe prints its --holds lines."""
+    r = py("scripts/prune_worktrees.py", "--holds")
+    if r.rc != 0:
+        return [f"holds  : prune_worktrees.py --holds failed (exit {r.rc}) - holds UNREAD: {r.lines[0] if r.lines else ''}"]
+    return [f"holds  : {l}" for l in r.lines]
+
+
 # ── ⛔ A GATE SLOT HELD FAR PAST ITS KIND'S MEDIAN IS NAMED, NOT DISCOVERED (kb/Work PB3310) ──────────────────────────────
 def slots() -> list[str]:
     """On 2026-10-16 a hung Linux gate held one of the three slots for 6 h 40 min and the operator's peer session noticed
@@ -258,8 +269,9 @@ def slots() -> list[str]:
 def growth() -> list[str]:
     """THE GATE'S GROWTH TRIGGER (PB4323 section 3.4, kb/Work PB4333): the whole-population gate grows with the suite, and
     the design builds the emitted-program differential when the weekly median of the code lane's test phase passes 6 min
-    or Conformance passes 1.5 times its 20,406 cases. The rule lives in gate_growth.py; the probe prints its one verdict
-    line (FIRED is the only one that asks for action: build step 10, measuring the changed-program fraction first)."""
+    or Conformance passes 1.5 times its 20,406 cases. The rule lives in gate_growth.py; the probe prints its status lines,
+    the verdict and the program differential's carried fraction (kb/Work PB6938); FIRED is the only one that asks for action,
+    and its next step is gate_growth's (kb/Work PB6941: that step still names the differential PB4333 built)."""
     return [f"growth : {l}" for l in py("scripts/gate_growth.py", "status").lines]
 
 
@@ -376,6 +388,7 @@ SECTIONS: list[tuple[str, Section]] = [
     ("rendered views", rendered_views),
     ("fuzz", fuzz),
     ("branches", branches),
+    ("holds", holds),
     ("slots", slots),
     ("growth", growth),
     ("ci disabled", ci_disabled),

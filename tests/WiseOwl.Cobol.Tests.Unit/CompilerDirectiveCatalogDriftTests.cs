@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -130,7 +131,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     [Fact]
     public void LeftDirectives_AreAllCatalogRows()
     {
-        var orphans = WiseOwl.Cobol.Frontend.Frontend.LeftDirectives
+        var orphans = WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives
             .Where(w => !CompilerDirectiveCatalog.IsDirective(w)).Order(StringComparer.Ordinal).ToList();
         Assert.True(orphans.Count == 0,
             $"Frontend.LeftDirectives holds [{string.Join(", ", orphans)}] with no catalog row — those lines "
@@ -151,7 +152,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         {
             var bag = new DiagnosticBag();
             ConditionalCompilationProcessor.Process(
-                $">>{word} ALL\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Frontend.LeftDirectives,
+                $">>{word} ALL\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives,
                 bag, "t.cob", dialectLevel: 85);
             if (!bag.Diagnostics.Any(d => d.Code == "COBOL0900")) silent.Add(word);
         }
@@ -170,16 +171,16 @@ public sealed class CompilerDirectiveCatalogDriftTests
     {
         const string text = "       >>SOURCE FORMAT IS FREE\n       IDENTIFICATION DIVISION.\n";   // fixed form: in the program-text area
         var kept = new DiagnosticBag();
-        string normalized = ReferenceFormatProcessor.NormalizeToFreeForm(text, new ReferenceFormatDiagnostics(85, false, kept), "t.cob");
+        string normalized = LogicalLineConverter.NormalizeToFreeForm(text, new ReferenceFormatDiagnostics(85, false, kept), "t.cob");
         Assert.Contains(">>SOURCE", normalized);
         Assert.DoesNotContain(kept.Diagnostics, d => d.Code == "COBOL0900");
 
         var gated = new DiagnosticBag();
-        ConditionalCompilationProcessor.Process(text, WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, gated, "t.cob", dialectLevel: 85);
+        ConditionalCompilationProcessor.Process(text, WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, gated, "t.cob", dialectLevel: 85);
         Assert.Contains(gated.Diagnostics, d => d.Code == "COBOL0900");
 
         var ok = new DiagnosticBag();
-        string consumed = ReferenceFormatProcessor.NormalizeToFreeForm(text, new ReferenceFormatDiagnostics(2002, false, ok), "t.cob");
+        string consumed = LogicalLineConverter.NormalizeToFreeForm(text, new ReferenceFormatDiagnostics(2002, false, ok), "t.cob");
         Assert.DoesNotContain(">>SOURCE", consumed);
         Assert.DoesNotContain(ok.Diagnostics, d => d.Code == "COBOL0900");
     }
@@ -434,7 +435,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         // The reference-format stage is the one that consumes its own line, so it is checked through its own
         // stage: the directive is RECOGNIZED with a comment on it, and the following segment switches.
         var bag = new DiagnosticBag();
-        string free = ReferenceFormatProcessor.NormalizeToFreeForm(
+        string free = LogicalLineConverter.NormalizeToFreeForm(
             ">>SOURCE FORMAT IS FREE *> switch\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(2023, false, bag), "t.cob");
         Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL1911");
         Assert.DoesNotContain(">>SOURCE", free);   // consumed, so the parser never sees it
@@ -458,7 +459,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         foreach (string operand in (string[])["UNKNOWN", "\"literal\"", "", "FORMAT"])
         {
             var bag = new DiagnosticBag();
-            string outp = ReferenceFormatProcessor.NormalizeToFreeForm(
+            string outp = LogicalLineConverter.NormalizeToFreeForm(
                 $">>SOURCE FORMAT {operand}\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(2023, false, bag), "t.cob");
             Assert.Contains(bag.Diagnostics, d => d.Code == "COBOL1911");
             Assert.DoesNotContain(">>SOURCE", outp);
@@ -478,11 +479,11 @@ public sealed class CompilerDirectiveCatalogDriftTests
         if (omittedBranch)
             line = (word == "SOURCE" ? ">>SOURCE FORMAT IS FREE\n" : "") + $">>IF 1 = 2\n{line}\n>>END-IF";
         if (word == "SOURCE")
-            ReferenceFormatProcessor.NormalizeToFreeForm(
+            LogicalLineConverter.NormalizeToFreeForm(
                 line + "\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(edition, false, bag), "t.cob");
         else
             ConditionalCompilationProcessor.Process(
-                line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, bag, "t.cob",
+                line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob",
                 dialectLevel: edition);
         return bag.Diagnostics;
     }
@@ -495,7 +496,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     {
         var bag = new DiagnosticBag();
         string outp = ConditionalCompilationProcessor.Process(
-            ">>IFF X\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, bag, "t.cob",
+            ">>IFF X\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob",
             dialectLevel: 2023);
         Assert.Contains(">>IFF", outp);
         Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL0900");

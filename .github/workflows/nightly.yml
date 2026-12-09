@@ -13,6 +13,13 @@ name: Nightly
 #               a tooling path (the merge group runs them there only when one did), and the `--built` phase on both.
 #   differential  the GnuCOBOL differential (scripts/battery.sh, its phase 3 and the phases it needs): the external corpus
 #               through the built compiler, red on any per-case verdict flip against the committed baseline.
+#   member-census  drift test D3 over the WHOLE oracle population (`WiseOwl.Cobol.ArchOracle memberrefs`, kb/Work PB6850): every
+#               member reference to the runtime or the base library a compiled program holds is a catalogue entry. The
+#               merge group runs every 60th case of it; this job compiles all of them, red on any miss.
+#   cil-census  the CIL census (kb/Work PB6861, `scripts/arch/cil_census.py`): the whole oracle population under csharp, cecil
+#               and srm in 8 shards, per family the promotion bar of the Cecil parity plan's section 4.5 over the programs
+#               admitted under the explicit policy; red on a census error or an admitted program that fails the bar, green
+#               while no family is converted (no program is admitted).
 #   shard-spread  how evenly the day's merge-group shards divided the test work (scripts/shard_weights.py report): above
 #               1.5 times the mean is the signal that the weights file needs regenerating (kb/Work PB4323, R7;
 #               `python scripts/shard_weights.py generate`); live since the merge group shards by it (PB4329).
@@ -151,6 +158,13 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: python scripts/self_tests.py --built
+      # The 85 points record is this build's parse (kb/Work PB6565): the gate's and the landing's `coverage.py --check` read
+      # the tests' text and no build, so a compiler change that alters which points an unchanged test credits is seen here,
+      # within a day, by a re-measure that writes nothing. A red names each test; `coverage.py --edition 85 --record` fixes it.
+      - name: The 85 points record re-measured (coverage.py --verify)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: python conformance-suite/harness/coverage.py --edition 85 --verify
 
   # ── The GnuCOBOL differential (kb/Work PB2611, PB1355): the extracted GnuCOBOL corpus through the built `cobol`, every
   # accept/reject verdict compared per case with the committed baseline. It is scripts/battery.sh's phase 3 and the phases
@@ -207,6 +221,199 @@ jobs:
         with:
           name: nightly-differential
           path: battery-out/
+
+  # ── THE RUNNER-DRIFT FAMILY ON WINDOWS (kb/Work PB6591, PB6592). The merge group runs `BothRunnersVerdictDriftTests_P*`
+  # on the Linux leg only (tests/_shared/one-leg-families.json): it is about 70 % of each leg's Conformance time. Its
+  # Windows run per change is the local gate at the branch's head; the MERGED tree's is this job, once a day on main, so
+  # a merge that breaks the two runners' agreement on Windows alone is a red run within a day, never silence. No
+  # WISEOWL_COBOL_SHARD is set, so the host runs every class the filter names; the filter's population is checked after
+  # the run (a vstest filter that matches nothing is a silent green). ──
+  runner-drift-windows:
+    name: Runner drift on Windows ${{ matrix.leg }}/4 (the family the merge group runs on Linux only)
+    runs-on: windows-2025-vs2026
+    # Four legs, partition k to leg (k mod 4) + 1. Since PB6829's replay redesign a leg runs 8 to 11 min with the build
+    # (nightly of 2026-12-06, run 47681590481), down from 14 to 25 min; twice the longest run must stay inside the limit
+    # (ci_bounds.py --durations), which counts this job's runs from the day below.
+    # ci_bounds: durations since 2026-12-06 (PB6829 redesigned the runner-drift replay; legs fell from 25 to 11 min)
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [1, 2, 3, 4]
+    steps:
+      - id: checkout
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true  # one retry follows (kb/Work PB4324)
+        with:
+          submodules: false
+      - if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: Restore main's NuGet packages (saved by package-cache alone, kb/Work PB4324)
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+      - name: Build the solution (Debug, the local gate's configuration)
+        run: dotnet build WiseOwl.Cobol.sln --configuration Debug
+      - name: This leg's partitions of the runner-drift family
+        id: slice
+        shell: bash
+        run: |
+          src=tests/WiseOwl.Cobol.Tests.Conformance/ConformanceSuiteRunnerDriftTests.cs
+          mapfile -t ks < <(grep -o '^public sealed class BothRunnersVerdictDriftTests_P[0-9]* ' "$src" | grep -o '[0-9]*' | sort -n)
+          if [ "${#ks[@]}" -lt 4 ]; then echo "::error::found ${#ks[@]} partition class(es) in $src"; exit 1; fi
+          filter=""; count=0
+          for k in "${ks[@]}"; do
+            if [ $(( k % 4 + 1 )) -eq ${{ matrix.leg }} ]; then
+              filter="${filter:+$filter|}FullyQualifiedName~.BothRunnersVerdictDriftTests_P$k.BothRunners_"
+              count=$((count + 1))
+            fi
+          done
+          echo "leg ${{ matrix.leg }}: $count of ${#ks[@]} partition class(es)"
+          echo "filter=$filter" >> "$GITHUB_OUTPUT"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      # Every term of the filter names a real test (the guard, kb/Work PB708); the run itself is scrubbed (kb/Work PB1718).
+      - name: Every term of this leg's filter names a test (filter_population.py)
+        shell: bash
+        run: >-
+          python scripts/filter_population.py --filter "${{ steps.slice.outputs.filter }}"
+          --filtered tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj
+      - name: The runner-drift partitions of this leg
+        shell: bash
+        run: >-
+          python scripts/test_population.py scrubbed dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj
+          --no-build --configuration Debug --filter "${{ steps.slice.outputs.filter }}"
+          --logger "trx;LogFileName=runner-drift.trx" --results-directory runner-drift-out
+      - name: The filter ran this leg's partitions, one case each
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          ran=$(grep -o 'testName="[^"]*BothRunnersVerdictDriftTests_P[0-9]*[^"]*"' runner-drift-out/runner-drift.trx | grep -c . || true)
+          echo "cases in the trx: $ran; partition classes of this leg: ${{ steps.slice.outputs.count }}"
+          if [ "$ran" -ne "${{ steps.slice.outputs.count }}" ]; then
+            echo "::error::the runner-drift filter ran $ran case(s) against ${{ steps.slice.outputs.count }} partition class(es)"
+            exit 1
+          fi
+      - name: Upload the trx
+        if: ${{ always() }}
+        uses: ./.github/actions/upload-results
+        with:
+          name: nightly-runner-drift-windows-${{ matrix.leg }}
+          path: runner-drift-out/
+
+  # ── D3, THE MEMBER-REFERENCE CENSUS OF THE WHOLE ORACLE POPULATION (kb/Work PB6850 R1-1; DESIGN-backend-abstraction.md
+  # §2.3). Every member reference to the runtime or the base library that an assembly of the population holds must be an
+  # entry of the generated catalogue (RuntimeMembers), or a CIL lowering of that program has nothing to import. The gate
+  # and the merge group run D3 on every 60th case (RuntimeMemberCatalogueDriftTests); this job compiles all of them through
+  # `WiseOwl.Cobol.ArchOracle memberrefs`, which exits 5 on any miss and writes each missing member with the first case
+  # that holds it (uploaded). Measured 2026-12-06 on the dev host: 24,291 cases, 9,399 assemblies, 146 s at 8 threads.
+  # It runs where the oracle's capture runs, in the Conformance host's output directory (the default library searches the
+  # working directory first), with the compiled-program cache off (the census observes the compiler). ──
+  member-census:
+    name: D3 member-reference census (the whole oracle population)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 60
+    steps:
+      - id: checkout
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true  # one retry follows (kb/Work PB4324)
+        with:
+          submodules: false
+      - if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: Restore main's NuGet packages (saved by package-cache alone, kb/Work PB4324)
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+      - name: Build the solution (Debug, the local gate's configuration)
+        run: dotnet build WiseOwl.Cobol.sln --configuration Debug
+      - name: The census (ArchOracle memberrefs; exit 5 names each member the catalogue lacks)
+        shell: bash
+        env:
+          WISEOWL_COBOL_COMPILE_CACHE: "off"
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/member-census-out"
+          mkdir -p "$out"
+          oracle=$(ls "$GITHUB_WORKSPACE"/tests/WiseOwl.Cobol.ArchOracle/bin/Debug/*/WiseOwl.Cobol.ArchOracle.dll)
+          host=$(dirname "$(ls "$GITHUB_WORKSPACE"/tests/WiseOwl.Cobol.Tests.Conformance/bin/Debug/*/WiseOwl.Cobol.Tests.Conformance.dll)")
+          cd "$host"
+          dotnet "$oracle" memberrefs --out "$out/missing.tsv"
+      - name: Upload the census
+        if: ${{ always() }}
+        uses: ./.github/actions/upload-results
+        with:
+          name: nightly-member-census
+          path: member-census-out/
+
+  # ── THE CIL CENSUS (kb/Work PB6861; the Cecil parity plan section 4.1 W1-5 and 4.5; DESIGN-emit-tree.md section 11). Every
+  # case of the oracle population is compiled under csharp, cecil and srm; the census records which families built the tree
+  # and how much of it is raw text, whether Admission takes it under each policy, and, per writer, ILVerify, the public
+  # metadata surface, the visible and hidden sequence points and the program's run, then compares the writers (D4, D5, the
+  # twin). `scripts/arch/cil_census.py` builds the host, runs it and reports the promotion bar per family over E_F, the
+  # compiles admitted under the explicit policy: red on a census error or an admitted program that fails the bar, and green
+  # while no family is Converted (E_F is empty, which the report says as NO EVIDENCE). The population is partitioned by
+  # position into 8 legs; each leg's artifact is the census a promotion note cites. Measured 2026-12-07 on the dev host: every 8th case (3,040 cases) in 59 s at 16 threads, so the whole population is about 8 min there and a leg about 1 min of census beside its build; re-measure from the first runs (ci_bounds.py --durations). Never part of the gate. ──
+  cil-census:
+    name: CIL census, shard ${{ matrix.shard }}/8 (the oracle population under csharp, cecil and srm)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - id: checkout
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true  # one retry follows (kb/Work PB4324)
+        with:
+          submodules: false
+      - if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: Restore main's NuGet packages (saved by package-cache alone, kb/Work PB4324)
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+      - name: Build the solution (Debug, the local gate's configuration)
+        run: dotnet build WiseOwl.Cobol.sln --configuration Debug
+      - name: The census of this leg's shard (cil_census.py run, then its report; red on the promotion bar)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p cil-census-out
+          python scripts/arch/cil_census.py run --no-build --shard "${{ matrix.shard }}/8" --out "cil-census-out/census-${{ matrix.shard }}.jsonl"
+      - name: Upload the census
+        if: ${{ always() }}
+        uses: ./.github/actions/upload-results
+        with:
+          name: nightly-cil-census-${{ matrix.shard }}
+          path: cil-census-out/
 
   # ── How evenly the merge group divided the work (scripts/shard_weights.py report): the slowest shard's wall over the
   # mean shard wall of one OS in one run, the worst of the newest 8 shard runs of the last 24 hours (one run's artifacts

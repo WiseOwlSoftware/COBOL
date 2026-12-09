@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-III.2-p112",
  "rule-digest": "419f938fa5cf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#PositionOnLogicalPage",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-III.2-p112",
- "notes": "Derivation from the read lineage-reads-1985/g-02.json: CONFORMS on a definitional derivation of its own (docs/CONFORMANCE.md section 8, DRV-1985-GR-III.2-p112); the code location is where the compiler meets the rule's subject. The read: \"The position of the page body adjacent to the bottom margin.\" A term only. The code location was located after the read (locations-all.json): PositionOnLogicalPage tests LinageCounter >= the LINAGE footing start, the footing area adjacent to the bottom margin."
+ "notes": "Derivation from the read lineage-reads-1985/g-02.json: CONFORMS on a definitional derivation of its own (docs/CONFORMANCE.md section 8, DRV-1985-GR-III.2-p112); the code location is where the compiler meets the rule's subject. The read: \"The position of the page body adjacent to the bottom margin.\" A term only. The code location was located after the read (locations-all.json): PositionOnLogicalPage tests LinageCounter >= the LINAGE footing start, the footing area adjacent to the bottom margin. retired-witness: src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#PositionOnLogicalPage (the member moved with the LINAGE logical page out of SequentialConnector into LinageControl, unchanged (kb/Work PB2306, the DESIGN-architecture-review section 8.3 extract); the same member witnesses the rule there)"
 }

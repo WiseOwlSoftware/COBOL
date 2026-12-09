@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -485,11 +487,11 @@ public sealed class ClosedFormatReservedWordTests
     /// with an entry written, and the header is the ONE diagnostic, at the header.</summary>
     public static TheoryData<string, string, string> HeaderAfterMissingPeriod() => new()
     {
-        { "SPECIAL-NAMES", "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES. DECIMAL-POINT IS COMMA\n", "(6," },
-        { "REPOSITORY", "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           FUNCTION ALL INTRINSIC\n", "(7," },
-        { "SOURCE-COMPUTER", "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ\n", "(6," },
-        { "OBJECT-COMPUTER", "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. XYZ\n", "(6," },
-        { "I-O-CONTROL", "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       I-O-CONTROL.\n           SAME RECORD AREA FOR SF TF\n", "(7," },
+        { "SPECIAL-NAMES paragraph", "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES. DECIMAL-POINT IS COMMA\n", "(6," },
+        { "REPOSITORY paragraph", "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           FUNCTION ALL INTRINSIC\n", "(7," },
+        { "SOURCE-COMPUTER paragraph", "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ\n", "(6," },
+        { "OBJECT-COMPUTER paragraph", "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. XYZ\n", "(6," },
+        { "I-O-CONTROL paragraph", "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       I-O-CONTROL.\n           SAME RECORD AREA FOR SF TF\n", "(7," },
     };
 
     [Theory]
@@ -511,7 +513,7 @@ public sealed class ClosedFormatReservedWordTests
     public void HeaderAfterMissingPeriod_CoversEveryParagraphPeriodsRow()
     {
         var covered = HeaderAfterMissingPeriod().Select(row => (string)row[0]).ToHashSet();
-        var rows = WiseOwl.Cobol.Frontend.Cst.ParagraphPeriods.ByContext.Values.Select(p => p.Subject).ToHashSet();
+        var rows = WiseOwl.Cobol.Frontend.Cst.ParagraphPeriods.ByContext.Values.Select(p => p.Format.Subject).ToHashSet();
         Assert.True(rows.SetEquals(covered), $"rows {string.Join(", ", rows.Order())} vs cases {string.Join(", ", covered.Order())}");
     }
 
@@ -770,7 +772,7 @@ public sealed class ClosedFormatReservedWordTests
             string src = Path.Combine(dir, "pb4706u.cob");
             File.WriteAllText(src, Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       " + entry + "\n" + Proc);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "pb4706u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "pb4706u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             Assert.True(r.Success, string.Join("\n", r.Errors));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -784,7 +786,7 @@ public sealed class ClosedFormatReservedWordTests
             string src = Path.Combine(dir, "pb2533u.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "pb2533u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "pb2533u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             Assert.False(r.Success, "the source is non-conforming and must be rejected");
             return r.Errors;
         }

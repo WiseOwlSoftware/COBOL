@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The SYNCHRONIZED clause on a GROUP item — <b>ISO §2023:13.18.55.4 GR1</b>: "When this clause is specified for a group
@@ -31,12 +31,12 @@ namespace WiseOwl.Cobol.Binding;
 /// An entry that WRITES the clause below either is still refused by that rule; only the as-if copy stops.</para>
 ///
 /// <para><b>Where it runs, and why there.</b> A TYPE DECLARATION takes it when it is completed as a declaration
-/// (<see cref="ExpandTemplate"/>), BEFORE any TYPE subject copies it: §2023:13.18.57.4 GR1 copies the declaration
+/// (<see cref="TypeExpansion.ExpandTemplate"/>), BEFORE any TYPE subject copies it: §2023:13.18.57.4 GR1 copies the declaration
 /// "excluding the level-number, name, alignment …", so a declaration's group-level clause never reaches the TYPE
 /// subject's own entry, but under GR1 above that clause was "instead" specified on the subordinate elementary items,
 /// whose descriptions the subject does copy. The storage forest takes it once every TYPE and SAME AS reference is
 /// expanded (<see cref="ExpandTypesPass.Run"/>), so a TYPE subject that writes the clause itself reaches the leaves it copied.
-/// The walk is idempotent, so a subtree completed ahead (<see cref="CompleteDescriptionAhead"/>) is safe to re-walk.</para>
+/// The walk is idempotent, so a subtree completed ahead (<see cref="DescriptionDemand.CompleteDescriptionAhead"/>) is safe to re-walk.</para>
 /// </summary>
 public sealed partial class DataBinder
 {
@@ -55,7 +55,7 @@ public sealed partial class DataBinder
         GateSynchronizedGroup(item);
         // §2023:13.18.63.3 SR14 and §2023:13.16.3 SR13: below a group-level VALUE or a CONSTANT RECORD nothing is handed down,
         // not even a clause a subordinate group writes itself (that entry is refused by the rule it breaks).
-        permitted &= !HasGroupValue(item) && !item.IsConstantRecord;
+        permitted &= !item.HasGroupValue && !item.IsConstantRecord;
         var down = item.Synchronized ?? inherited;
         foreach (var c in item.Children) InheritSynchronized(c, down, permitted);
     }

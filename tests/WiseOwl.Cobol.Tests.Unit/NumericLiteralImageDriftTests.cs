@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -26,7 +26,7 @@ public sealed class NumericLiteralImageDriftTests
     public void CheckLiteral_IsCalledOnlyBy_TheTwoProducersThatCarryTheSeparator()
     {
         string home = Binding("Procedure", "ExpressionBinder.cs");
-        var elsewhere = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var elsewhere = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => f != home && Regex.IsMatch(File.ReadAllText(f), @"\bCheckLiteral\("))
             .Select(Path.GetFileName).ToList();
         Assert.True(elsewhere.Count == 0,
@@ -52,7 +52,7 @@ public sealed class NumericLiteralImageDriftTests
     {
         string tree = File.ReadAllText(Binding("Bound", "BoundTree.cs"));
         Assert.Contains("text.Replace('.', DecimalSeparator)", tree);
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs"));
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "OperandText.cs"));
         Assert.Contains("Visit(BoundNumericLiteral n) => EmitText.CsLiteral(deSign ? DeSign(n.Image) : n.Image)", text);
     }
 

@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ THE NAME-UNIQUENESS RULES OF A DECLARATION, asked once the unit's own data division has bound and every name
 /// of the unit is declared (kb/Work PB5073). A name resolver asks uniqueness of a REFERENCE (§2023:8.4.2.2.3 SR1,
@@ -38,7 +39,7 @@ public sealed partial class DataBinder
     /// copied from, which is legal on its own.</para></summary>
     internal void ScreenGlobalNameUniqueness()
     {
-        foreach (var (name, items) in Symbols.DataNameDeclarations())
+        foreach (var (name, items) in Symbols.DataNames.DataNameDeclarations())
         {
             if (items.Count < 2) continue;
             DataItem? firstGlobal = null;
@@ -52,7 +53,7 @@ public sealed partial class DataBinder
                 {
                     using var _ = Edition.At(item.ReferenceSite);
                     Edition.Error(DiagnosticCatalog.GlobalDataNameNotUnique, $"data-name '{name}' names {(global ? "this GLOBAL item" : "this item")} "
-                        + $"and also {(global && firstGlobal is null ? "another data item" : "a GLOBAL item")} described in the same source element{ViaReference(item)}; "
+                        + $"and also {(global && firstGlobal is null ? "another data item" : "a GLOBAL item")} described in the same source element{item.ViaReference}; "
                         + (Edition.Edition.Cite(
                             "the same data-name must not name an item possessing the global attribute and any other data item (§1985:IV.4.3.8.1), "
                                 + "and no two data items of a Data Division with the same data-name may include the GLOBAL clause (§1985:X.4.6.3 SR2)",
@@ -71,7 +72,7 @@ public sealed partial class DataBinder
     private void ScreenIndexNameUniqueness()
     {
         if (DialectBehaviors.IsActive(DialectBehavior.IndexNameQualification, Edition.DialectLevel)) return;
-        foreach (var decl in SymbolTable.RepeatedIndexNames(State.Forest.OwnIndexes))
+        foreach (var decl in IndexNames.RepeatedIndexNames(State.Forest.OwnIndexes))
         {
             using var _ = Edition.At(decl.Table.DeclaredAt);
             Edition.Error(DiagnosticCatalog.IndexNameNotUniqueInProgram, $"index-name '{decl.Name}' of the OCCURS clause of "

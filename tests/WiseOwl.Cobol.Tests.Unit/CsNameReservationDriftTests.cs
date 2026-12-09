@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Microsoft.CodeAnalysis;
@@ -40,20 +40,25 @@ public sealed class CsNameReservationDriftTests
 
     /// <summary>Members of the two generated classes that carry NO COBOL-named member, so nothing can collide with
     /// them: the <c>__CobolModule</c> registrar's <c>EnsureRegistered</c> and <c>Register</c>, and the entry class <c>Program</c>'s <c>Main</c>
-    /// (<c>ProgramEmitter.EmitEntryWrapper</c>).</summary>
+    /// (<c>ModuleRegistrarEmitter.EmitEntryWrapper</c>).</summary>
     private static readonly HashSet<string> MembersOfClassesWithoutDataMembers = new(StringComparer.Ordinal)
     {
         "Main", "Register", "EnsureRegistered",
     };
 
+    /// <summary>A member an emitter declares as an emit-tree node (kb/Work PB6902): <c>new MethodDecl("CloseFiles", …</c>,
+    /// <c>new PropertyDecl("IsCobol85", …</c>, <c>new FieldDecl("…", …</c>; the captured group is the member's name.</summary>
+    private static readonly Regex DeclaredMember = new(
+        @"\bnew\s+(?:MethodDecl|PropertyDecl|FieldDecl)\(\s*""(?<name>[A-Za-z][A-Za-z0-9_]*)""", RegexOptions.Compiled);
+
     private static IEnumerable<(string Rel, string Name)> EmittedMemberNames()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string f in Directory.EnumerateFiles(Path.Combine(root, "CodeGen"), "*.cs", SearchOption.AllDirectories))
+        string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
+        foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             foreach (string line in File.ReadLines(f))
             {
                 if (line.TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;
-                foreach (Match m in EmittedMember.Matches(line))
+                foreach (Match m in EmittedMember.Matches(line).Concat(DeclaredMember.Matches(line)))
                     yield return (Path.GetRelativePath(root, f), m.Groups["name"].Value);
             }
     }
@@ -64,7 +69,8 @@ public sealed class CsNameReservationDriftTests
         var all = EmittedMemberNames().ToList();
         // The scan finds the members it guards — a regex that matched nothing would pass vacuously.
         Assert.Contains(all, e => e.Name == "AsImage");
-        Assert.Contains(all, e => e.Name == "CloseFiles");
+        Assert.Contains(all, e => e.Name == "CloseFiles");   // a declared node (DeclaredMember)
+        Assert.Contains(all, e => e.Name == "DescribeExternals");   // text
         var unreserved = all
             .Where(e => !CsNames.RecordStructMembers.Contains(e.Name) && !CsNames.ProgramClassMembers.Contains(e.Name)
                         && !CsNames.HostEntryMembers.Contains(e.Name)

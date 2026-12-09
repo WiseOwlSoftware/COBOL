@@ -4,7 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -65,11 +65,11 @@ public sealed class OdoDependenceRosterDriftTests
 
     private static readonly DataItem NItem = new() { Level = 1, CobolName = "N", ClrName = "N" };
     private static readonly DataItem GItem = new() { Level = 5, CobolName = "G", ClrName = "G" };
-    private static readonly MemberPlace N = new(new AccessPath([new RootFieldSegment("N")]), NItem);
-    private static readonly MemberPlace Pin = new(new AccessPath([new RootFieldSegment("__refodo")]), NItem);
+    private static readonly MemberPlace N = new(new AccessPath([TestSegments.RootField("N", StorageType.OfField(NItem))]), NItem);
+    private static readonly MemberPlace Pin = new(new AccessPath([TestSegments.RootField("__refodo", StorageType.OfField(NItem))]), NItem);
 
     private static OdoGroupPlace OdoG() =>
-        new(new MemberPlace(new AccessPath([new RootFieldSegment("G")]), GItem), N, 0, 1, 1, 6,
+        new(new MemberPlace(new AccessPath([TestSegments.RootField("G", StorageType.OfField(GItem))]), GItem), N, 0, 1, 1, 6,
             DependingInside: false, PositionsPerCharacter: 1, TrailingUnits: 0);
 
     /// <summary>The review's form, <c>G (2:)</c>: the reference modifier's inner extent reads the pin.</summary>
@@ -87,13 +87,13 @@ public sealed class OdoDependenceRosterDriftTests
     [Fact]
     public void ATableStepsBoundTestReadsThePinAndAPlainItemReadsNothing()
     {
-        var element = new MemberPlace(new AccessPath([new RootFieldSegment("T"),
-            new FixedTableSegment(new PositionConstant(1), new OdoReferenceCheck(N, 1, 6))]), GItem);
+        var element = new MemberPlace(new AccessPath([TestSegments.RootField("T", new StorageType.Array(StorageType.OfElement(GItem))),
+            TestSegments.FixedTable(new PositionConstant(1), StorageType.OfElement(GItem), new OdoReferenceCheck(N, 1, 6))]), GItem);
         var rebound = Assert.IsType<MemberPlace>(OdoDependence.Rebind(element, d => d == N ? Pin : d));
         var step = Assert.IsType<FixedTableSegment>(rebound.Path.Segments[1]);
         Assert.Same(Pin, step.Odo!.Depending);
 
-        var plain = new MemberPlace(new AccessPath([new RootFieldSegment("X")]), GItem);
+        var plain = new MemberPlace(new AccessPath([TestSegments.RootField("X", StorageType.OfField(GItem))]), GItem);
         Assert.False(OdoDependence.ReadsDependingObject(plain));
         Assert.Equal(plain, OdoDependence.Rebind(plain, _ => Pin));
     }

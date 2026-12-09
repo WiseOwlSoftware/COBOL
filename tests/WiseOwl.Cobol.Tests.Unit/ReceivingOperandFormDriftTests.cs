@@ -3,7 +3,7 @@
 
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -27,7 +27,8 @@ public sealed class ReceivingOperandFormDriftTests
 {
     private static readonly string[] GrammarFiles =
     [
-        "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4",
+        "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4",
+        "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4",
         "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
         "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4",
         "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4",

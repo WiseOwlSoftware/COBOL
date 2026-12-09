@@ -9,16 +9,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-02",
@@ -27,16 +25,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-03",
@@ -45,16 +41,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-04",
@@ -63,16 +57,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-05",
@@ -81,16 +73,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-06",
@@ -99,16 +89,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-07",
@@ -117,16 +105,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-08",
@@ -135,16 +121,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-09",
@@ -153,16 +137,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-10",
@@ -171,16 +153,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-11",
@@ -189,16 +169,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-12",
@@ -207,16 +185,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-13",
@@ -225,16 +201,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-14",
@@ -243,16 +217,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-15",
@@ -261,16 +233,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-16",
@@ -279,16 +249,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-17",
@@ -297,16 +265,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-19",
@@ -315,16 +281,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-20",
@@ -333,16 +297,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-21",
@@ -351,16 +313,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-22",
@@ -369,16 +329,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-23",
@@ -387,16 +345,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-24",
@@ -405,16 +361,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-25",
@@ -423,16 +377,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-27",
@@ -441,16 +393,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-28",
@@ -459,16 +409,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-29",
@@ -477,16 +425,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-30",
@@ -495,16 +441,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-31",
@@ -513,16 +457,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-TAN-32",
@@ -531,16 +473,14 @@
    ],
    "feature": "TAN Function",
    "ansi": "See ref. A-71 2.43",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-RV-A.2.43.1-p1",
     "1989-FMT-A.2.43.2",
     "1989-AR-A.2.43.3-1",
     "1989-RV-A.2.43.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION TAN, whose rules are the rows of A.2.43 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

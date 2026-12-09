@@ -4,9 +4,10 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -36,7 +37,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// and the conditional-compilation directives alike. kb/Work PB725: the roster used to be a flat name set with no
 /// edition column, so eleven directives compiled clean at <c>--std 85</c>, an edition with no compiler directives
 /// at all, while the five with their own per-stage gate were correctly rejected. <c>&gt;&gt;SOURCE FORMAT</c> is
-/// gated here too: at an edition without compiler directives <see cref="ReferenceFormatProcessor"/> recognizes no
+/// gated here too: at an edition without compiler directives <see cref="LogicalLineConverter"/> recognizes no
 /// directive line (kb/Work PB5803), so the line reaches this driver; from 2002 that stage consumes it and checks the operand.
 ///
 /// A FOURTH job, the one thing a directive does here that is not a change to the text or to a table: (4) THE DISPLAY
@@ -121,7 +122,7 @@ public static partial class ConditionalCompilationProcessor
     /// <summary>
     /// ONE run of the conditional-compilation state machine (ISO §2023:7.3.11/§2023:7.3.16 line selection), optionally
     /// INTERLEAVED with COPY expansion (§2023:7.2.1). All directive state — the <c>defines</c> map, the
-    /// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c> frame stack, the <see cref="FlagScanState"/>, the shared evaluator —
+    /// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c> frame stack, the <see cref="FlagState.Scan"/>, the shared evaluator —
     /// lives here so it is threaded through the recursive COPY expansion (a copybook <c>&gt;&gt;DEFINE</c> is visible
     /// to following source, per Step-2 encounter order). <see cref="Render"/> uses a LOCAL output/block buffer per
     /// call so recursion into a copybook does not clobber the caller's output while sharing this directive state.
@@ -134,7 +135,7 @@ public static partial class ConditionalCompilationProcessor
         // operand that did not evaluate): reported once at that directive, so a later operand naming one fails silently
         // instead of reporting "not a previously-defined compilation variable". Saved and restored with `_defines`.
         private readonly HashSet<string> _refusedDefines = new(CobolNames.Comparer);
-        private readonly FlagScanState _flagScan = new();
+        private readonly FlagState.Scan _flagScan = new();
         // §2023:7.3.20 / §2023:7.3.22 (kb/Work PB941): THIS stage's share of the directive state a PUSH saves and a POP
         // restores — the compilation-variable table (every instance at once, §2023:7.3.22.4 GR3) and the running FLAG
         // options — carried by the ONE DirectiveStateStack mechanism, fed in encounter order so a copybook's
@@ -347,7 +348,7 @@ public static partial class ConditionalCompilationProcessor
                 {
                     // §2023:7.3.13.2: `>> EVALUATE` is followed directly by its first `>> WHEN` — text-1 belongs to a WHEN phrase,
                     // so program text between the two belongs to no phrase of the format (a blank line is no text, a blank debugging line included: kb/Work PB4412).
-                    if (!ReferenceFormatProcessor.HoldsNoProgramText(trimmed) && _stack.Count > 0 && _stack.Peek() is { Phase: FramePhase.EvaluateBeforeWhen } before
+                    if (!LogicalLineConverter.HoldsNoProgramText(trimmed) && _stack.Count > 0 && _stack.Peek() is { Phase: FramePhase.EvaluateBeforeWhen } before
                         && !before.TextBeforeWhenReported)
                     {
                         before.TextBeforeWhenReported = true;
@@ -513,7 +514,7 @@ public static partial class ConditionalCompilationProcessor
                             // c EVALUATE (§2023:7.3.15.4 GR4 c; E.2 item 8) — flag the directive when it carried both a >>WHEN
                             // and a >>WHEN OTHER and FLAG-14 EVALUATE was ON at the >>EVALUATE line.
                             if (endFrame.SawWhen && endFrame.SawWhenOther && endFrame.EvaluateFlagOn)
-                                _diag.FlagWarn(FlagOption.Flag14Evaluate, endFrame.Start);
+                                _diag.FlagWarning(FlagOption.Flag14Evaluate, "the >>EVALUATE directive", endFrame.Start);
                             _stack.Pop();
                         }
                         break;
@@ -579,9 +580,8 @@ public static partial class ConditionalCompilationProcessor
                             // A directive a downstream dedicated stage owns: the line SURVIVES for it. FLAG-02/FLAG-14
                             // additionally feed the running FLAG state for the frontend-inline options here (the
                             // post-COPY FlagDirectiveProcessor builds the bound-option FlagState from the same line).
-                            if (keyword is "FLAG-02" or "FLAG-14")
+                            if (FlagDirectiveLine.OfWord(keyword) is { } which and (FlagDirective.Flag02 or FlagDirective.Flag14))
                             {
-                                var which = keyword == "FLAG-02" ? FlagDirective.Flag02 : FlagDirective.Flag14;
                                 if (FlagDirectiveLine.TryParse(which, rest, out var flagOpts, out bool flagOn, out _))
                                 {
                                     _flagScan.Apply(which, flagOpts, flagOn);
@@ -714,32 +714,6 @@ public static partial class ConditionalCompilationProcessor
         public bool SawWhenOther;
         public SourceLocation Start;   // where the opening directive is (its source file, physical line and column)
         public bool EvaluateFlagOn;   // FLAG-14 EVALUATE was ON at the >>EVALUATE directive's line (the GR2 anchor)
-    }
-
-    /// <summary>The running per-option <c>&gt;&gt;FLAG-02</c>/<c>&gt;&gt;FLAG-14</c> ON/OFF state, updated as the CC
-    /// stage scans directive lines in order — the frontend-inline options (b COMPILE-TIME-ARITHMETIC-EXPRESSIONS,
-    /// c EVALUATE) query it at their construct's line. Mirrors the compile-time <see cref="Binding.FlagState"/> fold
-    /// ("last toggle strictly before the site wins, default OFF") but built incrementally in source order, because
-    /// these constructs are consumed at THIS stage and never reach the bound tree.</summary>
-    private sealed class FlagScanState
-    {
-        private readonly Dictionary<FlagOption, bool> _on = [];
-        public void Apply(FlagDirective which, IReadOnlyList<FlagOption> options, bool on)
-        {
-            foreach (var opt in options.Count == 0 ? FlagOptions.OptionsOf(which) : options) _on[opt] = on;
-        }
-        public bool IsOn(FlagOption opt) => _on.TryGetValue(opt, out bool v) && v;
-
-        /// <summary>The PUSH/POP carrier of one directive's options (§2023:7.3.22.4 GR1 / §2023:7.3.20.4 GR1; kb/Work
-        /// PB941) — FLAG-02 and FLAG-14 are two directives, saved and restored independently.</summary>
-        public IDirectiveStateCarrier CarrierFor(FlagDirective which) =>
-            new DirectiveValueCarrier<Dictionary<FlagOption, bool>>(
-                () => FlagOptions.OptionsOf(which).Where(_on.ContainsKey).ToDictionary(o => o, o => _on[o]),
-                saved =>
-                {
-                    foreach (var opt in FlagOptions.OptionsOf(which)) _on.Remove(opt);
-                    foreach (var (opt, on) in saved) _on[opt] = on;
-                });
     }
 
     // ── DEFINE (§2023:7.3.11) ──────────────────────────────────────────────────────────────────────────────────────
@@ -990,9 +964,8 @@ public static partial class ConditionalCompilationProcessor
     /// CtCategory.Numeric</c>, as always false, but <c>&gt;&gt;WHEN 2 THRU "Z"</c> reaches it with a numeric subject and
     /// object and an alphanumeric object-3, and only that term refuses the range (the pb1364 negative golden,
     /// conformance-suite/cases/7.3.13-EVALUATE/pb1364-when-after-match-through-non-numeric.cob). The analyzer's code fix
-    /// would delete a spec rule, so the suppression below keeps it and names why.</para></summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1508:Avoid dead conditional code",
-        Justification = "ISO §2023:7.3.13.3 SR12: the object-3 category test is live (>>WHEN 2 THRU \"Z\"; pb1364 golden); kb/Work PB2738")]
+    /// would delete a spec rule; the solution turns the rule off for this guard idiom (WiseOwl.Cobol.globalconfig, kb/Work
+    /// PB6318).</para></summary>
     private static bool MatchWhen(CtValue? subject, string whenText, CompileTimeExpressionEvaluator evaluator,
         DirectiveDiag diag)
     {
@@ -1077,12 +1050,12 @@ public static partial class ConditionalCompilationProcessor
     /// violation); the §2023:7.3.11.3 SR2 redefinition is COBOL1618. <see cref="At"/> is set before each directive
     /// (kb/Work PB82: the SOURCE origin of the directive line — the copybook's own file and line when the directive
     /// is inside copied text — never an index into the text being rendered).</summary>
-    private sealed class DirectiveDiag(DiagnosticBag? bag, string? sourcePath, FlagScanState flagScan, EditionInfo edition)
+    private sealed class DirectiveDiag(DiagnosticBag? bag, string? sourcePath, FlagState.Scan flagScan, EditionInfo edition)
         : ICtDiagnostics
     {
         /// <summary>The source file the directives are read from (kb/Work PB82 — the identity origin of unmapped text).</summary>
         public string? SourcePath => sourcePath;
-        private readonly FlagScanState _flagScan = flagScan;
+        private readonly FlagState.Scan _flagScan = flagScan;
         /// <summary>Where the directive being processed is: its file, physical line and column (kb/Work PB1801).</summary>
         public SourceLocation At = new SourceOrigin(sourcePath ?? "", 1).ToLocation(0);
 
@@ -1093,7 +1066,7 @@ public static partial class ConditionalCompilationProcessor
         {
             if (_flagScan.IsOn(FlagOption.Flag14CompileTimeArithmeticExpressions)
                 && FlagOptions.IsFlaggableCompileTimeArithmetic(tree))
-                FlagWarn(FlagOption.Flag14CompileTimeArithmeticExpressions, At);
+                FlagWarning(FlagOption.Flag14CompileTimeArithmeticExpressions, "a compile-time arithmetic expression", At);
         }
 
         /// <summary>The boolean-operator introduction gate over an evaluated directive fragment (kb/Work PB1370): a
@@ -1155,7 +1128,7 @@ public static partial class ConditionalCompilationProcessor
         public bool ScreenFragment(Antlr4.Runtime.Tree.IParseTree fragment, string text, bool compiled)
         {
             // A literal the directive line ends inside (§2023:6.4.2; kb/Work PB3245) has no value either.
-            bool closed = LiteralScreen.ReportUnterminated(fragment, edition, (_, descriptor, message) => Emit(descriptor.Code, message));
+            bool closed = LiteralScreen.ReportUnterminated(fragment, edition, v => Emit(v.Descriptor.Code, v.Message));
             foreach (var v in SeparatorRule.ArithmeticOperatorViolations(text, fragment, edition)) Emit(v.Descriptor.Code, v.Message);
             return LiteralScreen.Run(fragment, edition, new BagSink(bag ?? new DiagnosticBag(), At), compiled) && closed;
         }
@@ -1207,15 +1180,11 @@ public static partial class ConditionalCompilationProcessor
         public void Malformed(string where, string text) => Emit(Editions.Diagnostics.DiagnosticCatalog.DirectiveExpressionViolation.Code,
             $"{where}: malformed compile-time expression '{text}' (ISO §2023:7.3.6 / §2023:7.3.7 / §2023:7.3.8)");
 
-        /// <summary>Emit a migration-flag WARNING for a frontend-inline FLAG option (b / c) at
-        /// <paramref name="at"/> — the same code/message shape as <c>FlagConformancePass</c> for the bound
-        /// options, so the two collection sites are indistinguishable to the user.</summary>
-        public void FlagWarn(FlagOption option, SourceLocation at)
+        /// <summary>Report the warning a frontend-inline FLAG option (b / c) draws at <paramref name="at"/>: the ONE
+        /// <see cref="FlagOptions.Warning"/>, the compiler's <c>FlagConformancePass</c> reports for the bound options too.</summary>
+        public void FlagWarning(FlagOption option, string where, SourceLocation at)
         {
-            var info = FlagOptions.Info(option);
-            bag?.ReportWarning(FlagDirectiveLine.WarningCode(info.Directive),
-                $"{info.Change} — flagged by >>{FlagDirectiveLine.DirectiveWord(info.Directive)} {info.Word}",
-                at, default);
+            if (bag is not null) new BagSink(bag, at).Report(FlagOptions.Warning(option, where));
         }
 
         /// <summary>COBOL1567 / COBOL2773 — the §2023:8.3.2.1 word length and word characters of a directive-carried

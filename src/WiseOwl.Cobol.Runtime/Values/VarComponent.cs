@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+namespace WiseOwl.Cobol.Runtime;
+
+/// <summary>
+/// ⛔ ONE VARIABLE-LENGTH COMPONENT OF A <see cref="CobolVarGroup"/> CARRIER (ISO §2023:8.5.1.12; kb/Work PB6534): every fact
+/// the carrier states of one component, in one value, so the carrier is one list of them and a structural operation moves
+/// a component whole.
+/// </summary>
+/// <param name="Content">The component's current content: a dynamic-length elementary item's characters, a
+/// dynamic-capacity table's occurrences concatenated at its current capacity (§2023:8.5.1.12.2's positional correspondence
+/// puts the two sides' components in the same order, one for one). A NESTED component (one with
+/// <paramref name="Elements"/>) has no character content of its own and holds the empty string.</param>
+/// <param name="Elements">For a dynamic-capacity table of variable-length group elements (kb/Work PB2496), its occurrences'
+/// own carriers in occurrence order up to its current capacity; null for every other component.</param>
+/// <param name="Created">For a dynamic-capacity table of STORAGE with the INITIALIZED phrase, the element a statement
+/// creates in it at a 1-based occurrence number (its <c>CobolDynTable</c>'s creation seed, §2023:8.5.1.9.5's INITIALIZED
+/// default) as a carrier in the table's ELEMENT shape (kb/Work PB2690); null for every other component — a table without
+/// the phrase included, whose created content §2023:8.5.1.9.5 leaves undefined (<c>CobolDynTable.CreatedAs</c>). The
+/// storage builders state it (the emitted <c>AsVarImage</c>, <c>StorageCell.VarGroupAt</c>) only for a BY REFERENCE
+/// crossing (their <c>byReference</c> argument), never for a MOVE's sender or a BY CONTENT copy, so the carrier itself says
+/// which it is: <see cref="VarGroupConversion.Reshape"/> shows a storage table's occurrences past its capacity as they would
+/// be created, and <see cref="VarGroupConversion.Overlay"/> creates the ones the callee stored into from it; a conversion's
+/// result is a value and states none.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
+public readonly record struct VarComponent(string Content, CobolVarGroup[]? Elements = null, Func<int, CobolVarGroup>? Created = null)
+{
+    /// <summary>A component carried EMPTY: a zero-length item, or a table at capacity zero.</summary>
+    internal static readonly VarComponent EmptyContent = new("");
+
+    /// <summary>A plain component — a dynamic-length item or a table of fixed-length elements — is its content.</summary>
+    [GeneratedCodeCallable]
+    public static implicit operator VarComponent(string content) => new(content);
+}

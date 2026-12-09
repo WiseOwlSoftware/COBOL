@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The MarkFileRecordImageLeaves pass: row 29 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
+/// The MarkFileRecordImageLeaves pass: row 29 of the per-unit resolve pipeline (FilesResolved to FileRecordImageLeavesMarked).
 /// </summary>
 internal sealed class MarkFileRecordImageLeavesPass : IBindPass
 {
@@ -17,10 +17,13 @@ internal sealed class MarkFileRecordImageLeavesPass : IBindPass
     public PassPhase Requires => PassPhase.FilesResolved;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.FileRecordImageLeavesMarked;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.Appends(FactSetKind.WholeGroupReferenced, FactSetKind.ImageForcedItems);
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Files;
 
     /// <summary>The LAST resolve pass (<see cref="BindPipeline"/>): every FILE record area is filled WITHOUT conversion
     /// by READ/RETURN (ISO §2023:9.1.2 — the record area is one character image), so its numeric-DISPLAY leaves store their

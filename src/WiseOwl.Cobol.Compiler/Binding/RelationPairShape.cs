@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ WHICH §2023:8.8.4.2 COMPARISON A RELATION'S OPERAND PAIR SELECTS, decided ONCE, from BOTH operands, for
 /// every relation surface (IF, EVALUATE pairings and ranges, PERFORM UNTIL, SEARCH WHEN, abbreviated relations) —
@@ -33,7 +33,7 @@ internal enum RelationPairShape
 
 /// <summary>The ONE classifier of a relation's operand pair (<see cref="RelationPairShape"/>). Asked by the relation
 /// checkpoint's screens (<c>StatementValidation.CheckRelationalOperands</c>) and by the relation's construction
-/// (<c>RelationConditionBinder.CheckedRelational</c>), so what is screened and what is emitted cannot disagree about which
+/// (<c>ConditionBinder.CheckedRelational</c>), so what is screened and what is emitted cannot disagree about which
 /// comparison the pair is.</summary>
 internal static class RelationPair
 {

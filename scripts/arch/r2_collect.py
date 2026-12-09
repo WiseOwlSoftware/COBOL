@@ -61,10 +61,15 @@ DECISIONS.
     fewer than two votes agree: never filed. An upheld finding takes the CORRECTIONS of the skeptics that upheld it,
     each lens only for the fields it judged (site: files, sites, members, existing_note; rule: design_ref, wave_kind,
     severity; scenario: measurement, harm, spec_refs), and is validated again afterwards.
-  * ONE MECHANISM, ONE NOTE (C3). Upheld findings of the same wave kind whose members overlap (equal, or one a member
-    of the other's type) or whose sites overlap (same file, intersecting line ranges) are one mechanism, whichever
-    finder, pair or dimension found them; `mechanisms` lists each with every id, and the most specific record (the
-    fewest files, then sites) is its primary. `file_census_notes.py --r2` files one note per mechanism.
+  * ONE MECHANISM, ONE NOTE (C3; PB3259). Upheld findings are one mechanism, whichever finder, pair or dimension found
+    them, only when they are of the same wave kind, name mostly the same members (at least MEMBER_SHARE of the EXACT
+    member names of either; a type is not its member, and a finding with no member merges with nothing) and say the
+    same thing (at least STATEMENT_SHARE of the words of their rule and target). A code SITE two findings share, or a
+    type one names and the other has a member of, is not a mechanism. A finding joins a group only when it matches
+    EVERY finding in it, so a chain of pairwise matches never joins its ends. `mechanisms` lists each with every id,
+    and the most specific record (the fewest files, then sites) is its primary; `file_census_notes.py --r2` decides it
+    again from the upheld findings and files one note per mechanism, matching an earlier batch's note by the same test
+    (`scripts/arch/r2_mechanism_cases.json` pins it with the real mis-matches of batches 1a and 1b).
   * A pair is COMPLETE when the union of its finders' `read` lines equals the shard's files. A pair's null result is
     ACCEPTED only when it is complete and examined (`null-check`).
   * The batch is COMPLETE when every pair is complete, every null is examined and no finding is unverified; until
@@ -123,11 +128,13 @@ LENS_FIELDS = {"site": ("files", "sites", "members", "existing_note"),
                "rule": ("design_ref", "wave_kind", "severity"),
                "scenario": ("measurement", "harm", "spec_refs")}
 # review-<pair>--f<k>.jsonl · null-<pair>.jsonl · refute-<pair>--c<j>--<lens>.jsonl
-CHECKPOINT = re.compile(r"^(?P<kind>review|null|refute)-(?P<pair>.+?--[a-z][a-z-]*?)"
-                        r"(?:--f(?P<k>\d+)|--c(?P<j>\d+)--(?P<lens>site|rule|scenario))?\.jsonl$")
-SITE = re.compile(r"^(?P<path>[^\s:]+)(?::(?P<a>\d+)(?:-(?P<b>\d+))?)?")
+# · adjudicate-<pair>--c<j>.jsonl (PB6357 item 5: the Opus refuter's decision on a finding the lens skeptics split on)
+CHECKPOINT = re.compile(r"^(?P<kind>review|null|refute|adjudicate)-(?P<pair>.+?--[a-z][a-z-]*?)"
+                        r"(?:--f(?P<k>\d+)|--c(?P<j>\d+)(?:--(?P<lens>site|rule|scenario))?)?\.jsonl$")
+ADJUDICATION = "adjudication"   # the key under which a finding's adjudication sits in `votes` beside its three lenses
 GLOBAL_PAIR = "global--duplication"   # the ONE whole-codebase clone pass (design §3 R2, B4)
-LINE_TYPES = {"review": ("read", "finding", "done"), "null": ("null-check", "finding", "read"), "refute": ("verdict",)}
+LINE_TYPES = {"review": ("read", "finding", "done"), "null": ("null-check", "finding", "read"), "refute": ("verdict",),
+              "adjudicate": ("adjudication",)}
 
 
 def read_jsonl(p: Path):
@@ -147,7 +154,8 @@ def checkpoint_name(name: str):
     """-> (kind, pair, k, lens) of a checkpoint file name, or None."""
     m = CHECKPOINT.match(name)
     if not m or (m["kind"] == "review" and not m["k"]) or (m["kind"] == "refute" and not m["lens"]) \
-            or (m["kind"] == "null" and (m["k"] or m["lens"])):
+            or (m["kind"] == "null" and (m["k"] or m["j"] or m["lens"])) \
+            or (m["kind"] == "adjudicate" and (not m["j"] or m["lens"])):
         return None
     return m["kind"], m["pair"], int(m["k"]) if m["k"] else None, m["lens"]
 
@@ -221,6 +229,13 @@ def scan(out: Path):
             continue
         kind, name, k, lens = c
         pair = pairs[name]
+        if kind == "adjudicate":
+            for r in read_jsonl(p):
+                if r.get("type") == ADJUDICATION and isinstance(r.get("upheld"), bool):
+                    votes[r.get("finding")][ADJUDICATION] = r
+                elif r.get("type") == "corrupt":
+                    pair["corrupt"] += 1
+            continue
         if kind == "refute":
             for r in read_jsonl(p):
                 if r.get("type") == "verdict" and r.get("lens") == lens:
@@ -275,61 +290,58 @@ def pin_tracked(commit: str) -> set[str]:
     return set(ls.splitlines())
 
 
-# ── one mechanism, one note (the w1034 refuter's C3) ─────────────────────────────────────────────────────────────
-def site_ranges(rec):
-    out = []
-    for s in rec.get("sites") or []:
-        m = SITE.match(s.strip())
-        if m and m["a"]:
-            out.append((m["path"], int(m["a"]), int(m["b"] or m["a"])))
-    return out
+# ── one mechanism, one note (the w1034 refuter's C3; kb/Work PB3259) ────────────────────────────────────────────────
+# A mechanism is the finder's RULE and TARGET statements carried by one set of members. Two findings are one mechanism
+# only when they say the same thing (their statements share words) of mostly the same members (the exact member
+# names, never a type and its member: a code SITE or a type that two defects both touch is not a shared mechanism).
+MEMBER_SHARE = 0.5      # |exact members in both| / |exact members in either|, at least this
+STATEMENT_SHARE = 0.2   # the same measure over the words (4+ letters) of rule + target; the real same-mechanism pairs
+#                         of batches 1a and 1b score 0.29-0.39, the distinct pairs that shared a member 0.10-0.16
+WORD = re.compile(r"[A-Za-z][A-Za-z0-9_]{3,}")
 
 
-def members_overlap(a, b) -> bool:
-    for x in a:
-        for y in b:
-            if x == y or x.startswith(y + ".") or y.startswith(x + "."):
-                return True
-    return False
+def _share(x: set, y: set) -> float:
+    return len(x & y) / len(x | y) if x | y else 1.0
+
+
+def statement_words(rec) -> set[str]:
+    return {w.lower() for w in WORD.findall("%s %s" % (rec.get("rule") or "", rec.get("target") or ""))}
 
 
 def same_mechanism(a: dict, b: dict) -> str | None:
-    """-> why two upheld findings are ONE mechanism (one wave, one note), or None."""
+    """-> why two findings (or a finding and a filed note: the note's `r2_members`, rule and target) are ONE mechanism
+    (one wave, one note), or None. The same wave kind, a member set that is at least MEMBER_SHARE the same and
+    statements that are at least STATEMENT_SHARE the same. A finding with no member names no mechanism: never merged."""
     if a["wave_kind"] != b["wave_kind"]:
         return None
-    if members_overlap(a.get("members") or [], b.get("members") or []):
-        return "the same wave kind on overlapping members"
-    for p, x1, x2 in site_ranges(a):
-        for q, y1, y2 in site_ranges(b):
-            if p == q and x1 <= y2 and y1 <= x2:
-                return "the same wave kind on overlapping sites (%s)" % p
-    return None
+    ma, mb = set(a.get("members") or []), set(b.get("members") or [])
+    if not ma or not mb or _share(ma, mb) < MEMBER_SHARE:
+        return None
+    if _share(statement_words(a), statement_words(b)) < STATEMENT_SHARE:
+        return None
+    return "the same wave kind, members and statement of the mechanism"
 
 
 def mechanisms(upheld: list[dict]) -> list[dict]:
-    parent = list(range(len(upheld)))
-
-    def root(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-    links = []
-    for i in range(len(upheld)):
-        for j in range(i + 1, len(upheld)):
-            w = same_mechanism(upheld[i], upheld[j])
-            if w:
-                links.append((i, w))
-                parent[root(j)] = root(i)
-    groups = defaultdict(list)
-    for i in range(len(upheld)):
-        groups[root(i)].append(i)
+    """Complete linkage: a finding joins a group only when it is the same mechanism as EVERY finding already in it, so a
+    chain A~B, B~C never makes A and C one note (single linkage did)."""
+    groups: list[list[int]] = []
+    why: dict[int, str] = {}
+    for i, rec in enumerate(upheld):
+        for g in groups:
+            ws = [same_mechanism(upheld[j], rec) for j in g]
+            if all(ws):
+                g.append(i)
+                why[i] = ws[0]
+                break
+        else:
+            groups.append([i])
     out = []
-    for members in groups.values():
-        g = [upheld[i] for i in members]
-        prim = min(g, key=lambda r: (len(r["files"]), len(r["sites"]), r["id"]))
-        out.append({"primary": prim["id"], "ids": sorted(r["id"] for r in g),
-                    "why": sorted({w for i, w in links if i in members})})
+    for g in groups:
+        recs = [upheld[i] for i in g]
+        prim = min(recs, key=lambda r: (len(r["files"]), len(r["sites"]), r["id"]))
+        out.append({"primary": prim["id"], "ids": sorted(r["id"] for r in recs),
+                    "why": sorted({why[i] for i in g if i in why})})
     return sorted(out, key=lambda m: m["primary"])
 
 
@@ -371,12 +383,17 @@ def collect(out: Path, tracked: set[str] | None = None):
         counts = defaultdict(int)
         for fid, rec in sorted(pair["findings"].items()):
             rec = dict(rec, pair=name, shard=shard, dimension=dim)
-            v = votes.get(fid, {})
+            v = dict(votes.get(fid, {}))
+            adj = v.pop(ADJUDICATION, None)
             stand = {lens: x for lens, x in v.items() if not x.get("refuted")}
             fall = [x for x in v.values() if x.get("refuted")]
             rec["votes"] = {lens: ("refuted" if x.get("refuted") else "upheld") for lens, x in v.items()}
+            # the three lenses decide by majority; the Opus refuter's adjudication, once it exists, decides a split
+            up, down = (adj["upheld"], not adj["upheld"]) if adj else (len(stand) >= 2 and len(fall) < 2, len(fall) >= 2)
+            if adj:
+                rec["votes"][ADJUDICATION] = "upheld" if up else "refuted"
             bad = ["two different records under the id %s" % fid] if fid in pair["clash"] else problems(rec, tracked)
-            if not bad and len(stand) >= 2 and len(fall) < 2:
+            if not bad and up:
                 rec, rec["corrections_applied"] = corrected(rec, stand)
                 bad = ["after the skeptics' corrections: " + b for b in problems(rec, tracked)]
             why = None if bad else demote(rec, dim)
@@ -386,9 +403,9 @@ def collect(out: Path, tracked: set[str] | None = None):
                 bucket = "already_tracked"
             elif why:
                 bucket, rec["lead_reason"] = "leads", why
-            elif len(fall) >= 2:
+            elif down:
                 bucket = "refuted"
-            elif len(stand) >= 2:
+            elif up:
                 bucket = "upheld"
             else:
                 bucket = "unverified"
@@ -455,22 +472,46 @@ def summary(rep) -> str:
                 len(rep["unverified"]), len(rep["leads"]), len(rep["invalid"]), len(rep["already_tracked"])))
 
 
-def plan_entry(slug: str, shard: str | None, dim: str, pair, votes, files=(), lines=None) -> dict | None:
+def plan_entry(slug: str, shard: str | None, dim: str, pair, votes, files=(), lines=None, mix: str = "new") -> dict | None:
     """One pair's work left, from disk, or None when it has none: the files no finder read (with their lines), the
     findings on disk (their count), the examined null, and per lens the findings no skeptic has decided."""
     ids = sorted(pair["findings"]) if pair else []
     read = pair["read"] if pair else set()
     e = {"slug": slug, "shard": shard, "dim": dim, "finders": max(pair["finders"], default=0) if pair else 0,
-         "findings": len(ids), "undecided": {lens: [i for i in ids if lens not in votes.get(i, {})] for lens in LENSES}}
+         "findings": len(ids), "undecided": {lens: [i for i in ids if lens not in votes.get(i, {})] for lens in LENSES},
+         # the lens verdicts on disk (refuted?) and the ids already adjudicated: the workflow finds the findings the
+         # lens skeptics split on from them and its skeptics' returns (PB6357 item 5)
+         "votes": {i: {lens: votes[i][lens]["refuted"] for lens in LENSES if lens in votes[i]}
+                   for i in ids if any(lens in votes.get(i, {}) for lens in LENSES)},
+         "adjudicated": [i for i in ids if ADJUDICATION in votes.get(i, {})]}
+    # SPLIT: all three lenses decided, not unanimously, no adjudication yet: work for the Opus refuter. A pair on the `old`
+    # mix is never adjudicated (the workflow skips it, and collect decides its split findings by majority), so it has none
+    # (branch review R1-4: it would be listed as work left on every launch and no agent could clear it).
+    e["split"] = [] if mix == "old" else [
+        i for i in ids if ADJUDICATION not in votes.get(i, {}) and all(lens in votes.get(i, {}) for lens in LENSES)
+        and len({votes[i][lens]["refuted"] for lens in LENSES}) > 1]
     if slug == GLOBAL_PAIR:   # the clone pass reads census families, not shard files: it is done when it says so
         e["done"] = bool(pair and pair["done"])
-        return e if not e["done"] or any(e["undecided"].values()) else None
+        return e if not e["done"] or any(e["undecided"].values()) or e["split"] else None
     e["unread"] = [[f, lines[f]] for f in files if f not in read]
     e["null_checked"] = bool(pair and pair["null_checked"])
-    return e if e["unread"] or any(e["undecided"].values()) or not (ids or e["null_checked"]) else None
+    return e if e["unread"] or any(e["undecided"].values()) or e["split"] or not (ids or e["null_checked"]) else None
 
 
-def plan(out: Path, only: list[str] | None = None) -> dict:
+MIXES = ("new", "old", "ab")
+
+
+def mix_of(mix: str, index: int) -> str:
+    """The model mix of the pair at `index` of the batch's full pair list (PB6357 item 5): `new` (Sonnet finders, passes,
+    null examiners and lens skeptics; an Opus refuter for a split verdict), `old` (every role on Opus, no adjudication) or
+    `ab`, the A/B of batch 2a: even pairs new, odd pairs old. By POSITION in the full list, so a relaunch of the pairs
+    with work left keeps each pair on the mix it started on."""
+    if mix not in MIXES:
+        raise SystemExit("--mix is one of %s, not %r" % ("/".join(MIXES), mix))
+    return ("new" if index % 2 == 0 else "old") if mix == "ab" else mix
+
+
+def plan(out: Path, only: list[str] | None = None, mix: str = "new") -> dict:
     """The next launch's PLAN, from disk (never from agent returns, the w1034 refuter's C2): the batch's settings, the
     shards its pairs need, and one entry per pair with work left (of `only`'s shards, or the clone pass `global`)."""
     bf = out / "batch-args.json"
@@ -480,10 +521,10 @@ def plan(out: Path, only: list[str] | None = None) -> dict:
     if Path(args["outDir"]).resolve() != out.resolve():
         raise SystemExit("%s names the batch directory %s, not %s: a moved batch is rewritten with r2_inputs.py "
                          "--batch" % (bf, args["outDir"], out))
-    return plan_of(args, *scan(out), only)
+    return plan_of(args, *scan(out), only, mix)
 
 
-def plan_of(args: dict, pairs, votes, only: list[str] | None = None) -> dict:
+def plan_of(args: dict, pairs, votes, only: list[str] | None = None, mix: str = "new") -> dict:
     """The plan of the batch `args` over the on-disk state `pairs`, `votes` (`scan`'s; empty for a batch not yet
     launched, which is how `r2_inputs.py --batch` sizes a new one)."""
     known = [s["id"] for s in args["shards"]] + (["global"] if args.get("duplicationPass") else [])
@@ -496,9 +537,10 @@ def plan_of(args: dict, pairs, votes, only: list[str] | None = None) -> dict:
         lines = dict(zip(s["files"], s["fileLines"]))
         for d in args["dimensions"]:
             slug = "%s--%s" % (s["id"], d)
-            entries.append(plan_entry(slug, s["id"], d, pairs.get(slug), votes, s["files"], lines))
+            entries.append(plan_entry(slug, s["id"], d, pairs.get(slug), votes, s["files"], lines, mix_of(mix, len(entries))))
     if args.get("duplicationPass") and (only is None or "global" in only):
-        entries.append(plan_entry(GLOBAL_PAIR, None, "duplication", pairs.get(GLOBAL_PAIR), votes))
+        entries.append(plan_entry(GLOBAL_PAIR, None, "duplication", pairs.get(GLOBAL_PAIR), votes, mix=mix_of(mix, len(entries))))
+    entries = [e and dict(e, mix=mix_of(mix, i)) for i, e in enumerate(entries)]
     work = [e for e in entries if e]
     used = {e["shard"] for e in work}
     return {**{k: args[k] for k in ("batch", "pinnedTree", "pinCommit", "outDir", "inputsDir", "stopFile",
@@ -520,10 +562,11 @@ def launch_script(pl: dict) -> str:
     return PLAN_LINE.sub(lambda _: line, body, count=1)
 
 
-def launch(out: Path, b: dict, reserve: float = 0.0, only: list[str] | None = None, rl: dict | None = None):
+def launch(out: Path, b: dict, reserve: float = 0.0, only: list[str] | None = None, rl: dict | None = None,
+           mix: str = "new"):
     """Plan the next launch from disk and size it; -> (plan, estimate). Writes `<out>/launch.js` only when the plan
     has work and fits the room left; otherwise removes any earlier one, so a stale plan is never launched."""
-    pl = plan(out, only)
+    pl = plan(out, only, mix)
     est = r2_cost.size(pl, rl or r2_cost.rules(), b, reserve)
     target = out / "launch.js"
     target.unlink(missing_ok=True)
@@ -555,6 +598,9 @@ def append(path: Path, line: str, tracked: set[str] | None = None) -> str:
     if rec["type"] == "verdict":
         if rec.get("lens") != lens or not isinstance(rec.get("refuted"), bool) or not rec.get("finding"):
             raise ValueError("a verdict names its finding, lens %r and refuted true|false" % lens)
+    if rec["type"] == ADJUDICATION:
+        if not isinstance(rec.get("upheld"), bool) or not rec.get("finding") or not rec.get("why"):
+            raise ValueError("an adjudication names its finding, upheld true|false and why")
     if rec["type"] == "finding":
         prefix = "%s--f%d#" % (pair, k) if kind == "review" else "%s--null#" % pair
         if not str(rec.get("id", "")).startswith(prefix) or not str(rec["id"])[len(prefix):].isdigit():
@@ -612,6 +658,13 @@ def self_test():
             return True
         return False
 
+    def refuses_value(fn) -> bool:
+        try:
+            fn()
+        except ValueError:
+            return True
+        return False
+
     tracked = {"src/A.cs", "src/B.cs", "src/C.cs"}
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
@@ -651,6 +704,36 @@ def self_test():
         rep = collect(out, tracked)
         ids = lambda b: sorted(r["id"] for r in rep[b])  # noqa: E731
         arm("two of three skeptics failing to refute UPHOLDS", ids("upheld") == sorted([f % 1, f % 8, f2]))
+        # PB6357 item 5: f1#1 is a 2-1 split (scenario refuted it); an Opus refuter's adjudication decides it
+        adj = out / "adjudicate-s1--architecture--c1.jsonl"
+        pl_split = plan(out)
+        arm("a finding all three lenses decided, not unanimously, with no adjudication, is the pair's split work",
+            f % 1 in {e["slug"]: e for e in pl_split["pairs"]}["s1--architecture"]["split"]
+            and f % 2 not in {e["slug"]: e for e in pl_split["pairs"]}["s1--architecture"]["split"])
+        old_pair = {e["slug"]: e for e in plan(out, mix="old")["pairs"]}.get("s1--architecture", {"split": ["no pair"]})
+        arm("a pair on the old mix has no split work (never adjudicated: collect decides it by majority; review R1-4)",
+            old_pair["split"] == [] and old_pair.get("mix") == "old")
+        write(adj, [{"type": "adjudication", "finding": f % 1, "upheld": False, "why": "the scenario does not occur"}], broken=False)
+        rep_adj = collect(out, tracked)
+        arm("an adjudication REFUTES a split finding the majority would have upheld, and is on its record",
+            [r["id"] for r in rep_adj["refuted"] if r["id"] == f % 1] == [f % 1]
+            and f % 1 not in [r["id"] for r in rep_adj["upheld"]])
+        write(adj, [{"type": "adjudication", "finding": f % 1, "upheld": True, "why": "it occurs"}], broken=False)
+        arm("an adjudication UPHOLDS a split finding", f % 1 in [r["id"] for r in collect(out, tracked)["upheld"]])
+        arm("an adjudicated finding leaves the pair's split work",
+            not {e["slug"]: e for e in plan(out)["pairs"]}.get("s1--architecture", {"split": []})["split"])
+        adj.unlink()
+        arm("the adjudicate checkpoint is named adjudicate-<pair>--c<j>; a lens or a missing chunk is no checkpoint",
+            checkpoint_name("adjudicate-s1--code--c2.jsonl") == ("adjudicate", "s1--code", None, None)
+            and checkpoint_name("adjudicate-s1--code--c2--site.jsonl") is None and checkpoint_name("adjudicate-s1--code.jsonl") is None)
+        arm("--append refuses an adjudication with no verdict or no reason",
+            refuses_value(lambda: append(out / "adjudicate-s1--architecture--c9.jsonl",
+                                         json.dumps({"type": "adjudication", "finding": f % 1, "upheld": "yes", "why": "w"})))
+            and refuses_value(lambda: append(out / "adjudicate-s1--architecture--c9.jsonl",
+                                             json.dumps({"type": "adjudication", "finding": f % 1, "upheld": True}))))
+        arm("--mix ab: even pairs run the new mix, odd pairs the old, by position in the full pair list; an unknown mix is refused",
+            [mix_of("ab", i) for i in range(4)] == ["new", "old", "new", "old"] and mix_of("old", 3) == "old"
+            and refuses(lambda: mix_of("sometimes", 0)))
         arm("two refutations REFUTE", ids("refuted") == [f % 2])
         arm("one vote is UNVERIFIED, never filed", ids("unverified") == [f % 3])
         inv = {r["id"]: r["problems"] for r in rep["invalid"]}
@@ -682,10 +765,24 @@ def self_test():
         arm("an upholding skeptic's correction is applied to the fields of ITS lens only",
             up[f % 8]["files"] == ["src/A.cs", "src/B.cs"] and up[f % 8]["severity"] == "Warning" and
             [a["field"] for a in up[f % 8]["corrections_applied"]] == ["files"])
-        arm("findings of two finders on the same site and member are ONE mechanism, both ids kept",
-            {"primary": f % 1, "ids": sorted([f % 1, f2]), "why": ["the same wave kind on overlapping members"]} in rep["mechanisms"])
+        arm("findings of two finders on the same members and statements are ONE mechanism, both ids kept",
+            {"primary": f % 1, "ids": sorted([f % 1, f2]),
+             "why": ["the same wave kind, members and statement of the mechanism"]} in rep["mechanisms"])
         arm("a different member at a different site stays its own mechanism",
             {"primary": f % 8, "ids": [f % 8], "why": []} in rep["mechanisms"])
+        cases = json.loads((Path(__file__).parent / "r2_mechanism_cases.json").read_text(encoding="utf-8"))["cases"]
+        wrong = [c["name"] for c in cases if bool(same_mechanism(c["a"], c["b"])) != c["same"]]
+        arm("PB3259: the real mis-matches of batches 1a and 1b stay apart, the real duplicates stay one (%d cases)" % len(cases)
+            + (": " + "; ".join(wrong) if wrong else ""), cases and not wrong)
+        mem = lambda *ns: ["N.T.M%d" % n for n in ns]  # noqa: E731
+        stmt = {"rule": "one rule in one place for the punch tables", "target": "read the punch tables through ZonedSign"}
+        chain = [dict(rec(i), id="c%d" % i, members=mem(*ms), **stmt) for i, ms in
+                 ((1, (1, 2, 3, 4)), (2, (2, 3, 4, 5)), (3, (3, 4, 5, 6)))]
+        arm("PB3259: A~B and B~C never make A and C one mechanism (complete linkage)",
+            [m["ids"] for m in mechanisms(chain)] == [["c1", "c2"], ["c3"]])
+        arm("PB3259: a type and a member of it are two members, and a finding with no member merges with nothing",
+            not same_mechanism(dict(rec(1), members=["N.T"], **stmt), dict(rec(2), members=["N.T.M1"], **stmt))
+            and not same_mechanism(dict(rec(1), members=[], **stmt), dict(rec(2), members=[], **stmt)))
         p = rep["pairs"]
         arm("the union of two finders' reads makes a pair COMPLETE", p["s1--architecture"]["complete"])
         arm("a pair missing a file lists it", p["s1--performance"]["missing"] == ["src/B.cs"])
@@ -780,6 +877,9 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--launch", action="store_true",
                     help="with --out: size the next launch's plan and write <batch dir>/launch.js when it fits")
+    ap.add_argument("--mix", default="new", choices=MIXES,
+                    help="with --launch: the model mix (PB6357 item 5): new = Sonnet roles, Opus refuter of split verdicts "
+                         "(default); old = every role on Opus; ab = even pairs new, odd pairs old, the A/B of batch 2a")
     ap.add_argument("--shards", help="with --launch: plan only these shards (comma-separated; `global` is the clone "
                                      "pass), the parts a refused launch names")
     r2_cost.add_budget_args(ap)
@@ -805,8 +905,8 @@ def main():
         ap.error("--out is required")
     if a.launch:
         only = [s.strip() for s in a.shards.split(",") if s.strip()] if a.shards else None
-        pl, est = launch(a.out, r2_cost.budget_from(a), a.session_reserve, only)
-        flags = "".join((" --borrow-days %d" % a.borrow_days if a.borrow_days else "",
+        pl, est = launch(a.out, r2_cost.budget_from(a), a.session_reserve, only, mix=a.mix)
+        flags = "".join((" --mix %s" % a.mix if a.mix != "new" else "", " --borrow-days %d" % a.borrow_days if a.borrow_days else "",
                          " --session-reserve %g" % a.session_reserve if a.session_reserve else ""))
         print(r2_cost.report(est, "launch of %s%s" % (a.out, " (shards %s)" % a.shards if a.shards else ""),
                              lambda p, i: "python scripts/arch/r2_collect.py --out %s --launch --shards %s%s" % (

@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -40,7 +40,7 @@ using Core = CobolParserCore;
 /// that a format specifies a literal of the class and category of constant-name-1" — and §2023:13.10.4 GR1 — "as if
 /// literal-1 or the text represented by compilation-variable-name-1 were written where constant-name-1 is written".
 /// The caller hands the screen the constant reading of its own phase (<see cref="ConstantReading"/>: the data bind's
-/// <c>DataBinder.ReadConstant</c>, or <c>SymbolTable.IdentifyConstantBeforeBind</c> before it), and the constant's literal is
+/// <c>DataBinder.ReadConstant</c>, or <c>PreBindConstants.Identify</c> before it), and the constant's literal is
 /// then held to the SAME rules as a written one — its class (alphanumeric or national), the zero-length exclusion and
 /// the formation rule — so a constant-name is never a second path with rules of its own.</para>
 /// </summary>
@@ -51,13 +51,28 @@ internal static class ExternalizedName
         phrase.literal()?.GetText() ?? phrase.cobolWord().GetText();
 
     /// <summary>The value an AS phrase gives, WITHOUT diagnosing — for a reader that must know the externalized name
-    /// but is not the phrase's screen (SymbolTable.RepositoryScope, kb/Work PB974). Null for any operand <see cref="Screen"/>
+    /// but is not the phrase's screen (RepositoryScope, kb/Work PB974). Null for any operand <see cref="Screen"/>
     /// would reject, so both agree on which names exist. <paramref name="dialectLevel"/> is the edition's year, whose
     /// spelling the name is formed in (kb/Work PB2840), as the screen forms it.</summary>
     public static string? Peek(Core.ExternalizedNamePhraseContext phrase, Func<Core.CobolWordContext, ConstantReading> constants,
         int dialectLevel) =>
         Screen(phrase, constants, new EditionContext(dialectLevel), DiagnosticCatalog.ExternalizedNameLiteral, "", "", "",
             LiteralEnvironment.Unscoped, rejectZeroLength: true);
+
+    /// <summary>⛔ THE ONE READING OF THE EXTERNAL CLAUSE'S <c>AS literal-1</c> (ISO §2023:13.18.22.2; kb/Work PB511, PB2724),
+    /// for both entries that host the one <c>externalClause</c> rule: the file description entry and the data description
+    /// entry. Null when the clause writes no AS phrase, or (having reported COBOL2156) when §2023:13.18.22.3 SR3 refuses
+    /// its operand — "Literal-1 shall be an alphanumeric or national literal and shall be neither a figurative constant
+    /// nor a zero-length literal." <paramref name="subject"/> is the message's source-shaped name of the entry, e.g.
+    /// <c>file 'F'</c>; the caller has positioned <paramref name="edition"/>. The default when this is null is
+    /// <c>ExternalClauseName.Of</c>'s.</summary>
+    public static string? AsLiteralOf(Core.ExternalClauseContext clause, string subject,
+        Func<Core.CobolWordContext, ConstantReading> constants, EditionContext edition, LiteralEnvironment env) =>
+        clause.externalizedNamePhrase() is { } asPhrase
+            ? Screen(asPhrase, constants, edition, DiagnosticCatalog.ExternalClauseAsLiteral,
+                $"{subject} IS EXTERNAL AS {Written(asPhrase)}", "literal-1", "ISO §2023:13.18.22.3 SR3", env,
+                rejectZeroLength: true)
+            : null;
 
     /// <summary>Screen one AS phrase's operand against its clause's syntax rule and return the externalized name it
     /// FORMS (see <see cref="Form"/>), or null (having reported) on violation.</summary>
@@ -148,7 +163,7 @@ internal static class ExternalizedName
             return folded;
         }
         // One literal token, decoded by the ONE decoder a constant entry's literal-1 also takes.
-        var token = ConstantEntryBinder.LiteralTokenValue(nn, where);
+        var token = ConstantOperandEvaluator.LiteralTokenValue(nn, where);
         if (token.Category == PicCategory.Boolean)
         {
             reject($"{tag} shall be an alphanumeric or national literal — a boolean literal is not an "

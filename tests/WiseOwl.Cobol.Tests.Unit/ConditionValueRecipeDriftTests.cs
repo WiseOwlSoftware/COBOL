@@ -36,7 +36,7 @@ public sealed class ConditionValueRecipeDriftTests
 {
     private static IEnumerable<(string Rel, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (f.Contains("Generated", StringComparison.Ordinal)) continue;
@@ -58,7 +58,7 @@ public sealed class ConditionValueRecipeDriftTests
         Assert.Contains("ValueImageOf(", set, StringComparison.Ordinal);
         Assert.Contains(CompilerSources(),
             s => s.Rel.EndsWith("DataEmitter.cs", StringComparison.Ordinal)
-              && s.Text.Contains("ValueImageOf(DataItem item, string raw) => _values.InitializerFrom(item, raw)",
+              && s.Text.Contains("ValueImageOf(DataItem item, string raw) => EmitHole.Text(_values.InitializerFrom(item, raw))",
                                  StringComparison.Ordinal));
     }
 
@@ -79,7 +79,7 @@ public sealed class ConditionValueRecipeDriftTests
             // the index-augment and SET CONTENT arms encode a numeric item's byte window through it for
             // reasons that have nothing to do with a VALUE clause, so listing it would make this assertion
             // fire on code the rule does not govern.
-            "StrStore", "StrStoreBoolean", "UnscaledAtScale", "RepeatToWidth", "FigurativeConstants",
+            "StrStore", "StrStoreBoolean", "UnscaledDigitsAtScale", "RepeatToWidth", "FigurativeConstants",
             "FigurativeInitializer", "EditedImageOfNumericValue", "LocaleEditCompose", "RawValueAsFloat",
         ];
         var hits = primitives.Where(p => code.Contains(p, StringComparison.Ordinal)).ToList();
@@ -94,14 +94,17 @@ public sealed class ConditionValueRecipeDriftTests
     /// caller is a fourth copy of §2023:13.18.63.3 SR6 (feedback_one_rule_one_place); the SET store used to be
     /// exactly such a site, spelled differently.
     /// <para>The three are the recipe that composes the image (<c>ValueInitializer</c>), the membership test
-    /// that compares against it (<c>MembershipRenderer</c> — §2023:8.8.4.5.3 GR2 compares by the relation-condition
+    /// that compares against it (<c>ConditionRenderer</c> — §2023:8.8.4.5.3 GR2 compares by the relation-condition
     /// rules, so the store and the test must see the same image), and, since kb/Work PB920, the BINDER's
     /// §2023:13.18.63.3 SR26 / SR27 screens (<c>DataBinder.ConditionValueOf</c>). The third was added
     /// DELIBERATELY and is named here rather than worked around: those two syntax rules compare "<i>the value
     /// of</i>" two VALUE-clause operands, and on a numeric-edited subject that value IS the edited image —
     /// §2023:8.8.4.2.1's NOTE, "<i>All comparisons involving numeric-edited data items are alphanumeric or national
     /// comparisons, including when the associated VALUE clause is a numeric literal</i>". A screen that composed
-    /// its own image would be the very drift this test exists to catch.</para></summary>
+    /// its own image would be the very drift this test exists to catch.</para>
+    /// <para>The rule itself lives in the binder, <c>ValueClauseImage</c> (kb/Work PB6832 took it out of the emitter's
+    /// <c>ValueInitializer</c> so the binder's screens do not reach into the C# back end); its file is listed as the home,
+    /// not as a fourth reader.</para></summary>
     [Fact]
     public void TheNumericEditedValueImage_HasExactlyThreeReaders()
     {
@@ -110,7 +113,7 @@ public sealed class ConditionValueRecipeDriftTests
             .Select(s => Path.GetFileName(s.Rel))
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
-        Assert.Equal(["DataBinder.cs", "MembershipRenderer.cs", "ValueInitializer.cs"], callers);
+        Assert.Equal(["ConditionRenderer.cs", "DataBinder.cs", "ValueClauseImage.cs", "ValueInitializer.cs"], callers);
     }
 
     /// <summary>⛔ AND THE COMPOSER TAKES NO EMIT CONTEXT (kb/Work PB920). SR6 is asked during BINDING as
@@ -123,7 +126,7 @@ public sealed class ConditionValueRecipeDriftTests
     public void TheNumericEditedValueImage_IsPhaseNeutral()
     {
         string values = CompilerSources()
-            .Single(s => s.Rel.EndsWith("ValueInitializer.cs", StringComparison.Ordinal)).Text;
+            .Single(s => s.Rel.EndsWith("ValueClauseImage.cs", StringComparison.Ordinal)).Text;
         Assert.Contains("EditedImageOfNumericValue(int dialectLevel, DataItem item, PicInfo pic, string raw)",
             values, StringComparison.Ordinal);
     }

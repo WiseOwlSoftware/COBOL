@@ -22,6 +22,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// Rejected alternative (D2): deriving straight from System.Object — universal dispatch would then need
 /// reflection or a marker interface, defeating AOT safety.
 /// </summary>
+[GeneratedCodeCallable]
 public abstract class CobolObject
 {
     /// <summary>Dynamic/universal method dispatch (D10/D-U2; §2023:14.9.23.3 SR6/SR7): each emitted class
@@ -33,8 +34,11 @@ public abstract class CobolObject
     /// only a BOUND method's residual violation is §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL. Reaching THIS root means no
     /// class in the hierarchy declares a MATCHING method of that name → EC-OO-METHOD (§2023:9.3.6 6); GR7b).
     /// <paramref name="returning"/> is null exactly when the INVOKE had no RETURNING.</summary>
+    /// <para>EC-OO-METHOD is raised when checking for it is enabled at the INVOKE; unchecked, the run unit terminates with no
+    /// condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>; kb/Work PB6353).</para>
+    [GeneratedCodeCallable]
     public virtual void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning) =>
-        throw new CobolFatalException("EC-OO-METHOD",
+        throw ExceptionState.OoMethodViolation(
             $"INVOKE: the runtime class '{GetType().Name}' implements no method named '{name}' that matches "
             + "the invocation (ISO §2023:9.3.6 6); §2023:14.9.23.4 GR7b)");
 
@@ -42,7 +46,7 @@ public abstract class CobolObject
     /// so the most-derived override is the object's run-time class's. Null for a factory object (whose own type is
     /// its factory type). ISO §2023:9.3.6 match rule 3 d) 5. asks it of the object a method is invoked on: an ACTIVE-CLASS
     /// FACTORY formal "shall evaluate to an object reference to the factory of the class specified in the invocation"
-    /// (<see cref="ActivationRelations"/>; kb/Work PB1112).</summary>
+    /// (<see cref="ActivationMatch.Matches"/>; kb/Work PB1112).</summary>
     protected internal virtual Type? __FactoryClassType => null;
 
     /// <summary>The INSTANCE type of the class this FACTORY object belongs to — overridden by every emitted factory
@@ -60,6 +64,7 @@ public abstract class CobolObject
     /// identifier-2 value reaches it already written in the compiled program's edition spelling
     /// (<c>RuntimeApi.ExternalizedNameInEdition</c>, <see cref="ExternalizedNames.FormInEdition"/>; kb/Work PB2991), as the
     /// literal does through <c>OoBinder.OoMethodNameOf</c>.</summary>
+    [GeneratedCodeCallable]
     public static string NormalizeMethodName(string raw) => CobolNames.Fold(ExternalizedNames.Form(raw));
 
     /// <summary>Adopt this object's CLASS static storage — every method's WORKING-STORAGE, OO deep-dive D3 — into
@@ -72,16 +77,18 @@ public abstract class CobolObject
 
     /// <summary>The INVOKE null-receiver guard (§2023:14.9.23.4 GR5): emitted before every instance dispatch —
     /// <c>CobolObject.RequireNonNull(recv).M(args)</c> — so a null object reference raises EC-OO-NULL (fatal,
-    /// Table 13) through the EC engine.</summary>
+    /// Table 13) through the EC engine when checking for it is enabled at the INVOKE, and otherwise terminates the run unit
+    /// with no condition raised (<see cref="ExceptionEngine.OoNullViolation"/>; kb/Work PB6353).</summary>
+    [GeneratedCodeCallable]
     public static T RequireNonNull<T>(T? receiver) where T : class =>
-        receiver ?? throw new CobolFatalException("EC-OO-NULL",
+        receiver ?? throw ExceptionState.OoNullViolation(
             "INVOKE: the object reference used as the receiver is null (ISO §2023:14.9.23.4 GR5)");
 
     /// <summary>⛔ THE ACTIVE-CLASS RETURNING ITEM'S CONFORMANCE FOR A UNIVERSAL INVOCATION (ISO §2023:14.9.23.4 GR7c) with
     /// §2023:14.8.3.3 rule 2 b) 4.; kb/Work PB2985), asked BEFORE the bound method runs by every method whose returning item is
     /// described ACTIVE-CLASS — each emitted <c>__CobolInvoke</c> case that has one, and the standard class BASE's New and
     /// FactoryObject (§2023:16.2). The method was invoked through a universal reference, so its ACTIVE-CLASS item is sent as a
-    /// universal object reference (<see cref="ActivationRelations.ActiveClassReturningViolation"/>) and a receiving item
+    /// universal object reference (<see cref="ReturningConformance.ActiveClassReturningViolation"/>) and a receiving item
     /// described with a class, an interface or ACTIVE-CLASS does not conform, whichever class the returned object has.
     /// EC-OO-UNIVERSAL is set to exist "if checking for it is enabled in both the activated method and the activating
     /// runtime element" (<paramref name="enabledInMethod"/> is the method's half, a property of its source; the standard
@@ -92,11 +99,12 @@ public abstract class CobolObject
     /// <param name="what">The INVOKE and method, for the message.</param>
     /// <param name="receiving">The invocation's returning item.</param>
     /// <param name="sending">The method's returning item.</param>
+    [GeneratedCodeCallable]
     public static void CheckActiveClassReturning(bool enabledInMethod, string what, ActivationDescription receiving,
                                                  ActivationDescription sending)
     {
         if (!enabledInMethod || !ExceptionState.OoUniversalChecking) return;
-        if (ActivationRelations.ActiveClassReturningViolation(receiving, sending) is { } why)
+        if (ReturningConformance.ActiveClassReturningViolation(receiving, sending) is { } why)
             throw new CobolFatalException("EC-OO-UNIVERSAL", $"{what}: {why} (ISO §2023:14.9.23.4 GR7c)");
     }
 
@@ -104,7 +112,7 @@ public abstract class CobolObject
     /// rule 4; kb/Work PB2985) — the formal half of <see cref="CheckActiveClassReturning"/>, asked by each emitted
     /// <c>__CobolInvoke</c> case for each of its ACTIVE-CLASS formals, after §2023:9.3.6's match bound the method and before
     /// it runs. The method was invoked through a universal reference, which rule 4 a) / b) do not admit, so the argument
-    /// supplied for an ACTIVE-CLASS formal does not conform (<see cref="ActivationRelations.ActiveClassFormalViolation"/>).
+    /// supplied for an ACTIVE-CLASS formal does not conform (<see cref="ArgumentConformance.ActiveClassFormalViolation"/>).
     /// EC-OO-UNIVERSAL is set to exist "if checking for it is enabled in both the activated method and the activating
     /// runtime element", the invocation is not successful and the method does not run; unchecked, nothing is set and the
     /// invocation proceeds (the match already required an object of the class the method runs on).</summary>
@@ -112,17 +120,18 @@ public abstract class CobolObject
     /// <param name="what">The INVOKE and method, for the message.</param>
     /// <param name="argument">The argument supplied for the formal.</param>
     /// <param name="formal">The method's formal parameter.</param>
+    [GeneratedCodeCallable]
     public static void CheckActiveClassFormal(bool enabledInMethod, string what, ActivationDescription argument,
                                               ActivationDescription formal)
     {
         if (!enabledInMethod || !ExceptionState.OoUniversalChecking) return;
-        if (ActivationRelations.ActiveClassFormalViolation(argument, formal) is { } why)
+        if (ArgumentConformance.ActiveClassFormalViolation(argument, formal) is { } why)
             throw new CobolFatalException("EC-OO-UNIVERSAL", $"{what}: {why} (ISO §2023:14.9.23.4 GR7c)");
     }
 
     /// <summary>Deliver an object reference that crossed a UNIVERSAL invocation (D10) into a receiving item of type
     /// <typeparamref name="T"/>. The delivery follows the SET rules (§2023:14.8.3.3), and through a universal receiver the
-    /// class of the object is a RUNTIME fact: the §2023:9.3.6 rule 6 match (<see cref="ActivationRelations.ReturningMatches"/>)
+    /// class of the object is a RUNTIME fact: the §2023:9.3.6 rule 6 match (<see cref="ActivationMatch.ReturningMatches"/>)
     /// already refused a method whose returning item's DESCRIPTION a SET could not send into the receiving item (an
     /// unrelated class, an interface the class does not implement; kb/Work PB2463), but a returning item described
     /// ACTIVE-CLASS — the standard class BASE's New and FactoryObject among them (§2023:16.2) — references an object of the
@@ -132,12 +141,17 @@ public abstract class CobolObject
     /// delivery runs for the invocation that proceeds because no checking was enabled. A non-conforming object
     /// is §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL when the activator checks for it,
     /// and otherwise still cannot proceed into typed code (<see cref="CobolImplementorFatalException"/>) — never an
-    /// unchecked cast's InvalidCastException.</summary>
-    public static T? NarrowUniversal<T>(object? value, string what) where T : class
+    /// unchecked cast's InvalidCastException.
+    /// <para>The SET of a typed object reference from EXCEPTION-OBJECT, which is a universal object reference (§2023:8.4.3.6.3
+    /// SR2), narrows through here too (kb/Work PB6353's sweep): its run-time type check is Table 13's EC-OO-UNIVERSAL ("A
+    /// runtime type check failed"), raised only when the SET enables it, as every condition is (§2023:14.6.13.1.1).
+    /// <paramref name="rule"/> names the rule the delivery is checked under, for the message.</para></summary>
+    [GeneratedCodeCallable]
+    public static T? NarrowUniversal<T>(object? value, string what, string rule) where T : class
     {
         if (value is null or T) return (T?)value;
         string detail = $"{what}: the object delivered is of class '{value.GetType().Name}', which does not conform "
-            + $"to the receiving item's class '{typeof(T).Name}' (ISO §2023:14.9.23.4 GR7c; §2023:14.8.3.3 rule 1)";
+            + $"to the receiving item's class '{typeof(T).Name}' ({rule})";
         if (ExceptionState.OoUniversalChecking) throw new CobolFatalException("EC-OO-UNIVERSAL", detail);
         throw new CobolImplementorFatalException(detail);
     }
@@ -153,6 +167,7 @@ public abstract class CobolObject
     /// unrelated class cannot be held by typed code at all, so the run unit stops with an implementor-defined fatal
     /// error — the <see cref="NarrowUniversal{T}"/> posture, never an unchecked cast's InvalidCastException.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static T? ObjectView<T>(object? value, bool exactClass, string what) where T : class
     {
         if (value is null) return null;
@@ -164,7 +179,7 @@ public abstract class CobolObject
         throw new CobolImplementorFatalException(detail);
     }
 
-    // ── Per-object instance-file connectors (M2-OO-1i, ISO §2023:9.1.4) ──────────────────────────────────────────
+    // ── Per-object instance-file connectors (M2-OO-1i, ISO §2023:9.3.1) ──────────────────────────────────────────
     // An OBJECT- or FACTORY-paragraph (non-EXTERNAL) file connector belongs to its object (an instance, or a factory object, §2023:9.3.9): it is minted per object
     // (CobolFile.MintInstanceKey), registered in the emitted ctor, tracked here, and implicitly CLOSED when the
     // object is deleted (§2023:9.1.4 — the runtime executes an implicit CLOSE "for file connectors in an object when
@@ -188,11 +203,13 @@ public abstract class CobolObject
     /// and a finalizer on the universal object root would put EVERY object on the GC finalization queue. Only an
     /// object that actually tracks an instance file re-registers (<see cref="__TrackInstanceFile"/>), so the §2023:9.1.4
     /// deletion-time CLOSE burdens the GC for exactly the objects that need it.</summary>
+    [GeneratedCodeCallable]
     protected CobolObject() => System.GC.SuppressFinalize(this);
 
     /// <summary>Record a per-object instance-file connector key for the deletion-time implicit CLOSE (§2023:9.1.4).
     /// Called from the emitted object constructor after the file registers; the FIRST tracked file re-arms the
     /// finalizer this object suppressed at construction.</summary>
+    [GeneratedCodeCallable]
     protected void __TrackInstanceFile(string key)
     {
         if (__instFiles is null)

@@ -9,9 +9,16 @@
    ],
    "feature": "SORT VARIABLE RECORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-2",
@@ -20,9 +27,16 @@
    ],
    "feature": "SORT VARIABLE RECORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-3",
@@ -31,9 +45,16 @@
    ],
    "feature": "SORT VARIABLE RECORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-4",
@@ -42,9 +63,16 @@
    ],
    "feature": "SORT VARIABLE RECORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-5",
@@ -53,9 +81,16 @@
    ],
    "feature": "SORT VARIABLE RECORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-6",
@@ -64,9 +99,16 @@
    ],
    "feature": "SORT VARIABLE RECORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-7",
@@ -75,9 +117,16 @@
    ],
    "feature": "SORT VARIABLE RECORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "READ-SORTIN",
@@ -86,9 +135,16 @@
    ],
    "feature": "SORT VARIABLE RECORD",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-12"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   }
  ]
 }

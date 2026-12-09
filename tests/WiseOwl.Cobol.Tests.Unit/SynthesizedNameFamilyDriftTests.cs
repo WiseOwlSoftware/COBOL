@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -37,15 +37,15 @@ public sealed class SynthesizedNameFamilyDriftTests
     private static readonly Dictionary<string, (int Count, string Reason)> InterpolatedStemSites =
         new(StringComparer.Ordinal)
     {
-        [Path.Combine("CodeGen", "Emit", "EmitCore.cs")] =
+        [Path.Combine("Emit", "EmitCore.cs")] =
             (1, "SendOnce: the stem is the calling statement's fixed lowercase word, then a store-temp serial"),
-        [Path.Combine("CodeGen", "Verbs", "SetEmitter.cs")] =
+        [Path.Combine("Verbs", "SetEmitter.cs")] =
             (1, "LandAmount: the prefix is a fixed lowercase stem (set / cap / pv), then a SET serial"),
     };
 
     private static IEnumerable<(string Rel, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (f.Contains("Generated", StringComparison.Ordinal)

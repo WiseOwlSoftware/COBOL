@@ -558,7 +558,7 @@ public sealed class TransactionControlTests
         r.Declare("F");
         var clause = new Clause(r.Reg);
         r.Unit.SortFiles.Get("SD1").Phase = ProcedurePhase.Input;
-        r.Unit.Exceptions.ActivatorFlowApplyCommit = checking;   // the activating CALL's checking, latched
+        r.Unit.Modules.Running = r.Unit.Modules.Running with { ActivatorApplyCommit = checking };   // the activating CALL's checking, latched
         if (checking)
             Assert.Equal("EC-FLOW-APPLY-COMMIT",
                 Assert.Throws<CobolFatalException>(() => r.Activate(this, clause, "F")).EcName);
@@ -654,7 +654,7 @@ public sealed class TransactionControlTests
         r.Declare("F");
         var clause = new Clause(r.Reg);
         r.Unit.Modules.Push("M", "C", isNested: false, recursive: true);
-        r.Unit.Exceptions.ActivatorFlowApplyCommit = checking;   // the activating CALL's checking, latched
+        r.Unit.Modules.Running = r.Unit.Modules.Running with { ActivatorApplyCommit = checking };   // the activating CALL's checking, latched
         try
         {
             if (checking)

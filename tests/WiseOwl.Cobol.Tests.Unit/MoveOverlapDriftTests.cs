@@ -5,7 +5,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -30,8 +30,7 @@ public sealed class MoveOverlapDriftTests
     [Fact]
     public void OnlyTheClassifier_BuildsAnOverlapStore()
     {
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string name = Path.GetFileName(file);
             if (name is "MoveOverlap.cs") continue;
@@ -44,8 +43,7 @@ public sealed class MoveOverlapDriftTests
     [Fact]
     public void OnlyTheClassifier_AsksWhetherTwoOperandsStaticallyOverlap()
     {
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string name = Path.GetFileName(file);
             if (name is "MoveOverlap.cs" or "StorageExtent.cs") continue;
@@ -58,18 +56,27 @@ public sealed class MoveOverlapDriftTests
     [Fact]
     public void TheEmitterRendersEveryStoreKind_AndPassesTheStoresOverlap()
     {
-        string emitter = Src("CodeGen", "Verbs", "MoveEmitter.cs");
+        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs"));
         foreach (var kind in Enum.GetValues<OverlapStoreKind>().Where(k => k is not OverlapStoreKind.None))
             Assert.Contains($"case OverlapStoreKind.{kind}:", emitter);
-        Assert.Equal(2, Regex.Matches(emitter, @"m\.Stores\[i\]\.Overlap").Count);
+        // The two stores of a receiver (the elementary arm and the zero-length-item arm's non-zero branch) PASS the store's overlap to EmitStore; a read of it that
+        // is not that call (a pattern match, a local) is not what the rule is about.
+        Assert.Equal(2, StoreCallsPassingTheOverlap(emitter));
+        // A planted regression: a store call that drops its overlap is not counted, so the rule goes red.
+        string dropped = emitter.Replace("EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap);", "EmitStore(identified, source, kind, origin, senderFirst);");
+        Assert.NotEqual(emitter, dropped);
+        Assert.Equal(0, StoreCallsPassingTheOverlap(dropped));
     }
+
+    private static int StoreCallsPassingTheOverlap(string emitter) =>
+        Regex.Matches(emitter, @"EmitStore\([^;]*\bm\.Stores\[i\]\.Overlap\);").Count;
 
     /// <summary>Every in-place kind IS a runtime algorithm of the same name (<c>OverlappingMove.&lt;Kind&gt;</c>) with its
     /// emitted spelling in <c>RuntimeApi</c>, so a kind cannot be classified without an algorithm to call.</summary>
     [Fact]
     public void EveryInPlaceKind_IsARuntimeAlgorithm_AndHasItsRuntimeApiSpelling()
     {
-        string api = Src("CodeGen", "Roslyn", "RuntimeApi.cs");
+        string api = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Roslyn", "RuntimeApi.cs"));
         foreach (var kind in Enum.GetValues<OverlapStoreKind>().Where(k => new OverlapStore(k).IsInPlace))
         {
             Assert.NotNull(typeof(WiseOwl.Cobol.Runtime.OverlappingMove).GetMethod(kind.ToString()));

@@ -115,7 +115,15 @@ public static class DataMapText
     public static IReadOnlyList<DataMapPart> DetailParts(ListingDataItem item)
     {
         var facts = new Facts();
-        if (item.OccursMax is { } max)
+        if (item.DynamicCapacity is { } dynamic)
+        {
+            facts.Begin("OCCURS DYNAMIC");
+            if (dynamic.CapacityRegister is { } register) { facts.Words(" CAPACITY IN "); facts.Item(register); }
+            facts.Words((dynamic.From is { } minimum ? string.Create(CultureInfo.InvariantCulture, $" FROM {minimum}") : "")
+                + (dynamic.To is { } expected ? string.Create(CultureInfo.InvariantCulture, $" TO {expected}") : "")
+                + (dynamic.Initialized ? " INITIALIZED" : ""));
+        }
+        else if (item.OccursMax is { } max)
             facts.Begin(item.OccursMin is { } min && min != max
                 ? string.Create(CultureInfo.InvariantCulture, $"OCCURS {min} TO {max}")
                 : string.Create(CultureInfo.InvariantCulture, $"OCCURS {max}"));
@@ -133,6 +141,7 @@ public static class DataMapText
         if (item.Based) facts.Begin("BASED");
         if (item.TypeDeclaration) facts.Begin("TYPE DECLARATION");
         if (item.Implicit) facts.Begin("IMPLICIT");
+        if (item.CapacityOf is { } table) { facts.Begin("CAPACITY OF "); facts.Item(table); }
         if (item.Values.Count > 0)
             facts.Begin(item.Kind switch
             {

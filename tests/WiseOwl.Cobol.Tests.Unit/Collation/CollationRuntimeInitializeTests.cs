@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// <c>Initialize</c> because another caller is mid-way — reads the cache configuration the environment named, never
 /// the compiled-in default. Before the fix the latch was a <c>CompareExchange</c> taken BEFORE the work, so the losers
 /// of a race returned at once and read <see cref="CacheConfig.Default"/> (8,192 keys) instead of
-/// <c>COBOL_COLLATION_CACHE</c> (stale in ~69 % of trials of 32 concurrent run-unit constructions).
+/// <c>WISEOWL_COBOL_COLLATION_CACHE</c> (stale in ~69 % of trials of 32 concurrent run-unit constructions).
 /// </summary>
-[Collection("process-globals")]   // mutates COBOL_COLLATION_CACHE, CollationKeyCache.DefaultConfig and the one-shot latch (restored in a finally)
+[Collection("process-globals")]   // mutates WISEOWL_COBOL_COLLATION_CACHE, CollationKeyCache.DefaultConfig and the one-shot latch (restored in a finally)
 public sealed class CollationRuntimeInitializeTests
 {
     private const int ConfiguredSize = 777;      // distinguishable from CacheConfig.Default.MaxEntries (8192)
@@ -30,7 +30,7 @@ public sealed class CollationRuntimeInitializeTests
 
     /// <summary>
     /// Sets the whole one-shot state (default configuration, host flag, last warm-up, then the latch) as ONE step under the
-    /// runtime's own <c>s_initLock</c>. Run units built by tests of other collections (<c>new RunUnit()</c> calls
+    /// runtime's own <c>s_initLock</c>. Run units activated by tests of other collections (every activation boundary calls
     /// <see cref="CollationRuntime.Initialize"/>) run in parallel with this class; were the reset a series of bare field
     /// writes, such a call could win the latch BETWEEN them and the test would then overwrite the configuration that
     /// winner computed (review R1-1). Held under the lock, a foreign winner either finishes before the reset or starts

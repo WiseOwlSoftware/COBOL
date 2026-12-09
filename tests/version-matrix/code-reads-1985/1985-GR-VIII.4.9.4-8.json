@@ -2,49 +2,59 @@
  "rule-id": "1985-GR-VIII.4.9.4-8",
  "rule-digest": "847beb7d4bb8",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-030",
+  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
+  "slice": "1985-cx03",
   "sources": {
-   "reader": "6a54b92703dd89d91d8c2c8249243252dc12c32561af6395a54c23c9404933b8",
-   "refuter": "7153369b207d74fd7316f2cab1a1f5813e4a99b184d1b7973a87bc2b7478b0dc"
+   "reader": "92ecf562c2af788c008ad6864ecfbf193f990061e6b566ac876a4bd907021b00",
+   "refuter": "563817448a00ccf467459d57980321f42dc25d7215683aa4a2588a1858e9640b"
   },
   "imported": {
-   "reader": "54da2d2a9fe3a121f42733098242a30ba411307b815f63a79d34b0cd7f56b80f",
-   "refuter": "8f91a4e2e535e7cdc72662d35dce894db39229f13d2caad84a34507a9d7fd8ac"
+   "reader": "e395244d26dc4f81fb477083ce3ed145319a116c407ba2d482ffdc2da62ba270",
+   "refuter": "e23ac584815441ba1da97ee7c39a8a1269f2ddb1a1300ca2e58ca36fcb3f4004"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-VIII.4.9.4-8",
   "verdict": "CONFORMS",
-  "requirement": "For a relative file with RECORD IS VARYING, a WRITE whose record length (the DEPENDING ON data-name-1 value, else the record's current size, §1985:VII.3.8.4 GR10) is below integer-2 or above integer-3 must be unsuccessful: nothing written, record area unaffected, I-O status 44 (a logic error, not the invalid key condition).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#RecordRulesFailure; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Stored",
-  "edition-consulted": [],
-  "edition-search": "grep Edition|DialectBehavior|CobolVersion in FileConnector.Stored, KeyedConnector.RecordRulesFailure, SequentialIoEmitter.VaryingLengthArg: none; the bound check is the same at every edition.",
+  "rule-id": "1985-GR-VIII.4.9.4-8",
+  "requirement": "A relative WRITE whose record length is above integer-3 or below integer-2 of RECORD IS VARYING is unsuccessful: nothing written, record area unaffected, I-O status 44, in every open mode that permits WRITE (output, I-O, extend).",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#RecordRulesFailure; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write",
+    "switches": "DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError (the RRN-out-of-range status, not the record-size check)",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|Dialect|DialectLevel in KeyedIoEmitter.EmitWrite, RelativeConnector.Write, RecordArea.Stored: only the RRN-out-of-range DialectBehavior, after the size check",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witnesses are sequential-organization REWRITE and WRITE ADVANCING; a relative file, DEPENDING ON below/above/at the bounds and an ODO record are not exercised",
+  "witnesses-cover": "part: no witnesses at the edition; probes cover dynamic access in output mode and sequential access in extend mode",
   "probes": [
    {
-    "class": "a,b,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-030/p8vary.cob",
-    "printed": "USE 44 / W1 44 ABCDEFGHIJ 03 / USE 44 / W2 44 ABCDEFGHIJ / W3 00 04 / W4 00 10 / USE 44 / W5 44 / O1..O4 00 / R0001 23 / R0002 23 / R0003 00 04 [ABCD      ] / R0004 00 10 [ABCDEFGHIJ] / R0005 23 / Q0001..4 00 3,4,8,7",
-    "expected": "RLEN 3, 11, 0 -> 44, USE runs, no INVALID KEY, nothing written (slots 1, 2, 5 read 23), record area and RLEN unchanged; RLEN 4 and 10 (the bounds) succeed with those lengths; an ODO record without DEPENDING writes at its current size"
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/recvar-002",
+    "printed": "W3 LEN=31 FS=44 REC=CCC... unchanged; W4 LEN=4 FS=44 REC=DDD...; R3 key 3 and R4 key 4 -> 23 (nothing written)",
+    "expected": "unsuccessful, no record written, area unaffected, status 44"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/usemode-001",
+    "printed": "OUTPUT WRITE LA=21 -> DECL-OUTPUT FA=44; EXTEND WRITE LS=25 -> DECL-EXTEND FS=44",
+    "expected": "44 in output and extend modes"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/e_writelock-001",
+    "printed": "COBOL0900 record-lock phrase on WRITE requires COBOL-2002",
+    "expected": "2002 lock phrase refused at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.4.9.4 GR8",
-    "check": "OK  §1985:VIII.4.9.4 GR8  (4.9.4 General Rules)  the text is in GR8"
-   },
-   {
-    "cite": "§1985:VII.3.8.4 GR10",
-    "check": "OK  §1985:VII.3.8.4 GR10  (3.8.4 General Rules)  the text is in GR10"
-   },
-   {
-    "cite": "§1985:VIII.1.3.4",
-    "check": "OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.5d.1"
+    "check": "OK  §1985:VIII.4.9.4 GR8  the text is in the rule ('the WRITE operation does not take place, the content of the record area is unaffected')"
    }
   ],
-  "notes": "RelativeConnector.Write asks RecordRulesFailure after the open-mode rule and before any key rule, so a too-short record to an occupied slot answers 44, not 22. Without DEPENDING ON, §1985:VII.3.8.3 SR2 keeps every described record inside the bounds, so the size check is reachable only through data-name-1, which the probe drives.",
+  "notes": "RelativeConnector.Write checks the record size through RecordRulesFailure before slot selection, so an out-of-range WRITE stores nothing (random reads of those keys give 23) and the area keeps its content. The status is 44 in output, I-O and extend modes.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -57,9 +67,11 @@
  "refuter": {
   "rule-id": "1985-GR-VIII.4.9.4-8",
   "refutation": "UPHELD",
-  "classes": "a,b",
-  "evidence": "rvar.cob at --std 85: RECORD IS VARYING FROM 5 TO 11 with no DEPENDING ON and a record of OCCURS 1 TO 5 DEPENDING ON (minimum 3 bytes) is refused at compile time, COBOL2010 citing §1985:VII.3.8.3 SR2, so without data-name-1 no record can fall outside the bounds and the run-time check is reachable only through DEPENDING ON, which the reader drove (44 below, above and at 0; 00 at both bounds). rsra.cob: an ODO record in a VARYING 3 TO 12 file written at RLEN 7 and 3 -> 00 and read back at those lengths. The DialectBehavior RecordContainsRangeBindsRecordSize (2002) keeps the 44 check off Format 3 at 85, which GR8 does not reach. cite.py: OK §1985:VIII.4.9.4 GR8 'the WRITE operation does not take place'; OK §1985:VII.3.8.3 SR2.",
-  "edition-sites-missed": [],
+  "classes": "a,e,f",
+  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-refuter/runs/recfmt-002: I-O mode random WRITE LA=31 -> 44 (A-W6, the I-O mode the reader did not probe); output WRITE LA=4 and 31 with min/max from GR6/GR7 defaults -> 44; FROM 10 only: 9 and 31 -> 44; E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-refuter/runs/rwseq-001: sequential output WRITE LQ=0 -> 44, area unchanged BBB.... cite.py: OK §1985:VII.3.8.4 GR6.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus: DialectBehavior.IoStatusValuesOutside1985Lists, at --std 85 the status the program sees goes through IoStatus1985.Report (a different arm from 2023); observed values are the 1985 ones, so no effect on the verdict"
+  ],
   "corrected": ""
  }
 }

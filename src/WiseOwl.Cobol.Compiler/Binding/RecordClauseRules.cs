@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>What a §2023:13.18.43.3 syntax rule is stated ABOUT — the axis the subclause's rules divide on, and the
 /// reason this is an enum rather than a boolean: adding the next kind of subject (SR6's DEPENDING operand) is a
@@ -55,7 +55,7 @@ internal readonly record struct RecordClauseSubject(DataItem? Record, int MinByt
 /// drifted clause number turns a test red instead of shipping (CLAUDE.md rule 1).</param>
 /// <param name="Format">The §2023:13.18.43.2 general format the rule is printed under. §2023:13.18.43.3 heads its rules
 /// FORMAT 1 / FORMAT 2 / FORMAT 3, so this column is the standard's own, not an invention — and it is a SCALAR
-/// here, unlike <c>FileControlKeyRules.ScreenedOn</c>, because every rule in this subclause is stated inside the
+/// here, unlike <see cref="FileControlKeyRule.ScreenedOn"/>, because every rule in this subclause is stated inside the
 /// format it screens; the subclause states no rule about a clause written where its format does not apply.</param>
 /// <param name="Subject">What the rule speaks about (see <see cref="RecordRuleSubject"/>).</param>
 /// <param name="Since">The first edition (<see cref="EditionContext.DialectLevel"/>: 85, 2002, 2014 or 2023) whose text carries the rule.
@@ -266,7 +266,7 @@ internal static class RecordClauseRules
             (_, s) => s.Depending?.Section is { } sec
                 && sec is not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage),
             (f, _, s, ed) => $"{f.EntryFace} '{f.CobolName}': the RECORD clause's DEPENDING ON '{s.Depending?.CobolName}' "
-                + $"is described in the {(s.Depending?.Section is { } sec ? DataBinder.SectionWords(sec) : "file section")}; "
+                + $"is described in the {(s.Depending?.Section is { } sec ? sec.Words() : "file section")}; "
                 + Sr6Sentence(ed),
             DiagnosticCatalog.RecordDependingOperand)
             { Of1985 = new("VII.3.8.3", 4, "in the Working-Storage or Linkage Section") },

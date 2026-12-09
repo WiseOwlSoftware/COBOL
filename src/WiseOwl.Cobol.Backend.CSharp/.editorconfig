@@ -1,0 +1,17 @@
+# Code generation's own analyzer rules, on top of the solution's (WiseOwl.Cobol.globalconfig).
+#
+# CA1305 (specify IFormatProvider) DOES NOT APPLY TO CODE GENERATION (kb/Work PB6282, PB3239). The culture of every text this
+# folder generates is decided ONCE, by InvariantCultureScope (src/WiseOwl.Cobol.Frontend/Common/InvariantCultureScope.cs), which
+# CompilerDriver.Compile enters around backend.Emit: every number an emitter formats or parses, by an interpolation the rule cannot
+# see or by a call it can, runs under the invariant culture, so a host that writes a negative number with U+2212 (sv-SE) gets the
+# same generated C# as any other. A provider passed at a site would be a second spelling of that one rule;
+# EmitScopeDriftTests holds every backend emission inside the scope. (A string written INTO the generated program that formats at
+# run time names its culture in the generated text; that is the program's rule, not this one.)
+[*.cs]
+dotnet_diagnostic.CA1305.severity = none
+
+# The one exception: RoslynBackend.Neutral hands the user Roslyn's own message in the user's UI culture
+# (Diagnostic.GetMessage(CultureInfo.CurrentUICulture), as Roslyn's DiagnosticFormatter prints it), which the scope above never
+# sets. It states its culture at the site, so the rule keeps its default here.
+[RoslynBackend.cs]
+dotnet_diagnostic.CA1305.severity = default

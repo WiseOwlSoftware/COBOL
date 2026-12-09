@@ -12,19 +12,50 @@ namespace WiseOwl.Cobol.Editions;
 /// <remarks>
 /// Threaded by value (never a global): constructed once from the compiler options, read by the parser's base
 /// class (the <c>{isXXXX()}?</c> gates ask <see cref="Has(int)"/>), by the frontend preprocessor gates, and by
-/// the binder/validator. A <c>default(EditionInfo)</c> is <c>Year == 0</c>, which is invalid — always default
-/// fields to <see cref="Latest"/> explicitly, and <see cref="Of(int, bool)"/> rejects any year outside
-/// {85, 2002, 2014, 2023} (risk R5).
+/// the binder/validator.
+/// <para>⛔ A YEAR OUTSIDE <see cref="All"/> IS UNREPRESENTABLE (kb/Work PB6082, PB2619; unresolvable fails loudly). The one
+/// constructor is private, behind <see cref="Of(int, bool)"/>, which refuses any other year, and <see cref="Year"/> has no
+/// setter, so neither <c>new EditionInfo(1999)</c> nor <c>edition with { Year = 1999 }</c> compiles. A value type still has
+/// its <c>default</c> (Year 0), for which no constructor runs: <see cref="Year"/> refuses it at the first read, so every
+/// question asked of it (<see cref="Has(int)"/>, <see cref="Cite"/>, each edition predicate) throws instead of answering for
+/// a year no edition has.</para>
 /// </remarks>
-public readonly record struct EditionInfo(int Year, bool Permissive = false)
+public readonly record struct EditionInfo
 {
+    /// <summary>The year as <see cref="All"/> spells it, or 0 in a <c>default(EditionInfo)</c>, which <see cref="Year"/> refuses.</summary>
+    private readonly int year;
+
+    private EditionInfo(int year, bool permissive)
+    {
+        this.year = Validate(year);
+        Permissive = permissive;
+    }
+
+    /// <summary>The targeted edition's year: 85, 2002, 2014 or 2023 (<see cref="All"/>). ⛔ Throws on a <c>default(EditionInfo)</c>,
+    /// which no constructor validated (kb/Work PB6082).</summary>
+    public int Year => year != 0 ? year
+        : throw new InvalidOperationException("default(EditionInfo) holds no edition: name one with EditionInfo.Of, or take "
+            + "EditionInfo.Latest (kb/Work PB6082)");
+
+    /// <summary>The strict/permissive severity axis (the CLI's <c>--permissive</c>): permissive accepts a construct the targeted
+    /// edition REMOVED, with a warning; strict refuses it.</summary>
+    public bool Permissive { get; init; }
+
     /// <summary>The newest supported edition (the default target — VERSION_TEST_MATRIX_DESIGN: <c>--std</c>
     /// defaults to COBOL-2023).</summary>
-    public static readonly EditionInfo Latest = new(2023);
+    public static readonly EditionInfo Latest = new(2023, permissive: false);
 
-    /// <summary>Construct a validated edition value. Throws when <paramref name="year"/> is not a known ISO
-    /// edition — guards against a silently-defaulted <c>Year == 0</c>.</summary>
-    public static EditionInfo Of(int year, bool permissive = false) => new(Validate(year), permissive);
+    /// <summary>The one way to name an edition: a validated value. Throws when <paramref name="year"/> is not a known ISO
+    /// edition (<see cref="All"/>).</summary>
+    public static EditionInfo Of(int year, bool permissive = false) => new(year, permissive);
+
+    /// <summary>The value as text, which never throws: a <c>default(EditionInfo)</c> prints its year 0 for a debugger or an
+    /// assertion message to show (the record's generated printer would read <see cref="Year"/>, which refuses it).</summary>
+    private bool PrintMembers(System.Text.StringBuilder builder)
+    {
+        builder.Append("Year = ").Append(year).Append(", Permissive = ").Append(Permissive);
+        return true;
+    }
 
     /// <summary>The fixed-point digit capacity of the targeted edition: 18 at COBOL-85, 31 at 2002+ (ISO
     /// §2023:8.3.3.3.2 fixed-point literals 1–31 digits; the §2023:14.7 composite-of-operands rules; PICTURE digit
@@ -47,7 +78,7 @@ public readonly record struct EditionInfo(int Year, bool Permissive = false)
     public int MaxTextWordLength => Year == 2002 ? 322 : 65_535;
 
     /// <summary>Whether a text-word is a sequence of contiguous COBOL CHARACTERS (§1985:III.2 GRL4.3 "Any other sequence of contiguous COBOL
-    /// characters"; §2002:7.1.1.4 item 3 "any other sequence of contiguous COBOL characters bounded by separators") rather than, from 2014,
+    /// characters"; §2002:7.1.1.4 GR3 "any other sequence of contiguous COBOL characters bounded by separators") rather than, from 2014,
     /// "any other character or sequence of contiguous characters from the compile-time coded character set" (§2014:7.2.1.4 item 3): below
     /// 2014 a character outside the edition's COBOL character repertoire is in no text-word (kb/Work PB5608).</summary>
     public bool TextWordsAreCobolCharacters => Year < 2014;
@@ -160,15 +191,67 @@ public readonly record struct EditionInfo(int Year, bool Permissive = false)
     /// <paramref name="y2002"/> at COBOL-2002 (and at COBOL-2014 unless <paramref name="y2014"/> is given), <paramref name="y2014"/>
     /// at COBOL-2014; <paramref name="later"/> is always COBOL-2023's. So a message sends the reader to the text of the edition they
     /// compile at. Every per-edition message asks it; no site spells its own <c>Year &lt; 2002 ? ... : ...</c> between texts
-    /// (the build refuses one: EditionCiteAnalyzer in <c>src/WiseOwl.Cobol.Analyzers</c>, WOCA0001). Each citation is in the
+    /// (the build refuses one: EditionCiteAnalyzer in <c>src/WiseOwl.Cobol.Analyzers</c>, WOCA0001), and a 2002 or 2014 citation
+    /// belongs in the argument chosen at that edition, never in <paramref name="y1985"/> alone (EditionCiteSlotAnalyzer, WOCA0004;
+    /// kb/Work PB5922). A <paramref name="y1985"/> the rule lineage derives from <paramref name="later"/> is not written here: the
+    /// site calls <see cref="CiteByChain"/> (the RULE CHAINS audit, kb/Work PB6385). Each citation is in the
     /// edition form of kb/Work PB4887 (<c>§1985:VI.6.22.3 SR1</c>), checked by <c>scripts/spec/audit_code_citations.py</c>.</summary>
-    public string Cite(string y1985, string later, string? y2002 = null, string? y2014 = null) =>
+    public string Cite(string y1985, string later, string? y2002 = null, string? y2014 = null) => Choose(y1985, later, y2002, y2014);
+
+    /// <summary>⛔ <see cref="Cite"/>'s edition choice over any citation-bearing value, written once: <paramref name="y1985"/> at COBOL-85,
+    /// <paramref name="y2002"/> at COBOL-2002 (and at COBOL-2014 unless <paramref name="y2014"/> is given), <paramref name="y2014"/> at
+    /// COBOL-2014, and <paramref name="later"/> (COBOL-2023's) wherever an edition gives none. A table of one edition's clause
+    /// designators (the runtime's <c>ConformanceClauses</c>, kb/Work PB6717) is chosen here, so its edition edges are these and no
+    /// site writes its own.</summary>
+    public T Choose<T>(T y1985, T later, T? y2002 = null, T? y2014 = null) where T : class =>
         Year < 2002 ? y1985 : Year < 2014 ? y2002 ?? later : Year < 2023 ? y2014 ?? y2002 ?? later : later;
 
     /// <summary>The rule <see cref="Cite"/> chooses, as a message prints it: through <see cref="Designated"/>, so <c>ISO §2023:14.9.37.3 SR7</c>
     /// from COBOL-2002 on and the bare <c>§1985:VI.6.22.3 SR1</c> at COBOL-85 (kb/Work PB6013).</summary>
     public string CiteRule(string y1985, string later, string? y2002 = null, string? y2014 = null) =>
         Designated(Cite(y1985, later, y2002, y2014));
+
+    /// <summary>⛔ THE CITATION OF A 2023 RULE AT THE EDITION IN FORCE, ITS 1985 COUNTERPART READ FROM THE RULE LINEAGE (kb/Work PB6385,
+    /// PB4950): at COBOL-85 the one 1985 rule whose change record carries into <paramref name="rule2023"/>, or <paramref name="rule2023"/>
+    /// itself where the lineage records it NEW (<see cref="RuleChains.At1985"/>); from COBOL-2002 on <paramref name="rule2023"/>, as a
+    /// two-arm <see cref="Cite"/> gives it (the lineage links no 2002 or 2014 rule yet, kb/Work PB5256, PB5922). The call is
+    /// <see cref="Cite"/>'s, so the edition is chosen in one place. A site whose 2023 rule several 1985 rules carry into names the one it
+    /// violates with <see cref="Cite"/> (the RULE CHAINS audit, <c>scripts/spec/rule_chains.py --check</c>, refuses the other way
+    /// round as well: a hand pair the chain derives).</summary>
+    public string CiteByChain(string rule2023) => Cite(RuleChains.At1985(rule2023), rule2023);
+
+    /// <summary>The rule <see cref="CiteByChain"/> chooses, as a message prints it (through <see cref="Designated"/>).</summary>
+    public string CiteRuleByChain(string rule2023) => Designated(CiteByChain(rule2023));
+
+    /// <summary>⛔ THE RULE OF A CONSTRUCT COBOL-85 LACKS (kb/Work PB6175): the rule as <see cref="CiteRule"/> prints it, where the
+    /// construct came with COBOL-2002, so COBOL-85 has no rule of its own to cite. At COBOL-85 its construct gate refuses the
+    /// construct (COBOL0876/0879/0880, COBOL0900), and a message that also speaks there sends the reader to the rule of the
+    /// edition that introduced it, <paramref name="y2002"/>, never to an empty citation or to COBOL-2023's text. A caller
+    /// writes no empty edition argument to <see cref="CiteRule"/> (<c>CiteRuleArgumentDriftTests</c>).</summary>
+    public string CiteRuleFrom2002(string y2002, string later, string? y2014 = null) => Designated(CiteFrom2002(y2002, later, y2014));
+
+    /// <summary>The text <see cref="Cite"/> chooses for a construct COBOL-2002 introduced: <paramref name="y2002"/> stands for
+    /// COBOL-85 too, the edition that lacks the construct (<see cref="CiteRuleFrom2002"/>).</summary>
+    public string CiteFrom2002(string y2002, string later, string? y2014 = null) => Cite(y2002, later, y2002, y2014);
+
+    /// <summary>⛔ THE RULE COBOL-2014 INTRODUCED (kb/Work PB6175): the rule as <see cref="CiteRule"/> prints it, where COBOL-85 and
+    /// COBOL-2002 have no such rule (a repeated parameter-name in a USING clause, §2014:11.3.2 SR9, kb/Work PB5753), so the
+    /// introducing edition's rule, <paramref name="y2014"/>, stands for both, never an empty citation. The rule's own dialect
+    /// behavior decides whether the message is reported below COBOL-2014; this decides only what it cites.</summary>
+    public string CiteRuleFrom2014(string y2014, string later) => Designated(CiteFrom2014(y2014, later));
+
+    /// <summary>The text <see cref="Cite"/> chooses for a construct COBOL-2014 introduced: <paramref name="y2014"/> stands for
+    /// COBOL-85 and COBOL-2002 too, the editions that lack the construct (<see cref="CiteRuleFrom2014"/>).</summary>
+    public string CiteFrom2014(string y2014, string later) => Cite(y2014, later, y2014, y2014);
+
+    /// <summary>⛔ THE RULE OF A CONSTRUCT COBOL-2014 REMOVED (kb/Work PB6219): <paramref name="y1985"/> at COBOL-85 and
+    /// <paramref name="y2002"/> at COBOL-2002, the two editions whose text states it, and at COBOL-2014 and COBOL-2023, whose texts no
+    /// longer do, <paramref name="removedIn2014"/>, the 2014 text that records its removal (an Annex E.2 item, §2014:E.2 item 19 for the
+    /// PADDING CHARACTER clause), never the COBOL-2002 rule as though it still governed there. Printed as <see cref="CiteRule"/> does.</summary>
+    public string CiteRuleRemoved2014(string y1985, string y2002, string removedIn2014) => Designated(CiteRemoved2014(y1985, y2002, removedIn2014));
+
+    /// <summary>The text <see cref="Cite"/> chooses for a construct COBOL-2014 removed (<see cref="CiteRuleRemoved2014"/>).</summary>
+    public string CiteRemoved2014(string y1985, string y2002, string removedIn2014) => Cite(y1985, removedIn2014, y2002, removedIn2014);
 
     /// <summary>⛔ A CITATION AS A MESSAGE PRINTS IT, THE STANDARD NAMED BY THE CITATION'S OWN EDITION (kb/Work PB6013): a rule of
     /// ISO/IEC 1989 (its 2002, 2014 and 2023 editions) is preceded by <c>ISO </c>; a rule of American National Standard

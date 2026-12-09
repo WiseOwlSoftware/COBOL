@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ THE ONE BIT-GRANULAR LAYOUT (ISO §2023:8.5.1.6.3 "Alignment of data items of usage bit"; design D19, fix-queue
@@ -186,7 +186,7 @@ internal static class BitLayout
     /// next occurrence to align, so the padding §2023:13.18.1.4 GR2 ("applies to each occurrence of that item") gives an
     /// ALIGNED occurrence is not part of the extent (<see cref="StrideBits"/> carries the same remark). It was
     /// written out THREE times — here, in <c>FileModel.MinExtent</c> and in
-    /// <c>ReadEmitter.OdoRecordExceedsMaximum</c> — and the OCCURS DEPENDING LENGTH of a bit group needs it
+    /// <c>SequentialIoEmitter.OdoRecordExceedsMaximum</c> — and the OCCURS DEPENDING LENGTH of a bit group needs it
     /// as a fourth, so it is one method now (kb/Work PB3156).</para></summary>
     /// <para>⛔ An ITEM's size, so narrowed by <see cref="RecordLayout.ItemSize"/>: <paramref name="occurrences"/> is a count the table
     /// can hold (at most its maximum). A count past it — a search for the largest count a record length admits — is no item's
@@ -350,7 +350,7 @@ internal static class BitLayout
 
     /// <summary>Whether <paramref name="table"/> has stored padding BETWEEN its occurrences (§2023:13.18.1.4 GR2): more than one
     /// occurrence, each padded to a stride wider than its width. THE one predicate of the TablePad list entry, so the list
-    /// (<see cref="FillersOf"/>) and every composer that asks whether a table is strided (<c>GroupImageCodec.BitCarrierOf</c>)
+    /// (<see cref="FillersOf"/>) and every composer that asks whether a table is strided (<c>BitImageCodec.BitCarrierOf</c>)
     /// agree: a one-occurrence table has no gap to store, whatever its stride (kb/Work PB3564 review R1-1).</summary>
     public static bool HasTablePad(DataItem table) =>
         table.Occurs is > 1 && StrideBits(table) > WidthBits(table);
@@ -458,9 +458,8 @@ internal static class BitLayout
         if (item.IsAligned || item.AlignedAsLevelOne) return true;   // §2023:13.18.1.4 GR1 / GR2; §2023:13.18.57.4 GR2d
         if (!IsBitItem(item) || item.IsElementary) return false;
         DataItem? prev = null;
-        foreach (var c in item.Children)
+        foreach (var c in item.StorageChildren)                         // a redefiner overlays its target, places nothing (§2023:13.18.44)
         {
-            if (c.RedefinesTargetName is not null) continue;            // overlays its target, places nothing (§2023:13.18.44)
             if (!Continues(prev, c)) return true;                       // the walk rounds it up to a byte
             if (HoldsByteStart(c)) return true;
             prev = c;

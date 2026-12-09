@@ -12,7 +12,7 @@
   minimum or maximum record length as a fixed file attribute during OPEN processing or when a specific physical record within a
   physical file violates the fixed file attributes for that physical file". The two statements are reconciled by reading "the record description entries" as the file's minimum and
   maximum record size, the quantity §2023:13.18.43.4 GR9/GR10 take from the descriptions when the RECORD clause omits integer-2 or
-  integer-3 and the RECORD clause states when it does (`FileConnector.VaryMin`/`VaryMax`). The other reading, a record measured
+  integer-3 and the RECORD clause states when it does (`RecordArea.VaryMin`/`VaryMax`). The other reading, a record measured
   against the smallest and largest description of the program that READs it, would answer '04' for every short record of the idiom
   `RECORD VARYING 1 TO 80 DEPENDING ON n` over one `PIC X(80)`, and make the clause's integer-2 and integer-3 mean nothing to a READ; it
   was weighed and refused (the code read's refuter and the held-rows adjudication took it; measured on this tree, it turned 24 existing
@@ -23,7 +23,7 @@
   writes later under wider bounds, where another connector may open the file beside the reader: from 2002 under a SHARING mode that
   admits it. At `--std 85` it cannot, because that OPEN is an OPEN of a file in the open mode, '41' (§1985:VII.1.3.5; kb/Work PB6161), so
   at 85 such a record never reaches a READ. The relative and indexed READ (random and sequential) therefore tests the record's length against the
-  reader's own minimum and maximum as the sequential READ does, through the one test `FileConnector.RecordLengthConflicts`: outside it the READ is
+  reader's own minimum and maximum as the sequential READ does, through the one test `RecordArea.RecordLengthConflicts`: outside it the READ is
   successful, the long record truncated on the right to the maximum, status '04' (§1985:VIII.4.5.4 GR16, §1985:IX.4.5.4 GR18; every
   edition, §2023:14.9.30.4 GR14), and the RECORD VARYING DEPENDING ON item holds the length of the record read, as for the sequential READ.
   An indexed READ that is also a duplicate-key READ answers '04', not '02': the one status states the length conflict, which GR18 makes the

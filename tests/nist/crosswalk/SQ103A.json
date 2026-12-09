@@ -107,9 +107,8 @@
    ],
    "feature": "READ ... RECORD",
    "ansi": "VII-46, 4.4.4(10)A, VII-3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.1.3.5-L2.1",
     "1985-GR-VII.1.3.5-L2.2",
@@ -118,8 +117,7 @@
     "1985-GR-VII.1.3.5-5",
     "1985-GR-VII.1.3.5-p5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VII.4.4.4 rule 10; page VII-3), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-09",
@@ -128,9 +126,8 @@
    ],
    "feature": "READ ...",
    "ansi": "VII-46, 4.4.4(10)A, VII-3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.1.3.5-L2.1",
     "1985-GR-VII.1.3.5-L2.2",
@@ -139,11 +136,7 @@
     "1985-GR-VII.1.3.5-5",
     "1985-GR-VII.1.3.5-p5"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VII.4.4.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VII.4.4.4 rule 10; page VII-3), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-10",
@@ -152,9 +145,8 @@
    ],
    "feature": "READ ... RAISING AT END",
    "ansi": "VII-46, 4.4.4(10)A, VII-3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.1.3.5-L2.1",
     "1985-GR-VII.1.3.5-L2.2",
@@ -163,11 +155,7 @@
     "1985-GR-VII.1.3.5-5",
     "1985-GR-VII.1.3.5-p5"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VII.4.4.4-10"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (VII.4.4.4 rule 10; page VII-3), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-11",

@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -102,7 +102,7 @@ public sealed class ArgumentPolynomialTests
     }
 
     private static BoundNumRef Ref(DataItem item) =>
-        new(new MemberPlace(new AccessPath([new RootFieldSegment(item.ClrName)]), item));
+        new(new MemberPlace(new AccessPath([TestSegments.RootField(item.ClrName, StorageType.OfField(item))]), item));
 
     private static DataItem Item(string name) => new()
     {
@@ -145,8 +145,8 @@ public sealed class ArgumentPolynomialTests
     }
 
     private static BoundNumRef Element(DataItem table, DataItem subscript) =>
-        new(new MemberPlace(new AccessPath([new RootFieldSegment(table.ClrName),
-            new FixedTableSegment(new PositionItemRead(new AccessPath([new RootFieldSegment(subscript.ClrName)]), subscript, PositionReadForm.Subscript))]),
+        new(new MemberPlace(new AccessPath([TestSegments.RootField(table.ClrName, StorageType.OfField(table)),
+            TestSegments.FixedTable(new PositionItemRead(new AccessPath([TestSegments.RootField(subscript.ClrName, StorageType.OfField(subscript))]), subscript, PositionReadForm.Subscript), StorageType.OfElement(table))]),
             table));
 
     /// <summary>kb/Work PB5891 review R1-1: a subscript is part of the place, compared structurally: T (I) twice is one term (each

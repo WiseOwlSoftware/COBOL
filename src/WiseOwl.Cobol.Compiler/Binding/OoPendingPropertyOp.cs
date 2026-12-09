@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>One RESOLVED object-property reference awaiting its statement-level desugar (deep-dive
 /// D-P2; ISO §2023:8.4.3.9.4): the synthesized temp the statement bound over, the accessors' invocation
@@ -26,7 +26,7 @@ internal sealed record OoPendingPropertyOp(
     IReadOnlyList<Bound.BoundStatement> Prelude, string? InterfaceClrName = null)
 {
     /// <summary>The emitted type that qualifies <paramref name="accessor"/>'s formal statics at the call site.</summary>
-    public string? OwnerClrNameOf(OoMethodSymbol accessor) => InterfaceClrName ?? accessor.Owner?.ClrName;
+    public string? OwnerClrNameOf(OoMethodSymbol accessor) => InterfaceClrName ?? accessor.ProfileOwnerClrName;
 
     /// <summary>True once the binder that built the statement's receiver list CLAIMED this property as one of its
     /// receivers (<see cref="ProcedureBindState.ClaimInterleavedReceiver"/>): that statement's emitter accesses each

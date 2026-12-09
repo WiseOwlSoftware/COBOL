@@ -77,5 +77,12 @@
   "evidence": "Read §1985:VII.4.4.4 GR1-GR14 and §1985:VII.1.3.5 (00,04,10,46,47 and the 'prior to ... any applicable USE' sentence). Probes beyond the reader's (refute-1985-025/src/r3b.cob, r3c_*.cob, --std 85): the SHORT side of GR13 (5-character record read through RECORD VARYING FROM 10 TO 20 -> 04, LEN=05; 15 -> 00; 25 -> 04 truncated to 20, READ INTO) ; with no AT END and a USE AFTER ERROR procedure the status is already set inside the USE procedure for 10, 46 and 47 (IN-USE-U=10/46/47, then the same after return); OPEN I-O of an absent OPTIONAL file 05 then READ 10 seen in its USE procedure; class c: READ ... WITH NO LOCK and READ PREVIOUS refused at 85 (COBOL0900), READ NEXT RECORD accepted (GR2, level 2). Edition grep over Runtime/IO (DialectBehavior/IsActive): no status-value switch on the sequential READ path; FileRegistry#ImplementorDefaultSharing (FileSharingFacility) affects OPEN, not READ status. cite.py: OK §1985:VII.4.4.4 GR3; OK §1985:VII.4.4.4 GR13; OK §1985:VII.1.3.5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "digest": "8eefa8a06ae3f587d1d330c5bebd3abedacee2e0a1ab801ac802e9dcdffb8a9e"
+  }
+ ]
 }

@@ -101,6 +101,17 @@ internal static class IoStatus1985
         };
     }
 
+    /// <summary>The paragraph of the 1985 module of <paramref name="organization"/> (a <see cref="FixedFileAttributes"/> organization
+    /// name) that leaves a critical I-O status to the implementor when no USE procedure applies: "If the value of the I-O status for an
+    /// input-output operation indicates such an error condition, the implementor determines what action is taken" (§1985:VII.1.3.5 p3,
+    /// §1985:VIII.1.3.4 p3, §1985:IX.1.3.4 p3; kb/Work PB6712). An organization no 1985 module has reads the Sequential I-O module's.</summary>
+    internal static string CriticalStatusRule(string organization) => organization switch
+    {
+        FixedFileAttributes.Relative => "§1985:VIII.1.3.4 p3",
+        FixedFileAttributes.Indexed => "§1985:IX.1.3.4 p3",
+        _ => "§1985:VII.1.3.5 p3",
+    };
+
     /// <summary>Whether the 9x value <paramref name="status"/> is critical (§1985:VII.1.3.5); a 9x this implementation does
     /// not define is critical, the conservative answer for a value no program of it can be told.</summary>
     internal static bool IsCritical(string status) => !Defined9x.TryGetValue(status, out bool critical) || critical;

@@ -2,15 +2,14 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;           // ITerminalNode — a paragraph's separator period
-using WiseOwl.Cobol.Binding;             // EditionContext
-using WiseOwl.Cobol.Binding.Passes;       // GroupBindContext
+using WiseOwl.Cobol.Compiler.Binding;             // EditionContext
+using WiseOwl.Cobol.Compiler.Binding.Passes;       // GroupBindContext
 using WiseOwl.Cobol.Editions.Diagnostics; // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Cst;         // ClosedFormats — the ONE table of closed general formats
-using WiseOwl.Cobol.Frontend.Generated;   // CobolParserCore
-using WiseOwl.Cobol.Frontend.Parsing;     // WrittenSource — the opening item quoted as written
+using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore; WrittenSource — the opening item quoted as written
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Validation;
+namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// THE ONE PLACE A CLOSED GENERAL FORMAT'S RESIDUE IS REFUSED BY NAME (kb/Work PB829) — a sibling to
@@ -38,7 +37,7 @@ namespace WiseOwl.Cobol.Validation;
 /// format cannot parse into silence and a stale row cannot linger. Adding a closed format is the error production (the
 /// form its follow set calls for, which the drift test checks) plus a table row — no code here changes. (The pass owns one
 /// more error production of the same posture, <c>misplacedSpecialNamesForPhrase</c> — a known phrase written in a
-/// position no format prints; see <see cref="VisitMisplacedSpecialNamesForPhrase"/> — and the punctuation half of
+/// position no format prints; see <see cref="OnMisplacedSpecialNamesForPhrase"/> — and the punctuation half of
 /// five paragraph formats, their separator periods, read through <see cref="ParagraphPeriods"/>; see
 /// <see cref="ScreenParagraphPeriods"/>.)</para>
 ///
@@ -56,39 +55,42 @@ namespace WiseOwl.Cobol.Validation;
 /// construct of another edition (§2023:8.9) — it is source no edition of the standard admits, and there is no
 /// permissive reading of it that is not "compile something the programmer did not write".</para>
 /// </summary>
-internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowingVisitor(edition)
+internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkParticipant
 {
     private readonly EditionContext _edition = edition;
 
-    public static void Run(GroupBindContext group, EditionContext edition)
-    {
-        var pass = new ClosedFormatPass(edition);
-        foreach (var text in group.Texts) pass.VisitPositioned(text);   // an expansion's text read from the repository too (kb/Work PB4483)
-    }
+    /// <summary>The screen for the fused post-bind walk of every text of the group (an expansion's text read from the repository too, kb/Work
+    /// PB4483, PB6816). It registers ONE every-rule handler: the old walk ran <c>VisitChildren</c> (the clause-repetition and paragraph-period
+    /// screens) at every node whose own override did not prune, which is this handler's order of tests.</summary>
+    public static ClosedFormatPass For(EditionContext edition) => new(edition);
 
-    /// <summary>Do not descend into a PROCEDURE DIVISION: the error production (either form) is reachable only from the
+    public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.OnEveryRule(OnRule);
+
+    /// <summary>The every-rule handler. It does not descend into a PROCEDURE DIVISION: the error production (either form) is reachable only from the
     /// identification division, the environment division and the data division (every row of
     /// <see cref="ClosedFormats.ByContext"/> is in one of those three), so the largest part of a real compilation
     /// unit carries none. ⚠ The same verification <see cref="DeclinedFacilityPass"/> records applies and is what
     /// makes the skip safe rather than a silent hole: a nested program's divisions are SIBLINGS of
     /// <c>procedureDivision</c> in <c>programUnit</c>, a method's <c>dataDivision?</c> is a sibling of its
     /// <c>procedureDivision?</c> inside <c>methodDefinition</c>, and the FACTORY / OBJECT paragraphs spell their
-    /// method list with literal tokens rather than the <c>procedureDivision</c> rule.</summary>
-    public override object? VisitProcedureDivision(CobolParserCore.ProcedureDivisionContext ctx) => null;
-
-    /// <summary>⛔ THE OTHER HALF OF A CLOSED FORMAT — an element the figure prints ONCE, written twice (kb/Work
+    /// method list with literal tokens rather than the <c>procedureDivision</c> rule.
+    /// <para>⛔ THE OTHER HALF OF A CLOSED FORMAT — an element the figure prints ONCE, written twice (kb/Work
     /// PB917). Every rule node's clause children are screened against <see cref="ClauseCardinalities"/>: the
     /// parse-tree walk reaches every written entry (level-88 and level-66 entries, which return from
-    /// <c>BindEntry</c> early, included), and a new clause list is one table row.</summary>
-    public override object? VisitChildren(Antlr4.Runtime.Tree.IRuleNode node)
+    /// <c>BindEntry</c> early, included), and a new clause list is one table row.</para></summary>
+    private bool OnRule(ParserRuleContext node)
     {
-        if (node is ParserRuleContext container)
+        switch (node)
         {
-            ScreenClauseRepetition(container);
-            if (ParagraphPeriods.ByContext.TryGetValue(container.GetType(), out var periods))
-                ScreenParagraphPeriods(container, periods);
+            case CobolParserCore.ProcedureDivisionContext: return false;
+            case CobolParserCore.UnrecognizedClauseContext c: return Refuse(c);
+            case CobolParserCore.UnrecognizedDataClauseContext d: return Refuse(d);
+            case CobolParserCore.MisplacedSpecialNamesForPhraseContext m: return OnMisplacedSpecialNamesForPhrase(m);
         }
-        return base.VisitChildren(node);
+        ScreenClauseRepetition(node);
+        if (ParagraphPeriods.ByContext.TryGetValue(node.GetType(), out var periods))
+            ScreenParagraphPeriods(node, periods);
+        return true;
     }
 
     /// <summary>⛔ THE PUNCTUATION HALF OF A CLOSED FORMAT (kb/Work PB2727). ISO §2023:12.4.6.2, §2023:12.3.7.2 and §2023:12.3.8.2
@@ -118,67 +120,67 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
             if (period == licensed) continue;
             using var at = _edition.At(period.Symbol);
             _edition.Error(DiagnosticCatalog.ParagraphInteriorPeriod,
-                $"{row.Subject} paragraph: a separator period follows '{WrittenOpening(sentences[i].Entries[^1])}' "
+                $"{row.Format.Subject}: a separator period follows '{WrittenOpening(sentences[i].Entries[^1])}' "
                 + $"and the paragraph goes on with '{WrittenOpening(sentences[i + 1].Entries[0])}' — the "
-                + $"{EditionInfo.Designated(row.FormatCitation(_edition.Edition))} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); delete this period");
+                + $"{row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); delete this period");
         }
         if (sentences[^1].Period is null)
         {
             var last = sentences[^1].Entries[^1];
             using var at = _edition.At(last.Stop);
             _edition.Error(DiagnosticCatalog.ParagraphPeriodMissing,
-                $"{row.Subject} paragraph: it ends after '{WrittenOpening(last)}' without a separator period — the "
-                + $"{EditionInfo.Designated(row.FormatCitation(_edition.Edition))} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); write the period");
+                $"{row.Format.Subject}: it ends after '{WrittenOpening(last)}' without a separator period — the "
+                + $"{row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); write the period");
         }
     }
 
     /// <summary>Count the once-only elements <paramref name="container"/>'s clause children fill and diagnose each that is
     /// written more than once (ISO §2023:5.2.6.2, §2023:5.2.7), through the ONE <see cref="UnrepeatedElements"/> reader the
     /// RD entry already uses — or, for a figure whose clauses sit in choice indicators (§2023:5.2.6.4,
-    /// <see cref="ClauseList.ChoiceIndicators"/>), through <see cref="ChoiceIndicators"/>. Reported at the SECOND occurrence — the one that makes the entry non-conforming. Where
-    /// the list's figure fixes the order (<see cref="ClauseList.Sequence"/>), an element written after one the figure
+    /// <see cref="ClauseFigure.ChoiceIndicators"/>), through <see cref="ChoiceIndicators"/>. Reported at the SECOND occurrence — the one that makes the entry non-conforming. Where
+    /// the list's figure fixes the order (<see cref="ClauseFigure.Sequence"/>), an element written after one the figure
     /// prints LATER is refused too (§2023:5.2.1; kb/Work PB1508), at the element written out of place, a repeatable
     /// element ranked like a once-only one (kb/Work PB5171). The figure is the
     /// one the targeted edition prints (<see cref="ClauseList.At"/>; kb/Work PB2532 — the COBOL-85 identification
     /// division's comment-entry paragraphs are counted and ranked at 85 only).</summary>
     private void ScreenClauseRepetition(ParserRuleContext container)
     {
-        Dictionary<(string Format, object Element), (ClauseList List, int Count, ParserRuleContext First, ParserRuleContext Second)>? seen = null;
+        Dictionary<(GeneralFormat Format, Type Element), (ClauseList List, ClauseFigure Figure, int Count, ParserRuleContext First, ParserRuleContext Second)>? seen = null;
         (int Rank, ParserRuleContext Clause)? latest = null;   // the element the figure prints LAST among those written so far
         for (int i = 0; i < container.ChildCount; i++)
         {
             if (container.GetChild(i) is not ParserRuleContext clause
                 || !ClauseCardinalities.ByClauseContext.TryGetValue(clause.GetType(), out var row)) continue;
-            var list = row.At(_edition.DialectLevel);
-            if (ClauseCardinalities.ElementOf(list, clause) is not { } element) continue;
-            if (!list.Repeats(element))
+            var figure = row.At(_edition.DialectLevel);
+            if (ClauseCardinalities.ElementOf(figure, clause) is not { } element) continue;
+            if (!figure.Repeats(element))
             {
                 seen ??= [];
-                var key = (list.Format, element);
+                var key = (row.Format, element);
                 seen[key] = seen.TryGetValue(key, out var prior)
-                    ? (list, prior.Count + 1, prior.First, prior.Count == 1 ? clause : prior.Second)
-                    : (list, 1, clause, clause);
+                    ? (row, figure, prior.Count + 1, prior.First, prior.Count == 1 ? clause : prior.Second)
+                    : (row, figure, 1, clause, clause);
             }
             // A repeatable element is ranked too: the 1985 SPECIAL-NAMES figure orders its repeatable clauses (kb/Work PB5171).
-            if (list.RankOf(element) is not { } rank) continue;
+            if (figure.RankOf(element) is not { } rank) continue;
             // An EQUAL rank is a repeat — the count above reports a once-only one, the figure's ellipsis licenses a
             // repeatable one; only a strictly lower rank is out of order.
-            if (latest is { } last && rank < last.Rank) ReportOutOfOrder(container, list, clause, last.Clause);
+            if (latest is { } last && rank < last.Rank) ReportOutOfOrder(container, row.Format, clause, last.Clause);
             else latest = (rank, clause);
         }
         if (seen is null) return;
-        foreach (var (list, count, first, second) in seen.Values)
+        foreach (var (list, figure, count, first, second) in seen.Values)
         {
             if (count < 2) continue;
             using var at = _edition.At(second);
             // A paragraph list (the identification division, the CONFIGURATION SECTION) names its elements
-            // "paragraph"s, as the closed-format refusal does; every other list holds clauses.
-            string noun = ClosedFormats.Of(first.GetType())?.Noun ?? "clause";
-            string subject = $"{list.Subject}{OwnerSuffix(container)}", written = $"the {noun} '{WrittenOpening(first)}'";
+            // "paragraph"s, as the closed-format refusal does: both read the one format's noun (kb/Work PB6452).
+            string subject = $"{list.Format.Subject}{OwnerSuffix(container)}", written = $"the {list.Format.Noun} '{WrittenOpening(first)}'";
+            string format = list.Format.CitationIn(_edition.Edition);
             // A figure whose clauses sit in CHOICE INDICATORS is §2023:5.2.6.4's, read by the ONE choice-indicator reader
             // (COBOL2104); any other repeated bracket is §2023:5.2.6.2 / §2023:5.2.7's (COBOL2423; kb/Work PB3133, review R1-1).
-            if (list.ChoiceIndicators) ChoiceIndicators.AtMostOnce(_edition, count, subject, written, list.FormatIn(_edition.Edition));
-            else UnrepeatedElements.AtMostOnce(_edition, count, subject, written, list.FormatIn(_edition.Edition), orderFree: list.Sequence is null);
+            if (figure.ChoiceIndicators) ChoiceIndicators.AtMostOnce(_edition, count, subject, written, format, construct: null);
+            else UnrepeatedElements.AtMostOnce(_edition, count, subject, written, format, orderFree: figure.Sequence is null);
         }
     }
 
@@ -186,13 +188,13 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
     /// written in the compilation group in the sequence given in the general format, unless otherwise specified by
     /// the rules of that format." Reported at <paramref name="clause"/>, the element written after
     /// <paramref name="printedLater"/> although the figure prints it first (COBOL2987).</summary>
-    private void ReportOutOfOrder(ParserRuleContext container, ClauseList list, ParserRuleContext clause,
+    private void ReportOutOfOrder(ParserRuleContext container, GeneralFormat format, ParserRuleContext clause,
         ParserRuleContext printedLater)
     {
         using var at = _edition.At(clause);
         _edition.Error(DiagnosticCatalog.FormatElementOutOfOrder,
-            $"{list.Subject}{OwnerSuffix(container)}: '{WrittenOpening(clause)}' is written after "
-            + $"'{WrittenOpening(printedLater)}', but {list.FormatIn(_edition.Edition)}'s general format prints it before — no rule "
+            $"{format.Subject}{OwnerSuffix(container)}: '{WrittenOpening(clause)}' is written after "
+            + $"'{WrittenOpening(printedLater)}', but {format.CitationIn(_edition.Edition)}'s general format prints it before — no rule "
             + "of that format frees the order, so the elements shall be written in the sequence the format gives "
             + $"({_edition.Edition.Cite("§1985:IV.2.1", "§2023:5.2.1")})");
     }
@@ -216,33 +218,13 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
     /// run's OPENING item as written, a word or a whole literal (kb/Work PB3373: <c>OBJECT-COMPUTER. XYZ "LIT".</c>
     /// quotes "LIT", <c>01 A PIC X -1.</c> quotes -1 rather than its sign). The production has two forms, the data
     /// division's holding no unsigned integer (kb/Work PB3390); both are refused here, the same way.</summary>
-    public override object? VisitUnrecognizedClause(CobolParserCore.UnrecognizedClauseContext ctx) => Refuse(ctx);
-
-    /// <inheritdoc cref="VisitUnrecognizedClause"/>
-    public override object? VisitUnrecognizedDataClause(CobolParserCore.UnrecognizedDataClauseContext ctx) => Refuse(ctx);
-
-    private object? Refuse(ParserRuleContext ctx)
+    private bool Refuse(ParserRuleContext ctx)
     {
-        var format = ClosedFormats.Of(ctx.Parent?.GetType());
-        // The drift test makes a missing row impossible; refuse anyway rather than return silently, because a
-        // silent return here is precisely the defect this pass exists to end.
-        string word = ctx.GetChild(0) is ParserRuleContext opening ? WrittenSource.Of(opening) : WrittenSource.Of(ctx);
-        if (format is null)
-        {
-            _edition.Error(DiagnosticCatalog.ClosedFormatUnrecognizedClause,
-                $"'{word}' is not a clause of the general format it is written in — and that format has no row "
-                + "in ClosedFormats.ByContext, which ClosedFormatDriftTests exists to prevent");
-            return null;
-        }
-        // A run written where a paragraph's computer-name stands is the NAME written as something that is none, and the
-        // refusal says so (COBOL7654, kb/Work PB5920) rather than calling it a stray paragraph or clause.
-        if (ctx is CobolParserCore.UnrecognizedClauseContext run && ClosedFormats.ComputerNameSlotOf(run) is { } paragraph)
-        {
-            _edition.Error(DiagnosticCatalog.ComputerNameNotASystemName, ClosedFormats.ComputerNameRefusal(word, paragraph, _edition.Edition));
-            return null;
-        }
-        _edition.Error(format.Diagnostic, format.Refusal(word, ClosedFormats.OwnerName(ctx), _edition.Edition));
-        return null;   // nothing below an error production is diagnosed — one diagnostic per word run
+        // The one refusal of the node, shared with the missing-period report (ClosedFormats.RefusalOf, kb/Work PB6811): a
+        // row-less list, the computer-name slot (COBOL7654, kb/Work PB5920) and the row's own sentence.
+        var (diagnostic, message) = ClosedFormats.RefusalOf(ctx, _edition.Edition);
+        _edition.Error(diagnostic, message);
+        return false;   // nothing below an error production is diagnosed — one diagnostic per word run
     }
 
     /// <summary>A SPECIAL-NAMES FOR phrase written AFTER its clause's definition (kb/Work PB977) — the second error
@@ -252,7 +234,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
     /// trailing spelling is owned by no dialect (CLAUDE.md rule 1's precedence — GnuCOBOL takes the phrase only
     /// before IS). ONE visitor for all three clauses: the ALPHABET one used to be ACCEPTED as a "historical
     /// superset" and the CLASS one drew a bare parse error — one spelling, two answers.</summary>
-    public override object? VisitMisplacedSpecialNamesForPhrase(CobolParserCore.MisplacedSpecialNamesForPhraseContext ctx)
+    private bool OnMisplacedSpecialNamesForPhrase(CobolParserCore.MisplacedSpecialNamesForPhraseContext ctx)
     {
         string clause = ctx.Parent switch
         {
@@ -266,6 +248,6 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
         string words = string.Join(" ", Enumerable.Range(0, phrase.ChildCount).Select(i => phrase.GetChild(i).GetText()));
         _edition.Error(DiagnosticCatalog.SpecialNamesForPhraseMisplaced, $"{clause}: the phrase '{words}' "
             + $"follows the clause's definition — the FOR phrase belongs {where} (ISO §2023:12.3.7.2 general format)");
-        return null;
+        return false;
     }
 }

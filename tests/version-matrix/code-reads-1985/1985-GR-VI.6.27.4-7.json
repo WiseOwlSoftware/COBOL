@@ -69,5 +69,12 @@
   "evidence": "refute-1985-020/u1.cob at --std 85: 'A,' DELIMITED ',' INTO X Y TALLYING T -> T=01, Y untouched (ZZZ), NOV (the sender exhausted after the delimiter: Y not accessed); 'A,,' INTO X Y Z -> T=02, Y spaces, Z untouched; 'AB*' DELIMITED '**' (partial delimiter at the end) -> T=01; no DELIMITED with separate-sign receiver -> T=02; 'A,,B' INTO X N Y -> T=03. The reader's overflow, signed packed and subscripted-tally probes stand. EcBinder raises EC-OVERFLOW-UNSTRING only as an exception name, no tally effect. cite.py: OK §1985:VI.6.27.4 GR16 (the text is in GR16).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  }
+ ]
 }

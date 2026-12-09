@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -93,7 +92,7 @@ public sealed class LiteralScreenDriftTests
     [InlineData("\"COBOL1635\"", "")]
     [InlineData("CobolLiteral.IsUnterminated(", "LiteralScreen.cs")]
     [InlineData("DiagnosticCatalog.LiteralUnterminated", "LiteralScreen.cs")]
-    [InlineData("LiteralScreen.ReportUnterminated(", "ConditionalCompilationProcessor.cs,CopyProcessor.cs,Frontend.cs")]
+    [InlineData("LiteralScreen.ReportUnterminated(", "ConditionalCompilationProcessor.cs,CopyProcessor.cs,FrontendDriver.cs")]
     [InlineData("\"COBOL5563\"", "")]
     public void LiteralRule_HasOneReportingSite(string needle, string expectedSites)
     {

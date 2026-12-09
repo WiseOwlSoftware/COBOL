@@ -106,5 +106,17 @@
   "evidence": "Read §1985:VI.6.22.4 GR1, VI.6.22.3 SR5, IV.6.4.3 and the IV.6.4.2.3.1 imperative-statement definition. Probes: r1a MATCH: a format-1 and a format-2 SEARCH with WHEN ... NEXT SENTENCE (no END-SEARCH, legal by SR5) ended by the ELSE of a previous IF (the found arm skips to the next sentence: 'A-NEXT 2', 'C-NEXT 4') and by END-IF (not found: 'B-AFTER'); a SEARCH nested in AT END and in WHEN, each END-SEARCH pairing with its own level. r1e: an inner unterminated-looking SEARCH closed by END-SEARCH (most recent same verb) with the outer ended by a period compiles (exit 0). r1b/r1d: an unterminated SEARCH as AT END imperative-statement-1 (so the following WHEN cannot end it) and as WHEN imperative-statement-2 ended by a period: both refused COBOL2796. cite.py: 'OK  §1985:VI.6.22.4 GR1c ... the text is in GR1c'; 'OK  §1985:VI.6.22.3 SR5 ... the text is in SR5'; 'OK  §1985:IV.6.4.3 ... the text is in the clause'. The COBOL2796 text cites §2023:14.5.1 at --std 85 (diagnosis wording only, as the reader noted).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#sentence",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sentence",
+   "digest": "4d9d335e779232331062ee70b3e8dbf4c0e3f21d22ab16ca4e62a2eda28d8aa3"
+  }
+ ]
 }

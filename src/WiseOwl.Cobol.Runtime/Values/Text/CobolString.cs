@@ -13,6 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// space (§2023:14.6.8.4/§2023:14.6.8.5 — the national space is U+0020 under the Latin-1 identity), boolean with
 /// boolean zero '0' (§2023:14.6.8.6).
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolString
 {
     /// <summary>
@@ -21,6 +22,7 @@ public static class CobolString
     /// right with <paramref name="pad"/>, truncate on the right when too long; right-justified
     /// (<c>JUSTIFIED RIGHT</c>, §2023:13.18.32.4 GR1/GR2) — pad/truncate on the left.
     /// </summary>
+    [GeneratedCodeCallable]
     public static string Store(string? value, int width, bool justifiedRight = false, char pad = ' ')
     {
         value ??= "";
@@ -35,6 +37,7 @@ public static class CobolString
     /// <summary>The character image <paramref name="s"/> repeated <paramref name="n"/> times — used to seed a
     /// Tier-B REDEFINES backing over a fixed-OCCURS entry, where every occurrence takes the VALUE (ISO §2023:13.18.63
     /// GR9). n ≤ 1 returns the image unchanged.</summary>
+    [GeneratedCodeCallable]
     public static string Repeat(string s, int n) => n <= 1 ? s : string.Concat(Enumerable.Repeat(s, n));
 
     /// <summary>
@@ -73,6 +76,7 @@ public static class CobolString
     /// hugely negative specified length can never be the omitted sentinel and be read as "to the end" — it stays a
     /// negative length, which item 5c rejects (kb/Work PB1033). The floor keeps the exact text of the value it moves
     /// (<see cref="Occurrence.AtLeast"/>), so the violation still names the length the program holds (kb/Work PB2938).</summary>
+    [GeneratedCodeCallable]
     public static Occurrence SpecifiedRefModLength(Occurrence length) => length.AtLeast(OmittedRefModLength + 1L);
 
     /// <summary>⛔ THE ONE §2023:8.4.3.3.4 GR5c range test, shared by the read (<see cref="RefMod"/>) and the write
@@ -110,6 +114,7 @@ public static class CobolString
     /// (<see cref="SpliceInto"/>) through <see cref="RefModOutOfRange"/>. So past the range test the slice always
     /// lies wholly inside <paramref name="s"/>: there is nothing to clamp and nothing to pad.
     /// </summary>
+    [GeneratedCodeCallable]
     public static string RefMod(string? s, Occurrence leftmost, Occurrence length, bool allowZeroLength = false)
     {
         s ??= "";
@@ -133,6 +138,7 @@ public static class CobolString
     /// when checking is enabled, the run unit's termination when it is not — so an address cannot be taken from a
     /// reference modifier that a read of the same reference would refuse. <paramref name="size"/> is identifier-1's
     /// positions, or <see cref="int.MaxValue"/> where the item's size is a run-time fact the bind cannot supply.</summary>
+    [GeneratedCodeCallable]
     public static int RefModStartOffset(Occurrence leftmost, Occurrence length, int size, bool allowZeroLength = false)
     {
         bool omitted = length.Value == OmittedRefModLength;
@@ -156,6 +162,7 @@ public static class CobolString
     /// is known only here, at run time — kb/Work PB1655). It is <see cref="FigToWidth"/>'s rule applied in place,
     /// so a figurative stored into a slice and one sized against a fixed receiver cannot answer differently.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static string SpliceInto(string? dst, Occurrence leftmost, Occurrence length, string? slice, char pad = ' ',
         bool allowZeroLength = false, bool repeat = false)
     {
@@ -190,6 +197,7 @@ public static class CobolString
     /// (<see cref="OmittedRefModLength"/> = to the end): it clamps to the image and space-extends the result to the
     /// requested length, raises nothing, and is never the lowering of source text. Two names for two jobs: a
     /// reference modification that cannot silently pad, and an image window that must.</summary>
+    [GeneratedCodeCallable]
     public static string Window(string? s, int leftmost, int length)
     {
         s ??= "";
@@ -205,6 +213,7 @@ public static class CobolString
     /// replaced by <paramref name="slice"/> (left-justified, <paramref name="pad"/>-filled, truncated to the window),
     /// its overall length preserved; a window beyond the image changes nothing. Raises nothing — see
     /// <see cref="Window"/> for why this is not <see cref="SpliceInto"/>.</summary>
+    [GeneratedCodeCallable]
     public static string WindowInto(string? dst, int leftmost, int length, string? slice, char pad = ' ')
     {
         dst ??= ""; slice ??= "";
@@ -223,6 +232,7 @@ public static class CobolString
     /// (§2023:8.8.4.2.9/.10, ordinal = the D-N3 default national collating sequence), boolean zero '0' for boolean
     /// operands (§2023:8.8.4.2.8 — value comparison, usage-independent under D-B1). Returns &lt;0, 0, or &gt;0 (ordinal).
     /// </summary>
+    [GeneratedCodeCallable]
     public static int Compare(string? left, string? right, char pad = ' ') =>
         Compare(SizedOperand.Value(left), SizedOperand.Value(right), pad);
 
@@ -233,6 +243,7 @@ public static class CobolString
     /// spaces — §2023:8.8.4.2.7/.9/.11). The compiler emits <c>__COLLATE</c> / <c>__COLLATE_NAT</c> here; the native
     /// sequence is the two-argument overload above. Returns &lt;0, 0, or &gt;0.
     /// </summary>
+    [GeneratedCodeCallable]
     public static int Compare(string? left, string? right, CobolCollation collation) => collation.Compare(left, right);
 
     /// <summary>
@@ -256,6 +267,7 @@ public static class CobolString
     /// no string per evaluation and cannot answer differently from the materialized form
     /// (<c>FigurativeReaderDriftTests</c> compares the two).</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static int CompareFig(string? left, string? right, bool figIsLeft, char pad = ' ') =>
         figIsLeft ? Compare(SizedOperand.Of(left, true, right), SizedOperand.Value(right), pad)
                   : Compare(SizedOperand.Value(left), SizedOperand.Of(right, true, left), pad);
@@ -264,6 +276,7 @@ public static class CobolString
     /// <remarks>The NON-native collating-sequence overload (an <c>ALPHABET</c> literal phrase or a LOCALE-based
     /// sequence — the ONE <see cref="CobolCollation"/> carrier): GR2 materializes the figurative FIRST, exactly
     /// as the native overload does, and the sequence's own operand rule then applies to the sized pair.</remarks>
+    [GeneratedCodeCallable]
     public static int CompareFig(string? left, string? right, bool figIsLeft, CobolCollation collation) =>
         figIsLeft ? collation.Compare(FigToWidth(left ?? "", (right ?? "").Length), right)
                   : collation.Compare(left, FigToWidth(right ?? "", (left ?? "").Length));
@@ -279,10 +292,12 @@ public static class CobolString
     /// VALUE THRU or an EVALUATE WHEN range). When <paramref name="lo"/> collates AFTER <paramref name="hi"/> (rule 2)
     /// the nonfatal EC-RANGE-INVALID is set and the range is treated as EMPTY (returns false); otherwise the inclusive
     /// bound test. The "empty range" behaviour was already emergent from the inclusive test — this adds only the EC.</summary>
+    [GeneratedCodeCallable]
     public static bool ThruMember(string? read, string? lo, string? hi, char pad = ' ') =>
         ThruMember(SizedOperand.Value(read), SizedOperand.Value(lo), SizedOperand.Value(hi), pad);
 
     /// <inheritdoc cref="ThruMember(string?,string?,string?,char)"/>
+    [GeneratedCodeCallable]
     public static bool ThruMember(string? read, string? lo, string? hi, CobolCollation collation) =>
         collation.ThruMember(read, lo, hi);
 
@@ -309,6 +324,7 @@ public static class CobolString
     /// <param name="loFig">Whether <paramref name="lo"/> is a figurative SEED (one fill character, or literal-1 of
     /// an <c>ALL literal-1</c>) rather than a value of its own.</param>
     /// <param name="hiFig">The same question for <paramref name="hi"/>.</param>
+    [GeneratedCodeCallable]
     public static bool ThruMemberFig(string? read, string? lo, string? hi, bool loFig, bool hiFig, char pad = ' ') =>
         ThruMember(SizedOperand.Value(read), SizedOperand.Of(lo, loFig, read), SizedOperand.Of(hi, hiFig, read), pad);
 
@@ -316,6 +332,7 @@ public static class CobolString
     /// <remarks>The NON-native collating-sequence overload (an <c>ALPHABET</c> literal phrase or a LOCALE-based
     /// sequence): GR2 materializes the figurative FIRST, exactly as <see cref="CompareFig(string?,string?,bool,CobolCollation)"/>
     /// does, and §2023:14.7.8 GR2's sequence then orders the sized operands.</remarks>
+    [GeneratedCodeCallable]
     public static bool ThruMemberFig(string? read, string? lo, string? hi, bool loFig, bool hiFig,
         CobolCollation collation) =>
         collation.ThruMember(read, SizedFig(lo, loFig, read), SizedFig(hi, hiFig, read));

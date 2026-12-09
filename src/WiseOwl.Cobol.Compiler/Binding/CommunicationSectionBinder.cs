@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Communication;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -116,10 +117,12 @@ internal static class CommunicationFormats
 /// <summary>
 /// ⛔ THE COMMUNICATION SECTION (ISO/IEC 1989:2002 Annex A.1; docs/rearchitecture/DESIGN-communication-facility.md §3; kb/Work PB4677). Each CD
 /// becomes a <see cref="CommunicationDescription"/> whose <see cref="CommunicationDescription.Area"/> is the record A.1.2.3 prints as the entry's
-/// "IMPLICIT DESCRIPTION", built here from <see cref="CommunicationFormats"/>; every record the program writes after the CD joins one redefinition
-/// class with it (the FD's implicit record area, <see cref="RedefinitionKind.ImplicitCommunicationRecord"/>). The class's anchor is the FIRST written
-/// record when there is one, because "only the first redefinition may contain VALUE clauses" (A.1.2.2 SR5, SR9, SR14) and a class's seed is its
-/// anchor's; CCVS-85 CM201M writes `02 FILLER PIC 9999 VALUE 1` there. The items are static like working-storage's (ISO/IEC 1989:2002 8.6.3).
+/// "IMPLICIT DESCRIPTION", built here from <see cref="CommunicationFormats"/>; every record the program writes after the CD that has a character
+/// window joins one redefinition class with it (the FD's implicit record area, <see cref="RedefinitionKind.ImplicitCommunicationRecord"/>), and an
+/// out-of-line record (a pointer-class, dynamic-length or variable-length one, which has no window to share) joins no class (kb/Work PB5604). The
+/// class's anchor is the FIRST written record WITH a character window when there is one, because "only the first redefinition may contain VALUE
+/// clauses" (A.1.2.2 SR5, SR9, SR14) and a class's seed is its anchor's; CCVS-85 CM201M writes `02 FILLER PIC 9999 VALUE 1` there. The items are
+/// static like working-storage's (ISO/IEC 1989:2002 8.6.3).
 /// </summary>
 internal sealed class CommunicationSectionBinder(DataBinder host)
 {
@@ -154,7 +157,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
     private void BindEntry(Core.CommunicationDescriptionEntryContext entry, CsNameScope rootNames)
     {
         string name = entry.cdName().GetText();
-        host.DeclareUserWord(name, UserWordKind.CdName);
+        host.Words.DeclareUserWord(name, UserWordKind.CdName);
         var mode = entry.cdMode();
         var format = mode.INPUT() is not null ? CommunicationFormat.Input
             : mode.OUTPUT() is not null ? CommunicationFormat.Output
@@ -183,7 +186,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         foreach (var record in inLine.Skip(1))
             if (record.RedefinesTarget is null)
                 record.SetRedefinition(anchor, RedefinitionKind.ImplicitCommunicationRecord);
-        host.Symbols.Declare(new CommunicationDescription(name, format, mode.INITIAL_() is not null, area, written));
+        host.Symbols.Communication.Declare(new CommunicationDescription(name, format, mode.INITIAL_() is not null, area, written));
     }
 
     /// <summary>Read the clauses or the series of data-names into the field they name, refusing what the entry's format does not print (A.1.2.1): the
@@ -225,12 +228,12 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
             else
             {
                 // integer-1: IntegerOperandValue and IntegerOperandPass refuse a zero and a value past the host's limit.
-                if (host.Constants.IntegerOperandValue(clause.integerOperand(), $"CD '{cdName}' DESTINATION TABLE OCCURS") is { } size and >= 1) destinationTable = size;
+                if (host.IntegerOperands.IntegerOperandValue(clause.integerOperand(), $"CD '{cdName}' DESTINATION TABLE OCCURS") is { } size and >= 1) destinationTable = size;
                 if (clause.indexNameList() is { } list)
                     foreach (var word in list.cobolWord())
                     {
                         indexNames.Add(word.GetText());
-                        host.DeclareUserWord(word.GetText(), UserWordKind.IndexName);
+                        host.Words.DeclareUserWord(word.GetText(), UserWordKind.IndexName);
                     }
             }
         }
@@ -259,7 +262,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         // THE OCCURRENCE that repeats it (kb/Work PB5090): the clause or the series member the cursor stands on.
         void Record(CommunicationField field, string name)
         {
-            if (SymbolTable.CdEntryNamesElsewhere(names, field, name))
+            if (CommunicationNames.CdEntryNamesElsewhere(names, field, name))
                 Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{cdName}' names the data-name '{name}' more than once; "
                     + Edition.Edition.Cite("§1985:XIV.2.2.3 ", "ISO/IEC 1989:2002 A.1.2.2 ")
                     + (format switch
@@ -292,7 +295,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         area.Uid = host.TakeUid();
         area.RootSection = EntrySection.Communication;
         host.State.Forest.AddRoot(area);
-        host.Symbols.EnterDataItem(area);   // the implicit description is listed with its cd-name (SymbolTableFinish)
+        host.Symbols.DataNames.EnterDataItem(area);   // the implicit description is listed with its cd-name (SymbolTableFinish)
         foreach (var slot in CommunicationFormats.Header(format))
             AddSlot(area, 2, slot, names);
         if (format is not CommunicationFormat.Output) return area;
@@ -339,7 +342,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         item.Uid = host.TakeUid();
         parent.AddMember(item);
         host.RegisterImpliedName(item);
-        if (name is not null) host.DeclareUserWord(name, UserWordKind.DataName);
+        if (name is not null) host.Words.DeclareUserWord(name, UserWordKind.DataName);
     }
 
     /// <summary>A.1.2.2 SR2: "Within a single program, the INITIAL clause may be specified in only one CD entry. The INITIAL clause shall not be used in a program

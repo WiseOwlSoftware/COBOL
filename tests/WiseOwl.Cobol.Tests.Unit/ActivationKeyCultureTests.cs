@@ -4,8 +4,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The activation-description keys are the same text on every compiling host (kb/Work PB3257). A universal INVOKE
-/// compares a caller's description with the method's ordinally at run time (<see cref="ActivationRelations"/>), and the
+/// compares a caller's description with the method's ordinally at run time (<see cref="ActivationMatch"/>), and the
 /// two descriptions are built by two compilations, possibly on two hosts — so a key that formats a number with the
 /// host culture keys one type apart from itself. The ISO relations they carry are §2023:8.5.3.1's same type ("Two type
 /// declarations are considered equivalent when they have the same type-name", with the elementary items' essential
@@ -38,7 +38,7 @@ public sealed class ActivationKeyCultureTests
 
     private static DataItem Item(string picture)
     {
-        var dollar = new Dictionary<char, CurrencyDefinition> { ['$'] = new("$", WiseOwl.Cobol.Common.LiteralClass.Alphanumeric) };
+        var dollar = new Dictionary<char, CurrencyDefinition> { ['$'] = new("$", WiseOwl.Cobol.Frontend.Common.LiteralClass.Alphanumeric) };
         var pic = PictureAnalyzer.Analyze(picture, Usage.Display, new EditionContext(2023), "data item 'P'",
             currencies: dollar, decimalPointIsComma: false);
         Assert.False(pic.IsRecovery, $"PIC {picture} did not analyze");

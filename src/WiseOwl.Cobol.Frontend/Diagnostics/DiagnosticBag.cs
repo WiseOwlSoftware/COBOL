@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Diagnostics;
 
@@ -44,8 +45,7 @@ public sealed class DiagnosticBag
     /// <summary>Record the report of construct verdict <paramref name="verdict"/> (<see cref="Editions.ConstructRegistry.VerdictAt"/>)
     /// in words of the reporting stage's own: its severity, its code and its flag are the verdict's.</summary>
     public void Report(Editions.EditionVerdict verdict, string message, SourceLocation location, TextSpan span) =>
-        Report(verdict.Code, verdict.Severity == Editions.EditionSeverity.Error ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning,
-            message, location, span, verdict.Flag);
+        Report(verdict.Code, verdict.Severity, message, location, span, verdict.Flag);
 
     public void ReportError(string code, string message, SourceLocation location, TextSpan span)
     {

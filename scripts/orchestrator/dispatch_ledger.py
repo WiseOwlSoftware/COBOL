@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 from reports import Report, answers, ledger_slug  # noqa: E402
-from inflight import Claim  # noqa: E402
+from inflight import Claim, hold  # noqa: E402
 from groups import Group  # noqa: E402
 
 def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, Any]],
@@ -76,13 +76,68 @@ def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, A
             **({"lane": lg} if (lg := lane_of(g)) else {}),
             # the chain's records (kb/Work PB4396), read by the branch survey (prune_worktrees.chain_links)
             **({"continues": list(g["continues"])} if g.get("continues") else {}),
-            **({"overflow": list(g["overflow"])} if g.get("overflow") else {})}
+            **({"overflow": list(g["overflow"])} if g.get("overflow") else {}),
+            # a CLAIM (kb/Work PB6792): an account's hold on notes it will dispatch, recorded before any dispatch
+            **({"claim": str(g["claim"])} if g.get("claim") else {})}
            for k, g in enumerate(groups) for claim in [Claim.of(g["files"], g.get("members"))]]
     coord.write_json(path, {"groups": keep + new})
     return new
 
 
-def held_by_dispatch(coord_dir: pathlib.Path, reports: list[Report], terminal: Callable[[str], bool]) -> dict[str, str]:
+#: A ledger entry older than this is STALE (owner decision, kb/Work PB6357 item 2): no dispatch runs for a week (the
+#: implementer ceiling is hours), so an entry that old is a dispatch that never reported, and it holds nothing.
+STALE_DAYS = 7
+
+
+def prune_stale(coord_dir: pathlib.Path, now: float | None = None) -> list[dict[str, Any]]:
+    """Drop the dispatch-ledger entries older than STALE_DAYS (their `at`; an entry with no time is as old as time
+    itself) and return them, rewriting the ledger only when one went. The one expiry the ledger has: release_dispatch
+    stays the way to drop a dispatch that is younger (an aborted wave)."""
+    now = time.time() if now is None else now
+    groups = coord.ledger_groups(coord_dir)
+    old = [g for g in groups if now - (g["at"] if isinstance(g.get("at"), (int, float)) else 0.0) > STALE_DAYS * 86400]
+    if old:
+        coord.write_json(coord_dir / coord.DISPATCH_LEDGER, {"groups": [g for g in groups if g not in old]})
+    return old
+
+
+def is_own_claim(entry: Mapping[str, Any], lane: str | None) -> bool:
+    """Whether a ledger entry is a CLAIM (`owner.py --claim`, kb/Work PB6792) of the lane asking: it holds the notes
+    from every OTHER account's planner and renderer, and from none of the claimant's own, which dispatches them."""
+    return bool(entry.get("claim")) and lane is not None and entry.get("lane") == lane
+
+
+def in_flight_overlaps(coord_dir: pathlib.Path, wave: str, groups: Sequence[Mapping[str, Any]],
+                       reports: Sequence[Report], terminal: Callable[[str], bool], lane: str | None = None) -> list[str]:
+    """Why a dispatch may not be rendered, as messages: each group of `groups` (`{"letter", "notes", "files",
+    "members"}`: a set of paths and, per path, the members it changes there; a path with no members entry is claimed
+    whole) is checked against every OTHER live ledger entry still RUNNING: one no report answers (`answers`), whose
+    notes are not all terminal, and of another wave (a group of the wave being rendered is its own re-render, or the
+    member-split sibling of an oversize union, which check_practices.py holds to the same rule). A shared NOTE refuses
+    (one note is never worked twice at once), and so does a shared MEMBER (inflight.hold, the planner's own rule of a
+    hold, kb/Work PB4452, PB6517). A shared FILE does not: git merges independent edits to one file, and a real
+    conflict at landing is the conflict finisher's (the owner, 2026-11-30: "Only if the changes overlap will work be
+    needed"). An entry a report answered is finished work the new group continues (plan_wave joins it), never an
+    overlap. Stale entries (prune_stale) are no entry. A CLAIM of `lane`, the dispatching account, is no entry either
+    (`is_own_claim`); another account's claim refuses as a dispatch does (kb/Work PB6792)."""
+    out: list[str] = []
+    live = [e for e in coord.ledger_groups(coord_dir) if str(e["wave"]) != str(wave) and not is_own_claim(e, lane)
+            and not all(terminal(i) for i in e.get("notes", [])) and not any(answers(r, e) for r in reports)]
+    for g in groups:
+        notes, mine = set(g.get("notes", [])), Claim.of(g.get("files", []), g.get("members"))
+        for e in live:
+            shared_notes = sorted(i for i in notes & set(e.get("notes", [])) if not terminal(i))
+            member = hold(mine, Claim.of(e.get("files", []), e.get("members")))
+            if shared_notes or member:
+                out.append(f"group {g['letter']} shares {', '.join(shared_notes + ([member] if member else []))} with "
+                           f"the in-flight dispatch {ledger_slug(e)}: never two in-flight groups on one note or member "
+                           f"(kb/Work PB6357, PB6517); wait for {ledger_slug(e)} to report, or release it (plan_wave.py "
+                           f"--release {ledger_slug(e)}) if it was aborted")
+    return out
+
+
+def held_by_dispatch(coord_dir: pathlib.Path, reports: list[Report], terminal: Callable[[str], bool],
+                     lane: str | None = None) -> dict[str, str]:
     """{open note: the dispatch holding it}: every note a dispatch-ledger group names (coord.ledger_groups, the entries
     inflight_file_sets reads as source 3) unless the note is terminal or the group is answered (`answers`: its own
     report, by slug, written at or after the group's `at`; the predicate inflight_file_sets reads too, kb/Work
@@ -92,10 +147,12 @@ def held_by_dispatch(coord_dir: pathlib.Path, reports: list[Report], terminal: C
     fix lane read no ledger, and wave 1044 re-planned seven of wave 1045's eight groups)."""
     held: dict[str, str] = {}
     for g in coord.ledger_groups(coord_dir):
-        if any(answers(r, g) for r in reports):
+        if is_own_claim(g, lane) or any(answers(r, g) for r in reports):
             continue
+        what = (f"account lane `{g.get('lane')}`'s claim {ledger_slug(g)} ({g['claim']})" if g.get("claim")
+                else f"dispatch {ledger_slug(g)}")
         for nid in sorted(i for i in set(g.get("notes", [])) if not terminal(i)):
-            held.setdefault(nid, f"dispatch {ledger_slug(g)}")
+            held.setdefault(nid, what)
     return held
 
 

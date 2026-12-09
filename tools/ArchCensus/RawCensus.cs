@@ -42,12 +42,19 @@ internal sealed record RawProject(
 /// <summary>One partial declaration of a type: its file, its line span, and the namespace its folder implies.</summary>
 internal sealed record RawPartial(string File, int Start, int End, string? FolderNamespace, bool Generated);
 
-/// <summary>One named type of a census project, every partial included.</summary>
+/// <summary>One named type of a census project, every partial included. <c>Accessibility</c> is its declared
+/// accessibility (<c>public</c>, <c>internal</c>, <c>private</c>…), <c>Bases</c> the full metadata names of its direct
+/// base class (none for <c>object</c>, <c>ValueType</c> and <c>Enum</c>) and of the interfaces its own base list names,
+/// and <c>Closed</c> whether a declaration carries the C# <c>closed</c> modifier (DESIGN-architecture-review §8.5): the
+/// facts <c>census.py</c>'s layout rules (the design's §8.2 rules 2-3) read.</summary>
 internal sealed record RawType(
     string Id,
     string Project,
     string Kind,
     string Namespace,
+    string Accessibility,
+    IReadOnlyList<string> Bases,
+    bool Closed,
     bool Generated,
     IReadOnlyList<RawPartial> Partials,
     int Lines,
@@ -102,13 +109,13 @@ internal sealed record RawWalkStats(
     IReadOnlyList<string> WalkMisses,
     double Seconds);
 
-/// <summary>The scope the caller assigns: every solution project is exactly one of census, reader or excluded,
-/// and the host refuses a solution with a project the scope does not name (a skipped project is never silent).
+/// <summary>The scope the caller assigns: every solution project is exactly one of census or reader, and the host
+/// refuses a solution with a project the scope does not name. There is no excluded role (kb/Work PB2683): an
+/// excluded project's uses still kept product members from reading as unreferenced.
 /// <c>EmittedSurface</c> names the assemblies generated programs call (their members are reached by emitted text).</summary>
 internal sealed record CensusScope(
     IReadOnlyList<string> Census,
     IReadOnlyList<string> Readers,
-    IReadOnlyList<string> Excluded,
     IReadOnlyList<string> EmittedSurface);
 
 [JsonSourceGenerationOptions(WriteIndented = false, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

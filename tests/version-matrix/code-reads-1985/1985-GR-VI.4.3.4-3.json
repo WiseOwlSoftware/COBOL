@@ -2,59 +2,74 @@
  "rule-id": "1985-GR-VI.4.3.4-3",
  "rule-digest": "dfe22831c5b3",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-189",
+  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
+  "slice": "1985-57f1-a",
   "sources": {
-   "reader": "3af5318bf9ff3976f66ce74c54ffe674c4f422852c670fb921cfe8c4c13b3f15",
-   "refuter": "f1088f9ce80fd8fc6afebba27599237dfdb6a4bf42fb275ba450e4cef10d73c3"
+   "reader": "1305a8f9cb3be43da19238fe0062a827ecb179b10b0700a9741e5209296307dc",
+   "refuter": "0a307233b5ec08851dee50c14f965084b647b2a89c75fb59adc39358d209943d"
   },
   "imported": {
-   "reader": "466d0b507c34c202a1b4c65004a4e7d59a0afa1a7ec6b07bf487849de7264193",
-   "refuter": "a3e305d76d487c86064c5bb7a754afae1fc0d0a6c762498c1a458621c138d7ea"
+   "reader": "bc0370e0ac30323560d57d98f3bad5e08e3d933bd9bc628459fcb47995f5bcfd",
+   "refuter": "237e8546311f83708dd2b344eaf9a5b1fe896dc7627f1503d9ad69ccb4229bd5"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.4.3.4-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a SOURCE-COMPUTER paragraph written with no source-computer-entry (the header and its period alone) must be accepted and the program compiled for the host, with no WITH DEBUGGING MODE in effect; the 1985 format makes the entry (computer-name, then optionally WITH DEBUGGING MODE) all-or-nothing.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#sourceComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSourceComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateLonePeriod; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations",
+  "requirement": "`SOURCE-COMPUTER.` written with no source-computer-entry is legal at 85 and makes the compiling host the source computer (no debugging mode, no other effect); the 2002-only shapes (a second lone period, WITH DEBUGGING MODE without computer-name) are refused at 85.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#sourceComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSourceComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateLonePeriod; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateLonePeriod",
+    "switches": "refuses `SOURCE-COMPUTER. .` (second period, no entry) below 2002 via ConfigurationParagraphLonePeriod2002",
+    "same-arm-as-latest": false
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSourceComputerParagraph",
-    "switches": "Constructs.ComputerNameOptional2002: at 85 WITH DEBUGGING MODE without computer-name is refused (COBOL0900); ConfigurationParagraphLonePeriod2002 via GateLonePeriod",
+    "switches": "refuses WITH DEBUGGING MODE without computer-name below 2002 (ComputerNameOptional2002); GateComputerName refuses an implementor-name as computer-name at 85 only",
     "same-arm-as-latest": false
    }
   ],
   "edition-search": "",
-  "behaviour-differs-by-edition": "yes: from 2002 WITH DEBUGGING MODE may be written without computer-name-1; at 85 that form is refused (COBOL0900), so the 85 entry is computer-name first",
-  "witnesses-cover": "part: g85_f05_04 covers the bare header; the refusal of a partial entry (WITH DEBUGGING MODE with no computer-name) and a bare header in a container are not exercised",
+  "behaviour-differs-by-edition": "yes: 85 refuses `SOURCE-COMPUTER. .` and the computer-name-less WITH DEBUGGING MODE clause, which 2002 and later accept; the entry-less paragraph itself behaves the same",
+  "witnesses-cover": "part: no witnesses; probes cover the entry-less paragraph, its contained program, the two refused 2002 shapes, and a full entry with DEBUGGING MODE for contrast",
   "probes": [
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-189/sc3.cob",
-    "printed": "SC3 EMPTY SOURCE-COMPUTER (no D line)",
-    "expected": "bare SOURCE-COMPUTER. accepted; compiled for the host; no debugging mode"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sc2.cob",
+    "printed": "EXIT 0; SC2-OK / IN2-OK; D lines are comments",
+    "expected": "compiles; host is source computer; debugging lines are comments"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-189/sc4.cob",
-    "printed": "SC4 EMPTY SOURCE-COMPUTER, NO PERIOD ENTRY / SC4IN CONTAINED (no D line)",
-    "expected": "bare header in a container: containee compiled for the host with no debugging mode"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sc3.cob",
+    "printed": "COBOL0900 lone second period requires COBOL-2002",
+    "expected": "refused at 85 (§1985:VI.4.3.2 puts the period inside the bracket)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-189/sc5.cob",
-    "printed": "error COBOL0900: a SOURCE-COMPUTER or OBJECT-COMPUTER clause without computer-name-1 requires COBOL-2002 (targeting COBOL-85)",
-    "expected": "refused at 85: the 1985 format brackets WITH DEBUGGING MODE inside computer-name"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sc4.cob",
+    "printed": "COBOL0900 WITH DEBUGGING MODE clause without computer-name-1 requires COBOL-2002",
+    "expected": "refused at 85: the clause sits inside the computer-name bracket"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sc5.cob",
+    "printed": "SC5-DEBUG / SC5-OK / IN5-DEBUG / IN5-OK",
+    "expected": "with the entry and DEBUGGING MODE, debugging lines compile in the program and the contained program (contrast with sc2)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.4.3.4 GR3",
     "check": "OK  §1985:VI.4.3.4 GR3  (4.3.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:VI.4.3.2",
+    "check": "OK  §1985:VI.4.3.2  (4.3.2 General Format)  the text is in the clause"
    }
   ],
-  "notes": "The grammar admits the header alone; the VersionConformancePass keeps the 1985 shape of the entry. With no entry nothing is set in the configuration slice, so the host is the source computer and DebuggingModeDeclared stays false.",
+  "notes": "sourceComputerParagraph admits the entry-less form; DataBinder.BindDeclarations sets DebuggingModeDeclared only from a written debuggingModeClause, so the entry-less paragraph has no effect, as GR3 requires. The 85-only gates are syntax-rule arms that refuse 2002 shapes, not part of GR3's semantics.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -68,7 +83,7 @@
   "rule-id": "1985-GR-VI.4.3.4-3",
   "refutation": "UPHELD",
   "classes": "b,c",
-  "evidence": "refute-1985-189/sc10.cob: 'SOURCE-COMPUTER.' then a comment line then 'OBJECT-COMPUTER. HOST-PC.' with two D lines (one not COBOL) -> compiles, prints only SC10 EMPTY SC THEN OC. sc12.cob: SC12 WITH DEBUGGING MODE (END PROGRAM) followed by separately compiled SC13 with a bare 'SOURCE-COMPUTER.' -> SC12's D line runs, SC13's does not. sc11.cob: 'SOURCE-COMPUTER. .' (the 2002 lone second period) -> COBOL0900 at --std 85, right since §1985:VI.4.3.2 prints the period inside the bracket. With the reader's sc5 (WITH DEBUGGING MODE without computer-name refused) the 1985 entry is all-or-nothing and an absent entry means the host. cite.py: OK  §1985:VI.4.3.4 GR3  (4.3.4 General Rules)  the text is in GR3.",
+  "evidence": "Probes at --std 85: s3b-001 puts REPLACE ==X WITH DEBUGGING MODE.== BY ====. before IDENTIFICATION DIVISION so that after text manipulation the paragraph is 'SOURCE-COMPUTER.' with no entry -> EXIT 0, S3B-OK only (D line a comment). s2-001 REPLACE that drops only WITH DEBUGGING MODE -> S2-OK only. s3-001 a REPLACE that leaves 'SOURCE-COMPUTER. .' -> COBOL0900 lone second period (correct at 85, the period lies inside the bracket of §1985:VI.4.3.2). So the entry-less paragraph is judged after COPY/REPLACE as §1985:VI.7.2 requires. cite.py: 'OK  §1985:VI.4.3.4 GR3  (4.3.4 General Rules)  the text is in GR3'; 'OK  §1985:VI.7.2 ... it lies in p3'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

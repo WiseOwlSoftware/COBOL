@@ -20,7 +20,7 @@ drifted** in five concrete, survey-confirmed ways:
    - `StatementBinder` — **23 files, ~9.4k LOC** (`Binding/Bound/StatementBinder*.cs`). Does five fused jobs:
      procedure-table build, statement dispatch, expression/condition binding, the relation checkpoint, and inline
      SR/edition validation.
-   - `CSharpEmitter` — **15 files, ~9k LOC** (`CodeGen/CSharpEmitter*.cs`). Additionally *hosts the real middle-end
+   - `CSharpEmitter` — **15 files, ~9k LOC** (`Backend.CSharp/CSharpEmitter*.cs`). Additionally *hosts the real middle-end
      orchestrator* (`CallEmitRunUnit`, ~12 implicit binder passes) — there is **no Binder phase boundary**; binding is
      fused into codegen.
    - `DataBinder` — **7 files, ~3.9k LOC** (`Binding/DataBinder*.cs`). Declaration + a 15-pass resolution pipeline +
@@ -42,13 +42,13 @@ drifted** in five concrete, survey-confirmed ways:
    the metadata is duplicated in the frontend — a topology defect, not a logic one.
 
 4. **Namespace/assembly split — resolved (PHASE 01).** The tree once emitted into the legacy root namespace while the assemblies
-   were already renamed `WiseOwl.Cobol.*`; it now declares `WiseOwl.Cobol.*`, the ANTLR package is `WiseOwl.Cobol.Frontend.Generated` (an MSBuild
+   were already renamed `WiseOwl.Cobol.*`; it now declares `WiseOwl.Cobol.*`, the ANTLR package is `WiseOwl.Cobol.Frontend.Parsing` (an MSBuild
    property) and `Frontend.cs` is self-contained. Every consumer still aliases `using Core = CobolParserCore`.
 
 5. **Dead / mislabeled files in the tree.** Five top-level grammars (`CobolParserJsonXml.g4`, `CobolParserGenerics.g4`,
    `CobolParserOO.g4`, `CobolDialect.g4`, `CobolPreprocessor.g4`) are neither generated nor referenced. JSON/XML lives in
    a LIVE imported fragment (`Core/CobolExtensionsJsonXml.g4`) though it is non-ISO (0 spec occurrences). `FieldEmitter`
-   (a 484-LOC DATA DIVISION emitter) is miscategorized under `CodeGen/Emit/` (value renderers). The `Accept` partials
+   (a 484-LOC DATA DIVISION emitter) is miscategorized under `Lowering/Emit/` (value renderers). The `Accept` partials
    are the ACCEPT *verb*, not a visitor `Accept` — an actively-misleading name. Committed `.antlr`/`obj/antlr-lib`
    caches sit in the source tree.
 
@@ -71,8 +71,12 @@ and Compiler can reference (root cause of defect #3 above).
 | **`WiseOwl.Cobol.Editions`** *(NEW)* | *(nothing — leaf)* | The construct/reserved-word catalogue + edition-severity policy + `EditionInfo` value + diagnostic-code registry. Referenced by BOTH Frontend and Compiler. |
 | **`WiseOwl.Cobol.Frontend`** | Editions | Preprocessor + ANTLR lexer/parser + parse tree + frontend diagnostics. |
 | **`WiseOwl.Cobol.Runtime`** | *(nothing)* | Typed-native runtime kernel emitted programs bind against. |
-| **`WiseOwl.Cobol.Compiler`** | Editions, Frontend, Runtime (compile-time ref for the emitted-API contract only) | Binder + Bind pipeline + CodeGen + Roslyn backend + driver. |
-| **`WiseOwl.Cobol.Cli`** | Compiler | Thin System.CommandLine shell. |
+| **`WiseOwl.Cobol.Compiler`** | Editions, Frontend, Runtime (compile-time ref for the emitted-API contract only) | Binder + Bind pipeline + the back-end contract (`Backend/`: `CodeGenBackend`, `AssemblyPackager`, `OutputFileProtocol`) + driver. No Roslyn, no back end (kb/Work PB6832). |
+| **`WiseOwl.Cobol.Backend.CSharp`** *(built, kb/Work PB6832)* | Compiler (internals by `InternalsVisibleTo`), Microsoft.CodeAnalysis | The C# back end: every emitter (the `Backend.CSharp/` tree of §2.3 below), `RoslynBackend` and the Roslyn compile. |
+| **`WiseOwl.Cobol.Cli`** | Compiler, Backend.CSharp | Thin System.CommandLine shell and the host that composes a back end (`Backends.Create`). |
+
+The two CIL back ends (`Backend.Cil`, `Backend.Cil.Srm`, `Backend.Cil.Cecil`) are designed in `DESIGN-backend-abstraction.md`
+§3 and NOT YET BUILT; each would be an assembly of its own beside `Backend.CSharp`.
 
 Rationale for a **new assembly, not a folder**: Frontend cannot reference Compiler (would cycle), so the *only* way
 Frontend and Compiler can share ONE `ConstructRegistry` + `EditionSeverityPolicy` is a common lower layer. This deletes
@@ -81,14 +85,14 @@ the parse-layer metadata copy and the two preprocessor severity copies in one mo
 
 > Deferred (not now): a separate `WiseOwl.Cobol.BoundTree` assembly. The bound tree stays inside `WiseOwl.Cobol.Compiler` — it is
 > consumed only by the binder and emitter which are both in Compiler; a separate assembly would add a boundary with no
-> second consumer. Revisit only if a second backend (Cecil/CIL, per `project_dual_backend_goal`) is built.
+> second consumer. The second and third back ends (CIL; DESIGN-backend-abstraction §3) are now planned, each in its own assembly, and reach the bound tree through `InternalsVisibleTo` until a public surface is designed (kb/Work PB6832, package W9).
 
 ### 2.2 Namespace policy — complete the rename NOW (do not wait for G8)
 
 > **Superseded 2026-10-07 (owner, kb/Work PB2118 question 1):** every root becomes its project's name
 > (`WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Frontend`, `WiseOwl.Cobol.Runtime` at P15 Cut 3, `WiseOwl.Cobol.Compiler`, `WiseOwl.Cobol.Cli`);
-> the flips are `DESIGN-architecture-review.md` §8.2's waves PB2412–PB2415. The table below is the state before them
-> (the compiler's root is `WiseOwl.Cobol` in its csproj, not the `WiseOwl.Cobol.Compiler` the table names).
+> the flips were `DESIGN-architecture-review.md` §8.2's waves PB2412–PB2415, the compiler's last (PB2415). The table
+> below is the state now: each root is its csproj's `RootNamespace`, and each folder adds its name (`DESIGN-architecture-review.md` §8.2 rule 1).
 
 **Decision: adopt `WiseOwl.Cobol.*` as the real namespace root across the greenfield tree as the FIRST mechanical step of the
 rearchitecture, decoupled from the G8 legacy retirement.** The G8 "big-bang namespace rename" premise assumed the legacy
@@ -99,13 +103,13 @@ alias noise from every file. Namespace roots:
 | Assembly | Namespace root |
 |---|---|
 | `WiseOwl.Cobol.Editions` | `WiseOwl.Cobol.Editions` |
-| `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` (generated parser: `WiseOwl.Cobol.Frontend.Generated`) |
+| `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` (generated parser: `WiseOwl.Cobol.Frontend.Parsing`) |
 | `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` (already partially so) |
 | `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Compiler` with sub-namespaces per folder (below) |
 | `WiseOwl.Cobol.Cli` | `WiseOwl.Cobol.Cli` |
 
 The ANTLR package name is single-sourced in the MSBuild property
-`<AntlrNamespace>WiseOwl.Cobol.Frontend.Generated</AntlrNamespace>` of the Frontend csproj, which passes it to the generator
+`<AntlrNamespace>WiseOwl.Cobol.Frontend.Parsing</AntlrNamespace>` of the Frontend csproj, which passes it to the generator
 (`Invoke-Antlr4CSharp.ps1 -PackageName`, a mandatory parameter with no default) and into the generation's up-to-date
 stamp (kb/Work PB2719, PB2730).
 
@@ -184,7 +188,8 @@ WiseOwl.Cobol.Compiler/
 │    └─ StatementValidation.cs                   (NEW — the inline SR checks lifted out of the binder; §2.4.
 │                                                 Edition legality is NOT here — Pipeline/VersionConformancePass is the sole gate)
 │
-├─ CodeGen/                                  WiseOwl.Cobol.Compiler.CodeGen  (a PURE renderer over BoundCompilation)
+├─ Backend.CSharp/        →  the tree below is the C# back end's: it lives in its OWN assembly, src/WiseOwl.Cobol.Backend.CSharp/,
+│                            namespace WiseOwl.Cobol.Backend.CSharp  (a PURE renderer over BoundCompilation)
 │    ├─ CSharpEmitter.cs                         (THIN dispatch table; run-unit orchestration REMOVED to Pipeline)
 │    ├─ CSharpEmitter.<Verb>.cs partials → real EmitXxx renderer classes under Emit/Statements/ (§2.4)
 │    ├─ CodeWriter.cs
@@ -199,11 +204,13 @@ WiseOwl.Cobol.Compiler/
 │    │    └─ LoudGuards.cs                        (split from EmitText grab-bag)
 │    └─ DataDivision/                            (NEW — FieldEmitter re-homed here, split; §2.13)
 │         ├─ RecordStructEmitter.cs   GroupImageCodec.cs
+│         ├─ BitImageCodec.cs         ImageInitializer.cs   (the codec's bit faces and seed; kb/Work PB2337)
 │         ├─ GroupValueSlicer.cs      ValueInitializer.cs
 │
-├─ Backend/                                  WiseOwl.Cobol.Compiler.Backend  (NEW — split from RoslynBackend)
-│    ├─ RoslynCompiler.cs                        (pure C# → EmitResult; cached reference set)
-│    └─ AssemblyPackager.cs                      (runtimeconfig + runtime-dll deploy)
+├─ Backend/                                  WiseOwl.Cobol.Compiler.Backend  (the contract; stays in the compiler)
+│    ├─ CodeGenBackend.cs                        (CodeGenBackend, BackendId, BackendOptions, BackendArtifact)
+│    ├─ AssemblyPackager.cs                      (runtimeconfig + runtime-dll deploy, shared by every back end)
+│    └─ OutputFileProtocol.cs
 │
 └─ Diagnostics/  →  the registry moves to WiseOwl.Cobol.Editions (§2.11); thin sink stays if needed
 ```
@@ -264,8 +271,8 @@ The critique's duplication findings each resolve to a **single owning file** in 
 
 | Job | ONE owner (target path) | Deletes |
 |---|---|---|
-| Literal decode/encode | `CodeGen/Emit/CsLiteralCodec.cs` | 3 `DecodeCobolString` copies + hard-coded `'"'` delimiter tests |
-| Figurative fill | `CodeGen/Emit/FigurativeConstants.cs` | `FigurativeFill`/`FillCharFor`/`FigurativeFillChar`/`FigFill` |
+| Literal decode/encode | `Lowering/Emit/CsLiteralCodec.cs` | 3 `DecodeCobolString` copies + hard-coded `'"'` delimiter tests |
+| Figurative fill | `Lowering/Emit/FigurativeConstants.cs` | `FigurativeFill`/`FillCharFor`/`FigurativeFillChar`/`FigFill` |
 | Record offset/width/key geometry | `Model/RecordLayout.cs` | `SortPhysicalWidth`/`KeyedAreaOffset`/… (Sort vs KeyedIo dup) |
 | Phrase-pair (ON/NOT-ON) | `Binding/Procedure/PhraseBlocks.cs` | ~8 inline copies |
 | Tree root walk | `DataItem.Root` (+ scoped variant on `ScopeResolver`) | 4 `RootOf` copies |
@@ -327,16 +334,16 @@ catalogue with drift tests.
 
 ### 2.12 CodeGen ↔ Runtime coupling
 
-Introduce `CodeGen/RuntimeApi.cs` — a typed façade returning fragment strings for the ~60 emitted Runtime members, so a
+Introduce `Backend.CSharp/RuntimeApi.cs` — a typed façade returning fragment strings for the ~60 emitted Runtime members, so a
 Runtime rename breaks ONE file at compile time instead of silently at generated-compile time. `EmissionContext` renames
 to `EmitContext` (ends the cross-tree name collision with the legacy tree) and its four public mutable fields
 (`TargetScale`/`TargetReal`/`TargetRounding`/`InSizeErrorContext`) become a scoped `ReceiverContext` passed into
 `Render`/`AsNum` (or a `using ctx.WithReceiver(...)` disposable) — closing the H1 write-before-read hazard by
 construction.
 
-### 2.13 CodeGen/Emit hygiene
+### 2.13 Lowering/Emit hygiene
 
-`FieldEmitter` moves out of `CodeGen/Emit/` (value renderers) into `CodeGen/DataDivision/` and splits into
+`FieldEmitter` moves out of `Lowering/Emit/` (value renderers) into `Lowering/DataDivision/` and splits into
 `RecordStructEmitter` / `GroupImageCodec` / `GroupValueSlicer` / `ValueInitializer`. `OperandText` merges into
 `OperandRenderer` (one operand channel). `RoslynBackend` splits into `Backend/RoslynCompiler` (pure, cached reference
 set — the efficiency HIGH fix) + `Backend/AssemblyPackager` (deploy/runtimeconfig).
@@ -347,7 +354,7 @@ Delete the five dead top-level grammars. Quarantine JSON/XML: strip `jsonStateme
 `Core/CobolExtensionsJsonXml.g4` and their `{is2014()}?` wiring; move `inlineMethodInvocationStatement` into
 `Core/CobolOO.g4`; delete the now-empty fragment. Remove committed `.antlr` / `obj/antlr-lib` caches from source control
 (gitignore). Fix the stale `Frontend.cs` "reuses the legacy compiler assembly" banner. Rename the generated
-package to `WiseOwl.Cobol.Frontend.Generated` via the MSBuild property.
+package to `WiseOwl.Cobol.Frontend.Parsing` via the MSBuild property.
 
 ### 2.15 Naming & partial-file convention (the rule going forward)
 
@@ -372,7 +379,7 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 |---|---|---|---|---|
 | 1 | C | — | `src/WiseOwl.Cobol.Editions/` | Leaf assembly Frontend+Compiler both reference; kills edition metadata dup |
 | 2 | R (ns) | `namespace legacy-root.*` | `namespace WiseOwl.Cobol.Compiler.*` (per §2.3 sub-ns) | Complete the deferred rename up front |
-| 3 | R (ns) | `legacy-root.Generated` | `WiseOwl.Cobol.Frontend.Generated` | Remove `using Core=` alias; MSBuild property |
+| 3 | R (ns) | `legacy-root.Generated` | `WiseOwl.Cobol.Frontend.Parsing` | Remove `using Core=` alias; MSBuild property |
 
 ### Frontend
 | # | Action | From | To | Why |
@@ -381,7 +388,7 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | 5 | S/X | `Grammar/Core/CobolExtensionsJsonXml.g4` | JSON/XML stripped; `inlineMethodInvocationStatement`→`Core/CobolOO.g4`; file deleted | JSON/XML non-ISO (0 spec occ) |
 | 6 | X | `Grammar/.antlr`, `obj/antlr-lib/*.g4` caches | — (gitignore) | Build output in source tree |
 | 7 | X | `ReservedWordEditionHints.cs` (ns `legacy-root.Parsing`) | — (vendor JSON/XML COBOL0313 hint → `CobolErrorStrategy`, token-keyed) | No reverse-signature recogniser; the `VersionConformancePass` is the sole edition gate |
-| 8 | edit | `Pipeline/Frontend.cs` stale banner | corrected banner | Understandability |
+| 8 | edit | `Pipeline/FrontendDriver.cs` stale banner | corrected banner | Understandability |
 
 ### DataBinder god-class → binders + model + passes
 | # | Action | From | To | Why |
@@ -436,13 +443,13 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 ### CSharpEmitter god-class → thin dispatch + renderers + Pipeline
 | # | Action | From | To | Why |
 |---|---|---|---|---|
-| 39 | S | `CodeGen/CSharpEmitter.Call.cs` (`CallEmitRunUnit`) | `Pipeline/BindPhase.cs` (binder passes) + `Pipeline/EmitPhase.cs` | Real Bind phase; emitter renders only |
-| 40 | R/M | `CSharpEmitter.{Evaluate,Accept,Corresponding,Inspect,AlterSwitches,StringUnstring,Exceptions,Sort,ReportWriter,KeyedIo,Ptr,Oo,Initialize}.cs` | `CodeGen/Emit/Statements/Emit{IfEvaluate,AcceptDisplay,Corresponding,...}.cs` real renderer classes | Match binder decomposition |
-| 41 | M/S | `CodeGen/Emit/FieldEmitter.cs` | `CodeGen/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}.cs` | Miscategorized; 4 concerns |
-| 42 | F | `CodeGen/Emit/OperandText.cs` | merged into `CodeGen/Emit/OperandRenderer.cs` | ONE operand channel |
-| 43 | R/refactor | `CodeGen/Emit/EmitCore.cs` (`EmissionContext`, `EmitText`) | `Emit/EmitContext.cs` + `CsLiteralCodec.cs` + `FigurativeConstants.cs` + `LoudGuards.cs` | Rename + split grab-bag; scoped ReceiverContext |
-| 44 | C | (~60 bare Runtime member strings) | `CodeGen/RuntimeApi.cs` | Typed façade; rename-safe |
-| 45 | S | `CodeGen/RoslynBackend.cs` | `Backend/RoslynCompiler.cs` + `Backend/AssemblyPackager.cs` | Pure compile vs deploy; cache refs |
+| 39 | S | `Backend.CSharp/CSharpEmitter.Call.cs` (`CallEmitRunUnit`) | `Pipeline/BindPhase.cs` (binder passes) + `Pipeline/EmitPhase.cs` | Real Bind phase; emitter renders only |
+| 40 | R/M | `CSharpEmitter.{Evaluate,Accept,Corresponding,Inspect,AlterSwitches,StringUnstring,Exceptions,Sort,ReportWriter,KeyedIo,Ptr,Oo,Initialize}.cs` | `Lowering/Emit/Statements/Emit{IfEvaluate,AcceptDisplay,Corresponding,...}.cs` real renderer classes | Match binder decomposition |
+| 41 | M/S | `Lowering/Emit/FieldEmitter.cs` | `Lowering/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}.cs` | Miscategorized; 4 concerns |
+| 42 | F | `Lowering/Emit/OperandText.cs` | merged into `Lowering/Emit/OperandRenderer.cs` | ONE operand channel |
+| 43 | R/refactor | `Lowering/Emit/EmitCore.cs` (`EmissionContext`, `EmitText`) | `Emit/EmitContext.cs` + `CsLiteralCodec.cs` + `FigurativeConstants.cs` + `LoudGuards.cs` | Rename + split grab-bag; scoped ReceiverContext |
+| 44 | C | (~60 bare Runtime member strings) | `Backend.CSharp/RuntimeApi.cs` | Typed façade; rename-safe |
+| 45 | S | `Backend.CSharp/RoslynBackend.cs` | `Backend/RoslynCompiler.cs` + `Backend/AssemblyPackager.cs` | Pure compile vs deploy; cache refs |
 
 ### Editions → new assembly
 | # | Action | From | To | Why |
@@ -542,7 +549,7 @@ guard; each extracted class ships with the header block; DEVLOG entry per landin
 3. **JSON/XML deletion vs quarantine (§2.14).** Delete outright (recommended — non-ISO, 0 spec occurrences) or keep
    behind a `--enable-json-xml` off-by-default flag for any downstream user? Confirm outright deletion.
 4. **`WiseOwl.Cobol.BoundTree` as its own assembly** — deferred here (single consumer). Revisit only if the second backend
-   (Cecil/CIL, `project_dual_backend_goal`) is actually scheduled. Is it?
+   (CIL) is actually scheduled. Answered: yes, two CIL back ends in assemblies of their own (DESIGN-backend-abstraction §3; kb/Work PB6832).
 5. **Depth of the `Verbs/` folder split.** ~18 verb-binder classes is a real decomposition but a lot of files. Acceptable,
    or prefer coarser grouping (e.g. one `FileIoBinder` for Sequential+Keyed+Lock+Sort)? Recommendation: keep them
    separate (cohesion > file count) but group Sequential+Keyed if the owner prefers fewer files.

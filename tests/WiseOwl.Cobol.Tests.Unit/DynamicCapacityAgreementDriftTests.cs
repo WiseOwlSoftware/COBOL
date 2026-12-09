@@ -34,12 +34,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class DynamicCapacityAgreementDriftTests
 {
-    private static readonly Regex Construction = new(@"new\s+CobolDynTable\s*<", RegexOptions.Compiled);
+    private static readonly Regex Construction = new(@"new\s+CobolDynTable\s*<|RuntimeRefs\.CobolDynTable_1\.New_", RegexOptions.Compiled);
     private static readonly Regex Recreation = new(@"\.FromCurrentImage\s*\(|RuntimeApi\.VarGroupStoreTableComponent\s*\(", RegexOptions.Compiled);
 
     private static IEnumerable<(string Rel, string Code)> CompilerCode()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
@@ -56,7 +56,7 @@ public sealed class DynamicCapacityAgreementDriftTests
     public void ATableIsConstructedOnlyFromItsOwnDescription()
     {
         var sites = CompilerCode().Where(c => Construction.IsMatch(c.Code)).Select(c => c.Rel).ToList();
-        Assert.Equal([Path.Combine("CodeGen", "DataDivision", "ValueInitializer.cs")], sites);
+        Assert.Equal([Path.Combine("DataDivision", "ValueInitializer.cs")], sites);
     }
 
     /// <summary>The emitted recreation of a table from another description's content is the ONE group-image codec's
@@ -67,7 +67,7 @@ public sealed class DynamicCapacityAgreementDriftTests
     public void ATableIsRecreatedOnlyThroughTheReceivingDescription()
     {
         var sites = CompilerCode().Where(c => Recreation.IsMatch(c.Code)).Select(c => c.Rel).ToList();
-        Assert.Equal([Path.Combine("CodeGen", "DataDivision", "GroupImageCodec.cs")], sites);
+        Assert.Equal([Path.Combine("DataDivision", "GroupImageCodec.cs")], sites);
     }
 
     /// <summary>The runtime type offers no way to ADOPT foreign storage: every public constructor takes the

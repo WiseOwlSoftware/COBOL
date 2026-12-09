@@ -228,6 +228,30 @@ under whatever entry preceded it, so every later reference mis-qualified and the
 `NotImplementedCobolFeatureException`. Running first replaces that cascade with one diagnostic at the entry, and
 makes it impossible for a bind-time failure on the malformed structure to preempt the diagnostic that explains it.
 
+**The raw-tree screens share ONE walk (kb/Work PB6816).** A walk of the generated visitor costs a generic-virtual `Accept`, a base
+`VisitXxx` virtual and the cursor's push and pop per rule node, and the binder used to make seven or more whole-tree walks per text.
+`FusedRuleWalk` (`Binding/FusedRuleWalk.cs`, in the binding layer beside `EditionContext`, whose lanes it fills, so the driver and the screens both depend down on it) walks a text ONCE for every screen that is independent of the others and of the binder:
+each screen is an `IRuleWalkParticipant` that registers handlers by context type (`On<T>`), for every rule (`OnEveryRule`) or for every
+terminal (`OnTerminal`); a handler returns `false` to prune its own screen's subtree. Two fused walks remain, each over independent
+screens only:
+
+| Walk | Screens, in the order their diagnostics are reported | Why it sits where it does |
+|---|---|---|
+| pre-bind, the written tree | `LevelNumberPass`, `AreaPlacementPass` (1985), `IntegerOperandPass`, `ProcedureFormatPass` | pure syntax rules that must precede the binder (above); the area pass's head collection and token screen are one pre-order walk, because a head is registered when its node is entered, before any token it concerns |
+| post-bind, every text of the group | `ExpressionFormationPass`, `DeclinedFacilityPass` (2002 and later), `ClosedFormatPass` | pure syntax rules over `GroupBindContext.Texts`, which exists only once the OO expansions have bound |
+
+**Diagnostic order is preserved, not assumed.** Interleaving the screens in one walk would reorder the log, so each screen reports into a
+lane of its own (`EditionContext.DeferTo`, with the cursor each diagnostic was reported at) and `BinderDriver` replays the lanes
+(`EditionContext.Replay`) at the place each separate walk used to report, with the screens that are not rule walks (the literal and
+word-character token screens) between them. The architecture oracle (`scripts/arch/capture_oracle.py`, over the corpus, the NIST programs and the matrix cells) is byte-identical before and after.
+
+**What stays a separate walk, and why.** `VersionConformancePass.ParseArm` is the group tail's terminal pass: it reads the bound model through
+the tail's state and orders its gates after every other tail pass, so it cannot move into either fused walk without
+reordering the gate. `FlagConformancePass` follows it and is a no-op without a `>>FLAG` directive. `LiteralScreen` and
+`WordCharacterScreen` scan tokens through their own explicit stack and sit between the lanes. `EndMarkerPass` and
+`DirectivePlacementPass` read unit headers and directive sites and never walk the tree. `BinderTreeWalkCountDriftTests` pins the
+walkers that exist, so a new whole-tree walk is a decision, not an accident.
+
 **Two axes, one pass, two codes.** A level-number is constrained twice over and the constraints are independent:
 by the SECTION its entry lives in (§2023:13.18.33.3 — four *different* sets; 77 is legal in working-storage and illegal
 in a record area) and by the general FORMAT the entry is written in (§2023:13.18.33.4 GR2's "may be used only as
@@ -320,7 +344,7 @@ question. PB794 then removed the diagnostic channel itself from the PROPAGATE an
 which no longer report anything at all.
 
 **`>>SOURCE FORMAT` is the documented exception, and there is exactly one — and it is gated by the driver like its
-siblings.** `ReferenceFormatProcessor` consumes the line wherever the edition has compiler directives
+siblings.** `LogicalLineConverter` consumes the line wherever the edition has compiler directives
 (`EditionInfo.HasCompilerDirectives`, 2002 on) — it must, because the following segment's reference format depends on
 it — and there it carries the OPERAND check (COBOL1911, `OnSourceFormatDirective`), keyed on
 `Constructs.SourceFormatDirective2002`; it recognizes the directive by its WORD, so a malformed operand is diagnosed

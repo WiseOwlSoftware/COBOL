@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Mcs;
 using WiseOwl.Cobol.Runtime.Messaging;
 using WiseOwl.Cobol.Tests.Shared;
@@ -97,12 +98,13 @@ public sealed class MessagingProcessTests : IDisposable
     private LiveProcess Start(string module, string? serves = null, string? log = null)
     {
         var psi = new ProcessStartInfo("dotnet", $"\"{Path.Combine(_dir, module + ".dll")}\"") { WorkingDirectory = _dir };
-        psi.Environment["COBOL_USER_LOCALE"] = CutRunner.LocalePin;
-        psi.Environment["COBOL_SYSTEM_LOCALE"] = CutRunner.LocalePin;
+        psi.Environment["WISEOWL_COBOL_USER_LOCALE"] = CutRunner.LocalePin;
+        psi.Environment["WISEOWL_COBOL_SYSTEM_LOCALE"] = CutRunner.LocalePin;
         psi.Environment[CutRunner.McsDirectoryVariable] = _dir;
         if (serves is not null) psi.Environment["WISEOWL_COBOL_MCS_SERVER"] = serves;
         if (log is not null) psi.Environment[ServerActivation.LogVariable] = log;
         var live = LiveProcess.Start(psi);
+        live.Companions = _live;                       // a non-observation reports every process of the exchange (kb/Work PB6134)
         _live.Add(live);
         return live;
     }
@@ -129,8 +131,8 @@ public sealed class MessagingProcessTests : IDisposable
         client.Send("go");
         Assert.Equal("CLI OK", client.ExpectLine());
         Assert.Equal("CLI GOT PONG!!      /0006", client.ExpectLine());
-        Assert.Equal(0, client.WaitForExit());
-        Assert.Equal(0, server.WaitForExit());
+        client.ExpectCleanExit();
+        server.ExpectCleanExit();
     }
 
     [Fact]
@@ -150,7 +152,7 @@ public sealed class MessagingProcessTests : IDisposable
         client.Send("go");
         Assert.Equal("CLI EXC EC-MCS-ABNORMAL-TERMINATION", client.ExpectLine());
         Assert.StartsWith("CLI GOT", client.ExpectLine());
-        Assert.Equal(0, client.WaitForExit());
+        client.ExpectCleanExit();
     }
 
     [Fact]
@@ -164,11 +166,11 @@ public sealed class MessagingProcessTests : IDisposable
         Assert.Equal("READY", server.ExpectLine());
         var client = Start("PB4744C3");
         Assert.Equal("SENT", client.ExpectLine());
-        Assert.Equal(0, server.WaitForExit());
+        server.ExpectCleanExit();
         client.Send("go");
         Assert.Equal("CLI EXC EC-MCS-NORMAL-TERMINATION", client.ExpectLine());
         Assert.Equal("CLI GOT             /0012", client.ExpectLine());
-        Assert.Equal(0, client.WaitForExit());
+        client.ExpectCleanExit();
     }
 
     [Fact]
@@ -203,11 +205,11 @@ public sealed class MessagingProcessTests : IDisposable
         var client = Start("PB4744C7");
         Assert.Equal("SENT", client.ExpectLine());
         Assert.Equal("SRV GOT HEL/0004/000000006", srv.ExpectLine());
-        Assert.Equal(0, srv.WaitForExit());
+        srv.ExpectCleanExit();
         client.Send("go");
         Assert.Equal("CLI EXC EC-MCS-NORMAL-TERMINATION", client.ExpectLine());
         Assert.Equal("CLI GOT             /0006", client.ExpectLine());
-        Assert.Equal(0, client.WaitForExit());
+        client.ExpectCleanExit();
     }
 
     [Fact]
@@ -226,8 +228,8 @@ public sealed class MessagingProcessTests : IDisposable
         Assert.Equal("SRV REPLIED", srv.ExpectLine());
         client.Send("go");
         Assert.Equal("CLI OK", client.ExpectLine());
-        Assert.Equal(0, client.WaitForExit());
-        Assert.Equal(0, srv.WaitForExit());
+        client.ExpectCleanExit();
+        srv.ExpectCleanExit();
     }
 
     [Fact]
@@ -253,7 +255,7 @@ public sealed class MessagingProcessTests : IDisposable
         client.Send("go");
         Assert.Equal("CLI EXC EC-SIZE-OVERFLOW", client.ExpectLine());
         Assert.Equal("CLI GOT PONG!!      /0006", client.ExpectLine());
-        Assert.Equal(0, client.WaitForExit());
+        client.ExpectCleanExit();
     }
 
     [Fact]
@@ -378,8 +380,8 @@ public sealed class MessagingProcessTests : IDisposable
         Assert.Equal("TU2 SET", srv.ExpectLine());
         Assert.Equal("TM NULL", srv.ExpectLine());
         Assert.Equal("TT SAME AS TU2", srv.ExpectLine());
-        Assert.Equal(0, cli.WaitForExit());
-        Assert.Equal(0, srv.WaitForExit());
+        cli.ExpectCleanExit();
+        srv.ExpectCleanExit();
     }
 
     private const string TaggedVarGroup = """
@@ -446,8 +448,8 @@ public sealed class MessagingProcessTests : IDisposable
         Assert.Equal("SENT", cli.ExpectLine());
         Assert.Equal("VA=ABC LEN=0013", srv.ExpectLine());
         Assert.Equal("VT SET", srv.ExpectLine());
-        Assert.Equal(0, cli.WaitForExit());
-        int srvExit = srv.WaitForExit(); Assert.True(srvExit == 0, srv.Stderr);
+        cli.ExpectCleanExit();
+        srv.ExpectCleanExit();
     }
 
     [Fact]
@@ -503,8 +505,8 @@ public sealed class MessagingProcessTests : IDisposable
         Assert.Equal("SENT", cli.ExpectLine());
         Assert.Equal("LEN=0008", srv.ExpectLine());
         Assert.Equal("T2 SET", srv.ExpectLine());
-        Assert.Equal(0, cli.WaitForExit());
-        int srvExit = srv.WaitForExit(); Assert.True(srvExit == 0, srv.Stderr);
+        cli.ExpectCleanExit();
+        srv.ExpectCleanExit();
     }
 
     [Fact]
@@ -576,8 +578,8 @@ public sealed class MessagingProcessTests : IDisposable
         Assert.Equal("DA=ABC DX=PQ LEN=0021", srv.ExpectLine());
         Assert.Equal("DT1 NULL", srv.ExpectLine());
         Assert.Equal("DT2 SET", srv.ExpectLine());
-        Assert.Equal(0, cli.WaitForExit());
-        int srvExit = srv.WaitForExit(); Assert.True(srvExit == 0, srv.Stderr);
+        cli.ExpectCleanExit();
+        srv.ExpectCleanExit();
     }
 
     [Fact]
@@ -671,8 +673,8 @@ public sealed class MessagingProcessTests : IDisposable
         Assert.Equal("R1 NULL", srv.ExpectLine());
         Assert.Equal("R2 SET", srv.ExpectLine());
         Assert.Equal("R2 SAME AS T2", srv.ExpectLine());
-        Assert.Equal(0, cli.WaitForExit());
-        int srvExit = srv.WaitForExit(); Assert.True(srvExit == 0, srv.Stderr);
+        cli.ExpectCleanExit();
+        srv.ExpectCleanExit();
     }
 
     [Fact]
@@ -751,8 +753,8 @@ public sealed class MessagingProcessTests : IDisposable
         Assert.Equal("SENT", cli.ExpectLine());
         Assert.Equal("R1 NULL", srv.ExpectLine());
         Assert.Equal("R2 SET", srv.ExpectLine());
-        Assert.Equal(0, cli.WaitForExit());
-        int srvExit = srv.WaitForExit(); Assert.True(srvExit == 0, srv.Stderr);
+        cli.ExpectCleanExit();
+        srv.ExpectCleanExit();
     }
 
     [Fact]
@@ -875,7 +877,7 @@ public sealed class MessagingProcessTests : IDisposable
         client.Send("go");
         Assert.Equal("CLI OK", client.ExpectLine());
         Assert.Equal("CLI GOT PONG!!      /0006", client.ExpectLine());
-        Assert.Equal(0, client.WaitForExit());
+        client.ExpectCleanExit();
         string[] logs = ServerLogs("SRV");
         Assert.Single(logs);
         string log = ReadLog(logs[0]);
@@ -905,10 +907,10 @@ public sealed class MessagingProcessTests : IDisposable
     [Fact]
     public void TwoWritersOfOneServerLog_KeepEachOthersLines()
     {
-        // .NET's FileMode.Append seeks to the end once and then writes at its own offset, so two streams on one log overwrite each other; ServerLog positions at the end per write.
+        // .NET's FileMode.Append seeks to the end once and then writes at its own offset, so two streams on one log overwrite each other; SharedAppendLog positions at the end per write.
         string path = Path.Combine(_dir, "two-writers.log");
-        using (var first = ServerLog.Open(path))
-        using (var second = ServerLog.Open(path))
+        using (var first = SharedAppendLog.Open(path))
+        using (var second = SharedAppendLog.Open(path))
         {
             first.Write("stdout line\n"u8);
             second.Write("stderr!\n"u8);
@@ -936,8 +938,8 @@ public sealed class MessagingProcessTests : IDisposable
         Assert.Equal("CLI OK", second.ExpectLine());
         Assert.Equal("CLI GOT PONG!!      /0006", first.ExpectLine());
         Assert.Equal("CLI GOT PONG!!      /0006", second.ExpectLine());
-        Assert.Equal(0, first.WaitForExit());
-        Assert.Equal(0, second.WaitForExit());
+        first.ExpectCleanExit();
+        second.ExpectCleanExit();
         Assert.Single(ServerLogs("SRV"));
     }
 

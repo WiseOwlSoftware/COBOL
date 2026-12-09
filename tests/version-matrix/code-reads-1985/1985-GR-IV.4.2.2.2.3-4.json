@@ -2,62 +2,74 @@
  "rule-id": "1985-GR-IV.4.2.2.2.3-4",
  "rule-digest": "1c82a9a62644",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-086",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-g",
   "sources": {
-   "reader": "6a96a82bff65079e8e01d9c2900e21b9ccf2e439b3182b3151de0caa9ffc2dd9",
-   "refuter": "84eead25e060f896dd9a49671c4967dbabf36eb95ce5e2b18c300c9c60583088"
+   "reader": "e82da476704c35b10329d90ed9189c01954493152ca88e7aa725c29de49fe662",
+   "refuter": "f1d1f215ab840195a0bf01788477ba2628afe8fe63883f098483972f9597d0f0"
   },
   "imported": {
-   "reader": "786291c07b700d58609c14e6eed27e88f241b88f3d469dc95320e2a4f189a31e",
-   "refuter": "668b37a975a6e08299e377b1bed62690f84c9c45da49d7249aff25fc0e17e710"
+   "reader": "1a5abe7f1a4ed776ad6c7ffd0bd1b80a91b0e9d393865247d15c8f8a760ca58e",
+   "refuter": "3e07f493edfc561d12bb986761b3d12e0692286de164de27d3104a8d99154e28"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.2.2.2.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, outside SPECIAL-NAMES, [ALL] LOW-VALUE(S) is one or more of the character at the lowest ordinal position of the PROGRAM collating sequence (native lowest when none is named; under an ALPHABET literal phrase the first character specified, which also wins an ALSO tie, §1985:VI.4.5.4 GR6), sized by the associated item; inside SPECIAL-NAMES it is the native lowest character (GR7).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Extremes; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#AlphabetDef; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetFigurative; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#NativeCollatingSequence; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#LowValue; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#Emit",
+  "requirement": "Outside SPECIAL-NAMES, [ALL] LOW-VALUE(S) must yield the character at the lowest ordinal position of the program collating sequence (native U+0000 when no PCS; under a PCS the first character specified, the first of a bottom ALSO tie, VI.4.5.4 GR6) in VALUE, MOVE, comparison, INSPECT and unassociated one-character uses; inside SPECIAL-NAMES it is the native lowest (VI.4.5.4 GR7).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Extremes; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#IsAlphabetFigurativeWord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#Emit",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs (LOW-VALUE, LOW-VALUES rows)",
-    "switches": "reserved at every edition",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase",
+    "switches": "nothing on the HIGH/LOW-VALUE path; the class's only edition reads gate 2002+ forms (range-in-alphabet ConstructRegistry.Check, FOR NATIONAL / LOCALE via DialectLevel<2002) and choose citation text",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|DialectLevel|Constructs over CollatingModel.cs, FigurativeConstants.cs, SpecialNamesBinder.Alphabets.cs (only the LOCALE arm's DialectLevel<2002 return and the RangeInAlphabet2002 gate, neither on a 1985 literal-phrase path) and the ResolveProgramCollating block of SpecialNamesBinder.cs (no edition switch); the figurativeConstant grammar rule carries no version predicate",
+  "edition-search": "grep -n 'Version|Edition|Dialect' over CollatingModel.cs, FigurativeConstants.cs, SpecialNamesBinder.Alphabets.cs, SpecialNamesBinder.cs: CollatingModel.cs and FigurativeConstants.cs consult no edition; the extremes are computed from the alphabet table alone at every edition.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness exercises the program sequence's first specified character; the native default, the ALSO tie, an ordinal-specified first character, ALL LOW-VALUES, group MOVE, INSPECT and the SPECIAL-NAMES exception are not exercised",
+  "witnesses-cover": "part: the witness covers a full-repertoire PCS; INSPECT, group receivers, STRING, level-88, ties and the SPECIAL-NAMES exception are this read's probes",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-086/g85_bf03_01.cob",
-    "printed": "MATCH (witness)",
-    "expected": "LOW-VALUE \"M\""
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv1.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv1-001)",
+    "printed": "LV=ZZZ LV-IS-Z VLV=ZZZ GLV=ZZZZ HV-GT-ABC HV-NOT-Z AAA-GT-LV YYY-GT-LV INSP=A*B CONV=A-B Q-LT-HV",
+    "expected": "PCS 'Z' 'Y' 'X': LOW-VALUE is Z (VALUE, MOVE to elementary and group, INSPECT REPLACING/CONVERTING), HIGH-VALUE is the highest unspecified native char, not Z"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv2.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv2-001)",
+    "printed": "LV-IS-B NUL-GT-LV NUL-LT-A C-EQ-A C-LT-D",
+    "expected": "LOW-VALUE written inside the ALPHABET is the NATIVE lowest (VI.4.5.4 GR7), placed at position 2; program LOW-VALUE is B (first specified)"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-086/h1.cob",
-    "printed": "ORD-LV 00001; C3 LT (LOW-VALUE < SPACE item); C4 EQ (VALUE ALL LOW-VALUES); C6 EQ (group MOVE LOW-VALUE); INSPECT REPLACING BY LOW-VALUE -> ORD 00001",
-    "expected": "native lowest character U+0000"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv3.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv3-002)",
+    "printed": "HV=QQQ LV=NNN",
+    "expected": "alphabet specifying every native character, ALSO ties at both ends: HIGH-VALUE the last specified of the top tie (Q), LOW-VALUE the first specified of the bottom tie (N)"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv4.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv4-001)",
+    "printed": "LV-LT-SP HV-GT-TILDE HV-GT-z",
+    "expected": "PCS STANDARD-1: LOW-VALUE below space, HIGH-VALUE above every ASCII graphic"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv5.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv5-002)",
+    "printed": "ORDHV=65536 ORDLV=00001 MAXPOS=00002 88-HV 88-LV STR2=00001 S3=Y S4=A REFMOD-HV",
+    "expected": "no PCS: native extremes (ordinals 65536 and 1); VALUE ALL HIGH-VALUE, level-88 VALUE HIGH-VALUE/LOW-VALUE, a one-character LOW-VALUE in STRING (IV.4.2.2.2.3 length rule 2), reference modification at the last position"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-086/h2.cob",
-    "printed": "Y3 [BBB] (VALUE and MOVE LOW-VALUES); C1 EQ (\"C\" ALSO-tied with \"B\"); C2 LT",
-    "expected": "ALPHABET \"B\" ALSO \"C\" \"A\": LOW-VALUE the first specified character \"B\""
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv7.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv7-001)",
+    "printed": "HV-NOT-FFFF ORD-NATHI=00003 HV-GT-NATHI LV-NOT-0000 LV-LT-NATLO",
+    "expected": "ALPHABET AL IS 'A' 'B' HIGH-VALUE: the SPECIAL-NAMES HIGH-VALUE is native U+FFFF at position 3; outside SPECIAL-NAMES HIGH-VALUE is the PCS highest (above it) and LOW-VALUE is 'A' (below native U+0000)"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-086/h3.cob",
-    "printed": "ORD-LV 00001; LV IS U+FFFF",
-    "expected": "ALPHABET 65536 \"A\": LOW-VALUE is the character of native ordinal 65536"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-086/l1.cob",
-    "printed": "L1 [Z]; ORD-LV 00001; ORD-NUL 00002; C1 GT",
-    "expected": "ALPHABET \"Z\" LOW-VALUE ...: inside SPECIAL-NAMES LOW-VALUE is native U+0000 (position 2), the program's LOW-VALUE is \"Z\""
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv6.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv6-001)",
+    "printed": "ORDHV=65536 LV=A",
+    "expected": "ORD of HIGH-VALUE under a partial PCS is the last position; LOW-VALUE the first specified"
    }
   ],
   "citations": [
@@ -66,15 +78,11 @@
     "check": "OK  §1985:IV.4.2.2.2.3 GR4  (4.2.2.2.3 Figurative Constant Values)  the text is in GR4"
    },
    {
-    "cite": "§1985:VI.4.5.4 GR6",
-    "check": "OK  §1985:VI.4.5.4 GR6  (4.5.4 General Rules)  the text is in GR6"
-   },
-   {
     "cite": "§1985:VI.4.5.4 GR7",
     "check": "OK  §1985:VI.4.5.4 GR7  (4.5.4 General Rules)  the text is in GR7"
    }
   ],
-  "notes": "CollatingTable.Extremes takes specOrder[0] as LOW-VALUE (position 0, GR6's first-specified tie); AlphabetDef.LowValue is U+0000 for an identity sequence. The SPECIAL-NAMES operand LOW-VALUE reads the native constant through AlphabetFigurative. Classes a, e, f do not bear on the character chosen.",
+  "notes": "Extremes sets LOW-VALUE to specOrder[0], the first specified character, which is also the first of an ALSO group at position 0; with no PCS it is native U+0000. hv1 shows LOW-VALUE = Z under 'Z' 'Y' 'X' in VALUE, group MOVE, INSPECT REPLACING and CONVERTING; hv2/hv7 show LOW-VALUE written in an ALPHABET is native U+0000.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -88,8 +96,20 @@
   "rule-id": "1985-GR-IV.4.2.2.2.3-4",
   "refutation": "UPHELD",
   "classes": "c,d",
-  "evidence": "src/hl_nest.cob at 85: descending THROUGH \"Z\" THRU \"W\" first -> outer LOW-VALUE [Z]; contained program (no Configuration Section, 1985 VI.4.2) LOW-VALUE [Z], VALUE LOW-VALUES PIC X(3) [ZZZ], \"W\" > LOW-VALUE GT, \"A\" > \"W\" GT: the first specified character of the container's sequence. src/hl_class.cob: CLASS LVC IS LOW-VALUE in SPECIAL-NAMES is the native U+0000 (program LOW-VALUE U+FFFF is OUT of LVC, \"A\" OUT), while the program's LOW-VALUE is U+FFFF (IN HVC, the native-highest class). src/hl_std1.cob STANDARD-1 -> ORD-LV 00001. cite.py: OK §1985:VI.4.5.4 GR6 'the first character specified is associated with the figurative constant LOW-VALUE'; OK §1985:VI.4.5.4 GR7; OK §1985:VI.4.4.4 GR2; OK §1985:VI.4.5.4 GR10.",
+  "evidence": "refute-1985-r75-g/src/r1.cob (run runs/r1-003, --std 85): PCS AL IS HIGH-VALUE \"A\" makes native U+FFFF the first specified character, so program LOW-VALUE must be U+FFFF (VI.4.5.4 GR6) while CLASS CLO IS LOW-VALUE, a SPECIAL-NAMES literal, must be native U+0000 (GR7). Printed LV-IS-CHI LV-EQ-NHI (MOVE LOW-VALUE gives U+FFFF), NLO-IS-CLO (SYMBOLIC CHARACTERS NLO IS 1, native U+0000, is in class CLO), NLO-GE-LV; the contained program INNER (inherits the PCS) prints IN-LV-LT-A and IN-OK2 for MOVE [ALL] LOW-VALUE. The CLASS-clause slot, which the reader did not probe, shares SpecialNamesBinder.Literals.cs#SpecialNamesFigurative with the ALPHABET slot. cite.py: OK §1985:VI.4.5.4 GR6 'the first character specified is associated with the figurative constant LOW-VALUE'; OK §1985:VI.4.5.4 GR7 (as case 1).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillChar",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+   "digest": "52183bfc834db75f333a078747c81f26b8f596126e8396ac8aa8b3ef0df9b79e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
+   "digest": "a85e961e1ef92a82906ded6c7d721fce43682e92ce11a804531a414d0216691a"
+  }
+ ]
 }

@@ -9,9 +9,25 @@
    ],
    "feature": "SORT, OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORT4 at line 428 of ST132A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-17",
@@ -20,9 +36,25 @@
    ],
    "feature": "SORT, OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORT4 at line 428 of ST132A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-18",
@@ -31,9 +63,25 @@
    ],
    "feature": "SORT, OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORT4 at line 428 of ST132A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "TERMINAL-1",
@@ -42,9 +90,25 @@
    ],
    "feature": "SORT, OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-7",
+    "1985-GR-XI.4.4.4-8",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.2.2",
+    "1985-GR-XI.4.2.4-1",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORT4 at line 428 of ST132A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR7-8 INPUT PROCEDURE; GR10-11 OUTPUT PROCEDURE; RELEASE format, GR1; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-19",
@@ -53,9 +117,22 @@
    ],
    "feature": "SORT, OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORT5 at line 585 of ST132A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR10-11 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-20",
@@ -64,9 +141,22 @@
    ],
    "feature": "SORT, OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORT5 at line 585 of ST132A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR10-11 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "TERMINAL-2",
@@ -75,9 +165,22 @@
    ],
    "feature": "SORT, OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-GR-XI.4.3.4-6",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORT5 at line 585 of ST132A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR10-11 OUTPUT PROCEDURE; RETURN format, GR2, GR6 INTO; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-21",
@@ -86,9 +189,21 @@
    ],
    "feature": "2 SORTS ON ONE FILE",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.4.2",
+    "1985-GR-XI.4.4.4-2",
+    "1985-GR-XI.4.4.4-5",
+    "1985-GR-XI.4.4.4-6",
+    "1985-GR-XI.4.4.4-9",
+    "1985-GR-XI.4.4.4-10",
+    "1985-GR-XI.4.4.4-11",
+    "1985-FMT-XI.4.3.2",
+    "1985-GR-XI.4.3.4-2",
+    "1985-FMT-XI.2.5.2",
+    "1985-GR-XI.2.5.4-2"
+   ],
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORT4 at line 697 of ST132A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR10-11 OUTPUT PROCEDURE; RETURN format, GR2; SAME SORT AREA GR2); its rows are the rules that statement, as written, invokes (PB4696)"
   }
  ]
 }

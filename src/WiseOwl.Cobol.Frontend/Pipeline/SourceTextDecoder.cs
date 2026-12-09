@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 
-namespace WiseOwl.Cobol.Frontend;
+namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>How the bytes of one source or library text file were turned into text (docs/CONFORMANCE.md §7, Annex A.1
 /// items 25 and 26; kb/Work PB1397).</summary>

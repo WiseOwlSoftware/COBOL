@@ -24,7 +24,7 @@ public sealed class PostResolutionOperandPositionDriftTests
     [
         ("public BoundOperand FieldOperand(Core.DataReferenceContext dref)", "the statement-slot mapping of a data reference: LINAGE-COUNTER and keyword-omitted-function reports"),
         ("private BoundExpr RefExpr(Core.DataReferenceContext dref, OperandContext context)", "the expression mapping of a data reference: COBOL1637, COBOL0844, LINAGE-COUNTER"),
-        ("public Place? ResolveReceiving(Core.DataReferenceContext dref)", "the receiving chokepoint: the form and place bars and the deferred-shape error"),
+        ("public Place? ResolveReceiving(Core.DataReferenceContext dref, bool admitsWholeDynamicTable = false)", "the receiving chokepoint: the form and place bars and the deferred-shape error"),
         ("internal Place? RefuseNonReceivable(NonReceivableForm form,", "the refusal of a non-receivable identifier form"),
         ("internal Place? ScreenResultant(Place p,", "the arithmetic resultant's category screen, COBOL1675"),
         ("public BoundOperand? NonNumericLiteralOperand(Core.NonNumericLiteralContext? nn)", "a non-numeric literal's refusals"),

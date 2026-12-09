@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Listing.Text;
 /// <summary>
 /// The paginated text listing (DESIGN-listing.md sections 6.1, 6.2 and 7.1): UTF-8, LF line ends, a form feed before every
 /// page after the first. It reads ONLY the model: what is listed and where a page starts were decided by the builder
-/// (<see cref="ListingLine.Listed"/>, <see cref="ListingLine.PageBreakBefore"/>), and the compiled text of a replaced line
+/// (<see cref="ListingLine.Printing"/>, <see cref="ListingLine.PageBreakBefore"/>), and the compiled text of a replaced line
 /// is the model's (<see cref="ListingLine.Replaced"/>).
 /// <para>A source row, at the default width 132: columns 1-6 the listing line number, column 8 the inclusion depth (blank
 /// at 0, 1-9, '+' beyond), column 9 the marker (<see cref="MarkerOf"/>), columns 11-16 the physical line number in its
@@ -115,7 +115,7 @@ public static class TextListingRenderer
         foreach (var line in document.Lines)
         {
             // §2023:7.3.12.4 GR2: the transfer takes place "irrespective of whether it is suppressed by the LISTING directive".
-            if (!line.Listed || line.Replacement == ListingReplacement.DateCompiledEntry)
+            if (line.Printing != ListingLinePrinting.Printed)
             {
                 foreach (var display in displays[line.Number])
                     foreach (string row in DisplayRows(display)) yield return new ListingRow(row, false, ProgramOf(line));
@@ -247,7 +247,7 @@ public static class TextListingRenderer
     /// the text's end plus one.</summary>
     public static string? CaretRow(string text, int column)
     {
-        if (column < 1 || column - 1 > Positions(text)) return null;
+        if (column < 1 || column - 1 > ListingPositions.Count(text)) return null;
         return new string(' ', TextColumn - 1 + column - 1) + "^";
     }
 
@@ -310,7 +310,7 @@ public static class TextListingRenderer
         do
         {
             int room = Math.Max(width - indent, 1);
-            int end = IndexAfterPositions(text, at, room);
+            int end = at + ListingPositions.IndexAt(text.AsSpan(at), room);
             if (end < text.Length)
             {
                 int space = text.LastIndexOf(' ', end, end - at);
@@ -336,25 +336,6 @@ public static class TextListingRenderer
 
     /// <summary>The spaces a row is indented by, as wide as the widest page.</summary>
     private static readonly string Blanks = new(' ', ListingRequest.MaximumPageWidth);
-
-    /// <summary>The index in <paramref name="text"/> after <paramref name="positions"/> positions from <paramref name="start"/>
-    /// (a supplementary-plane character is one position), or its length.</summary>
-    private static int IndexAfterPositions(string text, int start, int positions)
-    {
-        int at = start;
-        for (int n = 0; n < positions && at < text.Length; n++)
-            at += char.IsHighSurrogate(text[at]) && at + 1 < text.Length && char.IsLowSurrogate(text[at + 1]) ? 2 : 1;
-        return at;
-    }
-
-    /// <summary>The positions <paramref name="text"/> takes: a supplementary-plane character is one.</summary>
-    private static int Positions(ReadOnlySpan<char> text)
-    {
-        int positions = 0;
-        for (int at = 0; at < text.Length; positions++)
-            at += char.IsHighSurrogate(text[at]) && at + 1 < text.Length && char.IsLowSurrogate(text[at + 1]) ? 2 : 1;
-        return positions;
-    }
 
     /// <summary>The first heading line (DESIGN-listing.md section 6.1), <paramref name="width"/> columns at most: the compiler,
     /// the edition, the program the page names (§1985:VI.3.3.4 GR1: the program-name "identifies the source program, the
@@ -448,17 +429,12 @@ public static class TextListingRenderer
             yield return text;
             yield break;
         }
-        int start = 0, at = 0, positions = 0;
-        while (at < text.Length)
+        int start = 0;
+        for (int end = ListingPositions.IndexAt(text, TextWidth); end < text.Length;
+             end = start + ListingPositions.IndexAt(text.AsSpan(start), TextWidth))
         {
-            if (positions == TextWidth)
-            {
-                yield return text[start..at];
-                start = at;
-                positions = 0;
-            }
-            at += char.IsHighSurrogate(text[at]) && at + 1 < text.Length && char.IsLowSurrogate(text[at + 1]) ? 2 : 1;
-            positions++;
+            yield return text[start..end];
+            start = end;
         }
         yield return text[start..];
     }

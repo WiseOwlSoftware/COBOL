@@ -122,9 +122,8 @@
    ],
    "feature": "READ, GIVING AT END",
    "ansi": "VII-3, VII-44,4.4.4(3)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.1.3.5-L2.1",
     "1985-GR-VII.1.3.5-L2.2",
     "1985-GR-VII.1.3.5-L2.3",
@@ -133,11 +132,7 @@
     "1985-GR-VII.1.3.5-p5",
     "1985-GR-VII.4.4.4-3"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VII.4.4.4-3"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (page VII-3; VII.4.4.4 rule 3), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SEQ-TEST-RD-07",
@@ -146,9 +141,8 @@
    ],
    "feature": "READ AFTER AT END",
    "ansi": "VII-3, VII-44,4.4.4(3)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.1.3.5-L2.1",
     "1985-GR-VII.1.3.5-L2.2",
     "1985-GR-VII.1.3.5-L2.3",
@@ -157,11 +151,7 @@
     "1985-GR-VII.1.3.5-p5",
     "1985-GR-VII.4.4.4-3"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VII.4.4.4-3"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference, in the held numbering (page VII-3; VII.4.4.4 rule 3), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   }
  ]
 }

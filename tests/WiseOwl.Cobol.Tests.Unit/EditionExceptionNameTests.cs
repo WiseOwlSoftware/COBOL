@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// omitted-argument condition once, EC-PROGRAM-ARG-OMITTED, for a called program, an activated function and an invoked method
 /// (§2002:14.8.4.3 GR12, §2002:8.4.2.2.3 GR7, §2002:14.8.22.3 GR10) and the locate miss of a function as EC-PROGRAM-NOT-FOUND
 /// (§2002:8.4.2.2.3 GR5); §2014 and §2023 split each by element kind. <see cref="ExceptionNameRule.NameInEdition"/> is the one
-/// table, and every consumer — the binder's per-statement declaration (<c>EcNameSetBinder.EcWrap</c>), the formal's guard
-/// (<c>OmittedArgumentBinder.MarkFormals</c>) and the activation emitters — asks it, so the next edition-dependent name is one row.
+/// table, and every consumer — the binder's per-statement declaration (<c>EcBinder.EcWrap</c>), the formal's guard
+/// (<c>EcBinder.MarkFormals</c>) and the activation emitters — asks it, so the next edition-dependent name is one row.
 /// </summary>
 public sealed class EditionExceptionNameTests
 {
@@ -109,10 +109,10 @@ public sealed class EditionExceptionNameTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            return new CSharpEmitter().EmitBound(
+            return RoslynBackend.Render(
                 new BinderDriver().Bind(tree!, new EditionContext(edition), frontend.Directives), "EDNAMEPROBE");
         }
         finally { FileHarness.TryDelete(path); }

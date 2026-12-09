@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // The CALL / CANCEL / EXIT PROGRAM / GOBACK bound nodes (P7 Step 10j: the binder half moved to
 // Binding/Procedure/Verbs/CallBinder.cs; these types STAY here — Udf cross-constructs
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Binding.Bound;
 /// consists merely of a single identifier or literal is regarded as an identifier or literal rather than an arithmetic or
 /// boolean expression". A written numeric literal — its sign included, §2023:8.3.3.3.2 SR2 — is a
 /// <see cref="BoundNumericLiteral"/> in every mode and every lane (the parse-tree reduction
-/// <c>BooleanExpressionBinder.ReduceArgument</c> finds it), and a <see cref="BoundComputedOperand"/> is an arithmetic expression or
+/// <c>ConditionBinder.ReduceArgument</c> finds it), and a <see cref="BoundComputedOperand"/> is an arithmetic expression or
 /// a function value, never a literal: the expression binder drops grouping parentheses, so <c>(3)</c> binds to the
 /// <see cref="BoundNumLiteral"/> <c>3</c> does, and no reader of the bound tree can tell them apart. A reader that
 /// recovered a literal from a computed operand took <c>(3)</c> for the literal 3 (a plain-group formal stored it).</para></summary>

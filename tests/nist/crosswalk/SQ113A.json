@@ -59,9 +59,8 @@
    ],
    "feature": "READ...RECORD AT END",
    "ansi": "VII-3, VII-44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.1.3.5-L2.1",
     "1985-GR-VII.1.3.5-L2.2",
     "1985-GR-VII.1.3.5-L2.3",
@@ -75,10 +74,19 @@
     "1985-GR-VII.4.4.4-1",
     "1985-GR-VII.4.4.4-2",
     "1985-GR-VII.4.4.4-3",
-    "1985-GR-VII.4.4.4-4"
+    "1985-GR-VII.4.4.4-4",
+    "1985-GR-VII.4.4.4-5",
+    "1985-GR-VII.4.4.4-6",
+    "1985-GR-VII.4.4.4-7",
+    "1985-GR-VII.4.4.4-8",
+    "1985-GR-VII.4.4.4-9",
+    "1985-GR-VII.4.4.4-10",
+    "1985-GR-VII.4.4.4-11",
+    "1985-GR-VII.4.4.4-12",
+    "1985-GR-VII.4.4.4-13",
+    "1985-GR-VII.4.4.4-14"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-3; page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-O5",
@@ -87,9 +95,8 @@
    ],
    "feature": "READ...AT END...",
    "ansi": "VII-44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.4.4.1-p1",
     "1985-FMT-VII.4.4.2",
     "1985-SR-VII.4.4.3-1",
@@ -97,10 +104,19 @@
     "1985-GR-VII.4.4.4-1",
     "1985-GR-VII.4.4.4-2",
     "1985-GR-VII.4.4.4-3",
-    "1985-GR-VII.4.4.4-4"
+    "1985-GR-VII.4.4.4-4",
+    "1985-GR-VII.4.4.4-5",
+    "1985-GR-VII.4.4.4-6",
+    "1985-GR-VII.4.4.4-7",
+    "1985-GR-VII.4.4.4-8",
+    "1985-GR-VII.4.4.4-9",
+    "1985-GR-VII.4.4.4-10",
+    "1985-GR-VII.4.4.4-11",
+    "1985-GR-VII.4.4.4-12",
+    "1985-GR-VII.4.4.4-13",
+    "1985-GR-VII.4.4.4-14"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-O6",
@@ -109,9 +125,8 @@
    ],
    "feature": "READ...RECORD END...",
    "ansi": "VII-44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.4.4.1-p1",
     "1985-FMT-VII.4.4.2",
     "1985-SR-VII.4.4.3-1",
@@ -119,10 +134,19 @@
     "1985-GR-VII.4.4.4-1",
     "1985-GR-VII.4.4.4-2",
     "1985-GR-VII.4.4.4-3",
-    "1985-GR-VII.4.4.4-4"
+    "1985-GR-VII.4.4.4-4",
+    "1985-GR-VII.4.4.4-5",
+    "1985-GR-VII.4.4.4-6",
+    "1985-GR-VII.4.4.4-7",
+    "1985-GR-VII.4.4.4-8",
+    "1985-GR-VII.4.4.4-9",
+    "1985-GR-VII.4.4.4-10",
+    "1985-GR-VII.4.4.4-11",
+    "1985-GR-VII.4.4.4-12",
+    "1985-GR-VII.4.4.4-13",
+    "1985-GR-VII.4.4.4-14"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-O7",
@@ -131,9 +155,8 @@
    ],
    "feature": "READ... END...",
    "ansi": "VII-44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.4.4.1-p1",
     "1985-FMT-VII.4.4.2",
     "1985-SR-VII.4.4.3-1",
@@ -141,10 +164,19 @@
     "1985-GR-VII.4.4.4-1",
     "1985-GR-VII.4.4.4-2",
     "1985-GR-VII.4.4.4-3",
-    "1985-GR-VII.4.4.4-4"
+    "1985-GR-VII.4.4.4-4",
+    "1985-GR-VII.4.4.4-5",
+    "1985-GR-VII.4.4.4-6",
+    "1985-GR-VII.4.4.4-7",
+    "1985-GR-VII.4.4.4-8",
+    "1985-GR-VII.4.4.4-9",
+    "1985-GR-VII.4.4.4-10",
+    "1985-GR-VII.4.4.4-11",
+    "1985-GR-VII.4.4.4-12",
+    "1985-GR-VII.4.4.4-13",
+    "1985-GR-VII.4.4.4-14"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-O8",
@@ -153,9 +185,8 @@
    ],
    "feature": "READ... END... AT EOF",
    "ansi": "VII-44",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.4.4.1-p1",
     "1985-FMT-VII.4.4.2",
     "1985-SR-VII.4.4.3-1",
@@ -163,10 +194,19 @@
     "1985-GR-VII.4.4.4-1",
     "1985-GR-VII.4.4.4-2",
     "1985-GR-VII.4.4.4-3",
-    "1985-GR-VII.4.4.4-4"
+    "1985-GR-VII.4.4.4-4",
+    "1985-GR-VII.4.4.4-5",
+    "1985-GR-VII.4.4.4-6",
+    "1985-GR-VII.4.4.4-7",
+    "1985-GR-VII.4.4.4-8",
+    "1985-GR-VII.4.4.4-9",
+    "1985-GR-VII.4.4.4-10",
+    "1985-GR-VII.4.4.4-11",
+    "1985-GR-VII.4.4.4-12",
+    "1985-GR-VII.4.4.4-13",
+    "1985-GR-VII.4.4.4-14"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SEQ-TEST-GF-O9",

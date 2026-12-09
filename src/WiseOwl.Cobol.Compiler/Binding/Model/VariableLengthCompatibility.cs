@@ -1,9 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ THE ONE ISO §2023:8.5.1.12 VARIABLE-LENGTH-GROUP COMPATIBILITY RELATION (kb/Work PB204).
@@ -144,9 +143,9 @@ internal static class VariableLengthCompatibility
     {
         var runs = BitLayout.RunsOf(g.Children);
         int runRest = 0;   // the members of a collapsed run still to pass over (RunsOf keeps a run's members adjacent)
-        foreach (var c in g.Children)
+        foreach (var c in g.StorageChildren)
         {
-            if (c.RedefinesTargetName is not null || !(c.IsGroup || c.IsElementary)) continue;
+            if (!(c.IsGroup || c.IsElementary)) continue;
             if (runRest > 0) { runRest--; continue; }
             if (runs.RunLedBy(c) is { } run && !BitLayout.IsByteGranular(run))
             {

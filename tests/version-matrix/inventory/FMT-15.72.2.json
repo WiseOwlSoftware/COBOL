@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/pb1_intrinsic_formats",
  "editions": "85,2002,2014,2023",
- "notes": "15.72.2 FUNCTION ORD-MIN ( {argument-1} ... ) - variadic format covered by a spec-derived golden, replacing a NIST-only cover."
+ "notes": "15.72.2 FUNCTION ORD-MIN ( {argument-1} ... ) - variadic format covered by a spec-derived golden, replacing a NIST-only cover.",
+ "restricts": "yes",
+ "restricts-by": "general format",
+ "identified-as": "general-format"
 }

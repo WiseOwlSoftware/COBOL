@@ -5,9 +5,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Repository;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Tests.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -56,7 +56,7 @@ public sealed class PrototypePointerTypeDriftTests
     {
         var offenders = new List<string>();
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                                  && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)))
         {
@@ -66,7 +66,7 @@ public sealed class PrototypePointerTypeDriftTests
                 string code = lines[i].TrimStart();
                 if (code.StartsWith("//", StringComparison.Ordinal)) continue;
                 if (NameComparison.IsMatch(code))
-                    offenders.Add($"{Path.GetRelativePath(root, file)}:{i + 1}  {code}");
+                    offenders.Add($"{Path.GetRelativePath(TestRepo.Src(), file)}:{i + 1}  {code}");
             }
         }
         Assert.True(offenders.Count == 0,
@@ -100,11 +100,11 @@ public sealed class PrototypePointerTypeDriftTests
     {
         var offenders = new List<string>();
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                                  && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)))
             foreach (string missing in ProjectionsMissingARestrictedName(File.ReadAllText(file)))
-                offenders.Add($"{Path.GetRelativePath(root, file)}  {missing}");
+                offenders.Add($"{Path.GetRelativePath(TestRepo.Src(), file)}  {missing}");
         Assert.True(offenders.Count == 0,
             "A PicInfo profile projection leaves a restricted-pointer name in the record compare, so a restricted pointer is "
             + "decided by its NAME (kb/Work PB3120) - elide it and ask the pointer's TYPE:\n  " + string.Join("\n  ", offenders));
@@ -144,6 +144,7 @@ public sealed class PrototypePointerTypeDriftTests
     /// <c>conformance:cases/10.6-COBOL-compilation-group/pb4491_prototype_pointer_formal_one_prototype</c>.</para></summary>
     [Theory]
     [InlineData("CheckPrototypeSignaturePairs")]
+    [InlineData("ResolveInheritedPrototypes")]   // the §2023:11.6.3 SR5 choice compares signatures too (kb/Work PB6252)
     [InlineData("ValidateInterfaceInheritance")]
     [InlineData("ValidateOverrideSignatures")]
     [InlineData("ValidatePropertyAccessorPairs")]
@@ -210,13 +211,13 @@ public sealed class PrototypePointerTypeDriftTests
 
     private static readonly string[] PinnedMethods =
     [
-        Resolver, "CheckPrototypeSignaturePairs", "ValidateInterfaceInheritance", "ValidateOverrideSignatures",
+        Resolver, "CheckPrototypeSignaturePairs", "ResolveInheritedPrototypes", "ValidateInterfaceInheritance", "ValidateOverrideSignatures",
         "ValidatePropertyAccessorPairs", "ValidateImplements",
     ];
 
     /// <summary>The compiler's sources that name a pinned method, parsed once for every case.</summary>
     private static readonly Lazy<SyntaxTree[]> CompilerSources = new(() =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                         && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
             .Select(f => (Path: f, Text: File.ReadAllText(f)))
@@ -244,6 +245,10 @@ public sealed class PrototypePointerTypeDriftTests
                 return $"'{method}' is invoked {calls.Count} times in the compiler; the pin needs it exactly once, in BinderDriver.Bind";
             var call = calls[0];
             var statement = call.Ancestors().OfType<StatementSyntax>().FirstOrDefault();
+            // A guard `if (facilityPresent) Check(...);` with no else runs the check at the statement's place or not at all, so
+            // the guard's place is the check's (kb/Work PB6817: a group without classes does not enter the class checks).
+            if (statement is { Parent: IfStatementSyntax { Else: null } guard } && guard.Statement == statement && guard.Parent == body)
+                statement = guard;
             if (statement?.Parent != body
                 || call.Ancestors().TakeWhile(a => a != statement).Any(a => a is AnonymousFunctionExpressionSyntax))
             {
@@ -358,7 +363,7 @@ public sealed class PrototypePointerTypeDriftTests
     }
 
     /// <summary>⛔ NO DESCRIPTION OF A SIGNATURE READS WHAT A POINTER MAY CONTAIN (kb/Work PB4442, PB4491). The pair-mode
-    /// relation (<c>ActivationRelations.SignatureDifference</c>: an override, IMPLEMENTS, an interface pair, a property
+    /// relation (<c>ActivationSignature.SignatureDifference</c>: an override, IMPLEMENTS, an interface pair, a property
     /// accessor pair AND §2023:13.7.3 SR2's prototype / definition pair) compares a restricted pointer's USAGE clause, its TO
     /// phrase by the prototype it names, and the signature's key (<c>PrototypeSignatures.SignatureKey</c> /
     /// <c>DescriptionKey</c>) writes the same; <c>ActivationDescription.ContentRestriction</c> is the SET relation's alone.
@@ -366,7 +371,7 @@ public sealed class PrototypePointerTypeDriftTests
     /// prototype <c>USING TO Q1</c> would be admitted for a definition <c>USING TO Q2</c> — every caller checked against the
     /// prototype then passing the definition a pointer its formal refuses (§2023:14.8.2.3.2).</summary>
     [Theory]
-    [InlineData("WiseOwl.Cobol.Runtime", "ActivationRelations", "SignatureDifference")]
+    [InlineData("WiseOwl.Cobol.Runtime", "ActivationSignature", "SignatureDifference")]
     [InlineData("WiseOwl.Cobol.Compiler", "PrototypeSignatures", "SignatureKey")]
     [InlineData("WiseOwl.Cobol.Compiler", "PrototypeSignatures", "DescriptionKey")]
     [InlineData("WiseOwl.Cobol.Compiler", "PrototypeSignatures", "SameDescription")]
@@ -393,7 +398,7 @@ public sealed class PrototypePointerTypeDriftTests
     public void TheContentPin_FiresOnThePB4491Defect()
     {
         static MethodDeclarationSyntax Method(string body) => CSharpSyntaxTree.ParseText(
-                "static class ActivationRelations { static string? SignatureDifference(ActivationDescription first, ActivationDescription second) { " + body + " } }")
+                "static class ActivationSignature { static string? SignatureDifference(ActivationDescription first, ActivationDescription second) { " + body + " } }")
             .GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
         Assert.Equal("ContentRestriction", ContentRead(Method(
             "return (pointersBySignature && IsPointerClass(first) && IsPointerClass(second) ? string.Equals(first.ContentRestriction, second.ContentRestriction, StringComparison.Ordinal) : SameElementaryClauses(first, second)) ? null : \"differ\";")));

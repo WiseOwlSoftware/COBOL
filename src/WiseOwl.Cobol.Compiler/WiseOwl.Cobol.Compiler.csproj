@@ -6,18 +6,25 @@
     is a .NET record, a COBOL elementary item is a native .NET field. See docs/DESIGN.md.
 
     Split out of the old exe at G0 (§17): the CLI shell is now WiseOwl.Cobol.Cli (producing cobol.exe); this library
-    is what the CLI and the tests reference. RootNamespace is the single token WiseOwl.Cobol; the shared front-end's
-    namespaces were renamed to WiseOwl.Cobol.Frontend.* at rearchitecture PHASE 01 (no longer a G8 big-bang).
+    is what the CLI and the tests reference. RootNamespace is the project name, WiseOwl.Cobol.Compiler, and every
+    namespace is it plus the folder path (owner, kb/Work PB2118 question 1; PB2415; DESIGN-architecture-review 8.2).
 
     Front-end reuse (no byte-array substrate): the proven preprocessor + ANTLR lexer/parser live
     in WiseOwl.Cobol.Frontend; we consume ONLY its public front-end (preprocessing + parse tree).
   -->
   <PropertyGroup>
-    <RootNamespace>WiseOwl.Cobol</RootNamespace>
+    <RootNamespace>WiseOwl.Cobol.Compiler</RootNamespace>
     <AssemblyName>WiseOwl.Cobol.Compiler</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The lowering and the C# back end read the bound tree, most of which is internal (kb/Work PB6832 decision 4, PB6839): the product
+         assemblies granted. ArchitectureEdgesDriftTests pins this list. -->
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Lowering" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.CSharp" />
+    <!-- The shared CIL lowering reads the bound tree too (kb/Work PB6834). Its two writer assemblies take no grant:
+         they derive from its public CilBackend and see only the writer seam. -->
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.Cil" />
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.RepoDrift" />
   </ItemGroup>
@@ -31,13 +38,11 @@
          Compiler so edition metadata + the severity policy are single-sourced below the frontend. -->
     <ProjectReference Include="..\WiseOwl.Cobol.Editions\WiseOwl.Cobol.Editions.csproj" />
     <!-- The source listing's model and renderers (DESIGN-listing.md section 4.2): this library fills the model
-         (Listing/, namespace WiseOwl.Cobol.Listing.Building); the model references nothing. -->
+         (Listing/, namespace WiseOwl.Cobol.Compiler.Listing); the model references nothing. -->
     <ProjectReference Include="..\WiseOwl.Cobol.Listing\WiseOwl.Cobol.Listing.csproj" />
     <!-- The runtime the GENERATED programs call: referenced so it is built + lands next to the compiler, where
-         RoslynBackend deploys a copy beside each compiled program. -->
+         the back end deploys a copy beside each compiled program. -->
     <ProjectReference Include="..\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
-    <!-- Roslyn: generate + compile C# at runtime. -->
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
 
   <!--
@@ -48,7 +53,7 @@
     no reference set holds, and the host failed CS0012. So the build lays the very reference assemblies this project
     compiles against, the Microsoft.NETCore.App targeting pack the SDK resolved, at reference-assemblies/ in the output
     of every referencing project (the CLI, the test hosts) and in the CLI's publish output, which the tool package
-    packs; CodeGen/AssemblyPackager.cs reads them there. Same mechanism as the runtime's ReadyToRun images
+    packs; Backend/AssemblyPackager.cs reads them there. Same mechanism as the runtime's ReadyToRun images
     (AssignTargetPaths precedes GetCopyToOutputDirectoryItems and GetCopyToPublishDirectoryItems).
   -->
   <Target Name="_CobolReferenceAssembliesContent" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveTargetingPackAssets">

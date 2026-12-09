@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections;
 using System.Globalization;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -102,8 +103,17 @@ public static class ListingJson
         public override bool CanConvert(Type typeToConvert) =>
             typeToConvert.IsEnum && typeToConvert.Assembly == typeof(ListingDocument).Assembly;
 
+        /// <summary>The converter of <paramref name="typeToConvert"/>, made by <see cref="ConverterOf{T}"/>: the one site that
+        /// constructs an <see cref="EnumNameConverter{T}"/>, written in source so the compiler, the analyzers and the reachability
+        /// census see the constructor called (kb/Work PB6326: an <c>Activator.CreateInstance</c> hid the call, so CA1812 and
+        /// census row R0-0188 called the class unreachable, and deleting its constructor still compiled).</summary>
         public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>
-            (JsonConverter)Activator.CreateInstance(typeof(EnumNameConverter<>).MakeGenericType(typeToConvert), [laterMinor])!;
+            (JsonConverter)ConverterOfDefinition.MakeGenericMethod(typeToConvert).Invoke(this, null)!;
+
+        private static readonly MethodInfo ConverterOfDefinition =
+            typeof(EnumNameConverterFactory).GetMethod(nameof(ConverterOf), BindingFlags.NonPublic | BindingFlags.Instance)!;
+
+        private EnumNameConverter<T> ConverterOf<T>() where T : struct, Enum => new(laterMinor);
     }
 
     private sealed class EnumNameConverter<T> : JsonConverter<T> where T : struct, Enum

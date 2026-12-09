@@ -74,5 +74,12 @@
   "evidence": "Probe probes-refute-c07/src/rc1.cob at --std 85 (runs/rc1-002, EXIT 0): a non-common grandchild GSUB (in KA) is not visible to RC1, which calls the separately compiled GSUB by literal and identifier (SEPARATE GSUB twice); KA calling CX, a common program directly contained in sibling KB (which does not contain KA), gets the separately compiled CX (SEPARATE CX); KB calling its own common child gets COMMON CX IN KB. rc1-001 (CALL KB from KA, a non-common sibling with no separate KB) ended EC-PROGRAM-NOT-FOUND, which is right: KB is not referable from KA. The run-time message cites §2023:14.9.4.4 GR3b at --std 85 (diagnostic text only, outside this rule). cite.py: 'OK  §1985:X.5.2.4 GR4 ... resolved by using the scope of names conventions for program-names'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitCall",
+   "digest": "c76539cffe85177dc6bdc35af673b3755286df3c31fe131b09ced71a3b7cf62c"
+  }
+ ]
 }

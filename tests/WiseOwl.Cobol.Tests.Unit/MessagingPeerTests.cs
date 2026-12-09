@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Host", "ReFS")]
 public sealed class MessagingPeerTests : IDisposable
 {
-    /// <summary>Only ever the failure of a hang, and one harness unit (kb/Work PB3108): the transport's accept loops and pumps run on the thread pool, so a fixed limit measures the host
+    /// <summary>Only ever the failure of a hang, and one harness unit (kb/Work PB3108): the transport's accept loops and pumps run on threads of their own, never the pool's, yet a fixed limit still measures the host
     /// (gate run 000003-20261107T040901Z, on a host also running a Linux gate: 61 s and 91 s, red, for cases that take a fraction of a second, the first two of the class to use a pump).</summary>
     private static readonly TimeSpan Guard = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
 
@@ -42,12 +42,16 @@ public sealed class MessagingPeerTests : IDisposable
         return peer;
     }
 
-    /// <summary>Runs <paramref name="statement"/> on its own thread, never one of the pool's, because a statement blocks and the pumps it waits for need the pool;
+    /// <summary>Runs <paramref name="statement"/> on its own thread, never one of the pool's, because a statement blocks the thread that runs it;
     /// the task's result is the statement's, and a hang is the failure of the guard.</summary>
     private static Task<StatementResult> OnThread(Func<StatementResult> statement) =>
         Task.Factory.StartNew(statement, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).WaitAsync(Guard);
 
     private static StatementResult Result(Task<StatementResult> task) => task.GetAwaiter().GetResult();
+
+    /// <summary>Runs <paramref name="statement"/> under the guard and returns its result (kb/Work PB6486): every statement of this class waits on another
+    /// party, the transport's pumps at least, so none runs bare on the test's thread, where a regression would hang the host instead of failing one test.</summary>
+    private static StatementResult Within(Func<StatementResult> statement) => Result(OnThread(statement));
 
     /// <summary><c>&lt;S&gt;</c>. A socket a test binds or names lives here, as <c>n/&lt;r&gt;</c> does (design 5.1), because the budget covers <c>&lt;S&gt;</c>:
     /// the test's scratch directory is deep under the temp directory, and how deep depends on the host's user name and process id.</summary>
@@ -62,7 +66,7 @@ public sealed class MessagingPeerTests : IDisposable
         var requestor = Peer(null);
         var served = OnThread(() => server.Receive(default, 100, MessageWait.Forever));
 
-        var sent = requestor.Send("srv  ", MessageBody.Of("PING"));
+        var sent = Within(() => requestor.Send("srv  ", MessageBody.Of("PING")));
         Assert.True(sent.Successful);
         Assert.Equal(MessageParty.Server, sent.Tag.Party);
 
@@ -71,11 +75,35 @@ public sealed class MessagingPeerTests : IDisposable
         Assert.Equal("PING", received.Image);
         Assert.Equal(MessageParty.Requestor, received.Tag.Party);
 
-        var replied = server.SendResponse(received.Tag, MessageBody.Of("PONG"), null);
+        var replied = Within(() => server.SendResponse(received.Tag, MessageBody.Of("PONG"), null));
         Assert.True(replied.Successful);
-        var reply = requestor.Receive(sent.Tag, 100, MessageWait.Forever);
+        var reply = Within(() => requestor.Receive(sent.Tag, 100, MessageWait.Forever));
         Assert.True(reply.Successful);
         Assert.Equal("PONG", reply.Image);
+    }
+
+    [Fact]
+    public void ARequestAndItsReplyCrossTheSocketsWhileEveryThreadPoolThreadIsBlockedElsewhere()
+    {
+        // kb/Work PB6789: a run unit's own blocking work (or a neighbouring test's) can hold every pool thread, and the pool injects a new one only about every half second.
+        // The transport's accept loops and pumps must not wait on the pool, or a SEND waits for the pool to grow by as many threads as the blockers queued before it.
+        var release = SocketTransportTests.BlockEveryPoolThread();
+        try
+        {
+            var server = Peer("STARVED");
+            var requestor = Peer(null);
+            var served = OnThread(() => server.Receive(default, 100, MessageWait.Forever));
+            var sent = Within(() => requestor.Send("STARVED", MessageBody.Of("PING")));
+            Assert.True(sent.Successful);
+            var received = Result(served);
+            Assert.Equal("PING", received.Image);
+            Assert.True(Within(() => server.SendResponse(received.Tag, MessageBody.Of("PONG"), null)).Successful);
+            Assert.Equal("PONG", Within(() => requestor.Receive(sent.Tag, 100, MessageWait.Forever)).Image);
+        }
+        finally
+        {
+            release.Set();
+        }
     }
 
     [Fact]
@@ -86,20 +114,20 @@ public sealed class MessagingPeerTests : IDisposable
         var second = Peer(null);
         var firstSent = OnThread(() => first.Send("TWO", MessageBody.Of("ONE")));
         var secondSent = OnThread(() => second.Send("TWO", MessageBody.Of("TWO")));
-        var takenA = server.Receive(default, 100, MessageWait.Forever);
-        var takenB = server.Receive(default, 100, MessageWait.Forever);
+        var takenA = Within(() => server.Receive(default, 100, MessageWait.Forever));
+        var takenB = Within(() => server.Receive(default, 100, MessageWait.Forever));
         Assert.Equal(["ONE", "TWO"], new[] { takenA.Image, takenB.Image }.Order());
         foreach (var taken in new[] { takenA, takenB })
-            Assert.True(server.SendResponse(taken.Tag, MessageBody.Of("RE-" + taken.Image), null).Successful);
-        Assert.Equal("RE-ONE", first.Receive(Result(firstSent).Tag, 100, MessageWait.Forever).Image);
-        Assert.Equal("RE-TWO", second.Receive(Result(secondSent).Tag, 100, MessageWait.Forever).Image);
+            Assert.True(Within(() => server.SendResponse(taken.Tag, MessageBody.Of("RE-" + taken.Image), null)).Successful);
+        Assert.Equal("RE-ONE", Within(() => first.Receive(Result(firstSent).Tag, 100, MessageWait.Forever)).Image);
+        Assert.Equal("RE-TWO", Within(() => second.Receive(Result(secondSent).Tag, 100, MessageWait.Forever)).Image);
     }
 
     [Fact]
     public void ASendToANameNoRunUnitServesIsNoServerAndLeavesNoBellBehind()
     {
         var requestor = Peer(null);
-        var result = requestor.Send("NOBODY", MessageBody.Of("HELLO"));
+        var result = Within(() => requestor.Send("NOBODY", MessageBody.Of("HELLO")));
         Assert.Equal(ExceptionCatalog.McsNoServer, result.ExceptionName);
         Assert.False(File.Exists(SocketFile("p", "NOBODY", requestor.RunId!)));       // design 5.4.1: every completion of the SEND deletes its bell
     }
@@ -112,7 +140,7 @@ public sealed class MessagingPeerTests : IDisposable
         server.Abort();
         Assert.True(File.Exists(SocketFile("s", "DEAD", runId)));                     // a kill leaves its listener's file
         var requestor = Peer(null);
-        Assert.Equal(ExceptionCatalog.McsNoServer, requestor.Send("DEAD", MessageBody.Of("X")).ExceptionName);
+        Assert.Equal(ExceptionCatalog.McsNoServer, Within(() => requestor.Send("DEAD", MessageBody.Of("X"))).ExceptionName);
         Assert.False(File.Exists(SocketFile("s", "DEAD", runId)));                    // the refusal rule deleted it
     }
 
@@ -150,7 +178,7 @@ public sealed class MessagingPeerTests : IDisposable
     public void APollAsksOnceAndWaitsForNothing()
     {
         var server = Peer("POLL");
-        var result = server.Receive(default, 100, MessageWait.Poll);
+        var result = Within(() => server.Receive(default, 100, MessageWait.Poll));
         Assert.True(result.Successful);
         Assert.Equal(0, result.Length);
     }
@@ -159,7 +187,7 @@ public sealed class MessagingPeerTests : IDisposable
     public void AReceiveFromNullInARunUnitThatServesNothingIsNoRequesterWithoutTouchingTheSocketDirectory()
     {
         var requestor = Peer(null);
-        Assert.Equal(ExceptionCatalog.McsNoRequester, requestor.Receive(default, 100, MessageWait.Forever).ExceptionName);
+        Assert.Equal(ExceptionCatalog.McsNoRequester, Within(() => requestor.Receive(default, 100, MessageWait.Forever)).ExceptionName);
     }
 
     [Theory]
@@ -170,10 +198,10 @@ public sealed class MessagingPeerTests : IDisposable
         var server = Peer("ENDS");
         var requestor = Peer(null);
         var served = OnThread(() => server.Receive(default, 40, MessageWait.Forever));
-        var sent = requestor.Send("ENDS", MessageBody.Of("Q"));
+        var sent = Within(() => requestor.Send("ENDS", MessageBody.Of("Q")));
         Assert.True(Result(served).Successful);
         server.End(abnormal);                                                         // design 5.6: ISO §2023:14.6.11 GR7, §2023:14.6.12
-        var reply = requestor.Receive(sent.Tag, 100, MessageWait.Forever);
+        var reply = Within(() => requestor.Receive(sent.Tag, 100, MessageWait.Forever));
         Assert.Equal(expected, reply.ExceptionName);
         Assert.Equal(new string(' ', 40), reply.Image);                               // spaces of the size the RECEIVE recorded
     }
@@ -184,10 +212,33 @@ public sealed class MessagingPeerTests : IDisposable
         var server = Peer("KILLED");
         var requestor = Peer(null);
         var served = OnThread(() => server.Receive(default, 100, MessageWait.Forever));
-        var sent = requestor.Send("KILLED", MessageBody.Of("Q"));
+        var sent = Within(() => requestor.Send("KILLED", MessageBody.Of("Q")));
         Assert.True(Result(served).Successful);
         server.Abort();
-        Assert.Equal(ExceptionCatalog.McsAbnormalTermination, requestor.Receive(sent.Tag, 100, MessageWait.Forever).ExceptionName);   // design 5.4.3: a link that ended with no reply
+        Assert.Equal(ExceptionCatalog.McsAbnormalTermination, Within(() => requestor.Receive(sent.Tag, 100, MessageWait.Forever)).ExceptionName);   // design 5.4.3: a link that ended with no reply
+    }
+
+    [Fact]
+    public void AServerKilledWhileEveryThreadPoolThreadIsBlockedElsewhereIsAbnormalTerminationAtTheRequestor()
+    {
+        // kb/Work PB6800: a gate's requestor never saw its killed server, its RECEIVE waiting out the unit guard. The end must reach the RECEIVE from the link's own
+        // pump, which holds no receive the OS can leave pending and waits on no pool thread (PeerLink), so it arrives with every pool thread held. A link read through
+        // an asynchronous receive here (the PB6486 seam's read) never ended within 20 s.
+        var server = Peer("KILLSTARVED");
+        var requestor = Peer(null);
+        var served = OnThread(() => server.Receive(default, 100, MessageWait.Forever));
+        var sent = Within(() => requestor.Send("KILLSTARVED", MessageBody.Of("Q")));
+        Assert.True(Result(served).Successful);
+        var release = SocketTransportTests.BlockEveryPoolThread();
+        try
+        {
+            server.Abort();
+            Assert.Equal(ExceptionCatalog.McsAbnormalTermination, Within(() => requestor.Receive(sent.Tag, 100, MessageWait.Forever)).ExceptionName);   // design 5.4.3
+        }
+        finally
+        {
+            release.Set();
+        }
     }
 
     [Fact]
@@ -200,6 +251,39 @@ public sealed class MessagingPeerTests : IDisposable
         server.End(abnormal: true);
         Assert.False(File.Exists(SocketFile("s", "TIDY", runId)));
         Assert.Throws<ObjectDisposedException>(() => server.Receive(default, 1, MessageWait.Poll));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EndNeverThrows_AFaultInAStepIsReportedAndTheNextStepStillRuns(bool socketsEnd)
+    {
+        // kb/Work PB6887: End runs last in the run unit's end, so an exception out of it would turn the run unit's status into the CLR's abort (134 on Linux) and skip
+        // the transport's close. A deadline timer whose Dispose throws stands for any step's fault. The statement that armed it cancels it first and has a caller, so
+        // the exception leaves the RECEIVE and the timer stays armed; End's cancel then meets it again, before the transport's close, the step that must still run.
+        // A socket's end (ObjectDisposedException) is quiet; any other exception (InvalidCastException) is named.
+        Exception thrown = socketsEnd ? new ObjectDisposedException("timer") : new InvalidCastException("a fault that is no socket's end");
+        var time = new ManualTime { DisposeThrows = thrown };
+        var server = Peer("ENDFAULT", time);
+        var faults = new List<(string Where, Exception Fault)>();
+        server.Fault = (where, fault) => faults.Add((where, fault));
+        string runId = server.RunId!;
+        var waiting = OnThread(() => server.Receive(default, 100, new MessageWait(MessageWaitKind.Seconds, 5)));
+        Assert.True(time.Armed.Wait(Guard), "the deadline was never armed");
+        time.Advance();
+        Assert.Same(thrown, Assert.ThrowsAny<Exception>(() => Result(waiting)));      // the statement's own cancel: its caller sees it
+        server.End(abnormal: false);                                                  // throws nothing
+        Assert.False(File.Exists(SocketFile("s", "ENDFAULT", runId)));                // the transport's close, the step after the fault, ran
+        if (socketsEnd)
+        {
+            Assert.Empty(faults);
+        }
+        else
+        {
+            var (where, fault) = Assert.Single(faults);
+            Assert.Equal("the run unit's messaging end (cancelling the deadlines)", where);
+            Assert.IsType<InvalidCastException>(fault);
+        }
     }
 
     [Fact]
@@ -220,7 +304,7 @@ public sealed class MessagingPeerTests : IDisposable
         listener.Listen(1);
         var server = Peer("NOTE", notify: notify);
         Assert.Null(server.StartFailure);                                             // first: a start that failed connected to nothing, and the Accept would wait for ever
-        using var accepted = listener.Accept();
+        using var accepted = SocketTransportTests.Accepted(listener);
         Assert.True(File.Exists(SocketFile("s", "NOTE", server.RunId!)));             // the listener was published before the notification
     }
 
@@ -229,11 +313,11 @@ public sealed class MessagingPeerTests : IDisposable
     {
         var server = Peer("NOTIFAIL", notify: Path.Combine(SocketDirectory, "n-none"));
         Assert.Contains("refused", server.StartFailure);                              // the refusal itself, not a path the socket could not hold
-        var result = server.Receive(default, 1, MessageWait.Poll);
+        var result = Within(() => server.Receive(default, 1, MessageWait.Poll));
         Assert.Equal(ExceptionCatalog.McsImp, result.ExceptionName);
         Assert.Equal(server.StartFailure, result.Detail);
         Assert.False(File.Exists(SocketFile("s", "NOTIFAIL", server.RunId ?? "")));   // the half-started listener was unpublished
-        Assert.Equal(ExceptionCatalog.McsImp, server.Send("ANY", MessageBody.Of("X")).ExceptionName);
+        Assert.Equal(ExceptionCatalog.McsImp, Within(() => server.Send("ANY", MessageBody.Of("X"))).ExceptionName);
     }
 
     [Fact]
@@ -243,7 +327,7 @@ public sealed class MessagingPeerTests : IDisposable
         var server = Peer("NOTELONG", notify: tooLong);
         Assert.Contains(tooLong, server.StartFailure);
         Assert.Contains(McsSocketDirectory.MaxPathBytes.ToString(System.Globalization.CultureInfo.InvariantCulture), server.StartFailure);
-        var result = server.Receive(default, 1, MessageWait.Poll);
+        var result = Within(() => server.Receive(default, 1, MessageWait.Poll));
         Assert.Equal(ExceptionCatalog.McsImp, result.ExceptionName);
         Assert.Equal(server.StartFailure, result.Detail);
         Assert.Empty(Directory.EnumerateFileSystemEntries(Path.GetDirectoryName(SocketFile("s", "NOTELONG", "x"))!));   // the half-started listener was unpublished
@@ -256,7 +340,7 @@ public sealed class MessagingPeerTests : IDisposable
         foreach (bool serves in new[] { true, false })
         {
             var peer = Peer(serves ? "LONGROOT" : null, sockets: identity => McsSocketDirectory.Under(McsSocketDirectory.WindowsDirectory(longTemp, longTemp, "fedcba9876543210", identity).Path));   // no short root either
-            var result = peer.Send("ANY", MessageBody.Of("X"));                       // a run unit that serves nothing starts at its first statement
+            var result = Within(() => peer.Send("ANY", MessageBody.Of("X")));         // a run unit that serves nothing starts at its first statement
             Assert.Equal(ExceptionCatalog.McsImp, result.ExceptionName);
             Assert.Contains("leaves no room", result.Detail);
             Assert.Contains(longTemp, result.Detail);
@@ -277,7 +361,7 @@ public sealed class MessagingPeerTests : IDisposable
         var server = Peer("NOPUB", notify: notify);
         Assert.Null(server.StartFailure);                                             // design 5.4: a Publish owes no answer; the listener never published
         Assert.False(listener.Poll(0, SelectMode.SelectRead));                        // Start has returned, so a notification would already be pending
-        var result = server.Receive(default, 1, MessageWait.Poll);
+        var result = Within(() => server.Receive(default, 1, MessageWait.Poll));
         Assert.Equal(ExceptionCatalog.McsImp, result.ExceptionName);
         Assert.False(File.Exists(SocketFile("s", "NOPUB", server.RunId!)));
     }
@@ -356,17 +440,21 @@ public sealed class MessagingPeerTests : IDisposable
             _state = state;
             Due = dueTime;
             Armed.Set();
-            return new Handle();
+            return new Handle(DisposeThrows);
         }
+
+        /// <summary>What the timer's Dispose throws, or null: a step of <see cref="MessagingPeer.End"/> that faults (kb/Work PB6887).</summary>
+        internal Exception? DisposeThrows { get; init; }
 
         internal void Advance() => _callback!(_state);
 
-        private sealed class Handle : ITimer
+        private sealed class Handle(Exception? disposeThrows) : ITimer
         {
             public bool Change(TimeSpan dueTime, TimeSpan period) => true;
 
             public void Dispose()
             {
+                if (disposeThrows is not null) throw disposeThrows;
             }
 
             public ValueTask DisposeAsync() => ValueTask.CompletedTask;

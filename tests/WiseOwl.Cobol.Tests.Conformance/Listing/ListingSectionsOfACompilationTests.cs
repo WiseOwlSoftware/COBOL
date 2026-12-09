@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.Json.Nodes;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Text;
@@ -130,10 +130,10 @@ public sealed class ListingSectionsOfACompilationTests : IDisposable
         Assert.Contains($"{"ADD",-24}{2,7}  {ListingOf(10, 1)} {ListingOf(12, 1)}", page, StringComparison.Ordinal);
     }
 
-    private static ListingSeverity Severity(Frontend.Diagnostics.DiagnosticSeverity severity) => severity switch
+    private static ListingSeverity Severity(Editions.Diagnostics.DiagnosticSeverity severity) => severity switch
     {
-        Frontend.Diagnostics.DiagnosticSeverity.Error => ListingSeverity.Error,
-        Frontend.Diagnostics.DiagnosticSeverity.Warning => ListingSeverity.Warning,
+        Editions.Diagnostics.DiagnosticSeverity.Error => ListingSeverity.Error,
+        Editions.Diagnostics.DiagnosticSeverity.Warning => ListingSeverity.Warning,
         _ => ListingSeverity.Info,
     };
 
