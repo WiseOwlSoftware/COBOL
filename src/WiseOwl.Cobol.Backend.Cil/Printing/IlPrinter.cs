@@ -318,8 +318,26 @@ internal static class IlPrinter
         private IlAttributeValue Prototype(EmitType element) => element switch
         {
             RuntimeType enumType => Enum(enumType, 0),
-            PrimitiveType p => new IlAttributePrimitive(PrimitiveOf(p.Kind), null),
+            PrimitiveType p => new IlAttributePrimitive(PrimitiveOf(p.Kind), ZeroOf(p.Kind)),
             _ => throw new IlModelException($"an attribute array of {EmitTypeText.Format(element)}"),
+        };
+
+        /// <summary>The element prototype's value: the kind's zero, boxed as its own type, which the validator holds every primitive value to; null only for a string.</summary>
+        private static object? ZeroOf(Primitive kind) => kind switch
+        {
+            Primitive.Boolean => false,
+            Primitive.Char => '\0',
+            Primitive.SByte => (sbyte)0,
+            Primitive.Byte => (byte)0,
+            Primitive.Int16 => (short)0,
+            Primitive.UInt16 => (ushort)0,
+            Primitive.Int32 => 0,
+            Primitive.UInt32 => 0u,
+            Primitive.Int64 => 0L,
+            Primitive.UInt64 => 0UL,
+            Primitive.Single => 0f,
+            Primitive.Double => 0d,
+            _ => null,
         };
 
         private IlAttributeEnum Enum(RuntimeType type, object underlying) =>

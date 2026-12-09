@@ -515,6 +515,10 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             case null when !_refs.Type(type).IsValueType:
                 _il.Emit(IlOp.Ldnull);
                 return;
+            // null of a nullable value type is its default (C#: the HasValue-false Nullable<T>, which Roslyn builds in a temporary: ldloca, initobj, ldloc)
+            case null when type is GenericInstance { Definition: RuntimeType { Type: { Namespace: "System", Name: "Nullable`1" } } }:
+                Visit(new DefaultValue(type));
+                return;
             case null:
                 throw new IlModelException($"a null constant of the value type {EmitTypeText.Format(type)}");
             case string s:
