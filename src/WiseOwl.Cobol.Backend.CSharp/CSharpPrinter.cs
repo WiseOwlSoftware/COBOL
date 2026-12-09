@@ -30,13 +30,9 @@ internal static class CSharpPrinter
         foreach (var unit in module.Units)
         {
             var expressions = new CSharpExprPrinter(unit.SelfType, moduleNamespace);
-            switch (unit.Body)
-            {
-                case UnconvertedStatements recorded: Replay(recorded.Recording, writer, expressions); break;
-                // a unit's statements as nodes: no unit holds any yet but the empty block of a unit that recorded nothing (CodeWriter.ToModule)
-                case Block block: foreach (var statement in block.Statements) CSharpStmtPrinter.Print(statement, writer, expressions); break;
-                default: throw new NotSupportedException($"unit '{unit.Name}' holds a {unit.Body.GetType().Name}, which is no unit body");
-            }
+            // a unit's body is its recording or its statements as nodes: no unit holds any yet but the empty block of a unit that recorded nothing (CodeWriter.ToModule)
+            if (unit.Body is UnconvertedStatements recorded) Replay(recorded.Recording, writer, expressions);
+            else foreach (var statement in ((Block)unit.Body).Statements) CSharpStmtPrinter.Print(statement, writer, expressions);
             // the declarations the unit stands for: each type's members name its own statics by their bare names (a static field of the type being printed)
             if (!unit.Types.IsDefaultOrEmpty)
                 foreach (string name in unit.Types)

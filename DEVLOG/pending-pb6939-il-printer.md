@@ -1,4 +1,4 @@
-## PB6939 (first half): the IL printer over the emit module, a typed evaluation stack, and each sentence as statement nodes
+## PB6939: the IL printer over the emit module, a typed evaluation stack, and the first COBOL program printed as IL
 
 Plan r2 P3 (kb/Work PB6939, with PB6918, PB6867 and PB6877 riding it) reworks the interim CIL lowering into an IL
 printer over the `EmitModule` the C# printer prints. This branch lands the printer and the builder's stack typing; the
@@ -47,3 +47,50 @@ Roslyn IL or diagnostics.
 **Self-review.** One mechanism per job: the printer decides nothing the lowering decides; the stack rules live in one
 class the builder calls; the sentence lift is one method on the run. Siblings: the dispatcher is the one caller that
 closes a sentence; `OpenStatements` runs elsewhere hold text and stay hatches.
+
+**The second half (wave 20262399, group A): the pilot program is nodes alone.** The predecessor's seven commits were
+cherry-picked onto the base (clean). The re-probe of the four-statement program on this build showed what still held it
+out of admission: the program class's member runs (the record's data fields and `NumProfile`s, the blank lines, `Call`) and
+the module header unit. Each is now a node: `CodeWriter.Member` places a member node inside a run of text, and the run's
+`Close` splits at it, so declaration order holds and blank lines before a member become its `BlankLinesBefore`
+(`EmitMember` trivia, with its `Comments`, which only the C# printer prints). `RecordStructEmitter` writes its fields,
+profiles and index cells as `FieldDecl`s (an object-reference field declares its nullability, rule D10);
+`ActivatedFormalEmitter.EmitCallMethod` returns `Call` as a `MethodDecl` (its try/finally a `Try` node when no copy-out
+follows); the module header is `ModuleDecl.Namespace` and `ModuleDecl.Imports` (`ImportDecl`, from `CsNames`' named
+namespaces), printed by the C# printer with the banner and directives; a unit that recorded nothing is an empty `Block`.
+`hello.cob --emit-tree` then reported `# tree check: clean` and no `Unconverted` node.
+
+**End to end.** `IlPrinterProgramTests` lowers the pilot program, admits it with its six families set `Converted` (and
+shows today's statuses decline it), prints it with `IlPrinter` on both writers, verifies it with ILVerify, and runs it: the
+output equals the Roslyn image's (`HELLO 0005 +00000000000000000005 [XY   ]`), and `NOT REACHED` after STOP RUN is not in
+the image. Three printer defects surfaced and were fixed at their rule: a member of a primitive type (`string.Concat`) is
+keyed by its base-library class; `null` of a `Nullable<T>` prints as its default (`initobj` in a temporary); an attribute
+array's element prototype is the kind's typed zero, which the validator holds every primitive to.
+
+**The conversion oracle** against the base, first run: 13 checker findings the new nodes exposed: D3 refused a COBOL
+word of extended letters (a Roman numeral, Nl; a decomposed accent, Mn), which C# accepts, so D3 is now the C#
+identifier grammar with Unicode (`D3_IsTheCSharpIdentifierGrammar`); and a record's object-reference field named BASE or
+a carried class's interface, types declared as text, now listed in `EmitModule.OoTypes`. Rerun: `=== ARCH-ORACLE:
+CONVERSION — 9541 of 24450 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are
+identical ===`. With the IL proven identical, the 14 emitted-C# snapshots were re-recorded (the C# presentation: the
+using lines lose their comments, `Call`'s try/finally is a block, `Nullable<T>` prints `T?`):
+`tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_{arithmetic,call,conditionals,group_move,initialize,intrinsics,
+move_basic,occurs,perform,redefines,renames,seq_file,string_ops}.85.g.cs.txt` and `char_typedef.2002.g.cs.txt`.
+
+**Tests updated.** The tests that read the header as unit text now read the declaration (`EmitTreeLoweringTests`,
+`EmitTreeDumpTests`, `ImportedTypeNameDriftTests`: the imports of a program reaching every conditional import are exactly
+`CsNames.ImportedNamespaces`, and no string writes a using directive; `EmittedGlobalNameDriftTests`); `AdmissionTests` and
+`AutoBackendTests` read the first decline, now the program shell's empty block; `CodeWriterTests` pins the member run's
+split and trivia and the `Member` replay arm; the drift tests classify the named namespaces and `ImportDecl`'s names, and
+the hatch ratchet prunes `RecordStructEmitter.Emit`. The whole unit project then failed two: the C# printer's unit-body switch
+added a hand throw arm (`ThrowArmRatchetDriftTests`; the body is a recording or a block, read so), and the boundary-layout
+fixture's token hash moved because the registrar's `returning:` now spells `BoundaryItem?` (`RuntimeAbiPinDriftTests`; a
+spelling with identical IL, so `python scripts/abi_pin.py repin`, `src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin`).
+
+**What stays.** Every family is still `Unconverted`, so `--backend cecil`/`srm` would decline every program through the
+explicit floor (`Converted`); the CIL back ends keep lowering the bound tree until the plan's P4 promotes the pilot rows.
+The wiring, the deletion of the interim lowering, PB6877's decision and the measurements are the next step.
+
+**Self-review (this half).** One mechanism per job: the member run's split is one method; the header is one node printed
+by one printer; D3's grammar lives once and B8 reads it. Siblings: every `w.Member` caller writes inside the class's one
+run; the other record-struct emitters' members stay text (their families are not the pilot's).
