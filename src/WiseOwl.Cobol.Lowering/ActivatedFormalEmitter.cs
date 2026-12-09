@@ -135,6 +135,16 @@ internal sealed class ActivatedFormalEmitter
         _ => "string",
     };
 
+    /// <summary>⛔ THE NODE TWIN OF <see cref="FormalCarrierType"/> (kb/Work PB6902): the same <c>T</c> as the tree's type, for the program class's carrier and presence members
+    /// stated as nodes. Native AND Managed are the item's element type (<see cref="StorageTypes.ElementTreeType"/>, the twin of <c>EmitElementType</c>), a variable-length group
+    /// the component carrier, every other crossing the character image.</summary>
+    internal static EmitType FormalCarrierTreeType(LinkageFormal f, CallCrossing crossing) => crossing switch
+    {
+        CallCrossing.Native or CallCrossing.Managed => f.Item.ElementTreeType(),
+        CallCrossing.VarGroup => RuntimeRefs.Types.CobolVarGroup,
+        _ => new PrimitiveType(Primitive.String),
+    };
+
     /// <summary>The opaque-ABI <c>Call</c> method of the program class <paramref name="self"/> (<c>ICobolProgram.Call</c>; kb/Work PB6939: a member node): positional formal
     /// mapping (ISO §2023:14.2.3 GR2), the activation (<paramref name="activate"/>, <c>__Activate()</c>, between <c>__asCalled</c> set and cleared), boundary copy-out for image
     /// formals, and RETURNING delivery (GR7). The formals' adaptation, copy-out and delivery are their emitters' text, runs of statements inside the node; a program with no
