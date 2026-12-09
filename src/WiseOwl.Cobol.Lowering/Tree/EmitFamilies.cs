@@ -55,8 +55,18 @@ public static class EmitFamilies
     public static ImmutableArray<EmitFamilyRow> All { get; } =
     [
         Unit(EmitFamily.ProgramShell, "program definitions",
-            S("ProgramEmitter.cs"), S("ProgramClassEmitter.cs"), S("DispatchEmitter.cs"), S("HostEntryEmitter.cs"), S("ModuleRegistrarEmitter.cs"), S("UnitEmitters.cs"),
-            S("UseTierEmitter.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs")),
+            [
+                S("ProgramEmitter.cs"), S("ProgramClassEmitter.cs"),
+                // every member but the three doors, EmitDispatcher, EmitDispatchMethod and EmitUseMachinery (kb/Work PB6906 decision 9)
+                .. M("DispatchEmitter.cs", "DispatchEmitter", "Dispatcher", "DispatchBody", "UseMachinery", "EmitDebugRunner", "DebugFields", "RunDebugMethod", "DispatchMethod",
+                    "BoundedDispatch", "LastElementPc", "Param", "AddRun", "This", "UnitSelf", "Field", "Set", "ContainsNextSentence", "HasNextSentence", "UseProcedureExitFilter",
+                    "ProgramDoors", "BodyDoors", "UseDoors", "LocalUseText"),
+                S("HostEntryEmitter.cs"),
+                // every member but the two that declare the module's types in the unit's text, EmitEntryWrapper (the door of a formal the MOVE's record builder writes as text)
+                // and EmitEmptyEntry (kb/Work PB6906 decision 9)
+                .. M("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter", "EmitModuleRegistrar", "RegisterUnit", "Registration", "Call", "EmitMain"),
+                S("UnitEmitters.cs"), S("UseTierEmitter.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs"),
+            ]),
         Unit(EmitFamily.ContainedAndAttributedPrograms, "contained, COMMON, INITIAL and RECURSIVE programs"),
         Unit(EmitFamily.FunctionsAndPrototypes, "function definitions and prototypes"),
         Unit(EmitFamily.ObjectOrientedUnits, "class, interface and method definitions"),
@@ -164,6 +174,10 @@ public static class EmitFamilies
 
     /// <summary>Every family's source, as (family, source), in table order.</summary>
     public static IEnumerable<(EmitFamily Family, FamilySource Source)> Sources => All.SelectMany(static row => row.Sources.Select(source => (row.Family, source)));
+
+    /// <summary>The members of a file several owners share (kb/Work PB6954) that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as
+    /// a door is (kb/Work PB6906 decision 9: a member that opens the runs of text its unconverted producers write belongs to no family until they convert).</summary>
+    private static IEnumerable<FamilySource> M(string file, string type, params string[] members) => members.Select(member => S(file, type + "." + member));
 
     private static EmitFamilyRow Unit(EmitFamily family, string title, params ImmutableArray<FamilySource> sources) =>
         new(family, title, EmitFamilyStatus.Unconverted, [], sources);
