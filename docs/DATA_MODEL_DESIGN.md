@@ -559,7 +559,7 @@ content-validation half is separately answered by the declined A.4.14 facility (
     the count §2023:13.18.40.4 GR1 defines and §2023:15.50.4 RV2 returns) plus `NationalImage.Bytes`/`NatReadWindow`.
     `GroupImageCodec` COMPOSES it over the carrier codec (`CarrierImageOf` / `CarrierFromChars`); the two used to
     be mutually exclusive arms, sound only while the shape was staged loud and could not reach emit.
-  - the **SIGN CLAUSE an item INHERITS** reaches its `SignKind` through ONE method, `DataBinder.ApplyEffectiveSign`
+  - the **SIGN CLAUSE an item INHERITS** reaches its `SignKind` through ONE method, `DescriptionInheritance.ApplyEffectiveSign`
     — the SIGN twin of `ApplyEffectiveUsage` — because there are TWO routes by which an item acquires a clause its
     own entry did not write: §2023:13.18.52.4 GR1 group inheritance and the §2023:13.18.49.4 GR5 SAME-AS ancestor transform
     ("If an alphanumeric group item, national group item, or strongly-typed group item to which data-name-1 is
@@ -1527,8 +1527,9 @@ window composes the same image from the positions the leaf reserves in its fixed
 **CORE ships whole:** declaration (all phrases, each once and in the printed order — §2023:13.18.38.2 with §2023:5.2.1, refused otherwise by `DataBinder.NarrowToDataDivisionFormats`, **COBOL2789**, kb/Work PB1265) · out-of-line growable storage · CAPACITY
 read + SET Format 14 write · implicit + explicit growth · INITIALIZED seeding · bounds/capacity ECs
 (EC-BOUND-SUBSCRIPT/-OVERFLOW/-TABLE-LIMIT/-SET, EC-FLOW-SEARCH via a per-table `_inSearch` guard) · SEARCH/SEARCH
-ALL over current capacity · `INITIALIZE <dynamic-table>` · **`INITIALIZE` of a group CONTAINING one** (§2023:14.9.20.4
-GR10 — the per-occurrence loop over the current capacity, capacity unchanged) · **whole-group `MOVE` of a
+ALL over current capacity · **`INITIALIZE` of a group CONTAINING one** (§2023:14.9.20.4
+GR10 — the per-occurrence loop over the current capacity, capacity unchanged; the table element itself written with no
+subscript is refused like any table element, §2023:8.4.2.3.3 SR5, COBOL2270, kb/Work PB6598) · **whole-group `MOVE` of a
 variable-length group** in either direction and to or from a compatible FIXED group (§2023:14.9.25.4 GR9 over the
 §2023:8.5.1.12 component carrier, screened at bind by §2023:14.9.25.3 SR9 → **COBOL1931**) · **the relation condition over
 a compatible pair** (§2023:8.8.4.2.17, screened by §2023:8.5.1.12.1 → **COBOL2492**) · **the CORRESPONDING verbs
