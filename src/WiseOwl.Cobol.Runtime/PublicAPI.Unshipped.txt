@@ -1264,7 +1264,6 @@ WiseOwl.Cobol.Runtime.StandardDataPart.StandardDataPart(int offset, int width, W
 WiseOwl.Cobol.Runtime.StorageCell.Received(System.ReadOnlySpan<long> path, long at, int width) -> void
 WiseOwl.Cobol.Runtime.StorageCell.Received(long at, int width) -> void
 WiseOwl.Cobol.Runtime.StorageCell.VarGroupAt(int fixedAt, int width, int dynBase, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.OdoTail tail, int count, WiseOwl.Cobol.Runtime.CellGroupShape?[]? elems = null, bool byReference = false) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
-abstract WiseOwl.Cobol.Runtime.ExternalDescriptor.<Clone>$() -> WiseOwl.Cobol.Runtime.ExternalDescriptor!
 WiseOwl.Cobol.Runtime.VarComponent
 WiseOwl.Cobol.Runtime.VarComponent.Content.get -> string!
 WiseOwl.Cobol.Runtime.VarComponent.Content.init -> void
@@ -1277,6 +1276,7 @@ WiseOwl.Cobol.Runtime.VarComponent.Equals(WiseOwl.Cobol.Runtime.VarComponent oth
 WiseOwl.Cobol.Runtime.VarComponent.VarComponent() -> void
 WiseOwl.Cobol.Runtime.VarComponent.VarComponent(string! Content, WiseOwl.Cobol.Runtime.CobolVarGroup![]? Elements = null, System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>? Created = null) -> void
 WiseOwl.Cobol.Runtime.__FACTORY_BASE.__SUPER_4_BASE___New() -> WiseOwl.Cobol.Runtime.CobolObject?
+abstract WiseOwl.Cobol.Runtime.ExternalDescriptor.<Clone>$() -> WiseOwl.Cobol.Runtime.ExternalDescriptor!
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeBoolean = "figurative-boolean" -> string!
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeSpace = "figurative-space" -> string!
 const WiseOwl.Cobol.Runtime.AsyncMessaging.UnboundedCapacity = 2147483647 -> int
@@ -1322,9 +1322,9 @@ override WiseOwl.Cobol.Runtime.ObjectReferenceOperand.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Occurrence.ToString() -> string!
 override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.VarComponent.GetHashCode() -> int
 override sealed WiseOwl.Cobol.Runtime.ExternalFileDescriptor.Equals(WiseOwl.Cobol.Runtime.ExternalDescriptor? other) -> bool
 override sealed WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.Equals(WiseOwl.Cobol.Runtime.ExternalDescriptor? other) -> bool
-override WiseOwl.Cobol.Runtime.VarComponent.GetHashCode() -> int
 override sealed WiseOwl.Cobol.Runtime.IO.KeyedConnector.AbandonOpen() -> void
 override sealed WiseOwl.Cobol.Runtime.IO.KeyedConnector.CloseCore() -> string!
 override sealed WiseOwl.Cobol.Runtime.IO.KeyedConnector.InvalidateFilePosition() -> void
