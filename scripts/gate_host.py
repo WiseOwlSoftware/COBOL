@@ -25,6 +25,7 @@ import external_corpus  # noqa: E402
 import gate_growth  # noqa: E402  — THE growth trigger's sample: one per GREEN code-lane gate (kb/Work PB4333)
 import lane_classification  # noqa: E402  — THE classification of a change no test reads (kb/Work PB2878)
 import printer_lanes  # noqa: E402  — THE printer lanes: which printer a change's own code runs, over which programs (kb/Work PB6855)
+import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971, PB6951)
 from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, this_platform  # noqa: E402
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
 from gate_slot import GateSlots, Slot  # noqa: E402
@@ -299,16 +300,13 @@ class Host:
         Conformance host is handed, with the compiled-program cache off (the capture observes the compiler); `only`: a
         file of the oracle ids to compile (one a line), else every compile. Returns `out`; raises OSError naming the
         failure."""
-        found = sorted((self.repo / ORACLE_HOST).glob(f"bin/{GATE_CONFIGURATION}/*/WiseOwl.Cobol.ArchOracle.dll"))
-        if len(found) != 1:
-            raise OSError(f"expected one built WiseOwl.Cobol.ArchOracle.dll under {ORACLE_HOST}bin/{GATE_CONFIGURATION}, "
-                          f"found {len(found)}")
+        host = self.built_assembly(self.repo / ORACLE_HOST, "WiseOwl.Cobol.ArchOracle")
         env = {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **handed, "WISEOWL_COBOL_COMPILE_CACHE": "off"}
         # ⛔ IN THE TEST HOST'S WORKING DIRECTORY (kb/Work PB4333 F2): the default library searches the working directory
         # first (CopyProcessor), and VSTest starts the Conformance test host in its assembly's output directory, so the
         # capture compiles from there too, and its absent probes there are checked again at every reuse.
         with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
-            with process_job.ProcessJob.start(["dotnet", str(found[0]), "digests", "--out", str(out),
+            with process_job.ProcessJob.start(["dotnet", str(host), "digests", "--out", str(out),
                                                *(["--only", str(only)] if only is not None else [])],
                                               cwd=self.test_output_dir("Conformance"),
                                               stdout=fh, stderr=subprocess.STDOUT, **spawn(env=env)) as p:
@@ -323,12 +321,19 @@ class Host:
         """The directory of `asm`'s BUILT test assembly (`<project>/bin/<GATE_CONFIGURATION>/<tfm>/<project name>.dll`):
         the working directory its test host runs in, measured 2026-11-16 by a probe test that wrote
         `Environment.CurrentDirectory` during a run (kb/Work PB4333 R2-1: `tests/WiseOwl.Cobol.Tests.Conformance/bin/Debug/net11.0`).
-        Raises OSError unless exactly one such assembly is built."""
+        Raises OSError unless it is built."""
         project = self.repo / GATED_ASSEMBLIES[asm]
-        found = sorted(project.glob(f"bin/{GATE_CONFIGURATION}/*/{project.name}.dll"))
-        if len(found) != 1:
-            raise OSError(f"expected one built {project.name}.dll under {project}/bin/{GATE_CONFIGURATION}, found {len(found)}")
-        return found[0].parent
+        return self.built_assembly(project, project.name).parent
+    def built_assembly(self, project: Path, name: str) -> Path:
+        """`<project>/bin/<GATE_CONFIGURATION>/<tfm>/<name>.dll`, `tfm` the one target framework this tree's
+        Directory.Build.props names: never a glob over `bin/<configuration>/*`, which a worktree's output of an earlier
+        framework (a `net10.0/` beside `net11.0/` after the move) made ambiguous and stopped the gate (kb/Work PB6951).
+        Raises OSError unless that assembly is built."""
+        tfm = toolchain.target_framework(self.repo / "Directory.Build.props")
+        dll = project / "bin" / GATE_CONFIGURATION / tfm / f"{name}.dll"
+        if not dll.is_file():
+            raise OSError(f"expected one built {name}.dll at {dll} (this tree's target framework {tfm}), found none")
+        return dll
     def portable_exists(self, path: str) -> bool:
         """Whether a path the capture wrote portably (`<repo>/…` is this worktree's root) exists now."""
         return (self.repo / path[len("<repo>/"):] if path.startswith("<repo>/") else Path(path)).exists()
