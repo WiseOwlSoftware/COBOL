@@ -1,4 +1,4 @@
-## MOVE, DISPLAY and SET: four more shapes as emit-tree nodes, and a GLOBAL item's profile named by its container (PB6886, PB6894, PB6895, PB6874)
+## Entry 4559 — 2026-12-09 01:16 PST — MOVE, DISPLAY and SET: four more shapes as emit-tree nodes, and a GLOBAL item's profile named by its container (PB6886, PB6894, PB6895, PB6874)
 
 Wave 20262408 group B took the shapes kb/Work PB6886, PB6894, PB6895 and PB6874 leave on the text path and built the ones whose operands already have a tree.
 Each is behaviour-neutral: the Roslyn IL and the diagnostics of every oracle program are unchanged.
@@ -39,3 +39,4 @@ profile by its class. `SetNodesTests.ASetWithANumericItemAmount_LandsItsValueAsN
 
 **Notes.** PB6886, PB6894, PB6895 and PB6874 each gain a Landing section with these sites and stay open for their remaining shapes. The landing closes no inventory row
 (`closes_rows: []`, a behaviour-neutral conversion). `editions: []` is recorded for PB6874, PB6886 and PB6895 with its reason (`work.py set-editions`).
+
