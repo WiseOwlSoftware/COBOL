@@ -241,9 +241,11 @@ class Target:
 #: THE CLASSES OF A TEST TARGET'S INPUT TO THE PROGRAM DIFFERENTIAL (kb/Work PB4333; DESIGN-test-build-ci.md §3.14.13):
 #: `program` — its effect on a carried case is that case's emitted program bytes and diagnostics, which the oracle's digests
 #: name (the compiler); `case` — its effect is the files a case names, which the case's own digest names (a test's source,
-#: expected output, data, sidecar); `everything` — any other effect: a change runs every case (the runtime, the harness,
-#: the build). A path takes the class of the LONGEST pattern it lies under.
-DIFFERENTIAL_CLASSES = ("program", "case", "everything")
+#: expected output, data, sidecar); `uncarried` — no carried case reads it: only tests of no carried family read it, and
+#: they always run, so it is in no key of the differential (kb/Work PB6938: the NIST corpus, the compiler-neutral runner,
+#: the suite's baselines and measurements); `everything` — any other effect: a change runs every case (the runtime, the
+#: harness, the build). A path takes the class of the LONGEST pattern it lies under.
+DIFFERENTIAL_CLASSES = ("program", "case", "uncarried", "everything")
 
 
 @dataclass(frozen=True)
@@ -302,10 +304,14 @@ def _preflight(name: str, project: str, spec: Mapping | None) -> tuple[str, ...]
     return tuple(spec)
 
 
-def _differential(name: str, inputs: tuple[str, ...], spec: Mapping | None) -> Differential | None:
+def _differential(name: str, inputs: tuple[str, ...], spec: Mapping | None, project: str = "",
+                  build: tuple[str, ...] = ()) -> Differential | None:
     """THE DRIFT RULE OF THE CLASSIFICATION (kb/Work PB4333): every input pattern the target declares is classed, by its
     own pattern, and every pattern classed lies under a declared input, so an input added to the target and left
-    unclassified, or a class naming a path the target no longer reads, is a GraphError (the BUILD TARGETS audit)."""
+    unclassified, or a class naming a path the target no longer reads, is a GraphError (the BUILD TARGETS audit).
+    And an `uncarried` pattern (kb/Work PB6938) is never code compiled into the test host nor a build input: it may
+    neither lie under nor hold the target's `project` or any `build` input, and it is never a C# source, because such a
+    file reaches every case through the one process the carried theories share with it."""
     if spec is None:
         return None
     classes = spec.get("classes") or {}
@@ -316,6 +322,12 @@ def _differential(name: str, inputs: tuple[str, ...], spec: Mapping | None) -> D
                              f"{', '.join(DIFFERENTIAL_CLASSES)}>, <why>]")
         if not any(pattern == p or lane_classification.under(pattern, p) for p in inputs):
             raise GraphError(f"{name}: differential classes {pattern!r}, which lies under no input the target declares")
+        if value[0] == "uncarried" and (pattern.endswith(".cs") or any(
+                lane_classification.under(pattern, p) or lane_classification.under(p, pattern)
+                for p in (*(project and (project,)), *build))):
+            raise GraphError(f"{name}: differential class `uncarried` of {pattern!r}, which is compiled into the test "
+                             "host or builds it (its project, a C# source or a build input): such a path reaches every "
+                             "carried case, so it is `everything`")
         pairs.append((pattern, value[0]))
     if missing := [p for p in inputs if p not in classes]:
         raise GraphError(f"{name}: its declared input(s) {', '.join(missing)} have no differential class (one of "
@@ -508,7 +520,8 @@ def load_targets(path: Path = TARGETS_FILE) -> Graph:
         try:
             if kind == TestTarget.KIND:
                 targets[name] = TestTarget(**common, assembly=t["assembly"], project=t["project"],
-                                           differential=_differential(name, tuple(inputs), t.get("differential")),
+                                           differential=_differential(name, tuple(inputs), t.get("differential"),
+                                                                          t["project"], build),
                                            preflight=_preflight(name, t["project"], t.get("preflight")))
             elif kind == GeneratedTarget.KIND:
                 if "differential" in t:

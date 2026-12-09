@@ -23,6 +23,14 @@ qualified names, catalogued members) is not named for the code it counts, so a t
 it: PB6912's three checkpoints of 2026-12-08 each went RED at the gate on one (ThrowArmRatchet, CobolNameFold,
 EmitTreeShape, EmittedGlobalName, NameTableOwnership, RuntimeMemberNames), a whole gate and a fix round each. The heavy
 classes it leaves to the gate are printed by name.
+THE COMPILE-THROUGH CLASSES (kb/Work PB6936). When the diff changes a path the Conformance target READS that is not a suite
+case's own file (`reaching_paths`: the compiler, the runtime its programs run on, the harness, the build; everything but the
+program differential's `case` class in build_targets.json), it also runs every Conformance class the
+built assembly LISTS, less the two suite theories (`gate_differential.CARRIED_THEORY`), whose cases the conversion
+oracle's digests cover. Those classes compile programs held in their own source (ExternalRepositoryResolutionTests, the
+NIST differential, the version matrix, ...), so no drift index names them for the code they reach: PB6912 step 4b went
+READY on the oracle, its targeted tests and this preflight, and its first whole gate was RED on REPO-11. The listing is
+the population's one authority (`Host.listing`, the gate's own), so a class the branch adds is in it.
 
 It ends with ONE verdict line, `=== PREFLIGHT: GREEN|RED ... ===`, naming each red class. It is a targeted-test helper, not a
 gate mode (gate.py's ONE SHAPE audit allows one gate shape): it records nothing and carries nothing into a gate. An empty
@@ -37,14 +45,17 @@ import re
 import subprocess
 import sys
 import tempfile
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402
+import gate_differential  # noqa: E402
 from gate_host import Host, host_env  # noqa: E402
 from gate_legs import TRUNCATION, read_preflight  # noqa: E402
+from test_population import PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: A target's host: (assembly, its environment, the directory its trx and log go to) -> the host's exit code. The default is
@@ -122,6 +133,69 @@ def source_placer(rows: list[dict]) -> Callable[[str], tuple[str, str] | None]:
     return place
 
 
+#: The assembly whose compile-through classes a change it reads runs, and the program differential's class of an input
+#: whose effect is only the files a suite case names (build_targets.json `differential`), which no compile-through class
+#: reads: the one class that does not trigger them (review R1-1: the runtime, the harness and the build reach every
+#: program those classes run, and the oracle's digests leave the runtime out).
+COMPILE_ASSEMBLY = gate_differential.ASSEMBLY
+CASE_CLASS = "case"
+
+
+def reaching_paths(paths: list[str], target: buildgraph.TestTarget) -> list[str]:
+    """The `paths` `target` reads whose program differential class is not `case`: the compiler, the runtime, the harness,
+    the build, and every other input a compile-through class may read (kb/Work PB6936 review R1-1)."""
+    diff = target.differential
+    if diff is None:
+        raise buildgraph.GraphError(f"{target.name} has no differential classification (scripts/build_targets.json)")
+    return [p for p in paths if target.matches(p) and diff.class_of(p) != CASE_CLASS]
+
+
+def listed_class(name: str) -> str:
+    """The class of a listed display name (`<namespace>.<class>.<method>(...)`, a long one cut short with the mark)."""
+    return name.split("(", 1)[0].removesuffix(TRUNCATION).rsplit(".", 1)[0]
+
+
+#: Compile-through classes whose cases are the IN-PROCESS JUDGEMENT OF THE WHOLE SUITE (`JudgedSuite`: a compile and a run
+#: of every suite test, each partition its share), the work the two carried theories do, so the oracle's digests cover them
+#: as they cover the theories. Each with why; a partition `<name>_P<n>` is its class's.
+SUITE_JUDGEMENT = {
+    "WiseOwl.Cobol.Tests.Conformance.BothRunnersVerdictDriftTests":
+        "judges every suite test in process to compare run.py's replay with it (JudgedSuite, the suite theories' own work): "
+        "8,208 of 21,102 s of class time on PB6912 step 4b's run, its partitions the run's longest cases (kb/Work PB6936)",
+}
+PARTITION = re.compile(r"_P\d+$")
+
+
+def compile_through(listed: Iterable[str]) -> tuple[tuple[str, ...], list[str]]:
+    """THE COMPILE-THROUGH CLASSES (module doc): (every class of the Conformance listing `listed` but the suite's partition
+    classes, whose every case is one of the two carried theories, and the SUITE_JUDGEMENT classes; those left, once each
+    as 'Class (why)'). A class holding a carried theory's case AND another case cannot be selected by class (the retry
+    names whole classes), so it raises PopulationError naming it, never a silent skip of the other case; so does a listing
+    with no other class."""
+    theory: set[str] = set()
+    other: set[str] = set()
+    for name in listed:
+        (theory if gate_differential.CARRIED_THEORY.match(name) else other).add(listed_class(name))
+    if mixed := sorted(theory & other):
+        raise PopulationError(f"class(es) {', '.join(mixed)} hold a carried suite theory and another case: the "
+                              "compile-through selection names whole classes (scripts/preflight.py compile_through)")
+    judged = {c for c in other if PARTITION.sub("", c) in SUITE_JUDGEMENT}
+    if not other - judged:
+        raise PopulationError(f"the {COMPILE_ASSEMBLY} listing names no class outside the suite theories")
+    left = sorted({f"{(c := PARTITION.sub('', j)).rsplit('.', 1)[-1]} ({SUITE_JUDGEMENT[c]})" for j in judged})
+    return tuple(sorted(other - judged)), left
+
+
+def compile_lister(say: Callable[[str], None], asm: str = COMPILE_ASSEMBLY) -> Callable[[], dict[str, tuple[str, ...]]]:
+    """After the build: `asm`'s compile-through classes, from the gate's own listing of its built assembly; the classes it
+    leaves to the gate are said by name."""
+    def listed() -> dict[str, tuple[str, ...]]:
+        classes, left = compile_through(Host().listing(asm, lambda **kw: kw)[0])
+        say("preflight: compile-through classes left to the gate: " + ("; ".join(left) or "none"))
+        return {asm: classes}
+    return listed
+
+
 def merged(declared: dict[str, tuple[str, ...]], extra: dict[str, tuple[str, ...]]) -> dict[str, tuple[str, ...]]:
     """`declared` with `extra`'s classes added per assembly, each once."""
     out = {a: tuple(c) for a, c in declared.items()}
@@ -147,17 +221,32 @@ def gate_build() -> bool:
 
 
 def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runner = gate_runner,
-              build: Callable[[], bool] = gate_build) -> tuple[int, str]:
-    """(exit code, verdict line) over `declared`: assembly -> its classes. 2 when nothing is declared, 1 when red."""
+              build: Callable[[], bool] = gate_build,
+              after_build: Callable[[], dict[str, tuple[str, ...]]] | None = None,
+              say: Callable[[str], None] = print) -> tuple[int, str]:
+    """(exit code, verdict line) over `declared`: assembly -> its classes. 2 when nothing is declared, 1 when red.
+    `after_build`: more classes read from the built assemblies (the compile-through listing, kb/Work PB6936); a listing
+    that fails is RED. Each host's wall time is said (`say`)."""
     if not declared:
         return 2, "=== PREFLIGHT: NOT RUN - build_targets.json declares no preflight class: the read is broken ==="
     if not build():
         return 1, "=== PREFLIGHT: RED - the build failed (run `dotnet build WiseOwl.Cobol.Gate.slnf` and read its errors) ==="
+    if after_build is not None:
+        started = time.monotonic()
+        try:
+            extra = after_build()
+        except PopulationError as e:
+            return 1, f"=== PREFLIGHT: RED - the compile-through classes could not be listed: {e} ==="
+        say("preflight: compile-through classes (kb/Work PB6936): "
+            + "; ".join(f"{a} {len(c)}" for a, c in extra.items()) + f", listed in {time.monotonic() - started:.0f} s")
+        declared = merged(declared, extra)
 
     def one(asm: str) -> tuple[list[str], list[str]]:
         classes = declared[asm]
         env = host_env(None, buildgraph.observation_log(results, asm), retry_file(results, asm, classes))
+        started = time.monotonic()
         rc = runner(asm, env, results)
+        say(f"preflight: {asm}: {len(classes)} class(es), host {time.monotonic() - started:.0f} s (exit {rc})")
         read = read_preflight(asm, classes, results / f"{PREFIX}{asm}.trx", rc != 0, False, f"{PREFIX}{asm}.log")
         return read.reds, read.red_classes
 
@@ -170,7 +259,8 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
     if reds:
         return 1, (f"=== PREFLIGHT: RED - {len(red_classes)} of {total} class(es) red: "
                    + (", ".join(red_classes) or "none named") + " - " + "; ".join(reds) + f" (logs in {results}) ===")
-    return 0, f"=== PREFLIGHT: GREEN - {total} class(es) of {len(declared)} target(s) passed (the declared ones and the drift classes governing the diff) ==="
+    return 0, (f"=== PREFLIGHT: GREEN - {total} class(es) of {len(declared)} target(s) passed (the declared ones, the drift "
+               "classes governing the diff" + (" and the compile-through classes" if after_build is not None else "") + ") ===")
 
 
 def main(argv: list[str]) -> int:
@@ -189,7 +279,11 @@ def main(argv: list[str]) -> int:
     print(f"preflight: {count} drift class(es) govern the {len(paths)} file(s) this branch's COMMITTED head changes "
           "(uncommitted edits are not read: commit first); left to the gate: "
           + ("; ".join(left) or "none"))
-    rc, line = preflight(merged(declared, extra), results)
+    compiler = reaching_paths(paths, buildgraph.load_targets().by_assembly()[COMPILE_ASSEMBLY])
+    print(f"preflight: {len(compiler)} changed file(s) the {COMPILE_ASSEMBLY} target reads beyond a suite case's own"
+          + (f" ({compiler[0]}{' ...' if len(compiler) > 1 else ''}): its classes outside the two "
+             "suite theories run (kb/Work PB6936)" if compiler else ": no compile-through class runs"))
+    rc, line = preflight(merged(declared, extra), results, after_build=compile_lister(print) if compiler else None)
     print(line)
     return rc
 

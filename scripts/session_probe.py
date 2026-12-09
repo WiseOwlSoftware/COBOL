@@ -269,8 +269,9 @@ def slots() -> list[str]:
 def growth() -> list[str]:
     """THE GATE'S GROWTH TRIGGER (PB4323 section 3.4, kb/Work PB4333): the whole-population gate grows with the suite, and
     the design builds the emitted-program differential when the weekly median of the code lane's test phase passes 6 min
-    or Conformance passes 1.5 times its 20,406 cases. The rule lives in gate_growth.py; the probe prints its one verdict
-    line (FIRED is the only one that asks for action: build step 10, measuring the changed-program fraction first)."""
+    or Conformance passes 1.5 times its 20,406 cases. The rule lives in gate_growth.py; the probe prints its status lines,
+    the verdict and the program differential's carried fraction (kb/Work PB6938); FIRED is the only one that asks for action,
+    and its next step is gate_growth's (kb/Work PB6941: that step still names the differential PB4333 built)."""
     return [f"growth : {l}" for l in py("scripts/gate_growth.py", "status").lines]
 
 

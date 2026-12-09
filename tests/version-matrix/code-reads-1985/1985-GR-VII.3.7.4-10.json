@@ -2,44 +2,38 @@
  "rule-id": "1985-GR-VII.3.7.4-10",
  "rule-digest": "69ac1858f512",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-022",
+  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
+  "slice": "1985-cx02",
   "sources": {
-   "reader": "b4dc09eedfbd7b49c984491593390a3668618bbd6b562ba2120a0b2476979d7a",
-   "refuter": "0195d2811228bbe91c9c39dfacd1cf762db94dc3f53580199a91ba4b46c11e51"
+   "reader": "dca81b6e81d7fc4f688d06ff97ae5338c96267accccda609989f512f7d2006a5",
+   "refuter": "63ce3821c52be719d296f20a4970dda99344694d083e1e2e7b287d05baa26b4e"
   },
   "imported": {
-   "reader": "45486ffa70116a0fc0d1c11d4f849d537cd8d7f43f3ea94b65cc5a416d32e2f1",
-   "refuter": "49e24aaac93d7ed13cc8b6aa4a11cb5685a866c15da3b2fe506ccf35be68af47"
+   "reader": "1ff113900ad19ed5b122cc1b470d27c5a5cd87fb55aacae28db8a0335475516a",
+   "refuter": "d7c87fb7fe853db6d7e2586ec2c976cd0751b097b6966ce8c23bb9539551952c"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.7.4-10",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 the logical pages of a LINAGE file (top margin + page body + bottom margin, from integers or data-names re-read at each page transition) are laid end to end on the medium with no lines or form feeds between them, for page overflow on AFTER and BEFORE advancing, for ADVANCING PAGE, with and without margins and FOOTING. The witness covers AFTER ADVANCING overflow with literal margins only.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EmitTopMarginIfPending; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#AdvanceLines; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Advance",
+  "requirement": "At 1985 the logical pages of a LINAGE file (top margin + page body + bottom margin) follow one another on the medium with no spacing beyond those lines, whether the transition is a page overflow or ADVANCING PAGE, with integer or data-name operands.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EmitTopMarginIfPending; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#AdvanceLines",
   "edition-consulted": [],
-  "edition-search": "grep -i dialectlevel|_dialect|Edition|DialectBehavior over SequentialConnector.cs and LinagePage.cs (no hits), and over SequentialIoEmitter.cs: its DialectLevel uses are the FileRegister arguments (consumed by the sharing facility and CLOSE WITH LOCK) and SelectWhenOnlyForFilePhraseStatements, none on the LINAGE travel",
-  "behaviour-differs-by-edition": "no: p6lin.cob prints byte-identical output at --std 85 and --std 2023",
-  "witnesses-cover": "part: BEFORE ADVANCING overflow, ADVANCING PAGE, zero margins, data-name operands changed between pages and FOOTING are not exercised by pb523_linage_margins_on_the_medium_85",
+  "edition-search": "grep Version/Edition/Dialect/CobolVersion in LinageControl.cs (none); SequentialConnector.cs LINAGE region consults DialectBehavior only in RefuseOpenForLinage/BeginLinagePage for value-rule violations, not page travel",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witnesses at the edition; probes cover overflow and AFTER ADVANCING PAGE transitions with nonzero top and bottom margins, and a zero-margin data-name LINAGE whose size changes at the transition",
   "probes": [
    {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/lc2.cob",
+    "printed": "LINAGE 5 FOOTING 4 TOP 2 BOTTOM 1, 7 plain WRITEs + AFTER PAGE: R1..R4 on lines 4-7, R5-R7 on lines 11-13, R8 on line 19 (8 lines per logical page, no extra line)",
+    "expected": "GR1/GR10: each logical page = 2+5+1 lines laid end to end: page 2 body line 1 = physical line 11, page 3 body line 1 = line 19"
+   },
+   {
     "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-022/p6lin.cob",
-    "printed": "a 01..07 = records 01..07 on lines 1-7",
-    "expected": "LINAGE 3, no margins, 7 WRITEs BEFORE ADVANCING 1: pages of 3 lines contiguous, so records on lines 1-7 with no blank or form feed between pages"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-022/p6lin.cob",
-    "printed": "b: P1 on line 3, P2 on line 4, Q2 on line 5, P3 on line 9, no <FF>",
-    "expected": "LINAGE LB TOP TB BOTTOM BB (2,1,0 at OPEN; 3,0,2 for later pages): page 1 lines 1-3 (P1 on body line 2 = line 3), ADVANCING PAGE puts P2 on page 2 body line 1 = line 4, Q2 line 5, page 2 is lines 4-8, P3 on page 3 body line 1 = line 9"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-022/p6lin.cob",
-    "printed": "c: 01 02 03 on lines 3-5, 04 05 06 on lines 8-10; EOP=4",
-    "expected": "LINAGE 4 FOOTING 3 TOP 1 BOTTOM 1 (6-line pages): page 1 body lines 2-5, overflow on the 4th AFTER-1 WRITE to page 2 body line 1 = line 8; end-of-page on writes 2, 3 (footing), 4 (overflow), 6 (footing)"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/lc1.cob",
+    "printed": "QRTF LINAGE WS-N (3, then 4), no margins: blank, Q1, Q2, Q3, Q4, Q5, Q6 on consecutive lines",
+    "expected": "pages contiguous with zero margins; Q3 is line 1 of page 2 right after line 3 of page 1"
    }
   ],
   "citations": [
@@ -48,7 +42,7 @@
     "check": "OK  §1985:VII.3.7.4 GR10  (║3.7.4 General Rules║)  the text is in GR10"
    }
   ],
-  "notes": "BeginNextLogicalPage travels the rest of the body plus the bottom margin, re-evaluates the operands, then exactly one line onto the next page's line 1, and the next top margin follows; a LINAGE file never takes the form-feed arm. The output is the same at --std 85 and --std 2023, and the LINAGE path consults no edition.",
+  "notes": "BeginNextLogicalPage travels the rest of the body plus the bottom margin, then exactly one line, and the next top margin materializes lazily; the measured stream matches the page arithmetic exactly. No edition arm exists on the page-travel path.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -61,16 +55,9 @@
  "refuter": {
   "rule-id": "1985-GR-VII.3.7.4-10",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "refute-1985-022/r6lin-001 at --std 85, the arms the reader did not try, read off the produced files byte for byte: (1) LINAGE 5 TOP 2 BOTTOM 1 (8-line pages), three AFTER 1 writes on lines 4-6, then AFTER ADVANCING 4 overflowing -> A4 on line 11 (page 2 = lines 9-16, body line 1), then AFTER ADVANCING 9 (more than a page body) -> A5 on line 19 (page 3 body line 1), no page skipped and no form feed; (2) LINAGE 3 TOP 1 BOTTOM 1, four BEFORE 1 writes -> lines 2,3,4 then 7 (BEFORE overflow with both margins); (3) LINAGE 3 TOP 1 BOTTOM 2, BEFORE ADVANCING PAGE then BEFORE 2 overflowing and AFTER 0 -> B1 line 2, B2 line 8, B3 line 10, B4 line 14; (4) LINAGE 4 BOTTOM 2 with AFTER ADVANCING PAGE as the first write -> C1 on line 7, C2 on line 13. Every page boundary falls at a multiple of the logical page size, as §1985:VII.4.7.4 GR16g and the automatic-overflow paragraph place each record. r6lin-002 at --std 2023 writes byte-identical files (cmp). Class c: r6mn-001 WRITE AFTER ADVANCING mnemonic-name on a LINAGE file refused COBOL0862 (§1985:VII.4.7.3 SR3). cite.py: OK  §1985:VII.3.7.4 GR10  (║3.7.4 General Rules║)  the text is in GR10; OK  §1985:VII.4.7.4 GR16g  (4.7.4 General Rules)  the text is in GR16g; OK  §1985:VII.4.7.3 SR3  (4.7.3 Syntax Rules)  the text is in SR3",
+  "classes": "c,e,f",
+  "evidence": "lc9: LINAGE WL(=5) FOOTING 4 TOP 1 BOTTOM 2 (8 lines per logical page), transitions by AFTER ADVANCING n overflow, BEFORE ADVANCING n overflow and BEFORE ADVANCING PAGE (forms the reader did not try). Records land at file lines 3,4 (page 1 body 2,3), 10 (page 2 body 1), 12, 18 (page 3 body 1), 27 (page 4 body 2): pages start at lines 1, 9, 17, 25 with no extra line between them. cite.py: OK §1985:VII.3.7.4 GR10.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageArg",
-   "digest": "4d9fca1d6f92dd4ca2b90830163146b738ed4f4e3f93e404815492541d321678"
-  }
- ]
+ }
 }
