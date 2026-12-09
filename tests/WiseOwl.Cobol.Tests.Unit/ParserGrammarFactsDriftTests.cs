@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A FACT DERIVED FROM THE GENERATED GRAMMAR HAS ONE HOME, <see cref="ParserGrammarFacts"/> (kb/Work PB6454, PB6458).
+/// ⛔ A FACT DERIVED FROM THE GENERATED GRAMMAR HAS ONE HOME, <see cref="ParserGrammarFacts"/>.
 /// Until PB6454 eighteen such facts sat in statics of the error strategy, <c>AdmittedKinds</c>, <c>CobolParserCoreBase</c>,
 /// <c>ClosedFormats</c> and <c>LiteralTokens</c>, memoized four ways and walked by ten hand-written closures. The source
 /// scan holds the parse layer to the one home: outside it (and the generated parser), no file of the front end reads

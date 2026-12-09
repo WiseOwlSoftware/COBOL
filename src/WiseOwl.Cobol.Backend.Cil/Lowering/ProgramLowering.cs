@@ -158,7 +158,7 @@ internal sealed class ProgramLowering
         il.Emit(IlOp.Ret);
         close.Body = il.Build(close.Signature);
 
-        // A program compiled under an edition before 2002 says so at the activation boundary (kb/Work PB6019), by the
+        // A program compiled under an edition before 2002 says so at the activation boundary, by the
         // unit's own fact, which the C# back end reads too.
         if (_unit.IsCobol85Element)
         {

@@ -129,7 +129,7 @@ public sealed class MethodSelectionScopeDriftTests
     [Fact]
     public void EveryMethodActivationInstallsItsOwnRuntimeSelectorOnItsFrame()
     {
-        // The selector rides on the method's ModuleStack frame (kb/Work PB6294): installed on the frame, handed back to the
+        // The selector rides on the method's ModuleStack frame: installed on the frame, handed back to the
         // invoker by the frame's pop, so no method saves or restores it by hand.
         string cs = Emit(Src);
         Assert.Contains("__ms.InstallSelector(new NonfatalSelectorFn(", MethodBody(cs, "OWNS"));

@@ -45,7 +45,7 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
     /// <c>01 G. 05 A ⟨pic⟩ USAGE u.</c> That equivalence is a drift test (<c>UsageInheritanceTests</c>), it
     /// enumerates the <see cref="Usage"/> enum, and it is what makes the NEXT usage automatic.</para>
     ///
-    /// <para><b>Why it is ONE walk over ONE derivation (kb/Work PB495).</b> The pass used to be two — a
+    /// <para><b>Why it is ONE walk over ONE derivation.</b> The pass used to be two — a
     /// <c>ResolveIndexItems</c> that shed a hand-listed set of synthesized profiles from group headers, and an
     /// <c>InheritUsageClauses</c> that applied a DIFFERENT hand-listed set (<c>Binary or Packed or Comp5</c>) to
     /// leaves. Neither list was derived from anything, the two disagreed, and every usage in neither fell
@@ -61,7 +61,7 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
     /// <para>Runs BEFORE <see cref="InheritSignClausesPass.Run"/> — a non-DISPLAY item takes the BinaryMinus sign form
     /// regardless of any inherited SIGN clause (§2023:13.18.52 applies only to usage-display items).</para>
     ///
-    /// <para><b>⛔ EVERY WRITTEN TREE, THE TYPE DECLARATIONS TOO (kb/Work PB3682).</b> A TYPEDEF template is off
+    /// <para><b>⛔ EVERY WRITTEN TREE, THE TYPE DECLARATIONS TOO.</b> A TYPEDEF template is off
     /// <see cref="ForestSlice.Roots"/> but its clauses are source (§2023:4.3), and §2023:13.18.57.4 GR1 makes a TYPE subject's description
     /// "as though the data description identified by type-name-1 had been coded in place", so the rules this walk asks
     /// of a group's USAGE and GROUP-USAGE hold of the declaration whether or not anything references it. Walked over

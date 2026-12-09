@@ -26,7 +26,7 @@ licensed PDF is not available: a sub-list nobody measured, or one measured deepe
     python scripts/spec/measure_sublist_levels.py --write    # record the measurement
     python scripts/spec/measure_sublist_levels.py --edition 2002 [--private <dir>] [--write]
 
-EVERY ISO EDITION, ONE MEASURE (kb/Work PB5456). 2002's first sub-lists are the peer lists of the rule blocks its
+EVERY ISO EDITION, ONE MEASURE. 2002's first sub-lists are the peer lists of the rule blocks its
 disposition campaign admitted. Its catalog rows carry their PDF `page`, so a list's opening is looked for on that page
 and the next; its margin is the typeset layout's (`measure_margin_levels.margins`, the left edge of the `1)` labels by
 page parity) and its body band `measure_margin_levels.BAND_OF`'s, as the margin paragraphs of the same blocks are

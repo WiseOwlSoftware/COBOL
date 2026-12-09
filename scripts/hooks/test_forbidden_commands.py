@@ -23,7 +23,7 @@ OTHER_DIR = scratch_dir("fc-other-")
 ScratchRepo.init(OTHER_DIR).git("remote", "add", "origin", "https://example.invalid/other.git")
 OTHER = OTHER_DIR.as_posix()
 # THIS repository's origin URL (read through the fixture, which only reads): the push destinations a unit must reach
-# through whatever git configuration names them (kb/Work PB5269). Each scratch repository's `origin` IS this repository;
+# through whatever git configuration names them. Each scratch repository's `origin` IS this repository;
 # the extra setting makes git publish somewhere else, or (the twins) to origin again.
 THIS_ORIGIN = ScratchRepo(REPO).git("remote", "get-url", "origin")
 ELSEWHERE = "https://example.invalid/elsewhere.git"
@@ -55,7 +55,7 @@ REWRITE = same_origin("fc-rewrite-", (f"url.{ELSEWHERE}.pushInsteadOf", THIS_ORI
 # developer's or the gate's checkout is on (kb/Work PB5227: the hook asked the real checkout `git symbolic-ref HEAD`).
 SESSION = same_origin("fc-session-", branch="unit-work")
 # Directories that EXIST, for the cases that push from another repository by a relative path or a path with a space: a
-# push from a directory that does not exist is refused, since its destination cannot be determined (kb/Work PB6780).
+# push from a directory that does not exist is refused, since its destination cannot be determined.
 ScratchRepo.init(pathlib.Path(SESSION) / "tools" / "claude-skills").git("remote", "add", "origin", ELSEWHERE)
 # Every other repository a case pushes from is such a scratch repository, never a folder of one host (`/e/claude-skills`):
 # CI's runners have no E: drive, and a push from a folder git cannot read is refused (the PB6780 branch review R1-1).
@@ -132,7 +132,7 @@ CASES = [
     ("git -C " + bash_path(NESTED_SUB) + " push -q origin main --follow-tags", False),  # a registered submodule is another repo
     ("cd tools/claude-skills && git push origin main", False),                         # relative, same submodule
     ("cd /e/COBOL/tools && git push origin main", True),                               # its parent folder is still this repo
-    # every location change the shared parser reads (kb/Work PB2599), not only a bare `cd`
+    # every location change the shared parser reads, not only a bare `cd`
     ("pushd " + bash_path(SKILLS) + " && git push -q origin main", False),
     ('cd "' + bash_path(SPACED) + '" && git push origin main', False),                        # a quoted path with a space
     ("ls; cd " + bash_path(SKILLS) + " && git push origin main", False),
@@ -313,7 +313,7 @@ CASES = [
     ('git rm -r "$d"', False),                                            # git's own removal, one commit from recovery
     ('cmd /c "rmdir /q %D%"', False),                                     # not recursive
     ('cmd /c "rmdir /s /q E:' + BS + 'x"', False),                        # literal
-    # 8. a kill by process name in Bash (kb/Work PB6034)
+    # 8. a kill by process name in Bash
     ("pkill -f cobol", True),
     ("killall dotnet", True),
     ("taskkill //IM cobol.exe //F", True),                                # Git Bash's spelling of /IM
@@ -341,7 +341,7 @@ CASES = [
 ]
 
 
-# The PowerShell tool's commands: the same rules, read with PowerShell's location changes (kb/Work PB2599).
+# The PowerShell tool's commands: the same rules, read with PowerShell's location changes.
 PS_CASES = [
     ("Set-Location " + SKILLS + "; git push -q origin main", False),
     ("sl " + SKILLS + "; git push -q origin main", False),
@@ -351,7 +351,7 @@ PS_CASES = [
     ("git stash", True),
     ("Set-Location E:/x && a & b", True),                                # the same backgrounded list in PowerShell 7
     ("Set-Location E:/x; & pwsh -File y.ps1", False),                    # `&` that starts a command is the call operator
-    ("& git stash pop", True),                                           # the call operator before git (PB3198)
+    ("& git stash pop", True),                                           # the call operator before git
     ("git commit -m 'never git stash'", False),
     # the branch review of PB3198: PowerShell's subexpressions, expressions and script blocks are command lines
     ("echo $(git stash)", True),
@@ -377,7 +377,7 @@ PS_CASES = [
     ('cmd /c "git stash"', True),
     ("pwsh -EncodedCommand " + base64.b64encode("git stash".encode("utf-16-le")).decode(), True),
     ("pwsh -EncodedCommand " + base64.b64encode("git status".encode("utf-16-le")).decode(), False),
-    # 7. PowerShell's recursive delete of an expanded path (kb/Work PB5764): every alias, every prefix of -Recurse
+    # 7. PowerShell's recursive delete of an expanded path: every alias, every prefix of -Recurse
     ("Remove-Item -Recurse -Force $d", True),
     ('Remove-Item -Recurse "$root' + BS + 'x"', True),                   # a variable in double quotes
     ("rm -r $d", True),
@@ -505,12 +505,12 @@ UNIT_CASES = [
      + "git commit -q -F ../m.txt; git push -q origin HEAD:main", True),
     ("cat > ../m.txt <<'EOF'" + chr(10) + "the unit ran git push -q origin HEAD:main" + chr(10) + "EOF" + chr(10)
      + "git commit -q -F ../m.txt", False),                                    # the word inside the heredoc BODY is text
-    # a quoted `<<` hides nothing (PB3198): the push after it is read; each of these shapes, pointed at another repository
-    # (blocked) and at this one (passes), so a push that went unseen would fail the first of each pair (kb/Work PB5269)
+    # a quoted `<<` hides nothing: the push after it is read; each of these shapes, pointed at another repository
+    # (blocked) and at this one (passes), so a push that went unseen would fail the first of each pair
     (QS + "git -C " + OTHER + " push", True),
     (QS + "git push", False),
     ("git commit -q -m 'x' && xargs -n1 git -C " + OTHER + " push origin < refs.txt", True),   # git wherever it stands in the step
-    # this repository, but its refspecs come from xargs, unreadable to the scan, after a commit: rule 2c (kb/Work PB6136)
+    # this repository, but its refspecs come from xargs, unreadable to the scan, after a commit: rule 2c
     ("git commit -q -m 'x' && xargs -n1 git push origin < refs.txt", True),
     ("git status && git push origin HEAD", True),                 # no git call before a push (kb/Work PB6785 review R1-3)
     ("cd . && echo pushing && git push origin HEAD", False),   # a location change and a literal print may
@@ -608,7 +608,7 @@ LATER_CASES = [
     ("cd " + CLEAN + " && git checkout -q main && git push origin HEAD:pb-topic", True),
     ("cd " + CLEAN + " && git ci -m x && git push origin HEAD:pb-topic", True),              # an alias: fails closed
     ("git -C " + CLEAN + " merge x; git -C " + CLEAN + " push origin HEAD:pb-topic", True),
-    ("cd " + CLEAN + " && git commit -q -m x && git push other HEAD:pb-topic", True),        # any push after a commit (PB6785)
+    ("cd " + CLEAN + " && git commit -q -m x && git push other HEAD:pb-topic", True),        # any push after a commit
     ("cd " + SPLIT + " && git push origin HEAD:pb-topic", True),
     ("cd " + TAGGED + " && git push origin v-stamped", True),
     ("cd " + TAGGED + " && git push --follow-tags origin HEAD:pb-topic", True),
@@ -721,7 +721,7 @@ REDIRECTED += ["git -C " + LATER_DIR + " init -q && git -C " + LATER_DIR + " rem
 fails += [(f"[made by the line] {c}", True) for c in REDIRECTED[2:] if not blocked(c)]
 STAMP_TOTAL = (len(STAMP_CASES) + 3 + 1 + 1 + len(LATER_CASES) + 1 + 1 + len(BUDGET_QUIET) + 1 + 1
                + len(REDIRECTED) + len(DESTINATION) + len(DESTINATION_PS) + len(DESTINATION_PASS) + len(BUDGET_READS))
-# the PowerShell tool inside a unit: its environment assignments redirect git the same way (kb/Work PB5269)
+# the PowerShell tool inside a unit: its environment assignments redirect git the same way
 UNIT_PS = [("$env:GIT_DIR = '" + OTHER + "/.git'; git push origin HEAD", True),
            ("$env:GIT_DIR='" + OTHER + "/.git'; git push", True),
            ("Set-Item env:GIT_DIR '" + OTHER + "/.git'; git push", True),

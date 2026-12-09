@@ -75,7 +75,7 @@ public static class CldrLocaleLoader
     }
 
     /// <summary>The data of EXACTLY this locale (no parent fallback), or null when no file exists for it.</summary>
-    /// <exception cref="LocaleCollationException">The file exists and cannot be read or parsed (kb/Work PB2773).</exception>
+    /// <exception cref="LocaleCollationException">The file exists and cannot be read or parsed.</exception>
     public static CldrLocaleData? LoadExact(string localeName)
     {
         string key = CldrLocaleTag.FileName(localeName);
@@ -111,7 +111,7 @@ public static class CldrLocaleLoader
     /// <summary>Which collation a locale tag means: the <c>-u-co-</c> type (else the chain's default type) found along
     /// the parent chain, with the tag's other <c>-u-</c> settings keys applied over the collation's own settings.
     /// A locale no file covers resolves to the root order; a file of the chain that cannot be read or parsed raises
-    /// <see cref="LocaleCollationException"/> (kb/Work PB2773).</summary>
+    /// <see cref="LocaleCollationException"/>.</summary>
     public static CldrCollationSelection ResolveCollation(string? localeName)
     {
         var tag = CldrLocaleTag.Parse(localeName);
@@ -422,7 +422,7 @@ public sealed class CldrLocaleTag
                     case "co": type = CldrCollation.CanonicalType(string.Join('-', values)); break;   // "private-unihan" is two subtags
                     case "kr": settings = settings with { Reorder = values.Select(ReorderCode).ToArray() }; break;
                     default:
-                        // A setting key reads the one settings vocabulary under its rules-text keyword (kb/Work PB6427),
+                        // A setting key reads the one settings vocabulary under its rules-text keyword,
                         // so a value the bracket form refuses is listed here, never taken as a default.
                         if (SettingKeyword(key) is not { } keyword) { unsupported.Add($"-u-{key}: not a collation key"); break; }
                         settings = settings.With(keyword, v, out string? error)!;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The gate's runs on disk and its locks: a second gate, the verdict reader, the key of a tree, re-derivation (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5432; kb/Work PB1708, PB1721, PB3022, PB3536, PB4328, PB4395)."""
-import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
+import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 import concurrent.futures
 import datetime as dt
 import json

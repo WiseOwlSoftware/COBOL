@@ -8,22 +8,22 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// character position, then the CODE-SET conversion's input rule (§2023:13.18.13.4 GR6a), then the storage-byte law
 /// (<see cref="FileCharacterSet.FromChannel"/>) — and compared under the key's collating sequence (§2023:12.4.5.7.4) exactly as
 /// <c>IndexedConnector.KeyCompare</c> compares today: native ordinal with no sequence; a locale sequence through its
-/// materialized keys, which its collator's key cache builds once per distinct value (kb/Work PB106); any other declared
+/// materialized keys, which its collator's key cache builds once per distinct value; any other declared
 /// sequence by its weights. A file with a CODE-SET clause and no COLLATING SEQUENCE takes this order with no collation,
 /// because its channel byte order is the coded set's and not the native one. <paramref name="keyLength"/> is the key's
 /// length in character positions (one byte each), the length of the record key a START's partial key is a prefix of
 /// (§2023:14.9.41.4 GR14); a key or prefix longer than it is the caller's defect and is refused.
-/// <para>It is the connectors' and not the page layer's (kb/Work PB6543): it decodes channel bytes through
+/// <para>It is the connectors' and not the page layer's: it decodes channel bytes through
 /// <see cref="FileCharacterSet"/> and a CODE-SET clause's <see cref="CodeSetConversion"/>, which the connector that chooses it
 /// owns; the page layer knows only <see cref="IKeyOrder"/>.</para>
-/// <para>⛔ A POSITIONAL ORDER COMPARES BYTES THROUGH ONE WEIGHT TABLE (kb/Work PB6552). The channel is one byte per
+/// <para>⛔ A POSITIONAL ORDER COMPARES BYTES THROUGH ONE WEIGHT TABLE. The channel is one byte per
 /// character position and the decoding maps each byte alone, so under native ordinal or a standard comparison
 /// (§2023:8.8.4.2.7 GR1, position by position) the order of two keys is the order of their bytes' weights: the table,
 /// built once from <see cref="FileCharacterSet.FromChannel"/> and the sequence's <see cref="CobolCollation.Weight"/>, lets a
 /// search compare stored keys with no string per comparison. A shorter operand compares as itself under ordinal and as
 /// padded with spaces under a declared sequence (§2023:8.8.4.2.7 GR2), as <see cref="CobolCollation.Compare"/> does.</para>
 /// <para>⛔ A LOCALE-BASED SEQUENCE (§2023:8.8.4.2.11), which is not compared position by position and so has no byte weight,
-/// DECODES A KEY INTO A BUFFER AND FINDS ITS COLLATION KEY BY ITS CHARACTERS (kb/Work PB6552): each byte through the same
+/// DECODES A KEY INTO A BUFFER AND FINDS ITS COLLATION KEY BY ITS CHARACTERS: each byte through the same
 /// one-byte decoding the weights are built from, then the sequence's <see cref="CobolCollation.CompareByKeys"/> over the
 /// spans, whose key cache is looked up with no string; and a search's probe is decoded and keyed ONCE
 /// (<see cref="Prepare"/>), so each comparison of the search looks up the stored key alone.</para></summary>

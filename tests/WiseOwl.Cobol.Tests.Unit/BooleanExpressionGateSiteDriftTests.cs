@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// carries its reason, which is the part a comment in the pass could not enforce.</para>
 /// <para>The gate BODY is the frontend's <c>BooleanOperatorGate</c>, shared by both lanes: the pass calls it per
 /// compilation-unit site, and the conditional-compilation stage per compile-time directive fragment — the two
-/// fragment rules the walk never reaches were once "exempt" on that reachability fact alone (kb/Work PB1370).</para>
+/// fragment rules the walk never reaches were once "exempt" on that reachability fact alone.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class BooleanExpressionGateSiteDriftTests
@@ -40,7 +40,7 @@ public sealed class BooleanExpressionGateSiteDriftTests
             + "enclosing site; gating here would fire one diagnostic per level of parentheses",
     };
 
-    /// <summary>⛔ THE DIRECTIVE-FRAGMENT SITES ARE GATED, NOT EXEMPT (kb/Work PB1370). These rules are reachable
+    /// <summary>⛔ THE DIRECTIVE-FRAGMENT SITES ARE GATED, NOT EXEMPT. These rules are reachable
     /// only from the conditional-compilation stage's fragment re-parse, which the <c>VersionConformancePass</c>
     /// walk never reaches — and that reachability fact used to sit in <see cref="Exempt"/> as if it were a reason
     /// for NO gate, so <c>&gt;&gt;DEFINE G AS B"1100" B-SHIFT-L 1</c> compiled clean at 2002 and 2014. A compile-time
@@ -143,7 +143,7 @@ public sealed class BooleanExpressionGateSiteDriftTests
     }
 
     /// <summary>Each directive-fragment site's evaluating helper asks the gate before it evaluates — the frontend
-    /// twin of a <c>Visit&lt;Rule&gt;</c> override calling <c>GateBooleanOperators</c> (kb/Work PB1370).</summary>
+    /// twin of a <c>Visit&lt;Rule&gt;</c> override calling <c>GateBooleanOperators</c>.</summary>
     [Fact]
     public void EveryDirectiveFragmentSite_IsGatedByItsEvaluatingHelper()
     {

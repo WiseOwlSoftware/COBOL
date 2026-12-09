@@ -14,7 +14,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ONE TABLE 16 AGREES WITH THE PRINTED ONE, CELL FOR CELL (kb/Work PB2076). ISO §2023:14.9.25.3 SR10's Table 16 is
+/// ⛔ THE ONE TABLE 16 AGREES WITH THE PRINTED ONE, CELL FOR CELL. ISO §2023:14.9.25.3 SR10's Table 16 is
 /// written once, <see cref="MoveValidity.Table16Refusal"/>, in the runtime, because both the compiler's MOVE screens and
 /// the universal dispatch's §2023:9.3.6 match rule 7 ask it. This test reads the table out of specs/ISO_COBOL_2023.md and asks the
 /// code every cell over the nine headings it models (the Type-name row and column are SR2's and GR4's, see

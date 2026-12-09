@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ONE FUSED PARSE-TREE RULE WALK (kb/Work PB6816). Every raw-tree syntax screen that is independent of the others
+/// ⛔ THE ONE FUSED PARSE-TREE RULE WALK. Every raw-tree syntax screen that is independent of the others
 /// registers its handlers with <see cref="RuleSetBuilder"/> and this class walks the tree ONCE for all of them, instead of each
 /// screen making a walk of its own. A walk of the generated visitor costs, per rule node, a generic-virtual <c>Accept</c>, a
 /// base <c>VisitXxx</c> virtual and the diagnostic cursor's push and pop; with seven or more screens per text that was the

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The SDIDI final transfer's rounding decision (<c>CobolDec.ToUnscaled</c>, ISO §2023:14.7.4.3) and the §2023:8.8.1.5.2 GR2
 /// range check (<c>CobolDec.FromParsed</c> → <c>Clamp</c>) for values FAR BELOW the target precision — the
-/// remainder-marker shape (kb/Work PB76): past the Int128 carrier the true remainder is unavailable, so
+/// remainder-marker shape: past the Int128 carrier the true remainder is unavailable, so
 /// <c>DivRemPow10</c> returns a marker, and that marker must read as a signed, below-half, inexact remainder —
 /// never as an exact half-tie.
 /// </summary>
@@ -63,7 +63,7 @@ public sealed class CobolDecRoundingTests
         Assert.Equal(-6176, q.Exp);
     }
 
-    // ── The CHECKED final transfer (kb/Work PB74): an out-of-carrier magnitude is a size error, never 0 ────
+    // ── The CHECKED final transfer: an out-of-carrier magnitude is a size error, never 0 ────
 
     [Fact]
     public void ToUnscaledChecked_OutOfCarrierMagnitude_IsSizeErrorTruncation()

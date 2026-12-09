@@ -181,7 +181,7 @@ public sealed class ConvertedFamilyRawTextAnalyzerTests
 
     private const string SharedFile = "/repo/planted/Lowering/Verbs/AcceptDisplay.cs";
 
-    /// <summary>⛔ THE UNIT IS THE MEMBER (kb/Work PB6954). A file several families share is partitioned by member: a member entry owns the member, every overload
+    /// <summary>⛔ THE UNIT IS THE MEMBER. A file several families share is partitioned by member: a member entry owns the member, every overload
     /// of it and every member of a nested type it names, and a raw-text site is judged by the member that holds it (a lambda's and a local function's by their
     /// member, an accessor's by its property). The members of the same file no entry owns (another family's, Unconverted; a member whose name only begins with
     /// an owned one's) write text as before.</summary>

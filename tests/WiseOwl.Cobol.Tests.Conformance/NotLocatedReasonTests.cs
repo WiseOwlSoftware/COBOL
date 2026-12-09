@@ -106,7 +106,7 @@ public sealed class NotLocatedReasonTests
 
     /// <summary>§2023:8.4.3.13.4 GR4 — every surface of a program-address-identifier miss gives the probe's reason: the
     /// SET statement (identifier form of ADDRESS OF PROGRAM, and the vendor TO ENTRY), a relation operand and a CALL
-    /// argument. The first two were the dropped-reason arms (kb/Work PB2847); the others are the arms that already
+    /// argument. The first two were the dropped-reason arms; the others are the arms that already
     /// carried it and stay pinned beside them.</summary>
     [Theory]
     [InlineData("SET PP TO ADDRESS OF PROGRAM WS-NAME", "ADDRESS OF PROGRAM 'P2847Q'")]

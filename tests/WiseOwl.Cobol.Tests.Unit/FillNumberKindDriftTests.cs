@@ -10,9 +10,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ <b>WHETHER A FILL SENDS A NUMBER IS DECIDED ONCE, AT BIND</b> (kb/Work PB6322). A HIGH-VALUE or LOW-VALUE whose character
+/// ⛔ <b>WHETHER A FILL SENDS A NUMBER IS DECIDED ONCE, AT BIND</b>. A HIGH-VALUE or LOW-VALUE whose character
 /// a PROGRAM COLLATING SEQUENCE makes a digit, and a digit-only <c>ALL "literal"</c>, send a NUMBER to a numeric or
-/// numeric-edited MOVE receiver (kb/Work PB5677, PB5176). The binder used to classify such a store
+/// numeric-edited MOVE receiver. The binder used to classify such a store
 /// <c>FigurativeToNumericImage</c> (so <c>MoveBinder.MarkFillImageStorage</c> forced the receiver into image storage) while the
 /// code generator re-asked the classifier, re-derived the fill character from the collating sequence and converted instead:
 /// the bound tree said fill and the generated code converted. Now the digit is a fact of the bound figurative

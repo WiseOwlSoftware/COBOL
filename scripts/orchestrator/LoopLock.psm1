@@ -1,4 +1,4 @@
-# THE LOOP LOCK'S HOLDER (kb/Work PB6564): orchestrate.lock is {"pid", "started_at", "host"}, written by Take-Lock after the
+# THE LOOP LOCK'S HOLDER: orchestrate.lock is {"pid", "started_at", "host"}, written by Take-Lock after the
 # supervisor started. The lock is held only while the process with that id is the one that wrote it. A live process id is
 # not enough: Windows hands an exited supervisor's id to the next process, and on 2026-11-30 a bash started three hours
 # after the lock held PID 34788, so the restart refused to start behind a supervisor that no longer existed. The holder

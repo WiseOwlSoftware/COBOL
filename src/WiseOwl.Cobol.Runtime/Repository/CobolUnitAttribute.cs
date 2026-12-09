@@ -85,7 +85,7 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
 
     /// <summary>The method names an unqualified SUPER in the class's object methods searches for (ISO §2023:8.4.3.8.4 GR3: the answer
     /// depends on the runtime class), so a subclass compiled in another module can ask whether its lineage changes the answer
-    /// (kb/Work PB5580); absent when there is none.</summary>
+    ///; absent when there is none.</summary>
     public string[]? SuperSearches { get; set; }
 
     /// <summary>The same as <see cref="SuperSearches"/> for the class's factory methods.</summary>

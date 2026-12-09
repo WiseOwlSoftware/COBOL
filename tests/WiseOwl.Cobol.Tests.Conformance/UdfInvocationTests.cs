@@ -67,14 +67,14 @@ public sealed class UdfInvocationTests
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1501");
         Assert.Contains(errors, e => e.Contains("REPOSITORY", StringComparison.Ordinal));
-        // The hint cites the rule where it is (kb/Work PB1085), in the edition compiled (kb/Work PB6118): at 2002 §2002:12.2.7.3 GR12
+        // The hint cites the rule where it is, in the edition compiled: at 2002 §2002:12.2.7.3 GR12
         // (§2023:12.3.8.4 GR12), never the general format.
         Assert.Contains(errors, e => e.Contains("§2002:12.2.7.3 GR12", StringComparison.Ordinal));
     }
 
     /// <summary>A REPOSITORY-declared function with NO in-group FUNCTION-ID definition and no prototype satisfies
     /// none of ISO §2023:12.3.8.3 SR10's alternatives: REPO-1 (COBOL5962) at the specifier, no assembly of the external
-    /// repository publishing it (kb/Work PB2103); the reference then names no function (COBOL1505).</summary>
+    /// repository publishing it; the reference then names no function (COBOL1505).</summary>
     [Fact]
     public void DeclaredButUndefined_IsRepo1()
     {
@@ -112,7 +112,7 @@ public sealed class UdfInvocationTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1506");
     }
 
-    /// <summary>A refused argument is reported by the rule it breaks ONCE (kb/Work PB3227): an undefined name draws COBOL1639 and a
+    /// <summary>A refused argument is reported by the rule it breaks ONCE: an undefined name draws COBOL1639 and a
     /// phrase word COBOL1638, and the activation adds no COBOL1506 — the §2023:14.8.2.1 count code, which once also claimed the
     /// illegal source "is not yet supported".</summary>
     [Theory]
@@ -175,7 +175,7 @@ public sealed class UdfInvocationTests
     /// <summary>The two PERFORM VARYING OPERAND windows §2023:14.9.28.4 GR12 names — a BY operand (read at every
     /// augment) and an AFTER level's FROM operand (re-read at every outer-augment re-initialization) — BIND,
     /// and carry NO 1509 stage.
-    /// <para>⛔ THIS THEORY USED TO ASSERT THE OPPOSITE, AND THAT IS THE POINT (kb/Work PB437). It pinned
+    /// <para>⛔ THIS THEORY USED TO ASSERT THE OPPOSITE, AND THAT IS THE POINT. It pinned
     /// <c>Assert.False(ok)</c> + COBOL1509 on both rows, green, for source the standard admits — the same
     /// construct the FIRST-level FROM one position over and the UNTIL condition in the same statement both
     /// accepted, and the diagnostic's own text said the refusal was "an activation cardinality this
@@ -198,7 +198,7 @@ public sealed class UdfInvocationTests
 
     /// <summary>A user-function EVALUATE selection SUBJECT compiles, and carries NO 1509 stage: ISO §2023:14.9.13.4
     /// GR3 evaluates each selection subject once "at the beginning of the execution of the EVALUATE statement",
-    /// which is a statement-scope hoist, not a per-WHEN window (kb/Work PB394). One WHEN renders the value
+    /// which is a statement-scope hoist, not a per-WHEN window. One WHEN renders the value
     /// inline (one render already IS one evaluation); more than one materializes it into the intermediate result
     /// item, so the activation count is one either way. The RUN-TIME cardinality proof is the
     /// <c>pb394_sending_value_evaluated_once</c> golden at four editions; this fact is the compile-clean half,
@@ -310,7 +310,7 @@ public sealed class UdfInvocationTests
     /// <summary>The clash §2023:8.4.6.7 owns and §2023:8.3.2.2 does not see: two function DEFINITIONS sharing the
     /// declared WORD while externalizing DIFFERENT names. "A user-function-name may be referenced in the
     /// REPOSITORY paragraph of any source element that follows that function definition within the compilation
-    /// group" — so the word itself has to resolve, and two definitions under it cannot (kb/Work PB660). This is
+    /// group" — so the word itself has to resolve, and two definitions under it cannot. This is
     /// the complement of <see cref="DuplicateFunctionId_2213"/>: neither check subsumes the other, and a
     /// landing that folded 1508 away entirely would have dropped this case in silence.</summary>
     [Fact]
@@ -529,7 +529,7 @@ public sealed class UdfInvocationTests
         Assert.True(ok, $"{tag}: " + string.Join("\n", errors));
     }
 
-    /// <summary>The BIN row's DISCRIMINATING evidence (kb/Work PB199): a group RETURNING item with a
+    /// <summary>The BIN row's DISCRIMINATING evidence: a group RETURNING item with a
     /// <c>PIC 9(4) USAGE BINARY</c> leaf does not merely COMPILE — both leaves carry their VALUES across the
     /// activation boundary. §2023:14.2.2 SR5 constrains a RETURNING item to a level-01/77 linkage entry without
     /// BASED/REDEFINES and imposes NO usage or category restriction; §2023:8.4.3.2.4 GR1 clones that description
@@ -904,7 +904,7 @@ public sealed class UdfInvocationTests
         Assert.True(ok, string.Join("\n", errors));
     }
 
-    /// <summary>ISO §2023:8.3.2.1 SR5 (kb/Work PB65): under FUNCTION ALL INTRINSIC every intrinsic-function-name is
+    /// <summary>ISO §2023:8.3.2.1 SR5: under FUNCTION ALL INTRINSIC every intrinsic-function-name is
     /// "identified in a function-specifier in the REPOSITORY paragraph", so a data item named MOD is an ILLEGAL
     /// user-defined word — COBOL1649 at the declaration. (The previous form of this test pinned "the data item
     /// wins" as green while its own remark conceded "enforcing it is staged" — the green-test-holds-a-gap-open

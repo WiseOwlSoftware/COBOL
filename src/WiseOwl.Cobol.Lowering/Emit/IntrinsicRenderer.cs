@@ -53,11 +53,11 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>Render a numeric-result intrinsic as a scaled value.</summary>
     public NumX RenderNum(BoundIntrinsicCall ic)
     {
-        using var arithmetic = ctx.InOperationArithmetic(ic);   // an operation of its own renders by its own arithmetic (PB5648)
+        using var arithmetic = ctx.InOperationArithmetic(ic);   // an operation of its own renders by its own arithmetic
         var sig = ic.Sig;
         if (sig.Bind == IntrinsicBind.Deferred)
             return new NumX(EmitText.LoudValue("long", $"FUNCTION {sig.Name} (catalogued, not yet implemented)"), 0);
-        // ⛔ LENGTH / BYTE-LENGTH OF A NUMERIC OR INTEGER FUNCTION MEASURE ITS RETURNED-VALUE TEMPORARY, BEFORE ANY CARRIER ROUTING (kb/Work PB3951).
+        // ⛔ LENGTH / BYTE-LENGTH OF A NUMERIC OR INTEGER FUNCTION MEASURE ITS RETURNED-VALUE TEMPORARY, BEFORE ANY CARRIER ROUTING.
         // §2023:8.4.3.2.4 GR1: a function-identifier references a temporary data item (§2023:15.4); §2023:15.14.4 RV1 measures it in bytes (ByteLength) and
         // §2023:15.50.4 RV2 / r3 in national or alphanumeric character positions (Length). It is the item DISPLAY shows (FunctionValueField, DOC-A.1-92), so its length is read from that field
         // and never from a width of ours; the argument's value only fills the field, so a binary64 argument (SQRT) is no reason to
@@ -72,7 +72,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         if (ic.ResultCategory is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)
             // sending: false — the §2023:8.8.1.1 screen already rejected this shape under STRICT conformance, so
             // this arm IS the DA6 permissive leniency and not a MOVE; §2023:14.9.25.4 GR6d 1's condition has no
-            // scope over an arithmetic operand (kb/Work PB844).
+            // scope over an arithmetic operand.
             return new NumX(RuntimeApi.NumFromAlphanumeric(RenderString(ic), sending: false), 0);
 
         // ⛔ THE §2023:15.4.1 NATIVE LATITUDE IS WITHDRAWN WHERE THE FUNCTION DEFINITION FIXES THE VALUE (NUMVAL, NUMVAL-C) AND
@@ -98,7 +98,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // no protection, because the receiver bounds the STATEMENT's result and not an OPERAND's precision —
         // `COMPUTE R = FUNCTION NUMVAL("0.1234567") * 10000000` stored 1234560 into PIC 9(9) where r1 owes
         // 1234567.
-        // ⛔ NUMVAL-F IS HERE TOO, AND FOR A DIFFERENT REASON (kb/Work PB3839). §2023:15.69.4 RV2 grants native arithmetic "an
+        // ⛔ NUMVAL-F IS HERE TOO, AND FOR A DIFFERENT REASON. §2023:15.69.4 RV2 grants native arithmetic "an
         // approximation of the numeric value represented by argument-1" and r3 gives standard-decimal arithmetic the value
         // itself, so the native digits are the IMPLEMENTOR's (§2023:15.4.1) and the only question is which approximation. The
         // float family's (a binary64 wherever no fixed-point scale governs, an Int128 truncation at the receiver-capped
@@ -153,14 +153,14 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             if (RenderDec(ic) is { } dec)
                 return dec;
         }
-        // NATIVE arithmetic with an SDIDI-carried ARGUMENT (kb/Work PB69): the function returns its value on the SDIDI
+        // NATIVE arithmetic with an SDIDI-carried ARGUMENT: the function returns its value on the SDIDI
         // when it has an SDIDI body, rather than landing the argument into Int128 at a working scale that a 33-digit power
         // already overflows; RenderDec's native arms take every argument there as its EXACT value and round the value once
         // (CobolIntrinsics.ExactValue.cs, kb/Work PB4568: MOD (BIG * BIG * K3, 2 ** 10) is 999 with every dividend digit).
         // ⚠ The native Dec producers are THREE, not one — an integer power (past or within the Int128 window), a
         // floating-point numeric-EDITED sender, and a floating-point LITERAL operand, which owner decision D-B
         // made much the most common of them. This comment named only the first, and so did CombineCore's
-        // (kb/Work PB273); the census is written out there.
+        //; the census is written out there.
         // ⛔ AN ARGUMENT EXPRESSION PAST THE Int128 CARRIER IS TAKEN EXACT BY THE EXACT FAMILY, BEFORE THE SDIDI ARM (kb/Work
         // PB3953). Such an argument (a nested product of 39 to 77 digits, NumX.Wide) would otherwise reach the SDIDI arm below
         // lowered to its 34-digit round-to-odd image, and ABS (BIG * BIG * K3) answered from the image (…100000 for …000999);
@@ -187,12 +187,12 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // wider carrier must be the one that changes. The question is asked of the arguments' digit BOUNDS
         // (NumX.Digits) so an ordinary list keeps its Int128 body unchanged and only a list that may leave the
         // carrier moves; an argument whose bound is unknown (an intrinsic's value) moves it when the alignment shifts any
-        // argument (kb/Work PB4792), as CombineAdditive's exact additive does (PB4752).
-        // ⛔ UNDER NATIVE ARITHMETIC THE LIST IS EVALUATED ON THE EXACT FAMILY'S WHOLE VALUE, BOUNDED OR NOT (kb/Work PB4826): the
+        // argument, as CombineAdditive's exact additive does.
+        // ⛔ UNDER NATIVE ARITHMETIC THE LIST IS EVALUATED ON THE EXACT FAMILY'S WHOLE VALUE, BOUNDED OR NOT: the
         // SDIDI body's 34 digits (SumDec …) round a 35-to-38-digit value the Int128 body, the arithmetic expression and the receiver's
         // single rounding (§2023:14.7.4.3) would have kept whole, so SUM (A B) ROUNDED stored .01 where A + B stored .00. A standard mode
         // keeps the SDIDI body: there the 34-digit SDIDI value IS the returned value (§2023:15.4.1 1)).
-        // ⛔ THIS ARM PRECEDES THE SDIDI-ARGUMENT ARM BELOW IT (kb/Work PB4860): a whole-value argument (NumX.Exact, a nested call of
+        // ⛔ THIS ARM PRECEDES THE SDIDI-ARGUMENT ARM BELOW IT: a whole-value argument (NumX.Exact, a nested call of
         // this family) lowers to its 34-digit image and reads as an SDIDI operand, and SUM (SUM (A B) Z) took SumExact, whose 34 digits rounded
         // the 35-digit value this arm keeps whole. AlignedOperands reads that argument unlowered. A genuine SDIDI or binary64 operand still
         // answers null there, so those lists keep the SDIDI and float bodies. Under a standard mode RenderDec has already returned (the
@@ -202,7 +202,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             return wideAligned;
         else if (AnyDecRaw(ic) && RenderDec(ic) is { } decNative)
             return decNative;
-        // ⛔ MEAN'S VALUE IS THE SDIDI QUOTIENT UNDER NATIVE ARITHMETIC TOO (kb/Work PB3860). §2023:15.60.4 RV1's equivalent arithmetic
+        // ⛔ MEAN'S VALUE IS THE SDIDI QUOTIENT UNDER NATIVE ARITHMETIC TOO. §2023:15.60.4 RV1's equivalent arithmetic
         // expression ends in a division; under a standard mode the value is that expression's SDIDI value (§2023:15.4.1 r1) and
         // under native arithmetic §2023:15.4.1 leaves "an implementor-defined approximation". The approximation this arm used to
         // choose came from the RECEIVER: the quotient was cut at max(receiver scale, sum scale + 1, 6) places and the
@@ -217,7 +217,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         if (sig.Float) return RenderFloat(ic, Binary64Body(sig));
         // (The float lane's precondition is IntrinsicArgumentRules.ArgumentRunIsAllNumeric — an argument run binary64
         // can carry — and its trigger is a binary64 operand at a §2023:15.3 TYPE-10 position: AnyRealArgument reads the
-        // operands through RawArg, where a type-6 operand is already its integer (kb/Work PB651). That is also why no
+        // operands through RawArg, where a type-6 operand is already its integer. That is also why no
         // integer-only function needs a by-name exemption: FACTORIAL, whose result binary64 cannot carry (33! ≈ 8.7e36),
         // never reaches the lane, because its one position is type 6.)
         // MAX / MIN / ORD-MAX / ORD-MIN — and MEDIAN over an odd count — are pure SELECTION: §2023:15.59.4 RV1 /
@@ -250,7 +250,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         if (sig.Name is "MAX" or "MIN" && SelectionPastReceiverHeadroom(ic)
             && RenderDec(ic) is { } decHeadroom)
             return decHeadroom;
-        // ⛔ AND THE LANE IS A FACT ABOUT THE ARGUMENT RUN, NOT ABOUT ONE ARGUMENT (kb/Work PB635).
+        // ⛔ AND THE LANE IS A FACT ABOUT THE ARGUMENT RUN, NOT ABOUT ONE ARGUMENT.
         // `AnyRealArgument` answers "is any argument floating"; the question this dispatch has to answer is "does
         // the WHOLE argument run render in binary64", because FloatBody converts EVERY argument through Dbl. For
         // a function whose §2023:15.3 argument types are all numeric (type 6 "an integer data item", type 10 "a
@@ -273,7 +273,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             // Integer functions — scale-0 results (§2023:15.2 type 5).
             case "FACTORIAL":                                                   // §2023:15.36 (Int128; 34! overflows → EC default 0)
                 return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.Factorial, IntArg(ic, 0)), 0);
-            // ⛔ THE FIVE UNARY EXACT ARMS TAKE AN UNSIGNED-WIDE ARGUMENT ON ITS OWN LANE (kb/Work PB2698). `Arg` passes a
+            // ⛔ THE FIVE UNARY EXACT ARMS TAKE AN UNSIGNED-WIDE ARGUMENT ON ITS OWN LANE. `Arg` passes a
             // `NumX.U` operand (a 16-byte unsigned COMP-5 item above Int128.MaxValue) through unlanded, and these arms
             // handed its UInt128 expression to Int128 parameters — Roslyn CS1503 on conforming source for ABS, SIGN,
             // INTEGER, INTEGER-PART and FRACTION-PART alike. Each now has a U-named runtime twin (named, never
@@ -321,7 +321,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             case "MAX" or "MIN":
             {
                 var (vals, scales, s) = RawArgPairs(ic);
-                // ⛔ THE SELECTED VALUE REACHES A RECEIVER WITH EVERY DIGIT IT HAS (kb/Work PB3839). The result scale
+                // ⛔ THE SELECTED VALUE REACHES A RECEIVER WITH EVERY DIGIT IT HAS. The result scale
                 // is the common argument scale s, widened to the receiver's own scale and capped at the receiver's
                 // Int128 headroom (ReceiverContext.WorkingScale), NEVER the receiver's scale alone: landing the
                 // selected value at a coarser receiver scale truncated it there first and the receiver's ROUNDED
@@ -407,7 +407,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
 
             case "FIND-STRING":                                                 // §2023:15.37 FIND-STRING (2023) — 1-based position of argument-2 in argument-1
                 // Argument-3 also takes the WIDE intake: §2023:15.37.3 AR3 places no value constraint and
-                // §2023:15.37.4 RV2/r3 answer for every integer — ignore that many matches, else 0 (PB254). Past every
+                // §2023:15.37.4 RV2/r3 answer for every integer — ignore that many matches, else 0. Past every
                 // match the answer is 0 however large the count, so a binary64 past the carrier is clamped.
                 return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.FindString,
                     $"{Str(ic.Args[0])}, {Str(ic.Args[1])}, {(ic.FindLast ? "true" : "false")}, "
@@ -415,11 +415,11 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             case "ORD":                                                         // §2023:15.70 — PCS-relative ordinal (H5: weights only when flagged)
                 return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.Ord, $"{Str(ic.Args[0])}{Collate(ic)}"), 0);
             case "LENGTH" or "BYTE-LENGTH" when ic.OverCurrentImage && ic.Args[0] is BoundFieldOperand { Place: { } vg }:
-                // §2023:15.50.4 RV7 / §2023:15.14.4 RV6 over a variable-length group's CURRENT-EXTENT IMAGE (kb/Work PB244):
+                // §2023:15.50.4 RV7 / §2023:15.14.4 RV6 over a variable-length group's CURRENT-EXTENT IMAGE:
                 // the same string DISPLAY shows (A.1 item 57), whose storage characters are bytes.
                 return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.ByteLength,
                     PlaceRenderer.VarGroupCurrentImage(vg, $"FUNCTION {sig.Name} of", transfer: true)), 0);
-            case "LENGTH":                                                      // §2023:15.50 runtime shapes (kb/Work PB61)
+            case "LENGTH":                                                      // §2023:15.50 runtime shapes
                 // (A group with a runtime length — an OCCURS DEPENDING table, dynamic-length items or
                 // dynamic-capacity tables beneath it — never arrives here: the binder's VariableLengthGroupSum
                 // builds the §2023:15.50.4 RV4b/r7 expression, whose ODO part is a BoundOdoExtent.)
@@ -429,11 +429,11 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
                 if (ic.LengthInBytes && ic.Args[0] is BoundFieldOperand { Place: { } lp })
                     return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.ByteLength, StorageImage.Of(lp)), 0);
                 return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.Length, Str(ic.Args[0])), 0);
-            case "BYTE-LENGTH":                                                 // §2023:15.14 runtime shapes (kb/Work PB61)
+            case "BYTE-LENGTH":                                                 // §2023:15.14 runtime shapes
                 if (ic.Args[0] is BoundFieldOperand { Place: { } bp })
                     return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.ByteLength, StorageImage.Of(bp)), 0);
                 // A nested function result is not storage the renderer can slice; its string image is the value's
-                // characters, and the BYTES those occupy follow its §2023:15.2 category (kb/Work PB1398): a national
+                // characters, and the BYTES those occupy follow its §2023:15.2 category: a national
                 // result is 2 bytes per position (D-N1), a boolean result (implicit usage bit, §2023:15.2 GR2) packs 8
                 // positions per byte and rounds up (§2023:15.14.4 RV4), an alphanumeric one is 1 byte per position.
                 return new NumX(RuntimeApi.Intrinsic(
@@ -481,18 +481,18 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             // ── The COBOL-2014 date/time + number family (§2023:15.17/48/79/92; §2023:15.69/95) ───────────────────────────
             case "COMBINED-DATETIME":                                           // §2023:15.17 — a1 + a2/100000
             {
-                // ⛔ ARGUMENT-2 IS TAKEN EXACTLY, NEVER LANDED (kb/Work PB620). §2023:15.17.3 AR2 requires only
+                // ⛔ ARGUMENT-2 IS TAKEN EXACTLY, NEVER LANDED. §2023:15.17.3 AR2 requires only
                 // "standard numeric time form", which §2023:15.5.5 defines by MAGNITUDE — no fraction-digit limit —
                 // so a receiver-derived working scale has nothing to round to and §2023:15.4.1 r1 makes the returned
                 // value EQUAL the §2023:15.17.4 RV1 expression. A Dec/float argument-2 never reaches here at all: it
                 // is claimed by RenderDec's own arm under either arithmetic mode, which is what lets this arm
                 // consume the operand at its OWN scale.
-                // ⛔ THE UNSIGNED-WIDE LANE ENTERS THE Int128 RUNTIME PARAMETER THROUGH THE ONE FUNNEL (kb/Work PB6266): a 16-byte unsigned
+                // ⛔ THE UNSIGNED-WIDE LANE ENTERS THE Int128 RUNTIME PARAMETER THROUGH THE ONE FUNNEL: a 16-byte unsigned
                 // COMP-5 argument-2 is a `NumX.U` (UInt128), which converts to no Int128 parameter, so the call was a CS1503 on a program
                 // §2023:15.17.3 AR2 admits (it constrains the VALUE, never the USAGE). SecondsArg takes FORMATTED-TIME's seconds the same way.
                 NumX t = NumericRenderer.DeU(RawArg(ic, 1));
                 // A trailing-P argument (negative scale) is whole seconds first (the runtime's WholeSecondsAtScale), so
-                // the exact result is read at max(scale, 0) + 5 (kb/Work PB2633).
+                // the exact result is read at max(scale, 0) + 5.
                 return new NumX(RuntimeApi.DateFn(RuntimeApi.DateBody.CombinedDatetime, $"{IntArg(ic, 0)}, {t.Expr}, {t.Scale}{LeapSecondFlag}"), Math.Max(0, t.Scale) + 5);
             }
             case "INTEGER-OF-FORMATTED-DATE":                                   // §2023:15.48 — analyze a2 per format a1 → integer date
@@ -511,7 +511,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             // arm routes it to the SDIDI projection before the mode dispatch, exactly as NUMVAL and NUMVAL-C; kb/Work PB3839.)
             case "TEST-NUMVAL-F":                                               // §2023:15.95 — 0 / first-error position / LENGTH+1;
                 return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.TestNumvalF,    //   the r1b digit-cap sub-note is MODE-dependent,
-                    $"{Str(ic.Args[0])}{CommaFlag}{DigitCapFlag}{ExponentDigitsFlag}{CapacityExponentFlag}"), 0);       //   exactly as its two TEST- siblings (PB60)
+                    $"{Str(ic.Args[0])}{CommaFlag}{DigitCapFlag}{ExponentDigitsFlag}{CapacityExponentFlag}"), 0);       //   exactly as its two TEST- siblings
 
             case "INTEGER-OF-BOOLEAN":                                          // §2023:15.45.4 RV1 — the unsigned MSB-first value of the bit configuration
                 return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.IntegerOfBoolean, Str(ic.Args[0])), 0);
@@ -522,7 +522,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     }
 
     /// <summary>⛔ THE BINARY64 BODY OF EACH FUNCTION THE FLOAT LANE RENDERS, keyed on the function (its catalog name) and named
-    /// through its <c>nameof</c>-anchored <c>RuntimeApi.IntrinsicBody</c> constant (kb/Work PB2627): the body a call emits is the compiler's fact, so a renamed or deleted body fails the build
+    /// through its <c>nameof</c>-anchored <c>RuntimeApi.IntrinsicBody</c> constant: the body a call emits is the compiler's fact, so a renamed or deleted body fails the build
     /// and the reachability census sees exactly the bodies a program can reach.</summary>
     /// <remarks>
     /// <para>Two families. The §2023:15.4.1 floating-math rows (<see cref="IntrinsicSig.Float"/>) compute in binary64 always. An exact-family
@@ -590,7 +590,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         RuntimeApi.IntrinsicBody.Random when ic.Args.Count == 0 => RuntimeApi.Intrinsic(method, ""),
         RuntimeApi.IntrinsicBody.Random => RuntimeApi.Intrinsic(method, IntArgWide(ic, 0)),
         // COMBINED-DATETIME's binary64 carrier takes the compilation group's LEAP-SECOND state, exactly as its
-        // two exact-carrier twins do (kb/Work PB620): §2023:15.17.3 AR2's bound is §2023:7.3.17.4 GR4/GR5's, so a screen
+        // two exact-carrier twins do: §2023:15.17.3 AR2's bound is §2023:7.3.17.4 GR4/GR5's, so a screen
         // that could not see the directive would admit 86 400.5 on one carrier and refuse it on another.
         RuntimeApi.IntrinsicBody.CombinedDatetimeReal => RuntimeApi.Intrinsic(method, $"{Dbl(ic, 0)}, {Dbl(ic, 1)}{LeapSecondFlag}"),
         // A variadic body whose EAE CANCELS across its list takes an all-exact list as its EXACT values (kb/Work PB1565, PB4111 —
@@ -616,7 +616,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>
     /// The binary64-family bodies that take argument-1 on its EXACT carrier instead of its binary64 — a
     /// <c>CobolDec</c> overload in <c>CobolIntrinsics.Float.cs</c> — and which carriers each takes that way
-    /// (kb/Work PB999).
+    ///.
     /// </summary>
     /// <remarks>
     /// <para>The §2023:15.4.1 licence makes the RETURNED value an implementor-defined approximation; it does not make
@@ -631,7 +631,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     ///   <item><see cref="ExactIntake.EveryExact"/> — the body is ILL-CONDITIONED somewhere in its domain (its
     ///         condition number |x·f′(x)/f(x)| is unbounded, or reaches hundreds), so even the RELATIVE error of a
     ///         scaled operand's binary64 is amplified into the result, and every exact operand, scaled or SDIDI, is
-    ///         taken exactly (kb/Work PB1041). <c>Sin</c> / <c>Cos</c> / <c>Tan</c> (§2023:15.82.4 RV1 / §2023:15.20.4 RV1 /
+    ///         taken exactly. <c>Sin</c> / <c>Cos</c> / <c>Tan</c> (§2023:15.82.4 RV1 / §2023:15.20.4 RV1 /
     ///         §2023:15.89.4 RV1) at every multiple of π/2 and at magnitude — reduced to a quadrant and residue on the
     ///         exact carrier: SIN(3.14159265358979323) answered 1.22·10^−16 where the value is 8.46·10^−18,
     ///         sin(1.0E40) answered +0.6468 where sin(10^40) is −0.5696, and sin(10^400) computed sin(+∞) = NaN;
@@ -658,7 +658,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>⛔ THE WIDE-ARGUMENT BODY OF EACH <see cref="ExactIntake.Wide"/> MEMBER, named through its <c>nameof</c>-anchored
-    /// <c>RuntimeApi.IntrinsicBody</c> constant (kb/Work PB6559): the body a call over a 39-to-77-digit argument expression emits
+    /// <c>RuntimeApi.IntrinsicBody</c> constant: the body a call over a 39-to-77-digit argument expression emits
     /// (<c>CobolIntrinsics.SinWide</c>, ...), looked up rather than composed as <c>method + "Wide"</c>, so a renamed body fails the
     /// build and the reachability census sees each one a program can reach. <c>WholeRangeBodiesDriftTests</c> holds its keys to the
     /// <see cref="ExactIntake.Wide"/> members of <see cref="WholeRangeBodies"/>.</summary>
@@ -673,7 +673,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>
     /// The VARIADIC binary64-family bodies that take an all-exact argument LIST as its exact values — a runtime overload
     /// <c>(CobolRounding mode, …CobolExact…)</c> in <c>CobolIntrinsics.Float.cs</c> that forms the function's equivalent
-    /// arithmetic expression exactly, divides once and narrows only the result (kb/Work PB1565, PB4111): the list arm of
+    /// arithmetic expression exactly, divides once and narrows only the result: the list arm of
     /// <see cref="WholeRangeBodies"/>.
     /// </summary>
     /// <remarks>
@@ -682,7 +682,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// deviations from FUNCTION MEAN: VARIANCE(100000000000000001 100000000000000002) answered 0, not 0.25),
     /// <c>StandardDeviation</c> (§2023:15.86.4 RV1, SQRT of that: 0, not 0.5), <c>PresentValue</c> (§2023:15.74.4 RV1, a Σ of
     /// signed amounts: PRESENT-VALUE(0 100000000000000001 −100000000000000000) answered 0, not 1). Nor is a 34-digit
-    /// evaluation of it (kb/Work PB4111): a mean off by δ adds exactly δ² to the variance, so the SDIDI body's mean made
+    /// evaluation of it: a mean off by δ adds exactly δ² to the variance, so the SDIDI body's mean made
     /// VARIANCE of the 31-digit items 10^30, 10^30 + 1, 10^30 + 1 0.2222223333 for 2/9, and 34-digit term quotients made
     /// PRESENT-VALUE (0, P, 1 − P) of a 36-digit P 0 for 1. Under native arithmetic the value is the expression's exact
     /// value rounded once (CONFORMANCE.md DOC-A.1-123, GnuCOBOL's by CLAUDE.md rule 1), on every lane: here for a fixed-point
@@ -720,7 +720,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// takes exactly stays (or is lifted exactly into) a <c>CobolDec</c>, screened by
     /// <see cref="RuntimeApi.DomainArgAdmitted"/> when the row has a domain; every other operand is
     /// <see cref="DomainArg"/>'s screened binary64.</summary>
-    /// <remarks>INTAKE(EXACT) — a whole-range body's operand on an exact carrier, unnarrowed (kb/Work PB999); any
+    /// <remarks>INTAKE(EXACT) — a whole-range body's operand on an exact carrier, unnarrowed; any
     /// other operand falls through to <see cref="DomainArg"/>, whose contract is APPROXIMATED.</remarks>
     private string LeadArg(BoundIntrinsicCall ic, string method)
     {
@@ -744,7 +744,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             : RuntimeApi.DomainArgAdmitted(dec, ic.Sig.Domain, ic.Sig.Name, DomainRuleCited(ic));
     }
 
-    /// <summary>⛔ Argument-1 of a <see cref="ExactIntake.Wide"/> member as the EXACT WIDE value (kb/Work PB4075): the argument
+    /// <summary>⛔ Argument-1 of a <see cref="ExactIntake.Wide"/> member as the EXACT WIDE value: the argument
     /// expression's <see cref="CobolWide"/> and its scale — through the row's ONE domain screen
     /// (<see cref="RuntimeApi.DomainWideAdmitted"/>, a <c>CobolWide?</c>, null = rejected) when it has a §15.x.3 value domain —
     /// for the <c>…Wide</c> body the call names; <c>null</c> when the member takes no wide form or the argument is not wide
@@ -765,7 +765,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>PRESENT-VALUE's leading value: the discount base <c>1 + argument-1</c>
     /// (<c>CobolIntrinsics.PresentValueBase</c>), from the rate's exact carrier after the ONE §2023:15.74.3 AR2 screen
     /// (<see cref="ExactArg"/>), or from a float rate's own binary64 after <see cref="DomainArg"/>.</summary>
-    /// <remarks>⛔ The base, not the rate (kb/Work PB1000): <c>1 + rate</c> cancels at the domain's bound, so a body
+    /// <remarks>⛔ The base, not the rate: <c>1 + rate</c> cancels at the domain's bound, so a body
     /// forming it from the NARROWED rate turned the legal −0.99999999999999999999 into a base of 0 and answered ∞.
     /// INTAKE(EXACT) for an exact carrier; INTAKE(APPROXIMATED) for a float one, whose binary64 IS the argument.</remarks>
     private string PresentValueBase(BoundIntrinsicCall ic, BoundOperand a)
@@ -796,13 +796,13 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     private NumX RenderFloat(BoundIntrinsicCall ic, string method)
     {
         string call = FloatBody(ic, method);
-        // ⛔ THE KIND OF THE BINARY64 IS ASKED ONCE, BY THE RULE THE BIND-TIME PREDICTION ASKS TOO (kb/Work PB4622): an engine
+        // ⛔ THE KIND OF THE BINARY64 IS ASKED ONCE, BY THE RULE THE BIND-TIME PREDICTION ASKS TOO: an engine
         // APPROXIMATION (the floating-math family, or a function of approximations only) lands by its shortest round-trip decimal;
         // a value derived from a float ITEM's content (ABS, MAX, FRACTION-PART, SUM ... of it) lands by its exact binary value, as
         // the item itself does (§2023:15.59.4 RV1 "the content of the argument", §2023:15.4.1).
         bool approximation = IntrinsicCarrierRules.Binary64ResultIsApproximation(ic.Sig.Float, AnyFloatItemArgument(ic));
         // ⛔ THE ARITHMETIC MODE IS TESTED BEFORE THE RECEIVER SHAPE, AND THE COMMENT BELOW SAYS WHY EACH ARM IS
-        // WHERE IT IS (kb/Work PB253). §2023:15.4.1: "When standard-decimal arithmetic or standard-binary arithmetic is
+        // WHERE IT IS. §2023:15.4.1: "When standard-decimal arithmetic or standard-binary arithmetic is
         // in effect, the returned value for numeric and integer functions is contained in a temporary standard data
         // item in the intermediate form defined for the arithmetic mode in effect" — UNCONDITIONAL on whether the
         // function has an equivalent arithmetic expression AND on the shape of whatever consumes the value, and
@@ -851,7 +851,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             : RenderFloatNative(result, approximation);
     }
 
-    /// <summary>⛔ THE ONE PLACE A BINARY64 RESULT IS READ FOR A DOMAIN VIOLATION, AND ONLY A DOMAIN ROW'S (kb/Work PB6042). A
+    /// <summary>⛔ THE ONE PLACE A BINARY64 RESULT IS READ FOR A DOMAIN VIOLATION, AND ONLY A DOMAIN ROW'S. A
     /// row with a §15.x.3 value domain (<see cref="IntrinsicSig.Domain"/>: ACOS, ASIN, SQRT, LOG, LOG10, ANNUITY, PRESENT-VALUE)
     /// returns NaN exactly when its screen rejected argument-1 (§2023:15.3 AR14; a NaN argument satisfies no bound the rule
     /// states, so it is rejected too), and <c>CobolIntrinsics.RealResult</c> turns that NaN into the §2023:15.3 default. Any
@@ -865,7 +865,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>The §2023:15.4.1 float family under NATIVE arithmetic — the receiver-shape arms, and ONLY those.
     /// <para>⛔ It is a separate method so the arithmetic mode is settled before any of this runs: the container
     /// question belongs to <see cref="RenderFloat"/>, this one answers the D16 quantization question. Deliberately
-    /// mode-blind (kb/Work PB253).</para></summary>
+    /// mode-blind.</para></summary>
     private NumX RenderFloatNative(string result, bool approximation)
     {
         // ⛔ WHETHER THIS VALUE LANDS AT ALL, AND AT WHAT SCALE AND MODE, IS ONE DECISION TAKEN ONCE ON
@@ -881,7 +881,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // COMP-2 is 1.4142135623730951, not the scale-9 1.414213562); a fixed receiver quantizes through FromDouble
         // at the landing chosen just above. (D16 review finding.)
         //
-        // ⛔ AND SO DOES A NESTED OPERAND — THE THIRD SHAPE, AND THE ONE THAT WAS MISSING (kb/Work PB653).
+        // ⛔ AND SO DOES A NESTED OPERAND — THE THIRD SHAPE, AND THE ONE THAT WAS MISSING.
         // A returned value feeding a larger expression is not transferred anywhere yet, so quantizing it at a
         // ≥9 working scale merely truncates it one digit too early and every operation above it propagates the
         // loss: `COMPUTE R = FUNCTION SQRT(3) * 2` into PIC 9V9(9) gave 3.464101614 where a COMP-2 item holding
@@ -909,7 +909,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // compares natively (§2023:8.8.4.2.4 — "comparison proceeds by the rules of native arithmetic", the same arm a
         // COMP-2 operand takes), the text channel renders through the one CobolFloat.Display a float ITEM uses
         // (§2023:14.9.11.4 GR1), and a MOVE source lands through CobolFloat.ToScaledUnchecked AT THE RECEIVER'S SCALE — which is
-        // the form that cannot hide a size error: the checked landing RAISES past the carrier (kb/Work PB2967) and
+        // the form that cannot hide a size error: the checked landing RAISES past the carrier and
         // the unchecked one keeps the low-order digits, so no saturation sentinel is ever stored as a value.
         // This is what makes FUNCTION SQRT(2) and a COMP-2 item holding that value the SAME value everywhere,
         // which OperandText.NumericIntrinsicText already documented as required and the ws = 9 form silently broke.
@@ -918,7 +918,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // `COMPUTE R = FUNCTION ACOS(2)` gave the default 0 while `IF FUNCTION ACOS(2) = 0` propagated a raw NaN
         // and compared FALSE (found by the Phase-B §2023:15.55 refuter). The screen is now RenderFloat's
         // DomainScreenedResult, around the call before any arm, so a function's returned value does not depend on the
-        // SHAPE of its receiver (§2023:15.4), and FromDouble lands a NaN as the value it is (kb/Work PB6042).
+        // SHAPE of its receiver (§2023:15.4), and FromDouble lands a NaN as the value it is.
         // ⛔ THE BINARY64 THAT STAYS IS AN APPROXIMATION THE ENGINE PRODUCED, NOT A FLOAT ITEM'S CONTENT (kb/Work
         // PB1641). It is the SAME value a COMP-2 item holding it would carry, so every receiver-less channel (a
         // relation, the text channel, a MOVE source) still reads one binary64; but as an OPERAND it is flagged
@@ -935,14 +935,14 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // the bound (ACOS(-1) ROUNDED into 9V9999 is 3.1416) and a rounded value the receiver cannot hold is a size
         // error (RANDOM ROUNDED into V9(4)). The clamp cut those back to 3.1415 and 0.9999 for a bare reference only:
         // `FUNCTION ACOS(-1) + 0` already landed 3.1416, the nested arm above, and so did standard-decimal.
-        // The quantizer's landing form past the carrier is the STATEMENT's (kb/Work PB77): saturate under ON SIZE
+        // The quantizer's landing form past the carrier is the STATEMENT's: saturate under ON SIZE
         // ERROR / EC-SIZE checking (the capacity check raises), the low-order digits for the no-phrase store.
         // ⛔ THE VALUE IT LANDS IS THE APPROXIMATION'S, THE SAME ONE THE OPERAND LIFT AND THE RECEIVER-LESS LANDINGS READ
-        // (kb/Work PB4516): FromDouble takes the binary64's shortest round-trip decimal (CobolDec.FromApproximation),
+        //: FromDouble takes the binary64's shortest round-trip decimal (CobolDec.FromApproximation),
         // as the `Approximate: true` NumX of the keep-the-binary64 arm above does when a store or an alignment lands it
         // (NumericRenderer.StoreArgs / EditedLanding / Align read NumX.Approximate). Landing the binary EXPANSION stored
         // 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` and 0.000001 for `COMPUTE R = 0 + FUNCTION EXP10(-6)`.
-        // ⛔ A VALUE DERIVED FROM A FLOAT ITEM LANDS BY THE ITEM'S EXACT BINARY VALUE (kb/Work PB4622), through the landing `COMPUTE R = F`
+        // ⛔ A VALUE DERIVED FROM A FLOAT ITEM LANDS BY THE ITEM'S EXACT BINARY VALUE, through the landing `COMPUTE R = F`
         // and `MOVE F` take: ABS (DN) of -2.5E+40 stores 73792 in its low five digits, not the 00000 of its 17-digit shortest decimal.
         if (!value.Approximate)
             return new NumX(RuntimeApi.FloatToScaled(value.Expr, value.Approximate, $"{landing.Scale}", landing.Mode, num.CheckedLanding), landing.Scale);
@@ -970,7 +970,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     // `RawArg` (it renders an argument without redefining its value) was recorded against `Arg`, which is the one
     // intake that CAN redefine it. Reading a class name off the member is now the whole check.
 
-    /// <remarks>INTAKE(LANDED) — an SDIDI operand (and, under a standard mode, a float) is LANDED into the exact <c>Int128</c> lane at the receiver's working scale, truncating past it — the one intake that can change the argument's VALUE, which is why no function whose definition FIXES its value may consume its argument through it (kb/Work PB251).</remarks>
+    /// <remarks>INTAKE(LANDED) — an SDIDI operand (and, under a standard mode, a float) is LANDED into the exact <c>Int128</c> lane at the receiver's working scale, truncating past it — the one intake that can change the argument's VALUE, which is why no function whose definition FIXES its value may consume its argument through it.</remarks>
     private NumX Arg(BoundIntrinsicCall ic, int i) => Landed(RawArg(ic, i));
 
     /// <summary>
@@ -995,7 +995,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// its exponent at RUN time, so there is no compile-time scale to preserve; the value lands through the same
     /// <c>WorkingScale(floor)</c> discipline the float family uses — the receiver's scale, never below
     /// <see cref="ReceiverContext.SdidiLandingScaleFloor"/>, capped at the receiver's <c>Int128</c> headroom by the
-    /// PB13 argument. ⛔ THAT FLOOR IS NOT A NUMVAL RULE AND MUST NOT BE DESCRIBED AS ONE (kb/Work PB251): the
+    /// PB13 argument. ⛔ THAT FLOOR IS NOT A NUMVAL RULE AND MUST NOT BE DESCRIBED AS ONE: the
     /// sentence here used to read "never below the §2023:15.67 fraction floor", and §2023:15.67 prescribes no working scale
     /// at all — the family's value is fixed by §2023:15.67.4 RV1 and now renders on the SDIDI carrier in every mode.
     /// ⛔ THE §2023:15.4.1 r1 FAMILY NO LONGER PASSES THROUGH HERE (fix-queue PB56): under a standard mode a
@@ -1043,7 +1043,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>
     /// ⛔ AN ARGUMENT AS ITS POSITION TAKES IT, WITHOUT THE UNSCALED LANDING — the one indexed entry every numeric-channel
     /// intake and lane predicate reads (<see cref="Arg"/>, <see cref="Dbl"/>, <see cref="DecArg"/>, <see cref="IntArg"/>,
-    /// <see cref="Operands"/>). At a §2023:15.3 type-6 position it is the operand's INTEGER (kb/Work PB651).
+    /// <see cref="Operands"/>). At a §2023:15.3 type-6 position it is the operand's INTEGER.
     /// </summary>
     /// <remarks>
     /// <para>§2023:15.3 type 6: "An arithmetic expression that will always result in an integer value or an integer data item
@@ -1056,8 +1056,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// property of the POSITION, so it is taken here, ONCE, before any arm or lane predicate sees the operand, on every
     /// carrier, keeping the operand's VALUE or saying it cannot. An SDIDI operand STAYS on the SDIDI
     /// (<c>CobolIntrinsics.IntegerArgUnboundedDec</c>): it holds 34 significant digits at ANY exponent, so its integer
-    /// reaches far past <c>Int128</c> — MOD(10 ** 40, 3) (kb/Work PB2630) and MOD(A ** 3, B) of a 15-digit A
-    /// (kb/Work PB69) are integers the SDIDI body evaluates, and landing them on <c>Int128</c> was EC-SIZE-OVERFLOW
+    /// reaches far past <c>Int128</c> — MOD(10 ** 40, 3) and MOD(A ** 3, B) of a 15-digit A
+    /// are integers the SDIDI body evaluates, and landing them on <c>Int128</c> was EC-SIZE-OVERFLOW
     /// (the PB651 finisher's Linux-gate red). A fixed-point operand's integer fits the <c>Int128</c> carrier its
     /// unscaled value already rides, and a binary64 one takes the ONE type-6 intake at the total width
     /// (<see cref="IntegerIntake"/>), past ±1.7e38 raising EC-ARGUMENT-FUNCTION as outside what the implementation
@@ -1085,8 +1085,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <para>⛔ AN ARITHMETIC EXPRESSION PAST THE Int128 CARRIER (a nested product of 39 to 77 digits, <c>NumX.Wide</c>) IS
     /// LOWERED HERE, and only here, for the consumers that have no wide form: <see cref="RawWideArg"/> keeps it exact and this
     /// settles it into the SDIDI by round-to-odd, as <c>NumericRenderer.Settle</c> does for every receiver-less operand
-    /// (kb/Work PB1900). The exact family never reads it lowered: <see cref="RenderWide"/> evaluates such a call on the wide form
-    /// first (kb/Work PB3953), so <c>ABS (BIG * BIG * K3)</c> of 18-, 18- and 3-digit items is the exact 39-digit product, as
+    ///. The exact family never reads it lowered: <see cref="RenderWide"/> evaluates such a call on the wide form
+    /// first, so <c>ABS (BIG * BIG * K3)</c> of 18-, 18- and 3-digit items is the exact 39-digit product, as
     /// GnuCOBOL's arbitrary-precision argument temporary is. The bounded integer positions still take the image, and rightly:
     /// a value past 34 significant digits is outside the function's domain on either form. MEAN divides the exact wide sum ONCE
     /// (<see cref="RenderWide"/>'s <c>MeanScaled</c> arm, <c>CobolIntrinsics.MeanWide</c>; kb/Work PB4075), and the binary64 family's
@@ -1101,7 +1101,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     private NumX RawArg(BoundIntrinsicCall ic, int i) => NumericRenderer.LowerWide(RawWideArg(ic, i));
 
     /// <summary>
-    /// ⛔ AN ARGUMENT AS ITS POSITION TAKES IT, KEEPING THE EXACT WIDE FORM (kb/Work PB3953) — <see cref="RawArg"/>'s intake before
+    /// ⛔ AN ARGUMENT AS ITS POSITION TAKES IT, KEEPING THE EXACT WIDE FORM — <see cref="RawArg"/>'s intake before
     /// the lowering: the operand rendered with <c>keepWide</c>, so an arithmetic expression past the <see cref="Int128"/> carrier
     /// arrives as the exact 256-bit intermediate (<c>NumX.Wide</c>) the arithmetic statements and the relation already keep.
     /// </summary>
@@ -1122,7 +1122,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// </remarks>
     private NumX RawWideArg(BoundIntrinsicCall ic, int i)
     {
-        // ⛔ ONE INTAKE PER ARGUMENT, HOWEVER MANY READERS ASK (kb/Work PB6268). The lane predicates (AnyDecRaw, AnyRealArgument,
+        // ⛔ ONE INTAKE PER ARGUMENT, HOWEVER MANY READERS ASK. The lane predicates (AnyDecRaw, AnyRealArgument,
         // AlignedOperands, SelectionPastReceiverHeadroom, ...), RenderWide and the chosen arm each read the call's arguments, and a
         // nested call was rendered whole by each, so the work multiplied per level of nesting (an ABS chain of depth d rendered
         // its leaf 3*4^(d-1) times). The intake is a function of the argument node, its position and the context it is rendered
@@ -1153,7 +1153,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         }
     }
 
-    /// <summary>The memo of <see cref="RawWideArg"/> (kb/Work PB6268): one intake per argument node, position and context.</summary>
+    /// <summary>The memo of <see cref="RawWideArg"/>: one intake per argument node, position and context.</summary>
     private readonly Dictionary<IntakeKey, NumX> _intakes = [];
 
     /// <summary>An intake's identity: the call NODE (by reference — two equal-looking calls of two statements are two intakes), the
@@ -1171,7 +1171,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>⛔ THE SITE OF THE RUN-TIME INTEGER CHECK (kb/Work PB5889): non-null exactly when the argument at the integer position
     /// <paramref name="i"/> is one the compile-time screen neither proved nor refuted (<see cref="IntrinsicArgumentRules.NeedsRunTimeIntegerCheck"/>),
     /// so the value is tested where it is evaluated and a failure names the function and the argument. The failure takes the one
-    /// path of every broken argument rule (kb/Work PB6019): a COBOL-85 element terminates the run unit (the 1985 text has no
+    /// path of every broken argument rule: a COBOL-85 element terminates the run unit (the 1985 text has no
     /// exception conditions; §1993:p.B-46 lets the run terminate), a later one raises EC-ARGUMENT-FUNCTION (§2023:15.3 AR14).</summary>
     private static RuntimeApi.IntegerArgumentSite? UndecidedIntegerSite(BoundIntrinsicCall ic, int i) =>
         IntrinsicArgumentRules.NeedsRunTimeIntegerCheck(ic.Args[i], ic.Arithmetic)
@@ -1284,7 +1284,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>The argument list from position <paramref name="from"/> on as ONE <c>T[]</c> expression when a
     /// table(ALL) argument is among them (else null — the caller keeps its comma-list form, byte-identical to
     /// before): runs of written operands become array literals, each ALL an <see cref="AllArgsExpr"/>, joined
-    /// in source order by <c>CobolTable.ArgConcat</c> — the ONE array a <c>params ReadOnlySpan&lt;T&gt;</c> body takes (kb/Work PB2636).</summary>
+    /// in source order by <c>CobolTable.ArgConcat</c> — the ONE array a <c>params ReadOnlySpan&lt;T&gt;</c> body takes.</summary>
     /// <param name="lead">When given, renders the list's FIRST argument (the operand at <paramref name="from"/>, or
     /// the first element that operand's table(ALL) enumerates) — a leading argument with its own intake.</param>
     internal string? ArgArray(BoundIntrinsicCall ic, int from, string csType, Func<BoundOperand, string> render,
@@ -1310,7 +1310,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// position on the ALL — "as if each table element … were specified"), so then the flat list is bound once
     /// and split at run time.</summary>
     /// <param name="lead">The LEADING argument's own intake (PRESENT-VALUE's screened discount base), in place of
-    /// <paramref name="render"/>. ⛔ Also when that argument is itself a table(ALL) (kb/Work PB1000): the lead then
+    /// <paramref name="render"/>. ⛔ Also when that argument is itself a table(ALL): the lead then
     /// renders the enumeration's FIRST element — argument-1 (ISO §2023:15.3 AR14's left-to-right order) — from the
     /// element operand, inside the walk (<c>CobolTable.AllArgs</c>'s lead lambda), before it joins the list.
     /// Screening the list's <c>[0]</c> instead read a binary64 image: a legal rate −0.99999999999999999999 had
@@ -1339,7 +1339,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <see cref="IntrinsicCarrierRules.AlignmentMayLeaveCarrier"/> (the ONE reader, which the bind-time lane prediction asks of
     /// the same facts read from the bound tree); this reads them off the RAW operands: an SDIDI or binary64 operand is not
     /// provable and answers <c>null</c>; one of unknown digit bound (<see cref="NumX.Digits"/> 0) is stated with that bound, which
-    /// the rule reads as <see cref="IntrinsicCarrierRules.AlignedOperand.Unbounded"/> (kb/Work PB4792).</summary>
+    /// the rule reads as <see cref="IntrinsicCarrierRules.AlignedOperand.Unbounded"/>.</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question — of the RAW operand: its carrier flags and its digit bound.</remarks>
     private bool AlignmentMayLeaveCarrier(BoundIntrinsicCall ic) =>
         IntrinsicCarrierRules.AlignmentMayLeaveCarrier(ic.Sig.Name, AlignedOperands(ic));
@@ -1350,7 +1350,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             .Select(i => RawWideArg(ic, i))
             .Select((w, i) => w.Exact
                 // ⛔ A WHOLE-VALUE ARGUMENT (a nested SUM / RANGE / MEDIAN / MIDRANGE over a list that left the carrier, an expression in which a
-                // wide value met an SDIDI operand) IS NOT AN SDIDI OPERAND (kb/Work PB4860): RawArg lowers it to its 34-digit image, which
+                // wide value met an SDIDI operand) IS NOT AN SDIDI OPERAND: RawArg lowers it to its 34-digit image, which
                 // read here as the SDIDI's and sent SUM (SUM (A B) Z) to SumExact, whose 34 digits rounded the 35-digit value the whole
                 // lane keeps. It is an operand of unknown bound and run-time scale, which the rule reads as shifting.
                 ? new IntrinsicCarrierRules.AlignedOperand(0, 0, false, RunTimeScaled: true)
@@ -1414,13 +1414,13 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     private NumX? RenderDec(BoundIntrinsicCall ic)
     {
         string m = ic.Sig.Name;
-        // ⛔ FOUR SETS, ONE DECISION (kb/Work PB252, PB3860): CrossAligningFunctions is STRUCTURAL (the native arm
+        // ⛔ FOUR SETS, ONE DECISION: CrossAligningFunctions is STRUCTURAL (the native arm
         // cross-aligns, so alignment can need more digits than the Int128 carrier holds),
         // StandardValueFixedByRule is the cited-exception half, ReturnsExactParse is the NUMVAL family and
         // ReturnsSdidiQuotient is MEAN, whose inexact quotient may not depend on its receiver.
         // Between them they replace the inline `alwaysDec` name chain, and ExactCarrierBoundaryDriftTests derives
         // the first from the scaled switch. All four are asked of the FUNCTION (its catalog name, kb/Work PB4370).
-        // ⛔ THE NUMVAL FAMILY REACHES HERE IN EVERY MODE AND CHANNEL (kb/Work PB251, PB3839): RenderNum consults
+        // ⛔ THE NUMVAL FAMILY REACHES HERE IN EVERY MODE AND CHANNEL: RenderNum consults
         // RenderDec for it through ReturnsExactParse BEFORE the arithmetic-mode dispatch, because §2023:15.67.4 RV1 /
         // §2023:15.68.4 RV1 name the returned value with no mode qualification, §2023:15.4.1's implementor latitude reaches only
         // a function whose definition does NOT otherwise specify it, and NUMVAL-F's §2023:15.69.4 RV2 approximation is
@@ -1429,14 +1429,14 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         string fn = ic.Sig.Name;
         bool alwaysSdidi = IntrinsicCarrierRules.CrossAligningFunctions.Contains(fn) || IntrinsicCarrierRules.StandardValueFixedByRule.Contains(fn)
             || IntrinsicCarrierRules.ReturnsExactParse(fn) || IntrinsicCarrierRules.ReturnsSdidiQuotient(fn);
-        // ⛔ UNDER ARITHMETIC IS STANDARD EVERY BODY HERE IS THE VALUE (kb/Work PB5575): the exact family's documented equivalence with
+        // ⛔ UNDER ARITHMETIC IS STANDARD EVERY BODY HERE IS THE VALUE: the exact family's documented equivalence with
         // the SDIDI evaluation is a 34-digit one, and the standard intermediate data item truncates each operation to 32 digits
         // (§2002:8.8.1.3.2), so SUM (10 ** 30, .5, .25) is 10 ** 30 + .7 there and 10 ** 30 + .75 exactly.
         if (!num.StandardIntermediate && !alwaysSdidi && !AnyDecOrRealRaw(ic) && !ArgumentRoundsAtLift(ic) && !SelectionPastReceiverHeadroom(ic))
             return null;
         // An ORD-MAX or ORD-MIN whose arguments are compared as strings has no SDIDI body: its arm is the string one in RenderNum's
         // switch (kb/Work PB2627; the carrier-body table is keyed on the function, so the string form is excluded by its fact, not its key).
-        // The body is the function's row's SDIDI column for the mode in effect (kb/Work PB6267).
+        // The body is the function's row's SDIDI column for the mode in effect.
         if (ic.ComparesStrings) return null;
 
         return IntrinsicCarrierBodies.Of(m)?.SdidiFor(num.StandardDecimal) is { } body ? Sdidi(ic, body) : null;
@@ -1450,7 +1450,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// §2023:15.68.4 RV1 fix the value with no mode qualification, and §2023:15.4.1's "unless otherwise specified in the function
     /// definition" is what makes that binding under native too), so the digit cap is 31 or 34 by the MODE and is passed explicitly
     /// whenever it is not the family's default — exactly as the TEST- twins receive it, so the scan's r1b sub-note-4 verdict and the value
-    /// agree on the same number. NUMVAL-F is the third member (kb/Work PB3839): its §2023:15.69.4 RV2 grants native arithmetic an
+    /// agree on the same number. NUMVAL-F is the third member: its §2023:15.69.4 RV2 grants native arithmetic an
     /// approximation, and the implementor's determination is r3's exact value, so it cannot depend on the receiver that lands it or on the
     /// channel that reads it. NUMVAL-C's LOCALE form is needed in every mode or --arithmetic standard is silently wrong (indexing the absent
     /// ic.Args[1]: no argument-2 is injected under LOCALE; PB64 T6), and at COBOL-85 argument-2's content is not screened (kb/Work PB5161,
@@ -1468,11 +1468,11 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// 34-digit image and rounded every step: ORD-MAX (P - 1, P, 2.0E0) of a 39-digit P answered 1 although IF P - 1 &lt; P is true,
     /// MOD (P, 2 ** 10) answered 0 for 999, and VARIANCE (P, P - 1) 10^10 for 0.25. Under a standard mode the SDIDI evaluation IS the
     /// value (§2023:8.8.1.5.2 GR1 rounds each operand, §2023:15.4.1 1) equates the expression), so those keep the Dec bodies.</para>
-    /// <para>⛔ A SELECTION RETURNS THE SELECTED ARGUMENT'S CONTENT, WHOLE (kb/Work PB4730): §2023:15.59.4 RV1 "the content of the argument-1
+    /// <para>⛔ A SELECTION RETURNS THE SELECTED ARGUMENT'S CONTENT, WHOLE: §2023:15.59.4 RV1 "the content of the argument-1
     /// having the greatest value", §2023:15.63.4 RV1, §2023:15.61.1. The selected value is an EXACT value (NumX.Exact), not an SDIDI content:
     /// a float item's expansion (DP = 2.5E+40 is 25000000000000000155002161260194579873792) keeps all 41 digits to its receiver, where the
     /// SDIDI's 34 stored 00000 for 73792.</para>
-    /// <para>⛔ A MEDIAN DECIDES ITS PARITY, ITS MIDDLE PAIR AND THEIR KINDS AT RUN TIME (kb/Work PB4827, PB4859, PB4891). An odd count selects
+    /// <para>⛔ A MEDIAN DECIDES ITS PARITY, ITS MIDDLE PAIR AND THEIR KINDS AT RUN TIME. An odd count selects
     /// (§2023:15.61.4 RV1, the exact lane keeps the selected argument's own kind); an even count is the mean of the two middle values
     /// (§2023:15.61.4 RV2), a new value that is the binary64 mean when a MIDDLE value is binary64 (DOC-A.1-92b), as the float lane forms it
     /// for a count the binder knows (IntrinsicCarrierRules.ReturnsMeanOfMiddlePair), and the exact mean when both are fixed-point. Which
@@ -1480,7 +1480,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// M2's), so the body reads each middle's binary64-ness off its exact value (CobolExact.TryBinary64), never off the written operands.</para>
     /// <para>⛔ VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE AND ANNUITY DECIDE THEIR KIND AT RUN TIME TOO (kb/Work PB4979; DOC-A.1-92b): an
     /// argument that is a nested selection may have returned a float item's content, so the body reads the arguments' binary64-ness off
-    /// their exact values (CobolExact.TryBinary64) and returns the binary64 of <c>VARIANCE (F M)</c> as the SUM family does (PB4923), else
+    /// their exact values (CobolExact.TryBinary64) and returns the binary64 of <c>VARIANCE (F M)</c> as the SUM family does, else
     /// the exact value rounded once. The value is a run-time-scaled exact one that its consumer reads as the SDIDI image it lowers to.</para>
     /// </remarks>
     private NumX Sdidi(BoundIntrinsicCall ic, IntrinsicCarrierBodies.SdidiBody body)
@@ -1674,13 +1674,13 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
 
     /// <summary>Is any binary64 argument a float ITEM's content (<c>Real</c> and not <see cref="NumX.Approximate"/>), the fact
     /// <see cref="IntrinsicCarrierRules.Binary64ResultIsApproximation"/> keys the kind of a function's binary64 value on
-    /// (kb/Work PB4622)? The bind-time prediction reads the same fact off the bound tree (<c>FunctionValueLane.Of</c>).</summary>
+    ///? The bind-time prediction reads the same fact off the bound tree (<c>FunctionValueLane.Of</c>).</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question — of the LANDED operand, as its siblings do.</remarks>
     private bool AnyFloatItemArgument(BoundIntrinsicCall ic) =>
         Operands(ic).Any(x => Landed(x) is { Real: true, Approximate: false });
 
     /// <summary>Is any binary64 argument an engine's APPROXIMATION (<see cref="NumX.Approximate"/>), the other kind
-    /// <see cref="IntrinsicCarrierRules.SelectionNeedsExactLane"/> tells from a float item's content (kb/Work PB4622)?</summary>
+    /// <see cref="IntrinsicCarrierRules.SelectionNeedsExactLane"/> tells from a float item's content?</summary>
     /// <remarks>INTAKE(PREDICATE) - renders only to ASK a question - of the LANDED operand, as its siblings do.</remarks>
     private bool AnyApproximateArgument(BoundIntrinsicCall ic) =>
         Operands(ic).Any(x => Landed(x) is { Real: true, Approximate: true });
@@ -1698,7 +1698,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <remarks>INTAKE(INTEGRAL) — rescaled to scale 0 with TRUNCATION — the §2023:15.3 integer positions, where the argument is required to be an integer already.
     /// ⛔ FOR A <b>PARTIAL</b> FUNCTION ONLY — see <see cref="AsInt"/>, and use
     /// <see cref="IntArgWide"/> when the argument is total.</remarks>
-    private string IntArg(BoundIntrinsicCall ic, int i) => AsInt(RawArg(ic, i));   // an integer lands at scale 0 directly — never through a working scale that eats headroom (kb/Work PB69)
+    private string IntArg(BoundIntrinsicCall ic, int i) => AsInt(RawArg(ic, i));   // an integer lands at scale 0 directly — never through a working scale that eats headroom
 
     /// <summary>The WIDE twin of <see cref="IntArg"/> on the NUMERIC channel — the intake for a §15 integer
     /// argument that is <b>TOTAL</b>. <see cref="AsIntWide"/> states the rule and names the drift test that
@@ -1718,7 +1718,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// funnel here, so ONE change covers seven renderer arms over eleven functions — which is the point: a value
     /// the receiving body cannot represent is an incorrect argument (§2023:15.3), and the place to say so is where
     /// the narrowing happens, not eleven times downstream.</para>
-    /// <para>⛔ IT IS THE LANDING FOR A <b>PARTIAL</b> FUNCTION AND ONLY FOR ONE (kb/Work PB254). PB22 swept
+    /// <para>⛔ IT IS THE LANDING FOR A <b>PARTIAL</b> FUNCTION AND ONLY FOR ONE. PB22 swept
     /// EVERY integer arm into it, including arms whose function is TOTAL — §2023:15.90/§2023:15.91's date validators and
     /// FIND-STRING's argument-3 — and for those the raise is manufactured: their argument rules constrain
     /// nothing but integer-ness, so §2023:15.3 has no "incorrect value … according to the rules specified in the
@@ -1736,7 +1736,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// hand-copied four-arm dispatches, and the copies had drifted: the wide one had an unsigned-wide arm the
     /// narrow one lacked (<c>USAGE COMP-5</c> over a 19+-digit unsigned PICTURE at INTEGER-OF-DATE / CHAR /
     /// BASE-CONVERT reached Roslyn as a CS1503 — kb/Work PB638) and ignored the scale of such an operand; neither
-    /// asked the integrality question (kb/Work PB1526), which <see cref="RuntimeApi.IntegerArgOf"/> now asks on
+    /// asked the integrality question, which <see cref="RuntimeApi.IntegerArgOf"/> now asks on
     /// the exact value on every carrier.
     /// <list type="bullet">
     ///   <item>the unsigned-wide lane funnels through <see cref="NumericRenderer.DeU"/> FIRST — the R10 Widen
@@ -1764,7 +1764,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     private (string ArgList, int Scale) AlignedArgs(BoundIntrinsicCall ic)
     {
         // A table(ALL) operand renders as its ELEMENT here (the index variable inside) — right for the scale;
-        // the list itself enumerates through ArgArray (kb/Work PB62).
+        // the list itself enumerates through ArgArray.
         var xs = Operands(ic).ToList();
         int s = xs.Count == 0 ? 0 : xs.Max(x => x.Scale);
         string list = ArgArray(ic, 0, "Int128", a => NumericRenderer.Align(num.AsNum(a, NumericArgument), s))
@@ -1776,15 +1776,15 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// (fix-queue PB65). Each argument renders at its OWN scale (<c>Align(x, x.Scale)</c> is the identity for
     /// an exact operand and the standard carrier conversion for Real/Dec/U), so no widening ever happens on
     /// intake; the common scale is reported for the result's compile-time <see cref="NumX"/>.</summary>
-    /// <remarks>INTAKE(EXACT) — each argument at its OWN scale with that scale carried beside it — the selection family's intake, where no common alignment may be imposed (kb/Work PB65).</remarks>
+    /// <remarks>INTAKE(EXACT) — each argument at its OWN scale with that scale carried beside it — the selection family's intake, where no common alignment may be imposed.</remarks>
     private (string Vals, string Scales, int Scale) RawArgPairs(BoundIntrinsicCall ic)
     {
         var xs = Operands(ic).ToList();
         int s = xs.Count == 0 ? 0 : xs.Max(x => x.Scale);
-        // A table(ALL) argument enumerates (kb/Work PB62): its elements share one scale, so the scales array
+        // A table(ALL) argument enumerates: its elements share one scale, so the scales array
         // enumerates the same ranges with a constant selector. A written list is a collection expression the runtime
         // takes as a ReadOnlySpan, so the values ride the stack and the constant scales static data: no array per
-        // evaluation (kb/Work PB2636).
+        // evaluation.
         string vals = ArgArray(ic, 0, "Int128", a => { var x = num.AsNum(a, NumericArgument); return NumericRenderer.Align(x, x.Scale); })
                       ?? $"[{string.Join(", ", xs.Select(x => NumericRenderer.Align(x, x.Scale)))}]";
         string scales = ArgArray(ic, 0, "int", a => num.AsNum(a, NumericArgument).Scale.ToString())
@@ -1797,7 +1797,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// §15.x.3 argument rules share this helper, so the admission is a parameter, never a global flip
     /// (§2023:15.26.3 AR1 / §2023:15.66.3 AR1 exclude class numeric outright — PB59).</summary>
     private string StrArgList(BoundIntrinsicCall ic, bool admitNumeric = false) =>
-        ArgArray(ic, 0, "string", a => admitNumeric ? StrNum(a) : Str(a))   // a table(ALL) enumerates (kb/Work PB62)
+        ArgArray(ic, 0, "string", a => admitNumeric ? StrNum(a) : Str(a))   // a table(ALL) enumerates
         ?? string.Join(", ", ic.Args.Select(a => admitNumeric ? StrNum(a) : Str(a)));
 
     private string CommaFlag => ctx.Data.Configuration.DecimalPointIsComma ? ", commaMode: true" : "";
@@ -1841,7 +1841,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         ArithmeticModes.NumvalFCapacityExponent(ctx.CurrentOptions.Arithmetic, ctx.Data.DialectLevel) is int cap
             ? $", capacityExponent: {cap}" : "";
 
-    /// <summary>The landing form past the Int128 carrier for a quantizer / exact-family parse (kb/Work PB77) — the
+    /// <summary>The landing form past the Int128 carrier for a quantizer / exact-family parse — the
     /// ONE <c>NumericRenderer.CheckedFlag</c>, read from the receiver context this render runs under.</summary>
     private string CheckedFlag => num.CheckedFlag;
 
@@ -1916,14 +1916,14 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
                     $"{ArgInt(ic.Args[0])}{Collate(ic)}"),
             "CURRENT-DATE" => RuntimeApi.DateFn(RuntimeApi.DateBody.CurrentDate, ""),   // §2023:15.21 — the runtime clock
             // WHEN-COMPILED is the COMPILATION timestamp (§2023:15.99.3 RV2) — a constant in the generated source,
-            // captured ONCE PER COMPILATION on ProgramEmitter (kb/Work PB120), not per process. (The legacy's
+            // captured ONCE PER COMPILATION on ProgramEmitter, not per process. (The legacy's
             // runtime-clock placeholder also passes IF142A's plausibility checks; the constant is the
             // spec-correct form — scout brief §4.4.)
             "WHEN-COMPILED" => EmitText.CsLiteral(ctx.WhenCompiledStamp),
             "MAX" or "MIN" when ic.ComparesStrings =>                          // §2023:15.59/63 all-string form (PCS via CollatePrefix, CA23)
                 RuntimeApi.Intrinsic(sig.Name is "MAX" ? RuntimeApi.IntrinsicBody.MaxString : RuntimeApi.IntrinsicBody.MinString, CollatePrefix(ic) + StrArgList(ic)),
             "CONCAT" =>                                                        // §2023:15.18 — concatenate all argument images (2023);
-                RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.Concat,                       //   r1 admits class NUMERIC → the admitting list (PB59)
+                RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.Concat,                       //   r1 admits class NUMERIC → the admitting list
                     StrArgList(ic, admitNumeric: true)),
             // BOOLEAN-OF-INTEGER (§2023:15.13.4 RV1) — a boolean-result function on the D-B1 '0'/'1' substrate:
             // rightmost position = low-order digit, left zero-fill/truncate to argument-2 positions.
@@ -1937,9 +1937,9 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
                 RuntimeApi.Intrinsic(sig.Name is "DISPLAY-OF" ? RuntimeApi.IntrinsicBody.DisplayOf : RuntimeApi.IntrinsicBody.NationalOf, StrArgList(ic)),
             "BASECONVERT" =>                                                   // §2023:15.12 — unsigned-integer base conversion (2023);
                 RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.BaseConvert,                  //   r1 admits an unsigned integer LITERAL argument-1 below
-                    $"{StrNum(ic.Args[0])}, {ArgInt(ic.Args[1])}, {ArgInt(ic.Args[2])}"),   // base 11 (PB59); args 2/3 stay integers
+                    $"{StrNum(ic.Args[0])}, {ArgInt(ic.Args[1])}, {ArgInt(ic.Args[2])}"),   // base 11; args 2/3 stay integers
             "TRIM" =>                                                          // §2023:15.96 — delete leading/trailing/both of the char set (default: space)
-                ic.Args.Any(a => a is BoundFieldOperand { Place: TableAllPlace })   //   a table(ALL) argument-2 list enumerates (kb/Work PB62)
+                ic.Args.Any(a => a is BoundFieldOperand { Place: TableAllPlace })   //   a table(ALL) argument-2 list enumerates
                     ? LeadThenTail(ic, RuntimeApi.IntrinsicBody.Trim, "", "string", Str, mid: $"{ic.TrimMode}, ")
                     : RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.Trim, $"{Str(ic.Args[0])}, {ic.TrimMode}"
                         + string.Concat(ic.Args.Skip(1).Select(a => $", {Str(a)}"))),
@@ -2060,7 +2060,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     private static (string Expr, int Scale) SecondsArg(NumX x)
     {
         x = NumericRenderer.DeU(x);
-        // ⛔ BOTH LANDINGS ROUND TOWARD NEGATIVE INFINITY AND NEVER RAISE (kb/Work PB1379): the consumers screen the
+        // ⛔ BOTH LANDINGS ROUND TOWARD NEGATIVE INFINITY AND NEVER RAISE: the consumers screen the
         // landed value against §2023:7.3.17.4's [0, 86 400) / [0, 86 401), and a landing that truncated a tiny negative to
         // zero (or raised a size error for a huge one) answered that screen before it could. CobolDate.SecondsOfReal
         // / SecondsOfDec preserve membership in the form; the fixed-point arm below is exact at its own scale.
@@ -2134,7 +2134,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <item>TEST-DATE-YYYYMMDD / TEST-DAY-YYYYDDD argument-1 — §2023:15.90.3 AR1 / §2023:15.91.3 AR1 say only "shall be
     /// an integer" and r1a is a CATCH-ALL (kb/Work PB254 / RV-15.90.4-1 / RV-15.91.4-1).</item>
     /// <item>FIND-STRING argument-3 — §2023:15.37.3 AR3 places no value constraint; §2023:15.37.4 RV2/r3 answer for every
-    /// integer (kb/Work PB254).</item>
+    /// integer.</item>
     /// <item>RANDOM argument-1 — §2023:15.75.3 AR2 constrains the SIGN only ("it shall be zero or a positive
     /// integer") and §2023:15.75.4 RV3 makes the distinct-sequence subset a FLOOR ("shall include the values from 0
     /// through at least 32767"), not a domain, so a wider seed is legal and its sequence is defined
@@ -2216,10 +2216,10 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         public string Visit(BoundStringLiteral n) => EmitText.CsLiteral(n.Value);
         // An intrinsic function READS its argument's characters and never reads them back, so a strongly-typed group
         // holding a pointer/object leaf (§2023:15.3 type 2: "treated as though they were of class and category
-        // alphanumeric") takes the one-way transfer image, not the two-way Tier-C refusal (kb/Work PB1901).
+        // alphanumeric") takes the one-way transfer image, not the two-way Tier-C refusal.
         public string Visit(BoundFieldOperand n) =>
             OperandText.AsTransferString(n, owner.Num, "intrinsic function argument");
-        // THE CURRENT RECORD (kb/Work PB339) is built only for a READ/RETURN INTO implicit MOVE, so no intrinsic
+        // THE CURRENT RECORD is built only for a READ/RETURN INTO implicit MOVE, so no intrinsic
         // argument list can hold one today — but its image is alphanumeric and already written down once, so this
         // DELEGATES rather than going loud (the same delegation the field arm above makes; a loud arm here would
         // be the wrong-stage failure PB25 fixed for figuratives).
@@ -2235,7 +2235,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             // refuses the expression's SHAPE in every mode (IntrinsicArgumentRules.IsCoercible, review R3-1), so this arm never serves them.
             : n.EnclosedOperand is { } enclosed
                 ? enclosed.Accept(this)
-            // ⛔ A NUMERIC FUNCTION'S RETURNED VALUE AT A NUMERIC-ADMITTING POSITION (kb/Work PB1420). CONCAT §2023:15.18.3 AR1
+            // ⛔ A NUMERIC FUNCTION'S RETURNED VALUE AT A NUMERIC-ADMITTING POSITION. CONCAT §2023:15.18.3 AR1
             // lists class numeric and BASECONVERT §2023:15.12.3 AR1 a numeric argument-1 below base 11, and §2023:8.4.3.2.3 SR12
             // exempts "the integer form of the ABS function" from the bar on integer functions at an unsigned-integer
             // position — so `FUNCTION CONCAT(FUNCTION ABS(3) "A")` is LEGAL and used to compile clean and abort at run
@@ -2245,7 +2245,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             // non-admitting position still reaches Loud only through a --permissive coercion.
             : admitNumeric && n.Expr is BoundIntrinsicCall { ResultCategory: PicCategory.Numeric }
                 ? OperandText.AsString(n, owner.Num)
-            // ⛔ A COUNTER REGISTER AS A CHARACTER ARGUMENT (kb/Work PB4766). LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER each a
+            // ⛔ A COUNTER REGISTER AS A CHARACTER ARGUMENT. LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER each a
             // "temporary unsigned integer data item" of class and category numeric (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), a DATA ITEM
             // like the numeric field the field arm above images without asking which position it is at, so CONCAT (§2023:15.18.3 AR1) and
             // BASECONVERT argument-1 (§2023:15.12.3 AR1) admit it bare and it compiled clean and died on the loud arm below (the
@@ -2256,7 +2256,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             // LINAGE-COUNTER (a DISPLAY item) reaches this arm; it renders.
             : OperandText.IsCounterRegister(n)
                 ? OperandText.AsString(n, owner.Num)
-            // ⛔ THE --permissive COERCION OF A COMPOUND ARITHMETIC EXPRESSION AT A CHARACTER POSITION (kb/Work PB4710): `TRIM (I2 + 1)`
+            // ⛔ THE --permissive COERCION OF A COMPOUND ARITHMETIC EXPRESSION AT A CHARACTER POSITION: `TRIM (I2 + 1)`
             // is refused in every strict mode (an arithmetic expression is class numeric where TRIM requires a character class,
             // COBOL1627), and --permissive demotes the refusal to a warning and coerces. An expression holds no characters, so its
             // image is its VALUE's text, the one form a numeric function's returned value has at a character position
@@ -2268,13 +2268,13 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
                 ? OperandText.AsString(n, owner.Num)
                 : Loud(n);
         public string Visit(BoundOperandError n) => EmitText.LoudValue("string", n.Feature);
-        // An address-identifier (kb/Work PB1021) is class pointer: the binder admits it only as a relation operand, which
+        // An address-identifier is class pointer: the binder admits it only as a relation operand, which
         // ConditionRenderer's pointer arms render, and an INVOKE argument, which OoEmitter renders — never a
         // character or numeric value. A class-screened intrinsic position refuses it even under --permissive, whose
         // coercion is offered only for an operand that holds characters (IntrinsicBinder.ReportClass, kb/Work PB2079;
         // PB2074 pins UPPER-CASE (ADDRESS OF X)). Reaching this is a binder hole, so it is LOUD, never a guessed value.
         public string Visit(BoundAddressOperand n) => EmitText.LoudValue("string", "address-identifier as a character argument");
-        // Admitted PER-FUNCTION (PB59): the raw source-text image via the ONE OperandText channel where the
+        // Admitted PER-FUNCTION: the raw source-text image via the ONE OperandText channel where the
         // function's §15.x.3 rule admits a numeric literal (see StrNum); Loud everywhere else — see Str's ⛔.
         public string Visit(BoundNumericLiteral n) => admitNumeric ? OperandText.AsString(n, owner.Num) : Loud(n);
         // ⛔ A FIGURATIVE CONSTANT IS A LEGAL INTRINSIC ARGUMENT, AND ITS IMAGE IS ALREADY WRITTEN DOWN ONCE

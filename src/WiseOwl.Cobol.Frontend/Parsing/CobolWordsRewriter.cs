@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// Two disjoint retypes: a synonym (EQUATE literal-2 / SUBSTITUTE literal-5) becomes its canonical keyword's token
 /// type, and a de-reserved word (UNDEFINE literal-3 / SUBSTITUTE literal-4) becomes an <c>IDENTIFIER</c>, so it
 /// drops out of its keyword syntax and is usable as a user word.
-/// <para><b>This retype is HALF the mechanism, and it cannot be the other half</b> (kb/Work PB250). It can only
+/// <para><b>This retype is HALF the mechanism, and it cannot be the other half</b>. It can only
 /// reach a word the lexer makes a keyword TOKEN; a word that lexes as a plain IDENTIFIER has no token type to
 /// retype, so the retype is a silent no-op for it in BOTH directions. Measured against ISO §2023:8.9 ∪ §2023:8.10, 88 words
 /// are in that class — ANYCASE and LOCALE among them, which is why <c>&gt;&gt;COBOL-WORDS EQUATE "LOCALE" …</c>
@@ -49,7 +49,7 @@ public static class CobolWordsRewriter
     /// <c>SUBSTITUTE "LEADING" BY "LEFTMOST"</c> then <c>FUNCTION TRIM(X LEFTMOST)</c>). Only an IDENTIFIER can
     /// still carry an unresolved word — either a synonym for a keyword the lexer does not tokenize, or a
     /// de-reserved keyword this rewriter just turned into one. The directive is applied to a word EXACTLY ONCE
-    /// (kb/Work PB250).</para>
+    ///.</para>
     /// </summary>
     public static string? CanonicalWordOf(IToken? tok, CobolWordsMap map)
         => tok is null ? null
@@ -63,12 +63,12 @@ public static class CobolWordsRewriter
     {
         if (tok is null) return false;
         if (map.IsEmpty || tok.Type != CobolKeywordTokens.IdentifierType)
-            return CobolKeywords.Same(tok.Text, keyword);   // a keyword is matched on the basic letters alone (kb/Work PB4240)
+            return CobolKeywords.Same(tok.Text, keyword);   // a keyword is matched on the basic letters alone
         return map.Is(tok.Text, keyword);
     }
 
     /// <summary>
-    /// ⛔ THE ONE RETYPE OF A GROUP'S WORDS, APPLIED BY THE LEXER AS IT EMITS EACH TOKEN (kb/Work PB1372, PB1915) —
+    /// ⛔ THE ONE RETYPE OF A GROUP'S WORDS, APPLIED BY THE LEXER AS IT EMITS EACH TOKEN —
     /// <see cref="CobolLexer"/> holds one (<c>SetCobolWords</c>, handed in by <see cref="TokenRetypes.PrimeLexer"/>)
     /// and calls <see cref="Apply"/> in <c>NextToken</c>, BEFORE it records the token as the "previous token" its
     /// context actions read and BEFORE it acts on the token's own mode. A retype that ran after lexing (the shape this
@@ -82,7 +82,7 @@ public static class CobolWordsRewriter
     /// becomes the canonical reserved/context word's token type, spelled canonically.</item>
     /// <item>DE-RESERVED (GR3 UNDEFINE literal-3 / GR4 SUBSTITUTE literal-4): a token of the de-reserved word's keyword
     /// type whose TEXT is that word becomes an <c>IDENTIFIER</c> keeping its source spelling. The text test is
-    /// load-bearing (kb/Work PB250): one token type can carry several COBOL words (<c>PIC : 'PICTURE' | 'PIC'</c>),
+    /// load-bearing: one token type can carry several COBOL words (<c>PIC : 'PICTURE' | 'PIC'</c>),
     /// while GR3/GR4 de-reserve exactly the one word the literal names.</item>
     /// </list>
     /// <see cref="Empty"/> is the no-directive plan: <see cref="Apply"/> is a no-op.</summary>

@@ -229,7 +229,7 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
 
 
 def case_01_the_classification_refuses_an_unclassified_input(expect):
-    """THE DRIFT RULE (kb/Work PB4333): the targets file with one declared input of Conformance left out of its differential
+    """THE DRIFT RULE: the targets file with one declared input of Conformance left out of its differential
     classes is refused by the graph's one reader, so the BUILD TARGETS audit is RED."""
     isolate()
     d = scratch_dir("gate-differential-graph-")

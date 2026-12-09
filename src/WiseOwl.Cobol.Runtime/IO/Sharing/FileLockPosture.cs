@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// ⛔ THE ONE PLACE THE OPERATING ENVIRONMENT'S SHARE MODE IS DECIDED — ISO §2023:9.1.15's <b>file lock</b>, as a
-/// derivation from the connector's sharing mode, rather than as a boolean at four stream sites (kb/Work PB740).
+/// derivation from the connector's sharing mode, rather than as a boolean at four stream sites.
 /// </summary>
 /// <remarks>
 /// <para>§2023:9.1.15 names two audiences for one sharing mode, and they need two different mechanisms:</para>
@@ -42,7 +42,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// connector reaches this class as READ ONLY (INPUT) or NO OTHER (every other mode) and the file lock it
 /// establishes against other run units is the one that mode's rule gives — no separate posture for "undetermined"
 /// exists.</para>
-/// <para>⛔ THE SHARE MODE IS HALF OF THE FILE LOCK, AND NOT ALWAYS THE WHOLE OF IT (kb/Work PB833). A host
+/// <para>⛔ THE SHARE MODE IS HALF OF THE FILE LOCK, AND NOT ALWAYS THE WHOLE OF IT. A host
 /// share mode is the only thing a process that takes part in no protocol ever meets, but .NET reaches it on Unix
 /// through ONE advisory <c>flock</c> whose only states are <c>LOCK_EX</c> (<see cref="FileShare.None"/>) and
 /// <c>LOCK_SH</c> (everything else), so rule 2's <i>"restricts … to input mode"</i> — admit a reader, refuse a
@@ -52,7 +52,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// rules"</i> — the rest is <see cref="RunUnitFileLock"/>, which publishes the connector's Table 19 column and
 /// tests the columns its request row refuses; the posture here is deliberately NOT widened to
 /// <see cref="FileShare.None"/> to compensate, which would refuse the reader rule 2 admits.</para>
-/// <para>⛔ AND ON A HOST WHOSE SHARE MODES ARE MANDATORY (Windows) THE SHARE MODE CAN OVER-RESTRICT (kb/Work PB3482). The
+/// <para>⛔ AND ON A HOST WHOSE SHARE MODES ARE MANDATORY (Windows) THE SHARE MODE CAN OVER-RESTRICT. The
 /// base posture of <c>SHARING WITH READ ONLY</c> is <see cref="FileShare.Read"/>, which refuses every WRITER, and Table 19
 /// admits a READ ONLY request beside an INPUT opener that holds a handle open for writing because its transaction still
 /// owes its COMMIT or ROLLBACK (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.10): the host refused an OPEN the table
@@ -73,7 +73,7 @@ public static class FileLockPosture
     /// input mode"</i> ⇒ <see cref="FileShare.Read"/>. 3) <i>"The sharing with all other mode allows concurrent
     /// access to a physical file through other file connectors specifying input, I-O, or extend mode"</i> ⇒
     /// <see cref="FileShare.ReadWrite"/>.</para>
-    /// <para>⚠ Rule 1 is the half this compiler had INVERTED (kb/Work PB740): a connector that wrote
+    /// <para>⚠ Rule 1 is the half this compiler had INVERTED: a connector that wrote
     /// <c>SHARING WITH NO OTHER</c> was a "sharing participant", and participants were given
     /// <see cref="FileShare.ReadWrite"/> — so writing the most restrictive sharing mode the standard has was
     /// what let a foreign process append to the file while the program held it open, measured across processes,
@@ -87,7 +87,7 @@ public static class FileLockPosture
     };
 
     /// <summary>⛔ THE SECOND POSTURE: the file lock of a connector whose first attempt the host refused although Table 19
-    /// admitted the OPEN (kb/Work PB3482). <c>SHARING WITH READ ONLY</c> <i>"restricts concurrent access to a physical
+    /// admitted the OPEN. <c>SHARING WITH READ ONLY</c> <i>"restricts concurrent access to a physical
     /// file through file connectors other than this one, to input mode"</i> (§2023:9.1.15 GR2), and an INPUT connector can still
     /// OWE WRITES: a connector under an active APPLY COMMIT clause that changed a record, was CLOSEd and re-OPENed INPUT
     /// keeps a handle open for writing until the COMMIT or ROLLBACK (docs/rearchitecture/DESIGN-runtime-library.md
@@ -120,7 +120,7 @@ public static class FileLockPosture
     /// and EXTEND write, I-O does both (§2023:14.9.35.4 GR3 — REWRITE replaces the record a READ retrieved, through the
     /// one connector).
     /// <para>⛔ THIS IS THE OPEN MODE'S FLOOR, NOT NECESSARILY A CONNECTOR'S ANSWER, and the distinction is
-    /// load-bearing (kb/Work PB771). An organization whose physical format is rewritten WHOLE has to read the
+    /// load-bearing. An organization whose physical format is rewritten WHOLE has to read the
     /// existing records before it can write them back, so its EXTEND handle genuinely needs
     /// <see cref="FileAccess.ReadWrite"/> where this mapping says <see cref="FileAccess.Write"/>.
     /// <c>FileConnector.HostAccess</c> is where a connector states what it actually takes, and this is its
@@ -143,7 +143,7 @@ public static class FileLockPosture
     /// off the medium rather than minted, kb/Work PB2692), the <c>OPEN EXTEND</c> that seeds the mint only when it
     /// is false, and <c>SequentialConnector.EnsureReaderCoherent</c> (a reader re-anchors at every frame when
     /// another run unit's writer may exist, kb/Work PB2692).
-    /// <para>⛔ IT DOES NOT DECIDE THE RELEASE (kb/Work PB1587, PB3415). <c>SequentialConnector.ReleaseRecord</c>'s
+    /// <para>⛔ IT DOES NOT DECIDE THE RELEASE. <c>SequentialConnector.ReleaseRecord</c>'s
     /// flush asks <see cref="AdmitsAnotherRunUnit"/>: §2023:14.9.51.4 GR12 releases the record to the operating
     /// environment at the WRITE, and §2023:9.1.15 GR2 admits an INPUT connector beside a <c>SHARING WITH READ ONLY</c>
     /// writer, so that writer flushes every record too; only <c>SHARING WITH NO OTHER</c> keeps the buffered

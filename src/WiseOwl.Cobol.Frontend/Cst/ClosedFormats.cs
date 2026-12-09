@@ -19,14 +19,14 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// <param name="Format">The general format, as every table that screens it names and cites it (<see cref="GeneralFormat"/>,
 /// kb/Work PB6452).</param>
 /// <param name="Diagnostic">The catalogue descriptor the refusal reports. §2023:13.16.2 keeps COBOL1941, allocated when
-/// it was closed alone (kb/Work PB487); the clause-list formats share COBOL1970 and the paragraph-list formats
+/// it was closed alone; the clause-list formats share COBOL1970 and the paragraph-list formats
 /// COBOL1971. Carried on the row, so neither refusal site re-derives the code from the noun.</param>
 public sealed record ClosedFormat(GeneralFormat Format, DiagnosticDescriptor Diagnostic)
 {
-    /// <summary>⛔ THE ONE WORDING OF THE REFUSAL, for both of its sites (kb/Work PB2533): <c>ClosedFormatPass</c>, which
+    /// <summary>⛔ THE ONE WORDING OF THE REFUSAL, for both of its sites: <c>ClosedFormatPass</c>, which
     /// refuses a word run the error production RECOGNIZED, and <c>CobolErrorStrategy</c>, which refuses a RESERVED word
     /// or a literal the data division's form cannot hold (<c>1,5</c>) written at the same position — a token the
-    /// production never begins with (kb/Work PB3373, PB3390).
+    /// production never begins with.
     /// <paramref name="owner"/> is the entry's own name (<see cref="ClosedFormats.OwnerName"/>) or null.</summary>
     public string Refusal(string word, string? owner, EditionInfo edition)
         => $"'{word}' is not a {Format.Noun} of the {Format.Subject}{(owner is { Length: > 0 } n ? $" for '{n}'" : "")} — the "
@@ -35,7 +35,7 @@ public sealed record ClosedFormat(GeneralFormat Format, DiagnosticDescriptor Dia
 }
 
 /// <summary>
-/// ⛔ THE ONE TABLE OF CLOSED GENERAL FORMATS whose residue is refused by name (kb/Work PB829), keyed by the
+/// ⛔ THE ONE TABLE OF CLOSED GENERAL FORMATS whose residue is refused by name, keyed by the
 /// parse-tree context of the alternative list that ends in the error production (either form).
 ///
 /// <para>WHY A TABLE AND NOT EIGHT DIAGNOSTIC SITES. The catch-all this closes (<c>genericClause :
@@ -128,7 +128,7 @@ public static class ClosedFormats
     /// <summary>The closed general format whose alternative list is the parser rule <paramref name="ruleIndex"/>, or null.</summary>
     public static ClosedFormat? OfRule(int ruleIndex) => ByRuleIndex.GetValueOrDefault(ruleIndex);
 
-    /// <summary>⛔ THE ERROR PRODUCTION'S TWO FORMS, by rule index (kb/Work PB3390) — the ONE place the parse layer
+    /// <summary>⛔ THE ERROR PRODUCTION'S TWO FORMS, by rule index — the ONE place the parse layer
     /// learns which rules they are. <c>unrecognizedClause</c> is written by every list that no level-number follows;
     /// <c>unrecognizedDataClause</c>, whose run holds no unsigned integer, by the data division's three entries, after
     /// whose period the next entry's level-number (ISO §2023:8.3.2.2.13) may come. <c>ClosedFormatDriftTests</c> holds each
@@ -142,8 +142,8 @@ public static class ClosedFormats
     /// <summary>⛔ THE REFUSAL OF ONE ERROR PRODUCTION NODE (either form) of a finished tree, for its two readers:
     /// <c>ClosedFormatPass</c>, which walks a tree that parsed, and the missing-period report
     /// (<see cref="Parsing.MissingPeriodStream.Violations"/>, kb/Work PB6811), which names the run a virtual period ends,
-    /// because a unit whose period is missing never reaches the pass (kb/Work PB4301). The code and the sentence: the run's
-    /// OPENING item as written (kb/Work PB3373), the computer-name refusal where the run fills that slot (kb/Work PB5920),
+    /// because a unit whose period is missing never reaches the pass. The code and the sentence: the run's
+    /// OPENING item as written, the computer-name refusal where the run fills that slot,
     /// and the row's own refusal otherwise; a node whose list has no row is refused all the same, naming the gap
     /// (<c>ClosedFormatDriftTests</c> makes it unreachable).</summary>
     public static (DiagnosticDescriptor Diagnostic, string Message) RefusalOf(ParserRuleContext production, EditionInfo edition)
@@ -185,7 +185,7 @@ public static class ClosedFormats
         return null;
     }
 
-    /// <summary>⛔ THE ONE READING OF THE COMPUTER-NAME SLOT (kb/Work PB5920): the header of the SOURCE-COMPUTER or
+    /// <summary>⛔ THE ONE READING OF THE COMPUTER-NAME SLOT: the header of the SOURCE-COMPUTER or
     /// OBJECT-COMPUTER paragraph whose <c>computer-name-1</c> position <paramref name="production"/> fills, or null where
     /// it fills none. A computer-name is a system-name, a COBOL word (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1), so a run that
     /// opens right after the header of a paragraph with no name and nothing else written is the name written as something
@@ -213,7 +213,7 @@ public static class ClosedFormats
         }
     }
 
-    /// <summary>The same reading of the computer-name slot asked of the parse in progress (kb/Work PB5985, PB6011): the parse
+    /// <summary>The same reading of the computer-name slot asked of the parse in progress: the parse
     /// layer refuses a RESERVED word (<c>OBJECT-COMPUTER. GLOBAL.</c>, <c>SOURCE-COMPUTER. MERGE.</c>) before any error
     /// production can take it, so it asks here, of its half-built context, whether the word stands where computer-name-1
     /// does: inside an OBJECT-COMPUTER paragraph that holds no name and no clause yet, or right after a SOURCE-COMPUTER paragraph
@@ -248,7 +248,7 @@ public static class ClosedFormats
     private const string SystemNameFormation =
         "\"The implementor may define rules for the formation of a system-name that add restrictions to the rules for formation of a COBOL word\"";
 
-    /// <summary>The COBOL7654 sentence (kb/Work PB5920), the one wording of both its reporters, the closed-format pass and the
+    /// <summary>The COBOL7654 sentence, the one wording of both its reporters, the closed-format pass and the
     /// parse layer: the paragraph whose computer-name-1 <paramref name="word"/> stands in, the rule that makes the computer-name
     /// a system-name in the edition in force, and what the standard says a system-name is. The 1985 text prints the rule once
     /// per paragraph (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1); the later texts define the system-name types in one subclause.</summary>
@@ -274,7 +274,7 @@ public static class ClosedFormats
         return head + $"a computer-name is a system-name, and a reserved word is never one ({EditionInfo.Designated(rule)}; {reservedRule})";
     }
 
-    /// <summary>⛔ THE ENTRY WHOSE OWN NAME IS STILL DUE (kb/Work PB4604, PB4788), or null where no entry waits for one.
+    /// <summary>⛔ THE ENTRY WHOSE OWN NAME IS STILL DUE, or null where no entry waits for one.
     /// ISO §2023:13.16.3 SR4: "the entry-name clause shall immediately follow the level-number" and, when it is not specified,
     /// the entry is a filler; so a data description entry whose context holds no data-name has two readings of the first
     /// word after its level-number, the entry-name and the first clause, and only a word that is neither is "not a
@@ -298,7 +298,7 @@ public static class ClosedFormats
         return null;
     }
 
-    /// <summary>⛔ THE RULES OF THE ENTRIES THAT PRINT <c>level-number [name] …</c> (kb/Work PB4788): the rules
+    /// <summary>⛔ THE RULES OF THE ENTRIES THAT PRINT <c>level-number [name] …</c>: the rules
     /// <see cref="EntryAwaitingItsName"/> reads off the parser's context, as names, for the walk that reads the open rules
     /// where the context holds none (<c>SCREEN SECTION.</c> then <c>01 LINKAGE SECTION.</c>: the section's entry loop fails
     /// its prediction at LINKAGE with the parser before the level-number, so no entry context exists yet). One list for both

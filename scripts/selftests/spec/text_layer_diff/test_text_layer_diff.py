@@ -587,7 +587,7 @@ def _row(words: str, x0: float, y0: float, size: float = 10.0) -> list:
 
 
 def case_22_a_converted_page_is_read_as_its_converter_read_it(expect):
-    """2002 (kb/Work PB4813): the running header (the edition line and the clause title) and the footer (the folio and the
+    """2002: the running header (the edition line and the clause title) and the footer (the folio and the
     copyright line) are dropped by text_layer.py's own rule, the per-copy stamp with them; the words are read in printed
     rows top to bottom, so a general format the layer streams at the page's end is read at its place; a two-column page
     (the index) is read column by column."""

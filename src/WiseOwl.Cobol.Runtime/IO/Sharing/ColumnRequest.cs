@@ -14,14 +14,14 @@ internal enum ColumnPublication
     Conflict,
 
     /// <summary>Every try lost its race, or the host may not write where it publishes: the request cannot publish, but the
-    /// holders already there are still seen (kb/Work PB2917, PB3518, PB3632).</summary>
+    /// holders already there are still seen.</summary>
     Exhausted,
 
     /// <summary>The host carries no lock here: nothing can be published, and nothing tested.</summary>
     Unavailable,
 }
 
-/// <summary>⛔ ONE HOST'S PRIMITIVES FOR ONE REQUEST of <see cref="ColumnLockProtocol.Establish"/> (kb/Work PB6546): made by the
+/// <summary>⛔ ONE HOST'S PRIMITIVES FOR ONE REQUEST of <see cref="ColumnLockProtocol.Establish"/>: made by the
 /// host's <see cref="ColumnLockProtocol.Begin"/> over the resource it publishes through (a new one, or the superseded hold's), and
 /// asked by the protocol exactly once each, in this order: <see cref="Publish"/>, <see cref="OthersHold"/> (also after an
 /// <see cref="ColumnPublication.Exhausted"/> publication), then <see cref="Keep"/> when the request stands or

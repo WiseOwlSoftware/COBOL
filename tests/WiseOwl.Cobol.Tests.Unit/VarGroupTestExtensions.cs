@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>What the tests assert of a <see cref="CobolVarGroup"/> carrier's components (kb/Work PB6534).</summary>
+/// <summary>What the tests assert of a <see cref="CobolVarGroup"/> carrier's components.</summary>
 internal static class VarGroupTestExtensions
 {
     /// <summary>Each component's content, in order: what the tests compare with the values they compute.</summary>

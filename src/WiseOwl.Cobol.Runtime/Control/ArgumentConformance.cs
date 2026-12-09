@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// <list type="bullet">
 /// <item>a method §2023:9.3.6 has BOUND (<see cref="ActivationMatch"/>), asked at run time of a universal INVOKE by
 /// §2023:14.9.23.4 GR7c ("the rules for conformance specified in 14.8.2, Parameters and 14.8.3, Returning items apply"), a
-/// violation being EC-OO-UNIVERSAL, and at compile time of a typed one (kb/Work PB2077): <see cref="ParameterViolation"/>,
+/// violation being EC-OO-UNIVERSAL, and at compile time of a typed one: <see cref="ParameterViolation"/>,
 /// with <see cref="ActiveClassFormalViolation"/> for an ACTIVE-CLASS formal;</item>
-/// <item>a CALL whose activated program is located by name at run time (kb/Work PB165), through
+/// <item>a CALL whose activated program is located by name at run time, through
 /// <see cref="BoundaryItem"/> at <c>ProgramTable.CallProgram</c>, and every bind-time lane whose formals are known
 /// (<c>ParameterConformance</c>): <see cref="CallArgumentViolation"/>.</item>
 /// </list>
@@ -24,7 +24,7 @@ public static class ArgumentConformance
 {
     /// <summary>ISO §2023:14.8.2 for a BY REFERENCE parameter of a method §2023:9.3.6 has BOUND: asked at run time of a method
     /// bound through a universal receiver (§2023:14.9.23.4 GR7c) and at compile time of a typed one (§2023:14.9.23.3 SR5c,
-    /// §2023:14.8.1) — one relation read at two times (kb/Work PB2077). Null when the pair conforms, else the reason. The
+    /// §2023:14.8.1) — one relation read at two times. Null when the pair conforms, else the reason. The
     /// elementary and object-reference identities of §2023:14.8.2.3.2 rules 1-3 are what match rule 3 d)/e) already
     /// proved (rule 4, an ACTIVE-CLASS formal, depends on the invocation and is <see cref="ActiveClassFormalViolation"/>'s);
     /// what remains is the group rules of §2023:14.8.2.2 and the class-pointer paragraph's "of the same type", which 3 e)'s
@@ -131,7 +131,7 @@ public static class ArgumentConformance
             : ByContentViolation(argument, formal, specifiedProgram, c);
     }
 
-    /// <summary>⛔ THE CONFORMANCE OF ONE UNIVERSAL OR TYPED ARGUMENT TO A METHOD BOUND BY NAME ALONE (kb/Work PB5686): COBOL-2002
+    /// <summary>⛔ THE CONFORMANCE OF ONE UNIVERSAL OR TYPED ARGUMENT TO A METHOD BOUND BY NAME ALONE: COBOL-2002
     /// resolves a method by its name ("if a method with the method-name specified in the invocation is defined in the class of
     /// the object, that method is bound", §2002:9.3.5), so there is no MATCH to ask first, and the bound method's formal
     /// parameter must satisfy §2002:14.7.1 ("Parameters") whole — "the rules for conformance specified in 14.7 ... apply. If a

@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE CLAUSES A CONFORMANCE REASON CITES, AS THE EDITION IN FORCE NUMBERS THEM (kb/Work PB6717): the one table the reasons of
+/// ⛔ THE CLAUSES A CONFORMANCE REASON CITES, AS THE EDITION IN FORCE NUMBERS THEM: the one table the reasons of
 /// <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/> and <see cref="ActivationClauses"/> cite from, so a COBOL-2002
 /// or COBOL-2014 compile reports the rule of its own edition and not the 2023 number. The conformance chapter's rules are written
 /// alike in the three editions (§2002:14.7, §2014:14.8, §2023:14.8.2 and §2023:14.8.3), its rule numbers and "Additionally" letters

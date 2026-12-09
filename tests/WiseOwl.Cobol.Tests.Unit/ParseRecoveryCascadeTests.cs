@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <list type="bullet">
 /// <item>a user-defined word in the faulted sentence's tail, not followed by a period, stopped the resynchronization as
 /// a possible paragraph header (ISO §2023:14.4.3: "A paragraph consists of a paragraph-name followed by a separator period"),
-/// and the procedure division's own recovery then swallowed every later sentence, its faults with it (PB4299);</item>
+/// and the procedure division's own recovery then swallowed every later sentence, its faults with it;</item>
 /// <item>a fault caught by the rule of a statement an explicit scope terminator closes ended that rule, and its END-x
 /// met no open statement, a false COBOL0306 for a statement the source holds (§2023:14.5.3.2; PB4382, PB4299 R10);</item>
 /// <item>a WHEN OTHER phrase written in its place drew COBOL2073 "at most once, and only after every WHEN phrase" where

@@ -174,7 +174,7 @@ def parse_file(path: str) -> list[Group]:
     return groups
 
 
-# ── THE ONE EXTERNAL-CORPUS POPULATION (PB209) ────────────────────────────────────────────────────────────
+# ── THE ONE EXTERNAL-CORPUS POPULATION ────────────────────────────────────────────────────────────
 #
 # ⛔ WHY THIS SECTION EXISTS. Until 2026-08-31 the differential defined "the corpus" INSIDE its own worker
 # (`run_case` re-derived "has a COBOL member AND has a compile check" inline), while every reachability sweep

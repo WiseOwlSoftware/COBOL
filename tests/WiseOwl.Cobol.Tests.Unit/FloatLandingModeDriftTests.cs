@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE FLOAT→FIXED QUANTIZER TAKES THE STATEMENT'S ROUNDING DECISION, AND TAKES IT ONCE (kb/Work PB647).
+/// ⛔ THE FLOAT→FIXED QUANTIZER TAKES THE STATEMENT'S ROUNDING DECISION, AND TAKES IT ONCE.
 /// <para>
 /// The arithmetic channel's quantizer (<c>CobolIntrinsics.FromDouble</c>) hard-coded
 /// <see cref="CobolRounding.NearestAwayFromZero"/> at a working scale while the MOVE channel
@@ -73,7 +73,7 @@ public sealed class FloatLandingModeDriftTests
         Assert.Equal(scale, Rcv(intDigits, scale, mode).FloatLanding(finalTransfer: true).Scale);
 
     /// <summary>
-    /// INVARIANT 3 — A NESTED INTERMEDIATE IS NOT QUANTIZED AT ALL; IT KEEPS ITS BINARY64 (kb/Work PB653).
+    /// INVARIANT 3 — A NESTED INTERMEDIATE IS NOT QUANTIZED AT ALL; IT KEEPS ITS BINARY64.
     /// It never inherits the receiver's MODE, because the ROUNDED phrase binds to the transfer into the resultant
     /// identifier (§2023:14.7.4.3 rules 3–10 each say "the resultant identifier") and the single receiver store
     /// performs it — but it must not inherit a receiver-derived SCALE either. A ≥9 working scale truncates the
@@ -85,7 +85,7 @@ public sealed class FloatLandingModeDriftTests
     /// <para>The alternative — guard digits, as <c>Divide</c>'s nested arm carries them — is what this
     /// invariant exists to REFUSE: a landing has no bound on how many multiplications sit above it, so a guarded
     /// scale accumulates until the Int128 carrier wraps (two scale-23 operands multiply to scale 46). <c>Divide</c>
-    /// adds its guard to its operands' precision and decides its lane from a digit bound (kb/Work PB3538). Keeping the
+    /// adds its guard to its operands' precision and decides its lane from a digit bound. Keeping the
     /// binary64 is the shape that has no tuning constant in it at all.</para>
     /// </summary>
     [Theory]
@@ -134,7 +134,7 @@ public sealed class FloatLandingModeDriftTests
     /// defect: the mode became a parameter, but a body that still writes <c>CobolRounding.Something</c> into the
     /// quantization silently overrides it, and no golden would say so — the value would simply be wrong in one
     /// channel again. The file names no mode constant at all: it used to name <see cref="CobolRounding.Prohibited"/>
-    /// to test for the §2023:14.7.4.3 GR7 raise, which the landing's own rounding decision now makes (kb/Work PB3990).
+    /// to test for the §2023:14.7.4.3 GR7 raise, which the landing's own rounding decision now makes.
     /// </summary>
     [Fact]
     public void TheRuntimeQuantizer_HardCodesNoRoundingMode()
@@ -148,7 +148,7 @@ public sealed class FloatLandingModeDriftTests
     }
 
     /// <summary>
-    /// INVARIANT 6 — AND NEITHER CONSUMER RE-DERIVES THE DECISION'S RECEIVER-SHAPE HALF (kb/Work PB653).
+    /// INVARIANT 6 — AND NEITHER CONSUMER RE-DERIVES THE DECISION'S RECEIVER-SHAPE HALF.
     /// This is the drift that produced the defect in the first place: <c>FloatLanding</c> returned a bare
     /// <c>(scale, mode)</c> pair, so "do not quantize at all" had nowhere to live and each consumer tested
     /// <c>Receiver.Real</c> / <c>Receiver.Receiverless</c> for itself — two private copies of half a rule, and

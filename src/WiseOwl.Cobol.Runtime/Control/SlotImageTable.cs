@@ -4,12 +4,12 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// What one run unit has imaged: the inverse of the slot-image tokens <see cref="PointerImage"/> and
-/// <see cref="MessageTagImage"/> render (kb/Work PB4838). A file record carries a pointer or message-tag leaf as its 8-position
+/// <see cref="MessageTagImage"/> render. A file record carries a pointer or message-tag leaf as its 8-position
 /// token (docs/CONFORMANCE.md §7 DOC-A.1-216, DOC-A.1-212) and READ, RETURN and SORT GIVING restore the reference the token names
 /// — which only the run unit that rendered it can do, so the table lives on <see cref="RunUnit"/> and a token another
 /// run unit rendered is not in it. Both token spaces start at a random per-process epoch (<see cref="PointerImage.Epoch"/>),
 /// so a token another PROCESS wrote collides with one of this run unit's only by a chance of about n/2^30 (review R1-1).
-/// <para>⛔ EVERY ENTRY IS HELD STRONGLY UNTIL THE STORAGE IT NAMES ENDS (kb/Work PB5928). A token on a file is the program still holding the
+/// <para>⛔ EVERY ENTRY IS HELD STRONGLY UNTIL THE STORAGE IT NAMES ENDS. A token on a file is the program still holding the
 /// reference: READ must restore it for as long as the thing it names lives, so no entry is ever weak. Each is a <see cref="PointerImage.ImagedEntry"/>,
 /// and one whose life has ENDED (a cell life at FREE or CANCEL) is dropped by a sweep that runs each time the table has doubled, so a long batch that
 /// images a million ALLOCATEd and FREEd cells retains none of them (review R1-2). An entry that names no storage life (a program name, an addressless
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime;
 internal sealed class SlotImageTable
 {
     private const int FirstSweepAt = 1024;
-    private const int SerialBits = 8;                        // the message-serial bits a token carries itself (kb/Work PB4926)
+    private const int SerialBits = 8;                        // the message-serial bits a token carries itself
     private const long SerialMask = (1L << SerialBits) - 1;
     private static long s_lastTagBlock;   // PROCESS-wide, like the pointer bases: two run units of one process never issue the same tag block (review R2-1)
 
@@ -60,7 +60,7 @@ internal sealed class SlotImageTable
     /// (a process-wide serial, so no two run units of a process share one) above the low <see cref="SerialBits"/> bits of the message serial number.
     /// The message serial number rides IN the token, because the tag read back must reply to the message it was sent for; the table holds
     /// one entry per (party, serial block), never one per message, so a long SEND/RECEIVE batch grows it by one entry per
-    /// 2^<see cref="SerialBits"/> messages of a party (kb/Work PB4926).</summary>
+    /// 2^<see cref="SerialBits"/> messages of a party.</summary>
     internal long TagId(MessageTag tag)
     {
         long high = tag.Message >> SerialBits;

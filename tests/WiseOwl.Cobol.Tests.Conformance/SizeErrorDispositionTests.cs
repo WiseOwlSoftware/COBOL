@@ -51,7 +51,7 @@ public sealed class SizeErrorDispositionTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>The NATIVE-arithmetic twin (kb/Work PB639): the size error is on the RESULT's transfer into the
+    /// <summary>The NATIVE-arithmetic twin: the size error is on the RESULT's transfer into the
     /// receiver (§2023:14.7.5 case 3), not on an intermediate, so the receiver is a fixed-point picture the aligned
     /// value cannot hold rather than a decimal128 escape.</summary>
     private static string ProgNative(string turn, string body) => $$"""
@@ -246,8 +246,8 @@ public sealed class SizeErrorDispositionTests
     // §2023:14.9.12.4 GR6c: the remainder is a resultant too; 59 / 30 leaves 29, past PIC 9, so R keeps 0 and NOT is skipped.
     [InlineData("NATIVE", "DIVIDE 59 BY 30 GIVING A REMAINDER R", "A=001 E=  0 R=0 F=-")]
     [InlineData("NATIVE", "DIVIDE 66 BY 30 GIVING A REMAINDER R", "A=002 E=  0 R=6 F=N")]
-    // §2023:14.9.12.4 GR6c after a QUOTIENT size error (kb/Work PB3975): 4003 / 2 = 2001 is past PIC 9(3), so A keeps 7 and,
-    // the NOT-only statement keeping every receiver as the ON phrase does (PB3989), no remainder is stored (R keeps 0).
+    // §2023:14.9.12.4 GR6c after a QUOTIENT size error: 4003 / 2 = 2001 is past PIC 9(3), so A keeps 7 and,
+    // the NOT-only statement keeping every receiver as the ON phrase does (kb/Work PB3989), no remainder is stored (R keeps 0).
     [InlineData("NATIVE", "DIVIDE 4003 BY 2 GIVING A REMAINDER R", "A=007 E=  0 R=0 F=-")]
     [InlineData("STANDARD-DECIMAL", "DIVIDE 4003 BY 2 GIVING A REMAINDER R", "A=007 E=  0 R=0 F=-")]
     public void NotSizeErrorAlone_CheckingOff_LeavesTheResultant_AndRunsOnlyWithoutASizeError(
@@ -412,7 +412,7 @@ public sealed class SizeErrorDispositionTests
     [InlineData("IF NOT FUNCTION INTEGER (B / Z) > 1 DISPLAY \"T\" ELSE DISPLAY \"F\".", "T")]
     [InlineData("IF FUNCTION MAX (1 FUNCTION INTEGER (B / Z)) IS POSITIVE DISPLAY \"T\" ELSE DISPLAY \"F\".", "F")]
     [InlineData("IF FUNCTION INTEGER (B / 1) > 1 DISPLAY \"T\" ELSE DISPLAY \"F\".", "T")] // control
-    // EVALUATE (kb/Work PB5559): the subject's relation to each WHEN object is a leaf, as is a WHEN condition and each bound of
+    // EVALUATE: the subject's relation to each WHEN object is a leaf, as is a WHEN condition and each bound of
     // a THRU range; a false leaf selects WHEN OTHER, and EVALUATE FALSE selects the WHEN whose condition is false.
     [InlineData("EVALUATE B / Z WHEN 1 DISPLAY \"T\" WHEN OTHER DISPLAY \"F\" END-EVALUATE.", "F")]
     [InlineData("EVALUATE B WHEN B / Z DISPLAY \"T\" WHEN OTHER DISPLAY \"F\" END-EVALUATE.", "F")]
@@ -420,7 +420,7 @@ public sealed class SizeErrorDispositionTests
     [InlineData("EVALUATE TRUE WHEN B / Z > 1 DISPLAY \"T\" WHEN OTHER DISPLAY \"F\" END-EVALUATE.", "F")]
     [InlineData("EVALUATE FALSE WHEN B / Z > 1 DISPLAY \"T\" WHEN OTHER DISPLAY \"F\" END-EVALUATE.", "T")]
     [InlineData("EVALUATE B / 1 WHEN 5 DISPLAY \"T\" WHEN OTHER DISPLAY \"F\" END-EVALUATE.", "T")]   // control
-    // SEARCH and SEARCH ALL (kb/Work PB5559): the WHEN condition is false at every element, so the search runs AT END.
+    // SEARCH and SEARCH ALL: the WHEN condition is false at every element, so the search runs AT END.
     [InlineData("SET IX TO 1 SEARCH TE AT END DISPLAY \"F\" WHEN TK (IX) = B / Z DISPLAY \"T\" END-SEARCH.", "F")]
     [InlineData("SEARCH ALL TE AT END DISPLAY \"F\" WHEN TK (IX) = B / Z DISPLAY \"T\" END-SEARCH.", "F")]
     [InlineData("SET IX TO 1 SEARCH TE AT END DISPLAY \"F\" WHEN TK (IX) = B / 1 DISPLAY \"T\" END-SEARCH.", "T")]   // control
@@ -580,7 +580,7 @@ public sealed class SizeErrorDispositionTests
     /// <c>CobolNum.RescaleEscape</c>, kb/Work PB69's "stays loud") is the same condition and takes the same
     /// disposition: a subscript expression whose alignment overflows terminates loudly, not with a stack trace.
     /// The statement that reaches the lane is a numeric CONDITION: DISPLAY of a selecting function no longer aligns its
-    /// arguments - it shows the selected argument's own item (kb/Work PB3514), so <c>DISPLAY FUNCTION MAX(BIG F)</c> prints
+    /// arguments - it shows the selected argument's own item, so <c>DISPLAY FUNCTION MAX(BIG F)</c> prints
     /// BIG whole where it used to terminate for a value that is perfectly representable.</summary>
     [Fact]
     public void NativeReceiverlessOverflow_TerminatesLoudly()

@@ -5,7 +5,7 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ <b>ONE REPORT PER WRITTEN REFERENCE, IN ONE LEDGER</b> (kb/Work PB70, PB3230). Several binders ask about the same
+/// ⛔ <b>ONE REPORT PER WRITTEN REFERENCE, IN ONE LEDGER</b>. Several binders ask about the same
 /// written reference (SET classifies its operand and then binds it; a receiving chokepoint resolves what a screen already
 /// resolved), and each such ask must reach the same answer while the reference is reported once. The ledger is keyed by
 /// the written node's IDENTITY (a <see cref="ParserRuleContext"/> or a token) and by the rule the report is about, so a
@@ -25,7 +25,7 @@ internal sealed class ReferenceReports
 
     /// <summary>True when the data reference or reference modifier <paramref name="written"/> has been reported about
     /// itself (<see cref="ReferenceReportRule.Reference"/>): a null answer the receiving chokepoint gets back is then
-    /// already reported, never silently dropped (kb/Work PB70).</summary>
+    /// already reported, never silently dropped.</summary>
     internal bool WasReported(ParserRuleContext written) => _reported.Contains((ReferenceReportRule.Reference, written));
 
     /// <summary>Equality by the rule and the written node's identity: two parse nodes with the same text are two references.</summary>

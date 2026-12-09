@@ -1,4 +1,4 @@
-"""docchecks/common.py — the shapes every documentation check shares (kb/Work PB4453).
+"""docchecks/common.py — the shapes every documentation check shares.
 
 A documentation check is a PURE FUNCTION of the text it is given: `name`, `inputs(root) -> inputs` reads the tree, and
 `judge(inputs) -> findings` decides. Keeping the two apart is what lets each module's self-test plant a violation in
@@ -20,14 +20,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "spec"))
 
 #: The compiler-side facts the documents state (`tests/doc-facts/compiler-facts.json`, written by the Unit test
 #: DocumentedFactsDriftTests and held equal to the compiler there): the Markdown is checked against THIS FILE, so a
-#: compiler test never opens a Markdown file (kb/Work PB4453).
+#: compiler test never opens a Markdown file.
 FACTS_PATH = "tests/doc-facts/compiler-facts.json"
 VCR = "docs/VERSION_CHANGE_REFERENCE.md"
 README = "README.md"
 
 #: A row of docs/VERSION_CHANGE_REFERENCE.md starts with its number: `28`, `130e` (Tables 1-6) or `7.20` / `7.20a` (Table 7's
 #: dotted per-table numbering, which kb/Work PB300 once found missing). The ONE grammar of it: `facts.py` and `vcr.py` both
-#: read the table, and each used to carry its own copy (kb/Work PB4475).
+#: read the table, and each used to carry its own copy.
 ROW_NUMBER = re.compile(r"^\|\s*([0-9]+(?:\.[0-9]+)?[a-z]?)\s*\|")
 
 

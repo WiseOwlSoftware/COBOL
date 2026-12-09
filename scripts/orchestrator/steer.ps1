@@ -3,7 +3,7 @@
 .SYNOPSIS
   The OPERATOR's one way to steer the orchestrator loop: name the unit it runs next, with the reason and instruction.
 .DESCRIPTION
-  Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 4.8 (kb/Work PB2596). Writes the operator's handoff
+  Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 4.8. Writes the operator's handoff
   <coord>\handoff.operator.json ({unit: operator, outcome: done, next_unit, next_unit_reason, summary}), VALIDATED against
   handoff.schema.json before it lands (an invalid one is refused and nothing is written). It may be written at any time,
   while a unit runs or while the loop is stopped. At its next choice the supervisor passes it to next_unit.py, where it
@@ -12,7 +12,7 @@
   beside that unit's log and copies it to handoff.last.json, so the unit reads the operator's instruction as its previous
   handoff. `orchestrate.ps1 -Unit` writes its first unit through this script, so there is no second steering path.
   -Show prints the pending steer; -Withdraw removes it unconsumed.
-  -CampaignOnly <reason> writes the CAMPAIGN-ONLY steer, <coord>/campaign-only.json (kb/Work PB6570): until
+  -CampaignOnly <reason> writes the CAMPAIGN-ONLY steer, <coord>/campaign-only.json: until
   -EndCampaignOnly removes it, every wave-type choice is the campaign's (no fix-lane wave between campaign waves) and a
   campaign with no ready note idles instead of starting other work. It is not consumed by a choice: it holds until ended,
   and the supervisor reads it at every choice, so neither needs a restart. -Show prints it too.
@@ -48,7 +48,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $path = if ($OutFile) { $OutFile } else { Join-Path $CoordDir 'handoff.operator.json' }
 
-# next_unit.py CAMPAIGN_ONLY names the same file (kb/Work PB6570).
+# next_unit.py CAMPAIGN_ONLY names the same file.
 $only = Join-Path $CoordDir 'campaign-only.json'
 if ($Show) {
     if (Test-Path $path) { Get-Content $path -Raw } else { Write-Host "no operator steer pending ($path)" }

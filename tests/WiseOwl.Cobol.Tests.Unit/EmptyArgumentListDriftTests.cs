@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ NO VARIADIC INTRINSIC BODY INVENTS A VALUE FOR AN EMPTY ARGUMENT LIST (kb/Work PB257).
+/// ⛔ NO VARIADIC INTRINSIC BODY INVENTS A VALUE FOR AN EMPTY ARGUMENT LIST.
 ///
 /// <para><b>The rule.</b> ISO <b>§2023:15.3</b> — "The evaluation of an ALL subscript shall result in at least one
 /// argument, otherwise the result of the reference to the function-identifier is undefined" — plus each
@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// without a hand-maintained list of bodies (CLAUDE.md rule 5). <see cref="NoIntrinsicBody_InventsAValueForAnEmptyArgumentList"/>
 /// bans the SHAPE — a variadic body testing its array for emptiness and answering anyway — structurally and
 /// with no exemption list. <see cref="EveryVariadicIntrinsicBody_AssertsTheInvariantOrForwardsTheWholeArray"/>
-/// is the positive half: every <c>params</c> span declaration (kb/Work PB2636) in <c>src/WiseOwl.Cobol.Runtime/Intrinsics</c> either
+/// is the positive half: every <c>params</c> span declaration in <c>src/WiseOwl.Cobol.Runtime/Intrinsics</c> either
 /// calls <c>RequireArguments</c> itself or hands the WHOLE array to a body that does, which is what makes the
 /// delegating bodies (STANDARD-DEVIATION over VARIANCE, MEAN over SUM, RANGE over MAX/MIN) correct by
 /// construction rather than by exemption. Both read only lines that are not wholly comments, so this file's own
@@ -128,7 +128,7 @@ public sealed class EmptyArgumentListDriftTests
     /// <c>CobolDec</c> and <c>Int128</c>, the three copies of the same ten statistical functions — because a
     /// variadic STRING list is a different question: §2023:15.18 CONCAT and §2023:15.96 TRIM have returned-value rules
     /// that define their own empty cases. The extremes of every carrier reach the invariant through the one
-    /// selection rule, <c>ExtremeIndex</c>, whose own first statement the fact asserts (kb/Work PB2635).</para></remarks>
+    /// selection rule, <c>ExtremeIndex</c>, whose own first statement the fact asserts.</para></remarks>
     [Fact]
     public void EveryVariadicNumericIntrinsicBody_AssertsTheAtLeastOneArgumentInvariant()
     {
@@ -157,7 +157,7 @@ public sealed class EmptyArgumentListDriftTests
                     body += b + "\n";
                 }
                 // A selection body (MAX / MIN / ORD-MAX / ORD-MIN) asserts it through the ONE selection rule, which the
-                // fact below holds to the assertion (kb/Work PB2635): a call SHAPE, not an exemption list.
+                // fact below holds to the assertion: a call SHAPE, not an exemption list.
                 if (!body.Contains($"RequireArguments({arr}.Length", StringComparison.Ordinal)
                     && !body.Contains("ExtremeIndex(new ", StringComparison.Ordinal))
                     offenders.Add($"{Path.GetRelativePath(TestRepo.Root, file)}:{i + 1}  {t}");

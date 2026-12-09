@@ -33,7 +33,7 @@ public sealed partial class SpecialNamesBinder
     /// table per evaluation. SORT / MERGE / the indexed-file key registrations render their alphabet inline because
     /// each of those runs once per statement; a WHEN does not. The carriers are made at BIND, so the field exists
     /// before any body that names it is rendered.</para>
-    /// <para>The carriers are the unit's fact set <see cref="DataBindState.RangeCollations"/> (kb/Work PB3214): this binder
+    /// <para>The carriers are the unit's fact set <see cref="DataBindState.RangeCollations"/>: this binder
     /// appends to it and keeps only the two indexes below, which answer whether it already made an alphabet's carrier.</para></summary>
     private IAppends<RangeCollationCarrier> RangeCollations => _host.State.RangeCollations;
 
@@ -67,8 +67,8 @@ public sealed partial class SpecialNamesBinder
     /// <summary>⛔ THE EDITION GATE OF THE <c>[ IN alphabet-name-1 ]</c> RANGE PHRASE — a COBOL-2002 addition
     /// (the construct catalogue <c>range-in-alphabet-2002</c>; the edge is QUOTED in the row from §1985:VI.6.13.4 GR1g, §2002:14.6.7 and §2002:F.2 item 136,
     /// kb/Work PB1015, PB3965). It sits at the one resolver and not in the parse arm because the phrase is decided by SYMBOL: IN is
-    /// an optional word (PB983), so `THRU "M" AL` is the phrase only when AL names an alphabet, and an EVALUATE
-    /// identifier-4 `IN AL` parses as a qualification until EvaluateBinder peels it (PB843). No recognition-time
+    /// an optional word, so `THRU "M" AL` is the phrase only when AL names an alphabet, and an EVALUATE
+    /// identifier-4 `IN AL` parses as a qualification until EvaluateBinder peels it. No recognition-time
     /// arm can see those spellings; every spelling reaches here once it IS the phrase. The VALUE clause's
     /// no-THROUGH refusal (§2023:13.18.63.3 SR31, DiagnosticCatalog.ValueAlphabetWithoutThrough) calls it too, so a phrase the
     /// binder refuses for another reason still names its edition.</summary>
@@ -95,7 +95,7 @@ public sealed partial class SpecialNamesBinder
         string alphabetName = written.GetText();
         string alphabetNameWritten = WrittenSource.Of(written);
         // The TYPE first: a word that names no alphabet at all is not alphabet-name-1, whatever the range's class —
-        // and since IN is an optional word (kb/Work PB983), a stray trailing word after a THROUGH range reaches here
+        // and since IN is an optional word, a stray trailing word after a THROUGH range reaches here
         // too, so it must be told it names nothing rather than that the range's class forbids a phrase it never was.
         if (!IsAlphabetName(alphabetName))
         {
@@ -109,7 +109,7 @@ public sealed partial class SpecialNamesBinder
         // orders a numeric range algebraically and names no sequence at all, and GR2 (the sequence rule) is
         // written for "alphanumeric or national literals"; a boolean range cannot carry THROUGH in the first place
         // (§2023:14.9.13.3 SR4 / §2023:13.18.63.3 SR29). ⛔ THE SAME PREDICATE THE EC GATES ASK — §2023:14.7.8 GR2 owns the sequence,
-        // the IN phrase and the exception together, so the three sites read one antecedent (kb/Work PB401).
+        // the IN phrase and the exception together, so the three sites read one antecedent.
         if (!CollatingSelection.IsCollatedThroughRange(rangeClass))
         {
             Edition.Error(DiagnosticCatalog.RangeAlphabetOperandClass, $"{where}: 'IN {alphabetNameWritten}' may be "
@@ -172,7 +172,7 @@ public sealed partial class SpecialNamesBinder
     /// character set), so the ONE question every site that needs a CODED CHARACTER SET asks is this one (kb/Work PB64
     /// T5 — the class condition's alphabet-name-1 today; the CLASS / SYMBOLIC CHARACTERS <c>IN</c> phrases and CODE-SET
     /// when they bind, kb/Work PB110). An undeclared name is not a locale alphabet — its own diagnostic is elsewhere.
-    /// A predicate, recording no §2023:8.3.2.2 use (kb/Work PB3153): a true answer is a refusal at every asker.</summary>
+    /// A predicate, recording no §2023:8.3.2.2 use: a true answer is a refusal at every asker.</summary>
     public bool IsLocaleAlphabet(string alphabetName) => _host.Symbols.Configuration.IsLocaleAlphabet(alphabetName);
 
     /// <summary>⛔ THE ONE resolver of an alphabet-name referenced where a CODED CHARACTER SET is required (ISO
@@ -181,7 +181,7 @@ public sealed partial class SpecialNamesBinder
     /// shares — a LOCALE alphabet defines a collating sequence only (Table 6's blank row → COBOL1669, citing
     /// <paramref name="rule"/>), and an undeclared name is COBOL0898 naming the site. Null on either refusal.
     /// <paramref name="written"/> is the reference, identified through the symbol table, whose element's §2023:8.3.2.2 census
-    /// records the use (kb/Work PB3153).</summary>
+    /// records the use.</summary>
     internal CodedCharacterSet? CodedCharacterSetOf(Antlr4.Runtime.ParserRuleContext written, string site, string rule)
     {
         string alphabetName = WrittenSource.Of(written);
@@ -216,11 +216,11 @@ public sealed partial class SpecialNamesBinder
         // ALPHABET … FOR ALPHANUMERIC/NATIONAL — the FOR phrase edition gate is now VersionConformancePass
         // ParseArm.VisitAlphabetClause (14g.4, recognition), as is the UCS-4/UTF-8/UTF-16 phrase gate
         // (alphabet-national-2002). The ISO position for the FOR phrase is between the name and IS
-        // (§2023:12.3.7.2); a FOR phrase after the definition is refused by name in ClosedFormatPass (kb/Work PB977)
+        // (§2023:12.3.7.2); a FOR phrase after the definition is refused by name in ClosedFormatPass
         // and read here only to recover.
         var word = alpha.cobolWord().Start;   // the declaring word, where the name's entry stands
         string name = word.Text;
-        _host.Words.DeclareUserWord(name, UserWordKind.AlphabetName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+        _host.Words.DeclareUserWord(name, UserWordKind.AlphabetName);   // §2023:8.3.2.2 — the one declaration funnel
         var def = alpha.alphabetDefinition();
         bool national = ForPhraseIsNational(alpha.specialNamesForPhrase(), alpha.misplacedSpecialNamesForPhrase());
         // `IS LOCALE [locale-name-2]` — either branch (§2023:12.3.7.2): Annex A.4.9 item 10 ("LOCALE phrases in the
@@ -265,7 +265,7 @@ public sealed partial class SpecialNamesBinder
         if (CodeSetNameOf(def, _host.CobolWords) is { } wrongBranch)
         {
             // An edition without the national coded character sets has refused the name at its gate (the version pass's
-            // AlphabetNational2002 check), and the branch rule below is that later edition's (kb/Work PB6028).
+            // AlphabetNational2002 check), and the branch rule below is that later edition's.
             if (ConstructRegistry.VerdictAt(Edition.Edition, Constructs.AlphabetNational2002) is { Availability: ConstructAvailability.NotYetIntroduced })
                 return;
             Edition.Error(DiagnosticCatalog.AlphabetCodeSetBranch, $"ALPHABET {name} IS {wrongBranch}: the {wrongBranch} coded character "
@@ -277,7 +277,7 @@ public sealed partial class SpecialNamesBinder
         {
             // One identity COLLATING SEQUENCE, three distinct CODED CHARACTER SETS (Table 6 + GR7 c/d: STANDARD-1/2
             // are the 128 ISO/IEC 646 IRV characters; NATIVE is the whole native set) — the Phrase carries which
-            // (kb/Work PB110); IsIdentity stays true, so no runtime carrier is emitted either way.
+            //; IsIdentity stays true, so no runtime carrier is emitted either way.
             _host.Symbols.Configuration.Declare(word, def.NATIVE() is not null ? AlphabetDef.Native
                 : new AlphabetDef(CodedSetClass.Alphanumeric, null, null, def.STANDARD_1() is not null ? "STANDARD-1" : "STANDARD-2"));
             return;
@@ -383,7 +383,7 @@ public sealed partial class SpecialNamesBinder
         var pos = new Dictionary<char, int>();
         var specOrder = new List<char>();       // every specified character in source order (the GR8/GR9 tie rules)
         var repByPos = new List<char>();        // per position: the FIRST character DEFINED there (§2023:15.15.4 RV2 / GR7 k6)
-        // ⛔ An int, never a ushort (kb/Work PB1557): the position COUNT reaches 65,536 when the phrase specifies
+        // ⛔ An int, never a ushort: the position COUNT reaches 65,536 when the phrase specifies
         // every native character (SR14 b4/c4's bound is "shall not exceed", so equal is legal), one past what a
         // 16-bit counter holds — it wrapped to 0 and the whole table lost its specified block.
         int next = 0;
@@ -440,7 +440,7 @@ public sealed partial class SpecialNamesBinder
             {
                 // k6: operand-1 and every ALSO operand share ONE ordinal position; operand-1 is the position's
                 // first character (the CHAR() pick and the LOW-VALUE tie winner). ⛔ The advance is GUARDED
-                // (PB59): an all-duplicate ALSO group must not advance past an unoccupied position — GR7 k3
+                //: an all-duplicate ALSO group must not advance past an unoccupied position — GR7 k3
                 // admits no hole, and RepByPos would acquire one.
                 int before = repByPos.Count;
                 foreach (var op in operands) Assign(op.Characters[0], advance: false);
@@ -566,7 +566,7 @@ public sealed partial class SpecialNamesBinder
     /// key's class). The two alphabet domains are disjoint (§2023:12.3.7: an ALPHABET clause defines one class), so the
     /// lookup IS the class test; a national alphabet naming a coded character set only (UTF-8 / UTF-16 — §2023:12.3.7.4
     /// Table 6's empty collating-sequence column) defines no sequence at all.
-    /// <para>⛔ ASKED BY EVERY SITE THAT NAMES AN ALPHABET AS A COLLATING SEQUENCE (kb/Work PB1082, PB1074): the
+    /// <para>⛔ ASKED BY EVERY SITE THAT NAMES AN ALPHABET AS A COLLATING SEQUENCE: the
     /// file-control COLLATING SEQUENCE clause, the OBJECT-COMPUTER PROGRAM COLLATING SEQUENCE clause
     /// (<c>ResolveProgramCollating</c>) and the SORT/MERGE COLLATING SEQUENCE phrase (<c>SortBinder</c>). The program
     /// collating sequence kept its own copy of this test and made alphabet-name-1's undeclared arm inert — its

@@ -9,7 +9,7 @@ using static WiseOwl.Cobol.Lowering.Verbs.SortEmitter;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ THE SORT/MERGE IMPLICIT-TRANSFER TERMINATION RULES ARE ONE TABLE (kb/Work PB993). Every as-if OPEN,
+/// <summary>⛔ THE SORT/MERGE IMPLICIT-TRANSFER TERMINATION RULES ARE ONE TABLE. Every as-if OPEN,
 /// READ, WRITE and CLOSE the USING/GIVING transfers perform is disposed of by <c>SortEmitter.RuleFor</c> after its
 /// USE procedure; before PB993 each site ran its declarative and then carried on, so a fatal implicit OPEN of a GIVING
 /// file ran the declarative again for every record's WRITE against the unopened file and the SORT "completed". These

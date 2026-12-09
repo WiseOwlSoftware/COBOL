@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ NO RECURSIVE ITERATOR IN THE BINDER (kb/Work PB4302, PB6820). A <c>foreach (var x in M(child)) yield return x;</c>
+/// ⛔ NO RECURSIVE ITERATOR IN THE BINDER. A <c>foreach (var x in M(child)) yield return x;</c>
 /// inside <c>M</c> hands every item up through one <c>MoveNext</c> per level and allocates an iterator per group; the data
 /// forest, the parse tree and the unit tree are walked by explicit-stack walks (<c>DataItem.DescendantsOf</c>,
 /// <c>DataBinder.WalkForest</c>, <c>ParseTreeWalk</c>). The guard reads every source file under <c>Binding/</c> and fails on a method that
@@ -23,7 +23,7 @@ public sealed class RecursiveIteratorDriftTests
         RegexOptions.CultureInvariant);
 
     /// <summary>File#method pairs outside this guard's scope, each with its reason: the unit tree is a handful of levels deep in a real
-    /// compilation and its walk belongs to the fused BinderDriver walk (kb/Work PB6816), which replaces it.</summary>
+    /// compilation and its walk belongs to the fused BinderDriver walk, which replaces it.</summary>
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal)
     {
         "BinderDriver.cs#Containees",

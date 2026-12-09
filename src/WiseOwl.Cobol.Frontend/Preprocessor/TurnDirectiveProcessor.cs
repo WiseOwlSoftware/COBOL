@@ -35,20 +35,20 @@ public static class TurnDirectiveProcessor
     /// <paramref name="dialectLevel"/> &lt; 2002 a <c>&gt;&gt;TURN</c> is the four-compilers diagnostic (the EC
     /// model is 2002+ — CONDITIONS_EXCEPTIONS_DESIGN per-edition gating), never silently ignored.</summary>
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text (§2023:7.3.20 / §2023:7.3.22), replayed
-    /// over this stage's events so a POP revokes the toggles written since its PUSH (kb/Work PB941).</para>
+    /// over this stage's events so a POP revokes the toggles written since its PUSH.</para>
     public static DirectiveTimeline<TurnEvent> Process(
         DirectiveLines lines, int dialectLevel, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
         IReadOnlyList<DirectiveStackOp>? stackOps = null)
     {
         if (!lines.Any) return DirectiveTimeline<TurnEvent>.Empty;
         var events = new DirectiveEventLog<TurnEvent>();
-        // The ONE compiler-directive line parse (kb/Work PB794), done once by DirectiveLines: the indicator's optional
+        // The ONE compiler-directive line parse, done once by DirectiveLines: the indicator's optional
         // space (§2023:7.3.3 SR5) and the trailing inline comment (SR3/SR4) are its rules, not this stage's.
         foreach (var line in lines.Of("TURN"))
         {
             string operand = line.Parsed.Operand;
             int at = line.Column;
-            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
+            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive
             // The introduction gate fired at the ONE directive-recognition point (CompilerDirectiveCatalog,
             // from the turn-directive-2002 row) — this stage ran its own `if (dialectLevel < 2002)` with a
             // BESPOKE COBOL0875 until kb/Work PB725 reconciled the three mechanisms onto the registry's
@@ -65,7 +65,7 @@ public static class TurnDirectiveProcessor
     /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;TURN</c> operand — what ISO §2023:7.2.1 asks of a directive line in an
     /// OMITTED conditional-compilation branch ("syntactically correct in the initial source text and library text";
     /// kb/Work PB2003): the same parse the compiled directive gets, reporting what it reports and applying nothing —
-    /// §2023:7.3.25.3 SR2's unknown exception-name and edition-window diagnostics (COBOL0711/0878) included (kb/Work PB2740).</summary>
+    /// §2023:7.3.25.3 SR2's unknown exception-name and edition-window diagnostics (COBOL0711/0878) included.</summary>
     internal static void CheckOperand(string operand, int dialectLevel, DiagnosticBag diagnostics, SourceLocation loc) =>
         ParseTurn(operand, 0, dialectLevel, diagnostics, loc);
 
@@ -160,7 +160,7 @@ public static class TurnDirectiveProcessor
                 // { ON [ WITH LOCATION ] | OFF } — the printed diagram (PDF page 115) underlines OFF and LOCATION and
                 // NOTHING ELSE: ON and WITH are optional words (§2023:5.2.3), so an alternative made of them is omissible
                 // and `CHECKING` alone, `CHECKING WITH LOCATION` and `CHECKING LOCATION` select ON, which §2023:7.3.25.4 GR6
-                // says in as many words: "If the ON phrase is specified or implied" (kb/Work PB1365).
+                // says in as many words: "If the ON phrase is specified or implied".
                 int q = k + 1;
                 if (q < words.Length && CobolKeywords.Same(words[q], "OFF"))
                 {
@@ -202,7 +202,7 @@ public static class TurnDirectiveProcessor
             {
                 // A non-EC word after an exception-name is a file-name (SR1) — unless it duplicates a compiler-directive
                 // word (§2023:8.12), which SR1's second sentence interprets as that directive word: ON, OFF, WITH, LOCATION,
-                // ALL… can never be file-name-1, so the directive matches no format (kb/Work PB1365).
+                // ALL… can never be file-name-1, so the directive matches no format.
                 if (CompilerDirectiveWords.IsReserved(w, dialectLevel))
                 {
                     diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,
@@ -234,7 +234,7 @@ public static class TurnDirectiveProcessor
             }
         }
 
-        // ⛔ THE DIRECTIVE ENDS AT THE CHECKING PHRASE (kb/Work PB1365). §2023:7.3.3 SR3: a directive "may be followed only by
+        // ⛔ THE DIRECTIVE ENDS AT THE CHECKING PHRASE. §2023:7.3.3 SR3: a directive "may be followed only by
         // space characters and an optional inline comment". TURN is owned by THIS stage, so the shared closed-word screen
         // (CompilerDirectiveCatalog.CheckOperand, COBOL1911) skips it by design — and the loop above `break`s at CHECKING,
         // so a word after ON / OFF [WITH LOCATION] was never looked at (`>>TURN EC-ALL CHECKING OFF JUNK` took effect).

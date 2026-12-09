@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 internal readonly record struct HostCpuTimes(ulong Idle, ulong Total);
 
 /// <summary>
-/// What the host was doing while an observation ran, so a non-observation tells LOAD from a HANG (kb/Work PB3108): a
+/// What the host was doing while an observation ran, so a non-observation tells LOAD from a HANG: a
 /// process killed at its budget on a host whose processors were busy throughout was starved; one killed on an idle host
 /// that had used its own processor time throughout was spinning; one that used none was blocked.
 /// </summary>
@@ -53,7 +53,7 @@ internal static class HostLoad
     internal const int FlushProbes = 5;
 
     /// <summary>The time the two durable barriers of a small file take on the volume of <paramref name="directory"/>, as one
-    /// line (kb/Work PB5147): a flush (<c>FlushFileBuffers</c> / <c>fsync</c>) after a write, and a write-through append
+    /// line: a flush (<c>FlushFileBuffers</c> / <c>fsync</c>) after a write, and a write-through append
     /// (<c>FILE_FLAG_WRITE_THROUGH</c> / <c>O_SYNC</c>), the barrier an MCS device's SEND makes (<c>McsStore.Transmit</c>).
     /// A process that spent its budget off the processor on a host that was not busy was blocked, and a program whose
     /// every statement makes a barrier is blocked in exactly that call when the volume is slow; the line says how slow

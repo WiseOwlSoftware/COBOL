@@ -27,7 +27,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // INTERNAL (not private): an INVOKE BY CONTENT conversion composes the FORMAL's value/image at
         // the CALL SITE, qualifying the profile by its owner class ({OWNER}._P_n) — same assembly, one
         // generated file (the OO slice-2 review's cross-class-profile rule).
-        // Each profile and root field is a member node (kb/Work PB6939) of its item's data family, the family its initializer was built under.
+        // Each profile and root field is a member node of its item's data family, the family its initializer was built under.
         foreach (var item in ProfiledItems(ctx.Data))
             w.Member(Field(item.ProfileName, RuntimeRefs.Types.NumProfile, NumProfileTree.Of(item.Pic!, ctx.SignEncoding), isStatic: true, isReadOnly: true, Visibility.Internal));
         // Programs are instantiable classes (interprogram design D3): root + index fields are INSTANCE fields —
@@ -55,7 +55,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         if (ctx.Data.EmitsStaticReset) EmitStaticReset(w);
     }
 
-    /// <summary>A field of the program's data, stamped with the family that built its initializer, the item's own data family, and its end-of-line comment (kb/Work PB6939).</summary>
+    /// <summary>A field of the program's data, stamped with the family that built its initializer, the item's own data family, and its end-of-line comment.</summary>
     private static FieldDecl Field(string name, EmitType type, EmitExpr initializer, bool isStatic, bool isReadOnly, Visibility visibility, string? comment = null)
     {
         var b = new EmitBuilder();
@@ -67,7 +67,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         return comment is null ? field : field with { Comments = [b.Stamp(new Comment(comment, CommentPlacement.EndOfLine))] };
     }
 
-    /// <summary>The cell of an INDEXED BY index-name: a <c>long</c> occurrence number, 1 when the program's storage is created, of the tables family (kb/Work PB6939).</summary>
+    /// <summary>The cell of an INDEXED BY index-name: a <c>long</c> occurrence number, 1 when the program's storage is created, of the tables family.</summary>
     private FieldDecl IndexCell(IndexDeclaration idx)
     {
         var b = new EmitBuilder();
@@ -117,7 +117,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
                 // The class's ONE string backing is the storage; members are windows. Reset once, at the canonical.
                 if (ReferenceEquals(cls.Canonical, root) && ctx.Data.StorageTier.StaticRootFields.Contains(cls.BackingClrName))
                     stmts.Add($"{cls.BackingClrName} = {EmitHole.Text(images.AreaImage(root, cls.Width))};   // {root.CobolName ?? "FILLER"} (Tier-B backing)");
-                // An ADDRESS-OF-taken record's static StorageCell (kb/Work PB234): re-seeded IN PLACE with the SAME
+                // An ADDRESS-OF-taken record's static StorageCell: re-seeded IN PLACE with the SAME
                 // image its declaration carries (ImageInitializer.ReseedCell, NewCell's twin — one composer, kb/Work
                 // PB6262), so a pointer taken before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).
                 else if (ReferenceEquals(cls.Canonical, root)
@@ -134,7 +134,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         }
         // The unit-scoped file-registration guard returns to false on the initial-state cases so the next
         // activation re-registers — §2023:14.6.2.3.2 action 3's "not ... in any open mode" realized as fresh
-        // connectors; FileRegistry.Register closes anything it displaces (kb/Work PB168).
+        // connectors; FileRegistry.Register closes anything it displaces.
         if (ctx.Data.UnitStaticWs && ctx.Data.Files.Declared.Count > 0)
             stmts.Add("__filesRegistered = false;   // internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 #3; kb/Work PB168)");
         w.Line();
@@ -203,7 +203,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             // the same capability and the same member-image law, so a group that displays is a group that
             // crosses; it still stays out of the STATIC record codec (D9 — a record window has a fixed width
             // and this group does not).
-            // A variable-length group holding a class pointer/object leaf (kb/Work PB3358) has the one-way CurrentImage()
+            // A variable-length group holding a class pointer/object leaf has the one-way CurrentImage()
             // alone: the carrier's receiving side stores components back and a placeholder has no inverse, so the pair
             // is withheld exactly as FromImage is for a fixed group (DataItem.CurrentExtentTransferImageCapable).
             else if (item.CurrentExtentTransferImageCapable)
@@ -225,10 +225,10 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         return false;
     }
 
-    /// <summary>The leaf-vector pair of one record struct (kb/Work PB1116): <c>AsLeaves()</c> boxes each PHYSICAL field
+    /// <summary>The leaf-vector pair of one record struct: <c>AsLeaves()</c> boxes each PHYSICAL field
     /// in declaration order — an elementary field by value (an object reference as the reference), a fixed table of
     /// elementary items as a copy of its array, a nested group by its own vector, a table of groups as an array of their
-    /// vectors, a dynamic-capacity table as an array of its CURRENT occurrences in the same element forms (kb/Work PB3139)
+    /// vectors, a dynamic-capacity table as an array of its CURRENT occurrences in the same element forms
     /// — and <c>WithLeaves</c> returns this struct with every field made from such a vector. Two record structs of one
     /// strong type have corresponding physical fields (§2023:8.5.3.1: the same elementary items at the same relative
     /// positions with the same clauses), so a vector made by one is read by the other field for field — the copy-in
@@ -242,7 +242,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     {
         // ⛔ A STORED IMPLICIT FILLER IS NO MEMBER (Physical.FillerBits, kb/Work PB3564) but it IS DATA OF THE GROUP (§2023:8.5.1.6.3:
         // "implicitly described as a filler elementary bit data item"), so it rides the vector AFTER the members, one string of
-        // boolean positions per entry of BitLayout.FillersOf, in that list's order (kb/Work PB3598): the cell-backed twin builds the
+        // boolean positions per entry of BitLayout.FillersOf, in that list's order: the cell-backed twin builds the
         // same entries from BitLayout.WindowFillersOf, which enumerates the same positions (PlaceRenderer.CellLeaves).
         var fillers = BitLayout.FillersOf(item);
         var fs = phys.PhysicalChildrenOf(item).Where(f => f.FillerBits == 0).ToList();

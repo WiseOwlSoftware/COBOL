@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The callee half of the predefined NULL written as a CALL / function-activation argument (kb/Work PB1630). NULL is
+/// The callee half of the predefined NULL written as a CALL / function-activation argument. NULL is
 /// an identifier of the FORMAL's class (ISO §2023:8.4.3.1.2 Format 8; §2023:8.4.3.10.3 SR1a) "depending upon the associated
 /// data item's class"), so it crosses as the storage-free <see cref="PredefinedNullArgument"/> carrier and the
 /// formal's slot adapter supplies the null of its own carrier (§2023:8.4.3.10.4 GR1–GR3, §2023:8.4.3.7.4 GR1). These pin what

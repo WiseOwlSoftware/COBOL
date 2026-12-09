@@ -14,7 +14,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONE QUESTION, ONE ENTRY (kb/Work PB878). ISO §2023:14.9.25.3's MOVE-validity question — SR2, SR6/SR7/SR8, SR9 and
+/// ⛔ ONE QUESTION, ONE ENTRY. ISO §2023:14.9.25.3's MOVE-validity question — SR2, SR6/SR7/SR8, SR9 and
 /// SR10 (Table 16) — is asked by the written MOVE, by every implicit move <c>MoveBinder.BindMoveOf</c> binds, by
 /// §2023:14.9.20.3 SR4 (INITIALIZE REPLACING's hypothetical MOVE), by §2023:14.7.6 GR2 (the CORRESPONDING pairing filter)
 /// and by §2023:14.8.2.3.3 rule 2d (a BY CONTENT / BY VALUE argument). Each asker used to compose the rule readers by
@@ -53,17 +53,17 @@ public sealed class MoveTable16AskerDriftTests
     {
         ["MoveBinder.cs"] = "SR10's --permissive re-reading, asked AFTER Validity has already cleared SR2/SR8/SR9 — "
             + "the lenient reading is defined against Table 16's cells alone",
-        // ⛔ OoConformance is NOT here any more (kb/Work PB3101): its BY CONTENT literal and boolean-value arms asked Table
+        // ⛔ OoConformance is NOT here any more: its BY CONTENT literal and boolean-value arms asked Table
         // 16 alone; every BY CONTENT argument now asks the activation relation (ArgumentConformance.CallArgumentViolation),
         // whose MOVE question is the whole §2023:14.9.25.3 chain over the two descriptions.
-        // ⛔ AcceptDisplayBinder is NOT here any more (kb/Work PB887): the §2023:14.9.1.4 GR7–GR12 conceptual temporal
+        // ⛔ AcceptDisplayBinder is NOT here any more: the §2023:14.9.1.4 GR7–GR12 conceptual temporal
         // item used to be a bare Table16Operand "that is not a data item", so ACCEPT asked Table 16 alone. It is
         // now materialized as the data item GR7–GR12 describe, and ACCEPT asks Validity with it — see
         // TheAcceptTemporalTransfer_AsksTheWholeChain below.
     };
 
     /// <summary>ACCEPT format 2 asks the WHOLE §2023:14.9.25.3 chain, with the materialized conceptual item as its
-    /// sender, and then binds the transfer through <c>BindMoveOf</c> (kb/Work PB887) — never Table 16 alone again.</summary>
+    /// sender, and then binds the transfer through <c>BindMoveOf</c> — never Table 16 alone again.</summary>
     [Fact]
     public void TheAcceptTemporalTransfer_AsksTheWholeChain()
     {

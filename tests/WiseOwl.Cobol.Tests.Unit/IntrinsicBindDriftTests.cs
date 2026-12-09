@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY FUNCTION CLAUSE 15 DEFINES IS CATALOGUED <see cref="IntrinsicBind.Runtime"/> OR <see cref="IntrinsicBind.Fold"/>,
-/// NEVER <see cref="IntrinsicBind.Deferred"/> (kb/Work PB6344): the renderer keeps Deferred only as a never-hit backstop, and
+/// NEVER <see cref="IntrinsicBind.Deferred"/>: the renderer keeps Deferred only as a never-hit backstop, and
 /// <c>IntrinsicCatalog.Build</c>'s block headings state that no row binds it. A block heading that said "Deferred otherwise"
 /// over rows that were all live stood unchecked; this test is what holds the heading true.
 /// </summary>

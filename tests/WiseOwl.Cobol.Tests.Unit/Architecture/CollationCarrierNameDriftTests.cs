@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ THE PROGRAM COLLATING CARRIERS ARE SPELLED ONCE (kb/Work PB3215). A type with a non-native PROGRAM COLLATING SEQUENCE
+/// ⛔ THE PROGRAM COLLATING CARRIERS ARE SPELLED ONCE. A type with a non-native PROGRAM COLLATING SEQUENCE
 /// (ISO §2023:12.3.6) declares <c>__COLLATE</c> / <c>__COLLATE_NAT</c> in <c>ObjectComputerEmit.Members</c>, and every
 /// renderer that passes the sequence (relation conditions, CHAR/ORD/MAX/MIN, SORT/MERGE keys, indexed-file key collation, a
 /// THROUGH range's IN phrase) names the field. Eleven string literals spelled it across five files, and nothing tied them to

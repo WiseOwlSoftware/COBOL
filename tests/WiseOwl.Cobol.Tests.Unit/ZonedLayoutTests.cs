@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The one layout of a signed zoned image (kb/Work PB6556). With SEPARATE CHARACTER the sign is "the leading (or, respectively,
+/// The one layout of a signed zoned image. With SEPARATE CHARACTER the sign is "the leading (or, respectively,
 /// trailing) character position" and "this character position is not a digit position" (§2023:13.18.52.4 GR6a), '+' or '-'
 /// (GR6b); without it the sign is "associated with the leading (or, respectively, trailing) digit position" (GR5a), an
 /// over-punch whose characters are ZonedSign's; with no SIGN clause the implementor places it (GR4: here the trailing

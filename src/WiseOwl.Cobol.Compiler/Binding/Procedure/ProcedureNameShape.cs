@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE ONE READER OF A <c>procedureName</c> PARSE NODE'S WORDS (kb/Work PB4238). The grammar's
+/// <summary>⛔ THE ONE READER OF A <c>procedureName</c> PARSE NODE'S WORDS. The grammar's
 /// <c>procedureName</c> is <c>word ((OF | IN) word)?</c> and is shared by the two header slots
 /// (<c>paragraphName</c>, <c>sectionName</c>) and every reference (PERFORM, GO TO, ALTER, RESUME AT, the SORT / MERGE
 /// procedures). A consumer that asked the node for <c>GetText()</c> read the children GLUED —

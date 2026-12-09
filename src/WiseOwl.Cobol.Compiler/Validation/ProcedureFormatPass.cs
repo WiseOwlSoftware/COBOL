@@ -37,14 +37,14 @@ using Core = CobolParserCore;
 /// bracketed DECLARATIVES portion, and §2023:14.4.1 adds "If one paragraph is in a section, all paragraphs shall be in
 /// sections" — so once a division has a section (a DECLARATIVES portion is made of sections), a sentence or a paragraph
 /// outside every section is refused. §2023:14.3 groups the declarative sections "at the beginning of the procedure
-/// division", so a DECLARATIVES portion after a sentence, a paragraph or a section is refused by that rule (kb/Work PB5987).</item>
+/// division", so a DECLARATIVES portion after a sentence, a paragraph or a section is refused by that rule.</item>
 /// </list>
 /// </summary>
 internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edition) : IRuleWalkParticipant
 {
     private IDiagnosticSink Sink { get; } = sink;
 
-    /// <summary>The screen of every procedure division in the group's raw parse tree, for the fused pre-bind walk (kb/Work PB6816).</summary>
+    /// <summary>The screen of every procedure division in the group's raw parse tree, for the fused pre-bind walk.</summary>
     internal static ProcedureFormatPass For(EditionContext edition) => new(edition, edition.Edition);
 
     public void Register(FusedRuleWalk.RuleSetBuilder rules)

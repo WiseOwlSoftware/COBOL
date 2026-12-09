@@ -120,7 +120,7 @@ public class CompileBenchmarks
                           + (Listing == ListingMode.All ? $", HTML {new FileInfo(html).Length} bytes, data map {full.Listing!.DataMap!.Items.Count} names" : ""));
 
         // The check-only compile writes its own listing to the same files (no object code: it writes no assembly), so it runs after
-        // the full compile's files were read and reported (kb/Work PB5941).
+        // the full compile's files were read and reported.
         var checkOnly = CompilerDriver.Compile(_checkOnly, new RoslynBackend());
         if (!checkOnly.Success)
             throw new InvalidOperationException(

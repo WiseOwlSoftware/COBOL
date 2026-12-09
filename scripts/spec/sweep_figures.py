@@ -30,7 +30,7 @@ only the fenced ones would leave the worst-transcribed third behind, in the old 
 A SCANNED EDITION (1985) has no text layer, so its figures are found and worded by the transcription's own drawing and
 regenerated from the measured ink (`regenerated`). A figure is written only when it is decided (`decide`): the two
 drawings agree on every word and on the four things a general format carries, or a refuter's verdict in `verdicts_dir`
-decides it against the printed page. Every other figure stays as drawn, and `--check` names it (kb/Work PB4849).
+decides it against the printed page. Every other figure stays as drawn, and `--check` names it.
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ import re
 import sys
 from typing import NamedTuple
 
-from spec_headings import GENERAL_FORMAT_NAMED, GENERAL_FORMAT_TITLE, INTRODUCES_FORMAT   # THE one spelling of the heading (kb/Work PB284)
+from spec_headings import GENERAL_FORMAT_NAMED, GENERAL_FORMAT_TITLE, INTRODUCES_FORMAT   # THE one spelling of the heading
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -79,7 +79,7 @@ HRULE = re.compile(r"^\s*-{3,}\s*$")           # a Markdown horizontal rule: pag
 # the figure test — all upper case, no plain lower-case word — so it was being swept INTO figures, and a page
 # break falling inside a figure split that figure into two spans that matched nothing.
 #
-# The running header and the reseller's stamp line are each edition's own (kb/Work PB4815): `FURNITURE_LINES` is keyed by
+# The running header and the reseller's stamp line are each edition's own: `FURNITURE_LINES` is keyed by
 # edition, and an edition with no row exits naming the table.
 FURNITURE_LINES: dict[int, str] = {
     2023: r"""\#*\s*\**ISO/IEC\s+1989:2023\s*\(E\)\**
@@ -95,12 +95,12 @@ FURNITURE_LINES: dict[int, str] = {
            |(?:Identification|Environment|Data|Procedure)\ Division)(?:\ -\ .+)?
         |Verb\ Formats\s*\(.+\)
         |GENERAL\ FORMAT\ FOR\ .+""",
-    # 2002's running head and footer (kb/Work PB4813). The text-layer backend drops them, and its stamp line, from every
+    # 2002's running head and footer. The text-layer backend drops them, and its stamp line, from every
     # page it writes (text_layer.FOOTER, HEADER_FRACTION; verify_publishable.FORBIDDEN[2002]), so this row only keeps a
     # stray one transparent.
     2002: r"""\**ISO/IEC\s+1989:2002\s*\(E\)\**
         |\**©\s*ISO/IEC\s+2002(?:\s*-\s*All\ rights\ reserved)?\**""",
-    # 2014's, the same way (kb/Work PB5268): the head is printed both `ISO/IEC 1989:2014 (E)` and `ISO/IEC 1989:2014(E)`,
+    # 2014's, the same way: the head is printed both `ISO/IEC 1989:2014 (E)` and `ISO/IEC 1989:2014(E)`,
     # the copyright line with a hyphen or an en dash.
     2014: r"""\**ISO/IEC\s+1989:2014\s*\(E\)\**
         |\**©\s*ISO/IEC\s+2014(?:\s*[-–]\s*All\ rights\ reserved)?\**""",
@@ -468,7 +468,7 @@ def general_format_pages(lines: list[str], edition: int) -> set[int]:
 
 
 def regenerated(edition: int, doc, drawn: list[Drawn], R) -> list[tuple]:
-    """The RASTER arm (kb/Work PB4849): every drawn figure regenerated from its scanned page, as
+    """The RASTER arm: every drawn figure regenerated from its scanned page, as
     [(figure, generated lines or None, pairing disagreements, measured boxes around it)] in `drawn`'s order.
 
     A scan has no text layer to find a figure by, so the figure is found by its WORDS: the transcription's drawing
@@ -513,7 +513,7 @@ def regenerated(edition: int, doc, drawn: list[Drawn], R) -> list[tuple]:
 def cross_check(edition: int, doc, lines: list[str], R, pages: tuple | None, limit: int, ledger: str | None) -> int:
     """Regenerate every drawn figure of a raster edition and compare the two drawings on the four things a general
     format carries (`figure_reading.compare`). A figure the two agree on is ACCEPTED; every other is listed with what
-    differs, for a refuter to decide against the printed page (kb/Work PB4849). Writes the result to `ledger` as JSON."""
+    differs, for a refuter to decide against the printed page. Writes the result to `ledger` as JSON."""
     import json
     import figure_reading
     every = drawn_figures(lines, page_furniture(edition))
@@ -565,7 +565,7 @@ DECIDED = ("generated", "drawn", "neither", NOT_A_FORMAT)
 
 
 class Verdict(NamedTuple):
-    """A refuter's decision on one disputed figure of a scanned edition (kb/Work PB4849): the figure is the `figure`-th
+    """A refuter's decision on one disputed figure of a scanned edition: the figure is the `figure`-th
     `<pre>` block (from 0) of PDF page `page`, and `drawn` is that block's lines as the batch drew them when the refuter
     decided it (the cross-check ledger's `drawn`). The ordinal is the key and `drawn` the identity: `<pre>` blocks
     added or removed earlier on the page shift every later ordinal, and the blocks of a page usually share one clause
@@ -636,7 +636,7 @@ def figure_ordinals(drawn: list[Drawn]) -> list[int]:
 
 def moved_under_verdict(d: Drawn, figure: int, verdict: Verdict) -> str | None:
     """Why `verdict` no longer names the block `d` (figure `figure` of its page), or None when it does: the ONE identity
-    check, run by `decide` with the PDF and by `--identity` without it (kb/Work PB5052)."""
+    check, run by `decide` with the PDF and by `--identity` without it."""
     if tuple(d.rows) in (verdict.drawn,) + ((verdict.lines,) if verdict.lines else ()):
         return None
     return (f"the verdict on figure {figure} of page {d.page} decides a block that begins "
@@ -692,7 +692,7 @@ def decide(d: Drawn, figure: int, body: list[str] | None, bad: list, diff: dict 
 
 def raster_sweep(edition: int, doc, lines: list[str], R, pages: tuple | None, clause: str | None, mode: str,
                  limit: int, spec_md: pathlib.Path) -> int:
-    """`--report`, `--apply` and `--check` for a scanned edition (kb/Work PB4849). Every `<pre>` block is regenerated and
+    """`--report`, `--apply` and `--check` for a scanned edition. Every `<pre>` block is regenerated and
     written as `decide` says; `--check` is clean when every block is in its decided form, none awaits a verdict and
     every verdict names a block of the file."""
     import figure_reading
@@ -809,7 +809,7 @@ def self_test() -> int:
             Drawn(307, 35, 37, ["identifier IS ZERO"], "4.1 TABLE DEFINITION", None, True),
             Drawn(307, 39, 41, ["<u>ACCEPT</u> x"], "4.1 TABLE DEFINITION", None, True)]
     check("drawn_figures, each block's general-format context", got == want, str(got))
-    # Review lead R1-2 (wave 20261897): the composite skeleton's furniture, set in `<pre>` under a GENERAL FORMAT
+    # Review lead R1-2: the composite skeleton's furniture, set in `<pre>` under a GENERAL FORMAT
     # heading (PDF pages 202, 211, 218, 225 and 313), is no general format; a block with a format line in it still is.
     skeleton = ["## Page 202", "## GENERAL FORMAT FOR FILE DESCRIPTION ENTRY", "<pre>", "Data Division - File Description Entry",
                 "</pre>", "<pre>", "<u>GENERAL FORMAT FOR FILE DESCRIPTION ENTRY</u>", "</pre>", "<pre>", "<u>FD</u> file-name",
@@ -841,7 +841,7 @@ def self_test() -> int:
     moved = v._replace(drawn=("<u>SUBTRACT</u> y",))
     check("a verdict on a figure that moved is fatal", (exits(lambda: decide(d, 0, house, [], none, moved)) or "")
           .startswith("FATAL: the verdict on figure 0 of page 304"))
-    # The review's scenario (wave 20261897, R1-1): three blocks on one page under one clause and no label; the
+    # The review's scenario: three blocks on one page under one clause and no label; the
     # furniture block 0 is removed, so the format the verdict on figure 1 decides becomes figure 0, and figure 1 is the
     # trailing furniture, under the same clause and label. The verdict must refuse it, not decide the furniture.
     page = ["## Page 202", "### 5.1 FILE DESCRIPTION", "<pre>", "GENERAL FORMAT", "</pre>", "<pre>", "<u>FD</u> file-name",
@@ -914,7 +914,7 @@ def self_test() -> int:
                                           figure_lines=figure_reading.restyle(batch))), encoding="utf-8", newline="")
         check("a `drawn` verdict carrying the batch's drawing, restyled, loads", len(load_verdicts(root)) == 2)
 
-    # ---- the scan's coverage (kb/Work PB4849): the vector audits refuse a scan naming `spec_pdf.scan_check`, so that
+    # ---- the scan's coverage: the vector audits refuse a scan naming `spec_pdf.scan_check`, so that
     # check must judge EVERY `<pre>` block of a scanned edition: each is written in its decided form, or the check fails.
     import types
     saved = (raster_sweep, regenerated, spec_pdf.require, sys.modules.get("pymupdf"), sys.argv)

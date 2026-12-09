@@ -21,7 +21,7 @@ internal static class BitImageCodec
     /// CobolBits.Pack and <c>FromImage</c> unpacks m positions into <c>FromBits</c>, so ONE composition — the §2023:8.5.1.6.3
     /// area, with its stored implicit filler — stands behind both faces (<see cref="EmitBitMethods"/>). Emitted for an
     /// image-capable bit group in place of <see cref="GroupImageCodec"/>'s member-by-member run packing, which a bit group
-    /// that begins mid-byte cannot use: it measures its runs from that position (kb/Work PB3158), and the run packing's
+    /// that begins mid-byte cannot use: it measures its runs from that position, and the run packing's
     /// byte-rounded slices cannot state it.</summary>
     internal static void EmitBitGroupFaces(DataItem group, CodeWriter w)
     {
@@ -88,7 +88,7 @@ internal static class BitImageCodec
     /// initial state §2023:13.18.63 gives a position no VALUE reaches (the string backing the seed starts stores them itself).</para></summary>
     internal static string BitAreaOf(DataItem group, Func<DataItem, string> carrierOf)
     {
-        // The gaps between the runs are the owner's STORED filler on the emitted face (kb/Work PB3564).
+        // The gaps between the runs are the owner's STORED filler on the emitted face.
         var stored = BitLayout.FillersOf(group).Where(f => f.Kind is BitFillerKind.RunTail).ToDictionary(f => f.StartBit);
         var parts = BitAreaParts(group, carrierOf, n => EmitText.CsLiteral(new string('0', n)),
             (at, gap) => stored.TryGetValue(at, out var filler)
@@ -131,7 +131,7 @@ internal static class BitImageCodec
     private static void EmitRunMemberFromBits(DataItem m, string carrier, int at, CodeWriter w)
     {
         int per = m.IsGroup ? m.AsIfPic!.Length : m.Pic!.Length;
-        // The receiving twin of BitCarrierOf's backing arm (kb/Work PB3166): the member's bits go into the first `per`
+        // The receiving twin of BitCarrierOf's backing arm: the member's bits go into the first `per`
         // bit positions of the class backing, every other bit of it left as it was.
         if (BackingOf(m) is { } backing)
         {
@@ -159,21 +159,21 @@ internal static class BitImageCodec
         }
     }
 
-    /// <summary>A §2023:8.5.1.6.3 run member's BIT CARRIER expression — THE one carrier law (kb/Work PB161): a bit
+    /// <summary>A §2023:8.5.1.6.3 run member's BIT CARRIER expression — THE one carrier law: a bit
     /// leaf's '0'/'1' string field; a bit GROUP's <c>AsBits()</c>; a fixed-OCCURS member the concatenation of
     /// every occurrence's carrier (the AsImage run packer read the raw <c>string[]</c> field before, CS1503).</summary>
     private static string BitCarrierOf(DataItem m)
     {
         // ⛔ A TIER-B CANONICAL HAS NO FIELD OF ITS OWN NAME, only its class's one string backing (§2023:13.18.44.4 GR1 — the
         // shared area is addressed through the backing; PhysicalModel.BuildPhysicals), so its carrier is its first
-        // WidthBits bits unpacked from that backing (kb/Work PB3166). `m.ClrName` named a field that does not exist.
+        // WidthBits bits unpacked from that backing. `m.ClrName` named a field that does not exist.
         if (BackingOf(m) is { } backing) return RuntimeApi.BitsReadWindow(backing, "0", $"{BitLayout.WidthBits(m)}");
         if (m.Occurs is null) return m.IsGroup ? $"{m.ClrName}.AsBits()" : m.ClrName;
         string occurrences = m.IsGroup ? $"global::System.Array.ConvertAll({m.ClrName}, __e => __e.AsBits())" : m.ClrName;
         // ⛔ THE OCCURRENCES SIT ONE STRIDE APART, NOT ONE WIDTH (§2023:13.18.1.4 GR2, kb/Work PB3156): an ALIGNED table puts
         // every occurrence at the first bit of a byte, so the carrier carries the filler between them — the extent
         // BitLayout.TableBits states, which BitAreaOf and the run packer both advance by. A table whose layout does not
-        // depend on where in a byte it begins (kb/Work PB3167) has stride = width, and keeps the plain concatenation.
+        // depend on where in a byte it begins has stride = width, and keeps the plain concatenation.
         // ⛔ THAT FILLER IS STORED (§2023:8.5.1.6.3 "implicitly described as a filler elementary bit data item", kb/Work PB3564): the
         // table's TablePad field holds the positions between the occurrences, so a group move that wrote them is read back.
         return !BitLayout.HasTablePad(m)
@@ -208,7 +208,7 @@ internal static class BitImageCodec
 
     /// <summary>A §2023:8.5.1.6.3 run's PACKED image: its members' carriers back to back, then its stored trailing filler
     /// (<see cref="ImageTailOf"/>), packed over every position — so the slice is the whole of the characters the
-    /// run occupies (kb/Work PB3564).</summary>
+    /// run occupies.</summary>
     internal static string PackedRunOf(IReadOnlyList<DataItem> run)
     {
         var tail = ImageTailOf(run);
@@ -235,7 +235,7 @@ internal static class BitImageCodec
         int at = 0;
         foreach (var m in run)
         {
-            // THE one distributor (kb/Work PB161) — a bit GROUP member spreads to its subordinates
+            // THE one distributor — a bit GROUP member spreads to its subordinates
             // (FromBits, D20/PB79), a fixed-OCCURS member loops its occurrences.
             EmitRunMemberFromBits(m, carrier, at, w);
             at = RecordLayout.ItemSize(RecordLayout.Plus(at, BitLayout.RunBits(m)));

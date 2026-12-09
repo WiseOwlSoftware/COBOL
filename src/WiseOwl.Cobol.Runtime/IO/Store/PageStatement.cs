@@ -80,7 +80,7 @@ internal sealed class PageStatement : IPageSink
         if (!Refused) PagedFile.Supersede(Ledger, pointer);
     }
 
-    /// <summary>⛔ A data tree's new root, by its <see cref="TreeChange.Root"/> code (kb/Work PB6611): the prime (relative:
+    /// <summary>⛔ A data tree's new root, by its <see cref="TreeChange.Root"/> code: the prime (relative:
     /// record-number) tree's for <see cref="TreeChange.PrimeRoot"/>, else alternate key <paramref name="root"/>'s tree's. The
     /// one reader of the code.</summary>
     public void SetRoot(int root, PagePointer pointer)

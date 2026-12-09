@@ -19,7 +19,7 @@ Three rules follow from that, and they are the design:
      population equals the differential's committed per-case baseline; a sweep whose population check fails
      REFUSES to report hit counts, because "zero hits" from a broken reader is the exact defect above.
      `--self-test` runs that check on the real corpus, and drives its red on an emptied one, whenever this script,
-     the extractor, the fetch or the committed baseline changes (kb/Work PB4395).
+     the extractor, the fetch or the committed baseline changes.
 
 ⚖ LICENSING: the GnuCOBOL corpus is GPL-3.0 and lives only in the git-ignored `tests/external/gnucobol/`.
 Program TEXT is held in memory and matched; it is never written out. Hits are reported by our own coordinate
@@ -31,7 +31,7 @@ Usage:
     python scripts/corpus_sweep.py --verify-population              # the drift check, alone
     python scripts/corpus_sweep.py --pattern 'REDEFINES' --name redefines
     python scripts/corpus_sweep.py --codes COBOL1698,COBOL1701   # which diagnostics FIRED (compiled)
-    python scripts/corpus_sweep.py --self-test                      # the population gate (PB209), below
+    python scripts/corpus_sweep.py --self-test                      # the population gate, below
 """
 from __future__ import annotations
 import argparse, json, os, re, sys
@@ -237,7 +237,7 @@ def main(argv: list[str] | None = None, tree: str = ROOT) -> int:
     return rc
 
 
-# ── the self-test: the gate that keeps "the corpus" one population (PB209) ─────────────────────────────────────────
+# ── the self-test: the gate that keeps "the corpus" one population ─────────────────────────────────────────
 #
 # Until kb/Work PB4395 a C# class of the compiler's test assembly (ExternalCorpusPopulationDriftTests) ran this
 # instrument, so a change to it, to the extractor or to the fetch was a compiler change only a build could check. The

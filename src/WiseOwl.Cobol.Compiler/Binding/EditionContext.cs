@@ -41,7 +41,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 {
     /// <summary>The immutable edition value — the SINGLE source of the dialect year + the permissive axis (P5).
     /// Built by <see cref="Editions.EditionInfo.Of(int, bool)"/>, so a <paramref name="dialectLevel"/> outside
-    /// <see cref="Editions.EditionInfo.All"/> is refused here, where the context is made (kb/Work PB6082).</summary>
+    /// <see cref="Editions.EditionInfo.All"/> is refused here, where the context is made.</summary>
     public EditionInfo Edition { get; } = EditionInfo.Of(dialectLevel, permissive);
 
     /// <summary>This context AS the structured report channel handed to
@@ -93,7 +93,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     [EditionDerived]
     public int MaxDigits => Edition.MaxDigits;
 
-    // ── The diagnostic cursor and the source-line map (kb/Work PB82) ──────────────────────────────────────────
+    // ── The diagnostic cursor and the source-line map ──────────────────────────────────────────
     // A bind-time diagnostic used to be a bare "error CODE: message" — no file, no line, no column — because the
     // ~160 report sites pass no location and the channel accepted none. The fix is STRUCTURAL: the walkers
     // (StatementBinder per statement, DataBinder per entry, the parse-tree conformance arms per node) position the
@@ -115,7 +115,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// composes. Null = no source text was read (a unit-test bind without a frontend), so no position has an area.</summary>
     public Frontend.Preprocessor.FixedFormAreas? Areas { get; set; }
 
-    /// <summary>The text-name and library-name each COPY statement of the compilation wrote as a COBOL word (kb/Work PB5482); the
+    /// <summary>The text-name and library-name each COPY statement of the compilation wrote as a COBOL word; the
     /// driver sets it from the frontend (<c>Frontend.CopyNames</c>). Below COBOL-2002 each is a user-defined word of the program it
     /// stands in (<see cref="CopyNameCensus"/>). Empty when the source has no COPY statement or a binder no frontend made.</summary>
     public IReadOnlyList<Frontend.Preprocessor.CopyNameUse> CopyNames { get; set; } = [];
@@ -149,7 +149,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// default.</summary>
     public bool RepositoryUpdate { get; set; } = true;
 
-    /// <summary>Which tokens of the text being compiled the client wrote into an expansion (kb/Work PB4721): the screens of the bind
+    /// <summary>Which tokens of the text being compiled the client wrote into an expansion: the screens of the bind
     /// report a fault of one of them once, where the group wrote it, and never again in the expansion's text
     /// (<see cref="ClientWrittenTokens"/>).</summary>
     public ClientWrittenTokens ClientWritten { get; init; } = ClientWrittenTokens.FlaggedOnly;
@@ -209,7 +209,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// compilation unit as a whole. A diagnostic about the text of a skeleton read from the repository
     /// (<see cref="DiagnosticRegion.IsRepositoryText"/>) is located at the EXPANDS entry and names the expansion after the message,
     /// exactly as the report of an expansion's own compilation is (<c>ExpansionAssemblies.AtTheEntry</c>), because the positions of
-    /// its tokens are places in a text this compilation never read as a file (kb/Work PB4469, PB4483). Its line is
+    /// its tokens are places in a text this compilation never read as a file. Its line is
     /// <see cref="Diagnostic.Render"/>'s. <paramref name="flag"/> is the edition flag the diagnostic is, when it is one
     /// (<see cref="Diagnostic.Flag"/>; DESIGN-listing.md section 6.11).</summary>
     private Diagnostic Record(DiagnosticSeverity severity, string code, string message, EditionFlag? flag = null) =>
@@ -221,12 +221,12 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>What makes two reports of <paramref name="line"/> one fact. The rendered line, except for the text of
     /// a skeleton read from the repository: every diagnostic of it renders at the EXPANDS entry, so two distinct places of the text that raise
     /// the same words render alike, and the place in the text (the token's own column in the recorded text, which is one line) keeps them two
-    /// (kb/Work PB4483) — as the expansion's own compilation, which reads the text at its own positions, reports them.</summary>
+    /// — as the expansion's own compilation, which reads the text at its own positions, reports them.</summary>
     private string KeyOf(string line) =>
         Cursor.Region is { IsRepositoryText: true } ? $"{line}\n{Cursor.Line}:{Cursor.Column}" : line;
 
     /// <summary>The file, physical line and column the user edits for RESULTANT line <paramref name="resultantLine"/>
-    /// at 0-based resultant <paramref name="column"/> (kb/Work PB1801) — a fixed-form line's program text keeps the
+    /// at 0-based resultant <paramref name="column"/> — a fixed-form line's program text keeps the
     /// columns it was written in, and a joined continuation fragment names its own line.</summary>
     public SourceLocation LocationOf(int resultantLine, int column) =>
         LineMap?.Locate(resultantLine, column, SourceFile) ?? new SourceOrigin(SourceFile, resultantLine).ToLocation(column);
@@ -279,7 +279,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>The records the innermost open <see cref="Gather"/> holds back, or null when none is open.</summary>
     private List<Diagnostic>? _gathered;
 
-    /// <summary>⛔ ONE CLAUSE, ONE FINDING (kb/Work PB942). Run <paramref name="screen"/> and HOLD BACK the errors and warnings it
+    /// <summary>⛔ ONE CLAUSE, ONE FINDING. Run <paramref name="screen"/> and HOLD BACK the errors and warnings it
     /// reports, so a caller that screens several operands of ONE clause of a general format can report the clause's findings
     /// rather than one per operand it walked: a level-88 <c>literal-2 THROUGH literal-3</c> is one value specification of the
     /// format (§2023:13.18.63.2 Format 3, §1985:VI.5.15.2 Format 2; its connective is §2023:13.18.63.3 SR28 and
@@ -304,7 +304,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         else AddWarningOnce(record);
     }
 
-    // ── ⛔ THE REFUSAL LEDGER (kb/Work PB1029) ─────────────────────────────────────────────────────────────────
+    // ── ⛔ THE REFUSAL LEDGER ─────────────────────────────────────────────────────────────────
     // A bound node that stands for something the binder could NOT give a meaning to — a refused statement
     // (BoundRejected), a refused or unbuilt operand (BoundExprError / BoundOperandError / BoundBoolError), a
     // refused condition (BoundConditionError) — is lowered by the emitter to a run-time abort. Such a node is
@@ -322,7 +322,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// dropped as the same fact) still counts as "this statement drew an error".</summary>
     public int ErrorsRecorded { get; private set; }
 
-    /// <summary>Refusal nodes bound and not yet answered for by a statement (kb/Work PB1029) — see <see cref="NoteRefusal"/>.</summary>
+    /// <summary>Refusal nodes bound and not yet answered for by a statement — see <see cref="NoteRefusal"/>.</summary>
     private int _refusalsBound;
 
     /// <summary>The refusal ledger's high-water mark, taken by the funnel before a statement binds.</summary>
@@ -340,7 +340,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         return any;
     }
 
-    /// <summary>The REPOSITORY specifiers whose refusal was reported where they are written (kb/Work PB4936), by kind and
+    /// <summary>The REPOSITORY specifiers whose refusal was reported where they are written, by kind and
     /// folded word: the ledger <see cref="NoteCauseReportedEarlier"/> checks before it answers for a reference.</summary>
     private readonly HashSet<(RefusedSpecifierKind Kind, string Word)> _refusedSpecifiersReported = [];
 
@@ -389,7 +389,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     private readonly List<string> _expansionDeferred = [];
 
-    /// <summary>⛔ THE EXPANSION-DEFERRAL LEDGER (kb/Work PB2937). A site binding a parameterized definition AS ITSELF
+    /// <summary>⛔ THE EXPANSION-DEFERRAL LEDGER. A site binding a parameterized definition AS ITSELF
     /// (OO deep-dive D12 determination 6) that meets a question only an expansion can answer — a method selected through a
     /// parameter-name, the description of what it returns — records it here and answers with no diagnostic, because
     /// ISO §2023:9.3.8.2.4 asks it "as if the actual parameter classes or interfaces were substituted", and every expansion
@@ -426,13 +426,13 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     }
 
     /// <summary>A diagnostic is a FACT about a source position, and the same fact reported twice is one fact.
-    /// The case that makes this reachable by construction is a PARAMETERIZED class or interface (kb/Work PB759):
+    /// The case that makes this reachable by construction is a PARAMETERIZED class or interface:
     /// each EXPANSION re-binds the definition's own source lines (§2023:12.3.8.4 GR5 — the expansion IS the definition
     /// with its formals replaced), so a defect in a line no formal touches is found once per expansion, at the
     /// same position with the same words. A diagnostic that DOES depend on the actual parameters differs in its
     /// text and is kept for each expansion — which is exactly the per-expansion report a user needs. The position is
     /// the one <see cref="KeyOf"/> names, which for the text of a skeleton read from the repository is the place in
-    /// that text, not the EXPANDS entry every such diagnostic is printed at (kb/Work PB4483). <see cref="Error(string, string)"/>
+    /// that text, not the EXPANDS entry every such diagnostic is printed at. <see cref="Error(string, string)"/>
     /// and <see cref="AddWarningOnce"/> apply it, each to its record's rendered line.</summary>
     private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
 
@@ -457,7 +457,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>The warnings each region of repository text raised (<see cref="AddWarningOnce"/>), as their once-key and record.</summary>
     private readonly Dictionary<DiagnosticRegion, List<(string Key, Diagnostic Record)>> _regionWarnings = [];
 
-    /// <summary>⛔ THE GROUP DOES NOT ANSWER FOR AN EXPANSION'S TEXT WHEN ANOTHER COMPILATION DOES (kb/Work PB4469, PB4483). Withdraw the
+    /// <summary>⛔ THE GROUP DOES NOT ANSWER FOR AN EXPANSION'S TEXT WHEN ANOTHER COMPILATION DOES. Withdraw the
     /// warnings raised while binding and screening the text of <paramref name="region"/>, an expansion of a skeleton read from the
     /// repository that this compilation does not compile: one placed in an assembly of its own, whose own compilation reports every warning
     /// of the text at the EXPANDS entry under the state the skeleton was published with (<c>ExpansionAssemblies.Write</c>), and one imported
@@ -480,7 +480,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     private int _muted;
 
     /// <summary>⛔ RECORD NOTHING WHILE THE SCOPE IS OPEN, when <paramref name="when"/> — for a pass that must still APPLY
-    /// the clauses of an entry whose facts another entry already answers for (kb/Work PB3682). A TYPE or SAME AS copy
+    /// the clauses of an entry whose facts another entry already answers for. A TYPE or SAME AS copy
     /// reproduces a description that was screened where it is WRITTEN (ISO §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1: "as
     /// though … coded in place"), so a defect INSIDE the copy is the declaration's, reported once, at the declaration;
     /// the copy's own screens would repeat it at every reference, naming the subject where the declaration is named.
@@ -623,7 +623,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// descriptor's severity itself.</para></summary>
     public void Declined(DiagnosticDescriptor descriptor, string? seen = null)
     {
-        // The descriptor's words in the edition in force: at 85 its 1985 ground when it has one (kb/Work PB4950, PB5875).
+        // The descriptor's words in the edition in force: at 85 its 1985 ground when it has one (kb/Work PB4950).
         string title = Edition.Cite(descriptor.Title1985 ?? descriptor.Title, descriptor.Title);
         string message = seen is null ? title : $"{seen}: {title}";
         if (Refuses(descriptor)) Error(descriptor, message);

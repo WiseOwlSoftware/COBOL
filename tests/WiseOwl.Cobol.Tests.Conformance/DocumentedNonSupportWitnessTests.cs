@@ -66,7 +66,7 @@ public sealed class DocumentedNonSupportWitnessTests
     /// <summary>RECORD DELIMITER STANDARD-1 → COBOL1778, at EVERY edition (the clause is in the '85 file control entry
     /// and every edition since). §2023:4.2.6 ¶3 compels the warning: Annex A.3 item 26 makes the phrase
     /// processor-dependent and §2023:12.4.5.11.4 GR2 makes its medium a tape drive this implementation has none of. The
-    /// other arm, feature-name-1, is PROVIDED (kb/Work PB5844): BINARY-SEQUENTIAL and LINE-SEQUENTIAL select their
+    /// other arm, feature-name-1, is PROVIDED: BINARY-SEQUENTIAL and LINE-SEQUENTIAL select their
     /// methods and draw nothing (<see cref="RecordDelimiterImplementorName_DrawsNoWarning"/>).
     /// <para>⛔ THE ASSERTION IS ON THE ARM, NOT ON THE CODE: each fact demands the diagnostic that quotes ITS OWN
     /// clause spelling back, which is exactly the `seen` half <see cref="WiseOwl.Cobol.Compiler.Binding.EditionContext.Declined"/>
@@ -83,7 +83,7 @@ public sealed class DocumentedNonSupportWitnessTests
     public void RecordDelimiterStandard1_NamedNonSupportWarning_PinnedToSpec(int edition) =>
         AssertArmNamed(edition, "RECORD DELIMITER IS STANDARD-1");
 
-    /// <summary>The feature-name-1 arm of the same required choice is not declined (kb/Work PB5844): file F2 of the golden
+    /// <summary>The feature-name-1 arm of the same required choice is not declined: file F2 of the golden
     /// names BINARY-SEQUENTIAL, the implementor-name of the method every record sequential file has
     /// (docs/CONFORMANCE.md DOC-A.1-150), so it compiles with no COBOL1778 naming it, and its records read back as
     /// the other three files' do.</summary>
@@ -137,7 +137,7 @@ public sealed class DocumentedNonSupportWitnessTests
                                            || w.Contains("on file 'F2'", StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>BELOW 2023 THE FORMATS ARE AN INTRODUCTION, NOT THE FACILITY (kb/Work PB374). RECEIVE and SEND are
+    /// <summary>BELOW 2023 THE FORMATS ARE AN INTRODUCTION, NOT THE FACILITY. RECEIVE and SEND are
     /// §2023:8.9-reserved at COBOL-85 too (the '85 communication module), so a reservation test recognized the 2023 formats
     /// at --std 85 and compiled them as the 2023 facility. Every edition below 2023 now refuses each
     /// statement with the introduction gate, once each, and nothing else: the negative corpus asserts the error code only,

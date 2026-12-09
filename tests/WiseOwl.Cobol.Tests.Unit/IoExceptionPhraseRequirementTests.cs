@@ -106,7 +106,7 @@ public sealed class IoExceptionPhraseRequirementTests
         => AssertAccepted(Check(85, Indexed(useOn, statement)));
 
     // A USE ... ON EXTEND procedure runs for a file open in the extend mode (§1985:VIII.4.8.4 GR5), and only a file in the
-    // sequential access mode (§1985:IX.4.4.3 SR1), without LINAGE (§1985:VII.4.3.3 SR3), is ever opened EXTEND (kb/Work PB5413).
+    // sequential access mode (§1985:IX.4.4.3 SR1), without LINAGE (§1985:VII.4.3.3 SR3), is ever opened EXTEND.
     // So the declarative excuses no phrase of a random or dynamic access file, and does for a sequential-access one.
     public static TheoryData<string> ExtendStatements() =>
         ["READ XF.", "WRITE XREC.", "REWRITE XREC.", "DELETE XF.", "START XF KEY IS EQUAL TO XK."];
@@ -287,7 +287,7 @@ public sealed class IoExceptionPhraseRequirementTests
     {
         AssertRefused(Check(85, Records(statement, OneRecord)), "COBOL6827");
         AssertRefused(Check(2002, Records(statement, OneRecord)), "COBOL6827");
-        AssertAccepted(Check(2014, Records(statement, OneRecord)));   // §2014:E.3 drops the rule (kb/Work PB5270)
+        AssertAccepted(Check(2014, Records(statement, OneRecord)));   // §2014:E.3 drops the rule
         AssertAccepted(Check(2023, Records(statement, OneRecord)));   // §2023:14.6.10 governs the overlap
     }
 

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// compilation-variable-name-1 were written where constant-name-1 is written", with that literal's class and
 /// category. <see cref="Value"/> is the literal's class, category and value when <see cref="Kind"/> is
 /// <see cref="ConstantReadingKind.Constant"/>; the position holds it to its own rules exactly as it holds a written
-/// literal (kb/Work PB2588).</summary>
+/// literal.</summary>
 internal readonly record struct ConstantReading(ConstantReadingKind Kind, ConcatFolder.Folded Value)
 {
     /// <summary>The word names no constant entry in scope.</summary>

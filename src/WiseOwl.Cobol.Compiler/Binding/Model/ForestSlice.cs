@@ -44,7 +44,7 @@ public sealed class ForestSlice
     /// (ProgramEmitter) — automatic data is in initial state on EVERY activation regardless of the unit's attributes.</summary>
     public IReadOnlyList<DataItem> LocalStorageRoots => _localStorageRoots;
 
-    /// <summary>THE INDEX-NAME DECLARATIONS THIS SOURCE ELEMENT MAKES, in declaration order (kb/Work PB919): every INDEXED BY of
+    /// <summary>THE INDEX-NAME DECLARATIONS THIS SOURCE ELEMENT MAKES, in declaration order: every INDEXED BY of
     /// its own data division, each with its own <c>long</c> cell (1-based occurrence numbers, DESIGN §3.5), the cells it emits.
     /// The index-names, its own and the GLOBAL tables' of every containing program (§2023:8.4.6.2.3), are the symbol table's
     /// (<c>IndexNames.DeclareIndex</c>, which adds each own declaration here); a reference resolves through it, counted, never

@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Backend.Cil.Printing;
 /// sizes the branches and types the stack). It makes no code-generation decision of its own: every one is the tree's, so the IL and the C# printers cannot disagree about
 /// one. The rules it carries are the CLI's and C#'s for the same tree:
 /// <list type="bullet">
-/// <item><b>Unreachable statements are not printed</b> (kb/Work PB6867): after a statement that cannot complete (a <see cref="Return"/>, <see cref="Throw"/>, <see cref="Goto"/>, or a
+/// <item><b>Unreachable statements are not printed</b>: after a statement that cannot complete (a <see cref="Return"/>, <see cref="Throw"/>, <see cref="Goto"/>, or a
 /// compound statement none of whose paths completes) nothing is printed until the next <see cref="Label"/>, as C# drops unreachable code (CS0162) and emits no IL or
 /// sequence point for it.</item>
-/// <item><b>An identity conversion of a float or a double narrows</b> (kb/Work PB6918): C# compiles <c>(double)x</c> of a <c>double</c> to <c>conv.r8</c> (and <c>(float)</c> to
+/// <item><b>An identity conversion of a float or a double narrows</b>: C# compiles <c>(double)x</c> of a <c>double</c> to <c>conv.r8</c> (and <c>(float)</c> to
 /// <c>conv.r4</c>), which drops the extra precision the CLI lets an intermediate hold (ECMA-335 I.12.1.3); every other identity is no instruction.</item>
 /// <item><b>Sequence points come from <see cref="StatementScope"/></b> (the plan's section 2.2; kb/Work PB6877's decision): a scope's first instruction is the statement's point;
 /// code after a nested scope inside an enclosing one resumes the enclosing statement's point; code outside every scope that follows code inside one (the dispatcher's
@@ -131,7 +131,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         bool reachable = true;
         foreach (EmitStmt statement in n.Statements)
         {
-            // An unreachable statement prints nothing (kb/Work PB6867); a label is a jump target, so code from it on is reachable again.
+            // An unreachable statement prints nothing; a label is a jump target, so code from it on is reachable again.
             if (!reachable && statement is not Label) continue;
             reachable = Statement(statement);
         }

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ⛔ AT COBOL-85 A COMPUTER-NAME IS NO IMPLEMENTOR-NAME (kb/Work PB5795; COBOL7624). "Computer-name is a system-name."
 /// (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1), and §1985:IV.4.2.2.1.2: "Within a given implementation these three types of
 /// system-names form disjoint sets; a given system-name may belong to one and only one of them." The implementor-names are
-/// every name this implementation specifies at any position, the rows of the one registry (kb/Work PB5884): a device-name,
+/// every name this implementation specifies at any position, the rows of the one registry: a device-name,
 /// a feature-name, a switch-name, an ALPHABET code-name, both ASSIGN device classes (DOC-A.1-71) and both RECORD DELIMITER
 /// names (DOC-A.1-150), across the two paragraphs. From 2002 the disjointness covers device-name, feature-name and
 /// switch-name only (§2002:8.3.1.1.2, §2023:8.3.2.3.1), so the same program compiles.

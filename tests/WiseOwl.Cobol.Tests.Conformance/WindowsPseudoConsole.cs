@@ -10,18 +10,18 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A REAL WINDOWS CONSOLE FOR A CHILD PROCESS, WITH NO WINDOW (kb/Work PB3294): the Windows pseudoconsole (ConPTY,
+/// ⛔ A REAL WINDOWS CONSOLE FOR A CHILD PROCESS, WITH NO WINDOW: the Windows pseudoconsole (ConPTY,
 /// <c>CreatePseudoConsole</c>) runs a command line on a console the TEST owns. Its standard handles are real console
 /// handles (<c>GetConsoleMode</c> succeeds on them), which no redirected pipe is, so it is the one way to observe what a
 /// program does to a console: the console's code pages, and what an interactive <c>ACCEPT</c> reads from it. The child's
 /// console is the pseudoconsole's, so the developer's own terminal is never touched (the same isolation
-/// <c>CreateNoWindow</c> gave <c>CliDiagnosticEncodingTests</c>) and no window opens (kb/Work PB3138).
+/// <c>CreateNoWindow</c> gave <c>CliDiagnosticEncodingTests</c>) and no window opens.
 /// </summary>
 /// <remarks>
 /// The child's keyboard is the <paramref name="input"/> text, written to the pseudoconsole's input pipe as UTF-8 (the
 /// pseudoconsole's own wire format, whatever the console's code pages are) before the child reads it; what the child
 /// writes to its console comes back as the host's VT stream, with the escape sequences removed by <see cref="Plain"/>.
-/// The run is bounded by <see cref="ObservationBudget"/> like every observed process (kb/Work PB3108), and a run that
+/// The run is bounded by <see cref="ObservationBudget"/> like every observed process, and a run that
 /// does not complete raises: a timeout is a non-observation, never a value to compare.
 /// </remarks>
 internal static class WindowsPseudoConsole

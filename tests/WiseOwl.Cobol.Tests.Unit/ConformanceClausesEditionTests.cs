@@ -16,7 +16,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A CONFORMANCE REASON CITES ITS OWN EDITION'S CHAPTER (kb/Work PB6717). The relation <see cref="ArgumentConformance"/> writes the
+/// ⛔ A CONFORMANCE REASON CITES ITS OWN EDITION'S CHAPTER. The relation <see cref="ArgumentConformance"/> writes the
 /// reason of a non-conforming argument, and a COBOL-2002 compile printed "(ISO §2023:14.8.2.3.2, rule 2)" for a rule §2002:14.7.1.2.1
 /// states. The chapter is §2002:14.7.1, §2014:14.8.1 and §2023:14.8.2 — the same rules, numbered alike — and
 /// <see cref="ConformanceClauses"/> is the one table the reasons read their designators from. These tests pin each arm of the
@@ -115,7 +115,7 @@ public sealed class ConformanceClausesEditionTests
                 Elementary(ActivationCategory.Alphanumeric) with { AnyLength = true }, c)!, c.UniversalInvoke),
     ];
 
-    /// <summary>⛔ BELOW COBOL-2023 NO CONFORMANCE REASON PRINTS A §2023 NUMBER (kb/Work PB6717): neither the chapter's clause nor a rule
+    /// <summary>⛔ BELOW COBOL-2023 NO CONFORMANCE REASON PRINTS A §2023 NUMBER: neither the chapter's clause nor a rule
     /// of another chapter it cross-references. A rule the edition lacks (a variable-length group at COBOL-2002) cites the edition
     /// that introduced it, never COBOL-2023's number; at COBOL-2023 no reason prints an older edition's number.</summary>
     [Theory]
@@ -177,7 +177,7 @@ public sealed class ConformanceClausesEditionTests
         Assert.DoesNotContain("DYNAMIC LENGTH", ConformanceClauses.Iso2002.ByReferenceClauses);
         Assert.DoesNotContain("ALIGN", ConformanceClauses.Iso2014.ByReferenceClauses);
         Assert.StartsWith("ALIGN,", ConformanceClauses.Iso2023.ByReferenceClauses);
-        // The emitted universal INVOKE names the table by its field, so the field name is the table's own (kb/Work PB6717).
+        // The emitted universal INVOKE names the table by its field, so the field name is the table's own.
         Assert.Equal(("Iso2002", "Iso2014", "Iso2023"),
             (ConformanceClauses.Iso2002.Field, ConformanceClauses.Iso2014.Field, ConformanceClauses.Iso2023.Field));
     }

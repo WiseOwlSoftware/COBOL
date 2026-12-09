@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (a), superseded by the owner on 2026-11-04). §2023:8.8.1.3 leaves native evaluation to the implementor, so CLAUDE.md rule 1 sends
 /// it to GnuCOBOL, whose run-time power is an exact <c>mpz_pow_ui</c>. Expected values are <see cref="BigInteger"/> powers, an
 /// arbitrary-precision oracle independent of the wide form.
-/// <para>The bases 0, 1 and -1 return at once whatever the exponent (kb/Work PB2632): <c>B ** 999999999999999999</c> is a
+/// <para>The bases 0, 1 and -1 return at once whatever the exponent: <c>B ** 999999999999999999</c> is a
 /// constant, and a regression is a test run that does not return, which the gate's test-host timeout reports (a wall-clock
 /// assertion in the test itself is forbidden). The §2023:8.8.1.2 GR6 screen is unchanged: <c>0 ** 0</c> and a zero base with a
 /// negative exponent are EC-SIZE-EXPONENTIATION.</para>
@@ -86,7 +86,7 @@ public sealed class NativeIntegerPowerExactTests
     public void AnIntegerBase_IsExact_WhileTheValueFitsTheWideForm(long b, int e) =>
         Assert.Equal(0, CobolExact.Compare(Expected(BigInteger.Pow(b, e)), Pow(b, e)));
 
-    /// <summary>|Int128.MinValue| = 2^127 is past the carrier's positive range (kb/Work PB2698): its magnitude comes from the
+    /// <summary>|Int128.MinValue| = 2^127 is past the carrier's positive range: its magnitude comes from the
     /// wide form, not <c>Int128.Abs</c>, so its first two powers are exact (39 and 77 digits).</summary>
     [Theory]
     [InlineData(1)]

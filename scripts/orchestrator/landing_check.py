@@ -21,7 +21,7 @@ kb/Work PB3694), then compares what the landing ACTUALLY changed with
      finisher's (MANDATORY-PRACTICES L12). Ordering by dispatch time let an idle, unfinished branch hold a finished,
      reviewed one for hours (w20261827a).
 
-R3 work is attributed PER COMMIT (PB2703). A train is MIXED: the lander makes one commit per cluster, and some clusters
+R3 work is attributed PER COMMIT. A train is MIXED: the lander makes one commit per cluster, and some clusters
 work on R3 notes while the rest are fix lane or tooling. The landing's R3 work is the commits that work on an R3 note
 (the ids leading the subject, or an R3 status the commit flips) and the partition files those commits change; a
 fix-lane commit in the same train is fix lane, so its files do not make a shared file R3 (1).
@@ -134,14 +134,14 @@ def work_notes(git: Callable[..., Any], graph: Ancestry, base: str, rev: str) ->
     `PB…: …` commit per cluster) and the notes whose `status` it changes (a landing flips its note in the commit that
     lands it, CLAUDE.md rule 8). Never every id a message mentions: a design commit that names the notes it re-plans
     works on none of them. An IN-FLIGHT branch's identity never comes from here alone (identity(), K2). One COMMIT's
-    notes are commit_work's, never this over `sha^..sha` (PB3180). The subjects are the graph's (`graph` excludes
-    `base` and holds `rev`), never a `git log` per branch (kb/Work PB3582)."""
+    notes are commit_work's, never this over `sha^..sha`. The subjects are the graph's (`graph` excludes
+    `base` and holds `rev`), never a `git log` per branch."""
     return (subject_ids("\n".join(graph.subject(c) for c in graph.beyond(rev)))
             | status_flips(git, f"{base}...{rev}"))
 
 
 def commit_work(repo: pathlib.Path, git: Callable[..., Any], graph: Ancestry, rev: str) -> list[tuple[set[str], set[str]]]:
-    """THE per-commit attribution (PB2703, PB3180): (the notes it works on, the files it changed) for every commit
+    """THE per-commit attribution: (the notes it works on, the files it changed) for every commit
     of `base..rev`, oldest first, each charged only with what the commit ITSELF introduced. A non-merge commit is its
     diff against its one parent (a root commit's against the empty tree). A MERGE commit is what differs from EVERY
     parent — the files (combined-diff semantics, as `git diff-tree -c` lists them: its conflict resolutions and
@@ -172,7 +172,7 @@ def _key(path: str | None) -> str:
 
 
 def best_group(files: set[str], groups: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """The ONE ledger group that best covers an in-flight branch's actual diff `files` (kb/Work PB3186): the most of
+    """The ONE ledger group that best covers an in-flight branch's actual diff `files`: the most of
     its files among the group's declared files, then the smallest declared set (the most specific claim), then the
     latest dispatch. None when no group declares any of them. Never the union of every overlapping group: a fix-lane
     worktree on a file an R3 group also declares is the fix-lane group's, and the union made it R3 work."""
@@ -192,10 +192,10 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
     r3 = {i.get("id") for i in items if r3_lead in (i.get("cluster") or [])}
     status = {i.get("id"): i.get("status") for i in items}
     terminal = lambda n: status.get(n) in work.TERMINAL_STATUSES  # noqa: E731
-    touched = inflight.range_names(git, f"{base}...{rev}")   # THE one read of the range (kb/Work PB3791): arm 0 and `mine`
+    touched = inflight.range_names(git, f"{base}...{rev}")   # THE one read of the range: arm 0 and `mine`
     mine = {p for p in inflight.work_names(touched) if inside(p)}
     notes = work_notes(git, graph, base, rev)
-    # R3 work is attributed PER COMMIT (PB2703): a landing can be MIXED — a branch that merged a predecessor, a train
+    # R3 work is attributed PER COMMIT: a landing can be MIXED — a branch that merged a predecessor, a train
     # before kb/Work PB3023 — some commits R3 notes, the rest fix lane or tooling — so the R3 work is the commits that
     # work on an R3 note and the partition files THEY change, never the whole landing's diff, and a merge commit is
     # charged only with what it introduced (commit_work, PB3180). A squashed commit naming both kinds is R3 whole.
@@ -203,7 +203,7 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
     for worked, changed in commit_work(repo, git, graph, rev):
         if worked & r3:
             mine_r3_files |= {p for p in changed if inside(p)}
-    full_ledger = coord.ledger_groups(coord_dir)   # THE reader: a retired hand entry is no dispatch (PB3186)
+    full_ledger = coord.ledger_groups(coord_dir)   # THE reader: a retired hand entry is no dispatch
     ledger = [g for g in full_ledger if not all(terminal(i) for i in g.get("notes", []))]
     stops, warnings = [], []
     # 0. a path no landing carries (coord.NEVER_WORK: the harness's tracked per-machine settings, the checkpoint file, the
@@ -216,11 +216,11 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
         stops.append(f"carries {', '.join(leaked[:5])}{' …' if len(leaked) > 5 else ''}, which no landing carries "
                      f"(coord.NEVER_WORK: the harness's per-machine settings, the checkpoint file, the gate's results): "
                      f"restore each to its content on {base} (`git checkout {base} -- <path>`), commit, and re-gate")
-    # 0b. a public-API baseline that lists a symbol twice (kb/Work PB3694): RS0025 fails the Release build
+    # 0b. a public-API baseline that lists a symbol twice: RS0025 fails the Release build
     stops += public_api_baselines.baseline_stops(repo, rev, git)
 
     meta: dict[str, dict] = {}
-    # an answered dispatch (its report exists) is read through its branch, never its declared set (PB2795)
+    # an answered dispatch (its report exists) is read through its branch, never its declared set
     busy = inflight.inflight_file_sets(git=git, repo=repo, coord_dir=coord_dir, meta=meta, terminal=terminal,
                                         reports=reports)
     # ONE more read for every in-flight branch git can read; one it cannot (an unborn worktree's zero HEAD) has no
@@ -304,7 +304,7 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
                                                            # R3 here; PB3186: their notes are ONE dispatch's)
         candidates.append((owner, m, shared, ancestor, their_notes))
 
-    # THE MEETING (kb/Work PB4452): a shared FILE stops nothing. The landing's and each candidate's edits in the files they
+    # THE MEETING: a shared FILE stops nothing. The landing's and each candidate's edits in the files they
     # share are read as the units their diffs touch (inflight.inflight_units, the planner's own reader: a dispatch's units
     # are the members its ledger entry recorded), and a candidate is NAMED (a warning, never a stop) where a member of one
     # matches a member of the other (inflight.hold); a file either side changes whole names nothing, and git's merge

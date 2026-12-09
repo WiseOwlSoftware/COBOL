@@ -127,7 +127,7 @@ public sealed class TextListingRendererTests
         Assert.Equal("COPY REC -> " + library + " (depth 1)", joined);
     }
 
-    /// <summary>DESIGN-listing.md section 6.2, columns 11-16 (kb/Work PB5950): the file line is printed only where it is not the
+    /// <summary>DESIGN-listing.md section 6.2, columns 11-16: the file line is printed only where it is not the
     /// listing number. Before the first inclusion the two agree and the column is blank; on a line of a library text, and on a
     /// line of the source after an inclusion, they differ and the column names the line in its own file, right-aligned.</summary>
     [Fact]

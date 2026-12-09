@@ -61,7 +61,7 @@ public static class FigurativeAssociation
     /// <summary>The source spelling §2023:14.9.25.3 SR5's closed list names — "SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL
     /// "literal", or ALL symbolic-character" — for the members whose prohibition is an EDITION row, or null. SPACE is on
     /// SR5's list but not here: its prohibition holds at every edition and is the flat refusal
-    /// <c>MoveValidity.FigurativeRefusal</c> (kb/Work PB3605).</summary>
+    /// <c>MoveValidity.FigurativeRefusal</c>.</summary>
     public static string? Sr5FigurativeText(BoundOperand source) => source switch
     {
         BoundFigurative { Kind: 'Q' } => "QUOTE",
@@ -88,13 +88,13 @@ public static class FigurativeAssociation
     }
 
     /// <summary>⭐ §2023:14.9.25.3 SR5's THREE EDITION ROWS, in ONE place, for one (SR5-listed sender, numeric or
-    /// numeric-edited receiver) pair — asked by EVERY asker of the MOVE rules (kb/Work PB879, PB3755): the written MOVE
+    /// numeric-edited receiver) pair — asked by EVERY asker of the MOVE rules: the written MOVE
     /// and every implicit FROM/INTO move (<c>VersionConformancePass.GateMove</c>), INITIALIZE REPLACING's hypothetical MOVE
     /// (<c>VersionConformancePass.GateInitialize</c>, §2023:14.9.20.3 SR4), and a figurative argument BY CONTENT into the
     /// formal parameter §2023:14.8.2.3.3 rule 2 d) gives the MOVE rules (<c>ParameterConformance.GateFigurativeEdition</c>, CALL,
     /// INVOKE and a user-defined function alike). A fourth asker calls this body; the rows are never spelled elsewhere
     /// (<c>Sr5EditionRowAskerDriftTests</c>).
-    /// <para>⛔ §2023:8.3.3.6.3 SR3 IS ASKED FIRST, AND IT IS NOT A §2023:14.9.25.3 SR5 ROW (kb/Work PB422): a multi-character
+    /// <para>⛔ §2023:8.3.3.6.3 SR3 IS ASKED FIRST, AND IT IS NOT A §2023:14.9.25.3 SR5 ROW: a multi-character
     /// <c>ALL literal</c> associated with a numeric or numeric-edited item is SR3's, whose edition edge (removed
     /// 2002) is not §2023:14.9.25.3 SR5's (removed 2023) — §2023:14.9.25.3 SR5's digit-only exception has no length qualifier, so <c>ALL "57"</c>
     /// was never SR5's to refuse. When SR3 decides the pair no SR5 row is asked of it.</para></summary>
@@ -116,7 +116,7 @@ public static class FigurativeAssociation
             ConstructRegistry.Check(edition, sink, Constructs.MoveAlphanumericFigurativeRemoved2023, where);
     }
 
-    /// <summary>⛔ THE ONE GATE FOR §2023:8.3.3.6.3 SR1a's ALL HALF (kb/Work PB1415): "If the literal is restricted to a
+    /// <summary>⛔ THE ONE GATE FOR §2023:8.3.3.6.3 SR1a's ALL HALF: "If the literal is restricted to a
     /// numeric literal, the only figurative constant permitted is ZERO (ZEROS, ZEROES) WITHOUT the ALL phrase."
     /// The caller has established both facts — the position is numeric-restricted (the VALUE clause of a numeric
     /// subject, §2023:13.18.63.3 SR2; an arithmetic-expression operand, §2023:8.8.1.1) and the operand is ZERO written WITH

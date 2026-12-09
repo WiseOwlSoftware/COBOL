@@ -59,12 +59,12 @@ note() { echo "$1" | tee -a "$SUMMARY"; }
 # scripts/self_tests.py, kb/Work PB2563). The first two need `specs/ISO_COBOL_2023.md`,
 # which is TRACKED here, and REFUSE when it is absent, so a green is never green-by-absence; the third reads only
 # the tree it checks against and asserts its own population instead. The same four also gate CI's `audits` job
-# on every push (kb/Work PB1574).
+# on every push.
 #
 # ⛔ AND THERE ARE TWO OF THEM, BECAUSE ONE OF THEM RAN FOR MONTHS WITH NOBODY READING IT. `audit_code_citations`
 # (clause vs CONSTRUCT) sat in this leg while its sibling `audit_doc_citations` (quoted fragment vs the clause it
 # is filed under) sat in no gate at all — and at the battery #42 close it reported SIX misfiled citations in
-# tracked files, two of them in `src/`, that no note owned (kb/Work PB379). Same rule 1, same second of runtime,
+# tracked files, two of them in `src/`, that no note owned. Same rule 1, same second of runtime,
 # same log, same red: an audit nobody runs is a checker that has never contradicted anything.
 el "=== PHASE -1: citation audits (static, no build) ==="
 "$PY" scripts/spec/audit_code_citations.py --check > "$OUT/citations.log" 2>&1
@@ -86,7 +86,7 @@ EVSUP=$?
 note "$(printf '%-16s %s' 'evidence:' "$(grep -E '^⛔ [0-9]+ UNMARKED' "$OUT/citations.log" | tail -1)")"
 [ "$EVSUP" -eq 0 ] || { note "evidence:        ⛔ unmarked refuted claims — see $OUT/citations.log"; RC=1; }
 
-# ⛔ AND THE INVENTORY'S WITNESS COUNT (kb/Work PB959). SpecTraceabilityInventoryDriftTests checks that every
+# ⛔ AND THE INVENTORY'S WITNESS COUNT. SpecTraceabilityInventoryDriftTests checks that every
 # surviving reference RESOLVES — deliberately not how many there are — so a verdict batch that SUBTRACTED valid
 # evidence left the battery green. This compares the inventory against the merge-base with main and is RED on
 # any witness lost without a `retired-witness:` mark or a verdict change that re-sites it.
@@ -103,19 +103,19 @@ EOLS=$?
 note "$(printf '%-16s %s' 'line endings:' "$(grep -E '^=== LINE ENDINGS' "$OUT/citations.log" | tail -1)")"
 [ "$EOLS" -eq 0 ] || { note "line endings:    ⛔ a CR in a tracked text file — see $OUT/citations.log"; RC=1; }
 
-# ⛔ AND NO CONFLICT MARKER (kb/Work PB735, PB2878), the gate driver's CONFLICT MARKERS audit.
+# ⛔ AND NO CONFLICT MARKER, the gate driver's CONFLICT MARKERS audit.
 "$PY" scripts/conflict_markers.py --check >> "$OUT/citations.log" 2>&1
 MARKS=$?
 note "$(printf '%-16s %s' 'conflicts:' "$(grep -E '^=== CONFLICT MARKERS' "$OUT/citations.log" | tail -1)")"
 [ "$MARKS" -eq 0 ] || { note "conflicts:       ⛔ an unresolved merge-conflict marker — see $OUT/citations.log"; RC=1; }
 
-# ⛔ AND NO TWO TRACKED PATHS THAT DIFFER ONLY IN LETTER CASE (kb/Work PB5694), the gate driver's CASE COLLISIONS audit.
+# ⛔ AND NO TWO TRACKED PATHS THAT DIFFER ONLY IN LETTER CASE, the gate driver's CASE COLLISIONS audit.
 "$PY" scripts/case_collisions.py --check >> "$OUT/citations.log" 2>&1
 CASES=$?
 note "$(printf '%-16s %s' 'case names:' "$(grep -E '^=== CASE COLLISIONS' "$OUT/citations.log" | tail -1)")"
 [ "$CASES" -eq 0 ] || { note "case names:      ⛔ two tracked paths differ only in letter case — see $OUT/citations.log"; RC=1; }
 
-# ⛔ AND THE DOCUMENTATION AUDITS (kb/Work PB4453), the gate driver's DOC AUDITS, ANNEX A.1 REGISTER and DERIVATION REGISTER:
+# ⛔ AND THE DOCUMENTATION AUDITS, the gate driver's DOC AUDITS, ANNEX A.1 REGISTER and DERIVATION REGISTER:
 # no compiler test reads a Markdown file, so what a document says is checked here.
 "$PY" scripts/doc_audits.py --check >> "$OUT/citations.log" 2>&1
 DOCS=$?
@@ -142,7 +142,7 @@ RETIRED=$?
 note "$(printf '%-16s %s' 'retired names:' "$(grep -E '^=== RETIRED NAMES' "$OUT/citations.log" | tail -1)")"
 [ "$RETIRED" -eq 0 ] || { note "retired names:   ⛔ a path or line spells a retired name — see $OUT/citations.log"; RC=1; }
 
-# ⛔ THE EXTERNAL CORPUS, BY THE GATE'S OWN RULE (kb/Work PB2611). The GPL GnuCOBOL corpus is git-ignored and per
+# ⛔ THE EXTERNAL CORPUS, BY THE GATE'S OWN RULE. The GPL GnuCOBOL corpus is git-ignored and per
 # worktree, and phase 3 below (the differential) measures it. Battery #89 ran in a fresh worktree with no fetch here,
 # so its corpus legs were red for a reason that was not the tree's. scripts/external_corpus.py is THE rule the gate driver applies too: fetch when absent, and a failed fetch is
 # the one named red, `EXTERNAL CORPUS FETCH FAILED, POPULATION UNMEASURED`. The battery goes on running every leg, so
@@ -166,7 +166,7 @@ if [ "${SKIP_TESTS:-0}" != "1" ]; then
     # ⛔ SCRUBBED (kb/Work PB1718; DESIGN-test-build-ci §3.14.3): every run goes through `test_population.py
     # scrubbed`, which drops the gate's leg handshake (WISEOWL_COBOL_GATE_*) and the MSBuild properties that filter a run
     # from the environment (VSTest*, RunSettingsFilePath) — a stray one would make this whole-assembly run a PART.
-    # Every leg writes a TRX (kb/Work PB1573): at --verbosity quiet the console log carries only the verdict line,
+    # Every leg writes a TRX: at --verbosity quiet the console log carries only the verdict line,
     # so the TRX is the ONLY record of a failing test's message and stack — and the population check below reads it.
     "$PY" scripts/test_population.py scrubbed dotnet test tests/WiseOwl.Cobol.Tests.Conformance --no-build --verbosity quiet \
         --logger "trx;LogFileName=conformance.trx" --results-directory "$OUT" > "$OUT/conformance.log" 2>&1 &
@@ -218,7 +218,7 @@ if [ "${SKIP_GUARD:-0}" != "1" ]; then
     # `DIFF — REGRESSION!` that meant "the harness could not compare" (kb/Work/PB473).
     el "=== PHASE 2: guard-fast (rebuilds — never overlapped with phase 1) ==="
     bash scripts/guard-fast.sh > "$OUT/guard.log" 2>&1
-    # ⛔ THE COMPILER IS PART OF THE VERDICT (PB750): the pattern requires the `(cobol)` tag, so a guard that
+    # ⛔ THE COMPILER IS PART OF THE VERDICT: the pattern requires the `(cobol)` tag, so a guard that
     # somehow printed an unlabelled line reports NO VERDICT LINE here rather than a green.
     note "$(printf '%-16s %s' 'guard NIST:' "$(grep -E '^=== NIST \(' "$OUT/guard.log" | tail -1)")"
     grep -qE '^=== NIST \(cobol\): ' "$OUT/guard.log" || { note "guard NIST:      ⛔ the guard did not drive WiseOwl COBOL — see $OUT/guard.log"; RC=1; }

@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>The kind of the ACTIVATED runtime element whose formal parameter a reference names — the key of the
-/// *-ARG-OMITTED rule, which the standard writes once per kind (kb/Work PB971):
+/// *-ARG-OMITTED rule, which the standard writes once per kind:
 /// <list type="bullet">
 /// <item><see cref="Program"/> — ISO §2023:14.9.4.4 GR12, "referenced in a called program … EC-PROGRAM-ARG-OMITTED".</item>
 /// <item><see cref="Function"/> — ISO §2023:8.4.3.2.4 GR8, "referenced in an activated function … EC-FUNCTION-ARG-OMITTED".</item>
@@ -26,7 +26,7 @@ public enum ActivatedElementKind
 }
 
 /// <summary>
-/// ⛔ <b>THE ONE RAISE SITE OF THE *-ARG-OMITTED CONDITIONS</b> (kb/Work PB971). Each of the three rules reads
+/// ⛔ <b>THE ONE RAISE SITE OF THE *-ARG-OMITTED CONDITIONS</b>. Each of the three rules reads
 /// "If a parameter for which the omitted-argument condition is true is referenced in [a called program | an
 /// activated function | an invoked method], except as an argument or in the omitted-argument condition, the
 /// [EC-PROGRAM | EC-FUNCTION | EC-OO]-ARG-OMITTED exception condition is set to exist" — so the raise is keyed to
@@ -41,7 +41,7 @@ public enum ActivatedElementKind
 /// a function and could not reach a method's copy-in local or a group formal's boundary copy at all.</para>
 /// <para>Checking OFF is lenient by construction: the guard returns the storage unchanged, and the storage holds
 /// its initial state (a method local / a group formal's callee field) or the omitted carrier's benign empty value.
-/// Each rule leaves the result undefined, so that is the documented implementor choice (kb/Work PB133).</para>
+/// Each rule leaves the result undefined, so that is the documented implementor choice.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public static class OmittedFormal

@@ -100,7 +100,7 @@ public sealed class CompilationInputs : IRepositoryInputs
         return decoded.Text;
     }
 
-    /// <summary>The bytes of <paramref name="path"/>, read through a handle that SHARES READ, WRITE AND DELETE (kb/Work PB6076): a
+    /// <summary>The bytes of <paramref name="path"/>, read through a handle that SHARES READ, WRITE AND DELETE: a
     /// compilation reads its input as it is when it reads it, so another process's open of the file must not refuse the read.
     /// <c>File.ReadAllBytes</c> shares read only, so a file another handle holds with write or delete access was refused with
     /// "being used by another process" — the handle a <c>File.Move</c> that has just placed the file still holds after its name
@@ -133,7 +133,7 @@ public sealed class CompilationInputs : IRepositoryInputs
     }
 
     /// <summary>Probe whether a FILE exists and, when it does, return its path with the FINAL component spelled as the
-    /// directory entry spells it (kb/Work PB1680): on a case-insensitive file system <c>gr9dbook.CPY</c> finds
+    /// directory entry spells it: on a case-insensitive file system <c>gr9dbook.CPY</c> finds
     /// <c>gr9dbook.cpy</c>, and a diagnostic, a line map or a dependency record must name the file that was read, not
     /// the spelling that was probed. Where several entries differ only in case (a case-sensitive file system) the one
     /// that matches exactly is the file. Null when no such file exists; the probe is recorded as

@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ISO §2023:14.9.27.2's REPEATED GROUP kept structural (kb/Work PB316). The OPEN statement's general format has an
+/// ISO §2023:14.9.27.2's REPEATED GROUP kept structural. The OPEN statement's general format has an
 /// outer brace pair — verified against the printed page — around the whole group
 /// <c>{open-mode} [sharing-phrase] [retry-phrase] {file-name-1 [WITH NO REWIND]} …</c>, carrying its own
 /// trailing ellipsis; §2023:14.9.27.4 GR20 then makes the statement equal to "a separate OPEN statement … for each
@@ -161,8 +161,8 @@ public sealed class OpenGroupScopeDriftTests
         }
     }
 
-    /// <summary>⛔ THE WITNESS PB316's GOLDEN CANNOT BE FOR THE RETRY PHRASE (kb/Work PB675). Once every OPEN is
-    /// arbitrated against Table 19 (kb/Work PB321) a RETRY phrase leaking from one group into its sibling no longer
+    /// <summary>⛔ THE WITNESS PB316's GOLDEN CANNOT BE FOR THE RETRY PHRASE. Once every OPEN is
+    /// arbitrated against Table 19 a RETRY phrase leaking from one group into its sibling no longer
     /// moves any printed I-O status — the leaked phrase only routes the sibling through the phrase-bearing runtime
     /// entry, whose posture equals the one an unregistered connector already arbitrates under — so
     /// <c>conformance:cases/14.9.27-OPEN/pb316_open_group_scope</c> parts (1) and (2) are green whether or not the

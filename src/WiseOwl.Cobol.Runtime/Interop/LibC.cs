@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace WiseOwl.Cobol.Runtime.Interop;
 
 /// <summary>
-/// ⛔ THE RUNTIME'S ONE BINDING OF THE C LIBRARY ON UNIX (kb/Work PB6542, PB6550): every <c>libc</c> function the runtime
+/// ⛔ THE RUNTIME'S ONE BINDING OF THE C LIBRARY ON UNIX: every <c>libc</c> function the runtime
 /// calls is declared here once, source-generated (<see cref="LibraryImportAttribute"/>, so the marshalling is compiled, not
 /// built at run time, and the trimmer and the AOT compiler see it), with its string marshalling (UTF-8) and its library
 /// search stated in the declaration. These are the host's WORDS only; what an answer MEANS (a lock that is Unavailable, a
@@ -27,7 +27,7 @@ internal static partial class LibC
 
     /// <summary>Linux <c>struct flock</c> on a 64-bit process (<see cref="HostAbi.IsLinux64"/>):
     /// <c>{ short l_type; short l_whence; off_t l_start; off_t l_len; pid_t l_pid; }</c>, 32 bytes with its padding.
-    /// ⛔ <c>Size = 32</c> IS THE NATIVE SIZE AND IS LOAD-BEARING (kb/Work PB6544): <c>fcntl</c> copies the WHOLE struct back
+    /// ⛔ <c>Size = 32</c> IS THE NATIVE SIZE AND IS LOAD-BEARING: <c>fcntl</c> copies the WHOLE struct back
     /// (the kernel writes <c>l_pid</c> on <c>F_OFD_GETLK</c>), so a smaller managed struct would let it write past the
     /// argument into the caller's frame. <c>l_pid</c> is never read here (an open-file-description lock has no owning
     /// process to report, and the kernel writes -1), so it has no field and the size carries it;

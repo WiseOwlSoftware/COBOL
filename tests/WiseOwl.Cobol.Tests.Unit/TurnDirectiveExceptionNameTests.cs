@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO §2023:7.3.25.3 SR2 — "Exception-name-1 shall be one of the exception names listed in 14.6.13.1, Exception
 /// conditions" — is a syntax rule of the <c>&gt;&gt;TURN</c> directive, so it is asked by the directive stage, once, for
 /// a COMPILED line (<see cref="TurnDirectiveProcessor.Process"/>) and an OMITTED-branch line
-/// (<see cref="TurnDirectiveProcessor.CheckOperand"/>, §2023:7.2.1) alike (kb/Work PB2740). The binder fold used to be the
+/// (<see cref="TurnDirectiveProcessor.CheckOperand"/>, §2023:7.2.1) alike. The binder fold used to be the
 /// rule's only home and reads compiled events alone, so an omitted branch compiled clean.
 /// </summary>
 public sealed class TurnDirectiveExceptionNameTests

@@ -38,7 +38,7 @@ import pathlib
 import re
 import sys
 
-# ⛔ THE §7 TABLE PARSER IS NOT WRITTEN HERE: `conformance_source.py` is the ONE reader of docs/CONFORMANCE.md (kb/Work PB5395), and
+# ⛔ THE §7 TABLE PARSER IS NOT WRITTEN HERE: `conformance_source.py` is the ONE reader of docs/CONFORMANCE.md, and
 # this audit, which CHECKS the rows, asks it for them like every other reader of the register.
 import conformance_source
 from inventory_schema import NEWEST, load_schema, raw_schema
@@ -235,7 +235,7 @@ def self_test() -> int:
         # inventory rule-id, so a `DOC-A.1-<n>` token now has TWO legitimate homes. The pair below is what
         # proves the widening did not blunt the check: the same §8 row that must be ACCEPTED is present in both
         # cases, and the prose mention beside it is still caught.
-        # ⛔ A ROW KEY IS UNIQUE (kb/Work PB3840). The repeated key is the exact shape that shipped as DOC-A.1-92
+        # ⛔ A ROW KEY IS UNIQUE. The repeated key is the exact shape that shipped as DOC-A.1-92
         # twice; the lettered key is the legitimate way to file a second determination, and it needs the item's row.
         ('a DUPLICATE row key is caught', good + '\n' + good, 'appears on 2 rows'),
         ('a second determination under a LETTERED key is accepted',
@@ -252,7 +252,7 @@ def self_test() -> int:
         ('…and the same token in the Names cell of an arm that does not name a register key is caught',
          good + '\n' + REGISTER_KEY_SELF_TEST_ROWS.replace('unfalsifiable-under-determination', 'unpopulatable-antecedent'),
          'appears 2×'),
-        # ⚙ A ROW'S BODY (kb/Work PB5429): the `#### <key>` heading of a row's extended prose is the row's own key.
+        # ⚙ A ROW'S BODY: the `#### <key>` heading of a row's extended prose is the row's own key.
         ('a row BODY heading is a legitimate second occurrence of its row key',
          good + '\n\n#### DOC-A.1-2\n\nThe rest of the determination.', None),
         ('…and a PROSE mention inside that body is STILL caught',
@@ -279,7 +279,7 @@ def self_test() -> int:
     # ⚠ Every fabricated row carries a `kind` AND a `verdict`, because `check_pins` now asks
     # `schema.anchor_obliged` — a row with neither is exempt by accident and every case below would pass
     # vacuously. That is not hypothetical: the first version of these fixtures omitted both, and when the
-    # exemption was added (kb/Work PB315) two cases silently stopped testing anything until the fixtures were
+    # exemption was added two cases silently stopped testing anything until the fixtures were
     # made real rows.
     def doc_row(test_ref: str, verdict: str = 'CONFORMS') -> dict:
         return {'rule-id': 'DOC-A.1-87', 'kind': 'DOC', 'verdict': verdict, 'test-ref': test_ref}
@@ -300,7 +300,7 @@ def self_test() -> int:
          {87: []}, [doc_row('nist:IF128A')], None),
         ('a row with no verdict evidence at all is silent',
          {87: []}, [doc_row('')], None),
-        # ⛔ THE WITHDRAWN-ITEM ARM (kb/Work PB315). A DOCUMENTED-NON-SUPPORT DOC row whose module withdrew the
+        # ⛔ THE WITHDRAWN-ITEM ARM. A DOCUMENTED-NON-SUPPORT DOC row whose module withdrew the
         # item has NO §7 row — demanding one reported three correctly-closed rows as findings. The control above
         # proves the check still fires for a claiming row.
         ('a DECLINED item closing on its witness needs no §7 row',
@@ -321,7 +321,7 @@ def self_test() -> int:
         else:
             print(f'  SELF-TEST FAILED: {name} -> {got}')
             rc = 1
-    # review R3-1 (PB3018): the `Pinned by` resolution check, proven able to fail for each of its reasons.
+    # review R3-1: the `Pinned by` resolution check, proven able to fail for each of its reasons.
     pin_resolution_cases = [
         ('a pin naming a real xUnit method resolves',
          {70: ['unit:CarrierLandingFormTests.Store_PastTheCarrier_KeepsTheLowOrderDigits']}, None),
@@ -424,7 +424,7 @@ def evaluate(register: dict[int, dict], text: str) -> tuple[list[str], dict[int,
         findings.append(f'{len(unnumbered)} §7 row(s) carry no A.1 item number, so no obligation is discharged '
                         f'by them and nothing can check them')
 
-    # ⛔ A ROW KEY IS UNIQUE (kb/Work PB3840). `DOC-A.1-92` once named two different determinations — the text
+    # ⛔ A ROW KEY IS UNIQUE. `DOC-A.1-92` once named two different determinations — the text
     # image of a function's returned value, and the evaluation of a function with a floating-point argument — and
     # the ten code sites that cited it could not say which one they relied on. An item that needs a second
     # determination files it under the item's id plus a letter (`DOC-A.1-92b`); a repeated key is refused here, so
@@ -467,7 +467,7 @@ def evaluate(register: dict[int, dict], text: str) -> tuple[list[str], dict[int,
                 keys[row.key[len('DRV-'):]] += 1
             if row.arm in keyed_arms and ITEM_KEY_RX.fullmatch(row.names.strip()):
                 keys[row.names.strip()] += 1
-    # ⚙ AND A ROW'S BODY (kb/Work PB5429): a row whose determination runs past one cell carries the rest under a
+    # ⚙ AND A ROW'S BODY: a row whose determination runs past one cell carries the rest under a
     # `#### <key>` heading after the table, and that heading is the row's own key a second time — the same row, never a
     # prose mention.
     if conformance.find_section(conformance_source.A1_SECTION) is not None:
@@ -548,7 +548,7 @@ LETTERED_CITATION_ROOTS = (('src', '*.cs'), ('tests', '*.cs'), ('docs', '*.md'))
 
 
 def sweep_lettered_citations(row_keys: set[str], root: pathlib.Path) -> list[str]:
-    """Every `DOC-A.1-<n><letter>` citation under `root` must be the key of a §7 row (kb/Work PB3840)."""
+    """Every `DOC-A.1-<n><letter>` citation under `root` must be the key of a §7 row."""
     findings: list[str] = []
     for top, pattern in LETTERED_CITATION_ROOTS:
         for path in sorted((root / top).rglob(pattern)):
@@ -695,7 +695,7 @@ GROUND_HEAD = 80
 
 
 def inherited_ground_findings(label: str, text: str, a1_item: bool = False) -> list[str]:
-    """Every §2023:4.2.7 mention that is a ground for an Annex A.1 item is a finding (kb/Work PB593).
+    """Every §2023:4.2.7 mention that is a ground for an Annex A.1 item is a finding.
 
     ⛔ WHY THIS IS A CHECK AND NOT A SWEEP. §2023:4.2.7's first sentence — "Language elements that an implementor may,
     but need not, implement are listed in A.4, Optional language element list" — scopes the clause to Annex **A.4**.
@@ -867,7 +867,7 @@ def main(argv: list[str]) -> int:
     # kb/Work PB3840 — a lettered determination cited in code or a doc must be a real row.
     findings.extend(sweep_lettered_citations({r.key for r in rows}, ROOT))
     # The determination and its evidence are ONE artifact: §7's `Pinned by` cell and the inventory row's own
-    # spec-derived test-ref must agree. Read from the one view (kb/Work PB4992), imported lazily so the register
+    # spec-derived test-ref must agree. Read from the one view, imported lazily so the register
     # audit's own checks above run before a refused store record stops it (a SystemExit naming the record).
     from inventory_schema import load_schema
     from inventory_view import inventory
@@ -898,7 +898,7 @@ def main(argv: list[str]) -> int:
         # element can need several determinations (A.1-92 needs one for a function result's text image
         # (`DOC-A.1-92`) and one for evaluation under a floating-point argument (`DOC-A.1-92b`)). The first
         # draft failed on the second row and was simply wrong; the second draft let both share one key and
-        # left every citing code comment unable to say which it meant (kb/Work PB3840).
+        # left every citing code comment unable to say which it meant.
         mark = 'ok' if corresponds(element, register[n], register) else '⛔'
         print(f'  {mark} {key:<5} {register[n]["subject"][:74]}'
               + ('   (further determination)' if n in seen else ''))

@@ -33,7 +33,7 @@ public sealed record BoundStringStmt(
     /// otherwise Alphanumeric. ISO §2023:14.9.43.4 GR2: "When a figurative constant is specified as literal-1 or
     /// literal-2, it refers to an implicit one character data item whose usage shall be the same as the usage of
     /// identifier-3, either display or national", so this is the context §2023:8.3.3.6.4 GR6 reads to choose the
-    /// program collating sequence a HIGH-VALUE / LOW-VALUE is taken from (kb/Work PB1185).</summary>
+    /// program collating sequence a HIGH-VALUE / LOW-VALUE is taken from.</summary>
     public required PicCategory CharacterCategory { get; init; }
 }
 
@@ -45,7 +45,7 @@ public sealed record BoundUnstringDelimiter(BoundOperand Value, bool All);
 /// the STORES ISO §2023:14.9.48.4 GR11 c)/d) make of it — each a <see cref="BoundMove"/> BOUND through
 /// <c>MoveBinder.BindMoveOf</c> from the statement's conceptual item (<see cref="BoundUnstringStmt.Examined"/> /
 /// <see cref="BoundUnstringStmt.Delimiting"/>), because both rules move "according to the rules for the MOVE
-/// statement" (kb/Work PB979). They are child statements, so the generated <c>StatementChildren</c> walk reaches
+/// statement". They are child statements, so the generated <c>StatementChildren</c> walk reaches
 /// them like any other move.
 /// <para><paramref name="ZeroFill"/> is GR8's own store for a NUMERIC receiver — "When any examination encounters
 /// two contiguous delimiters, the current receiving area shall be … zero-filled if it is described as numeric" —

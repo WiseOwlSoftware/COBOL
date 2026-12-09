@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 // The §2023:14.8.4.1 EC-EXTERNAL checking halves, beside CheckingFlags: the exception engine builds them
-// (ExceptionEngine.ExternalActivatingMask), and the external store and the binder read them from above (kb/Work PB2743).
+// (ExceptionEngine.ExternalActivatingMask), and the external store and the binder read them from above.
 
 /// <summary>The EC-EXTERNAL conformance-check selector bits (ISO §2023:14.8.4 / §2023:14.9.4.4 GR3e's rule→condition
 /// table). A bit is set in an element's mask when checking for the corresponding level-3 condition is enabled

@@ -2,7 +2,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
 /// THE one way the test harness reads a child process's redirected stream: on a thread of its own, never on the thread
-/// pool (kb/Work PB6641).
+/// pool.
 /// <para>
 /// A child that writes more than a pipe holds (a few KiB on Windows) blocks in its write until the parent reads. A read
 /// that waits for a pool thread (<c>ReadAsync</c>'s continuation, <c>ReadToEndAsync</c>, <c>BeginOutputReadLine</c>'s

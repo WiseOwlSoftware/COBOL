@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fuzz_claude.py — the CLAUDE program writer of the differential fuzz (kb/Work PB4504): the twin of fuzz_ollama.py's
+"""fuzz_claude.py — the CLAUDE program writer of the differential fuzz: the twin of fuzz_ollama.py's
 `ollama_chat`, for a run where a Claude model, not a local one, writes the programs (the owner, 2026-11-03: "I would
 expect the cloud to not use a local model but use an appropriate Claude model").
 

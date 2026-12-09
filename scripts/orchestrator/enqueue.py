@@ -13,7 +13,7 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
     python scripts/orchestrator/enqueue.py --self-test
 
 `land <branch>`, from any checkout (the branch's worktree is found by `git worktree list`, or named by --worktree):
-  0. THE LAND LOCK (kb/Work PB3310), before the worktree is read: one `land` of a branch at a time. The worktree's git
+  0. THE LAND LOCK, before the worktree is read: one `land` of a branch at a time. The worktree's git
      directory holds `cobol-land.lock`, an exclusive OS lock (freed when its holder dies, so a dead run never blocks
      the branch) that a run holds until its outcome line. A second run, a hand-run `land` beside the landing lane's
      (the loop's lane records only its own attempts) or two by hand, ends `=== ENQUEUE: REFUSED — another land of
@@ -61,7 +61,7 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      whole population on Windows, under the one slot; the Linux half left the per-change gate, kb/Work PB4327). THE
      LANDING GATES NOTHING: not the merge with main, not a moved main, not a lane's tip. The merge queue's CI (`ci-gate`,
      the whole population on the exact merge, both operating systems) is the gate for the merge, and the landing lane
-     classifies every red it bounces (land_lane.py, kb/Work PB4271). FIRST THE GATE LOCK (kb/Work PB4204): before the
+     classifies every red it bounces (land_lane.py, kb/Work PB4271). FIRST THE GATE LOCK: before the
      record is read, and again before every later write of the worktree (each catch-up merge and the stamp of step 4), a
      gate of the worktree that runs now (`gate_busy`: the worktree's gate lock is held, `gate_runs.live_gate`, an OS lock
      freed when its holder dies, so never a reused process id; or a run is STARTING, `gate_runs.gate_phase`: spawned moments
@@ -98,14 +98,14 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      branch keeps the merge and the stamp, and the lane lands it again at this head once no such pull request is open
      (`land_lane.predecessor_free`, the same reader; kb/Work PB3145). A pull request that CLOSED without merging is
      no longer open, so the same branch then ends exit 6 NO ENTRY as before: a stop for a finisher, not a wait.
-     THE SAME WAIT COVERS A PREDECESSOR NOT YET STAMPED HERE (kb/Work PB3693): a branch that merged a predecessor carries
+     THE SAME WAIT COVERS A PREDECESSOR NOT YET STAMPED HERE: a branch that merged a predecessor carries
      the predecessor's PENDING entry, and the predecessor, reviewed CLEAN, lands on its own. Folding that pending entry
      into this branch's would put the predecessor's work on main through two pull requests (two merge bases, the
      PublicAPI `merge=union` duplicates of PB3694). So when the branch carries more than one pending entry and an open
      pull request into main already adds a stamped entry of the same title (`open_predecessors`, the pending arm), it
      is exit 15 BEFORE anything is stamped; once that pull request merges, main comes in, the pending file leaves with
      it (or `devlog.py stamp` drops it, its title being a stamped entry of the tree) and only this branch's own entry
-     is stamped. `devlog.py stamp` is all or nothing (kb/Work PB3367): a failed git write is rolled back and ends the
+     is stamped. `devlog.py stamp` is all or nothing: a failed git write is rolled back and ends the
      landing exit 2 (the lane retries it once), never exit 6 "needs a pending entry".
 Every outcome ends on ONE line `=== ENQUEUE: <OUTCOME> … ===` for a caller to block on (MANDATORY-PRACTICES P2).
 
@@ -167,8 +167,8 @@ refusing on the landing's own range before a CI run is spent:
                     with no points record, or a changed one whose record was not re-measured, makes `suite_status.py
                     --edition 85` read ERROR with no gate seeing it; the finisher runs `coverage.py --edition 85
                     --record`; kb/Work PB6563) → exit 6
-A check that cannot read its range is exit 2 (NOT RUN, never a pass). No landing check reads a record of one tree
-(kb/Work PB3107): a merge group is built on every group queued ahead of it, so a committed record of the branch's own
+A check that cannot read its range is exit 2 (NOT RUN, never a pass). No landing check reads a record of one tree:
+a merge group is built on every group queued ahead of it, so a committed record of the branch's own
 tree (the arch-oracle baseline the retired landing oracle held it to, exit 7 until PB3107) cannot describe the tree that
 lands, and two such landings queued together bounced each other; the oracle's baseline is now the capture of a
 change's base commit, made on demand by scripts/arch/compare_oracle.py, and nothing is committed.
@@ -225,19 +225,19 @@ import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: 
 from standard_streams import ensure_utf8  # noqa: E402
 
 EXIT_CONFLICT = 4
-EXIT_MERGE_INCOMPLETE = 5   # a clean merge of main could not be completed because of the merged tree itself (kb/Work PB3673): a finisher's
+EXIT_MERGE_INCOMPLETE = 5   # a clean merge of main could not be completed because of the merged tree itself: a finisher's
 EXIT_QUEUE_NOT_ACTIVE = 8
 EXIT_GITHUB = 9
 EXIT_UNREVIEWED = 11
-EXIT_GATE_BUSY = 12   # a gate of the worktree is running (it holds its gate lock, or its verdict is not in yet, kb/Work PB3662): nothing ran, nothing is red (kb/Work PB3527)
-EXIT_LAND_BUSY = 13   # another `land` of this branch holds the worktree's land lock: nothing ran, nothing is red (PB3310)
+EXIT_GATE_BUSY = 12   # a gate of the worktree is running (it holds its gate lock, or its verdict is not in yet, kb/Work PB3662): nothing ran, nothing is red
+EXIT_LAND_BUSY = 13   # another `land` of this branch holds the worktree's land lock: nothing ran, nothing is red
 EXIT_UNTESTED = 14    # no recorded GREEN local gate covers the branch's tip: nobody tested it (kb/Work PB3612)
-EXIT_PREDECESSOR_QUEUED = 15   # the branch carries a stamped DEVLOG entry of a still-open pull request: nothing is wrong, main will have it (kb/Work PB3145)
+EXIT_PREDECESSOR_QUEUED = 15   # the branch carries a stamped DEVLOG entry of a still-open pull request: nothing is wrong, main will have it
 EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes could not be published to the store ref: no pull request is opened (kb/Work PB5235)
 EXIT_REFUSED = 6   # a landing check refused the branch (DEVLOG, register, diagnostic prefix, retired names, code reads; NO ENTRY): a finisher's stop; a refused TRAIN releases its members (train.refuse, kb/Work PB6501)
 EXIT_TRAIN_WAITING = 18   # step 0b: READY branches wait for a train and the branch is no train: nothing ran, nothing is red; landed once none waits (kb/Work PB6357 review R1-1)
 EXIT_NOT_JUMPED = 17   # --fix-first: GitHub refused the jump to the queue's front; the pull request is queued at the BACK with auto-merge, as any landing (kb/Work PB5483)
-#: THE LAND LOCK (kb/Work PB3310): `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (gate_slot.ExclusiveLock,
+#: THE LAND LOCK: `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (gate_slot.ExclusiveLock,
 #: freed when its holder dies, so a dead run never blocks a branch) that one `land` of a branch holds from before its first
 #: read to its outcome line. A branch is checked out in exactly one worktree, so the worktree's lock IS the branch's. Two
 #: runs on one branch race on the worktree (merge, DEVLOG stamp, push) and on everything the gates write: on 2026-10-16
@@ -279,7 +279,7 @@ class Check(NamedTuple):
 # the rename merges main cleanly, its own gate never ran the audit, and CI's `audits` job would be the first to see the
 # old spelling. It reads the merged head's tree with that head's own script; its refusal is exit 6 (the finisher runs
 # the rename), and its exit 2 (the tree could not be listed) is NOT RUN.
-# The code-read check is the same shape for a different reason (kb/Work PB6056): the gate's CODE READS audit calls a read
+# The code-read check is the same shape for a different reason: the gate's CODE READS audit calls a read
 # whose code moved information, never red, while `edition_status.py` counts it, so it needs main to be refused; it reads
 # the merged head against `--base` with that head's own script. Its refusal is exit 6 (the finisher re-reads the rows).
 CHECKS = (Check("devlog.py check", ("devlog.py", "check"), EXIT_REFUSED),
@@ -295,7 +295,7 @@ CHECKS = (Check("devlog.py check", ("devlog.py", "check"), EXIT_REFUSED),
 
 Say = Callable[[str], None]
 Gh = Callable[[list[str]], tuple[int, str, str]]
-# (branch, pull-request number, the fix-first attempt or None): write the landing's record (kb/Work PB3028, PB5483)
+# (branch, pull-request number, the fix-first attempt or None): write the landing's record (kb/Work PB3028)
 Measure = Callable[[str, int, "dict | None"], None]
 Publish = Callable[[pathlib.Path, "Say"], None]   # (worktree, say): publish this host's passes to the store ref, or raise
 
@@ -591,7 +591,7 @@ def queue(cwd: pathlib.Path, title: str, body_file: str, *, gh: Gh, state: Calla
     return EXIT_NOT_JUMPED if attempt is not None and not attempt["jumped"] else 0
 
 
-# ── the queue watch's remedies (kb/Work PB3527) ──────────────────────────────────────────────────────────────────
+# ── the queue watch's remedies ──────────────────────────────────────────────────────────────────
 # The landing lane's queue watch (land_lane.py) follows each pull request this script queued into GitHub's merge queue
 # and, when one is not in it past the grace, applies these, one per stalled read: they live HERE because this is the
 # only file that queues a pull request (scripts/orchestrator/landing_rules.py), behind the same ACTIVE guard as `queue`.
@@ -615,7 +615,7 @@ def requeue(repo: str, number: int, head: str, *, gh: Gh, state: Callable[[], tu
     nothing, while the merge queue is not ACTIVE (queue's guard), when its state cannot be read, and while a workflow
     run on the head commit `head` has not completed or the head's runs cannot be read: the reopen starts a new run that
     CANCELS the one in flight (build-and-test.yml's cancel-in-progress), whose `ci-gate` then fails and the branch
-    reads BOUNCED with no defect (kb/Work PB4052). (ok, what happened; a step GitHub did not answer names itself, and a
+    reads BOUNCED with no defect. (ok, what happened; a step GitHub did not answer names itself, and a
     pull request left closed by it is the next read's: no open pull request ALERTS the operator at once)."""
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", head or ""):
         return False, (f"the head {head!r} is not a full commit id, and `gh run list --commit` lists nothing for a "
@@ -796,7 +796,7 @@ def open_pull_requests(branch: str, *, gh: Gh) -> tuple[list[tuple[int, str, set
 
 
 def open_predecessors(wt: pathlib.Path, base: str, branch: str, *, gh: Gh) -> tuple[dict[int, list[str]], str]:
-    """THE ONE READER of "which still-open pull requests own a DEVLOG entry this branch carries" (kb/Work PB3145): (the
+    """THE ONE READER of "which still-open pull requests own a DEVLOG entry this branch carries": (the
     open pull requests into main that add a stamped DEVLOG entry the branch carries and `base` does not have yet, each
     mapped to those entries, "" | why GitHub or the range could not be read). A pull request owns an entry when its
     CURRENT head adds it (its `files`), or adds a stamped entry of the title of a PENDING entry the branch carries beside
@@ -812,7 +812,7 @@ def open_predecessors(wt: pathlib.Path, base: str, branch: str, *, gh: Gh) -> tu
         carried = devlog.landing_entries(wt, base, "HEAD")[1]   # the entries main does not have yet
     except devlog.RangeError as exc:
         return {}, f"the landing's DEVLOG entries could not be read ({exc})"
-    # THE PENDING ARM (kb/Work PB3693): a branch that carries MORE THAN ONE pending entry carries a predecessor's, which
+    # THE PENDING ARM: a branch that carries MORE THAN ONE pending entry carries a predecessor's, which
     # the predecessor's own landing stamps on the predecessor's branch, so the pull request holds the STAMPED entry of the
     # same title (the stamp's file name is `NNNN-<slug of the title>.md`). That pull request owns the pending entry.
     titles = devlog.pending_titles(wt)
@@ -834,7 +834,7 @@ def open_predecessors(wt: pathlib.Path, base: str, branch: str, *, gh: Gh) -> tu
 
 
 def awaited_predecessors(wt: pathlib.Path, base: str, branch: str, *, gh: Gh) -> tuple[list[int], str]:
-    """The open pull requests `land` waits for when the branch adds no single stamped entry (kb/Work PB3145): (their
+    """The open pull requests `land` waits for when the branch adds no single stamped entry: (their
     numbers, "") when the landing's new entries, less those the open predecessors own (`open_predecessors`), leave
     EXACTLY ONE — the branch's own, which main will then add alone —; ([], "") when waiting would not help (no such
     pull request, or a residue other than one: a real NO ENTRY); ([], why) when GitHub or the range was unreadable."""
@@ -858,7 +858,7 @@ def fetch_main(wt: pathlib.Path) -> str | None:
 def merge_main(wt: pathlib.Path, branch: str, base: str) -> git_merge.Merged:
     """MERGE the fetched main into the branch when the branch does not already contain it (steps 2 and 4), with plain git
     (git_merge.merge, kb/Work PB5110). `clean` when the branch now contains main; else the conflicted files, or why git
-    refused (kb/Work PB3673), with the merge aborted and the branch unchanged."""
+    refused, with the merge aborted and the branch unchanged."""
     if _git(wt, "merge-base", "--is-ancestor", base, "HEAD").returncode == 0:
         return git_merge.Merged()
     return git_merge.merge(wt, base, f"Merge origin/main into {branch} (enqueue.py)")
@@ -915,7 +915,7 @@ def tested_locally(wt: pathlib.Path, head: str, base: str) -> Tested:
         register-only (DEVLOG and kb/Work notes; `prune_worktrees.unreviewed_since`, the one coverage rule the review gate reads too).
     The newest run is not special: a REUSED answer is a run too, and a later RED does not unrecord an earlier GREEN of
     the same head. A run with no verdict file is no record (`gate_busy`, asked first, has told a gate still running or
-    starting from one that died). There is no Linux half to require (kb/Work PB4327): CI's merge group runs the whole
+    starting from one that died). There is no Linux half to require: CI's merge group runs the whole
     Linux population, and every `audits` run the Linux self-tests."""
     import gate_verdict  # noqa: PLC0415  (scripts/: the gate's run store owns the record, its verdict module the vocabulary)
     import gate_runs  # noqa: PLC0415
@@ -941,7 +941,7 @@ def tested_locally(wt: pathlib.Path, head: str, base: str) -> Tested:
             problem = f"it read {str(rec.get('verdict', '?'))[:40]}"
         elif old:
             # A record the branch's own (older) driver wrote lacks the fields below; that is its age, not a dirty tree, and
-            # gating the tip again with that driver writes the same record (kb/Work PB3660).
+            # gating the tip again with that driver writes the same record.
             problem = old
         elif not head_tree or tree != head_tree:
             problem = "it measured a working tree that was not the committed head's (uncommitted changes)"
@@ -1002,7 +1002,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         return end(EXIT_CONFLICT, verdict_line.conflict_outcome(files))   # the one writer; the lane reads it back
 
     def incomplete(failure: abi_pin.Failure, when: str) -> int:
-        """A clean merge of main that could not be completed (kb/Work PB3673): never a CONFLICT, which a finisher resolves
+        """A clean merge of main that could not be completed: never a CONFLICT, which a finisher resolves
         in files that are not there. The class is the one classification of a cause (gate_verdict.NOT_RUN_CAUSES, read
         here, never re-derived). ENVIRONMENT (a build output another process holds, a full disk, git's refusal): exit 2,
         no report line, the lane retries it once and a second at this head is the operator's. BRANCH (the merged tree's own
@@ -1033,7 +1033,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         first, why = fix_first_cause(fix_first, wt)
         if first is None:
             return end(2, f"REFUSED — {why}: nothing ran")
-    # 0. THE LAND LOCK (kb/Work PB3310), before the first read of the worktree: a second run on the branch would find the
+    # 0. THE LAND LOCK, before the first read of the worktree: a second run on the branch would find the
     # first one's merge half done ("dirty") and race it on the stamp, the push and the gates. It is its own outcome, exit
     # 13: nothing ran, nothing is red, so no report line and no finisher; the landing lane retries it once the lock is
     # free. A dry run changes nothing and takes none.
@@ -1066,7 +1066,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         return end(0, "NOTHING TO LAND — the branch is origin/main")
     # A branch the queue already merged has its tip INSIDE main (the merge commit has it as a parent): a second run of the
     # landing has nothing to merge, gate, stamp or queue, and used to fall through to exit 6 NO ENTRY, which the lane read
-    # as a stop (kb/Work PB3157). The run that merged it holds the land lock while it queues, so a run that gets here
+    # as a stop. The run that merged it holds the land lock while it queues, so a run that gets here
     # either follows it or is a re-run after the merge.
     if _git(wt, "merge-base", "--is-ancestor", here.head, base).returncode == 0:
         return end(0, "NOTHING TO LAND — the branch's tip is already on origin/main (its pull request merged)")
@@ -1098,13 +1098,13 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         head = _git(wt, "rev-parse", "HEAD").stdout.strip()
         return end(EXIT_GATE_BUSY, f"GATE BUSY — {running} on {head[:12]}: nothing written and nothing is red; landed "
                                    "again once the gate ends")
-    # 1c. The gate lock, then the evidence the branch was tested locally, once, at its tip (kb/Work PB3612, PB4331): a
+    # 1c. The gate lock, then the evidence the branch was tested locally, once, at its tip (kb/Work PB3612): a
     # landing reads the record and gates nothing.
     if (rc := gate_running()) is not None:
         return rc
     proof = tested(wt, here.head, base)
     if not proof.ok:
-        # The remedy follows the cause (kb/Work PB3660): a tip whose newest GREEN record was written by a gate older than
+        # The remedy follows the cause: a tip whose newest GREEN record was written by a gate older than
         # this lander is gated again by that same older driver to the same record, so it merges main in FIRST (bringing
         # the driver that writes the record this lander reads) and gates the merged head. A lane I10 does not review
         # gates its own tip like any branch: it writes no report to send a finisher by, so the line says so.
@@ -1129,11 +1129,11 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     for attempt in range(1, CATCH_UP + 1):
         if failed := fetch_main(wt):
             return end(2, f"NOT QUEUED — {failed}")
-        if (rc := gate_running()) is not None:   # the catch-up merge and the stamp write the worktree too (kb/Work PB4204)
+        if (rc := gate_running()) is not None:   # the catch-up merge and the stamp write the worktree too
             return rc
         if not (merged := merge(wt, branch, base)).clean:
             return stopped(merged, "while the pull request was being queued")
-        # A predecessor landing on its own is never folded into this branch's entry (kb/Work PB3693): wait for its pull
+        # A predecessor landing on its own is never folded into this branch's entry: wait for its pull
         # request before anything is stamped. One pending entry is the branch's own and asks GitHub nothing.
         if len(list((wt / "DEVLOG").glob("pending-*.md"))) > 1:
             queued, problem = open_predecessors(wt, base, branch, gh=gh)
@@ -1157,7 +1157,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         title, body = pull_request_text(wt, base, branch)
         if not title:
             # A merged predecessor's stamped entry rides beside this branch's own until ITS pull request merges
-            # (kb/Work PB3145): a wait, with nothing queued and no report line; the lane lands this head again once no
+            #: a wait, with nothing queued and no report line; the lane lands this head again once no
             # open pull request owns an entry the branch carries (land_lane.predecessor_free).
             waiting, problem = awaited_predecessors(wt, base, branch, gh=gh)
             if problem:
@@ -1319,7 +1319,7 @@ def self_test() -> int:
         expect("GitHub's refusal of the pull request list, the pull request or the queue is exit 9, never 0",
                fails9 == [EXIT_GITHUB] * 3, str(fails9))
 
-        # The queue watch's remedies (kb/Work PB3527): a re-run of the stuck check's workflow run, then close, reopen and
+        # The queue watch's remedies: a re-run of the stuck check's workflow run, then close, reopen and
         # auto-merge again, behind queue's own ACTIVE guard; every call names the repository.
         def remedy_gh(log: list[list[str]], fail: str = "", merge_says: str = "", runs: str = "[]",
                       runs_rc: int = 0) -> Gh:
@@ -1815,7 +1815,7 @@ def self_test() -> int:
         gate_run(1, lane="inert")
         inert_run = seen()
         gate_run(1)
-        no_linux_record = seen()   # the record carries no `linux` key (kb/Work PB4327)
+        no_linux_record = seen()   # the record carries no `linux` key
         shutil.rmtree(results_dir)
         gate_run(1, exit_code=1)
         lying = seen()
@@ -2193,7 +2193,7 @@ def self_test() -> int:
                "FINDINGS" in findings and "--lane" in no_report and rc_lane == 0,
                f"{findings!r} {no_report!r} {rc_lane}")
 
-        # ── a merged predecessor's open pull request (kb/Work PB3145) ──────────────────────────────────────────────
+        # ── a merged predecessor's open pull request ──────────────────────────────────────────────
         # `succ` merged `pred`, whose entry 0050 was stamped when its pull request #701 was queued; #701 is still open,
         # so `succ` adds two stamped entries (0050 and its own 0051) and has no single one to title its pull request.
         assert fetch_main(wt) is None
@@ -2296,7 +2296,7 @@ def self_test() -> int:
                rc_after == 0 and lines[-1].startswith(verdict_line.PREFIX + "ENQUEUED") and create_after
                and create_after[create_after.index("--title") + 1] == "DEVLOG 51: PB9: the successor",
                f"{rc_after} {lines[-2:]} {log_after}")
-        # ── a predecessor that lands on its own is never folded into the carrier's entry (kb/Work PB3693) ──────────────
+        # ── a predecessor that lands on its own is never folded into the carrier's entry ──────────────
         # `carr` merged `pre`, whose PENDING entry it carries beside its own; `pre`, reviewed CLEAN, was landed alone and
         # its pull request #801 (still open) adds the stamped entry of the same title. Stamping `carr` now would fold
         # `pre`'s title into `carr`'s entry: main would get the work through two pull requests.
@@ -2352,7 +2352,7 @@ def self_test() -> int:
                and rc_carr_other != EXIT_PREDECESSOR_QUEUED and rc_carr_gone != EXIT_PREDECESSOR_QUEUED,
                f"{stamped_calls} {rc_carr_other} {rc_carr_gone} {rc_carr_unread} {unread_carr}")
         # An INTERRUPTED stamp (entry written, pending file gone, nothing committed) is no "uncommitted path" refusal: the
-        # stamp completes it; a stray edit beside it still is one (kb/Work PB3367).
+        # stamp completes it; a stray edit beside it still is one.
         cut = scratch.worktree(root / "cut-wt", branch="cut", start="origin/main")
         (cut.path / "DEVLOG" / "pending-cut.md").write_text("## PB8: cut\n\nWhy.\n", encoding="utf-8", newline="\n")
         cut.git("add", "DEVLOG")
@@ -2372,7 +2372,7 @@ def self_test() -> int:
                "beside them still does (exit 2, REFUSED)",
                stamped_calls == ["cut"] and "REFUSED" not in interrupted_line and rc_stray == 2
                and "REFUSED" in lines[-1] and "stray.txt" in lines[-1], f"{stamped_calls} {interrupted_line} {lines[-1]}")
-        # ── the stamp's exits (kb/Work PB3367): a rolled-back git failure is exit 2, a refusal is exit 6 ────────────────
+        # ── the stamp's exits: a rolled-back git failure is exit 2, a refusal is exit 6 ────────────────
         rc_git = carr_land(listing_gh([], []), counting_stamp(devlog.EXIT_GIT))
         git_line = lines[-1]
         rc_refused = carr_land(listing_gh([], []), counting_stamp(1))
@@ -2383,7 +2383,7 @@ def self_test() -> int:
                rc_git == 2 and git_line.startswith(verdict_line.PREFIX + "DEVLOG STAMP FAILED") and "rolled back" in git_line
                and rc_refused == 6 and refused_line.startswith(verdict_line.PREFIX + "DEVLOG STAMP FAILED")
                and "pending" in refused_line, f"{rc_git} {git_line} {rc_refused} {refused_line}")
-        # ── a branch the queue already merged (kb/Work PB3157) ──────────────────────────────────────────────────────────
+        # ── a branch the queue already merged ──────────────────────────────────────────────────────────
         # The first run queued the branch and the queue merged it (a merge commit: the branch's tip is a parent of main's).
         # A second run of the landing on it has nothing left to do, and used to end exit 6 NO ENTRY (a stop to the lane).
         gone = scratch.worktree(root / "merged-wt", branch="merged", start="main")
@@ -2449,7 +2449,7 @@ def self_test() -> int:
     finally:
         remove_tree(root)
 
-    # THE SHAPE OF THIS FILE'S OWN CODE (kb/Work PB3024, PB3023, PB3310, PB3028, PB3610, PB3642): the guards come before
+    # THE SHAPE OF THIS FILE'S OWN CODE (kb/Work PB3024): the guards come before
     # the steps they guard, and the landing goes through the one merge, the one verdict writer and the one record. Read
     # from this file's code outside this self-test, which spells the strings it looks for.
     source = pathlib.Path(__file__).read_text(encoding="utf-8").replace("\r\n", "\n")

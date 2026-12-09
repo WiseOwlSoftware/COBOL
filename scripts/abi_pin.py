@@ -26,7 +26,7 @@ own bump (`bump`, or `repin`), and the measuring test writes the hashes of the m
 `RuntimeAbiPinDriftTests` and at the public-API analyzers (RS0016, RS0017). `settle --stage` is the same step for a merge in
 progress: it writes the pin's counters into `Directory.Build.props` and `RuntimeAbi.cs`, measures the tree and stages the three.
 
-⛔ A SETTLE THAT FAILS SAYS WHOSE FAILURE IT IS (kb/Work PB3673). `settle` returns a `Failure(cause, why)`, the cause one of
+⛔ A SETTLE THAT FAILS SAYS WHOSE FAILURE IT IS. `settle` returns a `Failure(cause, why)`, the cause one of
 the two `merge-*` rows of gate_verdict.NOT_RUN_CAUSES, the gate's one classification by who can fix a cause: MERGE_BLOCKED
 (the host's: a build output another process holds, a full disk, a command that cannot start, a git write refused; no finisher
 can fix it and a retry may clear it) or MERGE_FAILED (the tree's own: a malformed pin or owned file, a build or the
@@ -61,14 +61,14 @@ TEST_FILTER = "FullyQualifiedName~RuntimeAbiPinDriftTests"
 NL = chr(10)
 _VERSION = re.compile(r"(<Version>)(\d+)(\.0\.0</Version>)")
 _CALL_ABI = re.compile(r"(public static int CallAbi \{ get; \} = )(\d+)(;)")
-#: THE TWO CLASSES OF A CLEAN MERGE THAT COULD NOT BE COMPLETED (kb/Work PB3673): the tags of the two `merge-*` rows of
+#: THE TWO CLASSES OF A CLEAN MERGE THAT COULD NOT BE COMPLETED: the tags of the two `merge-*` rows of
 #: gate_verdict.NOT_RUN_CAUSES, the gate's ONE classification of a cause by who can fix it (enqueue.py reads the class
 #: from there; enqueue.py's self-test holds each tag to a row). BLOCKED is a cause outside the merged tree, which no
 #: finisher fixes and a retry may clear; FAILED is the merged tree's own. The settle's Failure carries them, and
 #: git_merge.merge gives git's own refusals of the merge commit the same two.
 MERGE_BLOCKED, MERGE_FAILED = "merge-blocked", "merge-failed"
 #: What a failed build or test run says when the cause is the host's, not the tree's, ON A LINE THAT REPORTS THE FAILURE
-#: (kb/Work PB3809): MSBuild's copy of an output over a file another process holds, once its retries are spent (`error
+#:: MSBuild's copy of an output over a file another process holds, once its retries are spent (`error
 #: MSB3027`, or `error MSB3021`: the language server of a session holds an analyzer DLL, an antivirus scan holds a new
 #: one), a full disk, and a command that cannot start (gate_slot.py's `run` lets the spawn's FileNotFoundError reach its
 #: stderr when there is no `dotnet` on the PATH).
@@ -78,7 +78,7 @@ _HOST_PHRASE = re.compile(r"being used by another process|is locked by|not enoug
 #: MSBuild's transient notice, which the `Build FAILED` summary repeats: `warning MSB3026: Could not copy ... Beginning
 #: retry 1 in 1000ms ... The file is locked by: ...` says a copy is being retried, not that anything failed. It carries
 #: the held-file phrases, so reading it as a cause called every build that retried once and then failed to compile the
-#: host's, and the landing stopped for the operator instead of going to a finisher (PB3809).
+#: host's, and the landing stopped for the operator instead of going to a finisher.
 _RETRY_NOTICE = re.compile(r"\bwarning\s+[A-Za-z]+\d+\s*:", re.IGNORECASE)
 
 

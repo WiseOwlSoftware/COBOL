@@ -703,7 +703,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
     /// changes the record's bytes and, under two alternate keys, one alternate tree.</summary>
     private static string Changed(int n) => $"{n:D8}{(n + 1) % 97:D8}{99_999_999 - n:D8}";
 
-    /// <summary>⛔ WITNESS (e) OF 2.2.1.11 (kb/Work PB3337): A TRANSACTION COSTS ITS OWN RECORDS ONLY. Run unit A under commit
+    /// <summary>⛔ WITNESS (e) OF 2.2.1.11: A TRANSACTION COSTS ITS OWN RECORDS ONLY. Run unit A under commit
     /// control REWRITEs m records of the loaded file and B, beside it, REWRITEs others. A's ROLLBACK writes at most
     /// m × ((k + 1) × d) + the HOLDINGS pages its entries sit on + the statement's own bookkeeping (the WRITE row's ledger
     /// path copy, FREE batch, page 2 and claim, which one statement pays once) — never a cost that grows with the file —

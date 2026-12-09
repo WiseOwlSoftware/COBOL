@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <c>CobolDec.Pow10</c>, <c>CobolDate.Pow10</c>, <c>CobolIntrinsics.Pow10D/Pow10I</c>, <c>CobolFloat.Pow10</c>).
 /// Every value is the exact power (the tests recompute each with BigInteger.Pow), so it is
 /// bit-identical to what the cumulative ×10 loops produced. ⛔ AN OUT-OF-TABLE EXPONENT IS A LOUD FAILURE, NEVER A VALUE
-/// (kb/Work PB2633, PB648): the fallback loop the tables replaced silently WRAPPED the Int128 past 10^38 and
+///: the fallback loop the tables replaced silently WRAPPED the Int128 past 10^38 and
 /// answered 1 for a negative exponent, so a caller that forgot a bound — the codomain clamp kb/Work PB3829 later
 /// retired, at a trailing-P receiver's scale of -2, asked for 10^39 — computed with a plausible wrong power. A caller that can
 /// legitimately reach an out-of-table exponent handles that case itself, where the scale is known.

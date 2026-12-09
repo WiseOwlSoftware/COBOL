@@ -184,7 +184,7 @@ internal sealed class RecoveryLedger
 
     /// <summary>The name of the newest statement the recovery left, still due, whose format prints the token after a
     /// statement it holds (<see cref="TokensAfterANestedStatement"/>: the IF of a second ELSE, the EVALUATE of a WHEN after
-    /// its WHEN OTHER), or null: the statement hint 0h names for a word no phrase of it may be (kb/Work PB4449).</summary>
+    /// its WHEN OTHER), or null: the statement hint 0h names for a word no phrase of it may be.</summary>
     public string? NameOfALeftStatementPrinting(Parser recognizer, IToken token)
         => _left.Count > 0
            && TakenByALeftStatement(recognizer, token, left => ParserGrammarFacts.TokensAfterANestedStatement(left.Rule).Contains(token.Type),
@@ -258,7 +258,7 @@ internal sealed class RecoveryLedger
         public RuleContext? Enclosing { get; } = enclosing;
 
         /// <summary>The token indexes of the phrase words the recovery took as this statement's own (the ELSE it faulted at,
-        /// the ELSE and the WHENs met after it), in order: the statement's phrases so far (kb/Work PB4449).</summary>
+        /// the ELSE and the WHENs met after it), in order: the statement's phrases so far.</summary>
         public List<int> Phrases { get; } = [];
     }
 
@@ -353,7 +353,7 @@ internal sealed class RecoveryLedger
     /// enclosing statement is unended while the parser stands inside it, and also where it returned without its
     /// terminator, which its optional END-x lets it do wherever the next token is not its own: an IF faulting at its ELSE
     /// as the first statement of a WHEN group is followed by the DISPLAY the EVALUATE's prediction ended before, and the
-    /// IF's END-IF after it is still the IF's own (kb/Work PB4437).</summary>
+    /// IF's END-IF after it is still the IF's own.</summary>
     private static bool StillOpen(Parser recognizer, RuleContext? enclosing)
     {
         if (enclosing is null) return true;

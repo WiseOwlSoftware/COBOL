@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// word and SR4 bars one as its NEW word (§2023:7.3.10.3), and the category test could previously only ask the lexer
 /// vocabulary — which knows the context words this compiler happens to tokenize and none of the rest, so legal
 /// directives naming HEX, CURRENT, LC_ALL, ANUM, BYTE, ACTIVATING, STACK, TOP-LEVEL, UCS-4, UTF-8 or UTF-16 were
-/// rejected outright (kb/Work PB250).</para>
+/// rejected outright.</para>
 /// Content-filter rule: report counts and at most a few offending words, never a list.
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -88,7 +88,7 @@ public sealed class ContextSensitiveWordsDriftTests
         Assert.Null(ContextSensitiveWords.Find("MOVE"));
     }
 
-    /// <summary>⛔ EACH WORD'S INTRODUCTION EDITION IS DERIVED FROM THE TWO SOURCES, NEVER HAND-SET (kb/Work PB4174). The
+    /// <summary>⛔ EACH WORD'S INTRODUCTION EDITION IS DERIVED FROM THE TWO SOURCES, NEVER HAND-SET. The
     /// 2002 list this repository records (<c>context-sensitive-words-2002.json</c>) dates a word 2002; ISO §2023:E.3.3 item 13
     /// ("the following words have either been added to the list of context-sensitive words or the context in which they
     /// are reserved has been expanded") dates a word that list lacks 2023; every other word of the 2023 table was in the

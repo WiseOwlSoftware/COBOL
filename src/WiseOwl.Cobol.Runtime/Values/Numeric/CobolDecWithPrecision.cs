@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// formed on the SDIDI, a function's returned value. Such a value's precision is the places it is HELD at
 /// (<see cref="Own"/>, <see cref="CobolDec.FractionDigits"/>): a NUMVAL value's written places (`NUMVAL ("2.50")` has 2, as
 /// `2.50` does), a computed value's as its operation formed it — never a count of the value's significant digits, which
-/// dropped the trailing zero (R4-1). This pair carries it through the sums, differences,
+/// dropped the trailing zero. This pair carries it through the sums, differences,
 /// products, negations and quotients above it by the same rules the compiler applies to a known precision (the larger for
 /// a sum, difference or quotient, the sum for a product), so a quotient's precision is never its guard digits and the
 /// working scale does not grow with the expression's depth. Before it, such an operand was given the precision 0, and

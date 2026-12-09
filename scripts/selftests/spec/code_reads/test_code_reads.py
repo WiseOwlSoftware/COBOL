@@ -754,7 +754,7 @@ def case_28_a_read_whose_member_left_its_file_is_owed_a_re_read(expect):
     expect.equal("a member declared in its file again is no move", C.moved_since(records[F.GR8], ctx), [])
 
 
-# -- the re-site of a pure move (kb/Work PB6614) -------------------------------------------------------------------------------
+# -- the re-site of a pure move -------------------------------------------------------------------------------
 
 #: The binder's code after a PURE MOVE of `BindEntry` to `Moved.cs`: the member is gone and its text, re-indented, is the other file's.
 GONE = "namespace WiseOwl.Cobol.Binding;\n// OnlyInAComment\npublic sealed partial class DataBinder\n{\n}\n"
@@ -891,7 +891,7 @@ def case_31_a_recorded_resite_is_checked_at_its_pin_and_its_move_only_when_recor
 
 
 
-# -- the re-site of a grammar rule (kb/Work PB6683) ----------------------------------------------------------------------------
+# -- the re-site of a grammar rule ----------------------------------------------------------------------------
 
 G4_FILE = "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4"
 G4_MOVED_FILE = "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4"

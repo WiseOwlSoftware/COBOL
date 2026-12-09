@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// <c>--conformance-checking on|off</c>, end to end (kb/Work PB6127). ISO §2023:4.2.2: "This warning mechanism shall provide a suboption
+/// <c>--conformance-checking on|off</c>, end to end. ISO §2023:4.2.2: "This warning mechanism shall provide a suboption
 /// for selection or suppression of checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3,
 /// Returning items, and in 9.3.8.2.3, Conformance between interfaces." Each arm of the set is one row: its violation is the error it
 /// is today with the suboption on (the default), and with it off the SAME source compiles, because no rule of the set is asked. The
