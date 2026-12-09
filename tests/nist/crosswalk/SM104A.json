@@ -9,9 +9,11 @@
    ],
    "feature": "COPY WITHIN NOTE",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.2.4-p1"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: the test of SM104A holds COPY only on comment lines (line 334), which serve as documentation only and are not processed (IV.7.2.4) (PB4696)"
   },
   {
    "unit": "COPY-TEST-2",
@@ -20,9 +22,11 @@
    ],
    "feature": "COPY WITHIN NOTE",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.2.4-p1"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: the test of SM104A holds COPY only on comment lines (line 348), which serve as documentation only and are not processed (IV.7.2.4) (PB4696)"
   },
   {
    "unit": "COPY-TEST-3",
@@ -31,9 +35,16 @@
    ],
    "feature": "DEC POINT IS COMMA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where DECIMAL-POINT IS COMMA governs S-N-2; COPY K3FCA at line 87 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2; COPY K3IOA at line 100 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2 (PB4696)"
   },
   {
    "unit": "COPY-TEST-4",
@@ -42,9 +53,16 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where DECIMAL-POINT IS COMMA governs S-N-2; COPY K3FCA at line 87 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2; COPY K3IOA at line 100 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2 (PB4696)"
   },
   {
    "unit": "COPY-TEST-5",
@@ -53,9 +71,16 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where DECIMAL-POINT IS COMMA governs S-N-2; COPY K3FCA at line 87 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2; COPY K3IOA at line 100 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2 (PB4696)"
   },
   {
    "unit": "COPY-TEST-6",
@@ -64,9 +89,16 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where DECIMAL-POINT IS COMMA governs S-N-2; COPY K3FCA at line 87 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2; COPY K3IOA at line 100 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2 (PB4696)"
   },
   {
    "unit": "COPY-TEST-7",
@@ -75,9 +107,16 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where DECIMAL-POINT IS COMMA governs S-N-2; COPY K3FCA at line 87 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2; COPY K3IOA at line 100 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2 (PB4696)"
   },
   {
    "unit": "BAD-FILE",
@@ -86,9 +125,16 @@
    ],
    "feature": "ENVIR DIV ENTRIES",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K3SNA at line 73 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where DECIMAL-POINT IS COMMA governs S-N-2; COPY K3FCA at line 87 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2; COPY K3IOA at line 100 of SM103A.cob (format, GR1-3, GR8-9): SM104A checks the file SM103A wrote in COPY-TEST-2, where the region uses TEST-FILE, TEST-FILE2 (PB4696)"
   }
  ]
 }

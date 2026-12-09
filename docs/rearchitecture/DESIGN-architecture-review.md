@@ -1829,7 +1829,10 @@ family of (3) (`DateTimeIntrinsicBinder`, `NumericIntrinsicBinder`, `TextIntrins
 row plus one family-binder arm. The row carries no runtime member name: the function's name is the key the carrier rules and
 the backend's arms read, and the Roslyn backend names each body it emits through a `nameof`-anchored `RuntimeApi` constant
 (`IntrinsicBody`, `DateBody`, `LocaleBody`, `EcBody`: the intrinsic entries of the catalogue (9) names; kb/Work PB2627). *Seams:* `IntrinsicSig` (the catalog row) and `IIntrinsicFamilyBinder.Bind(IntrinsicSig,
-arguments) → BoundIntrinsicCall`. *Steps:* PB2300, PB2376–PB2381.
+arguments) → BoundIntrinsicCall`, where a family binder READS its phrases and operands and the one dispatcher tail applies
+the row arity, the §2023:15.3 class screen and the §15.x.1 result type and builds the node (kb/Work PB6380: today
+`IntrinsicBinder.PhraseCall` and `RowArityRefused`), so the split moves no copy of the tail into six types. *Steps:* PB2300,
+PB2376–PB2381.
 
 **(6) `WiseOwl.Cobol.Validation.VersionConformancePass`** — R0-0006 (the bound arm and the word checks) with its nested
 `ParseArm` (R0-0009, the widest fan-out in the census).
@@ -1876,6 +1879,13 @@ identification, environment and procedure fragments the core-defined contexts be
 this partition: a construct's grammar rule (§8.4), its gate and its `constructs/` row then share one name, so a
 §2023:14.9 GAP fix lands in the procedure gate's file only — the shape that makes the next case automatic. *Steps:*
 PB2304, PB2385–PB2390, then PB2301 (the bound arm and `CobolWordGate`).
+*Amended (kb/Work PB6391, PB6393):* the procedure-region rules the bound arm grew after the census — the SORT/MERGE/COMMIT/ROLLBACK
+placement in a SORT or MERGE procedure, the COBOL-85 RELEASE/RETURN range with its CALL reach, and the COBOL-85 USE BEFORE REPORTING
+PERFORM range — are their own type, `Validation/ProcedureRangeRules`, built once per group in `Run` and called by `WalkProgram` at the
+point it always called them, so the diagnostic order is unchanged by construction; the MERGE removal still reports through
+`ConstructRegistry.VerdictAt`. A program's sort-merge procedures are ONE enumeration (`Binding/Procedure/SortMergeProcedureRanges`,
+read per statement, a refused SORT or MERGE's resolved procedures included) built once per program, which `ProcedureReach` reads for
+its SORT/MERGE half too. The bound arm PB2301 extracts is then the registry gates alone.
 
 **(7) `src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs`** — one file, three types: `ExceptionEngine` (R0-0014),
 `ArgumentSubstitute`, and the static `ExceptionState` the generated code calls, which is a forwarder today

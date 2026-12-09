@@ -15,6 +15,7 @@ using Core = CobolParserCore;
 using CobolNames = WiseOwl.Cobol.Runtime.CobolNames;   // the namespace holds a CobolClass too, which would hide the compiler's own CobolClass enum
 using CobolPassMode = WiseOwl.Cobol.Runtime.CobolPassMode;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>
 /// The OO binder (P7 Step 10s — the OO half converts LAST, behind the OO goldens + method-scope tests):
@@ -537,7 +538,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             ReportByValueLiteral(subject, ConcatFolder.Spelling(byValueLit));
             return false;
         }
-        var (_, nonNumCtx, _, dref, boolCtx, arithCtx, groupedCtx) = ConditionBinder.ReduceArgument(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
+        var (_, nonNumCtx, _, dref, boolCtx, arithCtx, groupedCtx) = ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
         bool explicitReference = arg.ByReferenceWritten;
         // A constant-name or symbolic-character is literal-2 unless BY REFERENCE makes it identifier-3 (§2023:13.10.3 SR2;
         // the typed lane's reading, kb/Work PB1137, PB1544).
@@ -574,7 +575,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         // An inline invocation or an object-view is an identifier referencing a temporary (§2023:8.4.3.4.4 GR1c),
         // §2023:8.4.3.5.4 GR1) — identifier-5, never SR9's section item; bound by the OO identifier door, which reports.
-        if (ConditionBinder.SoleOoIdentifier(arithCtx) is { } oo)
+        if (SoleOperand.OoIdentifier(arithCtx) is { } oo)
             return OoBindOoIdentifier(oo) is not BoundExprError;
         if (boolCtx is { } bx) return host.Cond.BindBoolExpr(bx) is not BoundBoolError;
         if (nonNumCtx is not null)
@@ -1310,7 +1311,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // (`groupedCtx`, kb/Work PB3760 review R1-1).
         // §2023:14.9.23.4 GR4 is §2023:14.9.4.4 GR8's sentence, and both are asked of the ONE reduction (kb/Work PB613).
         var (_, nonNumCtx, soleNum, soleRef, boolCtx, arithCtx, groupedCtx) =
-            ConditionBinder.ReduceArgument(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
+            ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
         BoundNumericLiteral? writtenLit = arg.Literal?.numericLiteral() is { } numericLit ? host.Expr.NumericLiteralOperand(numericLit.GetText()) : null;
         // A SOLE numeric literal is a literal wherever it parsed. The grammar's own `literal` alternative wins
         // it when the boolean/arithmetic arms are not taken, and the two paths must agree: the literal arm
@@ -1373,7 +1374,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // An object-view (Format 5) is the same shape — an identifier referencing a temporary item (§2023:8.4.3.5.4 GR1) —
         // and crosses the same way; SUPER is refused there by §2023:8.4.3.8.3 SR3 (SELF was taken above, kb/Work PB1425).
         Place? inlinePlace = null;
-        if (dref is null && ConditionBinder.SoleOoIdentifier(arithCtx) is { } soleInline)
+        if (dref is null && SoleOperand.OoIdentifier(arithCtx) is { } soleInline)
         {
             if (OoBindOoIdentifier(soleInline) is not BoundNumRef inlineRef) return null;   // reported there
             inlinePlace = inlineRef.Place;
@@ -1393,7 +1394,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // working-storage, local-storage, or linkage section", so §2023:14.9.23.3 SR9 is not met and GR6 a)2 assumes it.
         string? foldedAlnum = null;
         if (dref is null && inlinePlace is null && formal.Pic?.Category is not PicCategory.Numeric
-            && arithCtx is not null && ConditionBinder.SoleFunctionCall(arithCtx) is { } soleFn)
+            && arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is { } soleFn)
         {
             var fnOperand = host.Intrinsic.IntrinsicOperand(soleFn);
             if (fnOperand is BoundOperandError) return null;                                        // reported there
@@ -1554,7 +1555,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var expr = host.Expr.BindExpr(ax);
             // A SOLE function-identifier is a MOVE sender, not an arithmetic expression (kb/Work PB3613): whatever tree the
             // binder lowered it to, the description and the emitter's group arm must read it as the function value it is.
-            bool functionValue = arithCtx is not null && ConditionBinder.SoleFunctionCall(arithCtx) is not null;
+            bool functionValue = arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is not null;
             if (host.Params.ContentConformanceReason(formal, LiteralArg(new BoundComputedOperand(expr) { FunctionValue = functionValue })) is { } aErr)
             {
                 Err($"BY CONTENT arithmetic-expression argument '{(arg.Bool is { } argBool ? WrittenSource.Of(argBool) : WrittenSource.Of(ax))}' for formal "
@@ -1736,7 +1737,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // SR6 makes a keyword-less SELF, SUPER or object-view identifier-3 too, and SR20 a receiving operand: it is
             // refused by its own §2023:8.4.3 rule, exactly as when BY REFERENCE is written (kb/Work PB1551 review R1-1) —
             // never as the literal or expression the arm below names.
-            if (ConditionBinder.SoleOoIdentifier(a.Arith) is { } oo && ReceivingOperandForms.FormOfOoIdentifier(oo) is { } ooForm)
+            if (SoleOperand.OoIdentifier(a.Arith) is { } oo && ReceivingOperandForms.FormOfOoIdentifier(oo) is { } ooForm)
             {
                 _ = host.Expr.RefuseNonReceivable(ooForm, oo);
                 return BoundRejected.Reported(ctx.Edition);
