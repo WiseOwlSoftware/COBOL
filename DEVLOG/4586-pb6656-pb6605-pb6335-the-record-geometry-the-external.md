@@ -1,4 +1,4 @@
-## PB6656, PB6605, PB6335: the record geometry, the EXTERNAL descriptor and the emitted element's facts each get one home
+## Entry 4586 — 2026-12-09 13:15 PST — PB6656, PB6605, PB6335: the record geometry, the EXTERNAL descriptor and the emitted element's facts each get one home
 
 Wave 20262284, group C (cluster PB1754, R2 restructures). Three behavior-neutral restructures land; the fourth note of the
 group, PB6337 (one GR9 argument-crossing decision for CALL and INVOKE), is handed on unstarted.
@@ -71,3 +71,4 @@ inventory witnesses re-sited with `record_verdicts.py` (`RecordDelimitersAgree` 
 `WholeFormalProbe`, `InGlobalDeclarativeRangeTest` and `PdRaisingObjectCsTypes` in `ElementEmissionScope.cs`). The gate's
 fourth red, NIST OBSQ5A, was a harness non-observation on a busy host. It passes alone at the branch head, and its generated
 program is unchanged, so it is filed as a sighting under PB4398.
+
