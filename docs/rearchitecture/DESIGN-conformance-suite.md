@@ -1174,6 +1174,21 @@ a fact about NIST's references, checked on the page NIST names: INITIALIZE's GR2
 more units (mapped 1,604 to 1,706; ambiguous 2,888 to 2,786; the NIST term 5,852 to 5,752); 6 SUBTRACT units gain the GR2 NIST
 named beside GR1, and 200 open units carry the narrower literal and by-name rows their reference names.
 
+**Stage 4, fourth step: the units whose words name what NIST cites** (kb/Work PB4696). 334 open units had a reference whose held
+section the unit's words name but which named no single rule (`VI-133 6.25`, the SUBTRACT section; `IV-21 4.3.8.2`,
+subscripting) or only a page (`VII-44`, where READ begins). They are adjudicated to `rows`: a cite with a section gives every row
+it names; a page that holds rows of the section the words name gives every row of that section (a page is no rule boundary: a
+READ ... AT END unit cites the page READ begins on, its AT END rule is two pages on); a page whose subject the words do not name
+(the I-O status page VII-3) gives the page's rows. The unit is adjudicated only when its own test applies each statement the
+words name, read in the unit's window (from the other units' last `PAR-NAME` move before its own to their first after it,
+since CCVS moves `PAR-NAME` before a check in some programs and after it in others) or, for a sub-unit checking a further
+result of one statement (`SUB-TEST-F3-10-2`), in its test group's windows; for a clause, when the program declares it. The
+refuter is a second extraction sharing no code with the first (its own reading of the moves and the windows, a statement's
+verb outside literals, a clause carried by the data description of a data-name the window names or of a group holding it, and
+every row's page or section named by the reference): 332 checked, 0 refuted; given every proposal's rows swapped for another
+subject's, it refuted 332 of 332. Two units (NC108M, `5.3`, the data description entry) stay open. Mapped 1,706 to 2,038,
+ambiguous 2,786 to 2,454; the NIST term 5,752 to 5,734, since a `rows` unit stays owed until a cleared test witnesses each row.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden

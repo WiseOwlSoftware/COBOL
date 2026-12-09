@@ -9,9 +9,8 @@
    ],
    "feature": "SIGN LEADING SEPARATE",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -20,17 +19,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-2",
@@ -39,9 +28,8 @@
    ],
    "feature": "SIGN TRLNG SEPARATE",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -50,17 +38,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-3",
@@ -69,9 +47,8 @@
    ],
    "feature": "SIGN LEADING",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -80,17 +57,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-4",
@@ -99,9 +66,8 @@
    ],
    "feature": "SIGN TRAILING",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -110,17 +76,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-5",
@@ -129,9 +85,8 @@
    ],
    "feature": "COMPARE SIGNED ITEMS",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -140,17 +95,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-6",
@@ -159,9 +104,8 @@
    ],
    "feature": "COMPARE SIGNED ITEMS",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -170,17 +114,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-7",
@@ -189,9 +123,8 @@
    ],
    "feature": "COMPARE SIGNED ITEMS",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -200,17 +133,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-8",
@@ -219,9 +142,8 @@
    ],
    "feature": "COMPARE SIGN ITEMS",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -230,17 +152,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-9",
@@ -291,9 +203,8 @@
    ],
    "feature": "SIGN SEPARATE ITEMS",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -302,17 +213,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-12",
@@ -321,9 +222,8 @@
    ],
    "feature": "SIGN CLAUSE ITEMS",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -332,17 +232,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-13",
@@ -351,9 +241,8 @@
    ],
    "feature": "SIGN CLAUSE ITEMS",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -362,17 +251,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-14",
@@ -381,9 +260,8 @@
    ],
    "feature": "SIGNED NUM. TO ALPHA",
    "ansi": "VI-42 5.12.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.12.4-1",
     "1985-GR-VI.5.12.4-2",
     "1985-GR-VI.5.12.4-3",
@@ -392,17 +270,7 @@
     "1985-GR-VI.5.12.4-6",
     "1985-GR-VI.5.12.4-7"
    ],
-   "literal-agrees": true,
-   "by-name": [
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the sign clause and its own test applies it; NIST's reference, in the held numbering (VI.5.12.4), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SIG-TEST-GF-15",

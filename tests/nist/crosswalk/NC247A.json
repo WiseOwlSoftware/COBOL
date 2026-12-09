@@ -9,9 +9,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -34,8 +33,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "IF-TEST-GF-2",
@@ -44,9 +42,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -69,8 +66,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "INS-TEST-F1-1",
@@ -79,9 +75,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -104,8 +99,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "INS-TEST-F1-2",
@@ -114,9 +108,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -139,8 +132,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "MOV-TEST-F1-1",
@@ -149,9 +141,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -174,8 +165,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "MOV-TEST-F1-2",
@@ -184,9 +174,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -209,8 +198,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "MOV-TEST-F1-3",
@@ -219,9 +207,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -244,8 +231,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "MOV-TEST-F1-4",
@@ -254,9 +240,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -279,8 +264,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "MOV-TEST-F1-5",
@@ -319,9 +303,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -344,8 +327,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-2",
@@ -354,9 +336,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -379,8 +360,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SCH-TEST-F2-3",
@@ -389,9 +369,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -414,8 +393,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "SCH-TEST-4",
@@ -424,9 +402,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -449,8 +426,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "STR-TEST-GF-1",
@@ -459,9 +435,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -484,8 +459,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "STR-TEST-GF-2",
@@ -494,9 +468,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -519,8 +492,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "STR-TEST-GF-3",
@@ -529,9 +501,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -554,8 +525,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "STR-TEST-GF-4",
@@ -565,9 +535,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -590,8 +559,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "UST-TEST-GF-1",
@@ -600,9 +568,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -625,8 +592,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "UST-TEST-GF-2",
@@ -635,9 +601,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -660,8 +625,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   },
   {
    "unit": "UST-TEST-GF-3",
@@ -670,9 +634,8 @@
    ],
    "feature": "OCCURS DEPENDING ON",
    "ansi": "VI-26 5.8",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VI.5.8.1-p1",
     "1985-FMT-VI.5.8.2",
     "1985-SR-VI.5.8.3-1",
@@ -695,8 +658,7 @@
     "1985-GR-VI.5.8.4-4",
     "1985-GR-VI.5.8.4-5"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's words name the occurs clause and its own test applies it; NIST's reference, in the held numbering (VI.5.8), names no single rule of it, so the unit is held to every row the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
   }
  ]
 }
