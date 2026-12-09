@@ -91,7 +91,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         Assert.True(census.Mismatches.Count == 0, census.Mismatches.Count + " places print differently:\n" + string.Join("\n", census.Mismatches.Take(20)));
         Assert.True(census.TypesChecked >= 1000, $"only {census.TypesChecked} places had their segment types checked");
         Assert.True(census.Compared >= 3000, $"only {census.Compared} places compared; the witness set stopped witnessing");
-        foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment), GroupValueStore })
+        foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment), "GuardedCarrierRoot", GroupValueStore })
             Assert.True(census.SegmentKinds.Contains(kind), $"no place of the witness set has a {kind}");
     }
 
@@ -182,7 +182,11 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
             census.Declined[e.Message[..Math.Min(80, e.Message.Length)]] = census.Declined.GetValueOrDefault(e.Message[..Math.Min(80, e.Message.Length)]) + 1;
             return;
         }
-        foreach (var segment in path.Segments) census.SegmentKinds.Add(segment.GetType().Name);
+        foreach (var segment in path.Segments)
+        {
+            census.SegmentKinds.Add(segment.GetType().Name);
+            if (segment is RootSegment { Guard: { } guard }) census.SegmentKinds.Add(guard.PassesCarrier ? "GuardedCarrierRoot" : "GuardedStorageRoot");
+        }
         if (item.IsAsIfElementary) census.SegmentKinds.Add(GroupValueStore);
         CheckTypes(census, program, item, path);
         foreach (var (text, built, node, what) in new (string, string, EmitNode, string)[] { (readText, readTree, readNode, "read"), (writeText, writeTree, writeNode, "write") })
