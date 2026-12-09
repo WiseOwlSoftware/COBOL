@@ -2353,7 +2353,7 @@ nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirt
   `SealSumCounters`, and the walk's working memory `ReportGroupBuild` with `ReportRepetitionFrame`.
 - **The SOURCE, SUM and VALUE operands and their families**: `SumFamilyOf`, `SourceFamilyOf`, `RecordSourceOccurrences`,
   `BindSourceOperand`, `BindSumClause`, `SumAddendRef`, `UponDetailRef`, `SumRoundedClause`, `SumCounterDigits`
-  with `Cobol85AlphanumericSumCounterDigits`, `CharacterDigits`, the operand-form readers (`BareReferenceOf`, `IsParenthesized`, `IdentifierOperandOf`, `SourceIdentifierOf`,
+  with `Cobol85AlphanumericSumCounterDigits`, `CharacterDigits`, the operand-form readers (`IdentifierOperandOf`, `SourceIdentifierOf`,
   `ScreenSourceOperandParens`) and the operand-count screen (`ScreenRepeatingOperandCount`, `EntryRepetitions`, `RepetitionChain`).
 - **The presence chain**, written four times in the walk and the operand recorder (PB6674), with its two readers
   `PresentCountersOf` and `VaryingUsesOf`.
@@ -2508,7 +2508,13 @@ PB6036, PB6118, PB6123, PB6678), so each step is cut from the main of its day an
    an explicit list, `DataBinder`, `QualifiedNameClasses` (its `ScreenRolledAddend` row, until step 12) and `ResolveReportsPass`
    (until step 13), and each later step deletes its entry;  `BinderMemberReadersDriftTests` (its owners gain the new types), `ReportItemReferenceTests` (the one reporter is
    `ReportItemReferences.cs`) and `NameTableOwnershipDriftTests` (the classification keys follow the members).
-3. **PB6673** — the sole-operand descent: `BareReferenceOf` and `IsParenthesized` become `SoleOperand.DataRef` and
+   *Landed in two halves (wave 20262310 A).* `ReportGroupRules` and `SymbolTable.ReportEntriesInTier` landed first. Three stored
+   1985 reads name `ReportItemOperandRefused`, `SumCounterOperand85` and `ReportEntryReferenceRefused` at pins whose text main
+   has changed since (1985-GR-XIII.3.12.4-1, 1985-GR-XIII.3.19.4-5, 1985-SR-VII.2.5.3-2), so those reporters cannot be re-sited
+   and stay in the driver until the reads are redone. Until then the decomposition test's list also carries their four askers:
+   `NameResolution`, `ConditionBinder`, `OdoResolvePass` and `FileControlBinder`.
+3. **PB6673** — *landed (wave 20262310 A).* It added `SoleOperand.Unary`, the descent stopped at the unary tier, which the SET amount
+   and the 1985 subscript's one-term arm ask. — the sole-operand descent: `BareReferenceOf` and `IsParenthesized` become `SoleOperand.DataRef` and
    `SoleOperand.Primary(…)?.LPAREN()`, with the two tier-by-tier copies in `SetIndexBinder` and `SearchAllFormat2Rules`. Pinned by
    `ReportValueOperandDriftTests`: the classifier is `SoleOperand`'s, and no file of the compiler but `SoleOperand.cs` walks
    `additiveExpression` down to `unaryExpression` tier by tier.

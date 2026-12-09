@@ -107,5 +107,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportEntryClauseTable: 85-only Table 1 (XIII.3.9.3 SR11) row check of an elementary entry's clauses, COLUMN among them; probed (p3_rows), admits COLUMN on every format 3 row tried, so no defect"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#SubordinateToLineClause",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#SubordinateToLineClause",
+   "digest": "0f4aa47d0ed8ae071a8f4f5825e3b42d630dfcc59246fc7c93cb081ece4f4384"
+  }
+ ]
 }

@@ -160,5 +160,17 @@
   "verdict": "CONFORMS",
   "reason": "The refuter's DOUBTFUL (slice 1985-pb6827-a) is only the format 3 arm at 85 when integer-4 contradicts the records (VII.3.8.4 GR14), which the 1985 text leaves open; the determination D-85-FORMAT3-KEY-MINIMUM takes min(integer-4, smallest record), as GnuCOBOL 3.2 -std=cobol85 does (it refuses both one-reading programs). Every other arm the refuter's probes uphold (format 1, 2, no RECORD clause, SYNC, SOURCE/SUPPRESS refused at 85).",
   "ref": "docs/conformance/3/D-85-FORMAT3-KEY-MINIMUM.md"
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowInFile",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowInFile",
+   "digest": "b4c82b9638942799cd299ff6f8110e6a4e34d5cc640a35edb10bc32e76bcb951"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+   "digest": "b477ee5e5786465cc9a2df7012649608bcbc5eaae6aecc0ad22e7a2665f1a86c"
+  }
+ ]
 }

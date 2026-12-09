@@ -3,6 +3,7 @@
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
+using WiseOwl.Cobol.Frontend.Expressions;
 using Core = CobolParserCore;
 
 /// <summary>The sign an X3.23-1985 <c>integer</c> position admits (§1985:III.2: "neither signed nor zero unless explicitly
@@ -90,8 +91,7 @@ public static class Cobol85OperandForms
         return terms.Length switch
         {
             1 => dataName
-                || (terms[0].powerExpression() is [var power] && power.unaryExpression() is [var unary]
-                    && IsInteger(unary, Cobol85IntegerSign.Positive)),
+                || (SoleOperand.Unary(arith) is { } unary && IsInteger(unary, Cobol85IntegerSign.Positive)),
             2 => dataName
                 && SolePrimary(terms[1])?.numericLiteral() is { } integer2 && IsInteger(integer2, Cobol85IntegerSign.None),
             _ => false,

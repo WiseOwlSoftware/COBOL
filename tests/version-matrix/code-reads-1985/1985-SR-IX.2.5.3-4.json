@@ -100,5 +100,17 @@
   "evidence": "sr4rn-001 at --std 85: 66 RN RENAMES K1A THRU K1B (begins at the prime key's position) as ALTERNATE RECORD KEY -> COBOL0863 citing §1985:IX.2.5.3 SR4; 66 RM RENAMES A1 (distinct position) accepted. sr4dup-001: ALTERNATE RECORD KEY IS A1 OF R1 and B2 IN R2 (qualified, two descriptions, same position 5, different lengths) -> COBOL0863 twice, each against the other; A2 at 9 accepted. cite.py: 'OK  §1985:IX.2.5.3 SR4  (║2.5.3 Syntax Rules║)  the text is in SR4'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowInFile",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowInFile",
+   "digest": "b4c82b9638942799cd299ff6f8110e6a4e34d5cc640a35edb10bc32e76bcb951"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+   "digest": "b477ee5e5786465cc9a2df7012649608bcbc5eaae6aecc0ad22e7a2665f1a86c"
+  }
+ ]
 }
