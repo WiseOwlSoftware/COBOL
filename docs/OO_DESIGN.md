@@ -1131,13 +1131,21 @@ definitions"):
   as written in the INHERITS clause"), recorded in `docs/conformance/` (A.4.10).
 - **Emission.** The C# class derives from its EMITTED BASE (`OoClassSymbol.EmittedBase`): the first superclass, unless the
   lineage holds a class the compilation has no source for (the standard class BASE, an imported class) off that
-  superclass's lineage; then the first superclass whose lineage holds every such class, in the order the subclass's
-  lineage inspects them, so C# dispatch below the copies follows §2002:9.3.5 GRL2.2 (`OoClassTableBuilder.ChooseEmittedBase`).
+  superclass's lineage; then the first class of the lineage, every superclass before any other ancestor, whose lineage
+  holds every such class, in the order the subclass's lineage inspects them, so C# dispatch below the copies follows
+  §2002:9.3.5 GRL2.2 (`OoClassTableBuilder.ChooseEmittedBase`). An ancestor serves where no superclass does: a class
+  whose lineage reaches BASE only through a superclass that orders a shared class otherwise (C INHERITS FROM A B, A and
+  B each inheriting Z, B also BASE: lineage C A Z B BASE) derives from BASE itself (`pb5580_base_through_an_ancestor`).
   Single-inheritance output is unchanged. Every other class on the lineage (`CopiedSuperclasses()`) is re-emitted
-  from its OWN bound unit as a copy type stacked above the base (`__COPY_{k}_<CLASS>`, factory
+  from its OWN bound unit as a copy type stacked above the base in lineage order (`__COPY_{k}_<CLASS>`, factory
   `__FACTORY___COPY_{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
   (§2002:11.2.3 GR4) and its methods; a copy omits a method an emitted-base lineage class that the lineage inspects
-  before it defines (`CopyRenders`), and a method a base call there reaches is a C# `override` in the copy.
+  before it defines (`CopyRenders`), and a method a base call there reaches is a C# `override` in the copy, whatever
+  its OVERRIDE clause (so a copy of an override stacked above nothing of its name is a fresh slot with a universal
+  dispatch case, and `BackendAnswers` describes every method). A copy implements its class's interfaces, unless a class
+  of its lineage is a copy stacked above it (only when the base is not the first superclass: Z above B in the example);
+  then the highest such copy implements them, since C# admits an interface only on a type that holds every member
+  (`OoClassSymbol.CopiesImplementedAt`).
 - **SUPER: the selected method's body.** A SUPER call reaches the method it selected (§2023:8.4.3.8.4 GR3/GR4) by a C# base
   call when the derivation reaches it below the calling definition (`OoClassSymbol.SuperCallReaches`). Where it does not
   (chiefly `class-name-1 OF SUPER` naming a later superclass whose method an earlier lineage defines), the type that holds
@@ -1177,16 +1185,16 @@ definitions"):
   prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
   method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several
   superclasses) is COBOL8990.
-- **The repository.** A class's record lists every superclass in INHERITS order, the superclass its type derives from when
-  that is not the first, whether it is carried, and the method names its unqualified SUPERs search for
+- **The repository.** A class's record lists every superclass in INHERITS order, the class of its lineage its type
+  derives from when that is not the first superclass (the importer finds it on the completed lineage), whether it is carried, and the method names its unqualified SUPERs search for
   (`ClassRecord.Superclasses`, `ClassRecord.EmittedBase`, `ClassRecord.Carried`, `ClassRecord.SuperSearches`,
   `ClassRecord.FactorySuperSearches`; schema version 4, the SUPER contract of DESIGN-external-repository §6.2), so an
   importing compilation sees an imported class's whole lineage and where its module emitted each copy, types a reference to
   an imported carried class by its class interfaces, and overrides the imported class's SUPER entries.
 - **One narrow shape not built** (decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md, its addendum
   kb/Work/PB5580/2026-12-05-addendum-super-targets-and-emitted-base.md, and kb/Work/PB5580/2026-12-05-decision-copy-of-no-source-class.md):
-  a lineage no one superclass's lineage holds every no-source class of, in the subclass's order (two imported classes on
-  two lineages), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
+  a lineage no one class's lineage holds every no-source class of, in the subclass's order (two imported classes on
+  two lineages; BASE alone always serves, so only an imported class reaches it), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
   into BASE or an imported class, and an unqualified SUPER whose answer the runtime class changes).
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.

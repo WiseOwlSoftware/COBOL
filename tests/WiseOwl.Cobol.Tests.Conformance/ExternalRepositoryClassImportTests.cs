@@ -411,7 +411,8 @@ public sealed class ExternalRepositoryClassImportTests
 
     [Fact]   // kb/Work PB5580 (decision 2026-12-05-decision-copy-of-no-source-class.md): the shape the copy model does not build. P5583C
              // INHERITS FROM two imported classes on two lineages; no class of its lineage holds both, so one would have to be copied,
-             // and an imported class's record carries no method bodies: refused COBOL8989 at the INHERITS clause.
+             // and an imported class's record carries no method bodies: refused COBOL8989 at the INHERITS clause (line 1, the class
+             // pass's position, kb/Work PB975; no single compilation reaches this code, BASE alone always serving as the base).
     public void TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable()
     {
         WithDirectory("class-two-imports", dir =>
@@ -433,7 +434,9 @@ public sealed class ExternalRepositoryClassImportTests
                 END CLASS P5583C.
                 """);
             Assert.False(r.Success);
-            Assert.Contains(DiagnosticCatalog.InheritedCopyUnavailable.Code, Codes(r), StringComparison.Ordinal);
+            string refusal = Assert.Single(r.Errors, e => e.Contains(DiagnosticCatalog.InheritedCopyUnavailable.Code, StringComparison.Ordinal));
+            Assert.Contains("(1,", refusal, StringComparison.Ordinal);
+            Assert.True(refusal.Contains("inherits 'class \"P5583A\"', 'class \"P5583B\"', whose", StringComparison.Ordinal), refusal);   // an imported class's key, OoClassTable.ImportedKey
         });
     }
 
