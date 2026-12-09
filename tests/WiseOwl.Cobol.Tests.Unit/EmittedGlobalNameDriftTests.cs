@@ -46,6 +46,7 @@ public sealed class EmittedGlobalNameDriftTests
         ("Printing/CallStyle.cs", "WiseOwl.Cobol.Runtime", "a runtime type's metadata namespace, compared with a call target's, never written into a program"),
         ("Tree/EmitExpressions.cs", "System.Runtime", "a TypeRef's assembly name (metadata identity); the C# printer spells the type global::System.ReadOnlySpan<T>"),
         ("Tree/EmitTreeChecker.cs", "WiseOwl.Cobol.Lowering.CheckEmitTree", "an AppContext switch name the test hosts set, never written into a program"),
+        ("Tree/EmitFamilies.cs", "src/WiseOwl.Cobol.Lowering/", "a family source's repository path, a line of Tree/ConvertedFamilySources.txt (FamilySource.TableEntry, kb/Work PB6954); never written into a program"),
         ("Printing/CSharpTypeText.cs", "WiseOwl.Cobol.Runtime", "the namespace a runtime type's TypeRef is compared with, whose types the generated file names unqualified (its using); never written"),
     ];
 

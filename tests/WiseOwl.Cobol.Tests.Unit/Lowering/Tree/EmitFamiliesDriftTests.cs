@@ -92,20 +92,18 @@ public sealed class EmitFamiliesDriftTests
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
     }
 
-    /// <summary>Analyzer WOCA0006 (PB6857, W1-11) reads <c>Tree/ConvertedFamilySources.txt</c>: one repository-root-relative file per line after the leading # comment lines, for every file a Converted or Lowered family owns
-    /// (<see cref="EmitFamilies.Sources"/>, the one source of truth). The file's lines equal that set, ordinal and sorted, so a stale or missing entry is red. A file that does
-    /// not exist yet (PB6857 adds it) is the empty list.</summary>
+    /// <summary>Analyzer WOCA0006 (PB6857, W1-11, PB6954) reads <c>Tree/ConvertedFamilySources.txt</c>: one entry per line after the leading # comment lines, for every source a Converted
+    /// or Lowered family owns (<see cref="EmitFamilies.Sources"/>, the one source of truth), a whole file as its repository-root-relative path and one member of a shared file as
+    /// <c>path#Type.Member</c> (<see cref="FamilySource.TableEntry"/>). The file's lines equal that set, ordinal and sorted, so a stale or missing entry is red.</summary>
     [Fact]
-    public void ConvertedFamilySourcesFile_EqualsTheFilesOfConvertedAndLoweredFamilies()
+    public void ConvertedFamilySourcesFile_EqualsTheSourcesOfConvertedAndLoweredFamilies()
     {
         string path = Path.Combine(TestRepo.Src("WiseOwl.Cobol.Lowering"), "Tree", "ConvertedFamilySources.txt");
-        string[] actual = File.Exists(path)
-            ? [.. File.ReadAllLines(path).Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#')]
-            : [];
+        string[] actual = [.. File.ReadAllLines(path).Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#')];
         string[] expected = [.. EmitFamilies.All.Where(r => r.Status >= EmitFamilyStatus.Converted)
-            .SelectMany(r => r.Sources.Select(s => "src/WiseOwl.Cobol.Lowering/" + s.File)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+            .SelectMany(r => r.Sources.Select(s => s.TableEntry)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
         Assert.True(expected.SequenceEqual(actual, StringComparer.Ordinal),
-            $"Tree/ConvertedFamilySources.txt must list exactly the files of Converted and Lowered families, sorted:\nexpected: [{string.Join(", ", expected)}]\nactual:   [{string.Join(", ", actual)}]");
+            $"Tree/ConvertedFamilySources.txt must list exactly the sources of Converted and Lowered families, sorted:\nexpected: [{string.Join(", ", expected)}]\nactual:   [{string.Join(", ", actual)}]");
     }
 
     [Fact]
@@ -123,16 +121,14 @@ public sealed class EmitFamiliesDriftTests
         Assert.True(current.With(EmitFamily.Move, EmitFamilyStatus.Lowered).AnyLowered);
     }
 
+    /// <summary>A whole-file source and a member source are written as the table's two entry forms (what a member entry owns is the analyzer's to state:
+    /// <c>ConvertedFamilyRawTextAnalyzerTests</c>).</summary>
     [Fact]
-    public void ASourceOwnsItsMembers_ByFileOrByMemberPrefix()
+    public void ASource_IsWrittenAsItsTableEntry()
     {
-        var whole = new FamilySource("Verbs/MoveEmitter.cs");
-        var part = new FamilySource("Roslyn/PlaceRenderer.cs", "PlaceRenderer.Index");
-        Assert.True(whole.Owns("Verbs/MoveEmitter.cs", "MoveEmitter.Emit(BoundMove)"));
-        Assert.False(whole.Owns("Verbs/SetEmitter.cs", "MoveEmitter.Emit(BoundMove)"));
-        Assert.True(part.Owns("Roslyn/PlaceRenderer.cs", "PlaceRenderer.Index(Place, int)"));
-        Assert.True(part.Owns("Roslyn/PlaceRenderer.cs", "PlaceRenderer.Index.Nested(int)"));
-        Assert.False(part.Owns("Roslyn/PlaceRenderer.cs", "PlaceRenderer.IndexOf(Place)"));
+        const string whole = "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs";
+        Assert.Equal(whole, new FamilySource("Verbs/MoveEmitter.cs").TableEntry);
+        Assert.Equal(whole + "#MoveEmitter.Emit", new FamilySource("Verbs/MoveEmitter.cs", "MoveEmitter.Emit").TableEntry);
     }
 
     /// <summary>⛔ THE TEXT BRIDGE HAS A DELETION DATE (kb/Work PB6863, review R1-2): EmitHole (a node inside text) and EmitBuilder.Text (text inside a

@@ -1266,7 +1266,10 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    diff-only re-review, and the note waits, named, never a group: kb/Work PB3394; where the REPORT does not cover the
    tip either (commits after its HEAD that no report describes), the survey reads the branch IN FLIGHT or a DECISION,
    never WAITING FOR REVIEW, and the planner says so from `Coverage.report`, the survey's own `report_since`: kb/Work
-   PB3446): one finisher group per predecessor report. STARTED WORK IS THE PLANNER'S WHICHEVER LANE PLANNED IT: the lead
+   PB3446): one finisher group per predecessor report. A `READY` or `DONE` report whose branch has LANDED is no finisher's,
+   whatever notes it calls not started: none of their work is on a branch to continue, so they are the cluster arms', planned
+   by their `blocked_by` depth (kb/Work PB6952: as one finisher group, which is never split, wave 20262394's group A held
+   nine notes of four depths of the PB3160 chain and the chain planned nothing). STARTED WORK IS THE PLANNER'S WHICHEVER LANE PLANNED IT: the lead
    of a live `FINDINGS` report that the fix lane cannot see (a `process_only` note, or an owner task's note that exists
    only on its own branch, read from that branch: `branch_lead_notes`), and every still-open note a live `SPLIT`,
    `NOT STARTED` or gate-ended report answers whose branch is not on main (a campaign's notes cut short by a fleet stop:

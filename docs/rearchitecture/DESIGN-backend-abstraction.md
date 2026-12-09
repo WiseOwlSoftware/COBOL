@@ -527,8 +527,8 @@ back end's output; every refusal the interim CIL lowering's source states (each 
 refuses first). A refusal is witnessed, not a family: an `Unconverted` family whose statements the interim lowering
 compiles has no refused witness, and nothing holds that it should, because `Admission.Decide` refuses every family
 below its floor; `ConvertedFamilySources.txt` (read by analyzer WOCA0006) is held equal to the
-files of the `Converted` and `Lowered` families, and `UnconvertedCSharpRatchetDriftTests` holds those files free of raw
-C# text. Lowering the next family is: write its arms, change its status in `EmitFamilies.All`, and the tests demand its
+sources of the `Converted` and `Lowered` families, and the analyzer holds those members free of raw C# text (per member,
+kb/Work PB6954; DESIGN-emit-tree.md section 9). Lowering the next family is: write its arms, change its status in `EmitFamilies.All`, and the tests demand its
 witnesses.
 
 ---

@@ -47,7 +47,7 @@ internal static class BitImageCodec
     /// group.</para></summary>
     internal static void EmitBitMethods(DataItem group, CodeWriter w)
     {
-        w.Line($"public readonly string AsBits() => {BitAreaOf(group, BitCarrierOf)};");
+        w.Line($"public readonly string {RecordStructMembers.AsBitsName}() => {BitAreaOf(group, BitCarrierOf)};");
         using (w.Block("public void FromBits(string __b)"))
         {
             // pad with boolean zeros / truncate to m (§2023:14.6.8.6)

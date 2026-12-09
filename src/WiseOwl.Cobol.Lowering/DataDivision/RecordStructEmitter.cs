@@ -295,8 +295,8 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     /// <summary>⛔ THE ITEMS WHOSE <c>NumProfile</c> A UNIT'S CLASS DECLARES, in declaration order: every elementary numeric item of the unit's own data division, and the
     /// register of each OCCURS DYNAMIC CAPACITY table, an implicit VIEW over the table's Capacity with NO storage field whose DISPLAY and MOVE to alphanumeric
     /// still format through its own profile (§2023:13.18.38.4 GR15; data-model D9). The one answer for the declarations above and for the emit tree
-    /// (<c>TreeEmission</c>, kb/Work PB6872), which names a profile as a static field of the unit's class only when that class declares it: a GLOBAL item of a
-    /// containing program (§2023:13.18.27.4 GR2) has its profile in the container's class.</summary>
+    /// (<c>TreeEmission.ProfileOwners</c>, kb/Work PB6872, PB6886), which names each profile by the class that declares it: a GLOBAL item of a containing program
+    /// (§2023:13.18.27.4 GR2) has its profile in the container's class.</summary>
     internal static IEnumerable<DataItem> ProfiledItems(DataBindResult data)
     {
         foreach (var root in data.Forest.Roots)
