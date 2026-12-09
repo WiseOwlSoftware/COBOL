@@ -18,7 +18,7 @@
     "1985-GR-XI.4.4.4-9",
     "1985-GR-XI.4.4.4-12"
    ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 115 of ST123A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-2",
@@ -36,7 +36,7 @@
     "1985-GR-XI.4.4.4-9",
     "1985-GR-XI.4.4.4-12"
    ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 115 of ST123A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-3",
@@ -54,7 +54,7 @@
     "1985-GR-XI.4.4.4-9",
     "1985-GR-XI.4.4.4-12"
    ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 115 of ST123A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-4",
@@ -72,7 +72,7 @@
     "1985-GR-XI.4.4.4-9",
     "1985-GR-XI.4.4.4-12"
    ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 115 of ST123A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-5",
@@ -90,7 +90,7 @@
     "1985-GR-XI.4.4.4-9",
     "1985-GR-XI.4.4.4-12"
    ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 115 of ST123A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-6",
@@ -108,7 +108,7 @@
     "1985-GR-XI.4.4.4-9",
     "1985-GR-XI.4.4.4-12"
    ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 115 of ST123A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "SORT-TEST-7",
@@ -126,7 +126,7 @@
     "1985-GR-XI.4.4.4-9",
     "1985-GR-XI.4.4.4-12"
    ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 115 of ST123A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "READ-SORTIN",
@@ -144,7 +144,7 @@
     "1985-GR-XI.4.4.4-9",
     "1985-GR-XI.4.4.4-12"
    ],
-   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 493 of ST122A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
+   "basis": "adjudicated: the unit's test examines the records made available by SORT SORTFILE-1J at line 115 of ST123A (SORT format, GR2 keys, GR5 collating sequence, GR6 phases; GR9 USING; GR12 GIVING); its rows are the rules that statement, as written, invokes (PB4696)"
   }
  ]
 }
