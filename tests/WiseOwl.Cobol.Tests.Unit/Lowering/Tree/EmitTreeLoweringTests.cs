@@ -148,8 +148,8 @@ public sealed class EmitTreeLoweringTests
     public void TheTreeFile_OfATreeWhoseTypesCannotBeComputed_WritesItsFindings()
     {
         var module = EmitTreeSamples.Wrap(b => b.Block(
-            b.Do(b.Binary(BinaryOp.Add, b.Load(b.ElementAt(b.Constant(EmitTreeSamples.Int, 1), b.Constant(EmitTreeSamples.Int, 0))), b.Constant(EmitTreeSamples.Int, 1))),
-            b.Do(b.Constant(EmitTreeSamples.Self, new System.Text.StringBuilder("new Rec { A = 1 }")))));
+            EmitTreeSamples.Use(b, b.Binary(BinaryOp.Add, b.Load(b.ElementAt(b.Constant(EmitTreeSamples.Int, 1), b.Constant(EmitTreeSamples.Int, 0))), b.Constant(EmitTreeSamples.Int, 1))),
+            EmitTreeSamples.Use(b, b.Constant(EmitTreeSamples.Self, new System.Text.StringBuilder("new Rec { A = 1 }")))));
         string file = RoslynBackend.TreeFile(module, documentRoot: null);
         Assert.StartsWith("# tree check: 3 finding(s)\n", file, StringComparison.Ordinal);     // the element, the operator over its unknown type, the constant
         Assert.Contains("an element of a value that is no array", file, StringComparison.Ordinal);
