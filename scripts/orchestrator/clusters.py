@@ -253,16 +253,12 @@ def _merged(parts: list[Mapping[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def _split_by_member(union: list[dict[str, Any]], notes_limit: int,
-                     is_held: Callable[[list[dict[str, Any]]], bool]) -> list[list[dict[str, Any]]]:
+def _split_by_member(union: list[dict[str, Any]], notes_limit: int) -> list[list[dict[str, Any]]]:
     """Split an oversize file-union BY MEMBER (pack_by_cost step 1): its clusters are joined into MEMBER UNITS (clusters
     whose claims meet by inflight.collision, transitively: same member, or a whole-file claim, stay together), and the units
     fill groups first-fit, the largest first, so a group is as full as the cap allows. A unit over the cap is a group of its
     own (a cluster is never split). Groups of one split share the file but, where the members are known, never a member.
-    A HELD unit (`is_held`: running work holds one of its members) never shares a group with a free one, held or free
-    alike filling only groups of their own kind (kb/Work PB6915): the planner parks every note of a held group, and a
-    first-fit bin put 33 free notes of wave 20262384 beside one held on another account's member, so it planned nothing.
-    Step 2's packing keeps the same rule (branch review R1-3)."""
+    `union` is all held or all free (pack_by_cost separates them first, kb/Work PB6971), so no bin mixes the two."""
     n = len(union)
     parent = list(range(n))
 
@@ -282,8 +278,7 @@ def _split_by_member(union: list[dict[str, Any]], notes_limit: int,
     bins: list[list[dict[str, Any]]] = []
     for unit in sorted(units.values(), key=lambda u: -sum(len(c["notes"]) for c in u)):
         size = sum(len(c["notes"]) for c in unit)
-        kind = is_held(unit)
-        home = next((b for b in bins if is_held(b) == kind and sum(len(c["notes"]) for c in b) + size <= notes_limit), None)
+        home = next((b for b in bins if sum(len(c["notes"]) for c in b) + size <= notes_limit), None)
         if home is None:
             bins.append(list(unit))
         else:
@@ -297,16 +292,21 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
     done at lowest cost"; kb/Work/PB6357/2026-11-28-grouping-by-cost.md). The clusters are the planner's units after
     declare_fix_lane (each carries its DECLARED claim, `files` and `members`). Two steps, in the order given:
       1. THE HARD INVARIANT. Clusters whose claims share a FILE are one group, whatever members they edit (transitively:
-         A shares with B and B with C is one group). A union of more than `notes_limit` notes is split BY MEMBER, never
+         A shares with B and B with C is one group), EXCEPT that a cluster running work holds (`held`, on the cluster's
+         OWN claim) and a free one are never one group: each union is cut into its held and its free clusters first
+         (kb/Work PB6971). The planner parks every note of a held group, so a free cluster united with a held one by a
+         shared file, or chained to it through a whole-file claim, waited on a member it never edits: 22 notes of the
+         2026-12-09 fix lane, PB6937 among them, waited behind one note's member that way, the file-level hold the owner's
+         rule forbids (PB4452, PB6517). A part of more than `notes_limit` notes is split BY MEMBER, never
          by file: its clusters fill groups in order, each into the group holding a cluster whose members meet its own
          (inflight.collision, so same-member work stays together), else the first group with room; groups of one split
          share a file but never a member, which the planner then holds as its overflow (plan_wave, kb/Work PB4452).
       2. THE PACKING. Groups of one AREA (the `area:` their notes share; never an empty one) merge, in order, while the
          union stays within `notes_limit` notes and `files_limit` files: fewer, larger groups while they stay reviewable,
          because the fixed cost per group (orientation, spec, build, report) dominates the fix.
-    `held(claim)` says RUNNING work holds a group's claim (plan_wave: `inflight.hold` over the in-flight work, a shared
-    member, kb/Work PB6517): a held group is never packed with another, since the planner parks every note of a held group
-    and a free group packed beside it would wait for work it shares no member with (branch review R1-3).
+    `held(claim)` says RUNNING work holds a claim (plan_wave: `inflight.hold` over the in-flight work, a shared member,
+    kb/Work PB6517): asked of each cluster in step 1 and of each group in step 2, where a held group is never packed with
+    another, since a free group packed beside it would wait for work it shares no member with (branch review R1-3).
     `notes_limit` is never above what one implementer holds (notes_cap: the turn prediction is the diff estimate), and is
     the measured cap (measured_params.pack_cap). A cluster is never split (its notes ride on one file already)."""
     n = len(clusters)
@@ -331,10 +331,14 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
     groups: list[list[dict[str, Any]]] = []
     for idx in unions.values():
         union = [clusters[i] for i in idx]
-        if sum(len(c["notes"]) for c in union) <= notes_limit:
-            groups.append(union)
-            continue
-        groups += _split_by_member(union, notes_limit, is_held)
+        kept = [c for c in union if held(cluster_claim(c))]
+        for part in (kept, [c for c in union if not any(c is k for k in kept)]):
+            if not part:
+                continue
+            if sum(len(c["notes"]) for c in part) <= notes_limit:
+                groups.append(part)
+            else:
+                groups += _split_by_member(part, notes_limit)
 
     packed: list[list[dict[str, Any]]] = []
     for g in groups:

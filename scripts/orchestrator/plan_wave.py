@@ -769,6 +769,15 @@ def plan_partition(s: PlanState) -> None:
             # file are git's to merge, and a real conflict at landing is the conflict finisher's
             if held_by := {f"{o} [{x.state}]": x for o, x in met.items() if x.finished is None and hold(mine, x.claim)}:
                 hits = collision_hits(mine, {o: x.claim for o, x in held_by.items()}, hold)
+                # THE OWNER'S RULE, CHECKED WHERE IT IS APPLIED (kb/Work PB6971; PB4452, PB6517): a note waits only on a
+                # member ITS OWN claim shares with running work. A group carrying no branch's work holds only its notes'
+                # claims, so a note of it whose own claim no running work holds was grouped with a held note by a file:
+                # refuse the plan rather than park it (the file-level hold, back through grouping for the fourth time)
+                if not g.continues and (free := [i for i in g.notes
+                                                 if not any(hold(s.note_claim.get(i, Claim()), x.claim) for x in held_by.values())]):
+                    raise SystemExit(f"⛔ plan_wave: group {g.notes[0]}… would park {', '.join(free)}, whose own claims share "
+                                     f"no member with the running work that holds it ({'; '.join(h for _, h in hits)}): a "
+                                     f"grouping step joined them by a file (kb/Work PB6971); fix that step, never park them")
                 for i in g.notes:
                     waiting[i] = (COLLISION_WAIT + "; ".join(f"{o} ({hit})" for o, hit in hits)
                                   + ": it waits until that work finishes (then continues it) or is decided")
