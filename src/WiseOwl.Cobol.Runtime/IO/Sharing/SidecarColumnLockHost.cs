@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// ⛔ THE HOST OF <see cref="RunUnitFileLock"/> WHERE THE KERNEL HAS NO OPEN-FILE-DESCRIPTION LOCKS — macOS above all
-/// (kb/Work PB2484). ISO §2023:9.1.15 GR2: <i>"The sharing with read only mode restricts concurrent access to a physical
+///. ISO §2023:9.1.15 GR2: <i>"The sharing with read only mode restricts concurrent access to a physical
 /// file through file connectors other than this one, to input mode"</i> binds other RUN UNITS too, and on such a host
 /// the only thing a connector met was .NET's one advisory <c>flock</c> (<c>LOCK_EX</c> for
 /// <see cref="FileShare.None"/>, <c>LOCK_SH</c> for everything else), which says rule 1 and nothing of rules 2 and 3.
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// its own and a tester skips only its own. That keeps Linux's property, with no mutex: two OPENs at the same instant
 /// cannot both pass, because whichever completes its publication second enumerates the directory and finds the first
 /// (both may be refused — each saw the other — which is a refused OPEN, not a violated lock).</para>
-/// <para><b>A holder this process cannot observe is a holder (kb/Work PB2917).</b> A column file the process may not
+/// <para><b>A holder this process cannot observe is a holder.</b> A column file the process may not
 /// open — another user's, under a umask that gave this user no read access, or an entry that is not a file — is neither
 /// free nor swept: <see cref="HostFile.LockFileState.Unobservable"/> refuses a request row that refuses its column, as a
 /// live holder does. The alternative, to read "may not open" as "nobody holds it", sweeps another user's live holder and
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// deletes the <c>.wolk-*</c> directory; a refusal is loud and a silent grant is not (docs/CONFORMANCE.md DOC-A.1-75).
 /// A user who may not WRITE the lock directory cannot publish, but can still look: a live or unobservable conflicting
 /// holder refuses, and with none the OPEN has no file lock of its own beyond the share mode (<see cref="RunUnitFileLock.Outcome.Unavailable"/>).
-/// <b>A publication every try of which lost its race is the same case</b> (kb/Work PB3632): the OPEN cannot publish, but the holders already
+/// <b>A publication every try of which lost its race is the same case</b>: the OPEN cannot publish, but the holders already
 /// there are still seen, so one Table 19 refuses is refused ('61') and with none the OPEN is Unavailable; only a host that
 /// takes no lock at all (<see cref="RegionLockResult.Unavailable"/> from <see cref="SidecarLockFiles.Publish"/>) sees no holder, and
 /// is Unavailable without a test.
@@ -56,8 +56,8 @@ internal sealed class SidecarColumnLockHost : ColumnLockProtocol
     {
         private SidecarLockFiles.LockFileHolder? _mine;
 
-        /// <summary>A user who may not write the lock directory (PB2917), and a publication every try of which lost its race
-        /// (PB3632), cannot publish but can still refuse: <see cref="ColumnPublication.Exhausted"/>. A host that takes no lock
+        /// <summary>A user who may not write the lock directory, and a publication every try of which lost its race
+        ///, cannot publish but can still refuse: <see cref="ColumnPublication.Exhausted"/>. A host that takes no lock
         /// here (<see cref="RegionLockResult.Unavailable"/>) sees no holder either.</summary>
         public override ColumnPublication Publish(ExistingSharingColumn own, bool owesWrites)
         {

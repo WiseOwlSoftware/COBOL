@@ -63,7 +63,7 @@ public sealed class RepositoryDetailsOrderTests
     {
         var (ok, stdout, detail) = EditionHarness.CompileAndRun(PrototypeWordSharedByAFollowingDefinition, 2002);
         Assert.False(ok, "P989NOWHERE is defined nowhere: the activation must fail, not reach P989GONE (stdout: " + stdout + ")");
-        Assert.Contains("EC-PROGRAM-NOT-FOUND", detail, StringComparison.Ordinal);   // §2002:8.4.2.2.3 GR5 names the 2002 function locate miss EC-PROGRAM-NOT-FOUND (kb/Work PB6107)
+        Assert.Contains("EC-PROGRAM-NOT-FOUND", detail, StringComparison.Ordinal);   // §2002:8.4.2.2.3 GR5 names the 2002 function locate miss EC-PROGRAM-NOT-FOUND
         Assert.Contains("P989NOWHERE", detail, StringComparison.Ordinal);
         Assert.Equal("BEFORE", stdout.Trim());
     }
@@ -230,7 +230,7 @@ public sealed class RepositoryDetailsOrderTests
             : ClassNamingAFunction + "\n" + FunctionForTheClass;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2002);
         Assert.Equal(binds, ok);
-        if (!binds) EditionHarness.AssertHasDiagnostic(errors, "COBOL5962");   // REPO-1, §2023:12.3.8.3 SR10 (kb/Work PB2103)
+        if (!binds) EditionHarness.AssertHasDiagnostic(errors, "COBOL5962");   // REPO-1, §2023:12.3.8.3 SR10
     }
 
     /// <summary>GR10 a)/b): a program definition BELOW the caller, a program prototype definition ahead of both.</summary>

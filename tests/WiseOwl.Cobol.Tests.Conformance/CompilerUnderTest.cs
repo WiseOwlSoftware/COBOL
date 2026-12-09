@@ -75,7 +75,7 @@ internal static class CutRunner
     /// <c>HarnessNonObservationException</c> via <see cref="ProcessObserver.ObserveOrThrow"/>, which retries
     /// once serially first. No caller had to change: the fix is in the dispatch, and all ~730 call sites
     /// inherit it.</para>
-    /// <para>⛔ THE RETRY STARTS FROM THE FIRST ATTEMPT'S DIRECTORY STATE (kb/Work PB3388): <paramref name="workDir"/>
+    /// <para>⛔ THE RETRY STARTS FROM THE FIRST ATTEMPT'S DIRECTORY STATE: <paramref name="workDir"/>
     /// is handed to the observer as the run directory, which restores it before the retry — a program killed at the
     /// budget has already created and rewritten files there, and IX216A's OPEN EXTEND of an absent OPTIONAL file
     /// answered 00 instead of 05 over the leftovers.</para></summary>

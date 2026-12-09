@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Passes;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The data binder and reference resolver of one bound source element: the binder-side working state the bound
-/// model does not carry (kb/Work PB2361).</summary>
+/// model does not carry.</summary>
 /// <param name="Data">The element's data binder.</param>
 /// <param name="Refs">The element's reference resolver, made over <paramref name="Data"/>.</param>
 internal sealed record ElementBinding(DataBinder Data, ReferenceResolver Refs);

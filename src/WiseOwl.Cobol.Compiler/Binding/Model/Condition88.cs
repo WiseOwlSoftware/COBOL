@@ -40,7 +40,7 @@ public sealed class Condition88
     /// alphabet governs the whole VALUE set), or null when the phrase is absent or was refused. §2023:14.7.8 GR2 makes it the collating sequence every THRU
     /// range in the set is evaluated in, overriding the no-phrase arm's implementor default — which for this
     /// compiler is the PROGRAM COLLATING SEQUENCE.
-    /// <para>⛔ IT WAS PARSED AND DROPPED (kb/Work PB398), which is a silent wrong answer rather than a missing
+    /// <para>⛔ IT WAS PARSED AND DROPPED, which is a silent wrong answer rather than a missing
     /// feature: <c>88 X VALUE "M" THRU "A" IN AL</c> under an AL that reverses the alphabet answered NO for a
     /// value the range contains, because the range was weighed natively. The EVALUATE twin could not even be
     /// written. §2023:14.7.8's opening sentence — "This specification applies to THROUGH phrases specified in the VALUE
@@ -58,7 +58,7 @@ public sealed class Condition88
     /// SAME words §2023:14.9.39.4 GR6 uses for the TRUE phrase, which is why the emitter has one store path and only
     /// this selector.
     /// <para>⛔ IT WAS THE THIRD OF FORMAT 3's THREE OPERAND-BEARING CONSTITUENTS AND THE ONLY ONE THE MODEL DID
-    /// NOT CARRY (kb/Work PB555). Being unmodelled, not merely unchecked, is what made both of its rules
+    /// NOT CARRY. Being unmodelled, not merely unchecked, is what made both of its rules
     /// unreachable at once: §2023:13.18.63.3 SR27 had no literal-4 to compare against literal-2, so
     /// <c>88 CN VALUE 1 WHEN SET TO FALSE IS 1</c> compiled clean, and <c>SetBinder</c> had no value to store, so
     /// <c>SET … TO FALSE</c> could only stage LOUD. Storing it is therefore ONE change with two rule

@@ -530,7 +530,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             ExternalizedName = hit.Record.ExternalizedName,
             IsFinal = facts.Final,
             // Set with the symbol, before any record is decoded: a decoded reference to this class is typed by its class
-            // interface when it is carried (RepositoryCodec.Names reads it), whichever record names it first (kb/Work PB6804).
+            // interface when it is carried (RepositoryCodec.Names reads it), whichever record names it first.
             IsCarried = facts.Carried,
             Record = hit.Record,
         };
@@ -703,7 +703,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
                 _edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
                     $"{what} \"{emittedBase}\" as the class its type derives from, which is no class it inherits (ISO §2023:8.13; kb/Work PB5580)");
         }
-        // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them (kb/Work PB5580).
+        // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them.
         foreach (var name in facts.SuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: false);
         foreach (var name in facts.FactorySuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: true);
         Implemented(symbol.Implements, facts.Implements);

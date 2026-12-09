@@ -36,7 +36,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
 
     private void EmitAction(InitializeAction action) => action.Accept(this);
 
-    // ── each step of the expansion, through the generated exhaustive action visitor (kb/Work PB6233): a new action is a
+    // ── each step of the expansion, through the generated exhaustive action visitor: a new action is a
     //    compile error here, never a step dropped in silence ──
 
     public bool Visit(InitializeStore s)
@@ -52,7 +52,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // backend-wide", a premise that stopped being true (PB271 hardened that very path) with nothing
         // to notice — one float leaf then made the WHOLE statement throw at run time.
         // <c>StaleDeferralDriftTests</c> keeps it that way.
-        // ⛔ The move was BOUND (kb/Work PB880) — built here it missed every storage fact the bind collects.
+        // ⛔ The move was BOUND — built here it missed every storage fact the bind collects.
         move.Emit(s.Move);
         return false;
     }
@@ -60,7 +60,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
     public bool Visit(InitializeStoreValue s)
     {
         var w = ctx.Writer;
-        // §2023:14.9.20.4 GR6a.3 for a receiver a MOVE would edit / justify / blank (kb/Work PB4512): the
+        // §2023:14.9.20.4 GR6a.3 for a receiver a MOVE would edit / justify / blank: the
         // result the rule asks for is the initial value, so it is the ONE §2023:13.18.63 VALUE recipe's image —
         // the same call the item's declaration, a report field and SET condition-name TO TRUE make.
         w.Line(PlaceRenderer.Write(s.Target, Data.ValueImageOf(s.Target.Item, s.Raw))
@@ -97,7 +97,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
     public bool Visit(InitializeLoop l)
     {
         var w = ctx.Writer;
-        // ONE loop over the ONE occurrence-count model (kb/Work PB393): a fixed OCCURS count, an
+        // ONE loop over the ONE occurrence-count model: a fixed OCCURS count, an
         // occurs-depending table's CURRENT count under §2023:13.18.38.4 GR8a, or a dynamic-capacity table's
         // current capacity under §2023:14.9.20.4 GR10 ("all the elements of the table up to current capacity
         // … are initialized … and the current capacity of the table is left unchanged" — the capacity is
@@ -141,7 +141,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
     /// <summary>The run-time test for one <see cref="InitializeOccurrenceArm"/>: each <see cref="OccurrenceSpan"/>
     /// the arm covers — the occurrence numbers it pins compared for equality, and the rank its terms weigh tested
     /// against the phrase's run and residue (<c>CobolTable.InSpan</c>) — disjoined over the spans. Every weight and
-    /// bound is a bind-time constant, so nothing but the occurrence numbers is read at run time (kb/Work PB1722).</summary>
+    /// bound is a bind-time constant, so nothing but the occurrence numbers is read at run time.</summary>
     private static string OccurrenceTest(IReadOnlyList<Position> occurrences, IReadOnlyList<OccurrenceSpan> spans) =>
         string.Join(" || ", spans.Select(s =>
         {

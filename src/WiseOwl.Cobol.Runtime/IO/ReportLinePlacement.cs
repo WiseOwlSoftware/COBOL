@@ -17,7 +17,7 @@ public readonly struct ReportPageRegions(bool paged, int heading, int firstDetai
     public int Footing { get; } = footing;
 }
 
-/// <summary>⛔ THE ONE LINE-PLACEMENT ARITHMETIC OF A REPORT GROUP (kb/Work PB1003). Where each line of a report group
+/// <summary>⛔ THE ONE LINE-PLACEMENT ARITHMETIC OF A REPORT GROUP. Where each line of a report group
 /// is printed is one rule — §2023:13.18.35.4 GR5 for the first line, GR7 with §2023:13.18.38.4 GR12c/GR12d for every
 /// later one, and §2023:13.18.37.4 GR3/GR5 for the LINE-COUNTER a report heading's or page footing's NEXT GROUP clause
 /// leaves for the group placed after it — and it was written twice: once in the run-time engine

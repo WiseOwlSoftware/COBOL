@@ -35,7 +35,7 @@ def repository_files() -> frozenset[pathlib.Path]:
     (each grammar finding reported twice, the copy frozen at the last build, a clean checkout and a built one
     disagreeing about the gate); that was answered with a hand-kept set of build-output directory names. Then
     `kb/Reference/` — gitignored output of `gen-vault-reference.ps1` — rendered weeks before the citation-repair
-    sweep, so battery #42 printed 23 phantom clauses the tracked tree had already shed (kb/Work PB378). The
+    sweep, so battery #42 printed 23 phantom clauses the tracked tree had already shed. The
     directory-name set would have needed a third entry; the ignore rules already knew all three. One mechanism,
     and the next generated tree is excluded the day its `.gitignore` line is written."""
     try:
@@ -63,7 +63,7 @@ def prose_files() -> list[pathlib.Path]:
 
 def code_files() -> list[pathlib.Path]:
     """The compiler's own C#, where a citation can reach a USER rather than a reader — the population
-    `audit_code_citations.py`'s DIAGNOSTIC-STRING checks run over (kb/Work PB838).
+    `audit_code_citations.py`'s DIAGNOSTIC-STRING checks run over.
 
     ⛔ IT IS A NARROWER POPULATION THAN `prose_files()`, ON PURPOSE, AND THE SCOPE IS THE WHOLE CHECK. A
     citation in a COMMENT sits beside the derivation that justifies it, and this repository once wrote
@@ -92,7 +92,7 @@ def declaration_files() -> list[pathlib.Path]:
     return [p for p in out if _keep(p)]
 
 
-#: The repository's TOOLING trees, and the text files in them a citation can stand in (kb/Work PB4911).
+#: The repository's TOOLING trees, and the text files in them a citation can stand in.
 TOOLING = ("scripts/", "tools/", ".github/", ".claude/")
 TOOLING_SUFFIXES = frozenset({".py", ".ps1", ".psm1", ".js", ".mjs", ".sh", ".yml", ".yaml", ".md", ".json", ".cs",
                               ".csproj", ".toml", ".txt"})
@@ -114,7 +114,7 @@ def tooling_files() -> list[pathlib.Path]:
 def inventory_files() -> list[pathlib.Path]:
     """The traceability inventory's store records (one JSON file per adjudicated rule, every held edition's store:
     `tests/version-matrix/inventory/`, `inventory-1985/`), whose notes and derivations cite the rules they were decided
-    on: the population the RESOLVE check reads beside the files that carry prose (kb/Work PB5317). The stores are the
+    on: the population the RESOLVE check reads beside the files that carry prose. The stores are the
     inventory schema's (`inventory_schema.EDITIONS`), so a newly held edition's store is read with no edit here."""
     import inventory_schema  # noqa: PLC0415  (scripts/spec, beside this module)
     stores = tuple(e.store.rstrip("/") + "/" for e in inventory_schema.EDITIONS if e.store)

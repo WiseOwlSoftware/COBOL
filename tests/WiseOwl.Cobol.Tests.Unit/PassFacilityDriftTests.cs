@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>Every bind pass declares the facility it serves, or <see cref="PassFacility.Always"/> (kb/Work PB6817). The
+/// <summary>Every bind pass declares the facility it serves, or <see cref="PassFacility.Always"/>. The
 /// interface member makes the declaration compulsory; this test pins WHICH passes are gated, so that gating one more pass, or
 /// ungating one, is a deliberate edit here beside the reasoning in the pass's own source rather than a drive-by change, and
 /// pins that each declaration names exactly one facility (a combined value would silently widen what enters the pass). The

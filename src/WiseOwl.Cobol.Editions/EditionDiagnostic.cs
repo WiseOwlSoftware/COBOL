@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Editions;
 /// One structured edition diagnostic — the value <see cref="ConstructRegistry.Check"/> writes to an
 /// <see cref="IDiagnosticSink"/>, replacing the stringly-typed <c>$"error {code}: {msg}"</c> concatenation
 /// that lived on the old <c>EditionContext</c>. Its severity is the ONE <see cref="Diagnostics.DiagnosticSeverity"/>, which
-/// the consumer (the frontend's bag, the binder's <c>EditionContext</c>) records as it is (kb/Work PB6421).
+/// the consumer (the frontend's bag, the binder's <c>EditionContext</c>) records as it is.
 /// </summary>
 /// <param name="Code">The diagnostic code (a 0900–0903 band member, or a pinned 08xx).</param>
 /// <param name="Severity">Error (fails the compile) or Warning (never fails) — from <see cref="EditionSeverityPolicy"/>.</param>

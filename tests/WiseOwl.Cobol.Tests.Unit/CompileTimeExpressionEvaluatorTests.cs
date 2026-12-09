@@ -96,7 +96,7 @@ public sealed class CompileTimeExpressionEvaluatorTests
         AssertValue(1500m, r.Value.Value);
     }
 
-    /// <summary>§2023:8.8.1.2 Table 3, row "Unary + or −" × column "Unary + or −" = '—' (kb/Work PB158). This is the
+    /// <summary>§2023:8.8.1.2 Table 3, row "Unary + or −" × column "Unary + or −" = '—'. This is the
     /// walker the note's two-arm framing MISSES: <c>EvaluateArithmeticOperand</c> reaches
     /// <c>SoleNumericLiteral</c>, which toggles the sign through a stacked unary chain and used to reclassify
     /// <c>- - 2</c> as the literal 2 — a value for an expression the standard does not admit. The screen runs
@@ -142,7 +142,7 @@ public sealed class CompileTimeExpressionEvaluatorTests
 
     /// <summary>§2023:8.3.3.3.2 — a sole fixed-point literal past the edition's digit capacity (31) is rejected LOUDLY,
     /// never a silent null. It is a LITERAL (§2023:7.3.11.4 GR5), so the limit that refuses it is the literal's own, not
-    /// the §2023:7.3.6.2 SR2 intermediate-result range an arithmetic mode imposes (kb/Work PB1592).</summary>
+    /// the §2023:7.3.6.2 SR2 intermediate-result range an arithmetic mode imposes.</summary>
     [Fact]
     public void Rejects_OverCapacitySoleLiteral()
     {

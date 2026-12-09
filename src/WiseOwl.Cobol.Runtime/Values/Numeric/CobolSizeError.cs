@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// zero divisor (case 2), an exponentiation-rule violation (case 1), a native or standard-decimal INTERMEDIATE past
 /// its range (cases 5/7 — <c>CobolDec</c>'s decimal128 range check, <c>CobolNum.RescaleEscape</c>), a
 /// PROHIBITED-inexact transfer or intermediate (§2023:14.7.4.3 GR7 / §2023:11.9.11.2 GR3d), a checked store past the receiver
-/// (case 3). Two dispositions, decided by WHERE it surfaces (kb/Work PB75):
+/// (case 3). Two dispositions, decided by WHERE it surfaces:
 /// <list type="bullet">
 ///   <item>inside an arithmetic statement's checked shape — an ON SIZE ERROR phrase or EC-SIZE checking — the
 ///         statement's own <c>try/catch (CobolSizeError)</c> takes it: the phrase runs, or the EC-SIZE handling
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Runtime;
 ///         termination: EC-SIZE-… (fatal): …", exit 1 — never a raw CLR crash, which is what
 ///         <c>IF 10 ** 100000 &gt; 5</c> under STANDARD-DECIMAL used to be).</item>
 /// </list>
-/// <para>⛔ COBOL-85 has no fatal size error (kb/Work PB5484): an arithmetic statement with no ON SIZE ERROR phrase leaves
+/// <para>⛔ COBOL-85 has no fatal size error: an arithmetic statement with no ON SIZE ERROR phrase leaves
 /// "the values of the affected resultant identifiers" undefined and transfers control "to the end of the arithmetic
 /// statement" (§1985:VI.6.4.2 p3), so at 85 such a statement takes the first disposition with no condition checked —
 /// its catch takes every raise and the resultant keeps its content (<c>ArithmeticEmitter.EmitArith</c>,
@@ -36,8 +36,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// EC-SIZE-TRUNCATION; a range overflow EC-SIZE-OVERFLOW ("arithmetic overflow in calculation"). ⛔ It is REQUIRED —
 /// there is no default name: a defaulted EC-SIZE-OVERFLOW is how the outermost-quotient PROHIBITED raise
 /// (then <c>CobolNum.DivideOrThrow</c>) latched the wrong level-3 name, so a USE AFTER EC-SIZE-TRUNCATION declarative
-/// never saw it (kb/Work PB1147). Every raise site now says which Table 13 condition it is.</para>
-/// <para>⛔ THE NAME IS WRITTEN ONLY HERE (kb/Work PB6557): the constructor is private, and every raise is one of the named
+/// never saw it. Every raise site now says which Table 13 condition it is.</para>
+/// <para>⛔ THE NAME IS WRITTEN ONLY HERE: the constructor is private, and every raise is one of the named
 /// factories below, each of which carries its Table 13 name as an <see cref="ExceptionCatalog"/> constant. A raise site names
 /// the CONDITION (<see cref="Overflow"/>, <see cref="Truncation"/>, …), so a mistyped EC name no longer compiles; and a fact
 /// several lanes raise has ONE wording here (<see cref="AlignmentTruncation"/>, <see cref="BeyondCarrier"/>,
@@ -62,7 +62,7 @@ public sealed class CobolSizeError : CobolFatalException
     public static CobolSizeError Truncation(string detail) => new(detail, ExceptionCatalog.SizeTruncation);
 
     /// <summary>EC-SIZE-EXPONENTIATION, §2023:14.7.5 case 1. Raised only by <c>CobolPower</c>, the one owner of the
-    /// §2023:8.8.1.2 rule-6 screen (kb/Work PB2628).</summary>
+    /// §2023:8.8.1.2 rule-6 screen.</summary>
     internal static CobolSizeError Exponentiation(string detail) => new(detail, ExceptionCatalog.SizeExponentiation);
 
     /// <summary>EC-DATA-INCOMPATIBLE: an operand the standard-decimal lane cannot take, a NaN (§2023:8.8.1.5.1), raised
@@ -97,7 +97,7 @@ public sealed class CobolSizeError : CobolFatalException
     internal static CobolSizeError QuotientOverflow() =>
         IntermediateOverflow("the quotient exceeds the native Int128 carrier at the result scale");
 
-    /// <summary>⛔ THE COBOL-85 CONDITION WHOSE ARITHMETIC EXPRESSION RAISES A SIZE ERROR (kb/Work PB5501). A condition has no
+    /// <summary>⛔ THE COBOL-85 CONDITION WHOSE ARITHMETIC EXPRESSION RAISES A SIZE ERROR. A condition has no
     /// resultant identifier and no ON SIZE ERROR phrase, and COBOL-85 defines the size error condition only through "an
     /// arithmetic statement" (§1985:VI.6.4.2 p3) while the change record says "If a size error condition occurs and an ON SIZE
     /// ERROR phrase has not been specified, the program will continue" (§1985:B.2.2 item 45). So the run goes on, and the
@@ -122,7 +122,7 @@ public sealed class CobolSizeError : CobolFatalException
     [GeneratedCodeCallable]
     public bool IsProhibitedInexact { get; private init; }
 
-    /// <summary>⛔ THE ONE RAISE OF §2023:14.7.4.3 RULE 7 (kb/Work PB3990): "If the PROHIBITED phrase is specified, and the
+    /// <summary>⛔ THE ONE RAISE OF §2023:14.7.4.3 RULE 7: "If the PROHIBITED phrase is specified, and the
     /// arithmetic value cannot be represented exactly in the resultant identifier, the EC-SIZE-TRUNCATION exception
     /// condition is set to exist, the size error condition exists, and the content of the resultant identifier is
     /// unchanged". Every final transfer that rounds raises it from its rounding decision — the scaled carrier's
@@ -142,7 +142,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// it whether or not checking is enabled: the condition exists either way, and only its disposition differs.
     /// With checking off and no SIZE ERROR phrase §2023:14.6.13.1.3 GR8 leaves that disposition to the implementor,
     /// and WiseOwl COBOL's (CONFORMANCE.md DOC-A.1-70) is that a quotient which cannot be formed has no value to store,
-    /// so the run unit terminates abnormally naming the condition (kb/Work PB1605) — from 2002; at COBOL-85 the statement
+    /// so the run unit terminates abnormally naming the condition — from 2002; at COBOL-85 the statement
     /// ends and the program continues (§1985:VI.6.4.2 p3, kb/Work PB5484). Until then the scaled lane
     /// answered 0 and the binary64 lane ±Infinity (or NaN), and the run went on with that value.</summary>
     public static CobolSizeError ZeroDivide() =>

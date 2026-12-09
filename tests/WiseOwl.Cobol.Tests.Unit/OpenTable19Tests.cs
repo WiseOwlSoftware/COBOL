@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ISO §2023:14.9.27.4 <b>Table 19</b> as a checked STRUCTURE (kb/Work PB321) — the OPEN sibling of
+/// ISO §2023:14.9.27.4 <b>Table 19</b> as a checked STRUCTURE — the OPEN sibling of
 /// <see cref="CloseTable14Tests"/>. Three things have to hold and none of them used to be expressible:
 /// every one of the 35 printed cells is transcribed, the arbitration is TOTAL over all 144
 /// (sharing, mode)² connector pairs, and the two prose readings of the same rule agree with the table.
@@ -26,7 +26,7 @@ public sealed class OpenTable19Tests
     /// <summary>The printed table, transcribed once — rows in Table 19's own order, cells left to right under
     /// <i>sharing with no other</i> · <i>read only: extend I-O output</i> · <i>read only: input</i> ·
     /// <i>all other: extend I-O output</i> · <i>all other: input</i>. Verified against the PDF page, not only
-    /// against the Markdown transcription (kb/Work PB321).</summary>
+    /// against the Markdown transcription.</summary>
     public static TheoryData<OpenRequestRow, ExistingSharingColumn, OpenSharingOutcome> PrintedCells()
     {
         var data = new TheoryData<OpenRequestRow, ExistingSharingColumn, OpenSharingOutcome>();

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ellipsis printed immediately right of the closing brace; by §2023:5.2.7 the repeated portion is therefore the
 /// BRACE GROUP, and no rule adds a distinctness requirement to the repetition. So one clause may list the same
 /// key twice, and one clause is never "more than one" — the rule counts CLAUSES, not occurrences.</para>
-/// <para>Both arms are pinned here because the defect this class was opened for (kb/Work PB703) satisfied the
+/// <para>Both arms are pinned here because the defect this class was opened for satisfied the
 /// rejecting arm perfectly: the screen's <c>HashSet</c> sat OUTSIDE the loop over the clauses while the
 /// <c>Add</c> ran inside the per-name loop, so it screened per NAME across all clauses at once and rejected
 /// <c>COLLATING SEQUENCE OF IX-KEY IX-KEY IS REV</c> with a diagnostic the program itself falsified. A
@@ -68,7 +68,7 @@ public sealed class FileCollatingSequenceSpecTests
     private static string Clauses(string[] clauses) => string.Join("\n",
         clauses.Select((c, i) => "        " + c + (i == clauses.Length - 1 ? "." : "")));
 
-    [Theory]   // SR8's boundary is the CLAUSE: one clause naming IX-KEY twice is legal source (kb/Work PB703).
+    [Theory]   // SR8's boundary is the CLAUSE: one clause naming IX-KEY twice is legal source.
     [MemberData(nameof(KeyLevelEditions))]
     public void KeyLevel_SameKeyTwiceInOneClause_IsAccepted(int edition)
     {

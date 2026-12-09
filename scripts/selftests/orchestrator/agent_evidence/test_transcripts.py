@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SELF-TEST-CLOCK: real — the planted transcripts' modification times are compared with the clock's `since`
-"""Cases of agent_evidence.py (kb/Work PB6495): a group's agent is the newest transcript whose prompt names the group's
+"""Cases of agent_evidence.py: a group's agent is the newest transcript whose prompt names the group's
 dispatch spec; a Workflow journal says how it ended; its meta file names its worktree, which may be gone.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/agent_evidence/test_transcripts.py"""
 from __future__ import annotations

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// a literal, exactly as it hands down a collating sequence's weights. The table has one entry per character of
 /// the coded character set: 256 for a complete single-byte code (EBCDIC), 128 for ISO/IEC 646 (STANDARD-1,
 /// STANDARD-2, ASCII). This type holds no code page and knows no alphabet name.</para>
-/// <para><b>Two questions, answered separately (kb/Work PB1150, PB1542).</b> (1) <see cref="Represents"/> —
+/// <para><b>Two questions, answered separately.</b> (1) <see cref="Represents"/> —
 /// MEMBERSHIP: does a native character have an "<i>associated coded character</i>" in this set at all? GR6 b can
 /// replace only a character that has one, so a record holding a character that does not is refused by the output
 /// STATEMENT, before anything reaches the medium — the ONE screen every organization's WRITE and REWRITE asks

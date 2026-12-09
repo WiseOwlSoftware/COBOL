@@ -186,7 +186,7 @@ public sealed class ConditionalPhraseDriftTests
     /// here until it is classified.</summary>
     private static readonly Dictionary<string, string> FormatChoice = new(StringComparer.Ordinal)
     {
-        ["ACCEPT"] = "selector",  // only Format 3 (screen) prints the pair: FROM selects Format 1 (kb/Work PB1528)
+        ["ACCEPT"] = "selector",  // only Format 3 (screen) prints the pair: FROM selects Format 1
         ["DISPLAY"] = "selector", // only Format 2 (screen) prints the pair: a literal, UPON, NO ADVANCING … select Format 1
         ["DELETE"] = "rule",     // deleteStatement (record, INVALID KEY) and deleteFileStatement (file, EXCEPTION)
         ["COMPUTE"] = "selector", // Format 2 (boolean-compute) prints no SIZE ERROR: the boolean-expression selects it
@@ -227,7 +227,7 @@ public sealed class ConditionalPhraseDriftTests
     /// rule chose (<see cref="ConditionalPhraseAssociation.Selector"/>). Each selector's rule must be written that close
     /// to its owner in the grammar, or <c>Writes</c> could never see it and the format it rules out would stay open — or,
     /// for a <see cref="ConditionalPhraseAssociation.Format.ProvedBy"/> selector, the format it proves would stay
-    /// presumed forever (kb/Work PB1528).</summary>
+    /// presumed forever.</summary>
     [Fact]
     public void EverySelector_IsTheOwnersChild_OrItsBracketChildsAlternative()
     {

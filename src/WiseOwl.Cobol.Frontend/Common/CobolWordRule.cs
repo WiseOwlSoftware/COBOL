@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 ///
 /// <para>The ceiling: 63 at COBOL-2023 (Annex E.3.3 item 11 — a RELAXATION, so firing below 2023 for a 32..63
 /// word is a length error, not an introduction gate), 31 at 2002/2014, 30 at 1985. Above 63 is a hard cap at
-/// every edition. The CHARACTER half of §2023:8.3.2.1 is here too (kb/Work PB1402): from 2002 each character outside the
+/// every edition. The CHARACTER half of §2023:8.3.2.1 is here too: from 2002 each character outside the
 /// basic repertoire must be where the edition's Annex B.3 permits it, and at every edition one that no Annex B holds is
 /// refused (<see cref="CharacterViolation"/>, COBOL2773; kb/Work PB4130); the below-2002 gates of the underscore and
 /// the extended letters are asked with it by <see cref="Parsing.WordCharacterScreen"/> over the lexer's words (parse or
@@ -84,7 +84,7 @@ public static class CobolWordRule
     /// (<see cref="CobolCharacterRepertoire.Violation"/>); null when every character is legal. From COBOL
     /// 2002, which introduced extended letters, that is the edition's own Annex B. Below it there is no Annex B, and
     /// ANY character outside the basic repertoire is the construct gate <c>user-word-extended-letter-2002</c>, which
-    /// the caller asks instead (kb/Work PB1402) — except a character no edition's Annex B holds (U+00A0, the euro
+    /// the caller asks instead — except a character no edition's Annex B holds (U+00A0, the euro
     /// sign), which is no extended letter, so it is COBOL2773 at every target
     /// (<see cref="CobolCharacterRepertoire.ViolationAtEveryEdition"/>, kb/Work PB4130).</summary>
     public static string? CharacterViolation(string word, int dialectLevel) =>

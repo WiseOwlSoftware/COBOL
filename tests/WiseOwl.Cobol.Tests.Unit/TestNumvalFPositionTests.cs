@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// TEST-NUMVAL-F's §2023:15.95.4 position legs (kb/Work PB121). Two defects pinned here: (1) the r1b/r1c
+/// TEST-NUMVAL-F's §2023:15.95.4 position legs. Two defects pinned here: (1) the r1b/r1c
 /// misdispatch — a scan that BROKE on a real character with no significand digit yet returned LENGTH+1
 /// (leg c) where leg b requires that character's own position ("Otherwise, if one or more characters are in
 /// error, the position of the first character in error"; leg c's NOTE lists only no-character-in-error
@@ -91,7 +91,7 @@ public sealed class TestNumvalFPositionTests
         Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, capacityExponent: 999));
 
     [Theory]
-    // 2002 (kb/Work PB5719): "n is one, two, or three digits representing the exponent" (§2002:15.56.2 AR1), and "the character in
+    // 2002: "n is one, two, or three digits representing the exponent" (§2002:15.56.2 AR1), and "the character in
     // error for the exponent of an argument that is greater than 3 digits is the position of the 4th digit of the exponent"
     // (§2002:15.77.3 RV1 NOTE 2).
     [InlineData("1.5E+123", 0)]

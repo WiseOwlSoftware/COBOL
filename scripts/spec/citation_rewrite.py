@@ -34,7 +34,7 @@ construct-sources addendum); the Characterization snapshots of the emitted code 
 changes an emitter's text (`WISEOWL_COBOL_UPDATE_SNAPSHOTS=1`), and the report names them.
 
 Every designator a run leaves is a REFUSAL with its reason (`Refusal`); `audit_code_citations.py --write-baseline` writes
-that reason on the designator's baseline entry, so the debt that stays is debt that says why (kb/Work PB4976, PB6000).
+that reason on the designator's baseline entry, so the debt that stays is debt that says why.
 """
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import audit_code_citations as audit  # noqa: E402  (RESOLVE: its population, its refusal of the form, `canonical_of`)
-import citation  # noqa: E402  — THE one citation format and its parser (kb/Work PB4887)
+import citation  # noqa: E402  — THE one citation format and its parser
 import cite as cite_mod  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for csharp_lexer
 import csharp_lexer  # noqa: E402  — THE one C# lexer of the tooling (kb/Work PB5230 review R2-1)

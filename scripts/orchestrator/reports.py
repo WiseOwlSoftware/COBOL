@@ -8,7 +8,7 @@ report answers (answered_notes, through the dispatch-ledger groups coord.ledger_
 Every reader of a report reads it here: the wave planner (plan_wave.py), the branch survey (prune_worktrees.py, through
 report_index and newest_report), the landing lane, the landing check and the landing measure, review_findings.py's
 stamp, progress.py and turns_by_group_size.py. A second parse of a report header anywhere is a defect: it is how one
-report read as two different branches' (kb/Work PB3077).
+report read as two different branches'.
 
 This module imports only coord among the orchestrator's modules (the import DAG of section 16.10,
 scripts/script_layering.py), and gate lazily, for a GATE-PENDING report's gate (Report.gate_state).
@@ -35,7 +35,7 @@ STATUS_WORD = re.compile(r"^\**(?:Status:\**)?\s*\**\s*(?P<s>DONE|READY|SPLIT|DI
                          re.I)
 
 
-#: A GATE-PENDING report's gate run (kb/Work PB3536): `Gate run: <run directory>`, read at a field position like
+#: A GATE-PENDING report's gate run: `Gate run: <run directory>`, read at a field position like
 #: BRANCH_FIELD (the start of a header line, or after the template's ` · ` separator).
 GATE_RUN = re.compile(r"(?im)(?:^|·)[ \t]*\**gate run:\**\s*`?([^\s`*]+)")
 BRANCH = re.compile(r"\b(worktree-[A-Za-z0-9_][A-Za-z0-9_.\-]*[A-Za-z0-9_])")
@@ -70,7 +70,7 @@ BASE_HEAD = re.compile(r"(?im)(?:^|[·|])[ \t]*\**base[ \t]*/[ \t]*head\b:?\**[ 
 
 def sha_field(word: str) -> tuple[int, re.Pattern[str], re.Pattern[str]]:
     """(its group in BASE_HEAD, the FIELD, the fallback) for a header's `word <sha>` field, read like BRANCH_FIELD.
-    The combined `Base/Head: <base> / <head>` field is read FIRST (kb/Work PB5334): the fallback below reads
+    The combined `Base/Head: <base> / <head>` field is read FIRST: the fallback below reads
     `Head: <base>` out of it, and three DONE branches sat 130 to 171 minutes outside the review lane as DECISION rows
     ("the report's HEAD is not a commit of this branch"). Then the field at a field position (a line's start, or after
     the template's ` · ` or a ` | ` separator: `HEAD: x`, `**head:** `x``, `· head x`), and only when no field holds it,
@@ -89,7 +89,7 @@ def sha_field(word: str) -> tuple[int, re.Pattern[str], re.Pattern[str]]:
 HEAD, BASE = sha_field("head"), sha_field("base")
 
 
-#: The header's ACCOUNT field (kb/Work PB6759): the mailbox lane of the account that dispatched the branch and runs it
+#: The header's ACCOUNT field: the mailbox lane of the account that dispatched the branch and runs it
 #: start to finish (`**account:** `operator`` in the report template, `Account: mythos` in an attended header), read at
 #: a field position like BRANCH_FIELD. The word is read as written; owner.py decides whether it names an account lane.
 ACCOUNT_FIELD = re.compile(r"(?im)(?:^|·)[ \t]*\**account:\**[ \t]*`?([A-Za-z0-9_\-]+)")
@@ -164,8 +164,8 @@ class Report:
     head: str | None   # the commit the report describes: the header's HEAD, else the head its review stamp names (parse_report)
     review: Review | None = None
     base: str | None = None
-    gate_run: str | None = None   # GATE-PENDING: the run directory of the gate its agent handed over (kb/Work PB3536)
-    account: str | None = None    # the header's ACCOUNT field as written (kb/Work PB6759), None when it has none
+    gate_run: str | None = None   # GATE-PENDING: the run directory of the gate its agent handed over
+    account: str | None = None    # the header's ACCOUNT field as written, None when it has none
     members: tuple[str, ...] = ()  # a train report's member branches (train_members), () for any other report
 
     @property
@@ -178,7 +178,7 @@ class Report:
 
     @property
     def finished(self) -> bool:
-        """THE ONE "FINISHED REPORT" PREDICATE (kb/Work PB3181): DONE, or DISCHARGED with branch work (a HEAD past its
+        """THE ONE "FINISHED REPORT" PREDICATE: DONE, or DISCHARGED with branch work (a HEAD past its
         base: the note's retirement and its DEVLOG entry), or GATE-PENDING whose handed gate is GREEN at its HEAD
         (`gate_state`, kb/Work PB3536). The rolling wave asks it through `--finished` before it reviews a return, and
         the branch survey (prune_worktrees.lifecycle) admits only such a report to the landing states. A SPLIT, BLOCKED
@@ -190,7 +190,7 @@ class Report:
 
     @functools.cached_property
     def gate_state(self) -> str:
-        """The gate a GATE-PENDING report's agent handed over at its turn cap (kb/Work PB3536), read from its run
+        """The gate a GATE-PENDING report's agent handed over at its turn cap, read from its run
         directory (`gate_runs.resolve_run`: a relative name is the report's WORKTREE's run, never the reader's
         checkout's) through the gate's ONE reader (`gate_runs.watch`, no wait): GREEN — its verdict record is GREEN
         (exit 0) for this report's HEAD and measured that commit's own tree, unchanged while it ran (the measured tree
@@ -203,7 +203,7 @@ class Report:
         if not self.gate_run or not self.head:
             return "ENDED"
         import gate_runs  # noqa: PLC0415  (scripts/: the gate's own reader; heavy, so only for this status)
-        run = gate_runs.resolve_run(self.gate_run, self.worktree)   # a relative name is the WORKTREE's run (R1-1)
+        run = gate_runs.resolve_run(self.gate_run, self.worktree)   # a relative name is the WORKTREE's run
         code, _ = gate_runs.watch(run, 0, gate_runs.gate_running(run))
         if code == gate_runs.AWAIT_PENDING_EXIT:
             return "RUNNING"
@@ -250,14 +250,14 @@ def parse_report(p: pathlib.Path) -> Report | None:
     status = s[1] if (s := status_line(header)) else ""
     if not status and re.search(r"\bSPLIT\b", text):
         status = "SPLIT"
-    # The branch is the header's own field, never a word of the review stamp (kb/Work PB3077): review_findings.py
+    # The branch is the header's own field, never a word of the review stamp: review_findings.py
     # stamps the review one line under Status, ABOVE the Branch field of an O11 header, and its reviewer label
     # `land-review-worktree-…-r1` was the header's first `worktree-…` word — a branch that does not exist, ABSENT,
     # so every reviewed branch read as landed and wave 1064's finishers were told to merge `worktree-…-r1`.
     unstamped = "\n".join(l for l in header if not REVIEW_LINE.match(l.strip()))
     b, w = BRANCH_FIELD.search(unstamped) or BRANCH.search(unstamped), WORKTREE.search(unstamped)
     review = parse_review(text)
-    # THE COMMIT THE REPORT DESCRIBES (kb/Work PB3476): its header's HEAD field, else the head its review stamp names.
+    # THE COMMIT THE REPORT DESCRIBES: its header's HEAD field, else the head its review stamp names.
     # The reviewer stamps the report AT a head of its branch (review_findings.py stamp writes the head it reviewed), so
     # the stamp is the stronger statement of what the report covers. A header whose HEAD field gives no sha ("HEAD: see
     # the trailing commit") described no commit, and a branch reviewed CLEAN at its tip sat IN FLIGHT, then a DECISION,
@@ -274,7 +274,7 @@ def parse_report(p: pathlib.Path) -> Report | None:
 
 
 def report_order(r: Report) -> tuple[float, int, str]:
-    """THE ONE ORDER OF FIX-LANE REPORTS, oldest first (kb/Work PB3625): the report's write time, then its wave number,
+    """THE ONE ORDER OF FIX-LANE REPORTS, oldest first: the report's write time, then its wave number,
     then its file name. Every reader that takes "the newest report" (the planner's `newest`, the branch survey's
     `newest_report`, the landing check's `report_of`, the landing measure's chain) reads this order through
     `load_reports`. The wave number is a name, not a clock: two lanes number their waves differently (date-numbered
@@ -311,12 +311,12 @@ def ledger_slug(g: dict[str, Any]) -> str:
 
 
 def answers(r: Report, g: dict[str, Any]) -> bool:
-    """THE ONE "A DISPATCH RETURNED" PREDICATE (kb/Work PB3311, PB3152): the report is the group's OWN (its slug, the
+    """THE ONE "A DISPATCH RETURNED" PREDICATE: the report is the group's OWN (its slug, the
     ledger group's `w<wave><letter>`) and was written at or after the group's `at`. Never a report that merely NAMES
     one of the group's notes: a branch reviewer stamps its `Review:` line into the reviewed report, which moves that
     report's mtime past every later dispatch of the same notes (PB3198: a review finisher's dispatch looked answered
-    by the stamp on the very report it was dispatched to answer), and a report header mentions notes it does not own
-    (PB3152). The time bound keeps an EARLIER dispatch's report of a reused slug (two sessions planning one wave
+    by the stamp on the very report it was dispatched to answer), and a report header mentions notes it does not own.
+   The time bound keeps an EARLIER dispatch's report of a reused slug (two sessions planning one wave
     number) from answering this one. Both readers of "answered" call it: held_by_dispatch (the notes' hold) and
     inflight_file_sets (the group's file set). A report whose file cannot be read answers nothing: the hold is the
     safe side of a double dispatch."""
@@ -327,11 +327,11 @@ def answers(r: Report, g: dict[str, Any]) -> bool:
 
 
 def answered_notes(r: Report, groups: list[dict[str, Any]]) -> list[str]:
-    """THE NOTES A REPORT ANSWERS (kb/Work PB3152, PB3473): its LEAD (the id in its file name) plus the notes of the
+    """THE NOTES A REPORT ANSWERS: its LEAD (the id in its file name) plus the notes of the
     dispatch-ledger group it `answers`, the notes its group was DISPATCHED with. Never the ids its header mentions: a
     header carries prose (a "not started" aside, a cross-reference, a merge note), and every note it named was taken as
-    this report's, so a DONE report that only mentioned PB3337 put PB3337 in `awaiting landing` (wave 1135) and a
-    FINDINGS report that mentioned PB3101 had its finisher planned under PB3101 (wave 1076). A report no ledger group
+    this report's, so a DONE report that only mentioned PB3337 put PB3337 in `awaiting landing` and a
+    FINDINGS report that mentioned PB3101 had its finisher planned under PB3101. A report no ledger group
     knows (an attended branch's) answers its lead alone."""
     return list(dict.fromkeys([r.lead, *(n for g in groups if answers(r, g) for n in g.get("notes", []))]))
 
@@ -352,8 +352,8 @@ def age_minutes(*paths: pathlib.Path) -> float:
 class IndexedReport:
     """A report as the BRANCH SURVEY indexes it (report_index; prune_worktrees.lifecycle reads it): the fields Report
     parsed, plus the two facts the survey adds, whether its lead note is terminal and its age. It keeps the report's
-    PATH, not only its name: the landing lane hands a row's report to the review lane, which reads the file itself
-    (kb/Work PB4055)."""
+    PATH, not only its name: the landing lane hands a row's report to the review lane, which reads the file itself.
+   """
     path: pathlib.Path              # the report file, <reports>/w<wave><letter>-PB<lead>-report.md
     status: str                    # DONE | SPLIT | DISCHARGED | BLOCKED | NOT STARTED | '' (parse_report)
     lead: str                       # its lead note
@@ -364,7 +364,7 @@ class IndexedReport:
     head: str | None = None         # the header's HEAD: the branch tip the report describes (HEAD)
     finished: bool = False          # Report.finished: DONE, or DISCHARGED with a HEAD past its base
     wave: int = 0                   # Report.wave: the wave its name carries (owner.py reads the ledger's lane of it)
-    account: str | None = None      # Report.account: the header's ACCOUNT field (kb/Work PB6759)
+    account: str | None = None      # Report.account: the header's ACCOUNT field
     members: tuple[str, ...] = ()   # Report.members: a train report's member branches
 
     @property
@@ -380,7 +380,7 @@ class IndexedReport:
 
 def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], bool]) -> list[IndexedReport]:
     """Every fix-lane report, oldest first, through load_reports (coord.REPORT_NAME, the status line), never a fork of
-    it: a suffixed name is invisible to the survey exactly as it is to the planner (kb/Work PB2602). The header (up to
+    it: a suffixed name is invisible to the survey exactly as it is to the planner. The header (up to
     the first `## ` heading, header_lines, as parse_report reads it) is where a report names its branch and
     worktree."""
     if not reports_dir or not reports_dir.is_dir():

@@ -7,7 +7,7 @@
   checkpoints, commits its WIP and returns SPLIT, the unit writes a handoff naming every branch, and the next start runs
   the `resume` unit); no unit running means the loop ends at once; a hold or a backoff is interrupted within a minute.
   Only a unit that ignores the wind-down for -GraceMinutes is killed, and that loses only uncheckpointed agent work.
-  Another session's agents are NOT stopped: their dispatch names their own fleet stop (kb/Work PB2483).
+  Another session's agents are NOT stopped: their dispatch names their own fleet stop.
   -Global also creates the owner's GLOBAL stop, scratch\STOP, which every agent of every session obeys (a quota kill is
   imminent, the machine must go down); use it only when every session's work must wind down.
   -Clear removes STOP, STOP-UNIT and the loop's fleet stop so the loop (or the logon start, which honours STOP) can run;

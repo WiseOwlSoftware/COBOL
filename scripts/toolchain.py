@@ -16,7 +16,7 @@ the nightly workflow (nightly.yml, job `latest`) runs it every day, and a manife
 
 A tool's version is what the tool itself reports when it runs (`dotnet --version`, `java -version`, ...), never what an
 installer or a package source claims: WSL's git stayed on 2.55 for days while its apt source existed but was disabled,
-and apt said nothing (kb/Work PB4007).
+and apt said nothing.
 
 TOOLS below is the ONE table of the tools: the manifest names exactly its keys and OTHER_KEYS; CI's setup-toolchain
 installs exactly the rows that run in CI and come from scripts/install-tool.sh (`ci-installs`); install-tool.sh's
@@ -173,7 +173,7 @@ def _jdk(fetch: Callable[[str], str], manifest: dict[str, str]) -> Release:
 #: the `Image Release:` line a job's log prints) when GitHub starts rolling the image out, a prerelease until the rollout
 #: completes, and moves the readme under images/ on `main` only once it has: on 2026-11-12 the nightly ran on
 #: ubuntu26/20261111.196 (git 2.56.1) while `main`'s readme still described 20261101.186 (git 2.56.0), so the readme on
-#: `main` is not the image a job runs on (kb/Work PB5458).
+#: `main` is not the image a job runs on.
 RUNNER_IMAGES = "actions/runner-images"
 #: The `- Git 2.56.1` line of an image's readme (Git for Windows' `- Git 2.56.0.windows.4` read as 2.56.0).
 README_GIT = re.compile(r"(?m)^- Git (\d+\.\d+\.\d+)")
@@ -210,7 +210,7 @@ class ImageRelease:
 
 
 def image_release(label: str, fetch: Callable[[str], str]) -> ImageRelease:
-    """THE ONE SOURCE OF AN IMAGE'S GIT (kb/Work PB5458): the newest release of the image `label` names, a prerelease
+    """THE ONE SOURCE OF AN IMAGE'S GIT: the newest release of the image `label` names, a prerelease
     being rolled out included (a job lands on it from the day the rollout starts), drafts never, and the git its readme
     at that tag names. `latest` and `bump` read it, and the `images` job's `check --scope image` reads it to tell a
     manifest behind the image from an image other than its newest release. ValueError when no release of the image is
@@ -318,7 +318,7 @@ UPSTREAM = "origin/main"
 
 @dataclasses.dataclass(frozen=True)
 class Expected:
-    """THE MANIFEST A GATE MEASURES UNDER (kb/Work PB5459): the one the change's MERGED tree carries, since the merge
+    """THE MANIFEST A GATE MEASURES UNDER: the one the change's MERGED tree carries, since the merge
     group is the run of that tree and runs its manifest. A change that moves toolchain.env's block against its merge base
     with UPSTREAM is a toolchain bump (`bump` True) and carries its own manifest; any other change carries UPSTREAM's,
     so once a bump has landed every worktree's gate measures under the new tools without merging main first, and a
@@ -360,7 +360,7 @@ def expected(repo: Path = REPO, git: Callable[..., str | None] | None = None) ->
 
 
 def bump_advice(found: Expected | None) -> str:
-    """What a gate refused for its tools says (kb/Work PB5459): never an install or a manifest edit for a worker, since
+    """What a gate refused for its tools says: never an install or a manifest edit for a worker, since
     two workers doing so flip a shared host back and forth. A host's tools move only in a toolchain bump, the operator's
     unit (toolchain.env's header)."""
     if found is not None and found.bump:
@@ -403,7 +403,7 @@ class NoStart:
     error: str
 
 
-#: WHAT RUNNING A TOOL'S VERSION COMMAND DID (kb/Work PB5616). Before it, `_run` answered None for four different facts,
+#: WHAT RUNNING A TOOL'S VERSION COMMAND DID. Before it, `_run` answered None for four different facts,
 #: and the check called every one of them "absent": a `dotnet --version` that did not answer on a loaded host told the
 #: operator to install an SDK that was installed, and the record kept nothing that said which fact it was.
 Probe = Answered | NotOnPath | TimedOut | NoStart
@@ -492,7 +492,7 @@ class Comparison:
     """What `compare` found: the `lines` `check` prints; `bad`, each tool that is absent (not on PATH) or reports
     another version than the manifest's, which installing the manifest's version clears; and `unread`, each tool whose
     version the host could not read just now (Reported.unread: it did not answer, could not start, or answered no
-    version), which is not shown to be missing and which no install clears (kb/Work PB5616). Either fails a check."""
+    version), which is not shown to be missing and which no install clears. Either fails a check."""
     lines: list[str]
     bad: list[str]
     unread: list[str]
@@ -561,7 +561,7 @@ def installer_problems(text: str) -> list[str]:
 
 #: `check`'s exit codes: 0 every tool reports the manifest's version; 1 a tool is absent or reports another version
 #: (install the manifest's), or an installer problem; EXIT_UNREAD, nothing is shown absent or of another version but a
-#: tool's version could not be read just now (kb/Work PB5616): linux-gate.sh reads it as NOT RUN [toolchain-unread].
+#: tool's version could not be read just now: linux-gate.sh reads it as NOT RUN [toolchain-unread].
 EXIT_UNREAD = 3
 
 #: What a tool whose version was unread means, said wherever it is reported (the check, the gate, the readiness check).
@@ -914,7 +914,7 @@ def self_test() -> int:
             {"jdkDetails": {"jdkVersion": "25", "latestReleaseVersion": "25.0.5.0.3"}},
             {"jdkDetails": {"jdkVersion": "8-perf", "latestReleaseVersion": "8.0.471.0.1"}},
             {"jdkDetails": {"jdkVersion": "27", "latestReleaseVersion": "27.0.1.0.3"}}]}),
-        # actions/runner-images on 2026-11-12 (kb/Work PB5458): the Ubuntu 26.04 image 20261111.196 rolls out as a
+        # actions/runner-images on 2026-11-12: the Ubuntu 26.04 image 20261111.196 rolls out as a
         # prerelease carrying git 2.56.1 while the readme on `main` still describes 20261101.186 and its git 2.56.0; the
         # newest Windows 2025 VS2026 image is a full release; a draft and the other images' tags are never the image's.
         "repos/actions/runner-images/releases": json.dumps([
@@ -964,7 +964,7 @@ def self_test() -> int:
     code, report = latest_report(newest(at_newest, fetch))
     expect("latest exits 0 at every newest release", code == 0 and "LATEST — every tool" in report)
 
-    # An image's git FOLLOWS the image's newest release, either way; an installable tool never moves backward (R2-1).
+    # An image's git FOLLOWS the image's newest release, either way; an installable tool never moves backward.
     ahead = newest({**at_newest, "GIT_LINUX_VERSION": "2.57.0", "GH_VERSION": "2.200.0"}, fetch)
     code, report = latest_report(ahead)
     expect("latest names an image's git ahead of the image's newest release AHEAD and exits 1; an installable tool "
@@ -984,7 +984,7 @@ def self_test() -> int:
     expect("an image readme naming no git is UNREAD", code == 2 and "UNREAD   git-windows" in report)
     answers[windows] = readme
 
-    # The nightly `images` job (`check --scope image`) reads the same release `latest` does (kb/Work PB5458).
+    # The nightly `images` job (`check --scope image`) reads the same release `latest` does.
     def on_image(git: str) -> Callable[[tuple[str, ...]], Probe]:
         return lambda c: Answered(f"git version {git}\n", 0) if c[0] == "git" else run(c)
 

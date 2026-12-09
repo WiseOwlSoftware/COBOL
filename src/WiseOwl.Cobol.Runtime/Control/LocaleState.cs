@@ -113,7 +113,7 @@ public static class LocaleIdentification
     /// the external-locale-name or literal value associated with a locale-name in the LOCALE clause" (ISO §2023:8.5.3.1
     /// "Additionally", §2023:9.3.6 match rule 3 e) 3. b., §2023:9.3.8.2.3 GR3 "Additionally", §2023:14.8.2.3.2 "Additionally" a),
     /// §2023:14.8.3.3 "Additionally" 1))? The identification AS WRITTEN — never the locale <see cref="Normalize"/> resolves it
-    /// to (kb/Work PB1166): <c>"en-US"</c> and <c>"en_US.UTF-8"</c> select one locale but are two literal values. A
+    /// to: <c>"en-US"</c> and <c>"en_US.UTF-8"</c> select one locale but are two literal values. A
     /// literal value compares character for character; an external-locale-name is a COBOL word, and COBOL basic letters
     /// outside a literal are case-insensitive (§2023:8.1.3.2 GR3a), so any pair involving one compares without regard to
     /// case. The ONE copy of the rule: the compiler's <c>LocaleSymbol</c> and the run-time universal-dispatch relation

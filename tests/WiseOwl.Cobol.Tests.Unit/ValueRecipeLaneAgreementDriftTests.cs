@@ -5,11 +5,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONE VALUE RECIPE, TWO STORAGE LANES (kb/Work PB6255). An elementary item's §2023:13.18.63 initial content is composed by
+/// ⛔ ONE VALUE RECIPE, TWO STORAGE LANES. An elementary item's §2023:13.18.63 initial content is composed by
 /// <c>ValueInitializer.ElementaryValueSeed</c> for the record-struct field (<c>InitializerFrom</c>) and for the byte-addressed
 /// image a Tier-B REDEFINES backing starts at (<c>ImageInitializer.CarrierInitOfOne</c>, which adds only its storage
 /// transform). The two lanes used to dispatch the categories twice, in two orders, and five fixes were each made in one lane
-/// after the other was found right (kb/Work PB184, PB188, PB208, PB584, PB1910, PB6261).
+/// after the other was found right.
 /// <para>The witness is the program's own observable state: the SAME members, with the same VALUE for every category, usage
 /// and figurative the recipe distinguishes, are declared once in a plain group (the record-struct lane) and once in a group
 /// another entry REDEFINES (the image lane, §2023:13.18.44.4 GR1's shared storage), and each pair is DISPLAYed. §2023:14.6.2.3.2

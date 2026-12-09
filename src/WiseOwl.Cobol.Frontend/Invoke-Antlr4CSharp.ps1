@@ -3,7 +3,7 @@
   Invoke ANTLR4 on the COBOL grammars, generating C# directly into the output directory — portably (Windows AND
   Linux).
 .DESCRIPTION
-  THE ONE GENERATION ENTRY POINT (kb/Work PB2719, PB2730). The csproj's EnsureGeneratedFiles target runs this script
+  THE ONE GENERATION ENTRY POINT. The csproj's EnsureGeneratedFiles target runs this script
   with `pwsh -File`, and it is the ONLY place that decides "up to date": its Inputs name every generation input (every
   Grammar/**/*.g4, this script, the vendored jar, and a stamp carrying the namespace and the jar path), so a changed
   input regenerates on a warm tree exactly as a fresh checkout does. This script therefore always generates; it keeps
@@ -25,7 +25,7 @@
   - Every failure exits nonzero, which fails the build (no stale-parser fallback: a silent 0 was half the DEVLOG-554
     CI break, where generation failed and the build continued on a stale checked-in parser).
 
-  ENCODING (kb/Work PB1944): every grammar is read as UTF-8 (`-encoding UTF-8`), never in the JVM's default charset.
+  ENCODING: every grammar is read as UTF-8 (`-encoding UTF-8`), never in the JVM's default charset.
   ANTLR reads a .g4 with the JVM default, which is UTF-8 on Java 18+ locally and on Linux but Cp1252 on Windows CI's
   JVM, so a non-ASCII character in a grammar's code was one character locally and several (a `warning(180)`, an
   error under warnings-as-errors) on CI. GrammarEncodingDriftTests pins this flag and that every .g4 is UTF-8

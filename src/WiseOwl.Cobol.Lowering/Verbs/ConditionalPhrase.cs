@@ -28,7 +28,7 @@ internal readonly record struct NotPhraseCondition(string? Success, bool Complem
 }
 
 /// <summary>
-/// ⛔ THE ONE RENDERING OF A STATEMENT'S CONDITIONAL PHRASE AND ITS NOT PHRASE (kb/Work PB3238; PB3237, PB1120, PB606).
+/// ⛔ THE ONE RENDERING OF A STATEMENT'S CONDITIONAL PHRASE AND ITS NOT PHRASE.
 /// ON SIZE ERROR, ON OVERFLOW, INVALID KEY, AT END, ON EXCEPTION and their NOT twins all follow one rule: the conditional
 /// phrase's imperative runs when the statement's condition holds, the NOT phrase's when the statement completes
 /// successfully AND no handled nonfatal condition interrupted it (§2023:14.6.13.1.4 GR3). Each verb emitter used to write the

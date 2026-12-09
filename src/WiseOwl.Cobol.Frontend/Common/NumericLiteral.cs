@@ -17,14 +17,14 @@ public enum NumericSeparatorIssue
     CommaWithoutCommaMode,
 }
 
-/// <summary>A canonical numeric literal's text split ONCE into its parts (kb/Work PB6459): the significand's written
+/// <summary>A canonical numeric literal's text split ONCE into its parts: the significand's written
 /// sign, its unscaled digit string (leading zeros kept, the decimal point removed), its SCALE (the digits written right of
 /// the point), and, for the ISO §2023:8.3.3.3.3 floating-point form, the exponent's written sign and digits. Every reader
 /// of a literal's sign, digits, point or exponent asks <see cref="NumericLiteral.TryParse"/> for this value, so no
 /// second routine re-splits the text and two readers cannot disagree on what a leading sign or a 36-digit significand
 /// is. The exponent is kept as TEXT: a diagnosed literal may carry more exponent digits than an <see cref="int"/>
 /// holds (§2023:8.3.3.3.3 SR3 refuses it, but the literal still travels), and <see cref="TryExponent"/> is the one
-/// bounded reader of its value (kb/Work PB6467).</summary>
+/// bounded reader of its value.</summary>
 /// <param name="Sign">The significand's written sign, <c>'+'</c> or <c>'-'</c>, or null when none was written.</param>
 /// <param name="Digits">The significand's digits without sign or point, leading zeros kept; never empty.</param>
 /// <param name="Scale">How many digits were written right of the decimal point (0 when none was written).</param>
@@ -41,7 +41,7 @@ public readonly record struct NumericLiteralParts(char? Sign, string Digits, int
     public bool IsZero => !Digits.AsSpan().ContainsAnyExcept('0');
 
     /// <summary>The signed exponent's value (0 for the fixed-point form); false when it lies past <see cref="int"/>,
-    /// which only a literal already refused by §2023:8.3.3.3.3 SR3 can carry (kb/Work PB6467).</summary>
+    /// which only a literal already refused by §2023:8.3.3.3.3 SR3 can carry.</summary>
     public bool TryExponent(out int exponent)
     {
         exponent = 0;
@@ -88,12 +88,12 @@ public static class NumericLiteral
     /// though its value is integral, and no §2023:8.3.3.3.3 floating-point literal is one (its significand includes a
     /// decimal point). Either separator counts — the text may be as written (a ',' under DECIMAL-POINT IS COMMA) or
     /// canonical. Read by the compiler's integer classifier (<c>IntrinsicResultType.IsIntegerOperand</c>) and the
-    /// compile-time boolean-shift count (kb/Work PB1413), so the two lanes answer §2023:5.5 SR2a the same way.</summary>
+    /// compile-time boolean-shift count, so the two lanes answer §2023:5.5 SR2a the same way.</summary>
     public static bool IsIntegerLiteralForm(string text) => !text.Contains('.') && !text.Contains(',');
 
     /// <summary>The digits a fixed-point numeric literal is WRITTEN in, leading zeros included, the way the PICTURE rule counts digit
     /// positions: the one count of the digit capacity (EditionInfo.DigitCapacityExcess), asked by the literal screen, which reports an
-    /// excess, and by the VALUE binder, which then asks no range of a literal already refused (kb/Work PB5529, PB5636).</summary>
+    /// excess, and by the VALUE binder, which then asks no range of a literal already refused.</summary>
     public static int WrittenDigits(string text) => text.Count(char.IsAsciiDigit);
 
     /// <summary>⛔ THE ONE "written without a sign" test — ISO §2023:8.3.3.3.2 SR2: "If a sign is used, it shall appear as the
@@ -122,7 +122,7 @@ public static class NumericLiteral
     public static bool IsFixedPointLiteralForm(string text) =>
         TryScan(text, out var parts) && !parts.IsFloating && !text.EndsWith('.');
 
-    /// <summary>⛔ THE ONE SPLIT of a numeric literal's text into its <see cref="NumericLiteralParts"/> (kb/Work PB6459):
+    /// <summary>⛔ THE ONE SPLIT of a numeric literal's text into its <see cref="NumericLiteralParts"/>:
     /// the text, trimmed, is a significand (an optional leading sign, digits and at most one decimal point, at least
     /// one digit; §2023:8.3.3.3.2 SR1, SR2 and SR3 less SR3's rightmost-point rule, which is the lexer's) optionally followed by
     /// E or e and an exponent (an optional sign and at least one digit, no point; §2023:8.3.3.3.3). False for any other
@@ -172,7 +172,7 @@ public static class NumericLiteral
         return true;
     }
 
-    /// <summary>Which ISO §2023:8.3.3.3.3 form rule a floating-point literal violates (kb/Work PB99), or None.</summary>
+    /// <summary>Which ISO §2023:8.3.3.3.3 form rule a floating-point literal violates, or None.</summary>
     public enum FloatingLiteralIssue
     {
         None,
@@ -202,7 +202,7 @@ public static class NumericLiteral
     /// <c>3.E2</c> is no token of this shape); the digit counts and the zero form are checked
     /// here — the ONE place, since both the expression funnel and the VALUE funnel normalize through it.
     /// <paramref name="wideLimits"/> is the edition's: the 36-digit significand and four-digit exponent from COBOL-2014
-    /// (<see cref="WideSignificandDigits"/>), the 31 and three of §2002:8.3.1.2.2.2, items 2-3 below it (kb/Work PB5613).</summary>
+    /// (<see cref="WideSignificandDigits"/>), the 31 and three of §2002:8.3.1.2.2.2, items 2-3 below it.</summary>
     public static FloatingLiteralIssue CheckFloatingPointForm(string text, bool wideLimits)
     {
         int maxSignificand = wideLimits ? WideSignificandDigits : NarrowSignificandDigits;
@@ -220,7 +220,7 @@ public static class NumericLiteral
     /// IEEE binary64 (<paramref name="single"/>: binary32) range — finite, and not a nonzero value that rounds to
     /// zero (below the smallest subnormal). The implementor-defined exponent range of ISO §2023:8.3.3.3.3 SR3 for a
     /// literal that evaluates in a binary floating-point form: a procedure-division floating-point literal (D16 —
-    /// binary64) and a VALUE on a FLOAT-SHORT / FLOAT-LONG / FLOAT-BINARY-32/64 item (kb/Work PB99).</summary>
+    /// binary64) and a VALUE on a FLOAT-SHORT / FLOAT-LONG / FLOAT-BINARY-32/64 item.</summary>
     public static bool FitsBinaryFloat(string text, bool single = false)
     {
         string t = text.Trim();
@@ -239,7 +239,7 @@ public static class NumericLiteral
     /// <summary>The EXACT value of a canonical numeric literal of EITHER form as a significand and a power of ten
     /// (ISO §2023:8.3.3.3.3 GR5 for the floating form; a fixed-point literal is its unscaled digits at 10^−scale) — the ONE
     /// exact parser the binder's range checks, the standard-decimal literal operand and the VALUE initializer share
-    /// (kb/Work PB99). False for any non-numeric text; a significand wider than Int128 (never a legal literal —
+    ///. False for any non-numeric text; a significand wider than Int128 (never a legal literal —
     /// 36 digits fit) also returns false.</summary>
     public static bool TryParseExact(string text, out Int128 sig, out int exp10)
     {
@@ -311,7 +311,7 @@ public static class NumericLiteral
     /// §2023:8.3.3.3.3 GR5 makes a floating-point literal's value "the algebraic product of the value of its significand
     /// and the quantity derived by raising ten to the power of the exponent" and nothing more). False for a literal
     /// whose value is not an integer, and for one past <see cref="Int128"/>. The ONE reader of "is this literal an
-    /// integer VALUE" (kb/Work PB272): the native exact-integer exponentiation arm keys on it
+    /// integer VALUE": the native exact-integer exponentiation arm keys on it
     /// (<c>NumericRenderer.IntegerLiteralValue</c>) and so does the bind-time lane prediction that must agree with
     /// that arm (<c>FunctionValueLane</c>, kb/Work PB3268).</summary>
     public static bool TryGetIntegerValue(string text, out Int128 value)
@@ -337,7 +337,7 @@ public static class NumericLiteral
     /// exactly, checked downstream on the expanded text). False, with <paramref name="expanded"/> the text unchanged,
     /// when <paramref name="text"/> is not the floating-point form or its exponent's magnitude passes
     /// <see cref="WidestExponent"/>: only a literal §2023:8.3.3.3.3 SR3 has already refused carries such an exponent, and
-    /// its expansion would be a text as long as the exponent's value (kb/Work PB6467).</summary>
+    /// its expansion would be a text as long as the exponent's value.</summary>
     public static bool TryExpandFloatingPoint(string text, out string expanded)
     {
         expanded = text;

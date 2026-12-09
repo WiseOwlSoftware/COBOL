@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The generated C# is the same text on every compiling host, whatever its culture (kb/Work PB3239). The emitters interpolate
+/// The generated C# is the same text on every compiling host, whatever its culture. The emitters interpolate
 /// integers into C# source, and some are negative: the presence slot of an unconditional rolled SUM total is −1
 /// (§2023:13.18.54.4 GR11). A culture whose negative sign is U+2212 MINUS SIGN (sv-SE on .NET 10) wrote that character into
 /// the source, which is no C# token (CS1056), so the program failed to compile on such a host. <c>CompilerDriver.Compile</c>

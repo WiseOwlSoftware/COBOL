@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY REPEATED FOR ALPHANUMERIC / FOR NATIONAL PHRASE IS READ BY THE ONE CHOICE-INDICATOR READER (kb/Work PB1075).
+/// ⛔ EVERY REPEATED FOR ALPHANUMERIC / FOR NATIONAL PHRASE IS READ BY THE ONE CHOICE-INDICATOR READER.
 /// <para>Five general formats print the same brace with choice indicators, <c>{ | FOR ALPHANUMERIC IS x-1 | FOR
 /// NATIONAL IS x-2 | }</c> (ISO §2023:5.2.6.4: "any single alternative may be specified only once"), and the grammar parses
 /// each as a <c>xxxForPhrase+</c> superset. Each binder used to walk its own array: four wrote their own "specified

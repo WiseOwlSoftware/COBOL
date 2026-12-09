@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A SELECTION OBJECT'S OWN FAULTS ARE INDICATED WHETHER OR NOT ITS PAIR IS PERMITTED (kb/Work PB4446). ISO
+/// ⛔ A SELECTION OBJECT'S OWN FAULTS ARE INDICATED WHETHER OR NOT ITS PAIR IS PERMITTED. ISO
 /// §2023:14.9.13.3 SR10 refuses a pair Table 15 leaves blank (COBOL1634); SR2 refuses a phrase whose object count differs from
 /// the subject count (COBOL2106). Each is a fault of the pair or the count. The object's own reference and expression
 /// faults are independent violations of the general formats and syntax rules (§2023:4.2.2): an undefined or ambiguous name
@@ -145,7 +145,7 @@ public sealed class EvaluateObjectOperandFaultTests
         Assert.Equal(expected.Split(' '), Codes(statement));
 
     /// <summary>The IF, whose condition the standalone walk mirrors: the refused abbreviation after a boolean relation asks
-    /// the boolean relation first for an address-identifier too (kb/Work PB4707), and the object of an abbreviation that is
+    /// the boolean relation first for an address-identifier too, and the object of an abbreviation that is
     /// refused (after a boolean relation, or with no subject to insert) is still a reference the program wrote, so its own
     /// fault is indicated beside the refusal (§2023:8.4.2.1, §2023:8.4.2.3.3 SR2; the IF counterpart of kb/Work PB4446).</summary>
     [Theory]

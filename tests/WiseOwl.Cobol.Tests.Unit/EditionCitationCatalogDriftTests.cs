@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ EVERY DIAGNOSTIC WHOSE CITATION NAMES A LATER EDITION SAYS WHAT IT CITES AT <c>--std 85</c> (kb/Work PB5993, PB4950).
+/// <summary>⛔ EVERY DIAGNOSTIC WHOSE CITATION NAMES A LATER EDITION SAYS WHAT IT CITES AT <c>--std 85</c> (kb/Work PB4950).
 /// Asked of the catalog, not of the refusals a suite happens to run at 85 (the conformance suite's <c>EditionCitationNet</c> sees
 /// only those): a descriptor whose <see cref="DiagnosticDescriptor.IsoSection"/> cites a rule of COBOL-2002, 2014 or 2023 and no
 /// 1985 rule carries either <see cref="DiagnosticDescriptor.Rule1985"/>, the 1985 rule its message cites at 85 (the 1985 arm of

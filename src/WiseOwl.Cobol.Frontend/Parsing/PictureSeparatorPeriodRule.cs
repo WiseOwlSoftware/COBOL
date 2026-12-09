@@ -34,7 +34,7 @@ public static class PictureSeparatorPeriodRule
         foreach (var t in tokens)
         {
             if (t.Type != CobolLexer.PIC_STRING || !ProgramText.Holds(t)
-                || t.Text is not { Length: > 0 } text) continue;   // an absent debugging line is a comment (kb/Work PB1705)
+                || t.Text is not { Length: > 0 } text) continue;   // an absent debugging line is a comment
             if (text[^1] is not (',' or '.')) continue;
             if (SeparatorRule.CharAt(source, t.StopIndex + 1) != '.')
                 yield return new(t, DiagnosticCatalog.PictureTrailingSymbolNotLast, Message(t, edition));

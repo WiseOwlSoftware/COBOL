@@ -19,7 +19,7 @@ public static partial class WrittenSource
     /// <para>A COMMENT-ENTRY PARAGRAPH (<see cref="CommentEntryParagraph.Is"/>) is quoted by its header alone, <c>AUTHOR.</c>:
     /// the logical text holds the header and an implied terminating period the reference-format conversion writes for the
     /// discarded entry (<c>AUTHOR. .</c>, LogicalLineConverter.ConvertCommentEntryCandidate), so the extent after the
-    /// header's own period is not what the programmer wrote (kb/Work PB6009).</para></summary>
+    /// header's own period is not what the programmer wrote.</para></summary>
     public static string Of(Antlr4.Runtime.ParserRuleContext ctx)
     {
         if (ctx.Start is not { StartIndex: >= 0 } start || ctx.Stop is not { } stop || stop.StopIndex < start.StartIndex

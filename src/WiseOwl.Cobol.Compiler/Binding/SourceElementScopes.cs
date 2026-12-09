@@ -25,7 +25,7 @@ internal sealed class SourceElementScopes
 {
     /// <summary>Make the group's tier: <paramref name="edition"/> is where the one rule this tier reports at a reference
     /// (<see cref="RecordReferenceUse"/>) is reported, and its year is the spelling the REPOSITORY AS literals are read in
-    /// (kb/Work PB2840); <paramref name="variables"/> is the group's &gt;&gt;DEFINE timeline, what a FROM constant-name written as an
+    ///; <paramref name="variables"/> is the group's &gt;&gt;DEFINE timeline, what a FROM constant-name written as an
     /// AS phrase's operand stands for before any DATA DIVISION binds (<c>PreBindConstants.Identify</c>; kb/Work PB2588).</summary>
     internal SourceElementScopes(EditionContext edition, DirectiveTimeline<CompilationVariableEvent> variables)
     {
@@ -64,7 +64,7 @@ internal sealed class SourceElementScopes
     // comparer already IS reference equality.
     private readonly Dictionary<Antlr4.Runtime.RuleContext, RepositoryScope> _scopes = [];
 
-    /// <summary>⛔ §2023:8.3.2.2 at a REFERENCE (kb/Work PB3132): "Within a source element, a given user-defined word may be
+    /// <summary>⛔ §2023:8.3.2.2 at a REFERENCE: "Within a source element, a given user-defined word may be
     /// used as only one type of user-defined word". The object-class-names, interface-names and parameter-names a
     /// source element references are often declared by ANOTHER element: a method's by its CLASS (the CLASS-ID, the
     /// class's REPOSITORY, its USING clause), a contained program's, a factory definition's or an instance definition's
@@ -112,7 +112,7 @@ internal sealed class SourceElementScopes
     /// as another type, a word of its class or of a sibling method (§2023:8.4.6.1; kb/Work PB2921). One per method symbol for the
     /// whole compilation: the binder declaring the method's words (<c>OoDataBinder.EnterMethodDeclarations</c>) and every
     /// reference made inside it (<see cref="CensusOf(Antlr4.Runtime.RuleContext)"/>) record into this object. Binder working
-    /// state, so it is kept here and not on the method's model scope (kb/Work PB2402).</summary>
+    /// state, so it is kept here and not on the method's model scope.</summary>
     internal UserWordCensus CensusOf(OoMethodSymbol method)
     {
         if (!_methodWords.TryGetValue(method, out var words)) _methodWords[method] = words = new UserWordCensus();

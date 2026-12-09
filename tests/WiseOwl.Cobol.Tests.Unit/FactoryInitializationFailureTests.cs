@@ -41,7 +41,7 @@ public sealed class FactoryInitializationFailureTests
     /// <summary>A class whose type initializer throws is EC-OO-METHOD (fatal, Table 13) when checking for it is enabled, and the
     /// CLR remembers the failure, so every later reference raises it again rather than a bare
     /// <see cref="TypeInitializationException"/>. Unchecked, no condition is raised (§2023:14.6.13.1.1) and the run unit
-    /// terminates, every time (kb/Work PB6353).</summary>
+    /// terminates, every time.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

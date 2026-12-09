@@ -260,7 +260,7 @@ def audit(ed: IsoEdition, args: argparse.Namespace) -> int:
     # their paragraph rows: every unit disposed a row kind, every row a paragraph, no numbered rule. A clause whose
     # rows are also numbered rules, tables or items, or some of whose units are `restates` or `not-a-rule`, is held unit
     # by unit (extract_rule_catalog.py's dispositions audit) and paragraph by paragraph against the printed page
-    # (catalog_prose_holes), since an edition's mint makes such clauses ordinary (kb/Work PB5456).
+    # (catalog_prose_holes), since an edition's mint makes such clauses ordinary.
     prose_held: dict[str, list[dict]] = {}
     for r in catalog["rules"]:
         if r.get("shape") == "paragraph":

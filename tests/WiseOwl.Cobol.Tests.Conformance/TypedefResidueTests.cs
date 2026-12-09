@@ -119,7 +119,7 @@ public sealed class TypedefResidueTests
     /// <summary>§2023:8.8.4.2.12 — an ORDERING relation between same-type strong groups with a SIGNED numeric leaf is
     /// legal (§2023:8.8.4.2.3 SR4 restricts only boolean / message-tag / object / pointer contents) and compares element
     /// by element, the signed pair algebraically (§2023:8.8.4.2.4). It was staged COBOL0899 while the relation was a
-    /// whole-group image (kb/Work PB1469); the run-time VALUES are the <c>strong_group_element_order</c> golden's.</summary>
+    /// whole-group image; the run-time VALUES are the <c>strong_group_element_order</c> golden's.</summary>
     [Fact]
     public void StrongSignedGroupOrderingCompare_CompilesClean()
     {

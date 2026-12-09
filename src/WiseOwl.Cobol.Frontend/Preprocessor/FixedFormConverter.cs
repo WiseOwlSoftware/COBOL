@@ -6,9 +6,9 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
 /// The fixed-form CLASSIFIER of the ISO §2023:6.5 logical conversion of one fixed-form text — a whole file, one SOURCE
-/// FORMAT segment, or a copybook (kb/Work PB1491). It reads the indicator area and the program-text area of each
+/// FORMAT segment, or a copybook. It reads the indicator area and the program-text area of each
 /// physical line and hands the program text to the <see cref="LogicalLineBuilder"/>, which owns the resultant lines,
-/// the latest logical line and the literal state (kb/Work PB1804):
+/// the latest logical line and the literal state:
 /// <list type="bullet">
 /// <item>§2023:6.5 GR2 "If the line is a comment line or a blank line, that line is logically discarded" — a comment line is
 /// a fixed <c>*</c> or <c>/</c> indicator or a line whose first character-string is the floating comment indicator;
@@ -39,7 +39,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
     /// DIVISION (kb/Work PB1494: a PROCEDURE DIVISION paragraph named REMARKS was dropped with every line after it). A
     /// source text starts in one (a program's IDENTIFICATION DIVISION header is where it begins), library text in the
     /// division its COPY statement stands in.</summary>
-    private readonly DivisionCursor _division = new(startsInIdentificationDivision, directiveLines: true);   // this stage precedes conditional compilation, which at an edition with compiler directives reads every >> line it meets as a directive and gates it (kb/Work PB725, PB5803)
+    private readonly DivisionCursor _division = new(startsInIdentificationDivision, directiveLines: true);   // this stage precedes conditional compilation, which at an edition with compiler directives reads every >> line it meets as a directive and gates it
 
     /// <summary>Whether the text read so far ends in an IDENTIFICATION DIVISION (null: not known) — the state the next
     /// SOURCE FORMAT segment of the same text starts in.</summary>
@@ -61,7 +61,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
     /// of a source line in accordance with the indicators specified in 6.2.2"), as the ONE
     /// <see cref="PhysicalLineKind"/> the conversion records for the line (DESIGN-listing.md section 4.4.1): the slant is
     /// a comment line that ejects a page in the listing (§1985:IV.7.2.4), the asterisk one that does not. The NIST CCVS
-    /// conventions — letters §2023:6.2.2 does not list — are a dialect, honored only under <c>--nist</c> (kb/Work PB1494).</summary>
+    /// conventions — letters §2023:6.2.2 does not list — are a dialect, honored only under <c>--nist</c>.</summary>
     private PhysicalLineKind KindOf(int indicator) => indicator switch
     {
         ' ' => PhysicalLineKind.Source,
@@ -80,7 +80,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
         var indicator = fixedLine.Indicator;
         string area = fixedLine.ProgramText;
         int lineNo = line.Number;
-        // The program-text area is resultant text from its first character, which is position 8 (kb/Work PB1801).
+        // The program-text area is resultant text from its first character, which is position 8.
         var site = new TextSite(lineNo, fixedLine.ProgramTextIndex, line.Columns);
         var kind = KindOf(indicator.Value);
         _builder.Classify(site, kind);   // the indicator's answer; the builder refines a source line (blank, comment, directive)
@@ -102,7 +102,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
             case CommentEntryText.Header:
                 // The paragraph HEADER stays program text — the parser and the one removal gate
                 // (VersionConformancePass, COBOL0902 from 2002) must see the paragraph in fixed form as they do in
-                // free form (kb/Work PB1494, PB1758) — and only the comment-entry is discarded. The entry's end is
+                // free form — and only the comment-entry is discarded. The entry's end is
                 // implied by the next Area-A word (COBOL-85), so the logical conversion writes the paragraph's
                 // terminating period explicitly: `AUTHOR. .` is the paragraph `AUTHOR DOT DOT` with no content.
                 _builder.Emit(LogicalLineConverter.CommentEntryHeader(area, site, file, gates, periodRequired: true), site);
@@ -133,7 +133,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
                 break;
 
             // 'S' and 'Y' (the CCVS debug-suite letters, §2023:6.2.2 lists neither) are excluded the same way: they are the
-            // --nist dialect, not the D indicator, so the WITH DEBUGGING MODE clause that keeps a D line (PB1705) never
+            // --nist dialect, not the D indicator, so the WITH DEBUGGING MODE clause that keeps a D line never
             // keeps them — they were comment lines before the D line's carrier became a rewritable one, and stay so.
             //
             // CCVS optional/alternate source lines: the file-I/O suites tag auxiliary or
@@ -167,7 +167,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
             // as switch status names). WiseOwl COBOL implements switches (§2023:12.3.7.4 GR2), so 'A' is the active
             // configuration (kept as ordinary code) and 'B' the excluded alternate: kept, NC211A's B level-88s and
             // its SPECIAL-NAMES switch names are one condition-name declared twice, which §2023:8.4.2.2.1 refuses on an
-            // unqualified reference (kb/Work PB3347).
+            // unqualified reference.
             case PhysicalLineKind.CcvsExcluded:
                 _builder.Discard(site);
                 break;
@@ -218,7 +218,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
         // lines before this one, wherever they begin (§2023:6.3.1: the program-text area has no such line), by the one
         // DivisionCursor rule.
         // A blank or comment line is a new logical line of nothing (§2023:6.5 GR2): a continuation line after it still joins
-        // the latest logical line, so that line is not complete and the cursor must not read it yet (kb/Work PB4241).
+        // the latest logical line, so that line is not complete and the cursor must not read it yet.
         if (_builder.TryFirstText(area, out _)) _builder.ReadInto(_division);
         string? firstAreaAWord = LogicalLineConverter.FirstAreaAWord(line, area);
         // A comment-entry paragraph exists only in an IDENTIFICATION DIVISION: certain there, a paragraph of the program

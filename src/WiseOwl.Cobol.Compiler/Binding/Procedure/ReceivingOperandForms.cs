@@ -46,7 +46,7 @@ internal enum NonReceivableForm
     LineCounter,
 }
 
-/// <summary>⛔ THE ONE TABLE OF RECEIVING-OPERAND PROHIBITIONS BY IDENTIFIER FORM (kb/Work PB1551). Before it, the
+/// <summary>⛔ THE ONE TABLE OF RECEIVING-OPERAND PROHIBITIONS BY IDENTIFIER FORM. Before it, the
 /// rules lived in three places that disagreed: the receiving chokepoint named EXCEPTION-OBJECT, LINAGE-COUNTER and
 /// LINE-COUNTER; SET Format 5 and INVOKE RETURNING named the object-view (each with its own message); and NULL, SELF,
 /// SUPER and the address-identifiers reached no rule at all — a receiving slot that took only a data reference refused

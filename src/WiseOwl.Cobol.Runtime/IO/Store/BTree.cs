@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <see cref="MaxInlineValueBytes"/> and its whole entry fits half a page body, otherwise it is an OVERFLOW chain
 /// (<see cref="OverflowChain"/>) — so any two entries fit one page and a split always yields two pages. A node splits when
 /// it passes a page body and is merged with, or borrows from, a sibling when it falls below a quarter of one.</para>
-/// <para><b>Two arrangements, one engine (kb/Work PB6545).</b> This type is the edit engine both share; what differs is whether
+/// <para><b>Two arrangements, one engine.</b> This type is the edit engine both share; what differs is whether
 /// a flushed node stays in memory (<see cref="Retained"/>). A <see cref="PagedTree"/> reads the nodes a walk needs and keeps
 /// none past a flush; a <see cref="ResidentTree"/> holds every node in memory — the LEDGER, read whole at every adoption
 /// anyway. The page codec is <see cref="BTreeNodeCodec"/>, the values and their overflow chains <see cref="ValueStore"/>, and

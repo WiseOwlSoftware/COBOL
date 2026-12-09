@@ -38,7 +38,7 @@ if ($env:FAKE_CLAUDE_MODE -eq 'silent') {
 }
 if ($env:FAKE_CLAUDE_MODE -eq 'silentshort') {
     # Hung at start like `silent`, but gone after 20 s: sooner than the slow first checkpoint of fake-python.ps1, so a
-    # supervisor whose event loop waited on that checkpoint would find the unit exited and kill nothing (kb/Work PB2590).
+    # supervisor whose event loop waited on that checkpoint would find the unit exited and kill nothing.
     Start-Sleep -Seconds 20
     exit 0
 }
@@ -101,7 +101,7 @@ switch ($env:FAKE_CLAUDE_MODE) {
         Set-Content -Path (Join-Path $coord 'STOP') -Value 'owner'
         WaitStopUnit
         Set-Content -Path (Join-Path $coord 'fleet-stop-seen.txt') -Value (Test-Path (Join-Path $coord 'scratch/STOP-loop'))
-        # The wind-down must never create the owner's GLOBAL stop: other sessions' agents obey it (kb/Work PB2483).
+        # The wind-down must never create the owner's GLOBAL stop: other sessions' agents obey it.
         Set-Content -Path (Join-Path $coord 'global-stop-seen.txt') -Value (Test-Path (Join-Path $coord 'scratch/STOP'))
         Hand @{ schema_version = 1; unit = 'wave'; outcome = 'split'; summary = 'wound down by STOP'; next_unit = 'resume' }
         Emit @{ type = 'result'; subtype = 'success'; session_id = $sid }

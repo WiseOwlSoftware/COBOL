@@ -118,7 +118,7 @@ from typing import ClassVar
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csharp_lexer  # noqa: E402  — THE one lexer of a C# source, shared with source_reads (kb/Work PB5230 review R2-1)
-import csharp_modifiers  # noqa: E402  — THE C# modifier vocabulary by position (kb/Work PB6170)
+import csharp_modifiers  # noqa: E402  — THE C# modifier vocabulary by position
 import lane_classification  # noqa: E402  — THE classification: what is inert, what is tooling no compiler test reads
 import source_reads
 from standard_streams import ensure_utf8  # noqa: E402
@@ -270,9 +270,9 @@ class TestTarget(Target):
     """A test assembly: what it records is a PASS of its whole population."""
     assembly: str
     project: str
-    #: Its classification for the program differential (kb/Work PB4333), when it has one.
+    #: Its classification for the program differential, when it has one.
     differential: Differential | None = None
-    #: THE GATE'S PREFLIGHT (kb/Work PB5872): its test classes, fully qualified, whose red means a derived or pinned file
+    #: THE GATE'S PREFLIGHT: its test classes, fully qualified, whose red means a derived or pinned file
     #: is stale and which run in seconds; the gate runs them after the build and before the whole population.
     preflight: tuple[str, ...] = ()
     KIND: ClassVar[str] = "test"
@@ -306,10 +306,10 @@ def _preflight(name: str, project: str, spec: Mapping | None) -> tuple[str, ...]
 
 def _differential(name: str, inputs: tuple[str, ...], spec: Mapping | None, project: str = "",
                   build: tuple[str, ...] = ()) -> Differential | None:
-    """THE DRIFT RULE OF THE CLASSIFICATION (kb/Work PB4333): every input pattern the target declares is classed, by its
+    """THE DRIFT RULE OF THE CLASSIFICATION: every input pattern the target declares is classed, by its
     own pattern, and every pattern classed lies under a declared input, so an input added to the target and left
     unclassified, or a class naming a path the target no longer reads, is a GraphError (the BUILD TARGETS audit).
-    And an `uncarried` pattern (kb/Work PB6938) is never code compiled into the test host nor a build input: it may
+    And an `uncarried` pattern is never code compiled into the test host nor a build input: it may
     neither lie under nor hold the target's `project` or any `build` input, and it is never a C# source, because such a
     file reaches every case through the one process the carried theories share with it."""
     if spec is None:
@@ -398,7 +398,7 @@ class Graph:
     targets: dict[str, Target]
     facets: tuple[str, ...]
     order: tuple[str, ...]
-    #: What the preflight may cost (kb/Work PB5872); None when no target declares a preflight.
+    #: What the preflight may cost; None when no target declares a preflight.
     preflight_budget: PreflightBudget | None = None
 
     @classmethod
@@ -444,7 +444,7 @@ class Graph:
         return cls(dict(targets), tuple(facets), _topological(targets), preflight_budget)
 
     def preflight(self) -> dict[str, tuple[str, ...]]:
-        """THE GATE'S PREFLIGHT (kb/Work PB5872): each test target's declared classes, by the assembly it runs; a target
+        """THE GATE'S PREFLIGHT: each test target's declared classes, by the assembly it runs; a target
         that declares none is absent."""
         return {t.assembly: t.preflight for t in self.tests().values() if t.preflight}
 
@@ -545,7 +545,7 @@ def load_targets(path: Path = TARGETS_FILE) -> Graph:
 
 
 def preflight_findings(repo: Path, graph: Graph) -> list[str]:
-    """THE PREFLIGHT'S DRIFT RULE (kb/Work PB5872), part of the BUILD TARGETS audit (`check`): every declared class is
+    """THE PREFLIGHT'S DRIFT RULE, part of the BUILD TARGETS audit (`check`): every declared class is
     declared in a C# source of its target's project and is MEASURED in the committed weights file (a class the merge group
     never ran has no measurement to admit it by), no class weighs more than the budget's `class_weight_s` and the declared
     classes weigh no more than its `total_weight_s` together, so a class that takes minutes cannot be declared. Budgets
@@ -1257,7 +1257,7 @@ INTERPOLATED_HEAD = re.compile(r'(?:\$@?|@\$)"([^"{}\\]*)\{')
 #: A member that IS the repository root under another name (`static string HostRoot => TestRepo.Root;`): each use of it
 #: is judged as a use of `TestRepo.Root` (kb/Work PB5230 R1-5), so an alias cannot hide a read.
 ROOT_ALIAS = re.compile(r"\bstatic\s+string\s+(\w+)\s*(?:=>|\{\s*get;\s*\}\s*=)\s*TestRepo\.Root\s*;")
-#: The modifiers a type declaration may carry, from the one vocabulary every tool builds its pattern from (kb/Work PB6170).
+#: The modifiers a type declaration may carry, from the one vocabulary every tool builds its pattern from.
 _TYPE_MODIFIERS = csharp_modifiers.alternation(csharp_modifiers.TYPE)
 #: The top-level type a source declares first: an alias's declaring type.
 FIRST_TYPE = re.compile(r"^(?:" + _TYPE_MODIFIERS + r"\s+)*"
@@ -1394,7 +1394,7 @@ def root_aliases(sources: dict[str, str]) -> list[str]:
     return out
 
 
-#: THE ONE-HOME RULE of the repository's locator (kb/Work PB3814): its `Anchors` list names where a hand-rolled locator
+#: THE ONE-HOME RULE of the repository's locator: its `Anchors` list names where a hand-rolled locator
 #: starts from, and `bypasses_in` refuses each of them (`root_anchors`), so the rule's list is the one list.
 ONE_HOME = "tests/WiseOwl.Cobol.Tests.RepoDrift/TestRepoDriftTests.cs"
 
@@ -1435,7 +1435,7 @@ RUNS = ("code", "hole")
 
 
 def bypasses_in(text: str, anchors: tuple[str, ...]) -> list[tuple[int, str]]:
-    """Every statement (line) of `text` that reaches the file system around TestRepo and ScratchDirectory (R2-2): one of
+    """Every statement (line) of `text` that reaches the file system around TestRepo and ScratchDirectory: one of
     the one-home rule's `anchors` (`root_anchors`), an assembly's location, the working directory, an environment variable
     read on a line that forms a
     path (a System.IO path call), or a string LITERAL as the first argument of a System.IO path call (a rooted literal is
@@ -1524,7 +1524,7 @@ def reads_in(text: str, top_dirs: list[str], aliases: list[str] | tuple[str, ...
         s = m.group(1)
         interpolated = text[max(0, m.start() - 2):m.start()].endswith("$") or text[max(0, m.start() - 2):m.start()] == "$@"
         if interpolated and "{" in s:
-            # An interpolated string's literal head, up to its first hole, is the directory it reads within (R1-1).
+            # An interpolated string's literal head, up to its first hole, is the directory it reads within.
             head = s.split("{", 1)[0]
             if lit is not None and lit.match(head):
                 found.append((line_of(m.start()), head if head.endswith("/") else head.rpartition("/")[0] + "/"))
@@ -2322,7 +2322,7 @@ def self_test() -> int:
             "are found", [n for n, _ in vb] == [2] and vr == [(3, "")], f"{vb} {vr}")
         # The lexer's own arms (every literal form, as `kind_at` reports it) are scripts/selftests/csharp_lexer/test_lexer.py.
 
-        # THE PREFLIGHT'S DRIFT RULE (kb/Work PB5872): a planted project, weights file and budget.
+        # THE PREFLIGHT'S DRIFT RULE: a planted project, weights file and budget.
         pre = root / "preflight"
         (pre / "tests" / "N.Tests.P").mkdir(parents=True)
         (pre / "tests" / "N.Tests.P" / "Pins.cs").write_text(

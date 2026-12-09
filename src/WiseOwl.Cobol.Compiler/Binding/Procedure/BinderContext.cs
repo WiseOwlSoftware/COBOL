@@ -32,7 +32,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// single instance, preserving emission order.</summary>
     public EditionContext Edition => data.Edition;
 
-    /// <summary>The USER's source line of a parse context's first token (kb/Work PB82) — the line in the file that
+    /// <summary>The USER's source line of a parse context's first token — the line in the file that
     /// physically holds it, through the preprocessing chain's origin map. This is what a bound node's
     /// <c>SourceLine</c> (the X3.23-1985 DEBUG-LINE) is built from; the raw <c>ctx.Start.Line</c> is the RESULTANT
     /// line and stays the anchor for the TURN / FLAG / REF-MOD-ZERO-LENGTH directive folds only.</summary>
@@ -48,7 +48,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// <summary>Compilation options (arithmetic mode for the composite cap, DEFAULT ROUNDED mode).</summary>
     public OptionsModel Options => data.Procedure.InForce(data.State.Configuration.Options);
 
-    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE STATEMENT (kb/Work PB5648), decided before it binds because the result type
+    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE STATEMENT, decided before it binds because the result type
     /// and lane of what it binds depend on it: under ARITHMETIC IS STANDARD a statement every operation of which has an operand of
     /// usage binary-char … float-extended is evaluated by native arithmetic (§2002:8.8.1.3); one whose operations disagree is
     /// standard as a statement, and each operation decides its own (<see cref="OperationArithmetic"/>). The source element's own model is read
@@ -72,7 +72,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
             ? NativeArithmeticOperations.UsesNativeArithmetic(node, d => refs.Probe(d)?.Item.OperandPic)
             : null;
 
-    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE REPORT SUM CLAUSE (kb/Work PB6730): §2002:8.8.1.3 names "the SUM clause" among the operations
+    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE REPORT SUM CLAUSE: §2002:8.8.1.3 names "the SUM clause" among the operations
     /// that use native arithmetic when an operand has a usage of binary-char … float-extended, and §2023:13.18.54.4 GR9 sums the clause's
     /// addends together, so the clause is ONE operation (<see cref="NativeArithmeticOperations.SumClauseUsesNativeArithmetic"/>). Null when
     /// the arithmetic is not STANDARD: the clause binds and renders under what is in force.</summary>
@@ -90,7 +90,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// function-name synonym / removal through it. <c>Empty</c> when there is no directive.</summary>
     public WiseOwl.Cobol.Editions.CobolWordsMap CobolWords => data.CobolWords;
 
-    /// <summary>The post-lex token decisions every fragment re-parse applies (kb/Work PB655).</summary>
+    /// <summary>The post-lex token decisions every fragment re-parse applies.</summary>
     public WiseOwl.Cobol.Frontend.Parsing.TokenRetypes Retypes => data.Retypes;
 
     /// <summary>The edition-invariant SR check catalog (P7 Step 10 — pure checks only: each reports to
@@ -106,12 +106,12 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// EcFeatures accumulator bits), shared by <c>EcBinder</c> and the Declaratives half.</summary>
     public EcBindState EcState { get; } = new();
 
-    /// <summary>The out-of-line half of ISO §2023:14.9.28.3 SR8 (kb/Work PB434): the UNTIL EXIT statements and the
+    /// <summary>The out-of-line half of ISO §2023:14.9.28.3 SR8: the UNTIL EXIT statements and the
     /// VARYING / TEST PERFORM ranges recorded while the unit binds, answered once its procedures are bound.</summary>
     public UntilExitPlacement UntilExit { get; } = new();
 
     /// <summary>The PERFORM, SORT and MERGE ranges whose named procedures' span breaks a COBOL-85 segmentation restriction
-    /// (kb/Work PB6007), recorded while the unit binds and decided over the bound procedures by
+    ///, recorded while the unit binds and decided over the bound procedures by
     /// <see cref="Segmentation.ReportProcedures"/>.</summary>
     public List<Segmentation.PendingRange> SegmentedRanges { get; } = [];
 
@@ -144,7 +144,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     private ProcedureTableBuilder? _table;
     public ProcedureTableBuilder Table => _table ??= new(this);
 
-    /// <summary>The mandatory-exception-phrase rule of COBOL-85 (kb/Work PB5076) — one instance per unit, because it reads
+    /// <summary>The mandatory-exception-phrase rule of COBOL-85 — one instance per unit, because it reads
     /// this unit's declaratives (<see cref="Table"/>) and its containers' (<see cref="ContainerUses"/>).</summary>
     private ExceptionPhraseRequirement? _exceptionPhrases;
     public ExceptionPhraseRequirement ExceptionPhrases => _exceptionPhrases ??= new(this);
@@ -155,7 +155,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// construction). Set once by <c>BinderDriver.BindUnitProcedure</c>.</summary>
     public Func<IEnumerable<BoundDeclarative>>? ContainerUses { get; set; }
 
-    // ── The placement-rule context (kb/Work PB403): ONE "where am I bound?" probe, read by every syntax rule
+    // ── The placement-rule context: ONE "where am I bound?" probe, read by every syntax rule
     //    that says a statement "may be specified only in …". See EnclosingContext for the rule inventory. ──
 
     /// <summary>The kind of source element whose procedure division this binder binds (ISO §2023:14.2.2 SR10) — set
@@ -182,7 +182,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// placement rule cannot acquire a second, differently-guarded copy of it (it had exactly one asker, RESUME,
     /// and three rules that needed it and did not ask). Each declarative section is a contiguous pc run
     /// (<see cref="BoundDeclarative.Contains"/>), so the scan needs no "below EntryPc" bound — which a CLASS unit
-    /// could not supply, since each METHOD's declaratives sit below that method's own entry (kb/Work PB1010).</summary>
+    /// could not supply, since each METHOD's declaratives sit below that method's own entry.</summary>
     private BoundDeclarative? DeclarativeAtCursor()
     {
         if (_table is null || BindCursor < 0) return null;
@@ -236,7 +236,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
         }
     }
 
-    /// <summary>The placement rule a misplaced USE statement breaks, as the edition in force numbers it (kb/Work PB6010), for the
+    /// <summary>The placement rule a misplaced USE statement breaks, as the edition in force numbers it, for the
     /// COBOL2377 message: asked here because naming the module needs the symbol table, which the statement binder's layer does
     /// not reach. From 2002 it is one rule, §2023:14.9.49.3 SR1. ANSI X3.23-1985 states it once per module that has a USE format:
     /// "A USE statement, when present, must immediately follow a section header in the declaratives portion of the Procedure

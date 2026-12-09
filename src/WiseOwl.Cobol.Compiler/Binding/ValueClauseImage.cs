@@ -23,7 +23,7 @@ internal static class ValueClauseImage
     /// <param name="dialectLevel">The compilation's edition (<c>EditionContext.DialectLevel</c>).</param>
     /// <param name="decimalPointIsComma">ISO §2023:12.3.7.4 GR14a's DECIMAL-POINT IS COMMA.</param>
     /// <remarks>⛔ THE PARAMETERS ARE THE TWO FACTS THE RULE NEEDS, NOT AN <c>EmitContext</c>, and that is
-    /// deliberate (kb/Work PB920). §2023:13.18.63.3 SR6 is not only a code-generation rule: SR26 and SR27 compare
+    /// deliberate. §2023:13.18.63.3 SR6 is not only a code-generation rule: SR26 and SR27 compare
     /// "<i>the value of</i>" two VALUE-clause operands, and on a numeric-edited subject that value IS this
     /// edited image — so <c>DataBinder</c> has to ask the same question during BINDING, where no
     /// <c>EmitContext</c> exists. An emit-context parameter would have forced a second copy of SR6 into the
@@ -41,7 +41,7 @@ internal static class ValueClauseImage
         if (zeroFigurative && dialectLevel < 2023) return null;
         if (pic.IsFloatEdited)
         {
-            // ONE parse of the literal: its significand and power of ten are the operands (kb/Work PB6280).
+            // ONE parse of the literal: its significand and power of ten are the operands.
             Int128 sig = Int128.Zero;
             int exp10 = 0;
             if (!zeroFigurative && !TryParseFloatLiteral(raw, out sig, out exp10)) return null;
@@ -58,7 +58,7 @@ internal static class ValueClauseImage
     }
 
     /// <summary>Parse a numeric literal — the FLOATING-POINT form too (ISO §2023:8.3.3.3.3: two fixed-point literals joined by
-    /// E, e.g. <c>-1.5E+3</c>) — to a significand and a power of ten (kb/Work PB66); a fixed-point literal is its unscaled
+    /// E, e.g. <c>-1.5E+3</c>) — to a significand and a power of ten; a fixed-point literal is its unscaled
     /// value at −scale, the figurative ZERO / a zero literal 0E0.</summary>
     private static bool TryParseFloatLiteral(string raw, out Int128 sig, out int exp10)
     {
@@ -69,7 +69,7 @@ internal static class ValueClauseImage
         // than Classify because §2023:8.3.3.6.3 SR1a restricts this context to "ZERO (ZEROS, ZEROES) without the ALL
         // phrase", which is exactly the strip Classify performs and this site must not.
         if (FigurativeConstants.KindOf(t) is 'Z') return true;
-        return WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParseExact(t, out sig, out exp10);   // the ONE exact parser (PB99)
+        return WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParseExact(t, out sig, out exp10);   // the ONE exact parser
     }
 
     /// <summary>Parse a canonical (dot-decimal) numeric VALUE text to its unscaled value + scale, for

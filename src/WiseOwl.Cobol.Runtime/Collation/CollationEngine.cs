@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// (<see cref="AlternateHandling.Shifted"/>, <see cref="CollationStrength.Quaternary"/>); <see cref="Standard"/>
 /// with an explicit level for its ordering-level argument.</item>
 /// <item><see cref="For"/> — any table at full settings, cached per (table, options); a locale's table and settings
-/// come from the locale resolver (<c>Locale.LocaleCollationResolver</c>), which sits above this core (kb/Work PB6425).</item>
+/// come from the locale resolver (<c>Locale.LocaleCollationResolver</c>), which sits above this core.</item>
 /// </list>
 /// ⚖ Conformance statement, verbatim (owner decision Q4, 2026-08-18): "Implements collation behavior consistent
 /// with ISO/IEC 14651 through derived tables and CLDR/UCA data."
@@ -28,7 +28,7 @@ public static class CollationEngine
     private static readonly ConcurrentDictionary<(CollationTable Table, CollationOptions Options), Collator> s_collators = new();
 
     /// <summary>The per-(table, level) shifted collators <see cref="OrderingAtLevel"/> hands out: STANDARD-COMPARE asks once
-    /// per call, so the configuration is built once per pair, never a <see cref="CollationOptions"/> per call (kb/Work PB2763).</summary>
+    /// per call, so the configuration is built once per pair, never a <see cref="CollationOptions"/> per call.</summary>
     private static readonly ConcurrentDictionary<(CollationTable Table, int Level), Collator> s_orderingLevels = new();
 
     /// <summary>The CLDR root default — root table, tertiary strength, non-ignorable variables.</summary>

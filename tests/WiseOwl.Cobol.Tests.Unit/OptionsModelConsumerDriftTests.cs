@@ -15,7 +15,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY FIELD OF THE OPTIONS MODEL HAS A CONSUMER (kb/Work PB152, PB298).
+/// ⛔ EVERY FIELD OF THE OPTIONS MODEL HAS A CONSUMER.
 /// <see cref="OptionsModel"/> is the bound OPTIONS paragraph (ISO §2023:11.9), and a field of it is a clause the
 /// program WROTE. A field that <c>OptionsBinder</c> sets and nothing reads is a clause accepted without diagnostic
 /// that changes nothing, which PB152 measured as a silent wrong answer (the INITIALIZE clause's SECTIONS were

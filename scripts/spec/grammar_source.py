@@ -265,7 +265,7 @@ def self_test() -> int:
     return 0 if ok else 1
 
 
-#: The names the three private readers this module replaced were declared under (kb/Work PB3204). One of them
+#: The names the three private readers this module replaced were declared under. One of them
 #: reappearing in another script is the duplication coming back, so the self-test refuses it.
 PRIVATE_READER_NAMES = ("grammar_rules", "strip_comments", "RULE_HEAD", "LEXER_RULE")
 

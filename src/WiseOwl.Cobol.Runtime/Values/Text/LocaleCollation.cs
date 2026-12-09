@@ -53,7 +53,7 @@ public sealed class LocaleCollation : CobolCollation
     private Collator? _pinned;
 
     /// <summary>A named sequence's resolution and the locale-cache generation it was made in: the named locale's
-    /// availability and collator are decided once per generation, not at every comparison (kb/Work PB2763), and
+    /// availability and collator are decided once per generation, not at every comparison, and
     /// resolved again after <see cref="LocaleCollationResolver.ClearLocaleCache"/>. Null before the first use and for the
     /// current-locale form, whose locale is the run unit's at each use.</summary>
     private NamedResolution? _named;

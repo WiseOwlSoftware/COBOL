@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The report writer's HELD-BACK PRINT LINE is a property of the FILE CONNECTOR, not of one report (kb/Work PB1247).
+/// The report writer's HELD-BACK PRINT LINE is a property of the FILE CONNECTOR, not of one report.
 /// ISO §2023:13.18.35.4 GR3 lets a relative line with an integer-2 of zero overwrite the preceding line's characters, and a
 /// print stream cannot rewrite a line it has emitted, so <c>CobolReport</c> keeps its most recent line unwritten.
 /// The connector holds at most ONE such line (<see cref="FileConnector.HeldLineDrain"/>): a producer that is about to

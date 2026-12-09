@@ -40,7 +40,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// correspondence is the IDENTITY (the set's code unit n IS native character U+00nn). It is what
 /// §2023:13.18.13.4 GR6 replaces on each side of a CODE-SET conversion; an identity row with fewer characters than
 /// the one-byte channel (ASCII) still converts, through the identity table
-/// <see cref="CodedCharacterSet.MediumCorrespondence"/> derives from <see cref="OrdinalCount"/> (kb/Work PB1542).</param>
+/// <see cref="CodedCharacterSet.MediumCorrespondence"/> derives from <see cref="OrdinalCount"/>.</param>
 public sealed record ImplementorCodeName(string Name, bool National, int OrdinalCount,
     CollatingTable? Table, char[]? MediumCorrespondence);
 

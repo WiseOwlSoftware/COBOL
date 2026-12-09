@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A QUALIFIER WRITTEN AFTER AN ALL SUBSCRIPT IS REPORTED ONCE, AS WHAT IT IS (kb/Work PB5485, PB5509). `TE (ALL) OF TT` writes the
+/// ⛔ A QUALIFIER WRITTEN AFTER AN ALL SUBSCRIPT IS REPORTED ONCE, AS WHAT IT IS. `TE (ALL) OF TT` writes the
 /// qualifier after the subscripts, which §2023:8.4.2.3.2 Format 1 does not allow (the subscripts follow the whole qualified name); that is
 /// COBOL2776 at every edition. The ALL bind of a function argument used to give the argument up for it, so the ordinary bind then refused
 /// the ALL itself as COBOL2363 — a message saying ALL is permitted only in a function argument, about an ALL that sits in one. The conformance

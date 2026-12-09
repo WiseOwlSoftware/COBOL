@@ -79,7 +79,7 @@ def _sidecar_writer(registry: pathlib.Path) -> Callable[[pathlib.Path, Entries, 
 
 
 def _rows_of(edition: inventory_schema.Edition) -> Callable[[str], Entries]:
-    """The reader of `edition`'s retired single file: its rows as the store records they are (kb/Work PB4992), a row's
+    """The reader of `edition`'s retired single file: its rows as the store records they are, a row's
     catalog copies and its state not the store's, and a row with no adjudication no record."""
     def rows_of(text: str) -> Entries:
         return {r["rule-id"]: rec for r in json.loads(text)

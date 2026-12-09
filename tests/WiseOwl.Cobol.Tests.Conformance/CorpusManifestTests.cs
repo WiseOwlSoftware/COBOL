@@ -57,7 +57,7 @@ public sealed class CorpusManifestTests
     // What must never drift is that they are two VIEWS OF ONE MANIFEST: tests/nist/corpus.tsv. The guard's population
     // is DERIVED from it (scripts/guard-population.sh#guard_nist_population: the asserted rows, which are
     // NistDifferentialTests' population, plus their declared chain predecessors), so "the guard and the goldens agree"
-    // holds by construction (kb/Work PB925, PB3383); the facts below keep the construction in place, and that
+    // holds by construction; the facts below keep the construction in place, and that
     // script's --self-test proves the derivation itself. (The dynamic half — every declared program produced exactly
     // the verdict the manifest predicts, for the compiler that ran — is scripts/guard-nist-audit.sh.)
 
@@ -77,7 +77,7 @@ public sealed class CorpusManifestTests
         return members;
     }
 
-    /// <summary>⭐ THE GUARD'S POPULATION IS DERIVED, NEVER WRITTEN OUT (kb/Work PB925, PB3383). The guard reads it
+    /// <summary>⭐ THE GUARD'S POPULATION IS DERIVED, NEVER WRITTEN OUT. The guard reads it
     /// from the manifest through <c>guard_nist_population</c>, so it runs every program the in-process golden suite
     /// asserts by construction. It used to be a hand-written <c>NIST_TESTS</c> block in the retired serial guard, which
     /// these facts could hold only to CONTAINMENT: a new green row that neither guard ran passed them all.</summary>
@@ -184,7 +184,7 @@ public sealed class CorpusManifestTests
     }
 
     /// <summary>
-    /// ⛔ THE DIVERGENT SET IS DERIVED FROM THE MANIFEST, NEVER COPIED INTO A SCRIPT (kb/Work PB898).
+    /// ⛔ THE DIVERGENT SET IS DERIVED FROM THE MANIFEST, NEVER COPIED INTO A SCRIPT.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -203,7 +203,7 @@ public sealed class CorpusManifestTests
     /// over one variable, because the defect is the SHAPE — a hand-maintained list where a
     /// manifest column exists — and the next one will have a different variable name
     /// (<c>feedback_scan_all_similar</c>). The assignment may span lines: the last population written out, the retired
-    /// serial guard's <c>NIST_TESTS</c> (kb/Work PB925), was a 27-line block a one-line scan could not see.
+    /// serial guard's <c>NIST_TESTS</c>, was a 27-line block a one-line scan could not see.
     /// </para>
     /// </remarks>
     [Fact]
@@ -257,7 +257,7 @@ public sealed class CorpusManifestTests
 
     /// <summary>
     /// ⛔ A <c>divergent</c> ROW IS ONE OF TWO KINDS, AND BOTH NIST RUNNERS TELL THEM APART BY ONE GRAMMAR
-    /// (kb/Work PB1955).
+    ///.
     /// </summary>
     /// <remarks>
     /// A note beginning <c>TERMINATES EC-…</c> inverts the reading of a <c>divergent</c> row: the golden records a
@@ -301,7 +301,7 @@ public sealed class CorpusManifestTests
         Assert.Contains("guard_termination_verdict", File.ReadAllText(TestRepo.Scripts("guard-run-group.sh")), StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ ONE RULE FROM A DECLARED CONDITION TO ITS COBOL-85 STATUS CLASS (kb/Work PB6787). The C# rule
+    /// <summary>⛔ ONE RULE FROM A DECLARED CONDITION TO ITS COBOL-85 STATUS CLASS. The C# rule
     /// (<see cref="CorpusManifest.Cobol85StatusClass"/>) and the shell guard's table (<c>GUARD_TERMINATES_CLASS_85</c> in
     /// <c>scripts/guard-population.sh</c>) are one rule: the table must be exactly the rule's tabulation. Before PB6787 the
     /// two readers of an 85 abnormal-end report disagreed in opposite directions: the guard demanded the EC- name an 85
@@ -330,7 +330,7 @@ public sealed class CorpusManifestTests
             "scripts/guard-compile.sh passes --std: the guard's termination arm reads the COBOL-85 report (kb/Work PB6787) and must learn the edition first");
     }
 
-    /// <summary>The C# reading of an abnormal-end report pins the declared condition at every edition (kb/Work PB6787): at
+    /// <summary>The C# reading of an abnormal-end report pins the declared condition at every edition: at
     /// COBOL-85 the report's I-O status must be of the condition's class and name no EC-; from COBOL-2002 on it names the
     /// condition. The 85 reports are NC401M's and ST146A's, as the runtime prints them; each is refused for the other's
     /// condition, which before PB6787 the 85 arm accepted.</summary>
@@ -375,7 +375,7 @@ public sealed class CorpusManifestTests
             else
             {
                 // The NIST run is at COBOL-85 (the guard always; NistDifferentialTests by default): a condition with no
-                // COBOL-85 status class could not be pinned there (kb/Work PB6787).
+                // COBOL-85 status class could not be pinned there.
                 try { CorpusManifest.Cobol85StatusClass(ec); }
                 catch (InvalidOperationException e) { malformed.Add($"{row.Name}: {e.Message}"); }
             }
@@ -417,7 +417,7 @@ public sealed class CorpusManifestTests
     /// behind after a golden is repaired is caught too (feedback_measure_the_selectors_complement).
     /// <para>There is NO declared member today: NC201A, the one that was (PFM-TEST-F4-23 asserts the 1985 order of an
     /// AFTER step, which the compiler applied from 2002 on, kb/Work PB436), passes since it follows the 1985 text at
-    /// <c>--std 85</c> (kb/Work PB5101). The allowance stays for the next CCVS check the text contradicts. Its FAIL
+    /// <c>--std 85</c>. The allowance stays for the next CCVS check the text contradicts. Its FAIL
     /// from 2002 is in a per-edition golden, allowed by its <c>BEHAVIOR</c> declaration
     /// (<see cref="EditionGoldens_AreExactlyTheDeclaredBehaviorEditions"/>).</para></summary>
     [Fact]

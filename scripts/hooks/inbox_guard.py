@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Stop hook: an attended lane's turn does not end while it has no inbox watcher armed (kb/Work PB3387).
+"""Stop hook: an attended lane's turn does not end while it has no inbox watcher armed.
 
 The watcher (`mailbox.py watch --inbox <lane> --timeout 0`, a BACKGROUND Bash task) is the only wake-up between the two
-attended lanes, and only the session itself can arm it (kb/Work PB2814). It exits each time it fires, so the session
+attended lanes, and only the session itself can arm it. It exits each time it fires, so the session
 must act on the inbox and arm it again. PB2814 made the state visible at every session start; nothing held it during a
 session. On 2026-10-18 the operator's watcher fired at 14:40 on a Mythos message, was never re-armed, and nine messages
 (three of them landing requests) waited until 17:14.

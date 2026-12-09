@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ <b>A REJECTED DECLARATION IS DIAGNOSED ONCE</b> (kb/Work PB960). When a PICTURE fails ISO §2023:13.18.40.3's
+/// ⛔ <b>A REJECTED DECLARATION IS DIAGNOSED ONCE</b>. When a PICTURE fails ISO §2023:13.18.40.3's
 /// syntax rules the binder substitutes a RECOVERY profile so binding can continue; its <c>Category</c> is a storage
 /// placeholder (alphanumeric), not an analysis of anything the program wrote. Every §2023:8.5.2.1 class/category
 /// reader a syntax-rule screen consults now reads <c>PicInfo.AnalyzedCategory</c>, which is null for a recovery

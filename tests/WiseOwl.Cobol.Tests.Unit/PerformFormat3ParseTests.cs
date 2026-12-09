@@ -169,7 +169,7 @@ public sealed class PerformFormat3ParseTests
     }
 
     // imp-2 immediately followed by FINALLY: FINALLY must be the phrase, not a 2nd exception-name.
-    // ⛔ THE SUBJECT IS THE OPERAND BOUNDARY, AND IT IS MEASURED ON A CONFORMING STATEMENT (kb/Work PB396).
+    // ⛔ THE SUBJECT IS THE OPERAND BOUNDARY, AND IT IS MEASURED ON A CONFORMING STATEMENT.
     // This case used to write `WHEN EC-SIZE` with an EMPTY imperative-statement-2. §2023:14.9.28.2 Format 3 prints
     // imperative-statement-2 UNBRACKETED inside the WHEN brace, and §2023:5.2.6.3 makes a brace group's content
     // required, so the empty spelling was never legal — the grammar accepted it only because the body was
@@ -190,7 +190,7 @@ public sealed class PerformFormat3ParseTests
 
     /// <summary>The same statement with imperative-statement-2 OMITTED is refused: §2023:14.9.28.2 Format 3 leaves it
     /// unbracketed inside the WHEN brace, and §2023:5.2.6.2 licenses an omission only for a bracketed portion
-    /// (kb/Work PB396).</summary>
+    ///.</summary>
     [Fact]
     public void EmptyImp2_IsRejected()
     {

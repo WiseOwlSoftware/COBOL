@@ -19,7 +19,7 @@ internal enum RelationComparabilityBreach
     IndexPair,
 }
 
-/// <summary>⛔ THE ONE §2023:8.8.4.2.1 COMPARABILITY TABLE for the GENERAL relation (kb/Work PB1468). ISO §2023:8.8.4.2.1:
+/// <summary>⛔ THE ONE §2023:8.8.4.2.1 COMPARABILITY TABLE for the GENERAL relation. ISO §2023:8.8.4.2.1:
 /// "Comparisons are defined for the following:" — thirteen items, a CLOSED list. A pair outside it has no
 /// comparison rule at all, and the standard says so in two places a class screen can see: §2023:8.8.4.2.5 restricts
 /// item 6's numeric operand to "an integer literal or an integer numeric data item of usage display or national",
@@ -83,7 +83,7 @@ internal static class RelationComparability
     /// equal for N = 7 where the same test of a USAGE DISPLAY <c>N</c> answers equal.</para></summary>
     private static bool IsNumericIntegerOperand(BoundOperand o) => o switch
     {
-        // ⛔ AN EXPRESSION AS WRITTEN IS NONE OF THE ADMITTED FORMS (kb/Work PB4765). The binder drops grouping parentheses, so
+        // ⛔ AN EXPRESSION AS WRITTEN IS NONE OF THE ADMITTED FORMS. The binder drops grouping parentheses, so
         // `(LINAGE-COUNTER)` carries the register's own tree; the operand says what was written (ExpressionAsWritten).
         { ExpressionAsWritten: true } => false,
         _ when IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(o, out _) => false,
@@ -104,7 +104,7 @@ internal static class RelationComparability
     /// index-name is "the numeric value '0'" (§2023:8.3.3.6.4 GR4 — a figurative constant stands where a literal may),
     /// so it is row 2's numeric literal; opposite an index DATA item it is not, because row 3 admits nothing
     /// but an index-name or another index data item there.
-    /// <para>⛔ A NUMERIC OR INTEGER FUNCTION-IDENTIFIER IS ROW 2'S "NUMERIC DATA ITEM", FOLDED OR NOT (kb/Work PB1662).
+    /// <para>⛔ A NUMERIC OR INTEGER FUNCTION-IDENTIFIER IS ROW 2'S "NUMERIC DATA ITEM", FOLDED OR NOT.
     /// §2023:8.4.3.2.1: "A function-identifier references the unique data item that results from the evaluation of a
     /// function", and §2023:15.2 items 4 and 5 give that item class and category numeric — the item §2023:8.5.2.12 items 6–7
     /// call category numeric. The screen used to admit the function the compiler happened to FOLD (a
@@ -118,7 +118,7 @@ internal static class RelationComparability
         index is BoundComputedOperand { Expr: BoundIndexRef }
         && other switch
         {
-            // ⛔ A PARENTHESIZED FUNCTION OR REGISTER IS AN ARITHMETIC EXPRESSION, NOT ROW 2'S DATA ITEM (kb/Work PB4765):
+            // ⛔ A PARENTHESIZED FUNCTION OR REGISTER IS AN ARITHMETIC EXPRESSION, NOT ROW 2'S DATA ITEM:
             // the binder drops the grouping parentheses, so `(FUNCTION ABS(N))` and `(LINAGE-COUNTER)` carry the tree of the
             // function-identifier and the register written sole, and only `ExpressionAsWritten` tells them apart
             // (§2023:8.8.1.1, "an arithmetic expression enclosed in parentheses"; `IX = (N)` is refused the same way).

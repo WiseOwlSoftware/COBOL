@@ -23,7 +23,7 @@ import reports  # noqa: E402
 SCRIPTS = Path(__file__).resolve().parents[3]
 GREEN_AUDITS = tr.AuditRun(tr.AUDITS_VERDICT + "GREEN — planted ===", (), {})
 
-#: Every planted report is account lane `operator`'s, and so is the reading account (kb/Work PB6759).
+#: Every planted report is account lane `operator`'s, and so is the reading account.
 ACCOUNTS = owner.Accounts("operator", (), {}.get)
 
 

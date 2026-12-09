@@ -202,7 +202,7 @@ internal static class RepositoryReader
         }
         IReadOnlyList<string> superclasses = unit.Texts(nameof(CobolUnitAttribute.Superclasses)) ?? [];
         // The emitted base is a class of the lineage other than the first superclass, and only a class of several superclasses has
-        // one (kb/Work PB5580): this record names the superclasses alone, so the importer, which completes the lineage, asks the rest.
+        // one: this record names the superclasses alone, so the importer, which completes the lineage, asks the rest.
         if (unit.Text(nameof(CobolUnitAttribute.EmittedBase)) is { } emittedBase && superclasses.Count < 2)
             throw new MalformedEntry($"the class derives from '{emittedBase}', but it inherits {(superclasses.Count == 0 ? "no class" : "one class")}, "
                 + "and only a class of several superclasses derives from a class other than its first");
@@ -501,7 +501,7 @@ internal static class RepositoryReader
         public TEnum Kind<TEnum>(string name) where TEnum : struct, Enum => Read<int>(name, out var v) ? Member<TEnum>(v) : default;
 
         /// <summary>A mandatory enum member persisted by its NAME (<see cref="CobolDescriptionFieldsAttribute.SignKind"/>): an
-        /// entry that states none, or a name no member carries, is refused (kb/Work PB3252).</summary>
+        /// entry that states none, or a name no member carries, is refused.</summary>
         public TEnum NamedKind<TEnum>(string name) where TEnum : struct, Enum =>
             Text(name) is not { } text ? throw new MalformedEntry($"an elementary entry states no {name}")
             : System.Array.IndexOf(Enum.GetNames<TEnum>(), text) is var at and >= 0 ? Enum.GetValues<TEnum>()[at]

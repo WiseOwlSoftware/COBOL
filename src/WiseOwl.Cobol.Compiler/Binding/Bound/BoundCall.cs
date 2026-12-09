@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <summary>One CALL USING argument: its resolved pass mode (the §2023:14.9.4.4 GR5 transitivity already applied at
 /// bind time), and either a resolved <see cref="Place"/> (a data-reference argument) or a bound
 /// <see cref="Value"/> operand (a literal — inherently BY CONTENT — or a BY VALUE expression, §2023:14.9.4.3 SR4).
-/// <para>⛔ THE OPERAND'S KIND IS §2023:14.9.4.4 GR8's ANSWER, STATED ONCE BY THE BINDER (kb/Work PB3760): "An argument that
+/// <para>⛔ THE OPERAND'S KIND IS §2023:14.9.4.4 GR8's ANSWER, STATED ONCE BY THE BINDER: "An argument that
 /// consists merely of a single identifier or literal is regarded as an identifier or literal rather than an arithmetic or
 /// boolean expression". A written numeric literal — its sign included, §2023:8.3.3.3.2 SR2 — is a
 /// <see cref="BoundNumericLiteral"/> in every mode and every lane (the parse-tree reduction
@@ -65,7 +65,7 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
     /// boundary through the formal's registered carrier instead (<c>ProgramTable.CallProgram</c>; kb/Work PB2549).</para>
     /// <para>Set for a Format-2 CALL (AS NESTED or a program prototype whose §2023:12.3.8.4 GR10 details the group or the repository supplies) and
     /// for a user-defined FUNCTION reference. <c>CallEmitter.ArgText</c> reads it to perform GR9/GR10's COMPUTE
-    /// (kb/Work PB640) and GR9's MOVE into a non-numeric formal's record (kb/Work PB2587) on the ACTIVATING side, where
+    /// and GR9's MOVE into a non-numeric formal's record on the ACTIVATING side, where
     /// those rules put them; when it is null the site states the MOVE's sending half instead (<c>CobolArg.Sending</c>).</para></summary>
     public DataItem? Formal { get; init; }
 
@@ -100,7 +100,7 @@ public sealed record BoundCallProgram(
     /// <summary>The CALL's RECEIVING operands in written order — each BY REFERENCE argument (the activated program may
     /// change it) and the RETURNING item (§2023:14.9.4.4 GR4) — every one identified at the start of the statement (GR3 a)).
     /// The ONE list both the binder's claim of an object-property receiver and the emitter's placement of its accessors
-    /// read (kb/Work PB2078).</summary>
+    /// read.</summary>
     public static IEnumerable<Place?> Receivers(IEnumerable<BoundCallArg> args, Place? returning) =>
         [.. args.Where(a => a.Mode == CobolPassMode.Reference).Select(a => a.Place), returning];
 
@@ -147,7 +147,7 @@ public sealed record BoundCallProgram(
 
     /// <summary>The RETURNING item's §2023:14.8.3 description (<c>ActivationDescriptions.OfPlace</c>) when
     /// <see cref="CalleeCompiledHere"/> is false, for §2023:14.9.4.4 GR3d's run-time comparison with the activated program's
-    /// registered returning item (kb/Work PB165, PB2103); null otherwise.</summary>
+    /// registered returning item; null otherwise.</summary>
     public WiseOwl.Cobol.Runtime.ActivationDescription? ReturningDescription { get; init; }
 }
 

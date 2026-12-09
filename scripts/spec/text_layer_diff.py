@@ -570,12 +570,12 @@ MATCHED = 8     # words of a note's quoted instruction that must open its change
 
 
 def amendment_notes(text: str) -> dict[int, list[Amendment]]:
-    """page -> its amendment notes: the `> ⚠ **CORRECTED` notes that say an Amendment's text was `applied in place`
-    (kb/Work PB5045). A note's first backticked quote is what the standard prints; its other quotes are the amended text it
+    """page -> its amendment notes: the `> ⚠ **CORRECTED` notes that say an Amendment's text was `applied in place`.
+   A note's first backticked quote is what the standard prints; its other quotes are the amended text it
     was corrected to; `its change for page P (page N, folio A-n): "instruction"` names the Amendment's entry for it. The
     markup is the whole rule: a note of another kind (`a damaged letter on the printed page`) is no amendment.
 
-    A note governs the block it is attached to (kb/Work PB6144): the nearest block of the page above it, past any other note
+    A note governs the block it is attached to: the nearest block of the page above it, past any other note
     (the transcription writes a note after the paragraph, list item, heading, table or figure it corrects). A block is a run
     of non-blank lines; a `<pre>` or fenced figure is one block, blank lines and all. A note with no block above it on its
     page governs nothing (None): its differences stay unexplained."""
@@ -707,7 +707,7 @@ def with_cited_text(notes: dict[int, list[Amendment]],
     return out, missing
 
 
-ANCHOR = 3  # words on each side of a gap that must stand around it in the amended text (kb/Work PB6204)
+ANCHOR = 3  # words on each side of a gap that must stand around it in the amended text
 
 
 def _stands_between(hunk: list[str], texts: list[list[str]], before: list[str], after: list[str]) -> bool:
@@ -745,8 +745,8 @@ def amendment_accounts_for(notes: list[Amendment], pdf_hunk: list[str], md_hunk:
     (`13` for `12`) is no amendment. A side with no words is checked at its place (`_stands_between`): words the Markdown
     dropped need the Markdown's words around the gap consecutive in the amended text, and words the Markdown alone has
     (the printed side empty, so nothing else locates them) need the Markdown's words on each side to stand around them
-    there (kb/Work PB6144): an inserted run found elsewhere in the entry, or beside its edge, is no amendment. Each side
-    of a gap is ANCHOR words (`md_around`), not one neighbour (kb/Work PB6204). Before all of it,
+    there: an inserted run found elsewhere in the entry, or beside its edge, is no amendment. Each side
+    of a gap is ANCHOR words (`md_around`), not one neighbour. Before all of it,
     the difference must lie in the block of the Markdown the note governs (`_inside`; `md_at` is the Markdown lines of the
     hunk's words and of the words beside it): a note excuses nothing outside the text it is attached to."""
     for printed, amended, _, governed in notes:
@@ -894,7 +894,7 @@ def _header_reading(blocks: list[list], a: list[tuple[str, str]], b: list[tuple[
     """The leftover words that are one table header read in another order. For each header group of the page, the Markdown
     words of the group's lines still unexplained and the text-layer words still unexplained at the group's place (a block
     whose Markdown position lies in the group, or just after it) must be the same words as a bag, and both non-empty. That is
-    necessary, not enough (kb/Work PB6209): a bag passes any permutation, so a swap of two header cells would pass. The
+    necessary, not enough: a bag passes any permutation, so a swap of two header cells would pass. The
     header's whole reading must also hold its printed layout (`header_layout_holds`): every word of the header in the layer
     (the leftovers, the words aligned with the header's own words, and the layer's damaged reading of one, `damaged`: the
     Markdown word's id -> the layer word paired with it as OCR-NOISE, read at the Markdown's key) is placed in one cell of the Markdown's grid, each
@@ -934,7 +934,7 @@ LAYOUT_BUDGET = 200_000
 
 
 def header_layout_holds(cells: tuple[Cell, ...], reading: list[tuple[str, tuple | None]]) -> bool:
-    """The layer's words of a header, each (key, box), are the Markdown's cells as printed (kb/Work PB6209): each word is
+    """The layer's words of a header, each (key, box), are the Markdown's cells as printed: each word is
     placed in one cell so that
       * each cell's words, in the page's reading order (printed line by printed line, top to bottom, each line left to
         right), are the cell's words in the cell's order: the layer's reading is an interleaving of the cells' word runs,
@@ -1075,7 +1075,7 @@ def _renumbered_hunks(opcodes: list, a: list[tuple[str, str]], b: list[tuple[str
     each side of it (the aligned word before and after) equal on the print and the Markdown, and every marker of it proven
     by its series (`proven_renumberings`: the Markdown marker's line is proven, at the print number this hunk reads). The
     in-page evidence alone (one offset, seen twice on the page) is no proof: a renumbering that is wrong on the page after
-    an Amendment's insertion reads the same on its own page (kb/Work PB6209)."""
+    an Amendment's insertion reads the same on its own page."""
     found: dict[int, int] = {}
     for n, (tag, i1, i2, j1, j2) in enumerate(opcodes):
         if tag != "replace":
@@ -1122,7 +1122,7 @@ def _renumbering(pa: list[tuple[str, str]], mb: list[tuple[str, str]], lex: Lexi
     return {shape: next(iter(d)) for shape, d in offsets.items()}
 
 
-# ---------------------------------------------------------------- the printed indent of a table row (kb/Work PB6135, PB6209)
+# ---------------------------------------------------------------- the printed indent of a table row (kb/Work PB6135)
 
 INDENT_UNIT = "&nbsp;"
 #: The printed columns a row's measured indent may differ from its Markdown indent and still be the same column: half
@@ -1272,7 +1272,7 @@ LIGATURE_GLYPHS = re.compile("[ﬀ-ﬆ]")
 #: A page reference an index or contents line ends in (`149`, `149,`).
 PAGE_NUMBER = re.compile(r"^\d+[,.;]?$")
 
-#: The explained spellings, each its own class so a reader can audit it (kb/Work PB6764, PB6135), most specific first: a
+#: The explained spellings, each its own class so a reader can audit it (kb/Work PB6135), most specific first: a
 #: word that needs two rules takes the class of the first listed and names both in its reason.
 SPELLING_RULES = {
     "LINE-END-HYPHEN": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, "
@@ -1627,7 +1627,7 @@ def arbitrate_rows(rows: list[dict], tess_text: str) -> None:
                 r["tesseract"] = clip(evidence)
 
 
-# ---------------------------------------------------------------- the readers' verdicts (kb/Work PB6135, PB6764)
+# ---------------------------------------------------------------- the readers' verdicts (kb/Work PB6135)
 
 #: The classes a reader's verdict may explain: the rows no rule of this script explains and `--arbitrate` leaves open (every
 #: `OPEN` class: the punctuation and case rows were read page by page too, kb/Work PB6135, PB6764).

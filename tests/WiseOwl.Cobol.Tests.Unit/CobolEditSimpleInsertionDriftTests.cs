@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// replaces it inside a zero-suppression string, <c>FindFloatingPlacement</c> lands the floating character on it,
 /// and <c>FormatAlphanumeric</c> inserts it), and while each spelled the set out for itself two of the copies had
 /// drifted to the pair {',', 'B'} — so <c>PIC ZZ/ZZ</c> rendered "  /12" for 12 and <c>PIC ++/++9</c> put its
-/// sign four positions early (kb/Work PB490).
+/// sign four positions early.
 /// <para>These facts DERIVE their masks from <see cref="CobolEdit.SimpleInsertionSymbols"/> plus an IS-form
 /// PICTURE EDITING character-1, so a symbol added to the set that a consumer has not been taught FAILS here, and
 /// a consumer that narrows its own copy of the set fails too. They are not a sample of the four symbols; they are
@@ -92,7 +92,7 @@ public class CobolEditSimpleInsertionDriftTests
         Assert.Equal($"AB{inserted}CD", image);
     }
 
-    /// <summary>⛔ THE NATIONAL-EDITED TWIN, same theory data, same renderer (kb/Work PB492). §2023:13.18.40.5 Table 7
+    /// <summary>⛔ THE NATIONAL-EDITED TWIN, same theory data, same renderer. §2023:13.18.40.5 Table 7
     /// gives category NATIONAL-EDITED the SAME one type of editing, "Simple insertion", that it gives
     /// alphanumeric-edited, so <c>PIC NN{symbol}NN</c> shall render exactly what <c>PIC XX{symbol}XX</c> renders.
     /// This fails if anyone re-splits the renderer per category: the national arm had no renderer AT ALL, because
@@ -110,7 +110,7 @@ public class CobolEditSimpleInsertionDriftTests
     /// (national-edited) name it word for word: "at least one instance of character-1 or one of the symbols from
     /// the set 'B', '0', '/'". It is rule 3's simple-insertion set MINUS the grouping separator, which Table 10
     /// admits only beside the numeric rows. Derived here from <see cref="CobolEdit.SimpleInsertionSymbols"/>, so
-    /// adding a symbol to rule 3's set without deciding this one's membership fails the run (kb/Work PB492).</summary>
+    /// adding a symbol to rule 3's set without deciding this one's membership fails the run.</summary>
     [Fact]
     public void TheEditedCategorySetIsRule3sMinusTheGroupingSeparator()
     {

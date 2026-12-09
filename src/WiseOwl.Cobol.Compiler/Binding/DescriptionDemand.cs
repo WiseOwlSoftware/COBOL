@@ -11,14 +11,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Runtime;
 using Core = CobolParserCore;
 
-/// <summary>⛔ A DATA ITEM DEMANDED BEFORE THE WALK OR THE PIPELINE REACHES IT (kb/Work PB6447): the ONE home of the state and the
+/// <summary>⛔ A DATA ITEM DEMANDED BEFORE THE WALK OR THE PIPELINE REACHES IT: the ONE home of the state and the
 /// steps that let a constant entry's length phrase (and a TYPE-typed formal's composition, <c>ProcedureHeaderBinder</c>) measure
 /// an item described later or not yet completed. It holds the entry walk's open descriptions, the records and entries bound out
 /// of source order, the table bounds still pending, and the subtrees completed ahead of the pipeline; the data binder's section
 /// walk (<see cref="DataBinder.BindEntries"/>) reports each entry to it and asks it what was bound ahead. Owned by the data
 /// binder (<see cref="DataBinder.Demand"/>), like its other carved binders.
 /// <para><b>The order.</b></para>
-/// The ORDER in which the data division's records bind (kb/Work PB1231). The binder walks each section's entries in
+/// The ORDER in which the data division's records bind. The binder walks each section's entries in
 /// source order, and a record's description is read once, as it is bound. A constant entry, though, may measure a data
 /// item described AFTER it — §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent, directly
 /// or indirectly, upon the value of constant-name-1") forbids only the circular case, and no clause of §2023:13.10 or §2023:8.4
@@ -36,7 +36,7 @@ using Core = CobolParserCore;
 /// entry's item exists before its table bounds bind (<see cref="DataBinder.BindTableBounds"/>). Measuring an item whose own
 /// description is open — the description that referenced the constant — is the SR4 cycle.</para>
 /// <para><b>The completion.</b></para>
-/// ⛔ A LENGTH PHRASE MEASURES THE COMPLETED DESCRIPTION (kb/Work PB2465). §2023:13.10.4 GR5 / GR6 determine a constant's
+/// ⛔ A LENGTH PHRASE MEASURES THE COMPLETED DESCRIPTION. §2023:13.10.4 GR5 / GR6 determine a constant's
 /// BYTE-LENGTH OF / LENGTH OF value "as specified in the BYTE-LENGTH intrinsic function" / "the LENGTH intrinsic
 /// function", which measure the item AS DESCRIBED — after every clause that decides its size has applied. Four of those
 /// clauses apply through the description-completion passes of <see cref="Passes.BindPipeline"/>, which run once over
@@ -85,7 +85,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// record's walk finds the already-bound item it is subordinate to (<see cref="BindLaterEntriesOfOpenRecord"/>).</summary>
     private readonly Dictionary<Core.DataDescriptionEntryContext, DataItem> _entryItems = [];
 
-    /// <summary>The entries of an OPEN record bound ahead of its walk (kb/Work PB1941), by entry: the item the walk
+    /// <summary>The entries of an OPEN record bound ahead of its walk, by entry: the item the walk
     /// attaches when it reaches the entry (an operand's own entry, or a group entry it is subordinate to), or null
     /// for an entry bound as part of an operand's subordinate run, which the walk skips.</summary>
     private readonly Dictionary<Core.DataDescriptionEntryContext, DataItem?> _preboundEntryItems = [];
@@ -141,7 +141,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
         return any;
     }
 
-    /// <summary>⛔ PART OF AN OPEN RECORD, BOUND AHEAD OF ITS WALK (kb/Work PB1941). <c>01 R. 05 A PIC X(K). 05 W PIC
+    /// <summary>⛔ PART OF AN OPEN RECORD, BOUND AHEAD OF ITS WALK. <c>01 R. 05 A PIC X(K). 05 W PIC
     /// X(7). 01 K CONSTANT AS LENGTH OF W.</c> — A's PICTURE demands K while R is being described, and W is a later
     /// entry of R. §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent, directly or
     /// indirectly, upon the value of constant-name-1") is not violated: W's length does not depend on K, so W can be
@@ -267,7 +267,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// a picture-less usage (<see cref="DataItem.PicIsUsageSynthesized"/> — the walk sheds it from a group header and
     /// clears the flag with it) and the deferred NATIONAL / BIT mark. A copy of a group completed ahead needs all three
     /// as they were: the header's profile without its provenance reads as a WRITTEN PICTURE on a group (COBOL2191), and
-    /// without it its leaves have no profile to take (kb/Work PB3682).</summary>
+    /// without it its leaves have no profile to take.</summary>
     internal readonly record struct PictureAsWritten(PicInfo? Pic, bool UsageSynthesized, PicPending Pending)
     {
         /// <summary>Hand this PICTURE side to <paramref name="receiver"/>: the profile, with its provenance, when the
@@ -279,7 +279,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
             if (receiver.Pic is null && Pic is not null)
             {
                 receiver.Pic = Pic;
-                receiver.PicIsUsageSynthesized = UsageSynthesized;   // the profile's provenance travels with it (PB495)
+                receiver.PicIsUsageSynthesized = UsageSynthesized;   // the profile's provenance travels with it
             }
             if (receiver.Pending is PicPending.None) receiver.Pending = Pending;
         }
@@ -325,7 +325,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
             if (pass.Stage is DescriptionStage.Composition) pass.CompleteAhead(owner, item);
     }
 
-    /// <summary>⛔ A LENGTH OPERAND MAY BE A SUBORDINATE THAT A TYPE OR SAME AS CLAUSE SUPPLIES (kb/Work PB2844).
+    /// <summary>⛔ A LENGTH OPERAND MAY BE A SUBORDINATE THAT A TYPE OR SAME AS CLAUSE SUPPLIES.
     /// §2023:13.18.57.4 GR2a makes a TYPE'd group's subject "a group whose subordinate elements have the same names,
     /// descriptions, and hierarchy as the subordinate elements of type-name-1" (§2023:13.18.49.4 GR2a) says the same of SAME
     /// AS), so `01 V TYPE T.` has the subordinate `M OF V` — but those subordinates exist only once the clause is
@@ -333,7 +333,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// evaluated during it. When a length operand's name finds no item, every bound subject whose composition is still
     /// pending (outside a type declaration, which <see cref="TypeExpansion.ExpandTemplate"/> composes) is composed now
     /// (<see cref="ComposeAhead"/>); true when one was.
-    /// <para>That includes the subject of the entry whose OCCURS bound demanded the constant (kb/Work PB2867): `05 V TYPE
+    /// <para>That includes the subject of the entry whose OCCURS bound demanded the constant: `05 V TYPE
     /// T OCCURS K.` with `01 K CONSTANT AS LENGTH OF M OF V (1).` §2023:13.18.57.4 GR1 makes the clause "as though the data
     /// description identified by type-name-1 had been coded in place of the TYPE clause", so the source is `05 V OCCURS
     /// K. 10 M …` — PB1941's legal shape, an element's subordinate whose length does not depend on the occurrence count
@@ -355,7 +355,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// name one declared later, which §2023:13.18.57 permits — and give it its §2023:13.16.3 SR9 implied PICTUREs, which it must
     /// own before it is copied. False when nothing was bound; after the walk nothing is described later, so in the
     /// pipeline this is a no-op. <paramref name="typed"/> is the entry whose TYPE clause, <paramref name="typeName"/>, names it,
-    /// resolved in the element that writes it (kb/Work PB3192).</summary>
+    /// resolved in the element that writes it.</summary>
     internal bool BindLaterTypeDeclaration(DataItem typed, string typeName)
     {
         if (!IsDescribedLater(typeName) || !BindLaterRecords(typeName)) return false;

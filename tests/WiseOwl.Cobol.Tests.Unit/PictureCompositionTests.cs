@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The COMPOSITION validator's own behaviour (kb/Work PB528): the §2023:13.18.40.3 rules it enforces and — the half
+/// The COMPOSITION validator's own behaviour: the §2023:13.18.40.3 rules it enforces and — the half
 /// that matters more — the legal shapes it must never reject. The conformance corpus proves the same facts end to
 /// end; these run at the unit boundary so a refactor that stops CALLING the validator, or one that widens a
 /// prohibition by a symbol, fails in seconds rather than in the battery.
@@ -112,7 +112,7 @@ public sealed class PictureCompositionTests
 
     /// <summary>
     /// SR29 — "For floating insertion, at least one insertion symbol shall be specified to the left of the
-    /// decimal point position" (kb/Work PB530). §2023:13.18.40.5 GR6 defines the image ONLY for a string anchored
+    /// decimal point position". §2023:13.18.40.5 GR6 defines the image ONLY for a string anchored
     /// left of the point (a: "any or all of the leading numeric character positions to the left of the decimal
     /// point position"; b: all of them, whose result "is the same as if the floating insertion editing were
     /// defined only to the left of the decimal point position"), so a string lying wholly to its right has no
@@ -147,7 +147,7 @@ public sealed class PictureCompositionTests
 
     /// <summary>
     /// SR24 and SR25, each SECOND sentence — the EXTENDED (FOR-phrase) editing sign control symbols as a SET
-    /// (kb/Work PB530). Neither is askable while validating ONE phrase: SR24 bounds the COUNT ("either one or
+    ///. Neither is askable while validating ONE phrase: SR24 bounds the COUNT ("either one or
     /// two"), SR25 fixes the phrase ORDER against the symbol order ("the first occurrence of the EDITING phrase
     /// shall be for the leftmost symbol in character-string-1 and the second occurrence … for the rightmost").
     /// </summary>
@@ -155,7 +155,7 @@ public sealed class PictureCompositionTests
     // two phrases in the reverse order of their symbols — SR25
     [InlineData("F999.99L", new[] { 'L', 'F' }, "COBOL1984")]
     [InlineData("L99F", new[] { 'F', 'L' }, "COBOL1984")]
-    // two symbols that are not the string's two ends — SR25 as written (kb/Work PB855)
+    // two symbols that are not the string's two ends — SR25 as written
     [InlineData("9L9F", new[] { 'L', 'F' }, "COBOL1984")]
     [InlineData("LF$999", new[] { 'L', 'F' }, "COBOL1984")]
     // three extended symbols — SR24, counted over SYMBOLS (a fixed occurrence each), not over phrases
@@ -191,7 +191,7 @@ public sealed class PictureCompositionTests
                  || d.Contains("COBOL1935"));
 
     /// <summary>⛔ A FLOATING string is rule 6's ADJACENCY property for an extended character-1 as for the
-    /// currency symbol (kb/Work PB855): <c>EditRule.Floating</c> was a bare count of the letter's occurrences, so
+    /// currency symbol: <c>EditRule.Floating</c> was a bare count of the letter's occurrences, so
     /// <c>PIC L999L</c> — two fixed occurrences — rendered as one floating string ("(0012" for -12).</summary>
     [Theory]
     [InlineData("LLLL9.99F", 'L', true)]
@@ -201,7 +201,7 @@ public sealed class PictureCompositionTests
     public void AnExtendedFloatingStringIsAdjacency_NotACount(string expanded, char letter, bool floating)
         => Assert.Equal(floating, Shape(expanded, new HashSet<char> { 'L', 'F' }).IsFloating(letter));
 
-    /// <summary>The composition's resolved shape of a legal character-string (kb/Work PB3221) — the one value the
+    /// <summary>The composition's resolved shape of a legal character-string — the one value the
     /// analyzer's geometry and EDITING rules read.</summary>
     private static PictureShape Shape(string expanded, HashSet<char>? extended = null)
     {
@@ -214,7 +214,7 @@ public sealed class PictureCompositionTests
     }
 
     /// <summary>
-    /// ⛔ ONE LIST OF DIGIT POSITIONS (kb/Work PB3221). §2023:13.18.40.5 GR6 names the extended editing sign control
+    /// ⛔ ONE LIST OF DIGIT POSITIONS. §2023:13.18.40.5 GR6 names the extended editing sign control
     /// symbols among the floating insertion symbols, so an extended character-1's floating string holds digit positions
     /// exactly as a floating currency or sign string does, and the 'P' string of §2023:13.18.40.3 SR16 stands at an END of
     /// the list that includes it. The composition counted only '+', '-' and the currency symbol while the analyzer's
@@ -250,7 +250,7 @@ public sealed class PictureCompositionTests
     /// <summary>
     /// §2023:13.18.40.3 SR27 admits one floating insertion string, and §2023:13.18.40.5 GR6 makes a string of one
     /// extended character-1 a floating insertion string: a second one, of the same character-1 after a digit position
-    /// or of another, is refused (kb/Work PB6116). The accepted rows are the shapes that hold ONE string: Annex D.24's
+    /// or of another, is refused. The accepted rows are the shapes that hold ONE string: Annex D.24's
     /// <c>LLLL9.99F</c> (a fixed extended symbol after the string), a string across the decimal point, and a string
     /// whose simple insertion symbol is embedded.
     /// </summary>

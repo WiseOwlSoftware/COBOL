@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE RUNTIME DEPLOYED BESIDE A COMPILED PROGRAM IS WRITTEN ONLY WHEN IT MUST BE (kb/Work PB6825). Every compile deployed the compiler's 5.8 MB runtime image
+/// ⛔ THE RUNTIME DEPLOYED BESIDE A COMPILED PROGRAM IS WRITTEN ONLY WHEN IT MUST BE. Every compile deployed the compiler's 5.8 MB runtime image
 /// beside its output; a directory that already holds this runtime is now left as it is, a missing or different one is replaced by a copy of the compiler's image
 /// (never a hard link, review pb6823-perf R1-2), and the result is in every case the compiler's own bytes, so the program runs against the runtime it was compiled against.
 /// "This runtime" is the same length and module version id (AssemblyPackager.IsDeployed), so a test of "left alone" is a deployed file that differs from the image in

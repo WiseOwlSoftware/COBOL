@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of owner.py (kb/Work PB6759): a branch's owning account is read from its report's account field, else a train's
+"""Cases of owner.py: a branch's owning account is read from its report's account field, else a train's
 members, else the dispatch ledger's lane of its wave, else it is UNKNOWN and refused loudly; and the drift test of the
 owner's rule (2026-12-04: each account runs its own branches start to finish): reports and survey rows of TWO accounts are
 planted, and each account's train lane (its member selection), branch survey, landing lane and review lane take only that

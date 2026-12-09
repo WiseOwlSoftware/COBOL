@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The compile-time resolution of an <c>{ ON | OFF }</c> toggle directive (kb/Work PB6668): the source-ordered
+/// The compile-time resolution of an <c>{ ON | OFF }</c> toggle directive: the source-ordered
 /// <see cref="OnOffDirectiveEvent"/>s of one directive, folded at a line to decide whether ON is in effect there. One
 /// fold serves every such directive, each read at its own site:
 /// <list type="bullet">

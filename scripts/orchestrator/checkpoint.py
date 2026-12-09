@@ -36,7 +36,7 @@ SUMMARY_CAP = 900     # handoff.schema.json: summary is at most 900 characters
 def git(cwd: pathlib.Path, *args: str) -> str | None:
     """git's stdout, or None when git failed. The directory goes through `git -C`, never `subprocess.run(cwd=)`: a worktree
     removed after it was listed (prune_worktrees.py --apply, a finished agent's cleanup) makes a subprocess `cwd` raise
-    NotADirectoryError (WinError 267) or FileNotFoundError and abort the whole checkpoint write (kb/Work PB3250), where
+    NotADirectoryError (WinError 267) or FileNotFoundError and abort the whole checkpoint write, where
     `git -C` on it merely fails (exit 128), which the caller reads as "gone"."""
     r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stdout if r.returncode == 0 else None
@@ -65,7 +65,7 @@ def listed_worktrees(repo: pathlib.Path) -> list[dict]:
 def worktrees(repo: pathlib.Path) -> list[dict]:
     """Every linked worktree except the main checkout: path, branch, head, commits ahead of origin/main, dirty files.
     A worktree that vanishes between the listing and its measurement (git cannot read its status and its directory is
-    gone) is no worktree any more and is left out; the rest of the checkpoint is still written (kb/Work PB3250). One
+    gone) is no worktree any more and is left out; the rest of the checkpoint is still written. One
     whose directory exists but whose status git cannot read stays, its `uncommitted` None: unknown, never a clean 0."""
     main = str(repo.resolve()).replace("\\", "/").lower()
     result = []
@@ -116,14 +116,14 @@ def build(a: argparse.Namespace, cdir: pathlib.Path, repo: pathlib.Path) -> dict
 
 def unmeasured(tree: dict) -> bool:
     """True when git could not measure the worktree: `worktrees()` reports `ahead_of_main` or `uncommitted` as None for a
-    count it could not read, "unknown, never a clean 0" (kb/Work PB3250)."""
+    count it could not read, "unknown, never a clean 0"."""
     return tree["ahead_of_main"] is None or tree["uncommitted"] is None
 
 
 def holds_work(tree: dict) -> bool:
     """True when the worktree has commits ahead of origin/main or uncommitted files, or is unmeasured: an unknown state may
     be exactly the work a crash left behind, so it is never read as clean. None is falsy, so a bare `ahead or uncommitted`
-    drops the unknown worktree; the unknown arm is tested by name (kb/Work PB3715)."""
+    drops the unknown worktree; the unknown arm is tested by name."""
     return unmeasured(tree) or bool(tree["ahead_of_main"]) or bool(tree["uncommitted"])
 
 

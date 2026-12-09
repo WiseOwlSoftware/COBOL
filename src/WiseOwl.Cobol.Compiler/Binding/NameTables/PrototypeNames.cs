@@ -34,7 +34,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// division").</summary>
     private readonly Dictionary<CobolName, ProgramSpecifier> _programSpecifiers = [];
 
-    /// <summary>The program-prototype-names a specifier DECLARES that register no prototype, and why (kb/Work PB4708).</summary>
+    /// <summary>The program-prototype-names a specifier DECLARES that register no prototype, and why.</summary>
     private readonly Dictionary<CobolName, ProgramSpecifierRefusal> _refusedProgramSpecifiers = [];
 
     /// <summary>The program prototypes this element may name (§2023:8.4.6.8), made by <see cref="RepositoryPrototypeBinder.ResolvePrograms"/> once
@@ -49,7 +49,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// and, for a contained program, every program containing it, all of the unit's own kind (<see cref="_containingAreFunctions"/>).
     /// They are the no-specifier leg of the two prototype-name scope rules: ISO §2023:8.4.6.6 admits "the user-function-name of the
     /// containing function definition" as a function-prototype-name and §2023:8.4.6.8 "the program-name of a containing program
-    /// definition" as a program-prototype-name (kb/Work PB452, PB817, PB3121). Empty for a class, factory or interface forest: a class
+    /// definition" as a program-prototype-name. Empty for a class, factory or interface forest: a class
     /// is neither definition kind. Declared before the element's data binds, so its USAGE TO screen reads them.</summary>
     private readonly Dictionary<CobolName, BoundUnit> _containingDefinitions = [];
 
@@ -97,7 +97,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>Does a REPOSITORY specifier's <paramref name="word"/> name this unit itself? Such a specifier is ignored
     /// (§2023:12.3.8.3 SR11 for a function-specifier, SR15 for a program-specifier, each of which says the specifier is ignored), so it declares no
-    /// user-defined word: the unit's own name is the one declaration of that word (kb/Work PB990).</summary>
+    /// user-defined word: the unit's own name is the one declaration of that word.</summary>
     internal bool NamesOwnUnit(string word) => _ownUnitName == NameKeys.Key(word);
 
     /// <summary>Declare a program-specifier as written (<c>DataBinder.BindProgramSpecifier</c>); a repeat of a name keeps the first. Its
@@ -126,7 +126,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
         foreach (var (key, refusal) in container._refusedProgramSpecifiers) _refusedProgramSpecifiers.TryAdd(key, refusal);
     }
 
-    /// <summary>⛔ THE §2023:12.3.8.3 SR1 COMPARISON, OVER THE WHOLE SPECIFICATION (kb/Work PB1017): "If any object-class-name-1,
+    /// <summary>⛔ THE §2023:12.3.8.3 SR1 COMPARISON, OVER THE WHOLE SPECIFICATION: "If any object-class-name-1,
     /// interface-name-2, program-prototype-name-1, function-prototype-name-1, intrinsic-function-name-1 or property-name-1 is
     /// specified more than once in the REPOSITORY paragraph, all the specifications for that name shall be identical." Keyed on
     /// THE NAME, not on (kind, name), and comparing everything <paramref name="specification"/> says. When <paramref name="name"/>
@@ -202,7 +202,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// the prototype's externalized name (<see cref="PrototypeSignatures.NamedRestriction(string)"/>) and what it may contain, the
     /// identity of the prototype's signature (<see cref="PrototypeSignatures.Identity(RestrictedPrototype)"/>). Null for the
     /// identifier and literal arms. A name the table does not hold was refused where it was declared (REPO-1), and both its
-    /// restrictions are its TO phrase as written (kb/Work PB4107), which no signature identity can equal.</summary>
+    /// restrictions are its TO phrase as written, which no signature identity can equal.</summary>
     internal PrototypeSignatures.PrototypeRestriction? ProgramRestrictionOf(BoundProgramAddress? address) =>
         address?.Prototype is not { } name ? null
         : ProgramPrototypeNamed(NameKeys.Key(name)) is { } p
@@ -212,7 +212,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     // ---- questions that answer no symbol -----------------------------------------------------------------------------------
 
     /// <summary>Whether a PROGRAM specifier of the REPOSITORY paragraph in scope declares <paramref name="name"/>, whatever became of
-    /// its externalized name (kb/Work PB4708): the one question every reader of "is this word a declared program-prototype-name"
+    /// its externalized name: the one question every reader of "is this word a declared program-prototype-name"
     /// asks (the spelling-(b) arm of <c>CallBinder</c>, <see cref="WhyNoPrototype"/>, the ADDRESS OF PROGRAM operand of
     /// <c>SetBinder</c> and the USAGE PROGRAM-POINTER TO screen of the data binder).</summary>
     internal bool DeclaresProgramSpecifier(string name) =>
@@ -222,7 +222,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// scope (§2023:8.4.6.6 for a function-pointer, <paramref name="function"/>, §2023:8.4.6.8 for a program-pointer, the same
     /// sentence over the other namespace): the user-function-name or program-name of a containing definition of that kind, or a name
     /// a REPOSITORY specifier of that kind declares. The data binder's screen of the TO phrase asks it as the entry is declared, so
-    /// the screen and the signature the restriction resolves to read one scope (kb/Work PB3121).</summary>
+    /// the screen and the signature the restriction resolves to read one scope.</summary>
     internal bool DeclaresPrototypeName(string name, bool function) =>
         function
             ? DeclaresFunction(NameKeys.Key(name))
@@ -245,7 +245,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     }
 
     /// <summary>Whether <paramref name="name"/> is declared by a PROGRAM specifier whose <c>AS literal-3</c> was refused
-    /// (§2023:12.3.8.3 SR2) and reported where it is written (kb/Work PB4936): a reference to it is that refusal's cascade, and its
+    /// (§2023:12.3.8.3 SR2) and reported where it is written: a reference to it is that refusal's cascade, and its
     /// binder, not the table, asks <see cref="EditionContext.NoteCauseReportedEarlier"/> to answer for the refusal it builds
     /// (DESIGN-architecture-review section 8.3 (10) step 7). The twin of <see cref="FunctionPrototypeReference.LiteralRefused"/>.</summary>
     internal bool ProgramSpecifierLiteralRefused(string name) =>
@@ -287,7 +287,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     private readonly Dictionary<CobolName, FunctionSpecifier> _functionSpecifiers = [];
 
     /// <summary>The function-prototype-names whose <c>AS literal-5</c> was refused where it is written (§2023:12.3.8.3 SR2): declared
-    /// (<see cref="_functionWords"/>), but no <see cref="_functionSpecifiers"/> row (kb/Work PB4822).</summary>
+    /// (<see cref="_functionWords"/>), but no <see cref="_functionSpecifiers"/> row.</summary>
     private readonly HashSet<CobolName> _refusedFunctionSpecifiers = [];
 
     /// <summary>The user-defined functions this element may name, by function-prototype-name, made by
@@ -298,7 +298,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>Declare a user-defined-function specifier's word (<c>DataBinder</c>'s REPOSITORY loop). <paramref name="specifier"/>
     /// is the specifier, or null when its <c>AS literal-5</c> was refused (§2023:12.3.8.3 SR2): the word is still declared, but it
-    /// registers no specifier, so a reference resolves to no prototype and is that refusal's cascade (kb/Work PB4773, PB4822).</summary>
+    /// registers no specifier, so a reference resolves to no prototype and is that refusal's cascade.</summary>
     internal void DeclareFunctionSpecifier(ParserRuleContext word, FunctionSpecifier? specifier)
     {
         var key = NameKeys.Key(word.GetText());
@@ -401,7 +401,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     internal bool GroupDefinesFunction(string word) => _userFunctions.ContainsKey(NameKeys.Key(word));
 
     /// <summary>The program-specifiers' externalized names, in the order they were written, for the backend's
-    /// <see cref="ConfigurationFacts"/> (kb/Work PB2361).</summary>
+    /// <see cref="ConfigurationFacts"/>.</summary>
     internal IReadOnlyList<string> ProgramSpecifierExternalizedNames() =>
         [.. _programSpecifiers.Values.Select(static s => s.ExternalizedName)];
 }

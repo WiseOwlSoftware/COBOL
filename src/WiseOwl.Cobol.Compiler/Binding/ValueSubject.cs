@@ -40,7 +40,7 @@ internal enum ValueSubjectKind
 /// did: the three level-88 call sites in <c>BindCondition</c> each computed a size from the CONDITIONAL
 /// VARIABLE's picture and handed it to the screen, so `01 XV PIC X. 88 XC VALUE "cd".` was rejected
 /// (COBOL1740 / COBOL0898) where the standard makes it a legal, permanently-false condition
-/// (kb/Work PB598). A new subject kind now has to add a factory below and state its size rule with its citation;
+///. A new subject kind now has to add a factory below and state its size rule with its citation;
 /// it cannot inherit one by accident.</para></summary>
 /// <param name="Kind">Which of §2023:13.18.63.3's three subjects this is.</param>
 /// <param name="SizePositions">The number of positions the SR4/SR5/SR10 size sentences measure a literal against,
@@ -53,7 +53,7 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// for a group the store is §2023:13.18.63.4 GR5's area deposit, defined over the operand's CHARACTERS, and a
     /// numeric literal has none (measured: <c>01 GN VALUE 1234. 05 N1 PIC X(2). 05 N2 PIC X(2).</c> seeded
     /// SPACES). A warning plus the wrong area is worse than the rejection SR13 asks for, so the group arm is an
-    /// error on both dialect axes (kb/Work PB206).</summary>
+    /// error on both dialect axes.</summary>
     public bool IsGroup => Kind is ValueSubjectKind.Group;
 
     /// <summary>The rule that bounds a CHARACTER literal by <see cref="SizePositions"/>, cited by the size arms of
@@ -75,7 +75,7 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// never the picture's one position. ANY LENGTH (§2023:13.18.2) is the same shape.
     /// <c>01 UN PIC N DYNAMIC LENGTH VALUE N"SEED".</c> was rejected as exceeding "the item's 1 national
     /// positions" while its alphanumeric twin was accepted and ran — the [[two_arm_dispatch]] shape, one arm
-    /// sized and one not (kb/Work PB206).</para>
+    /// sized and one not.</para>
     /// <para>⛔ <paramref name="implicitPicture"/> is the same sentence's other word: the bound is the size an
     /// EXPLICIT PICTURE clause indicates, and a §2023:13.16.3 SR9 / §2023:13.15.3 SR14 VALUE-implied PICTURE is not one.
     /// That matters only when the implied clause reaches an entry whose OWN literal differs from the one that
@@ -99,7 +99,7 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// indicates NO SIZE, so the SR4/SR5/SR10 size sentences do not reach it and the size arms of the screen stay
     /// dark; at COBOL-85 its size is the conditional variable's (the last paragraph).
     ///
-    /// <para><b>The derivation</b> (kb/Work PB598). Each of the three size sentences names the subject it bounds,
+    /// <para><b>The derivation</b>. Each of the three size sentences names the subject it bounds,
     /// and names only two: "Alphanumeric literals in the VALUE clause of <b>an elementary item</b> shall not exceed
     /// the size indicated by an <b>explicit</b> PICTURE clause. Alphanumeric literals in the VALUE clause of an
     /// alphanumeric <b>group item</b> shall not exceed the size of the group item" (§2023:13.18.63.3 SR4; SR5 and SR10
@@ -119,7 +119,7 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// clause" (§2023:14.9.39.4 GR6) → aligned per §2023:13.18.63.4 GR7 → §2023:14.6.8.5, "aligned at the leftmost character
     /// position in the data item with space fill or <b>truncation to the right</b>, as required".</para>
     ///
-    /// <para><b>The 1985 edition reads it the other way</b> (kb/Work PB5190). §1985:VI.5.15.3 SR3 (cite.py --check OK):
+    /// <para><b>The 1985 edition reads it the other way</b>. §1985:VI.5.15.3 SR3 (cite.py --check OK):
     /// "Nonnumeric literals in a VALUE clause of an item must not exceed the size indicated by the PICTURE clause."
     /// It names "an item", not an elementary item, and no EXPLICIT PICTURE; its first sentence ("All numeric
     /// literals in a VALUE clause of an item") already reaches the condition-name entry at 85 (<c>88 NC VALUE 123</c>

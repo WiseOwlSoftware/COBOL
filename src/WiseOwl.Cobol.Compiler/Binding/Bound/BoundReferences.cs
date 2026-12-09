@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <see cref="MemberPlace"/> for each data item a subscript or reference-modification position READS (<c>T (I)</c> references
 /// <c>I</c>). A place that wraps another (a reference-modified, group-image or OCCURS-DEPENDING decoration, the leaves a
 /// RENAMES spans) is one reference, the outer place. A current occurrence count (<see cref="AllCount"/>: a loop's, a table SORT's,
-/// a whole table's) is no reference: the places it reads are the table's (kb/Work PB4854, PB4855).</para>
+/// a whole table's) is no reference: the places it reads are the table's.</para>
 /// <para><b>What it never enters.</b> A statement NESTED in the one asked — an IF arm, an inline PERFORM body, a conditional
 /// phrase's imperative statements — because it is a statement of its own (rule 7); and any type outside the operand model
 /// (<see cref="DataItem"/>, file and communication models), whose graphs are not operands: the generated walk holds no case
@@ -97,7 +97,7 @@ internal static class BoundReferences
             case BoundStatement statement:
                 // A statement nested in the one asked is a statement of its own (rule 7), but an operand-evaluation step is no statement the
                 // program wrote: it evaluates an operand of the one asked (a function activation or object-property GET inside a condition's
-                // window), so what it reads is that operand's reference (kb/Work PB4977).
+                // window), so what it reads is that operand's reference.
                 if (!statementsAreDirect && !statement.OperandEvaluation) return;
                 VisitFields(node, found, skip, yieldPlace: true, statementsAreDirect: IsTransparent(statement));
                 return;
@@ -132,7 +132,7 @@ internal static class BoundReferences
 /// <summary>⛔ THE REFERENCES A BOUND STATEMENT OR OPERAND MAKES, of the two kinds a USE FOR DEBUGGING identifier-1 can be (X3.23-1985 USE FOR DEBUGGING
 /// general rule 5): a <see cref="Place"/> (every data item, special register and sum counter that has one) and a REGISTER — the runtime-sourced
 /// LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER (ISO/IEC 1989:2023 §2023:8.4.3.14, §2023:8.4.3.15), read as a <see cref="BoundLinageCounterRef"/> or
-/// <see cref="BoundReportCounterRef"/> because the report writer and the I-O control system own their storage (kb/Work PB4858).</summary>
+/// <see cref="BoundReportCounterRef"/> because the report writer and the I-O control system own their storage.</summary>
 /// <param name="Places">The places, in source order.</param>
 /// <param name="Registers">The register reads, in source order.</param>
 /// <param name="IndexTargets">The index-name receivers (SET, a VARYING phrase), in source order: an index-name's cell is a field name, never a

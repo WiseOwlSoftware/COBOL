@@ -92,6 +92,6 @@ public sealed class VersionBehaviorMatrixTests
     }
 
     /// <summary>The host's newline as LF, trailing line ends dropped; a form feed, NEL, LS, PS or lone CR the program
-    /// printed is output and stays (kb/Work PB5460).</summary>
+    /// printed is output and stays.</summary>
     private static string Normalize(string s) => s.Replace("\r\n", "\n").TrimEnd('\n');
 }

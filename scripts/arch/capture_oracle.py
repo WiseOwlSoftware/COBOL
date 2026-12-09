@@ -28,7 +28,7 @@ OUTPUT
                                               assembly the same compile wrote, without its PDB and MVID (kb/Work PB6856);
                                               both come from the ONE compile, none is made twice
 
-NOTHING IS COMMITTED (kb/Work PB3107). A capture is a pure function of its commit (DETERMINISM, below), so the baseline a
+NOTHING IS COMMITTED. A capture is a pure function of its commit (DETERMINISM, below), so the baseline a
 change is compared against is the capture of that change's own BASE commit, which scripts/arch/compare_oracle.py makes
 on demand. A committed baseline could describe only the tree it was recorded on, and GitHub's merge queue lands a pull
 request on a tree no branch ever recorded (its group is built on every group ahead of it), so every committed baseline
@@ -57,7 +57,7 @@ import time
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
-import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971, PB6951)
+import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971)
 
 REPO = Path(__file__).resolve().parents[2]
 HOST_PROJECT = REPO / "tests" / "WiseOwl.Cobol.ArchOracle" / "WiseOwl.Cobol.ArchOracle.csproj"

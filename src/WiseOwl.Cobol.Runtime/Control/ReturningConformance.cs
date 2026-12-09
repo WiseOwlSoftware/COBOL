@@ -61,7 +61,7 @@ public static class ReturningConformance
     }
 
     /// <summary>⛔ ISO §2023:14.8.3.3 rule 2 — the conformance of an ACTIVE-CLASS returning item, which depends on HOW THE METHOD
-    /// WAS INVOKED, for a method invoked through a UNIVERSAL object reference (kb/Work PB2985). Rule 2 b) describes the
+    /// WAS INVOKED, for a method invoked through a UNIVERSAL object reference. Rule 2 b) describes the
     /// sending operand of the SET it compares by the invocation: 1. an object-class-name, 2. SELF or SUPER, 3. a reference
     /// described with an interface-name, 4. "any other object reference" — "the sending operand has the same description as
     /// that object reference". A universal INVOKE is rule 2 b) 4. with a universal invoking reference, so the sending
@@ -106,9 +106,9 @@ public static class ReturningConformance
         // reference", and rule 1: a returning item "not described with an ACTIVE-CLASS phrase" conforms as "if a SET
         // statement were performed in the activated runtime element with the returning item in the activated element as
         // the sending operand and the corresponding returning item in the activating element as the receiving operand"
-        // — the §2023:14.9.39.3 table over the two descriptions (kb/Work PB2463). Rule 2's ACTIVE-CLASS sender is described
+        // — the §2023:14.9.39.3 table over the two descriptions. Rule 2's ACTIVE-CLASS sender is described
         // by how the method was INVOKED (2 b) 1.–4.), which this pair does not carry: a universal INVOKE is rule 2 b) 4.
-        // and asks ActiveClassReturningViolation (kb/Work PB2985), so an ACTIVE-CLASS item conforms here.
+        // and asks ActiveClassReturningViolation, so an ACTIVE-CLASS item conforms here.
         if (receiving.Shape is ActivationShape.ObjectReference || sending.Shape is ActivationShape.ObjectReference)
         {
             if (receiving.Shape is not ActivationShape.ObjectReference || sending.Shape is not ActivationShape.ObjectReference)

@@ -522,7 +522,7 @@ def self_test():
         print(("PASS  " if cond else "FAIL  ") + name)
         ok = ok and cond
 
-    # project_order (kb/Work PB6171): computed from the solution, each project after what it references; a project the
+    # project_order: computed from the solution, each project after what it references; a project the
     # hand list never named (the analyzer project) is built first because the others reference it.
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
@@ -549,7 +549,7 @@ def self_test():
             arm("project_order refuses a reference cycle", "cycle" in str(e))
 
     # A fixture root only: parse_warnings compares path strings and nothing is read or written there. Under a drive or
-    # filesystem anchor, never a fixed name in the machine-wide temp directory (kb/Work PB2922).
+    # filesystem anchor, never a fixed name in the machine-wide temp directory.
     root = Path(Path.cwd().anchor) / "r2root"
     w =("%s\\src\\A\\X.cs(12,5): warning CA1822: Member 'F' does not access instance data [%s\\src\\A\\A.csproj]\n"
          "%s\\src\\A\\X.cs(12,5): warning CA1822: Member 'F' does not access instance data [%s\\src\\A\\A.csproj]\n"
@@ -670,7 +670,7 @@ def main():
         return self_test()
     if not a.out:
         ap.error("--out is required")
-    if why := coord.fleet_stop_problem(a.stop_file):   # the fleet paths' one rule (kb/Work PB3114)
+    if why := coord.fleet_stop_problem(a.stop_file):   # the fleet paths' one rule
         ap.error(why)
     if a.batch:
         if not a.shards and not a.duplication:
@@ -680,7 +680,7 @@ def main():
         args = batch_args(a.out, [s.strip() for s in (a.shards or "").split(",") if s.strip()],
                           [d.strip() for d in a.dimensions.split(",") if d.strip()], str(pin), a.duplication, a.width,
                           a.stop_file, a.global_stop_file, a.batch)
-        # SIZED BEFORE IT IS WRITTEN (kb/Work PB2707): a batch that cannot finish in the room left is refused, with
+        # SIZED BEFORE IT IS WRITTEN: a batch that cannot finish in the room left is refused, with
         # its estimate and the batches to write instead, one command each
         est = r2_cost.size(r2_collect.plan_of(args, {}, {}), r2_cost.rules(), r2_cost.budget_from(a), a.session_reserve)
         flags = "".join((" --duplication" if a.duplication else "", " --width %d" % a.width if a.width != 8 else "",

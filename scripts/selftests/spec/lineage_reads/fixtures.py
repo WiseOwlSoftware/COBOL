@@ -1,4 +1,4 @@
-"""The planted read records, witnesses and lineage the read records' cases build (kb/Work PB5597)."""
+"""The planted read records, witnesses and lineage the read records' cases build."""
 import types
 
 import selftest_cases

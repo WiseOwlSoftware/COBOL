@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// rule; kb/Work PB3542). Each runs in both keyed organizations, with every combination
 /// of a USE procedure and a FILE STATUS clause, and with EC-I-O checking enabled with no declarative and with a
 /// declarative for the condition. The foreign-file arm also runs the executing element's format 1 declaratives, which
-/// §2023:14.9.49.4 GR4 and GR6 a)-d) select by the file's I-O status and open mode with or without checking (kb/Work PB3554):
+/// §2023:14.9.49.4 GR4 and GR6 a)-d) select by the file's I-O status and open mode with or without checking:
 /// the open-mode tier and the file-name tier (the containing element's GLOBAL file), with and without a FILE STATUS item.
 ///
 /// <para>The refusal comes from 2.2.1.12's fault-injecting medium (<see cref="RefusingPageMedium"/> through
@@ -272,7 +272,7 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
 
     /// <summary>What covers a refused file of ANOTHER element's clause, in the element executing the statement: the
     /// describing element's FILE STATUS clause (no checking), nothing, EC-I-O checking by a directive naming no file in the
-    /// executing element with the FILE STATUS clause, or with a declarative for the condition there; and (kb/Work PB3554)
+    /// executing element with the FILE STATUS clause, or with a declarative for the condition there; and
     /// the executing element's FORMAT 1 declaratives, which apply to another element's refused file as to any input-output
     /// statement's file, with or without checking (§2023:14.9.49.4 GR4a, GR6 a)-d)): the open-mode tier (<c>USE ... ON
     /// I-O</c>, by the file's open mode), the file-name tier (<c>USE ... ON KF</c> for the containing element's GLOBAL
@@ -448,7 +448,7 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
     // ── Item 8 after an ordinary input-output statement ──────────────────────────────────────────────────────────────
 
     /// <summary>§2023:14.6.13.1.3 GR8 after a READ of the closed file ('47', EC-I-O-LOGIC-ERROR: fatal, §2023:9.1.13.1) — the line
-    /// <c>EmitUseHook</c> appends for a file under commit control: the CLOSE kept the transaction (kb/Work PB3480), and the
+    /// <c>EmitUseHook</c> appends for a file under commit control: the CLOSE kept the transaction, and the
     /// ROLLBACK removes record 3 and restores W and the FILE STATUS item to the activation's 'INIT' and '--'.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]

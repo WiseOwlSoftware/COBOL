@@ -14,9 +14,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="GroupMove"/>, so the two cannot take different arms for one MOVE (kb/Work PB6873).</summary>
 internal enum GroupMoveArm
 {
-    /// <summary>Two strongly-typed groups of one type with an object-reference or pointer leaf: the leaf vector (kb/Work PB1940).</summary>
+    /// <summary>Two strongly-typed groups of one type with an object-reference or pointer leaf: the leaf vector.</summary>
     Leaves,
-    /// <summary>§2023:14.9.25.4 GR9: both operands are groups and one or both is variable-length (kb/Work PB393).</summary>
+    /// <summary>§2023:14.9.25.4 GR9: both operands are groups and one or both is variable-length.</summary>
     VariableLength,
     /// <summary>Two groups whose flattened leaf layouts are identical: the memberwise copy GR4's representation copy is for them.</summary>
     AlignedLeaves,

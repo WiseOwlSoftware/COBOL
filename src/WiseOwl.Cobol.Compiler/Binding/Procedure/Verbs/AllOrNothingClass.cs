@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
 /// ⛔ <b>THE ALL-OR-NOTHING OPERAND-CLASS RULE</b> of the three character-manipulation verbs — ONE predicate for
-/// one rule shape, stated three times by the standard (kb/Work PB980):
+/// one rule shape, stated three times by the standard:
 /// <list type="bullet">
 /// <item>STRING, ISO §2023:14.9.43.3 SR1: "If any one of literal-1, literal-2, identifier-1, identifier-2, or
 ///   identifier-3 is of class national, then all shall be of class national."</item>
@@ -43,7 +43,7 @@ internal static class AllOrNothingClass
     {
         // Classes national and boolean begin in COBOL-2002: below it no operand has them, and a program that writes
         // one (an N"..." literal, a PIC N or USAGE BIT item) is already refused at its own gate (COBOL0900), so a
-        // class mix there would cite a 2023 rule about a class 1985 does not have (kb/Work PB6851).
+        // class mix there would cite a 2023 rule about a class 1985 does not have.
         if (!edition.Has(2002)) return false;
         bool triggered = false;
         foreach (var c in triggers ?? all)

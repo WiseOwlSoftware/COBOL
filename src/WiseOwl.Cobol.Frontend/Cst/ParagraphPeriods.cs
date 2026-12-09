@@ -35,7 +35,7 @@ public sealed record ParagraphPeriod(GeneralFormat Format, string Printed, Type?
 public sealed record ParagraphSentence(IReadOnlyList<ParserRuleContext> Entries, ITerminalNode? Period);
 
 /// <summary>
-/// ⛔ THE ONE TABLE OF PARAGRAPHS WHOSE SEPARATOR PERIODS ARE SUPERSET-PARSED (kb/Work PB2727), keyed by the
+/// ⛔ THE ONE TABLE OF PARAGRAPHS WHOSE SEPARATOR PERIODS ARE SUPERSET-PARSED, keyed by the
 /// paragraph's parse-tree context.
 ///
 /// <para>WHY. ISO §2023:12.4.6.2 (I-O-CONTROL), §2023:12.3.7.2 (SPECIAL-NAMES) and §2023:12.3.8.2 (REPOSITORY) each print ONE
@@ -45,7 +45,7 @@ public sealed record ParagraphSentence(IReadOnlyList<ParserRuleContext> Entries,
 /// edition — one shape in three rules. The grammar keeps the punctuation superset so the refusal can NAME the rule
 /// (the design's §3.10 posture), and <c>ClosedFormatPass</c> reads every row through <see cref="Sentences"/>.
 /// The SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs (§2023:12.3.5.2, §2023:12.3.6.2) carry the superset for a parse-time
-/// reason (kb/Work PB3370): their second period is optional in the grammar so the optional computer-name's
+/// reason: their second period is optional in the grammar so the optional computer-name's
 /// prediction can commit to the paragraph, and a reserved word after the name is named in the paragraph's format.
 /// The period the syntax rules require (§2023:12.3.5.3 SR1, §2023:12.3.6.3 SR4: it goes only with nothing written) is the
 /// same COBOL3408 here.
@@ -72,7 +72,7 @@ public static class ParagraphPeriods
                 "one separator period, after the last specifier", null),
             // §2023:12.3.5.2: `SOURCE-COMPUTER. [ computer-name-1 ] .` — §2023:12.3.5.3 SR1 lets the second period go only when
             // the name is not written; at 2002 the WITH DEBUGGING MODE clause holds the period too (§2002:12.2.4.2 SR1, kb/Work
-            // PB5609). Superset-parsed so the name's prediction commits (kb/Work PB3370).
+            // PB5609). Superset-parsed so the name's prediction commits.
             [typeof(Core.SourceComputerParagraphContext)] = new(GeneralFormat.SourceComputerParagraph,
                 "a second separator period after computer-name-1 and the WITH DEBUGGING MODE clause, which only a "
                 + "paragraph with neither may omit (§2023:12.3.5.3 SR1, §2002:12.2.4.2 SR1)", null,
@@ -116,7 +116,7 @@ public static class ParagraphPeriods
     /// spelling §2023:12.3.5.3 SR1, §2023:12.3.6.3 SR4 and §2023:12.3.7.3 SR31 let a paragraph write by omitting nothing
     /// (the 2002 text's 12.2.4.2 SR1, 12.2.5.2 SR4 and 12.2.6.2 SR27 the same); the 1985 formats (§1985:VI.4.3.2,
     /// §1985:VI.4.4.2, §1985:VI.4.5.2) print that period INSIDE the bracket that holds the entries, so it comes only with
-    /// one (kb/Work PB5170). The one reader of the lone period, for the edition gate.</summary>
+    /// one. The one reader of the lone period, for the edition gate.</summary>
     public static ITerminalNode? LonePeriod(ParserRuleContext paragraph)
     {
         ITerminalNode? lone = null;

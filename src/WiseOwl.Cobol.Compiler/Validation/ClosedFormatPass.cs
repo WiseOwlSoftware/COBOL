@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// THE ONE PLACE A CLOSED GENERAL FORMAT'S RESIDUE IS REFUSED BY NAME (kb/Work PB829) — a sibling to
+/// THE ONE PLACE A CLOSED GENERAL FORMAT'S RESIDUE IS REFUSED BY NAME — a sibling to
 /// <see cref="DeclinedFacilityPass"/>, run right after it from <c>BinderDriver</c>.
 ///
 /// <para>WHAT IT CLOSES. The word run <c>genericClause</c> matched ANY run of words, so
@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// holds no literal that begins with an unsigned integer: kb/Work PB3390), this pass is its ONE consumer, and
 /// <see cref="ClosedFormats.ByContext"/> is its ONE table — which the parse layer reads too, for the residue the
 /// production cannot hold: a RESERVED word, or a literal the data form cannot hold (<c>1,5</c>), at its position is
-/// refused by <c>CobolErrorStrategy</c> with the row's own code and sentence (kb/Work PB2533);
+/// refused by <c>CobolErrorStrategy</c> with the row's own code and sentence;
 /// <c>ClosedFormatDriftTests</c> derives the obligation from the generated parser, in BOTH directions, so a new closed
 /// format cannot parse into silence and a stale row cannot linger. Adding a closed format is the error production (the
 /// form its follow set calls for, which the drift test checks) plus a table row — no code here changes. (The pass owns one
@@ -93,7 +93,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
         return true;
     }
 
-    /// <summary>⛔ THE PUNCTUATION HALF OF A CLOSED FORMAT (kb/Work PB2727). ISO §2023:12.4.6.2, §2023:12.3.7.2 and §2023:12.3.8.2
+    /// <summary>⛔ THE PUNCTUATION HALF OF A CLOSED FORMAT. ISO §2023:12.4.6.2, §2023:12.3.7.2 and §2023:12.3.8.2
     /// print ONE separator period after the paragraph's entries — §2023:12.4.6.2 a second only around the APPLY COMMIT
     /// clause, a sentence of its own — and §2023:5.2.1 binds "the words, phrases, clauses, punctuation, and operands in
     /// each general format". The grammar superset-parses a period after every entry so the refusal can name the
@@ -140,7 +140,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     /// <see cref="ClauseFigure.ChoiceIndicators"/>), through <see cref="ChoiceIndicators"/>. Reported at the SECOND occurrence — the one that makes the entry non-conforming. Where
     /// the list's figure fixes the order (<see cref="ClauseFigure.Sequence"/>), an element written after one the figure
     /// prints LATER is refused too (§2023:5.2.1; kb/Work PB1508), at the element written out of place, a repeatable
-    /// element ranked like a once-only one (kb/Work PB5171). The figure is the
+    /// element ranked like a once-only one. The figure is the
     /// one the targeted edition prints (<see cref="ClauseList.At"/>; kb/Work PB2532 — the COBOL-85 identification
     /// division's comment-entry paragraphs are counted and ranked at 85 only).</summary>
     private void ScreenClauseRepetition(ParserRuleContext container)
@@ -161,7 +161,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
                     ? (row, figure, prior.Count + 1, prior.First, prior.Count == 1 ? clause : prior.Second)
                     : (row, figure, 1, clause, clause);
             }
-            // A repeatable element is ranked too: the 1985 SPECIAL-NAMES figure orders its repeatable clauses (kb/Work PB5171).
+            // A repeatable element is ranked too: the 1985 SPECIAL-NAMES figure orders its repeatable clauses.
             if (figure.RankOf(element) is not { } rank) continue;
             // An EQUAL rank is a repeat — the count above reports a once-only one, the figure's ellipsis licenses a
             // repeatable one; only a strictly lower rank is out of order.
@@ -174,7 +174,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
             if (count < 2) continue;
             using var at = _edition.At(second);
             // A paragraph list (the identification division, the CONFIGURATION SECTION) names its elements
-            // "paragraph"s, as the closed-format refusal does: both read the one format's noun (kb/Work PB6452).
+            // "paragraph"s, as the closed-format refusal does: both read the one format's noun.
             string subject = $"{list.Format.Subject}{OwnerSuffix(container)}", written = $"the {list.Format.Noun} '{WrittenOpening(first)}'";
             string format = list.Format.CitationIn(_edition.Edition);
             // A figure whose clauses sit in CHOICE INDICATORS is §2023:5.2.6.4's, read by the ONE choice-indicator reader
@@ -217,7 +217,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     /// position (<c>CobolErrorStrategy</c>, kb/Work PB2533, PB3373, PB3390), which the production cannot take. The word quoted is the
     /// run's OPENING item as written, a word or a whole literal (kb/Work PB3373: <c>OBJECT-COMPUTER. XYZ "LIT".</c>
     /// quotes "LIT", <c>01 A PIC X -1.</c> quotes -1 rather than its sign). The production has two forms, the data
-    /// division's holding no unsigned integer (kb/Work PB3390); both are refused here, the same way.</summary>
+    /// division's holding no unsigned integer; both are refused here, the same way.</summary>
     private bool Refuse(ParserRuleContext ctx)
     {
         // The one refusal of the node, shared with the missing-period report (ClosedFormats.RefusalOf, kb/Work PB6811): a
@@ -227,7 +227,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
         return false;   // nothing below an error production is diagnosed — one diagnostic per word run
     }
 
-    /// <summary>A SPECIAL-NAMES FOR phrase written AFTER its clause's definition (kb/Work PB977) — the second error
+    /// <summary>A SPECIAL-NAMES FOR phrase written AFTER its clause's definition — the second error
     /// production this pass owns, and the same posture: source no edition admits, refused at every edition and
     /// every strictness. ISO §2023:12.3.7.2 prints <c>FOR {ALPHANUMERIC | NATIONAL}</c> only immediately after the name
     /// the ALPHABET / CLASS clause declares, and before the first symbolic-character-1 of SYMBOLIC CHARACTERS; the

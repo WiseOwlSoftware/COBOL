@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ ONE READER SPLITS A CI WORKFLOW INTO JOBS AND STEPS, AND NO TEST READS THE SHAPE ITSELF (kb/Work PB3819): every drift
+/// ⛔ ONE READER SPLITS A CI WORKFLOW INTO JOBS AND STEPS, AND NO TEST READS THE SHAPE ITSELF: every drift
 /// test that audits <c>.github/workflows/*.yml</c> or a composite action's <c>steps:</c> asks <see cref="CiWorkflow"/> for
 /// the jobs, their steps and their comments, and no other file under <c>tests/</c> carries a job-key regex or a
 /// <c>jobs:</c> anchor of its own.

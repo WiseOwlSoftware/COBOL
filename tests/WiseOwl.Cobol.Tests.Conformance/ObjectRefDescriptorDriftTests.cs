@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE §2023:13.18.60.2 DESCRIPTOR DRIFT PIN (kb/Work PB389). The USAGE OBJECT REFERENCE general format prints
+/// ⛔ THE §2023:13.18.60.2 DESCRIPTOR DRIFT PIN. The USAGE OBJECT REFERENCE general format prints
 /// THREE stacked alternatives over four independent axes —
 /// <code>
 /// OBJECT REFERENCE ⎡ interface-name-1                            ⎤
@@ -82,7 +82,7 @@ public sealed class ObjectRefDescriptorDriftTests
         Assert.Contains("COBOL0867", detail);
     }
 
-    /// <summary>⛔ The class-NAME sender's governing rule is READ OFF THE RECEIVER (kb/Work PB451). Every
+    /// <summary>⛔ The class-NAME sender's governing rule is READ OFF THE RECEIVER. Every
     /// <c>ObjectRefKind</c> shall map to its OWN §2023:14.9.39.3 rule — SR11 for an interface-name receiver, SR13
     /// for an object-class-name receiver, SR14 for an ACTIVE-CLASS receiver, SR8 for the universal one —
     /// because each of those rules names the receiver's description in its own precondition. A new kind added
@@ -106,7 +106,7 @@ public sealed class ObjectRefDescriptorDriftTests
             WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(WiseOwl.Cobol.Compiler.Binding.Model.ObjectRefKind.ObjectClass, at2023));
         Assert.Equal("ISO §2023:14.9.39.3 SR14",
             WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(WiseOwl.Cobol.Compiler.Binding.Model.ObjectRefKind.ActiveClass, at2023));
-        // The edition in force numbers the rule (kb/Work PB5659): §2002:14.8.35.2 and §2014:14.9.35.2 number SR8 to SR14 alike.
+        // The edition in force numbers the rule: §2002:14.8.35.2 and §2014:14.9.35.2 number SR8 to SR14 alike.
         Assert.Equal("ISO §2002:14.8.35.2 SR14", WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(
             WiseOwl.Cobol.Compiler.Binding.Model.ObjectRefKind.ActiveClass, WiseOwl.Cobol.Editions.EditionInfo.Of(2002)));
         Assert.Equal("ISO §2014:14.9.35.2 SR14", WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(

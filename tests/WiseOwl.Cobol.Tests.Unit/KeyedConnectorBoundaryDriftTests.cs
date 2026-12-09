@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ THE KEYED LIFECYCLE'S HOST PRIMITIVES EACH HAVE ONE HOME (kb/Work PB6431; docs/rearchitecture/DESIGN-architecture-review.md
 /// §8.3, census R0-0039 at 9e65164eb): <c>KeyedConnector</c> decides WHEN its handle is taken, kept and given back, when a
 /// statement enters the store mutex and when a dead owner is settled; <c>StoreHandle</c> is the handle that is its §2023:9.1.15
-/// file lock (kb/Work PB6433), <c>StoreStatementMutex</c> the run unit's statement count and mutex hold on one
+/// file lock, <c>StoreStatementMutex</c> the run unit's statement count and mutex hold on one
 /// <c>KeyedStore</c>, and <c>DeadOwnerSettle</c> the scratch-handle settle of a connector with no writable handle.
 /// <para>The C# types say who may CALL whom; they cannot say that the connector does not grow a second handle open, a second
 /// mutex hold or its partial back. So this test says it, by a scan of the runtime's I/O source:</para>

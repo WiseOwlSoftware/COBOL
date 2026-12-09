@@ -113,7 +113,7 @@ internal static class FileKeyMatching
 
     // ── Key-of-reference operand screens (ISO §2023:14.9.41.3 SR6 · §2023:14.9.30.3 SR11 · §2023:12.4.5.12.4 GR4) ─────────────
     //
-    // ⛔ TWO RULES, TWO ENTRY POINTS (kb/Work PB354). One method used to answer both, with the SR6 b) test —
+    // ⛔ TWO RULES, TWO ENTRY POINTS. One method used to answer both, with the SR6 b) test —
     // "leftmost position coincides AND no longer than the key" — standing in for BOTH the "this IS a record key"
     // question READ asks and the "this is a legal GENERIC key" question START asks. That conflation is what let
     // §2023:14.9.41.3 SR6b) 2.'s class/category/usage condition sit unimplemented behind a doc comment (it has no
@@ -142,10 +142,10 @@ internal static class FileKeyMatching
         if (!IsInRecordOfFile(file, operand) || OffsetOf(operand, occurrence) is not { } off) return null;
         // The implicit key is "specified as a record key" only if it can be one: the item shares the key's class,
         // category and usage (§1985:IX.2.7.3 SR2 makes every key alphanumeric; §2023:14.9.41.3 SR6b), so a numeric
-        // item of the same width at the key's positions is no key (kb/Work PB5794).
+        // item of the same width at the key's positions is no key.
         // ⛔ GR4 reaches "all OTHER record description entries" only (§1985:IX.2.7.4 GR3, §2023:12.4.5.12.4 GR4): an item
         // in the key's OWN record description entry that is not the key itself (a REDEFINES of it) is not specified as a
-        // record key, so it is no implicit key (kb/Work PB5877). Names() above already answered the key itself.
+        // record key, so it is no implicit key. Names() above already answered the key itself.
         DataItem operandRecord = RootOf(operand);
         return KeyIndexAtOffset(file, off,
             key => !ReferenceEquals(RootOf(key), operandRecord) && key.ByteWidth == operand.ByteWidth && SameClassCategoryUsage(operand, key));

@@ -97,7 +97,7 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
     /// materializes it in the compiler's own process), so a COMPILE-TIME question about the ordering this
     /// sequence gives is answered by the ONE §2023:12.3.7.4 GR7 k weighting and the ONE §2023:8.8.4.2.7 comparison, never
     /// by a second copy of either.
-    /// <para>Asked by the §2023:13.18.63.3 SR27b screen (kb/Work PB555): "<i>when literal-2 is of class alphanumeric
+    /// <para>Asked by the §2023:13.18.63.3 SR27b screen: "<i>when literal-2 is of class alphanumeric
     /// or national, and the runtime collating sequence is known, the value of literal-4 shall not be equal to the
     /// value of any literal-2 or any value in the range of any occurrence of literal-2 through literal-3,
     /// inclusive</i>" — a rule the compiler can only enforce by ordering the literals itself.</para>
@@ -334,11 +334,11 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
     /// UCS-4/UTF-8 supplementary character is its UTF-16 surrogate pair — one character, two code units). Null when
     /// the ordinal is outside the set (the caller's range diagnostic). A reference that names a SET of characters
     /// (a CLASS numeric literal, GR12 a) asks <see cref="CharactersAt"/> instead — never this, which would apply
-    /// GR7 k6's SYMBOLIC-CHARACTERS-only exception to every reference (kb/Work PB1095).</summary>
+    /// GR7 k6's SYMBOLIC-CHARACTERS-only exception to every reference.</summary>
     public string? CharAt(int ordinal)
     {
         if (ordinal < 1 || ordinal > OrdinalCount) return null;
-        // ⛔ ONE literal-phrase arm for both classes (kb/Work PB770): the alphanumeric arm used to carry its own
+        // ⛔ ONE literal-phrase arm for both classes: the alphanumeric arm used to carry its own
         // copy that hard-coded the Latin-1 block width — `256 + (ordinal - 1) - NextFree` — so an ordinal above the
         // block named the wrong character the moment the table stopped being 256 wide. The sparse walk below is the
         // general §2023:12.3.7.4 GR7 k3 inverse and has no block width in it at all.
@@ -402,7 +402,7 @@ public enum CodeSetMedium
     /// GR6 a replaces each medium code unit with its native character on input, GR6 b the reverse on output,
     /// through <see cref="CodedCharacterSet.MediumCorrespondence"/> — a translated code (EBCDIC), or the identity
     /// over FEWER characters than the channel holds (ISO/IEC 646: STANDARD-1, STANDARD-2, ASCII), which the
-    /// connector needs so an output statement can refuse a character outside the set (kb/Work PB1542).</summary>
+    /// connector needs so an output statement can refuse a character outside the set.</summary>
     Translated,
 
     /// <summary>The set names a medium representation this processor does not provide — Annex A §2023:A.3 item 27,
@@ -471,7 +471,7 @@ public static class CollatingSelection
     /// phrase are of class alphabetic, alphanumeric, or national", and chooses the alphabet's own class from the
     /// same reading. Two copies of a category reader is precisely the shape that handed a GROUP-USAGE NATIONAL
     /// operand the alphanumeric weight table twice already (kb/Work PB728 arm 15, PB741).</para>
-    /// <para>⛔ AND IT WAS TWO COPIES ANYWAY, HERE (kb/Work PB401). This name used to carry its OWN switch — the
+    /// <para>⛔ AND IT WAS TWO COPIES ANYWAY, HERE. This name used to carry its OWN switch — the
     /// same literal / ref-mod / field arms as <see cref="IntrinsicResultType.OperandCategory"/>, plus a
     /// STRING-ONLY arm for a function result — and every shape it did not carry answered null, which
     /// <see cref="ForComparison"/> reads as the ALPHANUMERIC arm. That is harmless for a RELATION (a numeric
@@ -482,7 +482,7 @@ public static class CollatingSelection
     /// evaluated as a STRING range (measured on 861b6387). It is now the OTHER reader's body — the one that was
     /// already total and already declared itself the single definition — so a shape added there is seen
     /// here.</para>
-    /// <para>⛔ ONE ARM IS THIS READER'S OWN, AND IT IS THE CLASS (kb/Work PB442): a comparison is collated by
+    /// <para>⛔ ONE ARM IS THIS READER'S OWN, AND IT IS THE CLASS: a comparison is collated by
     /// CLASS — §2023:8.8.4.2.9 compares "an operand of class national" under "the current national program collating
     /// sequence" — and Table 2 (§2023:8.5.2.1) puts a numeric-edited item "if usage is national" in class NATIONAL
     /// while its category stays numeric-edited, which the shared category reader keeps answering for the
@@ -513,7 +513,7 @@ public static class CollatingSelection
     /// when it is GR1's ("When the range of values is defined by numeric literals, the range of values
     /// includes literal-1, literal-2, and all algebraic values between literal-1 and literal-2" — algebraic, no
     /// sequence, and NO exception condition).
-    /// <para>⛔ THE ANSWER IS THE RANGE'S CLASS, NOT ITS OPERANDS' WRITTEN FORM (kb/Work PB401). GR2 names
+    /// <para>⛔ THE ANSWER IS THE RANGE'S CLASS, NOT ITS OPERANDS' WRITTEN FORM. GR2 names
     /// "literal-1"/"literal-2" because §2023:14.7.8 introduces the phrase with "A THROUGH phrase specifies a range of
     /// values, literal-1 through literal-2"; EVALUATE's range-expression has no literal-1 or literal-2 at all
     /// (§2023:14.9.13.2 prints literal-3/identifier-3/arithmetic-expression-3 THROUGH literal-4/identifier-4/
