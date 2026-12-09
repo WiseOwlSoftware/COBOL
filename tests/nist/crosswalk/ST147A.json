@@ -9,9 +9,9 @@
    ],
    "feature": "ERROR ON OUTPUT DECL.",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a declarative (USE AFTER STANDARD ERROR PROCEDURE ON OUTPUT) that reports any I-O error of a file open in that mode and stops the run: CCVS machinery, no test of a statement's result (PB4696)"
   },
   {
    "unit": "MRG-TEST-001",
@@ -20,9 +20,9 @@
    ],
    "feature": "CREATE FILE SQ-FS1",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step whose one check is the program's own count of the records it built (XRECORD-NUMBER, counted per SQ-FS1R1-F-G-132); its verdict depends on no Sort-Merge rule, and the program's SORT or MERGE units read the file it builds (PB4696)"
   },
   {
    "unit": "MRG-TEST-002",
@@ -31,9 +31,9 @@
    ],
    "feature": "CREATE FILE SQ-FS2",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step whose one check is the program's own count of the records it built (XRECORD-NUMBER, counted per SQ-FS2R1-F-G-132); its verdict depends on no Sort-Merge rule, and the program's SORT or MERGE units read the file it builds (PB4696)"
   },
   {
    "unit": "MRG-TEST-003",
@@ -42,13 +42,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-004",
@@ -57,13 +61,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-005",
@@ -72,13 +80,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-006",
@@ -87,13 +99,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-007",
@@ -102,13 +118,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-008",
@@ -117,13 +137,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-009",
@@ -132,13 +156,17 @@
    ],
    "feature": "EOF CHECK SQ-FS3",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-010",
@@ -147,13 +175,17 @@
    ],
    "feature": "NUMER. SEQ. CHECK",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-011",
@@ -162,13 +194,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-012",
@@ -177,13 +213,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-013",
@@ -192,13 +232,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-014",
@@ -207,13 +251,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-015",
@@ -222,13 +270,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-016",
@@ -237,13 +289,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-017",
@@ -252,13 +308,17 @@
    ],
    "feature": "EOF CHECK SQ-FS4",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-018",
@@ -267,13 +327,17 @@
    ],
    "feature": "NUMER. SEQ. CHECK",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-019",
@@ -282,13 +346,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-020",
@@ -297,13 +365,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-021",
@@ -312,13 +384,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-022",
@@ -327,13 +403,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-023",
@@ -342,13 +422,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-024",
@@ -357,13 +441,17 @@
    ],
    "feature": "NATIVE COLL.SEQUENCE",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-025",
@@ -372,13 +460,17 @@
    ],
    "feature": "EOF CHECK SQ-FS5",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   },
   {
    "unit": "MRG-TEST-026",
@@ -387,13 +479,17 @@
    ],
    "feature": "NUMER. SEQ. CHECK",
    "ansi": "XI-11 4.1.4 GR (11)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XI.4.1.2",
+    "1985-GR-XI.4.1.4-1",
+    "1985-GR-XI.4.1.4-3",
+    "1985-GR-XI.4.1.4-4",
+    "1985-GR-XI.4.1.4-5",
+    "1985-GR-XI.4.1.4-7",
     "1985-GR-XI.4.1.4-11"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test examines the records made available by MERGE ST-FS1 at line 729 of ST147A (MERGE format, GR1, GR3 keys, GR4 equal keys, GR5 collating sequence, GR7 USING; GR11 GIVING); and by the rows its ANSI-REFERENCE names: 1985-GR-XI.4.1.4-11; its rows are the rules that statement, as written, invokes (PB4696)"
   }
  ]
 }
