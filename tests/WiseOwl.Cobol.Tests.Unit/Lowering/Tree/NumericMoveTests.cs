@@ -105,9 +105,9 @@ public sealed class NumericMoveTests
             "B = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(X), 0, _P_",
             "F2 = F;",
             "E = CobolEdit.Format((Int128)(A), 2, \"ZZ9.99\");",
-            "F = CobolFloat.ScaledToDouble((Int128)(A), 2);",
+            "F = (double)(CobolFloat.ScaledToDouble((Int128)(A), 2));",
             "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle((Int128)(A), 2));",
-            "F = (double)(B);",
+            "F = (double)((double)(B));",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);

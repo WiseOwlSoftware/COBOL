@@ -218,6 +218,6 @@ public sealed class SetNodesTests
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
-        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("D = CobolDynString.SetSize(D, F", StringComparison.Ordinal));
+        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("D = CobolDynString.SetSize(D, (double)(F), 10);", StringComparison.Ordinal));
     }
 }
