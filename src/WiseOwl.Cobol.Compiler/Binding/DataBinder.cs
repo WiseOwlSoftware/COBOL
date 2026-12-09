@@ -816,7 +816,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // `lvl` here is 1–49, 66, 77 or 88 and the TryParse cannot fail in a compile that reaches emit. Do
             // NOT re-decide the set here — there are four grammar arms that spell a level-number and only one of
             // them is this one (kb/Work PB485; LevelNumberArmDriftTests holds the list honest).
-            int.TryParse(entry.levelNumber().GetText(), out int lvl);
+            int lvl = entry.levelNumber().Value() ?? 0;
             // A level-88 entry is a condition-name on the immediately superior item — not a node in the tree.
             if (lvl == 88)
             {
@@ -2353,7 +2353,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>Bind one data-description entry (skips level-66 RENAMES and level-88 condition names for now).</summary>
     private DataItem? BindEntry(Core.DataDescriptionEntryContext entry, EntrySection section)
     {
-        if (entry.Level() is not { } level) return null;
+        if (entry.levelNumber().Value() is not { } level) return null;
         if (level is 66 or 88) return null; // RENAMES / condition-names: later slice.
 
         string? cobolName = entry.Name();

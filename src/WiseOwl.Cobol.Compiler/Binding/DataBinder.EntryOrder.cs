@@ -52,7 +52,7 @@ public sealed partial class DataBinder
 
     /// <summary>The entry's level-number, or -1 when it is unreadable (LevelNumberPass has reported it).</summary>
     internal static int EntryLevel(Core.DataDescriptionEntryContext e) =>
-        int.TryParse(e.levelNumber()?.GetText(), out int level) ? level : -1;
+        e.levelNumber().Value() ?? -1;
 
     /// <summary>Does the entry open a record — a level-01 or level-77 data description entry (a constant entry is
     /// level 01 too, but describes no record and ends the one before it)?</summary>
@@ -97,7 +97,7 @@ public sealed partial class DataBinder
     }
 
     internal static int ReportEntryLevel(Core.ReportGroupEntryContext e) =>
-        int.TryParse(e.levelNumber()?.GetText(), out int level) ? level : -1;
+        e.levelNumber().Value() ?? -1;
 
     /// <summary>⛔ AN ENTRY'S TABLE BOUNDS BIND AFTER ITS ITEM EXISTS (kb/Work PB1941). <c>05 A3 OCCURS K3. 10 W3 PIC
     /// X(4).</c> with <c>01 K3 CONSTANT AS LENGTH OF W3 (1).</c>: A3's OCCURS bound demands K3, and K3 measures W3, an

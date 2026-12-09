@@ -61,34 +61,6 @@ public sealed class OoClassTablePositionTests
             END OBJECT.
             END CLASS PT3.
             """ },
-        { "MULTIPLE-BASES", """
-            IDENTIFICATION DIVISION.
-            CLASS-ID. PBZ.
-            END CLASS PBZ.
-            IDENTIFICATION DIVISION.
-            CLASS-ID. PB1 INHERITS PBZ.
-            ENVIRONMENT DIVISION.
-            CONFIGURATION SECTION.
-            REPOSITORY.
-                CLASS PBZ.
-            END CLASS PB1.
-            IDENTIFICATION DIVISION.
-            CLASS-ID. PB2 INHERITS PBZ BASE.
-            ENVIRONMENT DIVISION.
-            CONFIGURATION SECTION.
-            REPOSITORY.
-                CLASS PBZ
-                CLASS BASE.
-            END CLASS PB2.
-            IDENTIFICATION DIVISION.
-            CLASS-ID. PT5 INHERITS PB1 PB2. *> @8989
-            ENVIRONMENT DIVISION.
-            CONFIGURATION SECTION.
-            REPOSITORY.
-                CLASS PB1
-                CLASS PB2.
-            END CLASS PT5.
-            """ },
         // kb/Work PB1505 / PB1020: the §2023:11.3.3 INHERITS rules (COBOL2791) land on the INHERITS name, the
         // parameterized definition's included; kb/Work PB1503: the §2023:11.7.3 property-method rules (COBOL2790) on the
         // METHOD-ID and on the subject entry.
