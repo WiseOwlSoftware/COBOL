@@ -12,7 +12,6 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// ⛔ THE FAMILY TABLE PARTITIONS A SPLIT FILE COMPLETELY (kb/Work PB6958; <see cref="EmitFamilies"/>). It lives beside the hatch ratchet because it reads the ratchet's list of raw-text
 /// members (<c>Architecture/UnconvertedCSharpSites.json</c>), which <see cref="UnconvertedCSharpRatchetDriftTests"/> holds equal to the code.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class EmitFamiliesSplitFileDriftTests
 {
     /// <summary>⛔ A SPLIT FILE IS PARTITIONED COMPLETELY (kb/Work PB6958): in a file the table owns member by member, every member that writes raw text (the members the hatch ratchet
