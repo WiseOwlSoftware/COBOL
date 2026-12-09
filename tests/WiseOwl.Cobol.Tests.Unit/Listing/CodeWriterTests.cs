@@ -106,8 +106,8 @@ public sealed class CodeWriterTests
         Assert.Throws<InvalidOperationException>(() => w.StartUnit("inside"));
         var inner = w.OpenMembers();
         Assert.Throws<InvalidOperationException>(() => run.Close());   // innermost first
-        Assert.Empty(inner.Close().Recording);
-        var door = run.Close();
+        Assert.Empty(inner.Close());
+        var door = Assert.IsType<UnconvertedMembers>(Assert.Single(run.Close()));
         Assert.Throws<InvalidOperationException>(() => run.Close());
         var b = new EmitBuilder();
         using (b.Family(EmitFamily.ProgramShell))

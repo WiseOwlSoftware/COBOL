@@ -49,6 +49,13 @@ internal static class StorageTypes
         : item.Carrier.Kind is CarrierKind.ObjectReference ? new NullableType(CarrierTypes.Of(item.Carrier))   // an object reference is held as possibly null (§2023:13.18.63: its initial state is NULL), as a type argument too
         : CarrierTypes.Of(item.Carrier);
 
+    /// <summary>The tree type of <paramref name="item"/>'s field (kb/Work PB6939): a DYNAMIC table is a <c>CobolDynTable&lt;T&gt;</c> of its element, a fixed OCCURS table an array of it,
+    /// any other item its element type (<see cref="ElementTreeType"/>). The node twin of <c>CSharpTypes.EmitFieldType</c>.</summary>
+    public static EmitType FieldTreeType(this DataItem item) =>
+        item.IsDynamicTable ? new GenericInstance(RuntimeRefs.Types.CobolDynTable_1, [item.ElementTreeType()])
+        : item.Occurs is not null ? new ArrayType(item.ElementTreeType())
+        : item.ElementTreeType();
+
     /// <summary>The tree type of <paramref name="storage"/>.</summary>
     public static EmitType Of(StorageType storage) => storage switch
     {
