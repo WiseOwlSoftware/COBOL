@@ -2,58 +2,67 @@
  "rule-id": "1985-GR-VII.4.4.4-13",
  "rule-digest": "3430a06f1eb2",
  "read": {
-  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
-  "slice": "1985-cx02",
+  "pin": "f9ece4b18da0d5ba9cc517fd5696f84cd4cdcee4",
+  "slice": "1985-owed",
   "sources": {
-   "reader": "dca81b6e81d7fc4f688d06ff97ae5338c96267accccda609989f512f7d2006a5",
-   "refuter": "63ce3821c52be719d296f20a4970dda99344694d083e1e2e7b287d05baa26b4e"
+   "reader": "fb5a3594ab34e187b6d7bc51bcb2eb45bbab8de0cfb41ec698d1566b6c32db00",
+   "refuter": "eaaa1f177c2f85b9d37e70acd305ced32b0a9a88832bfa1926f3fa20c5fc47cb"
   },
   "imported": {
-   "reader": "acf9d5f5c387f30440090c6823061ce45ce1805dcf18dcea3a544d3e598165d5",
-   "refuter": "08e362fc6c8c84d901b71b504037099ebfd62880ecad1068319da92623244b08"
+   "reader": "1e14e971b63ce309189f26bd0eb2a9e2856756f6201f636288e4abb9c379f7c3",
+   "refuter": "0e59701760bb6dcaa2f66769474abb67512ab116f081a514bd8f6af1fe10513e"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.4.4-13",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 a sequential READ of a record shorter than the minimum record size of file-name-1's record descriptions succeeds with the area right of the data undefined, and of a record longer than the maximum succeeds with the record truncated on the right to the maximum; in both cases the I-O status is 04 (record length conflict) and the READ is successful (NOT AT END runs).",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#RecordLengthConflicts; src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordLengthShortLong; src/WiseOwl.Cobol.Runtime/IO/IoStatus1985.cs#Report",
+  "requirement": "At 1985 a sequential READ of a record shorter than the reading description's minimum leaves the rest of the record area undefined, of one longer than its maximum delivers it truncated on the right to the maximum, and in both cases the READ is successful with I-O status 04 (the next READ reading the next record).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#RecordLengthConflicts; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#NoteRecordRead; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Fit; src/WiseOwl.Cobol.Runtime/IO/RecordLayoutNotice.cs#CheckFixedLengthFile",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/IoStatus1985.cs#Report",
-    "switches": "projects the run-time I-O status onto the values the 1985 text lists ('04' passes unchanged)",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LineSequentialFileRules",
+    "switches": "DialectBehavior.LineSequentialFileRules (active from 2023): a line-framed file at 85 truncates a long line with 04 and keeps no remainder, a short line is 04; at 2023 a long line is 06 with the remainder kept and a short line pads with no conflict",
     "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord",
-    "switches": "LineSequentialFileRules gates the LINE SEQUENTIAL arm only; the record sequential arm used here has no edition test",
-    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: no witnesses at the edition; probes cover a variable-length reader below its minimum, inside the range and above its maximum, and a fixed-length reader whose final record is short",
+  "edition-search": "Record-sequential arm of ReadRecord: grep Edition|CobolVersion|DialectBehavior in SequentialConnector.cs and RecordArea.cs; RecordLengthConflicts and NoteRecordRead consult no edition (same code at every edition).",
+  "behaviour-differs-by-edition": "yes: only a line-delimited (RECORD DELIMITER LINE-SEQUENTIAL) file; at 2023 a line sequential file gives 06 with the remainder read next, at 85 04 with no remainder. Record-sequential files behave the same.",
+  "witnesses-cover": "part: witnesses cover the line-delimited file and READ INTO a varying record; the record-sequential variable-length file (length-word frames) and a fixed-length file's short final record are not exercised by the 85 witnesses (probed here).",
   "probes": [
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/rl1.cob",
-    "printed": "reader VARYING 5 TO 20 over records of 3, 10, 25: 'V 04 VN=03 [ABC...]', 'V 00 VN=10 [ABCDEFGHIJ...]', 'V 04 VN=20 [ABCDEFGHIJKLMNOPQRST]', 'V EOF 10'",
-    "expected": "§1985:VII.4.4.4 GR13: short record successful with 04, long record truncated to 20 with 04, NOT AT END runs"
+    "file": "E:/COBOL-coord/scratch/coderead-1985-owed-20261209/out/work-1985-owed/src/r13a.cob",
+    "printed": "R1 04 10 [ABCDEFGHIJ] / R2 04 05 [SHORT] / R3 00 09 [NINE     ] / R4 (READ INTO X(12)) 04 10 [TWELVECHAR  ] / R5 EOF 10",
+    "expected": "records of 20 and 12 truncated to 10 with 04, a 5-character record under the minimum 8 is 04, the 9-character record 00, then at end 10"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx02-reader/rl2.cob",
-    "printed": "fixed 10-char reader over a 21-byte file: X 00 [AAAAAAABBB], X 00 [BBBBCCCCCC], X 04 [C         ], X EOF 10",
-    "expected": "final short record successful with 04"
+    "file": "E:/COBOL-coord/scratch/coderead-1985-owed-20261209/out/work-1985-owed/src/r13b.cob",
+    "printed": "R1 00 [ABCDEFGHIJ] / R2 04 [KLMNO] / R3 EOF 10, plus a stderr layout notice at OPEN",
+    "expected": "fixed-length file: the format records no boundary (DOC-A.1-146 (a)); the short final record is 04"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985-owed-20261209/out/work-1985-owed/src/r13c.cob",
+    "printed": "no RECORD clause, 01s of 8/20/4 written, read by 01s of 8/10: the file is fixed at the max size, records read as 10-byte slices, all 00 (same at --std 2023)",
+    "expected": "§1985:II.2.1.4.3: with no RECORD clause it is implementor defined whether fixed or variable length records are obtained; fixed chosen, so no length conflict arises"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.4.4.4 GR13",
     "check": "OK  §1985:VII.4.4.4 GR13  (4.4.4 General Rules)  the text is in GR13"
+   },
+   {
+    "cite": "§1985:VII.1.3.5",
+    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.1b"
+   },
+   {
+    "cite": "§1985:II.2.1.4.3",
+    "check": "OK  §1985:II.2.1.4.3  (2.1.4.3 Implementor-Defined Record Types)  the text is in the clause"
    }
   ],
-  "notes": "The length test is RecordArea.RecordLengthConflicts against the reader's own bounds and the status projection keeps 04 at 1985. Doubt recorded: a fixed-length reader over a file written with variable-length framing (rl1.cob XF) reads the 4-byte length prefixes as data with status 00, because a fixed sequential file carries no record marks; which fixed file attributes OPEN validates is implementor-defined (§1985:VII.4.3.4 GR8), so this is not judged a GR13 failure.",
+  "notes": "Variable-length record-sequential and line-delimited files give 04 with truncation to the maximum and no remainder; READ INTO receives the truncated record. A fixed-length file written under another record length is read in the reading description's lengths (no boundary on the medium, DOC-A.1-146 (a)); 1985 makes fixed record size a fixed file attribute whose OPEN validation is implementor defined (§1985:VII.4.3.4 GR8), so that is within latitude, not a GR13 breach.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -65,10 +74,17 @@
  },
  "refuter": {
   "rule-id": "1985-GR-VII.4.4.4-13",
-  "refutation": "DOUBTFUL",
-  "classes": "a,d,e",
-  "evidence": "The core of the rule holds. In g13b, a bare RECORD IS VARYING IN SIZE reader (01s of 5 and 20, so min 5 and max 20 by GR6/GR7) over records of 3, 12 and 25 returns 04, 00 and 04 (truncated to 20). READ INTO moves the record, NOT AT END runs and USE does not fire on 04. The verdict still depends on one reading. In g13a, a fixed 6-character FD reading a file written by a fixed 10-character FD gives 00 [ABCDEF], 00 [GHIJKL], 00 [MNOPQR], then 04 [ST], with a stderr notice that reads are misaligned. The reader's rl1 XF case is the same: a fixed reader over variable-framed records of 3, 10 and 25 takes the 4-byte length prefixes as data and returns 00. The fixed file attributes include 'the minimum and maximum record size, the record type (fixed or variable)', and they are 'established when a file is created' (§1985 III glossary). §1985:VII.4.3.4 GR8 lets the implementor skip validating them at OPEN. It does not say what a READ must deliver when OPEN succeeds. Under the reading that the file's records keep the sizes they were created with, GR13 requires 04 with truncation to 6 for every 10-byte record, and the observed 00 with misaligned data is a wrong answer. Under the implementor's recorded determination, a fixed-length sequential file is plain bytes with no record boundaries (conformance-suite open_fixed_attribute_conflict PART B; SequentialConnector.ReadRecord comment 'A file written under another record length is not detected here'), so 'the record that is read' is the reader's own size. The 1985 text does not settle which reading holds. cite.py: OK §1985:VII.4.4.4 GR13; OK §1985:VII.4.3.4 GR8.",
-  "edition-sites-missed": [],
-  "corrected": "DOUBTFUL. CONFORMS holds only if a fixed-length sequential file may carry no record sizes (implementor latitude). If the created file's record size binds the READ, the verdict is a non-conformance (wrong-answer, cause b): repro g13a.cob, where a fixed 6-character reader over a file written with 10-character records returns 00 with misaligned data instead of 04 with truncation."
+  "refutation": "OVERTURNED",
+  "classes": "a,b,d,e",
+  "evidence": "Probes (run_probe --std 85): p1a (refute-1985-owed/runs/p1a-001) format 3 RECORD CONTAINS 8 TO 10 and format 2 with min/max implied from record descriptions incl. an ODO record: 20->04 truncated, 5->04, 6->04 (below implied min 7), 9->00; conforms. p1b (runs/p1b-001): file written RECORD IS VARYING 1 TO 20 (records of 20 and 5), read by FD RECORD CONTAINS 10: OPEN 00, READ1 status 00 with record area '<4-byte length word>ABCDEF' (the length header delivered as data), READ2 00 '[GHIJK]' (the middle of record 1), NOT AT END taken both times; no 39 at OPEN, no 04, no truncation, the second READ does not deliver the next record. Same at --std 2023 (runs/p1b-003: A1 bytes ^T^@^@^@ABCDEF). The reader's own r13b shows the fixed-file sibling: one 15-char record read by a 10-char fixed FD gives 00 then a fabricated record 'KLMNO' 04. cite.py: OK §1985:VII.4.4.4 GR13 'the record is truncated on the right to the maximum size'; OK §1985:II.2.1.4 'When a file is created, it is declared to contain either fixed length or variable length records'; OK §1985:II.2.1.4.1 'All input-output operations on the file can process only this one record size'; OK §1985:VII.4.3.4 GR8 'The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement'. The reader's latitude rests on DOC-A.1-146 (a), which is derived from §2023:9.1.7.2 ('length determined by any information the implementor may add'); 1985 has no such sentence, and its II.2.1.4 says the content of the record area does not reflect the implementor's record length headers, which p1b violates.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/RecordLayoutNotice.cs#CheckFixedLengthFile: detects the misframed file at OPEN but only writes a stderr notice; neither 39 at OPEN nor GR13's truncate-and-04 at READ, at every edition"
+  ],
+  "corrected": "NON-CONFORMING (wrong-answer, cause b: same at every edition). At 1985 the latitude is only which fixed file attributes OPEN validates (VII.4.3.4 GR8); once OPEN succeeds, a READ of a record longer than the reading description's maximum must deliver that record truncated with 04 and the next READ the next record. A fixed-length reading description over a file created with longer or variable-length records reads raw byte slices instead (status 00, length headers in the record area, records that were never written). Fix: either detect the record-size/record-type conflict at OPEN (39) or carry record boundaries so READ applies GR13."
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "Refuter's probe reads a VARYING file through a fixed FD: conflicting fixed file attributes (§1985:II.1). §1985:VII.4.3.4 GR8 leaves OPEN's validation to the implementor; PB802 validates no record type. The READ rule for a correctly described file conforms (refuter's p1a).",
+  "ref": "kb/Work/PB6937/2026-12-09-1985-grants-the-latitude.md"
  }
 }

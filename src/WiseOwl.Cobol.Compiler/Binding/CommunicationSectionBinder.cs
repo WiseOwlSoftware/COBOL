@@ -183,7 +183,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
     }
 
     /// <summary>Each CD's records and its interface area share one area (§2002:A.1.2.2 SR9). A record with no character window, a pointer-class
-    /// item or a dynamic-length or variable-length one (FileModel.IsOutOfLineRecord, D-FRA), is no implicit redefinition: it has no image to overlay,
+    /// item or a dynamic-length or variable-length one (RecordLayout.IsOutOfLineRecord, D-FRA), is no implicit redefinition: it has no image to overlay,
     /// as in an FD. Asked of the COMPOSED record, as the FD's linker asks it (<see cref="FileControlBinder.LinkRecordAreas"/>, kb/Work PB5761): a
     /// record described through a TYPE clause (<c>01 CP TYPE PTR-T.</c>) has its category only once the composition has run, so this runs in
     /// <see cref="Passes.LinkImplicitRecordAreasPass"/>.</summary>
@@ -191,7 +191,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
     {
         foreach (var cd in host.State.Communication.Declared)
         {
-            var inLine = cd.Records.Append(cd.Area).Where(r => !FileModel.IsOutOfLineRecord(r)).ToList();
+            var inLine = cd.Records.Append(cd.Area).Where(r => !RecordLayout.IsOutOfLineRecord(r)).ToList();
             DataItem anchor = inLine[0];
             foreach (var record in inLine.Skip(1))
                 if (record.RedefinesTarget is null)
