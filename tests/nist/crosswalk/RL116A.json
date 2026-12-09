@@ -73,6 +73,22 @@
    "ansi": "VII-3 1.3.4 2A",
    "disposition": "rows",
    "rows": [
+    "1985-FMT-VIII.4.9.2",
+    "1985-GR-VIII.4.9.4-1",
+    "1985-GR-VIII.4.9.4-2",
+    "1985-GR-VIII.4.9.4-3",
+    "1985-GR-VIII.4.9.4-4",
+    "1985-GR-VIII.4.9.4-5",
+    "1985-GR-VIII.4.9.4-6",
+    "1985-GR-VIII.4.9.4-7",
+    "1985-GR-VIII.4.9.4-8",
+    "1985-GR-VIII.4.9.4-9",
+    "1985-GR-VIII.4.9.4-10",
+    "1985-GR-VIII.4.9.4-11",
+    "1985-GR-VIII.4.9.4-12",
+    "1985-GR-VIII.4.9.4-13",
+    "1985-GR-VIII.4.9.4-14",
+    "1985-GR-VIII.4.9.4-15",
     "1985-GR-VIII.4.2.1-p1",
     "1985-FMT-VIII.4.2.2",
     "1985-GR-VIII.4.2.4-1",
@@ -121,6 +137,13 @@
     "1985-GR-VIII.4.5.4-15",
     "1985-GR-VIII.4.5.4-16",
     "1985-GR-VIII.4.5.4-17",
+    "1985-GR-VIII.1.3.5-1",
+    "1985-GR-VIII.1.3.5-L2.1",
+    "1985-GR-VIII.1.3.5-p1",
+    "1985-GR-VIII.1.3.5-2",
+    "1985-GR-VIII.1.3.5-L2.2",
+    "1985-GR-VIII.1.3.5-3",
+    "1985-GR-VIII.1.3.5-p3",
     "1985-GR-VIII.1.3.6-p1",
     "1985-GR-VIII.1.3.4-1",
     "1985-GR-VIII.1.3.4-L2.1",
@@ -139,7 +162,7 @@
     "1985-GR-VIII.1.3.4-6",
     "1985-GR-VIII.1.3.4-L2.6"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test 2) executes CLOSE RL-FD2 (line 585); OPEN INPUT RL-FD3 (line 586); READ RL-FD3 AT END (line 589); CLOSE RL-FD3 (line 601); the at end condition (§1985:VIII.1.3.6); the I-O status it reads (RL-FD2-STATUS, RL-FD3-STATUS, §1985:VIII.1.3.4); its reference VII-3 1.3.4 2A, whose VII 1.3.4 is the sequential module's, not the unit's; its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 2, reaching back to REL-INIT-1, the nearest paragraph before it holding a relative-file statement) executes WRITE RL-FD2 INVALID KEY (line 563); CLOSE RL-FD2 (line 585); OPEN INPUT RL-FD3 (line 586); READ RL-FD3 AT END (line 589); CLOSE RL-FD3 (line 601); the invalid key condition (§1985:VIII.1.3.5); the at end condition (§1985:VIII.1.3.6); the I-O status it reads (RL-FD2-STATUS, RL-FD3-STATUS, §1985:VIII.1.3.4); its reference VII-3 1.3.4 2A, whose VII 1.3.4 is the sequential module's, not the unit's; its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   }
  ]
 }

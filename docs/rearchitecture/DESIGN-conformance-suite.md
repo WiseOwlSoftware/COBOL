@@ -1309,8 +1309,12 @@ input-output statements on a relative file (its file control entry says ORGANIZA
 records read back, the I-O status, the invalid key or at end branch taken, the count a USE procedure kept. Its region is the
 CCVS paragraphs of its test number in the file's own program (REL-INIT-009, REL-TEST-009-R and REL-TEST-009-2; RL107A's
 TEST-13-INIT, TEST-13 and TEST-13-EXIT for REL-TEST-013), with each paragraph the region PERFORMs, or PERFORMs THRU, outside the
-CCVS scaffolding; when those paragraphs hold no relative-file statement (RL211A's REL-TEST-2 to 6 check the record their loop's
-REL-INIT-1 read), the region reaches back to the nearest paragraph before it that holds one; a unit whose `PAR-NAME` move lies in
+CCVS scaffolding; when no relative-file statement of those paragraphs runs before the region's first check (its first IF, or
+PERFORM of PASS, FAIL, PRINT-DETAIL or DE-LETE; a statement in a paragraph a PERFORM ahead of that check executes counts), the
+region reaches back to the nearest paragraph before it that holds one, since the check reads what an earlier statement did: RL211A's
+REL-TEST-2 to 6 hold no statement and check the record their loop's REL-INIT-1 read, and its REL-TEST-002-2 checks the number of
+the last record REL-INIT-1 read before the at end condition, the CLOSE of its REL-WRITE-002 running only after the check (review
+finding R1-1: a region that counted that CLOSE dropped the READ and at end rows the unit witnesses); a unit whose `PAR-NAME` move lies in
 a declarative procedure (RL113A's RL-FD2-01-01, a USE procedure that must not run) is that procedure's section. It maps to each
 relative-file statement's format and every general rule of its section (OPEN, CLOSE, READ, WRITE, REWRITE, DELETE, START:
 §1985:VIII.4, the overclaim side, as the IF tranche), the invalid key condition for an INVALID KEY phrase (§1985:VIII.1.3.5),
@@ -1332,8 +1336,10 @@ eighth step, map by their own statements. The refuter is a second extraction sha
 fixed-form reader and end program cut, tokenizer, paragraph table, test-number reading, statement and phrase scan, USE reading
 and reference reading, its rows looked up in the catalog by locator): 165 checked, 0 refuted; given every proposal's rows
 swapped for another's, one row dropped, or each disposition flipped between `rows` and `excluded`, it refuted 165 of 165 each
-time. Mapped 2,408 to 2,571, ambiguous 2,354 to 2,285, unmapped 1,919 to 1,823, excluded 215 to 217; the NIST term 5,381 of 6,687
-to 5,374 of 6,685, since a `rows` unit stays owed until a cleared test witnesses each row. `--build` keeps 1,682 adjudicated
+time. With the first-check reach-back both re-derive the 161 statement units (the 4 flags have no region): 0 refuted, the three
+controls 161 of 161 each, and the entries the earlier rule wrote refuted for exactly the 9 it changed (RL107A's REL-TEST-003, 009,
+011, 013, 017 and 026, RL116A's REL-TEST-2, RL211A's REL-TEST-002 and 002-2), each gaining rows and losing none. Mapped 2,408 to
+2,571, ambiguous 2,354 to 2,285, unmapped 1,919 to 1,823, excluded 215 to 217; the NIST term 5,381 of 6,687 to 5,376 of 6,685, since a `rows` unit stays owed until a cleared test witnesses each row. `--build` keeps 1,682 adjudicated
 entries verbatim, 0 conflicts; `--check` GREEN.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
