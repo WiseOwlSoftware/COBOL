@@ -87,9 +87,9 @@ internal static class TerminationNodes
         using var family = b.Family(EmitFamily.Termination);
         var head = ImmutableArray.CreateBuilder<EmitStmt>();
         // §2023:14.9.18.4 GR6: the condition exists when the statement executes, before the return (CallEmitter.EmitGoback states the rule in full).
-        if (InGlobalDeclarativeRange(b, tree, dispatch) is { } inRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
+        if (InGlobalDeclarativeRange(b, tree, ctx.Element) is { } inRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
             head.Add(b.If(inRange, b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.FlowGlobalGobackError, null, b.Constant(Text, GlobalGobackDetail))))));
-        if (FlowGlobalExit(b, tree, dispatch, ec, GobackAsExit) is { } exit) head.Add(exit);
+        if (FlowGlobalExit(b, tree, ctx.Element, ec, GobackAsExit) is { } exit) head.Add(exit);
         var tail = ImmutableArray.CreateBuilder<EmitStmt>();
         if (g.Raising is { } raising)
             tail.Add(b.Commented(b.If(AsCalled(b, tree), b.Block(Staging(b, raising))), "§2023:14.9.18.4 GR1b/GR3 — a main-program GOBACK ignores RAISING", CommentPlacement.OwnLine));
@@ -111,7 +111,7 @@ internal static class TerminationNodes
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Termination);
         var list = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (FlowGlobalExit(b, tree, dispatch, ec, ExitProgram) is { } exit) list.Add(exit);
+        if (FlowGlobalExit(b, tree, ctx.Element, ec, ExitProgram) is { } exit) list.Add(exit);
         var called = ImmutableArray.CreateBuilder<EmitStmt>();
         if (ep.Raising is { } raising) called.Add(Staging(b, raising));
         called.AddRange(dispatch.ReturnToActivatorNodes(b, ep.Raising is null ? null : "return to the activator (ISO §2023:14.9.14.4 GR3)"));
@@ -125,20 +125,20 @@ internal static class TerminationNodes
     /// <summary>The EC-FLOW-GLOBAL-EXIT raise (§2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2) for <paramref name="statement"/>, under <c>__asCalled</c> (a GOBACK is an EXIT only when it
     /// returns to an activator, and an EXIT PROGRAM not under one is CONTINUE, GR5), or null when the unit has no GLOBAL declarative or the name is not enabled here
     /// (<c>CallEmitter.EmitFlowGlobalExit</c> states the rule in full).</summary>
-    private static If? FlowGlobalExit(EmitBuilder b, TreeEmission tree, DispatchState dispatch, EcEmitter ec, string statement)
+    private static If? FlowGlobalExit(EmitBuilder b, TreeEmission tree, ElementEmissionScope element, EcEmitter ec, string statement)
     {
-        if (InGlobalDeclarativeRange(b, tree, dispatch) is not { } inRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT")) return null;
+        if (InGlobalDeclarativeRange(b, tree, element) is not { } inRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT")) return null;
         return b.If(b.Logical(LogicalOp.AndAlso, AsCalled(b, tree), inRange),
             b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.FlowGlobalExitError, null, b.Constant(Text, GlobalExitDetail(statement))))));
     }
 
     /// <summary>"Is one of this program's GLOBAL declarative procedures activated and not yet returned" (§2023:14.9.18.4 GR6), the tree twin of
-    /// <see cref="DispatchState.InGlobalDeclarativeRangeTest"/>: the OR of the procedures' <see cref="DispatchState.UseActiveField"/> flags, or null when there is none.</summary>
-    private static EmitExpr? InGlobalDeclarativeRange(EmitBuilder b, TreeEmission tree, DispatchState dispatch)
+    /// <see cref="ElementEmissionScope.InGlobalDeclarativeRangeTest"/>: the OR of the procedures' <see cref="DispatchState.UseActiveField"/> flags, or null when there is none.</summary>
+    private static EmitExpr? InGlobalDeclarativeRange(EmitBuilder b, TreeEmission tree, ElementEmissionScope element)
     {
         var flags = new FieldRef(tree.Self, DispatchState.UseActiveField, new ArrayType(Bool), false);
         EmitExpr? test = null;
-        foreach (int id in dispatch.GlobalDeclIds)
+        foreach (int id in element.GlobalDeclIds)
         {
             EmitExpr active = b.Load(b.ElementAt(b.Load(b.FieldAt(b.Load(b.ThisAt(tree.Self)), flags)), b.Constant(Int, id)));
             test = test is null ? active : b.Logical(LogicalOp.OrElse, test, active);
