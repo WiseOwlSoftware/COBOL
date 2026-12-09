@@ -1766,4 +1766,5 @@ __FACTORY_BASE.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTO
 __FACTORY_BASE.__CobolInvoke	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTORY_BASE::__CobolInvoke(string,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolInvokeArg[],[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolInvokeArg)void
 __FACTORY_BASE.__Create	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTORY_BASE::__Create()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.BASE
 __FACTORY_BASE.__New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTORY_BASE::__New()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolObject
+__FACTORY_BASE.__SUPER_4_BASE___New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTORY_BASE::__SUPER_4_BASE___New()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolObject
 __FACTORY_BASE.get___Instance	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTORY_BASE::get___Instance()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTORY_BASE
