@@ -19,7 +19,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The abbreviated combined relation condition (ISO §2023:8.8.4.10) and the partial expressions an EVALUATE selection
+/// The abbreviated combined relation condition (ISO §2023:8.8.4.12) and the partial expressions an EVALUATE selection
 /// object completes: the implied subject and relational operator travel in source order on one <see cref="AbbrevCarry"/>,
 /// which the dispatch in <see cref="ConditionBinder"/> threads through every condition it binds. One of the four parts
 /// <see cref="ConditionBinder"/> composes (DESIGN-architecture-review §8.3, kb/Work PB2313).
