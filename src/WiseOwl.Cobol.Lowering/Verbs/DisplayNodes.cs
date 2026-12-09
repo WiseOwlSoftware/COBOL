@@ -82,12 +82,12 @@ internal static class DisplayNodes
 
     /// <summary>The LINAGE-COUNTER register's characters, <c>OperandText.AsString</c>'s counter-register arm as nodes: the register is "a temporary unsigned integer data item"
     /// (§2023:8.4.3.14.4 GR1) read from the file connector, <c>CobolFile.LinageCounter</c> of the file's key, shown as an unsigned integer item of its implicit description's
-    /// digits (<c>CobolNum.FormatUnsignedDisplay</c>, <c>AlgebraicRanges.CounterRegisterDigits</c>), its <c>long</c> widened to the <c>Int128</c> parameter (B2). Only a file
+    /// digits (<c>CobolNum.FormatUnsignedDisplay</c>, <c>OperandText.CounterRegisterDigits</c>), its <c>long</c> widened to the <c>Int128</c> parameter (B2). Only a file
     /// keyed by its name is built: a file whose key is an instance field (<c>FileModel.InstanceKeyField</c>) keeps the text, as do LINE-COUNTER and PAGE-COUNTER, read from the
     /// report engine's field, which the tree does not name.</summary>
     private static EmitExpr? LinageCounter(EmitBuilder b, BoundLinageCounterRef counter)
     {
-        if (AlgebraicRanges.CounterRegisterDigits(counter) is not { } digits) return null;
+        if (OperandText.CounterRegisterDigits(counter) is not { } digits) return null;
         var read = b.Call(RuntimeRefs.CobolFile.LinageCounter, null, b.Constant(Text, counter.File.CobolName));
         return NumValue.Widened(b, read) is { } value ? b.Call(RuntimeRefs.CobolNum.FormatUnsignedDisplay, null, value, b.Constant(Int, digits)) : null;
     }
