@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// warm-up report what they did.
 /// </summary>
 [Collection("process-globals")]   // was "site-tailoring-directory"; widened (kb/Work PB126) — clears the
-                                  // process-global locale/collation caches and identity-asserts TableForLocale.
+                                  // process-global locale/collation caches and identity-asserts ResolveLocale(...).Table.
 public sealed class LocaleManagerTests
 {
     [Fact]
@@ -50,18 +50,17 @@ public sealed class LocaleManagerTests
         Assert.Contains("da", LocaleManager.CldrLocales);
         Assert.Contains("zh-Hant", LocaleManager.CldrLocales);
         Assert.Contains("da", LocaleManager.SupportedLocales);
-        Assert.True(CollationEngine.IsKnownLocale("es-419"));             // a culture .NET recognizes; collates by es.xml
-        Assert.False(CollationEngine.IsKnownLocale("no-Such-TABLE"));     // the CLDR parent chain alone never makes a tag known
-        Assert.True(CollationEngine.IsKnownLocale("nb-NO"));
-        Assert.True(CollationEngine.IsKnownLocale("de-u-co-phonebk"));
+        Assert.True(LocaleCollationResolver.IsKnownLocale("es-419"));             // a culture .NET recognizes; collates by es.xml
+        Assert.False(LocaleCollationResolver.IsKnownLocale("no-Such-TABLE"));     // the CLDR parent chain alone never makes a tag known
+        Assert.True(LocaleCollationResolver.IsKnownLocale("nb-NO"));
+        Assert.True(LocaleCollationResolver.IsKnownLocale("de-u-co-phonebk"));
     }
 
     [Fact]
     public void CollationRuntime_Initializes_AndWarmsUp()
     {
-        Assert.True(CollationRuntime.IsInitialized || RunUnit.Current is not null);
-        Assert.True(CollationRuntime.IsInitialized);                    // RunUnit's constructor initialized it
         var status = CollationRuntime.Warmup("es-ES");
+        Assert.True(CollationRuntime.IsInitialized);   // Warmup initializes first, as every activation boundary does (kb/Work PB5918)
         Assert.True(status.Warmed);
         Assert.True(status.DefaultLocaleResolved);
         Assert.Null(status.Warning);
@@ -84,13 +83,13 @@ public sealed class LocaleManagerTests
         Assert.Contains("en-US", LocaleManager.SupportedLocales);
         Assert.Contains("fr-FR", LocaleManager.SupportedLocales);
         Assert.Contains("es", LocaleManager.TailoredLocales);
-        Assert.True(CollationEngine.IsKnownLocale("es_ES"));
-        Assert.True(CollationEngine.IsKnownLocale("es-MX"));       // language fallback to es
-        Assert.True(CollationEngine.IsKnownLocale("de-DE"));       // a known culture — root order
-        Assert.True(CollationEngine.IsKnownLocale("root"));
-        Assert.True(CollationEngine.IsKnownLocale(""));
-        Assert.True(CollationEngine.IsKnownLocale(null));
-        Assert.False(CollationEngine.IsKnownLocale("xx-NOWHERE"));
+        Assert.True(LocaleCollationResolver.IsKnownLocale("es_ES"));
+        Assert.True(LocaleCollationResolver.IsKnownLocale("es-MX"));       // language fallback to es
+        Assert.True(LocaleCollationResolver.IsKnownLocale("de-DE"));       // a known culture — root order
+        Assert.True(LocaleCollationResolver.IsKnownLocale("root"));
+        Assert.True(LocaleCollationResolver.IsKnownLocale(""));
+        Assert.True(LocaleCollationResolver.IsKnownLocale(null));
+        Assert.False(LocaleCollationResolver.IsKnownLocale("xx-NOWHERE"));
         Assert.Equal(LocaleManager.SupportedLocales, LocaleManager.SupportedLocales.Select(t => LocaleTag.Parse(t).Canonical));   // canonical tags only
     }
 
@@ -101,14 +100,13 @@ public sealed class LocaleManagerTests
         Assert.Equal("es-ES", es.Tag);                        // the canonical tag (LocaleTag)
         Assert.True(es.IsTailored);
         Assert.StartsWith("resource:Collation/Tailoring/", es.Tailoring!.Source);
-        Assert.Same(CollationEngine.TableForLocale("es-ES"), es.Table);
+        Assert.Same(LocaleCollationResolver.ResolveLocale("es-ES").Table, es.Table);
         Assert.NotSame(CollationTable.Root, es.Table);
         Assert.True(es.Collator.Compare("ñu", "nz") > 0);
         var de = LocaleManager.GetLocale("de-DE");
         Assert.False(de.IsTailored);
         Assert.Null(de.Tailoring);
         Assert.Same(CollationTable.Root, de.Table);
-        Assert.True(de.IsRecognizedCulture);
         var root = LocaleManager.GetLocale("root");
         Assert.Equal("", root.Tag);
         Assert.Same(CollationTable.Root, root.Table);
@@ -133,7 +131,7 @@ public sealed class LocaleManagerTests
         var es = LocaleManager.GetLocale("es-ES");
         Assert.Same(es, LocaleManager.GetLocale("es_ES.UTF-8"));          // the POSIX spelling of a LOCALE clause
         Assert.Same(es, LocaleManager.GetLocale(" es_es "));
-        Assert.Same(es, CollationEngine.ResolveLocale("ES-es"));
+        Assert.Same(es, LocaleCollationResolver.ResolveLocale("ES-es"));
         Assert.Equal(LocaleIdentification.Normalize("es_ES.UTF-8"), es.Tag);
         var phone = LocaleManager.GetLocale("de_DE@phonebook");          // a CLDR collation modifier → -u-co-
         Assert.Equal("de-DE-u-co-phonebook", phone.Tag);
@@ -153,12 +151,12 @@ public sealed class LocaleManagerTests
             var sequence = new LocaleCollation("es-ES");
             var first = sequence.Resolve();
             Assert.Same(first, sequence.Resolve());
-            Assert.Same(CollationEngine.ResolveLocale("es-ES").Collator, first);
+            Assert.Same(LocaleCollationResolver.ResolveLocale("es-ES").Collator, first);
             Assert.True(sequence.Compare("ñu", "nz") > 0);
-            CollationEngine.ClearLocaleCache();
+            LocaleCollationResolver.ClearLocaleCache();
             var second = sequence.Resolve();
             Assert.NotSame(first, second);                               // a new resolution after the clear
-            Assert.Same(CollationEngine.ResolveLocale("es-ES").Collator, second);
+            Assert.Same(LocaleCollationResolver.ResolveLocale("es-ES").Collator, second);
             Assert.True(sequence.Compare("ñu", "nz") > 0);
         });
     }
@@ -198,7 +196,7 @@ public sealed class LocaleManagerTests
     }
 
     /// <summary>A site tailoring in a searched directory (Collation/Locales/ beside the application, or
-    /// COBOL_COLLATION_DIR) is discovered, listed and selectable — the owner's sample line shape
+    /// WISEOWL_COBOL_COLLATION_DIR) is discovered, listed and selectable — the owner's sample line shape
     /// (0x-prefixed code point) parses.</summary>
     [Fact]
     public void SiteTailoringDirectory_IsDiscoveredAndSelectable()
@@ -211,11 +209,11 @@ public sealed class LocaleManagerTests
             File.WriteAllText(Path.Combine(dir, "xx-SV.tailor"),
                 $"@locale xx-SV\n0x00E4 {afterZ:X} 0020 0002\n0x00C4 {afterZ:X} 0020 0008\n");
             Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, dir);
-            CollationEngine.ClearLocaleCache();
+            LocaleCollationResolver.ClearLocaleCache();
             Assert.Contains(dir, TailoringRules.SearchDirectories());
             Assert.Contains("xx-SV", TailoringRules.TailoringsIn(dir));
             Assert.Contains("xx-SV", LocaleManager.TailoredLocales);
-            Assert.True(CollationEngine.IsKnownLocale("xx-SV"));
+            Assert.True(LocaleCollationResolver.IsKnownLocale("xx-SV"));
             var info = LocaleManager.GetLocale("xx-SV");
             Assert.True(info.IsTailored);
             Assert.Equal(Path.Combine(dir, "xx-SV.tailor"), info.Tailoring!.Source);
@@ -226,7 +224,7 @@ public sealed class LocaleManagerTests
         finally
         {
             Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, saved.Length == 0 ? null : saved);
-            CollationEngine.ClearLocaleCache();
+            LocaleCollationResolver.ClearLocaleCache();
             ScratchDirectory.Remove(dir);
         }
     }

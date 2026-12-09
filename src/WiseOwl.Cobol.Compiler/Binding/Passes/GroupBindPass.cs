@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Oo;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>The shared spine of the whole-group middle-end passes (P6 Step 3): the parse ROOT (the terminal
 /// <c>VersionConformancePass</c>'s parse-tree arm walks it — carrying it on the GROUP context puts no parse context
@@ -58,7 +58,7 @@ internal sealed record GroupBindContext(
 /// <c>BinderDriver.Bind</c>; the order is validated together with the per-unit prefix by
 /// <c>BindPipeline.ValidateFullChainOnce</c>.
 /// </summary>
-internal sealed record GroupBindPass(string Name, PassPhase Requires, PassPhase Produces, Action<GroupBindContext> Body)
+internal sealed record GroupBindPass(string Name, PassPhase Requires, PassPhase Produces, PassFacility Serves, Action<GroupBindContext> Body)
     : IPassInfo
 {
     /// <inheritdoc/>

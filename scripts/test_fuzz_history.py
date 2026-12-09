@@ -90,7 +90,7 @@ ITEMS = [
     {"id": "PB9002", "kind": "upstream", "status": "open", "title": "x", "source": f"the triage of {RUN}",
      "upstream_project": "GnuCOBOL", "filed": "2026-10-28"},
     {"id": "PB9003", "kind": "defect", "status": "landed", "area": "codegen", "title": "PB9003 — Defect: older", "source": OLD,
-     "_body": "**Sites:** `src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs`"},
+     "_body": "**Sites:** `src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs`"},
     {"id": "PB9004", "kind": "defect", "status": "landed", "area": "tooling/fuzz", "title": "PB9004 — harness", "source": OLD,
      "_body": "**Sites:** none (a harness setting, no code file)"},
     {"id": "PB9005", "kind": "adjudication", "status": "landed", "area": "grammar", "title": "PB9005 — settled", "source": OLD},
@@ -107,7 +107,7 @@ ITEMS = [
     {"id": "PB9010", "kind": "defect", "status": "landed", "area": "codegen", "title": "PB9010 — legacy", "source": OLD},
     # a compiler bug from a run the history holds no night for (kb/Work PB4010 R2-2)
     {"id": "PB9011", "kind": "defect", "status": "landed", "area": "codegen", "title": "PB9011 — short run",
-     "source": f"the aborted run {SHORT}", "_body": "**Sites:** `src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs`"},
+     "source": f"the aborted run {SHORT}", "_body": "**Sites:** `src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs`"},
     # a GnuCOBOL record retired because the bug is fixed upstream was still a bug the fuzzing found: it counts (PB3838)
     {"id": "PB9013", "kind": "upstream", "status": "retired", "title": "z", "source": f"the triage of {RUN}",
      "upstream_project": "GnuCOBOL", "upstream_status": "fixed-upstream", "filed": "2026-10-28"},

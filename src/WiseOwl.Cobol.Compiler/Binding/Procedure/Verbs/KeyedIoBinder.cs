@@ -1,13 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -142,7 +141,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY IS {WrittenSource.Of(keyRef)} on "
                             + $"'{file.CobolName}': '{WrittenSource.Of(keyRef)}' is a record-key-name of another file; "
                             + "record-key-name-1 shall be specified in the RECORD KEY clause or an ALTERNATE RECORD KEY "
-                            + $"clause associated with file-name-1 ({ctx.Edition.Edition.CiteRule("§1985:IX.4.5.3 SR2", "§2023:14.9.30.3 SR11")})");
+                            + $"clause associated with file-name-1 ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11")})");
                     keyIndex = rki;
                 }
                 else if (host.Expr.ResolveSending(keyRef).PlaceOrReported(ctx.Edition) is not { } keyPlace)
@@ -162,7 +161,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     // above; the clause's error fails the compile.
                     if (file.CouldBeRefusedRecordKey(keyPlace.DenotedItem)) keyIndex = -1;
                     else return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY IS {WrittenSource.Of(keyRef)} on '{file.CobolName}': the "
-                        + $"operand shall be the RECORD KEY or an ALTERNATE RECORD KEY of the file ({ctx.Edition.Edition.CiteRule("§1985:IX.4.5.3 SR2", "§2023:14.9.30.3 SR11")})");
+                        + $"operand shall be the RECORD KEY or an ALTERNATE RECORD KEY of the file ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11")})");
                 }
                 else keyIndex = ki;
             }
@@ -368,18 +367,21 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // the reorder: `START SQF KEY IS = SQ-REC WITH LENGTH 2` on a sequential file violates SR8 AND SR2 and
         // reported NEITHER.
         var kp = st.startKeyPhrase();
-        string op = kp?.comparisonOperator() is { } oc ? ConditionBinder.MapOperator(oc.GetText()) : "==";   // GR8/GR15 — EQUAL
+        RelationalOperator op = kp?.comparisonOperator() is { } oc ? RelationalOperators.Of(oc) : RelationalOperator.Equal;   // GR8/GR15 — EQUAL
         // §2023:14.9.41.3 SR3 has TWO halves: relational-operator "is a relational operator specified in the
         // general-relation format of 8.8.4.2, Simple relation conditions, with the exception of the relational
         // operators 'IS NOT EQUAL TO' or 'IS NOT='". The MEMBERSHIP half is the grammar's: comparisonOperator IS
         // the printed general-relation operator set, so `NOT >=` and its spellings never reach this binder (kb/Work
         // PB333 screened them here; kb/Work PB1034 moved the screen to the one rule every condition shares). Only
-        // the EXCLUSION half is START's own.
-        if (op == "!=")
+        // the EXCLUSION half is START's own. COBOL-85 states it as the KEY phrase's general format, whose operator list has no
+        // NOT EQUAL (§1985:VIII.4.7.2 relative, §1985:IX.4.7.2 indexed; kb/Work PB6712).
+        if (op == RelationalOperator.NotEqual)
         {
             ctx.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': the relational operator shall not be "
-                + "'IS NOT EQUAL TO' (ISO §2023:14.9.41.3 SR3)");
-            op = "==";
+                + "'IS NOT EQUAL TO' (" + ctx.Edition.Edition.CiteRule(
+                    file.Organization == FileOrganization.Relative ? "§1985:VIII.4.7.2" : "§1985:IX.4.7.2", "§2023:14.9.41.3 SR3",
+                    y2002: "§2002:14.8.37.2 SR3", y2014: "§2014:14.9.37.2 SR3") + ")");
+            op = RelationalOperator.Equal;
         }
         // WITH LENGTH (§2023:14.9.41.4 GR13–GR14 partial-key count) is a COBOL-2002 introduction; the edition gate fires
         // on RECOGNITION in the VersionConformancePass parse arm (VisitStartWithLength). SR8 tests
@@ -478,7 +480,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     + "entry has no RELATIVE KEY clause, so there is no key to compare. Add a RELATIVE KEY "
                     + "clause to the SELECT, or write an explicit KEY phrase.");
             }
-            return new BoundKeyedStart(file, KeyedStartMode.Key, op, -1, operand, null, invalid) { OperandImplied = operandImplied };
+            return new BoundKeyedStart(file, KeyedStartMode.Key, ConditionBinder.BoundOperatorOf(op), -1, operand, null, invalid) { OperandImplied = operandImplied };
         }
 
         int keyIndex = -1;
@@ -527,7 +529,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             return BoundRejected.OnRefusedClause(ctx.Edition);   // GR15's prime key was refused where it is written (kb/Work PB6041)
         if (operand is null && namedKey is null)
             return new BoundUnsupported($"START on '{name}' with no resolvable RECORD KEY item");
-        return new BoundKeyedStart(file, KeyedStartMode.Key, op, keyIndex, operand, length, invalid)
+        return new BoundKeyedStart(file, KeyedStartMode.Key, ConditionBinder.BoundOperatorOf(op), keyIndex, operand, length, invalid)
             { NamedKey = namedKey, OperandImplied = primeKeyImplied };
     }
 
@@ -535,8 +537,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause — and which key of <paramref name="file"/> it
     /// is (−1 = prime): one of this file's, one only ANOTHER visible file declares (the SR7 / SR11 violation), or
     /// none, when it is to be read as data-name-1 (kb/Work PB1099). The operand may carry §2023:8.4.2.2.2 Format 6's one
-    /// file-name qualifier, which <see cref="SymbolTable.RecordKeyNamesOf"/> reads; the files asked are the
-    /// VISIBLE set (<c>SymbolTable.VisibleFiles</c>, a container's GLOBAL file included — §2023:8.4.6.2.4 gives a GLOBAL file's
+    /// file-name qualifier, which <see cref="FileNames.RecordKeyNamesOf"/> reads; the files asked are the
+    /// VISIBLE set (<c>FileNames.VisibleFiles</c>, a container's GLOBAL file included — §2023:8.4.6.2.4 gives a GLOBAL file's
     /// record-key-names its scope).
     /// <para>⛔ EVERY READING IS COUNTED, NONE IS "ASKED FIRST" (kb/Work PB1099 review R1-2). The KEY phrase admits
     /// data-name-1 or record-key-name-1, §2023:8.3.2.2 lets one word be a data-name and a record-key-name, and two files
@@ -555,9 +557,9 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                                                                 string face)
     {
         var written = DataBinder.KeyReference(dref);
-        var names = ctx.Data.Symbols.RecordKeyNamesOf(file, written);
-        foreach (var other in ctx.Data.Symbols.VisibleFiles)
-            if (!ReferenceEquals(other, file)) names = names.Plus(ctx.Data.Symbols.RecordKeyNamesOf(other, written));
+        var names = ctx.Data.Symbols.Files.RecordKeyNamesOf(file, written);
+        foreach (var other in ctx.Data.Symbols.Files.VisibleFiles)
+            if (!ReferenceEquals(other, file)) names = names.Plus(ctx.Data.Symbols.Files.RecordKeyNamesOf(other, written));
         if (names.Count == 0)
             return (RecordKeyNameUse.None, 0);
         // KeyReference keeps the qualifiers and DROPS a subscript or reference-modifier (kb/Work PB481), and a

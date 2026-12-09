@@ -6,13 +6,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -43,7 +44,7 @@ public sealed class ImportedTypeNameDriftTests
 
     private static IEnumerable<(string Rel, string Text)> CompilerStrings()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, f).Replace('\\', '/');
@@ -78,21 +79,47 @@ public sealed class ImportedTypeNameDriftTests
             .Select(t => t.Name)
             .Distinct();
 
+    /// <summary>A program that reaches every conditional import: a file (the I/O facade), the EC model (its signal type) and a CHARACTER CLASSIFICATION clause (the
+    /// Globalization types).</summary>
+    private const string EveryImportSource = """
+        >>TURN EC-ALL CHECKING ON
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. IMPALL.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        OBJECT-COMPUTER. X CHARACTER CLASSIFICATION IS TR.
+        SPECIAL-NAMES.
+            LOCALE TR IS "tr-TR".
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT F ASSIGN TO "impall.dat".
+        DATA DIVISION.
+        FILE SECTION.
+        FD  F.
+        01  R PIC X(4).
+        PROCEDURE DIVISION.
+            DISPLAY "X".
+            STOP RUN.
+        """;
+
+    /// <summary>The using directives a generated file holds are the module's imports (<see cref="WiseOwl.Cobol.Lowering.Tree.ModuleDecl.Imports"/>, kb/Work PB6939),
+    /// which the C# printer alone spells: no other string the compiler holds writes one, and the namespaces a program that reaches every conditional import
+    /// imports are exactly <see cref="CsNames.ImportedNamespaces"/>.</summary>
     [Fact]
     public void EveryUsingDirectiveTheEmitterWrites_NamesAnImportedNamespace_AndEveryImportedNamespaceHasOne()
     {
-        var strings = CompilerStrings().ToList();
-        var written = strings.SelectMany(s => UsingDirective.Matches(s.Text).Select(m => m.Groups["ns"].Value)).ToHashSet();
-        // The scan reads the directives it guards.
-        Assert.Contains("WiseOwl.Cobol.Runtime", written);
+        var literal = CompilerStrings().Where(s => UsingDirective.IsMatch(s.Text)).Select(s => $"{s.Rel}: {s.Text.Trim()}").ToList();
+        Assert.True(literal.Count == 0, "a using directive written as text, not as the module's ImportDecl: " + string.Join("; ", literal));
+        var module = WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeLoweringTests.Lowered(EveryImportSource, dialect: 2023);
+        var written = module.Declaration.Imports.Where(i => i.Alias is null).Select(i => i.Namespace).ToHashSet(StringComparer.Ordinal);
         var unlisted = written.Where(ns => !CsNames.ImportedNamespaces.Contains(ns)).ToList();
         Assert.True(unlisted.Count == 0,
-            "the emitter writes using directives for these namespaces, whose types it then names by simple name, but "
+            "the emitter imports these namespaces, whose types it then names by simple name, but "
             + "CsNames.ImportedNamespaces does not list them, so a COBOL word spelled like one of their types shadows it "
             + "(kb/Work PB3270) — add each to CsNames.ImportedNamespaces: " + string.Join(", ", unlisted));
         var unwritten = CsNames.ImportedNamespaces.Where(ns => !written.Contains(ns)).ToList();
         Assert.True(unwritten.Count == 0,
-            "CsNames.ImportedNamespaces lists namespaces the emitter writes no using directive for; delete them: "
+            "CsNames.ImportedNamespaces lists namespaces the emitter imports in no program; delete them: "
             + string.Join(", ", unwritten));
     }
 

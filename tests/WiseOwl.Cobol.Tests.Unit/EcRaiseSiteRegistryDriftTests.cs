@@ -2,15 +2,16 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -166,7 +167,7 @@ public sealed class EcRaiseSiteRegistryDriftTests
         var raised = NamesQuotedBy(TestRepo.Src("WiseOwl.Cobol.Runtime"), rel => rel == "Exceptions/ExceptionCatalog.cs", universe);
         // The code generator writes raise sites into the program (SEARCH, STRING, SET … TO ADDRESS OF …). The gate table
         // itself (EcEmitter.FatalAmbientGates) names every FLAGGED name and is a declaration, not a raise.
-        raised.UnionWith(NamesQuotedBy(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen"), rel => rel == "EcEmitter.cs", universe));
+        raised.UnionWith(NamesQuotedBy(TestRepo.Src("WiseOwl.Cobol.Lowering"), rel => rel == "EcEmitter.cs", universe));
         raised.UnionWith(IoRaised().Where(ExceptionCatalog.IoMaskNames.Contains));
         return raised;
     });

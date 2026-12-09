@@ -131,6 +131,20 @@ def case_030_with_files_compile_only_and_extra_arguments(expect):
                  next(l for l in printed.splitlines() if l.startswith("files ")), "files lib.cpy prog.cob")
 
 
+def case_032_stdin_feeds_the_program_a_declared_file_and_is_closed_otherwise(expect):
+    """A test's declared standard input (DESIGN-conformance-suite.md section 3.1) reaches the program with `--stdin`; without it the
+    program reads end of file at once (kb/Work PB6842)."""
+    d = scratch_dir("run-probe-stdin-")
+    prog = _plant(d, "prog.cob", "import sys\nprint('read', repr(sys.stdin.read()))\n")
+    given = _plant(d, "in.txt", "ABC\n")
+    _, fed, _ = _run("--root", str(d / "runs"), "--std", "85", "--exe", EXE, "--stdin", str(given), str(prog))
+    expect.equal("the declared file is the program's standard input", "read 'ABC\\n'" in fed, True)
+    _, closed, _ = _run("--root", str(d / "runs"), "--std", "85", "--exe", EXE, str(prog))
+    expect.equal("with no --stdin the standard input is at end of file", "read ''" in closed, True)
+    status, _, said = _run("--root", str(d / "runs"), "--std", "85", "--exe", EXE, "--stdin", str(d / "none.txt"), str(prog))
+    expect.equal("a --stdin file that does not exist is refused", (status, "no such file for --stdin" in said), (2, True))
+
+
 def case_035_a_with_place_stages_a_library_directory(expect):
     """kb/Work PB6016: `--with <place>=<file>` puts the file at that relative place under the run directory, so a probe
     of `COPY text-name OF library-name` can supply its library; a place outside the run directory is refused."""
@@ -185,7 +199,7 @@ def case_050_a_run_past_its_timeout_is_killed_and_exits_124(expect):
 
 def case_055_the_run_has_the_suite_adapter_s_environment(expect):
     d = scratch_dir("run-probe-env-")
-    prog = _plant(d, "env.cob", "import os\nfor k in ('COBOL_USER_LOCALE', 'COBOL_SYSTEM_LOCALE', 'WISEOWL_COBOL_MCS'):\n"
+    prog = _plant(d, "env.cob", "import os\nfor k in ('WISEOWL_COBOL_USER_LOCALE', 'WISEOWL_COBOL_SYSTEM_LOCALE', 'WISEOWL_COBOL_MCS'):\n"
                                 "    print(k, os.environ.get(k))\n")
     status, printed, _ = _run("--root", str(d / "runs"), "--std", "85", "--exe", EXE, str(prog))
     run = _run_directory(printed)

@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Runtime.Repository;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One program unit of the compilation group: its identity, containment, PROGRAM-ID attributes
 /// (ISO §2023:11.10 / §2023:8.6.6), bound model, and the GLOBAL bridges its class must emit (§2023:13.18.27.4 GR2).
@@ -55,6 +55,11 @@ internal sealed class BoundUnit
     /// run (<c>ElementBinders.Freeze</c>; kb/Work PB2361). The binding phases read the unit's binders through
     /// <c>BindSession.Binders</c>, never through the bound unit.</summary>
     public DataBindResult Data = null!;
+    /// <summary>Whether the unit is compiled under an edition before 2002, which it says at the activation boundary
+    /// (<c>ICobolProgram.IsCobol85</c>): its intrinsic argument that breaks the function's argument rules terminates the
+    /// run unit (§1989:A.2.2 p3; kb/Work PB6019). Every back end emits the member from this one test.</summary>
+    [WiseOwl.Cobol.Runtime.EditionDerived]
+    public bool IsCobol85Element => Data.DialectLevel < 2002;
     /// <summary>The Places of this unit's data items, built once binding is done (<c>PlaceTablePass</c>) - what the code
     /// generator reads in place of asking the resolver (kb/Work PB2375).</summary>
     public PlaceTable Places = null!;
@@ -127,7 +132,7 @@ internal sealed record CallBridge(string MemberClrName, ContainerAnchor Anchor, 
 /// <summary>The member shape a <see cref="CallBridge"/> aliases (kb/Work PB1009).</summary>
 internal enum CallBridgeKind
 {
-    /// <summary>A global root's own typed field (<c>ref {ElementType}</c>).</summary>
+    /// <summary>A global root's own typed field (<c>ref {the element type}</c>).</summary>
     Field,
     /// <summary>A Tier-B class's string backing (<c>ref string</c>).</summary>
     Backing,

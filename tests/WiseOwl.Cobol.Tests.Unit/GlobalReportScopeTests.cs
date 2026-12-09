@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -301,7 +301,7 @@ public sealed class GlobalReportScopeTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(level);
             new BinderDriver().Bind(tree!, edition);
@@ -317,13 +317,13 @@ public sealed class GlobalReportScopeTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 85 };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 85 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(85);
             var bound = new BinderDriver().Bind(tree!, edition, frontend.Directives);
             Assert.False(edition.HasErrors, string.Join("\n", edition.Diagnostics));
-            return new ProgramEmitter().Emit(bound, "DRIFTPROBE");
+            return RoslynBackend.Render(bound, "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

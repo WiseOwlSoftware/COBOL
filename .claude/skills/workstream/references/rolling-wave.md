@@ -10,29 +10,33 @@ gathering"; "use this new rolling functionality as it reduces context and token 
 `Workflow({scriptPath: ".claude/skills/workstream/templates/wf_rolling_wave.js", args})`. There is no wave barrier:
 - **Rolling pool.** `concurrency` workers pull groups from one queue, so a freed slot is refilled the moment an
   implementer returns, never after the slowest of the wave.
-- **Review on the branch** (MANDATORY-PRACTICES I10, kb/Work PB3027, PB3381). A DONE implementer's branch is reviewed
-  by ONE read-only `cobol-reviewer` (the `review` skill's branch form) inside its slot THE MOMENT IT RETURNS, a
-  same-file predecessor's too; FINDINGS go to a review finisher and the branch is reviewed again (`review_fix_rounds`,
-  2). Round 1 reviews the whole branch; round 2 and later review ONLY the finisher's diff from the head the last round
+- **The hand-off to the landing driver; review on the branch** (MANDATORY-PRACTICES I10, kb/Work PB3027, PB3381,
+  PB6580). The wave reviews nothing. THE MOMENT an implementer returns READY, DONE or DISCHARGED, ONE mechanical
+  `cobol-locator` runs `landing_driver.py wake`, and the loop's landing driver (DESIGN-orchestrator-loop.md 4.9.2)
+  starts its next cycle within 5 s: a READY branch goes to the train lane, a DONE one to the review lane, whose ONE
+  read-only `cobol-reviewer` (the `review` skill's branch form) reviews it, a same-file predecessor's too; FINDINGS go
+  to the lane's ONE review finisher per head and the branch is reviewed again (`review_lane.REVIEW_FIX_ROUNDS`, 2).
+  The wave returns `staged` (READY) and `handed` (DONE). Round 1 reviews the whole branch; round 2 and later review ONLY the finisher's diff from the head the last round
   reviewed, plus the report's answers. Every finding carries a severity, and `review_findings.py verdict --blocking`
   decides: critical, high and medium block while a finisher can still answer them, critical and high only at the
   round after the last finisher; low never blocks; every non-blocking finding is a LEAD (in the report's `## Review
-  findings` and the wave's `leads`), filed by the enqueue unit's clerk. Owner 2026-10-18: "We should not be holding
+  findings`), filed by the enqueue unit's clerk. Owner 2026-10-18: "We should not be holding
   finished work this long, continually postponing it. Something in our process is flawed." (wave 1118: PB3331's three
   whole-branch rounds found 5, 2 and 1 findings over 2.3 h and the cap turned one LOW finding into a DECISION row).
   Only a branch stamped `Review: CLEAN` at its head is ready; the landing never reviews. `review_findings.py summary
   <scratch>` measures it.
-- **No lander, no train (kb/Work PB3023).** The wave ends when its groups return; every branch reviewed CLEAN is the
+- **No lander, no reviewer (kb/Work PB3023, PB6580).** The wave ends when its groups return; every branch reviewed CLEAN is the
   loop's landing lane's (`land_lane.py`, kb/Work PB3103), which lands each with `scripts/orchestrator/enqueue.py land`
   (the local gate's record read, never re-gated; main merged in, the DEVLOG stamp, the landing checks, one pull request
-  into the merge queue); the `enqueue` unit handles the reviews, the finishers, the re-arms and the leads.
+  into the merge queue); the review lane handles the reviews and their finishers, the `enqueue` unit the other
+  finishers, the re-arms and the leads.
 - **One step per file (kb/Work PB4396, owner 2026-11-01: "One step per file").** The notes whose claims meet on any file
   are ONE group, sized by the turns an implementer holds (`clusters.notes_cap`, the cluster size `plan_wave.py` hands
   `fix_clusters.py`: `model_rules.json` `wave.turns_per_group` + `wave.turns_per_note` per note, under
   `wave.turn_budget_fraction` of the implementer's turn cap), never by a note count; a note on a file a finished
   in-flight branch holds is planned ONTO that branch (its pred merges it first; groups.json `continues`). Past what one
-  implementer holds (multiple editors per file, kb/Work PB4452): work sharing only FILES runs beside the group as a
-  group of its own; work on a MEMBER the group edits is the group's OVERFLOW (groups.json `overflow`), which the next
+  implementer holds (kb/Work PB4452, within one wave; against RUNNING work any shared FILE holds, kb/Work PB6357 item 2):
+  work sharing only FILES runs beside the group as a group of its own; work on a MEMBER the group edits is the group's OVERFLOW (groups.json `overflow`), which the next
   wave plans onto the branch
   the group leaves. The chain lands ONCE, with its last link: the dispatch ledger keeps both records and the branch
   survey reads a link reviewed CLEAN that a later link carries, or will carry, IN FLIGHT (`prune_worktrees.py`
@@ -43,17 +47,16 @@ gathering"; "use this new rolling functionality as it reduces context and token 
   `after: '<predecessor letter>'`. A wave dispatches only the first `wave.links_per_chain` links of each chain (the
   owner's ONE, kb/Work PB3638: "no wave may take hours"), placed in tier order so the highest tier heads the chain;
   the rest wait for the next wave. Where a wave does run a successor, it waits until its
-  predecessor is SETTLED (its review loop ended: CLEAN, FINDINGS n, STOPPED, NO-RESULT or STALE; or it returned
-  unfinished), merges the predecessor's FINAL branch (the review finisher's, when one ran: the reviewed head), and
-  orients from that report's "For the next implementer" section and STATUS.md instead of re-surveying the file.
+  predecessor has returned (the landing driver reviews the predecessor on its own path, kb/Work PB6580), merges the
+  predecessor's branch, and orients from that report's "For the next implementer" section and STATUS.md instead of re-surveying the file.
   A dependency link is another file's step, so NOTHING IS HELD for it (kb/Work PB3381, owner 2026-10-18: "Make the
-  changes now and land the clean links as they come."): a predecessor reviewed CLEAN is ready at once and the
+  changes now and land the clean links as they come."): a predecessor the review lane stamps CLEAN is ready at once and the
   landing lane lands it, the successor's pull request merging on top. The train-era hold (the predecessor "lands
   THROUGH the successor") saved nothing once every branch became its own pull request (kb/Work PB3023, PB3024) and
   only postponed: wave 1118's six-link chain had six groups DONE and none landed in seven hours. Whether a branch carries a predecessor's UNANSWERED findings is read from ONE source,
   the predecessor's FINDINGS FILE (its last verdict: FINDINGS with blocking findings at a head the branch contains),
-  through ONE reader, `review_findings.py last_verdict` (CLI `last-verdict`), which the wave's `predecessorEnd` and
-  `prune_worktrees.py carrying_findings` both call; never from a report stamp, because a review finisher rewrites the
+  through ONE reader, `review_findings.py last_verdict` (CLI `last-verdict`), which `prune_worktrees.py`
+  `carrying_findings` and `lane_findings_file` both call; never from a report stamp, because a review finisher rewrites the
   group's one report for its own branch with no Review line whatever it returns (branch review R3-1). While that
   verdict stands, the survey holds the successor (IN FLIGHT, `waits_on`) until the predecessor's own finisher has
   answered them and landed it. A predecessor CAPPED at the round after its last finisher keeps them for that
@@ -96,7 +99,7 @@ gathering"; "use this new rolling functionality as it reduces context and token 
   the cap exists because the sixth defect in one transcript costs more than a new agent, and the successor keeps the
   cheap part (the learned context) without the expensive part (the long transcript).
 - **Args:** `{ scratch, wave, stop_file, global_stop, concurrency (plan_wave.py wave_concurrency: the gate pool's cap in force, at least 1; kb/Work PB5303),
-  groups: [{ letter, lead, notes, codes, model?, after? }], review_fix_rounds (2), reviewer_ceiling_min (90) }`. A group's `model` is the planner's
+  groups: [{ letter, lead, notes, codes, model?, after? }], gate_fix_rounds (1), gate_await_wait_s (540) }`. A group's `model` is the planner's
   routing (P1, kb/Work PB3868); a group without one runs the `model` of `.claude/agents/cobol-implementer.md`, so one wave can mix Sonnet and Opus groups.
 - **Return payloads are capped** (kb/Work PB1912, owner 2026-10-02): an implementer's `summary` is at most 900 characters,
   `leads` at most 6 of at most 500, and a finisher's final text at most 25 lines, because everything an agent returns is
@@ -118,3 +121,24 @@ gathering"; "use this new rolling functionality as it reduces context and token 
   give a note's `**Sites:**` paragraph its members (`path#Member`, or `` `path` (`member`, ...) ``, a `:line` after
   the path optional: MANDATORY-PRACTICES R3, `work.SITES_RULE`), or `(whole: why)` when the change takes the file throughout (`work.py check` refuses a code file named with neither, and a name the
   file does not declare, for a held note: kb/Work PB3797), or the planner claims the whole file (one step with the wave's other groups on it, and a whole claim neither holds nor is held by RUNNING work: `inflight.hold` needs a member on both sides, kb/Work PB4452); a note with no site block holds nothing and is planned UNPARTITIONED, never held.
+
+## Trains (kb/Work PB6357, owner 2026-11-28)
+
+An implementer runs NO whole-population gate: its targeted tests and the cheap audits, then `python scripts/gate.py --audits-only` (the gate's own
+audit set, kb/Work PB6401) GREEN at its head, then `READY`. THE LOOP RUNS THE TRAIN (kb/Work PB6398,
+`scripts/orchestrator/train_lane.py`, stepped by every landing-lane tick; design section 17.6): it plans a train when READY branches wait and N are
+waiting, a gate slot is free, or the oldest has waited `train.max_wait_min`; builds it (`train.py build`: the first N READY branches, whatever files they share (kb/Work PB6517),
+N from `measured_params.train_n`, merged into `train-<id>` in its own worktree, a member whose merge conflicts turned SPLIT under
+`## Train merge CONFLICT` so a finisher resolves it; then the gate's audits
+on the merged train, each member whose changed path a red audit names turned SPLIT (`mark_red`) and the train rebuilt without it, a red no member
+explains left to the gate, design section 17.7; the report `.pending`);
+gates it ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`, a detached `landing`-class gate in a gate slot); on GREEN releases it (the DONE
+report the review lane reviews once, its HEAD the gated tip with the commits made on the train after its build listed; the landing lane lands it
+with ONE DEVLOG entry) and records it; on RED shelves it (`.red`) and bisects by halves,
+releasing each GREEN subset, until the red member, whose report turns SPLIT (its finisher), and records it red. No operator step:
+`python scripts/orchestrator/train_lane.py status` shows the train in flight, and `train.py plan|build|release|bisect|record` remain the same
+functions by hand (a hand-built train is carried like the lane's). `enqueue.py land` refuses a branch that is no train
+while READY branches no live train carries wait (`--solo "<the owner's words>"` exempts one). Each returned group's tokens are recorded with
+`landing_measure.py group <slug> --notes N --files F --transcript <agent transcript> --cap C`, and the group cap follows the measured tokens per fix.
+Groups: notes sharing a site file are one group (a union over the cap splits by member); related file-unions of one area are packed up to
+`wave.pack_notes_cap` (`clusters.pack_by_cost`); `make_dispatch_specs.py` refuses a group whose notes or files a RUNNING ledger entry holds.

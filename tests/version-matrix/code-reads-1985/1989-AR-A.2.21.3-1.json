@@ -85,5 +85,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#IndexDataItemAdmittedAt: index data item argument refused at 85 only"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#FieldNumCore",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#FieldNumCore",
+   "digest": "52d32ee26780b25bc21a693c9ab91ab871cf9c970aa77b82b71954ca5a24c452"
+  }
+ ]
 }

@@ -70,5 +70,12 @@
   "evidence": "e1_eval.cob/e2_eval.cob at --std 85: nested EVALUATE without END-EVALUATE absorbs the following WHENs (IN-2 only); three-subject ALSO with THRU, NOT and a conditional object selects the first satisfied set and runs its whole multi-statement body including a PERFORM that changes the subject (E-OK, E-OK2 X=2, no WRONG2/OTHER); inline PERFORM VARYING whose selected body changes the subject I: T=011 (WHEN 3 not run after I became 3); GO TO from a WHEN body leaves the statement; period-terminated EVALUATE with no match continues at the next sentence; nonnumeric padding comparison and EVALUATE FALSE. e3_cond.cob: an IF without END-IF as a WHEN body is refused (COBOL2796) at 85 and 2023, as the imperative-statement-1 of the 1985 format requires. cite.py: 'OK  §1985:VI.6.13.4 GR3  (║6.13.4 General Rules║)  the text is in GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/EvaluateEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/EvaluateEmitter.cs#Emit",
+   "digest": "afab549c635d20fdb157e642869132c06a6618241798cc50b885a9c05476db00"
+  }
+ ]
 }

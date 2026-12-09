@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ExceptionSelectionTierDriftTests
 {
     private static string CodeGenDir =>
-        Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "EcEmitter.cs"))!;
+        Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"))!;
 
     /// <summary>The per-tier run-time predicates (the level-2 family test and the EC-I-O test over the raised name) are
     /// written into emitted text by the one renderer alone.</summary>
@@ -66,7 +66,7 @@ public sealed class ExceptionSelectionTierDriftTests
     public void TheRetiredClassifiers_AreGone()
     {
         var stale = new Regex(@"\bClassifyOperand\(|\bModeOrdinal\(|\bBoundWhenOperand\b|\bFileOpenModeOf\(|\bFileOpenedModeOf\(");
-        var offenders = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => stale.IsMatch(File.ReadAllText(f)))
             .Select(Path.GetFileName)
             .ToList();

@@ -54,6 +54,8 @@ LINES: tuple[tuple[tuple[str, ...], ...], ...] = (
     (("lane_classification",), ("source_reads", "inert_watch"), ("inert_lane",)),
     # the gate decides the change's lane through the classification (`lane_classification.CLASSIFICATION.classify`)
     (("lane_classification",), ("gate_host",), ("gate",)),
+    # the real host waits on its test hosts under the hang watchdog, and the driver words its record (kb/Work PB6487)
+    (("gate_watchdog",), ("gate_host",), ("gate_legs",), ("gate",)),
     # the real host measures a tree without the paths that are never work (`coord.NEVER_WORK`, kb/Work PB5433)
     (("coord",), ("gate_host",)),
     # scripts/orchestrator/: the branch survey, its CLI last
@@ -81,6 +83,7 @@ NODES: dict[str, tuple[str, str | None]] = {
     "gate_generated": ("scripts/gate_generated.py", "PB5411"),
     "gate_legs": ("scripts/gate_legs.py", "PB5411"),
     "gate_host": ("scripts/gate_host.py", "PB5433"),
+    "gate_watchdog": ("scripts/gate_watchdog.py", "PB6487"),
     "gate": ("scripts/gate.py", None),
     "lane_classification": ("scripts/lane_classification.py", "PB5398"),
     "source_reads": ("scripts/source_reads.py", "PB5398"),

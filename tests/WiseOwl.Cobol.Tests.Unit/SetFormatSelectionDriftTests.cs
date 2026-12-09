@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -217,7 +220,7 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
             "           SET WS-N UP BY 1", "           STOP RUN.",
         ]);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect),
-            SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline));
+            SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline), new RoslynBackend());
         string message = Assert.Single(r.Errors, e => e.Contains("COBOL2112", StringComparison.Ordinal));
         foreach (var n in named) Assert.Contains(n, message, StringComparison.Ordinal);
         foreach (var a in absent) Assert.DoesNotContain(a, message, StringComparison.Ordinal);
@@ -248,7 +251,7 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
             "       PROCEDURE DIVISION.", "       P1.", $"           {statement}.", "           STOP RUN.",
         ]);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect),
-            SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline));
+            SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline), new RoslynBackend());
         string message = Assert.Single(r.Errors, e => e.Contains("COBOL2112", StringComparison.Ordinal));
         Assert.Contains(format, message, StringComparison.Ordinal);
         const string Label = "absent from this edition";

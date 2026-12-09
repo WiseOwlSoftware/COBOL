@@ -1,20 +1,19 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
 /// <summary>The control-flow verb binder (P7 Step 10l — the audit-extension class mirroring the emitter-side
-/// <c>CodeGen/Verbs/ControlFlowEmitter</c>; a RECORDED deviation from the plan sketch's three-class split
+/// <c>Lowering/Verbs/ControlFlowEmitter</c>; a RECORDED deviation from the plan sketch's three-class split
 /// [Perform/If/ControlFlow] — one class matches the emitter topology and the singular-pattern rule):
 /// STOP RUN/literal, GO TO (plain / DEPENDING / the ALTER-subsystem delegations — host edges until 10n),
 /// EXIT (paragraph/perform/program/section/method/function — the Oo/Udf/Ec dispatches ride host hooks until
@@ -292,7 +291,8 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// (§2023:8.3.3.3.2 / §2023:8.3.3.3 — the literal's written form decides; DECIMAL-POINT IS COMMA is normalized by
     /// <c>ExpressionBinder.CheckLiteral</c> before this, so only the dot form reaches here).</summary>
     private static bool IsIntegerLiteralText(string text) =>
-        !text.Contains('.') && !text.Contains('E') && !text.Contains('e');
+        !text.Contains('.', StringComparison.Ordinal) && !text.Contains('E', StringComparison.Ordinal)
+        && !text.Contains('e', StringComparison.Ordinal);
 
     private void StatusError(string what, string stopRule, string gobackRule) =>
         ctx.Edition.Error(DiagnosticCatalog.TerminationStatusOperand,
@@ -717,7 +717,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         if (op is not BoundOperandError && !IntrinsicResultType.IsIntegerOperand(op))
             ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,
                 $"PERFORM TIMES count '{WrittenSource.Of(t.functionCall() ?? (Antlr4.Runtime.ParserRuleContext?)t.dataReference(), "")}' "
-                + $"shall be an integer ({ctx.Edition.Edition.CiteRule("§1985:VI.6.21.3 SR4", "§2023:14.9.28.3 SR2")}) — an integer data item, an integer literal, or an "
+                + $"shall be an integer ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.28.3 SR2")}) — an integer data item, an integer literal, or an "
                 + "integer-type function-identifier (§2023:15.2 type 5)");
         return op;
     }

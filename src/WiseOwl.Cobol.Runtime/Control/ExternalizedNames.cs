@@ -26,6 +26,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (kb/Work PB2840, PB2991) — and then meets the registered name by this one equality.</item>
 /// </list>
 /// </summary>
+[GeneratedCodeCallable]
 public static class ExternalizedNames
 {
     /// <summary>Form an externalized name from a written literal's content or an identifier's value: leading
@@ -40,6 +41,7 @@ public static class ExternalizedNames
     /// for both ways the name arrives: a literal written in source text (the binder calls it) and an identifier's
     /// value held in a data item (the emitted C# calls it, with the compiled program's edition, because the run time
     /// compares every name by the 2023 mapping and carries no edition of its own).</summary>
+    [GeneratedCodeCallable]
     public static string FormInEdition(string? value, int dialectLevel) => CobolNames.EditionSpelling(Form(value), dialectLevel);
 
     /// <summary>True when <paramref name="written"/> is not already in its formed shape — the one question a

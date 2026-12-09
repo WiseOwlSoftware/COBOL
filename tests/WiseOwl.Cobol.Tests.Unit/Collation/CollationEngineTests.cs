@@ -3,6 +3,7 @@
 using System.Globalization;
 using WiseOwl.Cobol.Runtime.Collation;
 using Xunit;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -68,7 +69,7 @@ public sealed class CollationEngineTests
     [Fact]
     public void Requested_LocaleTailoring_ChangesTheOrder()
     {
-        var es = CollationEngine.ForLocale("es-ES");
+        var es = LocaleCollationResolver.ForLocale("es-ES");
         Assert.True(es.Compare("\U000000F1", "n") > 0);              // ñ after n
         Assert.True(es.Compare("\U000000F1", "o") < 0);              // …and before o
         Assert.True(es.Compare("\U000000F1u", "nz") > 0);            // a LETTER, not n + tilde
@@ -209,21 +210,21 @@ public sealed class CollationEngineTests
 
     /// <summary>kb/Work PB2763: STANDARD-COMPARE's ordering table and level are resolved once, not per call. The same
     /// literal answers the same table instance, each (table, level) the same collator, the root table's level 4 is
-    /// <see cref="CollationEngine.Standard"/> itself, and <see cref="CollationEngine.ClearLocaleCache"/> forgets the
+    /// <see cref="CollationEngine.Standard"/> itself, and <see cref="LocaleCollationResolver.ClearLocaleCache"/> forgets the
     /// literal's resolution with the locales.</summary>
     [Fact]
     public void OrderingTableAndLevel_ResolveOncePerName()
     {
-        Assert.True(CollationEngine.TryGetOrderingTable("es", out var es1));
-        Assert.True(CollationEngine.TryGetOrderingTable("es", out var es2));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("es", out var es1));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("es", out var es2));
         Assert.Same(es1, es2);
-        Assert.False(CollationEngine.TryGetOrderingTable("NO-SUCH-TABLE", out var none));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("NO-SUCH-TABLE", out var none));
         Assert.Same(CollationTable.Root, none);
         Assert.Same(CollationEngine.OrderingAtLevel(es1, 2), CollationEngine.OrderingAtLevel(es2, 2));
         Assert.Same(CollationEngine.Standard, CollationEngine.OrderingAtLevel(CollationTable.Root, 4));
         Assert.Throws<ArgumentOutOfRangeException>(() => CollationEngine.OrderingAtLevel(CollationTable.Root, 5));
-        CollationEngine.ClearLocaleCache();
-        Assert.True(CollationEngine.TryGetOrderingTable("es", out var es3));
+        LocaleCollationResolver.ClearLocaleCache();
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("es", out var es3));
         Assert.NotSame(es1, es3);   // re-resolved from the sources after the cache was cleared
     }
 
@@ -253,25 +254,22 @@ public sealed class CollationEngineTests
         var q = Root.With(strength: CollationStrength.Quaternary);
         Same(q, "a\0", "a");                              // completely ignorable stays ignorable
         Less(q, "a", "A");
-        Assert.Equal(3, q.GetKey("a").LevelCount);
-        Assert.Equal(4, Standard.GetKey("a").LevelCount);
+        Assert.True(q.GetKey("a").Level(4).IsEmpty);          // three weight levels
+        Assert.False(Standard.GetKey("a").Level(4).IsEmpty);  // four
     }
 
     [Fact]
-    public void Keys_LevelsAndByteImage()
+    public void Keys_Levels()
     {
         var k = Root.GetKey("Ab");
         var t = CollationTable.Root;
         Assert.Equal(new[] { t.Lookup('a').Primary, t.Lookup('b').Primary }, k.Primary);
-        Assert.Equal(new[] { 0x20, 0x20 }, k.Secondary);
-        Assert.Equal(new[] { 0x08, 0x02 }, k.Tertiary);
-        Assert.Empty(k.Quaternary);
+        Assert.Equal(new[] { 0x20, 0x20 }, k.Level(2).ToArray());
+        Assert.Equal(new[] { 0x08, 0x02 }, k.Level(3).ToArray());
+        Assert.True(k.Level(4).IsEmpty);
         Assert.Equal(k.Primary, k.Level(1).ToArray());
-        // The byte image orders like CompareTo through the last weight level.
         var words = new[] { "b", "a", "ab", "A", "aa", "" };
         var byKey = words.OrderBy(w => Root.GetKey(w)).ToArray();
-        var byBytes = words.OrderBy(w => Root.GetKey(w).ToByteArray(), Comparer<byte[]>.Create((x, y) => x.AsSpan().SequenceCompareTo(y))).ToArray();
-        Assert.Equal(byKey, byBytes);
         Assert.Equal(new[] { "", "a", "A", "aa", "ab", "b" }, byKey);
         // Keys from different collators refuse to compare.
         Assert.Throws<ArgumentException>(() => Root.GetKey("a").CompareTo(Standard.GetKey("a")));
@@ -281,9 +279,9 @@ public sealed class CollationEngineTests
     [Fact]
     public void IllFormedInput_OrdersDeterministically()
     {
-        Assert.False(CollationEngine.IsWellFormed("\uD800"));
-        Assert.False(CollationEngine.IsWellFormed("a\uDC00b"));
-        Assert.True(CollationEngine.IsWellFormed("a\U0001F600b"));
+        Assert.False(Collator.IsWellFormed("\uD800"));
+        Assert.False(Collator.IsWellFormed("a\uDC00b"));
+        Assert.True(Collator.IsWellFormed("a\U0001F600b"));
         // No exception, antisymmetric, and the same answer twice.
         int c1 = Root.Compare("\uD800", "a"), c2 = Root.Compare("a", "\uD800");
         Assert.True(c1 > 0 && c2 < 0);                        // an unpaired surrogate takes an implicit weight above letters

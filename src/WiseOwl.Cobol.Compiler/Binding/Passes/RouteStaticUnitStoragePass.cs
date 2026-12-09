@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The RouteStaticUnitStorage pass: row 28 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
+/// The RouteStaticUnitStorage pass: row 28 of the per-unit resolve pipeline (StorageCellsClaimed to StaticStorageRouted).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
@@ -19,13 +19,16 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
     public string Name => "RouteStaticUnitStorage";
 
     /// <inheritdoc/>
-    public PassPhase Requires => PassPhase.FilesResolved;
+    public PassPhase Requires => PassPhase.StorageCellsClaimed;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.StaticStorageRouted;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
 
     /// <summary>Route a RECURSIVE unit's WORKING-STORAGE onto the ONE static-field channel (the mechanism the
     /// method-WS D3 pattern established — <see cref="StorageTierSlice.StaticRootFields"/> / <see cref="StorageTierSlice.StaticIndexCells"/>,

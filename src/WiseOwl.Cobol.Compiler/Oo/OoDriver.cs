@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
 
@@ -76,7 +76,7 @@ internal sealed class OoDriver(BindSession session)
             definition.environmentDivision(), session.Edition);
         var synthetic = OoReparent(definition.environmentDivision(), dataDivision: null);
         data.BindDeclarations(synthetic);
-        using (session.Edition.At(definition)) data.DeclareUserWord(iface.Name, UserWordKind.InterfaceName);
+        using (session.Edition.At(definition)) data.Words.DeclareUserWord(iface.Name, UserWordKind.InterfaceName);
         foreach (var proto in iface.Prototypes)
             data.Oo.BindMethodData(proto, session.Sources.Of(proto));
         data.BindResolve(synthetic);
@@ -126,7 +126,7 @@ internal sealed class OoDriver(BindSession session)
         ConfigurationStep.Produce(new ConfigurationSource.Own(classCtx.optionsParagraph()), classData);
         var classSynthetic = OoReparent(classCtx.environmentDivision(), dataDivision: null);
         classData.BindDeclarations(classSynthetic);
-        using (edition.At(classCtx)) classData.DeclareUserWord(cls.Name, UserWordKind.ObjectClassName);
+        using (edition.At(classCtx)) classData.Words.DeclareUserWord(cls.Name, UserWordKind.ObjectClassName);
         classData.BindResolve(classSynthetic);
         var classConfiguration = ConfigurationStep.ForClass(classData);   // what both halves inherit
 
@@ -180,7 +180,7 @@ internal sealed class OoDriver(BindSession session)
         // paragraph holds the specifier (kb/Work PB989) — an expansion's text starts where its skeleton does.
         int position = session.Sources.Of(cls.Symbol).Start.StartIndex;
         var data = session.Binders.ObjectOf(cls).Data;
-        data.Symbols.ResolveFunctionPrototypes(unit: null, repository, position, session.Binders);
+        RepositoryPrototypeBinder.ResolveFunctions(data, unit: null, repository, position, session.Binders);
         // A method contains no program and is contained in none: a CALL or CANCEL literal of its body reaches an outermost program of
         // the compilation group (§2023:8.4.6.3 SR3), the scope both rosters' binders carry (kb/Work PB5963).
         var programsInScope = BinderDriver.ProgramsInScopeOf(caller: null, group, session);
@@ -190,17 +190,17 @@ internal sealed class OoDriver(BindSession session)
             OoCurrentClass = cls.Symbol,   // the SELF/SUPER resolution root (§2023:8.4.3.8; slice 3b)
             ProgramsInScope = programsInScope,
         };
-        data.Symbols.ResolveProgramPrototypes(unit: null, repository, position, session.Binders);
+        RepositoryPrototypeBinder.ResolvePrograms(data, unit: null, repository, position, session.Binders);
         binder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);   // methods fold the same source-ordered >>TURN state (§2023:7.3.25.4 GR6)
         // kb/Work PB971 — the method formals' EC-OO-ARG-OMITTED guards (§2023:14.9.23.4 GR10), before any body binds.
-        Binding.Procedure.EcBinder.MarkFormals(cls.Symbol.Methods, session.Turn, session.Edition.DialectLevel);
-        Binding.Procedure.EcBinder.MarkFormals(cls.Symbol.FactoryMethods, session.Turn, session.Edition.DialectLevel);
+        Binding.Procedure.Verbs.EcBinder.MarkFormals(cls.Symbol.Methods, session.Turn, session.Edition.DialectLevel);
+        Binding.Procedure.Verbs.EcBinder.MarkFormals(cls.Symbol.FactoryMethods, session.Turn, session.Edition.DialectLevel);
         cls.Bound = binder.BindMethodRoster(cls.Symbol, cls.Symbol.Methods);
 
         // The FACTORY roster binds through a SEPARATE binder over the factory forest, with the factory
         // SELF/SUPER context (§2023:14.9.23.3 SR4f/h; §2023:16.2.1 SELF|SUPER "NEW" — OoInFactory).
         var fdata = session.Binders.FactoryOf(cls).Data;
-        fdata.Symbols.ResolveFunctionPrototypes(unit: null, repository, position, session.Binders);
+        RepositoryPrototypeBinder.ResolveFunctions(fdata, unit: null, repository, position, session.Binders);
         var fbinder = new StatementBinder(fdata)
         {
             OoClasses = session.OoClasses,
@@ -208,9 +208,25 @@ internal sealed class OoDriver(BindSession session)
             OoInFactory = true,
             ProgramsInScope = programsInScope,
         };
-        fdata.Symbols.ResolveProgramPrototypes(unit: null, repository, position, session.Binders);
+        RepositoryPrototypeBinder.ResolvePrograms(fdata, unit: null, repository, position, session.Binders);
         fbinder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);
         cls.FactoryBound = fbinder.BindMethodRoster(cls.Symbol, cls.Symbol.FactoryMethods);
+        RecordMethodElements(data, cls.Symbol.Methods, cls.Bound);
+        RecordMethodElements(fdata, cls.Symbol.FactoryMethods, cls.FactoryBound);
+    }
+
+    /// <summary>Record each source method of one class half as a source element (kb/Work PB6388): its statements reach the
+    /// half's files and configuration, its own OPTIONS paragraph governs its body (§2023:11.9.4 GR1) and its own USE
+    /// declaratives are its body's. <paramref name="bound"/>'s methods bind <paramref name="roster"/>'s in order
+    /// (<see cref="StatementBinder.BindMethodRoster"/>).</summary>
+    private void RecordMethodElements(DataBinder data, IReadOnlyList<OoMethodSymbol> roster, BoundProgram bound)
+    {
+        var declaratives = new Dictionary<OoMethodSymbol, IReadOnlyList<BoundDeclarative>>(ReferenceEqualityComparer.Instance);
+        foreach (var (m, b) in roster.Zip(bound.Methods ?? [])) declaratives[m] = b.Declaratives;
+        foreach (var m in data.Oo.BoundMethods)
+            if (m.Origin is OoSymbolOrigin.Source)
+                data.State.ResolvedOperands.RecordElement(session.Sources.Of(m), new ProcedureElement(data.Symbols.Files,
+                    data.State.Configuration, m.MethodOptions ?? data.State.Configuration.Options, declaratives.GetValueOrDefault(m, [])));
     }
 
     /// <summary>Re-shape one OO source element's own divisions into a synthetic <c>programUnit</c> context for the
@@ -228,7 +244,7 @@ internal sealed class OoDriver(BindSession session)
     }
 
     /// <summary>A DataBinder for one OO source element (§2023:10.5): <paramref name="element"/> is the parse node whose
-    /// §2023:8.3.2.2 census the binder declares into (<see cref="OoClassTable.CensusOf"/>, the census the element's
+    /// §2023:8.3.2.2 census the binder declares into (<see cref="Binding.SourceElementScopes.CensusOf"/>, the census the element's
     /// class-name references record into too; a null node, an absent FACTORY or OBJECT paragraph, gets a census of
     /// its own), <paramref name="definition"/> the class or interface definition whose first line decides the
     /// >>LEAP-SECOND state, and <paramref name="ownerClassName"/> what USAGE OBJECT REFERENCE [FACTORY OF]

@@ -129,10 +129,15 @@ NUMBERED_RULE = re.compile(rf"({'|'.join(RULE_KINDS)}) ?(\d+)")
 #: (kb/Work PB4969), where `GR1` is rule 1 of the first. The catalog's ids write it `-L2.1` (DESIGN-spec-conformance-review.md
 #: §2); `rule_designator` is the one writer of the citation form.
 SUBLIST_RULE = re.compile(rf"({'|'.join(RULE_KINDS)}) ?L(\d+)\.(\d+)")
+#: ⛔ THE ONE GRAMMAR OF A TABLE'S PRINTED NUMBER: a body table's `12`, an annex table's `A.1` (§2002:A.1.2.4's caption
+#: "Table A.1 — Communication status key conditions"; kb/Work PB5456). The caption reader (`text_units.CAPTION`), the
+#: segmentation's unit labels (`T12.2`, `TA.1.3`), the checker's `Table n` and this parser all read it here, so a table
+#: its annex numbers is never a paragraph to one reader and a table to another.
+TABLE_NUMBER = r"(?:[A-Z]\.)?\d+"
 #: A UNIT OF UNNUMBERED TEXT (kb/Work PB5449, decision PB5448 point 5) is cited by its own designator: a margin paragraph
 #: `p<n>` (`§2023:8.4.2.1 p3`), a body row of a table `Table <t> row <r>` (`§2023:14.5.1 Table 12 row 2`, written before
 #: `Table <t>`, the whole table, so a scan takes the longer form).
-UNIT_RULE = r"p\d+|Table \d+ row \d+"
+UNIT_RULE = rf"p\d+|Table {TABLE_NUMBER} row \d+"
 #: A NUMBERED ITEM OF A LIST THE CLAUSE PRINTS that no rule designator names (kb/Work PB5449 item 4): `item <n>`, the
 #: item of a later list `item L<m>.<n>` (as `GRL2.1` names a restarted rule list; decision PB5448's `L<m>.<n>` labels),
 #: then the glued sub-item path of the numbered rule's grammar (`item 3c`, `item L2.3c`, `item 4d.2`). It names an
@@ -158,7 +163,7 @@ def _unnamed(pattern: str) -> str:
     return re.sub(r"\(\?P<\w+>", "(?:", pattern)
 
 
-RULE = rf"(?:{_unnamed(NUMBERED_DESIGNATOR)}|Format \d+|{UNIT_RULE}|{_unnamed(ITEM_DESIGNATOR)}|Table \d+)"
+RULE = rf"(?:{_unnamed(NUMBERED_DESIGNATOR)}|Format \d+|{UNIT_RULE}|{_unnamed(ITEM_DESIGNATOR)}|Table {TABLE_NUMBER})"
 _RULE = re.compile(RULE + r"\Z")
 
 #: THE ONE CITATION PATTERN. `edition`/`locator` are the edition form (the locator read loosely here, and per edition
@@ -799,6 +804,9 @@ def self_test() -> int:
         ("parses a glued rule path", parse("§2023:14.9.25.4 GR6d.2").rule == "GR6d.2"),
         ("parses Format n and Table n", parse("§2023:14.9.39 Format 4").rule == "Format 4"
          and parse("§2023:14.5.1 Table 12").rule == "Table 12"),
+        ("parses an annex table and its row (TABLE_NUMBER, kb/Work PB5456)",
+         parse("§2002:A.1.2.4 Table A.1").rule == "Table A.1"  # citation-audit: example
+         and parse("§2002:A.1.2.4 Table A.1 row 3").rule == "Table A.1 row 3"),  # citation-audit: example
         # kb/Work PB5449 item 4: a list item, of a later list, with its glued sub-item path; scanned in prose, its
         # path stops at a word, and a spelling outside the grammar is a loose designator naming the item.
         ("parses the item designator, its later list and its glued path",

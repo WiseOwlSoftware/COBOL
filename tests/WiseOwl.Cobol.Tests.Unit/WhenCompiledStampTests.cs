@@ -1,13 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -61,7 +63,7 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
         try
         {
             CompilationInputs.CompileClock = () => clock;
-            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), SourceFormat: format));
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), SourceFormat: format), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
             Assert.NotNull(result.GeneratedCsPath);
             return File.ReadAllText(result.GeneratedCsPath!);
@@ -111,10 +113,10 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
         string dir2 = Directory.CreateDirectory(Path.Combine(TempDir, "d2")).FullName;
 
         var r1 = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023), OutputPath: Path.Combine(dir1, "out.dll"), SourceFormat: TestSourceFormat.Inline));
+            srcPath, EditionInfo.Of(2023), OutputPath: Path.Combine(dir1, "out.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(r1.Success, string.Join("\n", r1.Errors));
         var r2 = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023), OutputPath: Path.Combine(dir2, "out.dll"), SourceFormat: TestSourceFormat.Inline));
+            srcPath, EditionInfo.Of(2023), OutputPath: Path.Combine(dir2, "out.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(r2.Success, string.Join("\n", r2.Errors));
 
         Assert.Equal(

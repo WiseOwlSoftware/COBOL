@@ -95,6 +95,7 @@ public static partial class CobolEdit
     /// resultant exactly as to any other, at the significand's digit count; a PROHIBITED value the significand cannot
     /// hold exactly raises <see cref="CobolSizeError.ProhibitedInexact"/> here (§2023:14.7.4.3 GR7, kb/Work PB3990), where
     /// <see cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, EditRule[])"/> answers false.</para></summary>
+    [GeneratedCodeCallable]
     public static string FormatFloatStore(Int128 value, int valueScale, string picture, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
         => FormatFloatStoreCore((BigInteger)value, -valueScale, picture, mode, blankWhenZero, commaMode, edits);
 
@@ -102,6 +103,7 @@ public static partial class CobolEdit
     /// (kb/Work R10's <see cref="UInt128"/> carrier, a 16-byte unsigned COMP-5 item's full container value), through
     /// <see cref="UnsignedWideSignificand"/>. ⛔ Distinctly named, never an overload: an <c>int</c> constant converts
     /// implicitly to both wide types (<c>CobolNum.StoreUOrRaise</c>).</summary>
+    [GeneratedCodeCallable]
     public static string FormatFloatStoreU(UInt128 value, int valueScale, string picture, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
     {
         var (sig, scale) = UnsignedWideSignificand(value, valueScale);
@@ -124,10 +126,12 @@ public static partial class CobolEdit
 
     /// <summary>The store of a <see cref="CobolDec"/>-carried sender (a standard-decimal intermediate or another
     /// floating-point edited item's de-edited value).</summary>
+    [GeneratedCodeCallable]
     public static string FormatFloatStore(CobolDec value, string picture, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
         => FormatFloatStoreCore((BigInteger)value.Sig, value.Exp, picture, mode, blankWhenZero, commaMode, edits);
 
     /// <summary>The store of a binary64 sender - through its EXACT value (<see cref="CobolDec.FromBinary64ToOdd"/>), the manner every float-to-fixed landing uses (kb/Work PB623): the receiver's mask rounds the value, so ROUNDED MODE IS PROHIBITED sees 0.1 as the inexact value it is (kb/Work PB1606).</summary>
+    [GeneratedCodeCallable]
     public static string FormatFloatStore(double value, string picture, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
         => FormatFloatStore(CobolDec.FromBinary64ToOdd(value), picture, mode, blankWhenZero, commaMode, edits);
 
@@ -149,11 +153,13 @@ public static partial class CobolEdit
     /// exactly (§2023:14.7.4.3 GR7: the size error condition exists and the resultant is unchanged) — the caller
     /// raises the size error and leaves the receiver alone — else the edited image in <paramref name="image"/>,
     /// the significand rounded to the mask's digits by <paramref name="mode"/> (§2023:14.7.4.3 rules 3 to 10).</summary>
+    [GeneratedCodeCallable]
     public static bool TryFormatFloat(Int128 value, int valueScale, string picture, out string image, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
         => TryFormatFloatCore((BigInteger)value, -valueScale, picture, out image, mode, blankWhenZero, commaMode, edits);
 
     /// <summary>The unsigned-wide lane of <see cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, EditRule[])"/>
     /// (distinctly named — see <see cref="FormatFloatStoreU"/>).</summary>
+    [GeneratedCodeCallable]
     public static bool TryFormatFloatU(UInt128 value, int valueScale, string picture, out string image, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
     {
         var (sig, scale) = UnsignedWideSignificand(value, valueScale);
@@ -161,10 +167,12 @@ public static partial class CobolEdit
     }
 
     /// <inheritdoc cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, EditRule[])"/>
+    [GeneratedCodeCallable]
     public static bool TryFormatFloat(CobolDec value, string picture, out string image, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
         => TryFormatFloatCore((BigInteger)value.Sig, value.Exp, picture, out image, mode, blankWhenZero, commaMode, edits);
 
     /// <inheritdoc cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, EditRule[])"/>
+    [GeneratedCodeCallable]
     public static bool TryFormatFloat(double value, string picture, out string image, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
         => TryFormatFloat(CobolDec.FromBinary64ToOdd(value), picture, out image, mode, blankWhenZero, commaMode, edits);
 
@@ -257,6 +265,7 @@ public static partial class CobolEdit
     /// own normalization (<see cref="NormalizeFloat"/>) with the image left unwritten, so the subsidiary quotient and the
     /// stored one cannot disagree about the item's shape: a value past the exponent's range is the pinned saturated
     /// content and one nearer to zero than the item can hold is zero, exactly as the store leaves them.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec TruncateToFloatShape(CobolDec value, string picture, bool commaMode = false, EditRule[]? edits = null)
     {
         var m = FloatMask.Parse(picture, commaMode, edits);
@@ -307,6 +316,7 @@ public static partial class CobolEdit
     /// would have normalized (a leading zero on a nonzero value), a nonzero exponent on a zero value and every
     /// misplaced character are one and the same mismatch — and the fatal exception is raised before any receiver is
     /// written. With checking off a non-digit contributes zero (the tolerant direction the zoned/packed decoders take).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec DeEditFloat(string image, string picture, bool commaMode = false, EditRule[]? edits = null,
         bool blankWhenZero = false)
     {

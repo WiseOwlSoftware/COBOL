@@ -1,7 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    WiseOwl.Cobol.Compiler.SourceGen — the Roslyn INCREMENTAL SOURCE GENERATOR that emits the exhaustive bound-tree
+    WiseOwl.Cobol.Compiler.SourceGen — the repository's one analyzer assembly of Roslyn INCREMENTAL SOURCE GENERATORS (kb/Work PB6855 folded the
+    CIL catalogue generator in): the bound-tree and emit-tree visitors below, and RuntimeMembersGenerator, which emits RuntimeMembers, the catalogue
+    every CIL reference is imported from (kb/Work PB6850; docs/rearchitecture/DESIGN-backend-abstraction.md section 2.3), from the runtime's
+    [GeneratedCodeCallable] members and Backend.Cil/Catalog/base-library.members.txt. Every generator emits only into a compilation that declares
+    its own marker types or entry types, so each runs harmlessly in the compilations that merely reference the assembly.
+
+    The bound-tree generator is the one that emits the exhaustive bound-tree
     visitor dispatch (rearchitecture EXEC STEP A / PHASE-07 Step 6). It reads the compiler's own sealed Bound*
     record hierarchy through the Roslyn SEMANTIC MODEL (INamedTypeSymbol.BaseType) — no text/regex scan — and emits,
     per [BoundNode]-marked root, a typed I{Root}Visitor<T> + an exhaustive Accept<T>. A consumer that implements a

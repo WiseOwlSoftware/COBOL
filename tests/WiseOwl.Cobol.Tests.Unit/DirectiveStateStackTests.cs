@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -85,7 +86,7 @@ public sealed class DirectiveStateStackTests
                    >>POP REF-MOD-ZERO-LENGTH
                        DISPLAY "OUT"
             """);
-        var s = RefModZeroLengthState.Build(d.RefModZeroLengthEvents);
+        var s = OnOffDirectiveState.Build(d.RefModZeroLengthEvents);
         Assert.True(s.IsOnAt(Line(d, "IN")));
         Assert.False(s.IsOnAt(Line(d, "OUT")));
         Assert.True(s.IsUnspecifiedAt(Line(d, "OUT")));   // back to "not specified", the FLAG-14 i tri-state
@@ -103,7 +104,7 @@ public sealed class DirectiveStateStackTests
                    >>POP PROPAGATE
                        DISPLAY "OUT"
             """);
-        var s = PropagateState.Build(d.PropagateEvents);
+        var s = OnOffDirectiveState.Build(d.PropagateEvents);
         Assert.False(s.IsOnAt(Line(d, "IN")));
         Assert.True(s.IsOnAt(Line(d, "OUT")));
     }
@@ -174,9 +175,9 @@ public sealed class DirectiveStateStackTests
     }
 
     /// <summary>The LEAP-SECOND state the program unit of a <see cref="Directives"/> fixture reads — the binder's own
-    /// fold (<see cref="LeapSecondState"/>, kb/Work PB1378) at a line past the prefix directives.</summary>
+    /// fold (<see cref="OnOffDirectiveState"/>, kb/Work PB1378) at a line past the prefix directives.</summary>
     private static bool LeapSecondAtTheUnit(DirectiveResults results) =>
-        LeapSecondState.Build(results.LeapSecondEvents).IsOnAt(1000);
+        OnOffDirectiveState.Build(results.LeapSecondEvents).IsOnAt(1000);
 
     private static void DefineIsRestored()
     {
@@ -191,7 +192,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 1
             AFTER-SAW-1
             >>END-IF
-            """, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("INSIDE-SAW-2", text);
         Assert.Contains("AFTER-SAW-1", text);
     }
@@ -210,7 +211,7 @@ public sealed class DirectiveStateStackTests
             INSIDE
             >>POP LISTING
             AFTER
-            """, copy, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, copy, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Equal(
             [
                 new TextListingSwitch(TextListingSwitchCause.Directive, true, null, 1),
@@ -224,13 +225,13 @@ public sealed class DirectiveStateStackTests
     {
         // FIXED, PUSH SOURCE, FREE, POP SOURCE: the last line carries a sequence number in columns 1-6, which the
         // fixed-form reading strips and a free-form reading keeps.
-        string text = ReferenceFormatProcessor.NormalizeToFreeForm(
+        string text = LogicalLineConverter.NormalizeToFreeForm(
             "       >>SOURCE FIXED\n"
             + "       >>PUSH SOURCE\n"
             + "       >>SOURCE FREE\n"
             + "FREE-LINE\n"
             + "       >>POP SOURCE\n"
-            + "000100     FIXED-LINE\n");
+            + "000100     FIXED-LINE\n", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob");
         Assert.Contains("FREE-LINE", text);
         Assert.Contains("FIXED-LINE", text);
         Assert.DoesNotContain("000100", text);
@@ -243,7 +244,7 @@ public sealed class DirectiveStateStackTests
     public void ANamedPopWithNothingStored_Warns_AndPopAllDoesNot()
     {
         var bag = new DiagnosticBag();
-        DirectiveSiteProcessor.Process("""
+        DirectiveSiteProcessor.Process(DirectiveLines.Read("""
             >>POP TURN
             >>POP ALL
             >>PUSH ALL
@@ -251,7 +252,7 @@ public sealed class DirectiveStateStackTests
             >>POP TURN
             >>POP LISTING
             >>POP LISTING
-            """, bag, "t.cob");
+            """), bag, "t.cob");
         // line 1: nothing stored; line 4: PUSH ALL stored TURN, so it succeeds; line 5: already restored;
         // line 6: PUSH ALL stored LISTING (a directive with no state still has a save to remove); line 7: gone.
         var warned = bag.Diagnostics.Where(x => x.Code == "COBOL2297").Select(x => x.Location!.Value.Line + 1).ToList();
@@ -298,7 +299,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 1 AND W = 2
             BOTH-STILL-DEFINED
             >>END-IF
-            """, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("BOTH-STILL-DEFINED", text);   // every instance of DEFINE stays in force (GR3)
     }
 
@@ -330,7 +331,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 3
             STILL-3
             >>END-IF
-            """, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("STILL-3", text);
     }
 
@@ -395,7 +396,7 @@ public sealed class DirectiveStateStackTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);

@@ -1,13 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -184,7 +183,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             return new BoundUnsupported($"WRITE record '{WrittenSource.Of(w.recordName(), "")}' not resolvable to a file");
         if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } resolved)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer (kb/Work PB1030)
-        if (!ctx.Validation.ResolveRecordName(resolved, WrittenSource.Of(rn), "WRITE",
+        if (!ctx.Validation.ResolveRecordName(rn, resolved, "WRITE",
                 "record-name-1 \"is the name of a logical record in the file section of the data division and "
                 + "may be qualified\" ("
                 + ctx.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR2, §1985:VIII.4.9.3 SR2, §1985:IX.4.9.3 SR2", "§2023:14.9.51.3 SR5") + ")",
@@ -370,7 +369,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             return new BoundUnsupported($"REWRITE record '{WrittenSource.Of(rw.recordName(), "")}' not resolvable to a file");
         if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } resolved)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer (kb/Work PB1030)
-        if (!ctx.Validation.ResolveRecordName(resolved, WrittenSource.Of(rn), "REWRITE",
+        if (!ctx.Validation.ResolveRecordName(rn, resolved, "REWRITE",
                 "record-name-1 \"is the name of a logical record in the file section of the data division and "
                 + "may be qualified\" ("
                 + ctx.Edition.Edition.CiteRule("§1985:VII.4.5.3 SR2, §1985:VIII.4.6.3 SR2, §1985:IX.4.6.3 SR2", "§2023:14.9.35.3 SR1") + ")",
@@ -547,7 +546,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             // COBOL7737, kb/Work PB6021), which binds the literal by its digits; a sign this arm still sees is a literal
             // that is not that one character-string ('+ 2', '-1.5').
             case BoundNumericLiteral n when IntrinsicResultType.IsIntegerOperand(n)
-                                            && WiseOwl.Cobol.Common.NumericLiteral.IsUnsignedForm(n.Text):
+                                            && WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsUnsignedForm(n.Text):
             case BoundFigurative { Kind: 'Z' }:   // ZERO read numerically is the integer 0 (§2023:8.3.3.6.4 GR4)
                 return;
             default:

@@ -2,11 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -190,7 +191,7 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         string srcPath = Path.Combine(TempDir, "pb5345shapes.cob");
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "pb5345shapes.dll"), SourceFormat: InitialReferenceFormat.Free));
+            srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "pb5345shapes.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
 
         string[] lines = source.Split('\n');
         int firstShapeLine = Array.FindIndex(lines, l => l.Contains("COMPUTE R", StringComparison.Ordinal)) + 1;
@@ -223,7 +224,7 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         string srcPath = Path.Combine(TempDir, "pb5889admitted.cob");
         File.WriteAllText(srcPath, admitted);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "pb5889admitted.dll"), SourceFormat: InitialReferenceFormat.Free));
+            srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "pb5889admitted.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         Assert.True(compiled.Success && compiled.GeneratedCsPath is not null,
             "the admitted shapes did not compile:\n  " + string.Join("\n  ", compiled.Errors));
         string[] cobol = admitted.Split('\n');

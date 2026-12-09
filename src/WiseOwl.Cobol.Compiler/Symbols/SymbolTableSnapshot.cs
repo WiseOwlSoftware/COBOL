@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Symbols;
+namespace WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// ⛔ THE FINISHED SYMBOL TABLE (docs/rearchitecture/DESIGN-listing.md sections 4.1 and 6.7.1): every name the compilation
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Symbols;
 internal sealed record SymbolTableSnapshot(IReadOnlyList<SymbolEntry> Entries);
 
 /// <summary>The class of name an entry is (ISO §2023:8.3.2.2 lists the user-defined words by class). Every class is entered where the
-/// binder declares the name (<c>SymbolTable.EntryStore</c>; DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids") and is an entry
+/// binder declares the name (<c>EntryStore</c>; DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids") and is an entry
 /// of the finished table, a data-name, FILLER entry or condition-name of a data description entry included (step 6b's remainder slice 5).</summary>
 internal enum NameClass
 {
@@ -95,7 +95,7 @@ internal enum NameClass
     /// implicit.</summary>
     CapacityRegister,
     /// <summary>An object-class-name: a class definition's CLASS-ID name, an imported class, or the standard class BASE (§2023:8.4.6.4).
-    /// The compilation group's tier (<c>SymbolTable.ClassNames</c>) declares it.</summary>
+    /// The compilation group's tier (<c>ObjectClassNames</c>) declares it.</summary>
     ObjectClass,
     /// <summary>An interface-name: an interface definition's INTERFACE-ID name or an imported interface (§2023:8.4.6.4).</summary>
     Interface,
@@ -150,7 +150,7 @@ internal enum SymbolUse
 internal sealed record SymbolOccurrence(SymbolPosition At, int Length, SymbolUse Use, SymbolPosition Statement, string? Verb);
 
 /// <summary>The attributes of an entry: one record type per <see cref="NameClass"/>.</summary>
-internal abstract record SymbolAttributes;
+internal closed record SymbolAttributes;
 
 /// <summary>The attributes of an entry whose class no view of the listing reads attributes of (a procedure-name, a configuration-section
 /// name, a prototype-name, a DEBUG-ITEM register, a VARYING counter, an object-class-name, interface-name or parameter-name): the entry is
@@ -183,7 +183,8 @@ internal enum DataSection { File, WorkingStorage, LocalStorage, Linkage, Communi
 /// <param name="Picture">The PICTURE character-string as written, or null.</param>
 /// <param name="Category">The category (ISO §2023:8.5.2), as the standard names it.</param>
 /// <param name="OccursMin">The OCCURS clause's minimum, or null when the item is no table.</param>
-/// <param name="OccursMax">The OCCURS clause's maximum (0 for a dynamic-capacity table), or null.</param>
+/// <param name="OccursMax">The OCCURS clause's maximum, or null when the item is no table or a table of dynamic capacity (which
+/// has no maximum: <paramref name="DynamicCapacity"/>).</param>
 /// <param name="DependingOn">The entry of the OCCURS DEPENDING ON object, or null.</param>
 /// <param name="Indexes">The entries of the index-names its INDEXED BY phrase declares.</param>
 /// <param name="Redefines">The entry the item redefines, or null.</param>
@@ -206,10 +207,24 @@ internal enum DataSection { File, WorkingStorage, LocalStorage, Linkage, Communi
 /// storage (ISO §2023:13.18.58.4 GR2).</param>
 /// <param name="Implicit">The standard defines the item implicitly where the entry that names it is written: a CAPACITY IN
 /// register (ISO §2023:13.18.38.3 SR30).</param>
+/// <param name="DynamicCapacity">The OCCURS DYNAMIC CAPACITY clause (a Format 4 table, ISO §2023:13.18.38) the item is the table of, or
+/// null for every other item.</param>
+/// <param name="CapacityOf">For the implicit register a CAPACITY IN phrase names (ISO §2023:13.18.38.3 SR30), the entry id of the
+/// table whose capacity it is, else null.</param>
 internal sealed record DataAttributes(int Level, int? Parent, DataSection Section, string? Usage, string? Picture, string Category,
     int? OccursMin, int? OccursMax, int? DependingOn, IReadOnlyList<int> Indexes, int? Redefines, int? RenamesFrom, int? RenamesThru,
     bool Global, bool External, bool Based, int? Offset, int? Length, int? Bytes, string? NativeField, string? NativeType,
-    bool TypeDeclaration, bool Implicit) : SymbolAttributes;
+    bool TypeDeclaration, bool Implicit, DynamicCapacityAttributes? DynamicCapacity, int? CapacityOf) : SymbolAttributes;
+
+/// <summary>The phrases of a Format 4 OCCURS clause (ISO §2023:13.18.38), each as the entry writes it.</summary>
+/// <param name="From">integer-4, the minimum capacity of the table (§2023:13.18.38.4 GR16: "If integer-4 is absent, a value of zero is
+/// assumed for it"), or null when the FROM phrase is not written.</param>
+/// <param name="To">integer-5, the expected capacity of the table (§2023:13.18.38.4 GR17), or null when the TO phrase is not
+/// written.</param>
+/// <param name="Initialized">The INITIALIZED phrase is written.</param>
+/// <param name="CapacityRegister">The entry id of the register the CAPACITY IN phrase names (data-name-3, ISO §2023:13.18.38.3 SR30),
+/// or null when the phrase is not written (or its register is refused as a duplicate and so has no entry).</param>
+internal sealed record DynamicCapacityAttributes(int? From, int? To, bool Initialized, int? CapacityRegister);
 
 /// <summary>A condition-name's attributes.</summary>
 /// <param name="ConditionalVariable">The entry of its conditional variable.</param>

@@ -1,12 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -55,21 +54,27 @@ internal readonly record struct InvocationArg(
     public static InvocationArg OfInvokeArgument(Core.InvokeArgumentContext a)
     {
         bool keywordLess = a.VALUE() is null && a.REFERENCE() is null && a.CONTENT() is null;
+        // BY CONTENT and the keyword-less arms write the ONE `expressionArgument` brace (kb/Work PB6437); BY VALUE and BY
+        // REFERENCE write their own operands on this node. The alternatives are exclusive, so each shape is read from
+        // whichever holds it.
+        var operand = a.expressionArgument();
+        var arith = a.arithmeticExpression() ?? operand?.arithmeticExpression();
+        var literal = a.literal() ?? operand?.literal();
+        var address = a.addressIdentifier() ?? operand?.addressIdentifier();
         // ⛔ A KEYWORD-LESS IDENTIFIER ARRIVES INSIDE AN EXPRESSION NODE (kb/Work PB1135, decision R59): the grammar has no
         // bare `dataReference` arm, so that `USING N + 1` is one expression — the sole-identifier reduction (ISO
         // §2023:14.9.4.4 GR8's INVOKE twin) happens HERE, once, for every consumer of the argument (the typed path and the
         // universal path alike), and it is what `Ref` has always meant.
         // A BY REFERENCE receivingIdentifier that is no data reference never gets here: OoBindInvoke refuses it first.
-        var reference = a.receivingIdentifier()?.dataReference() ?? (keywordLess ? ConditionBinder.SoleDataReference(a.arithmeticExpression()) : null);
+        var reference = a.receivingIdentifier()?.dataReference() ?? (keywordLess ? ConditionBinder.SoleDataReference(arith) : null);
         // SELF is identifier-5 under BY CONTENT, BY VALUE or no phrase (kb/Work PB1137), and it arrives as the sole
         // primary of the expression arm (the identifier tier, kb/Work PB1425) — recovered here, once, like `Ref`.
-        bool self = IsSoleSelf(a.arithmeticExpression());
+        bool self = IsSoleSelf(arith);
         return new(
             a.VALUE() is not null, a.REFERENCE() is not null, a.CONTENT() is not null, Omitted: a.OMITTED() is not null,
-            Expression: keywordLess && reference is null && a.literal() is null && a.OMITTED() is null
-                && a.addressIdentifier() is null && !self,
-            a.booleanExpression(), a.arithmeticExpression(), a.literal(), reference,
-            a.addressIdentifier(), self);
+            Expression: keywordLess && reference is null && literal is null && a.OMITTED() is null
+                && address is null && !self,
+            operand?.booleanExpression(), arith, literal, reference, address, self);
     }
 
     /// <summary>The argument is SELF and nothing else (§2023:8.4.3.8). SUPER is not: §2023:8.4.3.8.3 SR3 refuses it as an
@@ -82,13 +87,17 @@ internal readonly record struct InvocationArg(
     /// <c>Expression</c> is set for the arithmetic / boolean arms because the sole-reference and sole-literal
     /// reductions (<c>OoBindInvocationArg</c>) are what recover an identifier-2 or literal-2 that parsed into
     /// one; what survives as an expression genuinely has no storage.</summary>
-    public static InvocationArg OfInlineArgument(Core.ArgumentContext a) => new(
-        ByValueWritten: false, ByReferenceWritten: false, ByContentWritten: false,
-        Omitted: a.OMITTED() is not null,
-        Expression: a.literal() is null && a.OMITTED() is null && a.addressIdentifier() is null
-            && !IsSoleSelf(a.arithmeticExpression()),
-        a.booleanExpression(), a.arithmeticExpression(), a.literal(), Ref: null, a.addressIdentifier(),
-        IsSoleSelf(a.arithmeticExpression()));
+    public static InvocationArg OfInlineArgument(Core.ArgumentContext a)
+    {
+        var operand = a.expressionArgument();   // the ONE operand brace INVOKE's BY CONTENT shares (kb/Work PB6437)
+        bool self = IsSoleSelf(operand?.arithmeticExpression());
+        return new(
+            ByValueWritten: false, ByReferenceWritten: false, ByContentWritten: false,
+            Omitted: a.OMITTED() is not null,
+            Expression: operand?.literal() is null && a.OMITTED() is null && operand?.addressIdentifier() is null && !self,
+            operand?.booleanExpression(), operand?.arithmeticExpression(), operand?.literal(), Ref: null,
+            operand?.addressIdentifier(), self);
+    }
 }
 
 /// <summary>
@@ -285,9 +294,9 @@ internal sealed partial class OoBinder
         // on the left of the tail IS the invocation, whose value is the temporary. The ONE ref-mod reading
         // (ReferenceResolver) is asked for it, so §2023:8.4.3.3.3's rules screen the temp exactly as they screen
         // any other data item.
-        foreach (var rm in imi.refModPart())
+        if (imi.refModPart() is { Length: > 0 } refMods)
         {
-            if (ctx.Refs.RefMods.RefModOf(place, rm, imi.GetText()) is not { } modified)
+            if (ctx.Refs.RefMods.RefModOf(place, refMods, imi, imi.GetText()) is not { } modified)
                 return BoundExprError.Refused(ctx.Edition, "reference-modified inline method invocation");
             place = modified;
         }

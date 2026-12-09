@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>ONE data-name-2 of an OCCURS KEY phrase (ISO §2023:13.18.38) together with the direction word that governs
 /// it: the key's name and its IN/OF qualifiers AS WRITTEN (innermost first, a <see cref="WrittenDataName"/> only the symbol table
@@ -148,20 +148,6 @@ public static class OdoModel
     /// within <paramref name="table"/>.</summary>
     public static int SubscriptPositionOf(DataItem item, DataItem table) =>
         item.SubscriptLevels().IndexOf(table);   // outermost first — SR3's order, from the ONE walk (kb/Work PB877)
-
-    /// <summary>The occurs-depending table among <paramref name="group"/>'s STRICT descendants, or
-    /// <see langword="null"/>. At most one exists in a legal program: §2023:13.18.38.3 SR22 makes it the unique trailing
-    /// variable part of its record, and SR1(b)/SR10 forbid nesting it under another OCCURS — both validated by
-    /// <c>OdoResolvePass</c>, so a first-match scan is exact.</summary>
-    public static DataItem? TableUnder(DataItem group)
-    {
-        foreach (var c in group.Children)
-        {
-            if (c.OccursSpec is { DependingOperand: not null }) return c;
-            if (TableUnder(c) is { } nested) return nested;
-        }
-        return null;
-    }
 
     /// <summary>True when <paramref name="item"/> is <paramref name="ancestor"/> itself or lies within its
     /// subtree (the GR8a/GR8b "data item that describes the group" containment test).</summary>

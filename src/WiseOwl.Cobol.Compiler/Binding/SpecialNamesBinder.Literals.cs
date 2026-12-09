@@ -1,15 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Collation;
 
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -227,7 +226,7 @@ public sealed partial class SpecialNamesBinder
                 // literal's characters when it is a string at all, so one bad operand does not cascade.
                 ClassRule(text);
                 return Of(CobolLiteral.IsStringLiteral(text) ? CobolLiteral.Decode(text) : null);
-            case Core.CobolWordContext w when _host.Symbols.NamesConstant(w):
+            case Core.CobolWordContext w when _host.Symbols.Constants.NamesConstant(w):
                 // A CONSTANT-NAME (§2023:13.10.3 SR2, kb/Work PB1942): "as if literal-1 … were written where constant-name-1
                 // is written" (§2023:13.10.4 GR1), so its literal-1 meets every rule above — the ordinal rule for an integer
                 // (GR3's integer forms included), the class rule otherwise, SR11's zero-length half. Its literal-1 is
@@ -285,7 +284,7 @@ public sealed partial class SpecialNamesBinder
                     + $"({r.CiteRule(Edition.Edition, r.OrdinalItem)})");
                 return null;
             }
-            int ordinal = WiseOwl.Cobol.Validation.IntegerOperandRules.HostValue(digits);
+            int ordinal = WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(digits);
             if (r.InSet is { } inSet)
             {
                 // GR12 a — the ordinal names every character at that position of the IN set (an ALSO group's
@@ -363,7 +362,7 @@ public sealed partial class SpecialNamesBinder
 
     /// <summary>The rule that bars a symbolic-character figurative constant from an ALPHABET or CLASS literal operand: SR11 of
     /// §2023:12.3.7.3, SR5 of §1985:VI.4.5.3.</summary>
-    private string SymbolicBarRule() => Edition.Edition.Cite("§1985:VI.4.5.3 SR5", "§2023:12.3.7.3 SR11");
+    private string SymbolicBarRule() => Edition.Edition.CiteByChain("§2023:12.3.7.3 SR11");
 
     /// <summary>⛔ THE ONE DECODING of a figurative constant written in a SPECIAL-NAMES literal slot (ISO §2023:12.3.7.4
     /// GR10; §2023:8.3.3.6.3 SR1 — "<i>A figurative constant may be used whenever 'literal' appears in a format</i>"): the
@@ -461,7 +460,7 @@ public sealed partial class SpecialNamesBinder
     /// SYMBOLIC CHARACTERS clause, read syntactically because the clauses are order-free (kb/Work PB226), or already
     /// bound. The ONE recognition §2023:12.3.7.3 SR11 asks, of a bare operand and of a concatenation operand alike.</summary>
     internal bool IsSymbolicCharacterName(string word) =>
-        _host.Symbols.IsSymbolicCharacterName(word);
+        _host.Symbols.Configuration.IsSymbolicCharacterName(word);
 
     /// <summary>The characters of an alphabet-entry string literal: a §2023:8.8.3.3 GR3 concatenation folded first — in
     /// the SPECIAL-NAMES environment (§2023:12.3.7.4 GR10's native extremes), with §2023:12.3.7.3 SR11's

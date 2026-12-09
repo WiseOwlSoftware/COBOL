@@ -70,15 +70,15 @@ public sealed class CobolStringPadTests
     public void SpliceInto_DefaultPad_ByteIdentical(string dst, int leftmost, int length, string slice, string expected)
         => Assert.Equal(expected, CobolString.SpliceInto(dst, leftmost, length, slice));
 
-    /// <summary>An out-of-range write is the fatal EC-BOUND-REF-MOD whether or not checking is on (kb/Work PB1707
-    /// part 2, R60): it never leaves the destination untouched and never clamps. A start before position 1 and a
+    /// <summary>An out-of-range write terminates the run unit whether or not checking is on (kb/Work PB1707
+    /// part 2, R60; the condition is raised only when checking is on, kb/Work PB6298): it never leaves the destination untouched and never clamps. A start before position 1 and a
     /// negative specified length are both §2023:8.4.3.3.4 GR5 violations.</summary>
     [Theory]
     [InlineData("ABC", 0, 2)]
     [InlineData("ABC", 2, -1)]
     [InlineData("ABC", 2, 3)]
     public void SpliceInto_OutOfRange_TerminatesWithTheFatalCondition(string dst, int leftmost, int length)
-        => Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException>(
+        => Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException>(
             () => CobolString.SpliceInto(dst, leftmost, length, "z"));
 
     /// <summary>The compiler-chosen window keeps the lenient semantics the range-checked pair gave up: it clamps
@@ -93,7 +93,7 @@ public sealed class CobolStringPadTests
     public void Window_PadsAShortImage_AndRefModDoesNot()
     {
         Assert.Equal("AB   ", CobolString.Window("AB", 1, 5));
-        Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException>(() => CobolString.RefMod("AB", 1, 5));
+        Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException>(() => CobolString.RefMod("AB", 1, 5));
     }
 
     /// <summary>A FIGURATIVE seed (<c>repeat: true</c>) is repeated character by character over every position of

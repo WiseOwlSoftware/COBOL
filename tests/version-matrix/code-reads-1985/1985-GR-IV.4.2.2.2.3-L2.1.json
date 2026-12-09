@@ -2,83 +2,78 @@
  "rule-id": "1985-GR-IV.4.2.2.2.3-L2.1",
  "rule-digest": "0b347e335981",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-005",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-a",
   "sources": {
-   "reader": "2b33b3fd84e577d1e3956cfca3f3e1b4ba342aef6633d8fb66faf257e9af3243",
-   "refuter": "e8a51ee43a12a13170182cd213d5e1e2346f8af4c32efc338396ac4b652905f8"
+   "reader": "7f6f0395c1d3edb2a27e03e040b633ddec750703e8a9c5db06122b8ff90d4f16",
+   "refuter": "9b3fe2fecf4b01c358afac8ffe723fa1dfff45e17741de8575b60db3d13e34ab"
   },
   "imported": {
-   "reader": "f3134f46664bbb606b09721b15322afc6f83d8301b09dda1b7b2884de677ac02",
-   "refuter": "291e5606733be2778833edde89547904fafa5bba9db1a8f518ff50db07662f44"
+   "reader": "9296f47bfb228a9b54ace631ee503de82ff4709958d28eb5784025248b41deda",
+   "refuter": "492e31372aa18927957254fc2aaa3f6947fa0268ddd3e907b40bc463befa8734"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-IV.4.2.2.2.3-L2.1",
-  "verdict": "CONFORMS",
-  "requirement": "At --std 85, a figurative constant in a VALUE clause or associated with a data item (MOVE receiver, comparison operand) is repeated character by character to at least the item's size and truncated on the right to max(1, the item's character positions), before and independent of any JUSTIFIED clause, for every receiver class 85 admits (alphanumeric, alphabetic, edited, group, reference-modified, variable-length group, and numeric under the obsolete ALL-literal association).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#MoveEmitter; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#WriteFill; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#SpliceInto; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundAllLiteral; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillText; src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateSr5",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateSr5",
-    "switches": "via GateSr3 -> ConstructRegistry.Check(Constructs.AllLiteralMulticharNumericRemoved2002): a multi-character ALL literal associated with a numeric/numeric-edited item is accepted at 85 (the SRL3.2 obsolete element) and COBOL0902 at 2002+; the fill itself is the same code at every edition",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "The sizing paths (MoveEmitter whole-width fill / EmitText.RepeatToWidth, the edited arm, PlaceRenderer.WriteFill -> StrSpliceInto repeat, CompareFig) take no edition parameter; grepped _edition/Edition/CobolVersion in MoveEmitter.cs (none) and read FigurativeAssociation.cs for the edition rows.",
-  "behaviour-differs-by-edition": "yes: only legality, not value; MOVE ALL \"12\" TO a numeric or numeric-edited item runs at 85 (12121 / 1212) and is COBOL0902 at 2023",
-  "witnesses-cover": "part: the witness covers ALL literals into reference-modified receivers (incl. a group, a RENAMES, a numeric ref-mod); not exercised: JUSTIFIED receivers (MOVE and VALUE), truncation of a longer ALL literal, size-1 receiver, edited and alphabetic receivers, group VALUE, ODO groups, comparisons in both operand orders, and numeric association at 85",
-  "probes": [
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-005/f1.cob",
-    "printed": "A=[ABABA] B=[ABABA] C=[ABABA] D=[ABC] E=[X] F=[A BA] G=[ABABA] H=[12312] I=[xyzx] J=[12121] K=Y L=N M=Y N=Y O=Y U=[ ABA ] V=Y W=[00000]",
-    "expected": "repeat then truncate to size: JUSTIFIED RIGHT MOVE and VALUE both ABABA (fill precedes justification); ALL \"ABCDE\" to X(3)=ABC; to X(1)=X; XBXX gets ABAB edited = A BA; group MOVE/VALUE fill whole group; compare equal to ABABA in either order, unequal to ALL \"ABA\"; ref-mod (2:3) = ABA"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-005/f1.cob",
-    "printed": "P=[pqp] (CNT=3) Q=[pqpqp] (CNT=5) R=Y S=Y",
-    "expected": "an ODO group receiver is sized at its current length; compare against ALL \"pq\" at that length"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-005/f2.cob",
-    "printed": "85: J=[12121] K=[1212]; 2023: COBOL0902 multi-character ALL literal associated with a numeric or numeric-edited item was removed in COBOL-2002",
-    "expected": "85 admits the obsolete association (SRL3.2) and sizes to 5 / 4 positions"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-005/f3.cob",
-    "printed": "COBOL1657: the VALUE literal ALL\"12\" is alphanumeric but the item is numeric",
-    "expected": "VALUE on a numeric item admits only a numeric literal / ZERO: refused"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:IV.4.2.2.2.3 GRL2.1",
-    "check": "OK  §1985:IV.4.2.2.2.3 GRL2.1  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.1"
-   },
-   {
-    "cite": "§1985:IV.4.2.2.2.3 SRL3.2",
-    "check": "OK  §1985:IV.4.2.2.2.3 SRL3.2  (4.2.2.2.3 Figurative Constant Values)  the text is in SRL3.2"
-   }
-  ],
-  "notes": "Every sized context probed at 85 gives the Amendment-2 result, including the 'prior to JUSTIFIED' clause and variable-length groups. Side observation (not this rule's verdict): the construct row all-literal-multichar-numeric-removed-2002 in src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs cites '§1985:IV.4.2.2.2.3 SR2', which cite.py --check rejects (the right designator is §1985:IV.4.2.2.2.3 SRL3.2); the text surfaces in the COBOL0902 message.",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-GR-IV.4.2.2.2.3-L2.1",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85, when a figurative constant (including ALL literal) is written in a VALUE clause or associated with a data item by MOVE or comparison, its character string must be repeated to the item's size and truncated on the right to max(1, size), before and independently of JUSTIFIED; the witness covers only a reference-modified receiver.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#Classify; src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs#FillText; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#WriteFill; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#ConvertSource; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#CompareFig; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Repeat; src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateSr3; src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateSr5",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateSr3",
+    "switches": "ConstructRegistry row all-literal-multichar-numeric-removed-2002: a multi-character ALL literal associated with a numeric item is accepted with the repeat-and-truncate value at 85 (COBOL0903 obsolete warning), refused at 2002+",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateSr5",
+    "switches": "registry rows for QUOTE/HIGH-VALUE/LOW-VALUE/ALL literal moved to a numeric item (removed or obsolete in 2014/2023): accepted at 85",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition/ConstructRegistry over FigurativeLiterals.cs, PlaceRenderer#WriteFill, CobolString#CompareFig and #Repeat, MoveEmitter#ConvertSource: the repetition and truncation have no edition branch; only the numeric-association legality gates consult the edition.",
+  "behaviour-differs-by-edition": "yes: MOVE ALL \"12\" TO a numeric item is accepted at 85 (12121, obsolete warning) and refused from 2002; the repeat-and-truncate value itself is the same at every edition.",
+  "witnesses-cover": "part: pb1655_all_literal_refmod_receiver exercises a reference-modified receiver; not VALUE ALL on JUSTIFIED or 1-character items, a JUSTIFIED RIGHT receiver, a numeric receiver, a group receiver, an ODO group, level-88 VALUE ALL with SET TO TRUE, or comparisons whose figurative is longer or shorter than the item.",
+  "probes": [
+   {
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c2rep.cob",
+    "printed": "M1 [ABCABCA]; M2 [AB]; M3 [ABABA] (JUST RIGHT receiver); M4 [ABABA] (JUST RIGHT VALUE ALL \"AB\"); M5 [XYZXY][X]; M6 [12121] (+COBOL0903 obsolete warning); M7a [PQRPQRPQ] / M7b [PQRPQRPQ****] (ODO group, object outside, current length 8); M8 EQ; C1 EQ; C2 NE; C3 EQ (X(2) vs ALL \"ABCD\"); C4 NLT; S1 [****] / S2 T (88 VALUE ALL \"*\"); G1 [XYXYXY]; Q1 [\"\"\"\"]; R1 [ABABBC ] (refmod (3:2) from ALL \"ABCDEFGH\"); R2 EQ; M9 [ZZZZQRPQ****] (ODO count 1)",
+    "expected": "repeat on the right to the item's size, then truncate to max(1, size), independent of JUSTIFIED (§1985:IV.4.2.2.2.3 GRL2.1)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c2rep.cob",
+    "printed": "--std 85 accepts MOVE ALL \"12\" TO PIC 9(5) with COBOL0903 obsolete warning, value 12121",
+    "expected": "1985 admits the association as an obsolete element; the value follows GRL2.1"
+   },
+   {
+    "class": "witness",
+    "file": "conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb1655_all_literal_refmod_receiver.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "the .out"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.2.2.2.3 GRL2.1",
+    "check": "OK  §1985:IV.4.2.2.2.3 GRL2.1  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.1"
+   }
+  ],
+  "notes": "The amended (X3.23b-1993) max(1, size) truncation holds for every association probed: MOVE, VALUE (with JUSTIFIED and on a 1-character item), level-88 SET TO TRUE, comparisons with a longer and a shorter figurative, group, ODO group and reference-modified receivers. JUSTIFIED does not shift the filled value. No edition branch in the fill itself."
  },
  "refuter": {
   "rule-id": "1985-GR-IV.4.2.2.2.3-L2.1",
   "refutation": "UPHELD",
-  "classes": "a,c,d,f",
-  "evidence": "cite.py: OK §1985:IV.4.2.2.2.3 GRL2.1 'prior to and independent of the application of any JUSTIFIED clause'. Read §1985 VALUE GR1a/b, SR3, 5.15.6 rules 3/5/6 and INSPECT SR7. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-005/fa.cob at 85: INSPECT REPLACING ALL \"ab\" BY QUOTE -> x\"\"yz and FIRST \"bc\" BY symbolic -> aSSabc (figurative sized to literal-1), CONVERTING \"ac\" TO QUOTES, 88 VALUE ALL \"AB\" on X(5) (true for ABABA, false for AB, SET TRUE gives ABABA), 88 VALUE QUOTES SET TRUE fills 5, IF N3 = ALL \"12\" (obsolete, 121) Y, INITIALIZE REPLACING ALPHANUMERIC BY ALL \"pq\" -> pqp, EVALUATE subject/object and reversed operand order Y, ABA-space vs ALL \"AB\" N. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-005/fb.cob: group VALUE ALL \"pq\" over an ODO group initialised at the maximum (CNT=2 shows pq, CNT=5 pqpqp, §1985 VALUE rule 5), VALUE ALL \"AB\" in an OCCURS entry per occurrence ABAABAABA (rule 6), VALUE QUOTE per occurrence, VALUE ALL \"12\"/ALL \"*\" on ZZ9 -> 121/***, JUSTIFIED VALUE ALL \"ABC\" X(5)=ABCAB and X(2)=AB, alphabetic and XBX0X VALUE ALL -> xyxy/ababa, signed numeric vs ALL \"12\" Y. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-005/ma.cob: MOVE ALL \"12\" TO 9(3)V9 -> 212.0 and TO 9V99 -> 1.00 (sized to 4/3 then moved as an unsigned integer, §1985 MOVE GR4b3). All as the text gives.",
+  "classes": "a,c,d",
+  "evidence": "Probed associations the reader did not: refute-1985-pb6839-a/src/r1.cob (runs/r1-001, --std 85): group VALUE ALL \"ABC\" on a 7-byte group -> [ABCABCA]; group VALUE ALL \"XY\" over an ODO group -> [XYXYXYX] (sized at the maximum occurrences, §1985:VI.5.15.6 GR5); level-88 VALUE ALL \"AB\" on X(5) tests T for ABABA and F for ABABB; MOVE ALL \"AB\" TO XXBXX -> [AB AB] (string sized to the 5 positions, then edited); comparison of PIC 9(3) 111 with ALL \"1\" EQ and 9(4) 1212 with ALL \"12\" EQ (with the COBOL0903 obsolete warning); variable-length reference modification A9(2:L) compared with and moved from ALL \"BA\"/ALL \"XYZ\"/ALL \"PQ\" sized to L at run time (L=3 -> XYZ, L=1 -> P); EVALUATE subject (1:4) against WHEN ALL \"AX\"/ALL \"XY\"/ALL \"AXYP\" selects correctly; HIGH-VALUES vs X(3) EQ; INITIALIZE REPLACING ALPHANUMERIC BY ALL \"MN\" -> [MNMNM]; JUSTIFIED RIGHT receiver of MOVE ALL \"AB\" then = ALL \"AB\" EQ (fill prior to JUSTIFIED). Every association repeats on the right to the item's size and truncates to max(1,size). No edition branch in the fill (grep over FigurativeLiterals.cs/FigurativeConstants.cs: only FigurativeAssociation#GateSr3/#GateSr5 consult the edition, as the reader listed). cite.py: OK  §1985:IV.4.2.2.2.3 GRL2.1 (4.2.2.2.3 Figurative Constant Values) the text is in GRL2.1; OK  §1985:VI.5.15.6 GR5 (5.15.6 Data Description Entries Other Than Condition-Names) the text is in GR5.",
   "edition-sites-missed": [],
   "corrected": ""
  }

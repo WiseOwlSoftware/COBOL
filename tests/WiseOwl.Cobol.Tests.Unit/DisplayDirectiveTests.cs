@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -25,7 +26,7 @@ public sealed class DisplayDirectiveTests
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([], bag, dialectLevel: 2023, permissive: false);
         ConditionalCompilationProcessor.ProcessWithCopy(directives + " PROCEDURE DIVISION.\n", copy,
-            WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (bag.CompileOutput.ToArray(), bag);
     }
 
@@ -198,7 +199,7 @@ public sealed class DisplayDirectiveTests
             string path = Path.Combine(dir, "d.cob");
             File.WriteAllText(path, "       >>DISPLAY \"to-stdout\" 1\n       >>DISPLAY \"to-stderr\" UPON SYSERR\n"
                 + "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB1538D.\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
-            var result = WiseOwl.Cobol.CompilerDriver.Compile(new WiseOwl.Cobol.CompilerDriver.Options(path, EditionInfo.Latest, CheckOnly: true));
+            var result = WiseOwl.Cobol.Compiler.CompilerDriver.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(path, EditionInfo.Latest, CheckOnly: true), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
             Assert.Equal(
                 [new CompileOutputLine(CompileOutputStream.Listing, "to-stdout 1"), new CompileOutputLine(CompileOutputStream.Error, "to-stderr")],

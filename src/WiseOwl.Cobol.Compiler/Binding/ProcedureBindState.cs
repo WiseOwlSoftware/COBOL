@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The state procedure binding keeps that is no fact at all (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1);
@@ -30,6 +30,17 @@ internal sealed class ProcedureBindState
     /// (<c>StatementBinder.BindClassBody</c>; §2023:11.9.4 GR1). Read per statement: the default rounding
     /// (<c>ExpressionBinder</c>) and the arithmetic mode (<c>IntrinsicBinder</c>, <c>SetBinder</c>).</summary>
     public Scoped<OptionsModel> Options { get; } = new();
+
+    /// <summary>Whether the statement or operation now binding is evaluated by native arithmetic under ARITHMETIC IS STANDARD
+    /// (kb/Work PB5648): pushed by <c>StatementBinder.BindStatement</c> around each statement of a source element whose
+    /// arithmetic is STANDARD, and inside it by <c>BinderContext.InOperationArithmetic</c> around each operation of its own,
+    /// and read only through <see cref="InForce"/>.</summary>
+    public Scoped<bool> NativeArithmeticOperation { get; } = new();
+
+    /// <summary>The OPTIONS model in force for the statement now binding over the unit's <paramref name="root"/>: the pushed
+    /// method model, with native arithmetic in force for the statement or operation now binding when it is native
+    /// (<see cref="OptionsModel.InForce"/>, §2002:8.8.1.3).</summary>
+    public OptionsModel InForce(OptionsModel root) => Options.Over(root).InForce(NativeArithmeticOperation.Over(false));
 
     /// <summary>⛔ THE ONE statement-scoped pending PRE-OP queue — every activation that must run BEFORE the carrying
     /// statement, in REGISTRATION order. Its clients register here:
@@ -75,8 +86,7 @@ internal sealed class ProcedureBindState
     /// <summary>The name scope of the method whose statements are CURRENTLY being bound — entered per procedure-table entry
     /// by <c>BinderContext.EnterMethodScope</c>; null while binding program-, object- or factory-level code. A data-name
     /// lookup made while it is entered answers from the method first (§2023:11.7.4 GR5); the storage-claim resolution
-    /// (<c>PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead</c>) and the migration-flag pass (<c>FlagConformancePass</c>) enter it for
-    /// the one method whose names they resolve.</summary>
+    /// (<c>PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead</c>) enters it for the one method whose names it resolves.</summary>
     public Cursor<OoMethodDataScope?> ActiveMethodScope { get; } = new(null);
 
     /// <summary>⛔ THE ONE CLAIM A RECEIVER-PLACING BINDER MAKES (kb/Work PB2078): each of <paramref name="receivers"/> is a

@@ -727,7 +727,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         int depth = Depths(store).Max(), holdings = TreePages(store, store.Meta.HoldingsRoot).Count;
         int bound = M * ((cell.AlternateKeys + 1) * depth) + holdings + WriteBound(cell, depth: 0, LedgerPages(store));
         var before = store.Counters;
-        Assert.Null(a.Rollback());
+        Assert.Null(a.Transactions.Rollback());
         var cost = Since(store, before);
         output.WriteLine($"{shape}: ROLLBACK of {M} records wrote {cost.PagesWritten} pages (d {depth}, holdings {holdings}, bound {bound})");
         Assert.InRange(cost.PagesWritten, 1, bound);
@@ -749,7 +749,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         int ledger = LedgerPages(store);
         store.DropCache();
         before = store.Counters;
-        Assert.Null(a.Commit());
+        Assert.Null(a.Transactions.Commit());
         cost = Since(store, before);
         // page 2 + the TRANSACTIONS tree (at most 2) + the UNDO tree once + the HOLDINGS pages the retirement edits + the
         // promotion's reads (both slots, the ledger, the FREE tree's path: 2.2.1.11's promotion row).

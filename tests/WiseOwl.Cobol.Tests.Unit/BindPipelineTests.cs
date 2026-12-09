@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Passes;
+using System.Linq;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -46,6 +47,32 @@ public sealed class BindPipelineTests
         Assert.True(link < Array.IndexOf(names, "ResolveRedefines"), "the link precedes the REDEFINES entry rules");
     }
 
+    /// <summary>The storage passes after <see cref="PassPhase.FilesResolved"/> are ordered by declared edges, never by list position
+    /// (kb/Work PB6666): the pointer pass asks the EXTERNAL backings and GLOBAL roots the linkage pass makes, the static routing reads
+    /// the bridges and cells the pointer pass claims, and the group tail starts only once the per-unit prefix's last milestone is
+    /// produced.</summary>
+    [Fact]
+    public void StoragePasses_RequireThePhaseOfThePassWhoseFactsTheyRead()
+    {
+        var passes = BindPipeline.Build(program: null!).ToDictionary(p => p.Name);
+        Assert.Equal(passes["CallBindExternalAndGlobal"].Produces, passes["PtrBindBasedAndAddressables"].Requires);
+        Assert.Equal(passes["PtrBindBasedAndAddressables"].Produces, passes["RouteStaticUnitStorage"].Requires);
+        Assert.Equal(BindPipeline.Build(program: null!)[^1].Produces, BindPipeline.GroupTail()[0].Requires);
+    }
+
+    /// <summary>The static routing listed ahead of the pointer pass it reads is a startup error (kb/Work PB6666's scenario): it would
+    /// see no BASED bridge or addressable cell and register the root as a plain static field.</summary>
+    [Fact]
+    public void ValidateDag_StaticRoutingBeforeTheStorageClaims_Throws()
+    {
+        var prefix = BindPipeline.Build(program: null!).ToList();
+        int ptr = prefix.FindIndex(p => p.Name == "PtrBindBasedAndAddressables");
+        int route = prefix.FindIndex(p => p.Name == "RouteStaticUnitStorage");
+        (prefix[ptr], prefix[route]) = (prefix[route], prefix[ptr]);
+        var ex = Assert.Throws<InvalidOperationException>(() => BindPipeline.ValidateDag([.. prefix]));
+        Assert.Contains("RouteStaticUnitStorage", ex.Message);
+    }
+
     /// <summary>A hand-built canonical chain (each pass requires only what a prior pass produced) validates.</summary>
     [Fact]
     public void ValidateDag_CanonicalOrder_DoesNotThrow()
@@ -68,8 +95,8 @@ public sealed class BindPipelineTests
     {
         var passes = new IPassInfo[]
         {
-            new GroupBindPass("storage", PassPhase.UsageCollected, PassPhase.StorageComputed, _ => { }),
-            new GroupBindPass("usage", PassPhase.ProcedureBound, PassPhase.UsageCollected, _ => { }),
+            new GroupBindPass("storage", PassPhase.UsageCollected, PassPhase.StorageComputed, PassFacility.Always, _ => { }),
+            new GroupBindPass("usage", PassPhase.ProcedureBound, PassPhase.UsageCollected, PassFacility.Always, _ => { }),
         };
         var ex = Assert.Throws<InvalidOperationException>(() => BindPipeline.ValidateDag(passes));
         Assert.Contains("storage", ex.Message);
@@ -139,5 +166,35 @@ public sealed class BindPipelineTests
         BindPipeline.ValidateDag(passes);   // must not throw
     }
 
-    private sealed record TestPass(string Name, PassPhase Requires, PassPhase Produces, PassViews Views = default) : IPassInfo;
+    /// <summary>⛔ THE DESCRIPTION-COMPLETION SUBSET IS READ OUT OF THE PIPELINE (kb/Work PB6447): a constant's LENGTH OF operand is
+    /// completed ahead by exactly the passes of <see cref="BindPipeline.Build"/> that declare <see cref="IDescriptionCompletion"/>, in
+    /// the pipeline's order, composing before inheriting. Pinned by name so a change to the subset is a change a reviewer sees.</summary>
+    [Fact]
+    public void DescriptionCompletion_IsThePipelinesDeclaredSubset_InItsOrder()
+    {
+        string[] names = Array.ConvertAll([.. BindPipeline.DescriptionCompletion], p => p.Name);
+        Assert.Equal(["SynthesizeImpliedPictures", "ExpandTypes", "UsageInheritancePass", "InheritSignClauses"], names);
+        var pipeline = Array.ConvertAll([.. BindPipeline.Build(program: null!)], p => p.Name);
+        int[] at = Array.ConvertAll(names, n => Array.IndexOf(pipeline, n));
+        Assert.Equal([.. at.Order()], at);
+        Assert.True(at[^1] < Array.IndexOf(pipeline, "CheckStorageLimits"), "every description is complete before the size limit measures it");
+        BindPipeline.ValidateDescriptionCompletion(BindPipeline.DescriptionCompletion);   // must not throw
+    }
+
+    /// <summary>A composing pass after an inheriting one is refused: the profile as written is recorded between the two stages.</summary>
+    [Fact]
+    public void ValidateDescriptionCompletion_ComposingAfterInheriting_Throws()
+    {
+        var all = BindPipeline.DescriptionCompletion;
+        IDescriptionCompletion[] reordered = [.. all.Where(p => p.Stage is DescriptionStage.Inheritance),
+            .. all.Where(p => p.Stage is DescriptionStage.Composition)];
+        var ex = Assert.Throws<InvalidOperationException>(() => BindPipeline.ValidateDescriptionCompletion(reordered));
+        Assert.Contains("follows the inheriting pass", ex.Message);
+        Assert.Throws<InvalidOperationException>(() => BindPipeline.ValidateDescriptionCompletion([]));
+    }
+
+    private sealed record TestPass(string Name, PassPhase Requires, PassPhase Produces, PassViews Views = default) : IPassInfo
+    {
+        public PassFacility Serves => PassFacility.Always;
+    }
 }

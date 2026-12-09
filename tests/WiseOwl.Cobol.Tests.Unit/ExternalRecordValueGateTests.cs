@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -36,7 +37,7 @@ public sealed class ExternalRecordValueGateTests
             string src = Path.Combine(dir, "pb5072r.cob");
             File.WriteAllText(src, Source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(dialect), Path.Combine(dir, "pb5072r.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(dialect), Path.Combine(dir, "pb5072r.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.Equal(expected, r.Errors.Count(e => e.Contains("COBOL0900") && e.Contains("an EXTERNAL data item")));
         }
         finally { ScratchDirectory.Remove(dir); }

@@ -74,5 +74,12 @@
   "evidence": "Probe refute-1985-136/g2b.cob at --std 85 (runs/g2b-001), SEQUENTIAL access, PIC 9(4) COMP key, two 01 records: READ 1, DELETE, REWRITE -> 'USE 43 / A-AFTER-DELETE 43'; READ (skips deleted 1) gets 2, REWRITE through the second 01 record-name -> 'B-REWRITE-REC2 00', record 2 = 'NEW022'; READ 3, failed START (23), REWRITE -> 'C-AFTER-BADSTART 43'; START NOT LESS 4 + READ 4, key moved to 1, REWRITE -> 'D-REWRITE 00' replaces record 4 (the record read, not the key's); CLOSE + reopen I-O, REWRITE -> 'E-AFTER-REOPEN 43'; READ, READ, REWRITE -> 00. Final file R2 NEW022, R3 NEW-03, R4 NEW-04, R5, R6, then EOF and 46 (VIII.1.3.4 5e3). The gate in RelativeConnector#Rewrite (sequential && !PrevOpWasSuccessfulRead -> 43, slot=_lastSlot) consults no edition. cite.py: 'OK  §1985:VIII.4.6.4 GR2  (4.6.4 General Rules)  the text is in GR2'; 'OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.5c'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  }
+ ]
 }

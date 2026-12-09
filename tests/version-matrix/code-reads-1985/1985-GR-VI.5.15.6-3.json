@@ -2,56 +2,72 @@
  "rule-id": "1985-GR-VI.5.15.6-3",
  "rule-digest": "885aeaa7b740",
  "read": {
-  "pin": "1712645b4772cda5433a5a24f9b7d597298915e6",
-  "slice": "1985-229",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-d",
   "sources": {
-   "reader": "f5081c2e6e45c84bcdd5c0f7a240f2fb217fe751699cc6f6751d3f1db55eeeaf",
-   "refuter": "d4cc1110df77fe77780a50cdb915af235d4469c622c06c4ebe041d9c013c1ef3"
+   "reader": "ec696539bd0eee406a9c35d555877bc05ae245af9517152f2f03625c364ffc42",
+   "refuter": "4b804f648bc9fcef090b9fa6dd5f61888c6524114411d0dc6f5cbb89c44c3aad"
   },
   "imported": {
-   "reader": "a2b58c41131516cb2adf11b295bb0b33cb9d8a8ad6d8d1a34dda29565eb08bdc",
-   "refuter": "df9cccbd8e33c5f6d952a131278c443562542d4e74c677871b784ea76d0d92a2"
+   "reader": "d5c42c3aae74c5a5eccd3ec79e1a165e4e29c8b131bf0e493774d5fef14f0db2",
+   "refuter": "e75683a577a3119b989def2722b402e174da0aedf63a49088ac1371c9c756842"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.5.15.6-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a VALUE clause on a group item must take only a figurative constant (including ALL literal and a symbolic-character) or a nonnumeric literal no longer than the group, must initialize the group's whole area as characters regardless of the subordinate items' descriptions (with the alphanumeric space fill, at the maximum ODO occurrences, and in every occurrence under an OCCURS), and a VALUE clause on any data item subordinate to that group must be refused (condition-name entries excepted).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ValidateValueCategory; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupImageCodec.cs#AreaImageOf; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupImageCodec.cs#ImageInitOf; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#SliceInit; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#MemberFromSlice",
-  "edition-consulted": [],
-  "edition-search": "grep for Edition.Edition/CobolVersion/ConstructRegistry/Constructs./IsAtLeast/DialectBehavior in CheckGroupValueDeclarationsPass.cs, ValueSubject.cs, GroupImageCodec.cs, GroupValueSlicer.cs: none (binder.Edition used only for At/Error). In DataBinder.ValidateValueCategory the only edition consult (FigurativeAssociation.GateAllZeroAsNumeric) is on the NUMERIC elementary subject arm, not the group arm (the group arm is `case PicCategory.Alphanumeric when isNumeric && IsNumericLiteralForm(raw) && subject.IsGroup`).",
-  "behaviour-differs-by-edition": "no: the same probes at --std 2023 print the same values (gv1) and the same refusals (gv2: 3 COBOL1657, 3 COBOL1702, 1 COBOL1740)",
-  "witnesses-cover": "part: 1985-GR-VI_5_15_6-3 and pb207_group_value_area_85 cover the area initialization (incl. REDEFINES under the group, ZEROS, space fill); pb206/pb4610/pb5215 cover size and condition-name neighbours. Not exercised: the refusal of a numeric literal at group level, the refusal of VALUE at a subordinate level, ALL literal / symbolic-character / QUOTE at group level, a group with an ODO table, a group under OCCURS",
+  "requirement": "At COBOL-85 a group-level VALUE takes only a figurative constant or a nonnumeric literal, initializes the group's whole area as characters regardless of the subordinate items' descriptions (an ODO group at its maximum, VI.5.15.6 GR5), and no data description entry subordinate to it (condition-names excepted, the rule being under 5.15.6 'other than condition-names') may carry a VALUE clause.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#GroupSubjectPic; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory; src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs#SliceInit; src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs#MemberFromSlice; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#ImageInitOf; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#AreaImageOf",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory",
+    "switches": "literal-form gates by edition (a national N\"..\" or boolean literal is refused at 85 by ConstructRegistry/LiteralScreen.EditionHasFormat) and the CiteRule text; the group numeric-literal refusal is edition-free",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run",
+    "switches": "CiteRule/CiteRuleByChain only (message text); the subordinate-VALUE refusal is the same at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitValueClause",
+    "switches": "Format 2 (table) VALUE refused below 2002 (Constructs.ValueTableFormat2002)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Dialect|Edition|Year over CheckGroupValueDeclarationsPass.cs, ValueLiteralScreen.cs, GroupValueSlicer.cs, ImageInitializer.cs: the lowering consults no edition.",
+  "behaviour-differs-by-edition": "no: for this rule the area initialization and the subordinate-VALUE refusal are the same; 85 additionally refuses the 2002 literal kinds (national, boolean) and the Format 2 table VALUE.",
+  "witnesses-cover": "part: the witnesses cover the numeric-literal refusal, the area deposit, an edited oversize and a condition-name under a group VALUE; not figurative ALL/QUOTES/ZEROS over numeric subordinates, an ODO group, a nested subordinate group VALUE, or the national-literal edition arm.",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/gv1.cob",
-    "printed": "V1 [XYXYX] [XYX][YX] (VALUE ALL \"XY\" over X(3)+99); V2 [***] (symbolic-character); V3 [\"\"] (QUOTE); V7 [A1] (over PIC A and PIC 9); V8 [      ] (SPACES over PIC 9(3) and 9.9)",
-    "expected": "figurative constants fill the area; characters land without regard to the subordinate categories (GR3)"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/gv1.cob",
-    "printed": "V4 [12ABZZ] 12; V4C TRUE (05 H4 VALUE \"12AB\" with an 88 under its subordinate N4, sibling T4 VALUE \"ZZ\")",
-    "expected": "a group VALUE at an intermediate level; a condition-name subordinate to it is not a VALUE of a data item (5.15.6 heading); a sibling's own VALUE is outside the group"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/val1.cob",
+    "printed": "G1 [AB    ] N1 [AB]; X1 SPACES (88 under the group); G2 [000000]; G3 [XYXYXY]; G4 [\"\"\"]; G8 [      ] (SPACE over 9(3) and ZZ9)",
+    "expected": "area filled as characters, no regard to the numeric/edited subordinates; condition-name admitted"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/gv1.cob",
-    "printed": "V5 [ABCDEFGHI] 3; after MOVE 2 TO C5: V5B [ABCDEF] (group VALUE over OCCURS 1 TO 3 DEPENDING ON C5)",
-    "expected": "initialized as if the DEPENDING ON item held the maximum (§1985:VI.5.15.6 GR5)"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/gv1.cob",
-    "printed": "V6 [PQPQPQ] (05 R6 OCCURS 3 TIMES VALUE \"PQ\" over a group)",
-    "expected": "every occurrence assigned the value (§1985:VI.5.15.6 GR6)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/val1.cob",
+    "printed": "G7 [ABCDEF] N7 3 (ODO 1 TO 3, N7 VALUE 1, then MOVE 3 TO N7)",
+    "expected": "VI.5.15.6 GR5: initialized as if at the maximum, so all 6 characters present"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/gv2.cob",
-    "printed": "COBOL1657 on 01 G1 VALUE 12, 01 G2 VALUE -1, 01 G7 VALUE 1.5; COBOL1702 on A3 (elementary under G3), B4 (two levels down under G4), H5 (subordinate group under G5); COBOL1740 on VALUE \"ABCDEF\" over a 2-character group",
-    "expected": "the literal must be a figurative constant or a nonnumeric literal; no VALUE at subordinate levels; size bound (§1985:VI.5.15.3 SR3)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/vr1.cob",
+    "printed": "error COBOL1657: ... the VALUE literal 123 is numeric but the subject is an alphanumeric group item (§1985:VI.5.15.6 GR3); vr7 (VALUE -5) the same",
+    "expected": "refused: literal must be figurative or nonnumeric"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/vr2.cob",
+    "printed": "error COBOL1702: data item 'N' specifies a VALUE clause and is subordinate to 'G' ... (§1985:VI.5.15.6 GR3); vr3 (subordinate group VALUE) and vr8 (elementary after figurative) the same",
+    "expected": "refused: no VALUE at subordinate levels"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/vr6.cob",
+    "printed": "error COBOL0900: the national literal N\"...\" requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "a 1985 literal is nonnumeric or numeric; refused"
    }
   ],
   "citations": [
@@ -62,17 +78,9 @@
    {
     "cite": "§1985:VI.5.15.6 GR5",
     "check": "OK  §1985:VI.5.15.6 GR5  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR5"
-   },
-   {
-    "cite": "§1985:VI.5.15.6 GR6",
-    "check": "OK  §1985:VI.5.15.6 GR6  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR6"
-   },
-   {
-    "cite": "§1985:VI.5.15.3 SR3",
-    "check": "OK  §1985:VI.5.15.3 SR3  (5.15.3 Syntax Rules)  the text is in SR3"
    }
   ],
-  "notes": "ValidateValueCategory refuses a numeric literal on a group subject, CheckGroupValueDeclarationsPass refuses a VALUE anywhere under a group-VALUE subject, and the GroupImageCodec/GroupValueSlicer path lays the literal's characters over the area and derives each member from its slice. Every probed form agrees with the 1985 text, with no edition branch on the path. The refusal messages cite §2023:13.18.63.3 SR13 at --std 85 (diagnostic citation only).",
+  "notes": "Behaviour conforms in every probe. Nit: COBOL1657's message cites §1985:VI.5.15.6 GR3 but words the 2023 SR13 sentence ('same category as the group item, or a figurative constant permitted in a MOVE ...'); at 85 the two coincide for an alphanumeric group, so the refusal is right and only the paraphrase is the later edition's.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -86,7 +94,7 @@
   "rule-id": "1985-GR-VI.5.15.6-3",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "gv3.cob at --std 85: a group VALUE HIGH-VALUES over PIC 99 + PIC X equals the same group after MOVE HIGH-VALUES (W1 SAME), and the numeric member keeps the raw characters (MOVE N1 TO X2 gives HIGH-VALUES, W2 HV). A group VALUE \"1\" over PIC 9(3) + PIC ZZ9 equals MOVE \"1\" TO the group (W4 SAME) and shows [1     ][1  ][   ]. So the area is set as characters without regard to the members' categories or editing. VALUE \"-12\" over PIC S99 SIGN LEADING SEPARATE gives -12, which tests negative. A nested group under VALUE LOW-VALUE equals LOW-VALUES. Refusals: gv4 group VALUE X\"4142\" (a hexadecimal literal is not a 1985 nonnumeric literal) -> COBOL0900; gv5 a subordinate COMP item -> COBOL1702, a subordinate JUSTIFIED item -> COBOL1702 (both GR4 neighbours), and a subordinate data-item VALUE beside an allowed 88 -> COBOL1702 citing SR13, with the 88 not refused. A grep of CheckGroupValueDeclarationsPass/GroupImageCodec/GroupValueSlicer for CobolVersion|ConstructRegistry|IsAtLeast|DialectBehavior|Constructs. found nothing, which agrees with the reader. cite.py: OK §1985:VI.5.15.6 GR3; OK §1985:VI.5.15.6 GR4.",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/refute-1985-pb6849-d/src/gv4.cob at --std 85 (runs/gv4-001): VALUE symbolic-character STAR over X(2)+9(2) -> '****'; VALUE ALL STAR -> '****'; VALUE ALL ZEROES -> '0000'; VALUE ALL \"AB\" over X(2)+9(3) -> 'ABABA'; a HIGH-VALUES group equals HIGH-VALUES; a group with a subordinate REDEFINES (no VALUE) -> 'AB  ' with D6 spaces. Refusals: gv2 VALUE ALL 5 on a group -> COBOL5506 (an ALL literal must be nonnumeric, §1985:IV.4.2.2.2.3); gv1 (COMP and COMP-3 subordinates) and gv3 (JUSTIFIED, SYNCHRONIZED subordinates) -> COBOL1702 citing §1985:VI.5.15.6 GR4, which the 1985 text states ('must not be specified for a group item containing items subordinate to it with descriptions including JUSTIFIED, SYNCHRONIZED or USAGE (other than USAGE IS DISPLAY)'), so the area-as-characters reading never meets a non-DISPLAY subordinate. cite.py: OK §1985:VI.5.15.6 GR3; OK §1985:VI.5.15.6 GR4; OK §1985:IV.4.2.2.2.3 (it lies in GR6).",
   "edition-sites-missed": [],
   "corrected": ""
  }

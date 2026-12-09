@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
 
@@ -125,7 +126,7 @@ public sealed class BTreeModelTests
         public void Statement(int ops, double insertBias)
         {
             Assert.Equal(StoreStatus.Ok, Store.Enter());
-            var tree = new BTree(Store, KeyOrder, Store.Meta.PrimeRoot);
+            var tree = new PagedTree(Store, KeyOrder, Store.Meta.PrimeRoot);
             for (int i = 0; i < ops; i++)
             {
                 if (Model.Count > 0 && _random.NextDouble() >= insertBias)
@@ -171,7 +172,7 @@ public sealed class BTreeModelTests
 
         private void Check(bool values)
         {
-            var reread = new BTree(Store, KeyOrder, Store.Meta.PrimeRoot);
+            var reread = new PagedTree(Store, KeyOrder, Store.Meta.PrimeRoot);
             var expected = Model.Keys.ToList();
             // Forward and backward, every key; every value on every eighth statement.
             Assert.Equal(StoreStatus.Ok, reread.First(out var forward));

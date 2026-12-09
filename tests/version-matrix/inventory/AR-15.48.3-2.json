@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FormatKindsAdmittedBy",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
  "editions": "2014,2023",
- "notes": "Rule 2 admits a date format OR a combined format - a SET, not one kind. The first implementation inferred this function's kind by name analogy and got it wrong; the rule is now quoted per row. Corroborated by the shared screen and the format set the golden pins."
+ "notes": "Rule 2 admits a date format OR a combined format - a SET, not one kind. The first implementation inferred this function's kind by name analogy and got it wrong; the rule is now quoted per row. Corroborated by the shared screen and the format set the golden pins.",
+ "sets-exception": "no"
 }

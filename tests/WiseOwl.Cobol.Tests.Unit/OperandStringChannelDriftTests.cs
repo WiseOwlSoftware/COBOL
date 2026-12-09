@@ -41,10 +41,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class OperandStringChannelDriftTests
 {
     private static string IntrinsicRendererSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
 
     private static string OperandTextSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "OperandText.cs"));
 
     /// <summary>The body of <c>StrArgVisitor</c> — the intrinsic-argument string channel.</summary>
     private static string StrArgVisitorBody()
@@ -133,12 +133,12 @@ public sealed class OperandStringChannelDriftTests
         // ';', which sank the first draft of this guard (it matched nothing and would have passed green on an
         // empty caller set had the expected list not been asserted).
         var callers = Regex.Matches(renderers, @"StrNum\(ic|StrArgList\(ic,\s*admitNumeric:\s*true")
-            .Select(tok => Regex.Matches(renderers[..tok.Index], @"""(?<fn>\w+)""\s*=>")
+            .Select(tok => Regex.Matches(renderers[..tok.Index], @"""(?<fn>[A-Z0-9-]+)""\s*(?:when\b[^\n]*?)?=>")
                 .Select(m => m.Groups["fn"].Value).LastOrDefault())
             .Where(fn => fn is not null).Distinct().Order().ToList();
-        Assert.True(callers.SequenceEqual(new[] { "BaseConvert", "Concat" }),
+        Assert.True(callers.SequenceEqual(new[] { "BASECONVERT", "CONCAT" }),
             $"the numeric-admitting string entry is reached from [{string.Join(", ", callers)}] — expected "
-            + "exactly [BaseConvert, Concat] (§2023:15.12.3 r1's unsigned-integer-literal argument-1; §2023:15.18.3 r1's "
+            + "exactly [BASECONVERT, CONCAT] (§2023:15.12.3 r1's unsigned-integer-literal argument-1; §2023:15.18.3 r1's "
             + "class-numeric list). If a new function legitimately admits numeric literals, add it here WITH "
             + "the §15.x.3 rule that says so.");
     }
@@ -168,7 +168,7 @@ public sealed class OperandStringChannelDriftTests
         // which is how PB25 shipped.
         // BoundCurrentRecord (kb/Work PB339) is DELEGATED: its image is the ISO §2023:14.9.30.4 GR4b current
         // record — the record area sliced to the §2023:13.18.43.4 GR16 byte count — written down once in
-        // OperandText.CurrentRecordImage, so the intrinsic-argument channel forwards rather than going loud.
+        // RecordAreaImage.CurrentRecord, so the intrinsic-argument channel forwards rather than going loud.
         // No intrinsic argument can BE one today (it is built only for a READ/RETURN INTO implicit MOVE), and
         // a loud arm for an unreachable-but-imageable operand is precisely PB25's wrong-stage failure.
         // BoundPredefinedNull (kb/Work PB1427) is DELEGATED to the one rule, which THROWS: the predefined NULL is
@@ -194,10 +194,10 @@ public sealed class OperandStringChannelDriftTests
     public void ThereIsExactlyOneNumericOperandChannel()
     {
         var impls = new List<string>();
-        foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
+        foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
-            string rel = Path.GetRelativePath(TestRepo.Src("WiseOwl.Cobol.Compiler"), f).Replace('\\', '/');
+            string rel = Path.GetRelativePath(root, f).Replace('\\', '/');
             if (rel.StartsWith("obj/", StringComparison.Ordinal) || rel.StartsWith("bin/", StringComparison.Ordinal))
                 continue;
             foreach (Match m in Regex.Matches(File.ReadAllText(f),

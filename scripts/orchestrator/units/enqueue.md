@@ -7,19 +7,21 @@ in again if it moved meanwhile (no second gate: the merge group runs the whole p
 entry, runs the landing checks and hands the branch to GitHub's merge queue as one pull request. Main takes only queued
 pull requests, so while `ruleset.py check` does not report the queue ACTIVE the script refuses before it merges or
 gates anything (exit 8). THE LANDING LANE runs it, not this unit (kb/Work PB3103; DESIGN-orchestrator-loop.md section
-4.9): the supervisor ticks `python scripts/orchestrator/land_lane.py tick` beside every unit, which starts
-`enqueue.py land` for every branch WAITING TO LAND the moment it is ready and retries what a script can see end. THE
-REVIEW LANE reviews and finishes conflicts beside it (kb/Work PB3608; design section 4.9.1): right after each of those
-ticks the supervisor ticks `python scripts/orchestrator/review_lane.py tick`, which starts ONE read-only `cobol-reviewer`
-for every branch WAITING FOR REVIEW and ONE `cobol-finisher` for every CONFLICT stop, each its own headless session.
+4.9): the landing driver (`landing_driver.py`, kb/Work PB6580, which the supervisor keeps running beside every unit)
+ticks `python scripts/orchestrator/land_lane.py tick`, which starts `enqueue.py land` for every branch WAITING TO LAND the
+moment it is ready and retries what a script can see end. THE REVIEW LANE reviews and finishes beside it (kb/Work PB3608;
+design section 4.9.1): right after each of those ticks the driver ticks `python scripts/orchestrator/review_lane.py tick`,
+which starts ONE read-only `cobol-reviewer` for every branch WAITING FOR REVIEW and ONE `cobol-finisher` for every
+CONFLICT stop and review FINDINGS verdict, each its own headless session.
 This unit keeps the judgment the lanes cannot make: the review lane's holds, the finishers of every other stop, the
 leads, the records and the ledger.
 1. Load the `workstream` skill; read
    .claude/skills/workstream/references/landing.md.
 2. THE REVIEW LANE'S RESULTS (MANDATORY-PRACTICES I10; kb/Work PB3027, PB3608). This step starts no reviewer: the lane
    reviews every row `python scripts/prune_worktrees.py --brief` lists WAITING FOR REVIEW (a DONE branch whose report
-   carries no `Review: CLEAN` stamp at its tip: a branch finished outside a rolling wave, a finisher's new tip, or one
-   whose wave stopped before its review) and restarts a reviewer that was killed. Read `python
+   carries no `Review: CLEAN` stamp at its tip: a rolling wave's DONE branch, which the wave hands to the landing driver
+   and never reviews itself (kb/Work PB6580), a branch finished outside a wave, or a finisher's new tip) and restarts a
+   reviewer that was killed. Read `python
    scripts/orchestrator/review_lane.py status`: one line per reviewer and finisher, and a `HOLD` line per branch only
    you or the operator can resolve. When its header says the lane has never ticked or is STALE (the supervisor's lane is
    off or failing, or `-LandLaneSeconds 0` leaves it no landing tick to follow), first make the survey fresh: when
@@ -27,7 +29,7 @@ leads, the records and the ledger.
    `land_lane.py tick` ONCE (step 3's tick, taking the survey the review lane reads). Then run `python
    scripts/orchestrator/review_lane.py tick` ONCE (the same deterministic lane: it starts exactly what a supervisor tick
    would; on a survey older than `land_lane.SURVEY_MAX_AGE_MIN` it starts nothing and says so) and read `status` again. A CLEAN stamp makes the row WAITING TO LAND for step
-   3; a FINDINGS stamp makes it a DECISION row whose finisher the next wave plans (plan_wave.py). Never fix a finding
+   3; a FINDINGS stamp makes it a DECISION row whose finisher the review lane starts at once (review_lane.py, kb/Work PB6578), or the next wave plans (plan_wave.py) for the capped round. Never fix a finding
    here. By hold: reviewers that ended with no verdict at one head (STALLED at the ceiling, killed, a stalled model),
    or a findings file torn other than by a cut-off append: dispatch ONE read-only `cobol-reviewer` yourself (Agent
    tool, model opus) whose prompt gives the branch, its worktree, its tip, its report, the findings file (the
@@ -36,7 +38,10 @@ leads, the records and the ledger.
    replaced by one `-`; a torn one is mended first, by the remedy the hold names), the reviewer's own scratch directory (the findings file's name without `.jsonl`, `<coord>/scratch/review-<branch>/`: it creates it and keeps every probe and log it writes outside the worktree there, never in the session scratchpad, MANDATORY-PRACTICES P16), the reviewer label `enqueue-review-<branch>-r1`, the round, both stop files, and says: follow "The branch
    form" of `.claude/skills/review/SKILL.md`; a conflict finisher that ended with the head unchanged: read its report
    (`review_lane.py status` names its log), and either re-arm the branch (step 3, a stop resolved with no commit) or
-   send a finisher (step 4). Then `python scripts/orchestrator/review_lane.py collect <branch> ...` (until you collect, the
+   send a finisher (step 4); review FINDINGS finishers that ended twice with the head unchanged (the HOLD line says
+   "handed back"): dispatch nothing, since the next wave's planner plans that branch's finisher with the findings file the
+   HOLD line names (`prune_worktrees.findings_handed_back`, kb/Work PB6578); read the two finishers' reports (`status` names their logs)
+   and file what blocked them. Then `python scripts/orchestrator/review_lane.py collect <branch> ...` (until you collect, the
    lane starts no review of a held branch, so your reviewer is the only one of its round, even in the lane's own file once
    the operator has mended it, kb/Work PB4049). A branch whose
    lane attempt stopped `UNREVIEWED` (exit 11) reads STOPPED, not WAITING FOR REVIEW, so the lane does not review it:
@@ -76,9 +81,10 @@ leads, the records and the ledger.
      nothing is red, kb/Work PB3527, PB3662; or exit 13: another
      `land` of the branch holds the worktree's land lock, nothing ran and nothing is red, kb/Work PB3310; or exit 15,
      `PREDECESSOR QUEUED`: the branch merged a predecessor whose pull request is still open and carries its stamped DEVLOG
-     entry beside its own, nothing queued and nothing red, kb/Work PB3145) and
+     entry beside its own, nothing queued and nothing red, kb/Work PB3145; or exit 18, `TRAIN WAITING`: READY branches wait for a train and the branch is no train, nothing ran,
+     kb/Work PB6357) and
      `RETRY-ONCE` (a first exit 2 or 9, or a runner that DIED): the lane's own; it retries them (exit 12 once the gate lock is free, exit 13 once the land lock is free, exit 15 once no
-     open pull request owns a DEVLOG entry the branch carries).
+     open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits).
      Nothing to do here.
    - `HALT` (exit 8, `QUEUE NOT ACTIVE`): the lane starts no landing until the operator runs `land_lane.py clear-halt`
      once `ruleset.py check` reports ACTIVE; it already named it in the running account's mailbox (kb/Work PB6094). Land nothing another way:
@@ -128,10 +134,11 @@ leads, the records and the ledger.
    stays clean). You cannot PUBLISH it (a headless
    session has no Artifact tool): the supervisor announces the owed publish after you end, and the attended session
    publishes `{COORD}\ledger.html` to the owner's artifact. Do not look for a way around that.
-8. Write the handoff (`landed`; the branches still pending, an ENQUEUED one with its PR number; `next_unit` null unless
+8. Write the handoff (`landed` is an object, `commits`, `gap_before`, `gap_after` and `devlog_entry`, and is omitted when
+   nothing landed; the branches still pending, an ENQUEUED one with its PR number; `next_unit` null unless
    you know better). ⛔ NEVER name `enqueue` as `next_unit` to wait for a pull request to merge, for the lane to land a
    branch, or for a review to finish (kb/Work PB4180): the landing lane and the review lane own all of that beside every
-   unit, so an enqueue unit spent waiting is a whole Opus session that produces nothing while the waves and campaigns
+   unit, so an enqueue unit spent waiting is a whole session that produces nothing while the waves and campaigns
    wait behind it (28 such chains, 75 units, 49.6 hours, 2026-10-01 to 2026-10-30). Name a successor only for work no
    lane owns: a STOPPED, BOUNCED or DECISION row a finisher or the operator must resolve, an uncollected lane attempt,
    or leads still to file. Write what the lanes are waiting on in the `summary` and the pending branches, with

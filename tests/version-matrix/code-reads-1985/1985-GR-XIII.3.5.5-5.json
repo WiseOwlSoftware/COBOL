@@ -2,64 +2,73 @@
  "rule-id": "1985-GR-XIII.3.5.5-5",
  "rule-digest": "1123e9a95b56",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-150",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-a",
   "sources": {
-   "reader": "7697c568dbb2a3c85cecd17e51af211a6f653d5e6cb0624595d46d53a5bde9a3",
-   "refuter": "1cf85c8f5c2ce69b9820c2199aa1ac9137fc69e3e23d294d2de8dae79b62d502"
+   "reader": "01a8493b21c23c81424ac4bdc691e20d2fcceef19773356021c246dc5f5d887b",
+   "refuter": "dcb0c03ecaaf77edd697fc6c5513c6bfa3c9d7cb361ae556cfa8632e9ced90e9"
   },
   "imported": {
-   "reader": "c704d43171e0de7d50c9bc66de735abced1c4347c3b854cddaccff646a9fff0c",
-   "refuter": "85c31d70ed5fc6ffa767f23edafe9df8cc83138d036d8013d9afb02e9e006ec3"
+   "reader": "db2f16628a48c35e3afc0d309cbd321ac32734750f34b286ba17ab890e4f5e4c",
+   "refuter": "01662d6f92fbc2f0270f0cd4bcc1114f0cfaba43d1f93b4580a55c54c82dcba5"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.5.5-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 every page advance the RWCS executes (a body group that does not fit, LINE integer ON NEXT PAGE, an absolute LINE not beyond LINE-COUNTER, NEXT GROUP NEXT PAGE, the report heading alone on its page, the report footing ON NEXT PAGE) adds one to PAGE-COUNTER, from whatever value it holds, including a procedurally moved one; WITH RESET does not exist at 85.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportNextGroupClause",
+  "requirement": "PAGE-COUNTER is incremented by exactly one at every page advance the RWCS executes (body-group fit failure, LINE NEXT PAGE, NEXT GROUP NEXT PAGE, a report heading alone on page 1, a report footing on a page by itself, the saved-next-group advance), from whatever value it holds, including one set by the program, and not when a SUPPRESSed group takes no advance.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#Feed; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#PageCounter; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SetPageCounter",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportNextGroupClause",
-    "switches": "Constructs.ReportNextPageReset2002: WITH RESET refused below 2002 (COBOL0900), so _resetPageCounterAtAdvance is never set at 85 and PageFeed takes the +1 arm",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#Feed",
+    "switches": "ResetPageCounterAtAdvance (NEXT GROUP NEXT PAGE WITH RESET sets 1 instead of +1); the flag is only ever set by a WITH RESET clause, which cannot reach the runtime at 85",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AdvancePage",
-    "switches": "DialectBehavior.ControlFootingPageGroupsSeePriorControlValues (via WithPageGroupControlValues): which control values the page groups see; not the counter",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportNextGroupClause",
+    "switches": "refuses the 2002 WITH RESET phrase at 85 (COBOL0900)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+    "switches": "SavedNextGroupForcesPageAdvance (from 2002): when the saved-integer advance is taken; one Feed per advance either way",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "PageFeed is the one site that changes PAGE-COUNTER on an advance (PageCounter = reset ? 1 : PageCounter + 1); it reads no edition. grep of 'PageFeed(' shows the three callers (AdvancePage, ApplyNextGroup RH NEXT PAGE, report footing own page).",
-  "behaviour-differs-by-edition": "yes: from 2002 a NEXT GROUP NEXT PAGE WITH RESET sets PAGE-COUNTER to 1 at the next advance; at 85 the phrase is refused (COBOL0900), so every advance adds one",
-  "witnesses-cover": "part: g85_bf35_07 covers the overflow advance, the RH NEXT PAGE and the RF ON NEXT PAGE advances; LINE ON NEXT PAGE, an absolute LINE not beyond LINE-COUNTER, and counting from a moved 999999 and 0 are probe-only",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: from 2002 a NEXT GROUP NEXT PAGE WITH RESET makes the next advance set PAGE-COUNTER to 1; at 85 the phrase is refused and every advance adds one",
+  "witnesses-cover": "part: g85_bf35_07 covers a fit-failure advance and re-INITIATE; RH NEXT GROUP NEXT PAGE, LINE NEXT PAGE, NEXT GROUP NEXT PAGE, RF on its own page and a program-set value near the 999999 bound are probed",
   "probes": [
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-150/pc1.cob",
-    "printed": "MOVE 999999; overflow advance -> PH: PC 01000000 LC 00; MOVE 0; D-NP LINE 3 ON NEXT PAGE -> PH: PC 00000001; D-AB LINE 2 after LC 3 -> PH: PC 00000002",
-    "expected": "+1 at each advance: 1000000, 1, 2"
+    "class": "a,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-a/p4pc.cob",
+    "printed": "INITIATE PC 1; RH NEXT GROUP NEXT PAGE -> PH page 2; LINE 4 ON NEXT PAGE -> 3; NEXT GROUP NEXT PAGE then DX -> 4; MOVE 999999 TO PAGE-COUNTER then advance -> PF 0999999, PH 1000000; TERMINATE RF LINE 2 ON NEXT PAGE -> 'RF 1000001'; RE-INITIATE PC 1",
+    "expected": "+1 at each advance, from the program-set value"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-a/p6sup.cob",
+    "printed": "SUPPRESSed RH with NEXT GROUP NEXT PAGE: PC stays 1; SUPPRESSed detail that would not fit: PC stays 1; next real advance -> PC 2",
+    "expected": "no advance, no increment, for a suppressed group (§1985:XIII.3.20.4 GR9b)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-150/pcr.cob",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-a/p11reset.cob",
     "printed": "error COBOL0900: the WITH RESET phrase of NEXT GROUP NEXT PAGE ... requires COBOL-2002 (targeting COBOL-85)",
-    "expected": "refused: §1985:XIII.3.9.2 Format 1 prints NEXT PAGE with no WITH RESET"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-150/pc1.cob",
-    "printed": "--std 2023: identical trace",
-    "expected": "same"
+    "expected": "2002 phrase refused at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.5.5 GR5",
     "check": "OK  §1985:XIII.3.5.5 GR5  (3.5.5 PAGE-COUNTER Rules)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:XIII.3.10.6 GR4",
+    "check": "OK  §1985:XIII.3.10.6 GR4  (3.10.6 Report Heading Group Presentation Rules)  the text is in GR4"
    }
   ],
-  "notes": "Witness g85_bf35_07 MATCHes at 85. 1000000 exceeds the 1..999999 range the register must be capable of (§1985:XIII.1.2.2); beyond it the capacity is the implementor's (32-bit unsigned).",
+  "notes": "Every page advance funnels through PageAdvance.Feed (via ReportGroupPresentation.PageFeed from AdvancePage, the RH NEXT PAGE arm of ApplyNextGroup, and the RF own-page arm of PresentHeadingFooting), which does PageCounter + 1. The register is a 32-bit unsigned carrier, wider than 1985's 999999 minimum.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -72,8 +81,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.5.5-5",
   "refutation": "UPHELD",
-  "classes": "b,c,f",
-  "evidence": "I tested two places where the 1985 text implies no page advance, and the reader tested neither. (1) refute-1985-150/sup.cob (runs/sup-001): the detail that does not fit (LC 05, LAST DETAIL 5) is SUPPRESSed in its USE BEFORE REPORTING. No PH and no advance followed, PC stayed 00000001 and LC 05. The next unsuppressed GENERATE advanced, giving 'PH: PC 00000002 LC 00', and the file shows 04, a form feed, PH 00000002, 06. This fits §1985:XIII.3.20.4 GR12, under which the advance follows only 'after determining that the body group is to be presented' (cite.py: OK  §1985:XIII.3.20.4 GR12  (3.20.4 General Rules)  the text is in GR12). (2) refute-1985-150/cfnp.cob (runs/cfnp-001): CONTROL FOOTING FINAL NEXT GROUP NEXT PAGE at TERMINATE, then PF LINE 9, then RF LINE PLUS 1. The 1985 rule sets LINE-COUNTER to FOOTING rather than advancing (cite.py: OK  §1985:XIII.3.10.8 GR6c  (3.10.8 Body Group Presentation Rules)  the text is in GR6c). The output was PF: PC 000001 LC 08, RF: PC 000001 LC 09, one page: no page advance and no extra increment. cite.py: OK  §1985:XIII.3.5.5 GR5  (3.5.5 PAGE-COUNTER Rules)  the text is in GR5.",
+  "classes": "b,d,f",
+  "evidence": "Probe r4pc.cob (run runs/r4pc-001, --std 85). Two reports share one file: R1's page advances leave PAGE-COUNTER OF R2 at 1. An overflow with PH and PF both SUPPRESSed still advances the page (PC 1->2). MOVE 0 TO PAGE-COUNTER OF R1 followed by a page advance makes the PH show 000001, an increment from the zero the program set (SR6). The 1985 saved-NEXT-GROUP double advance: DS NEXT GROUP 7, presented at line 8, leaves LC 10 and saves 7. DA LINE 5 then fails fit test 3a, advances, sets LC to 7, fails 3a again and advances a second time. The output is PF 000000, PH 000001, PF 000001, PH 000002, then DA on page 2: one increment per advance, the page with no body groups included. Every advance goes through PageAdvance.cs#Feed. cite.py: 'OK  §1985:XIII.3.5.5 GR5  (3.5.5 PAGE-COUNTER Rules)  the text is in GR5'; 'OK  §1985:XIII.3.5.5 SR6  (3.5.5 PAGE-COUNTER Rules)  the text is in SR6'; 'OK  §1985:XIII.3.10.8 GR3  (3.10.8 Body Group Presentation Rules)  the text is in GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

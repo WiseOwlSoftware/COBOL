@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>One DECODED PICTURE EDITING literal — its content AND the literal CLASS the source wrote it in.
 /// <para>⛔ The class is carried, not dropped, because ISO §2023:13.18.40.3 SR9 is a rule ABOUT it: "If USAGE IS
@@ -135,7 +135,7 @@ public static class PictureAnalyzer
         // The count is over character-string-1 AS WRITTEN — SR6's second sentence ("the length of the integer,
         // not the length of the constant-name, is counted toward the maximum number of characters in
         // character-string-1") fixes that reading, and it is already the form that reaches here:
-        // DataBinder.Constants.ExpandPicConstants has rewritten every `(constant-name)` to `(integer)` in the
+        // DataBinder.IntegerOperands.ExpandPicConstants has rewritten every `(constant-name)` to `(integer)` in the
         // SOURCE string before Analyze sees it. Measured on the WRITTEN string, not the expansion, because the
         // expanded reading would outlaw `PIC X(30000)` — four characters long (kb/Work PB532). A space is not a
         // picture symbol (SR2), so the spaces ExpandRepeats skips are not characters OF character-string-1.
@@ -145,7 +145,7 @@ public static class PictureAnalyzer
         {
             edition.Error(DiagnosticCatalog.PictureStringTooLong, $"{where}: character-string-1 is {written} "
                 + $"characters long — the maximum is {maxLength}{BoundProvenance(edition.DialectLevel)} "
-                + $"({edition.Edition.CiteRule("§1985:VI.5.9.3 SR4", "§2023:13.18.40.3 SR4")}; the count is over character-string-1 as WRITTEN, so a repetition factor "
+                + $"({edition.Edition.CiteRuleByChain("§2023:13.18.40.3 SR4")}; the count is over character-string-1 as WRITTEN, so a repetition factor "
                 + "counts as its own digits, not as the symbols it expands to)");
             return PicInfo.Recovery();
         }
@@ -477,7 +477,7 @@ public static class PictureAnalyzer
               EditingRules = editRules };
         }
 
-        string signKind = PicInfo.SignKindFor(usage, signed, sign);
+        NumericSign signKind = PicInfo.SignKindFor(usage, signed, sign);
 
         // BLANK WHEN ZERO on a category-numeric picture DEFINES the item as numeric-edited (ISO §2023:13.18.8.4 GR2;
         // §2023:13.18.8.3 SR1 admits it only without 'S', SR2 only usage display/national) — NC108M's `PIC 9(9) BLANK
@@ -488,7 +488,7 @@ public static class PictureAnalyzer
         // national" — so the display-only arm silently DROPPED the clause on `PIC 9(3) USAGE NATIONAL BLANK
         // WHEN ZERO`: measured storing 000 where GR1 requires spaces, once SR12's staging stopped hiding the
         // shape. The usage pair is asked of UsageFamilies.IsDisplayOrNational, the predicate SR2's own screen
-        // (DataBinder.BlankWhenZeroViolation) asks, so the screen and this promotion cannot name different usages
+        // (ClauseSubjectRules.BlankWhenZeroViolation) asks, so the screen and this promotion cannot name different usages
         // (BlankWhenZeroUsagePairDriftTests).
         // COBOL-85 has no bar on S beside the clause, and its GR2 is about the PICTURE alone: "When the BLANK WHEN ZERO clause
         // is used for an item whose PICTURE is numeric, the category of the item is considered to be numeric edited"
@@ -578,7 +578,7 @@ public static class PictureAnalyzer
                 + "of a CURRENCY SIGN clause (written, or implied for '$' from COBOL-2014), so it may be used only to "
                 + $"define a numeric-edited item with usage {(literal7Class is LiteralClass.National ? "national" : "display")}"
                 + $", not one with USAGE {UsageFamilies.UsageWord(usage)} ("
-                + edition.Edition.CiteRule("§2002:12.2.6.2 SR24", "§2023:12.3.7.3 SR28", y2002: "§2002:12.2.6.2 SR24", y2014: "§2014:12.3.6.2 SR28") + ")");
+                + edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR24", "§2023:12.3.7.3 SR28", y2014: "§2014:12.3.6.2 SR28") + ")");
 
         // ── §2023:13.18.60.3 SR20 ── "Only the NATIONAL phrase may be specified in a USAGE clause associated with an
         // elementary data item whose explicit or implicit picture character-string contains the symbol 'N'."
@@ -659,7 +659,7 @@ public static class PictureAnalyzer
             edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE {UsageFamilies.UsageWord(usage)} requires a PICTURE that describes a numeric "
                 + $"item — PICTURE {picture} is "
                 + (category is PicCategory.NumericEdited ? "numeric-edited" : "alphabetic/alphanumeric")
-                + " (" + edition.Edition.CiteRule("§1985:VI.5.14.3 SR3", "§2023:13.18.60.3 SR3") + ")");
+                + " (" + edition.Edition.CiteRuleByChain("§2023:13.18.60.3 SR3") + ")");
             return Usage.Display;
         }
 
@@ -836,7 +836,7 @@ public static class PictureAnalyzer
     /// <c>--permissive</c> (the word-length ceiling's posture). Above 63 is refused at every edition.</summary>
     public static int MaxStringLength(int dialectLevel)
     {
-        var edition = new EditionInfo(dialectLevel);
+        var edition = EditionInfo.Of(dialectLevel);
         return ConstructRegistry.IsAvailable(edition, Constructs.PictureString632014) ? MaxPictureStringLength
             : ConstructRegistry.IsAvailable(edition, Constructs.PictureString502002) ? MaxPictureStringLength2002
             : MaxPictureStringLength85;
@@ -858,7 +858,7 @@ public static class PictureAnalyzer
     /// the constant-name, is counted toward the maximum number of characters in character-string-1."
     /// <para>⛔ THIS IS THE ONE PLACE A REPETITION FACTOR IS READ, and it is why it validates rather than
     /// parses. Both spellings of the factor arrive here: the literal one, and the constant-name one that
-    /// <c>DataBinder.Constants.ExpandPicConstants</c> rewrites to <c>(integer)</c> in the SOURCE string before
+    /// <c>DataBinder.IntegerOperands.ExpandPicConstants</c> rewrites to <c>(integer)</c> in the SOURCE string before
     /// calling <see cref="Analyze"/> — the two-arm shape (kb/Work PB531), where the constant arm was added
     /// without re-deriving the factor's own syntax rule, so both arms inherited the hole. The factor used to be
     /// read with a bare <c>int.TryParse</c> (which accepts a LEADING SIGN and zero, and whose FAILURE on an
@@ -988,7 +988,7 @@ public static class PictureAnalyzer
     /// whose value is 1 — SR6 of §2023:13.18.40.3: the parenthesized integer "indicates the number of consecutive
     /// occurrences of the symbol", so <c>X</c>, <c>X(1)</c>, <c>X(01)</c> and <c>N(001)</c> all denote one. The
     /// factor is read by <see cref="TryRepetitionFactor"/>, the ONE reader of a factor, so a constant-name factor
-    /// (rewritten to its integer by <c>ConstantEntryBinder.ExpandPicConstants</c> before any caller asks) is covered too.
+    /// (rewritten to its integer by <c>IntegerOperandConstants.ExpandPicConstants</c> before any caller asks) is covered too.
     /// The two clauses used to carry two different spellings of this test — a closed list of six strings for ANY
     /// LENGTH, a count-1 regex for DYNAMIC LENGTH — so <c>PIC X(01) ANY LENGTH</c> was refused while its DYNAMIC
     /// LENGTH twin compiled.</summary>
@@ -1400,14 +1400,16 @@ public static class PictureAnalyzer
             return PicInfo.Recovery(expanded.Length);
         }
         // ⛔ The bounds are one register row (kb/Work PB5712): four exponent digits and 36 significand digits from COBOL-2014, three and 31 at 2002.
-        // Below COBOL-2002 the form itself is the construct gate's refusal (COBOL0900, pic-external-float-2002), which a bound's error here would hide.
-        bool wideBounds = DialectBehaviors.IsActive(DialectBehavior.FloatEditedPictureWideBounds, edition.DialectLevel)
-            || !ConstructRegistry.IsAvailable(edition.Edition, Constructs.PicExternalFloat2002);
+        // Below COBOL-2002 the form itself is the construct gate's refusal (COBOL0900, pic-external-float-2002, raised by VersionConformancePass from
+        // PicInfo.IsFloatEdited), which a bound's error here would hide: no bound is measured there (kb/Work PB6147), so the message's text and its
+        // count come from the one register row below, never from the gate's availability.
+        bool wideBounds = DialectBehaviors.IsActive(DialectBehavior.FloatEditedPictureWideBounds, edition.DialectLevel);
+        bool constructGated = !ConstructRegistry.IsAvailable(edition.Edition, Constructs.PicExternalFloat2002);
         int maxExponent = wideBounds ? 4 : 3;
-        if (exp.Length < 2 || exp[0] != '+' || exp[1..].Any(c => c != '9') || exp.Length - 1 > maxExponent)
+        if (exp.Length < 2 || exp[0] != '+' || exp[1..].Any(c => c != '9') || (!constructGated && exp.Length - 1 > maxExponent))
         {
             Bad($"the exponent shall be '+' and 1 to {maxExponent} nines (+9, +99, +999 or +9(n)) ("
-                + edition.Edition.CiteRule("§2002:13.16.38.3 GR12", "§2023:13.18.40.4 GR13 b", y2002: "§2002:13.16.38.3 GR12", y2014: "§2014:13.18.40.3 GR12") + ")");
+                + edition.Edition.CiteRuleFrom2002("§2002:13.16.38.3 GR12", "§2023:13.18.40.4 GR13 b", y2014: "§2014:13.18.40.3 GR12") + ")");
             return PicInfo.Recovery(expanded.Length);
         }
         // the significand: an optional leading fixed sign, then Table 10 row E's symbols only
@@ -1453,7 +1455,7 @@ public static class PictureAnalyzer
         int exponentDigits = exp.Length - 1;
         int maxSignificand = wideBounds ? 36 : 31;
         int countedDigits = wideBounds ? digits : digits + exponentDigits;
-        if (digits < 1 || countedDigits > maxSignificand)
+        if (digits < 1 || (!constructGated && countedDigits > maxSignificand))
         {
             // 2002 counts both parts, so the message names the sum of its parts; from 2014 only the significand counts.
             string counted = edition.Edition.Cite(
@@ -1462,7 +1464,7 @@ public static class PictureAnalyzer
                 y2002: $"the PICTURE counts {countedDigits} digit position(s) (significand {digits} + exponent {exponentDigits})",
                 y2014: $"the PICTURE's significand has {digits} digit position(s)");
             Bad($"{counted} — the limit is 1 to {maxSignificand} ("
-                + edition.Edition.CiteRule("§2002:13.16.38.2 SR6", "§2023:13.18.40.3 SR15", y2002: "§2002:13.16.38.2 SR6", y2014: "§2014:13.18.40.2 SR12") + ")");
+                + edition.Edition.CiteRuleFrom2002("§2002:13.16.38.2 SR6", "§2023:13.18.40.3 SR15", y2014: "§2014:13.18.40.2 SR12") + ")");
             return PicInfo.Recovery(expanded.Length);
         }
         // ⛔ THE §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the ONE function (kb/Work PB646). This arm

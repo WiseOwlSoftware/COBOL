@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -85,6 +85,25 @@ internal static class ConcatFolder
         LiteralClass.Boolean => PicCategory.Boolean,
         _ => PicCategory.Alphanumeric,
     };
+
+    /// <summary>The figurative <c>ALL literal-1</c> (§2023:8.3.3.6 Format 6) from the literal's RAW source text (kb/Work
+    /// PB71): the value through <see cref="CobolLiteral.Decode"/>, the category through the ONE literal-class classifier
+    /// (<see cref="CobolLiteral.ClassOf"/>) and <see cref="CategoryOf"/>. Every producer of an ALL literal from raw
+    /// text (INITIALIZE REPLACING) builds through this, so a national or boolean literal-1 keeps its category
+    /// everywhere; the raw text is already ONE literal (the VALUE reader folds a concatenated or constant-name literal-1
+    /// first, <c>DataBinder.RawValueOperandText</c>). The figurative-constant binder builds from the parse tree through
+    /// the <see cref="Folded"/> overload. Both live here, beside the fold, so the bound node names no binding type
+    /// (kb/Work PB2419).</summary>
+    public static BoundAllLiteral AllLiteral(string rawLiteral) =>
+        new(CobolLiteral.Decode(rawLiteral))
+        {
+            Category = CobolLiteral.ClassOf(rawLiteral) is { } cls ? CategoryOf(cls) : PicCategory.Alphanumeric,
+        };
+
+    /// <summary>The ALL figurative over a literal-1 already folded by <see cref="FoldAllLiteral"/>: the fold's class and
+    /// decoded value as they are (a concatenated literal-1's class is the pairwise §2023:8.8.3.3 GR1 fold, never its first
+    /// operand's prefix).</summary>
+    public static BoundAllLiteral AllLiteral(Folded literal1) => new(literal1.Value) { Category = literal1.Category };
 
     /// <summary>The class of the concatenation expression (§2023:8.8.3.3 GR1, folded pairwise) — DIAGNOSTIC-FREE, for
     /// routing predicates that must classify without double-reporting (e.g. the boolean-channel discriminator
@@ -191,6 +210,18 @@ internal static class ConcatFolder
     private static void ReportZeroLength(string written, EditionContext? report) =>
         report?.Error(DiagnosticCatalog.AllLiteralZeroLength, $"'{written}': the literal-1 of an ALL figurative "
             + $"shall not be a zero-length literal ({report!.Edition.CiteRule("§1985:IV.4.2.2.2.3 GR6; §1985:IV.4.2.2.2.1", "§2023:8.3.3.6.3 SR2")})");
+
+    /// <summary>Fold <paramref name="ctx"/> as <see cref="Fold"/> does, reporting nothing: the folded literal, or null when the operand
+    /// has a fault, which is its owner's to report where it is written (the pre-bind constant reader,
+    /// <c>PreBindConstants.Identify</c>: a constant entry's faults are the data bind's to report, once, at the entry). The fold
+    /// runs into a sink of its own, so a name table hands no <see cref="EditionContext"/> to a callee
+    /// (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7).</summary>
+    public static Folded? FoldOrNull(Core.ConcatenationExpressionContext ctx, LiteralEnvironment env)
+    {
+        var sink = new EditionContext(2023);
+        var folded = Fold(ctx, sink, env);
+        return sink.HasErrors ? null : folded;
+    }
 
     /// <summary>Fold <paramref name="ctx"/> to its equivalent single literal (§2023:8.8.3.3 GR2/GR3) in the literal
     /// environment <paramref name="env"/> (its HIGH-/LOW-VALUE characters and its constant-name and

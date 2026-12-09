@@ -57,16 +57,6 @@ internal static class ReplacingMatcher
         "The text produced as a result of the processing of a REPLACE statement must contain neither a COPY statement nor a "
         + "REPLACE statement.");
 
-    /// <summary>Whether position <paramref name="pos"/> of <paramref name="text"/> lies on a debugging line: its line
-    /// begins with <see cref="ReferenceFormatProcessor.DebugLineCarrier"/>, the form the §2023:6.5 conversion writes a
-    /// debugging line in (kb/Work PB1705).</summary>
-    internal static bool IsDebuggingLineAt(string text, int pos)
-        => StartsWithCarrier(text, pos == 0 ? 0 : text.LastIndexOf('\n', pos - 1) + 1);
-
-    private static bool StartsWithCarrier(string text, int at)
-        => string.CompareOrdinal(text, at, ReferenceFormatProcessor.DebugLineCarrier, 0,
-            ReferenceFormatProcessor.DebugLineCarrier.Length) == 0;
-
     /// <summary>The text a whole replacement writes in place of the matched text (kb/Work PB5382), its lines carrying the
     /// debugging-line indicator the standard gives them. The first line of <paramref name="to"/> lands on the line the
     /// replaced text begins on, so it is that line's; a carrier written at its start is dropped where the line decides
@@ -90,14 +80,14 @@ internal static class ReplacingMatcher
     {
         bool decided = onDebuggingLine || takesReplacedIndicator;   // every line's indicator is the replaced line's
         string text = to.Text;
-        if (!decided || (text.IndexOf('\n') < 0 && !StartsWithCarrier(text, 0))) return to;
-        string carrier = ReferenceFormatProcessor.DebugLineCarrier;
+        if (!decided || (text.IndexOf('\n') < 0 && !TextCarrier.DebugLine.IsAt(text, 0))) return to;
+        string carrier = TextCarrier.DebugLine.Text;
         var w = new OriginWriter();
         int start = 0;
         for (bool first = true; ; first = false)
         {
             int end = text.IndexOf('\n', start);
-            int bodyStart = StartsWithCarrier(text, start) ? start + carrier.Length : start;
+            int bodyStart = TextCarrier.DebugLine.IsAt(text, start) ? start + carrier.Length : start;
             if (!first && onDebuggingLine) w.Append(carrier.AsSpan(), to.PointAt(start));
             w.AppendSlice(to, bodyStart, (end < 0 ? text.Length : end) - bodyStart);
             if (end < 0) return w.Finish();
@@ -232,7 +222,7 @@ internal static class ReplacingMatcher
                     onMatch?.Invoke(matchStart);
                     sb.AppendSlice(mapped, copiedUpTo, matchStart - copiedUpTo);
                     int lineStart = matchStart == 0 ? 0 : text.LastIndexOf('\n', matchStart - 1) + 1;
-                    bool onDebuggingLine = lineStart == 0 ? firstLineIsDebugging : StartsWithCarrier(text, lineStart);
+                    bool onDebuggingLine = lineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, lineStart);
                     // Only pseudo-text-2 keeps the debugging lines written inside it (§1985:XII.2.4 GR9, §2002:7.1.2.3 GR13:
                     // "only those text-words that are specified on debugging lines where the debugging line is within
                     // pseudo-text-2 appear on debugging lines"): an identifier-2 the COPY statement writes over a
@@ -245,7 +235,7 @@ internal static class ReplacingMatcher
                     // and REPLACE keep) starts a line: the carrier makes every text word after it on the resultant line debugging text, so
                     // library text ahead of the match on the same line would be hidden with it and the program with the debugging lines
                     // "considered as comment lines" (§1985:VI.7.3) would lose words that are not on one (kb/Work PB5472).
-                    if (StartsWithCarrier(introduced, 0) && !CobolSpace.IsBlank(text.AsSpan(lineStart, matchStart - lineStart)))
+                    if (TextCarrier.DebugLine.IsAt(introduced, 0) && !CobolSpace.IsBlank(text.AsSpan(lineStart, matchStart - lineStart)))
                         sb.NewLine(mapped.PointAt(matchStart));
                     // The replacement is written here, so it stands at the position of the text it replaced (kb/Work PB1801).
                     // A word of pseudo-text-2 "begins in the same area of the resultant program as it appears in
@@ -269,15 +259,15 @@ internal static class ReplacingMatcher
                     // the introduced lines only): when the replacement ends on a line of the other kind, or a kept
                     // directive line intervenes, the rest starts a line of its own, with its own line's indicator.
                     int lastLine = introduced.LastIndexOf('\n') + 1;
-                    bool resultEndsDebugging = lastLine > 0 || StartsWithCarrier(introduced, 0)
-                        ? StartsWithCarrier(introduced, lastLine) : onDebuggingLine;
+                    bool resultEndsDebugging = lastLine > 0 || TextCarrier.DebugLine.IsAt(introduced, 0)
+                        ? TextCarrier.DebugLine.IsAt(introduced, lastLine) : onDebuggingLine;
                     int endLineStart = text.LastIndexOf('\n', matchEnd - 1) + 1;
-                    bool endLineDebugging = endLineStart == 0 ? firstLineIsDebugging : StartsWithCarrier(text, endLineStart);
+                    bool endLineDebugging = endLineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, endLineStart);
                     if (keptDirective || resultEndsDebugging != endLineDebugging)
                     {
                         sb.NewLine(mapped.PointAt(matchEnd));
                         if (endLineDebugging && matchEnd < text.Length && text[matchEnd] != '\n')
-                            sb.Append(ReferenceFormatProcessor.DebugLineCarrier.AsSpan(), mapped.PointAt(matchEnd));
+                            sb.Append(TextCarrier.DebugLine.Text.AsSpan(), mapped.PointAt(matchEnd));
                     }
                     copiedUpTo = matchEnd;
                     w += from.Count;

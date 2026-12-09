@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Html;
@@ -166,7 +166,7 @@ public sealed class ListingFlaggedConstructsTests : IDisposable
         Assert.Equal(listing.Diagnostics.Where(d => flagCodes.Contains(d.Code)).Select(d => d.Id).Order(),
             listing.FlaggedConstructs.SelectMany(c => c.Diagnostics).Order());
         Assert.All(listing.Diagnostics.Where(d => flagCodes.Contains(d.Code)), d => Assert.Contains(
-            result.Diagnostics, r => r.Code == d.Code && r.Message == d.Message && r.Severity == Frontend.Diagnostics.DiagnosticSeverity.Warning));
+            result.Diagnostics, r => r.Code == d.Code && r.Message == d.Message && r.Severity == Editions.Diagnostics.DiagnosticSeverity.Warning));
 
         // The text listing's summary ends with the table, in the words FlaggedConstructText composes of the expected values.
         string text = File.ReadAllText(Path.Combine(_dir, "flags1.lst"));

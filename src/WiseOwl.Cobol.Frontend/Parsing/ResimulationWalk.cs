@@ -1,0 +1,582 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
+using Antlr4.Runtime.Misc;
+using Antlr4.Runtime.Atn;
+using Antlr4.Runtime.Dfa;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Cst;
+
+namespace WiseOwl.Cobol.Frontend.Parsing;
+
+/// <summary>⛔ THE WALK IS ANTLR'S OWN FULL-CONTEXT SIMULATION, NOT A COPY OF IT (kb/Work PB3489). The re-simulation
+/// runs on the runtime's <see cref="ParserATNSimulator"/>: its <c>Closure</c> in full-context mode, its
+/// graph-structured call stacks (<see cref="PredictionContext"/>, seeded from the parser's real invocation stack by
+/// <see cref="PredictionContext.FromRuleContext"/>) and its merge of the configurations reaching one state. The walk
+/// used to keep its own closure with one linked call stack per path, and every argument reaches a function-identifier
+/// along many call paths, so the stacks multiplied with each nested argument list: <c>FUNCTION A(FUNCTION B(FUNCTION
+/// C(FUNCTION SUBSTRING(X FROM 1 FOR 4))))</c> never finished. Merged, the work grows with the nesting, never
+/// exponentially in it.
+/// <para>Why not the failed prediction's own <c>NoViableAltException.DeadEndConfigs</c>: the parse predicts in SLL
+/// mode first, and an SLL closure that leaves the decision's rule follows the links to EVERY caller of that rule
+/// (the outer context is a wildcard), so those configurations cannot say which list a word stands in. And not the
+/// runtime's <c>ComputeReachSet</c>: once a single alternative remains it returns the moved configurations without
+/// closing them, which serves prediction and defeats a walk with one alternative. So the token step is the loop of
+/// <see cref="Consume"/>, and everything else is the runtime's.</para>
+/// <para>The answer is then READ off the final configuration set: the closure keeps every configuration at a state
+/// with a token edge, each with its whole stack. <see cref="Probe"/> reads the closed-format residue there (a call of
+/// the error production is a frame of some stack, and a period in the parser's own context is a period edge whose
+/// stack is one of the parser's own, <see cref="_own"/>); <see cref="Expected"/> and <see cref="EmptyBlockOwner"/>
+/// read the position of the offending token itself for the hints that used to read the PARSER's position, which a
+/// failed prediction leaves at the decision's first token, not at the token it reports (kb/Work PB3832).</para></summary>
+internal sealed class ResimulationWalk : ParserATNSimulator
+{
+    /// <summary>How far past the parser a closed format's residue may stand (<c>ParseErrorDiagnoses.ClosedFormatResidue</c>,
+    /// <c>WrittenResidueItem</c>), and how many words a phrase may hold (<see cref="TakesPhraseAt"/>): a clause-list
+    /// prediction that failed further ahead than this is not at a position anyone would call the list's place, and the 0g
+    /// hint says nothing. It bounds those readings only, never a walk to a token (<see cref="To"/>): a dangling decision
+    /// (the optional END-IF of an <c>IF … ELSE IF … END-IF</c> nest) looks ahead to the end of the sentence, and the parse
+    /// at the token where it failed is read however far that is, or the empty-block test went silent past this bound
+    /// (kb/Work PB3832, review R1-1). The walk costs what the failed prediction already spent over the same tokens, on the
+    /// error path only.</summary>
+    internal const int MaxResimulatedTokens = 16;
+
+    /// <summary>A walk positioned just AFTER <paramref name="container"/> completes, in its real context: the
+    /// parse's position at the end of an enclosing rule, where it takes what may follow that rule
+    /// (<see cref="UnitTailDiscard.Resumes"/>). With <paramref name="skipsErrorProductions"/> it takes only what a
+    /// general format prints: no call of an error production (<see cref="ClosedFormats.IsErrorProduction"/>) is
+    /// entered, since a residue run takes any word and every head would read as an entry.</summary>
+    public static ResimulationWalk After(Parser recognizer, ParserRuleContext container, bool skipsErrorProductions = false)
+        => new(recognizer, recognizer.Atn.ruleToStopState[container.RuleIndex], container,
+            skipsErrorProductions: skipsErrorProductions);
+
+    /// <summary>A walk positioned just after an imperative block of the statement of <paramref name="rule"/>, at every
+    /// place its format has one (<see cref="BlockFollows"/>): the walk of the phrases a statement may be followed by,
+    /// with no token of the statement itself taken. The statement's own rule is the root of every stack, so the walk
+    /// never leaves it for what follows the statement.</summary>
+    public static ResimulationWalk AfterABlockOf(Parser recognizer, int rule)
+    {
+        var atn = recognizer.Atn;
+        return new(recognizer, [.. ParserGrammarFacts.BlockFollows(rule).Select(b => new ATNConfig(atn.states[b.Follow], 1,
+            b.Frames.Aggregate<int, PredictionContext>(EmptyPredictionContext.Instance,
+                (parent, frame) => SingletonPredictionContext.Create(parent, frame))))]);
+    }
+
+    /// <summary>⛔ TAKES THE PHRASE THAT BEGINS AT TOKEN <paramref name="first"/>, AND THE IMPERATIVE BLOCK THAT FOLLOWS ITS
+    /// WORDS AS ONE STATEMENT (kb/Work PB4449). The words are the tokens from <paramref name="first"/> up to where a
+    /// statement may begin (<c>ELSE</c>; <c>WHEN OTHER</c>; <c>WHEN</c> and its selection objects; <c>NOT ON SIZE
+    /// ERROR</c>): the walk takes them one at a time, and the first position that takes a statement (CONTINUE, the
+    /// no-operation statement, ISO §2023:14.9.9.1, as <see cref="EmptyBlockOwner"/> uses it) is the block's, which one CONTINUE
+    /// stands for: what the real statements between this phrase and the next are is no phrase's concern. False, the
+    /// walk where it stopped, where a token the phrase cannot hold comes first (a period, the end of the input, a word
+    /// no position takes), so a phrase whose permitted occurrences were all written is not taken again: after
+    /// <c>ELSE</c> and its block the IF's walk takes only its END-IF.</summary>
+    public bool TakesPhraseAt(ITokenStream stream, int first)
+    {
+        int index = first;
+        for (int words = 0; words < MaxResimulatedTokens; words++)
+        {
+            var token = stream.Get(index);
+            if (token.Type is TokenConstants.EOF or CobolLexer.DOT || !Consume(token.Type)) return false;
+            if (Takes(CobolLexer.CONTINUE)) return Consume(CobolLexer.CONTINUE);
+            if (TokenSpan.NextDefault(stream, index) is not { Type: not TokenConstants.EOF } next) return false;
+            index = next.TokenIndex;
+        }
+        return false;
+    }
+
+    /// <summary>A walk re-run from the parser's state to <paramref name="token"/>, or null when no configuration
+    /// takes the tokens before it (a recovery the walk cannot follow, or an SLL prediction that looked past a
+    /// failure the full context would meet first).</summary>
+    public static ResimulationWalk? To(Parser recognizer, IToken token)
+    {
+        var stream = (ITokenStream)recognizer.InputStream;
+        var walk = new ResimulationWalk(recognizer, recognizer.Atn.states[recognizer.State], recognizer.Context);
+        for (int lookahead = 1; ; lookahead++)
+        {
+            var at = stream.LT(lookahead);
+            if (at.TokenIndex == token.TokenIndex) return walk;
+            if (at.TokenIndex > token.TokenIndex || at.Type == TokenConstants.EOF || !walk.Consume(at.Type))
+                return null;
+        }
+    }
+
+    /// <summary>⛔ WHAT THE PARSE ADMITS AT <paramref name="token"/>, EVERY PREDICATE ON THE WAY EVALUATED (kb/Work
+    /// PB3428). The walks of <see cref="To"/> and <see cref="Over"/> evaluate no predicate, so a path a text predicate
+    /// cuts stays open: an IDENTIFIER edge a predicate guards (<c>(CHARACTERS | {memoryUnitAhead()}?
+    /// IDENTIFIER)</c>, MEMORY SIZE's unit) is in their expected set whatever word was written, and a clause whose
+    /// left-edge predicate refused an earlier word goes on taking the tokens after it (<c>XYZ SEGMENT-LIMIT IS .</c>
+    /// reached the period through CHARACTER CLASSIFICATION's path, which SEGMENT-LIMIT never opens, and the period
+    /// seemed to admit a locale-name). This walk re-runs the same simulation from <paramref name="start"/> in
+    /// <paramref name="context"/> over the tokens from <paramref name="first"/> to <paramref name="token"/> with every
+    /// closure evaluating the predicates it meets AT the token it precedes, as ANTLR's full-context prediction
+    /// evaluates a decision's (its <c>PredTransition</c> seeks the input to <c>startIndex</c>; a closure crosses no
+    /// token, so every predicate it meets belongs to that token's position). Its expected set is what the parse
+    /// admits there, and the last closure records the words its refusing predicates compared the token with
+    /// (<see cref="EvalSemanticContext"/>). Null when it cannot reach the token. Error path only: the runtime restores
+    /// the parser's input after each evaluation.</summary>
+    public static Admitted? AdmittedAt(Parser recognizer, ATNState start, RuleContext context, IToken first, IToken token)
+    {
+        var stream = (ITokenStream)recognizer.InputStream;
+        var walk = new ResimulationWalk(recognizer, start, context, evaluateBefore: first);
+        for (var at = first; at.TokenIndex != token.TokenIndex; )
+        {
+            if (at.TokenIndex > token.TokenIndex || at.Type == TokenConstants.EOF) return null;
+            if (TokenSpan.NextDefault(stream, at.TokenIndex) is not { Type: not TokenConstants.EOF } next) return null;
+            walk.startIndex = next.TokenIndex;   // the closure after `at` precedes `next`: its predicates are next's
+            if (!walk.Consume(at.Type)) return null;
+            at = next;
+        }
+        var configs = walk._configs;
+        var tokens = TokensOf(configs);
+        return new Admitted(tokens, walk._closureWords ?? [], type => walk.WordChangesNothing(configs, tokens, type),
+            EveryWordStandsForALiteral(recognizer.Atn, configs));
+    }
+
+    /// <summary>⛔ THE RULES WHOSE USER-DEFINED WORD STANDS WHERE A FORMAT SPECIFIES A LITERAL (kb/Work PB4435). ISO
+    /// §2023:13.10.3 SR2: "constant-name-1 may be used anywhere that a format specifies a literal of the class and category
+    /// of constant-name-1". The parse cannot tell a constant-name from another word, so these positions are a literal
+    /// OR <c>cobolWord</c>, and the binder substitutes the constant: <c>integerOperand</c>, every <c>integer-n</c> a
+    /// format prints (IntegerOperandSlotDriftTests holds its sites), and <c>valueTableSubscript</c>, the table VALUE
+    /// clause's subscripts (§2023:13.18.63.3 SR19: "Subscript-1 and subscript-2 shall be integer numeric literals"). The
+    /// other literal positions that take a word take a symbolic-character too (a figurative constant, §2023:8.3.3.6.2), a
+    /// word COBOL-85 has, so they are not here.</summary>
+    private static readonly int[] LiteralWordRules = [CobolParserCore.RULE_integerOperand, CobolParserCore.RULE_valueTableSubscript];
+
+    /// <summary>Does every configuration of <paramref name="configs"/> that takes a user-defined word (IDENTIFIER) take
+    /// it in one of the <see cref="LiteralWordRules"/>, so the word can only be a constant-name? The IDENTIFIER edge is
+    /// <c>cobolWord</c>'s, so the rule asked is the one each return state of the configuration's context returns to.
+    /// False when no configuration takes the word.</summary>
+    private static bool EveryWordStandsForALiteral(ATN atn, ATNConfigSet configs)
+    {
+        bool any = false;
+        foreach (var c in configs.Elements)
+            for (int i = 0; i < c.state.NumberOfTransitions; i++)
+                if (c.state.Transition(i) is { IsEpsilon: false } t && t is not NotSetTransition
+                    && t.Label is { } label && label.Contains(CobolLexer.IDENTIFIER))
+                {
+                    any = true;
+                    if (!TakenWhereALiteralIs(atn, c)) return false;
+                }
+        return any;
+    }
+
+    private static bool TakenWhereALiteralIs(ATN atn, ATNConfig c)
+    {
+        if (c.state.ruleIndex != CobolParserCore.RULE_cobolWord) return Array.IndexOf(LiteralWordRules, c.state.ruleIndex) >= 0;
+        if (c.context is not { IsEmpty: false } stack) return false;
+        for (int k = 0; k < stack.Size; k++)
+            if (stack.GetReturnState(k) is var returnState && (returnState == PredictionContext.EMPTY_RETURN_STATE
+                || Array.IndexOf(LiteralWordRules, atn.states[returnState].ruleIndex) < 0))
+                return false;
+        return true;
+    }
+
+    /// <summary>⛔ DOES THE WORD <paramref name="type"/> CHANGE NOTHING ABOUT WHAT THE PARSE ADMITS NEXT (kb/Work
+    /// PB4225)? The optional word of ISO §2023:8.3.2.4.3 ("Within each format, uppercase words that are not underlined
+    /// are called optional words and may be specified at the user's option with no effect on the semantics of the
+    /// format") is the one whose presence leaves the parse admitting exactly what it admitted without it: after
+    /// <c>USAGE IS</c> the usages, as after <c>USAGE</c> minus the <c>IS</c> itself. A word that matters narrows
+    /// the continuation or opens more (the <c>WHEN</c> of an EVALUATE selection expects a new selection object after
+    /// it). The test is the parse's own, one step of the walk past <paramref name="configs"/>, so no word is listed
+    /// here.</summary>
+    private bool WordChangesNothing(ATNConfigSet configs, IntervalSet tokens, int type)
+    {
+        if (!tokens.Contains(type)) return false;
+        var after = TokensOf(Step(configs, type));
+        var without = new IntervalSet();
+        without.AddAll(tokens);
+        without.Remove(type);
+        return after.Count > 0 && after.Equals(without);
+    }
+
+    /// <summary>A walk over <paramref name="closed"/>, a construct the parser has completed, re-run from its rule's
+    /// start in its real context over its own tokens, so every path the parser's prediction did NOT take in it is
+    /// open again; null when the walk cannot take them, or they cross a separator period (a construct closed by its
+    /// period is no candidate: the period is where it ended).</summary>
+    public static ResimulationWalk? Over(Parser recognizer, ParserRuleContext closed, bool throughItsPeriods = false)
+    {
+        var stream = (ITokenStream)recognizer.InputStream;
+        var walk = new ResimulationWalk(recognizer, recognizer.Atn.ruleToStartState[closed.RuleIndex], closed);
+        for (int i = closed.Start.TokenIndex; i <= closed.Stop.TokenIndex; i++)
+        {
+            var t = stream.Get(i);
+            if (t.Channel != Lexer.DefaultTokenChannel) continue;
+            if (t.Type == TokenConstants.EOF || t.Type == CobolLexer.DOT && !throughItsPeriods || !walk.Consume(t.Type))
+                return null;
+        }
+        return walk;
+    }
+
+    /// <summary>Can some configuration at the walk's position take a token of type <paramref name="ttype"/>?</summary>
+    public bool Takes(int ttype) => _configs.Elements.Any(c => TakesToken(c, ttype));
+
+    /// <summary>Can the parse at the walk's position take the tokens <paramref name="ttypes"/>, in order? The walk
+    /// itself does not move.</summary>
+    public bool TakesAll(ReadOnlySpan<int> ttypes)
+    {
+        var configs = _configs;
+        foreach (int ttype in ttypes)
+            if ((configs = Step(configs, ttype)).Count == 0) return false;
+        return true;
+    }
+
+    /// <summary>Every token some configuration at the walk's position can take: the expected set AT the offending
+    /// token, whatever decision the parser itself was rewound to. Predicate-blind, as the parser's own
+    /// <c>GetExpectedTokens</c> is: a text-predicated IDENTIFIER edge is in it whatever word was written.</summary>
+    public IntervalSet Expected() => TokensOf(_configs);
+
+    private static IntervalSet TokensOf(ATNConfigSet configs)
+    {
+        var expected = new IntervalSet();
+        foreach (var c in configs.Elements)
+            for (int i = 0; i < c.state.NumberOfTransitions; i++)
+                if (c.state.Transition(i) is { IsEpsilon: false } t && t.Label is { } label && t is not NotSetTransition)
+                    expected.AddAll(label);
+        return expected;
+    }
+
+    /// <summary>Does this walk evaluate the predicates its closures meet (<see cref="AdmittedAt"/>)?</summary>
+    private readonly bool _evaluatesPredicates;
+
+    /// <summary>The words the refusing predicates of the last closure tested: the context words the format prints
+    /// at the position that closure precedes. Null for a walk that evaluates no predicate.</summary>
+    private SortedSet<string>? _closureWords;
+
+    private readonly List<(string Word, bool Matched)> _tested = [];
+
+    /// <summary>A predicate met by a closure of <see cref="AdmittedAt"/>'s walk, evaluated at the token the closure
+    /// precedes through the parser base's one word funnel (<see cref="CobolParserCoreBase.EvaluateTestingWords"/>).
+    /// A predicate that refuses the token with no word of it matching is a word predicate the token is not a word of,
+    /// and its words are the ones the position prints there. One that refuses although a word matched (a negated
+    /// predicate, <c>{!…Ahead()}?</c>, or a word whose following tokens are wrong, MEMORY without SIZE) names no word
+    /// the position admits. A precedence or context-dependent predicate is not evaluated (it reads the parser's own
+    /// rule state, which is not the token's): its path stays open, as every path of the other walks does.</summary>
+    protected override bool EvalSemanticContext(SemanticContext pred, ParserRuleContext parserCallStack, int alt, bool fullCtx)
+    {
+        if (!_evaluatesPredicates || pred is not SemanticContext.Predicate { isCtxDependent: false }
+            || parser is not CobolParserCoreBase wordFunnel)
+            return true;
+        _tested.Clear();
+        bool holds = wordFunnel.EvaluateTestingWords(
+            () => base.EvalSemanticContext(pred, parserCallStack, alt, fullCtx), startIndex, _tested);
+        if (!holds && !_tested.Exists(w => w.Matched))
+            foreach (var (word, _) in _tested) _closureWords?.Add(word);
+        return holds;
+    }
+
+    /// <summary>The names of every rule OPEN at the walk's position: entered before it and not complete. Read off the
+    /// configurations that took the token before the position (<see cref="_entered"/>): the rule of each one's state
+    /// and of every frame on its stack, over all of its paths, where that invocation can still take a token of its
+    /// own (<see cref="Continues"/>). The rule invocation stack AT the offending token, for the hints that ask
+    /// whether a construct is open there (kb/Work PB3832).
+    /// <para>⛔ Never the closed configurations at the position, and never a complete invocation (kb/Work PB3832,
+    /// review R2-2). The closure at the position enters every rule that may BEGIN there, the rule of every statement
+    /// where a statement may begin among them, and none of those has taken a token; and the statement whose
+    /// terminator was the token before stands complete at its rule's end. Counted as open, either put an
+    /// <c>ifStatement</c> on the stack of a stray END-IF (after a complete MOVE; after <c>IF … IF … END-IF END-IF</c>),
+    /// which then found its IF and lost hint 13's COBOL0306: an explicit scope terminator pairs only with an
+    /// UNTERMINATED statement (ISO §2023:14.5.3.2). The parser's own stack, read where it stands at the token, holds
+    /// neither: it enters the one rule its prediction chose, and a rule it completes it returns from.</para></summary>
+    public string[] OpenRuleNames()
+    {
+        var rules = new HashSet<int>();
+        var seen = new HashSet<PredictionContext>();
+        var work = new Stack<PredictionContext>();
+        foreach (var c in _entered)
+        {
+            if (Continues(c.state)) rules.Add(c.state.ruleIndex);
+            work.Push(c.context);
+        }
+        while (work.TryPop(out var stack))
+        {
+            if (!seen.Add(stack)) continue;
+            for (int i = 0; i < stack.Size; i++)
+            {
+                int returnState = stack.GetReturnState(i);
+                if (returnState == PredictionContext.EMPTY_RETURN_STATE) continue;
+                if (Continues(atn.states[returnState])) rules.Add(atn.states[returnState].ruleIndex);
+                work.Push(stack.GetParent(i));
+            }
+        }
+        return [.. rules.Select(r => CobolParserCore.ruleNames[r])];
+    }
+
+    /// <summary>Can a rule invocation standing at <paramref name="state"/> still take a token of its own: does its
+    /// rule-local next set (which the ATN caches) hold a token, not only the rule's end (EPSILON)?</summary>
+    private bool Continues(ATNState state)
+    {
+        var next = atn.NextTokens(state);
+        return next.Count > (next.Contains(TokenConstants.EPSILON) ? 1 : 0);
+    }
+
+    /// <summary>⛔ THE EMPTY-BLOCK TEST ASKS THE PARSE, NOT THE EXPECTED SET (kb/Work PB3832). The statement whose
+    /// required imperative-statement is EMPTY at the walk's position, named for the message (<c>IF</c>,
+    /// <c>SEARCH ALL</c>), or null when no block is empty there.
+    /// <para>A block is empty exactly when ONE statement written here would let <paramref name="offending"/> follow:
+    /// the walk steps each configuration that can begin a statement over a CONTINUE (the no-operation statement,
+    /// §2023:14.9.9.1, whose general format §2023:14.9.9.2 is the one word) and asks whether the closed result takes the offending token. A block that already holds
+    /// a statement could end where it stands, so a token that may follow one more statement may follow it now and
+    /// would not have failed; a token that may follow no statement at all (<c>OF</c> in <c>IF LENGTH OF X</c>, the
+    /// NOT of <c>IF A NOT &lt;&gt; B</c>) is a fault of what was written, not a missing statement. The test it
+    /// replaces — the expected set holds every statement start and the token is none — is true of both, and of the
+    /// position after a complete statement too.</para>
+    /// <para>The name is read off the stack of the configuration that passes: the frame that returns from
+    /// <c>statementBlock</c> into its caller, then the first enclosing rule named <c>…Statement</c>, so an ON SIZE
+    /// ERROR or AT END phrase is named by its statement. Each stack path is tested on its own, so a merged stack
+    /// names the construct whose block the token actually follows.</para></summary>
+    public string? EmptyBlockOwner(int offending)
+    {
+        foreach (var c in _configs.Elements)
+        {
+            if (c.state.ruleIndex != CobolParserCore.RULE_continueStatement || !TakesToken(c, CobolLexer.CONTINUE)) continue;
+            foreach (var (branch, owner) in BlockPaths(c.context, [], inBlock: false))
+            {
+                var written = Close([new ATNConfig(c.state, c.alt, branch)]);
+                if (Step(written, CobolLexer.CONTINUE).Elements.Any(a => TakesToken(a, offending)))
+                    return owner;
+            }
+        }
+        return null;
+    }
+
+    private ATNConfigSet Step(ATNConfigSet configs, int ttype) => Close(Move(configs, ttype));
+
+    /// <summary>Every configuration of <paramref name="configs"/> moved over one token of type
+    /// <paramref name="ttype"/>, not yet closed.</summary>
+    private List<ATNConfig> Move(ATNConfigSet configs, int ttype)
+    {
+        var moved = new List<ATNConfig>();
+        foreach (var c in configs.Elements)
+            for (int i = 0; i < c.state.NumberOfTransitions; i++)
+                if (GetReachableTarget(c.state.Transition(i), ttype) is { } target)
+                    moved.Add(new ATNConfig(c, target));
+        return moved;
+    }
+
+    private bool TakesToken(ATNConfig c, int ttype)
+    {
+        for (int i = 0; i < c.state.NumberOfTransitions; i++)
+            if (GetReachableTarget(c.state.Transition(i), ttype) is not null) return true;
+        return false;
+    }
+
+    /// <summary>The paths of a CONTINUE configuration's <paramref name="stack"/> on which the CONTINUE would begin a
+    /// statement DIRECTLY in a <c>statementBlock</c> (frames <c>statement</c>, then <c>statementBlock</c>), each as
+    /// the single-path stack down to the frame of the statement that owns the block, above the merged remainder,
+    /// with that statement's name. <paramref name="above"/> holds the return states walked so far, innermost
+    /// first; a path at a sentence or any other statement list is not a block and yields nothing.</summary>
+    private IEnumerable<(PredictionContext Branch, string Owner)> BlockPaths(PredictionContext stack,
+        List<int> above, bool inBlock)
+    {
+        if (above.Count > MaxOwnerFrames) yield break;
+        for (int i = 0; i < stack.Size; i++)
+        {
+            int returnState = stack.GetReturnState(i);
+            if (returnState == PredictionContext.EMPTY_RETURN_STATE) continue;
+            int ruleIndex = atn.states[returnState].ruleIndex;
+            string rule = CobolParserCore.ruleNames[ruleIndex];
+            bool nowInBlock = inBlock;
+            if (!inBlock)
+            {
+                if (ruleIndex == CobolParserCore.RULE_statementBlock) nowInBlock = true;
+                else if (ruleIndex != CobolParserCore.RULE_statement || above.Count > 0) continue;
+            }
+            else if (rule.EndsWith(ParserGrammarFacts.StatementSuffix, StringComparison.Ordinal))
+            {
+                PredictionContext branch = SingletonPredictionContext.Create(stack.GetParent(i), returnState);
+                for (int k = above.Count - 1; k >= 0; k--) branch = SingletonPredictionContext.Create(branch, above[k]);
+                yield return (branch, StatementNames.OfRule(rule));
+                continue;
+            }
+            above.Add(returnState);
+            foreach (var found in BlockPaths(stack.GetParent(i), above, nowInBlock)) yield return found;
+            above.RemoveAt(above.Count - 1);
+        }
+    }
+
+    /// <summary>How far above a statement block its owning statement may stand: the block's caller is the statement
+    /// itself or one phrase rule of it (an ON SIZE ERROR, AT END or WHEN rule), so a path that has not met one
+    /// within this many frames is not a block's.</summary>
+    private const int MaxOwnerFrames = 8;
+    /// <summary>The stack of each rule context on the parser's real invocation stack: a configuration whose stack is
+    /// one of these stands in the parser's own context, not in a rule the walk entered.</summary>
+    private readonly Dictionary<PredictionContext, RuleContext> _own = [];
+
+    private readonly Dictionary<PredictionContext, int> _frames = [];
+
+    /// <summary>The configurations at the walk's position, closed: every state with a token edge the position can
+    /// reach, each with its whole stack.</summary>
+    private ATNConfigSet _configs;
+
+    /// <summary>The configurations <see cref="_configs"/> was closed from: those that took the last token (or the
+    /// walk's start, before any): the rules the walk had entered BEFORE its position, never one the closure entered
+    /// at it (<see cref="OpenRuleNames"/>).</summary>
+    private List<ATNConfig> _entered;
+
+    /// <summary>A walk from ATN state <paramref name="start"/> inside the rule context <paramref name="context"/> on
+    /// the parser's real invocation stack. It never predicts, so it never reads a DFA: the base constructor only
+    /// stores the array it is given, and an empty one of the parser's size keeps the walk from touching the parser's
+    /// shared DFA cache at all.
+    /// <para>With <paramref name="evaluateBefore"/> the walk evaluates the predicates its closures meet, the first
+    /// closure's at that token (<see cref="AdmittedAt"/>). With <paramref name="skipsErrorProductions"/> its
+    /// closures hold no configuration inside an error production (<see cref="WithoutErrorProductions"/>).</para></summary>
+    private ResimulationWalk(Parser parser, ATNState start, RuleContext context, IToken? evaluateBefore = null,
+        bool skipsErrorProductions = false)
+        : base(parser, parser.Atn, new DFA[parser.Atn.NumberOfDecisions], new PredictionContextCache())
+    {
+        mergeCache = new MergeCache();
+        _skipsErrorProductions = skipsErrorProductions;
+        if (evaluateBefore is not null)
+        {
+            (_evaluatesPredicates, input) = (true, (ITokenStream)parser.InputStream);
+            startIndex = evaluateBefore.TokenIndex;
+        }
+        for (RuleContext? c = context; c is not null; c = c.Parent)
+            _own.TryAdd(PredictionContext.FromRuleContext(atn, c), c);
+        _entered = [new ATNConfig(start, 1, PredictionContext.FromRuleContext(atn, context))];
+        _configs = Close(_entered);
+    }
+
+    /// <summary>A walk from the ATN positions <paramref name="seeds"/> (each with its own stack), in no rule context of the
+    /// parser: <see cref="AfterABlockOf"/>. It never predicts either (see the constructor above).</summary>
+    private ResimulationWalk(Parser parser, List<ATNConfig> seeds)
+        : base(parser, parser.Atn, new DFA[parser.Atn.NumberOfDecisions], new PredictionContextCache())
+    {
+        mergeCache = new MergeCache();
+        _entered = seeds;
+        _configs = Close(_entered);
+    }
+
+    /// <summary>Does this walk leave the error productions out of what it takes (kb/Work PB4214)?</summary>
+    private readonly bool _skipsErrorProductions;
+
+    /// <summary>The configurations of <paramref name="closed"/> that stand in a rule of a general format: a walk that
+    /// skips the error productions (<see cref="_skipsErrorProductions"/>) drops each configuration inside one, so a
+    /// token is taken only where a general format prints it. A residue run takes any word, and without this the walk
+    /// took the head of every entry. The ATN's own closure is not overridable, so the configurations are dropped after
+    /// it, before any token is stepped over them.</summary>
+    private ATNConfigSet WithoutErrorProductions(ATNConfigSet closed)
+    {
+        if (!_skipsErrorProductions) return closed;
+        var kept = new ATNConfigSet(fullCtx: true);
+        foreach (var c in closed.Elements)
+            if (!ClosedFormats.IsErrorProduction(c.state.ruleIndex)) kept.Add(c, mergeCache);
+        return kept;
+    }
+
+    /// <summary>Step every configuration over one token of type <paramref name="ttype"/> and close the result;
+    /// false when none can take it, and the walk then stays where it was. A walk that evaluates predicates
+    /// evaluates the closure's at <c>startIndex</c>, which <see cref="AdmittedAt"/> sets to the token that follows.</summary>
+    public bool Consume(int ttype)
+    {
+        var moved = Move(_configs, ttype);
+        if (moved.Count == 0) return false;
+        (_entered, _configs) = (moved, Close(moved));
+        return true;
+    }
+
+    private ATNConfigSet Close(IEnumerable<ATNConfig> seeds)
+    {
+        var closed = new ATNConfigSet(fullCtx: true);
+        var busy = new HashSet<ATNConfig>();
+        if (_evaluatesPredicates) _closureWords = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var c in seeds)
+            Closure(c, closed, busy, collectPredicates: _evaluatesPredicates, fullCtx: true, treatEofAsEpsilon: false);
+        return WithoutErrorProductions(closed);
+    }
+
+    /// <summary>What the closed configurations show at the refused token: every call of the error production on a
+    /// stack (the list rule that made it, at that list's depth — the parser's own call included, kb/Work PB3370),
+    /// and, at every period edge in the parser's own context, the tokens that may follow the period.</summary>
+    public ResidueProbe Probe()
+    {
+        var probe = new ResidueProbe();
+        var searched = new HashSet<(PredictionContext, int)>();
+        foreach (var c in _configs.Elements)
+        {
+            FindProductionCalls(c.context, c.state.ruleIndex, probe, searched);
+            for (int i = 0; i < c.state.NumberOfTransitions; i++)
+            {
+                var t = c.state.Transition(i);
+                if (t.IsEpsilon || t is NotSetTransition || t.Label?.Contains(CobolLexer.DOT) != true) continue;
+                foreach (var own in OwnContexts(c.context))
+                    probe.AfterPeriod.AddAll(atn.NextTokens(t.target, own));
+            }
+        }
+        return probe;
+    }
+
+    /// <summary>Walk <paramref name="stack"/> down from a configuration in rule <paramref name="rule"/>: where a
+    /// frame returns from the error production, the rule it returns into is the list that called it.</summary>
+    private void FindProductionCalls(PredictionContext stack, int rule, ResidueProbe probe,
+        HashSet<(PredictionContext, int)> searched)
+    {
+        if (!searched.Add((stack, rule))) return;
+        for (int i = 0; i < stack.Size; i++)
+        {
+            int returnState = stack.GetReturnState(i);
+            if (returnState == PredictionContext.EMPTY_RETURN_STATE) continue;
+            int caller = atn.states[returnState].ruleIndex;
+            var beneath = stack.GetParent(i);
+            if (ClosedFormats.IsErrorProduction(rule)) probe.Found(caller, rule, Frames(beneath) + 1);
+            FindProductionCalls(beneath, caller, probe, searched);
+        }
+    }
+
+    /// <summary>The number of frames on the longest stack <paramref name="stack"/> stands for.</summary>
+    private int Frames(PredictionContext stack)
+    {
+        if (stack.IsEmpty) return 0;
+        if (_frames.TryGetValue(stack, out int frames)) return frames;
+        frames = 0;
+        for (int i = 0; i < stack.Size; i++)
+            if (stack.GetReturnState(i) != PredictionContext.EMPTY_RETURN_STATE)
+                frames = Math.Max(frames, 1 + Frames(stack.GetParent(i)));
+        _frames[stack] = frames;
+        return frames;
+    }
+
+    /// <summary>The parser's own rule contexts <paramref name="stack"/> stands in: a merged stack may hold one of
+    /// them beside stacks the walk built.</summary>
+    private IEnumerable<RuleContext> OwnContexts(PredictionContext stack)
+    {
+        if (_own.TryGetValue(stack, out var whole)) { yield return whole; yield break; }
+        for (int i = 0; i < stack.Size; i++)
+        {
+            int returnState = stack.GetReturnState(i);
+            var branch = returnState == PredictionContext.EMPTY_RETURN_STATE
+                ? EmptyPredictionContext.Instance
+                : SingletonPredictionContext.Create(stack.GetParent(i), returnState);
+            if (_own.TryGetValue(branch, out var own)) yield return own;
+        }
+    }
+}
+
+/// <summary>What a position admits at a token (<see cref="ResimulationWalk.AdmittedAt"/>): the tokens its
+/// configurations take with their predicates evaluated there, and the context words the refusing text predicates
+/// tested (kb/Work PB3428); <c>WordChangesNothing</c> says whether a word of the set is an optional word, one after
+/// which the walk admits exactly the set without it (kb/Work PB4225). <c>WordsStandForLiterals</c> says that every
+/// configuration taking a user-defined word takes it where a format specifies a literal, so the word is a
+/// constant-name (kb/Work PB4435).</summary>
+internal readonly record struct Admitted(IntervalSet Tokens, IReadOnlyCollection<string> Words,
+    Func<int, bool> WordChangesNothing, bool WordsStandForLiterals);
+
+/// <summary>What the final closure of <see cref="ClosedFormatResidue"/> found: the innermost closed format whose
+/// error production it reached, the form of the production that list calls, and the tokens that may follow a
+/// period it reached.</summary>
+internal sealed class ResidueProbe
+{
+    private int _depth = -1;
+    public ClosedFormat? Format { get; private set; }
+    public int Production { get; private set; } = -1;
+    public IntervalSet AfterPeriod { get; } = new();
+
+    public void Found(int listRule, int production, int depth)
+    {
+        if (depth <= _depth || ClosedFormats.OfRule(listRule) is not { } format) return;
+        Format = format;
+        Production = production;
+        _depth = depth;
+    }
+}

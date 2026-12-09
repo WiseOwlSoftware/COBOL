@@ -4,7 +4,7 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Atn;
 using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// ⛔ EVERY <c>SET … TO</c> SENDER IS PREDICTED BY SLL, SO A LEGAL PROGRAM IS PARSED ONCE (kb/Work PB4231).
 ///
-/// <para><b>Why it exists.</b> <c>Frontend.ParsePass</c> parses with SLL prediction and <c>BailErrorStrategy</c> first and
+/// <para><b>Why it exists.</b> <c>CobolTokenStream.ParsePass</c> parses with SLL prediction and <c>BailErrorStrategy</c> first and
 /// re-parses the WHOLE file under full LL when that pass bails. The grammar used to split the one shape
 /// <c>SET receivers TO sender</c> of ISO §2023:14.9.39.2 across three <c>setStatement</c> alternatives by the sender's form,
 /// and all three could consume <c>NULL</c>: after <c>SET X TO NULL</c> SLL held them at shared ATN states, ANTLR's

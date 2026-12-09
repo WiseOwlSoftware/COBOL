@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -65,7 +65,7 @@ public sealed class ReportScope
 
     /// <summary>Make a container's GLOBAL report visible here at <paramref name="depth"/> (ISO §2023:13.18.27.4 GR1/GR2), after
     /// every report this unit can already name. Whether its report-name is hidden (§2023:8.4.6.2) is the symbol table's question
-    /// (<see cref="SymbolTable.InheritReport"/>, the one caller), asked before.</summary>
+    /// (<see cref="ReportNames.InheritReport"/>, the one caller), asked before.</summary>
     internal void Inherit(ReportModel report, int depth)
     {
         if (_inherited.Count == 0) _visible.AddRange(_declared);

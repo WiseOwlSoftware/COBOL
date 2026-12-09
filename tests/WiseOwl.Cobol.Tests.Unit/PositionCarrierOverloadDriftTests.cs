@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -27,22 +29,24 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// class-tier BASED group whose name is not a field at all).
 /// </para>
 /// <para>
-/// ⚠ This is the drift guard the fix is paired with, not a restatement of it. The fix reads two lists; adding an
-/// overload without widening them leaves the fast path routing a carrier it could now render, and widening them
-/// without the overload puts the CS1503 back. Both directions fail here. The subscript and reference-modification
+/// ⚠ This is the drift guard the fix is paired with, not a restatement of it. The fix reads two sets of carrier kinds; adding
+/// an overload without widening them leaves the fast path routing a carrier it could now render, and widening them
+/// without the overload puts the CS1503 back. Both directions fail here. The kinds are spelled by the C# printer
+/// (<c>CSharpTypes.EmitType</c>, the one spelling the emitted read carries), so the binder holds no type-name text of its
+/// own (kb/Work PB6849). The subscript and reference-modification
 /// arms cannot diverge: since kb/Work PB2645 they are one generic read whose use is a type argument (they were
 /// <c>CobolTable.Occ</c> and <c>CobolString.RefModPosition</c>, held together by a two-arm assertion here).
 /// </para>
 /// <para>
-/// PROVEN TO FAIL, both directions, before being trusted: adding <c>"double"</c> to the numeric list made the
+/// PROVEN TO FAIL, both directions, before being trusted: adding <c>CarrierKind.Double</c> to the numeric set made the
 /// first assertion red naming "double" as the extra carrier.
 /// </para>
 /// </remarks>
 public sealed class PositionCarrierOverloadDriftTests
 {
-    /// <summary>The <c>DataItem.ElementType</c> spelling of a CLR type — the C# keyword where one exists, the
-    /// type name otherwise. Written HERE rather than reused from the compiler so the test is an independent
-    /// second opinion about the spelling, not an echo of it.</summary>
+    /// <summary>The C# spelling of a runtime parameter's CLR type — the C# keyword where one exists, the type name otherwise,
+    /// the form <c>CSharpTypes.EmitType</c> prints. Written HERE from the reflected type rather than reused from the compiler,
+    /// so the runtime side of the comparison is an independent reading of the overloads, not an echo of the printer.</summary>
     private static string Spelling(Type t) => t == typeof(long) ? "long"
         : t == typeof(ulong) ? "ulong"
         : t == typeof(string) ? "string"
@@ -51,6 +55,18 @@ public sealed class PositionCarrierOverloadDriftTests
         : t == typeof(decimal) ? "decimal"
         : t == typeof(object) ? "object"
         : t.Name;
+
+    /// <summary>Every carrier a factory builds without a class, by kind: an admitted kind with none here (an object reference,
+    /// <c>None</c>) has no single C# spelling and fails the comparison loudly.</summary>
+    private static readonly Carrier[] ScalarCarriers =
+    [
+        Carrier.Int64, Carrier.Int128, Carrier.UInt64, Carrier.UInt128, Carrier.Double, Carrier.Single, Carrier.Decimal,
+        Carrier.String, Carrier.Pointer, Carrier.ProgramPointer, Carrier.FunctionPointer, Carrier.MessageTag, Carrier.Unstored,
+    ];
+
+    /// <summary>The C# printer's spellings of <paramref name="kinds"/>.</summary>
+    private static SortedSet<string> Printed(IEnumerable<CarrierKind> kinds) =>
+        new(kinds.Select(k => ScalarCarriers.Single(c => c.Kind == k).EmitType()));
 
     /// <summary>The first-parameter spellings of every public static one-argument overload of
     /// <paramref name="name"/> on <paramref name="host"/>.</summary>
@@ -77,7 +93,7 @@ public sealed class PositionCarrierOverloadDriftTests
     [Fact]
     public void NumericCarriers_AreExactlyTheProfileArityReadOverloads()
     {
-        var declared = new SortedSet<string>(SubscriptBinder.NumericPositionCarriers);
+        var declared = Printed(SubscriptBinder.NumericPositionCarriers);
         var actual = ProfileArityCarriers(NumericRead, nameof(CobolPosition<PositionUse.Subscript>.Read));
         Assert.True(declared.SetEquals(actual),
             $"SubscriptBinder.NumericPositionCarriers = [{string.Join(", ", declared)}] but "
@@ -91,7 +107,7 @@ public sealed class PositionCarrierOverloadDriftTests
     [Fact]
     public void NonNumericCarriers_AreExactlyTheDigitsOverloads()
     {
-        var declared = new SortedSet<string>(SubscriptBinder.NonNumericPositionCarriers);
+        var declared = Printed(SubscriptBinder.NonNumericPositionCarriers);
         var actual = OneArgumentCarriers(typeof(CobolPosition), nameof(CobolPosition.Digits));
         Assert.True(declared.SetEquals(actual),
             $"SubscriptBinder.NonNumericPositionCarriers = [{string.Join(", ", declared)}] but "
@@ -130,7 +146,10 @@ public sealed class PositionCarrierOverloadDriftTests
             Assert.DoesNotContain("double", set);
             Assert.DoesNotContain("float", set);
         }
-        Assert.DoesNotContain("double", SubscriptBinder.NumericPositionCarriers);
-        Assert.DoesNotContain("double", SubscriptBinder.NonNumericPositionCarriers);
+        foreach (IReadOnlySet<CarrierKind> set in new[] { SubscriptBinder.NumericPositionCarriers, SubscriptBinder.NonNumericPositionCarriers })
+        {
+            Assert.DoesNotContain(CarrierKind.Double, set);
+            Assert.DoesNotContain(CarrierKind.Single, set);
+        }
     }
 }

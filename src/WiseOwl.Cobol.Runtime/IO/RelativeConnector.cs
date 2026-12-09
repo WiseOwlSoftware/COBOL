@@ -246,7 +246,7 @@ public sealed class RelativeConnector : KeyedConnector
 
     private string ReadSequential(out string image, bool previous)
     {
-        image = BlankRecordArea();
+        image = Area.BlankRecordArea();
         if (SequentialReadGuard() is { } pre) return Unsuccessful(pre);   // '47'/'46'/'10' — FileConnector
         if (!FpiValid) return Unsuccessful(FileStatusCode.NoValidNextRecord);   // '46' §2023:9.1.13.7 6a (failed START)
 
@@ -262,17 +262,17 @@ public sealed class RelativeConnector : KeyedConnector
         if (Decoded(value) is not { } read) return Unsuccessful(FileStatusCode.PermanentError);
         _fpi = s; FpiValid = true; _inclusive = false;   // GR21 rule f + rule c's exclusive bound
         _lastSlot = s;
-        NoteRecordRead(read.Image, read.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
-        image = Fit(read.Image);
-        // §1985:VIII.4.5.4 GR16 — outside the reader's record size the READ is successful, with '04' (FileConnector.RecordLengthConflicts)
-        return ReadSucceeded(RecordLengthConflicts(read.Image.Length) ? FileStatusCode.RecordLengthShortLong : FileStatusCode.Success);
+        Area.NoteRecordRead(read.Image, read.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
+        image = Area.Fit(read.Image);
+        // §1985:VIII.4.5.4 GR16 — outside the reader's record size the READ is successful, with '04' (RecordArea.RecordLengthConflicts)
+        return ReadSucceeded(Area.RecordLengthConflicts(read.Image.Length) ? FileStatusCode.RecordLengthShortLong : FileStatusCode.Success);
     }
 
     /// <summary>Format-2 random READ (§2023:14.9.30.4 GR29): the FPI takes the RELATIVE KEY item's value (staged by
     /// <see cref="SetPendingKey"/>); no such record → invalid key '23'; an absent optional file → '23' (GR28).</summary>
     public string ReadRandom(out string image)
     {
-        image = BlankRecordArea();
+        image = Area.BlankRecordArea();
         if (ReadOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);            // '47' §2023:14.9.30.4 GR2
         if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3 b)
         if (_st.Get(_pendingKey, out var value) != StoreStatus.Ok)
@@ -281,10 +281,10 @@ public sealed class RelativeConnector : KeyedConnector
         if (Decoded(value) is not { } rec) return Unsuccessful(FileStatusCode.PermanentError);
         _fpi = _pendingKey; FpiValid = true; _inclusive = false;
         _lastSlot = _pendingKey;
-        NoteRecordRead(rec.Image, rec.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
-        image = Fit(rec.Image);
-        // §1985:VIII.4.5.4 GR16 — outside the reader's record size the READ is successful, with '04' (FileConnector.RecordLengthConflicts)
-        return ReadSucceeded(RecordLengthConflicts(rec.Image.Length) ? FileStatusCode.RecordLengthShortLong : FileStatusCode.Success);
+        Area.NoteRecordRead(rec.Image, rec.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
+        image = Area.Fit(rec.Image);
+        // §1985:VIII.4.5.4 GR16 — outside the reader's record size the READ is successful, with '04' (RecordArea.RecordLengthConflicts)
+        return ReadSucceeded(Area.RecordLengthConflicts(rec.Image.Length) ? FileStatusCode.RecordLengthShortLong : FileStatusCode.Success);
     }
 
     /// <summary>The record a tree value holds, in the native character set (§2023:13.18.13.4 GR6a); null for a value this
@@ -326,17 +326,9 @@ public sealed class RelativeConnector : KeyedConnector
         // ⛔ The open mode is NOT a disjunct here (kb/Work PB325): a random- or dynamic-access connector open
         // in the extend mode is illegal source (§2023:14.9.27.3 SR2) but a REACHABLE runtime state, and Table 20
         // leaves its WRITE cell blank — item 8 b) below is what it must answer, not GR29 a)'s append.
-        if (PermanentErrorReplay() is { } stuck) return Status = stuck;   // §2023:9.1.13.1 — a permanent error in effect (kb/Work PB1541)
         bool sequentialRelease = Access == KeyedAccess.Sequential;
-        if (sequentialRelease)
-        {
-            if (!IsOpen || Mode is not (FileOpenMode.Output or FileOpenMode.Extend))
-                return Status = FileStatusCode.WriteNotOpenForOutput;      // '48' §2023:9.1.13.7 8a
-        }
-        // §2023:9.1.13.7 8 b) — "If the access mode is dynamic or random, the file connector is not open in the
-        // I-O or output mode"; Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank.
-        else if (!IsOpen || Mode is not (FileOpenMode.IO or FileOpenMode.Output))
-            return Status = FileStatusCode.WriteNotOpenForOutput;          // '48' §2023:9.1.13.7 8b
+        // '48' §2023:9.1.13.7 8 a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
+        if (WriteOpenModeGuard(sequentialRelease) is { } notOpen) return Status = notOpen;
         if (RecordRulesFailure(image, length, out string rec) is { } badRecord)
             return Status = badRecord;                                     // '44' §2023:14.9.51.4 GR14, then '91'
         long slot;
@@ -358,13 +350,12 @@ public sealed class RelativeConnector : KeyedConnector
             if (_st.Get(slot, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
             if (present is not null) return Status = FileStatusCode.DuplicateKey;   // '22' §2023:14.9.51.4 GR33a
         }
-        var frame = RecordFraming.EncodeFrame(Framed(rec, image, extents), 0, CodeSet);
+        var frame = RecordFraming.EncodeFrame(RecordArea.Framed(rec, image, extents), 0, CodeSet);
         // The transactions' HOLDINGS (2.2.1.10): after the invalid key conditions (GR33, which ignore locks), before the
         // record is touched — a record number another transaction deleted is still its holding.
-        if (HoldingsGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], out bool reevaluate) is { } locked)
-            return Status = locked;                                        // '51' (RETRY: §2023:14.9.51.4 GR16)
-        if (reevaluate) return Write(image, length, extents);              // against the file a rollback restored
-        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
+        if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Write(image, length, extents),
+                requestsRecordLock: true) is { } ended)
+            return ended;                                                  // '51' (RETRY: §2023:14.9.51.4 GR16), '54' / '53'
         if (FileRemovedByRollback) return WriteCreatingTheFileAgain(() => Write(image, length, extents));   // 2.2.2.14 (R1-2)
         var written = _st.Insert(slot, frame, Entered, out bool inserted, TransactionFor(RelativeStore.Key(slot), beforeImage: null));
         if (RecordWriteFailed(written) is { } refused) return Status = refused;   // '24' §2023:14.9.51.4 GR33b / '30' §2023:9.1.13.6 GR1
@@ -410,13 +401,11 @@ public sealed class RelativeConnector : KeyedConnector
     /// replaced whole (GR18), so its table is replaced with it.</param>
     public string Rewrite(string image, int length = -1, RecordExtents? extents = null)
     {
-        bool wasRead = PrevOpWasSuccessfulRead;   // the terminal status assignment drops the gate (PB140)
-        if (MutationOpenModeGuard() is { } notIO) return Status = notIO;   // '49' §2023:14.9.35.4 GR3 / §2023:14.9.10.4 GR1
         // §2023:14.9.35.4 GR18 — a relative record's size MAY differ from the replaced record's; GR20 still bounds it.
-        // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104, kb/Work PB2751): GR5's '43', then GR20's size '44' and the
-        // content's '91', and only then the record the statement replaces — GR21's '23' for random/dynamic access.
+        // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104, kb/Work PB2751): GR3's '49' and GR5's '43', then GR20's size '44'
+        // and the content's '91', and only then the record the statement replaces — GR21's '23' for random/dynamic access.
+        if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR3, '43' GR5
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.35.4 GR5 vs. GR21 — the ACCESS MODE alone
-        if (sequential && !wasRead) return Status = FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite;   // '43' GR5
         if (RecordRulesFailure(image, length, out string rec) is { } badRecord)
             return Status = badRecord;                                                          // '44' GR20, then '91'
         long slot = sequential ? _lastSlot : _pendingKey;
@@ -425,11 +414,10 @@ public sealed class RelativeConnector : KeyedConnector
         // accessed") — the record does not exist, '23', as the indexed organization answers (DOC-A.1-104 (4)).
         if (_st.Get(slot, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (present is null) return Status = FileStatusCode.RecordNotFound;                     // '23'
-        var frame = RecordFraming.EncodeFrame(Framed(rec, image, extents), 0, CodeSet);
-        if (HoldingsGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], out bool reevaluate) is { } locked)
-            return Status = locked;                                        // '51' (2.2.1.10)
-        if (reevaluate) return Rewrite(image, length, extents);            // against the file a rollback restored
-        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
+        var frame = RecordFraming.EncodeFrame(RecordArea.Framed(rec, image, extents), 0, CodeSet);
+        if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Rewrite(image, length, extents),
+                requestsRecordLock: true) is { } ended)
+            return ended;                                                  // '51' (2.2.1.10), '54' / '53'
         var replaced = _st.Replace(slot, frame, Entered, out bool done, TransactionFor(RelativeStore.Key(slot), present));
         if (RecordWriteFailed(replaced) is { } refused) return Status = refused;   // '24' (§2023:9.1.13.5 GR4) / '30' (§2023:9.1.13.6 GR1)
         return RecordProcessed(Status = done ? FileStatusCode.Success : FileStatusCode.RecordNotFound);
@@ -440,10 +428,8 @@ public sealed class RelativeConnector : KeyedConnector
     /// invalid key '23', GR4). The FPI is unaffected (GR9). A medium that refuses the statement's pages → '30'.</summary>
     public string Delete()
     {
-        bool wasRead = PrevOpWasSuccessfulRead;   // the terminal status assignment drops the gate (PB140)
-        if (MutationOpenModeGuard() is { } notIO) return Status = notIO;   // '49' §2023:14.9.35.4 GR3 / §2023:14.9.10.4 GR1
+        if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR1, '43' GR2
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.10.4 GR2 vs. GR4 — the ACCESS MODE alone
-        if (sequential && !wasRead) return Status = FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite;   // '43'
         // GR4's invalid key for random/dynamic access; for sequential access GR2's "the record that was accessed by
         // that READ statement", which another connector may have deleted since — '23', not a success over nothing
         // (kb/Work PB2751; the indexed organization's answer, DOC-A.1-104 (4)).
@@ -453,9 +439,8 @@ public sealed class RelativeConnector : KeyedConnector
         // control the DELETE holds the record number, which stays held after the record is gone.
         if (_st.Get(slot, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (present is null) return Status = FileStatusCode.RecordNotFound;
-        if (HoldingsGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], out bool reevaluate) is { } locked)
-            return Status = locked;                                        // '51'
-        if (reevaluate) return Delete();                                   // against the file a rollback restored
+        if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], Delete, requestsRecordLock: false) is { } ended)
+            return ended;                                                  // '51'
         var deleted = _st.Delete(slot, Entered, out bool done, TransactionFor(RelativeStore.Key(slot), present));
         if (Failed(deleted) is { } refused) return Status = refused;       // '30' §2023:9.1.13.6 GR1, the boundary too
         return RecordProcessed(Status = done ? FileStatusCode.Success : FileStatusCode.RecordNotFound);

@@ -23,11 +23,19 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the profile its own way; a difference between them would make WiseOwl's own gate green on a suite a user's
 /// <c>run.py</c> run reports red. These tests run both on the same generated suites and name every test whose verdict
 /// differs, with both reasons.</para>
+/// <para><b>The verdict comparison is a REPLAY</b> (<see cref="RunnerReplay"/>; kb/Work PB6829): <c>run.py</c> judges the
+/// in-process runner's RECORDED observations (each compile's output and exit code, each program's output and output file)
+/// through the real adapter's templates, so the comparison needs no second program run and no second compile but the 85
+/// compiles the real command makes with its default listing (<see cref="RunnerReplay.CommandCompiles"/>) (it used to
+/// start a <c>cobol</c> process per compile and a <c>dotnet</c> process per run, 44 to 59 % of every gate's test time, red
+/// in none of 23 test-red gates). What the replay cannot see, it holds elsewhere: that <c>run.py</c> BUILDS the same command
+/// line, environment, input and files the in-process runner compiled with (<see cref="RunnerReplay.InputDifferences"/>, for
+/// every test), and that the real two-process path agrees on a sample that rotates with the commit
+/// (<see cref="RotatingRealRuns"/>, every test of every stratum within its period of first-parent commits).</para>
 /// <para><b>The verdict comparison is PARTITIONED</b> (<see cref="BothRunnersVerdictDriftTestsBase{TSlot}"/>;
-/// <see cref="TestPartitioning"/>; kb/Work PB4325): <c>run.py</c> starts a <c>cobol</c> process per compile and one per
-/// run, so its cost grows with the suite, and as ONE test it was the longest case of every run (166 s local, 352 s on
-/// Windows CI) and set the floor of the Conformance leg's wall. Each partition runs its even share of the suite's
-/// tests; the class below holds the whole-population assertions that no partition can make.</para>
+/// <see cref="TestPartitioning"/>; kb/Work PB4325): the in-process judgement of each test (a compile and a program run,
+/// made once per host, <see cref="JudgedSuite"/>) is the cost that remains, and the partitions share it across the host's
+/// threads. The class below holds the whole-population assertions that no partition can make.</para>
 /// </remarks>
 public sealed class ConformanceSuiteRunnerDriftTests
 {
@@ -111,9 +119,10 @@ public sealed class ConformanceSuiteRunnerDriftTests
 }
 
 /// <summary>
-/// Both runners give THIS PARTITION'S share of the suite's tests the same verdict (kb/Work PB3176, PB4325): the
-/// in-process runner judges each test, <c>run.py</c> runs the same tests through the <c>cobol</c> command, and every
-/// test whose two verdicts differ, or that only one side ran, is named with both reasons.
+/// Both runners give THIS PARTITION'S share of the suite's tests the same verdict (kb/Work PB3176, PB4325, PB6829): the
+/// in-process runner judges each test, <c>run.py</c> judges what the in-process runner observed of it (the replay,
+/// <see cref="RunnerReplay"/>), and every test whose two verdicts differ, or that only one side ran, is named with both
+/// reasons. The same replay holds that <c>run.py</c> builds the in-process runner's compile options, environment, input and files.
 /// </summary>
 /// <remarks>
 /// <para>⛔ THIS FAMILY IS PARTITIONED (<see cref="TestPartitioning"/>; kb/Work PB4325, step 2 of PB4323). It was one
@@ -121,23 +130,28 @@ public sealed class ConformanceSuiteRunnerDriftTests
 /// series: 109 to 232 s on the local gate host, 352 s on Windows CI, the longest case of every run, which made CI's
 /// "rest" shard 2.2 times (Linux) to 1.4 times (Windows) longer than its other cases need. <see cref="Partitions"/>
 /// classes run in parallel, each holding its even share of the rows (<see cref="TestPartitionAudit"/> refuses a lost
-/// row); a partition runs <c>run.py</c> once per edition its share names, the edition's tests given by <c>--test</c>,
-/// each observation bounded by the work it does (<see cref="ObservationBudget.ForChildren"/>, kb/Work PB3108).</para>
+/// row); a partition replays <c>run.py</c> once per edition its share names, the edition's tests given by <c>--test</c>.
+/// What a partition spends is the in-process judgement of its share (<see cref="JudgedSuite"/>, once per test and host,
+/// shared with <c>ConformanceSuiteTests</c>): the replay itself starts one script and no compiler, and a partition that
+/// finds its tests already judged by <c>ConformanceSuiteTests</c> in the same host spends almost nothing.</para>
 /// <para>The row set is the wiseowl manifest's in-suite tests, <c>(edition, id)</c>. That it equals the set <c>run.py</c>
 /// runs is asserted ONCE, by <see cref="ConformanceSuiteRunnerDriftTests.BothRunners_RunExactlyTheSameTests"/> (an
 /// inherited <c>[Fact]</c> would run in every partition); each partition still asserts that <c>run.py</c> ran exactly
 /// the tests it was asked to: a test <c>run.py</c> was given and left out of its results reads "only in-process", and
 /// one the chosen suite does not hold at all fails <c>run.py</c> itself (<c>--test names X, which no chosen suite
-/// holds</c>, exit 2), which <c>RunPyHarness.Run</c> reports first.</para>
+/// holds</c>, exit 2), which <see cref="RunnerReplay.Run"/> reports first.</para>
 /// </remarks>
 /// <typeparam name="TSlot">This partition's slot.</typeparam>
 public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
     where TSlot : ITestPartitionSlot
 {
-    /// <summary>Partition count: the suite's in-suite tests (89 in 2026-10) in eighths, about 11 a partition, so the
-    /// longest observation is a few <c>run.py</c> rounds instead of the whole suite's. The stride gives each partition
-    /// an eighth of the rows whatever the suite's size, so the suite grows with no edit here (kb/Work PB4146).</summary>
-    public const int Partitions = 8;
+    /// <summary>Partition count: 32, by the rule of DESIGN-test-build-ci.md section 3.11 (P ≥ T × the family's share of
+    /// the leg), never by the row total: the stride gives each partition a 32nd of the rows whatever the suite's size, so
+    /// the suite grows with no edit here (kb/Work PB4146). The family's cost is the in-process judgement of its tests (a
+    /// compile and a program run each), which the partitions spread across the host's threads exactly as
+    /// <c>ConformanceSuiteTests</c> spreads it; <c>ConformancePartitioningDriftTests</c> holds the count at its floor
+    /// of 16 (kb/Work PB6581, PB6582, PB6829).</summary>
+    public const int Partitions = 32;
 
     [PartitionedRowSource(nameof(Tests))]
     public static IEnumerable<object[]> AllTests() =>
@@ -161,15 +175,15 @@ public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
         {
             var differentTests = new List<string>();
             var differing = new List<string>();
+            var inputs = new List<string>();
             foreach (var byEdition in share.GroupBy(t => t.Edition, StringComparer.Ordinal))
             {
                 string edition = byEdition.Key;
-                string[] ids = [.. byEdition.Select(t => t.Id)];
-                Dictionary<string, SuiteResult> theirs = RunPyHarness.Run(cli, SuiteManifest.Generated, edition, ids,
-                    Path.Combine(scratch, "results", edition));
-                var ours = ids.ToDictionary(id => id,
-                    id => ConformanceSuiteRunner.Judge(edition, SuiteManifest.Manifest.Editions[edition][id]),
-                    StringComparer.Ordinal);
+                (string Id, JudgedTest Judged)[] judged =
+                    [.. byEdition.Select(t => (t.Id, JudgedSuite.Of(edition, SuiteManifest.Manifest.Editions[edition][t.Id])))];
+                Replayed replayed = RunnerReplay.Run(cli, edition, judged, Path.Combine(scratch, edition));
+                Dictionary<string, SuiteResult> theirs = replayed.Theirs;
+                Dictionary<string, SuiteResult> ours = judged.ToDictionary(j => j.Id, j => j.Judged.Result, StringComparer.Ordinal);
 
                 var onlyOurs = ours.Keys.Except(theirs.Keys).Order(StringComparer.Ordinal).ToList();
                 var onlyTheirs = theirs.Keys.Except(ours.Keys).Order(StringComparer.Ordinal).ToList();
@@ -180,12 +194,15 @@ public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
                     .OrderBy(o => o.Key, StringComparer.Ordinal)
                     .Select(o => $"  {edition}/{o.Key}: in-process {o.Value.Verdict} ({o.Value.Reason}); "
                         + $"run.py {theirs[o.Key].Verdict} ({theirs[o.Key].Reason})"));
+                inputs.AddRange(RunnerReplay.InputDifferences(edition, judged, replayed));
             }
             Assert.True(differentTests.Count == 0,
                 "the two runners ran different tests, though this partition asked run.py for the in-process side's:\n"
                 + string.Join("\n", differentTests));
             Assert.True(differing.Count == 0,
                 $"{differing.Count} test(s) of the suite have different verdicts in the two runners:\n{string.Join("\n", differing)}");
+            Assert.True(inputs.Count == 0,
+                $"run.py builds {inputs.Count} operation input(s) that differ from what the in-process runner used:\n{string.Join("\n", inputs)}");
         }
         finally { ScratchDirectory.Remove(scratch); }
     }
@@ -198,11 +215,14 @@ internal static class RunPyHarness
     /// <summary>The processes run.py starts for one test, at most: an accepted test's compile and run, or a flagged
     /// test's control compile and its flagged compile (run.py's <c>accept</c> and <c>flagged</c>); a test NOT APPLICABLE
     /// starts none.</summary>
-    private const int ProcessesPerTest = 2;
+    internal const int ProcessesPerTest = 2;
 
-    /// <summary>run.py's parallelism, stated here so its budget and its run agree: half the logical processors, at most
-    /// eight (run.py's own default).</summary>
-    private static readonly int Jobs = Math.Clamp(Environment.ProcessorCount / 2, 1, 8);
+    /// <summary>run.py's thread ceiling, stated here so its budget and its run agree: eight, run.py's own default. ⛔ It is a
+    /// ceiling on THIS run's threads, never a count of processes: every child run.py starts holds one slot of the host-wide
+    /// child budget for its life (<see cref="ChildSlotPool"/>, sized to the processors and shared by every partition, test host
+    /// and gate), so 32 partitions of eight threads start at most that many processes, not 256 (kb/Work PB6807). Sizing it
+    /// from the processors, as each partition did, multiplied it by the partitions instead.</summary>
+    internal const int Jobs = 8;
 
     /// <summary>The wiseowl manifest's in-suite tests, <c>(edition, id)</c>, in a stable order: the population the
     /// in-process runner judges and <c>run.py</c> must run.</summary>
@@ -239,9 +259,9 @@ internal static class RunPyHarness
         IReadOnlyList<string> ids, string results)
     {
         int jobs = Math.Min(Jobs, ids.Count);
-        var budget = ObservationBudget.ForChildren(ProcessesPerTest * ids.Count, jobs,
+        var budget = ObservationBudget.ForSlotHolders(ProcessesPerTest * ids.Count, jobs,
             $"run.py over {ids.Count} test(s) of the {edition} suite (at most {ProcessesPerTest} processes each, "
-            + $"{jobs} at a time)");
+            + $"{jobs} threads; each process holds a slot of the host-wide child budget, whose waits credit this budget)");
         var args = new List<string>
         {
             "--compiler", ConformanceSuite.Compiler, "--set", $"cobol={cli}",
@@ -257,6 +277,12 @@ internal static class RunPyHarness
         // 0 GREEN, 1 RED (a FAIL: the in-process runner must then say FAIL too); 2 is a usage or configuration error.
         Assert.True(run.ExitCode is 0 or 1,
             $"run.py could not run the {edition} suite (exit {run.ExitCode}):\n{run.Stdout}\n{run.Stderr}");
+        return ReadResults(edition, results);
+    }
+
+    /// <summary>What run.py reported in <paramref name="results"/> for ONE edition's suite, by test id.</summary>
+    internal static Dictionary<string, SuiteResult> ReadResults(string edition, string results)
+    {
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(results, "results.json")));
         var ran = doc.RootElement.GetProperty("tests").EnumerateArray()
             .Select(t => (Edition: t.GetProperty("edition").GetString()!, Id: t.GetProperty("id").GetString()!,
@@ -269,9 +295,9 @@ internal static class RunPyHarness
     }
 }
 
-// ⛔ THE EIGHT PARTITIONS — each its own xUnit collection. TestPartitionAudit proves they cover the in-suite tests
-// exactly once, each partition its even share; a deleted partition class drops an eighth of the suite from the
-// verdict comparison without it.
+// ⛔ THE 32 PARTITIONS — each its own xUnit collection. TestPartitionAudit proves they cover the in-suite tests
+// exactly once, each partition its even share; a deleted partition class drops a 32nd of the suite from the verdict
+// comparison without it.
 
 /// <summary>Runner-drift partition 0 of <see cref="BothRunnersVerdictDriftTestsBase{TSlot}.Partitions"/>.</summary>
 public sealed class BothRunnersVerdictDriftTests_P0 : BothRunnersVerdictDriftTestsBase<Slot0>;
@@ -296,3 +322,75 @@ public sealed class BothRunnersVerdictDriftTests_P6 : BothRunnersVerdictDriftTes
 
 /// <summary>Runner-drift partition 7.</summary>
 public sealed class BothRunnersVerdictDriftTests_P7 : BothRunnersVerdictDriftTestsBase<Slot7>;
+
+/// <summary>Runner-drift partition 8.</summary>
+public sealed class BothRunnersVerdictDriftTests_P8 : BothRunnersVerdictDriftTestsBase<Slot8>;
+
+/// <summary>Runner-drift partition 9.</summary>
+public sealed class BothRunnersVerdictDriftTests_P9 : BothRunnersVerdictDriftTestsBase<Slot9>;
+
+/// <summary>Runner-drift partition 10.</summary>
+public sealed class BothRunnersVerdictDriftTests_P10 : BothRunnersVerdictDriftTestsBase<Slot10>;
+
+/// <summary>Runner-drift partition 11.</summary>
+public sealed class BothRunnersVerdictDriftTests_P11 : BothRunnersVerdictDriftTestsBase<Slot11>;
+
+/// <summary>Runner-drift partition 12.</summary>
+public sealed class BothRunnersVerdictDriftTests_P12 : BothRunnersVerdictDriftTestsBase<Slot12>;
+
+/// <summary>Runner-drift partition 13.</summary>
+public sealed class BothRunnersVerdictDriftTests_P13 : BothRunnersVerdictDriftTestsBase<Slot13>;
+
+/// <summary>Runner-drift partition 14.</summary>
+public sealed class BothRunnersVerdictDriftTests_P14 : BothRunnersVerdictDriftTestsBase<Slot14>;
+
+/// <summary>Runner-drift partition 15.</summary>
+public sealed class BothRunnersVerdictDriftTests_P15 : BothRunnersVerdictDriftTestsBase<Slot15>;
+
+/// <summary>Runner-drift partition 16.</summary>
+public sealed class BothRunnersVerdictDriftTests_P16 : BothRunnersVerdictDriftTestsBase<Slot16>;
+
+/// <summary>Runner-drift partition 17.</summary>
+public sealed class BothRunnersVerdictDriftTests_P17 : BothRunnersVerdictDriftTestsBase<Slot17>;
+
+/// <summary>Runner-drift partition 18.</summary>
+public sealed class BothRunnersVerdictDriftTests_P18 : BothRunnersVerdictDriftTestsBase<Slot18>;
+
+/// <summary>Runner-drift partition 19.</summary>
+public sealed class BothRunnersVerdictDriftTests_P19 : BothRunnersVerdictDriftTestsBase<Slot19>;
+
+/// <summary>Runner-drift partition 20.</summary>
+public sealed class BothRunnersVerdictDriftTests_P20 : BothRunnersVerdictDriftTestsBase<Slot20>;
+
+/// <summary>Runner-drift partition 21.</summary>
+public sealed class BothRunnersVerdictDriftTests_P21 : BothRunnersVerdictDriftTestsBase<Slot21>;
+
+/// <summary>Runner-drift partition 22.</summary>
+public sealed class BothRunnersVerdictDriftTests_P22 : BothRunnersVerdictDriftTestsBase<Slot22>;
+
+/// <summary>Runner-drift partition 23.</summary>
+public sealed class BothRunnersVerdictDriftTests_P23 : BothRunnersVerdictDriftTestsBase<Slot23>;
+
+/// <summary>Runner-drift partition 24.</summary>
+public sealed class BothRunnersVerdictDriftTests_P24 : BothRunnersVerdictDriftTestsBase<Slot24>;
+
+/// <summary>Runner-drift partition 25.</summary>
+public sealed class BothRunnersVerdictDriftTests_P25 : BothRunnersVerdictDriftTestsBase<Slot25>;
+
+/// <summary>Runner-drift partition 26.</summary>
+public sealed class BothRunnersVerdictDriftTests_P26 : BothRunnersVerdictDriftTestsBase<Slot26>;
+
+/// <summary>Runner-drift partition 27.</summary>
+public sealed class BothRunnersVerdictDriftTests_P27 : BothRunnersVerdictDriftTestsBase<Slot27>;
+
+/// <summary>Runner-drift partition 28.</summary>
+public sealed class BothRunnersVerdictDriftTests_P28 : BothRunnersVerdictDriftTestsBase<Slot28>;
+
+/// <summary>Runner-drift partition 29.</summary>
+public sealed class BothRunnersVerdictDriftTests_P29 : BothRunnersVerdictDriftTestsBase<Slot29>;
+
+/// <summary>Runner-drift partition 30.</summary>
+public sealed class BothRunnersVerdictDriftTests_P30 : BothRunnersVerdictDriftTestsBase<Slot30>;
+
+/// <summary>Runner-drift partition 31.</summary>
+public sealed class BothRunnersVerdictDriftTests_P31 : BothRunnersVerdictDriftTestsBase<Slot31>;

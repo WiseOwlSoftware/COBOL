@@ -2,8 +2,8 @@
  "rule-id": "GR-7.3.14.4-2",
  "rule-digest": "f3dad2792e2b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FlagState.cs#IsOnAt; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#Process",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#Process; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagState.cs#IsOnAt",
  "test-ref": "unit:Flag02DirectiveScopeTests.Gr2_On_EnablesThatOptionForTheTextThatFollows; unit:Flag02DirectiveScopeTests.Gr2_On_DoesNotReachTextBeforeTheDirective; unit:Flag02DirectiveScopeTests.Gr2_On_LastsToTheEndOfTheCompilationGroup; unit:Flag02DirectiveScopeTests.Gr2_On_IsNotEndedByTurningADifferentOptionOff",
  "editions": "2014,2023",
- "notes": "§7.3.14.4 2): explicit or implicit ON flags only that option and only following text (not text before the directive); lasts across the compilation group and past another option's OFF"
+ "notes": "§7.3.14.4 2): explicit or implicit ON flags only that option and only following text (not text before the directive); lasts across the compilation group and past another option's OFF retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FlagState.cs#IsOnAt (kb/Work PB2737 moved FlagState to WiseOwl.Cobol.Frontend.Preprocessor as the one FLAG ON/OFF fold and replaced the conditional-compilation stage's FlagScanState with FlagState.Scan, which folds through it)"
 }

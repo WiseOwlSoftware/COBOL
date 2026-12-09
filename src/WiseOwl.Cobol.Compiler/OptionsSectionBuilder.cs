@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using WiseOwl.Cobol.Listing;
 
-namespace WiseOwl.Cobol;
+namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
 /// ⛔ THE OPTIONS SECTION'S ONE TABLE (DESIGN-listing.md section 6.4): one row per public property of
@@ -58,12 +58,13 @@ internal static class OptionsSectionBuilder
         new(nameof(CompilerDriver.Options.CopyPaths), "--copy", o => List(o.CopyPaths)),
         new(nameof(CompilerDriver.Options.SignEncoding), "--sign-encoding", o => o.SignEncoding.ToString().ToLowerInvariant()),
         new(nameof(CompilerDriver.Options.NumericDisplay), "--numeric-display",
-            o => Binding.NumericDisplayFormOption.OptionSpellings[(int)o.NumericDisplay]),
+            o => Binding.Model.NumericDisplayFormOption.OptionSpellings[(int)o.NumericDisplay]),
         new(nameof(CompilerDriver.Options.SourceFormat), "--source-format",
             o => Frontend.Preprocessor.InitialReferenceFormatOption.OptionSpellings[(int)o.SourceFormat]),
         new(nameof(CompilerDriver.Options.FlagExtensions), "--flag-extensions", o => OnOff(o.FlagExtensions)),
         new(nameof(CompilerDriver.Options.Suppress), "--suppress",
             o => o.Suppress is { Count: > 0 } names ? string.Join(",", names) : "none"),
+        new(nameof(CompilerDriver.Options.ConformanceChecking), "--conformance-checking", o => OnOff(o.ConformanceChecking)),
         new(nameof(CompilerDriver.Options.RepositoryUpdate), "--repository-update", o => OnOff(o.RepositoryUpdate)),
         new(nameof(CompilerDriver.Options.RepositoryPaths), "--repository",
             o => o.RepositoryPaths is null ? "the output directory" : List(o.RepositoryPaths)),
@@ -102,8 +103,8 @@ internal static class OptionsSectionBuilder
                 rows.Add(new ListingOption(row.Name, value,
                     value == row.Value(RequestDefaults) ? ListingOptionOrigin.Default : ListingOptionOrigin.Specified));
             }
-        rows.Add(new ListingOption("compiler", Listing.Building.ListingBuilder.CompilerVersion, ListingOptionOrigin.Host));
-        rows.Add(new ListingOption("runtime", Listing.Building.ListingBuilder.VersionOf(typeof(Runtime.SignEncoding).Assembly), ListingOptionOrigin.Host));
+        rows.Add(new ListingOption("compiler", Listing.ListingBuilder.CompilerVersion, ListingOptionOrigin.Host));
+        rows.Add(new ListingOption("runtime", Listing.ListingBuilder.VersionOf(typeof(Runtime.SignEncoding).Assembly), ListingOptionOrigin.Host));
         rows.Add(new ListingOption(".NET", RuntimeInformation.FrameworkDescription, ListingOptionOrigin.Host));
         rows.Add(new ListingOption("operating system",
             $"{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})", ListingOptionOrigin.Host));

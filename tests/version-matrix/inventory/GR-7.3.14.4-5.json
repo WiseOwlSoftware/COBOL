@@ -2,8 +2,8 @@
  "rule-id": "GR-7.3.14.4-5",
  "rule-digest": "d683fa6c02ca",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FlagState.cs#Empty; src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#Run",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#Run; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagState.cs#Empty",
  "test-ref": "unit:Flag02DirectiveScopeTests.Gr5_NoDirective_NoOptionIsOn",
  "editions": "2014,2023",
- "notes": "§7.3.14.4 5): no directive, no COBOL1620 for any of the five options (c, d; and b, e, f with their >>TURN state present); control: >>FLAG-02 ALL flags all five"
+ "notes": "§7.3.14.4 5): no directive, no COBOL1620 for any of the five options (c, d; and b, e, f with their >>TURN state present); control: >>FLAG-02 ALL flags all five retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FlagState.cs#Empty (kb/Work PB2737 moved FlagState to WiseOwl.Cobol.Frontend.Preprocessor as the one FLAG ON/OFF fold and replaced the conditional-compilation stage's FlagScanState with FlagState.Scan, which folds through it)"
 }

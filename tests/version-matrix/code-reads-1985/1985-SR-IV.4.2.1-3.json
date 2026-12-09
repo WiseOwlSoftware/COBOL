@@ -2,61 +2,61 @@
  "rule-id": "1985-SR-IV.4.2.1-3",
  "rule-digest": "b04640b3e9cf",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-042",
+  "pin": "97ed7be07d78fa7dab1a4909a0c97b5ef26146a8",
+  "slice": "reread-1985-frontenddriver",
   "sources": {
-   "reader": "14d2b0105f24092ed65e9ae26302fb068a0e84b6a64867dd9083c587d651c0fb",
-   "refuter": "409e6d12258bdd082bf19e73191b0bd4d3ccff4bf9a1cb6cfb3f144a27f82644"
+   "reader": "f27fb18b1caac3377f3f124c012f9333c7fe0fb9c39732899a51d7cdaf2f028a",
+   "refuter": "6a0363b2fbc9cad2085f74ad6810919ee6141f2b62a0e300035533e11b94cf39"
   },
   "imported": {
-   "reader": "f5ac295e189ef37f43c2cfa98e9e1766da7762460ee4eabc2841f078bd25bc0b",
-   "refuter": "19d48ef691c66508c58563d0e2d4b9d83082c0060d0d97bca85e9f3bc9cf7475"
+   "reader": "61cf1560480dacef511a3589820f63de9c88d4c293f70a326be7a30bec7fb275",
+   "refuter": "37e3583f87e0040b5d95ba86d4fb64671a589b3bcae61907e255d313bea30efc"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.2.1-3",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 a period followed by a space (or a line end, or the end of the source) is the separator period, which ends a sentence or stands where a format shows it (after headers, paragraph-names, entries, END PROGRAM); a separator period anywhere else, a period with no space after it, and a format's required period left out must be refused, while a period inside a PICTURE character-string or numeric literal is a symbol, not a separator.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#DOT; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#IsSeparatorPeriod; src/WiseOwl.Cobol.Frontend/Parsing/PictureSeparatorPeriodRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Pipeline/Frontend.cs#LexAndParse",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#DOT; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#IsSeparatorPeriod; src/WiseOwl.Cobol.Frontend/Parsing/PictureSeparatorPeriodRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs#LexAndParse",
   "edition-consulted": [],
-  "edition-search": "Read SeparatorRule.cs whole (DOT arm, IsSeparatorSpace treats end of text as a separator) and PictureSeparatorPeriodRule.cs; grepped Edition|Version|Std in both (none); Frontend.cs#LexAndParse runs both over the token stream with no edition argument. The grammar's DOT placements are shared by every edition.",
+  "edition-search": "FrontendDriver.cs#LexAndParse (via LexAndParseOnce) calls ReportTokenScreens(text, tokens, edition, ...) before the parse, which runs LiteralScreen.ReportUnterminated, PictureSeparatorPeriodRule.Violations and SeparatorRule.Violations over every channel's tokens; both rules now take the EditionInfo but use it only for the citation in the message (§1985:IV.4.2.1 SR3 at --std 85, §2023:8.3.5 rule 3 later). The DOT arm (a DOT whose next character is not IsSeparatorSpace: COBOL2632) and the PIC_STRING arm branch on no edition. The parse (ReservationGateRewriter.ParseToFixpoint over CobolTokenStream.ParsePass) places DOT only where the shared grammar's formats show it, so a misplaced separator period is a syntax error at every edition.",
   "behaviour-differs-by-edition": "no",
   "witnesses-cover": "part: w73a_separator_context_conforming covers sentence-ending periods; the negative w73a-period-not-followed-by-space covers the missing space; nothing covers a misplaced separator period, an omitted required period, the end-of-source period or PICTURE-final insertion periods",
   "probes": [
    {
     "class": "d",
     "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-042/src/c4_period.cob",
-    "printed": "A=12.34 / B= 5 / C=1 / D / F / G (EXPECT: MATCH); c4_period_noeol.cob with END PROGRAM C4PD. as the last characters and no line end: same output",
+    "printed": "A=12.34 / B= 5 / C=1 / D / F / G (exit 0); c4_period_noeol.cob (END PROGRAM's period the last characters, no line end): the same output",
     "expected": "periods inside PIC 99.99, a nonnumeric VALUE and the literal 1.5 are symbols; a period alone on the next line ends the sentence; an IF ... ELSE sentence ends at its period; END PROGRAM's period at end of source is a separator"
    },
    {
     "class": "d",
     "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-042/src/c4_picdot.cob",
-    "printed": "A=123, B=123. (EXPECT: MATCH)",
-    "expected": "PIC 999,. and PIC 999.. : the insertion symbol is last and the separator period follows immediately (§1985:VI.5.9.5 GR4)"
+    "printed": "A=123, B=123. (exit 0)",
+    "expected": "PIC 999,. and PIC 999.. : the insertion symbol is last and the separator period follows immediately (§1985:VI.5.9.5 GR5)"
    },
    {
     "class": "b",
     "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-042/src/c4_picdot2.cob",
-    "printed": "COBOL2419 the PICTURE character-string 999. ends in the symbol '.' ...",
+    "printed": "c4_picdot2.cob(5,19): error COBOL2419: the PICTURE character-string 999. ends in the symbol '.', so the PICTURE clause shall be the last clause of the entry ...",
     "expected": "refused: a PICTURE ending in the insertion period must be the last clause, immediately followed by the separator period"
    },
    {
     "class": "b",
     "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-042/src/c4_ref1.cob",
-    "printed": "c4_ref1 (01 N-B PIC 99. VALUE 5.): COBOL0001 unexpected 'VALUE'; c4_ref3 (COMPUTE N-A = (1 + 2. ) * 3.): COBOL5506 the separator period is not expected here; c4_ref7 (IF ... DISPLAY \"X\". ELSE ...): COBOL0001 unexpected 'ELSE'; c4_ref2 (MOVE 1 TO N-A. N-A.): COBOL3734 + COBOL2692",
+    "printed": "c4_ref1: COBOL0001 unexpected 'VALUE'; c4_ref3: COBOL5506 the separator period is not expected here; c4_ref7: COBOL0001 unexpected 'ELSE'; c4_ref2: COBOL3734 + COBOL2692",
     "expected": "a separator period that neither ends a sentence nor stands where a format shows it: refused"
    },
    {
     "class": "b",
     "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-042/src/c4_ref4.cob",
-    "printed": "c4_ref4 (data entry without its period), c4_ref5 (PROCEDURE DIVISION header without its period), c4_ref6 (paragraph-name without its period): COBOL0307 ... A period may be missing",
+    "printed": "c4_ref4 (6,8), c4_ref5 (7,8), c4_ref6 (8,12): COBOL0307 ... A period may be missing at the end of the previous sentence.",
     "expected": "a period the format shows, omitted: refused"
    },
    {
     "class": "b",
     "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/8.3.5-Separators/w73a-period-not-followed-by-space.cob",
-    "printed": "COBOL2632 the period is not followed by a space",
+    "printed": "(18,21): error COBOL2632: the period is not followed by a space, so it is not a separator period — §1985:IV.4.2.1 SR3 makes a period a separator only when a space follows it",
     "expected": "N.DISPLAY holds no separator period: refused"
    }
   ],
@@ -66,11 +66,11 @@
     "check": "OK  §1985:IV.4.2.1 SR3  (4.2.1 Separators)  the text is in SR3"
    },
    {
-    "cite": "§1985:VI.5.9.5 GR4",
-    "check": "OK  §1985:VI.5.9.5 GR4  (5.9.5 Editing Rules)  the text is in GR4"
+    "cite": "§1985:VI.5.9.5 GR5",
+    "check": "OK  §1985:VI.5.9.5 GR5  (5.9.5 Editing Rules)  the text is in GR5"
    }
   ],
-  "notes": "The lexer makes every period not taken by a literal or PICTURE a DOT; SeparatorRule refuses one with no space after it, and the grammar places DOT only where the formats show it, so a misplaced separator period is a parse error. The diagnostics cite §2023 clause numbers at --std 85, a message-text matter only.",
+  "notes": "Re-read of the stored read (slice 1985-042, pin 1df234fa72) at the code's new site. The lexer makes every period not taken by a literal or PICTURE a DOT; SeparatorRule refuses one with no space after it, and the grammar places DOT only where the formats show it. Since the earlier read the COBOL2632 message cites §1985:IV.4.2.1 SR3 at --std 85 (it cited §2023 then): the edition reaches the rule for the citation only. Every probe of the earlier read prints the same verdict at this build.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -83,8 +83,8 @@
  "refuter": {
   "rule-id": "1985-SR-IV.4.2.1-3",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Read §1985:IV.4.2.1 SR3 and the sentence definition (§1985:IV ... 'A sentence consists of one or more statements and is terminated by the separator period'). Probes at --std 85, aimed at what the reader did not try: e1/e2/e3/e4/e7/e8 an empty sentence (a period with no statement after a statement, after a paragraph-name, after a data entry, after a section header, after a division header, alone on its line) -> each refused (COBOL0001 / COBOL5506 unexpected '.'); e5 IF ... DISPLAY \"X\". END-IF -> COBOL0306; e6 period inside EVALUATE before WHEN -> COBOL0001. Format-shown periods accepted: f2 AUTHOR. comment-entry with periods, DATE-COMPILED., SOURCE-COMPUTER./OBJECT-COMPUTER./SPECIAL-NAMES. with no entries, DECLARATIVES./USE FOR DEBUGGING./END DECLARATIVES., EXIT., END PROGRAM, and a COPY statement's own period in the middle of a MOVE sentence: A=05 exit 0. g1 a period at column 72 followed by a sequence area in 73-80 is a separator period: A B. cite.py: OK §1985:IV.4.2.1 SR3.",
+  "classes": "a,b,d",
+  "evidence": "Read FrontendDriver.cs LexAndParse -> CobolTokenStream.UntilLexStable -> LexAndParseOnce -> CobolTokenStream.Prepare, then ReportTokenScreens (LiteralScreen.ReportUnterminated, PictureSeparatorPeriodRule.Violations, SeparatorRule.Violations). In SeparatorRule.Violations the EditionInfo appears only inside edition.Cite/CiteRule in the COBOL2631/2632/2633 message strings; the DOT, COMMA/SEMICOLON and literal arms test IsSeparatorSpace/CharAt/IsDecimalComma with no edition branch. PictureSeparatorPeriodRule.Violations passes the edition only to Message (CiteRule of §1985:VI.5.9.5 GR5 / §1985:IV.4.2.1 SR2); the yield condition (last symbol ',' or '.', next source char not '.') branches on no edition. Lexer WS [ \\n]+ skip, FNARG_SEPARATOR [,;][ \\n]+, PIC_WS, PIC_STRING and PIC_PERIOD have no edition predicate. Probes (runs at E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-2/refute/runs, --std 85, cobol.exe at pin 97ed7be07d): r3a_contperiod.cob ('DISPLAY N.' with the period in column 72, next line a '-' continuation 'DISPLAY N.') -> COBOL2632 at (10,72) 'the period is not followed by a space, so it is not a separator period — §1985:IV.4.2.1 SR3 ...' (the continuation joins N.DISPLAY; refused, and the citation is the 1985 one: the edition changes the message only); r3b_numdot.cob (MOVE 5. TO B) -> COBOL5506 'unexpected '.'. The separator period is not expected here' + COBOL0001 at TO (a period followed by a space after a numeric literal is the separator, not a decimal point; misplaced, refused); r3c_numend.cob (1.5 inside a sentence, a numeric literal '2' ending the sentence with its period, PIC 9.9) -> 'E=3.5' exit 0. cite.py: OK  §1985:IV.4.2.1 SR3  (4.2.1 Separators)  the text is in SR3.",
   "edition-sites-missed": [],
   "corrected": ""
  }

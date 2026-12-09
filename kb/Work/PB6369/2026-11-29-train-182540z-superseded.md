@@ -1,0 +1,3 @@
+# PB6369 addendum (2026-11-29): train branch train-20261129T182540Z abandoned as superseded by main
+
+`train-20261129T182540Z` ABANDONED, superseded by main: its one commit (`d65c70ea56`) is the train's merge of `worktree-agent-ad37fdd65681429c7` (PB6369), and main carries that same merge through `train-20261129T205212Z` (`378c5caf40`, landed in pull request #2172). The merged branch's tip `d42bb6c416` is an ancestor of main. The one file the train adds that main lacks, `DEVLOG/pending-pb6346-pb6369-pb6386-binder-unify.md`, is the pending entry that landing stamped as `DEVLOG/4146-pb6346-pb6369-pb6386-one-high-low-value-rule-one-analyzed.md`. The branch has nothing left to land, so the branch and its worktree may be deleted.

@@ -96,5 +96,12 @@
   "evidence": "rip1-003 (--std 85): S9(17)V9 -99999999999999999.9 -> -99999999999999999; SV9(18) DISPLAY and COMP-3 -.999999999999999999 -> 0; S9(18) COMP -999999999999999999 unchanged; SPPP9 -.0009 -> 0; S9(3)PPP -123000 -> -123000; SIGN LEADING SEPARATE -7.25 and SIGN TRAILING -7.75 -> -7; -10/4 -> -2; X/Y (-0.6667) -> 0; X**3 (-8.0012) -> -8; INTEGER-PART(SIN(-2)) -> 0; SQRT(2)*-1 -> -1; LOG(10)*-100 -> -230; relation condition = -2 true; IS ZERO true and IS NEGATIVE false for INTEGER-PART(-.999...), IS POSITIVE false for INTEGER-PART(-0.5). -1/3*3 -> 0 is the intermediate-result technique the implementor indicates (§1985:VI.6.2.3 GR6), not this rule. rref1-001: floating literal -1.5E0 argument refused COBOL0900 at 85. rplace1-001: ADD FUNCTION INTEGER-PART(X) TO R refused COBOL0900 (not an arithmetic expression, §1989:A.2.3 GR2/GR3). cite.py: 'OK  §1989:A.2.18.4 RV3  (2.18.4 Returned Values)  the text is in RV3'; 'OK  §1985:VI.6.2.3 ... it lies in GR6'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  }
+ ]
 }

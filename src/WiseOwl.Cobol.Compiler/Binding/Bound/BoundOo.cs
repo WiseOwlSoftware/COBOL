@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
 using WiseOwl.Cobol.Compiler.Oo;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>An INVOKE's resolved call form (OO deep-dive D1/D5 — the binder chooses; both backends render).</summary>
 public enum InvokeForm
@@ -25,9 +25,17 @@ public enum InvokeForm
     /// (§2023:8.4.3.8.4 GR2: a subclass override wins even when the SELF call sits in an inherited base method —
     /// oo_self_polymorphic). Never null — no guard (slice 3b).</summary>
     Self,
-    /// <summary><c>INVOKE SUPER "M" …</c> → <c>base.M(…)</c> — NON-virtual, resolution STARTS at the base
-    /// class (§2023:8.4.3.8.4 GR3 restricted search), so an override calling its base cannot recurse (slice 3b).</summary>
+    /// <summary><c>INVOKE SUPER "M" …</c>, an UNQUALIFIED SUPER: §2023:8.4.3.8.4 GR3 bases the restricted search on the methods of
+    /// the RUNTIME class, ignoring the containing class and its subclasses, so the call dispatches on the runtime class through
+    /// the containing class's SUPER ENTRY (<c>NamingConvention.SuperEntryName</c>), whose body reaches the selected method
+    /// non-virtually (a base call or a SUPER target) and which each runtime class whose answer differs overrides
+    /// (<c>OoClassSymbol.SuperEntryOverrides</c>; kb/Work PB5580). An override calling its superclass's method cannot recurse
+    /// (slice 3b).</summary>
     Super,
+    /// <summary><c>INVOKE object-class-name-1 OF SUPER "M" …</c>, a QUALIFIED SUPER: §2023:8.4.3.8.4 GR4 searches
+    /// object-class-name-1's methods alone, whatever the runtime class, so the call reaches the selected method non-virtually
+    /// (a base call or a SUPER target; kb/Work PB5580).</summary>
+    SuperOf,
     /// <summary><c>INVOKE class-name "M" …</c> (non-NEW) → <c>__FACTORY_CLS.__Instance.M(…)</c> — a FACTORY
     /// method through the class's factory singleton (§2023:11.4/§2023:9.3.6; brief D11 — never null, no guard;
     /// virtual, so an inherited factory override dispatches).</summary>
@@ -37,11 +45,14 @@ public enum InvokeForm
     /// factory MAKE create the RUNTIME factory's class — the canonical factory pattern). VIRTUAL, like every SELF
     /// call: a subclass's <c>NEW OVERRIDE</c> runs (kb/Work PB1582).</summary>
     NewSelf,
-    /// <summary><c>INVOKE SUPER "New" RETURNING r</c> inside a FACTORY method → <c>r = (T)base.__New()</c> — the
-    /// standard class BASE's own New, reached NON-virtually exactly as every SUPER call is (§2023:8.4.3.8.4 GR3), so a
+    /// <summary><c>INVOKE SUPER "New" RETURNING r</c> inside a FACTORY method: the standard class BASE's own New as
+    /// §2023:8.4.3.8.4 GR3 selects it on the runtime class (<see cref="Super"/>), reached NON-virtually from there, so a
     /// <c>NEW OVERRIDE</c> that delegates to it creates the object instead of recursing into itself (kb/Work
     /// PB1582). The object it creates is still the RUNTIME factory's class (the virtual <c>__Create</c>).</summary>
     NewSuper,
+    /// <summary><c>INVOKE object-class-name-1 OF SUPER "New" RETURNING r</c> inside a FACTORY method: New as GR4 selects it
+    /// (<see cref="SuperOf"/>), reached non-virtually.</summary>
+    NewSuperOf,
 }
 
 /// <summary>A bound INVOKE (ISO §2023:14.9.23; deep-dive D5): the RESOLVED call form plus everything the backend
@@ -50,11 +61,14 @@ public enum InvokeForm
 /// method name is the ROSTER's exact spelling — COBOL names compare case-insensitively, §2023:8.3.2.2, and the
 /// C# override chain must reuse one spelling — the legacy trap-#2 rule); <paramref name="Returning"/> receives
 /// the invocation result (NEW's created object, or the method's <paramref name="ReturningSource"/> item per
-/// §2023:14.9.23.4 GR8); <paramref name="Args"/> carries the positionally-bound USING arguments (D6 — GR3).</summary>
+/// §2023:14.9.23.4 GR8); <paramref name="Args"/> carries the positionally-bound USING arguments (D6 — GR3).
+/// <paramref name="Method"/> is the method the binder selected, when it selected one of a class: a SUPER call's code
+/// generator asks whether the emitted derivation reaches it by a base call (<c>OoClassSymbol.SuperCallReaches</c>;
+/// kb/Work PB5580).</summary>
 public sealed record BoundInvoke(
     InvokeForm Form, string? ClassClrName, Place? Receiver, string? MethodClrName, Place? Returning,
     IReadOnlyList<BoundInvokeArg>? Args = null, DataItem? ReturningSource = null,
-    string? OwnerClrName = null)
+    string? OwnerClrName = null, OoMethodSymbol? Method = null)
     : BoundStatement, IProfiledStatement
 {
     /// <inheritdoc/>

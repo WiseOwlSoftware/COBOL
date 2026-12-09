@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
@@ -46,16 +47,6 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         Assert.Equal("00", reg.Status(name));
     }
 
-    /// <summary>The bytes of the physical file at <paramref name="host"/> as they are NOW, beside the run unit that holds
-    /// it open (its handle is shared for reading).</summary>
-    private static byte[] ReadWhileOpen(string host)
-    {
-        using var stream = new FileStream(host, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        var bytes = new byte[stream.Length];
-        stream.ReadExactly(bytes);
-        return bytes;
-    }
-
     /// <summary>Every meta page of <paramref name="file"/> rewritten to record <c>FormatPages - headroom</c> pages.</summary>
     private static byte[] Recorded(byte[] file, ulong headroom)
     {
@@ -77,7 +68,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         RegisterIndexed(reg, host);
         OpenSharedOutput(reg, "IX");
         Assert.Equal("00", reg.WriteShared("IX", IndexedRecord, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
-        byte[] unclosed = ReadWhileOpen(host);
+        byte[] unclosed = CompilationInputs.ReadShared(host);
         reg.Close("IX");
         File.WriteAllBytes(host, Recorded(unclosed, headroom));
         return host;
@@ -90,7 +81,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         OpenSharedOutput(reg, "RV");
         reg.SetRelativeKey("RV", 4);
         Assert.Equal("00", reg.WriteKeyed("RV", "0004DDDD", 8));
-        byte[] unclosed = ReadWhileOpen(host);
+        byte[] unclosed = CompilationInputs.ReadShared(host);
         reg.Close("RV");
         File.WriteAllBytes(host, Recorded(unclosed, headroom));
         return host;

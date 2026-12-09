@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// the DUCET tertiary rule (<see cref="CollationElement.IsUpperTertiary"/>) unless the element ends in <c>upper</c>,
 /// <c>mixed</c> or <c>lower</c>.</para>
 /// <para><b>Locale lookup</b> (<see cref="ForLocale"/>): <c>&lt;tag&gt;.tailor</c> is searched in the directory named by
-/// the <c>COBOL_COLLATION_DIR</c> environment variable, then in <c>Collation/</c> and <c>Collation/Locales/</c> beside
+/// the <c>WISEOWL_COBOL_COLLATION_DIR</c> environment variable, then in <c>Collation/</c> and <c>Collation/Locales/</c> beside
 /// the running application (<see cref="SearchDirectories"/>), then among the tailorings embedded in this assembly
 /// (<c>Collation/Tailoring/*.tailor</c>: en-US, fr-FR, es-ES, es); then each parent in the CLDR inheritance chain (<see cref="Candidates"/>). A
 /// locale with no file collates by the root order — which is the CLDR order for English, French, German and most
@@ -47,7 +47,7 @@ public sealed class TailoringRules
 
     /// <summary>The environment variable naming a directory of site <c>.tailor</c> files (searched first;
     /// <see cref="SearchDirectories"/>). Registered in <see cref="RuntimeConfig"/>.</summary>
-    public const string EnvDirectory = "COBOL_COLLATION_DIR";
+    public const string EnvDirectory = "WISEOWL_COBOL_COLLATION_DIR";
     private const string ResourcePrefix = "Collation/Tailoring/";
     private const string FileExtension = ".tailor";
 
@@ -119,7 +119,7 @@ public sealed class TailoringRules
     }
 
     /// <summary>The disk directories a tailoring is looked for in, in precedence order, existing ones only: the
-    /// <c>COBOL_COLLATION_DIR</c> directory, then <c>Collation/</c> and <c>Collation/Locales/</c> beside the running
+    /// <c>WISEOWL_COBOL_COLLATION_DIR</c> directory, then <c>Collation/</c> and <c>Collation/Locales/</c> beside the running
     /// application. The embedded tailorings come after all of them.</summary>
     public static IEnumerable<string> SearchDirectories()
     {

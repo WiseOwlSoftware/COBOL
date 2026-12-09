@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -26,19 +26,19 @@ public sealed class DecimalPointModeDriftTests
     /// <summary>The unit-mode readers that are NOT about an item's PICTURE: (file, expected count, why).</summary>
     private static readonly (string File, int Count, string Why)[] Allowed =
     [
-        ("CodeGen/Emit/IntrinsicRenderer.cs", 1,
+        ("WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs", 1,
             "CommaFlag: NUMVAL / NUMVAL-C / NUMVAL-F parse a STRING at run time under the mode of the unit that "
             + "references the function (§15 NUMVAL), not an item's picture"),
-        ("CodeGen/Emit/NumericRenderer.cs", 1,
+        ("WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs", 1,
             "UnitDecimalPointIsComma: the literal-form text image of a numeric function's returned value is spelled with "
             + "the separator of the unit that evaluates it (kb/Work PB2507), as a literal's image is"),
-        ("Binding/Procedure/Verbs/IntrinsicBinder.cs", 3,
+        ("WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs", 3,
             "DateTimeFormatGrammar.Describe/Classify: a date-time format literal the referencing unit wrote; and the "
             + "folded numeric function result, whose character image is the literal form in the unit's separator (kb/Work PB2507)"),
-        ("Binding/Procedure/SendingValueTemp.cs", 1,
+        ("WiseOwl.Cobol.Compiler/Binding/Procedure/SendingValueTemp.cs", 1,
             "the §2023:15.4 returned-value temporary carries the separator its literal-form text is written with "
             + "(DataItem.FunctionValueSeparator, kb/Work PB2507)"),
-        ("Binding/Procedure/ExpressionBinder.cs", 2,
+        ("WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs", 2,
             "the two numeric-literal producers: the literal keeps the separator its writer used (PB1643, "
             + "NumericLiteralImageDriftTests)"),
     ];
@@ -46,8 +46,8 @@ public sealed class DecimalPointModeDriftTests
     [Fact]
     public void NoPictureConsumer_ReadsTheEmittingOrBindingUnitsMode()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var dirs = new[] { Path.Combine(root, "CodeGen"), Path.Combine(root, "Binding", "Procedure") };
+        string root = TestRepo.Src();
+        var dirs = new[] { TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure") };
         var found = new Dictionary<string, int>();
         foreach (string dir in dirs)
             foreach (string f in Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories))
@@ -62,7 +62,7 @@ public sealed class DecimalPointModeDriftTests
             .Concat(allowed.Where(kv => !found.ContainsKey(kv.Key)).Select(kv => $"{kv.Key}: allowlisted but no longer reads it"))
             .ToList();
         Assert.True(unexpected.Count == 0,
-            "A CodeGen / procedure-binder file reads the EMITTING unit's DECIMAL-POINT IS COMMA mode (" + string.Join("; ", unexpected)
+            "A C# back-end / procedure-binder file reads the EMITTING unit's DECIMAL-POINT IS COMMA mode (" + string.Join("; ", unexpected)
             + "). An item's PICTURE is edited, de-edited and scaled under the mode of the unit that DESCRIBES it "
             + "(§2023:12.3.7.4 GR14 b): read PicInfo.DecimalPointIsComma. If the read is not about a picture, add it to the allowlist with its reason (kb/Work PB2554).");
     }

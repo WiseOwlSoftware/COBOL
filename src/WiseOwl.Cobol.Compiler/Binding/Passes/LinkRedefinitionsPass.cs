@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The LinkRedefinitions pass of the per-unit resolve pipeline (SignResolved to SignResolved): every REDEFINES clause's subject is
@@ -42,6 +42,9 @@ internal sealed class LinkRedefinitionsPass : IBindPass
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
 
     /// <summary>Link each redefiner of the COMPOSED forest (roots, TYPE / SAME AS clones and the TYPEDEF templates, kb/Work PB2518:
     /// every clone's target feeds the layout) to the entry its REDEFINES clause names: §2023:13.18.44.3 SR4/SR7 and NOTE 1, the

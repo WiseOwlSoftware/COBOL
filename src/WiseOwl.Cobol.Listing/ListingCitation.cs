@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Listing;
 /// the two amendments of the 1985 standard.</param>
 /// <param name="Locator">The clause, or for 1985 the Roman section and paragraph (<c>VI.5.3.4</c>) or printed page (<c>p.VI-20</c>).</param>
 /// <param name="Rule">The rule within the clause (<c>GR1</c>, <c>SR14</c>, <c>RV3</c>, <c>Format 10</c>), or null when none is named.</param>
-public sealed record ListingCitation(int Edition, string Locator, string? Rule)
+public sealed partial record ListingCitation(int Edition, string Locator, string? Rule)
 {
     /// <summary>The citation's canonical spelling.</summary>
     public override string ToString() => $"§{Edition}:{Locator}" + (Rule is null ? "" : " " + Rule);
@@ -27,7 +27,7 @@ public sealed record ListingCitation(int Edition, string Locator, string? Rule)
     {
         if (!text.Contains('§')) return [];
         var found = new List<ListingCitation>();
-        foreach (Match m in ScanPattern.Matches(text))
+        foreach (Match m in ScanPattern().Matches(text))
         {
             if (!m.Groups["edition"].Success) continue;   // a bare §N
             int edition = int.Parse(m.Groups["edition"].ValueSpan, System.Globalization.CultureInfo.InvariantCulture);
@@ -42,11 +42,11 @@ public sealed record ListingCitation(int Edition, string Locator, string? Rule)
     /// <summary>A rule designator in its canonical spelling: <c>GR 1</c> is <c>GR1</c>, <c>GR L2.1</c> is <c>GRL2.1</c>.</summary>
     private static string CanonicalRule(string rule)
     {
-        var sublist = SublistRule.Match(rule);
+        var sublist = SublistRule().Match(rule);
         if (sublist.Success && sublist.Index == 0)
-            return SublistRule.Replace(rule, "$1L$2.$3", 1);
-        var numbered = NumberedRule.Match(rule);
-        return numbered.Success && numbered.Index == 0 ? NumberedRule.Replace(rule, "$1$2", 1) : rule;
+            return SublistRule().Replace(rule, "$1L$2.$3", 1);
+        var numbered = NumberedRule().Match(rule);
+        return numbered.Success && numbered.Index == 0 ? NumberedRule().Replace(rule, "$1$2", 1) : rule;
     }
 
     private const string RuleKinds = "SR|GR|AR|RV";
@@ -55,24 +55,34 @@ public sealed record ListingCitation(int Edition, string Locator, string? Rule)
     private const string RulePattern = $@"(?:(?:{RuleKinds}) ?(?:\d+(?:[a-z0-9.]*[a-z0-9])?|L\d+\.\d+)|Format \d+|Table \d+)";
 
     /// <summary>citation.py's <c>_SCAN</c>: its <c>PATTERN</c> and an optional rule after one space.</summary>
-    private static readonly Regex ScanPattern = new(
+    [GeneratedRegex(
         @"(?<cite>§(?:(?<edition>\d{4}):(?![<{(])(?<locator>p\.[A-Z]+-\d+|[A-Z0-9]+(?:\.[A-Z0-9]+)*(?![a-z]))?"
         + @"|\s?(?<bare>(?:\d+|[A-Z])(?:\.\d+)+)(?![a-z]|\.[A-Z])))"
         + $"(?: (?<rule>{RulePattern}))?",
-        RegexOptions.CultureInvariant);
+        RegexOptions.CultureInvariant)]
+    private static partial Regex ScanPattern();
 
-    private static readonly Regex NumberedRule = new($@"({RuleKinds}) ?(\d+)", RegexOptions.CultureInvariant);
-    private static readonly Regex SublistRule = new($@"({RuleKinds}) ?L(\d+)\.(\d+)", RegexOptions.CultureInvariant);
+    [GeneratedRegex($@"({RuleKinds}) ?(\d+)", RegexOptions.CultureInvariant)]
+    private static partial Regex NumberedRule();
+
+    [GeneratedRegex($@"({RuleKinds}) ?L(\d+)\.(\d+)", RegexOptions.CultureInvariant)]
+    private static partial Regex SublistRule();
 
     /// <summary>citation.py's <c>EDITIONS</c> and <c>_LOCATOR</c>: each edition's locator shape (an ISO clause; a 1985 section,
     /// page or appendix; an amendment's own paragraph or page).</summary>
     private static readonly Dictionary<int, Regex> LocatorShape = new()
     {
-        [2023] = Clause, [2014] = Clause, [2002] = Clause,
-        [1985] = new(@"\A(?:p\.(?:[IVX]+|[A-F])-\d+|[IVX]+(?:\.\d+)*|[A-F](?:\.\d+)*)(?![a-z])\z", RegexOptions.CultureInvariant),
-        [1989] = Own, [1993] = Own,
+        [2023] = Clause(), [2014] = Clause(), [2002] = Clause(),
+        [1985] = Locator1985(),
+        [1989] = Own(), [1993] = Own(),
     };
 
-    private static Regex Clause => new(@"\A(?:\d+(?:\.\d+)*|[A-Z](?:\.\d+)*)(?![a-z])\z", RegexOptions.CultureInvariant);
-    private static Regex Own => new(@"\A(?:p\.)?[A-Z0-9]+(?:[.-][A-Z0-9]+)*(?![a-z])\z", RegexOptions.CultureInvariant);
+    [GeneratedRegex(@"\A(?:p\.(?:[IVX]+|[A-F])-\d+|[IVX]+(?:\.\d+)*|[A-F](?:\.\d+)*)(?![a-z])\z", RegexOptions.CultureInvariant)]
+    private static partial Regex Locator1985();
+
+    [GeneratedRegex(@"\A(?:\d+(?:\.\d+)*|[A-Z](?:\.\d+)*)(?![a-z])\z", RegexOptions.CultureInvariant)]
+    private static partial Regex Clause();
+
+    [GeneratedRegex(@"\A(?:p\.)?[A-Z0-9]+(?:[.-][A-Z0-9]+)*(?![a-z])\z", RegexOptions.CultureInvariant)]
+    private static partial Regex Own();
 }

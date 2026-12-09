@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -26,6 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// re-read of the sender and of the matched ALL delimiter under the same predicate, and rendered only where an ALL
 /// phrase was written.</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class UnstringLiveReadDriftTests
 {
     private static string EmitCSharp(string source)
@@ -36,7 +38,7 @@ public sealed class UnstringLiveReadDriftTests
             string src = Path.Combine(dir, "p.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Errors));
             Assert.NotNull(r.GeneratedCsPath);
             return File.ReadAllText(r.GeneratedCsPath!);
@@ -256,13 +258,12 @@ public sealed class UnstringLiveReadDriftTests
     [Fact]
     public void TheEmitterAsksTheOnePredicate_AndWalksNoRecords()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "StringEmitter.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "StringEmitter.cs"));
         Assert.Contains("StorageSharing.MayShare(", src);
         Assert.DoesNotContain(".Parent", src);
         Assert.DoesNotContain(".Class", src);
         // The predicate is the only definition: no other emitter spells a second "may these share" walk.
-        string root = Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Compiler.csproj"))!;
-        var definers = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        var definers = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Where(f => Regex.IsMatch(File.ReadAllText(f), @"\bMayShare\s*\("))
             .Select(Path.GetFileName).Order().ToList();

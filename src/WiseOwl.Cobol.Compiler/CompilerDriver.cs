@@ -1,12 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.CodeGen;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol;
+namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
 /// Drives the WiseOwl COBOL compile pipeline end-to-end: COBOL source → typed-native C# → a runnable .NET assembly.
@@ -23,13 +22,13 @@ public static class CompilerDriver
     /// (<see cref="Editions.EditionInfo"/>; kb/Work PB2619). REQUIRED: the driver has no default edition of its own. The
     /// command line builds it with <see cref="Editions.EditionInfo.Of(int, bool)"/> from <c>--std</c> (defaulting to
     /// <see cref="Editions.EditionInfo.Latest"/>, owner decision DEVLOG 519; docs/VERSION_TEST_MATRIX_DESIGN.md §10 #2) and
-    /// <c>--permissive</c>, so a year outside <see cref="Editions.EditionInfo.All"/> is refused at the composition root and is
-    /// unrepresentable here. Permissive accepts constructs the targeted edition REMOVED, emitting a warning and the
+    /// <c>--permissive</c>. A year outside <see cref="Editions.EditionInfo.All"/> is unrepresentable (the type's one constructor
+    /// is behind <c>Of</c>), and a <c>default(EditionInfo)</c> is refused when the options are made (kb/Work PB6082). Permissive accepts constructs the targeted edition REMOVED, emitting a warning and the
     /// pre-removal semantics (the documented migration mode, VERSION_TEST_MATRIX_DESIGN §10 #1); strict (the default for every
     /// named <c>--std</c>) rejects them. Introduction gating is unaffected.</param>
     /// <param name="CopyPaths">Directories searched for COPY copybooks, in order.</param>
-    /// <param name="CheckOnly">Parse + bind + the version-conformance pass ONLY — do NOT run the Roslyn C#→IL
-    /// backend and write no <c>.dll</c>/<c>.g.cs</c>. Every edition-gating diagnostic (the "does this compile at
+    /// <param name="CheckOnly">Parse + bind + the version-conformance pass ONLY — do NOT run the
+    /// back end and write no <c>.dll</c>/<c>.g.cs</c>. Every edition-gating diagnostic (the "does this compile at
     /// edition X" question the INV-1 continuity sweep asks) is produced in Phase 1/2, BEFORE the backend, so a check-only
     /// compile is verdict-equivalent to a full one for that question while skipping the backend — the dominant
     /// cost. Backend (C#-type) errors are NOT surfaced (they are not an edition-continuity concern).</param>
@@ -49,8 +48,8 @@ public static class CompilerDriver
     /// COBOL2894 warning. Orthogonal to <paramref name="Edition"/>.</param>
     /// <param name="NumericDisplay">The form DISPLAY gives a numeric operand (CLI <c>--numeric-display</c>; kb/Work
     /// PB3505, owner decision PB3467). ISO §2023:14.9.11.4 GR1 leaves the device conversion to the implementor (Annex A.1
-    /// item 56): the default is <see cref="Binding.NumericDisplayForm.Decimal"/> (the decimal point and a leading
-    /// sign, GnuCOBOL 3.2.0's default form) and <see cref="Binding.NumericDisplayForm.Digits"/> keeps the digit image.
+    /// item 56): the default is <see cref="Binding.Model.NumericDisplayForm.Decimal"/> (the decimal point and a leading
+    /// sign, GnuCOBOL 3.2.0's default form) and <see cref="Binding.Model.NumericDisplayForm.Digits"/> keeps the digit image.
     /// Orthogonal to <paramref name="Edition"/>: every edition grants the same latitude.</param>
     /// <param name="RepositoryUpdate">Whether the compilation updates the external repository (CLI
     /// <c>--repository-update on|off</c>, default on; ISO §2023:8.13: "The implementor shall provide a mechanism that allows the
@@ -75,6 +74,12 @@ public static class CompilerDriver
     /// <param name="Suppress">The warnings the compilation does not report (CLI <c>--suppress NAME</c>, repeatable; kb/Work PB2652, owner
     /// decision D20): each a diagnostic code, a catalog descriptor's id or its family key (<see cref="WarningSuppression"/>). An error is
     /// never muted. Null or empty reports every warning.</param>
+    /// <param name="ConformanceChecking">Whether the compilation checks the set of conformance rules of ISO §2023:14.8.2 (Parameters),
+    /// §2023:14.8.3 (Returning items) and §2023:9.3.8.2.3 (Conformance between interfaces) at compile time (CLI
+    /// <c>--conformance-checking on|off</c>, default on; kb/Work PB6127). §2023:4.2.2: the warning mechanism "shall provide a suboption
+    /// for selection or suppression of checking for violations of the set of conformance rules". Off asks none of those rules at bind
+    /// time (<see cref="Binding.EditionContext.ConformanceChecking"/>; docs/INTERPROGRAM_DESIGN.md D9), and the standard defines no
+    /// result for a nonconforming activation.</param>
     public sealed record Options(
         string SourcePath,
         Editions.EditionInfo Edition,
@@ -85,14 +90,22 @@ public static class CompilerDriver
         SignEncoding SignEncoding = SignEncoding.Ibm,
         Frontend.Preprocessor.InitialReferenceFormat SourceFormat = Frontend.Preprocessor.InitialReferenceFormat.Fixed,
         bool FlagExtensions = false,
-        Binding.NumericDisplayForm NumericDisplay = Binding.NumericDisplayForm.Decimal,
+        Binding.Model.NumericDisplayForm NumericDisplay = Binding.Model.NumericDisplayForm.Decimal,
         bool RepositoryUpdate = true,
         IReadOnlyList<string>? RepositoryPaths = null,
         IReadOnlyList<string>? ReferencePaths = null,
         bool RepositoryCheck = true,
         WiseOwl.Cobol.Listing.ListingRequest? Listing = null,
-        IReadOnlyList<string>? Suppress = null)
+        IReadOnlyList<string>? Suppress = null,
+        bool ConformanceChecking = true)
     {
+        /// <summary>The edition, refused at the composition root when it names none (kb/Work PB6082): a
+        /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
+        /// compilation reads it, since <see cref="Editions.EditionInfo.Of(int, bool)"/> re-reads its year.</summary>
+        public Editions.EditionInfo Edition { get; init => field = Named(value); } = Named(Edition);
+
+        private static Editions.EditionInfo Named(Editions.EditionInfo edition) => Editions.EditionInfo.Of(edition.Year, edition.Permissive);
+
         /// <summary>The identity this compilation's one class or interface PUBLISHES as an expansion of a parameterized definition: set by
         /// the compilation of an expansion's own assembly (<see cref="ExpansionAssemblies"/>, DESIGN-external-repository §10.5), whose source
         /// is the expansion's text and so cannot state the specifier that asked for it. Null for every compilation a user asks for.</summary>
@@ -126,7 +139,7 @@ public static class CompilerDriver
     }
 
     /// <summary>Which phase a compilation reached (drives the CLI's exit code).</summary>
-    public enum Outcome { Success, SourceNotFound, OutputNotWritable, FrontendError, BindError, BackendError }
+    public enum Outcome { Success, SourceNotFound, OutputNotWritable, FrontendError, BindError, BackendError, BackendRefused }
 
     /// <summary>The result of a compilation.</summary>
     /// <param name="Status">The phase reached / the failure category.</param>
@@ -149,6 +162,12 @@ public static class CompilerDriver
         /// <summary>The assembly is a LIBRARY: the group has no main program (DESIGN-external-repository §7.2), so a .NET
         /// host loads it and calls its host entries, and nothing launches it.</summary>
         public bool Library { get; init; }
+
+        /// <summary>The back end that produced the assembly when a composite chose one (<c>auto</c>, kb/Work PB6855; <see cref="BackendArtifact.Chosen"/>); null when none did or no back end ran.</summary>
+        public BackendId? Backend { get; init; }
+
+        /// <summary>Why <c>auto</c> chose <see cref="Backend"/> and not the IL writer (<see cref="BackendArtifact.ChosenReason"/>); null when it did not decline.</summary>
+        public string? BackendReason { get; init; }
 
         /// <summary>The compilation's AMBIENT inputs (kb/Work PB985): every file it read, every path it probed
         /// (found or not), every environment variable a directive consulted, and whether it read the clock. With
@@ -184,21 +203,26 @@ public static class CompilerDriver
     /// of the compilation) deposits each fact into a collector as its phase finishes, and the listing is built from whatever the
     /// collector holds, whichever return was taken. Without <see cref="Options.Listing"/> there is no collector and no listing
     /// work: the body alone.</remarks>
-    public static Result Compile(Options options)
+    /// <param name="backend">The back end that renders the bound program (<see cref="CodeGenBackend"/>; kb/Work PB6832): the host
+    /// composes it, since the compiler references no back end. A check-only compilation never calls it.</param>
+    public static Result Compile(Options options, CodeGenBackend backend)
     {
+        ArgumentNullException.ThrowIfNull(backend);
         // kb/Work PB985 — the ONE ambient-input record of this compilation: every read below that is not the
         // options themselves (the source-existence probe, the default-library probe, the front end's source and
         // copybook reads, a directive's environment read, the emitter's WHEN-COMPILED clock) goes through it. A listing names
         // each file it lists by its digest, so only a compilation that writes one hashes what it reads.
-        if (options.Listing is not { } request) return CompileCore(options, new Frontend.Common.CompilationInputs(), listing: null);
+        if (options.Listing is not { } request) return CompileCore(options, backend, new Frontend.Common.CompilationInputs(), listing: null);
         var inputs = new Frontend.Common.CompilationInputs { DigestsFiles = true };
-        var facts = new WiseOwl.Cobol.Listing.Building.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
-            options.Edition, WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock,
+        var facts = new WiseOwl.Cobol.Compiler.Listing.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
+            options.Edition, Frontend.Common.CompilationInputs.CompileClock,
             request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options) ? OptionsSectionBuilder.Build(options) : []);
-        var result = CompileCore(options, inputs, facts);
+        var result = CompileCore(options, backend, inputs, facts);
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list (DESIGN-listing.md section 4.6)
         facts.DepositDiagnostics(result.Diagnostics);   // every return carries them (DESIGN-listing.md section 6.3)
-        if (WiseOwl.Cobol.Listing.Building.ListingWriter.Write(facts, ListingOutcomeOf(result.Status)) is not { } written) return result;
+        using var listingSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Listing);
+        if (WiseOwl.Cobol.Compiler.Listing.ListingWriter.Write(facts, ListingOutcomeOf(result.Status),
+            result.Backend is { } chosen ? BackendNames.Of(chosen) : null, result.BackendReason) is not { } written) return result;
         return result with
         {
             Listing = written.Document,
@@ -215,15 +239,16 @@ public static class CompilerDriver
         Outcome.FrontendError => WiseOwl.Cobol.Listing.ListingOutcome.FrontendError,
         Outcome.BindError => WiseOwl.Cobol.Listing.ListingOutcome.BindError,
         Outcome.BackendError => WiseOwl.Cobol.Listing.ListingOutcome.BackendError,
+        Outcome.BackendRefused => WiseOwl.Cobol.Listing.ListingOutcome.BackendRefused,
         Outcome.OutputNotWritable => WiseOwl.Cobol.Listing.ListingOutcome.OutputNotWritable,
         _ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, "an outcome that read no source has no listing"),
     };
 
     /// <summary>The front end the compilation of <paramref name="options"/> runs (the one construction, which the listing's
     /// no-work drift test reads): it records listing facts only when <paramref name="recordsListing"/>.</summary>
-    internal static Frontend.Frontend NewFrontend(Options options, Frontend.Common.CompilationInputs inputs, bool recordsListing)
+    internal static Frontend.Pipeline.FrontendDriver NewFrontend(Options options, Frontend.Common.CompilationInputs inputs, bool recordsListing)
     {
-        var frontend = new Frontend.Frontend
+        var frontend = new Frontend.Pipeline.FrontendDriver
         {
             Inputs = inputs,
             NistTestName = options.NistTestName,
@@ -249,8 +274,8 @@ public static class CompilerDriver
 
     /// <summary>The compilation itself, every return point of it; <paramref name="listing"/> collects the listing's facts, or is
     /// null when none is asked for.</summary>
-    private static Result CompileCore(Options options, Frontend.Common.CompilationInputs inputs,
-        WiseOwl.Cobol.Listing.Building.ListingFacts? listing)
+    private static Result CompileCore(Options options, CodeGenBackend backend, Frontend.Common.CompilationInputs inputs,
+        WiseOwl.Cobol.Compiler.Listing.ListingFacts? listing)
     {
         if (!inputs.FileExists(options.SourcePath))
             return new Result(Outcome.SourceNotFound, "", null, [$"source file not found: {options.SourcePath}"], [])
@@ -307,15 +332,18 @@ public static class CompilerDriver
             FlagExtensions = options.FlagExtensions,
             // kb/Work PB2652: --suppress rides the same object, and is asked by the one way a warning is kept.
             Suppression = suppression,
+            // kb/Work PB6127: the §2023:4.2.2 conformance-checking suboption rides the same object, and is read by the
+            // conformance checks alone (EditionContext.ConformanceChecking).
+            ConformanceChecking = options.ConformanceChecking,
             // kb/Work PB4319: --repository-update rides the same per-compilation object to the binder, which writes each
             // published unit's record at the end of the bind. A check-only compile writes no module, so it publishes nothing.
             RepositoryUpdate = options.RepositoryUpdate && !options.CheckOnly,
             // kb/Work PB4721: the screens of the bind skip a word or literal the client wrote into this expansion's text.
             ClientWritten = options.ClientWritten,
             // DESIGN-listing.md section 9: the bind finishes the symbol table only for a listing that reads it.
-            RecordsSymbols = listing is not null && WiseOwl.Cobol.Listing.Building.ListingFacts.ReadsSymbols(listing.Request),
-            RecordsNames = listing is not null && WiseOwl.Cobol.Listing.Building.ListingFacts.ReadsNames(listing.Request),
-            RecordsReferences = listing is not null && WiseOwl.Cobol.Listing.Building.ListingFacts.ReadsReferences(listing.Request),
+            RecordsSymbols = listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsSymbols(listing.Request),
+            RecordsNames = listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsNames(listing.Request),
+            RecordsReferences = listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsReferences(listing.Request),
         };
         // ⛔ The >>COBOL-WORDS directive's SR3/SR4 verdict (COBOL1623, ISO §2023:7.3.10.3) is judged HERE, on the directive stage's map
         // and before the frontend gate: it needs no parse tree, so a program that also fails to parse reports it beside the parse
@@ -340,6 +368,7 @@ public static class CompilerDriver
         try
         {
             var binder = new Binding.BinderDriver();
+            using var bindSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Bind);   // kb/Work PB6810
             bound = binder.Bind(tree, edition, frontend.Directives, repository, options.PublishAs);   // Phase 2a — BIND (terminal = conformance pass)
             // The finished symbol table, when the bind accepted the program (DESIGN-listing.md section 4.3: a refused program has none).
             if (binder.Symbols is { } symbols && !edition.HasErrors) listing?.DepositSymbols(symbols);
@@ -357,17 +386,16 @@ public static class CompilerDriver
 
         // Check-only: every edition-gating diagnostic is now produced (parse + the bind manifest incl. its
         // terminal conformance pass), so the compile VERDICT is settled — the verdict already includes the pass's
-        // edition diagnostics, and no C# text is ever built on this path. Skip emit AND Phase 3 (the Roslyn C#→IL
+        // edition diagnostics, and no C# text is ever built on this path. Skip emit AND Phase 3 (the back end's
         // backend + the dll/g.cs writes) — the dominant cost — since no runnable assembly is wanted (the INV-1
         // continuity sweep / CLI `check-batch`).
         if (options.CheckOnly)
             return new Result(Outcome.Success, "", null, [], [.. feWarnings, .. edition.Warnings])
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
 
-        // Phases 2b + 3 — the BACKEND (the ICodeGenBackend seam, P7 Step 1): render the bound tree and compile
-        // the result. Everything after Bind sits behind the seam so a second backend (direct CIL, PHASE 16) is a
-        // new implementation, not a pipeline fork. Emit is unreachable when any diagnostics exist (above).
-        var backend = BackendFactory.For(BackendId.Roslyn);
+        // Phases 2b + 3 — the BACK END (CodeGenBackend, kb/Work PB6832): render the bound tree and produce the assembly.
+        // Everything after Bind sits behind the contract, and the host chose the implementation. Emit is unreachable when any
+        // diagnostics exist (above).
         // Placement (a): an expansion whose code names nothing of this group is compiled apart, into an assembly of its own that the
         // group then names a type of (DESIGN-external-repository §10.5) — so it is written BEFORE the group's module, which references it.
         // kb/Work PB4502 review R1-1, R2-1, R2-2: the write phase is where the file system answers. An output the host refuses
@@ -381,7 +409,7 @@ public static class CompilerDriver
         ExpansionAssemblies.Written? expansion = null;
         try
         {
-            expansion = ExpansionAssemblies.Write(bound.Expansions, options, edition);
+            expansion = ExpansionAssemblies.Write(bound.Expansions, options, edition, backend);
             string[] warnings = [.. feWarnings, .. edition.Warnings, .. expansion.Warnings];
             if (expansion.Errors.Count > 0)
                 return new Result(expansion.Failure, outputDll, expansion.GeneratedCsPath, expansion.Errors, warnings)
@@ -394,20 +422,21 @@ public static class CompilerDriver
                     RepositoryReferences: [.. bound.Imported.Assemblies, .. bound.Expansions.ReferencedAssemblies],
                     DocumentRoot: SourceDocuments.RootOf(options.SourcePath)));
             if (!artifact.Success)
-                return new Result(Outcome.BackendError, outputDll, artifact.GeneratedSourcePath,
+                return new Result(artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath,
                     artifact.Diagnostics.Where(d => d.IsError).Select(d => d.ToString()).ToList(), warnings)
                     {
                         Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                         Diagnostics = Reported([.. expansion.Diagnostics, .. artifact.Diagnostics.Where(d => d.IsError)]),
+                        Backend = artifact.Chosen, BackendReason = artifact.ChosenReason,
                     };
 
             // DESIGN-listing.md section 6.9: the listing's object-code map reads the assembly and its PDB, which the backend names.
-            string pdb = Path.GetFullPath(Path.ChangeExtension(outputDll, ".pdb"));
-            listing?.DepositObjectCode(outputDll, artifact.OutputFiles.Contains(pdb, StringComparer.Ordinal) ? pdb : null);
+            listing?.DepositObjectCode(outputDll, artifact.PdbPath);
             return new Result(Outcome.Success, outputDll, artifact.GeneratedSourcePath, [], warnings)
             {
                 Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                 Library = artifact.Library, Diagnostics = Reported(expansion.Diagnostics),
+                Backend = artifact.Chosen, BackendReason = artifact.ChosenReason,
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Lowering.Verbs;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -30,14 +31,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CheckingScopeDriftTests
 {
     private static string CodeGenFile(params string[] parts) =>
-        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "CodeGen", .. parts]));
+        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Lowering", .. parts]));
 
     /// <summary>No emitter anywhere writes a flag back to <c>false</c>: "assume it was off" is the PB891 shape.
     /// The only way a guard's flags end is the scope's <c>RestoreChecking</c>.</summary>
     [Fact]
     public void NoEmitter_ResetsACheckingFlagToFalse()
     {
-        string dir = Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "EcEmitter.cs"))!;
+        string dir = Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"))!;
         var offenders = Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories)
             // Matches both the literal form and the interpolated one the PB891 code used
             // (`$"ExceptionState.{g.Flag} = false;"` — two hits at the pre-fix tree, measured).
@@ -55,14 +56,14 @@ public sealed class CheckingScopeDriftTests
     [Fact]
     public void ProcedureRangeCalls_GoThroughEmitProcedureRange()
     {
-        string dir = Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "EcEmitter.cs"))!;
+        string dir = Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"))!;
         var callers = Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories)
             .Where(f => Path.GetFileName(f) is not "EmitterState.cs")
             .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"\.DispatchCall\(").Select(_ => Path.GetFileName(f)))
             .ToList();
         Assert.Equal(["StatementEmitter.cs"], callers);
         var body = Regex.Match(CodeGenFile("StatementEmitter.cs"),
-            @"internal void EmitProcedureRange\([^)]*\)\s*\{(?<b>.*?)\n    \}", RegexOptions.Singleline);
+            @"public void EmitProcedureRange\([^)]*\)\s*\{(?<b>.*?)\n    \}", RegexOptions.Singleline);
         Assert.True(body.Success, "EmitProcedureRange not found in StatementEmitter.cs");
         Assert.Contains("EnterCheckingBaseline()", body.Groups["b"].Value);
     }
@@ -77,12 +78,14 @@ public sealed class CheckingScopeDriftTests
         Assert.Contains("exc.RestoreChecking(savedChecking);", table);
 
         string oo = CodeGenFile("Verbs", "OoEmitter.cs");
-        Assert.Contains("var __ckM = ExceptionState.PushAllCheckingOff();", oo);
-        Assert.Contains("ExceptionState.RestoreChecking(__ckM);", oo);
+        Assert.Contains("var __ckM = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();", oo);   // through the anchors (kb/Work PB6373)
+        Assert.Contains("{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckM);", oo);
 
+        // a USE procedure's __RunUse, emit-tree nodes (kb/Work PB6906): the baseline local, its push, and its restore in the finally
         string dispatch = CodeGenFile("DispatchEmitter.cs");
-        Assert.Contains("var __ckU = ExceptionState.PushAllCheckingOff();", dispatch);
-        Assert.Contains("ExceptionState.RestoreChecking(__ckU);", dispatch);
+        Assert.Contains("var baseline = b.NewLocal(\"__ckU\", RuntimeRefs.Types.CheckingFlags);", dispatch);
+        Assert.Contains("b.LocalDecl(baseline, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null))", dispatch);
+        Assert.Contains("b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(baseline)))", dispatch);
     }
 
     /// <summary>The emitted shape, one program, every statement-level boundary: the guards save/restore, the nested
@@ -160,11 +163,11 @@ public sealed class CheckingScopeDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             // The >>TURN events ride frontend.Directives — without them every assertion passes for the wrong reason.
-            return new ProgramEmitter().Emit(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
+            return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

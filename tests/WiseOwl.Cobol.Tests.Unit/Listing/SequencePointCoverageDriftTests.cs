@@ -4,14 +4,16 @@ using System.Reflection.Metadata;
 using System.Text.RegularExpressions;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
@@ -21,8 +23,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// and what the listing's object-code map reads; every other line of the backend's code is hidden. The test holds that by readings none of
 /// which is the backend's or the listing's: the statements are the ones the PARSE built (each <c>statement</c> node of the tree the front
 /// end the driver builds returns, <see cref="CompilerDriver.NewFrontend"/>), placed through the parse's own line map; the sequence points
-/// are read from the PDB here with <c>System.Reflection.Metadata</c>. It runs against the backend the driver compiles with, the only one
-/// the backend factory offers (<c>BackendFactory.For</c>); a second backend joins the same corpus.
+/// are read from the PDB here with <c>System.Reflection.Metadata</c>. It runs against the one backend there is, the C# back end
+/// (<c>RoslynBackend</c>, handed to <c>CompilerDriver.Compile</c>); a second backend joins the same corpus.
 /// </summary>
 /// <remarks>
 /// <para><b>What compiles to no code.</b> A statement has no sequence point when it has no object code, for one of four reasons, each
@@ -74,7 +76,7 @@ public sealed class SequencePointCoverageDriftTests : WiseOwlCobolTestBase
         var tree = frontend.Parse(options.SourcePath, new DiagnosticBag());
         Assert.NotNull(tree);
 
-        var result = CompilerDriver.Compile(options);
+        var result = CompilerDriver.Compile(options, new RoslynBackend());
         Assert.True(result.Success, string.Join("\n", result.Errors));
         var points = SequencePoints(Path.ChangeExtension(options.OutputDll(), ".pdb"), SourceDocuments.RootOf(options.SourcePath));
         var folded = Header.Matches(File.ReadAllText(result.GeneratedCsPath!)).Where(m => Folded(m.Groups[3].Value))

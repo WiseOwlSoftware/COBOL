@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics.CodeAnalysis;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>A Format-2 (table) VALUE SUBSCRIPT TUPLE — one occurrence number per dimension, in the order
 /// ISO §2023:13.18.63.3 SR20 fixes ("one subscript-1 specified for each OCCURS clause for the subject of the entry or
@@ -117,7 +117,7 @@ public readonly record struct OccurrenceRun(int First, int Last, int Period)
 ///
 /// <para><b>Why the binder and not the emitter.</b> The plan is a pure function of the declared clause and the
 /// entry's OCCURS chain — no emit context enters it — and the lanes that consume it
-/// (<c>ValueInitializer.FieldInit</c> for the record-struct fields, <c>GroupImageCodec.ImageInitOf</c> for the
+/// (<c>FieldInitializer.FieldInit</c> for the record-struct fields, <c>ImageInitializer.ImageInitOf</c> for the
 /// character-image backings, <c>InitializeBinder.ExpandTableValue</c> for INITIALIZE … TO VALUE) must never
 /// disagree about a table element's value (kb/Work PB505).</para></summary>
 public sealed class TableValuePlan

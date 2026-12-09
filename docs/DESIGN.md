@@ -8,7 +8,7 @@
 > overview) and supersedes any contradicting statement in it (notably the §3 `decimal` rows — see §3.1 below).
 >
 > **Project:** WiseOwl COBOL — a greenfield compiler translating COBOL → idiomatic, typed-native **C# source**, compiled
-> by **Roslyn**. New compiler in `src/WiseOwl.Cobol.Compiler` + `src/WiseOwl.Cobol.Cli` (exe `cobol`) + `src/WiseOwl.Cobol.Runtime`;
+> by **Roslyn**. New compiler in `src/WiseOwl.Cobol.Compiler` + the lowering of the bound tree to emit text in `src/WiseOwl.Cobol.Lowering` + the C# back end in `src/WiseOwl.Cobol.Backend.CSharp` + `src/WiseOwl.Cobol.Cli` (exe `cobol`) + `src/WiseOwl.Cobol.Runtime`;
 > the reused front-end (ANTLR lexer/parser/preprocessor) is extracted into `src/WiseOwl.Cobol.Frontend` (§17/G0 — DONE;
 > front-end namespaces are `WiseOwl.Cobol.Frontend.*`; the legacy tree is deleted, P15 Cut 2). The legacy byte-array
 > implementation was rejected and is deleted from `main` (preserved at a git tag: `docs/rearchitecture/LEGACY-ARCHIVE.md`).
@@ -39,6 +39,7 @@ C# mapping with worked examples + hard problems + edge cases + ISO citations):
 | § | Subsystem | Deep-dive doc |
 |---|---|---|
 | §2  | Pipeline & emitter architecture | `docs/PIPELINE_DESIGN.md` |
+| §1.1/§2 | The EMIT TREE: the one back-end-neutral tree the lowering produces and both printers print (node set, family attribution, `EmitBuilder`, the checker, the canonical dump, the migration hatch and its ratchet, admission; kb/Work PB6838, PB6848) | `docs/rearchitecture/DESIGN-emit-tree.md` |
 | §3  | Data model (records/tables/refs) | `docs/DATA_MODEL_DESIGN.md` |
 | §4  | REDEFINES / RENAMES | `docs/REDEFINES_DESIGN.md` |
 | §5  | Control flow (PC dispatcher) | `docs/CONTROL_FLOW_DESIGN.md` |
@@ -57,7 +58,7 @@ C# mapping with worked examples + hard problems + edge cases + ISO citations):
 | §8/§9 | The communication facility of COBOL-85 and 2002 (ISO/IEC 1989:2002 Annex A): the COMMUNICATION SECTION, its statements and WiseOwl COBOL's message control system, a paged store with a socket bell (kb/Work PB4677, PB4734-PB4738) | `docs/rearchitecture/DESIGN-communication-facility.md` |
 | §8/§9 | The asynchronous messaging facility of COBOL 2023 (§2023:14.9.38 SEND, §2023:14.9.31 RECEIVE, USAGE MESSAGE-TAG): the language, the message-tag type, binding, code generation and its peer transport over AF_UNIX sockets (kb/Work PB4700, PB4739-PB4745) | `docs/rearchitecture/DESIGN-message-control.md` |
 | §8/§9 | The VALIDATE facility of COBOL 2002 and later (§2002:14.8.46 and the validation clauses): bind-time expansion into a per-element plan, the five stages, the internal indicator, VALIDATE-STATUS (kb/Work PB5577; DESIGN, not yet built) | `docs/rearchitecture/DESIGN-validate-facility.md` |
-| §2 | The SOURCE LISTING (required at `--std 85`, §1985:IV.7.1; implementor-defined later): ONE listing model in the `WiseOwl.Cobol.Listing` assembly, built from two inputs, the source with its provenance and the one symbol table (`SymbolTable`: every name, its attributes and its occurrences), with diagnostics and the PDB's object-code map placed by source position; backend-neutral (no generated-source reference); paginated text, hyperlinked HTML and versioned JSON with a generated schema; the one compilation timestamp shared with DATE-COMPILED and WHEN-COMPILED (kb/Work PB5925, PB5923; step 1 built: the `WiseOwl.Cobol.Listing` model, the text listing and `--listing`, the 1985 minimum; step 2 built: the JSON listing, `--listing-format` and the generated `listing-v1.schema.json`; step 3 built: diagnostics placed on their lines and summarised, as records with their citations as data; step 4a built: the directive hooks witnessed at 2023, `>>LISTING` with PUSH / POP, `>>PAGE`, COPY SUPPRESS, `>>DISPLAY` into the listing and the lines REPLACE changed; step 4b built: the same hooks witnessed at 2002 and 2014 by their own texts; step 5 built: the options section, the program map, the statistics and verb counts, and `--listing-sections`; step 6 built: the finished symbol table (`WiseOwl.Cobol.Symbols`), the data map and file map, the program attributes and the margin; step 7a built: every name slot of the grammar carries a classifying label (`ref`, `qual`, `def`, `nn`, `name`), computed from the parser's ATN and held by `GrammarNameSlotDriftTests`; step 8 built: one sequence point per COBOL statement and a portable PDB beside the assembly (a .NET debugger steps through COBOL source), the object-code map and the object code read back from the assembly and its PDB; step 6b built, landed by name class (kb/Work PB5932): slice 1 is `NameTableOwnershipDriftTests` (the five rules), `SymbolTable` in the binder layer with `Identify`, `Declarations` and `CobolName`, the cd-names and the file-names moved in, and a temporary shrink-only baseline of the classes not yet moved, which the last slice deletes; slice 2 re-keys the tables keyed by no COBOL user word by types of their own (`FdClause`, the grammar rule index, `MonomialKey`, `ClrTypeName`, `StandardWord`) and moves the procedure-names in, resolved by `Identify` from the reference's `ProcedureSite`; slice 3 moves the constant-names in (each element's and each method's entries, the inherited GLOBAL constants), every constant-name reference through `Identify`, a word inside a token (a PICTURE repetition) through `Identify(WrittenWord, ...)` and the AS phrases read before the data bind through the table's static `IdentifyConstantBeforeBind`; slice 4 moves the CONFIGURATION SECTION names in (alphabet, class, switch-status, symbolic-character, ordering, dynamic-length-structure, locale and mnemonic names), each reference through `Identify`, which records the §2023:8.3.2.2 use; slice 5 moves the REPORT SECTION names in (report-names, report groups, sum counters, VARYING counters, report entries), each reference through `Identify` from its `ReportSite`, a name that may reach several entries answering `ReportCandidates<T>` for its funnel to word, and the data division's text-held operands answered as `DeclarationFact`s; slice 6 moves the program-prototype-names in (the REPOSITORY program-specifiers, the program prototypes they resolve to, the §2023:12.3.8.3 SR1 memory), each written one through `Identify`, a prototype-name a symbol carries as text resolved by the table from that symbol, and the AS NESTED table keyed by `ExternalizedProgramName`; slice 7 moves the function-prototype-names in (the REPOSITORY user-defined-function specifiers, the user-defined functions they resolve to through §2023:12.3.8.4 GR11, the containing-definition set both prototype classes read), each written one through `Identify`, keyed by the word the >>COBOL-WORDS directive made of its token; the OO lane moves the object-class-names and interface-names into the compilation group's tier (`SymbolTable.ClassNames`, the §2023:8.4.6.4 funnel, a carried name resolved from its carrier), keys the method rosters by `ExternalizedMethodName` and moves the PROPERTY specifiers in; the data-name lane's first slice moves in the DEBUG-ITEM register names, the type-names, the CAPACITY register names and the index-names, each with its resolution, a method's own in `SymbolTable.MethodNames`; the closing slice's first session moves in the data-name, condition-name and screen-name tables (the model holds no name table), keys the USE and WHEN file registers by the file and asks one end-marker question; the remainder slices 1 to 3 identify every data-name and condition-name through the table from its written words (`IdentifyDataName`, `IdentifyConditionName`; a data division clause operand kept as a `WrittenDataName`; the candidate sets and the qualifier walk private to the table); remainder slice 4 moves in the data division's declarations and the §2023:8.3.2.2 census; remainder slice 5, the last, moves in the group's FUNCTION-ID units by word (`SymbolTable.UnitNames`) and the parameterized expansion's names (`SymbolTable.ExpansionNames`, both the compilation group's tier), matches a `>>TURN` file-name against the statement's identified file, marks a refused record-key operand on itself, makes every data-name's and condition-name's entry where it is declared, and deletes the emptied baseline, so `NameTableOwnershipDriftTests` holds its five rules with no exceptions; the entry-id lane gives every class the table declares its entry where the name is declared (`SymbolTable.EntryStore`, a `SymbolId` handed back with every identification) and the finish reads those entries; step 9 built: the hyperlinked HTML page (`--listing-format html`, `BASE.lst.html`: one self-contained file, every line present with the lines the text listing omits folded and greyed, each inclusion a folding block, each diagnostic under its line with its column marked and linked from the summary, each statement's object code under its line, the records linked to each other) and the section visitor `IListingSectionVisitor<T>` both renderers walk; kb/Work PB5951 built: each method's exception-handling clauses read from its body beside its IL and printed among the instructions as ILDASM prints them (`.try`, `catch <Type>`, `filter`, `finally`, `fault`, nested and indented), in the text, HTML and JSON object code; step 7b built: every reference the program writes recorded by the symbol table's identification funnels as an occurrence of its entry, classified read, written or modified by the statement funnel through `BoundStores.StorePositionsAmong`, the cross-reference section (`xref`) with the PERFORM and CALL graphs, each source line's names and a statement line's margin, and the HTML page's name links, held by `ReferenceOccurrenceDriftTests` (the completeness oracle over the NIST corpus and the pairing test); step 9b built: the close-out (the name links held by a test over every kind of name, the `All` row's budget met with the cross-reference, every section of the design checked, kb/Work PB5925 landed); what the design leaves is each a kb/Work item (kb/Work PB5954; DESIGN-listing.md section 11, "What is not built"); PB5947 built: the diagnostic summary's table of flagged constructs by edition (each edition flag a fact on its diagnostic, `EditionFlag`), in the text, the JSON and the HTML page; PB5941 built: every format streamed to its file and each IL instruction once on the HTML page, which puts the `all` row inside its 25 % budget; PB5949 built: the HTML page's syntax colouring of the source, each line's spans classed from the compiler's own reading at the edition in force, the reference format's areas and discarded comments and the lexer's tokens as the parse read them, carried in the JSON) | `docs/rearchitecture/DESIGN-listing.md` |
+| §2 | The SOURCE LISTING (required at `--std 85`, §1985:IV.7.1; implementor-defined later): ONE listing model in the `WiseOwl.Cobol.Listing` assembly, built from two inputs, the source with its provenance and the one symbol table (`SymbolTable`: every name, its attributes and its occurrences), with diagnostics and the PDB's object-code map placed by source position; backend-neutral (no generated-source reference); paginated text, hyperlinked HTML and versioned JSON with a generated schema; the one compilation timestamp shared with DATE-COMPILED and WHEN-COMPILED (kb/Work PB5925, PB5923; step 1 built: the `WiseOwl.Cobol.Listing` model, the text listing and `--listing`, the 1985 minimum; step 2 built: the JSON listing, `--listing-format` and the generated `listing-v1.schema.json`; step 3 built: diagnostics placed on their lines and summarised, as records with their citations as data; step 4a built: the directive hooks witnessed at 2023, `>>LISTING` with PUSH / POP, `>>PAGE`, COPY SUPPRESS, `>>DISPLAY` into the listing and the lines REPLACE changed; step 4b built: the same hooks witnessed at 2002 and 2014 by their own texts; step 5 built: the options section, the program map, the statistics and verb counts, and `--listing-sections`; step 6 built: the finished symbol table (`WiseOwl.Cobol.Symbols`), the data map and file map, the program attributes and the margin; step 7a built: every name slot of the grammar carries a classifying label (`ref`, `qual`, `def`, `nn`, `name`), computed from the parser's ATN and held by `GrammarNameSlotDriftTests`; step 8 built: one sequence point per COBOL statement and a portable PDB beside the assembly (a .NET debugger steps through COBOL source), the object-code map and the object code read back from the assembly and its PDB; step 6b built, landed by name class (kb/Work PB5932): slice 1 is `NameTableOwnershipDriftTests` (the five rules), `SymbolTable` in the binder layer with `Identify`, `Declarations` and `CobolName`, the cd-names and the file-names moved in, and a temporary shrink-only baseline of the classes not yet moved, which the last slice deletes; slice 2 re-keys the tables keyed by no COBOL user word by types of their own (`FdClause`, the grammar rule index, `MonomialKey`, `ClrTypeName`, `StandardWord`) and moves the procedure-names in, resolved by `Identify` from the reference's `ProcedureSite`; slice 3 moves the constant-names in (each element's and each method's entries, the inherited GLOBAL constants), every constant-name reference through `Identify`, a word inside a token (a PICTURE repetition) through `Identify(WrittenWord, ...)` and the AS phrases read before the data bind through the table's static `IdentifyConstantBeforeBind`; slice 4 moves the CONFIGURATION SECTION names in (alphabet, class, switch-status, symbolic-character, ordering, dynamic-length-structure, locale and mnemonic names), each reference through `Identify`, which records the §2023:8.3.2.2 use; slice 5 moves the REPORT SECTION names in (report-names, report groups, sum counters, VARYING counters, report entries), each reference through `Identify` from its `ReportSite`, a name that may reach several entries answering `ReportCandidates<T>` for its funnel to word, and the data division's text-held operands answered as `DeclarationFact`s; slice 6 moves the program-prototype-names in (the REPOSITORY program-specifiers, the program prototypes they resolve to, the §2023:12.3.8.3 SR1 memory), each written one through `Identify`, a prototype-name a symbol carries as text resolved by the table from that symbol, and the AS NESTED table keyed by `ExternalizedProgramName`; slice 7 moves the function-prototype-names in (the REPOSITORY user-defined-function specifiers, the user-defined functions they resolve to through §2023:12.3.8.4 GR11, the containing-definition set both prototype classes read), each written one through `Identify`, keyed by the word the >>COBOL-WORDS directive made of its token; the OO lane moves the object-class-names and interface-names into the compilation group's tier (`ObjectClassNames`, the §2023:8.4.6.4 funnel, a carried name resolved from its carrier), keys the method rosters by `ExternalizedMethodName` and moves the PROPERTY specifiers in; the data-name lane's first slice moves in the DEBUG-ITEM register names, the type-names, the CAPACITY register names and the index-names, each with its resolution, a method's own in `MethodTier`; the closing slice's first session moves in the data-name, condition-name and screen-name tables (the model holds no name table), keys the USE and WHEN file registers by the file and asks one end-marker question; the remainder slices 1 to 3 identify every data-name and condition-name through the table from its written words (`IdentifyDataName`, `IdentifyConditionName`; a data division clause operand kept as a `WrittenDataName`; the candidate sets and the qualifier walk private to the table); remainder slice 4 moves in the data division's declarations and the §2023:8.3.2.2 census; remainder slice 5, the last, moves in the group's FUNCTION-ID units by word (`FunctionUnitNames`) and the parameterized expansion's names (`ExpansionNames`, both the compilation group's tier), matches a `>>TURN` file-name against the statement's identified file, marks a refused record-key operand on itself, makes every data-name's and condition-name's entry where it is declared, and deletes the emptied baseline, so `NameTableOwnershipDriftTests` holds its five rules with no exceptions; the entry-id lane gives every class the table declares its entry where the name is declared (`EntryStore`, a `SymbolId` handed back with every identification) and the finish reads those entries; step 9 built: the hyperlinked HTML page (`--listing-format html`, `BASE.lst.html`: one self-contained file, every line present with the lines the text listing omits folded and greyed, each inclusion a folding block, each diagnostic under its line with its column marked and linked from the summary, each statement's object code under its line, the records linked to each other) and the section visitor `IListingSectionVisitor<T>` both renderers walk; kb/Work PB5951 built: each method's exception-handling clauses read from its body beside its IL and printed among the instructions as ILDASM prints them (`.try`, `catch <Type>`, `filter`, `finally`, `fault`, nested and indented), in the text, HTML and JSON object code; step 7b built: every reference the program writes recorded by the symbol table's identification funnels as an occurrence of its entry, classified read, written or modified by the statement funnel through `BoundStores.StorePositionsAmong`, the cross-reference section (`xref`) with the PERFORM and CALL graphs, each source line's names and a statement line's margin, and the HTML page's name links, held by `ReferenceOccurrenceDriftTests` (the completeness oracle over the NIST corpus and the pairing test); step 9b built: the close-out (the name links held by a test over every kind of name, the `All` row's budget met with the cross-reference, every section of the design checked, kb/Work PB5925 landed); what the design leaves is each a kb/Work item (kb/Work PB5954; DESIGN-listing.md section 11, "What is not built"); PB5947 built: the diagnostic summary's table of flagged constructs by edition (each edition flag a fact on its diagnostic, `EditionFlag`), in the text, the JSON and the HTML page; PB5941 built: every format streamed to its file and each IL instruction once on the HTML page, which puts the `all` row inside its 25 % budget; PB5949 built: the HTML page's syntax colouring of the source, each line's spans classed from the compiler's own reading at the edition in force, the reference format's areas and discarded comments and the lexer's tokens as the parse read them, carried in the JSON) | `docs/rearchitecture/DESIGN-listing.md` |
 | §17 | Project organization & rename | `docs/PROJECT_ORG_DESIGN.md` |
 
 This SSOT stays authoritative for the **locked invariants (§1)**, the **cross-cutting consistency (§14)**, the
@@ -68,7 +69,7 @@ internal detail. Where a deep-dive conflicts with §1/§14/§18, the SSOT wins.
 
 ## 1. Architecture overview + locked invariants
 
-### 1.1 Pipeline (6 phases; edition gating is its OWN pass; a backend-neutral bound tree feeds a SELECTABLE backend)
+### 1.1 Pipeline (6 phases; edition gating is its OWN pass; a backend-neutral bound tree feeds a back end the host composes)
 
 ```
 source.cob
@@ -86,9 +87,10 @@ source.cob
                semantic gates vs --std; reject strict / accept-inert permissive)  → HALT if errors — no codegen on a bad tree
   → Desugar   (bound→bound passes: MOVE CORRESPONDING, PERFORM VARYING…AFTER, condition-name lowering)
        → BoundProgram (same tree type)
-  → Backend   (ICodeGenBackend, SELECTABLE via --backend; reached ONLY on a clean tree):
-       ├─ Roslyn (default): decomposed emitter → idiomatic C# (.g.cs) → CSharpCompilation → assembly + PDB
-       └─ CIL (Cecil):      bound tree → typed-native CIL (its OWN internal structure→branch lowering) → assembly
+  → Backend   (CodeGenBackend, handed to CompilerDriver.Compile by the host; reached ONLY on a clean tree):
+       ├─ C# (built, WiseOwl.Cobol.Lowering + WiseOwl.Cobol.Backend.CSharp): decomposed emitters (Lowering: bound tree → an `EmitModule` the `CodeWriter` recorded) → `CSharpPrinter` (idiomatic C#, .g.cs) → CSharpCompilation → assembly + PDB
+       ├─ CIL via System.Reflection.Metadata (built, Backend.Cil.Srm) ┐ two writers under ONE CIL lowering
+       └─ CIL via Mono.Cecil (built, Backend.Cil.Cecil)               ┘ (Backend.Cil): bound tree → typed-native CIL → assembly
 ```
 
 **Edition conformance is a single dedicated pass** (`docs/rearchitecture/DESIGN-version-conformance-pipeline.md`).
@@ -100,7 +102,7 @@ predicates still read the compile edition, under several names. **The sanctioned
 word that is a user-defined word in an earlier edition is reserved here, which no post-bind gate can decide because the
 parse itself depends on it: `reservedHere`, `facilityWord`, `screenPositionAhead`, `entryNameHere`, `procedureHeaderHere`, `setLocaleAhead`
 (LOCALE and USER-DEFAULT are 1985 user words), the `gatedDeclaration` action, the `NoteGatedOffender` listener call and the error strategy's
-`ReservedUserWordViolation` report, the `keywordContinuesHere` alternatives of the generated `CobolWords.g4`, and
+`ReservedUserWordViolation` report, the `keywordContinuesHere` loop-body predicates of the grammar, and
 two `{isXXXX()}?` spellings (bare LOCATION in PERFORM, OPEN's RETRY phrase). The lexer and the retype stage read it
 too, as word status: the Annex C spelling a word has at the edition (`ApplyEditionSpelling`) and whether the edition
 reserves a subscript trigger (`PreviousTokenCouldBeDataName`, primed by `TokenRetypes.ReservedNonDataNames`). **A
@@ -116,24 +118,42 @@ calls one); `EditionReadDriftTests` applies that rule and holds the computed set
 verdict, so a new read under any name fails until it is adjudicated. There is no post-hoc reverse-signature recognizer,
 and no edition checks scattered through the binder.
 
-**Backend-neutral bound tree + a selectable codegen backend (owner-confirmed 2026-06-08).** The bound semantic tree
-is the single model that both backends consume; codegen is behind an **`ICodeGenBackend`** abstraction with two
-implementations, chosen by `--backend roslyn|cil` (default **roslyn**):
-- **RoslynBackend (primary):** maps the bound tree's COBOL structure ~1:1 to idiomatic, readable **C# source**
+**Backend-neutral bound tree, one emit tree, three back ends, each its own assembly (owner-confirmed 2026-06-08; assemblies owner 2026-12-05,
+kb/Work PB6832; the emit tree owner 2026-12-06, kb/Work PB6838).** The bound semantic tree is the single model the LOWERING consumes
+(`WiseOwl.Cobol.Lowering`); the lowering produces ONE back-end-neutral **emit tree** (`docs/rearchitecture/DESIGN-emit-tree.md`), and every back
+end is to be a printer of it. Today the C# printer prints it as the text Roslyn compiles, and only the C# back end reads it: the CIL back ends still
+lower the bound tree themselves (`CilBackend.Emit` takes the `BoundCompilation`, in `WiseOwl.Cobol.Backend.Cil`) until the Cecil parity packages move
+them onto the tree; from the pilot on (kb/Work PB6838), an IL printer prints the tree as the `IlModule` a CIL writer writes. Codegen is behind the
+**`CodeGenBackend`** abstract class (`src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`). The compiler references no back
+end and no Roslyn, Cecil or writer package. The host composes the one a compilation uses and passes it in:
+`CompilerDriver.Compile(Options, CodeGenBackend)`, with `WiseOwl.Cobol.Cli.Backends.Create(BackendId)` the host's one factory
+(a direct `switch`, no reflection). `BackendId` is `Auto`, `CSharp`, `CilSrm`, `CilCecil`, and the command line selects one with
+`--backend auto|csharp|srm|cecil`, else the variable `WISEOWL_COBOL_BACKEND`, else `auto` (`BackendSelection`; kb/Work PB6855). `auto`
+(`AutoBackend`, `WiseOwl.Cobol.Lowering`) prints IL with Cecil for a program whose every emit-tree node belongs to a `Lowered` family and C#
+otherwise; while no family is `Lowered` it is `csharp` exactly and loads no CIL assembly (`DESIGN-backend-abstraction.md` §3.6). Each back end
+is a DLL of its own, separate from the compiler and from the others:
+- **RoslynBackend (built, primary; `WiseOwl.Cobol.Backend.CSharp`, over the emitters of `WiseOwl.Cobol.Lowering`, kb/Work PB6839):** lowers the bound tree once (`Lowerer.Lower`), prints the emit tree as idiomatic, readable **C# source** (`CSharpPrinter`), the bound tree's COBOL structure mapped ~1:1
   (`IF`→`if/else`, `EVALUATE`→if-chain, inline `PERFORM`→loops, the PC-dispatcher→`while(true)switch`), then compiles
   it with Roslyn. This is the "best native .NET implementation" output and the v1 deliverable.
-- **CilBackend (selectable, future-additive):** emits **typed-native CIL** directly via Mono.Cecil — for callers who
-  want no C#-compile step / no Roslyn dependency / direct IL (AOT, faster compile). Because CIL is unstructured, this
-  backend does its OWN internal lowering of structured constructs to branches; that lowering is **private to the CIL
-  backend, NOT a shared phase**.
+- **The CIL back ends (built; each refuses by name the construct families it does not lower yet, CIL0001, exit 69):** emit **typed-native CIL** directly — for callers who want no C#-compile step / no
+  Roslyn dependency / direct IL (AOT, faster compile). Two writers share one lowering: `WiseOwl.Cobol.Backend.Cil` lowers
+  the structured constructs to branches once and speaks a writer-neutral IL vocabulary, and `WiseOwl.Cobol.Backend.Cil.Srm`
+  (System.Reflection.Metadata) and `WiseOwl.Cobol.Backend.Cil.Cecil` (Mono.Cecil) are the two writers, each a `CodeGenBackend`.
+  The lowering reads the bound tree and hands a writer one `IlModule` (a data model, not a call protocol). Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3.
 
-**There is NO *shared* lowered IR.** The legacy basic-block IR existed only because its sole target was CIL; here the
-backend-neutral bound tree replaces it, and each backend lowers only as far as its target needs (Roslyn: none —
-structure is preserved; CIL: branch-level, internally). *(Rejected: a direct parse-tree walk —
-resolving only unqualified refs, conditions falling back to `"false"`, scale/category
-re-derived per call-site; and a shared branch IR — it would re-impose the CIL-shaped lowering on the C# path and
-destroy its readable output.)* Bonus: the differential harness (§2) can cross-check the two backends against each
-other, not just against the committed goldens.
+**There is NO branch-level IR shared with the C# back end, and there IS one shared emit tree (kb/Work PB6838, which supersedes "the bound tree is
+the single model every back end consumes").** The legacy basic-block IR existed only because its sole target was CIL, and it is not coming back: the
+emit tree is not CIL-shaped. It states .NET semantics (typed values, storage locations, exact member identity, explicit conversions, evaluation order,
+structured control, exception regions, closure environments), so the C# printer keeps structure and readable output, and the IL printer (from the
+PB6838 pilot on; until then the CIL back ends lower the bound tree, above) lowers the structured control to branches privately
+(`docs/rearchitecture/DESIGN-emit-tree.md` §1-§3). Every code-generation decision lives once, in the
+lowering, so the back ends cannot disagree about one. During the migration the emitters still write text; the tree holds it as the replayed
+recording of their writer (`UnconvertedStatements`), which only the C# printer prints, and family by family it becomes nodes. *(Rejected: a direct
+parse-tree walk — resolving only unqualified refs, conditions falling back to `"false"`, scale/category re-derived per call-site; a shared branch
+IR — it would re-impose the CIL-shaped lowering on the C# path and destroy its readable output; and a second emitter per back end — two copies of
+every decision, which is the divergence the emit tree removes.)* What that costs: because both printers print one tree, the C#-against-IL
+differential checks the printers, not the semantics (a wrong decision in the lowering is printed identically by both); the suites, the NIST
+goldens, the spec adjudications and the GnuCOBOL differential fuzzer check the semantics (kb/Work PB6838, "What is lost").
 
 ### 1.2 The four OWNER-LOCKED invariants (design *within* these; never relitigate)
 
@@ -226,14 +246,16 @@ error. This is the structural enforcement of the project's "fail LOUD" culture.
 - **Bound tree, not IR** (§1.1). The bound tree resolves qualified names (OF/IN), subscripts, ref-mod, and
   condition-names ONCE and stores them on the node — the single place to hang semantic diagnostics.
 - **Single PC dispatcher per program unit** (§5 has the full design). `int Dispatch(int startPc, int exitPc)`.
-- **Decomposed emitter over an immutable `EmitContext`** (CodeWriter + bound model + `NameAllocator` + EditionInfo +
+- **Decomposed emitter over an immutable `EmitContext`** (the `CodeWriter` + bound model + `NameAllocator` + EditionInfo +
   DiagnosticBag + EmitConfig; the receiver travels via a `ReceiverContext` parameter, not mutable `Target*` fields):
   `ProgramEmitter` (run-unit) → the `UnitEmitters` per-unit composition root → `DispatchEmitter`/`StatementEmitter`
   (the generated exhaustive `IBoundStatementVisitor<bool>`) + 18 `Verbs/*Emitter` + `EcEmitter` + the `DataDivision/`
   emitters behind `DataEmitter`, plus the `Emit/` renderers (`NumericRenderer`/`ConditionRenderer`/`BooleanRenderer`/
   `IntrinsicRenderer` [single channel since P7 Step 12 — the static string twin is deleted; instance renders via the
-  ONE `NumericRenderer` under `ReceiverContext.None`]/`OperandText`/`EmitCore`); the Roslyn backend builds a fresh
-  `ProgramEmitter` per emission (kb/Work PB2290 deleted the `CSharpEmitter` shim). Mirrors the
+  ONE `NumericRenderer` under `ReceiverContext.None`]/`OperandText`/`EmitCore`); all of it lives in the `WiseOwl.Cobol.Lowering`
+  assembly (`Lowerer.Lower` answers an `EmitModule`; no emitter names Roslyn, and literals go through `CSharpLiteral`), and the
+  `CSharpPrinter` of `WiseOwl.Cobol.Backend.CSharp` replays the module's recorded writer calls into the directive-writing
+  `CodeWriter` that places each statement's sequence point (kb/Work PB6838, PB6839). Mirrors the
   legacy `Emission/` split (the legacy `CilEmitter` hit 2458 lines before it was split — direct evidence).
   *(Rejected: one growing `CSharpEmitter` god class.)*
 - **One `NameAllocator`** owns C#-identifier generation: case-insensitive normalization (COBOL `FOO`==`foo`);
@@ -273,7 +295,7 @@ preprocessor (`>>IF`/`>>DEFINE`, COPY REPLACING, NIST placeholders) runs BEFORE 
 
 ### 3.1 The substrate (LOCKED — and the one doc correction)
 
-`PicInfo.ClrType` already maps fixed-point → `long`-unscaled (no `decimal`). **The `docs/ARCHITECTURE.md`
+`PicInfo.Carrier` already maps fixed-point → `long`-unscaled (no `decimal`). **The `docs/ARCHITECTURE.md`
 §3 table rows that say scaled/`COMP-3` → `decimal` are SUPERSEDED by this document and by `PicInfo.cs`:** scaled and
 `COMP-3` are `long`-unscaled (scale is compile-time metadata); 19–38 digits → `Int128` via a `WidePrecision` flag.
 This correction must be applied to the architecture doc in the same change set (no two SSOTs).
@@ -336,13 +358,16 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   integrality, sign and range guards are written (D3 deep dive). *(Rejected: the legacy byte-displacement index —
   leaks table-element width into a program-visible value.)*
   **Each INDEXED BY DECLARATION owns its cell** — an `IndexDeclaration(name, table, cell)` minted when the table is
-  registered (`DataBinder.RegisterIndexes`; cell `_IX_<table uid>[_k]`), held by the scope's index-name table in the symbol table (`SymbolTable.IndexNames.cs`)
+  registered (`DataBinder.RegisterIndexes`; cell `_IX_<table uid>[_k]`), held by the scope's index-name table in the symbol table (`IndexNames.cs`)
   (the unit, a method's §2023:11.7.4 GR5 overlay, and — by §2023:8.4.6.2.3 — a containing program's GLOBAL tables, tagged
   with their nesting depth for §2023:8.4.6.2.1 GR3). A WRITTEN index-name, bare or qualified through its table
   (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6 — `IX OF T`), resolves through ONE resolution
   (`NameResolution.ResolveIndexName` over `SymbolTable.Identify(WrittenQualifiedName, NameClass.Index, report)`) whose candidate count meets the same
   §2023:8.4.2.2.3 SR1 verdict as a data-name (`DataBinder.UniqueOrReportAmbiguous<T>` over `NameCandidates<T>`,
-  COBOL1639). A table's OWN index (SEARCH's first index-name) is read off `DataItem.Indexes` — a declaration,
+  COBOL1639). The report section's names meet the same verdict: a report group, a sum counter and a SUM clause's
+  data-name-1 each build their set and pass only their words (`AmbiguityWording`: their own code, noun, homonyms and
+  qualifier), so the `--permissive` disposition and the edition's citation are the verdict's for every class
+  (`QualifiedNameClasses`' verdict sites, kb/Work PB6302). A table's OWN index (SEARCH's first index-name) is read off `DataItem.Indexes` — a declaration,
   not a reference. *(Rejected: a `name → cell` map de-duplicated on insert — two tables' `INDEXED BY IX` silently
   shared one cell and the qualified form was "not defined", kb/Work PB919.)*
 - **Level-88 → C# `bool` properties** over the parent Place (`Ok => St == 1`); SET cond TO TRUE moves the 88's first
@@ -367,14 +392,14 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   tests rank ranges (`TableValuePlan.RankForm`, `CobolTable.InSpan`). So the emitted C# is proportional to the
   DESCRIPTION: a `10000 x 10000` table used to compile to an array literal of a hundred million initializers.
   **`DataItem.ValueAt(subs)` is THE reader and EVERY storage lane takes it**: `ValueInitializer.InitializerFor` builds
-  the record-struct elements and `GroupImageCodec.ImageInitOf` composes the per-occurrence character images (kb/Work PB208 — the image lane read
+  the record-struct elements and `ImageInitializer.ImageInitOf` composes the per-occurrence character images (kb/Work PB208 — the image lane read
   only `item.RawValue`, which is null for a table VALUE, and repeated ONE occurrence image, so a format-2 VALUE was
   silently discarded for every image-stored leaf). Both lanes thread the OCCURRENCE CONTEXT — the subscripts of
   the OCCURS levels already entered — so the VALUE may sit on an entry SUBORDINATE to the OCCURS (§2023:13.18.63.3 SR18)
   or span several dimensions, and a GROUP entry's table VALUE deposits §2023:13.18.63.4 GR5's area per occurrence
   (kb/Work PB505 — one staged COBOL0899 used to refuse all three, conforming source included).
   **Its literals ride the same screen as a format-1 one**: §2023:13.18.63.3 SR2 is an ALL FORMATS rule and SR16 carries
-  SRs 10–15 into format 2, so `DataBinder.ScreenTableValueLiterals` calls `DataBinder.ScreenValueLiteral` per
+  SRs 10–15 into format 2, so `ValueLiteralScreen.ScreenTableValueLiterals` calls `ValueLiteralScreen.ScreenValueLiteral` per
   occurrence-literal at ENTRY BIND — beside the format-1 call site — and stores the text it returns (the
   `--permissive` numeric rewrite therefore reaches the emitter's per-occurrence override exactly as it reaches
   `item.RawValue`). The Format-1
@@ -393,8 +418,8 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   *not* specified — and its sub-rule a is scoped to a concatenation expression, which is `ConcatFolder`'s rule and
   not this one. §2023:13.18.63.4 GR5 makes the group area the receiving field, so the length is always specified here.
   The fill CHARACTER is GR1's, with the per-format GR4–GR8 identities.)
-  TWO lanes consume it and neither may re-derive it: `GroupValueSlicer.ComposedInit` distributes the area into
-  the typed-native record-struct fields, and **`GroupImageCodec.ImageInitOf`** — THE seeder for every
+  TWO lanes consume it and neither may re-derive it: `FieldInitializer.ComposedInit` distributes the area into
+  the typed-native record-struct fields, and **`ImageInitializer.ImageInitOf`** — THE seeder for every
   character-image backing (Tier-B REDEFINES, EXTERNAL run-unit cells, BASED/ADDRESS-OF cells, OO backings) —
   emits it as the backing's initial image.
 - **The area has TWO UNITS, and the rule reports which one** (`GroupArea(Text, Bits)`; kb/Work PB207). A
@@ -413,7 +438,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   VALUE — COBOL1702; §2023:13.18.29.3 SR3 requires usage national under a national group), and both lanes stay
   total over that residue.
 - **A bit group's IMAGE is its packed area, never its members' images concatenated**
-  (`GroupImageCodec.BitAreaOf` — ONE composition, ridden by the generated `AsBits()`/`FromBits`, by the
+  (`BitImageCodec.BitAreaOf` — ONE composition, ridden by the generated `AsBits()`/`FromBits`, by the
   compile-time image seed, and by the GR5 arm above). Each member sits where `BitLayout.StartBitWithin` puts it,
   with §2023:8.5.1.6.3's implicit-filler zeros between and after; the width is `BitLayout.ExtentBits`, never a sum of
   the members' widths — a member whose LEVEL NUMBER differs from its predecessor's is not "of the same level" and
@@ -432,7 +457,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   (kb/Work PB184, which was registered on the opposite premise). The pass runs after `UsageInheritancePass` so
   "implicitly" sees an inherited group USAGE.
 - ⛔ **The group-level VALUE's LITERAL is screened by the SAME method every elementary subject uses —
-  `DataBinder.ValidateValueCategory` — because the rules are the same rules** (kb/Work PB206). SR4, SR5 and SR10
+  `ValueLiteralScreen.ValidateValueCategory` — because the rules are the same rules** (kb/Work PB206). SR4, SR5 and SR10
   say "the item" / "the subject of the entry", never "the elementary item", and §2023:8.5.2.1 gives a group a class and
   category of its own ("an alphanumeric group item has class and category alphanumeric"; "a bit group item …
   boolean"; "a national group item … national"); §2023:13.18.63.3 SR13 sentence 1 — "literal-1 shall be of the same
@@ -777,7 +802,7 @@ fixed-point numeric item is ISO §2023:14.9.11.4 GR1's implementor-defined conve
 `00012.50`, `PIC S9(5)V99` holding −12.5 `-00012.50`, a P scaling's zeros written, the program's decimal separator, a
 BINARY-CAPACITY item's container digits — and `digits` is the image of this section. ONE composition
 (`CobolNum.DisplayDecimal`, `CobolNum.DeviceDecimal.cs`) serves the native carriers and the character image;
-`OperandText.AsDeviceString` is the one entry the DISPLAY emitter asks (every other character use of a numeric item,
+`DisplayDeviceText.Of` is the one entry the DISPLAY emitter asks (every other character use of a numeric item,
 MOVE's included, keeps the digit image, §2023:14.9.25.4 GR6), and `NumericDisplayFormDriftTests` holds the reach. ACCEPT of a
 numeric item reads the same form back (`CobolNum.ParseDeviceDecimal`, through `AcceptSource.DeviceNumeric`; kb/Work
 PB3513, docs/CONFORMANCE.md DOC-A.1-1): under `digits` it keeps the digit window of this section. The
@@ -802,7 +827,7 @@ battle-tested 364-NIST oracle; .NET format strings — can't express floating in
   bytes (REDEFINES/file/ACCEPT) — then validate the char image (`CobolNum.IsNumericClass(image, profile)`).
 - ON SIZE ERROR is two-phase (ISO §2023:14.7.5 rule 4): (a) intermediate-evaluation error → no receiver changes; (b) per-
   receiver store error → only THAT receiver unchanged; the phrase fires if ANY failed (generated C# accumulates a
-  `bool __sizeErr`).
+  `bool __sizeErr`). A COBOL-85 statement without the phrase continues past a size error (§1985:VI.6.4.2 p3) and nothing reads its outcome, so it emits no flag: each receiver's own try with two empty catches, and an outer try only when the statement evaluates something outside a receiver's try (a materialized initial evaluation; `CodeWriter.DeferBlock`). The flag is declared where a store reads it: a SIZE ERROR phrase, EC-SIZE checking, a REMAINDER store, an object-property accessor's SET, a debugging section for a receiver's item (kb/Work PB6821).
 - P-scaling (leading adds to FractionScale; trailing rounds to the 10^P grid); divide-by-zero → SIZE ERROR (guard
   `b.Unscaled == 0`, never a .NET `DivideByZeroException`).
 
@@ -959,7 +984,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
   A typed-array table whose KEY has no stored field on the element struct (a member of a REDEFINES view of the
   element) is `TypedArray` with `KeyWindowOuter` set: every key is then read through its window at an element number,
   the NUMBERS are sorted and the elements permuted (kb/Work PB599) — one comparer, the member-path form kept for the
-  common case. **The record sizes of the files of one SORT or MERGE are ONE screen**, `SortBinder.ScreenTransferRecordSizes`
+  common case. **The record sizes of the files of one SORT or MERGE are ONE screen**, `SortMergePhraseBinder.ScreenTransferRecordSizes`
   over `FileModel.RecordSizeRange` (§2023:14.9.40.3 SR5 / SR11, §2023:14.9.24.3 SR3 / SR12: a variable-length file bounds both ends
   of the other's records, a fixed-length file only the upper one; USING bounded by the SD, the SD bounded by GIVING;
   kb/Work PB995). **A fixed-length SD's record is the largest record description's** (the implied Format 1,
@@ -1077,7 +1102,7 @@ names → the standard `__outer` ref-bridges), `StatementValidation.ResolveRecor
 operand rule, shared by WRITE §2023:14.9.51.3 SR5, REWRITE §2023:14.9.35.3 SR1 and RELEASE §2023:14.9.32.3 SR1, and the
 successor to `SequentialIoBinder.FileOfRecord`, which tested CONTAINMENT where the rule says IDENTITY
 (`FILES_DESIGN.md` §"The `record-name-1` operand") — resolves a contained WRITE/REWRITE of the owner's
-record through the merge, and the I-O status routes to the owner's local status item (§2023:12.4.5.8.4 GR1 NOTE 1). The owner's FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD VARYING DEPENDING ON and LINAGE items are the FILE's operands, not names the contained program writes (§2023:8.4.5: an implicit reference resolves in the element that holds the clause; §2023:13.18.27.4 GR2 lets a contained program name only the global names): `FileModel.ClauseOperandItems` is the one list, and the roots on it (`DataBinder.GlobalFileOperandRoots`) are bridged and placed in the contained unit like a global root and offered as no name (`InheritStep.ContainerBridgedRootsOf`; kb/Work PB4454; `FileClauseOperandDriftTests`).
+record through the merge, and the I-O status routes to the owner's local status item (§2023:12.4.5.8.4 GR1 NOTE 1). The owner's FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD VARYING DEPENDING ON and LINAGE items are the FILE's operands, not names the contained program writes (§2023:8.4.5: an implicit reference resolves in the element that holds the clause; §2023:13.18.27.4 GR2 lets a contained program name only the global names): `FileModel.ClauseOperandItems` is the one list, and the roots on it (`DataBinder.GlobalOperandRoots`, which also takes the roots a GLOBAL entry's DEFAULT and DESTINATION operands reach, kb/Work PB5577 review R2-1) are bridged and placed in the contained unit like a global root and offered as no name (`InheritStep.ContainerBridgedRootsOf`; kb/Work PB4454; `FileClauseOperandDriftTests`). A file whose FD has no GLOBAL clause but one of whose records is a global name (its own GLOBAL clause, §2023:13.18.27.3 SR1b) is reached the same way below 2002, where `StatementValidation.ResolveRecordName` resolves the record to the container's file (§1985:X.4.6.4 GR2; no §2023:14.9.51.3 SR21 before 2002): `GlobalOperandRoots` lists such a file's clause operands and its non-global record roots too, so the contained unit's `PlaceTable` holds a Place for every item its WRITE, REWRITE or RELEASE reads or stores (kb/Work PB6752).
 A record may be GLOBAL when its FD is not (§2023:13.18.27.3 SR1b): the record-name is visible in a contained program
 and its FILE is not, so the container's non-global FileModels are kept in `InheritedGlobals.ContainerLocalFiles` for ONE
 question — `ResolveRecordName` refuses a contained WRITE / REWRITE of such a record by WRITE §2023:14.9.51.3 SR21 /
@@ -1294,7 +1319,7 @@ metadata** (and is kept distinct from LENGTH OF / BYTE-LENGTH, which count *byte
 
 ### 12.2 Special-register registry
 
-Model every special register as a SYNTHESIZED `DataItem` registered in the symbol table's data-name table (`SymbolTable.DataNames.cs`) — so a register read/store
+Model every special register as a SYNTHESIZED `DataItem` registered in the symbol table's data-name table (`DataNames.cs`) — so a register read/store
 reuses the EXACT `CobolNum`/`CobolString` paths (zero special-case in the verb emitters). RETURN-CODE/TALLY/
 SORT-RETURN → static `long`; WHEN-COMPILED → a compile-time constant string (timestamp injectable for determinism);
 LENGTH OF/BYTE-LENGTH → a folded `long` byte-size from PIC+USAGE; ADDRESS OF → `ManagedPointer`; LINAGE-COUNTER/
@@ -1366,7 +1391,7 @@ result does not feed it — decision 20.
   implicit **SET** rather than the MOVE path: `InitializeSetNull` for GR6a1/GR6a2 and GR6c's NULL rows,
   `InitializeSetFrom` for GR6b's `SET receiver TO identifier-2`, each rendered exactly as the explicit SET statement
   renders that operand pair. A GR6b `InitializeSetFrom` is held to the SET rules of its RECEIVING OPERAND, asked at
-  the receiver (kb/Work PB3817): `SetBinder.ScreenImplicitSet` applies §2023:14.9.39.3 SR19 (restricted data-pointer),
+  the receiver (kb/Work PB3817): `SetPointerBinder.ScreenImplicitSet` applies §2023:14.9.39.3 SR19 (restricted data-pointer),
   SR20 (function-pointer signature), SR22 (restricted program-pointer, §2023:13.18.60.4 GR25) and SR12 (an object
   reference's class) per elementary receiver, because `INITIALIZE g REPLACING PROGRAM-POINTER DATA BY x` reaches
   every program-pointer of `g`, each restricted on its own; the phrase-level check (SR4) only sees the category.
@@ -1710,9 +1735,9 @@ everywhere (§11.1); conditional phrases are always active. The differential har
    owner's prior choice), or rename to `ManagedRef`? The `feedback_one_mechanism_per_job` memory text still describes the
    byte form (the abandoned byte-substrate era).
 
-8. **Multiple class inheritance (OO).** v1 restricts to single inheritance (sufficient for the whole corpus) and
-   rejects 2+ `INHERITS FROM` bases loudly. When a multi-base program appears: (a) linearize to one C# base + extract
-   secondary supers as C# interfaces the class IMPLEMENTS (with member forwarding), or (b) declare it unsupported.
+8. **Multiple class inheritance (OO).** Implemented (kb/Work PB5580) by the copy model: one C# base, every other
+   superclass re-emitted as a copy type above it, carried classes typed by their interfaces (`docs/OO_DESIGN.md`,
+   Hard problems).
 
 9. **Int128 substrate timing.** `PicInfo.WidePrecision` + `CobolNum`/`CobolInt` `Int128` overloads are needed before
    any 19–38-digit picture compiles. Is there a corpus program needing >18 digits in the early NIST waves (NC/SM/IC/
@@ -1878,13 +1903,16 @@ follows §16.*
 | # | Project (assembly) | Kind | `RootNamespace` | `AssemblyName` | Purpose |
 |---|---|---|---|---|---|
 | P1 | **`WiseOwl.Cobol.Frontend`** | library | `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` | Preprocessor + ANTLR lexer/parser + parse-tree + diagnostics. The single front-end. |
-| P2 | **`WiseOwl.Cobol.Compiler`** | library | `WiseOwl.Cobol` | `WiseOwl.Cobol.Compiler` | Bind → lower → emit C# → Roslyn backend. The compiler proper, minus the CLI shell. |
-| P3 | **`WiseOwl.Cobol.Cli`** | exe | `WiseOwl.Cobol.Cli` | **`cobol`** | Thin command-line driver (`Main`, arg parsing, file orchestration). Produces **`cobol.exe`**. |
+| P2 | **`WiseOwl.Cobol.Compiler`** | library | `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Compiler` | Bind → lower, the back-end contract (`CodeGenBackend`, `Compiler/Backend/`) and the driver. The compiler proper, minus the CLI shell and every back end; it references no Roslyn, Cecil or writer package (kb/Work PB6832). |
+| P2a | **`WiseOwl.Cobol.Lowering`** | library | `WiseOwl.Cobol.Lowering` | `WiseOwl.Cobol.Lowering` | The emitters (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the `CodeWriter` they write through, `CSharpLiteral`, and `Lowerer.Lower`, which answers the `EmitModule`. References the Compiler only (no Microsoft.CodeAnalysis); reads the compiler's internals by `InternalsVisibleTo`. |
+| P2b | **`WiseOwl.Cobol.Backend.CSharp`** | library | `WiseOwl.Cobol.Backend.CSharp` | `WiseOwl.Cobol.Backend.CSharp` | The C# back end: `CSharpPrinter` (replays an `EmitModule` into `CSharpDirectiveWriter`, the sequence-point directives), `RoslynBackend : CodeGenBackend` and the Roslyn compile. References Compiler, Lowering and Microsoft.CodeAnalysis. |
+| P2b | **`WiseOwl.Cobol.Backend.Cil`**, **`.Cil.Srm`**, **`.Cil.Cecil`** | libraries | same as the project name | same as the project name | The two CIL back ends: the shared CIL lowering and its writer seam, then one writer each (System.Reflection.Metadata, Mono.Cecil), each a `CodeGenBackend`. Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3. |
+| P3 | **`WiseOwl.Cobol.Cli`** | exe | `WiseOwl.Cobol.Cli` | **`cobol`** | Thin command-line driver and the host that composes a back end (`Backends.Create(BackendId)`) (`Main`, arg parsing, file orchestration). Produces **`cobol.exe`**. |
 | P4 | **`WiseOwl.Cobol.Runtime`** | library | `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` | The typed-native runtime the *generated* programs call (`CobolNum`, `CobolString`, `NumProfile`, `ManagedPointer`, file/format helpers). |
 | T1 | **`WiseOwl.Cobol.Tests.Unit`** | xUnit | `WiseOwl.Cobol.Tests.Unit` | — | Unit tests for the new compiler + runtime. |
 | T2 | **`WiseOwl.Cobol.Tests.Conformance`** | xUnit | `WiseOwl.Cobol.Tests.Conformance` | — | NIST + post-85 conformance corpus, run against the new compiler. |
 
-**Decision — name form (owner, kb/Work PB3837, 2026-10-26).** The code takes the product's name. Assemblies, projects, folders and the solution are **`WiseOwl.Cobol.*`** (`WiseOwl.Cobol.sln`), and so are the namespaces: the compiler's root namespace is `WiseOwl.Cobol` (e.g. `WiseOwl.Cobol.CodeGen`), and the front end's, the editions leaf's, the CLI's and the runtime's roots ARE their project names (`WiseOwl.Cobol.Frontend`, `WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Cli`, `WiseOwl.Cobol.Runtime`). The NuGet id stays `WiseOwl.COBOL` and the executable `cobol`; the implementor's environment variables are `WISEOWL_COBOL_*` (never `COBOL_*`, the external-switch family `SwitchStore.Prefix` names, §2023:12.3.7.4 GR2 "Switch-name-1 identifies an implementor-defined external switch"). The product's earlier names are retired outside history: `scripts/rename_retired_names.py` is both the one rename and the RETIRED NAMES audit that keeps them out. **Named loser:** `WiseOwl.COBOL` as the code's root (the NuGet id's casing), against .NET's casing of an acronym of three letters or more.
+**Decision — name form (owner, kb/Work PB3837, 2026-10-26).** The code takes the product's name. Assemblies, projects, folders and the solution are **`WiseOwl.Cobol.*`** (`WiseOwl.Cobol.sln`), and so are the namespaces: every project's root namespace IS its project name (`WiseOwl.Cobol.Compiler`, `WiseOwl.Cobol.Frontend`, `WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Cli`, `WiseOwl.Cobol.Runtime`; the compiler's flip was kb/Work PB2415, owner 2026-10-07), and a namespace is its root plus its folder path (e.g. `WiseOwl.Cobol.Lowering.Verbs`). The NuGet id stays `WiseOwl.COBOL` and the executable `cobol`; the implementor's environment variables are `WISEOWL_COBOL_*` (never `COBOL_*`, the external-switch family `SwitchStore.Prefix` names, §2023:12.3.7.4 GR2 "Switch-name-1 identifies an implementor-defined external switch"). The product's earlier names are retired outside history: `scripts/rename_retired_names.py` is both the one rename and the RETIRED NAMES audit that keeps them out. **Named loser:** `WiseOwl.COBOL` as the code's root (the NuGet id's casing), against .NET's casing of an acronym of three letters or more.
 
 **Decision — CLI split (P2/P3).** Today `Program.cs` lives *inside* the exe project, so tests cannot reference the compiler without referencing an exe. Split it: `WiseOwl.Cobol.Compiler` (library, everything except the CLI shell) + `WiseOwl.Cobol.Cli` (exe, `<AssemblyName>cobol</AssemblyName>`, ~120-line driver). This lets the test projects reference a library.
 
@@ -1895,13 +1923,15 @@ follows §16.*
 ```
 src/WiseOwl.Cobol.Frontend/
   WiseOwl.Cobol.Frontend.csproj          (carries the ANTLR codegen targets)
-  Grammar/         CobolParserCore.g4, CobolDialect/OO/JsonXml/Generics.g4, CobolPreprocessor.g4
-    Core/          CobolLexer.g4, CobolData/ControlFlow/Expressions/IO/OO/ReportWriter/Screen/SpecialNames.g4
+  Grammar/         CobolParserCore.g4 (the compilation-group skeleton and the import list)
+    Core/          CobolLexer.g4, CobolIdentification/Environment/Data/Procedure/Expressions/ControlFlow/IO/OO/
+                   ReportWriter/Screen/Declined/Communication/Words.g4 (the parser fragments, DESIGN-architecture-review §8.4)
   Generated/       CobolLexer.cs, CobolParserCore.cs, *Visitor.cs  (build output; git-ignored or tracked per current policy)
   Parsing/         CobolParserCoreBase.cs, CobolErrorListener.cs, CobolErrorStrategy.cs, ZeroTokenRewriter.cs
-  Preprocessor/    ReferenceFormatProcessor.cs, ConditionalCompilationProcessor.cs, CopyProcessor.cs (with CopyTextLocator.cs,
-                   ReplacingOperandReader.cs, ReplacingMatcher.cs, ReplaceStatementProcessor.cs, StatementCursor.cs), NistPreprocessor.cs
-  Diagnostics/     Diagnostic.cs, DiagnosticBag.cs, DiagnosticDescriptors.cs, DiagnosticSeverity.cs, CompileOutputLine.cs
+  Preprocessor/    LogicalLineConverter.cs, FixedFormConverter.cs, FreeFormConverter.cs, LogicalLineBuilder.cs,
+                   ConditionalCompilationProcessor.cs, CopyProcessor.cs (with CopyTextLocator.cs, ReplacingOperandReader.cs,
+                   ReplacingMatcher.cs, ReplaceStatementProcessor.cs, StatementCursor.cs), NistPreprocessor.cs
+  Diagnostics/     Diagnostic.cs, DiagnosticBag.cs, DiagnosticDescriptors.cs, CompileOutputLine.cs, SourceTextFindings.cs
   Common/          SourceLocation.cs, SourceLineMap.cs, TextSpan.cs, CobolLiteral.cs, NumericLiteral.cs, CobolWordRule.cs,
                    CompilerDirectiveWords.cs
   ANTLR4/          antlr-4.13.2-complete.jar
@@ -1915,7 +1945,8 @@ src/WiseOwl.Cobol.Compiler/
   Emit/            EmissionContext.cs, CSharpProgramEmitter.cs, + one emitter per statement-family (see §2)
     Numerics/      NumericExprRenderer.cs (the NumX machinery), ScaleMath.cs
     Conditions/    ConditionRenderer.cs, ComparisonRenderer.cs
-  CodeGen/         CodeWriter.cs, RoslynBackend.cs, ReferenceAssemblies.cs, RuntimeConfigWriter.cs
+  Lowering/               (the emitters and the CodeWriter, src/WiseOwl.Cobol.Lowering)
+  Backend.CSharp/         CSharpDirectiveWriter.cs, CSharpPrinter.cs, RoslynBackend.cs, ReferenceAssemblies.cs, RuntimeConfigWriter.cs
   CompilerDriver.cs                  (the library entry: source path → result; what Program.Main calls)
 
 src/WiseOwl.Cobol.Cli/
@@ -1935,7 +1966,8 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
                SequentialConnector/RelativeConnector/IndexedConnector, FileRegistry.cs (ONE polymorphic
                registry), RecordFraming.cs (the ONE 4-byte-LE framing), CobolFile.cs (static facade →
                RunUnit.Current.Files), FileStatus.cs, FileSupport.cs, Clock.cs (IClock/SystemClock),
-               AcceptSource.cs, CobolSort.cs, ReportWriter.cs, Sharing/PhysicalFileTable.cs
+               AcceptSource.cs, CobolSort.cs, ReportWriter.cs (CobolReport over ReportControlBreaks.cs,
+               PageAdvance.cs, ReportGroupPresentation.cs, SumCounters.cs), Sharing/PhysicalFileTable.cs
   Control/     RunUnit.cs (the ONE run-unit-state owner: Programs/Exceptions/External/Modules/Switches/
                Files/Clock, ambient AsyncLocal), ProgramTable.cs (+ ProgramRegistry.cs static shim),
                ExternalTable.cs (+ ExternalStore.cs shim), ModuleStack.cs (+ CobolModule.cs shim),
@@ -1992,7 +2024,7 @@ The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitt
 |---|---|---|
 | `EmissionContext.cs` | Holds `CodeWriter`, `DataBinder`, paragraph table (`_paras`/`_paraIndex`), `_targetScale`, dialect. The shared spine. | the private fields scattered today |
 | `CSharpProgramEmitter.cs` | Top-level orchestration: class shell, `Main`, the paragraph→method loop. ~80 lines. | `Emit`, the Main/paragraph loop |
-| `Emit/Data/FieldEmitter.cs` | DATA DIVISION → C# fields/profiles; VALUE initializers; (G2) group→`record struct`, OCCURS→`T[]`. | `EmitWorkingStorage`, `EmitFieldRecursive`, `InitializerFor`, `UnscaledAtScale`, `ProfileName` |
+| `Emit/Data/FieldEmitter.cs` | DATA DIVISION → C# fields/profiles; VALUE initializers; (G2) group→`record struct`, OCCURS→`T[]`. | `EmitWorkingStorage`, `EmitFieldRecursive`, `InitializerFor`, `UnscaledDigitsAtScale`, `ProfileName` |
 | `Emit/Statements/DisplayEmitter.cs` | `DISPLAY` (and later `ACCEPT`). | `EmitDisplay` |
 | `Emit/Statements/MoveEmitter.cs` | `MOVE` (+ later CORR). | `EmitMove`, `ConvertToTarget`, `SendAsString`, `SendAsNumber` |
 | `Emit/Statements/ArithmeticEmitter.cs` | `ADD`/`SUBTRACT`/`MULTIPLY`/`DIVIDE`/`COMPUTE`; GIVING/ROUNDED/SIZE ERROR. | `EmitAdd`…`EmitCompute`, `AssignScaled`, `AssignDivide`, `EmitArithAssign` |
@@ -2003,8 +2035,8 @@ The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitt
 | `Emit/Conditions/ConditionRenderer.cs` | COBOL condition → C# boolean (`RenderCondition`, logical chains). | `RenderCondition` |
 | `Emit/Conditions/ComparisonRenderer.cs` | Relational comparison + `MapOperator` + operand string/number rendering. | `RenderComparison`, `MapOperator`, `IsStringOperand`, `OperandAsString`, `OperandNum` |
 | `Binding/ReferenceResolver.cs` | `DataReferenceContext` → `DataItem` (name/qualified/subscript). | `Resolve`, `ReadAsString` |
-| `CodeGen/CodeWriter.cs` | unchanged (already single-purpose). | — |
-| `CodeGen/RoslynBackend.cs` | split: keep `Compile`; extract `ReferenceAssemblies.cs` + `RuntimeConfigWriter.cs` (each already a distinct concern in the file). | — |
+| `Backend.CSharp/CSharpDirectiveWriter.cs` | unchanged (already single-purpose). | — |
+| `Backend.CSharp/RoslynBackend.cs` | split: keep `Compile`; extract `ReferenceAssemblies.cs` + `RuntimeConfigWriter.cs` (each already a distinct concern in the file). | — |
 
 The free helpers (`DecodeCobolString`, `CsStringLiteral`, `Children`, `FirstToken`) become a small internal `EmitHelpers` static class or move next to their primary user. `RenderLiteralAsString` lives with whoever owns literals (the renderers).
 
@@ -2020,7 +2052,7 @@ The free helpers (`DecodeCobolString`, `CsStringLiteral`, `Children`, `FirstToke
 | **primary constructors** | a class/struct whose ctor just captures collaborators into fields | when the param needs validation/transformation before storing | `readonly struct BlockScope(CodeWriter writer)`; apply to the new emitters: `sealed class MoveEmitter(EmissionContext ctx)` |
 | **collection expressions `[]`** | initializing lists/arrays | — (always clearer than `new List<T>()`) | `List<Para> _paras = [];`, `_copySearchPaths = []` |
 | **property / list patterns** | inspecting the bound model without temp vars | deeply nested patterns that out-clever the reader | `is { Pic: { Category: PicCategory.Numeric, IsFloat: false } } t` |
-| **switch expressions** | total mapping from one closed set to another | side-effecting branches (use a `switch` statement) | `MapOperator`, `Combine`, `PicInfo.ClrType` |
+| **switch expressions** | total mapping from one closed set to another | side-effecting branches (use a `switch` statement) | `RelationalOperators.Negated`, `Combine`, `PicInfo.Carrier` |
 | **file-scoped namespaces** | every file (one ns per file here) | — | every `.cs` in the project |
 | **`using` aliases** | taming a long generated type name | aliasing for brevity's sake | `using Core = CobolParserCore;` |
 | **`required` members** | a non-nullable field with no sensible default | optional/defaulted state | `DataItem.Level`/`.ClrName` are `required` |
@@ -2222,7 +2254,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     lacks with '91' / '71' (kb/Work PB1150, PB1542) — hands the emitter its correspondence, which the connector
     applies as
     `WiseOwl.Cobol.Runtime.IO.CodeSetConversion` at the ONE physical boundary of each organization —
-    `SequentialConnector.NextFrame` and its `EmitRecord`/`EmitRecordLine`/`OverwriteInPlace` twins, and
+    `SequentialConnector.NextFrame` (its record form's `RecordCodec.ReadPhysicalRecord`) and its `EmitRecord`/`EmitRecordLine`/`OverwriteInPlace` twins, and
     `RecordFraming`'s store payload for RELATIVE and INDEXED. The §2023:9.1.7.2 framing this processor adds AROUND a
     record — the length prefix, the line delimiter — is not data of the record and stays native, kb/Work PB793). **Determinations (implementor items per GR7 c/d/f–k; documented
     in CONFORMANCE.md):** the native ALPHANUMERIC set is the UTF-16 repertoire in code-unit order — ordinal n is
@@ -2273,8 +2305,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     `>>TURN`/phrases; an unhandled **fatal** EC terminates the run unit with a diagnostic + nonzero exit.
 17. **VALIDATE.** Implemented in stages (docs/rearchitecture/DESIGN-validate-facility.md; docs/CONFORMANCE.md §4 item 3): the statement validates and raises
     EC-VALIDATE-FORMAT; the clauses no stage builds yet are refused by name (COBOL1708); it is marked obsolete (2023 Table 13).
-18. **OO multiple inheritance.** Single inheritance in v1 (covers the whole current corpus); a multi-base program
-    triggers an owner decision then (linearize one C# base + `IMPLEMENTS` interfaces with forwarding).
+18. **OO multiple inheritance.** Implemented by the copy model (kb/Work PB5580; `docs/OO_DESIGN.md`, Hard problems).
 19. **Intrinsic internals.** Never `decimal` — exact via unscaled `long`/`Int128`, float via `double` (extends the
     owner's decimal ban into intrinsic internals; the `BigInteger` ban has the one exception of invariant 2, the exact
     intermediate past the 256-bit form, `CobolBig`).
@@ -2298,9 +2329,14 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     `long` (invariant #2).
 22. **Doc reconciliation.** `ARCHITECTURE.md` §3's `decimal` rows are corrected to native
     `long`/`Int128`-unscaled in the same change set that lands this document (no second SSOT).
-23. **Selectable codegen backend (owner-confirmed 2026-06-08).** Codegen is behind an `ICodeGenBackend` abstraction
-    over the backend-neutral bound tree, selectable via `--backend roslyn|cil` (default **roslyn**): RoslynBackend
-    (idiomatic C# source, the v1 deliverable) and CilBackend (typed-native CIL via Mono.Cecil, future-additive —
-    no C#-compile step / no Roslyn dependency, for AOT/direct-IL). The CIL backend's structure→branch lowering is
-    private to it; there is no shared lowered IR (§1.1). The two backends can cross-check each other in the
-    differential harness.
+23. **Three back ends, each its own assembly, printing one emit tree (owner-confirmed 2026-06-08; assemblies owner 2026-12-05,
+    kb/Work PB6832; the emit tree owner 2026-12-06, kb/Work PB6838).** Codegen is behind a `CodeGenBackend` abstract class.
+    The compiler references no back end; the host composes one (`Backends.Create(BackendId)`, default `auto`) and passes it
+    to `CompilerDriver.Compile`. `WiseOwl.Cobol.Lowering` lowers the bound tree once into the back-end-neutral emit tree
+    (`docs/rearchitecture/DESIGN-emit-tree.md`), where every code-generation decision is made; each back end is a printer
+    of that tree. `WiseOwl.Cobol.Backend.CSharp` (idiomatic C# source compiled by Roslyn, the v1 deliverable) is built;
+    `WiseOwl.Cobol.Backend.Cil.Srm` and `WiseOwl.Cobol.Backend.Cil.Cecil` (typed-native CIL written with
+    System.Reflection.Metadata and Mono.Cecil, over the shared `WiseOwl.Cobol.Backend.Cil`) are built, and until the IL
+    printer (PB6838 P3) they still lower the bound tree themselves. The structure→branch lowering is the IL printer's,
+    shared by the two CIL writers only; there is no shared branch-level IR (§1.1). The printers cross-check each other
+    in the differential harness; the semantics are checked by the suites, NIST and the spec.

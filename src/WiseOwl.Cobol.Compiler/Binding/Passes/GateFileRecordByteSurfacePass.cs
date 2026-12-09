@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The GateFileRecordByteSurface pass: row 24 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
+/// The GateFileRecordByteSurface pass: row 24 of the per-unit resolve pipeline (FilesResolved to FileRecordsScreened).
 /// </summary>
 internal sealed class GateFileRecordByteSurfacePass : IBindPass
 {
@@ -17,10 +18,13 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     public PassPhase Requires => PassPhase.FilesResolved;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.FileRecordsScreened;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Files;
 
     /// <summary>The byte-surface gate for FILE records — the THIRD caller of <see cref="DataBinder.ByteWindowResidueOf"/>
     /// (kb/Work PB327, folding in the instruction PB231 left on that predicate). An FD/SD record area is written
@@ -47,7 +51,7 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     {
         foreach (var f in binder.State.Files.Declared)
             foreach (var rec in f.Records)
-                foreach (var leaf in DataBinder.LeavesOf(rec))
+                foreach (var leaf in DataItem.LeavesOf(rec))
                     if (DataBinder.ByteWindowResidueOf(leaf) is { } residue)
                         binder.Edition.Error(DiagnosticCatalog.NationalData, $"a file record cannot be laid out — record "
                             + $"'{rec.CobolName}' has {residue} — recognized but not yet implemented");

@@ -54,7 +54,7 @@ COMMENT_START: '*>' { OnCommentStart(); } -> skip, pushMode(COMMENT_MODE) ;
 
 // A fixed-form DEBUGGING LINE's marker (the X3.23-1985 debug module; kb/Work PB1705, owner decision R56): the §2023:6.5
 // logical conversion writes a `D` line as this carrier followed by the line's program text
-// (ReferenceFormatProcessor.DebugLineCarrier, held equal to this spelling by DebuggingLineDriftTests). The marker is a
+// (TextCarrier.DebugLine.Text, held equal to this spelling by DebuggingLineRewriterTests). The marker is a
 // HIDDEN token, and the line's text is lexed as ordinary tokens behind it: whether they are SOURCE or COMMENT is decided
 // per source unit, after lexing, by DebuggingLineRewriter (the unit's SOURCE-COMPUTER WITH DEBUGGING MODE clause is
 // further down the token stream than the line may be, so no earlier stage can know). Longer than COMMENT_START's `*>`, so
@@ -161,7 +161,7 @@ BINARY_SHORT    : 'BINARY-SHORT' ;
 BINARY_LONG     : 'BINARY-LONG' ;
 BINARY_DOUBLE   : 'BINARY-DOUBLE' ;
 // COBOL-2002 OPTIONS-paragraph clause words (ISO §2023:11.9). All are CONTEXT-SENSITIVE — reserved only inside the
-// OPTIONS paragraph — so each is ALSO listed in cobolWord (CobolParserCore.g4) and mirrored in DataNameTokens
+// OPTIONS paragraph — so each is ALSO listed in cobolWord (CobolWords.g4) and mirrored in DataNameTokens
 // above, keeping it legal as a user-defined name everywhere else. Hyphenated forms must precede IDENTIFIER so
 // maximal-munch + first-rule-wins picks the whole keyword (e.g. 'STANDARD-BINARY' over IDENTIFIER); a bare
 // 'STANDARD' still lexes as STANDARD, and 'WC-COBOL' still lexes as one IDENTIFIER. Corpus-checked: zero of these
@@ -916,7 +916,7 @@ DECIMALLIT  : DEC_BODY ;
 // COBOL-85 user-defined words: 1-30 chars from {A-Z, a-z, 0-9, hyphen}, no leading/trailing hyphen.
 // §2023:8.3.2.2's "at least one basic letter or extended letter" is NOT checked here, and cannot be: a paragraph-name or
 // section-name may be letterless (`1-2`), so the token must admit it. The rule is asked at every other word's
-// DECLARATION, by DataBinder.DeclareUserWord (kb/Work PB1403).
+// DECLARATION, by UserWordDeclarations.DeclareUserWord (kb/Work PB1403).
 // Digit-start forms: 42-DATANAMES (hyphen), 11A/25COUNT/80PARTS (letter).
 // Pure digits remain INTEGERLIT (level numbers, paragraph numbers, etc.).
 // The action is the ONE place a word that is a keyword only in a primed region is retyped: DEFINED, the §2023:7.3.8.4.4
@@ -1039,7 +1039,7 @@ PIC_IS      : 'IS' { OnPictureIs(); } ;  // the IS keyword, once: a second IS is
 PIC_WS      : ( [ \n] | [,;] [ \n] )+ -> skip ;
 // A comment line between PIC and its character-string (kb/Work PB1493). Source comments are removed by the
 // reference-format stage (ISO §2023:6.5 2) / 3)) before the lexer runs, but the fixed-form DEBUGGING-line carrier
-// (ReferenceFormatProcessor.DebugLineCarrier) still reaches it as a *> line — and *> never begins a picture
+// (TextCarrier.DebugLine.Text) still reaches it as a *> line — and *> never begins a picture
 // character-string (> is no PICTURE symbol). Longest match: it always reaches at least as far as PIC_STRING would.
 // A fixed-form DEBUGGING line inside the open region (kb/Work PB1913): skipped whole, like a comment, but as a marker
 // DebuggingLineRewriter can find. It precedes PIC_COMMENT because the two match the same text and the first rule wins.

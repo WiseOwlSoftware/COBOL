@@ -2,83 +2,66 @@
  "rule-id": "1985-GR-XIII.3.10.10-2",
  "rule-digest": "4022f80b103d",
  "read": {
-  "pin": "1554cc5debb003cdbdf62be59cb1efb910488540",
-  "slice": "1985-244",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-d",
   "sources": {
-   "reader": "385c7bc3ee2aae5786ce90e5e7e7d6958f2ecefab8e6c9049618cb10d9a8eb42",
-   "refuter": "455816caa4b2ed7f71897a6320ba4eb474838ff6f4a33c98005ec5227e9a8fe0"
+   "reader": "a574394eeb6f675df0179fc7cdfd4462c80b4e19c5ddf91e6d69382c69817278",
+   "refuter": "bd49c0646240e4ba21ab0950bb235d678d4a25e1936e27b2a3347511ca6b942b"
   },
   "imported": {
-   "reader": "383fb5752b53201579866d974b9482c20ad6c0160c2b3f39dacdb72f07532b9a",
-   "refuter": "a2056428c27686eeab7b0fc4aaecafe15e30e9e948ea68f0d7feec2db216ae24"
+   "reader": "7adb8cfa5f2d80e7945ef77a6e2749f7e9877b96f7b615bf9521ca8749c9fc82",
+   "refuter": "e00eb2bab5352ed50c550989030c58f7e22a7a3645fa8677f43dc38c532ecc81"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.10.10-2",
   "verdict": "CONFORMS",
-  "requirement": "In a report with a PAGE clause no line of the report footing report group may be presented below PAGE LIMIT integer-1, for every Table 5 row (A R, R placed from FOOTING or from the page footing's final LINE-COUNTER, NP R); since every 1985 placement is fixed by the description (no PRESENT WHEN), the compiler must refuse a description that places a line past integer-1 (with §1985:XIII.3.15.3 SR1) and present a footing that reaches exactly integer-1.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine",
+  "requirement": "In a report with a PAGE clause, no line of the report footing (every row of Table 5: A R, R after or without a page footing, NP R) may be presented below the PAGE LIMIT integer; because the 1985 description fixes the footing's position, the compiler must refuse a description whose footing would reach past the page limit (§1985:XIII.3.15.3 SR1) and present a legal one within it.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportLineClauses; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines",
-    "switches": "passes Edition.DialectLevel to GroupLimits, Cobol85FinalLineCounter and RelativeGroupLowerLimit",
-    "same-arm-as-latest": true
-   },
-   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
-    "switches": "report footing UPPER limit: year<2002 seeds from the page footing's final LINE-COUNTER (NEXT GROUP included), else the page footing's last line; the LOWER limit is model.PageLimit at every edition",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits (2002): at 85 the report footing's upper limit follows the page footing's final LINE-COUNTER (NEXT GROUP included) via Cobol85FinalLineCounter",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter",
-    "switches": "year>=2002 returns null; at 85 the walk of a relative report footing starts from the page footing's final LINE-COUNTER",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits: returns the page footing's final LINE-COUNTER (its NEXT GROUP applied) at 85, null from 2002",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit",
-    "switches": "year<2002 report footing returns PageLimit with 1985 rule words; later editions return the same lower (PageLimit) with 2023 words",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits: at 85 the report footing / page footing limit is the page limit with the §1985:XIII.3.10.10 GR2 wording; from 2002 the §2023:13.18.57.4 GR8 limit",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep year<2002 / Edition.DialectLevel in ReportSectionBinder.cs; runtime ReportWriter.cs#LowerLimit covers body groups only (no report footing arm)",
-  "behaviour-differs-by-edition": "yes: at 85 a relative report footing is placed from the page footing's final LINE-COUNTER (its NEXT GROUP counts) and the refusal names §1985 rules; the lower limit itself (integer-1) is the same",
-  "witnesses-cover": "part: the R row after a page footing (refused and legal); not exercised: an absolute line past integer-1, the A R and NP R rows, R with no page footing",
+  "edition-search": "grep Edition|DialectBehavior|CobolVersion over ReportSectionBinder.cs (the RF limit path) and ReportLinePlacement.cs / ReportGroupPresentation.cs; ReportLinePlacement.FirstLine / SubsequentLine, ReportGroupPresentation.PresentLine / PresentLines / FirstLineTarget / ApplyNextGroup and PageAdvance.Print consult no edition: grep of ReportLinePlacement.cs, ReportGroupPresentation.cs and PageAdvance.cs for Edition|DialectBehavior|CobolVersion finds only the PresentBody SavedNextGroupForcesPageAdvance test.",
+  "behaviour-differs-by-edition": "yes: at 85 a relative report footing after a page footing is bounded from the page footing's final LINE-COUNTER including its NEXT GROUP (Cobol85FinalLineCounter); from 2002 from the page footing's last line, and an over-long group is a run-time EC-REPORT-PAGE-LIMIT matter",
+  "witnesses-cover": "part: the witnesses cover the R-after-page-footing row (legal at 12, refused at 13); not exercised: an absolute footing line past the limit, an A R footing whose relative tail passes it, R with no page footing, NP R, and a page footing NEXT GROUP absolute that pushes a relative footing past it",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/rf1.cob",
-    "printed": "COBOL2199 integer-1 13 exceeds the page limit 12; and LINE 13 lies below the lower limit 12",
-    "expected": "refused: line 13 past integer-1 12 (GR2, §1985:XIII.3.15.3 SR1)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/p_rfbad.cob",
+    "printed": "COBOL2199 x5: RA LINE 13 > page limit 12 (SR1); RB A R LINE 11 + PLUS 2 'carry its last line to line 13, past the group's lower limit 12'; RC R without PF 'reach line 13, past the page limit 12 ... (§1985:XIII.3.10.10 GR2...)'; RN LINE 11 ON NEXT PAGE + PLUS 2 -> 13 refused; RE PF NEXT GROUP 11 then RF PLUS 2 'placed after the page footing's final LINE-COUNTER setting 11' -> 13 refused",
+    "expected": "each refused: the last line on which the report footing can be presented is integer-1 of the PAGE clause (12)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/rf2.cob",
-    "printed": "COBOL2199 the relative lines at the end of report footing report group 'RFG' carry its last line to line 13, past the group's lower limit 12",
-    "expected": "refused (A R row, last line 13 > 12)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/rf3.cob",
-    "printed": "COBOL2199 ... carry its last line to line 13, past the group's lower limit 12",
-    "expected": "refused (NP R row)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/rf4.cob",
-    "printed": "COBOL2199 the relative lines of report footing report group 'RFG' reach line 13, past the page limit 12 (ISO §1985:XIII.3.10.10 GR2 ...)",
-    "expected": "refused: FOOTING 9 + 4 = 13 (GR3b) > 12"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/rf6.cob",
-    "printed": "COBOL2199 reach line 13, placed after the page footing's final LINE-COUNTER setting 11, past the page limit 12",
-    "expected": "refused: PF NEXT GROUP 11 sets LINE-COUNTER 11 (§1985:XIII.3.10.9 GR5a), RF PLUS 2 = 13 > 12"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/p_rf.cob",
+    "printed": "legal footings within the limit run: A P1 L10/L12 (after PF NEXT GROUP 9), B P1 L9/L10, C P2 L3/L5, G P1 L9",
+    "expected": "accepted and presented at or above line 12"
    },
    {
     "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/rf5.cob",
-    "printed": "runs; RF5.TXT has DE on line 4, R1 on line 10, R2 on line 12; AFTER TERMINATE 12",
-    "expected": "legal edge: last line exactly integer-1 12; final LINE-COUNTER 12 (GR4a)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/ok_line999.cob",
+    "printed": "PAGE LIMIT 999 compiles; detail at P1 L998, page footing at L999",
+    "expected": "the largest 1985 page limit (three significant digits) is the lower limit and is reachable"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/c5_rf_bare_np.cob",
+    "printed": "COBOL0900 a LINE operand of NEXT PAGE with no integer ... requires COBOL-2002",
+    "expected": "the 2002 bare ON NEXT PAGE footing form is refused at 85"
    }
   ],
   "citations": [
@@ -91,7 +74,7 @@
     "check": "OK  §1985:XIII.3.15.3 SR1  (3.15.3 Syntax Rules)  the text is in SR1"
    }
   ],
-  "notes": "Every Table 5 row with a PAGE clause is refused once any line passes integer-1, and a footing ending on integer-1 prints there. The absolute-line and A R/NP R refusals cite §2023 (SR6 c/d) at --std 85 and rf4's message mentions the page footing's LINE-COUNTER where none exists: wording only, the limit applied is the 1985 one.",
+  "notes": "Probe classes a, d, e do not apply (no OCCURS/variable data in a 1985 report group; positioning is independent of item category; a report file is sequential output). Every 1985 form of the footing's position is static, so the compile-time screen reaches every row; with the page footing SUPPRESSed the footing is placed from FOOTING (lower), so no run-time overflow escapes. The 1985 diagnostic for the A R tail still says 'not each subject to a different PRESENT WHEN clause', wording about a clause 1985 lacks (a message nit, not a conformance failure).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -105,7 +88,7 @@
   "rule-id": "1985-GR-XIII.3.10.10-2",
   "refutation": "UPHELD",
   "classes": "b,c,f",
-  "evidence": "Read §1985:XIII.3.10.10 GR1-GR4 and Table 5, §1985:XIII.3.10.9 GR5 and §1985:XIII.3.8.4 GR2 (implied FOOTING) and ReportSectionBinder.cs GroupLimits/Cobol85FinalLineCounter/RelativeGroupLowerLimit/ScreenReportGroupLines. Probes at --std 85 (runs under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-244/runs): r1a (PAGE LIMIT 12 HEADING 1 FIRST DETAIL 2, no LAST DETAIL/FOOTING so integer-5 = integer-1 = 12 by GR2c; RF LINE PLUS 1, no PF) -> COBOL2199 reach line 13, past the page limit 12 (refused, as the empty RF region requires); r1b (PF LINE 10 NEXT GROUP PLUS 1, final LINE-COUNTER 11 by §1985:XIII.3.10.9 GR5b; RF LINE PLUS 2) -> COBOL2199 reach line 13 placed after the page footing's final LINE-COUNTER setting 11; r1c (same, RF LINE PLUS 1) -> runs, RF on line 12, LINE-COUNTER 12; r1d (LAST DETAIL 10, FOOTING implied 10 by GR2e; RF LINE PLUS 2, no PF) -> runs, RF on line 12. Every form tried that would put a report footing line past integer-1 is refused and the boundary forms print on integer-1. cite.py: 'OK  §1985:XIII.3.10.10 GR2  (3.10.10 Report Footing Presentation Rules)  the text is in GR2'; 'OK  §1985:XIII.3.8.4 GR2c  (3.8.4 General Rules)  the text is in GR2c'; 'OK  §1985:XIII.3.10.9 GR5b  (3.10.9 Page Footing Presentation Rules)  the text is in GR5b'.",
+  "evidence": "Read ReportSectionBinder.cs#GroupLimits, #RelativeGroupLowerLimit, #Cobol85FinalLineCounter and #MinimumLastLine, and ReportGroupPresentation.cs#FirstLineTarget. Probes (run_probe --std 85): src/z6_rfpast_pfplus.cob (PF LINE 9 NEXT GROUP PLUS 1, RF LINE PLUS 1 + LINE PLUS 2, PAGE LIMIT 12) -> COBOL2199 'reach line 13, placed after the page footing's final LINE-COUNTER setting 10, past the page limit 12 (§1985:XIII.3.10.10 GR2 ...)'. The reader did not try the page footing's relative NEXT GROUP form, and it is screened too. src/z1_rf0_afterpf.cob and z2_rf0_nopf.cob (RF first line LINE PLUS 0, with and without a page footing) -> COBOL2199 refused. src/z7_leadzero.cob (LINE 0005, NEXT GROUP 0006, PF LINE 0009, RF LINE PLUS 001, each within three significant digits) compiles and runs, with the RF on line 10 <= 12. cite: OK  §1985:XIII.3.10.10 GR2  (3.10.10 Report Footing Presentation Rules)  the text is in GR2; OK  §1985:XIII.3.15.3 SR1  (3.15.3 Syntax Rules)  the text is in SR1; OK  §1985:XIII.3.10.10 GR1  (3.10.10 Report Footing Presentation Rules)  the text is in GR1. I found no 1985 form in which a footing line escapes the compile-time screen: 1985 has no PRESENT WHEN, the page footing's description fixes its final LINE-COUNTER, and a SUPPRESSed or nonprintable page footing places the footing from FOOTING, which is lower than the screened bound.",
   "edition-sites-missed": [],
   "corrected": ""
  }

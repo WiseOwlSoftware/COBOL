@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cache;
 using WiseOwl.Cobol.Runtime.IO;
 using Xunit;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -16,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// per-collator instances stay apart; and the consumers that compare the same values many times — SORT/MERGE key
 /// columns and the LOCALE key sequence — go through it and order exactly as the streaming comparison does.
 /// </summary>
-[Collection("process-globals")]   // kb/Work PB126: mutates COBOL_COLLATION_CACHE (restored in a finally) and
-                                  // identity-asserts the engine's shared key caches (CollationEngine.GetKey /
+[Collection("process-globals")]   // kb/Work PB126: mutates WISEOWL_COBOL_COLLATION_CACHE (restored in a finally) and
+                                  // identity-asserts the engine's shared key caches (LocaleCollationResolver.GetKey /
                                   // CollationKeyCache.Shared), which the locale tests' ClearCache flushes —
                                   // one collection for every process-global mutator/asserter.
 public sealed class CollationKeyCacheTests
@@ -45,6 +46,31 @@ public sealed class CollationKeyCacheTests
         cache.Clear();
         Assert.Equal(0, cache.Count);
         Assert.Equal(2, cache.Hits);                        // counters survive Clear (the second GetKey and the TryGet)
+    }
+
+    /// <summary>The lookup by a span of characters (kb/Work PB6552) is the same map: a span finds the key a string built,
+    /// a string finds the key a span built, the counters count both, a disabled cache passes through, and a hit allocates
+    /// nothing.</summary>
+    [Fact]
+    public void GetKey_ByCharacters_IsTheSameMap_AndAHitAllocatesNothing()
+    {
+        var cache = new CollationKeyCache(Collator.Root, new CacheConfig(MaxEntries: 100));
+        var byString = cache.GetKey("hello");
+        Span<char> buffer = ['x', 'h', 'e', 'l', 'l', 'o', 'y'];
+        Assert.Same(byString, cache.GetKey(buffer[1..6]));
+        var bySpan = cache.GetKey(buffer[..5]);              // "xhell": a miss, stored under its own string
+        Assert.True(cache.TryGet("xhell", out var found) && ReferenceEquals(found, bySpan));
+        Assert.Equal(0, bySpan.CompareTo(Collator.Root.GetKey("xhell")));
+        Assert.Equal(2, cache.Count);
+        Assert.Equal(2, cache.Misses);
+        Assert.Equal(2, cache.Hits);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 100; i++) cache.GetKey(buffer[1..6]);
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+
+        var off = new CollationKeyCache(Collator.Root, new CacheConfig(Enabled: false));
+        Assert.Equal(0, off.GetKey(buffer[1..6]).CompareTo(byString));
+        Assert.Equal(0, off.Count);
     }
 
     [Fact]
@@ -79,9 +105,9 @@ public sealed class CollationKeyCacheTests
     }
 
     [Fact]
-    public void SizeBased_EvictsTheOldest()
+    public void FirstInFirstOut_EvictsTheOldest()
     {
-        var cache = new CollationKeyCache(Collator.Root, new CacheConfig(MaxEntries: 8, Eviction: CacheEvictionStrategy.SizeBased, EvictionFraction: 0.5));
+        var cache = new CollationKeyCache(Collator.Root, new CacheConfig(MaxEntries: 8, Eviction: CacheEvictionStrategy.FirstInFirstOut, EvictionFraction: 0.5));
         for (int i = 0; i < 8; i++) { cache.GetKey($"k{i}"); Thread.Sleep(1); }
         for (int i = 0; i < 4; i++) cache.GetKey($"k{i}");  // touching does not matter for FIFO
         cache.GetKey("k8");
@@ -120,12 +146,12 @@ public sealed class CollationKeyCacheTests
             var c = CacheConfig.FromEnvironment();
             Assert.True(c.Enabled);
             Assert.Equal(1234, c.MaxEntries);
-            Assert.Equal(CacheEvictionStrategy.SizeBased, c.Eviction);
+            Assert.Equal(CacheEvictionStrategy.FirstInFirstOut, c.Eviction);
             Environment.SetEnvironmentVariable(CacheConfig.SizeVariable, "off");
             Assert.False(CacheConfig.FromEnvironment().Enabled);
-            Environment.SetEnvironmentVariable(CacheConfig.SizeVariable, "nonsense");
-            Environment.SetEnvironmentVariable(CacheConfig.EvictionVariable, "lru");
-            Assert.Equal(CacheConfig.Default.MaxEntries, CacheConfig.FromEnvironment().MaxEntries);
+            Environment.SetEnvironmentVariable(CacheConfig.SizeVariable, " ");
+            Environment.SetEnvironmentVariable(CacheConfig.EvictionVariable, "LRU");
+            Assert.Equal(CacheConfig.Default.MaxEntries, CacheConfig.FromEnvironment().MaxEntries);   // blank = the default
             Assert.Equal(CacheEvictionStrategy.LeastRecentlyUsed, CacheConfig.FromEnvironment().Eviction);
         }
         finally
@@ -133,6 +159,36 @@ public sealed class CollationKeyCacheTests
             Environment.SetEnvironmentVariable(CacheConfig.SizeVariable, oldSize);
             Environment.SetEnvironmentVariable(CacheConfig.EvictionVariable, oldEv);
         }
+    }
+
+    /// <summary>The vocabulary over values as read (kb/Work PB5918), never through the process environment: an unreadable
+    /// value set there would stop every run unit another test class starts meanwhile.</summary>
+    [Theory]
+    [InlineData(null, null, true, 8192, CacheEvictionStrategy.LeastRecentlyUsed)]
+    [InlineData("", "", true, 8192, CacheEvictionStrategy.LeastRecentlyUsed)]
+    [InlineData("FALSE", null, false, 0, CacheEvictionStrategy.LeastRecentlyUsed)]
+    [InlineData("0", "FIFO", false, 0, CacheEvictionStrategy.FirstInFirstOut)]
+    [InlineData(" 64 ", "Fifo", true, 64, CacheEvictionStrategy.FirstInFirstOut)]
+    public void Config_Parse_ReadsTheVocabulary(string? size, string? eviction, bool enabled, int maxEntries, CacheEvictionStrategy strategy)
+    {
+        var c = CacheConfig.Parse(size, eviction);
+        Assert.Equal(enabled, c.Enabled);
+        Assert.Equal(maxEntries, c.MaxEntries);
+        Assert.Equal(strategy, c.Eviction);
+    }
+
+    [Theory]
+    [InlineData("nonsense", null, "WISEOWL_COBOL_COLLATION_CACHE='nonsense' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData("-5", null, "WISEOWL_COBOL_COLLATION_CACHE='-5' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData("+5", null, "WISEOWL_COBOL_COLLATION_CACHE='+5' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData("99999999999", null, "WISEOWL_COBOL_COLLATION_CACHE='99999999999' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData(null, " lurr ", "WISEOWL_COBOL_COLLATION_CACHE_EVICTION='lurr' is not lru or fifo; unset it to keep the default (lru)")]
+    // kb/Work PB6429: "size" was a second spelling of fifo kept for the misnamed SizeBased value; it is no longer read.
+    [InlineData(null, "size", "WISEOWL_COBOL_COLLATION_CACHE_EVICTION='size' is not lru or fifo; unset it to keep the default (lru)")]
+    public void Config_Parse_RefusesAnUnreadableValue_NamingTheVariable(string? size, string? eviction, string message)
+    {
+        var e = Assert.Throws<FormatException>(() => CacheConfig.Parse(size, eviction));
+        Assert.Equal(message, e.Message);
     }
 
     [Fact]
@@ -174,6 +230,7 @@ public sealed class CollationKeyCacheTests
         // while a pass is still in flight — the shape that fails. Against the pre-fix cache this failed 23 of 30
         // rounds; six rounds put a regression past 99.9% certain to be caught.
         const int max = 512;
+        // child-budget-exempt: in-process threads of a cache stress test, no child process.
         int threads = Math.Max(16, Environment.ProcessorCount * 2);
         string[] texts = [.. Enumerable.Range(0, 1600).Select(i => $"pb377-{i}")];
         for (int round = 0; round < 6; round++)
@@ -205,14 +262,14 @@ public sealed class CollationKeyCacheTests
     [Fact]
     public void PerCollatorCaches_StayApart_AndAreReused()
     {
-        var es = CollationEngine.ForLocale("es");
+        var es = LocaleCollationResolver.ForLocale("es");
         var esCache = CollationKeyCache.For(es);
         Assert.Same(esCache, CollationKeyCache.For(es));
         Assert.NotSame(esCache, CollationKeyCache.Shared);
         var k = esCache.GetKey("ñ");
         Assert.Throws<ArgumentException>(() => k.CompareTo(CollationKeyCache.Shared.GetKey("ñ")));   // different collators
-        Assert.Same(k, es.GetKeyCached("ñ"));
-        Assert.Same(k, CollationEngine.GetKey("ñ", "es"));
+        Assert.Same(k, CollationKeyCache.For(es).GetKey("ñ"));
+        Assert.Same(k, LocaleCollationResolver.GetKey("ñ", "es"));
     }
 
     // ---- integration: the LOCALE sequence, SORT/MERGE, the indexed key comparison --------------------------

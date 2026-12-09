@@ -26,6 +26,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// entry compares by equality; <see cref="RecordDelimiter"/> = GR1 c), the RECORD DELIMITER clause's written arm
 /// (STANDARD-1 or the implementor-name), null when the entry writes no such clause. GR1 c) is the one item whose agreement is not
 /// an equality, so it travels beside the fingerprint and is compared by <see cref="RecordDelimitersAgree"/> (kb/Work PB5844).</summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed record ExternalDescriptor(
     string Kind,
     int? ByteCount = null,

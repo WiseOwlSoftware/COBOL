@@ -4,17 +4,17 @@ using System.Reflection;
 using System.Runtime.Loader;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using WiseOwl.Cobol.CodeGen;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 using Xunit;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The module's repository header and unit index, read WITHOUT loading the assembly (DESIGN-external-repository §5.4 item 3,
 /// §7.4, §2023:15.1, §17.2; kb/Work PB2100): <see cref="RepositoryIndex"/> reads what the compiler's
-/// <c>RepositoryAttributeRenderer</c> wrote. The index equals the record set — every <c>[CobolUnit]</c> on a host entry is a
+/// <c>RepositoryAttributes</c> decided and a back end wrote. The index equals the record set — every <c>[CobolUnit]</c> on a host entry is a
 /// row of <c>Units</c> and every row has its entry — and the unit-row encoding round-trips whatever an externalized name
 /// holds, because the three fields of a row split on <c>:</c> and a name may contain it (an AS literal's content,
 /// <c>ExternalizedName.Screen</c>).

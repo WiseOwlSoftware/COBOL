@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -49,7 +50,7 @@ public sealed class SymbolTableTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();
             var data = new DataBinder(new EditionContext(2002));
@@ -79,7 +80,7 @@ public sealed class SymbolTableTests
         var scope = new OoMethodDataScope();
         // The method declares its OWN WS-SHARED (through the table's one insert) — the method's entry points at a DIFFERENT item (reuse WS-A's
         // item object as a stand-in; the resolver compares nothing but presence).
-        data.Symbols.DeclareDataName(methodLocal!, "WS-SHARED", scope);
+        data.Symbols.DataNames.DeclareDataName(methodLocal!, "WS-SHARED", scope);
         var items = DataNamed(data, "WS-SHARED", new Scope(scope));
         Assert.Equal(1, items.Count);                             // the method-local wins — REPLACES, not unions
         Assert.Same(methodLocal, items.Single);
@@ -112,7 +113,7 @@ public sealed class SymbolTableTests
         var global = IndexNamed(data, "IX")?.Single;   // sanity: IX exists globally
         Assert.NotNull(global);
         var scope = new OoMethodDataScope();
-        data.Symbols.DeclareDataName(DataNamed(data, "WS-A", Scope.Program).Single!, "IX", scope);
+        data.Symbols.DataNames.DeclareDataName(DataNamed(data, "WS-A", Scope.Program).Single!, "IX", scope);
         Assert.Null(IndexNamed(data, "IX", scope));
     }
 
@@ -123,7 +124,7 @@ public sealed class SymbolTableTests
         var data = BindFixture();
         var scope = new OoMethodDataScope();
         var tab = DataNamed(data, "TAB", Scope.Program).Single!;
-        data.Symbols.DeclareIndex(new IndexDeclaration("IX", tab, "_IX_42"), scope);
+        data.Symbols.Indexes.DeclareIndex(new IndexDeclaration("IX", tab, "_IX_42"), scope);
         Assert.Equal("_IX_42", IndexNamed(data, "IX", scope)?.Single?.Cell);   // the method's cell
         var global = IndexNamed(data, "IX")?.Single;
         Assert.NotNull(global);
