@@ -79,7 +79,7 @@ def lane_case(case: str, ticked_min_ago: float | None, holds: list[dict], handof
     (cdir / "land-lane").mkdir()
     rows = rows if rows is not None else [
         {"name": "w1a", "state": "WAITING FOR REVIEW", "tip": "a1", "worktree": "wt", "conflicts": False}]
-    (cdir / "land-lane" / "survey.json").write_text(json.dumps({"at": real.isoformat(), "landing_order": [], "rows": rows}),
+    (cdir / "land-lane" / "survey-mythos.json").write_text(json.dumps({"at": real.isoformat(), "landing_order": [], "rows": rows}),
                                                     encoding="utf-8", newline="\n")
     (cdir / "review-lane" / "holds").mkdir(parents=True)
     if ticked_min_ago is not None:
